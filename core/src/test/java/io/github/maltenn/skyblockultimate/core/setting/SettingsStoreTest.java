@@ -1,0 +1,126 @@
+package io.github.maltenn.skyblockultimate.core.setting;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
+import io.github.maltenn.skyblockultimate.api.feature.Scope;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class SettingsStoreTest {
+    private static final Setting<Boolean> SOUND = Setting.toggle("garden.timer.sound", true);
+    private static final Setting<Long> SECONDS = Setting.wholeNumber("garden.timer.seconds", 30, 5, 600);
+    private static final Setting<Double> SCALE = Setting.number("garden.timer.scale", 1.0, 0.5, 3.0);
+    private static final Setting<String> STYLE = Setting.choice("garden.timer.style", "compact", "compact", "full");
+
+    private final ClientThread thread = new ClientThread();
+    private SettingsStore store;
+
+    @BeforeEach
+    void setUp() {
+        thread.bindToCurrentThread();
+        store = new SettingsStore(thread);
+    }
+
+    @Test
+    void defaultsApplyUntilTheUserChooses() {
+        assertEquals(30L, store.get(SECONDS));
+        store.set(SECONDS, 90L);
+        assertEquals(90L, store.get(SECONDS));
+        store.reset(SECONDS);
+        assertEquals(30L, store.get(SECONDS));
+    }
+
+    @Test
+    void invalidValuesAreRefused() {
+        assertThrows(IllegalArgumentException.class, () -> store.set(SECONDS, 2L));
+        assertThrows(IllegalArgumentException.class, () -> store.set(STYLE, "huge"));
+        assertThrows(IllegalArgumentException.class, () -> Setting.wholeNumber("a.b", 0, 1, 5));
+    }
+
+    @Test
+    void savedValuesSurviveARoundTrip() {
+        store.set(SOUND, false);
+        store.set(SECONDS, 45L);
+        store.set(SCALE, 1.5);
+        store.set(STYLE, "full");
+
+        SettingsStore reloaded = new SettingsStore(thread);
+        reloaded.loadJson(store.toJson());
+        assertEquals(false, reloaded.get(SOUND));
+        assertEquals(45L, reloaded.get(SECONDS));
+        assertEquals(1.5, reloaded.get(SCALE));
+        assertEquals("full", reloaded.get(STYLE));
+    }
+
+    @Test
+    void unknownIdsArePreservedAndBadStoredValuesFallBackToDefault() {
+        store.loadJson("{\"_version\":1,\"addon.removed.thing\":{\"x\":[1,2]},"
+                + "\"garden.timer.seconds\":99999,\"garden.timer.style\":\"gone\",\"garden.timer.sound\":\"yes\"}");
+        assertEquals(30L, store.get(SECONDS));
+        assertEquals("compact", store.get(STYLE));
+        assertEquals(true, store.get(SOUND));
+        assertTrue(store.toJson().contains("\"addon.removed.thing\":{\"x\":[1,2]}"));
+    }
+
+    @Test
+    void unreadableFilesAreRecognised() {
+        assertFalse(SettingsStore.isReadable("{\"_version\":1,\"a.b\":tr"));
+        assertFalse(SettingsStore.isReadable("[]"));
+        assertFalse(SettingsStore.isReadable("{\"a.b\":true}"));
+        assertFalse(SettingsStore.isReadable("{\"_version\":999}"));
+        assertTrue(SettingsStore.isReadable("{\"_version\":1}"));
+    }
+
+    @Test
+    void listenersHearEffectiveChangesOnly() {
+        List<Long> heard = new ArrayList<>();
+        Subscription subscription = store.onChange(SECONDS, heard::add);
+        store.set(SECONDS, 60L);
+        store.set(SECONDS, 60L);
+        store.override(SECONDS, 10L);
+        store.set(SECONDS, 120L);
+        store.clearOverride(SECONDS);
+        subscription.close();
+        store.set(SECONDS, 5L);
+        assertEquals(List.of(60L, 10L, 120L), heard);
+    }
+
+    @Test
+    void overridesWinButAreNeverSaved() {
+        int[] saves = {0};
+        store.onUserChange(() -> saves[0]++);
+        store.set(SOUND, true);
+        store.override(SOUND, false);
+        assertEquals(false, store.get(SOUND));
+        assertTrue(store.toJson().contains("\"garden.timer.sound\":true"));
+        assertEquals(1, saves[0]);
+    }
+
+    @Test
+    void killSwitchTurnsAFeatureOffWithoutTouchingTheUsersChoice() {
+        FeatureDescriptor feature = new FeatureDescriptor(
+                Id.of("garden.timer"), Scope.always(), RulesRating.SAFE, true, () -> ctx -> { });
+        SettingsFeatureToggles toggles = new SettingsFeatureToggles(store);
+        assertTrue(toggles.isEnabled(feature));
+
+        toggles.kill(feature);
+        assertFalse(toggles.isEnabled(feature));
+        assertTrue(toggles.isKilled(feature));
+        assertFalse(store.toJson().contains("garden.timer.enabled"));
+
+        toggles.unkill(feature);
+        store.set(toggles.toggleOf(feature), false);
+        assertFalse(toggles.isEnabled(feature));
+    }
+}

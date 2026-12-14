@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Own UI toolkit** for the settings screen and HUD editor (no existing library
+  fits; YACL at most a stopgap). Supersedes the earlier "replaceable GUI library" starting point.
+  From the UI research (pull request 3); see architecture.md §17 for the other adopted findings.
+- **2026-12-14**: **Settings storage**: values kept as JSON by stable id, unknown ids preserved,
+  overrides (kill switch) in memory only, feature toggles are the settings `<feature id>.enabled`.
+  JSON library: Gson (the one Minecraft already ships).
 - **2026-12-14**: **Command keybinds are in scope** (Marc): one deliberate key press or click may
   send one chat command; no chains, repeats, timers or game events as the cause.
 - **2026-12-14**: **Features never import Minecraft classes: kept** after research

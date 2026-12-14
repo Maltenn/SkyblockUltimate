@@ -1,0 +1,109 @@
+package io.github.maltenn.skyblockultimate.api.setting;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * One user-adjustable value, declared once. The settings screen, search, storage, presets and
+ * packs are all generated from these declarations.
+ *
+ * <p>Values are stored under the {@link #id()}, never under a Java name, so code can be renamed
+ * freely. A stored value that is no longer valid (out of range, unknown choice) is ignored and the
+ * default applies.
+ *
+ * @param <T> {@link Boolean}, {@link Long}, {@link Double} or {@link String}
+ */
+@Experimental
+public final class Setting<T> {
+    /** How a value is stored and edited. */
+    public enum Kind { TOGGLE, WHOLE_NUMBER, NUMBER, TEXT, CHOICE }
+
+    private final Id id;
+    private final Kind kind;
+    private final Class<T> valueType;
+    private final T defaultValue;
+    private final double min;
+    private final double max;
+    private final List<String> choices;
+
+    private Setting(Id id, Kind kind, Class<T> valueType, T defaultValue, double min, double max, List<String> choices) {
+        this.id = Objects.requireNonNull(id);
+        this.kind = kind;
+        this.valueType = valueType;
+        this.defaultValue = Objects.requireNonNull(defaultValue);
+        this.min = min;
+        this.max = max;
+        this.choices = choices;
+        if (validate(defaultValue).isEmpty()) {
+            throw new IllegalArgumentException("default of setting " + id + " is not a valid value: " + defaultValue);
+        }
+    }
+
+    public static Setting<Boolean> toggle(String id, boolean defaultValue) {
+        return new Setting<>(Id.of(id), Kind.TOGGLE, Boolean.class, defaultValue, 0, 0, List.of());
+    }
+
+    public static Setting<Long> wholeNumber(String id, long defaultValue, long min, long max) {
+        return new Setting<>(Id.of(id), Kind.WHOLE_NUMBER, Long.class, defaultValue, min, max, List.of());
+    }
+
+    public static Setting<Double> number(String id, double defaultValue, double min, double max) {
+        return new Setting<>(Id.of(id), Kind.NUMBER, Double.class, defaultValue, min, max, List.of());
+    }
+
+    public static Setting<String> text(String id, String defaultValue) {
+        return new Setting<>(Id.of(id), Kind.TEXT, String.class, defaultValue, 0, 0, List.of());
+    }
+
+    /** One of a fixed list of choices, stored by name so the list can be reordered or extended. */
+    public static Setting<String> choice(String id, String defaultValue, String... choices) {
+        return new Setting<>(Id.of(id), Kind.CHOICE, String.class, defaultValue, 0, 0, List.of(choices));
+    }
+
+    public Id id() {
+        return id;
+    }
+
+    public Kind kind() {
+        return kind;
+    }
+
+    public Class<T> valueType() {
+        return valueType;
+    }
+
+    public T defaultValue() {
+        return defaultValue;
+    }
+
+    public double min() {
+        return min;
+    }
+
+    public double max() {
+        return max;
+    }
+
+    public List<String> choices() {
+        return choices;
+    }
+
+    /** Returns {@code value} if it is acceptable for this setting, otherwise empty. */
+    public Optional<T> validate(T value) {
+        boolean ok = switch (kind) {
+            case TOGGLE, TEXT -> true;
+            case WHOLE_NUMBER -> (Long) value >= min && (Long) value <= max;
+            case NUMBER -> !((Double) value).isNaN() && (Double) value >= min && (Double) value <= max;
+            case CHOICE -> choices.contains(value);
+        };
+        return ok ? Optional.of(value) : Optional.empty();
+    }
+
+    @Override
+    public String toString() {
+        return "Setting[" + id + "]";
+    }
+}

@@ -329,9 +329,11 @@ also be rebuilt, restyled or recombined by a user without code.
   version). The annotation processor builds a **settings schema**. The settings screen, search,
   "what's new", presets, import/export and packs are all generated from the schema.
 - The schema is ours and independent of any GUI library. The settings screen is a renderer of the
-  schema and can be replaced without touching features. Starting point: render through an existing
-  Java library behind our interface; move to our own toolkit only when it limits us. (MoulConfig is
-  ruled out because it pulls in the Kotlin runtime.)
+  schema and can be replaced without touching features. The screen is built on **our own retained
+  UI toolkit**, split across `api`, `core` and `platform` like everything else: the UI research
+  found no library that fits (owo-lib stops at 26.2, MoulConfig and Elementa need Kotlin). YACL is
+  at most an optional stopgap. Every feature shows as on, off, or locked with the reason (kill
+  switch, missing dependency, failed).
 - Values are resolved in layers: default, then the active user profile, then context overrides
   (per island, per Skyblock profile, per condition), then the in-memory kill switch.
 - Storage: one file per module, keyed by stable ids. Unknown keys are preserved, so removing an
@@ -528,3 +530,44 @@ any API marked `@Stable`.
 3. **Names (defaults, Marc can change them before the first release at no cost):**
    mod id `skyblockultimate`, Java base package `io.github.maltenn.skyblockultimate`, command
    `/sbu`, data repository `SkyblockUltimate-Data` (private now, public at first release).
+
+## 17. Inputs from the optimization, UI and visuals research
+
+The research thread's findings are in `docs/research/README.md` (pull request 3), with sources.
+The points below are adopted into this design; details and evidence stay in the research docs.
+
+**Minecraft churn (supports §2 and §11).** Minecraft 26.4 shipped on 8 December 2026 and again
+changes world-render events and HUD draw signatures; 26.2 added a Vulkan backend and 26.3 moved
+the render API. Each of these would have touched every drawing feature without the `platform` wall.
+
+**Rendering rules for `platform` (§8.4).**
+- No raw OpenGL. HUD goes through Fabric's HUD element registry; world drawing uses the game's
+  extract and submit split, with culling done at extraction.
+- World drawing is a **closed set of primitives** (box, line, beam, label, and so on), one
+  renderer per primitive. Features choose primitives; they never add renderers.
+- Every custom render pipeline is registered with Iris and works with order-independent
+  transparency.
+- Highlights do not hang off vanilla entity renderers, because culling mods skip those.
+
+**Kernel (§3, §5.3, §12).**
+- Feature metadata is generated data, so a feature's class is loaded only when it first activates.
+  (The current `FeatureDescriptor` with a factory already allows this.)
+- The annotation processor will generate static event channels with a cheap "has listeners" check,
+  replacing the map lookup in the current bus without changing the feature-facing API.
+- **Allocation rule**: nothing on a per-frame or per-packet path allocates in steady state.
+- **Leak rule**: features never hold a world, entity, screen or item object across a world change.
+  Per-activation feature instances (§3.2) make this the default; views handed to features are
+  valid only for the current callback unless documented otherwise.
+
+**HUD (§8.4).** Placement is an anchor (nine points) plus an offset, auto-anchored when dropped
+in the editor, clamped to the screen when drawn and not when saved. Per-context layouts are sparse
+overrides of a base layout. Widgets are disabled, hidden or visible, and each provides a preview
+with mock values for the editor. The editor has undo, multi-select and a resolution preview.
+
+**Items (§5.2).** One item-identity service in `domain`. For custom item textures we interoperate
+with Catharsis, the existing SkyBlock texture standard, instead of inventing a pack format.
+
+**Process.**
+- Never open Essential's source code: its licence forbids use as a reference.
+- Lunar Client's official SkyBlock Fabric pack is a real distribution path, so releases are also
+  tested inside Lunar's Fabric mode.
