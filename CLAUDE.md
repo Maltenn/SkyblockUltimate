@@ -145,4 +145,10 @@ Lunar, YACL, owo-lib, Catharsis and more), with recommendations for the foundati
 [docs/research/README.md](docs/research/README.md). Proposed rule there: never open the Essential
 source repository (its licence forbids using it as a reference).
 
+## Game knowledge (docs/game/)
+
+How Hypixel SkyBlock works, area by area, with the data each area shows and mod ideas:
+[docs/game/README.md](docs/game/README.md). The official wiki closed in July 2026; use the community
+Fandom wiki (hypixel-skyblock.fandom.com).
+
 To get the sources locally, download each project's source zip and extract it to `sources/<name>/`.
