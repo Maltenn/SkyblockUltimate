@@ -29,6 +29,12 @@ final class SbuCommands {
                 .then(ClientCommands.literal("record")
                         .then(ClientCommands.literal("start").executes(ctx -> startRecording(ctx, mod)))
                         .then(ClientCommands.literal("stop").executes(ctx -> stopRecording(ctx, mod))))
+                .then(ClientCommands.literal("notices").executes(ctx -> listNotices(ctx, mod))
+                        .then(ClientCommands.literal("dismiss").executes(ctx -> {
+                            int count = mod.notices().dismissAll();
+                            say(ctx, count == 0 ? "No notices to dismiss" : "Dismissed " + count + " notice(s)");
+                            return 1;
+                        })))
                 .then(ClientCommands.literal("guide").executes(ctx -> toggleGuide(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listGuide(ctx, mod)))
                         .then(ClientCommands.literal("reset").executes(ctx -> {
@@ -58,6 +64,19 @@ final class SbuCommands {
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
                 + mod.guide().guide().total() + " still to capture");
+        return 1;
+    }
+
+    private static int listNotices(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        var board = mod.notices().board();
+        if (board.current().isEmpty()) {
+            say(ctx, "No notices from the data repository");
+            return 1;
+        }
+        for (var notice : board.current()) {
+            say(ctx, NoticeHost.colour(notice.severity()) + notice.title() + "§r: " + notice.text()
+                    + (board.isDismissed(notice) ? " §7(dismissed)" : ""));
+        }
         return 1;
     }
 

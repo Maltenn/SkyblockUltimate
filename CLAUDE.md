@@ -111,7 +111,8 @@ islands, kill switch, notices) lives in its own repository
 here is a signed copy of its latest release, built into the jar as the offline fallback; refresh
 it with `node tools/sync-data.mjs` before a release and commit it. In the game, `core/data`
 (`DataService`) loads it, checks for a new signed release every 10 minutes, caches it and applies
-the kill switch and pattern overrides; `/sbu status` shows the data line.
+the kill switch and pattern overrides; `/sbu status` shows the data line. Notices appear once per
+session in chat, warnings stay as a HUD panel until `/sbu notices dismiss`.
 
 **License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
 [reasoning](docs/research/license.md)).
