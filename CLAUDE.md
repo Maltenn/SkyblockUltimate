@@ -95,6 +95,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
   [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
+- **Progression prep for Lucas: [docs/progression/](docs/progression/README.md)**: the quest sheet template
+  (xlsx/csv, 22 goal types, skins column), `tools/quests/` (sheet to quest data converter, checks, JSON
+  Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
   summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
