@@ -44,6 +44,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Feature roadmap: [docs/roadmap.md](docs/roadmap.md)**: catalogue by area with value, effort and
   building blocks needed. **Top priority: guided progression** (quests, achievements, a mod level
   with cosmetic rewards), designed by Lucas. First QoL milestone: A, "Everyday HUD".
+- **Monetization (design only, nothing decided): [docs/monetization.md](docs/monetization.md).**
+  Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
+  platform rewards); never paywalled features. Open questions for Marc at the end.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 
