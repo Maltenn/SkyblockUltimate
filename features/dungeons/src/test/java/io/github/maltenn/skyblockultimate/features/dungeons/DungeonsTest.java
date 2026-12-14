@@ -1,0 +1,135 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The dungeon module through the real wiring, with sidebar, tab and chat text as the wiki describes it. */
+class DungeonsTest {
+    @TempDir
+    Path folder;
+
+    private ReplayHarness harness;
+    private Values values;
+
+    @BeforeEach
+    void start() {
+        List<ModuleDescriptor> modules = new GeneratedModule().modules();
+        harness = ReplayHarness.withServices(folder, (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"),
+                modules.toArray(ModuleDescriptor[]::new));
+        values = harness.kernel().services().get(Values.class);
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
+    }
+
+    private static Facts.Scoreboard sidebar(String time, String cleared) {
+        List<GameText> lines = Stream.of("12/14/26 m77CK", " ⏣ The Catacombs (F7)", "", "Time Elapsed: " + time,
+                "Cleared: " + cleared, "", "[M] Player1 1,234❤").map(GameText::of).toList();
+        return new Facts.Scoreboard(GameText.of("SKYBLOCK"), lines);
+    }
+
+    private static Facts.TabList tab(String secretsPct, int secrets, int crypts, int deaths, String... puzzles) {
+        List<String> entries = new ArrayList<>(List.of("         Party (2)", "[MVP+] Player1 (Mage L)",
+                "[VIP] Player2 (Tank XL)", "", "Dungeon: Catacombs", "Opened Rooms: 20", "Completed Rooms: 18",
+                "Secrets Found: " + secrets, "Time: 05m 12s", "", "Puzzles: (" + puzzles.length + ")"));
+        entries.addAll(List.of(puzzles));
+        entries.addAll(List.of("", "Team Deaths: " + deaths, "Secrets Found: " + secretsPct + "%",
+                "Crypts: " + crypts));
+        return new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList());
+    }
+
+    private static Facts.Chat chat(String text) {
+        return new Facts.Chat(GameText.of(text), false);
+    }
+
+    @Test
+    void scoreFormula() {
+        // Full rooms and secrets on F7, 5 crypts, nothing failed, fast: the maximum.
+        var run = new DungeonScore.Run("F7", 600, 100, 30, 100, 60, 5, 0, 0, 0, false);
+        assertEquals(new DungeonScore(100, 100, 100, 5), DungeonScore.of(run));
+        assertEquals("S+", DungeonScore.rank(305));
+        // F5 needs 70 % of the secrets: 35 % gives half the secret points.
+        var f5 = new DungeonScore.Run("F5", 300, 50, 10, 35, 14, 1, 2, 1, 0, false);
+        assertEquals(new DungeonScore(100 - 4 - 14, 30 + 20, 100, 1), DungeonScore.of(f5));
+        // Speed drops after the allowance plus 8 minutes.
+        assertEquals(100, DungeonScore.speed("F7", 360 + 479));
+        assertEquals(90, DungeonScore.speed("F7", 360 + 600));
+        assertEquals(0, DungeonScore.speed("F1", 120 + 4000));
+        // 40 secrets are 50 %, so there are 80; F7 needs all of them.
+        assertEquals(40, DungeonScore.secretsNeeded(new DungeonScore.Run("F7", 0, 0, 0, 50, 40, 0, 0, 0, 0, false)));
+        assertEquals(480 + 360 - 300, DungeonScore.fullSpeedLeft("F7", 300));
+    }
+
+    @Test
+    void readsTheRunAndAlertsOnceAtSPlus() {
+        harness.accept(sidebar("05m 12s", "60% (180)"));
+        harness.accept(tab("50", 30, 2, 1, "Water Board: [✔]", "Three Weirdos: [✦]"));
+        harness.ticks(10);
+        assertEquals(Optional.of("F7"), values.get(DungeonRun.FLOOR));
+        assertEquals(Optional.of(312L), values.get(DungeonRun.SECONDS));
+        assertEquals(Optional.of(30L), values.get(DungeonRun.SECRETS_NEEDED));
+        assertEquals(Optional.of(2L), values.get(DungeonRun.CRYPTS));
+        assertEquals(Optional.of("1/2"), values.get(DungeonRun.PUZZLES));
+        // skill 100-2-14 = 84, rooms 36 + secrets 20, speed 100, bonus 2
+        assertEquals(Optional.of(242L), values.get(DungeonRun.SCORE));
+        assertEquals(Optional.of("A"), values.get(DungeonRun.RANK));
+        assertTrue(harness.alerts().isEmpty());
+
+        harness.accept(sidebar("09m 40s", "100% (300)"));
+        harness.accept(tab("100", 60, 5, 0, "Water Board: [✔]", "Three Weirdos: [✔]"));
+        harness.ticks(10);
+        assertEquals(Optional.of(305L), values.get(DungeonRun.SCORE));
+        assertEquals(List.of("title 300 score", "chat [SBU] Score 300: S+ reached", "sound PING"), harness.alerts());
+        harness.ticks(30);
+        assertEquals(3, harness.alerts().size(), "the S+ alert comes once");
+    }
+
+    @Test
+    void calloutsForKeysBloodAndPuzzles() {
+        List<Map<String, Object>> keys = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("dungeon.key"), keys::add);
+        harness.accept(chat("[MVP+] Player1 has obtained Wither Key!"));
+        harness.accept(chat("[BOSS] The Watcher: That will be enough for now."));
+        harness.accept(chat("PUZZLE FAIL! Player2 killed a Blaze in the wrong order! Yikes!"));
+        assertEquals("Wither", keys.get(0).get("key"));
+        assertEquals("Player1", keys.get(0).get("player"));
+        assertEquals(List.of("title Wither Key", "sound BELL", "title Blood spawned", "sound PING",
+                "title Puzzle failed", "sound WARNING"), harness.alerts());
+    }
+
+    @Test
+    void keepsThePersonalBestPerFloor() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        harness.accept(sidebar("07m 00s", "100% (300)"));
+        harness.ticks(10);
+        harness.accept(chat("                         Team Score: 300 (S+)"));
+        assertEquals(420L, settings.get(DungeonStats.best("F7")));
+        assertEquals(Optional.of(300L), values.get(DungeonStats.LAST_SCORE));
+        assertTrue(harness.alerts().stream().noneMatch(a -> a.contains("New best")), "the first run sets, no note");
+
+        harness.accept(sidebar("06m 30s", "100% (300)"));
+        harness.ticks(10);
+        harness.accept(chat("Team Score: 287 (S)"));
+        assertEquals(390L, settings.get(DungeonStats.best("F7")));
+        assertTrue(harness.alerts().contains("chat [SBU] New best on F7: 6:30"));
+        assertEquals(Optional.of(2L), values.get(DungeonStats.RUNS));
+    }
+}

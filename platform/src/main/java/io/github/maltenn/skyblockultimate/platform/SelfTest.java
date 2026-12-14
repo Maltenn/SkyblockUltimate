@@ -158,8 +158,8 @@ final class SelfTest {
                 .anyMatch(m -> m.id().value().equals("everyday")));
         check("items features loaded", mod.kernel().modules().stream()
                 .anyMatch(m -> m.id().value().equals("items")));
-        check("combat, fishing, world and garden features loaded", mod.kernel().modules().stream()
-                .filter(m -> List.of("combat", "fishing", "world", "garden").contains(m.id().value())).count() == 4);
+        check("combat, fishing, world, garden and dungeon features loaded", mod.kernel().modules().stream()
+                .filter(m -> List.of("combat", "fishing", "world", "garden", "dungeons").contains(m.id().value())).count() == 5);
         check("mobs, world shapes and waypoints registered",
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.Mobs.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.WorldShapes.class) != null
