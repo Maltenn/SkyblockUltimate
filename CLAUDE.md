@@ -97,6 +97,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   [docs/backend.md](docs/backend.md), decided. **Phase 1 is built in `tools/backend`** (Cloudflare
   Worker: Mojang sign-in, accounts and profiles, cosmetics sync, party finder with voice pool,
   privacy; `npm test` there). Not deployed: Marc's go-live steps are in its README.
+- **Progression prep for Lucas: [docs/progression/](docs/progression/README.md)**: the quest sheet template
+  (xlsx/csv, 22 goal types, skins column), `tools/quests/` (sheet to quest data converter, checks, JSON
+  Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
   summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),

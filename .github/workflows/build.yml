@@ -16,3 +16,14 @@ jobs:
           java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew build --no-daemon
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Quest sheet converter and checks
+        run: node --test tools/quests/test/*.test.mjs
+      - name: Example quest data is valid
+        run: node tools/quests/validate.mjs docs/progression/quests.example.json
