@@ -44,7 +44,11 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Feature roadmap: [docs/roadmap.md](docs/roadmap.md)**: catalogue by area with value, effort and
   building blocks needed. **Top priority: guided progression** (quests, achievements, a mod level
   with cosmetic rewards), designed by Lucas. First QoL milestone: A, "Everyday HUD".
-- **Monetization (design only, nothing decided): [docs/monetization.md](docs/monetization.md).**
+- **Two products (Marc, 2026-12-14): [docs/client.md](docs/client.md).** The free open-source mod
+  for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
+  full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
+  the client carries the monetization. Open questions for Marc in its §11.
+- **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards); never paywalled features. Open questions for Marc at the end.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):

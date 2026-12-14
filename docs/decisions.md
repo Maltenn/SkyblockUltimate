@@ -2,6 +2,24 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Two products: the mod and our own client, built in parallel** (Marc).
+  [client.md](client.md), issue #72.
+  - The **mod** stays free, open source and complete for every launcher (Prism, Modrinth App,
+    official launcher, Lunar): all QoL and information features, never paywalled or held back.
+  - The **client** is our own launcher that installs the same mod plus **closed add-on modules**
+    (ordinary add-on jars under `LICENSE-ADDONS.md`, using only the API) for the full progression
+    system, ghost guide, shared cosmetics, leaderboards and party finder, and carries the
+    monetization. The launcher downloads jars before the game starts; the mod itself still never
+    downloads or executes code (architecture §9).
+  - **No written Mojang permission will be sought** (Mojang does not give it). Marc accepts the
+    risk of paid cosmetics and a supporter tier in the client and the team prepares to take paid
+    parts offline if Mojang objects (client.md §8). This replaces monetization.md's "Phase 3 only
+    after asking Mojang".
+  - Why: the mod stays the safe, trusted base nobody can take away; risk (sales, sign-in, servers)
+    is isolated where it can be switched off. Growth: Lucas's YouTube audience plus polish.
+  - Recommended and awaiting Marc (client.md §11): all client features free; "never sell capes"
+    kept; light progression checklist in the mod; open-source launcher; Tauri 2.
+
 - **2026-12-14**: **Every big plan gets its own Discord thread** (Marc), in the `#plans` forum,
   posted and updated automatically from `docs/plans.json` when the doc changes on main.
 

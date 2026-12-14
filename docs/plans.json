@@ -45,6 +45,12 @@
       "title": "Monetization options",
       "file": "docs/monetization.md",
       "summary": "Every way the mod could make money (Patreon, subscription tier, cosmetics, paywalled features and more), with pros, cons and Hypixel and license limits. Design only, nothing built."
+    },
+    {
+      "id": "client",
+      "title": "Client and mod split",
+      "file": "docs/client.md",
+      "summary": "Two products built in parallel: the free open-source mod for every launcher, and our own client (launcher plus closed add-on modules) for full progression, ghost guide, shared cosmetics, party finder and leaderboards, carrying the monetization. Client architecture, takedown plan, costs, phases and Marc's open questions."
     }
   ]
 }

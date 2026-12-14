@@ -1,5 +1,12 @@
 # Monetization options
 
+> **Update 2026-12-14 (Marc): mod and client split.** The mod stays free and complete (this
+> doc's §5 still applies to it). Our own client carries the monetization: every client feature
+> free, money from a supporter subscription and a non-cape cosmetics store through a merchant of
+> record. No written Mojang permission will be sought; Marc accepts that risk, with a takedown
+> plan. See [client.md §5 and §8](client.md#5-monetization-under-the-split). Where this doc says
+> "Phase 3 only after asking Mojang", client.md replaces it.
+
 Design only: nothing here is built, and nothing here is decided. This is the full list of ways
 Skyblock Ultimate could make money, what each would take, how players would react, and whether the
 rules we live under allow it. It ends with a recommended model and the questions only Marc (and
@@ -419,7 +426,8 @@ a "supporters" list could exist without changing the mod.
   features.
 - D4 as a free creator program (exclusive free cosmetic and early access for creators).
 
-**Phase 3, only if the above is not enough and after asking Mojang:**
+**Phase 3** (superseded on 2026-12-14 by [client.md §5](client.md#5-monetization-under-the-split):
+paid cosmetics and a supporter tier move into our own client, without asking Mojang first)**:**
 - A supporter badge (B1, never a cape) and possibly non-cape paid cosmetics (C1) on our server.
   Before that: email Mojang's commercial usage team for written clarity on the "verify out-of-game
   content" clause for cosmetics in a client mod, set up a business and a merchant-of-record

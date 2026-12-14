@@ -384,6 +384,9 @@ Ground rules:
   an "add-on browser". Add-ons are installed by the user like any mod. (Malware disguised as
   Skyblock mods is common. We will not be a delivery channel.)
 - Add-on failures are attributed to the add-on in every error report.
+- Our own client ([client.md](client.md), 2026-12-14) installs closed add-on modules of ours the
+  same way: as jars written by the launcher before the game starts, a matching mod and module set
+  per release. That is a launcher's job, not the mod's, so the rule above still holds.
 - The API contains no capability that breaks §10. An add-on that bypasses the API with its own
   mixins is its own mod doing so, not ours, and may not present that as part of Skyblock Ultimate.
 
