@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -12,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
@@ -25,7 +27,7 @@ import java.util.function.Consumer;
 /**
  * The services every feature may use besides the game state: the real-time clock
  * ({@link InstantSource}), {@link Triggers}, {@link Alerts}, {@link Trackers}, {@link Tooltips} and
- * {@link SlotOverlays}, plus the player's
+ * {@link SlotOverlays} and {@link ItemGuard}, plus the player's
  * own widgets and rules ({@link CustomContent}). One place builds them, so the game and the test
  * kit are wired the same way. Create it after the game session and the HUD, before features
  * activate.
@@ -39,6 +41,7 @@ public final class StandardServices {
     private final CustomContent custom;
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
+    private final ItemGuardRegistry itemGuard;
 
     /**
      * @param configDir the mod's config folder: {@code trackers/} and {@code custom.json} go there
@@ -67,6 +70,8 @@ public final class StandardServices {
         services.register(Tooltips.class, tooltips);
         slotOverlays = new SlotOverlayRegistry(kernel.clientThread(), errors);
         services.register(SlotOverlays.class, slotOverlays);
+        itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
+        services.register(ItemGuard.class, itemGuard);
         custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
@@ -109,6 +114,10 @@ public final class StandardServices {
 
     public SlotOverlayRegistry slotOverlays() {
         return slotOverlays;
+    }
+
+    public ItemGuardRegistry itemGuard() {
+        return itemGuard;
     }
 
     public CustomContent custom() {

@@ -31,7 +31,9 @@ class PriceServiceTest {
 
     private static final String BAZAAR = """
             {"success":true,"lastUpdated":1,"products":{
-              "ENCHANTED_DIAMOND":{"product_id":"ENCHANTED_DIAMOND","quick_status":{"buyPrice":170.5,"sellPrice":160.2}},
+              "ENCHANTED_DIAMOND":{"product_id":"ENCHANTED_DIAMOND","quick_status":{"buyPrice":171,"sellPrice":159},
+                "buy_summary":[{"amount":10,"pricePerUnit":170.5,"orders":1}],
+                "sell_summary":[{"amount":64,"pricePerUnit":160.2,"orders":2},{"amount":5,"pricePerUnit":150,"orders":1}]},
               "ENCHANTMENT_ULTIMATE_WISE_5":{"quick_status":{"buyPrice":2000000,"sellPrice":0}},
               "BROKEN":{"quick_status":"x"}}}
             """;

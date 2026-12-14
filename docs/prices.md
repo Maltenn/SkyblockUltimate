@@ -50,7 +50,23 @@ and refreshed once a second. A provider that throws is reported against its feat
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
+| `items.protection` | Stops dropping an item worth at least `min_value` coins (default 1M, whole stack counted) or of at least `min_rarity` (default legendary); dropping again within 3 s goes through | `protection.min_value`, `.min_rarity` |
+| `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
 | `items.cookie_bits` | HUD: Bits and Cookie Buff time left (value `cookie.seconds_left`); in the Bits shop, coins per Bit | feature switch |
 
-Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines and the
-`Cost` / `N Bits` lore in the Bits shop.
+Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, the `Cost` /
+`N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
+`Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
+product's SkyBlock id.
+
+## Item protection (`ItemGuard` service)
+
+`ItemGuard.add(owner, (item, action) -> reason)`; the platform asks it (mixin on
+`MultiPlayerGameMode.dropItem` and `handleContainerInput`: throw key, or clicking outside the
+window with an item) before the player's own drop is sent. A stopped drop is just not sent, with a
+chat line; the same drop again within `ItemGuard.CONFIRM_SECONDS` passes, and any error allows the
+drop, so an item can never be trapped. `/sbu status` shows whether the hook applied. Selling to an
+NPC is not guarded yet (the shop menus' wording is unverified).
+
+Bazaar prices use the best current order: `buy_summary[0]` (lowest sell offer, instant buy) and
+`sell_summary[0]` (highest buy order, instant sell), falling back to `quick_status`.

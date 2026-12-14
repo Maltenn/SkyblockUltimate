@@ -147,6 +147,7 @@ final class SelfTest {
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.item.Tooltips.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.item.SlotOverlays.class) != null);
         check("SkyBlock item read from a stack's custom data", readsSkyblockItem(mod));
+        check("item protection hook applied", io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied());
         check("alerts, trackers and triggers registered",
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class) != null

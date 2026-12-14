@@ -17,8 +17,11 @@ public final class PriceTables {
     }
 
     /**
-     * Bazaar prices from Hypixel's keyless {@code /v2/skyblock/bazaar}: for each product,
-     * {@code quick_status.buyPrice} (instant buy) and {@code sellPrice} (instant sell).
+     * Bazaar prices from Hypixel's keyless {@code /v2/skyblock/bazaar}: for each product, the
+     * best current order. {@code buy_summary} lists sell offers (lowest first: the instant-buy
+     * price) and {@code sell_summary} buy orders (highest first: the instant-sell price), each entry
+     * with {@code pricePerUnit}. Where a list is missing or empty, {@code quick_status.buyPrice} and
+     * {@code sellPrice} (averages over the top orders) stand in.
      *
      * @return product id to {@code {buy, sell}}; a zero price (no orders) is left out
      */
@@ -35,12 +38,17 @@ public final class PriceTables {
             if (!entry.getValue().isJsonObject()) {
                 continue;
             }
-            JsonElement quick = entry.getValue().getAsJsonObject().get("quick_status");
-            if (quick == null || !quick.isJsonObject()) {
-                continue;
+            JsonObject product = entry.getValue().getAsJsonObject();
+            JsonElement quick = product.get("quick_status");
+            JsonObject status = quick != null && quick.isJsonObject() ? quick.getAsJsonObject() : new JsonObject();
+            double buy = first(product, "buy_summary");
+            if (buy <= 0) {
+                buy = number(status, "buyPrice");
             }
-            double buy = number(quick.getAsJsonObject(), "buyPrice");
-            double sell = number(quick.getAsJsonObject(), "sellPrice");
+            double sell = first(product, "sell_summary");
+            if (sell <= 0) {
+                sell = number(status, "sellPrice");
+            }
             if (buy > 0 || sell > 0) {
                 prices.put(entry.getKey().toUpperCase(Locale.ROOT), new double[] {buy, sell});
             }
@@ -78,6 +86,16 @@ public final class PriceTables {
         } catch (JsonParseException | IllegalStateException e) {
             throw new DataFormatException(what + " is not valid JSON", e);
         }
+    }
+
+    /** {@code pricePerUnit} of a summary's first entry, or 0. */
+    private static double first(JsonObject product, String summary) {
+        JsonElement list = product.get(summary);
+        if (list == null || !list.isJsonArray() || list.getAsJsonArray().isEmpty()) {
+            return 0;
+        }
+        JsonElement top = list.getAsJsonArray().get(0);
+        return top.isJsonObject() ? number(top.getAsJsonObject(), "pricePerUnit") : 0;
     }
 
     private static double number(JsonObject object, String key) {
