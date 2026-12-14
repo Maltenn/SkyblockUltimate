@@ -17,6 +17,19 @@ import java.util.Optional;
 public interface SlotOverlays {
     Subscription add(Id owner, Provider provider);
 
+    /**
+     * Decorates menu icons that are not SkyBlock items (skills in Your Skills, collections, buttons),
+     * by their name and lore without colour codes. Only asked while a known menu is open.
+     */
+    default Subscription addIcons(Id owner, IconProvider provider) {
+        return () -> { };
+    }
+
+    @FunctionalInterface
+    interface IconProvider {
+        Optional<SlotDecoration> decorate(String name, java.util.List<String> lore, Menu menu);
+    }
+
     @FunctionalInterface
     interface Provider {
         /**

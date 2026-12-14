@@ -27,9 +27,19 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     private record Entry(Id owner, Provider provider) {
     }
 
+    private record IconEntry(Id owner, IconProvider provider) {
+    }
+
     private final ClientThread thread;
     private final ErrorSink errors;
     private final List<Entry> providers = new ArrayList<>();
+    private final List<IconEntry> iconProviders = new ArrayList<>();
+    private final Map<String, Optional<SlotDecoration>> iconCache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Optional<SlotDecoration>> eldest) {
+            return size() > CACHE_SIZE;
+        }
+    };
     private final Map<SkyblockItem, Optional<SlotDecoration>> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<SkyblockItem, Optional<SlotDecoration>> eldest) {
@@ -56,11 +66,59 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         };
     }
 
+    @Override
+    public Subscription addIcons(Id owner, IconProvider provider) {
+        thread.check("SlotOverlays.addIcons");
+        IconEntry entry = new IconEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        iconProviders.add(entry);
+        iconCache.clear();
+        return () -> {
+            iconProviders.remove(entry);
+            iconCache.clear();
+        };
+    }
+
     /** Call once per client tick. */
     public void tick() {
         if (++ticks % CLEAR_EVERY_TICKS == 0) {
             cache.clear();
+            iconCache.clear();
         }
+    }
+
+    /** The decoration for a menu icon that is not a SkyBlock item, or empty. Call on the client thread. */
+    public Optional<SlotDecoration> iconDecoration(String name, List<String> lore, Optional<Menu> menu) {
+        if (iconProviders.isEmpty() || menu.isEmpty() || name.isEmpty()) {
+            return Optional.empty();
+        }
+        if (!cachedFor.equals(menu)) {
+            cache.clear();
+            iconCache.clear();
+            cachedFor = menu;
+        }
+        String key = name + '\n' + String.join("\n", lore);
+        Optional<SlotDecoration> cached = iconCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        Optional<SlotDecoration> result = Optional.empty();
+        for (IconEntry entry : List.copyOf(iconProviders)) {
+            try {
+                Optional<SlotDecoration> decoration = entry.provider().decorate(name, lore, menu.get());
+                if (decoration != null && decoration.isPresent()) {
+                    result = decoration;
+                    break;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "icon overlay for " + name, e);
+            }
+        }
+        iconCache.put(key, result);
+        return result;
+    }
+
+    public boolean hasIconProviders() {
+        return !iconProviders.isEmpty();
     }
 
     /** The decoration for one slot's item, or empty. Call on the client thread. */
@@ -93,6 +151,6 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     public boolean isEmpty() {
-        return providers.isEmpty();
+        return providers.isEmpty() && iconProviders.isEmpty();
     }
 }

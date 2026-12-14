@@ -53,6 +53,17 @@ public final class ItemBridge {
         return item;
     }
 
+    /** A menu icon's name and lore without colour codes, for icon overlays. */
+    public record Plain(String name, List<String> lore) {
+    }
+
+    public static Plain plain(ItemStack stack) {
+        ItemLore lore = stack.get(DataComponents.LORE);
+        List<String> lines = lore == null ? List.of()
+                : lore.lines().stream().map(line -> GameTexts.of(line).plain()).toList();
+        return new Plain(GameTexts.of(stack.getHoverName()).plain(), lines);
+    }
+
     private static Optional<SkyblockItem> parse(ItemStack stack, CustomData data) {
         try {
             String json = NbtOps.INSTANCE.convertTo(JsonOps.INSTANCE, data.copyTag()).toString();

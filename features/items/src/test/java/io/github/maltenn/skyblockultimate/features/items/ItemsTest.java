@@ -172,4 +172,22 @@ class ItemsTest {
         assertTrue(lines.contains("base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M"), lines.toString());
         assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1)).stream().noneMatch(l -> l.startsWith("Est.")));
     }
+
+    @Test
+    void menuIconTexts() {
+        var overlays = harness.services().slotOverlays();
+        var skills = Optional.of(new io.github.maltenn.skyblockultimate.api.skyblock.Menu("your_skills", "Your Skills",
+                Optional.empty(), 54, List.of()));
+        var collections = Optional.of(new io.github.maltenn.skyblockultimate.api.skyblock.Menu("collection_category",
+                "Farming Collections", Optional.empty(), 54, List.of()));
+        var sack = Optional.of(new io.github.maltenn.skyblockultimate.api.skyblock.Menu("unknown", "Large Agronomy Sack",
+                Optional.empty(), 54, List.of()));
+        assertEquals(Optional.of("50"), overlays.iconDecoration("Farming L", List.of(), skills).flatMap(SlotDecoration::text));
+        assertEquals(Optional.of("49"), overlays.iconDecoration("Combat XLIX", List.of(), skills).flatMap(SlotDecoration::text));
+        assertEquals(Optional.of("9"), overlays.iconDecoration("Wheat IX", List.of(), collections).flatMap(SlotDecoration::text));
+        assertTrue(overlays.iconDecoration("Close", List.of(), skills).isEmpty());
+        assertEquals(Optional.of("6%"), overlays.iconDecoration("Wheat", List.of("Stored: 1,234/20.1k"), sack)
+                .flatMap(SlotDecoration::text));
+        assertEquals(Optional.of("3"), slotText(item("{\"id\":\"RUNE\",\"runes\":{\"MUSIC\":3}}", "Music Rune III", 1)));
+    }
 }
