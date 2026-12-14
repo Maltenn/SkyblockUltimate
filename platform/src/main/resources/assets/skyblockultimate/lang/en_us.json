@@ -71,5 +71,6 @@
   "skyblockultimate.setting.combat.slayer_profit.half_price": "Aatrox half price",
   "hud.fishing.tracker": "Fishing",
   "skyblockultimate.feature.fishing.tracker": "Fishing panel",
-  "skyblockultimate.setting.fishing.tracker.trophy_alerts": "Trophy alerts"
+  "skyblockultimate.setting.fishing.tracker.trophy_alerts": "Trophy alerts",
+  "skyblockultimate.feature.items.value": "Estimated value"
 }
