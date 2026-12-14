@@ -1,0 +1,37 @@
+package io.github.maltenn.skyblockultimate.core.data;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * What the current data means for this mod version today: which features and patterns are
+ * switched off, which pattern expressions are replaced, which notices to show. Everything here
+ * only restricts or corrects; nothing can switch a feature on.
+ */
+public record RemoteDirectives(List<KillSwitchEntry> featureKills, List<KillSwitchEntry> patternKills,
+        Map<Id, PatternOverride> patternOverrides, List<Notice> notices) {
+    public static final RemoteDirectives NONE = new RemoteDirectives(List.of(), List.of(), Map.of(), List.of());
+
+    public RemoteDirectives {
+        featureKills = List.copyOf(featureKills);
+        patternKills = List.copyOf(patternKills);
+        patternOverrides = Map.copyOf(patternOverrides);
+        notices = List.copyOf(notices);
+    }
+
+    /** The kill switch entry that switches this feature off, if any (its reason is shown to the player). */
+    public Optional<KillSwitchEntry> featureKill(Id feature) {
+        return featureKills.stream().filter(e -> e.covers(feature)).findFirst();
+    }
+
+    public boolean isFeatureKilled(Id feature) {
+        return featureKill(feature).isPresent();
+    }
+
+    public boolean isPatternKilled(Id key) {
+        return patternKills.stream().anyMatch(e -> e.covers(key));
+    }
+}

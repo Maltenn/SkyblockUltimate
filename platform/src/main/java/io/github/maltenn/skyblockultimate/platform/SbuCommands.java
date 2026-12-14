@@ -47,6 +47,7 @@ final class SbuCommands {
                 + (mod.settingsFile().hasUnsavedChanges() ? " (unsaved changes)" : ""));
         say(ctx, "HUD: " + mod.hud().runtime().widgets().size() + " widget(s), layout " + mod.hud().file()
                 + ", " + mod.hud().frames() + " frames drawn");
+        say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         return 1;
     }

@@ -29,11 +29,11 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
   optimisation (architecture sections 18 and 19). Decisions: [docs/decisions.md](docs/decisions.md).
 - **Names (defaults, changeable until first release):** mod id `skyblockultimate`, package
   `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo `SkyblockUltimate-Data`.
-- Research: [Hypixel rules](docs/research/hypixel-rules.md),
-  [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 - **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
   Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
   code in `tools/discord/`.
+- Research: [Hypixel rules](docs/research/hypixel-rules.md),
+  [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 
 ## Code layout and build
 
@@ -98,6 +98,14 @@ and a working one is still double-checked every 100 ticks. `/sbu status` shows h
 mixins must follow the same rule: optional injection plus a fallback or a clean "feature
 unavailable".
 
+**Data repository** ([docs/data-repo.md](docs/data-repo.md)): live data (pattern overrides,
+islands, kill switch, notices) lives in its own repository
+[SkyblockUltimate-Data](https://github.com/Maltenn/SkyblockUltimate-Data); edit data there. `data/`
+here is a signed copy of its latest release, built into the jar as the offline fallback; refresh
+it with `node tools/sync-data.mjs` before a release and commit it. In the game, `core/data`
+(`DataService`) loads it, checks for a new signed release every 10 minutes, caches it and applies
+the kill switch and pattern overrides; `/sbu status` shows the data line.
+
 **License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
 [reasoning](docs/research/license.md)).
 
@@ -111,8 +119,8 @@ key) and the narrator bridge; the self-test screenshots the editor
 (`platform/run/screenshots/sbu-hud-editor.png`). Still to do: rounded corners, SkyBlock item
 icons, the remaining vanilla element positions, a world-based client game test (list in the doc).
 
-Next: typed domain state (scoreboard sections, tab widgets, menu types, items) and the data
-repository are being built in parallel threads. The dev-client self-test passes (20 checks,
+Next: typed domain state (scoreboard sections, tab widgets, menu types, items) is being built in
+a parallel thread. The dev-client self-test passes (20 checks,
 2026-12-14, Marc's PC). Not yet checked: anything on the
 live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay
 fixtures).

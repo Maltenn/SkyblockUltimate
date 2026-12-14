@@ -4,7 +4,18 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.data.BundledData;
+import io.github.maltenn.skyblockultimate.core.data.DataRepoClient;
+import io.github.maltenn.skyblockultimate.core.data.DataService;
+import io.github.maltenn.skyblockultimate.core.data.GameData;
+import io.github.maltenn.skyblockultimate.core.data.HttpDataFetcher;
+import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
+import io.github.maltenn.skyblockultimate.core.data.ModVersion;
+import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
+import io.github.maltenn.skyblockultimate.core.data.SignatureVerifier;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
@@ -16,6 +27,9 @@ import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import com.mojang.blaze3d.platform.InputConstants;
+import java.io.IOException;
+import java.net.URI;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -44,6 +58,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Fabric entrypoint through which built-in feature projects and add-ons hand in their modules. */
     public static final String MODULES_ENTRYPOINT = "skyblockultimate:modules";
     private static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
+    /** Where signed data releases are published (docs/data-repo.md). */
+    static final String DATA_RELEASES = "https://github.com/Maltenn/SkyblockUltimate-Data/releases";
 
     private final FactQueue queue = new FactQueue();
     private final GameCapture capture = new GameCapture(queue);
@@ -54,6 +70,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private HudHost hud;
     private KeyMapping hudEditorKey;
     private boolean openHudEditor;
+    private ChatDispatcher chat;
+    private DataService data;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -72,7 +90,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("settings.json"),
                 io, problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         LOG.info("Skyblock Ultimate settings: {}", settingsFile.load());
-        ChatDispatcher chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
+        chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
         // The HUD service must exist before features activate, since they add widgets to it.
@@ -82,6 +100,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
+        startData();
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
@@ -108,6 +127,45 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }
 
+    /**
+     * Live game data (docs/data-repo.md): the copy in the jar, then the cached download, then a
+     * signed release checked every 10 minutes on the IO thread. A failure here only means older
+     * data; the mod runs without it.
+     */
+    private void startData() {
+        try {
+            String version = FabricLoader.getInstance().getModContainer(MOD_ID)
+                    .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0");
+            DataRepoClient client = new DataRepoClient(
+                    new DataRepoClient.Config(URI.create(DATA_RELEASES),
+                            FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("data"),
+                            Boolean.getBoolean("sbu.data.allowUnsigned")),
+                    new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version),
+                    SignatureVerifier.fromClasspath());
+            data = new DataService(client, kernel.clientThread(), io, Clock.systemUTC(), ModVersion.parse(version),
+                    DataService.DEFAULT_INTERVAL, this::applyDirectives);
+            GameData bundled = BundledData.load();
+            data.start(bundled);
+            LOG.info("Skyblock Ultimate data: {}", data.status());
+        } catch (IOException | RuntimeException e) {
+            data = null;
+            LOG.error("Skyblock Ultimate: game data could not be loaded; running without it", e);
+        }
+    }
+
+    /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
+    private void applyDirectives(RemoteDirectives directives) {
+        List<FeatureDescriptor> features = kernel.modules().stream().flatMap(m -> m.features().stream()).toList();
+        int killed = KillSwitchApplier.apply(directives, features, new SettingsFeatureToggles(kernel.settings()));
+        var rejected = chat.setRemote(directives.patternOverrides(), directives::isPatternKilled);
+        rejected.forEach((key, reason) -> LOG.warn("Skyblock Ultimate: pattern override {} rejected: {}", key, reason));
+        directives.notices().forEach(n -> LOG.info("Skyblock Ultimate notice ({}): {}: {}", n.severity(), n.title(), n.text()));
+        if (killed > 0) {
+            LOG.warn("Skyblock Ultimate: {} feature(s) switched off by the kill switch", killed);
+        }
+        kernel.features().refresh();
+    }
+
     private List<ModuleDescriptor> loadModules() {
         List<ModuleDescriptor> modules = new ArrayList<>();
         for (ModuleProvider provider : FabricLoader.getInstance()
@@ -128,6 +186,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             }
         }
         queue.drain(this::apply);
+        if (data != null) {
+            data.tick();
+        }
         kernel.tick();
         settingsFile.tick();
         while (hudEditorKey.consumeClick()) {
@@ -165,6 +226,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     GameSession session() {
         return session;
+    }
+
+    /** Null if the data could not be loaded at startup. */
+    DataService data() {
+        return data;
     }
 
     SettingsPersistence settingsFile() {
