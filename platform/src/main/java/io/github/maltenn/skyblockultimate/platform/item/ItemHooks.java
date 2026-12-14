@@ -92,13 +92,19 @@ public final class ItemHooks {
                 if (!(child instanceof SlotWidget widget)) {
                     continue;
                 }
-                Optional<SkyblockItem> item = bridge.read(widget.slot().getItem());
+                ItemStack stack = widget.slot().getItem();
+                Optional<SkyblockItem> item = bridge.read(stack);
                 if (item.isEmpty()) {
+                    if (!stack.isEmpty() && menu.isPresent() && overlays.hasIconProviders()) {
+                        ItemBridge.Plain plain = ItemBridge.plain(stack);
+                        overlays.iconDecoration(plain.name(), plain.lore(), menu)
+                                .ifPresent(d -> draw(graphics, font, widget, stack.getCount(), d));
+                    }
                     continue;
                 }
                 Optional<SlotDecoration> decoration = overlays.decoration(item.get(), menu);
                 if (decoration.isPresent()) {
-                    draw(graphics, font, widget, item.get(), decoration.get());
+                    draw(graphics, font, widget, item.get().count(), decoration.get());
                 }
             }
         } catch (RuntimeException | LinkageError e) {
@@ -109,7 +115,7 @@ public final class ItemHooks {
         }
     }
 
-    private static void draw(GuiGraphicsExtractor graphics, Font font, SlotWidget widget, SkyblockItem item,
+    private static void draw(GuiGraphicsExtractor graphics, Font font, SlotWidget widget, int count,
                              SlotDecoration decoration) {
         int x = widget.getX();
         int y = widget.getY();
@@ -120,7 +126,7 @@ public final class ItemHooks {
             String text = decoration.text().get();
             int color = 0xFF000000 | decoration.textRgb();
             // Bottom right like the stack count; stacks keep their count there, so ours goes top left.
-            if (item.count() > 1) {
+            if (count > 1) {
                 graphics.text(font, text, x, y, color, true);
             } else {
                 graphics.text(font, text, x + 17 - font.width(text), y + 9, color, true);

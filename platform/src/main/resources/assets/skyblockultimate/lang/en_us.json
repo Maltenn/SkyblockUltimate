@@ -82,5 +82,9 @@
   "skyblockultimate.setting.everyday.chat_filter.kill_combo": "Kill combo",
   "skyblockultimate.feature.garden.farming": "Farming rate",
   "skyblockultimate.feature.items.value": "Estimated value",
-  "skyblockultimate.setting.fishing.tracker.bite_title": "Bite title"
+  "skyblockultimate.setting.fishing.tracker.bite_title": "Bite title",
+  "skyblockultimate.setting.items.slot_text.rune_level": "Rune level",
+  "skyblockultimate.setting.items.slot_text.sack_fill": "Sack fill",
+  "skyblockultimate.setting.items.slot_text.skill_level": "Skill level",
+  "skyblockultimate.setting.items.slot_text.collection_tier": "Collection tier"
 }

@@ -45,7 +45,8 @@ pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; 
 ## Tooltips and slot overlays
 
 `Tooltips.add(owner, item -> lines)` appends lines under SkyBlock item tooltips.
-`SlotOverlays.add(owner, (item, menu) -> decoration)` puts a short text (bottom right, or top left
+`SlotOverlays.add(owner, (item, menu) -> decoration)` (and `addIcons(owner, (name, lore, menu) -> ...)`
+for menu icons that are not SkyBlock items, such as skills and collections) puts a short text (bottom right, or top left
 on stacks) or a colour tint on slots of container screens; answers are cached per item and menu
 and refreshed once a second. A provider that throws is reported against its feature and skipped.
 
@@ -54,7 +55,7 @@ and refreshed once a second. A provider that throws is reported against its feat
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
-| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year | `slot_text.<kind>` |
+| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
 | `items.protection` | Stops dropping an item worth at least `min_value` coins (default 1M, whole stack counted) or of at least `min_rarity` (default legendary); dropping again within 3 s goes through | `protection.min_value`, `.min_rarity` |
 | `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
