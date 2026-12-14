@@ -63,7 +63,7 @@ public final class Themes {
             .color("warning_soft", 0xFF3E3220)
             .color("danger", 0xFFFF7587)
             .color("danger_soft", 0xFF43202A)
-            .color("surface", 0xF20D1524)
+            .color("surface", 0xFF0D1524)
             .color("surface_raised", 0xFF17243A)
             .color("surface_hover", 0xFF1F3150)
             .color("border", 0xFF30435E)

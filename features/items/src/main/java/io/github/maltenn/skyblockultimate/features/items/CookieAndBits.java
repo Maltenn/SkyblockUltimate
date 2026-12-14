@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -12,10 +13,9 @@ import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
-import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -65,7 +65,7 @@ public final class CookieAndBits implements Feature {
         context.own(context.service(Tooltips.class).add(context.featureId(), item -> coinsPerBit(item, prices)));
         context.own(context.service(Hud.class).add(HudWidget.builder("items.cookie_bits")
                 .name("hud.items.cookie_bits")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 40))
+                .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
                 .content(CookieAndBits::content)
                 .preview(SkyblockValues.BITS, 12_500L)
                 .preview(COOKIE_SECONDS, 3L * 86_400 + 4 * 3_600)
@@ -75,12 +75,13 @@ public final class CookieAndBits implements Feature {
     static Element content(ValueReader values) {
         Optional<Long> bits = values.get(SkyblockValues.BITS);
         Optional<Long> cookie = values.get(COOKIE_SECONDS);
-        String cookieText = cookie.map(s -> s <= 0 ? "not active" : duration(s)).orElse("-");
-        return Element.column(1,
-                Element.text(Span.of("Bits ", ThemeTokens.TEXT_MUTED),
-                        Span.of(bits.map(Format::shortNumber).orElse("-"), ThemeTokens.TEXT)),
-                Element.text(Span.of("Cookie ", ThemeTokens.TEXT_MUTED), Span.of(cookieText,
-                        cookie.filter(s -> s > 0).isPresent() ? ThemeTokens.TEXT : ThemeTokens.DANGER)));
+        if (bits.isEmpty() && cookie.isEmpty()) {
+            return Element.EMPTY;
+        }
+        Element buff = cookie.map(s -> s <= 0 ? Ui.chip("Inactive", Tone.WARNING)
+                : Ui.chip(duration(s), Tone.ACCENT)).orElse(Element.EMPTY);
+        return Ui.card(Ui.header("minecraft:cookie", "Cookie", buff),
+                List.of(Ui.row("Bits", bits.map(Format::shortNumber).orElse("-"))));
     }
 
     /**

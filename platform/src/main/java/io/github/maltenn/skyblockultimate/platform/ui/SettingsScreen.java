@@ -74,7 +74,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, width, height, 0x90000000);
+        graphics.fill(0, 0, width, height, host.runtime().theme().color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.SCRIM));
     }
 
     @Override

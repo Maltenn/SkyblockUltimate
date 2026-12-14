@@ -11,11 +11,11 @@ Verdicts: **ahead** (we already do something none of them do, or do it clearly b
 
 | Topic | Verdict | Why | To get ahead |
 | --- | --- | --- | --- |
-| Settings screen | level | `/sbu settings`: every switch and setting in one searchable list, changes apply at once (2026-12-14). Theirs have descriptions per option and more polish | Descriptions, a live preview of each widget beside its settings, per-island overrides |
+| Settings screen | level | `/sbu settings`: every switch and setting in one searchable list, changes apply at once, colour swatches (2026-12-14). Theirs have descriptions per option | Descriptions, a live preview of each widget beside its settings, per-island overrides |
 | Checked in the real game | **behind** | Theirs run on the live server daily; our milestones 2 to 6 are tested on replays and wiki text only | Recordings (#48, #60, #103, #113), then replay tests from them |
 | Customization | **ahead** | Any value can become a widget, rules turn any trigger into an alert, layouts per island with share strings; theirs are fixed widgets with options | Keep every new feature publishing values and triggers |
 | Text that survives updates | **ahead** | Every pattern has a key, examples and a confidence label, fixable from the signed data repository without a release (SkyHanni has repo patterns; Skyblocker does not) | Keep |
-| Look | **level** | Blue `modern` theme, rounded panels; Skyblocker's fancy tab HUD and status bars are more polished today | Animations, status bars, a designed settings screen |
+| Look | **ahead** | Design system (docs/design-system.md, 2026-12-14): one card anatomy for every widget with header, chips, right-aligned values and meters; tones that mean something; widgets fade, rise and glide; HUD editor with a control bar, contextual actions and a shortcuts card instead of help text. Skyblocker's tab HUD is still richer | A tab-list HUD built from typed values; status bars; check on Hypixel |
 
 ## By milestone
 

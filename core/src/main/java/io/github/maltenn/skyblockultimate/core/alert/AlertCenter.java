@@ -8,7 +8,11 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
-import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
+import io.github.maltenn.skyblockultimate.api.ui.Insets;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -46,10 +50,19 @@ public final class AlertCenter implements Alerts {
                 .name("hud.sbu.alert")
                 .placement(Placement.screen(Anchor.CENTER, 0, -40))
                 .content(values -> values.get(TITLE)
-                        .<Element>map(text -> Element.text(text).withColor(ColorRef.rgb(0xFFFF5555)).withScale(3f))
+                        .<Element>map(AlertCenter::banner)
                         .orElse(Element.EMPTY))
                 .preview(TITLE, "RARE DROP!")
                 .build());
+    }
+
+    /**
+     * The alert banner: big flat text in the warning tone on a rounded card. Twice the font size,
+     * a whole number so the pixel font stays crisp.
+     */
+    static Element banner(String text) {
+        return new Element.Box(Ui.flat(Span.of(text, ThemeTokens.WARNING)).withScale(2f),
+                BoxStyle.HUD_PANEL.withRadius(BoxStyle.RADIUS_THEME_LARGE).withPadding(Insets.symmetric(10, 6)));
     }
 
     /** Where chat lines and sounds go; set by the platform once the game is up. */

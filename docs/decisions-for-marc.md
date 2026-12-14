@@ -254,3 +254,51 @@ Why: A lost key means users reinstall by hand.
 Why: Nothing to protect yet.
 
 **Decision:** ______
+
+## Look and feel
+
+Defaults chosen by the design thread on 2026-12-14 ([design-system.md](design-system.md)); all are
+one-line changes in `core/ui/Themes.java` if you want something else.
+
+### 5.1 Accent blue
+
+*Can wait* · #127
+
+**Keep the brighter blue `#69ADFF` (was `#7AA2F7`)?** Brighter reads better on dark navy cards and over sky.
+
+- [ ] **Keep #69ADFF** (recommended): Clear titles and meters, still calm.
+- [ ] **Back to #7AA2F7**: Softer, a bit purple, lower contrast.
+- [ ] Other: ______
+
+Why: Contrast on small 8 px text.
+
+**Decision:** ______
+
+### 5.2 How see-through HUD cards are
+
+*Can wait* · #127
+
+**Cards at 85 % opacity?** The old panels were 56 %, which washes out against a bright sky.
+
+- [ ] **85 %** (recommended): Same readability everywhere; the world still shows a little.
+- [ ] **70 %**: More world, weaker text on bright backgrounds.
+- [ ] **Player setting, 85 % default**: Most flexible; one more setting.
+- [ ] Other: ______
+
+Why: Numbers you glance at must read the same in a cave and in daylight.
+
+**Decision:** ______
+
+### 5.3 Motion on by default
+
+*Can wait* · #127
+
+**Widgets fade in, fade out and glide by default, with a "Reduce motion" switch?**
+
+- [ ] **On, with a switch** (recommended): Smooth, which was your brief; off for anyone who dislikes it.
+- [ ] **Off by default**: Static like the other mods.
+- [ ] Other: ______
+
+Why: Motion is the most visible thing the other mods lack.
+
+**Decision:** ______

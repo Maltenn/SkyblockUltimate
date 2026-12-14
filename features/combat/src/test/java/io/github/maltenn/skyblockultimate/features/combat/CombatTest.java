@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -51,6 +52,17 @@ class CombatTest {
 
     private static Facts.Chat chat(String text) {
         return new Facts.Chat(GameText.of(text), false);
+    }
+
+    @Test
+    void slayerLeavesTheSidebarSlotFreeForIslandCards() {
+        assertEquals(Element.EMPTY, SlayerTracker.content(values));
+        for (String island : List.of("hub", "garden", "dungeon")) {
+            harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
+            harness.accept(sidebar("Slayer Quest", " Revenant Horror IV", " (1,234/2,400) Combat XP"));
+            assertEquals(Optional.of("Revenant Horror IV"), values.get(SlayerTracker.BOSS));
+            assertEquals(island.equals("hub"), SlayerTracker.content(values) instanceof Element.Box, island);
+        }
     }
 
     @Test

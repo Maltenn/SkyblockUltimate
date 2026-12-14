@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.ui.widget.Label;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Panel;
 import io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Swatch;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextEditState;
 import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
 import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
@@ -125,9 +126,23 @@ public final class SettingsPage {
             }
             case TEXT -> {
                 Setting<String> s = (Setting<String>) setting;
+                if (Swatch.parse(settings.get(s)).isPresent()) {
+                    yield colorField(label, settings.get(s), v -> settings.set(s, v));
+                }
                 yield field(label, settings.get(s), v -> settings.set(s, v));
             }
         };
+    }
+
+    /** A colour stored as hex text: a live swatch before the field. */
+    private static Component colorField(String label, String value, java.util.function.Consumer<String> onChange) {
+        TextEditState state = new TextEditState(9, c -> c == '#' || Character.digit(c, 16) >= 0);
+        state.setText(value);
+        Swatch swatch = new Swatch(Swatch.parse(value).orElse(0));
+        return Panel.row().gap(6).add(new Label(label)).add(swatch).add(new TextField("", state, text -> {
+            Swatch.parse(text).ifPresent(swatch::setColor);
+            onChange.accept(text);
+        }));
     }
 
     private static Component field(String label, String value, java.util.function.Consumer<String> onChange) {

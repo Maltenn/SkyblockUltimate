@@ -130,7 +130,7 @@ public final class TextField extends Component {
         Rect b = bounds();
         var theme = ctx.theme();
         var m = ctx.measurer();
-        out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), theme.color(ThemeTokens.SURFACE));
+        out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), theme.color(ThemeTokens.SURFACE_RAISED));
         out.strokeRect(b.x(), b.y(), b.width(), b.height(), 1, ctx.radius(),
                 theme.color(isFocused() ? ThemeTokens.FOCUS_RING : ThemeTokens.BORDER));
         String text = state.text();
@@ -144,7 +144,7 @@ public final class TextField extends Component {
         float tx = b.x() + PAD - scroll;
         float ty = b.y() + PAD;
         out.pushClip(b.x() + PAD, b.y(), inner, b.height());
-        if (text.isEmpty() && !isFocused()) {
+        if (text.isEmpty()) {
             out.text(placeholder, b.x() + PAD, ty, 1, theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
         }
         if (state.hasSelection()) {

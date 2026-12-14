@@ -11,14 +11,16 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
-import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.List;
 
 /**
  * Coins per hour (roadmap A3): every rise and fall of the purse, from the verified sidebar line,
@@ -71,7 +73,7 @@ public final class CoinTracker implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.coin_tracker")
                 .name("hud.everyday.coin_tracker")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 4))
+                .placement(Placement.below(Id.of("everyday.skill_tracker"), 4))
                 .content(CoinTracker::content)
                 .preview(SESSION, 3_400_000L)
                 .preview(PER_HOUR, 1_200_000L)
@@ -79,11 +81,15 @@ public final class CoinTracker implements Feature {
     }
 
     static Element content(ValueReader reader) {
+        if (reader.get(SESSION).isEmpty() && reader.get(PER_HOUR).isEmpty()) {
+            return Element.EMPTY;
+        }
         long gained = reader.get(SESSION).orElse(0L);
         long rate = reader.get(PER_HOUR).orElse(0L);
-        return Element.text(Span.of("Coins ", ThemeTokens.TEXT_MUTED),
-                Span.of(signed(gained), gained < 0 ? ThemeTokens.DANGER : ThemeTokens.SUCCESS),
-                Span.of("  " + Format.shortNumber(rate) + "/h", ThemeTokens.TEXT));
+        Element net = Ui.chip(signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS);
+        return Ui.card(Ui.header("minecraft:gold_nugget", "Coins", net),
+                List.of(Ui.row("Rate", Span.of(Format.shortNumber(rate), ThemeTokens.TEXT),
+                        Span.of("/h", ThemeTokens.TEXT_MUTED))));
     }
 
     static String signed(long value) {

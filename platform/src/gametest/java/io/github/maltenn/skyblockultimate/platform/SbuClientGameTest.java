@@ -83,7 +83,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             report.add("rects: " + rects);
 
             Subscription widget = context.computeOnClient(client -> mod.hud().runtime().add(
-                    HudWidget.builder("gametest.sample")
+                    HudWidget.builder("gametest.sample").name("Items")
                             .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                                     Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, 0, -4, 1f))
                             .content(values -> Ui.card(Ui.header("ASPECT_OF_THE_END", "Items",
@@ -138,6 +138,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             context.takeScreenshot("sbu-gametest-editor");
+            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                    mod.hud().kernel(), mod.hud(), ""));
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-gametest-settings");
             context.setScreen(() -> null);
             context.waitTicks(5);
             context.computeOnClient(client -> {

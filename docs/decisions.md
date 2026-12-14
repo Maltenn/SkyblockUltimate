@@ -252,3 +252,13 @@ Details: docs/ui-toolkit.md, Themes.
 Marc: "our goal is to entirely own this market so we have to make everything not equal but better
 than existing mods." Rule 11 in CLAUDE.md (and AGENTS.md): a feature is done when it beats the best
 of SkyHanni, Skyblocker and SBO. The running audit of where we stand is docs/better-than.md.
+
+## 2026-12-14: design system
+
+Decided by the design thread while Marc was away (his brief: beat the other mods on looks; clean,
+smooth, minimal wording, responsive, blue). Every widget is built from `api.ui.Ui` components
+(card, header, rows, meter, chip) and colours carry meaning only through `Tone`; the modern theme
+is a deep navy with one blue (#69ADFF), 85 % opaque cards with flat text, a hairline and a soft
+shadow; widgets fade in, fade out and glide. The HUD editor's help text is replaced by a control
+bar, a contextual line and a shortcuts card. Spec and numbers: docs/design-system.md. Marc's
+look-and-feel calls with the chosen defaults: docs/decisions-for-marc.md, section 5.

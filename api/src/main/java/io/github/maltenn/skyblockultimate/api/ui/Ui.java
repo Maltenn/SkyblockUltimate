@@ -115,6 +115,16 @@ public final class Ui {
                 flat(value)), 0, Align.CENTER);
     }
 
+    /** A row led by a small item icon: an item and what it is worth, how many, and so on. */
+    public static Element itemRow(String itemId, String label, String value) {
+        return new Element.Flow(true, List.of(
+                new Element.ItemIcon(itemId, 9),
+                new Element.Spacer(3, 0),
+                flat(Span.of(label, ThemeTokens.TEXT_SECONDARY)),
+                new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
+                flat(Span.of(value, ThemeTokens.TEXT))), 0, Align.CENTER);
+    }
+
     /** One line of plain text inside a card, for a sentence that is not a label and value. */
     public static Element line(String text) {
         return flat(Span.of(text, ThemeTokens.TEXT));

@@ -80,7 +80,7 @@ final class GuideHost {
     /** Adds the panel to the HUD; it is empty (and takes no space) while hidden. */
     void register(Hud hud) {
         hud.add(HudWidget.builder("sbu.recording_guide")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 40))
+                .placement(Placement.screen(Anchor.CENTER_LEFT, 4, 0))
                 .content(values -> values.get(REVISION).map(r -> panel()).orElse(Element.EMPTY))
                 .preview(REVISION, 0)
                 .build());

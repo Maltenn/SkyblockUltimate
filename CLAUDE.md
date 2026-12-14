@@ -199,7 +199,10 @@ session in chat, warnings stay as a HUD panel until `/sbu notices dismiss`.
 **License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
 [reasoning](docs/research/license.md)).
 
-**UI toolkit and HUD editor** ([docs/ui-toolkit.md](docs/ui-toolkit.md)): features add HUD widgets
+**Design system** ([docs/design-system.md](docs/design-system.md)): build every widget from
+`api.ui.Ui` (card, header, rows, meter, chip) with a `Tone`, never raw colours or `BoxStyle`; it
+lists the tokens, motion and the editor look. **UI toolkit and HUD editor**
+([docs/ui-toolkit.md](docs/ui-toolkit.md)): features add HUD widgets
 through the `Hud` service with a content function over values (rebuilt only when a read value
 changes) and preview values for the editor. Built and tested in `core`: layout, cached draw lists,
 themes as JSON, animation, interactive components with focus, the HUD runtime, layouts with
