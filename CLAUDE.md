@@ -94,7 +94,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
-  [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
+  [docs/backend.md](docs/backend.md), decided. **Phase 1 is built in `tools/backend`** (Cloudflare
+  Worker: Mojang sign-in, accounts and profiles, cosmetics sync, party finder with voice pool,
+  privacy; `npm test` there). Not deployed: Marc's go-live steps are in its README.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
   summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
@@ -126,6 +128,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
+| `tools/backend/` | Online backend: Cloudflare Worker + D1 + Durable Objects, JavaScript, tested with `npm test` ([README](tools/backend/README.md)) | No |
 | `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat` and `features/fishing` (milestone 3: slayer tracker, sea creature alerts; command keys `/sbu key` in platform; [docs/combat-fishing.md](docs/combat-fishing.md)) | No |
 
 Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no

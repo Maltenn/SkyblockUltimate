@@ -1,0 +1,22 @@
+{
+  "name": "skyblockultimate-backend",
+  "private": true,
+  "description": "Online backend for Skyblock Ultimate: Mojang sign-in, accounts and profiles, cosmetics sync and the party finder. Cloudflare Workers, D1 and Durable Objects.",
+  "type": "module",
+  "license": "LGPL-3.0-or-later",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "db:migrate:local": "wrangler d1 migrations apply skyblockultimate --local",
+    "db:migrate": "wrangler d1 migrations apply skyblockultimate --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.173.1"
+  }
+}
