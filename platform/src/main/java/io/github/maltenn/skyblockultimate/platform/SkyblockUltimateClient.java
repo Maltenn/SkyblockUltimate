@@ -1,6 +1,10 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import net.minecraft.world.item.ItemStack;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
@@ -103,6 +107,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private PriceService prices;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
+    private ValuePublisher<SkyblockItem> heldItem;
+    private SkyblockItem lastHeld;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -259,6 +265,32 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         return modules;
     }
 
+    /** {@code skyblock.held_item}: set only when the item (or its counter) changes. */
+    private void publishHeldItem(Minecraft client) {
+        if (itemHooks == null) {
+            return;
+        }
+        try {
+            if (heldItem == null) {
+                heldItem = session.values().publish(SkyblockValues.HELD_ITEM);
+            }
+            ItemStack stack = client.player == null ? ItemStack.EMPTY : client.player.getMainHandItem();
+            SkyblockItem item = stack.isEmpty() ? null : itemHooks.bridge().read(stack).orElse(null);
+            if (item != lastHeld && (item == null || !item.equals(lastHeld))) {
+                lastHeld = item;
+                if (item == null) {
+                    heldItem.clear();
+                } else {
+                    heldItem.set(item);
+                }
+            }
+        } catch (RuntimeException | LinkageError e) {
+            if (captureFailures++ < 3) {
+                LOG.error("Skyblock Ultimate could not read the held item", e);
+            }
+        }
+    }
+
     private void onEndTick(Minecraft client) {
         tick++;
         try {
@@ -284,6 +316,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         if (menuExtras != null) {
             menuExtras.tick(client);
         }
+        publishHeldItem(client);
         guide.tick(recorder.isRecording());
         notices.tick();
         commandKeys.tick(client);

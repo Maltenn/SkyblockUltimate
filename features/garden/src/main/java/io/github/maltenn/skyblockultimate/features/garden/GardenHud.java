@@ -28,6 +28,10 @@ public final class GardenHud implements Feature {
                 .name("hud.garden.panel")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 84))
                 .content(GardenHud::content)
+                .preview(FarmingRate.CROP, "Wheat")
+                .preview(FarmingRate.PER_HOUR, 77_000L)
+                .preview(FarmingRate.PER_SECOND_TENTHS, 214L)
+                .preview(FarmingRate.COINS_PER_HOUR, 462_000L)
                 .preview(Pests.ALIVE, 4L)
                 .preview(Pests.PLOTS, "3, 5, 13")
                 .preview(Pests.COOLDOWN, "1m 30s")
@@ -44,6 +48,10 @@ public final class GardenHud implements Feature {
     static Element content(ValueReader values) {
         List<Element> lines = new ArrayList<>();
         lines.add(Element.text(Span.of("Garden", ThemeTokens.ACCENT)));
+        values.get(FarmingRate.CROP).ifPresent(crop -> lines.add(line(crop + " ",
+                compact(values.get(FarmingRate.PER_HOUR).orElse(0L)) + "/h",
+                Optional.of("  " + values.get(FarmingRate.PER_SECOND_TENTHS).map(t -> t / 10 + "." + t % 10).orElse("0")
+                        + "/s" + values.get(FarmingRate.COINS_PER_HOUR).map(c -> "  " + compact(c) + " coins/h").orElse("")))));
         values.get(Pests.ALIVE).ifPresent(n -> lines.add(line("Pests ", n + "",
                 values.get(Pests.PLOTS).filter(p -> n > 0).map(p -> "  plots " + p)
                         .or(() -> values.get(Pests.COOLDOWN).map(c -> "  next " + c)))));

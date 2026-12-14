@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.api.skyblock;
 
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 
@@ -68,6 +69,14 @@ public final class SkyblockValues {
 
     /** Type of the open SkyBlock menu, for example {@code bazaar}; absent while no known menu is open. */
     public static final ValueKey<String> MENU = ValueKey.of("skyblock.menu", String.class);
+
+    // From the player.
+
+    /**
+     * The SkyBlock item in the main hand, read again whenever it changes (a farming tool's counter
+     * included); absent for an empty hand or a plain Minecraft item.
+     */
+    public static final ValueKey<SkyblockItem> HELD_ITEM = ValueKey.of("skyblock.held_item", SkyblockItem.class);
 
     private SkyblockValues() {
     }

@@ -79,5 +79,6 @@
   "skyblockultimate.setting.everyday.chat_filter.cooldowns": "Cooldowns",
   "skyblockultimate.setting.everyday.chat_filter.lobby_joins": "Lobby joins",
   "skyblockultimate.setting.everyday.chat_filter.logins": "Friend and guild logins",
-  "skyblockultimate.setting.everyday.chat_filter.kill_combo": "Kill combo"
+  "skyblockultimate.setting.everyday.chat_filter.kill_combo": "Kill combo",
+  "skyblockultimate.feature.garden.farming": "Farming rate"
 }
