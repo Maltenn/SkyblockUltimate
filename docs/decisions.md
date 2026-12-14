@@ -90,6 +90,10 @@ Newest first. One entry per decision: date, what was decided, why.
   - **Settings GUI**: our own settings schema, rendered through a replaceable GUI layer. MoulConfig
     is ruled out (needs the Kotlin runtime). Supersedes the "YACL or MoulConfig" note in
     comparison.md §5.
+- **2026-12-14**: Project tracking lives in **GitHub Issues** (labels `idea`, `todo`, `doing`; closed =
+  done) and is mirrored into Discord: a GitHub webhook feed, a live board message edited by a GitHub
+  Action, and slash commands served by a Cloudflare Worker. No always-on PC needed. See
+  [discord.md](discord.md).
 - **2026-12-13**: The mod is written in **Java** (Marc). Java matches Skyblocker, needs no Kotlin
   runtime, and annotation processing covers compile-time registration. Planned platform: Fabric,
   MC 26.3, Java 25.
