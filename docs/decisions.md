@@ -8,6 +8,10 @@ Newest first. One entry per decision: date, what was decided, why.
   offset + scale, clamped when drawn only; layouts are a base plus sparse per-context overrides in
   their own file. The editor model (snap, auto-anchor, attach, multi-select, undo/redo, resolution
   preview) is pure Java in `core`; only the painter and input plumbing are in `platform`.
+- **2026-12-14**: Project tracking lives in **GitHub Issues** (labels `idea`, `todo`, `doing`; closed =
+  done) and is mirrored into Discord: a GitHub webhook feed, a live board message edited by a GitHub
+  Action, and slash commands served by a Cloudflare Worker. No always-on PC needed. See
+  [discord.md](discord.md).
 - **2026-12-14**: **Hooks are optional, with polling as the fallback.** No mixin may be
   "required"; each hook reports to a `HookWatch` and its consumer polls while the hook is missing
   or unproven. Why: other mods and Minecraft updates break injection points, and that must

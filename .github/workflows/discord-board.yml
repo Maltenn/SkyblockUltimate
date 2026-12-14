@@ -1,0 +1,39 @@
+# Keeps the pinned "board" message in Discord up to date.
+# Setup: docs/discord.md. Needs the DISCORD_BOARD_WEBHOOK secret and the DISCORD_BOARD_MESSAGE_ID variable.
+name: Discord board
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled, unlabeled, assigned, unassigned, deleted]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *' # once a day, so "done this week" rolls over
+
+permissions:
+  issues: read
+  contents: read
+
+concurrency:
+  group: discord-board
+  cancel-in-progress: true
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/discord
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Update the board message
+        run: node tools/discord/scripts/update-board.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+          DISCORD_BOARD_WEBHOOK: ${{ secrets.DISCORD_BOARD_WEBHOOK }}
+          DISCORD_BOARD_MESSAGE_ID: ${{ vars.DISCORD_BOARD_MESSAGE_ID }}
