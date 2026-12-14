@@ -217,7 +217,7 @@ Grouped by architecture section. Each points to the report with the details and 
 - **Entity glow through vanilla's outline pass vs our own shapes**: our own shapes by default, because
   culling mods skip vanilla entity renderers; vanilla glow as an option.
 
-## 5. Proposed team rule (needs Marc's OK)
+## 5. Team rule (approved by Marc, 2026-12-14)
 
 **Never open the Essential mod's own source repository.** It is published under the "Essential Mod
 Source Available License", which forbids using it even as a reference for other projects. This does
