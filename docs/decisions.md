@@ -2,6 +2,42 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: Foundation architecture adopted as written in [architecture.md](architecture.md)
+  (proposed by review of the first design sketch; Marc to confirm the open questions in its §16).
+  The individual decisions:
+  - **Four layers, one-way dependencies**: `features` use only `api`; `core` (kernel), `domain`
+    (Skyblock state) and `platform` sit below. Enforced by separate Gradle projects. Why: boundaries
+    that are only conventions eroded in all three reference mods.
+  - **Only `platform` touches Minecraft, Fabric and mixins.** Features compile without Minecraft on
+    the classpath. Why: Hypixel SkyBlock is reported to accept only the two newest Minecraft
+    versions, so ports are routine; this confines each port to one project and lets features be
+    unit-tested without the game.
+  - **Feature lifecycle with owned resources** (`FeatureContext`): the framework registers and
+    releases everything a feature uses. Inactive features cost nothing. Why: none of the reference
+    mods can truly disable a feature.
+  - **Modules may depend on other modules' exported APIs** (declared, acyclic), never on internals.
+    Replaces "modules never talk to each other", which was unworkable.
+  - **API maturity levels**: all `@Experimental` until four probe features and three real feature
+    areas have used it; then `@Stable` with its own semantic version. Why: freezing an unproven
+    API is how foundations get reworked.
+  - **Add-on shaped now, public add-on jars later** (after `@Stable`). The mod never downloads or
+    executes code. Data-only **packs** are the first community extension.
+  - **Customization spine: Values, Triggers, Actions.** Custom HUD, rules, packs and any future
+    scripting are front-ends over these registries. A script engine is not built now.
+  - **Data tiers**: data and fixed-schema declarative content in a schema-versioned data repo;
+    logic stays in Java. Remote data may correct and disable, never enable, change user settings or
+    deliver code.
+  - **Threading**: all feature and domain code on the client thread; network thread only captures
+    immutable facts; background work through the feature context.
+  - **Hypixel rules in the design**: the API has no input, movement, packet or menu-interaction
+    capability; one rate-limited outbound gateway for single user-initiated commands; rules rating
+    per feature; remote kill switch.
+  - **Features describe what to draw; `platform` draws.** One HUD system and one editor.
+  - **Testing basis**: recorded game facts replayed without Minecraft; every pattern needs an
+    example; architecture tests in CI.
+  - **Settings GUI**: our own settings schema, rendered through a replaceable GUI layer. MoulConfig
+    is ruled out (needs the Kotlin runtime). Supersedes the "YACL or MoulConfig" note in
+    comparison.md §5.
 - **2026-12-13**: The mod is written in **Java** (Marc). Java matches Skyblocker, needs no Kotlin
   runtime, and annotation processing covers compile-time registration. Planned platform: Fabric,
   MC 26.3, Java 25.

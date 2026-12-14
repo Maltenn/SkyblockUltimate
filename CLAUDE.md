@@ -20,6 +20,9 @@ context for every assistant and every person working here; keep it current.
 
 Research phase (December 2026). No mod code yet.
 
+- **Foundation design: [docs/architecture.md](docs/architecture.md)** (2026-12-14). Read it before
+  writing any code. It sets the layers, the feature lifecycle, threading, data, customization,
+  add-on and Hypixel-rule constraints. The foundation is built and proven before any features.
 - **Language: Java** (decided 2026-12-13). Planned platform: Fabric, Minecraft 26.3, Java 25.
   See [docs/decisions.md](docs/decisions.md).
 

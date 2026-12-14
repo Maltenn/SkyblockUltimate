@@ -1,0 +1,513 @@
+# Architecture: the foundation of Skyblock Ultimate
+
+Written 2026-12-14. Status: **proposed foundation design, no code yet.** This is the reviewed and
+hardened version of the first design sketch ("tiny core, everything a module"). It is the rulebook
+every later task follows. Change it only together with an entry in [decisions.md](decisions.md).
+
+Background reading: [comparison.md](comparison.md) and the three studies in [mods/](mods/).
+
+Goal (Marc): a mod far larger than SkyHanni, Skyblocker and SBO together, with near-endless
+customization, where the foundation is built first and never needs reworking.
+
+---
+
+## 1. Review of the first sketch: what holds and what had to change
+
+The sketch had seven ideas. All seven point the right way. Each had a weak spot that would have
+forced a rework later, and five topics were missing entirely.
+
+| Sketch idea | Verdict | Weak spot | Fix in this document |
+| --- | --- | --- | --- |
+| Tiny core, everything a module | Keep | "Loading, events, settings, data and rendering" is not tiny, and "module" was used for two different things | Four layers with a one-way dependency rule (§2). **Feature** = what the user toggles, **module** = a build unit holding many features (§3) |
+| Modules never talk to each other | Change | Not realistic: a profit tracker needs prices, a slayer HUD needs mob detection. A flat ban ends in copy-paste or back doors | Modules may depend on another module's **exported API** (services, events, values), declared and acyclic, checked by the build. Never on its internals (§3.3) |
+| Stable, versioned internal API | Change the timing | An API frozen before any feature has used it will be wrong, and then stability becomes the thing that blocks us | Maturity levels. Everything starts `@Experimental`, is proven by probe features, then promoted to `@Stable` with semantic versioning (§4) |
+| Data-driven, even simple features in JSON | Keep, with a hard boundary | Pushing logic into JSON grows a bad programming language inside the data files. Remote data is also an attack and breakage surface | Three tiers: data, declarative content with fixed schemas, and logic in Java. Strict limits on what remote data may do (§7) |
+| Shared game-state layer | Keep, split in two | One layer that parses everything becomes the next 1,000-line god class and runs parsers nobody needs | Raw **capture** (platform) and typed **domain state** (split per domain, demand-driven, recordable and replayable) (§5) |
+| Customization as a first-class system; scripting later | Strengthen | Settings, HUD editor, rule builder and scripting were listed as four separate systems. Built separately they never fit together | One **customization spine**: Values, Triggers, Actions. HUD widgets, rules, packs and any later scripting are front-ends over the same three registries (§8) |
+| Add-on jars from day one | Change the timing | A public add-on promise on day one freezes an unproven API and makes us answerable for strangers' code, including macros and malware | Be add-on **shaped** from day one (our own features use only the public API). Open it to outside jars only after the API is `@Stable` (§9) |
+| Guardrails | Keep, make them mechanical | "Budgets" and "strict layout" are wishes unless a tool enforces them | Build-enforced boundaries, built-in profiler, circuit breaker, CI checks (§12, §13) |
+
+Missing from the sketch and added here:
+
+1. **Minecraft version churn.** Hypixel SkyBlock is reported to accept only the two most recent
+   major Minecraft versions (announced January 2026, enforced since February 2026; verify before
+   relying on it). With several Minecraft drops a year, a forced port is routine, not rare. This is
+   the single biggest long-term cost and it shapes the layering (§2, §11).
+2. **Threading model** (§6).
+3. **Hypixel rules as an architectural constraint**, not a per-feature afterthought (§10).
+4. **Feature lifecycle and resource ownership**, the thing all three reference mods lack (§3.2).
+5. **A way to prove the foundation before calling it finished** (§14).
+
+One point of honest push-back on "foundation before features": a foundation that no feature has
+ever used cannot be known to be right. The answer is not to start features early. It is to make
+four small **probe features** part of the foundation's acceptance test (§14). They exist to break
+the API while breaking it is still free.
+
+---
+
+## 2. Layers and the dependency rule
+
+```
+features/*     garden, dungeons, slayer, mining, ...      (hundreds of features)
+    |  uses only
+    v
+api            public interfaces, events, value types     (pure Java, no Minecraft)
+    ^  implemented by
+    |
+domain/*       Skyblock state: location, profile, items, mobs, prices, menus
+core           kernel: registry, lifecycle, event bus, config, storage, scheduler, data repo
+platform       the ONLY code that touches Minecraft, Fabric, mixins, packets, rendering backend
+```
+
+Rules, all enforced by the build (separate Gradle projects with separate compile classpaths, plus
+architecture tests):
+
+1. **Dependencies point one way.** Features depend on `api`. Nothing depends on a feature.
+   `domain` and `core` depend on `api`. `platform` implements the `api` ports that need Minecraft.
+2. **Only `platform` may import `net.minecraft.*`, Fabric API or Mixin.** Feature, domain and core
+   projects do not even have Minecraft on their compile classpath, so the rule cannot be broken by
+   accident. A feature that needs something new from the game gets a new, small `api` interface
+   with its implementation in `platform`.
+3. **`api` owns its own types** for the things features touch all day: text with styles, item view,
+   mob/entity view, positions and boxes, menu and slot view, draw commands, key input.
+4. **No global singletons, no static state.** Every service is an interface handed to the feature
+   through its context (constructor injection, wired by generated code, no DI framework).
+
+Why pay for rule 2: it makes a Minecraft port a job inside one project instead of a hunt through
+thousands of files, it allows two Minecraft versions side by side as two `platform` builds, and it
+lets every feature and parser run in plain unit tests without starting the game. Cost: the first
+months are slower, and the `api` types must be designed with care. This is the decision that most
+protects the "never rework" goal, so it is worth the cost at our planned scale.
+
+Planned repository layout (Gradle multi-project, one shipped jar):
+
+```
+api/            public API                         no Minecraft
+core/           kernel implementation               no Minecraft
+domain/         Skyblock state, split per domain    no Minecraft
+platform/       Minecraft + Fabric + mixins         one per supported MC version if ever needed
+features/<area>/  one project per area (garden, dungeons, ...)
+processor/      annotation processor (compile-time registration and checks)
+testkit/        replay harness, fakes, fixtures support
+app/            assembles the final mod jar
+docs/
+```
+
+Game data lives in a separate data repository (§7).
+
+---
+
+## 3. Features, modules and lifecycle
+
+### 3.1 Vocabulary
+
+- **Feature**: the smallest thing a user can turn on or off (for example "Visitor timer"). Has an
+  id, settings, a scope and a lifecycle.
+- **Module**: a build and packaging unit that contains related features and may export API
+  (for example `features/garden`). Our own modules and add-on jars are the same thing to the kernel.
+- **Service**: an interface in `api` that provides a capability (prices, HUD, waypoints).
+- **Kernel**: `core`. Knows nothing about Skyblock gameplay.
+
+### 3.2 Feature lifecycle (owned by the framework)
+
+States: `REGISTERED -> ENABLED -> ACTIVE -> ENABLED -> DISABLED`, plus `FAILED`.
+
+- **Enabled** means the user (and the kill switch) allow it. **Active** means its scope currently
+  applies (for example "on SkyBlock, in the Garden"). Scope is declared, not coded:
+  `scope = island(GARDEN)`, optionally combined with conditions from the value registry (§8).
+- When a feature becomes active it receives a **`FeatureContext`**. Every resource it acquires goes
+  through that context: event subscriptions, HUD widgets, commands, keybinds, scheduled tasks,
+  background jobs, waypoints, overlays. When the feature deactivates, the context closes and the
+  framework releases all of them. A feature cannot leak a listener, and an inactive feature costs
+  nothing. There is no `if (!config.enabled) return` anywhere.
+- Per-feature state lives in the feature instance and is dropped on deactivation unless it is
+  declared as persistent storage (§8.3).
+- An exception inside a feature is caught at the boundary, reported once with a copyable report,
+  and counted. After repeated failures the feature moves to `FAILED` and is switched off for the
+  session with a notice (circuit breaker). One broken feature never takes the game or other
+  features down.
+- Registration is **compile-time**: an annotation processor finds `@Feature` classes, validates
+  handler signatures, scopes and setting ids, and generates the module index and direct-dispatch
+  code. No classpath scanning and no reflection at runtime. A mistake fails the build.
+
+### 3.3 Dependencies between modules
+
+- A module declares which other modules' APIs it uses. The graph must be acyclic. The build
+  checks it.
+- A module exports only its `...api` package. Everything else is internal.
+- Knowledge that two areas both need (mob detection, item prices, menu identification) does not
+  live in a feature module. It moves down into `domain` and is exposed as a service.
+- A dependency may be optional: the dependent feature is simply unavailable when the provider is
+  missing or disabled, and says so in the settings screen.
+
+---
+
+## 4. API stability and versioning
+
+1. Every public type carries one of `@Stable`, `@Experimental` or `@Internal`.
+2. **Phase 0 (now until the foundation passes §14):** everything is `@Experimental`. All code is in
+   one repository, so we refactor freely across all features in one commit.
+3. **Phase 1:** after the probe features and the first three real feature areas, the parts that did
+   not need changing are promoted to `@Stable`. From then on the API has its own semantic version,
+   independent of the mod version and of the Minecraft version.
+4. Compatibility rules that keep `@Stable` cheap to hold:
+   - Interfaces that only we implement are marked non-extendable, so adding a method never breaks
+     a consumer.
+   - Events and state snapshots are immutable records created only by their owner. Consumers only
+     read them, so adding a field is compatible.
+   - Ids (features, settings, values, patterns, widgets) are explicit strings, never derived from
+     Java class or field names. Renaming code never breaks saved configs, packs or data files.
+   - Removal goes through `@Deprecated` for one major version, with a migration note.
+5. Once anything is `@Stable`, CI runs a binary-compatibility check against the last release.
+6. A Minecraft port must not change the API version. If it does, the abstraction leaked and the
+   leak is fixed in `api`, not worked around in features.
+
+---
+
+## 5. Game-state layer
+
+Two levels, so that no feature ever parses raw game text.
+
+### 5.1 Capture (in `platform`)
+
+Turns what the game receives into small immutable **facts** on the client thread: chat line,
+action bar, title, scoreboard lines, tab list, menu opened and slot contents, item data, entity
+spawn and metadata, particles, sounds, block changes, Hypixel Mod API packets, world change.
+
+- Driven by packets and change notifications, never by polling every tick.
+- Text facts carry both the plain string and the styled structure. Matching uses plain text by
+  default (matching colour codes is what breaks the reference mods).
+- **Demand-driven**: expensive streams (entity metadata, particles, sounds, block changes) are
+  only captured while some active feature or domain parser subscribes to them.
+- Location comes from the **official Hypixel Mod API** (the official Fabric implementation, not our
+  own: Hypixel keeps one registration per client and detects conflicting implementations).
+  Scoreboard and tab are fallbacks and detail sources, not a second truth.
+- Every fact can be **recorded** to a file by a debug command and **replayed** by the test kit.
+  This is the basis of all parser testing (§13).
+
+### 5.2 Domain state (in `domain`, split per domain)
+
+Turns facts into typed state and events: location and area, profile, purse and currencies, skills,
+items (Skyblock id, rarity, attributes, parsed once per stack and cached), menus (title and layout
+to a known menu type), mobs (several entities grouped into one logical mob), tab widgets,
+scoreboard sections, party, mayor and calendar, prices, and per-area state such as dungeon run,
+slayer quest, garden plot, commissions.
+
+- Each domain is its own small package behind an `api` interface. No `Utils` class, no shared
+  mega-parser. Area-specific state may live in that area's module and be exported from it.
+- State is exposed two ways, because features need both: a **store** to ask "what is true now"
+  (immutable snapshot) and **events** for "what just changed".
+- Domain parsers are scoped and demand-driven like features: the dungeon parser does not run in
+  the Garden, and no parser runs if nothing consumes it.
+- **Chat goes through one dispatcher.** Every pattern is registered with a stable key, a default,
+  at least one test example and an optional override from the data repo. The dispatcher pre-filters
+  by scope and by a literal anchor before running any regex, so cost does not grow linearly with
+  the number of features. Patterns are compiled once and length-limited.
+- Unknown input never crashes: an unknown tab section or scoreboard line becomes a generic entry
+  and, in dev builds, a "new unparsed text" report.
+
+### 5.3 Events and pipelines
+
+- Events are immutable records, dispatched by generated code, bucketed by scope so that off-scope
+  listeners cost nothing.
+- Plain events cannot be cancelled or modified. Where features must change what the player sees
+  (hide or rewrite a chat line, suppress a sound, hide an entity, edit a tooltip), they register a
+  stage in a **pipeline** with explicit ordering and a result type. The pipeline records which
+  feature decided what, so "why was this message hidden" always has an answer.
+- There is no general "every tick" event for features. They use the scheduler (interval or delay)
+  or subscribe to the change they care about. A per-frame hook exists only for rendering and only
+  produces draw data.
+
+---
+
+## 6. Threading
+
+| Thread | May do | May not do |
+| --- | --- | --- |
+| **Client thread** | Everything in features, domain and events. All game state is owned here | Block on disk or network |
+| **Network (Netty) thread** | `platform` capture only: copy the minimum into an immutable fact and queue it for the client thread | Run any feature or domain code |
+| **Background workers** | HTTP, disk, heavy computation, data repo updates. Started through the feature context, cancelled when the feature deactivates | Touch game state. Results return as immutable values through a "continue on client thread" call |
+| **Render phase** | Read prepared draw data | Compute game logic, allocate per frame without need |
+
+- The API offers no events on the network thread, so the reference mods' main threading hazard
+  cannot occur in feature code.
+- State snapshots are immutable, so background jobs can read one they were given safely.
+- Dev builds assert the thread at every API entry point and fail loudly.
+- Config and storage writes are debounced, done on a worker, atomic (temp file, sync, rename,
+  with a backup copy).
+- One HTTP service for the whole mod: shared client, per-host rate limits, caching, timeouts, and
+  an allowlist of hosts. No feature opens its own connection.
+
+---
+
+## 7. Data-driven content
+
+### 7.1 Three tiers
+
+1. **Data**: items, recipes, coordinates, drop tables, constants, text patterns, menu layouts.
+   Always data, never hard-coded.
+2. **Declarative content** with a fixed, versioned schema: waypoint sets, highlight rules, alerts,
+   HUD presets, rule packs (§8). Limited on purpose: no loops, no arbitrary code.
+3. **Logic**: anything that needs real computation is Java. We do not grow tier 2 until it becomes
+   a programming language. If a schema needs "just one more special case" three times, the thing
+   is a feature.
+
+### 7.2 The data repository
+
+- A separate Git repository, fetched as one archive, with a copy bundled in the jar as offline
+  fallback. It must be public by the time the mod is released, because clients fetch it without
+  credentials.
+- **Schema-versioned**: the repo carries a schema version per data set, and the mod states which
+  versions it reads. Old mod versions keep working when the data moves on (kept in parallel for a
+  defined window), and a mod never loads a schema it does not understand.
+- Every file is validated against its schema on load. A bad file is rejected and the last good
+  copy (or the bundled one) stays in use. A pattern override is accepted only if it still matches
+  its recorded test examples and has the same named groups.
+- The data repo has its own CI: schema validation and pattern tests on every change.
+- Third-party data (for example the NEU item repo, public price endpoints) sits behind a source
+  interface so it can be swapped or mirrored if it disappears.
+
+### 7.3 What remote data may and may not do
+
+May: correct data, override a text pattern, **disable** a feature or a single pattern for a version
+range (kill switch), show a notice.
+
+May never: deliver or trigger code, enable a feature the user turned off, change saved user
+settings, add a network host, cause any action toward the server. The kill switch is applied in
+memory on top of the user's config and is always visible in the settings screen.
+
+---
+
+## 8. Customization
+
+### 8.1 The spine: Values, Triggers, Actions
+
+Three registries in the kernel, filled by domain and features, are the basis of all customization:
+
+- **Values**: every useful piece of state is published as a named, typed, observable value with a
+  display format (`skyblock.purse`, `dungeon.secrets.found`, `garden.visitors.count`,
+  `player.held_item.id`). Declared by annotation on domain state, so publishing is nearly free.
+- **Triggers**: events exposed with named fields (`slayer.boss.spawned`, `chat.matched:<key>`).
+- **Actions**: a fixed, reviewed list of things the mod can do in response: show a title, play a
+  sound, send a local chat line, add a waypoint, highlight a mob or slot, show or hide a widget,
+  start a timer, copy to clipboard.
+
+Everything users customize is built from these:
+
+- **Custom HUD widgets**: text templates and bars bound to values (`Purse: {skyblock.purse:short}`).
+- **Conditional visibility and overrides**: any widget or setting can be made conditional on values
+  ("only in dungeons", "only while holding a rod").
+- **Rules**: "when Trigger, if condition over Values, do Actions". Conditions use a small
+  expression language that is deliberately not a programming language: no loops, no recursion,
+  bounded evaluation cost.
+- **Packs**: a shareable file bundling settings, HUD layouts, rules, waypoints and custom widgets.
+  Importable, exportable, and distributable through the data repo. Packs are pure data, so they are
+  safe to share. This is the first and safest form of community extension.
+- **Scripting**: not built now. If it is ever added it is one more front-end over the same three
+  registries, and it gets exactly the Actions list and nothing else. The registries are designed
+  language-neutral for that reason. Reasons not to embed a script engine early: size, performance,
+  security, and that free-form scripts are how macros get written (§10).
+
+Because built-in features use the same Values and Actions, anything a built-in feature shows can
+also be rebuilt, restyled or recombined by a user without code.
+
+### 8.2 Settings
+
+- A feature declares each setting once (id, type, default, constraints, description key, `since`
+  version). The annotation processor builds a **settings schema**. The settings screen, search,
+  "what's new", presets, import/export and packs are all generated from the schema.
+- The schema is ours and independent of any GUI library. The settings screen is a renderer of the
+  schema and can be replaced without touching features. Starting point: render through an existing
+  Java library behind our interface; move to our own toolkit only when it limits us. (MoulConfig is
+  ruled out because it pulls in the Kotlin runtime.)
+- Values are resolved in layers: default, then the active user profile, then context overrides
+  (per island, per Skyblock profile, per condition), then the in-memory kill switch.
+- Storage: one file per module, keyed by stable ids. Unknown keys are preserved, so removing an
+  add-on or downgrading never deletes settings. Each module carries its own config version and
+  its own migrations, with tests. Atomic writes and rotating backups.
+- User profiles (named full configurations), switchable in game.
+
+### 8.3 Persistent data is not settings
+
+Tracker totals, learned data and caches are stored separately from settings, through a storage
+service scoped per Minecraft account and per Skyblock profile, in separate files with their own
+versions and migrations. Alpha-network sessions use a sandbox so tests never pollute real data.
+
+### 8.4 HUD and rendering
+
+- Features do not draw. They describe **what** to show (a widget tree for HUD, shapes and labels
+  for the world, slot decorations and tooltip lines for menus). `platform` draws it, batched and
+  culled. This is what keeps rendering code out of features and makes Minecraft ports cheap, and it
+  allows user restyling (fonts, colours, backgrounds, scale) of every widget uniformly.
+- One HUD system: every widget is movable, scalable, anchorable to screen edges or to other
+  widgets, and linked back to its settings. Layouts can differ per context (island, in menu).
+- One editor for all of it. No second position system, ever.
+- Menu overlays are chosen once when a menu opens (matched against the menu type), not per frame.
+
+---
+
+## 9. Add-ons
+
+Three tiers of extension, from safest to most powerful:
+
+1. **Packs** (§8.1): data only. Available from the first release.
+2. **Add-on jars**: ordinary Fabric mods that depend on our API jar and declare their modules
+   through a Fabric entrypoint. The kernel treats them exactly like built-in modules: same
+   lifecycle, settings generation, kill switches and profiler. Opened to outside authors only when
+   the API reaches `@Stable` (§4). Until then our own `features/*` projects are the add-ons and
+   prove the mechanism daily.
+3. **Contributions to this repository.**
+
+Ground rules:
+
+- An add-on states the API version range it supports. An incompatible add-on is refused with a
+  clear message instead of crashing the game.
+- **The mod never downloads or executes code.** Not from the data repo, not from a pack, not from
+  an "add-on browser". Add-ons are installed by the user like any mod. (Malware disguised as
+  Skyblock mods is common. We will not be a delivery channel.)
+- Add-on failures are attributed to the add-on in every error report.
+- The API contains no capability that breaks §10. An add-on that bypasses the API with its own
+  mixins is its own mod doing so, not ours, and may not present that as part of Skyblock Ultimate.
+
+---
+
+## 10. Hypixel rules as a design constraint
+
+Sources checked 2026-12-14: Hypixel's "Allowed Modifications" support article (last updated
+February 2023) and the admin forum post "Update to Disallowed Modifications - QoL Modifications"
+(March 2021). Neither gives a whitelist. Mods are used at the player's own risk, and Hypixel
+publishes no list of approved Skyblock mods. Not legal advice; re-check before each release.
+
+What the rules ban, in short: automating gameplay actions (macros, auto-clicking), changing how
+the client communicates with the server, changing player movement, cancelling vanilla actions,
+automatically interacting with menus, showing invisible entities, seeing through or around what the
+game hides, and anything giving a significant advantage. Strictly read, even extra HUD information
+is outside the allowed categories; Skyblock mods live in a tolerated grey area. Rules also change
+with little notice.
+
+Design consequences:
+
+1. **Display and information only.** The API has no way to send packets, click, move, rotate, or
+   interact with menus. This is a missing capability, not a guideline.
+2. **One outbound gateway** in `platform` for the few legitimate things a client sends because the
+   player asked (a chat command bound to a key the player pressed, a party command from a button
+   the player clicked). At most one server-bound action per deliberate user input, rate-limited,
+   logged, never triggered by a rule, timer, pack or game event. Rules and packs have no Action
+   that reaches the server.
+3. **Nothing hidden is revealed.** Capture does not expose invisible entities or data the vanilla
+   client would not show, unless Hypixel itself sends it for display.
+4. **Every feature carries a rules rating** in its metadata (`safe`, `grey`, with a reason). `grey`
+   features are off by default, labelled in the settings screen, and can be removed for everyone at
+   once.
+5. **Remote kill switch** (§7.3) so that a rule change can be answered in minutes without a
+   release.
+6. **Mod API etiquette**: use the official implementation, request only what is needed, respect
+   its per-packet cooldowns through one shared client in `platform`.
+7. **Public API etiquette**: keyless public endpoints only, cached and rate-limited. No user API
+   keys are ever asked for. Anything needing player data later goes behind a source interface so a
+   proxy backend can be added without touching features. The mod must work fully with no server
+   of ours.
+8. **Privacy**: no telemetry by default. Every outbound request type is listed in a privacy screen
+   with a switch.
+
+---
+
+## 11. Minecraft upgrades
+
+- We always target the newest Minecraft version Hypixel SkyBlock players use, and plan for a port
+  with every Minecraft drop.
+- A port is work in `platform` only (§2). The contract test suite for `platform` (does each `api`
+  port still behave as specified) tells us when the port is done.
+- Mixins live only in `platform`, are as few and as small as possible (one call into our code per
+  mixin), prefer Fabric API events where they exist, and are verified at startup: a mixin that did
+  not apply disables the features that depend on it and reports the conflict, instead of crashing.
+- Supporting two Minecraft versions at once, if ever needed, means two `platform` builds (or
+  conditional sources inside `platform` only). Feature code is never version-conditional.
+- Dependencies are kept minimal (Fabric API, the official Hypixel Mod API, one JSON library). No
+  Kotlin runtime. Each added library is a decision-log entry, because every dependency is something
+  that can block a port.
+
+---
+
+## 12. Performance
+
+Scale changes the rules: with thousands of handlers, "small per-handler cost" is the whole budget.
+
+- Inactive features cost zero (§3.2). Off-scope listeners are never visited (§5.3).
+- Parse once, share the result (§5.2). Nothing is re-read per tick or per frame.
+- Demand-driven capture and parsing (§5.1).
+- Rendering is retained: features update draw data when state changes, not every frame.
+- **Built-in profiler**: time and call counts per feature and per handler, always available in a
+  debug screen, with a warning when a feature exceeds its frame budget repeatedly. Add-ons are
+  measured the same way.
+- Startup: no classpath scanning, lazy loading of data sets until a feature that needs them
+  activates.
+- Budgets are tested: a replay benchmark (a recorded busy session, such as a dungeon run) runs in
+  CI and fails on regression.
+
+---
+
+## 13. Testing and quality gates
+
+- **Replay tests**: recorded fact streams (chat, scoreboard, tab, menus) are replayed through
+  domain parsers and features without Minecraft, and the resulting state, events and draw data are
+  asserted. Recording is a built-in debug command, so adding a regression test for a bug report is
+  minutes of work. Recordings are scrubbed of player names before they are committed.
+- **Pattern tests**: every text pattern needs at least one example. The build fails without it.
+- **Contract tests** for `platform`, run inside the game (Fabric client game tests), including
+  screenshot comparison for rendering.
+- **Architecture tests**: layer rules, no forbidden imports, acyclic module graph, id uniqueness,
+  file-size limit.
+- **Migration tests** for every config or storage version step.
+- **CI** on every pull request: build, all of the above, API compatibility check (from Phase 1),
+  data-repo validation.
+- **Conventions enforced by tools, not by review**: formatting, one way to do each thing (one JSON
+  library, one HTTP service, one HUD system, one scheduler), every user-visible string through
+  language files.
+- **Diagnostics built in**: a debug report command collecting state, active features, recent
+  errors and profiler data, excluding private data.
+
+---
+
+## 14. Build order and definition of done for the foundation
+
+1. Gradle multi-project skeleton, CI, architecture tests, annotation processor skeleton.
+2. Kernel: module index, feature lifecycle and context, event bus, scheduler, threading asserts.
+3. `platform` capture and the fact recorder; test kit with replay.
+4. Core domain state: location (Mod API), scoreboard, tab, chat dispatcher with keyed patterns,
+   menus, items.
+5. Settings schema, storage, profiles, migrations; first settings screen.
+6. Rendering ports: HUD widgets and editor, world shapes, menu overlays.
+7. Data repository client with schema versions, validation and kill switch.
+8. Values, Triggers, Actions registries; custom HUD text widget; minimal rule evaluation.
+9. Outbound gateway, HTTP service, profiler, debug report.
+10. **Probe features**, chosen to stress different parts: (a) a HUD tracker with persistent
+    per-profile data, (b) a chat-driven alert, (c) a menu overlay with price data, (d) a world
+    waypoint feature using entity or particle capture. They must be buildable using `api` only,
+    with replay tests, and survive a deliberate simulated "Minecraft port" (swap in a fake
+    `platform`). Every place they need to cheat is an API gap to fix now.
+
+The foundation is done when all four probes pass without touching anything outside `api`, and the
+checks in §13 run in CI. Only then do real feature areas start, and only after three of those is
+any API marked `@Stable`.
+
+---
+
+## 15. Known risks
+
+| Risk | Mitigation |
+| --- | --- |
+| Wrapping Minecraft types is slow to build and can leak | Keep `api` types small and driven by what the probes need; contract tests; fix leaks in `api`, never in features |
+| Over-engineering before any player value | Fixed foundation scope (§14) with a clear end; probes keep it honest |
+| Data schemas multiply and drift | Schema versions, validation in both repos, the "three special cases means it is a feature" rule |
+| Two people and two assistants diverge in style | Tool-enforced conventions, this document, decisions log |
+| Hypixel rule or wording changes | Kill switch, pattern overrides, rules rating, re-check before releases |
+| Third-party data sources vanish | Source interfaces, bundled fallbacks |
+| Rule engine grows into a scripting language | Fixed Actions list, bounded expressions, scripting stays a separate later decision |
+
+## 16. Open questions for Marc
+
+1. Confirm the strict rule that features never import Minecraft classes (§2). It is the costliest
+   and the most protective choice here.
+2. Mod id, base package name and the name and visibility timing of the data repository.
+3. Whether command keybinds (one key press sends one chat command) are in scope at all, given §10.
