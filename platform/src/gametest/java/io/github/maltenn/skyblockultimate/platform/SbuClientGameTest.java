@@ -43,7 +43,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
-            world.getClientWorld().waitForChunksRender();
+            context.waitTicks(60); // let the world load and the HUD settle
             for (String command : List.of(
                     "bossbar add sbu:test \"SBU test boss\"",
                     "bossbar set sbu:test players @a",
