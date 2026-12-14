@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
 
 /**
- * The {@code /sbu} client command. For now it holds the developer tools: {@code status} shows what
+ * The {@code /sbu} client command. {@code hud} opens the HUD editor; the developer tools: {@code status} shows what
  * the mod currently knows, {@code record start|stop} writes the fact stream to a file for tests.
  * These commands only print locally; nothing is sent to the server.
  */
@@ -22,6 +22,10 @@ final class SbuCommands {
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
+                .then(ClientCommands.literal("hud").executes(ctx -> {
+                    mod.requestHudEditor();
+                    return 1;
+                }))
                 .then(ClientCommands.literal("record")
                         .then(ClientCommands.literal("start").executes(ctx -> startRecording(ctx, mod)))
                         .then(ClientCommands.literal("stop").executes(ctx -> stopRecording(ctx, mod))));
@@ -41,6 +45,8 @@ final class SbuCommands {
         say(ctx, "Hooks: " + CaptureHooks.watches());
         say(ctx, "Settings: " + mod.settingsFile().file()
                 + (mod.settingsFile().hasUnsavedChanges() ? " (unsaved changes)" : ""));
+        say(ctx, "HUD: " + mod.hud().runtime().widgets().size() + " widget(s), layout " + mod.hud().file()
+                + ", " + mod.hud().frames() + " frames drawn");
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         return 1;
     }

@@ -13,6 +13,9 @@ import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
+import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -21,9 +24,13 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,6 +51,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private GameSession session;
     private FactRecorder recorder;
     private SettingsPersistence settingsFile;
+    private HudHost hud;
+    private KeyMapping hudEditorKey;
+    private boolean openHudEditor;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -65,6 +75,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ChatDispatcher chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
+        // The HUD service must exist before features activate, since they add widgets to it.
+        hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
+                session::context);
+        hud.register();
+        hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
+                InputConstants.UNKNOWN.getValue(),
+                KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
@@ -113,6 +130,19 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         queue.drain(this::apply);
         kernel.tick();
         settingsFile.tick();
+        while (hudEditorKey.consumeClick()) {
+            openHudEditor = true;
+        }
+        // Opened here and not inside the command, because the chat screen closes after a command.
+        if (openHudEditor && !(client.gui.screen() instanceof ChatScreen)) {
+            openHudEditor = false;
+            client.gui.setScreen(new HudEditorScreen(hud));
+        }
+    }
+
+    /** Opens the HUD editor on the next tick. */
+    void requestHudEditor() {
+        openHudEditor = true;
     }
 
     private void apply(Fact fact) {
@@ -139,6 +169,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     SettingsPersistence settingsFile() {
         return settingsFile;
+    }
+
+    HudHost hud() {
+        return hud;
     }
 
     FactRecorder recorder() {

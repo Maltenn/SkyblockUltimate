@@ -38,6 +38,12 @@ dependencies {
     include project(':domain')
 }
 
+// JOML (the game's matrix library, used by the GUI pose stack) ships class files that make javac
+// warn about ignored type annotations; that is about the library, not our code.
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xlint:-classfile']
+}
+
 processResources {
     def props = [version: project.version, minecraft_version: minecraft_version,
                  loader_version: loader_version]

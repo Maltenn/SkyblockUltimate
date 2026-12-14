@@ -102,13 +102,15 @@ unavailable".
 through the `Hud` service with a content function over values (rebuilt only when a read value
 changes) and preview values for the editor. Built and tested in `core`: layout, cached draw lists,
 themes as JSON, animation, interactive components with focus, the HUD runtime, layouts with
-per-context overrides and share strings, and the full editor model. Still to do in `platform`: the
-painter over Minecraft's GUI renderer, the HUD layer, the editor screen (list in the doc).
+per-context overrides and share strings, and the full editor model. In `platform/ui`: the painter
+over the 26.4 GUI renderer, the HUD layer, `hud_layout.json`, the editor screen (`/sbu hud` or its
+key) and the narrator bridge; the self-test screenshots the editor
+(`platform/run/screenshots/sbu-hud-editor.png`). Still to do: rounded corners, SkyBlock item
+icons, the remaining vanilla element positions, a world-based client game test (list in the doc).
 
-Next: typed domain state (scoreboard sections, tab widgets, menu types, items), the platform half
-of the HUD, and the data repository are being built in parallel threads. Not yet checked: the
-dev-client self-test after the settings and hook changes (compiles in CI; run
-`./gradlew :platform:runClient -PsbuSelfTest` on a machine with the game), and anything on the
+Next: typed domain state (scoreboard sections, tab widgets, menu types, items) and the data
+repository are being built in parallel threads. The dev-client self-test passes (20 checks,
+2026-12-14, Marc's PC). Not yet checked: anything on the
 live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay
 fixtures).
 

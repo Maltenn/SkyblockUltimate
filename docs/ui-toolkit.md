@@ -1,7 +1,7 @@
 # UI toolkit and HUD editor
 
-Written 2026-12-14. Status: **api and core built and tested; the platform painter is not written
-yet** (it needs a machine that can build the `platform` project, see "Platform work" below).
+Written 2026-12-14. Status: **api, core and the platform half built; the editor runs in game**
+(checked by the dev-client self-test, see "Platform work" below).
 
 This implements architecture.md §8.4 and §17 ("own retained UI toolkit", "one HUD system and one
 editor") and follows the research in `docs/research/ui-frameworks.md` and
@@ -21,7 +21,7 @@ braid, Elementa, Skyblocker's `PositionRule`, Odin and SBA were studied for idea
 | `core/ui/input` | `Key`, `KeyEvent`, `PointerEvent`, `Modifiers`, `Clipboard` |
 | `core/hud` | `HudRuntime` (the live HUD and the editor's catalog), `HudLayout` (base + per-context overrides), `WidgetLayout`, `WidgetStyle`, `PlacementResolver`, `AutoAnchor`, `Snapper`, `EditHistory`, `HudSpace`, `ScreenProfile`, `LayoutCodec` |
 | `core/hud/editor` | `HudEditor` (the editor's whole model, input to edits) and `HudEditorView` (records how it looks) |
-| `platform` (to do) | A `Painter` and `TextMeasurer` over Minecraft's GUI renderer and font, the HUD layer that calls `HudRuntime.frame`, the editor `Screen` that forwards input, key mapping, clipboard, narration bridge |
+| `platform/ui` | `MinecraftPainter` and `MinecraftTextMeasurer` over the game's GUI renderer and font, `HudHost` (the HUD layer that calls `HudRuntime.frame`, the `Hud` service, `hud_layout.json`), `HudEditorScreen` (input mapping, clipboard), `Narration` (narrator bridge), `VanillaHudRects` |
 
 Features see only `api`. Everything that can be tested without the game is in `core` and has
 tests; only the drawing calls and input plumbing are left for `platform`.
@@ -146,26 +146,54 @@ Every registered widget appears in the editor, drawn from its preview values, so
 be "on screen recently" to be movable (SkyHanni's limitation). A widget with no preview still gets
 a labelled box to grab.
 
-## Platform work (not done here)
+## Platform work
 
-The cloud sessions cannot download Minecraft or Fabric, so these parts need Marc's PC:
+Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:
 
-1. `MinecraftPainter implements Painter` over the 26.4 GUI renderer (`GuiGraphicsExtractor`):
-   fills, outlines, text with the three shadow modes, item icons, nested scissor clips, and a
-   pose-stack transform. Square corners first; rounded corners later through an SDF render
-   pipeline registered with Iris (research recommendation).
-2. `MinecraftTextMeasurer implements TextMeasurer` over the game font (bold width included).
-3. Register a HUD element through Fabric's HUD element registry that calls `HudRuntime.frame`
-   with `HudSpace.of(guiWidth, guiHeight, guiScale, layout)`, the vanilla element rectangles, and
-   the current context (island id from the game session).
-4. Create `HudRuntime` at startup, register it as the `Hud` service, load `hud_layout.json` from
-   `.minecraft/config/skyblockultimate/`, and save it after the editor closes on the background
-   saver.
-5. An editor `Screen` (`/sbu hud` and a keybind) that forwards mouse and keys (map GLFW codes to
-   `Key`, modifiers to `Modifiers`), records `HudEditorView` after each input and replays it each
-   frame, and wires the clipboard.
-6. A narration bridge from `Role`, `label()` and `valueText()` to vanilla narration.
-7. A client game test with a screenshot of the editor and of a sample widget.
+1. **`MinecraftPainter`** over `GuiGraphicsExtractor`. Every rectangle is a unit square drawn under
+   the pose transform, so fractional positions and hairlines (1 / scale) survive instead of being
+   rounded to whole GUI pixels. Text: plain, `SHADOW` (the game's shadow) and `OUTLINE` (four
+   offset copies in black). Bold goes through a bold component. Clips use the game's scissor stack,
+   which applies the pose and intersects nested clips. Item icons: vanilla ids draw their item;
+   before a world is joined (title screen) and for SkyBlock ids, a grey placeholder is drawn,
+   because the game cannot make item stacks before item components are bound (found by the
+   self-test: it crashed the editor at the title screen). Corners are still square.
+2. **`MinecraftTextMeasurer`** over the game font, bold included; falls back to 6 px per character
+   and a 9 px line before the font loads.
+3. **`HudHost`** registers one Fabric HUD element after all vanilla ones
+   (`HudElementRegistry.addLast`) that calls `HudRuntime.frame` with `HudSpace.of(guiWidth,
+   guiHeight, guiScale, layout)`, the vanilla element rectangles and the context
+   `island.<Mod API island>`. Drawing errors are logged three times and never crash the game.
+   `VanillaHudRects` reports the hotbar, experience bar and health/food row from the game's fixed
+   layout; boss bar, sidebar, chat and action bar depend on content and are still to do.
+4. **Startup:** `HudHost` creates `HudRuntime` (vanilla theme), registers it as the `Hud` service
+   before features activate, loads `config/skyblockultimate/hud_layout.json` (a damaged file falls
+   back to its backup, then to an empty layout) and saves a copy on the background writer whenever
+   the editor closes.
+5. **`HudEditorScreen`**, opened by `/sbu hud` (on the next tick, after chat closes) or the
+   "Open HUD editor" key (unbound by default, under the "Skyblock Ultimate" category). Mouse and
+   keys go to `HudEditor`; keys are mapped by position for arrows and the like and by typed
+   character for letters, so shortcuts follow the keyboard layout. The view is recorded after
+   input or a layout change and replayed every frame. Extra keys: scroll wheel scales the
+   selection, Ctrl+C copies the layout as an `SBU-HUD1:` string, Ctrl+V imports one as one undo
+   step, P cycles the resolution previews, E switches between everywhere and this island, H hide,
+   L lock, R reset (Shift+R everything). Right-click names the settings link; the settings screen
+   is not built yet. The editor never pauses the game.
+6. **`Narration`** turns a component's `Role`, `label()` and `valueText()` into what the narrator
+   reads ("Volume, slider, 40%") and queues text with the game narrator when it is on. The editor
+   narrates its title and usage, and reads out the selected widget.
+7. **Screenshot test:** the dev-client self-test (`gradlew :platform:runClient -PsbuSelfTest`) now
+   also checks the font measurer and the `Hud` service, adds a sample widget, opens the editor,
+   writes `platform/run/screenshots/sbu-hud-editor.png`, closes the editor and checks that
+   `hud_layout.json` was saved, then removes the sample again. Result on 2026-12-14: PASS (20
+   checks). A screenshot of a live HUD widget needs a world, so it waits for a client game test
+   (Fabric's `fabric-client-gametest-api-v1`, which can create a world).
+
+![HUD editor at the title screen, from the self-test](images/hud-editor-selftest.png)
+
+Still to do on the platform side: rounded corners (SDF pipeline), item icons for SkyBlock ids
+(needs the item data repository), the remaining vanilla element rectangles, a world-based client
+game test, and the settings screen that right-click should open.
 
 ## Open points
 
