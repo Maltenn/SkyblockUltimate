@@ -5,7 +5,7 @@ info, the kill switch and notices. The mod reads it at startup and refreshes it 
 It is **data only**: nothing in it can deliver or run code, switch a feature on, change a
 player's settings, add a network host or make the client do anything toward the server
 (architecture §7.3, §9). This file is the design; the repository's own
-[README](../data-repo/README.md) is the how-to for editing data.
+[README](https://github.com/Maltenn/SkyblockUltimate-Data#readme) is the how-to for editing data.
 
 ## Where it lives
 
@@ -14,7 +14,9 @@ Its `main` was split from `data-repo/` of this repository, and the first signed 
 `data-1` is published (signature checked against the key in `data-keys.txt`). The signing key's
 private half exists only in that repository's `SBU_DATA_SIGNING_KEY` secret; the local file was
 deleted after use, so rotating means a new key pair (several keys may be listed). From now on
-edit data there; `data-repo/` here is still the bundled snapshot until a sync script replaces it.
+edit data there. This repository keeps only `data/`, a copy of the latest release that is built
+into the jar; refresh it with `node tools/sync-data.mjs` (checks the signature) before a mod
+release and commit it.
 Still to do: branch protection on `main` (needs the repository to be public, or a paid plan,
 while it is private) and making it public before the first release.
 
@@ -68,11 +70,10 @@ commits on `main`, so it only grows (never force-push `main`).
 
 ## How the mod loads it (core/data)
 
-1. **Startup** (`DataRepoClient.start`): the copy in the jar (`BundledData`, built from the data
-   files by `:core:generateBundledData`), replaced by the cached download from
+1. **Startup** (`DataRepoClient.start`): the copy in the jar (`BundledData`, built from `data/`
+   by `:core:generateBundledData`, with `data/sequence.txt` as its release number), replaced by the cached download from
    `.minecraft/skyblockultimate/data/` if that is newer and still verifies.
-2. **Refresh** (`DataRepoClient.refresh`, on a background worker; plan: at startup, then every
-   10 minutes): fetch `releases/latest/download/index.json` with its ETag. Only if its sequence is
+2. **Refresh** (`DataRepoClient.refresh`, on the IO worker; at startup, then every 10 minutes): fetch `releases/latest/download/index.json` with its ETag. Only if its sequence is
    higher than the data in use: fetch the signature and the bundle from that exact release, check
    the signature against the keys built into the mod, the bundle's SHA-256 and size against the
    index, unpack with a 4 MiB limit, parse. Then write the cache (index last) and hand out the
@@ -92,8 +93,14 @@ commits on `main`, so it only grows (never force-push `main`).
      `PatternOverride` (regex + new examples) so a wording change can ship its new examples.
    - Notices: shown in the settings screen and once per session in chat (UI not built yet).
 
-Not wired into the platform yet: creating the client at startup, the refresh timer, and the calls
-above. That belongs with the platform wiring work (architecture §14 step 7).
+**In the game** (`SkyblockUltimateClient.startData`): `DataService` runs steps 1-4. It starts at
+mod init, refreshes on the IO thread every 10 minutes, and applies results on the client thread
+in `tick()`. Notices are only logged until the settings screen exists. `/sbu status` shows the
+data line (release, origin, kills, overrides, last check). The cache is
+`.minecraft/skyblockultimate/data/`. Downloads fail with HTTP 404 while the data repository is
+private (players have no credentials), so the bundled copy is used until it is public. For
+development against a local unsigned build: `-Dsbu.data.allowUnsigned=true` (only when no key is
+built in).
 
 ## Integrity
 
@@ -112,7 +119,7 @@ above. That belongs with the platform wiring work (architecture §14 step 7).
 - **Bounded input**: sizes, entry counts, string lengths and regex length are capped; text shown
   to players cannot contain colour codes or control characters.
 
-## Signing key (Marc, once)
+## Signing key (done 2026-12-14; for a new key)
 
 1. In the data repository, on your PC: `npm ci`, then `node tools/keygen.mjs`.
 2. Copy the content of `sbu-data-signing.key` into the repository secret
@@ -121,15 +128,11 @@ above. That belongs with the platform wiring work (architecture §14 step 7).
 3. Put the printed public key on its own line in
    `core/src/main/resources/skyblockultimate/data-keys.txt` of the mod and commit that.
 
-## Splitting it out (Marc, once)
+## Splitting it out (done 2026-12-14)
 
-1. Create the empty private repository `Maltenn/SkyblockUltimate-Data` on GitHub and invite
-   `v1dd7`.
-2. From this repository: `git subtree split --prefix data-repo -b data-repo-split`, then
-   `git push https://github.com/Maltenn/SkyblockUltimate-Data.git data-repo-split:main`.
-3. Add the signing key (above), and protect `main` (pull requests only, validate check required).
-4. Here, keep `data-repo/datasets` as the bundled snapshot or replace it with a sync script
-   (follow-up), and remove `.github/workflows/data.yml`.
+The repository was created from `data-repo/` of this repository with `git subtree split`. The
+folder and its CI workflow were then removed here and replaced by `data/` and
+`tools/sync-data.mjs`.
 
 ## Decisions taken here
 
