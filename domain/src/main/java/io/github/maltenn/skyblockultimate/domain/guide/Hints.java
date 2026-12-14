@@ -1,0 +1,73 @@
+package io.github.maltenn.skyblockultimate.domain.guide;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Where in the game each pattern can be seen, for the recording guide. A key without an entry
+ * gets a hint made from its first example (for menus: "Open the X menu"), so the guide is never
+ * missing an item, only a nicer hint. Wording follows the wiki (docs/game); a hint that turns out
+ * wrong is harmless, since the item ticks off by itself when the text is seen anywhere.
+ */
+final class Hints {
+    record Hint(String area, String text, boolean optional) {
+    }
+
+    private static final Map<String, Hint> HINTS = Map.ofEntries(
+            hint("sidebar.copper", "Garden", "Stand in the Garden: Copper shows in the sidebar"),
+            hint("sidebar.motes", "The Rift", "Enter the Rift: Motes show in the sidebar"),
+            hint("sidebar.north_stars", "Jerry's Workshop", "Visit Jerry's Workshop (Season of Jerry): North Stars in the sidebar"),
+            optional("sidebar.profile_mode", "Any island", "Only on an Ironman, Stranded or Bingo profile; skip otherwise"),
+            optional("sidebar.objective", "Any island", "Shows while a quest objective is active (the Rift, early-game quests)"),
+            optional("sidebar.area", "-", "Old area line with a text icon; Hypixel no longer sends it, skip"),
+            hint("menu.minion", "Your island", "Right-click one of your minions"),
+            hint("menu.auction_house", "Hub", "Type /ah (or talk to an Auction Master)"),
+            hint("menu.auctions_browser", "Hub", "In the Auction House, click Auctions Browser"),
+            hint("menu.community_shop", "Hub", "Talk to Elizabeth in the Hub, or SkyBlock Menu > Booster Cookie > Community Shop"),
+            hint("menu.hub_selector", "Hub", "Open the Hub Selector (an NPC or item near the Hub's spawn)"),
+            hint("menu.slayer", "Hub", "Talk to Maddox the Slayer in the Hub's tavern, or use the Batphone"),
+            hint("menu.slayer_rng", "Hub", "In the Slayer menu, open an RNG Meter"),
+            hint("menu.pets", "Menus", "Type /pets"),
+            hint("menu.wardrobe", "Menus", "Type /wardrobe"),
+            hint("menu.accessory_bag", "Menus", "Type /accessories (or SkyBlock Menu > Accessory Bag)"),
+            hint("menu.equipment_and_stats", "Menus", "Type /equipment (or SkyBlock Menu > Your Equipment and Stats)"),
+            hint("menu.museum", "Hub", "Talk to the Curator at the Museum in the Hub, then open Your Museum"),
+            hint("menu.enchant_item", "Your island", "Right-click an Enchanting Table"),
+            hint("menu.anvil", "Your island", "Right-click an Anvil"),
+            optional("menu.croesus", "Dungeon Hub", "Talk to Croesus in the Dungeon Hub (needs a finished dungeon run)"),
+            hint("menu.party_finder", "Dungeon Hub", "Type /pf (or the Party Finder board in the Dungeon Hub)"),
+            optional("menu.contacts", "Menus", "Abiphone > Contacts (needs an Abiphone)"),
+            hint("menu.composter_upgrades", "Garden", "Right-click the Composter in the Garden, then Composter Upgrades"),
+            hint("menu.heart_of_the_forest", "Menus", "Type /hotf"),
+            optional("menu.melody", "Wizard Tower", "Melody's Harp (Melody in the Hub's Wizard Tower area)"),
+            hint("menu.confirm", "Menus", "Any confirmation screen, for example buying something that asks to confirm"));
+
+    private Hints() {
+    }
+
+    static Hint of(String key, List<String> examples) {
+        Hint hint = HINTS.get(key);
+        if (hint != null) {
+            return hint;
+        }
+        String example = examples.isEmpty() ? key : examples.get(0);
+        if (key.startsWith("menu.")) {
+            return new Hint("Menus", "Open the \"" + example + "\" menu", false);
+        }
+        if (key.startsWith("sidebar.")) {
+            return new Hint("Sidebar", "Be somewhere the sidebar shows \"" + example + "\"", false);
+        }
+        if (key.startsWith("tab.")) {
+            return new Hint("Tab list", "Be somewhere the tab list shows \"" + example + "\"", false);
+        }
+        return new Hint("Chat", "Make the chat message \"" + example + "\" appear", false);
+    }
+
+    private static Map.Entry<String, Hint> hint(String key, String area, String text) {
+        return Map.entry(key, new Hint(area, text, false));
+    }
+
+    private static Map.Entry<String, Hint> optional(String key, String area, String text) {
+        return Map.entry(key, new Hint(area, text, true));
+    }
+}

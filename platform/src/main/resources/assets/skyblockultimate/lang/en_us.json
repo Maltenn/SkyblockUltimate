@@ -17,5 +17,6 @@
   "skyblockultimate.narration.role.slider": "slider",
   "skyblockultimate.narration.role.text_field": "text field",
   "skyblockultimate.narration.role.list": "list",
-  "hud.selftest.sample": "Self-test sample"
+  "hud.selftest.sample": "Self-test sample",
+  "hud.sbu.recording_guide": "Recording guide"
 }

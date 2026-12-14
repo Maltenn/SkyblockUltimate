@@ -73,6 +73,20 @@ Verified so far: the keys in `LiveEvidence` (domain/text), from a live recording
 4. Change those patterns to `Confidence.VERIFIED`. `LiveRecordingsTest` fails if a pattern is marked
    verified that no live recording contains, so the label stays honest.
 
+## Guided recording (`/sbu guide`)
+
+The mod lists every pattern that no live recording has confirmed yet, with a hint where to find it
+in game (`domain/guide/RecordingGuide`, hints in `Hints`). It is built from the pattern catalogue,
+so new patterns join the list by themselves and verified ones leave it.
+
+- `/sbu guide` shows or hides the checklist panel (top left; movable in `/sbu hud`). It is always
+  shown while `/sbu record` runs.
+- Items tick off by themselves when a recording sees them, with a chat line per item. Progress is
+  saved in `config/skyblockultimate/recording_guide.json`, so several sessions add up.
+- `/sbu guide list` prints everything still to capture; `/sbu guide reset` starts over.
+- Items marked "if you can" depend on the profile (Ironman, Abiphone, a finished dungeon) and come
+  last. Guidance only: the mod never clicks or sends a command for the player.
+
 ## What the first live recording showed (2026-12-14)
 
 Recorded on Minecraft 26.4 with a large tour of menus (hub, garden, Crimson Isle, private island).

@@ -68,6 +68,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private FactRecorder recorder;
     private SettingsPersistence settingsFile;
     private HudHost hud;
+    private GuideHost guide;
     private KeyMapping hudEditorKey;
     private boolean openHudEditor;
     private ChatDispatcher chat;
@@ -97,6 +98,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);
         hud.register();
+        guide = new GuideHost(session.patterns(), session.values(),
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
+        guide.register(hud.runtime());
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
@@ -192,6 +196,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         kernel.tick();
         settingsFile.tick();
+        guide.tick(recorder.isRecording());
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
         }
@@ -210,6 +215,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private void apply(Fact fact) {
         recorder.record(tick, fact);
         try {
+            if (recorder.isRecording()) {
+                guide.recorded(fact);
+            }
             session.accept(fact);
         } catch (RuntimeException e) {
             // A domain bug must not take the game down; feature errors are handled by the kernel.
@@ -223,6 +231,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     Kernel kernel() {
         return kernel;
+    }
+
+    GuideHost guide() {
+        return guide;
     }
 
     GameSession session() {

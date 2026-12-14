@@ -137,6 +137,9 @@ final class SelfTest {
         check("game font measures text", plain > 0 && measurer.lineHeight() > 0);
         check("bold text measures wider", measurer.width("Purse", true) > plain);
         check("Hud service registered", mod.kernel().services().get(Hud.class) == mod.hud().runtime());
+        check("recording guide lists what is still unverified", mod.guide().guide().total() > 0);
+        check("recording guide panel on the HUD",
+                mod.hud().runtime().widgets().contains(Id.of("sbu.recording_guide")));
     }
 
     private void openEditor(Minecraft client) {

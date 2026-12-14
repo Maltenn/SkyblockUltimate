@@ -82,7 +82,8 @@ Typed domain state: readers for the sidebar, tab list (split into widgets), menu
 menu type) and profile, offered to features as values (`SkyblockValues`), the `SkyblockState`
 store and events. Every text pattern has a key, examples and a confidence label in one catalogue,
 correctable from the data repository. **Read [docs/game-state.md](docs/game-state.md)**; it also
-says how to turn an `/sbu record` capture into verified patterns. Nothing is verified against the
+says how to turn an `/sbu record` capture into verified patterns. `/sbu guide` shows an in-game checklist of
+everything not yet captured, ticked off while recording. Nothing is verified against the
 live server yet. Without access to Fabric's servers, build everything except
 `platform` with `./gradlew build -PskipPlatform`.
 

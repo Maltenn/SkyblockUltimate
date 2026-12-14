@@ -1,0 +1,143 @@
+package io.github.maltenn.skyblockultimate.domain.guide;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.fact.Fact;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+/**
+ * The guided recording checklist: every pattern in the catalogue that no live recording has
+ * confirmed yet, with a hint where to find it in game. It is built from the catalogue, so a new
+ * pattern joins the list by itself and a verified one leaves it.
+ *
+ * <p>Facts seen while recording tick items off the same way the coverage test counts them: sidebar
+ * patterns against sidebar lines, tab patterns against tab entries and widget names, menu patterns
+ * against menu titles, chat patterns against chat lines. Guidance only: the player goes there; the
+ * mod never clicks or sends anything.
+ */
+public final class RecordingGuide {
+    /** One thing to capture. {@code optional} items may not exist for every player. */
+    public record Item(Id key, String area, String hint, boolean optional, boolean done) {
+    }
+
+    private final PatternCatalog catalog;
+    private final Map<Id, Item> items = new LinkedHashMap<>();
+    private final Map<Id, TextPattern> patterns = new LinkedHashMap<>();
+
+    public RecordingGuide(PatternCatalog catalog, Collection<Id> alreadySeen) {
+        this.catalog = catalog;
+        Set<Id> seen = Set.copyOf(alreadySeen);
+        for (PatternCatalog.Entry entry : catalog.entries()) {
+            if (entry.confidence() == Confidence.VERIFIED) {
+                continue;
+            }
+            Id key = entry.declared().key();
+            patterns.put(key, entry.declared());
+            Hints.Hint hint = Hints.of(key.value(), entry.declared().examples());
+            items.put(key, new Item(key, hint.area(), hint.text(), hint.optional(), seen.contains(key)));
+        }
+    }
+
+    /** Every item, in catalogue order. */
+    public List<Item> items() {
+        return List.copyOf(items.values());
+    }
+
+    /** Items still to capture, required ones first. */
+    public List<Item> remaining() {
+        List<Item> out = new ArrayList<>();
+        items.values().stream().filter(i -> !i.done() && !i.optional()).forEach(out::add);
+        items.values().stream().filter(i -> !i.done() && i.optional()).forEach(out::add);
+        return out;
+    }
+
+    /** Keys ticked off so far, to save between sessions. */
+    public List<Id> seen() {
+        return items.values().stream().filter(Item::done).map(Item::key).toList();
+    }
+
+    public int total() {
+        return items.size();
+    }
+
+    /** Marks every item as not seen again. */
+    public void reset() {
+        items.replaceAll((key, item) -> new Item(key, item.area(), item.hint(), item.optional(), false));
+    }
+
+    /**
+     * Ticks off the items a fact contains.
+     *
+     * @param ticked called with each item that was just ticked off
+     * @return true if anything was ticked off
+     */
+    public boolean accept(Fact fact, Consumer<Item> ticked) {
+        List<String> texts = new ArrayList<>();
+        String prefix;
+        switch (fact) {
+            case Facts.Scoreboard board -> {
+                prefix = "sidebar.";
+                board.lines().forEach(line -> texts.add(clean(line)));
+            }
+            case Facts.TabList list -> {
+                prefix = "tab.";
+                for (GameText entry : list.entries()) {
+                    String text = clean(entry);
+                    texts.add(text);
+                    int colon = text.indexOf(':');
+                    if (colon > 0) {
+                        texts.add(text.substring(0, colon).strip());
+                    }
+                }
+            }
+            case Facts.MenuOpened opened -> {
+                prefix = "menu.";
+                texts.add(clean(opened.title()));
+            }
+            case Facts.Chat line -> {
+                if (line.actionBar()) {
+                    return false;
+                }
+                prefix = "chat.";
+                texts.add(line.text().plain());
+            }
+            default -> {
+                return false;
+            }
+        }
+        boolean any = false;
+        for (Map.Entry<Id, Item> e : items.entrySet()) {
+            Item item = e.getValue();
+            if (item.done() || !item.key().value().startsWith(prefix)) {
+                continue;
+            }
+            Pattern pattern = catalog.compiled(patterns.get(item.key()));
+            for (String text : texts) {
+                if (!text.isEmpty() && pattern.matcher(text).matches()) {
+                    Item done = new Item(item.key(), item.area(), item.hint(), item.optional(), true);
+                    e.setValue(done);
+                    ticked.accept(done);
+                    any = true;
+                    break;
+                }
+            }
+        }
+        return any;
+    }
+
+    private static String clean(GameText text) {
+        return CleanText.clean(text.plain()).strip();
+    }
+}
