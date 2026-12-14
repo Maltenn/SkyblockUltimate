@@ -72,6 +72,22 @@ final class SelfTest {
 
     private void tick(Minecraft client) {
         long now = mod.ticks();
+        try {
+            runStep(client, now);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            // A broken step reports FAIL and the run still finishes, instead of crashing the game.
+            LOG.error("Skyblock Ultimate self-test step {} threw", step, e);
+            check("step " + step + " ran without an exception (" + e + ")", false);
+            if (step < 3) {
+                step = 3;
+                stepTick = now - 20;
+            } else {
+                step = 4;
+            }
+        }
+    }
+
+    private void runStep(Minecraft client, long now) {
         switch (step) {
             case 0 -> {
                 if (now >= START_AFTER_TICKS) {
@@ -146,7 +162,8 @@ final class SelfTest {
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.price.Prices.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.item.Tooltips.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.item.SlotOverlays.class) != null);
-        check("SkyBlock item read from a stack's custom data", readsSkyblockItem(mod));
+        // Reading a real ItemStack needs a loaded world in 26.4 (item components are bound then), so
+        // that check lives in the world-based client game test (SbuClientGameTest).
         check("item protection hook applied", io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied());
         check("alerts, trackers and triggers registered",
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class) != null
@@ -244,7 +261,7 @@ final class SelfTest {
     }
 
     /** A stack built like Hypixel's: custom data with id, reforge, stars and an enchantment. */
-    private static boolean readsSkyblockItem(SkyblockUltimateClient mod) {
+    static boolean readsSkyblockItem(SkyblockUltimateClient mod) {
         net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
         data.putString("id", "HYPERION");
         data.putString("modifier", "heroic");

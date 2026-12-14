@@ -91,6 +91,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             check("HUD draws in the world", mod.hud().frames() > framesBefore);
             report.add("item list: " + mod.items().status());
+            check("SkyBlock item read from a stack's custom data",
+                    context.computeOnClient(client -> SelfTest.readsSkyblockItem(mod)));
             context.takeScreenshot("sbu-gametest-hud");
 
             context.setScreen(() -> new HudEditorScreen(mod.hud()));

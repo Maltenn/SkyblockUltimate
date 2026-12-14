@@ -10,7 +10,7 @@ originals again before turning anything on. **Not legal advice.** If real money 
 a short paid consultation with a lawyer who knows games and the EU/US consumer rules is worth it.
 
 Related: issue #62 (this doc), #53 (cosmetics and the free reward track), #51 (mod progression),
-#57 and `docs/backend.md` (our server side), [license.md](research/license.md),
+#57 and [backend.md](backend.md) (our server side; its question 4 asks whether cosmetics stay free), [license.md](research/license.md),
 [hypixel-rules.md](research/hypixel-rules.md), architecture §10 (rules) and §19 (cosmetics).
 
 ## Contents
@@ -176,6 +176,8 @@ Each option has the same fields:
 
 - **How it works**: once the backend runs (leaderboards, shared cosmetics, party finder), publish
   what it costs each month and how much of it is covered. A variant of A1 with a clear purpose.
+  [backend.md §12](backend.md) estimates $0 to $5 a month up to about 1,000 daily users, rising
+  with scale, so early on this mostly funds art and time rather than servers.
 - **Revenue**: covers costs, rarely more.
 - **Reception**: very positive; people like paying for something concrete.
 - **Allowed**: green.

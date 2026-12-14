@@ -47,6 +47,8 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Monetization (design only, nothing decided): [docs/monetization.md](docs/monetization.md).**
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards); never paywalled features. Open questions for Marc at the end.
+- **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
+  [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 
