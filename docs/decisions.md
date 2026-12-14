@@ -8,6 +8,15 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-14**: **Settings storage**: values kept as JSON by stable id, unknown ids preserved,
   overrides (kill switch) in memory only, feature toggles are the settings `<feature id>.enabled`.
   JSON library: Gson (the one Minecraft already ships).
+- **2026-12-14**: **Platform build**: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.169.4,
+  Loom 1.20.2, Gradle 9.9.4 (Loom needs a newer Gradle than 9.1). Minecraft 26.4 is already out;
+  moving up is a `platform`-only change once Hypixel players move.
+- **2026-12-14**: **Hypixel Mod API**: compile against Hypixel's own library (`net.hypixel:mod-api`,
+  compile only) and require the official Fabric mod (`hypixel-mod-api`) at runtime. We never
+  bundle or reimplement it.
+- **2026-12-14**: **Captured facts are recorded as JSON lines** (`{"tick":..,"type":..,"fact":{..}}`,
+  Gson, not bundled in our jar because Minecraft ships it). Type names are a stable format: add
+  freely, never rename.
 - **2026-12-14**: **Command keybinds are in scope** (Marc): one deliberate key press or click may
   send one chat command; no chains, repeats, timers or game events as the cause.
 - **2026-12-14**: **Features never import Minecraft classes: kept** after research

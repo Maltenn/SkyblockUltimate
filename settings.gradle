@@ -1,8 +1,21 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 rootProject.name = 'skyblockultimate'
 
 // Layers, lowest first. See docs/architecture.md section 2.
-// `platform` (the only project that may touch Minecraft) and `features/*` are added
-// when they are built; they must never be dependencies of api or core.
+// `platform` is the only project that may touch Minecraft; it must never be a dependency of
+// api, core, domain or testkit. `features/*` are added when they are built.
 include 'api'
 include 'core'
 include 'domain'
+include 'testkit'
+include 'platform'

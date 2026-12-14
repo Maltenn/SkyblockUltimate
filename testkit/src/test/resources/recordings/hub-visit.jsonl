@@ -1,0 +1,10 @@
+# Hand-written fixture in the /sbu record format: join Hypixel, go to the SkyBlock hub,
+# receive chat, then warp to the lobby.
+{"tick":1,"type":"connection","fact":{"connected":true}}
+{"tick":3,"type":"hypixel_hello","fact":{"environment":"PRODUCTION"}}
+{"tick":4,"type":"location","fact":{"serverName":"lobby12","serverType":"MAIN","lobbyName":"lobby12"}}
+{"tick":40,"type":"location","fact":{"serverName":"mini123A","serverType":"SKYBLOCK","mode":"hub","map":"Hub"}}
+{"tick":41,"type":"scoreboard","fact":{"title":{"plain":"SKYBLOCK","formatted":"§e§lSKYBLOCK"},"lines":[{"plain":"Purse: 1,234","formatted":"Purse: §61,234"}]}}
+{"tick":42,"type":"chat","fact":{"text":{"plain":"You earned 250 coins!","formatted":"§6You earned 250 coins!"},"actionBar":false}}
+{"tick":43,"type":"chat","fact":{"text":{"plain":"100/100❤","formatted":"§c100/100❤"},"actionBar":true}}
+{"tick":60,"type":"location","fact":{"serverName":"lobby3","serverType":"MAIN","lobbyName":"lobby3"}}

@@ -31,26 +31,48 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
 
 ## Code layout and build
 
-Gradle multi-project. Build and test everything: `./gradlew build` (needs JDK 25; with an older
-JDK the pure-Java modules build with `./gradlew build -PjavaRelease=21`).
+Gradle multi-project (Gradle 9.9.4, Fabric Loom 1.20.2, Minecraft 26.3, Fabric API 0.169.4).
+Build and test everything: `./gradlew build` (needs JDK 25 and network access to Fabric's and
+Mojang's servers; without those, the pure-Java modules still build with
+`./gradlew :api:build :core:build :domain:build :testkit:build -PjavaRelease=21`).
+
+- **Start the game in development:** `./gradlew :platform:runClient`. Joining Hypixel needs a real
+  account, so test on Hypixel by putting the built jar (`platform/build/libs/`) into a normal
+  26.3 Fabric instance together with Fabric API and the Hypixel Mod API mod.
+- **Smoke test:** `./gradlew :platform:runClient -PsbuSelfTest` starts the game, checks that the
+  mod came up (kernel on the client thread, packet hooks applied, Mod API present, facts reach the
+  session), writes `platform/run/sbu-selftest.txt` and quits.
+- **Marc's PC:** `GRADLE_USER_HOME` is `F:\Android\gradle` and its `gradle.properties` pins Gradle to
+  JDK 21. Run Gradle with the Java 25 JDK that ships with Prism Launcher:
+  `-Dorg.gradle.java.home=%APPDATA%\PrismLauncher\java\java-runtime-epsilon` (and the same as
+  `JAVA_HOME`).
 
 | Project | What | May use Minecraft |
 | --- | --- | --- |
 | `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
 | `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
-| `domain/` | SkyBlock state from captured game facts; so far the chat dispatcher with keyed, overridable text patterns | No |
-| `platform/` (not yet created) | The only code that touches Minecraft, Fabric and mixins | Yes |
-| `features/<area>/` (not yet created) | Features, using `api` only | No |
+| `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher | No |
+| `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
+| `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
+| `features/<area>/` (not yet created) | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint | No |
 
-Rules that the build enforces: warnings are errors; `api` and `core` have no Minecraft on the
-classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.
+Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no
+Minecraft on the classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.
 
 Done so far, all with tests: kernel (feature lifecycle with owned resources, scoped activation,
 circuit breaker, event bus, scheduler, thread guard, module graph), keyed text patterns with
-remote overrides, chat dispatcher, crash-safe file storage, value registry, typed settings with storage, overrides
-and feature toggles. Next, in the order of architecture
-section 14: annotation processor, platform capture and replay test kit (needs a machine that can
-reach Fabric's and Mojang's servers), more domain state, settings schema.
+remote overrides, chat dispatcher, crash-safe file storage, value registry, typed settings with
+storage, overrides and feature toggles, facts and their JSON-lines recording
+format, replay test kit, and the platform layer (section 14 step 3): location from the official
+Hypixel Mod API, chat and action bar, sidebar, tab list and menu contents captured only after the
+packets that change them, `/sbu status` and `/sbu record start|stop` (writes
+`.minecraft/skyblockultimate/recordings/*.jsonl` for replay tests).
+
+Next, in the order of architecture section 14: annotation processor; typed domain state
+(scoreboard sections, tab widgets, menu types, items); mixin health without crashing (today a
+failed injection still stops the game); wiring settings and values into the platform. Not yet
+checked on the live Hypixel server: record a session there with `/sbu record` and turn it into
+replay fixtures (scrub player names first).
 
 ## Reference mods studied (docs/mods/)
 

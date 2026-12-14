@@ -1,0 +1,49 @@
+package io.github.maltenn.skyblockultimate.domain.fact;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class FactCodecTest {
+    @Test
+    void everyFactTypeSurvivesARoundTrip() {
+        GameText title = new GameText("Bazaar ➜ Farming", "§8Bazaar ➜ Farming");
+        List<Fact> facts = List.of(
+                new Facts.Connection(true),
+                new Facts.HypixelHello("PRODUCTION"),
+                new Facts.Location("mini1", "SKYBLOCK", null, "garden", "Garden"),
+                new Facts.Chat(GameText.of("Hello \"world\" <tag>"), false),
+                new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Purse: 5"))),
+                new Facts.TabList(GameText.EMPTY, GameText.of("footer"), List.of(GameText.of("Area: Garden"))),
+                new Facts.MenuOpened(3, title, 54),
+                new Facts.MenuContents(3, List.of(new SlotItem(
+                        10, "minecraft:wheat", "WHEAT", 64, GameText.of("Wheat"), List.of(GameText.of("Sell: 6"))))),
+                new Facts.MenuClosed(3));
+
+        for (Fact fact : facts) {
+            TimedFact timed = new TimedFact(42, fact);
+            assertEquals(timed, FactCodec.decode(FactCodec.encode(timed)), fact.getClass().getSimpleName());
+        }
+    }
+
+    @Test
+    void unknownTypesAndBrokenLinesAreRejectedWithAReason() {
+        assertThrows(IllegalArgumentException.class,
+                () -> FactCodec.decode("{\"tick\":1,\"type\":\"teleport\",\"fact\":{}}"));
+        assertThrows(IllegalArgumentException.class, () -> FactCodec.decode("not json"));
+        assertThrows(IllegalArgumentException.class,
+                () -> FactCodec.decode("{\"tick\":1,\"type\":\"hypixel_hello\",\"fact\":{}}"));
+    }
+
+    @Test
+    void queueHandsFactsOverInOrder() {
+        FactQueue queue = new FactQueue();
+        queue.offer(new Facts.Connection(true));
+        queue.offer(new Facts.Connection(false));
+        List<Fact> drained = new java.util.ArrayList<>();
+        queue.drain(drained::add);
+        assertEquals(List.of(new Facts.Connection(true), new Facts.Connection(false)), drained);
+    }
+}

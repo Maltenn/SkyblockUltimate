@@ -1,0 +1,60 @@
+// The only project that touches Minecraft, Fabric and mixins (docs/architecture.md section 2).
+// It builds the mod jar for now; an `app` project takes that over once feature projects exist.
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+repositories {
+    // Official Hypixel Mod API library (packet classes), compile only: players install the
+    // official Hypixel Mod API mod, which provides it at runtime.
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://repo.hypixel.net/repository/Hypixel/' }
+        }
+        filter { includeGroup 'net.hypixel' }
+    }
+    // The official Hypixel Mod API Fabric mod, only to run the game in development.
+    exclusiveContent {
+        forRepository {
+            maven { url = 'https://api.modrinth.com/maven' }
+        }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    compileOnly "net.hypixel:mod-api:${hypixel_mod_api_version}"
+    localRuntime "maven.modrinth:hypixel-mod-api:${hypixel_mod_api_mod_version}"
+
+    implementation project(':api')
+    implementation project(':core')
+    implementation project(':domain')
+    include project(':api')
+    include project(':core')
+    include project(':domain')
+}
+
+processResources {
+    def props = [version: project.version, minecraft_version: minecraft_version,
+                 loader_version: loader_version]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+loom {
+    runs {
+        client {
+            // `gradlew :platform:runClient -PsbuSelfTest` starts the game, checks that the mod
+            // came up (kernel, mixins) at the title screen, writes the result and quits.
+            if (project.hasProperty('sbuSelfTest')) {
+                vmArg '-Dsbu.selftest=true'
+            }
+        }
+    }
+}

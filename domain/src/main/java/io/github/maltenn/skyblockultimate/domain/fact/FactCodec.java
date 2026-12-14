@@ -1,0 +1,82 @@
+package io.github.maltenn.skyblockultimate.domain.fact;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Reads and writes facts as JSON lines, the format of recordings:
+ * {@code {"tick":120,"type":"chat","fact":{...}}}.
+ *
+ * <p>The type names below are the stable recording format. Add new types freely; never rename
+ * one, or old recordings stop loading.
+ */
+public final class FactCodec {
+    private static final Map<String, Class<? extends Fact>> TYPES = new LinkedHashMap<>();
+    private static final Map<Class<? extends Fact>, String> NAMES = new HashMap<>();
+
+    static {
+        register("connection", Facts.Connection.class);
+        register("hypixel_hello", Facts.HypixelHello.class);
+        register("location", Facts.Location.class);
+        register("chat", Facts.Chat.class);
+        register("scoreboard", Facts.Scoreboard.class);
+        register("tab_list", Facts.TabList.class);
+        register("menu_opened", Facts.MenuOpened.class);
+        register("menu_contents", Facts.MenuContents.class);
+        register("menu_closed", Facts.MenuClosed.class);
+    }
+
+    private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
+
+    private FactCodec() {
+    }
+
+    private static void register(String name, Class<? extends Fact> type) {
+        TYPES.put(name, type);
+        NAMES.put(type, name);
+    }
+
+    /** One line of a recording, without the line break. */
+    public static String encode(TimedFact timed) {
+        Objects.requireNonNull(timed);
+        String name = NAMES.get(timed.fact().getClass());
+        if (name == null) {
+            throw new IllegalArgumentException("fact type not registered in FactCodec: " + timed.fact().getClass());
+        }
+        JsonObject line = new JsonObject();
+        line.addProperty("tick", timed.tick());
+        line.addProperty("type", name);
+        line.add("fact", GSON.toJsonTree(timed.fact()));
+        return GSON.toJson(line);
+    }
+
+    /**
+     * Parses one line of a recording.
+     *
+     * @throws IllegalArgumentException if the line is malformed or names an unknown type
+     */
+    public static TimedFact decode(String line) {
+        try {
+            JsonObject object = JsonParser.parseString(line).getAsJsonObject();
+            String name = object.get("type").getAsString();
+            Class<? extends Fact> type = TYPES.get(name);
+            if (type == null) {
+                throw new IllegalArgumentException("unknown fact type '" + name + "'");
+            }
+            Fact fact = GSON.fromJson(object.get("fact"), type);
+            return new TimedFact(object.get("tick").getAsLong(), fact);
+        } catch (IllegalArgumentException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            // Gson reports bad input in several ways, including wrapping a record's own
+            // validation failure; a recording line is input, so all of them mean "malformed".
+            throw new IllegalArgumentException("malformed recording line: " + e.getMessage(), e);
+        }
+    }
+}

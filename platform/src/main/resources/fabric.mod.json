@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "skyblockultimate",
+  "version": "${version}",
+  "name": "Skyblock Ultimate",
+  "description": "All-in-one client mod for Hypixel SkyBlock. Not affiliated with Hypixel.",
+  "authors": ["Maltenn", "v1dd7"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["io.github.maltenn.skyblockultimate.platform.SkyblockUltimateClient"]
+  },
+  "mixins": ["skyblockultimate.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "hypixel-mod-api": ">=1.0.3",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=25"
+  }
+}
