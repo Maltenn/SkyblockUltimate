@@ -41,7 +41,10 @@ repository without a mod update.
 - Values `fishing.caught_session`, `fishing.caught_per_hour`, `fishing.since_rare`,
   `fishing.last_rare`, `fishing.trophy_total`, `fishing.trophy_last`, `fishing.active`; trigger
   `fishing.trophy` (`fish`, `tier`, `first`).
-- Not yet: the bobber and bite timer (needs the fishing hook entity captured in `platform`).
+- **Bobber timer and bite**: the first line ends with how long your bobber has been in water or
+  lava (`12.3s`), or `!!!` in blue on a bite, with a big `!!!` title (setting
+  `fishing.tracker.bite_title`). The platform reads your own bobber (`platform/world/FishingWatch`)
+  and publishes `fishing.bobber_tenths` and `fishing.bite`; casting shows the panel.
 
 ### Command keys (platform, `/sbu key`)
 

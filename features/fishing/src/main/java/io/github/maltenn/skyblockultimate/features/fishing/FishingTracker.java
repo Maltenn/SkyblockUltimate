@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
@@ -55,6 +56,8 @@ public final class FishingTracker implements Feature {
     public static final ValueKey<String> TROPHY_LAST = ValueKey.of("fishing.trophy_last", String.class);
     /** True while fishing: a catch within {@link #IDLE}. */
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.active", Boolean.class);
+    /** A big {@code !!!} title the moment a fish bites (Hypixel's own marker is small). */
+    public static final Setting<Boolean> BITE_TITLE = Setting.toggle("fishing.tracker.bite_title", true);
     public static final Setting<Boolean> TROPHY_ALERTS = Setting.toggle("fishing.tracker.trophy_alerts", true);
     public static final Id TROPHY_TRACKER = Id.of("trophy_fish");
     static final Duration IDLE = Duration.ofMinutes(3);
@@ -186,6 +189,17 @@ public final class FishingTracker implements Feature {
             }
             publish.run();
         }));
+        context.own(values.observe(SkyblockValues.BITE, bite -> {
+            if (bite.orElse(false) && settings.get(BITE_TITLE)) {
+                alerts.title("!!!", 1);
+            }
+        }));
+        context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
+            if (tenths.isPresent() && !values.get(ACTIVE).orElse(false)) {
+                lastCatch = clock.instant(); // casting counts as fishing, so the panel shows
+                publish.run();
+            }
+        }));
         context.scheduler().every(100, publish);
         publish.run();
 
@@ -194,6 +208,7 @@ public final class FishingTracker implements Feature {
                 .placement(Placement.screen(Anchor.TOP_LEFT, 4, 156))
                 .content(FishingTracker::content)
                 .preview(ACTIVE, true)
+                .preview(SkyblockValues.BOBBER_TENTHS, 123L)
                 .preview(CAUGHT_SESSION, 148L)
                 .preview(CAUGHT_PER_HOUR, 412L)
                 .preview(SINCE_RARE, 37L)
@@ -203,6 +218,14 @@ public final class FishingTracker implements Feature {
                 .build()));
     }
 
+    /** {@code   12.3s} while the bobber is out, {@code   !!!} on a bite, else nothing. */
+    static String bobber(ValueReader values) {
+        if (values.get(SkyblockValues.BITE).orElse(false)) {
+            return "  !!!";
+        }
+        return values.get(SkyblockValues.BOBBER_TENTHS).map(t -> "  " + t / 10 + "." + t % 10 + "s").orElse("");
+    }
+
     static Element content(ValueReader values) {
         if (!values.get(ACTIVE).orElse(false)) {
             return Element.EMPTY;
@@ -210,7 +233,8 @@ public final class FishingTracker implements Feature {
         List<Element> rows = new ArrayList<>();
         rows.add(Element.text(Span.of("Fishing  ", ThemeTokens.ACCENT),
                 Span.of(values.get(CAUGHT_SESSION).orElse(0L) + " caught", ThemeTokens.TEXT),
-                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.TEXT_MUTED)));
+                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.TEXT_MUTED),
+                Span.of(bobber(values), values.get(SkyblockValues.BITE).orElse(false) ? ThemeTokens.ACCENT : ThemeTokens.TEXT)));
         Optional<String> rare = values.get(LAST_RARE);
         rows.add(Element.text(Span.of(values.get(SINCE_RARE).orElse(0L) + " since rare", ThemeTokens.TEXT),
                 Span.of(rare.map(r -> "  last " + r).orElse(""), ThemeTokens.TEXT_MUTED)));
