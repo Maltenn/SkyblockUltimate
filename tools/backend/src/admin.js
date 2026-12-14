@@ -7,7 +7,8 @@ import { HttpError, json, normalizeUuid, now, readJson, safeEqual } from './http
 
 function requireAdmin(request, env) {
   const header = request.headers.get('authorization') ?? '';
-  if (!env.ADMIN_TOKEN || !header.startsWith('Bearer ') || !safeEqual(header.slice(7), env.ADMIN_TOKEN)) {
+  const expected = env.ADMIN_TOKEN?.trim();
+  if (!expected || !header.startsWith('Bearer ') || !safeEqual(header.slice(7).trim(), expected)) {
     throw new HttpError(401, 'unauthorized');
   }
   const actor = (request.headers.get('x-admin-actor') ?? 'admin').slice(0, 64);

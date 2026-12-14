@@ -1,7 +1,6 @@
 # Skyblock Ultimate online backend (docs/backend.md). Marc deploys it; see tools/backend/README.md.
 # Secrets are NOT stored here. Set them with:
-#   npx wrangler secret put SESSION_SECRET      (random, at least 32 bytes; signs session tokens)
-#   npx wrangler secret put ADMIN_TOKEN         (random; for /v1/admin/* calls)
+#   npm run secrets                             (SESSION_SECRET and ADMIN_TOKEN, generated, never shown)
 #   npx wrangler secret put DISCORD_BOT_TOKEN   (optional; creates voice invites for the party finder)
 name = "skyblockultimate-backend"
 main = "src/index.js"
@@ -22,8 +21,8 @@ QUESTS_PER_LEVEL = "10"
 [[d1_databases]]
 binding = "DB"
 database_name = "skyblockultimate"
-# Marc: replace with the id printed by `npx wrangler d1 create skyblockultimate`.
-database_id = "00000000-0000-0000-0000-000000000000"
+# Created by Marc on 2026-12-14 (`npx wrangler d1 create skyblockultimate`). Not a secret.
+database_id = "f450f564-f381-4725-b60b-706ad637c79d"
 migrations_dir = "migrations"
 
 [[durable_objects.bindings]]
