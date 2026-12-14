@@ -1,0 +1,154 @@
+package io.github.maltenn.skyblockultimate.core.data;
+
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Keeps the game data current: bundled copy, then the cached download, then new releases.
+ *
+ * <p>Order of trust, from {@link #start}: the copy in the jar; replaced by the cached download if
+ * that is newer and still verifies. {@link #refresh} (on a background worker, every few minutes)
+ * fetches the small signed index, and only when its sequence is higher than the data in use,
+ * the bundle it names. The bundle must match the index's SHA-256, the index must carry a valid
+ * signature of a key built into the mod, and each data set must parse; a failing data set keeps
+ * its previous copy. Only then is the download written to the cache and handed out.
+ *
+ * <p>Not thread-safe: call {@code start} once, then {@code refresh} from one worker at a time.
+ * {@link #current} may be read from any thread. Applying the data to the game (kill switch,
+ * pattern overrides) happens on the client thread, by whoever receives the result.
+ */
+public final class DataRepoClient {
+    static final String INDEX = "index.json";
+    static final String SIGNATURE = "index.json.sig";
+    static final String BUNDLE = "bundle.json.gz";
+
+    /**
+     * @param releases the data repository's releases URL, for example
+     *     {@code https://github.com/Maltenn/SkyblockUltimate-Data/releases}
+     * @param cacheDir where the last good download is kept, for example
+     *     {@code .minecraft/skyblockultimate/data}
+     * @param allowUnsigned accept unsigned data; only for development against a local data build
+     */
+    public record Config(URI releases, Path cacheDir, boolean allowUnsigned) {
+        public URI latest(String file) {
+            return URI.create(releases + "/latest/download/" + file);
+        }
+
+        public URI inRelease(long sequence, String file) {
+            return URI.create(releases + "/download/data-" + sequence + "/" + file);
+        }
+    }
+
+    /** Outcome of one {@link #refresh}, for logging and the debug report. */
+    public sealed interface Result {
+        record Unchanged(long sequence) implements Result {
+        }
+
+        record Updated(GameData data) implements Result {
+        }
+
+        record Failed(String reason) implements Result {
+        }
+    }
+
+    private final Config config;
+    private final DataFetcher fetcher;
+    private final SignatureVerifier verifier;
+    private volatile GameData current = GameData.EMPTY;
+    private Optional<String> indexEtag = Optional.empty();
+
+    public DataRepoClient(Config config, DataFetcher fetcher, SignatureVerifier verifier) {
+        this.config = Objects.requireNonNull(config);
+        this.fetcher = Objects.requireNonNull(fetcher);
+        this.verifier = Objects.requireNonNull(verifier);
+    }
+
+    public GameData current() {
+        return current;
+    }
+
+    /**
+     * Loads the bundled copy and, if newer and still valid, the cached download. Reads only
+     * small local files, so it may run during startup.
+     */
+    public GameData start(GameData bundled) {
+        current = bundled;
+        try {
+            Path dir = config.cacheDir();
+            byte[] indexBytes = Files.readAllBytes(dir.resolve(INDEX));
+            byte[] signature = readOptional(dir.resolve(SIGNATURE));
+            DataIndex index = DataIndex.parse(indexBytes);
+            if (index.sequence() > bundled.sequence()) {
+                verify(indexBytes, signature);
+                byte[] bundle = Files.readAllBytes(dir.resolve(BUNDLE));
+                current = GameDataParser.parse(BundleCodec.decode(index, bundle), index.sequence(),
+                        GameData.Origin.CACHE, bundled);
+            }
+        } catch (NoSuchFileException e) {
+            // nothing cached yet
+        } catch (IOException | DataFormatException e) {
+            // a damaged or stale cache is ignored; the next refresh replaces it
+        }
+        return current;
+    }
+
+    /** Checks for a newer release and, if there is one, downloads, verifies and caches it. Never throws. */
+    public Result refresh() {
+        if (!verifier.hasKeys() && !config.allowUnsigned()) {
+            return new Result.Failed("no data signing key is built into this mod; using bundled data only");
+        }
+        try {
+            DataFetcher.Response indexResponse = fetcher.fetch(config.latest(INDEX), indexEtag, DataLimits.MAX_INDEX_BYTES);
+            if (indexResponse.status() == 304) {
+                return new Result.Unchanged(current.sequence());
+            }
+            byte[] indexBytes = indexResponse.body();
+            DataIndex index = DataIndex.parse(indexBytes);
+            if (index.sequence() <= current.sequence()) {
+                indexEtag = indexResponse.etag();
+                return new Result.Unchanged(current.sequence());
+            }
+            byte[] signature = new byte[0];
+            if (verifier.hasKeys()) {
+                signature = fetcher.fetch(config.inRelease(index.sequence(), SIGNATURE), Optional.empty(),
+                        DataLimits.MAX_INDEX_BYTES).body();
+            }
+            verify(indexBytes, signature);
+            byte[] bundle = fetcher.fetch(config.inRelease(index.sequence(), index.bundleName()), Optional.empty(),
+                    DataLimits.MAX_BUNDLE_DOWNLOAD).body();
+            GameData data = GameDataParser.parse(BundleCodec.decode(index, bundle), index.sequence(),
+                    GameData.Origin.DOWNLOAD, current);
+            // The index goes last: a crash between the writes leaves an index that does not match
+            // the bundle, which start() then ignores.
+            AtomicFiles.write(config.cacheDir().resolve(BUNDLE), bundle);
+            AtomicFiles.write(config.cacheDir().resolve(SIGNATURE), signature);
+            AtomicFiles.write(config.cacheDir().resolve(INDEX), indexBytes);
+            indexEtag = indexResponse.etag();
+            current = data;
+            return new Result.Updated(data);
+        } catch (IOException | DataFormatException | RuntimeException e) {
+            return new Result.Failed(e.getClass().getSimpleName() + ": " + e.getMessage());
+        }
+    }
+
+    private void verify(byte[] indexBytes, byte[] signature) throws DataFormatException {
+        if (!verifier.hasKeys() && config.allowUnsigned()) {
+            return;
+        }
+        verifier.verify(indexBytes, signature);
+    }
+
+    private static byte[] readOptional(Path file) throws IOException {
+        try {
+            return Files.readAllBytes(file);
+        } catch (NoSuchFileException e) {
+            return new byte[0];
+        }
+    }
+}

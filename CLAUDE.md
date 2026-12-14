@@ -98,11 +98,19 @@ and a working one is still double-checked every 100 ticks. `/sbu status` shows h
 mixins must follow the same rule: optional injection plus a fallback or a clean "feature
 unavailable".
 
+**Data repository** ([docs/data-repo.md](docs/data-repo.md)): live data (pattern overrides,
+islands, kill switch, notices) lives in its own repository
+[SkyblockUltimate-Data](https://github.com/Maltenn/SkyblockUltimate-Data); edit data there. `data/`
+here is a signed copy of its latest release, built into the jar as the offline fallback; refresh
+it with `node tools/sync-data.mjs` before a release and commit it. In the game, `core/data`
+(`DataService`) loads it, checks for a new signed release every 10 minutes, caches it and applies
+the kill switch and pattern overrides; `/sbu status` shows the data line.
+
 **License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
 [reasoning](docs/research/license.md)).
 
 Next: typed domain state (scoreboard sections, tab widgets, menu types, items), the UI toolkit
-and HUD editor, and the data repository are being built in parallel threads. Not yet checked: the
+and HUD editor are being built in parallel threads. Not yet checked: the
 dev-client self-test after the settings and hook changes (compiles in CI; run
 `./gradlew :platform:runClient -PsbuSelfTest` on a machine with the game), and anything on the
 live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay

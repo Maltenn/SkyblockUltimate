@@ -1,0 +1,273 @@
+package io.github.maltenn.skyblockultimate.core.data;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
+
+/**
+ * Turns the data repository's files into {@link GameData}, one data set at a time.
+ *
+ * <p>Files are named {@code datasets/<name>/v<schema>/<anything>.json}. For each data set the
+ * parser takes the highest schema version this mod reads. If that version is missing or any of
+ * its files is invalid, the data set is taken unchanged from the previous copy, so one bad file
+ * never costs the kill switch or the other data sets. Unknown fields are ignored: within one
+ * schema version the repository may only add optional fields.
+ */
+public final class GameDataParser {
+    /** Schema versions of each data set that this mod understands. */
+    public static final Map<String, Set<Integer>> SUPPORTED = Map.of(
+            "islands", Set.of(1),
+            "patterns", Set.of(1),
+            "killswitch", Set.of(1),
+            "notices", Set.of(1));
+
+    private static final Pattern PATH = Pattern.compile("datasets/([a-z]+)/v([1-9][0-9]{0,3})/[A-Za-z0-9_.-]+\\.json");
+    private static final Pattern NO_CONTROL = Pattern.compile("[^\\u0000-\\u001f\\u00a7]+");
+    private static final Pattern MODE = Pattern.compile("[a-z0-9_]{1,64}");
+    private static final Pattern TARGET = Pattern.compile("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*(\\.\\*)?");
+
+    private GameDataParser() {
+    }
+
+    /**
+     * @param files path to parsed JSON, as in the bundle
+     * @param previous the copy in use now; its data sets fill in for any that fail here
+     */
+    public static GameData parse(Map<String, JsonElement> files, long sequence, GameData.Origin origin,
+            GameData previous) {
+        Map<String, TreeMap<Integer, List<Map.Entry<String, JsonElement>>>> byDataset = new HashMap<>();
+        Map<String, String> problems = new TreeMap<>();
+        for (Map.Entry<String, JsonElement> file : new TreeMap<>(files).entrySet()) {
+            Matcher m = PATH.matcher(file.getKey());
+            if (!m.matches()) {
+                continue; // not a data file (for example a README); ignored
+            }
+            byDataset.computeIfAbsent(m.group(1), k -> new TreeMap<>())
+                    .computeIfAbsent(Integer.parseInt(m.group(2)), k -> new ArrayList<>())
+                    .add(file);
+        }
+
+        List<IslandInfo> islands = read("islands", "islands", byDataset, problems, GameDataParser::island,
+                previous.islands());
+        List<PatternOverrideEntry> overrides = read("patterns", "overrides", byDataset, problems,
+                GameDataParser::override, previous.patternOverrides());
+        List<KillSwitchEntry> kills = read("killswitch", "entries", byDataset, problems, GameDataParser::kill,
+                previous.killSwitch());
+        List<Notice> notices = read("notices", "notices", byDataset, problems, GameDataParser::notice,
+                previous.notices());
+
+        String islandProblem = checkIslands(islands);
+        if (islandProblem != null) {
+            problems.put("islands", islandProblem);
+            islands = previous.islands();
+        }
+        return new GameData(sequence, origin, islands, overrides, kills, notices, problems);
+    }
+
+    private static <T> List<T> read(String dataset, String field,
+            Map<String, TreeMap<Integer, List<Map.Entry<String, JsonElement>>>> byDataset,
+            Map<String, String> problems, Function<JsonObject, T> entry, List<T> fallback) {
+        TreeMap<Integer, List<Map.Entry<String, JsonElement>>> versions = byDataset.getOrDefault(dataset, new TreeMap<>());
+        Integer chosen = null;
+        for (Integer version : versions.descendingKeySet()) {
+            if (SUPPORTED.get(dataset).contains(version)) {
+                chosen = version;
+                break;
+            }
+        }
+        if (chosen == null) {
+            problems.put(dataset, "no version this mod reads (has " + versions.keySet() + ", reads "
+                    + new TreeSet<>(SUPPORTED.get(dataset)) + ")");
+            return fallback;
+        }
+        List<T> result = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        for (Map.Entry<String, JsonElement> file : versions.get(chosen)) {
+            try {
+                JsonObject root = file.getValue().getAsJsonObject();
+                if (root.get("schema").getAsInt() != chosen) {
+                    throw new IllegalArgumentException("schema field is not " + chosen);
+                }
+                JsonArray array = root.getAsJsonArray(field);
+                if (array == null) {
+                    throw new IllegalArgumentException("missing array '" + field + "'");
+                }
+                for (JsonElement element : array) {
+                    T value = entry.apply(element.getAsJsonObject());
+                    String key = uniqueKey(value);
+                    if (key != null && !ids.add(key)) {
+                        throw new IllegalArgumentException("id " + key + " is used twice");
+                    }
+                    result.add(value);
+                }
+            } catch (RuntimeException e) {
+                problems.put(dataset, file.getKey() + ": " + e.getMessage());
+                return fallback;
+            }
+        }
+        return result;
+    }
+
+    /** Entries that must be unique by id. Pattern overrides may repeat a key for other versions. */
+    private static String uniqueKey(Object value) {
+        return switch (value) {
+            case IslandInfo i -> i.id().value();
+            case KillSwitchEntry k -> k.id().value();
+            case Notice n -> n.id().value();
+            default -> null;
+        };
+    }
+
+    private static String checkIslands(List<IslandInfo> islands) {
+        Set<String> modes = new HashSet<>();
+        for (IslandInfo island : islands) {
+            for (String mode : island.modes()) {
+                if (!modes.add(mode)) {
+                    return "mode " + mode + " belongs to two islands";
+                }
+            }
+        }
+        return null;
+    }
+
+    private static IslandInfo island(JsonObject o) {
+        List<String> modes = strings(o, "modes", 20, 64);
+        if (modes.isEmpty()) {
+            throw new IllegalArgumentException("island without modes");
+        }
+        for (String mode : modes) {
+            if (!MODE.matcher(mode).matches()) {
+                throw new IllegalArgumentException("bad mode '" + mode + "'");
+            }
+        }
+        return new IslandInfo(id(o, "id"), text(o, "name"), modes,
+                o.has("areas") ? strings(o, "areas", 200, DataLimits.MAX_TEXT) : List.of(),
+                optional(o, "warp"), o.get("confirmed").getAsBoolean());
+    }
+
+    private static PatternOverrideEntry override(JsonObject o) {
+        Id key = id(o, "key");
+        String regex = string(o, "regex");
+        if (regex.isEmpty() || regex.length() > 1000) {
+            throw new IllegalArgumentException(key + ": expression empty or too long");
+        }
+        Set<String> groups = new LinkedHashSet<>(strings(o, "groups", 20, 32));
+        try {
+            Set<String> actual = Pattern.compile(regex).namedGroups().keySet();
+            if (!actual.equals(groups)) {
+                throw new IllegalArgumentException(key + ": groups " + groups + " but expression has " + actual);
+            }
+        } catch (PatternSyntaxException e) {
+            throw new IllegalArgumentException(key + ": invalid expression", e);
+        }
+        List<String> examples = strings(o, "examples", 10, 512);
+        if (examples.isEmpty()) {
+            throw new IllegalArgumentException(key + ": no examples");
+        }
+        return new PatternOverrideEntry(key, new PatternOverride(regex, examples), groups, versions(o),
+                string(o, "reason"));
+    }
+
+    private static KillSwitchEntry kill(JsonObject o) {
+        String target = string(o, "target");
+        if (!TARGET.matcher(target).matches() || target.length() > 128) {
+            throw new IllegalArgumentException("bad target '" + target + "'");
+        }
+        KillSwitchEntry.Kind kind = KillSwitchEntry.Kind.valueOf(string(o, "kind").toUpperCase(Locale.ROOT));
+        return new KillSwitchEntry(id(o, "id"), kind, target, versions(o), text(o, "reason"),
+                date(string(o, "issued")));
+    }
+
+    private static Notice notice(JsonObject o) {
+        String title = text(o, "title");
+        if (title.length() > 80) {
+            throw new IllegalArgumentException("notice title too long");
+        }
+        Notice.Severity severity = Notice.Severity.valueOf(string(o, "severity").toUpperCase(Locale.ROOT));
+        return new Notice(id(o, "id"), severity, title, text(o, "text"), versions(o),
+                optional(o, "expires").map(GameDataParser::date));
+    }
+
+    private static VersionRange versions(JsonObject o) {
+        if (!o.has("modVersions")) {
+            return VersionRange.ALL;
+        }
+        JsonObject r = o.getAsJsonObject("modVersions");
+        return new VersionRange(optional(r, "since").map(ModVersion::parse), optional(r, "until").map(ModVersion::parse));
+    }
+
+    private static Id id(JsonObject o, String field) {
+        return Id.of(string(o, field));
+    }
+
+    private static String string(JsonObject o, String field) {
+        JsonElement e = o.get(field);
+        if (e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isString()) {
+            throw new IllegalArgumentException("missing text field '" + field + "'");
+        }
+        return e.getAsString();
+    }
+
+    private static Optional<String> optional(JsonObject o, String field) {
+        return o.has(field) ? Optional.of(string(o, field)) : Optional.empty();
+    }
+
+    /** Text shown to players: bounded, no control characters, no colour codes. */
+    private static String text(JsonObject o, String field) {
+        String value = string(o, field);
+        checkText(field, value, DataLimits.MAX_TEXT);
+        return value;
+    }
+
+    private static void checkText(String field, String value, int max) {
+        if (value.length() > max || !NO_CONTROL.matcher(value).matches()) {
+            throw new IllegalArgumentException("'" + field + "' is empty, too long or has control characters");
+        }
+    }
+
+    private static List<String> strings(JsonObject o, String field, int maxItems, int maxLength) {
+        JsonArray array = o.getAsJsonArray(field);
+        if (array == null) {
+            throw new IllegalArgumentException("missing list '" + field + "'");
+        }
+        if (array.size() > maxItems) {
+            throw new IllegalArgumentException("'" + field + "' has more than " + maxItems + " items");
+        }
+        List<String> values = new ArrayList<>();
+        for (JsonElement e : array) {
+            String value = e.getAsString();
+            if (value.length() > maxLength) {
+                throw new IllegalArgumentException("an item of '" + field + "' is too long");
+            }
+            values.add(value);
+        }
+        return values;
+    }
+
+    private static LocalDate date(String text) {
+        try {
+            return LocalDate.parse(text);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("bad date '" + text + "'", e);
+        }
+    }
+}
