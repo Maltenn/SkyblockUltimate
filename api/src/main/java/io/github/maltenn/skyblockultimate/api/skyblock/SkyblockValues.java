@@ -33,9 +33,13 @@ public final class SkyblockValues {
     public static final ValueKey<String> OBJECTIVE = ValueKey.of("skyblock.objective", String.class);
     /** Profile game mode shown in the sidebar: {@code Ironman}, {@code Stranded} or {@code Bingo}; absent on a normal profile. */
     public static final ValueKey<String> PROFILE_MODE = ValueKey.of("skyblock.profile_mode", String.class);
-    /** Garden copper. */
+    /** Garden Brass. */
+    public static final ValueKey<Long> BRASS = ValueKey.of("skyblock.brass", Long.class);
+    /** Legacy Garden currency key for existing widgets. */
     public static final ValueKey<Long> COPPER = ValueKey.of("skyblock.copper", Long.class);
-    /** Rift motes. */
+    /** Rift motes with the fractional balance shown in game. */
+    public static final ValueKey<Double> MOTES_EXACT = ValueKey.of("skyblock.motes_exact", Double.class);
+    /** Whole Rift motes for existing widgets. */
     public static final ValueKey<Long> MOTES = ValueKey.of("skyblock.motes", Long.class);
     /** North Stars (Season of Jerry). */
     public static final ValueKey<Long> NORTH_STARS = ValueKey.of("skyblock.north_stars", Long.class);

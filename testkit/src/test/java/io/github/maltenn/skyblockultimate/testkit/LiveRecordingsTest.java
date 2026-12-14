@@ -3,6 +3,10 @@ package io.github.maltenn.skyblockultimate.testkit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.guide.RecordingGuide;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -24,6 +28,29 @@ import org.junit.jupiter.api.Test;
  * {@code VERIFIED}), and every text no reader recognised.
  */
 class LiveRecordingsTest {
+    @Test
+    void guidedSessionsTickTheChecklistWithoutDependingOnOlderRecordings() {
+        PatternCatalog pending = new PatternCatalog();
+        for (var entry : new ReplayHarness().session().patterns().entries()) {
+            pending.add(entry.declared(), Confidence.UNVERIFIED, "replay as pending");
+        }
+        RecordingGuide guide = new RecordingGuide(pending, List.of());
+        for (int i = 1; i <= 2; i++) {
+            Recording recording = Recording.resource("/recordings/live/2026-12-14-guide-" + i + ".jsonl");
+            assertTrue(recording.facts().stream().anyMatch(t -> t.fact() instanceof Facts.Scoreboard));
+            for (var timed : recording.facts()) {
+                guide.accept(timed.fact(), ignored -> {});
+            }
+            guide = new RecordingGuide(pending, guide.seen());
+        }
+        var captured = guide.seen().stream().map(id -> id.value()).toList();
+        for (String key : List.of("sidebar.profile_mode", "sidebar.copper", "sidebar.motes",
+                "menu.crafted_minions", "menu.wardrobe", "menu.accessory_bag", "menu.equipment_and_stats",
+                "menu.party_finder", "menu.melody", "menu.harp", "menu.contacts", "menu.loadouts")) {
+            assertTrue(captured.contains(key), key);
+        }
+    }
+
     @Test
     void liveRecordingsReplayCleanAndBackEveryVerifiedPattern() throws IOException, URISyntaxException {
         List<Recording> recordings = new ArrayList<>();

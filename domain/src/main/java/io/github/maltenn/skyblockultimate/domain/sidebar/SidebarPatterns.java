@@ -44,7 +44,7 @@ public final class SidebarPatterns {
             "Your Island", "Village", "Plot - 12", "The Garden  x8", "Crimson Isle");
     public static final TextPattern PROFILE_MODE = TextPattern.of(
             "sidebar.profile_mode",
-            "[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)",
+            "(?:[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)|SKYBLOCK ♲)",
             "♲ Ironman", "☀ Stranded", "Ⓑ Bingo");
     public static final TextPattern PURSE = TextPattern.of(
             "sidebar.purse",
@@ -56,19 +56,19 @@ public final class SidebarPatterns {
             "Bits: 140,965", "Bits: 500 (+25)");
     public static final TextPattern COPPER = TextPattern.of(
             "sidebar.copper",
-            "Copper: (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
-            "Copper: 3,416", "Copper: 3,436 (+20)");
+            "(?:Brass|Copper): (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
+            "Brass: 260", "Copper: 3,416", "Copper: 3,436 (+20)");
     public static final TextPattern MOTES = TextPattern.of(
             "sidebar.motes",
-            "Motes: (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
-            "Motes: 137,242");
+            "Motes: (?<amount>(?:\\d{1,3}(?:,\\d{3}){0,4}|\\d{1,15})(?:\\.\\d+)?)(?: \\(\\+\\d[\\d,]*(?:\\.\\d+)?\\))?",
+            "Motes: 137,242", "Motes: 2,868,062.5 (+10)");
     public static final TextPattern NORTH_STARS = TextPattern.of(
             "sidebar.north_stars",
             "North Stars: (?<amount>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
             "North Stars: 1,539");
     public static final TextPattern OBJECTIVE = TextPattern.of(
             "sidebar.objective",
-            "Objective(?: ⬇)?",
+            "Objective(?: [⬇⬆⬈⬊])?",
             "Objective", "Objective ⬇");
     public static final TextPattern FOOTER = TextPattern.of(
             "sidebar.footer",

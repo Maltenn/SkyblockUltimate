@@ -45,10 +45,16 @@ public final class SidebarState {
         values.setIfPresent(SkyblockValues.SERVER, read.server());
         values.setIfPresent(SkyblockValues.DATE, read.date());
         values.setIfPresent(SkyblockValues.TIME, read.time());
-        values.setIfPresent(SkyblockValues.PROFILE_MODE, read.profileMode());
+        if (read.profileMode().isEmpty() && read.sidebar().title().equals("SKYBLOCK")) {
+            values.clear(SkyblockValues.PROFILE_MODE);
+        } else {
+            values.setIfPresent(SkyblockValues.PROFILE_MODE, read.profileMode());
+        }
         values.setIfPresent(SkyblockValues.OBJECTIVE, read.objective());
         values.setIfPresent(SkyblockValues.COPPER, read.copper());
-        values.setIfPresent(SkyblockValues.MOTES, read.motes());
+        values.setIfPresent(SkyblockValues.BRASS, read.copper());
+        values.setIfPresent(SkyblockValues.MOTES_EXACT, read.motes());
+        values.setIfPresent(SkyblockValues.MOTES, read.motes().map(Double::longValue));
         values.setIfPresent(SkyblockValues.NORTH_STARS, read.northStars());
 
         if (read.purse().isPresent() && !read.purse().get().equals(lastPurse)) {

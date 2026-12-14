@@ -19,7 +19,7 @@ public record ParsedSidebar(
         Optional<String> profileMode,
         Optional<String> objective,
         Optional<Long> copper,
-        Optional<Long> motes,
+        Optional<Double> motes,
         Optional<Long> northStars) {
     public ParsedSidebar {
         Objects.requireNonNull(sidebar, "sidebar");
@@ -35,7 +35,7 @@ public record ParsedSidebar(
         String profileMode;
         String objective;
         Long copper;
-        Long motes;
+        Double motes;
         Long northStars;
 
         ParsedSidebar build(Sidebar sidebar) {

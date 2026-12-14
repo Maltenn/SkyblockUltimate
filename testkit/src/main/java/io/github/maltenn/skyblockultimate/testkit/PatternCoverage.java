@@ -32,6 +32,7 @@ public final class PatternCoverage {
     }
 
     public static PatternCoverage of(PatternCatalog catalog, List<Recording> recordings) {
+        Set<String> titles = new LinkedHashSet<>();
         Set<String> sidebar = new LinkedHashSet<>();
         Set<String> tab = new LinkedHashSet<>();
         Set<String> menus = new LinkedHashSet<>();
@@ -40,7 +41,10 @@ public final class PatternCoverage {
         for (Recording recording : recordings) {
             for (TimedFact timed : recording.facts()) {
                 switch (timed.fact()) {
-                    case Facts.Scoreboard board -> board.lines().forEach(line -> sidebar.add(clean(line)));
+                    case Facts.Scoreboard board -> {
+                        titles.add(clean(board.title()));
+                        board.lines().forEach(line -> sidebar.add(clean(line)));
+                    }
                     case Facts.TabList list -> list.entries().forEach(entry -> {
                         String text = clean(entry);
                         tab.add(text);
@@ -62,10 +66,12 @@ public final class PatternCoverage {
                 }
             }
         }
+        titles.addAll(sidebar);
         PatternCoverage coverage = new PatternCoverage();
         for (PatternCatalog.Entry entry : catalog.entries()) {
             String key = entry.declared().key().value();
-            Set<String> texts = key.startsWith("sidebar.") ? sidebar
+            Set<String> texts = key.equals("sidebar.profile_mode") ? titles
+                    : key.startsWith("sidebar.") ? sidebar
                     : key.startsWith("tab.") ? tab
                     : key.startsWith("menu.") ? menus
                     : key.startsWith("chat.") ? chat

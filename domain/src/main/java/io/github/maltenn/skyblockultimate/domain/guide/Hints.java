@@ -14,12 +14,12 @@ final class Hints {
     }
 
     private static final Map<String, Hint> HINTS = Map.ofEntries(
-            hint("sidebar.copper", "Garden", "Stand in the Garden: Copper shows in the sidebar"),
+            hint("actionbar.skill_xp", "Skills", "Earn skill XP and watch the action bar"),
+            hint("sidebar.copper", "Garden", "Stand in the Garden: Brass shows in the sidebar"),
             hint("sidebar.motes", "The Rift", "Enter the Rift: Motes show in the sidebar"),
             hint("sidebar.north_stars", "Jerry's Workshop", "Visit Jerry's Workshop (Season of Jerry): North Stars in the sidebar"),
             optional("sidebar.profile_mode", "Any island", "Only on an Ironman, Stranded or Bingo profile; skip otherwise"),
             optional("sidebar.objective", "Any island", "Shows while a quest objective is active (the Rift, early-game quests)"),
-            optional("sidebar.area", "-", "Old area line with a text icon; Hypixel no longer sends it, skip"),
             hint("menu.minion", "Your island", "Right-click one of your minions"),
             hint("menu.auction_house", "Hub", "Type /ah (or talk to an Auction Master)"),
             hint("menu.auctions_browser", "Hub", "In the Auction House, click Auctions Browser"),
@@ -28,18 +28,21 @@ final class Hints {
             hint("menu.slayer", "Hub", "Talk to Maddox the Slayer in the Hub's tavern, or use the Batphone"),
             hint("menu.slayer_rng", "Hub", "In the Slayer menu, open an RNG Meter"),
             hint("menu.pets", "Menus", "Type /pets"),
-            hint("menu.wardrobe", "Menus", "Type /wardrobe"),
+            hint("menu.wardrobe", "Menus", "Open Armor Sets via /wardrobe"),
             hint("menu.accessory_bag", "Menus", "Type /accessories (or SkyBlock Menu > Accessory Bag)"),
-            hint("menu.equipment_and_stats", "Menus", "Type /equipment (or SkyBlock Menu > Your Equipment and Stats)"),
+            hint("menu.equipment_and_stats", "Menus", "Open Equipment Sets via /equipment"),
             hint("menu.museum", "Hub", "Talk to the Curator at the Museum in the Hub, then open Your Museum"),
             hint("menu.enchant_item", "Your island", "Right-click an Enchanting Table"),
             hint("menu.anvil", "Your island", "Right-click an Anvil"),
             optional("menu.croesus", "Dungeon Hub", "Talk to Croesus in the Dungeon Hub (needs a finished dungeon run)"),
-            hint("menu.party_finder", "Dungeon Hub", "Type /pf (or the Party Finder board in the Dungeon Hub)"),
-            optional("menu.contacts", "Menus", "Abiphone > Contacts (needs an Abiphone)"),
+            hint("menu.party_finder", "Dungeon Hub", "Open the Party Finder board in the Dungeon Hub"),
+            optional("menu.contacts", "Menus", "Use your Abiphone item to open the device menu"),
             hint("menu.composter_upgrades", "Garden", "Right-click the Composter in the Garden, then Composter Upgrades"),
             hint("menu.heart_of_the_forest", "Menus", "Type /hotf"),
-            optional("menu.melody", "Wizard Tower", "Melody's Harp (Melody in the Hub's Wizard Tower area)"),
+            optional("menu.melody", "The Park", "Talk to Melody on Melody's Plateau"),
+            optional("menu.harp", "The Park", "Start a song at Melody's harp"),
+            hint("menu.loadouts", "Menus", "Open Loadouts from the wardrobe"),
+            hint("menu.crafted_minions", "Menus", "Open Collections, then Crafted Minions"),
             hint("menu.confirm", "Menus", "Any confirmation screen, for example buying something that asks to confirm"));
 
     private Hints() {

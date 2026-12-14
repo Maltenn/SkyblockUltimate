@@ -31,7 +31,7 @@ public final class TabPatterns {
                     + "|North Stars|Collection|Jacob's Contest|Slayer|Daily Quests|Active Effects|Bestiary"
                     + "|Essence|Forges|Timers|Opened Rooms|Party|Trapper|Commissions|Powders|Crystals"
                     + "|Unclaimed chests|Rain|Broodmother|Eyes placed|Protector|Dragon|Volcano|(?:Mage |Barbarian )?Reputation"
-                    + "|Faction Quests|Trophy Fish|Rift Info|Shen's Auction|Composter|Garden Level|Copper"
+                    + "|Faction Quests|Trophy Fish|Rift Info|Shen's Auction|Composter|Garden Level|Brass|Copper"
                     + "|Sowdust|Pests|Pest Traps|Full Traps|No Bait|Visitors|Crop Milestones|Crystal"
                     + "|Frozen Corpses|Scrap|Event Trackers|Agatha's Contest|Miria's Contest|Moonglade Beacon"
                     + "|Salts|Forest Whispers|Cookie Buff|Dungeons|Bingo|Shards|Tracker Mobs)",

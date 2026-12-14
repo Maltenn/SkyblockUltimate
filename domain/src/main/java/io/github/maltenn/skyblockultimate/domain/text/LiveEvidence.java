@@ -9,11 +9,21 @@ import java.util.Set;
  */
 public final class LiveEvidence {
     /** Where the evidence comes from, shown as the pattern's source. */
-    public static final String SOURCE = "live recording 2026-12-14 (testkit recordings/live)";
+    public static final String SOURCE = "live recordings 2026-12-14 (menus, guide-1 and guide-2 in testkit recordings/live)";
 
     private static final Set<String> VERIFIED = Set.of(
             "sidebar.server", "sidebar.date", "sidebar.time", "sidebar.area_after_time", "sidebar.purse", "sidebar.bits",
             "sidebar.footer",
+            "sidebar.profile_mode", "sidebar.copper", "sidebar.motes",
+            "sidebar.north_stars", "sidebar.objective", "menu.crafted_minions",
+            "menu.minion", "menu.auction_house", "menu.auctions_browser",
+            "menu.community_shop", "menu.hub_selector", "menu.slayer_rng",
+            "menu.slayer", "menu.pets", "menu.wardrobe",
+            "menu.accessory_bag", "menu.equipment_and_stats", "menu.museum",
+            "menu.enchant_item", "menu.anvil", "menu.croesus",
+            "menu.party_finder", "menu.contacts", "menu.composter_upgrades",
+            "menu.heart_of_the_forest", "menu.melody", "menu.harp",
+            "menu.loadouts", "menu.confirm",
             "tab.players_header", "tab.info_header", "tab.known_widget", "tab.area", "tab.profile",
             "tab.skyblock_level", "tab.gems", "tab.fairy_souls", "tab.bank",
             "menu.skyblock_menu", "menu.your_skills", "menu.skill", "menu.collections", "menu.collection_category",

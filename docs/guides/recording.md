@@ -28,18 +28,22 @@ stays (it is saved in `config/skyblockultimate/recording_guide.json`).
    where to find it. Lines tick off by themselves with a chat message when the recording sees them.
    `/sbu guide list` prints the whole list in chat. Move the panel with `/sbu hud` if it is in the way.
 3. Work through it. Open a menu and **stay a second** so the contents load; hover is not needed.
-   The list today (it changes as things get verified; the panel is always current):
+   The following route includes already verified examples. Only repeat a step when the panel requests it.
 
    | Where | What to do |
    | --- | --- |
-   | Hub | `/ah` then Auctions Browser; Elizabeth's Community Shop; the Hub Selector; Maddox in the tavern (Slayer menu, then an RNG Meter); Museum: Curator > Your Museum; an Enchanting Table; an Anvil; Melody's Harp at the Wizard Tower |
+   | Hub | `/ah` then Auctions Browser; Elizabeth's Community Shop; the Hub Selector; Maddox in the tavern (Slayer menu, then an RNG Meter); Museum: Curator > Your Museum; an Enchanting Table; an Anvil; Collections > Crafted Minions |
    | Anywhere | `/wardrobe`, `/accessories`, `/equipment`, `/pets`; right-click one of your minions; any confirmation screen (e.g. buying something that asks to confirm) |
-   | Garden | stand in it (Copper and plot lines in the sidebar); Composter > Composter Upgrades |
+   | Garden | stand in it (Brass and plot lines in the sidebar); Composter > Composter Upgrades |
    | The Rift | enter it (Motes in the sidebar) |
-   | Dungeon Hub | `/pf` (Party Finder); Croesus if you have a finished run |
+   | Dungeon Hub | open the Party Finder board; Croesus if you have a finished run |
+   | The Park | Go to Melody’s Plateau, talk to Melody and start a harp song |
+   | Equipment | Open Armor Sets and Loadouts from the wardrobe, then Equipment Sets. Use your Abiphone item if you have one |
    | Other islands | visit each island you can reach: Park, Mines, Crimson Isle, Garden, Jerry's Workshop when it is open (North Stars) |
    | Chat | do the everyday things: sell to an NPC, pick up a drop, level a skill, start or finish a slayer quest; the checklist names the chat lines it still wants |
 
+   Earn skill XP (for example, by mining) while recording to capture a skill gain on the action bar.
+   Ironman appears as ♲ in the scoreboard title. Ignore old area-icon prompts in older builds.
    Lines marked **"if you can"** depend on your profile (Ironman or Bingo, an Abiphone, a finished
    dungeon). Skip what you do not have; another profile can do them later.
 4. **`/sbu record stop`** when done or for a break. Starting again later adds to the same checklist
