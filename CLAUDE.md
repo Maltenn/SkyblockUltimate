@@ -38,15 +38,18 @@ JDK the pure-Java modules build with `./gradlew build -PjavaRelease=21`).
 | --- | --- | --- |
 | `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
 | `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
+| `domain/` | SkyBlock state from captured game facts; so far the chat dispatcher with keyed, overridable text patterns | No |
 | `platform/` (not yet created) | The only code that touches Minecraft, Fabric and mixins | Yes |
 | `features/<area>/` (not yet created) | Features, using `api` only | No |
 
 Rules that the build enforces: warnings are errors; `api` and `core` have no Minecraft on the
 classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.
 
-Done so far: kernel (feature lifecycle with owned resources, scoped activation, circuit breaker,
-event bus, scheduler, thread guard, module graph) with tests. Next, in the order of architecture
-section 14: annotation processor, platform capture and replay test kit, domain state, settings.
+Done so far, all with tests: kernel (feature lifecycle with owned resources, scoped activation,
+circuit breaker, event bus, scheduler, thread guard, module graph), keyed text patterns with
+remote overrides, chat dispatcher, crash-safe file storage. Next, in the order of architecture
+section 14: annotation processor, platform capture and replay test kit (needs a machine that can
+reach Fabric's and Mojang's servers), more domain state, settings schema.
 
 ## Reference mods studied (docs/mods/)
 

@@ -1,0 +1,5 @@
+// SkyBlock state built from captured game facts. Pure Java: no Minecraft, no Fabric.
+dependencies {
+    api project(':api')
+    implementation project(':core')
+}

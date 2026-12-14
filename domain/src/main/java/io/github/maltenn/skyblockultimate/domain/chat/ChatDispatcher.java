@@ -1,0 +1,178 @@
+package io.github.maltenn.skyblockultimate.domain.chat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+
+/**
+ * Matches each chat line once against the patterns of the currently active features.
+ *
+ * <p>Registrations of the same pattern key share one match attempt, and a pattern with an anchor
+ * is skipped with a plain substring test when the anchor is absent. Remote overrides replace the
+ * expression of a key without the registering feature noticing.
+ */
+public final class ChatDispatcher implements ChatPatterns {
+    /** Lines longer than this are not matched at all. Real chat lines are far shorter. */
+    public static final int MAX_TEXT_LENGTH = 2048;
+
+    private final ClientThread clientThread;
+    private final ErrorSink errors;
+    private final Map<Id, Group> groups = new HashMap<>();
+    private final Map<Id, String> overrides = new HashMap<>();
+    private Group[] snapshot = new Group[0];
+
+    public ChatDispatcher(ClientThread clientThread, ErrorSink errors) {
+        this.clientThread = Objects.requireNonNull(clientThread);
+        this.errors = Objects.requireNonNull(errors);
+    }
+
+    @Override
+    public Subscription on(Id owner, TextPattern pattern, Consumer<? super TextMatch> handler) {
+        clientThread.check("ChatPatterns.on");
+        Registration registration =
+                new Registration(Objects.requireNonNull(owner), pattern, Objects.requireNonNull(handler));
+        Group group = groups.get(pattern.key());
+        if (group == null) {
+            group = new Group(pattern, effective(pattern));
+            groups.put(pattern.key(), group);
+        } else if (!group.declared.regex().equals(pattern.regex())) {
+            throw new IllegalArgumentException("pattern key " + pattern.key() + " is used for two expressions");
+        }
+        group.add(registration);
+        rebuild();
+        Group joined = group;
+        return () -> remove(joined, registration);
+    }
+
+    private void remove(Group group, Registration registration) {
+        clientThread.check("Subscription.close");
+        if (!registration.active) {
+            return;
+        }
+        registration.active = false;
+        group.remove(registration);
+        if (group.registrations.length == 0) {
+            groups.remove(group.declared.key());
+        }
+        rebuild();
+    }
+
+    /**
+     * Replaces the remote overrides (pattern key to expression). An override that fails validation
+     * is ignored and the built-in expression stays in use.
+     *
+     * @return the keys whose override was rejected, with the reason, for the debug report
+     */
+    public Map<Id, String> setOverrides(Map<Id, String> newOverrides) {
+        clientThread.check("ChatDispatcher.setOverrides");
+        overrides.clear();
+        overrides.putAll(newOverrides);
+        Map<Id, String> rejected = new HashMap<>();
+        for (Group group : groups.values()) {
+            try {
+                group.effective = effectiveOrThrow(group.declared);
+            } catch (IllegalArgumentException e) {
+                group.effective = group.declared;
+                rejected.put(group.declared.key(), e.getMessage());
+            }
+        }
+        return rejected;
+    }
+
+    /** Called by the capture layer for every chat line, with colour codes already removed. */
+    public void dispatch(String plainText) {
+        clientThread.check("ChatDispatcher.dispatch");
+        if (plainText.length() > MAX_TEXT_LENGTH) {
+            return;
+        }
+        for (Group group : snapshot) {
+            TextPattern pattern = group.effective;
+            if (pattern.anchor().isPresent() && !plainText.contains(pattern.anchor().get())) {
+                continue;
+            }
+            Matcher matcher = pattern.compiled().matcher(plainText);
+            if (!matcher.matches()) {
+                continue;
+            }
+            TextMatch match = new TextMatch(group.declared, plainText, matcher.toMatchResult());
+            for (Registration registration : group.registrations) {
+                if (registration.active) {
+                    try {
+                        registration.handler.accept(match);
+                    } catch (RuntimeException | LinkageError | AssertionError e) {
+                        errors.report(registration.owner, "chat pattern " + group.declared.key(), e);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Number of distinct patterns currently being matched, for diagnostics. */
+    public int activePatterns() {
+        return snapshot.length;
+    }
+
+    private TextPattern effective(TextPattern declared) {
+        try {
+            return effectiveOrThrow(declared);
+        } catch (IllegalArgumentException e) {
+            return declared;
+        }
+    }
+
+    private TextPattern effectiveOrThrow(TextPattern declared) {
+        String override = overrides.get(declared.key());
+        return override == null ? declared : declared.withOverride(override);
+    }
+
+    private void rebuild() {
+        snapshot = groups.values().toArray(Group[]::new);
+    }
+
+    private static final class Group {
+        final TextPattern declared;
+        TextPattern effective;
+        Registration[] registrations = new Registration[0];
+
+        Group(TextPattern declared, TextPattern effective) {
+            this.declared = declared;
+            this.effective = effective;
+        }
+
+        void add(Registration registration) {
+            List<Registration> list = new ArrayList<>(List.of(registrations));
+            list.add(registration);
+            registrations = list.toArray(Registration[]::new);
+        }
+
+        void remove(Registration registration) {
+            List<Registration> list = new ArrayList<>(List.of(registrations));
+            list.remove(registration);
+            registrations = list.toArray(Registration[]::new);
+        }
+    }
+
+    private static final class Registration {
+        final Id owner;
+        final TextPattern pattern;
+        final Consumer<? super TextMatch> handler;
+        boolean active = true;
+
+        Registration(Id owner, TextPattern pattern, Consumer<? super TextMatch> handler) {
+            this.owner = owner;
+            this.pattern = pattern;
+            this.handler = handler;
+        }
+    }
+}

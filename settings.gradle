@@ -5,3 +5,4 @@ rootProject.name = 'skyblockultimate'
 // when they are built; they must never be dependencies of api or core.
 include 'api'
 include 'core'
+include 'domain'
