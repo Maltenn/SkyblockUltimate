@@ -2,6 +2,21 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Command keybinds are in scope** (Marc): one deliberate key press or click may
+  send one chat command; no chains, repeats, timers or game events as the cause.
+- **2026-12-14**: **Features never import Minecraft classes: kept** after research
+  ([research/minecraft-isolation.md](research/minecraft-isolation.md)); Marc leans the same way.
+  Cost controls: API views implemented by Minecraft's own classes, intent-based drawing, adapter
+  companions inside `platform`.
+- **2026-12-14**: **No API keys and no proxy backend.** Hypixel's API policy forbids asking players
+  for keys, shipping keys and proxying the API for third parties
+  ([research/hypixel-rules.md](research/hypixel-rules.md)). Keyless public endpoints only.
+- **2026-12-14**: **Default names** (Marc can change them until the first release): mod id
+  `skyblockultimate`, package `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo
+  `SkyblockUltimate-Data`.
+- **2026-12-14**: **Build**: Gradle 9 multi-project, Groovy build files, JUnit 5, warnings as
+  errors, language level from the `javaRelease` property (25). GitHub Actions builds every pull
+  request.
 - **2026-12-14**: Foundation architecture adopted as written in [architecture.md](architecture.md)
   (proposed by review of the first design sketch; Marc to confirm the open questions in its §16).
   The individual decisions:

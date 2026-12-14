@@ -18,13 +18,35 @@ context for every assistant and every person working here; keep it current.
 
 ## Status
 
-Research phase (December 2026). No mod code yet.
+Foundation phase (December 2026). No features yet: the foundation is built and proven first.
 
-- **Foundation design: [docs/architecture.md](docs/architecture.md)** (2026-12-14). Read it before
-  writing any code. It sets the layers, the feature lifecycle, threading, data, customization,
-  add-on and Hypixel-rule constraints. The foundation is built and proven before any features.
-- **Language: Java** (decided 2026-12-13). Planned platform: Fabric, Minecraft 26.3, Java 25.
-  See [docs/decisions.md](docs/decisions.md).
+- **Foundation design: [docs/architecture.md](docs/architecture.md).** Read it before writing any
+  code. It sets the layers, the feature lifecycle, threading, data, customization, add-on and
+  Hypixel-rule constraints.
+- **Language: Java 25**, Fabric, Minecraft 26.3. Decisions: [docs/decisions.md](docs/decisions.md).
+- **Names (defaults, changeable until first release):** mod id `skyblockultimate`, package
+  `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo `SkyblockUltimate-Data`.
+- Research: [Hypixel rules](docs/research/hypixel-rules.md),
+  [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
+
+## Code layout and build
+
+Gradle multi-project. Build and test everything: `./gradlew build` (needs JDK 25; with an older
+JDK the pure-Java modules build with `./gradlew build -PjavaRelease=21`).
+
+| Project | What | May use Minecraft |
+| --- | --- | --- |
+| `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
+| `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
+| `platform/` (not yet created) | The only code that touches Minecraft, Fabric and mixins | Yes |
+| `features/<area>/` (not yet created) | Features, using `api` only | No |
+
+Rules that the build enforces: warnings are errors; `api` and `core` have no Minecraft on the
+classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.
+
+Done so far: kernel (feature lifecycle with owned resources, scoped activation, circuit breaker,
+event bus, scheduler, thread guard, module graph) with tests. Next, in the order of architecture
+section 14: annotation processor, platform capture and replay test kit, domain state, settings.
 
 ## Reference mods studied (docs/mods/)
 

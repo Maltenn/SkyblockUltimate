@@ -2,6 +2,7 @@
 sources/
 decompiled/
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.class
 *.zip
 

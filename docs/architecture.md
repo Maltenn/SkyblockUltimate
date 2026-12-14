@@ -77,7 +77,19 @@ Why pay for rule 2: it makes a Minecraft port a job inside one project instead o
 thousands of files, it allows two Minecraft versions side by side as two `platform` builds, and it
 lets every feature and parser run in plain unit tests without starting the game. Cost: the first
 months are slower, and the `api` types must be designed with care. This is the decision that most
-protects the "never rework" goal, so it is worth the cost at our planned scale.
+protects the "never rework" goal, so it is worth the cost at our planned scale. The full
+comparison of the options is in [research/minecraft-isolation.md](research/minecraft-isolation.md).
+
+Three cost controls keep the wall cheap:
+
+- **Views, not copies.** API types such as `ItemView` and `EntityView` are interfaces that
+  `platform` makes Minecraft's own classes implement (mixin interface injection). Handing an item
+  to a feature allocates nothing.
+- **Describe, do not wrap.** The API does not mirror Minecraft. Features state intent (a box here,
+  a widget with these lines); `platform` decides how to draw it.
+- **Adapter companions.** A feature area that truly needs raw game access (dungeon map decoding,
+  for example) gets a small companion inside `platform` exposing a narrow interface. Nothing is
+  ever blocked, and the game-facing code stays where ports look.
 
 Planned repository layout (Gradle multi-project, one shipped jar):
 
@@ -373,9 +385,9 @@ Ground rules:
 
 ## 10. Hypixel rules as a design constraint
 
-Sources checked 2026-12-14: Hypixel's "Allowed Modifications" support article (last updated
-February 2023) and the admin forum post "Update to Disallowed Modifications - QoL Modifications"
-(March 2021). Neither gives a whitelist. Mods are used at the player's own risk, and Hypixel
+Sources checked 2026-12-14, all primary: Allowed Modifications, Server Rules, SkyBlock Rules, the
+2021 admin post on QoL modifications, the Public API policy and the Mod API documentation. Details
+and links: [research/hypixel-rules.md](research/hypixel-rules.md). None gives a whitelist. Mods are used at the player's own risk, and Hypixel
 publishes no list of approved Skyblock mods. Not legal advice; re-check before each release.
 
 What the rules ban, in short: automating gameplay actions (macros, auto-clicking), changing how
@@ -390,10 +402,10 @@ Design consequences:
 1. **Display and information only.** The API has no way to send packets, click, move, rotate, or
    interact with menus. This is a missing capability, not a guideline.
 2. **One outbound gateway** in `platform` for the few legitimate things a client sends because the
-   player asked (a chat command bound to a key the player pressed, a party command from a button
-   the player clicked). At most one server-bound action per deliberate user input, rate-limited,
-   logged, never triggered by a rule, timer, pack or game event. Rules and packs have no Action
-   that reaches the server.
+   player asked. **Command keybinds are in scope** (Marc, 2026-12-14): a key the player pressed or
+   a button the player clicked may send one chat command. At most one server-bound action per
+   deliberate user input, no chains, no repeat while held, rate-limited, logged, never triggered
+   by a rule, timer, pack or game event. Rules and packs have no Action that reaches the server.
 3. **Nothing hidden is revealed.** Capture does not expose invisible entities or data the vanilla
    client would not show, unless Hypixel itself sends it for display.
 4. **Every feature carries a rules rating** in its metadata (`safe`, `grey`, with a reason). `grey`
@@ -403,10 +415,12 @@ Design consequences:
    release.
 6. **Mod API etiquette**: use the official implementation, request only what is needed, respect
    its per-packet cooldowns through one shared client in `platform`.
-7. **Public API etiquette**: keyless public endpoints only, cached and rate-limited. No user API
-   keys are ever asked for. Anything needing player data later goes behind a source interface so a
-   proxy backend can be added without touching features. The mod must work fully with no server
-   of ours.
+7. **Public API policy**: keyless public endpoints only, cached and rate-limited. The policy
+   forbids asking players for an API key, shipping a key, and proxying the API for third parties,
+   so a Skyblocker-style proxy backend is **not** an option without Hypixel's approval. Features
+   must not assume access to other players' data. Player data still sits behind a source interface
+   in case an approved route appears. The mod must work fully with no server of ours, and states
+   everywhere that it is not affiliated with Hypixel.
 8. **Privacy**: no telemetry by default. Every outbound request type is listed in a privacy screen
    with a switch.
 
@@ -505,9 +519,12 @@ any API marked `@Stable`.
 | Third-party data sources vanish | Source interfaces, bundled fallbacks |
 | Rule engine grows into a scripting language | Fixed Actions list, bounded expressions, scripting stays a separate later decision |
 
-## 16. Open questions for Marc
+## 16. Settled questions and defaults
 
-1. Confirm the strict rule that features never import Minecraft classes (§2). It is the costliest
-   and the most protective choice here.
-2. Mod id, base package name and the name and visibility timing of the data repository.
-3. Whether command keybinds (one key press sends one chat command) are in scope at all, given §10.
+1. **Features never import Minecraft classes: kept** (Marc leans this way; research in
+   [research/minecraft-isolation.md](research/minecraft-isolation.md) supports it). Revisit only if
+   the probe features show most work landing in adapter companions.
+2. **Command keybinds: in scope** (Marc), within the limits of §10.2.
+3. **Names (defaults, Marc can change them before the first release at no cost):**
+   mod id `skyblockultimate`, Java base package `io.github.maltenn.skyblockultimate`, command
+   `/sbu`, data repository `SkyblockUltimate-Data` (private now, public at first release).

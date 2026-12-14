@@ -1,0 +1,4 @@
+// Kernel implementation. Pure Java: no Minecraft, no Fabric.
+dependencies {
+    api project(':api')
+}
