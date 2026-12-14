@@ -213,6 +213,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks.register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), () -> session.context().onSkyblock(),
                 text -> services.alerts().chat(text));
+        io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.install(services.renderLimits(),
+                () -> session.context().onSkyblock());
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
@@ -244,6 +246,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         try {
             capture.tick(client);
             entities.tick(client);
+            io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.
             if (captureFailures++ < 3) {

@@ -6,7 +6,9 @@
     "BossHealthOverlayAccessor",
     "BossHealthOverlayMixin",
     "ClientPacketListenerMixin",
+    "EntityRenderDispatcherMixin",
     "MultiPlayerGameModeMixin",
+    "ParticleEngineMixin",
     "PlayerTabOverlayAccessor"
   ],
   "injectors": {
