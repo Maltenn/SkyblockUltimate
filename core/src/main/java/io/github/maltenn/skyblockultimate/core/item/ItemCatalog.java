@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 
 /**
@@ -24,14 +25,19 @@ import java.util.OptionalInt;
  * parser is lenient: an entry it cannot read is skipped and counted, never fatal.
  */
 public final class ItemCatalog {
-    public static final ItemCatalog EMPTY = new ItemCatalog(Map.of(), 0, 0);
+    public static final ItemCatalog EMPTY = new ItemCatalog(Map.of(), Map.of(), Map.of(), 0, 0);
 
     private final Map<String, ItemAppearance> items;
+    private final Map<String, Double> npcPrices;
+    private final Map<String, String> names;
     private final long lastUpdated;
     private final int skipped;
 
-    private ItemCatalog(Map<String, ItemAppearance> items, long lastUpdated, int skipped) {
+    private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices, Map<String, String> names,
+                        long lastUpdated, int skipped) {
         this.items = items;
+        this.npcPrices = npcPrices;
+        this.names = names;
         this.lastUpdated = lastUpdated;
         this.skipped = skipped;
     }
@@ -55,6 +61,8 @@ public final class ItemCatalog {
         }
         JsonArray array = root.getAsJsonArray("items");
         Map<String, ItemAppearance> items = new HashMap<>(array.size() * 2);
+        Map<String, Double> npcPrices = new HashMap<>();
+        Map<String, String> names = new HashMap<>(array.size() * 2);
         int skipped = 0;
         for (JsonElement entry : array) {
             try {
@@ -77,20 +85,39 @@ public final class ItemCatalog {
                     // A skin only shows on a player head; some entries carry one with another material.
                     modern = "minecraft:player_head";
                 }
-                items.put(id.toUpperCase(Locale.ROOT),
-                        new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                String key = id.toUpperCase(Locale.ROOT);
+                items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                JsonElement npc = item.get("npc_sell_price");
+                if (npc != null && npc.isJsonPrimitive() && npc.getAsJsonPrimitive().isNumber() && npc.getAsDouble() > 0) {
+                    npcPrices.put(key, npc.getAsDouble());
+                }
+                String name = string(item, "name");
+                if (name != null && !name.isBlank()) {
+                    names.put(key, name.replaceAll("\u00a7.", ""));
+                }
             } catch (RuntimeException e) {
                 skipped++;
             }
         }
         long lastUpdated = root.has("lastUpdated") && root.get("lastUpdated").isJsonPrimitive()
                 ? root.get("lastUpdated").getAsLong() : 0;
-        return new ItemCatalog(Map.copyOf(items), lastUpdated, skipped);
+        return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), Map.copyOf(names), lastUpdated, skipped);
     }
 
     /** The appearance of a SkyBlock item id, in any letter case. */
     public Optional<ItemAppearance> appearance(String skyblockId) {
         return Optional.ofNullable(items.get(skyblockId.toUpperCase(Locale.ROOT)));
+    }
+
+    /** What an NPC pays for one, from the list's {@code npc_sell_price}. */
+    public OptionalDouble npcSellPrice(String skyblockId) {
+        Double price = npcPrices.get(skyblockId.toUpperCase(Locale.ROOT));
+        return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    /** The item's display name without colour codes, for example {@code Aspect of the End}. */
+    public Optional<String> name(String skyblockId) {
+        return Optional.ofNullable(names.get(skyblockId.toUpperCase(Locale.ROOT)));
     }
 
     public int size() {
