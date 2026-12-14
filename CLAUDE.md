@@ -34,7 +34,7 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
 - **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
   Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
   code in `tools/discord/`.
-  code in `tools/discord/`.
+
 ## Code layout and build
 
 Gradle multi-project (Gradle 9.9.4, Fabric Loom 1.20.2, Minecraft 26.4, Fabric API 0.169.4+26.4).
