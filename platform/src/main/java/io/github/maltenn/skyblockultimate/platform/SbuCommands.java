@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import java.io.IOException;
 import java.nio.file.Path;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -36,8 +37,10 @@ final class SbuCommands {
         say(ctx, "Menu: " + session.menu().map(menu -> menu.title().plain()).orElse("none")
                 + session.menuContents().map(c -> " (" + c.items().size() + " items)").orElse(""));
         say(ctx, "Action bar: " + session.actionBar().plain());
-        say(ctx, "Facts: " + session.factsSeen() + " processed, " + mod.queue().dropped() + " dropped; packet hooks "
-                + (mod.captureHooksApplied() ? "applied" : "MISSING"));
+        say(ctx, "Facts: " + session.factsSeen() + " processed, " + mod.queue().dropped() + " dropped");
+        say(ctx, "Hooks: " + CaptureHooks.watches());
+        say(ctx, "Settings: " + mod.settingsFile().file()
+                + (mod.settingsFile().hasUnsavedChanges() ? " (unsaved changes)" : ""));
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         return 1;
     }
