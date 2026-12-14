@@ -9,7 +9,8 @@ subprojects {
     tasks.withType(JavaCompile).configureEach {
         options.release = (findProperty('javaRelease') as String).toInteger()
         options.encoding = 'UTF-8'
-        options.compilerArgs += ['-Xlint:all', '-Werror']
+        // 'processing' only reports annotations that no annotation processor is interested in.
+        options.compilerArgs += ['-Xlint:all', '-Xlint:-processing', '-Werror']
     }
 
     dependencies {

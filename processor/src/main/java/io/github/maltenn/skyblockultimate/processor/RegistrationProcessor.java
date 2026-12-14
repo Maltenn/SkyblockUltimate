@@ -1,0 +1,271 @@
+package io.github.maltenn.skyblockultimate.processor;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterModule;
+import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
+import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
+import java.io.IOException;
+import java.io.Writer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import javax.annotation.processing.AbstractProcessor;
+import javax.annotation.processing.RoundEnvironment;
+import javax.annotation.processing.SupportedAnnotationTypes;
+import javax.lang.model.SourceVersion;
+import javax.lang.model.element.Element;
+import javax.lang.model.element.ElementKind;
+import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.element.Modifier;
+import javax.lang.model.element.PackageElement;
+import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.TypeMirror;
+import javax.tools.Diagnostic;
+import javax.tools.FileObject;
+import javax.tools.StandardLocation;
+
+/**
+ * Generates one {@code GeneratedModule} class per {@link RegisterModule} package, listing its
+ * {@link RegisterFeature} classes, plus the {@code META-INF/services} entry that names them.
+ * Every mistake is a compile error at the offending class.
+ */
+@SupportedAnnotationTypes({
+    "io.github.maltenn.skyblockultimate.api.feature.RegisterModule",
+    "io.github.maltenn.skyblockultimate.api.feature.RegisterFeature"
+})
+public final class RegistrationProcessor extends AbstractProcessor {
+    static final String GENERATED_NAME = "GeneratedModule";
+
+    private boolean generated;
+
+    @Override
+    public SourceVersion getSupportedSourceVersion() {
+        return SourceVersion.latestSupported();
+    }
+
+    @Override
+    public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment round) {
+        Set<? extends Element> moduleElements = round.getElementsAnnotatedWith(RegisterModule.class);
+        Set<? extends Element> featureElements = round.getElementsAnnotatedWith(RegisterFeature.class);
+        if (moduleElements.isEmpty() && featureElements.isEmpty()) {
+            return false;
+        }
+        if (generated) {
+            for (Element late : featureElements) {
+                error(late, "features created by other code generators cannot be registered");
+            }
+            return true;
+        }
+        generated = true;
+
+        Map<String, Module> modules = new TreeMap<>();
+        Map<String, Element> moduleIds = new HashMap<>();
+        for (Element element : moduleElements) {
+            RegisterModule info = element.getAnnotation(RegisterModule.class);
+            String packageName = ((PackageElement) element).getQualifiedName().toString();
+            boolean ok = checkId(element, "module id", info.id());
+            for (String dependency : info.dependsOn()) {
+                ok &= checkId(element, "dependency", dependency);
+            }
+            if (moduleIds.putIfAbsent(info.id(), element) != null) {
+                error(element, "duplicate module id '" + info.id() + "'");
+                ok = false;
+            }
+            if (ok) {
+                modules.put(packageName, new Module(packageName, info, element));
+            }
+        }
+
+        Map<String, Element> featureIds = new HashMap<>();
+        for (Element element : featureElements) {
+            RegisterFeature info = element.getAnnotation(RegisterFeature.class);
+            TypeElement type = (TypeElement) element;
+            Module module = moduleOf(type, modules);
+            if (module == null) {
+                error(element, "no @RegisterModule on the package of this feature or a parent package");
+                continue;
+            }
+            if (checkFeature(type, info, module, featureIds)) {
+                module.features.add(new FeatureEntry(type.getQualifiedName().toString(), info));
+            }
+        }
+
+        List<String> providers = new ArrayList<>();
+        for (Module module : modules.values()) {
+            module.features.sort(Comparator.comparing(f -> f.info.id()));
+            providers.add(write(module));
+        }
+        writeServices(providers, moduleElements);
+        return true;
+    }
+
+    private boolean checkFeature(TypeElement type, RegisterFeature info, Module module, Map<String, Element> seen) {
+        boolean ok = checkId(type, "feature id", info.id());
+        if (ok && !info.id().startsWith(module.info.id() + ".")) {
+            ok = error(type, "feature id '" + info.id() + "' must start with its module id '"
+                    + module.info.id() + ".'");
+        }
+        if (seen.putIfAbsent(info.id(), type) != null) {
+            ok = error(type, "duplicate feature id '" + info.id() + "'");
+        }
+        TypeMirror featureType = processingEnv.getElementUtils().getTypeElement(Feature.class.getName()).asType();
+        if (!processingEnv.getTypeUtils().isAssignable(type.asType(), featureType)) {
+            ok = error(type, "a @RegisterFeature class must implement Feature");
+        }
+        Set<Modifier> modifiers = type.getModifiers();
+        if (type.getKind() != ElementKind.CLASS || modifiers.contains(Modifier.ABSTRACT)
+                || !modifiers.contains(Modifier.PUBLIC)
+                || (type.getNestingKind().isNested() && !modifiers.contains(Modifier.STATIC))) {
+            ok = error(type, "a @RegisterFeature class must be a public, non-abstract class "
+                    + "(static if nested)");
+        }
+        boolean constructor = type.getEnclosedElements().stream()
+                .filter(e -> e.getKind() == ElementKind.CONSTRUCTOR)
+                .map(e -> (ExecutableElement) e)
+                .anyMatch(c -> c.getParameters().isEmpty() && c.getModifiers().contains(Modifier.PUBLIC));
+        if (!constructor) {
+            ok = error(type, "a @RegisterFeature class needs a public constructor without parameters");
+        }
+        if (info.rating() == RulesRating.GREY && info.enabledByDefault()) {
+            ok = error(type, "a GREY feature must set enabledByDefault = false");
+        }
+        for (String island : info.islands()) {
+            if (island.isBlank()) {
+                ok = error(type, "island ids must not be blank");
+            }
+        }
+        return ok;
+    }
+
+    private static Module moduleOf(TypeElement type, Map<String, Module> modules) {
+        Element enclosing = type;
+        while (enclosing != null && !(enclosing instanceof PackageElement)) {
+            enclosing = enclosing.getEnclosingElement();
+        }
+        String name = enclosing == null ? "" : ((PackageElement) enclosing).getQualifiedName().toString();
+        while (true) {
+            Module module = modules.get(name);
+            if (module != null) {
+                return module;
+            }
+            int dot = name.lastIndexOf('.');
+            if (dot < 0) {
+                return null;
+            }
+            name = name.substring(0, dot);
+        }
+    }
+
+    private String write(Module module) {
+        String qualified = module.packageName + "." + GENERATED_NAME;
+        StringBuilder out = new StringBuilder();
+        out.append("package ").append(module.packageName).append(";\n\n");
+        out.append("/** Generated from @RegisterModule and @RegisterFeature. Do not edit. */\n");
+        out.append("public final class ").append(GENERATED_NAME)
+                .append(" implements ").append(ModuleProvider.class.getName()).append(" {\n");
+        out.append("    @Override\n    public java.util.List<").append(API).append("module.ModuleDescriptor> modules() {\n");
+        out.append("        return java.util.List.of(new ").append(API).append("module.ModuleDescriptor(\n");
+        out.append("                ").append(id(module.info.id())).append(",\n");
+        out.append("                java.util.Set.of(").append(Arrays.stream(module.info.dependsOn())
+                .sorted().map(RegistrationProcessor::id).collect(Collectors.joining(", "))).append("),\n");
+        out.append("                java.util.List.of(");
+        String separator = "\n";
+        for (FeatureEntry feature : module.features) {
+            out.append(separator).append("                        new ").append(API)
+                    .append("feature.FeatureDescriptor(").append(id(feature.info.id())).append(", ")
+                    .append(scope(feature.info)).append(", ")
+                    .append(API).append("feature.RulesRating.").append(feature.info.rating().name()).append(", ")
+                    .append(feature.info.enabledByDefault()).append(", ")
+                    // A lambda, not a method reference to a loaded class: the feature class is
+                    // loaded only when the feature first activates.
+                    .append("() -> new ").append(feature.className).append("())");
+            separator = ",\n";
+        }
+        out.append(")));\n    }\n}\n");
+        try (Writer writer = processingEnv.getFiler().createSourceFile(qualified, module.element).openWriter()) {
+            writer.write(out.toString());
+        } catch (IOException e) {
+            error(module.element, "could not write " + qualified + ": " + e.getMessage());
+        }
+        return qualified;
+    }
+
+    private static final String API = "io.github.maltenn.skyblockultimate.api.";
+
+    private static String id(String value) {
+        return API + "Id.of(" + literal(value) + ")";
+    }
+
+    private static String scope(RegisterFeature info) {
+        String scope = API + "feature.Scope.";
+        if (info.islands().length > 0) {
+            return scope + "islands(" + Arrays.stream(info.islands())
+                    .map(RegistrationProcessor::literal).collect(Collectors.joining(", ")) + ")";
+        }
+        return scope + switch (info.where()) {
+            case ALWAYS -> "always()";
+            case HYPIXEL -> "hypixel()";
+            case SKYBLOCK -> "skyblock()";
+        };
+    }
+
+    private static String literal(String value) {
+        return '"' + value.replace("\\", "\\\\").replace("\"", "\\\"") + '"';
+    }
+
+    private void writeServices(List<String> providers, Set<? extends Element> origins) {
+        if (providers.isEmpty()) {
+            return;
+        }
+        try {
+            FileObject file = processingEnv.getFiler().createResource(StandardLocation.CLASS_OUTPUT, "",
+                    "META-INF/services/" + ModuleProvider.class.getName(), origins.toArray(Element[]::new));
+            try (Writer writer = file.openWriter()) {
+                writer.write(String.join("\n", providers) + "\n");
+            }
+        } catch (IOException e) {
+            processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR,
+                    "could not write the module service file: " + e.getMessage());
+        }
+    }
+
+    private boolean checkId(Element element, String what, String value) {
+        try {
+            Id.of(value);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return error(element, "invalid " + what + " '" + value
+                    + "': use lower-case words of a-z, 0-9 and _ separated by dots");
+        }
+    }
+
+    /** Reports a compile error and returns false, so it can be assigned to an "ok" flag. */
+    private boolean error(Element element, String message) {
+        processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, message, element);
+        return false;
+    }
+
+    private static final class Module {
+        final String packageName;
+        final RegisterModule info;
+        final Element element;
+        final List<FeatureEntry> features = new ArrayList<>();
+
+        Module(String packageName, RegisterModule info, Element element) {
+            this.packageName = packageName;
+            this.info = info;
+            this.element = element;
+        }
+    }
+
+    private record FeatureEntry(String className, RegisterFeature info) {
+    }
+}
