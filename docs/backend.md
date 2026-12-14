@@ -1,8 +1,8 @@
 # Online backend: plan
 
-Status: **proposal, awaiting Marc's decisions** (section 14). Researched 2026-12-14 with four
-parallel research passes (hosting, identity and anti-cheat, cosmetics and party finder, privacy and
-rules). Prices and limits change; re-check before building. Not legal advice.
+Status: **decided (section 14); phase 1 built, not deployed yet** (section 15). Researched 2026-12-14
+with four parallel research passes (hosting, identity and anti-cheat, cosmetics and party finder,
+privacy and rules). Prices and limits change; re-check before building. Not legal advice.
 
 Why: mod progression (#51), ranks and leaderboards (#52), shared cosmetics (#53) and the party
 finder (#56) all need a small service of our own. Everything else in the mod keeps working without
@@ -294,6 +294,38 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
    is also shown in the mod (#83); never capes for sale.
 5. **Voice: fixed pool** of Discord voice channels.
 6. **Privacy contact: Marc.**
+
+## 15. Built so far (2026-12-14, issue #90)
+
+Code: [tools/backend](../tools/backend/README.md), with the API reference and Marc's go-live steps.
+54 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
+
+- **Sign-in** as in section 3: server-issued 40-hex nonce, single use, 60 s, bound to the name, at
+  most 5 a minute per name; UUID from Mojang's `hasJoined`; HMAC session tokens for 12 h, ended at
+  once by logout, a ban or a privacy delete (a per-account session generation).
+- **Accounts and profiles:** SkyBlock profiles registered per account (at most 12), so progress can
+  be stored per profile once Lucas's quest catalogue and the provable-quest list (#77) exist.
+  **No progress or XP endpoints yet**: decision 6.2 says only confirmed progress counts, and what is
+  confirmable is still being listed.
+- **Cosmetics:** placeholder catalogue (`src/catalogue.js`) with free items and server-granted ones;
+  unlocks are per account and carry over between profiles; equip checks the slot and the unlock;
+  batched lookup of up to 100 UUIDs, hiding banned and shadow-flagged players. Nothing a client
+  reports unlocks anything; grants come only from the admin API for now.
+- **Party finder:** one `PartyLobby` Durable Object per activity with SQLite storage, 30-minute
+  listings renewed by edits, alarm expiry, hibernating WebSockets (`snapshot`, `listing.upsert`,
+  `listing.remove`, `join.request` to the leader only), "Ask to join" requests, preset tags,
+  filtered notes. Fixed voice pool (decision 6.4) leased per listing with a unique Discord invite
+  (`max_uses` = party size) when a bot token is set; the cron frees leases that ran out.
+- **Privacy:** export, delete (including open listings), leaderboard opt-in off by default;
+  accounts unused for 18 months are deleted by the cron; banned or shadow-flagged accounts keep a
+  bare uuid marker so deleting cannot undo moderation.
+- **Admin:** grants, bans and shadow flags, the voice pool, an audit log (`ADMIN_TOKEN`).
+- **Off switch:** `BACKEND_ENABLED`.
+
+Not built yet (follow-up issues): the mod side (`BackendClient` in `platform`, `/sbu privacy`, the
+cosmetics renderer, the finder screen), Discord slash commands for the admin API, progress and XP
+sync, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, Cloudflare
+rate-limiting rules, a word list for notes, and the privacy notice.
 
 ## Sources
 

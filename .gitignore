@@ -27,3 +27,9 @@ bin/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Node
+node_modules/
+.wrangler/
+dist/
+.dev.vars

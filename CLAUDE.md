@@ -94,7 +94,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
-  [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
+  [docs/backend.md](docs/backend.md), decided. **Phase 1 is built in `tools/backend`** (Cloudflare
+  Worker: Mojang sign-in, accounts and profiles, cosmetics sync, party finder with voice pool,
+  privacy; `npm test` there). Not deployed: Marc's go-live steps are in its README.
 - **Progression prep for Lucas: [docs/progression/](docs/progression/README.md)**: the quest sheet template
   (xlsx/csv, 22 goal types, skins column), `tools/quests/` (sheet to quest data converter, checks, JSON
   Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
@@ -129,6 +131,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
+| `tools/backend/` | Online backend: Cloudflare Worker + D1 + Durable Objects, JavaScript, tested with `npm test` ([README](tools/backend/README.md)) | No |
 | `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat`, `features/fishing` and `features/world` (milestone 3: slayer tracker, boss and mob highlights, sea creature alerts, waypoints; command keys `/sbu key`, `/sbu highlight`, `/sbu waypoint` in platform; mobs and world shapes in `api.world`; [docs/combat-fishing.md](docs/combat-fishing.md)) | No |
 
 Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no
