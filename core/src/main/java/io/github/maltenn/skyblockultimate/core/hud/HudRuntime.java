@@ -16,6 +16,8 @@ import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
@@ -23,6 +25,9 @@ import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Easing;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Tween;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,6 +46,12 @@ import java.util.Set;
  * list once. Placements are resolved only when a widget's size, the layout, the screen or the
  * context changed. A frame with nothing changed replays the cached draw lists and allocates
  * nothing.
+ *
+ * <p>Motion (docs/design-system.md): with a clock, a widget that appears fades in while rising
+ * 4 pixels, one that disappears fades out while sinking 2, and a widget whose place changes
+ * (a stack closing a gap) glides there. All of it replays the same cached draw lists through an
+ * {@link AlphaPainter}; nothing is recorded again. Without a clock, or with reduced motion,
+ * everything is instant.
  *
  * <p>A widget whose content function throws is reported to the error sink by the widget's id and
  * shown as empty until one of its values changes again; it never takes down the HUD.
@@ -61,9 +72,31 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private Id lastContext;
     private Map<VanillaElement, Rect> lastVanilla = Map.of();
     private long builds;
+    private final AnimationClock clock;
+    private final AlphaPainter fader = new AlphaPainter();
+
+    /** Enter: fast start, long gentle settle (CSS cubic-bezier(.16, 1, .3, 1)). */
+    public static final Easing ENTER = Easing.cubicBezier(.16f, 1, .3f, 1);
+    /** Exit: accelerates away (cubic-bezier(.4, 0, 1, 1)). */
+    public static final Easing EXIT = Easing.cubicBezier(.4f, 0, 1, 1);
+    /** Moving to a new place (cubic-bezier(.22, 1, .36, 1)). */
+    public static final Easing GLIDE = Easing.cubicBezier(.22f, 1, .36f, 1);
+    /** How far a widget rises while it fades in, and sinks while it fades out, in GUI pixels. */
+    public static final float ENTER_RISE = 4;
+    public static final float EXIT_FALL = 2;
 
     public HudRuntime(Values values, HudLayout layout, TextMeasurer measurer, Theme theme, ErrorSink errors,
                       ClientThread clientThread) {
+        this(values, layout, measurer, theme, errors, clientThread, null);
+    }
+
+    /**
+     * @param clock UI time for the HUD's motion, advanced by the caller once per frame before
+     *     {@link #frame}; {@code null} for no motion
+     */
+    public HudRuntime(Values values, HudLayout layout, TextMeasurer measurer, Theme theme, ErrorSink errors,
+                      ClientThread clientThread, AnimationClock clock) {
+        this.clock = clock;
         this.values = Objects.requireNonNull(values);
         this.layout = Objects.requireNonNull(layout);
         this.elementLayout = new ElementLayout(measurer);
@@ -134,13 +167,69 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
-            if (!slot.visible || slot.drawList.isEmpty()) {
-                continue;
+            if (clock == null) {
+                if (!slot.visible || slot.drawList.isEmpty()) {
+                    continue;
+                }
+                painter.pushTransform(space.toGui(slot.drawX), space.toGui(slot.drawY), space.factor() * slot.scale);
+                slot.drawList.replay(painter);
+                painter.popTransform();
+            } else {
+                animated(slot, painter, space);
             }
-            painter.pushTransform(space.toGui(slot.drawX), space.toGui(slot.drawY), space.factor() * slot.scale);
-            slot.drawList.replay(painter);
-            painter.popTransform();
         }
+    }
+
+    /** Draws one widget with its enter, exit and glide motion. */
+    private void animated(Slot slot, Painter painter, HudSpace space) {
+        boolean want = slot.visible && !slot.drawList.isEmpty();
+        if (slot.presence == null) {
+            slot.presence = new Tween(clock, 0);
+            slot.glideX = new Tween(clock, slot.drawX);
+            slot.glideY = new Tween(clock, slot.drawY);
+        }
+        if (want != slot.shown) {
+            slot.shown = want;
+            if (want && slot.presence.value() <= 0) {
+                // Appearing from nothing: start where it belongs, no glide from an old place.
+                slot.glideX.set(slot.drawX);
+                slot.glideY.set(slot.drawY);
+            }
+            slot.presence.animateTo(want ? 1 : 0, theme.number(want ? ThemeTokens.DURATION : ThemeTokens.DURATION_FAST, 0),
+                    want ? ENTER : EXIT);
+        }
+        float p = slot.presence.value();
+        if (p <= 0) {
+            return;
+        }
+        if (want) {
+            double glide = theme.number(ThemeTokens.DURATION_SLOW, 0);
+            slot.glideX.animateTo(slot.drawX, glide, GLIDE);
+            slot.glideY.animateTo(slot.drawY, glide, GLIDE);
+        }
+        DrawList list = !slot.drawList.isEmpty() ? slot.drawList : slot.ghostList;
+        if (list.isEmpty()) {
+            return;
+        }
+        float lift = want ? (1 - p) * ENTER_RISE : (1 - p) * EXIT_FALL;
+        Painter target = p >= 1 ? painter : fader.wrap(painter, p);
+        target.pushTransform(space.toGui(slot.glideX.value()), space.toGui(slot.glideY.value() + lift),
+                space.factor() * slot.scale);
+        list.replay(target);
+        target.popTransform();
+    }
+
+    /** True while any widget is still moving or fading, so a caller can keep drawing. */
+    public boolean animating() {
+        if (clock == null) {
+            return false;
+        }
+        for (Slot slot : order) {
+            if (slot.presence != null && (!slot.presence.isDone() || !slot.glideX.isDone() || !slot.glideY.isDone())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void resolve(HudSpace space, Map<VanillaElement, Rect> vanillaGui, Id context) {
@@ -266,7 +355,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     private final class Slot {
         final HudWidget widget;
-        final DrawList drawList = new DrawList();
+        DrawList drawList = new DrawList();
+        /** The content before the last rebuild, drawn while a widget that became empty fades out. */
+        DrawList ghostList = new DrawList();
+        Tween presence;
+        Tween glideX;
+        Tween glideY;
+        boolean shown;
         final DrawList previewList = new DrawList();
         final Map<Id, Subscription> dependencies = new HashMap<>();
         WidgetStyle style = WidgetStyle.NONE;
@@ -312,6 +407,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             }
             updateDependencies(read);
             Size before = size;
+            if (clock != null && !drawList.isEmpty()) {
+                DrawList swap = ghostList;
+                ghostList = drawList;
+                drawList = swap;
+            }
             size = record(styled(element, style), drawList);
             if (!size.equals(before)) {
                 placementsDirty = true;

@@ -11,7 +11,7 @@ import java.util.Arrays;
  * <p>Commands live in flat, growing arrays that are reused after {@link #clear()}, so recording and
  * replaying allocate nothing once the arrays have reached their working size.
  */
-public final class DrawList {
+public final class DrawList implements Painter {
     private static final int FILL = 1;
     private static final int STROKE = 2;
     private static final int TEXT = 3;

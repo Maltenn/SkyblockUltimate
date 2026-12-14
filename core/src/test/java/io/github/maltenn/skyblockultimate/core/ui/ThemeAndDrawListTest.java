@@ -27,8 +27,9 @@ class ThemeAndDrawListTest {
 
     @Test
     void childThemesInheritAndOverride() {
-        assertEquals(0xFFFFFFFF, Themes.MODERN.color(ThemeTokens.TEXT));
-        assertEquals(0xFF7AA2F7, Themes.MODERN.color(ThemeTokens.ACCENT));
+        assertEquals(0xFFFFFFFF, Themes.VANILLA.color(ThemeTokens.TEXT));
+        assertEquals(Themes.VANILLA.color(ThemeTokens.BORDER), Themes.MODERN.parent().color(ThemeTokens.BORDER));
+        assertEquals(0xFF69ADFF, Themes.MODERN.color(ThemeTokens.ACCENT));
         assertEquals(4f, Themes.MODERN.number(ThemeTokens.RADIUS, -1));
         assertEquals(0f, Themes.VANILLA.number(ThemeTokens.RADIUS, -1));
         assertEquals(Theme.MISSING, Themes.VANILLA.color(Id.of("no_such_token")));
@@ -41,7 +42,7 @@ class ThemeAndDrawListTest {
         Theme back = ThemeCodec.read(json, id -> id.equals(Themes.MODERN.id()) ? Themes.MODERN : null);
         assertEquals(0xFFE0AF68, back.color(ThemeTokens.ACCENT));
         assertEquals(6f, back.number("radius", 0));
-        assertEquals(0xE01A1B26, back.color(ThemeTokens.SURFACE));
+        assertEquals(Themes.MODERN.color(ThemeTokens.SURFACE), back.color(ThemeTokens.SURFACE));
         assertEquals(json, ThemeCodec.write(back));
     }
 

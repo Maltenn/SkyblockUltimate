@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
@@ -43,6 +44,8 @@ public final class HudHost {
     private Id contextId;
     private long frames;
     private int drawFailures;
+    /** UI time for the HUD's motion; shared with the editor and settings screens. */
+    private final AnimationClock clock = new AnimationClock();
 
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
         this.kernel = kernel;
@@ -52,8 +55,13 @@ public final class HudHost {
         this.layout = load(file);
         this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.MODERN,
                 (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
-                kernel.clientThread());
+                kernel.clientThread(), clock);
         kernel.services().register(Hud.class, runtime);
+    }
+
+    /** UI time, advanced every HUD frame. */
+    public AnimationClock clock() {
+        return clock;
     }
 
     private static HudLayout load(Path file) {
@@ -87,6 +95,7 @@ public final class HudHost {
             return; // the editor draws every widget itself
         }
         try {
+            clock.advanceTo(System.nanoTime());
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             runtime.frame(painter.begin(graphics), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
             frames++;

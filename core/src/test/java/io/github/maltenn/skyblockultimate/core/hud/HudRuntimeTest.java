@@ -151,4 +151,49 @@ class HudRuntimeTest {
         assertTrue(hud.previewSize(Id.of("test.empty")).width() > 0);
         assertEquals(List.of(Id.of("test.purse"), Id.of("test.empty")), hud.widgets());
     }
+
+    @Test
+    void widgetsFadeInRisingAndFadeOutWithAClock() {
+        io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock clock =
+                new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        HudRuntime moving = new HudRuntime(values, layout, new FixedWidthMeasurer(), Themes.MODERN,
+                (owner, during, error) -> errors.add(owner + ": " + error.getMessage()), thread, clock);
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        moving.add(purseWidget());
+        purse.set(100L);
+        RecordingPainter painter = new RecordingPainter();
+        moving.frame(painter, space, Map.of(), null);
+        assertEquals(List.of(), painter.calls, "fully transparent on its first frame");
+        assertTrue(moving.animating());
+        clock.advanceMillis(60);
+        painter.calls.clear();
+        moving.frame(painter, space, Map.of(), null);
+        String transform = painter.calls.get(0);
+        float y = Float.parseFloat(transform.split(" ")[1].split(",")[1]);
+        assertTrue(y > 2 && y < 2 + HudRuntime.ENTER_RISE, "still rising: " + transform);
+        assertTrue(painter.calls.get(1).contains("#") && !painter.calls.get(1).endsWith("#FFF1F6FF"), "still faded");
+        for (int i = 0; i < 10; i++) {
+            clock.advanceMillis(100);
+        }
+        painter.calls.clear();
+        moving.frame(painter, space, Map.of(), null);
+        assertEquals("text Purse 100 0,0 #FFF1F6FF", painter.calls.get(1));
+        assertTrue(!moving.animating());
+        // Gone: the old content fades out instead of vanishing.
+        purse.clear();
+        painter.calls.clear();
+        moving.frame(painter, space, Map.of(), null);
+        clock.advanceMillis(40);
+        painter.calls.clear();
+        moving.frame(painter, space, Map.of(), null);
+        assertTrue(painter.calls.stream().anyMatch(c -> c.startsWith("text Purse 100")), painter.calls.toString());
+        for (int i = 0; i < 5; i++) {
+            clock.advanceMillis(100);
+        }
+        painter.calls.clear();
+        moving.frame(painter, space, Map.of(), null);
+        assertEquals(List.of(), painter.calls);
+    }
 }
