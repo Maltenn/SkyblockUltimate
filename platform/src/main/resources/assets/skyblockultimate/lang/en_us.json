@@ -24,5 +24,16 @@
   "hud.everyday.event_timers": "SkyBlock clock and events",
   "hud.everyday.coin_tracker": "Coins per hour",
   "hud.everyday.skill_tracker": "Skill XP per hour",
-  "hud.items.cookie_bits": "Booster Cookie and Bits"
+  "hud.items.cookie_bits": "Booster Cookie and Bits",
+  "key.skyblockultimate.command_1": "Command key 1",
+  "key.skyblockultimate.command_2": "Command key 2",
+  "key.skyblockultimate.command_3": "Command key 3",
+  "key.skyblockultimate.command_4": "Command key 4",
+  "key.skyblockultimate.command_5": "Command key 5",
+  "key.skyblockultimate.command_6": "Command key 6",
+  "key.skyblockultimate.command_7": "Command key 7",
+  "key.skyblockultimate.command_8": "Command key 8",
+  "key.skyblockultimate.command_9": "Command key 9",
+  "key.skyblockultimate.command_10": "Command key 10",
+  "hud.combat.slayer": "Slayer quest and tracker"
 }

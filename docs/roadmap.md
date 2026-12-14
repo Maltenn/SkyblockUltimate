@@ -72,7 +72,7 @@ recording confirmed the text (docs/game-state.md).
 | `ENT` | Entity capture: name tags, armor stands grouped into one SkyBlock mob, owner ("Spawned by") | Missing; architecture probe (d) |
 | `PART` | Particle capture (type, position) | Missing |
 | `WORLD` | World shapes: waypoints, boxes, lines, beacons, text, with culling | Missing; architecture probe (d) |
-| `KEY` | Command keybinds: one command per key press (allowed, docs/research/hypixel-rules.md §2) | Missing; small |
+| `KEY` | Command keybinds: one command per key press (allowed, docs/research/hypixel-rules.md §2) | Built 2026-12-14 (`/sbu key`, docs/combat-fishing.md) |
 | `CULL` | Render decision hooks for entities, name tags and particles (draw or skip, cached per entity) | Missing; §18.2 |
 | `COS` | Cosmetic primitives: player attachment points, item appearance pipeline, Catharsis compatibility | Missing; §19 |
 | `REPO` | Static game data (item list, recipes, fairy souls, room data), from our data repo | Data repo exists; these data sets not yet |
@@ -133,7 +133,7 @@ The order once milestone 1 is done (assuming option A):
 | Milestone | Theme | Main features | New blocks |
 | --- | --- | --- | --- |
 | M2 | Prices and items (probe c). **Built 2026-12-14**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD, item protection, Bazaar order status (docs/prices.md). AH fee calculator waits for a recording of the auction menus | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
-| M3 | World and mobs (probe d) | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
+| M3 | World and mobs (probe d). **Part 1 built 2026-12-14**: slayer HUD and tracker, rare sea creature alerts, command keybinds (docs/combat-fishing.md). Part 2 (waypoints, boss highlight) needs `ENT` and `WORLD` | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
 | M4 | Garden | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
 | M5 | Dungeons | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
 | M6 | Performance pack | Armor-stand culling, name-tag limits, particle rules, island presets | `CULL`, `PART` |
@@ -281,7 +281,7 @@ Values, Triggers and Actions that users get.
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Slayer HUD: boss, tier, XP, kills to spawn, boss HP, timer | H | M | `SB`, `CHAT`, `ENT` | Slayer sidebar section not yet read |
+| 1 | Slayer HUD: boss, tier, XP, kills to spawn, boss HP, timer | H | M | `SB`, `CHAT`, `ENT` | M3: quest, progress and spawn alert built; boss HP waits for `ENT`. Wording unverified |
 | 2 | Slayer tracker: kills, time per boss, profit per hour, RNG meter | H | M | `TRK`, `PRICE`, `MENU` | |
 | 3 | Own boss and miniboss highlight, others dimmed | H | S | `ENT`, `WORLD` | Visible entities only |
 | 4 | Boss helpers: Voidgloom hits and glyph warning, Inferno attunement, Revenant/Tarantula timers | H | L | `ENT`, `CHAT`, `WORLD` | One per boss |

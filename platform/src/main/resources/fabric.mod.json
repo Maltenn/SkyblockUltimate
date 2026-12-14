@@ -10,7 +10,9 @@
   "entrypoints": {
     "client": ["io.github.maltenn.skyblockultimate.platform.SkyblockUltimateClient"],
     "skyblockultimate:modules": ["io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule",
-      "io.github.maltenn.skyblockultimate.features.items.GeneratedModule"]
+      "io.github.maltenn.skyblockultimate.features.items.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.combat.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.fishing.GeneratedModule"]
   },
   "mixins": ["skyblockultimate.mixins.json"],
   "depends": {

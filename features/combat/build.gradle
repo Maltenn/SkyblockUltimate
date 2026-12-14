@@ -1,0 +1,6 @@
+// Milestone 3 (docs/roadmap.md): slayer HUD and tracker. Features use `api` only.
+dependencies {
+    implementation project(':api')
+    annotationProcessor project(':processor')
+    testImplementation project(':testkit')
+}

@@ -82,6 +82,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private NoticeHost notices;
     private StandardServices services;
     private KeyMapping hudEditorKey;
+    private CommandKeys commandKeys;
     private boolean openHudEditor;
     private ChatDispatcher chat;
     private DataService data;
@@ -123,9 +124,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         services.setOutput(new PlayerOutput());
+        KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
-                InputConstants.UNKNOWN.getValue(),
-                KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
+                InputConstants.UNKNOWN.getValue(), keyCategory));
+        commandKeys = new CommandKeys(kernel.settings(), keyCategory);
         startData();
         startItems();
         kernel.features().refresh();
@@ -254,6 +256,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         services.tick();
         guide.tick(recorder.isRecording());
         notices.tick();
+        commandKeys.tick(client);
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
         }
@@ -284,6 +287,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private void reportFeatureError(Id owner, String during, Throwable error) {
         LOG.error("Skyblock Ultimate feature {} failed during {}", owner, during, error);
+    }
+
+    CommandKeys commandKeys() {
+        return commandKeys;
     }
 
     Kernel kernel() {
