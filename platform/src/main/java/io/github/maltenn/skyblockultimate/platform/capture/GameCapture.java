@@ -60,8 +60,12 @@ public final class GameCapture {
 
     /** Registers the Fabric API listeners. Called once at startup. */
     public void register() {
-        ClientReceiveMessageEvents.GAME.register((message, overlay) ->
-                queue.offer(new Facts.Chat(GameTexts.of(message), overlay)));
+        // The allow event, not GAME: lines the chat filter hides must still be recorded, and this
+        // listener is registered before the filter's.
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+            queue.offer(new Facts.Chat(GameTexts.of(message), overlay));
+            return true;
+        });
         ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) ->
                 queue.offer(new Facts.Chat(GameTexts.of(message), false)));
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {

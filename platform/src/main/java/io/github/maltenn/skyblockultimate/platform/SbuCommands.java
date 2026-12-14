@@ -397,6 +397,7 @@ final class SbuCommands {
         say(ctx, "Custom: " + mod.services().custom().widgets().size() + " widget(s), "
                 + mod.services().custom().rules().size() + " rule(s); trackers for profile "
                 + mod.services().trackers().profile());
+        say(ctx, mod.services().chatFilter().status());
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
                 + mod.guide().guide().total() + " still to capture");

@@ -149,4 +149,39 @@ class EverydayTest {
         assertEquals("Made 1M, DA in 5s", plain(io.github.maltenn.skyblockultimate.core.custom.CustomContent.content(
                 content.widgets().getFirst(), values)));
     }
+
+    @Test
+    void chatFilterCategoriesHideOnlyWhenSwitchedOn() {
+        start();
+        var filter = harness.services().chatFilter();
+        assertEquals(io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision.KEEP, filter.decide("Warping..."));
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(ChatFilters.WARPING_ON, true);
+        settings.set(ChatFilters.ABILITY_DAMAGE_ON, true);
+        assertTrue(filter.decide("Warping...").hide());
+        assertTrue(filter.decide("Sending to server mini123A...").hide());
+        assertTrue(filter.decide("Your Implosion hit 3 enemies for 1,234,567.8 damage.").hide());
+        assertTrue(filter.decide("RARE DROP! (Scythe Blade)").keeps());
+        for (ChatFilters.Category category : ChatFilters.CATEGORIES) {
+            for (var pattern : category.patterns()) {
+                for (String example : pattern.examples()) {
+                    assertTrue(pattern.compiled().matcher(example).matches(), example);
+                }
+            }
+        }
+    }
+
+    @Test
+    void rulesHideAndReplaceChatLines() {
+        start();
+        var custom = harness.services().custom();
+        custom.putRule(io.github.maltenn.skyblockultimate.core.custom.RuleSpec.parse("quiet", "chat \"Bazaar!\" do hide"));
+        custom.putRule(io.github.maltenn.skyblockultimate.core.custom.RuleSpec.parse("short",
+                "matches \"^You caught a (?<fish>.+)!$\" do replace \"Fish: {fish}\" sound ping"));
+        var filter = harness.services().chatFilter();
+        assertTrue(filter.decide("[Bazaar!] Your order was filled").hide());
+        assertEquals(Optional.of("Fish: Moldfin"), filter.decide("You caught a Moldfin!").replacement());
+        harness.accept(new Facts.Chat(GameText.of("You caught a Moldfin!"), false));
+        assertEquals(List.of("sound PING"), harness.alerts(), "the rule's other actions still run");
+    }
 }

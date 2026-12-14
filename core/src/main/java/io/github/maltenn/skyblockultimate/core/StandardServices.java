@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
@@ -23,6 +24,7 @@ import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
+import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
@@ -49,6 +51,7 @@ public final class StandardServices {
     private final CustomContent custom;
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
+    private final ChatFilterRegistry chatFilter;
     private final MenuPanelRegistry menuPanels;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
@@ -82,6 +85,8 @@ public final class StandardServices {
         services.register(Tooltips.class, tooltips);
         slotOverlays = new SlotOverlayRegistry(kernel.clientThread(), errors);
         services.register(SlotOverlays.class, slotOverlays);
+        chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
+        services.register(ChatFilter.class, chatFilter);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
@@ -96,7 +101,7 @@ public final class StandardServices {
         custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
-        custom.start(kernel.events(), triggers, hud);
+        custom.start(kernel.events(), triggers, hud, chatFilter);
     }
 
     /** Where alert chat lines and sounds go; set by the platform. */
@@ -142,6 +147,10 @@ public final class StandardServices {
 
     public MenuPanelRegistry menuPanels() {
         return menuPanels;
+    }
+
+    public ChatFilterRegistry chatFilter() {
+        return chatFilter;
     }
 
     public ItemGuardRegistry itemGuard() {
