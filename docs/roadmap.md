@@ -24,6 +24,17 @@ customization, §10 rules, §14 probe features, §18 performance, §19 cosmetics
   [Never build](#never-build).
 - **Rank** inside each area table: the order we would build that area in.
 
+## Two products: the mod and the client
+
+Decided by Marc on 2026-12-14 ([client.md](client.md), issue #72): we build **two products in
+parallel**. The **mod** is free and open source for every launcher and has every QoL and
+information feature in this catalogue. Our own **client** (a launcher) installs the same mod plus
+closed add-on modules for the features that need our servers or carry the mod's identity: the
+**full progression system** (#51), the **ghost guide** (#69), **shared cosmetics** and the reward
+track (#53), **leaderboards** (#52) and the **party finder** (#56); it also carries the
+monetization. The mod keeps a light local version of progression (a "what next" checklist and
+local achievements). Client phases: [client.md §10](client.md#10-phased-plan-both-tracks-in-parallel).
+
 ## Top priority: guided progression (quests, achievements, mod level)
 
 Decided by Marc on 2026-12-14: **the mod's core identity is guiding the player through the whole
@@ -143,6 +154,10 @@ The order once milestone 1 is done (assuming option A):
 | M10 | Diana and events | Burrow guesses and routing, rare-mob alerts, Hoppity, Carnival, Spooky | `PART` |
 | M11 | Rift | Rift time, Enigma Souls, Vampire slayer | |
 | M12 | Cosmetics | GUI themes, HUD skins, own-player capes and accessories, Catharsis compatibility | `COS` |
+
+Client track (parallel, [client.md](client.md)): profile-mode installer, then our own launcher with
+Microsoft sign-in, then closed modules: shared cosmetics and reward track, ghost guide, full
+progression with Lucas, leaderboards, party finder; monetization last.
 
 Customization grows alongside every milestone: each feature publishes its values and triggers, so
 users can rebuild or restyle it (architecture §8.1).
@@ -366,7 +381,7 @@ Local first, no uploads, no per-player lookups (docs/research/cosmetics-and-visu
 | 3 | Own-player cosmetics: capes, accessories, name styling (only you see them) | M | L | `COS` | |
 | 4 | Contributor badges from a curated manifest in the data repo | L | S | `COS`, `DATA` | UUID list, matched locally |
 | 5 | Visual words: replace any text client-side | L | S | `CHAT` | |
-| 6 | Shared cosmetics (other users see yours) | L | XL | own service | Later decision (§19) |
+| 6 | Shared cosmetics (other users see yours) | L | XL | own service | Client only (client.md) |
 
 ## Never build
 
