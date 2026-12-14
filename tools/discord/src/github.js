@@ -59,6 +59,16 @@ export function github(token, repo, fetchImpl = fetch) {
     addAssignees: (n, assignees) => call('POST', `${r}/issues/${n}/assignees`, { assignees }),
     removeAssignees: (n, assignees) => call('DELETE', `${r}/issues/${n}/assignees`, { assignees }),
     me: () => call('GET', '/user'),
+    // A JSON file from the default branch, or null if it does not exist.
+    fileJson: async (path) => {
+      try {
+        const f = await call('GET', `${r}/contents/${path}`);
+        return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g, '')), (c) => c.charCodeAt(0))));
+      } catch (e) {
+        if (String(e.message).includes(' 404 ')) return null;
+        throw e;
+      }
+    },
     // Pull requests also come back from the issues API; drop them.
     openIssues: async () =>
       (await call('GET', `${r}/issues?state=open&per_page=100`)).filter((i) => !i.pull_request),

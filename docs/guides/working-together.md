@@ -34,6 +34,14 @@ goes through the repo and the GitHub issues**, never only through a chat:
 7. **Pull requests** say who asked for them, link the issue (`Closes #<n>`), and merge once CI is
    green. Do not merge red CI or disable a test.
 
+## The "next" lists
+
+`docs/next.json` holds each person's list in order, with a concrete first step per item. It feeds
+`node tools/todo.mjs next`, Discord's `/next` and the "Next up" block on `#board`. Whoever opens,
+finishes or re-prioritises an item for a person updates it in the same PR (closed items drop out on
+their own). Things only a person can do (play on Hypixel, accounts, design calls) belong there;
+code any assistant can write does not need an entry.
+
 ## Recordings (`/sbu record` results)
 
 A recording is a JSON-lines file of what the game showed. It contains other players' names, so the

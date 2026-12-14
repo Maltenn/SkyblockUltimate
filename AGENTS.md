@@ -8,10 +8,11 @@ need first; if the two ever differ, CLAUDE.md wins (and fix this file).
 ## Start every session like this
 
 1. `git pull --rebase`.
-2. Look at the to-do list: `node tools/todo.mjs` (Node 22+; GitHub login via `gh auth login` or a
-   `GITHUB_TOKEN` with Issues read/write). It lists what you have claimed, what is free to claim
-   (items for your person first, then by priority) and what is taken.
-3. Ask your person which item to take if they have not said, then claim it:
+2. **Run `node tools/todo.mjs next`** (Node 22+; GitHub login via `gh auth login` or a
+   `GITHUB_TOKEN` with Issues read/write). It prints your person's list **in order**, each item with
+   its first step (from `docs/next.json`). Show it to your person and propose the first item.
+   `node tools/todo.mjs` shows the whole list (claimed, free, taken).
+3. Unless your person picks another, take the first item you are not already on and claim it:
    `node tools/todo.mjs claim <n> --agent "Codex"` (or "ChatGPT", "Claude Code"...). Never work on an
    issue assigned to someone else, and do not take a `for-marc` item for Lucas (or the reverse)
    without asking.
