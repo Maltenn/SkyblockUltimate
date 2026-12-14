@@ -201,7 +201,7 @@ the mod inside every written rule and on every platform without the "Contains Pa
 1. **Free to download and use, every feature free.** All client features (full progression, ghost
    guide, party finder, leaderboards, shared cosmetics, the free reward track) work without paying.
    Paywalling them would be "paying for an advantage" on Hypixel, the worst look a SkyBlock product
-   can have (monetization C4, red on every count). Open question 1 asks Marc to confirm this.
+   can have (monetization C4, red on every count). *Update 2026-12-14: replaced by §11 item 1 (the really large client features may be paid).*
 2. **Supporter subscription ("Ultimate+")**: a monthly tier with a supporter badge, extra cosmetics
    each month, more cosmetic slots or outfits, beta channel access, Discord role. Reference: Lunar+.
 3. **Cosmetics store**: hats, wings, pets, emotes, name styles, HUD skins, sold through **Tebex**
@@ -214,8 +214,8 @@ the mod inside every written rule and on every platform without the "Contains Pa
 boxes, in-game ads, data sales (monetization table E). **Capes**: Mojang's Usage Guidelines name
 capes and cape-like items as the one cosmetic servers may not sell; this plan keeps "never sell
 capes" (Marc's risk call covers the general rules, but this is the most explicit line and the one
-most likely to draw a takedown). Capes may still be **earned for free** in the reward track. Open
-question 3.
+most likely to draw a takedown). Capes may still be **earned for free** in the reward track
+(confirmed 2026-12-14).
 
 **What Marc accepted** (2026-12-14): the Usage Guidelines forbid a mod that verifies out-of-game
 purchases to unlock in-game content, and the EULA says not to make money from mods. Lunar, LabyMod
@@ -294,20 +294,24 @@ Preparation (before the first sale):
 Phases 1 to 3 can overlap; the only hard order is approval before the own launcher, and business
 setup before the first sale.
 
-## 11. Open questions for Marc
+## 11. Decided (Marc and Lucas, 2026-12-14)
 
-1. **All client features free?** Recommended yes: money only from cosmetics and Ultimate+, never
-   from features.
-2. **Where progression splits**: a light local checklist in the mod and the full quest system in
-   the client (recommended), or progression only in the client? Lucas should weigh in.
-3. **Capes**: keep "never sell capes" (recommended; free earned capes are fine), or include them in
-   the accepted risk?
-4. **Open-source the launcher?** Recommended yes for trust; the closed parts are the game modules.
-5. **Launcher technology**: Tauri 2 (recommended) or a Prism fork?
-6. **Business entity, country and payout split** between Marc and Lucas (monetization questions 2
-   and 9); needed before phase 4. Also decides whether individual Windows signing is available.
-7. **Names**: "Skyblock Ultimate Client" for the launcher, "Ultimate+" for the subscription?
-   (Changeable until first release.)
+Answered at the Marc and Lucas call; full entry in [decisions.md](decisions.md), items in
+[meeting-agenda.md](meeting-agenda.md).
+
+1. **Client features**: not all free. Everything the popular free mods offer stays free and the
+   free version must beat all of them, but **the really large client features may be paid**.
+   Never a SkyBlock advantage (Hypixel rules); covered by the takedown plan (§8).
+2. **Progression split**: light checklist in the mod, full system in the client.
+3. **Capes**: never sold; earned capes are fine.
+4. **Launcher**: open source; the game modules stay closed.
+5. **Technology**: Tauri 2.
+6. **Business**: revenue is split between Marc and Lucas (terms handled privately); a company is
+   set up closer to launch.
+7. **Names**: the client is called **Skyblock Ultimate**; "Ultimate+" is a placeholder to revisit.
+8. Also decided: apply for Microsoft sign-in now from a project account (#80); the client gets its
+   own website (#81); the **supporter badge is visible in the mod too** (#83), which brings a small
+   part of the Usage Guidelines risk into the mod, so it gets its own remote switch.
 
 ## Sources
 

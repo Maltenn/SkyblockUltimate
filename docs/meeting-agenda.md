@@ -2,7 +2,7 @@
 
 Prepared 2026-12-14 for a call between Marc and Lucas. 32 open decisions, grouped by topic and ordered by urgency inside each group. Each has the question, short context, the options with their trade-offs, our recommendation and a space for the answer. Tracking: issue #74. Phone-friendly version with tick boxes and a Copy decisions button: https://claude.ai/artifact/ARTIFACT_SLUG
 
-**After the meeting:** paste the answers back to Claude (or fill in the Decision lines here); they go into [decisions.md](decisions.md), and the source docs and issues are updated.
+**Decided 2026-12-14:** the answers from the call are on each item's Decision line and in [decisions.md](decisions.md).
 
 Urgency labels: **Blocks work now** (something is waiting on it today), **Before first release**, **Can wait**.
 
@@ -50,7 +50,7 @@ Two people, each with an AI assistant, working in one repo. Lucas designs progre
 
 **Recommended:** One owner per area, with money, legal and public announcements needing both. Write it in docs/decisions.md.
 
-**Decision:** ______
+**Decision (2026-12-14):** One owner per area (money, legal and public announcements need both).
 
 ### 1.2 Time each of you can give
 
@@ -66,7 +66,7 @@ Both tracks (mod and client) run in parallel, so the plan only holds if the time
 
 **Recommended:** Write down a rough number each and revisit monthly.
 
-**Decision:** ______
+**Decision (2026-12-14):** Handled privately.
 
 ### 1.3 Written agreement between you two
 
@@ -82,7 +82,7 @@ Needed before any money flows (CurseForge and Patreon payouts need an adult acco
 
 **Recommended:** A one-page agreement now; a proper business entity before the first sale (see Money).
 
-**Decision:** ______
+**Decision (2026-12-14):** Handled privately.
 
 ## 2. Progression design (Lucas)
 
@@ -103,7 +103,7 @@ Marc decided the full quest system, mod XP and level, rewards and sync live in t
 
 **Recommended:** Light local checklist plus local achievements in the mod; the full quest tree, mod level and rewards in the client.
 
-**Decision:** ______
+**Decision (2026-12-14):** Light checklist in the mod, full system in the client.
 
 ### 2.2 XP and level pacing
 
@@ -120,7 +120,7 @@ Pacing decides whether progression feels rewarding. The data format needs to kno
 
 **Recommended:** Curve that is fast early; quests give more XP than achievements; seasons later. Lucas drafts the numbers.
 
-**Decision:** ______
+**Decision (2026-12-14):** Flat XP: every quest gives the same XP, a level is a fixed number of quests (for example 10); later quests take longer.
 
 ### 2.3 Progress made before installing
 
@@ -137,7 +137,7 @@ We can read skill levels, collections and some menus on first use. Without back-
 
 **Recommended:** Back-fill marks quests done with reduced XP, so veterans start at a sensible level.
 
-**Decision:** ______
+**Decision (2026-12-14):** Not yet: first list every quest we cannot prove from game data (#77), then decide.
 
 ### 2.4 Level per account or per profile
 
@@ -154,7 +154,7 @@ Players often have several profiles (ironman, stranded, co-op). Quests are natur
 
 **Recommended:** Level and rewards per account; quest progress per profile.
 
-**Decision:** ______
+**Decision (2026-12-14):** Everything per profile; cosmetic unlocks carry over between profiles.
 
 ### 2.5 Who writes the quests, and in what form
 
@@ -171,7 +171,7 @@ Quests ship as data in SkyblockUltimate-Data, so no code is needed to write them
 
 **Recommended:** Lucas drafts the early-game chain (about 20 quests) in a sheet; we provide the template and convert it.
 
-**Decision:** ______
+**Decision (2026-12-14):** Lucas drafts in a shared sheet, assistants turn it into data; templates with examples, and quest menus show the NPC, boss and mob skins (#78).
 
 ### 2.6 Cosmetics: who makes them, what style
 
@@ -188,7 +188,7 @@ Art is the largest cost in the client plan. Rewards for levels and the free rewa
 
 **Recommended:** Start with a small own or commissioned set in one clear style; grow with revenue.
 
-**Decision:** ______
+**Decision (2026-12-14):** Later: where cosmetics come from is decided down the road.
 
 ### 2.7 Ghost guide: how it looks
 
@@ -205,7 +205,7 @@ The ghost only you see walks routes (fairy souls, parkour, NPCs). It is a client
 
 **Recommended:** Translucent player skin first; a mascot later as a cosmetic.
 
-**Decision:** ______
+**Decision (2026-12-14):** Own guide character: a slightly translucent mascot (#79).
 
 ### 2.8 Who keeps guides current
 
@@ -221,7 +221,7 @@ Guides are data in SkyblockUltimate-Data. The official wiki closed in July 2026,
 
 **Recommended:** Us first; open to community contributions after release, reviewed through pull requests.
 
-**Decision:** ______
+**Decision (2026-12-14):** Lucas and the assistants at first, community later.
 
 ## 3. Client (launcher)
 
@@ -241,7 +241,7 @@ Our own launcher needs its own Microsoft Entra app, and Mojang must add it to an
 
 **Recommended:** Apply this week; Marc does it, from a dedicated project Microsoft account, with the launcher's planned name.
 
-**Decision:** ______
+**Decision (2026-12-14):** Apply now from a project account (#80, Marc).
 
 ### 3.2 Launcher technology
 
@@ -258,7 +258,7 @@ Blocks the launcher skeleton in phase 0.
 
 **Recommended:** Tauri 2.
 
-**Decision:** ______
+**Decision (2026-12-14):** Tauri 2.
 
 ### 3.3 Open-source the launcher
 
@@ -274,7 +274,7 @@ Paid SkyBlock tools have a reputation as account stealers. The launcher is the p
 
 **Recommended:** Open-source the launcher.
 
-**Decision:** ______
+**Decision (2026-12-14):** Open launcher, closed game modules.
 
 ### 3.4 Product names
 
@@ -290,7 +290,7 @@ Changeable until the first release. Minecraft may never be the main name; Hypixe
 
 **Recommended:** Keep the defaults unless Lucas has a stronger brand idea; lock them before the first public release.
 
-**Decision:** ______
+**Decision (2026-12-14):** The client is called Skyblock Ultimate; Ultimate+ is a placeholder to revisit.
 
 ## 4. Release and launch
 
@@ -311,7 +311,7 @@ Shipped on main: Everyday HUD, prices and items, slayer tracker and sea creature
 
 **Recommended:** Quiet mod beta once #48 and #60 pass; save the big launch for the client with progression and the ghost guide.
 
-**Decision:** ______
+**Decision (2026-12-14):** No date set.
 
 ### 4.2 Where we publish
 
@@ -327,7 +327,7 @@ Both are recommended in the monetization plan; both pay creators a small reward 
 
 **Recommended:** Both, released together by a workflow.
 
-**Decision:** ______
+**Decision (2026-12-14):** Modrinth, CurseForge and GitHub releases; the client gets its own website (#81).
 
 ### 4.3 Making the repos public
 
@@ -343,7 +343,7 @@ The LGPL means the source must be public from the first release (issue #17). The
 
 **Recommended:** Public at the first beta, no contributor agreement, and closed client modules written only by us.
 
-**Decision:** ______
+**Decision (2026-12-14):** Public at the first beta, no contributor agreement.
 
 ### 4.4 Artwork licence
 
@@ -359,7 +359,7 @@ Code is LGPL, so forks can reuse it. Without a separate licence, forks could reu
 
 **Recommended:** Separate licence for cosmetic art.
 
-**Decision:** ______
+**Decision (2026-12-14):** Separate all-rights-reserved licence for cosmetic art.
 
 ### 4.5 Beta testers
 
@@ -375,7 +375,7 @@ Players are warned that asking players to test a mod is a common scam, so test b
 
 **Recommended:** Small closed group (about 20 to 50), downloads only from our GitHub or Modrinth.
 
-**Decision:** ______
+**Decision (2026-12-14):** Small closed group from Lucas's community.
 
 ## 5. Money and business
 
@@ -395,7 +395,7 @@ Decides how hard to push the store and subscription, and how much business setup
 
 **Recommended:** Cover costs first; decide on income once there are real numbers.
 
-**Decision:** ______
+**Decision (2026-12-14):** Aim for income from the start.
 
 ### 5.2 All client features free
 
@@ -411,7 +411,7 @@ Paywalling a SkyBlock feature is paying for an advantage on Hypixel, the worst l
 
 **Recommended:** All free.
 
-**Decision:** ______
+**Decision (2026-12-14):** Everything the popular free mods offer stays free and the free version must beat them all; the really large client features may be paid.
 
 ### 5.3 Capes
 
@@ -427,7 +427,7 @@ Capes are the one cosmetic Mojang's Usage Guidelines name as not for sale. It is
 
 **Recommended:** Never sell capes.
 
-**Decision:** ______
+**Decision (2026-12-14):** Never sell capes; earned capes are fine.
 
 ### 5.4 Business entity, country and payout split
 
@@ -443,7 +443,7 @@ Needed before the first sale (phase 4): keeps liability off Marc personally, dec
 
 **Recommended:** Entity before the first sale; agree the split now in the written agreement. Country depends on where you live.
 
-**Decision:** ______
+**Decision (2026-12-14):** Money is split between Marc and Lucas (terms handled privately); a company waits until close to launch.
 
 ### 5.5 Donations for the mod: Patreon or Ko-fi
 
@@ -459,7 +459,7 @@ Perks stay off-game for the mod (Discord role, credits, roadmap votes).
 
 **Recommended:** Ko-fi and GitHub Sponsors at the first release.
 
-**Decision:** ______
+**Decision (2026-12-14):** Ko-fi plus GitHub Sponsors (#82).
 
 ### 5.6 Supporter badge
 
@@ -475,7 +475,7 @@ Originally asked for the mod. With the split, Ultimate+ in the client includes a
 
 **Recommended:** Client only.
 
-**Decision:** ______
+**Decision (2026-12-14):** Also in the mod, so mod users can see who runs the paid client (#83).
 
 ### 5.7 Early access for supporters
 
@@ -492,7 +492,7 @@ Only for big new features, never fixes or live-event features.
 
 **Recommended:** One week, big features only.
 
-**Decision:** ______
+**Decision (2026-12-14):** Two weeks.
 
 ## 6. Backend (our server)
 
@@ -513,7 +513,7 @@ Estimated $0 up to about 1,000 daily users and about $12 to $25 a month at 10,00
 
 **Recommended:** Cloudflare.
 
-**Decision:** ______
+**Decision (2026-12-14):** Cloudflare.
 
 ### 6.2 How much we trust reported progress
 
@@ -529,7 +529,7 @@ Progress is read on the player's PC, so it can be faked. Stakes are cosmetic onl
 
 **Recommended:** Plausibility rules, opt-in global boards reviewed at the top, friends view by default.
 
-**Decision:** ______
+**Decision (2026-12-14):** Cosmetic progression only from things we can confirm.
 
 ### 6.3 Our own Hypixel API key for spot checks
 
@@ -545,7 +545,7 @@ We never ask players for keys. A key of our own on our server would need Hypixel
 
 **Recommended:** Ask later.
 
-**Decision:** ______
+**Decision (2026-12-14):** Never; the mod confirms things itself from game data.
 
 ### 6.4 Party finder voice channels
 
@@ -561,7 +561,7 @@ Party finder listings can offer a Join voice button.
 
 **Recommended:** Fixed pool.
 
-**Decision:** ______
+**Decision (2026-12-14):** Fixed pool of channels.
 
 ### 6.5 Named privacy contact
 
@@ -578,7 +578,7 @@ Required for the privacy notice once the backend stores anything. Should be an a
 
 **Recommended:** A shared project email address with one named responsible adult.
 
-**Decision:** ______
+**Decision (2026-12-14):** Marc.
 
 ## Already decided (do not re-open)
 

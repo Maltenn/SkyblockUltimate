@@ -47,14 +47,14 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Two products (Marc, 2026-12-14): [docs/client.md](docs/client.md).** The free open-source mod
   for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
   full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
-  the client carries the monetization. Open questions for Marc in its §11.
+  the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
-  platform rewards); never paywalled features. Open questions for Marc at the end.
+  platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
   [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
-- **Open decisions for Marc and Lucas, in one place: [docs/meeting-agenda.md](docs/meeting-agenda.md)** (32 items
-  by urgency; answers go into decisions.md after their call).
+- **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
+  summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 

@@ -436,23 +436,21 @@ paid cosmetics and a supporter tier move into our own client, without asking Moj
 **Never:** paywalled features (C4), paid add-ons (C7), in-game ads (D3), data sales (D5), and
 everything in table E.
 
-## 6. Open questions for Marc
+## 6. Answers (Marc and Lucas, 2026-12-14)
 
-1. **Goal of the money**: cover costs (backend, hosting, art) or earn income? That decides whether
-   Phase 3 is ever worth its risk and work.
-2. **Who receives and splits it**, you and Lucas, and how? CurseForge payouts and Patreon need an
-   adult account holder (18+); a shared payout needs a written agreement between you two.
-3. **Patreon or Ko-fi** for memberships? (Ko-fi is cheaper; Patreon is better known.)
-4. **Supporter badge in the mod (B1)**: is the small rule risk worth it, or keep all supporter
-   perks outside the game?
-5. **Early access (B2)**: yes, and how long a head start (one week, two)?
-6. **Paid cosmetics (C1 to C3)**: rule out for good, or keep as a Phase 3 option that needs
-   Mojang's written answer first?
-7. **Artwork licence**: keep cosmetic models and textures under a separate "all rights reserved"
-   licence so forks cannot reuse them? (Needs a decision before the first artist contributes.)
-8. **Contributor agreement**: needed only if you might ever sell something built from outside
-   contributions; decide before opening the repository (license.md §4).
-9. **Business setup and taxes**: depends on where you live; only needed once real money flows.
+The questions this section asked were answered at the Marc and Lucas call
+([decisions.md](decisions.md), [meeting-agenda.md](meeting-agenda.md)):
+
+1. **Goal of the money**: aim for income from the start.
+2. **Who receives it**: split between Marc and Lucas (handled privately); a company closer to launch.
+3. **Ko-fi plus GitHub Sponsors** for the mod (#82).
+4. **Supporter badge**: also visible in the mod (#83), with its own remote switch.
+5. **Early access**: two weeks, big features only.
+6. **Paid cosmetics**: yes, in the client, without asking Mojang first (client.md §5); never capes.
+   The really large client features may also be paid (client.md §11).
+7. **Artwork licence**: cosmetic art under a separate all-rights-reserved licence.
+8. **Contributor agreement**: none; repos go public at the first beta.
+9. **Business and taxes**: later, close to launch.
 
 ## Sources
 
