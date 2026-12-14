@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.core.health.HookWatch;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -50,6 +52,10 @@ final class SelfTest {
         check(failures, report, "running on the client thread", mod.kernel().clientThread().isCurrent());
         check(failures, report, "client ticks reached the mod", mod.ticks() > 0);
         check(failures, report, "packet hooks applied", mod.captureHooksApplied());
+        check(failures, report, "no hook reported missing", CaptureHooks.watches().stream()
+                .noneMatch(watch -> watch.status() == HookWatch.Status.MISSING));
+        mod.settingsFile().flush();
+        check(failures, report, "settings flush leaves nothing unsaved", !mod.settingsFile().hasUnsavedChanges());
         check(failures, report, "Hypixel Mod API mod present", FabricLoader.getInstance().isModLoaded("hypixel-mod-api"));
 
         GameText text = GameTexts.of(Component.literal("Purse: ").append(
