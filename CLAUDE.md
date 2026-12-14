@@ -47,7 +47,7 @@ classpath. Every public API type carries `@Experimental`, `@Stable` or `@Interna
 
 Done so far, all with tests: kernel (feature lifecycle with owned resources, scoped activation,
 circuit breaker, event bus, scheduler, thread guard, module graph), keyed text patterns with
-remote overrides, chat dispatcher, crash-safe file storage, typed settings with storage, overrides
+remote overrides, chat dispatcher, crash-safe file storage, value registry, typed settings with storage, overrides
 and feature toggles. Next, in the order of architecture
 section 14: annotation processor, platform capture and replay test kit (needs a machine that can
 reach Fabric's and Mojang's servers), more domain state, settings schema.
