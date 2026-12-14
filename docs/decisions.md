@@ -210,3 +210,9 @@ minutes per player) and over a community price API (a third-party dependency, Sk
 spot). A scheduled workflow in SkyblockUltimate-Data reads Hypixel's public auction list every 15
 minutes and publishes `lowest_bin.json` on the release `prices`. Details: docs/prices.md.
 
+
+## 2026-12-14: UI style: clean, minimal, blue
+
+Marc: everything players see (mod HUD and screens, client, launcher) is really clean, smooth,
+minimal in wording, responsive, and blue themed. The blue `modern` theme is now the HUD default.
+Details: docs/ui-toolkit.md, Themes.
