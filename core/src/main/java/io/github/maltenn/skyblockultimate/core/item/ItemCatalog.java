@@ -32,6 +32,7 @@ public final class ItemCatalog {
     private final Map<String, String> names;
     private final long lastUpdated;
     private final int skipped;
+    private volatile Map<String, String> byName;
 
     private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices, Map<String, String> names,
                         long lastUpdated, int skipped) {
@@ -118,6 +119,21 @@ public final class ItemCatalog {
     /** The item's display name without colour codes, for example {@code Aspect of the End}. */
     public Optional<String> name(String skyblockId) {
         return Optional.ofNullable(names.get(skyblockId.toUpperCase(Locale.ROOT)));
+    }
+
+    /**
+     * The id for a display name, any letter case, colour codes ignored. When several items share a
+     * name, the first in the list wins.
+     */
+    public Optional<String> idForName(String displayName) {
+        Map<String, String> index = byName;
+        if (index == null) {
+            Map<String, String> built = new java.util.HashMap<>();
+            names.forEach((id, name) -> built.merge(name.toLowerCase(Locale.ROOT), id, (a, b) -> a.compareTo(b) <= 0 ? a : b));
+            byName = index = Map.copyOf(built);
+        }
+        String key = displayName.replaceAll("§.", "").strip().toLowerCase(Locale.ROOT);
+        return Optional.ofNullable(index.get(key));
     }
 
     public int size() {
