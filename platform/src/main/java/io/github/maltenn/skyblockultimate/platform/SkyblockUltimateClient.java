@@ -23,6 +23,7 @@ import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
+import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
@@ -159,6 +160,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             LOG.error("Skyblock Ultimate: packet hooks did not apply; sidebar, tab list and menus are polled instead");
         }
         capture.register();
+        new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock()).register();
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
             HypixelModApiCapture.register(queue);
         } else {
