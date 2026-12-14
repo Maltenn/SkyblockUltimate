@@ -55,6 +55,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
 | `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
 | `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher | No |
+| `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
 | `features/<area>/` (not yet created) | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint | No |
@@ -76,11 +77,33 @@ Typed domain state so far: purse, bits and area from the sidebar, published as v
 confirming against a live recording. Without access to Fabric's servers, build everything except
 `platform` with `./gradlew build -PskipPlatform`.
 
-Next, in the order of architecture section 14: annotation processor; typed domain state
-(scoreboard sections, tab widgets, menu types, items); mixin health without crashing (today a
-failed injection still stops the game); wiring settings and values into the platform. Not yet
-checked on the live Hypixel server: record a session there with `/sbu record` and turn it into
-replay fixtures (scrub player names first).
+**Registering features** (project `processor/`): put `@RegisterModule(id = "garden")` on the
+module's root package (`package-info.java`) and `@RegisterFeature(id = "garden.timer", islands =
+{"garden"})` on each public `Feature` class with a no-argument constructor. A feature project adds
+`annotationProcessor project(':processor')`; the build generates `<package>.GeneratedModule` (a
+`ModuleProvider`, also listed in `META-INF/services`) and fails on any mistake. Name that class
+under the `skyblockultimate:modules` entrypoint in `fabric.mod.json`.
+
+**Settings in the game:** the kernel owns the `Settings` service; values load from
+`.minecraft/config/skyblockultimate/settings.json` at startup, save two seconds after the last
+change on a background thread, and flush on shutdown. Every feature's switch is the setting
+`<feature id>.enabled`.
+
+**Broken hooks do not crash the game:** the mixin config is not "required". Each packet hook has a
+`HookWatch`; a hook that is missing or has not fired yet is replaced by polling every 10 ticks,
+and a working one is still double-checked every 100 ticks. `/sbu status` shows hook health. New
+mixins must follow the same rule: optional injection plus a fallback or a clean "feature
+unavailable".
+
+**License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
+[reasoning](docs/research/license.md)).
+
+Next: typed domain state (scoreboard sections, tab widgets, menu types, items), the UI toolkit
+and HUD editor, and the data repository are being built in parallel threads. Not yet checked: the
+dev-client self-test after the settings and hook changes (compiles in CI; run
+`./gradlew :platform:runClient -PsbuSelfTest` on a machine with the game), and anything on the
+live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay
+fixtures).
 
 ## Reference mods studied (docs/mods/)
 

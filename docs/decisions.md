@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Hooks are optional, with polling as the fallback.** No mixin may be
+  "required"; each hook reports to a `HookWatch` and its consumer polls while the hook is missing
+  or unproven. Why: other mods and Minecraft updates break injection points, and that must
+  degrade one capability, not crash the game.
+- **2026-12-14**: **Feature registration by annotation processor** (`@RegisterModule` on the
+  package, `@RegisterFeature` on the class), generating a `ModuleProvider` per module. Feature
+  classes load only on first activation.
 - **2026-12-14**: **License: LGPL-3.0-or-later**, with a written permission that add-ons and
   packs may use any license (`LICENSE-ADDONS.md`). Marc delegated the choice. Main reason: it is
   the only option that lets us adapt code from Skyblocker and NotEnoughUpdates (same license) while
