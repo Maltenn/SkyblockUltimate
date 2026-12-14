@@ -28,7 +28,14 @@ final class SbuCommands {
                 }))
                 .then(ClientCommands.literal("record")
                         .then(ClientCommands.literal("start").executes(ctx -> startRecording(ctx, mod)))
-                        .then(ClientCommands.literal("stop").executes(ctx -> stopRecording(ctx, mod))));
+                        .then(ClientCommands.literal("stop").executes(ctx -> stopRecording(ctx, mod))))
+                .then(ClientCommands.literal("guide").executes(ctx -> toggleGuide(ctx, mod))
+                        .then(ClientCommands.literal("list").executes(ctx -> listGuide(ctx, mod)))
+                        .then(ClientCommands.literal("reset").executes(ctx -> {
+                            mod.guide().reset();
+                            say(ctx, "Recording guide: progress cleared");
+                            return 1;
+                        })));
     }
 
     private static int status(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
@@ -49,6 +56,8 @@ final class SbuCommands {
                 + ", " + mod.hud().frames() + " frames drawn");
         say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
+        say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
+                + mod.guide().guide().total() + " still to capture");
         return 1;
     }
 
@@ -66,6 +75,23 @@ final class SbuCommands {
     private static int stopRecording(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         long count = mod.recorder().stop();
         say(ctx, "Recording stopped, " + count + " facts written to " + mod.recorder().file());
+        return 1;
+    }
+
+    private static int toggleGuide(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        boolean on = mod.guide().toggle();
+        say(ctx, "Recording guide " + (on ? "shown" : "hidden (it still shows while recording)")
+                + ". Start recording with /sbu record start; items tick off as you visit them.");
+        return 1;
+    }
+
+    private static int listGuide(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        var guide = mod.guide().guide();
+        var remaining = guide.remaining();
+        say(ctx, "Still to capture: " + remaining.size() + " of " + guide.total());
+        for (var item : remaining) {
+            say(ctx, " - " + item.area() + ": " + item.hint() + (item.optional() ? " (if you can)" : ""));
+        }
         return 1;
     }
 
