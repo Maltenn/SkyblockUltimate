@@ -70,6 +70,14 @@ public final class SkyblockValues {
     /** Type of the open SkyBlock menu, for example {@code bazaar}; absent while no known menu is open. */
     public static final ValueKey<String> MENU = ValueKey.of("skyblock.menu", String.class);
 
+    /**
+     * Tenths of a second since your fishing bobber settled in water or lava ({@code 123} is 12.3 s);
+     * absent while no bobber is out.
+     */
+    public static final ValueKey<Long> BOBBER_TENTHS = ValueKey.of("fishing.bobber_tenths", Long.class);
+    /** True while the {@code !!!} bite marker shows over your bobber. */
+    public static final ValueKey<Boolean> BITE = ValueKey.of("fishing.bite", Boolean.class);
+
     // From the player.
 
     /**
