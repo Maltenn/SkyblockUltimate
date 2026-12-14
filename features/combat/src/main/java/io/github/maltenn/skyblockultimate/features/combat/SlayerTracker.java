@@ -156,6 +156,8 @@ public final class SlayerTracker implements Feature {
                 .preview(SESSION, 12L)
                 .preview(PER_HOUR, 18L)
                 .preview(AVERAGE, 145L)
+                .preview(BossHighlight.HEALTH, 2_400_000L)
+                .preview(BossHighlight.TIMER, "02:41")
                 .build()));
     }
 
@@ -188,9 +190,35 @@ public final class SlayerTracker implements Feature {
         Element head = Element.text(Span.of("Slayer ", ThemeTokens.TEXT_MUTED),
                 Span.of(boss.orElse("no quest"), ThemeTokens.TEXT),
                 Span.of(values.get(PROGRESS).map(p -> "  " + p).orElse(""), ThemeTokens.ACCENT));
+        Optional<Long> health = values.get(BossHighlight.HEALTH);
+        if (health.isPresent()) {
+            head = Element.text(Span.of("Slayer ", ThemeTokens.TEXT_MUTED),
+                    Span.of(boss.orElse("Boss"), ThemeTokens.TEXT),
+                    Span.of("  " + shortNumber(health.get()) + "❤", ThemeTokens.ACCENT),
+                    Span.of(values.get(BossHighlight.TIMER).map(t -> "  " + t).orElse(""), ThemeTokens.TEXT_MUTED));
+        }
         Element stats = Element.text(Span.of(session + " slain, " + rate + "/h", ThemeTokens.TEXT),
                 Span.of(average.map(a -> "  avg " + a / 60 + "m " + String.format("%02d", a % 60) + "s").orElse(""),
                         ThemeTokens.TEXT_MUTED));
         return Element.column(1, head, stats);
+    }
+
+    /** 2,400,000 as 2.4M, as Hypixel shows boss health. */
+    static String shortNumber(long n) {
+        if (n >= 1_000_000_000) {
+            return trim(n / 1e9) + "B";
+        }
+        if (n >= 1_000_000) {
+            return trim(n / 1e6) + "M";
+        }
+        if (n >= 10_000) {
+            return trim(n / 1e3) + "k";
+        }
+        return String.format(java.util.Locale.ROOT, "%,d", n);
+    }
+
+    private static String trim(double v) {
+        String s = String.format(java.util.Locale.ROOT, "%.1f", v);
+        return s.endsWith(".0") ? s.substring(0, s.length() - 2) : s;
     }
 }

@@ -1,0 +1,55 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Draws your own waypoints on the island you are on (roadmap area 1): a beam to find it from afar,
+ * an outline on the block and its name with the distance. Waypoints mark places, not entities, so
+ * they show through walls. Added with {@code /sbu waypoint add <name>} where you stand.
+ */
+@RegisterFeature(id = "world.waypoints")
+public final class WaypointMarkers implements Feature {
+    public static final Setting<Boolean> BEAMS = Setting.toggle("world.waypoints.beams", true);
+
+    @Override
+    public void activate(FeatureContext context) {
+        Waypoints waypoints = context.service(Waypoints.class);
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        WorldShapes.Handle shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        Runnable redraw = () -> shapes.set(shapes(values.get(SkyblockValues.ISLAND), waypoints, settings.get(BEAMS)));
+        redraw.run();
+        context.own(waypoints.onChange(redraw));
+        context.own(values.observe(SkyblockValues.ISLAND, island -> redraw.run()));
+        context.own(settings.onChange(BEAMS, v -> redraw.run()));
+    }
+
+    static List<Shape> shapes(Optional<String> island, Waypoints waypoints, boolean beams) {
+        if (island.isEmpty()) {
+            return List.of();
+        }
+        List<Shape> shapes = new ArrayList<>();
+        for (Waypoint w : waypoints.on(island.get())) {
+            shapes.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), true, true));
+            if (beams) {
+                shapes.add(new Shape.Beam(w.center().add(0, 0.5, 0), w.argb()));
+            }
+            shapes.add(new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true));
+        }
+        return shapes;
+    }
+}

@@ -1,4 +1,4 @@
-# Milestone 3, part 1: slayer, sea creatures and command keys
+# Milestone 3: slayer, sea creatures, command keys, highlights and waypoints
 
 Built 2026-12-14. Everything here is display only or one command per key press, as Hypixel allows
 ([hypixel-rules.md](research/hypixel-rules.md)). All chat and sidebar wording is **unverified**
@@ -39,6 +39,23 @@ Ten keys, unbound at first, each sending one command per press.
 A key does nothing while a screen (chat, inventory) is open, and holding it does not repeat the
 command. The commands are the settings `keybinds.key_1.command` to `keybinds.key_10.command` (an id part may not start with a digit).
 
+### Part 2 (built 2026-12-14): highlights and waypoints
+
+- **Your slayer boss** (`combat.boss_highlight`): a red box around your own boss, only where you
+  can see it (never through walls), and its health and timer in the slayer HUD. Settings
+  `combat.boss_highlight.box` and `combat.boss_highlight.color` (hex, `AARRGGBB` or `RRGGBB`). Values
+  `slayer.boss_health`, `slayer.boss_max_health`, `slayer.boss_timer`.
+- **Highlight mobs by name** (`combat.mob_highlight`): `/sbu highlight Voidling Extremist, Shadow
+  Assassin` boxes every visible mob whose name contains one of the names (at most 30);
+  `/sbu highlight off` stops it. Colour: `combat.mob_highlight.color`. Entities are read only while
+  there is a name to look for.
+- **Waypoints** (`world.waypoints`, module `features/world`): `/sbu waypoint add <name>` marks the
+  block you stand on, on the island you are on; `/sbu waypoint list` and
+  `/sbu waypoint remove <name>`. Each waypoint shows a beam, a box and its name with the distance,
+  through walls (they mark places, not entities). Kept in `config/skyblockultimate/waypoints.json`.
+  Setting `world.waypoints.beams`.
+- New value for everyone: `skyblock.island` (the Mod API's island id, such as `hub`).
+
 ## For developers
 
 - Both modules use `api` only and are tested through `ReplayHarness` (`CombatTest`, `FishingTest`).
@@ -47,8 +64,22 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 - `CommandKeys` lives in `platform` because it sends the command through Minecraft
   (`player.connection.sendCommand`).
 
-## Not done yet (milestone 3, part 2)
+- **Mobs** (`api.world.Mobs`, `ENT`): call `context.own(mobs.need())`; `platform` then reads the
+  entities near the player every 4 ticks (48 blocks) into an `entities` fact, which
+  `domain/world/MobReader` turns into `Mob` records (see [game-state.md](game-state.md#mobs-name-tags)).
+  Invisible bodies are never read.
+- **World shapes** (`api.world.WorldShapes`, `WORLD`): a closed set (`Outline`, `Line`, `Beam`,
+  `Label`), added as a group whose handle can replace them (`set`) or remove them (`close`).
+  `platform/world/WorldShapeRenderer` draws them with Minecraft 26.4's own **gizmos**
+  (`Gizmos.cuboid`, `line`, `billboardText`) from Fabric's `LevelRenderEvents.BEFORE_GIZMOS`, so no
+  custom render pipeline has to follow Minecraft's renderer changes. Shapes that follow a mob must
+  not use `throughWalls` (Hypixel rules). At most 2,000 shapes a frame.
+- **Waypoints** (`api.world.Waypoints`): stored per island by `core/world/WaypointStore`.
+- The client game test draws a test waypoint and takes `sbu-gametest-world-shapes.png`.
 
-Fairy soul and other waypoints, own-boss highlight and boss HP need entity capture (`ENT`) and
-world shapes (`WORLD`), which are not built yet. Slayer profit per hour and the RNG meter need the
-slayer menus recorded first.
+## Not done yet
+
+- Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
+- Boss helpers (Voidgloom hits, Inferno attunement) and a damage indicator.
+- Slayer profit per hour and the RNG meter need the slayer menus recorded first.
+- Name tag and "Spawned by" wording is unverified until a live recording with a slayer boss.

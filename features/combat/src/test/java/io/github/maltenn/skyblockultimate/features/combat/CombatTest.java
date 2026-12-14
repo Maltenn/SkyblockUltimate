@@ -1,11 +1,13 @@
 package io.github.maltenn.skyblockultimate.features.combat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -92,5 +94,57 @@ class CombatTest {
         harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
         assertEquals(Optional.of(1L), values.get(SlayerTracker.SESSION));
         assertEquals(Optional.empty(), values.get(SlayerTracker.AVERAGE));
+    }
+
+    private static Facts.SeenEntity tag(int id, String name, double y) {
+        return new Facts.SeenEntity(id, Facts.SeenEntity.NAME_TAG, name, 10, y, 10, 0.5, 1.975);
+    }
+
+    private Facts.Entities bossNear(String owner, String health) {
+        return new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 2.9),
+                tag(21, "☠ Voidgloom Seraph " + health + "❤", 67.4),
+                tag(22, "02:41", 67.1),
+                tag(23, "Spawned by: " + owner, 66.8)));
+    }
+
+    @Test
+    void highlightsYourOwnBossAndPublishesItsHealth() {
+        assertEquals(true, harness.session().mobs().wanted(), "the boss highlight needs mobs");
+        harness.accept(bossNear("Someone", "15M"));
+        assertEquals(List.of(), harness.services().worldShapes().shapes(), "not someone else's boss");
+        harness.accept(bossNear("Me", "2.4M"));
+        assertEquals(Optional.of(2_400_000L), values.get(BossHighlight.HEALTH));
+        assertEquals(Optional.of("02:41"), values.get(BossHighlight.TIMER));
+        List<Shape> shapes = harness.services().worldShapes().shapes();
+        assertEquals(1, shapes.size());
+        Shape.Outline box = (Shape.Outline) shapes.get(0);
+        assertFalse(box.throughWalls(), "never through walls");
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertEquals(Optional.empty(), values.get(BossHighlight.HEALTH));
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+    }
+
+    @Test
+    void highlightsNamedMobsOnlyWhenAsked() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        harness.kernel().services().get(Settings.class).set(BossHighlight.BOX, false);
+        Facts.Entities pack = new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(1, Facts.SeenEntity.MOB, null, 3, 64, 3, 0.6, 2.9),
+                new Facts.SeenEntity(2, Facts.SeenEntity.NAME_TAG, "[Lv100] Voidling Extremist 8M❤", 3, 67, 3, 0.5, 2),
+                new Facts.SeenEntity(3, Facts.SeenEntity.MOB, null, 6, 64, 6, 0.6, 2.9),
+                new Facts.SeenEntity(4, Facts.SeenEntity.NAME_TAG, "[Lv100] Enderman 9k❤", 6, 67, 6, 0.5, 2)));
+        harness.accept(pack);
+        assertEquals(List.of(), harness.services().worldShapes().shapes());
+        settings.set(MobHighlight.NAMES, "voidling extremist, shadow assassin");
+        harness.accept(pack);
+        assertEquals(1, harness.services().worldShapes().shapes().size());
+    }
+
+    @Test
+    void slayerHudShowsShortBossHealth() {
+        assertEquals("2.4M", SlayerTracker.shortNumber(2_400_000));
+        assertEquals("950", SlayerTracker.shortNumber(950));
+        assertEquals("15k", SlayerTracker.shortNumber(15_000));
     }
 }
