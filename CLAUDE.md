@@ -140,4 +140,9 @@ fixtures).
 
 The comparison and what we take from each: [docs/comparison.md](docs/comparison.md).
 
+Research on optimization, UI, HUD editors and visuals from the best clients and mods (Sodium,
+Lunar, YACL, owo-lib, Catharsis and more), with recommendations for the foundation:
+[docs/research/README.md](docs/research/README.md). Proposed rule there: never open the Essential
+source repository (its licence forbids using it as a reference).
+
 To get the sources locally, download each project's source zip and extract it to `sources/<name>/`.
