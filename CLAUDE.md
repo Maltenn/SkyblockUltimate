@@ -31,8 +31,3 @@ Research phase (December 2026). No mod code yet.
 The comparison and what we take from each: [docs/comparison.md](docs/comparison.md).
 
 To get the sources locally, download each project's source zip and extract it to `sources/<name>/`.
-
-## Related
-
-Marc's earlier Fabric mod, ShardMod (shard fusion calculator, Bazaar flips and money-making
-advisor, MC 26.1.2, Java), lives at `F:\ShardMod` on Marc's PC. It is meant to fold into this mod.

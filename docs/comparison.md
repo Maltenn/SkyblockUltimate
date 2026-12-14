@@ -75,7 +75,7 @@ text and global config directly, which is the main source of their mess.
 5. **Small files, one way of doing each thing.** No 1,000-line managers, no second HUD-position
    system, no third JSON library.
 6. **Test the parsers.** Every regex and every menu reader gets fixture tests (recorded chat lines,
-   recorded menus: ShardMod's `/shardmod record` already does this).
+   recorded menus, captured by a debug command that writes what the player sees to a file).
 7. **Keep the backend optional.** Everything core must work with no server of ours. Prefer keyless
    public endpoints; if we ever need player data without asking for a key, Skyblocker's proxy with
    Mojang session proof is the model.
@@ -83,9 +83,9 @@ text and global config directly, which is the main source of their mess.
 ## 5. Platform decision (recommendation, not yet decided)
 
 - **Fabric, newest MC that Hypixel players use (26.3 now)**, Java 25. All three references are
-  Fabric on 26.2/26.3, and ShardMod (26.1.2, Java) would need a version bump to fold in.
+  Fabric on 26.2/26.3.
 - **Language: open question.** Kotlin is what SkyHanni and SBO use (concise config DSLs, KSP for
-  compile-time registration). Java matches ShardMod and Skyblocker and needs no Kotlin runtime.
+  compile-time registration). Java matches Skyblocker and needs no Kotlin runtime.
   Recommendation: Java unless the friend prefers Kotlin; annotation processing works in either.
 - **Single MC version at first.** Add Stonecutter only when we must support two versions.
 - **Config: our own thin layer** (declare once, atomic writes, migrations) with a screen built on
@@ -103,7 +103,7 @@ Everything below is covered by at least one reference mod; the studies list them
 - **Diana** (SBO strongest): arrow and spade guesses, burrow detection, routing and warps, rare-mob alerts, trackers.
 - **Rift, Foraging/Hunting, events, mayors.**
 - **Inventory/items**: price tooltips, slot text, item list/recipes (NEU repo), storage overlay, search overlay, museum, accessories.
-- **Economy** (ShardMod already): bazaar flips, order tracking, shard fusion, money-making advisor.
+- **Economy**: bazaar and auction price tooltips, profit trackers, bazaar order helpers.
 - **HUD/QoL**: fancy tab HUD, status bars, chat filters, waypoints, keybinds, quick-nav.
 
 ## 7. Licensing and Hypixel rules
@@ -123,5 +123,4 @@ Everything below is covered by at least one reference mod; the studies list them
 2. Build the skeleton: compile-time feature registry, island-scoped event bus, config layer,
    game-state layer (Mod API location, packet-driven scoreboard/tab cache, chat dispatcher with
    keyed patterns), HUD element base with a position editor.
-3. Fold ShardMod in as the first real feature set, since it already exists and is tested.
-4. Then pick feature areas one at a time, each as GitHub issues.
+3. Then pick feature areas one at a time, each as GitHub issues.
