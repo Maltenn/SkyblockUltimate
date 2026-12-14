@@ -28,7 +28,7 @@ final class CommandKeys {
     CommandKeys(Settings settings, KeyMapping.Category category) {
         this.settings = settings;
         for (int n = 1; n <= COUNT; n++) {
-            commands.add(Setting.text("keybinds." + n + ".command", ""));
+            commands.add(Setting.text("keybinds.key_" + n + ".command", ""));
             keys.add(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.command_" + n,
                     InputConstants.UNKNOWN.getValue(), category)));
         }
