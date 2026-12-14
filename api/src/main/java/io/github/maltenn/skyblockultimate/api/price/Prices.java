@@ -22,6 +22,15 @@ public interface Prices {
     /** Lowest Buy It Now price on the Auction House, by price key (see {@link #priceKey}). */
     OptionalDouble lowestBin(String priceKey);
 
+    /**
+     * The typical lowest BIN over the last day ({@code days} 1) or three days ({@code days} 3): the
+     * median of hourly lowest BINs, so a single snipe or manipulated listing barely moves it. Empty
+     * for other spans and for keys with too little history.
+     */
+    default OptionalDouble averageBin(String priceKey, int days) {
+        return OptionalDouble.empty();
+    }
+
     /** What an NPC pays for one. */
     OptionalDouble npcSell(String skyblockId);
 

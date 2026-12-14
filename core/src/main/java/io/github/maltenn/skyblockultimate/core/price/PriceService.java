@@ -35,11 +35,15 @@ public final class PriceService implements Prices {
     public static final Set<String> HYPIXEL_HOSTS = Set.of("api.hypixel.net");
     public static final Duration BAZAAR_INTERVAL = Duration.ofMinutes(5);
     public static final Duration LOWEST_BIN_INTERVAL = Duration.ofMinutes(10);
+    public static final Duration AVERAGES_INTERVAL = Duration.ofMinutes(30);
+    /** Published next to the lowest BIN file by the data repository's price job. */
+    public static final String AVERAGES_FILE = "averages.json";
     public static final Duration RETRY_AFTER_FAILURE = Duration.ofMinutes(5);
     private static final int MAX_BYTES = 32 * 1024 * 1024;
 
     private final PriceFeed<Map<String, double[]>> bazaar;
     private final PriceFeed<Map<String, Double>> lowestBin;
+    private final PriceFeed<Map<String, double[]>> averages;
     private final Supplier<ItemCatalog> catalog;
     private final Consumer<PricesUpdated> events;
 
@@ -58,6 +62,11 @@ public final class PriceService implements Prices {
                 .map(source -> new PriceFeed<>("Lowest BIN", source.uri(), source.fetcher(), PriceTables::lowestBin,
                         Map.<String, Double>of(), cacheDir.resolve("lowest_bin.json"), background, clock,
                         LOWEST_BIN_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES))
+                .orElse(null);
+        averages = lowestBinSource
+                .map(source -> new PriceFeed<>("BIN averages", source.uri().resolve(AVERAGES_FILE), source.fetcher(),
+                        PriceTables::averages, Map.<String, double[]>of(), cacheDir.resolve(AVERAGES_FILE), background,
+                        clock, AVERAGES_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES))
                 .orElse(null);
         this.catalog = Objects.requireNonNull(catalog);
         this.events = Objects.requireNonNull(events);
@@ -79,6 +88,12 @@ public final class PriceService implements Prices {
                 events.accept(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
             }
         }
+        if (averages != null) {
+            averages.tick(onSkyblock);
+            if (averages.takeChanged()) {
+                events.accept(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+            }
+        }
     }
 
     /** Lines for {@code /sbu status}. */
@@ -87,6 +102,9 @@ public final class PriceService implements Prices {
         lines.add(bazaar.status() + " (" + bazaar.table().size() + " products)");
         lines.add(lowestBin == null ? "Lowest BIN: no source set"
                 : lowestBin.status() + " (" + lowestBin.table().size() + " items)");
+        if (averages != null) {
+            lines.add(averages.status() + " (" + averages.table().size() + " items)");
+        }
         return lines;
     }
 
@@ -109,6 +127,16 @@ public final class PriceService implements Prices {
         }
         Double price = lowestBin.table().get(priceKey.toUpperCase(Locale.ROOT));
         return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    @Override
+    public OptionalDouble averageBin(String priceKey, int days) {
+        if (averages == null || (days != 1 && days != 3)) {
+            return OptionalDouble.empty();
+        }
+        double[] pair = averages.table().get(priceKey.toUpperCase(Locale.ROOT));
+        double value = pair == null ? Double.NaN : pair[days == 1 ? 0 : 1];
+        return Double.isNaN(value) ? OptionalDouble.empty() : OptionalDouble.of(value);
     }
 
     @Override

@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -20,6 +21,7 @@ import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
+import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
@@ -33,7 +35,7 @@ import java.util.function.Consumer;
 /**
  * The services every feature may use besides the game state: the real-time clock
  * ({@link InstantSource}), {@link Triggers}, {@link Alerts}, {@link Trackers}, {@link Tooltips} and
- * {@link SlotOverlays} and {@link ItemGuard}, plus the player's
+ * {@link SlotOverlays}, {@link MenuPanels} and {@link ItemGuard}, plus the player's
  * own widgets and rules ({@link CustomContent}). One place builds them, so the game and the test
  * kit are wired the same way. Create it after the game session and the HUD, before features
  * activate.
@@ -47,6 +49,7 @@ public final class StandardServices {
     private final CustomContent custom;
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
+    private final MenuPanelRegistry menuPanels;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
     private final RenderLimitRegistry renderLimits;
@@ -79,6 +82,8 @@ public final class StandardServices {
         services.register(Tooltips.class, tooltips);
         slotOverlays = new SlotOverlayRegistry(kernel.clientThread(), errors);
         services.register(SlotOverlays.class, slotOverlays);
+        menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
+        services.register(MenuPanels.class, menuPanels);
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
         services.register(ItemGuard.class, itemGuard);
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
@@ -105,6 +110,7 @@ public final class StandardServices {
         waypoints.tick();
         custom.tick();
         slotOverlays.tick();
+        menuPanels.tick();
     }
 
     /** Saves everything pending, on the calling thread. For shutdown. */
@@ -132,6 +138,10 @@ public final class StandardServices {
 
     public SlotOverlayRegistry slotOverlays() {
         return slotOverlays;
+    }
+
+    public MenuPanelRegistry menuPanels() {
+        return menuPanels;
     }
 
     public ItemGuardRegistry itemGuard() {

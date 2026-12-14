@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -18,6 +20,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
@@ -73,6 +76,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     static final String DATA_RELEASES = "https://github.com/Maltenn/SkyblockUltimate-Data/releases";
     /** Lowest BIN prices, computed every 15 minutes by the data repository's prices workflow. */
     static final String LOWEST_BIN = DATA_RELEASES + "/download/prices/lowest_bin.json";
+    /** The inventory search feature ({@code features/items}); the platform draws its box. */
+    static final Id SEARCH_FEATURE = Id.of("items.search");
+    /** Same definition as {@code InventorySearch.KEEP_SECONDS}. */
+    static final Setting<Long> SEARCH_KEEP = Setting.wholeNumber("items.search.keep_seconds", 10, 0, 300);
 
     private final FactQueue queue = new FactQueue();
     private final GameCapture capture = new GameCapture(queue);
@@ -94,6 +101,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ItemCatalogService items;
     private PriceService prices;
     private ItemHooks itemHooks;
+    private MenuExtras menuExtras;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -213,6 +221,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(),
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
         itemHooks.register();
+        // After the slot overlays, so the search fades out decorated slots too.
+        menuExtras = new MenuExtras(itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
+                () -> session.context().onSkyblock(),
+                () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
+                () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
+        menuExtras.register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), () -> session.context().onSkyblock(),
                 text -> services.alerts().chat(text));
         RenderLimitHook.install(services.renderLimits(),
@@ -265,6 +279,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         kernel.tick();
         settingsFile.tick();
         services.tick();
+        if (menuExtras != null) {
+            menuExtras.tick(client);
+        }
         guide.tick(recorder.isRecording());
         notices.tick();
         commandKeys.tick(client);

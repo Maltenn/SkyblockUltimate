@@ -1,0 +1,126 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.ui.Align;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Value of what a storage menu holds (chests, backpacks, Ender Chest and storage pages, sacks,
+ * the Personal Vault, minions, the Accessory Bag, wardrobe and pets): a panel beside the menu with
+ * the total and the most valuable entries, the same item merged into one line with its count.
+ * Sacks count what the lore says is stored, not the one item shown.
+ */
+@RegisterFeature(id = "items.menu_value")
+public final class MenuValue implements Feature {
+    public static final Setting<Long> ROWS = Setting.wholeNumber("items.menu_value.rows", 5, 0, 15);
+    public static final Setting<Long> MIN_TOTAL = Setting.wholeNumber("items.menu_value.min_total", 0, 0, 1_000_000_000L);
+    public static final Setting<Boolean> EVERY_MENU = Setting.toggle("items.menu_value.every_menu", false);
+
+    static final Set<String> STORAGE_TYPES = Set.of("minion", "accessory_bag", "wardrobe", "pets");
+    static final Pattern STORAGE_TITLE = Pattern.compile("(?i).*\\b(chest|backpack|sack|vault|storage)\\b.*");
+    /** Sack lore: {@code Stored: 1,234/20.1k}. Unverified wording, from other mods' tests. */
+    static final Pattern STORED = Pattern.compile("Stored: ([\\d,]+)/.*");
+    static final int NAME_LIMIT = 22;
+
+    /** One line of the panel: an item with its merged count and total value. */
+    record Line(String id, String name, long count, double value) {
+    }
+
+    @Override
+    public void activate(FeatureContext context) {
+        Settings settings = context.service(Settings.class);
+        Prices prices = context.service(Prices.class);
+        context.own(context.service(MenuPanels.class).add(context.featureId(),
+                contents -> panel(contents, prices, settings)));
+    }
+
+    static Element panel(MenuContents contents, Prices prices, Settings settings) {
+        if (!settings.get(EVERY_MENU) && !isStorage(contents.menu())) {
+            return Element.EMPTY;
+        }
+        List<Line> lines = lines(contents.items(), prices);
+        double total = lines.stream().mapToDouble(Line::value).sum();
+        if (lines.isEmpty() || total <= 0 || total < settings.get(MIN_TOTAL)) {
+            return Element.EMPTY;
+        }
+        List<Element> rows = new ArrayList<>();
+        rows.add(Element.row(6, Element.text(Span.of("Value", ThemeTokens.ACCENT)),
+                Element.flex(new Element.Spacer(0, 0)),
+                Element.text(Span.of(Format.coins(total), ThemeTokens.TEXT))));
+        int shown = (int) Math.min(settings.get(ROWS), lines.size());
+        for (Line line : lines.subList(0, shown)) {
+            String name = line.name().length() > NAME_LIMIT ? line.name().substring(0, NAME_LIMIT - 1) + "…" : line.name();
+            String label = line.count() > 1 ? name + " ×" + Format.shortNumber(line.count()) : name;
+            rows.add(Element.row(4, new Element.ItemIcon(line.id(), 9),
+                    Element.text(Span.of(label, ThemeTokens.TEXT_MUTED)),
+                    Element.flex(new Element.Spacer(8, 0)),
+                    Element.text(Span.of(Format.coins(line.value()), ThemeTokens.TEXT))));
+        }
+        if (lines.size() > shown && shown > 0) {
+            double rest = lines.subList(shown, lines.size()).stream().mapToDouble(Line::value).sum();
+            rows.add(Element.row(4, Element.text(Span.of("+" + (lines.size() - shown) + " more", ThemeTokens.TEXT_MUTED)),
+                    Element.flex(new Element.Spacer(8, 0)),
+                    Element.text(Span.of(Format.coins(rest), ThemeTokens.TEXT_MUTED))));
+        }
+        return Element.panel(new Element.Flow(false, rows, 2, Align.STRETCH));
+    }
+
+    static boolean isStorage(Optional<Menu> menu) {
+        if (menu.isEmpty()) {
+            return false;
+        }
+        return STORAGE_TYPES.contains(menu.get().type()) || STORAGE_TITLE.matcher(menu.get().title()).matches();
+    }
+
+    /** Priced items merged by price key, most valuable first. */
+    static List<Line> lines(List<SkyblockItem> items, Prices prices) {
+        Map<String, Line> merged = new LinkedHashMap<>();
+        for (SkyblockItem item : items) {
+            OptionalDouble each = prices.value(item);
+            if (each.isEmpty() || each.getAsDouble() <= 0) {
+                continue;
+            }
+            long count = count(item);
+            String key = prices.priceKey(item);
+            Line before = merged.get(key);
+            double value = each.getAsDouble() * count;
+            merged.put(key, before == null ? new Line(item.id(), item.name(), count, value)
+                    : new Line(before.id(), before.name(), before.count() + count, before.value() + value));
+        }
+        List<Line> lines = new ArrayList<>(merged.values());
+        lines.sort(Comparator.comparingDouble(Line::value).reversed());
+        return lines;
+    }
+
+    /** The stack count, or for a sack entry the amount its lore says is stored. */
+    static long count(SkyblockItem item) {
+        for (String line : item.lore()) {
+            Matcher stored = STORED.matcher(line.strip());
+            if (stored.matches()) {
+                return Long.parseLong(stored.group(1).replace(",", ""));
+            }
+        }
+        return Math.max(1, item.count());
+    }
+}
