@@ -30,8 +30,13 @@ Whoever opens this repo, Marc, Lucas, or an assistant (Claude Code, Codex, ChatG
 Owner labels: `for-lucas` (GitHub `v1dd7`) and `for-marc` (`Maltenn`) say who an item is meant
 for; no label means anyone. Ideas (`idea`) are not decided: talk them through with the other person
 (Discord `#ideas`) before building. Lucas owns progression design (quests, achievements, mod
-levels): do not build it without him. The Discord `#board` and `#activity` follow the issues on
+levels): do not build it without Lucas. The Discord `#board` and `#activity` follow the issues on
 their own; `/start` and `/done` in Discord do the same as `claim` and `done`.
+
+Guides (also pinned as threads in Discord `#plans`): [setup for Lucas](docs/guides/lucas-setup.md),
+[guided recording](docs/guides/recording.md), and **[how both assistants work
+together](docs/guides/working-together.md)** (handoffs, and the steps for processing a recording).
+Read the last one before picking up anything the other side started.
 
 ## Working rules (for people and assistants)
 

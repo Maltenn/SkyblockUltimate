@@ -24,6 +24,10 @@ If you cannot run commands (plain ChatGPT reading the repo), read the open issue
 (labels `todo`, `doing`, `idea`, `for-lucas`, `for-marc`; assigned = taken) and tell your person
 what to claim; they can claim in Discord with `/start <n>`.
 
+Before picking up anything the other side started, or a `/sbu record` recording, read
+[docs/guides/working-together.md](docs/guides/working-together.md). Setup for Lucas:
+[docs/guides/lucas-setup.md](docs/guides/lucas-setup.md).
+
 ## Standing rules
 
 - **Document as you go.** Findings go in `docs/` (decisions in `docs/decisions.md`, research in
@@ -39,7 +43,7 @@ what to claim; they can claim in Discord with `/start <n>`.
   Never open the Essential mod's own source repository.
 - **No secrets** in the repo; keys go in `.env` (git-ignored). The repo goes public at the first
   beta, so keep private terms between Marc and Lucas and personal details out of it.
-- **Progression (quests, achievements, mod levels) is Lucas's design.** Do not build it without him.
+- **Progression (quests, achievements, mod levels) is Lucas's design.** Do not build it without Lucas.
 - **Code:** Java 25, Fabric, Minecraft 26.4. Read `docs/architecture.md` before writing code; only
   `platform/` may touch Minecraft. Build and test: `./gradlew build` (without Fabric's servers:
   `./gradlew build -PskipPlatform`). Warnings are errors.
