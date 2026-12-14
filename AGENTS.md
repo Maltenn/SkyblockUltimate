@@ -43,6 +43,8 @@ Before picking up anything the other side started, or a `/sbu record` recording,
   Never open the Essential mod's own source repository.
 - **No secrets** in the repo; keys go in `.env` (git-ignored). The repo goes public at the first
   beta, so keep private terms between Marc and Lucas and personal details out of it.
+- **How it looks:** everything people see (launcher, HUD, menus, website) is clean, smooth,
+  minimal in wording, responsive, and blue-themed (Marc, 2026-12-14; CLAUDE.md rule 11).
 - **Progression (quests, achievements, mod levels) is Lucas's design.** Do not build it without Lucas.
 - **Code:** Java 25, Fabric, Minecraft 26.4. Read `docs/architecture.md` before writing code; only
   `platform/` may touch Minecraft. Build and test: `./gradlew build` (without Fabric's servers:

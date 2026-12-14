@@ -21,7 +21,7 @@ keeps its history. **The closed modules do not live here**: they go in the priva
 | --- | --- |
 | `launcher/core` | Crate `sbu-launcher-core`: all logic, no UI. Manifest, installs, targets, module boundary, sign-in, launch command. Tested without network or Minecraft |
 | `launcher/app` | Tauri 2 shell: commands the UI calls, the sign-in loopback, settings in the app data folder |
-| `launcher/ui` | Plain HTML, CSS and JS (no build step). Dark theme matching the HUD |
+| `launcher/ui` | Plain HTML, CSS and JS (no build step). Blue, clean, minimal wording, responsive (CLAUDE.md rule 11) |
 | `launcher/app/keys/content-keys.txt` | Public keys that sign content manifests (empty until the first release) |
 | `launcher/core/examples/manifest_tool.rs` | `keygen`, `sign`, and `dev` (unsigned manifest from local jars) |
 | `.github/workflows/launcher.yml` | Linux: fmt, clippy, tests. Windows: tests and a release `.exe` uploaded as a build artifact |

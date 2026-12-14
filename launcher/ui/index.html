@@ -10,66 +10,61 @@
   <header>
     <div class="brand">
       <span class="logo" aria-hidden="true"></span>
-      <div>
-        <h1>Skyblock Ultimate</h1>
-        <p class="sub">Launcher <span id="version"></span><span id="dev" hidden> · development build</span></p>
-      </div>
+      <h1>Skyblock Ultimate</h1>
+      <span class="badge" id="dev" hidden>Dev</span>
     </div>
-    <div class="account" id="account">
-      <span id="account-name">Not signed in</span>
-      <button id="sign-in" class="ghost">Sign in with Microsoft</button>
-    </div>
+    <button id="account" class="chip"><span class="dot" aria-hidden="true"></span><span id="account-name">Sign in</span></button>
   </header>
 
   <main>
-    <section class="panel" aria-labelledby="where-h">
-      <h2 id="where-h">Where to play</h2>
-      <p class="hint" id="mode-hint"></p>
+    <section class="card wide" aria-labelledby="where-h">
+      <div class="card-head">
+        <h2 id="where-h">Play in</h2>
+        <span class="muted" id="mode-hint"></span>
+      </div>
       <div class="targets" role="radiogroup" aria-labelledby="where-h">
         <button class="target" role="radio" data-target="official" aria-checked="false">
           <strong>Minecraft Launcher</strong>
-          <span class="path" data-path="official">Not found</span>
+          <span class="path" data-path="official"></span>
         </button>
         <button class="target" role="radio" data-target="prism" aria-checked="false">
-          <strong>Prism Launcher</strong>
-          <span class="path" data-path="prism">Not found</span>
+          <strong>Prism</strong>
+          <span class="path" data-path="prism"></span>
         </button>
         <button class="target" role="radio" data-target="own" aria-checked="false" disabled>
           <strong>Skyblock Ultimate</strong>
-          <span class="path">After Microsoft approves our sign-in</span>
+          <span class="path">Soon</span>
         </button>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="content-h">
-      <h2 id="content-h">What gets installed</h2>
-      <p class="hint" id="content-hint">Loading…</p>
+    <section class="card" aria-labelledby="content-h">
+      <div class="card-head">
+        <h2 id="content-h">Mods</h2>
+        <span class="muted" id="content-hint"></span>
+      </div>
       <ul class="files" id="files"></ul>
     </section>
 
-    <section class="panel action" aria-labelledby="play-h">
-      <h2 id="play-h">Install</h2>
-      <p class="hint">Installs or updates Skyblock Ultimate, its required mods and the performance set in the launcher you picked. Your own mods there are never touched.</p>
-      <div class="grow"></div>
-      <div class="progress" id="progress" hidden>
-        <div class="bar"><div class="fill" id="fill"></div></div>
-        <span id="progress-text"></span>
+    <section class="card action" aria-label="Install">
+      <div class="status">
+        <p id="result" role="status" aria-live="polite">Ready</p>
+        <div class="bar" id="progress" hidden><div class="fill" id="fill"></div></div>
       </div>
-      <p id="result" role="status" aria-live="polite"></p>
-      <button id="install" class="primary">Install or update</button>
+      <button id="install" class="primary">Install</button>
     </section>
   </main>
 
   <dialog id="offline-dialog">
     <form method="dialog">
-      <h2>Offline test account</h2>
-      <p class="hint">Development builds only. Offline accounts cannot join Hypixel.</p>
-      <label>Name <input id="offline-name" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" required></label>
-      <menu><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary">Use</button></menu>
+      <h2>Offline account</h2>
+      <p class="muted">Dev builds only. Can't join Hypixel.</p>
+      <input id="offline-name" aria-label="Name" placeholder="Name" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" required>
+      <menu><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary small">Use</button></menu>
     </form>
   </dialog>
 
-  <footer>Not affiliated with Mojang, Microsoft or Hypixel. Open source, LGPL-3.0-or-later.</footer>
+  <footer><span id="version"></span> · Not affiliated with Mojang, Microsoft or Hypixel</footer>
   <script src="main.js"></script>
 </body>
 </html>

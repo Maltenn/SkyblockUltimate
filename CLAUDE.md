@@ -66,6 +66,11 @@ Read the last one before picking up anything the other side started.
    they own or a decision they made. Never merge red CI, and never skip or disable a test to get green.
 10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
    commit, a doc or an issue.
+11. **How it looks (Marc, 2026-12-14).** Everything people see (launcher, HUD, menus, website,
+   in-game screens) is **clean, smooth, minimal in wording, responsive, and blue-themed**. Short
+   labels instead of sentences, one clear action per screen, soft motion (respect reduced motion),
+   layouts that work from small windows to large ones. Codex on Marc's PC is good at visual work
+   and may be used for it.
 
 ## Status
 
