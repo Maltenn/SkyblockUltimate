@@ -10,10 +10,10 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -66,25 +66,17 @@ public final class MenuValue implements Feature {
             return Element.EMPTY;
         }
         List<Element> rows = new ArrayList<>();
-        rows.add(Element.row(6, Element.text(Span.of("Value", ThemeTokens.ACCENT)),
-                Element.flex(new Element.Spacer(0, 0)),
-                Element.text(Span.of(Format.coins(total), ThemeTokens.TEXT))));
         int shown = (int) Math.min(settings.get(ROWS), lines.size());
         for (Line line : lines.subList(0, shown)) {
-            String name = line.name().length() > NAME_LIMIT ? line.name().substring(0, NAME_LIMIT - 1) + "…" : line.name();
-            String label = line.count() > 1 ? name + " ×" + Format.shortNumber(line.count()) : name;
-            rows.add(Element.row(4, new Element.ItemIcon(line.id(), 9),
-                    Element.text(Span.of(label, ThemeTokens.TEXT_MUTED)),
-                    Element.flex(new Element.Spacer(8, 0)),
-                    Element.text(Span.of(Format.coins(line.value()), ThemeTokens.TEXT))));
+            String name = line.name().length() > NAME_LIMIT ? line.name().substring(0, NAME_LIMIT - 1) + "\u2026" : line.name();
+            String label = line.count() > 1 ? name + " \u00D7" + Format.shortNumber(line.count()) : name;
+            rows.add(Ui.itemRow(line.id(), label, Format.coins(line.value())));
         }
         if (lines.size() > shown && shown > 0) {
             double rest = lines.subList(shown, lines.size()).stream().mapToDouble(Line::value).sum();
-            rows.add(Element.row(4, Element.text(Span.of("+" + (lines.size() - shown) + " more", ThemeTokens.TEXT_MUTED)),
-                    Element.flex(new Element.Spacer(8, 0)),
-                    Element.text(Span.of(Format.coins(rest), ThemeTokens.TEXT_MUTED))));
+            rows.add(Ui.row("+" + (lines.size() - shown) + " more", Span.of(Format.coins(rest), ThemeTokens.TEXT_MUTED)));
         }
-        return Element.panel(new Element.Flow(false, rows, 2, Align.STRETCH));
+        return Ui.card(Ui.header(null, "Value", Ui.flat(Span.of(Format.coins(total), ThemeTokens.TEXT))), rows);
     }
 
     static boolean isStorage(Optional<Menu> menu) {

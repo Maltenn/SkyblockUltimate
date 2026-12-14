@@ -127,7 +127,7 @@
       "id": "decisions-for-marc",
       "title": "Decisions for Marc",
       "file": "docs/decisions-for-marc.md",
-      "summary": "17 calls only Marc makes: Microsoft app, performance default, Discord name map, quests data set, skins capture, domain, Ko-fi and Sponsors, code signing, platforms, backend go-live, Cloudflare terms, Codex use, merge rules, launcher signing keys and manifests. Each has a recommended option.",
+      "summary": "20 calls only Marc makes: Microsoft app, performance default, Discord name map, quests data set, skins capture, domain, Ko-fi and Sponsors, code signing, platforms, backend go-live, Cloudflare terms, Codex use, merge rules, launcher signing keys and manifests, and the look-and-feel defaults (accent blue, card opacity, motion). Each has a recommended option.",
       "links": [
         {
           "label": "Page with tick boxes",
@@ -140,6 +140,12 @@
       "title": "Launcher (client track)",
       "file": "docs/launcher.md",
       "summary": "The open-source Tauri 2 launcher in launcher/: profile mode into the official launcher or Prism, own mode (downloads and starts the game itself; offline dev accounts until Microsoft approval #80), signed content manifest, closed-module boundary, updater design, and how it beats Lunar and Feather."
+    },
+    {
+      "id": "design-system",
+      "title": "Design system: how everything looks",
+      "file": "docs/design-system.md",
+      "summary": "Tokens, components (card, header, rows, meter, chip), tones, motion and the HUD editor look that make our UI beat SkyHanni, Skyblocker and SBO. Every new widget is built from these."
     }
   ]
 }

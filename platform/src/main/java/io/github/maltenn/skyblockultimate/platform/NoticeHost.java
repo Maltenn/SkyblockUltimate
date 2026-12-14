@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -118,13 +119,16 @@ final class NoticeHost {
     private Element panel() {
         List<Element> rows = new ArrayList<>();
         for (Notice notice : board.pinned()) {
-            rows.add(Element.text(Span.of(notice.title(), token(notice.severity()))));
+            if (!rows.isEmpty()) {
+                rows.add(new Element.Spacer(0, 3));
+            }
+            rows.add(Ui.flat(Span.of(notice.title(), token(notice.severity()))));
             for (String line : NoticeBoard.wrap(notice.text(), WRAP)) {
-                rows.add(Element.text(line));
+                rows.add(Ui.line(line));
             }
         }
-        rows.add(Element.text(Span.of("/sbu notices dismiss to hide", ThemeTokens.TEXT_MUTED)));
-        return Element.panel(Element.column(1, rows));
+        rows.add(Ui.hint("/sbu notices dismiss"));
+        return Ui.card(Element.EMPTY, rows);
     }
 
     private void refresh() {

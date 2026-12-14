@@ -68,7 +68,9 @@ class GardenTest {
     private static String plain(Element element) {
         return switch (element) {
             case Element.Text text -> text.spans().stream().map(Span::text).collect(Collectors.joining());
-            case Element.Flow flow -> flow.children().stream().map(GardenTest::plain).collect(Collectors.joining("\n"));
+            case Element.Box box -> plain(box.child());
+            case Element.Flow flow -> flow.children().stream().map(GardenTest::plain)
+                    .filter(part -> !part.isEmpty()).collect(Collectors.joining(flow.horizontal() ? " " : "\n"));
             default -> "";
         };
     }
@@ -91,9 +93,9 @@ class GardenTest {
         assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
         assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.contains("Pests 8  plots 3, 5, 6, 7, 13, 15, 16"), panel);
+        assertTrue(panel.contains("Garden 8 pests\nPlots 3, 5, 6, 7, 13, 15, 16"), panel);
         assertTrue(panel.contains("Visitors 5/5"), panel);
-        assertTrue(panel.contains("Composter INACTIVE  matter 2k, fuel 220k"), panel);
+        assertTrue(panel.contains("Composter INACTIVE\nMatter 2k\nFuel 220k"), panel);
     }
 
     @Test

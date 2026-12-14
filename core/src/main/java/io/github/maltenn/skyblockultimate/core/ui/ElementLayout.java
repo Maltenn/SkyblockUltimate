@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -151,28 +153,79 @@ public final class ElementLayout {
 
     /** Records the laid-out tree with its top-left corner at x, y. */
     public void paint(LayoutNode node, float x, float y, Theme theme, DrawList out) {
+        paint(node, x, y, theme, out, false);
+    }
+
+    /** A box's corner radius in pixels: its own, or the theme's when it asks for a theme radius. */
+    public static float radius(BoxStyle style, Theme theme) {
+        float r = style.radius();
+        if (r >= 0) {
+            return r;
+        }
+        if (r == BoxStyle.RADIUS_THEME_SMALL) {
+            return theme.number(ThemeTokens.RADIUS_SMALL, 0);
+        }
+        if (r == BoxStyle.RADIUS_THEME_LARGE) {
+            return theme.number(ThemeTokens.RADIUS_LARGE, 0);
+        }
+        return theme.number(ThemeTokens.RADIUS, 0);
+    }
+
+    /**
+     * Draws the soft shadow under a raised box: two widening rounded layers below it, fading out.
+     * No blur shader, so it costs two fills.
+     */
+    public static void shadow(float x, float y, float w, float h, float radius, int argb, DrawList out) {
+        int alpha = argb >>> 24;
+        if (alpha == 0) {
+            return;
+        }
+        int rgb = argb & 0x00FFFFFF;
+        out.fillRect(x - 1, y, w + 2, h + 2, radius + 1, (alpha / 3) << 24 | rgb);
+        out.fillRect(x, y + 1, w, h + 1, radius, (alpha * 2 / 3) << 24 | rgb);
+    }
+
+    private void paint(LayoutNode node, float x, float y, Theme theme, DrawList out, boolean onSurface) {
+        boolean surface = onSurface;
         switch (node.element()) {
             case Element.Text t -> {
                 float cx = x;
                 int base = theme.color(t.color());
+                TextShadow shadow = t.shadow() == TextShadow.SHADOW && onSurface
+                        && theme.number(ThemeTokens.SURFACE_TEXT_SHADOW, 1) == 0 ? TextShadow.NONE : t.shadow();
                 for (Span span : t.spans()) {
                     int color = span.color() != null ? theme.color(span.color()) : base;
-                    out.text(span.text(), cx, y, t.scale(), color, span.bold(), t.shadow());
+                    out.text(span.text(), cx, y, t.scale(), color, span.bold(), shadow);
                     cx += measurer.width(span.text(), span.bold()) * t.scale();
                 }
             }
             case Element.Box b -> {
                 BoxStyle s = b.style();
-                if (s.background() != null) {
-                    out.fillRect(x, y, node.width(), node.height(), s.radius(), theme.color(s.background()));
+                float r = Math.min(radius(s, theme), Math.min(node.width(), node.height()) / 2);
+                if (s.elevation() > 0) {
+                    shadow(x, y, node.width(), node.height(), r, theme.color(ThemeTokens.SHADOW), out);
                 }
-                if (s.border() != null) {
-                    out.strokeRect(x, y, node.width(), node.height(), s.borderWidth(), s.radius(), theme.color(s.border()));
+                if (s.background() != null) {
+                    int fill = theme.color(s.background());
+                    if (fill >>> 24 != 0) {
+                        out.fillRect(x, y, node.width(), node.height(), r, fill);
+                        surface = true;
+                    }
+                }
+                if (s.border() != null && s.borderWidth() > 0) {
+                    int line = theme.color(s.border());
+                    if (line >>> 24 != 0) {
+                        out.strokeRect(x, y, node.width(), node.height(), s.borderWidth(), r, line);
+                    }
                 }
             }
             case Element.Bar b -> {
-                out.fillRect(x, y, node.width(), node.height(), 0, theme.color(b.track()));
-                out.fillRect(x, y, node.width() * b.progress(), node.height(), 0, theme.color(b.fill()));
+                float r = Math.min(theme.number(ThemeTokens.RADIUS_SMALL, 0), node.height() / 2);
+                out.fillRect(x, y, node.width(), node.height(), r, theme.color(b.track()));
+                float filled = node.width() * b.progress();
+                if (filled > 0) {
+                    out.fillRect(x, y, filled, node.height(), Math.min(r, filled / 2), theme.color(b.fill()));
+                }
             }
             case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width());
             default -> {
@@ -180,7 +233,7 @@ public final class ElementLayout {
         }
         List<LayoutNode> children = node.children();
         for (int i = 0; i < children.size(); i++) {
-            paint(children.get(i), x + node.childX()[i], y + node.childY()[i], theme, out);
+            paint(children.get(i), x + node.childX()[i], y + node.childY()[i], theme, out, surface);
         }
     }
 }

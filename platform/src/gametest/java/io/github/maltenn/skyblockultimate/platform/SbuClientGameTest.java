@@ -6,8 +6,9 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
-import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -82,15 +83,16 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             report.add("rects: " + rects);
 
             Subscription widget = context.computeOnClient(client -> mod.hud().runtime().add(
-                    HudWidget.builder("gametest.sample")
+                    HudWidget.builder("gametest.sample").name("Items")
                             .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                                     Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, 0, -4, 1f))
-                            .content(values -> new Element.Box(Element.row(4,
+                            .content(values -> Ui.card(Ui.header("ASPECT_OF_THE_END", "Items",
+                                    Ui.chip("2", Tone.ACCENT)), List.of(Element.row(4,
                                     new Element.ItemIcon("diamond_sword", 16),
                                     new Element.ItemIcon("ASPECT_OF_THE_END", 16),
-                                    Element.text(Span.of("Rounded ", ThemeTokens.TEXT_MUTED), Span.of("corners"))),
-                                    BoxStyle.HUD_PANEL.withRadius(5).withBorder(ThemeTokens.ACCENT, 1)))
+                                    Ui.flat(Span.of("Rounded ", ThemeTokens.TEXT_MUTED), Span.of("corners"))))))
                             .build()));
+            List<Subscription> showcase = context.computeOnClient(client -> showcase(mod));
             context.waitTicks(5);
             long framesBefore = mod.hud().frames();
             context.waitTicks(10);
@@ -99,6 +101,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("SkyBlock item read from a stack's custom data",
                     context.computeOnClient(client -> SelfTest.readsSkyblockItem(mod)));
             context.takeScreenshot("sbu-gametest-hud");
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-gametest-design");
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -134,10 +138,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             context.waitTicks(5);
             context.takeScreenshot("sbu-gametest-editor");
+            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                    mod.hud().kernel(), mod.hud(), ""));
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-gametest-settings");
             context.setScreen(() -> null);
             context.waitTicks(5);
             context.computeOnClient(client -> {
                 widget.close();
+                showcase.forEach(Subscription::close);
                 mod.hud().layout().put(null, Id.of("gametest.sample"), null);
                 return null;
             });
@@ -146,6 +155,45 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
         }
+    }
+
+    /**
+     * Realistic cards built only from the design system's components (docs/design-system.md), so
+     * the screenshots show what players will see.
+     */
+    private static List<Subscription> showcase(SkyblockUltimateClient mod) {
+        var hud = mod.hud().runtime();
+        Id garden = Id.of("gametest.garden");
+        Id events = Id.of("gametest.events");
+        return List.of(
+                hud.add(HudWidget.builder(garden.value())
+                        .placement(Placement.screen(Anchor.TOP_LEFT, 6, 6))
+                        .content(v -> Ui.card(Ui.header("minecraft:wheat", "Garden", Ui.chip("4 pests", Tone.WARNING)),
+                                List.of(Ui.row("Copper", "12,480"),
+                                        Ui.row("Visitors", "3/5"),
+                                        Ui.row("Contest", "Wheat 4:12", Tone.SUCCESS),
+                                        Ui.meter(0.72f))))
+                        .build()),
+                hud.add(HudWidget.builder(events.value())
+                        .placement(Placement.below(garden, 4))
+                        .content(v -> Ui.card("Events",
+                                Ui.row("Dark Auction", "12:04"),
+                                Ui.row("Jacob's Contest", "3:41", Tone.SUCCESS),
+                                Ui.row("Spooky Festival", "2d 4h")))
+                        .build()),
+                hud.add(HudWidget.builder("gametest.slayer")
+                        .placement(Placement.below(events, 4))
+                        .content(v -> Ui.card(Ui.header("minecraft:rotten_flesh", "Revenant IV", Ui.chip("Boss", Tone.DANGER)),
+                                List.of(Ui.row("Kills", Span.of("38", ThemeTokens.TEXT), Span.of("/h", ThemeTokens.TEXT_MUTED)),
+                                        Ui.row("Profit", Span.of("1.2M", ThemeTokens.SUCCESS), Span.of("/h", ThemeTokens.TEXT_MUTED)),
+                                        Ui.row("RNG", "41%"),
+                                        Ui.meter(0.41f))))
+                        .build()),
+                hud.add(HudWidget.builder("gametest.skill")
+                        .placement(Placement.screen(Anchor.TOP_CENTER, 0, 30))
+                        .content(v -> Ui.card(Ui.header("minecraft:iron_pickaxe", "Mining 45", Ui.chip("+412k/h", Tone.ACCENT)),
+                                List.of(Ui.meter(0.63f), Ui.hint("Next level in 38m"))))
+                        .build()));
     }
 
     private void check(String name, boolean ok) {

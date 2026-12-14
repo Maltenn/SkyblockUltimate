@@ -93,7 +93,8 @@ class CustomContentTest {
         CustomContent.CustomWidget widget = new CustomContent.CustomWidget("purse",
                 List.of(Template.parse("Purse: {skyblock.purse:short}")),
                 Optional.of(Expression.parse("skyblock.purse > 1000")));
-        assertEquals(Element.text("Purse: 2.5M"), CustomContent.content(widget, values));
+        assertEquals(io.github.maltenn.skyblockultimate.api.ui.Ui.card(io.github.maltenn.skyblockultimate.api.ui.Ui.line("Purse: 2.5M")),
+                CustomContent.content(widget, values));
         CustomContent.CustomWidget hidden = new CustomContent.CustomWidget("purse",
                 List.of(Template.parse("x")), Optional.of(Expression.parse("skyblock.purse > 9000000")));
         assertEquals(Element.EMPTY, CustomContent.content(hidden, values));

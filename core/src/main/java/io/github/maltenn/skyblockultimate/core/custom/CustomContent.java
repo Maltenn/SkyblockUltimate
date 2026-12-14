@@ -21,6 +21,7 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
@@ -285,9 +286,9 @@ public final class CustomContent {
         }
         List<Element> lines = new ArrayList<>();
         for (Template line : widget.lines()) {
-            lines.add(Element.text(line.render(lookup)));
+            lines.add(Ui.line(line.render(lookup)));
         }
-        return lines.size() == 1 ? lines.getFirst() : Element.column(1, lines);
+        return Ui.card(lines.toArray(Element[]::new));
     }
 
     private static Object byName(ValueReader reader, String name) {

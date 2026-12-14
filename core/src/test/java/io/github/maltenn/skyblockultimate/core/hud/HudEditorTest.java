@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor;
+import io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditorView;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
@@ -251,5 +252,52 @@ class HudEditorTest {
         DrawList out = new DrawList();
         HudEditorView.paint(editor, Themes.MODERN, out);
         assertTrue(out.size() > 10);
+    }
+
+    @Test
+    void viewAndChromeDrawEveryStateWithoutErrors() {
+        // Overlapping widgets, one hidden, one locked, with and without a hover or selection.
+        editor.select(bits);
+        editor.nudge(0, -88);
+        editor.select(timer);
+        editor.toggleHidden();
+        editor.select(purse);
+        editor.toggleLocked();
+        EditorChrome chrome = new EditorChrome(new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer());
+        for (int round = 0; round < 3; round++) {
+            if (round == 1) {
+                editor.select();
+                editor.pointerMove(at(15, 12));
+                assertTrue(Set.of(purse, bits).contains(editor.hovered()), "overlapping widgets under the pointer");
+            }
+            if (round == 2) {
+                editor.clearHover();
+            }
+            DrawList out = new DrawList();
+            HudEditorView.paint(editor, Themes.MODERN, out, new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer());
+            chrome.paint(editor, Themes.MODERN, out, 400, 300, 0, 0, round == 2, round == 0 ? "Copied" : "", 1);
+            assertTrue(out.size() > 10);
+        }
+        // The bar: global actions, enabled per state; the contextual line follows the selection.
+        editor.select(purse);
+        DrawList out = new DrawList();
+        chrome.paint(editor, Themes.MODERN, out, 800, 300, 0, 0, false, "", 0);
+        List<EditorChrome.Action> actions = chrome.buttons().stream().map(EditorChrome.Button::action).toList();
+        assertEquals(List.of(EditorChrome.Action.SCOPE, EditorChrome.Action.PREVIEW, EditorChrome.Action.UNDO,
+                EditorChrome.Action.REDO, EditorChrome.Action.SHORTCUTS, EditorChrome.Action.DONE,
+                EditorChrome.Action.HIDE, EditorChrome.Action.LOCK, EditorChrome.Action.RESET), actions);
+        EditorChrome.Button done = chrome.buttons().get(5);
+        assertEquals(EditorChrome.Action.DONE, chrome.hit(done.rect().centerX(), done.rect().centerY()));
+        assertTrue(chrome.covers(done.rect().centerX(), done.rect().centerY()));
+        assertEquals(null, chrome.hit(200, 200));
+        assertFalse(chrome.atBottom(), "purse is at the left, clear of the centred bar");
+        // A widget under the bar sends the bar to the bottom.
+        Id top = catalog.add("top", 120, 20, Placement.screen(Anchor.TOP_CENTER, 0, 4));
+        editor = new HudEditor(layout, catalog, opened::add);
+        editor.setScreen(400, 300, 2, java.util.Map.of());
+        editor.select(top);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
+        assertTrue(chrome.atBottom());
+        assertEquals("Garden", EditorChrome.shortContext(Id.of("island.garden")));
     }
 }

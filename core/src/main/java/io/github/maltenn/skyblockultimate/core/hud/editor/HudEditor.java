@@ -381,9 +381,18 @@ public final class HudEditor {
                     }
                 }
             }
-            case NONE -> {
-            }
+            case NONE -> hovered = widgetAt(x, y);
         }
+    }
+
+    /** The widget under the pointer when nothing is being dragged, or null. */
+    public Id hovered() {
+        return mode == Mode.NONE ? hovered : null;
+    }
+
+    /** The pointer left the canvas (for example onto the editor's controls). */
+    public void clearHover() {
+        hovered = null;
     }
 
     /** The release, in real GUI pixels. Commits the drag or resize as one undoable edit. */
@@ -400,6 +409,8 @@ public final class HudEditor {
         lastSnap = null;
         roots = List.of();
     }
+
+    private Id hovered;
 
     public boolean dragging() {
         return mode != Mode.NONE;

@@ -12,15 +12,17 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
-import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -78,7 +80,7 @@ public final class SkillTracker implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.skill_tracker")
                 .name("hud.everyday.skill_tracker")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 16))
+                .placement(Placement.below(Id.of("everyday.event_timers"), 4))
                 .content(SkillTracker::content)
                 .preview(LAST, "Farming")
                 .preview(PER_HOUR, 1_250_000L)
@@ -92,12 +94,12 @@ public final class SkillTracker implements Feature {
             return Element.EMPTY;
         }
         long rate = reader.get(PER_HOUR).orElse(0L);
-        Element line = Element.text(Span.of(reader.get(LAST).get() + " ", ThemeTokens.TEXT),
-                Span.of(Format.shortNumber(rate) + " XP/h", ThemeTokens.ACCENT),
-                Span.of("  +" + Format.shortNumber(reader.get(SESSION).orElse(0L)), ThemeTokens.TEXT_MUTED));
-        return reader.get(NEXT_LEVEL)
-                .<Element>map(s -> Element.column(1, line, Element.text(Span.of("Next level in ", ThemeTokens.TEXT_MUTED),
-                        Span.of(SkyblockCalendar.countdown(Duration.ofSeconds(s)), ThemeTokens.TEXT))))
-                .orElse(line);
+        Element gain = Ui.chip("+" + Format.shortNumber(reader.get(SESSION).orElse(0L)), Tone.SUCCESS);
+        Element next = reader.get(NEXT_LEVEL)
+                .map(s -> Ui.row("Next level", SkyblockCalendar.countdown(Duration.ofSeconds(s))))
+                .orElse(Element.EMPTY);
+        return Ui.card(Ui.header("minecraft:experience_bottle", reader.get(LAST).get(), gain),
+                List.of(Ui.row("Rate", Span.of(Format.shortNumber(rate), ThemeTokens.TEXT),
+                        Span.of(" XP/h", ThemeTokens.TEXT_MUTED)), next));
     }
 }

@@ -10,9 +10,14 @@ import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
 import io.github.maltenn.skyblockultimate.core.hud.ScreenProfile;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor;
 import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditorView;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.core.ui.anim.Tween;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.Modifiers;
@@ -30,22 +35,23 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 
 /**
  * The HUD editor screen ({@code /sbu hud} or its key). It only forwards input to {@link HudEditor}
  * and draws {@link HudEditorView}; all editing behaviour lives in core and is tested there.
  *
- * <p>The view is recorded again only after an input event or a layout change, and replayed every
- * frame. Extra keys handled here: Ctrl+C copies the layout as a share string, Ctrl+V imports one
- * (one undo step), P cycles the resolution preview, E switches between editing everywhere and
- * this island only, H hides, L locks, R resets the selection.
+ * <p>The view is recorded again only after an input event, a layout change or while something
+ * animates, and replayed every frame. The controls are {@link EditorChrome}: a floating bar, a
+ * contextual line and a shortcuts card (? or F1). Extra keys handled here: Ctrl+C copies the
+ * layout as a share string, Ctrl+V imports one (one undo step), P cycles the resolution preview,
+ * E switches between editing everywhere and this island only, H hides, L locks, R resets.
  */
 public final class HudEditorScreen extends net.minecraft.client.gui.screens.Screen {
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("skyblockultimate");
     private static final Component HELP = Component.translatable("skyblockultimate.hud_editor.help");
-    private static final int HELP_COLOR = 0xFFAAAAAA;
-    private static final int STATUS_COLOR = 0xFFFFFF55;
+    /** How long a status message stays, and how long it takes to fade, in milliseconds. */
+    private static final double TOAST_MS = 2600;
+    private static final double TOAST_FADE_MS = 400;
 
     private final HudHost host;
     private final HudEditor editor;
@@ -57,11 +63,25 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private String status = "";
     private long frames;
     private int drawFailures;
+    private final EditorChrome chrome = new EditorChrome(new MinecraftTextMeasurer());
+    private final MinecraftTextMeasurer measurer = new MinecraftTextMeasurer();
+    private final AlphaPainter fader = new AlphaPainter();
+    private Tween opening;
+    private boolean showShortcuts;
+    private Set<Id> recordedSelection = Set.of();
+    private double statusAt;
+    private float mouseX = -1;
+    private float mouseY = -1;
 
     public HudEditorScreen(HudHost host) {
         super(Component.translatable("skyblockultimate.hud_editor.title"));
         this.host = host;
         this.editor = new HudEditor(host.layout(), new TranslatingCatalog(host.runtime()), this::openSettings);
+        chrome.setText(key -> {
+            String full = "skyblockultimate.hud_editor.chrome." + key;
+            String value = I18n.get(full);
+            return value.equals(full) ? null : value;
+        });
     }
 
     public HudEditor editor() {
@@ -78,6 +98,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         editor.setScreen(width, height, minecraft.getWindow().getGuiScale(), host.vanilla().at(width, height));
         editor.setCurrentContext(host.contextId());
         dirty = true;
+        if (opening == null) {
+            opening = new Tween(host.clock(), 0);
+            opening.animateTo(1, host.runtime().theme().number(ThemeTokens.DURATION_SLOW, 0),
+                    io.github.maltenn.skyblockultimate.core.hud.HudRuntime.ENTER);
+        }
     }
 
     @Override
@@ -95,21 +120,31 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        // A light dim instead of the menu blur, so the world behind stays readable while placing.
-        graphics.fill(0, 0, width, height, 0x30000000);
+        // A tinted dim instead of the menu blur: the world and the vanilla HUD stay visible as the
+        // reference for placing, while the widgets and controls stand out from them.
+        float shown = opening == null ? 1 : opening.value();
+        graphics.fill(0, 0, width, height, AlphaPainter.fade(host.runtime().theme().color(ThemeTokens.SCRIM), 0.6f * shown));
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        if (dirty || recordedRevision != host.layout().revision()) {
+        host.clock().advanceTo(System.nanoTime());
+        boolean animating = opening != null && !opening.isDone();
+        float toast = toastOpacity();
+        if (dirty || recordedRevision != host.layout().revision() || toast > 0
+                || !editor.selection().equals(recordedSelection)) {
+            recordedSelection = Set.copyOf(editor.selection());
+            Theme theme = host.runtime().theme();
             view.clear();
-            HudEditorView.paint(editor, host.runtime().theme(), view);
+            HudEditorView.paint(editor, theme, view, measurer);
+            chrome.paint(editor, theme, view, width, height, mouseX, mouseY, showShortcuts, status, toast);
             recordedRevision = host.layout().revision();
             dirty = false;
         }
         frames++;
         try {
-            view.replay(host.painter().begin(graphics));
+            var painter = host.painter().begin(graphics);
+            view.replay(animating ? fader.wrap(painter, opening.value()) : painter);
         } catch (RuntimeException e) {
             // A drawing bug must not take the game down; the rest of the screen still works.
             if (drawFailures++ < 3) {
@@ -118,26 +153,76 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         } finally {
             host.painter().end();
         }
-        List<FormattedCharSequence> help = font.split(HELP, Math.max(50, width - 8));
-        int y = height - 2 - help.size() * (font.lineHeight + 1);
-        for (FormattedCharSequence line : help) {
-            graphics.text(font, line, 4, y, HELP_COLOR, true);
-            y += font.lineHeight + 1;
+    }
+
+    /** 1 while a status message shows, fading to 0 at its end. */
+    private float toastOpacity() {
+        if (status.isEmpty()) {
+            return 0;
         }
-        String scope = editor.scope() == null ? I18n.get("skyblockultimate.hud_editor.scope.everywhere")
-                : I18n.get("skyblockultimate.hud_editor.scope.context", editor.scope().value());
-        String line = scope + (editor.preview() != null ? "  |  " + editor.preview().name() : "")
-                + (status.isEmpty() ? "" : "  |  " + status);
-        graphics.text(font, line, 4, 4, editor.editingElsewhere() ? STATUS_COLOR : HELP_COLOR, true);
+        double age = host.clock().now() - statusAt;
+        if (age >= TOAST_MS) {
+            status = "";
+            dirty = true;
+            return 0;
+        }
+        return (float) Math.min(1, (TOAST_MS - age) / TOAST_FADE_MS);
     }
 
     // ---- Input ----------------------------------------------------------------------------------
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        float x = (float) event.x();
+        float y = (float) event.y();
+        if (chrome.covers(x, y)) {
+            EditorChrome.Action action = event.button() == PointerEvent.LEFT ? chrome.hit(x, y) : null;
+            if (action != null) {
+                perform(action);
+            }
+            changed();
+            return true;
+        }
+        if (showShortcuts) {
+            showShortcuts = false;
+            changed();
+            return true;
+        }
         editor.pointerDown(pointer(event, event.button()));
         changed();
         return true;
+    }
+
+    @Override
+    public void mouseMoved(double x, double y) {
+        mouseX = (float) x;
+        mouseY = (float) y;
+        if (chrome.covers(mouseX, mouseY)) {
+            editor.clearHover();
+        } else if (!editor.dragging()) {
+            editor.pointerMove(new PointerEvent(mouseX, mouseY, PointerEvent.LEFT, Modifiers.NONE));
+        }
+        dirty = true;
+    }
+
+    /** Carries out a click on the editor's controls. */
+    private void perform(EditorChrome.Action action) {
+        switch (action) {
+            case SCOPE -> editor.setScope(editor.scope() == null ? host.contextId() : null);
+            case PREVIEW -> cyclePreview();
+            case UNDO -> editor.undo();
+            case REDO -> editor.redo();
+            case SHORTCUTS -> showShortcuts = !showShortcuts;
+            case DONE -> onClose();
+            case HIDE -> editor.toggleHidden();
+            case LOCK -> editor.toggleLocked();
+            case RESET -> editor.resetSelected();
+        }
+    }
+
+    private void cyclePreview() {
+        previewIndex = previewIndex + 1 >= ScreenProfile.PRESETS.size() ? -1 : previewIndex + 1;
+        editor.setPreview(previewIndex < 0 ? null : ScreenProfile.PRESETS.get(previewIndex));
     }
 
     @Override
@@ -168,13 +253,17 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         int mods = modifiers(event);
         Key key = key(event);
+        if (event.key() == InputConstants.KEY_F1 || key == Key.ESCAPE && showShortcuts) {
+            showShortcuts = key != Key.ESCAPE && !showShortcuts;
+            changed();
+            return true;
+        }
         if (key == Key.ESCAPE && !editor.dragging() && editor.selection().isEmpty()) {
             onClose();
             return true;
         }
         boolean handled = editor.key(new KeyEvent(key, mods)) || screenKey(event, mods);
         if (handled) {
-            status = "";
             changed();
             return true;
         }
@@ -202,9 +291,12 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 }
                 importShareString(minecraft.keyboardHandler.getClipboard());
             }
-            case 'p' -> {
-                previewIndex = previewIndex + 1 >= ScreenProfile.PRESETS.size() ? -1 : previewIndex + 1;
-                editor.setPreview(previewIndex < 0 ? null : ScreenProfile.PRESETS.get(previewIndex));
+            case 'p' -> cyclePreview();
+            case '/' -> {
+                if (!Modifiers.shift(mods)) {
+                    return false;
+                }
+                showShortcuts = !showShortcuts;
             }
             case 'e' -> editor.setScope(editor.scope() == null ? host.contextId() : null);
             case 'h' -> editor.toggleHidden();
@@ -268,6 +360,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     private void say(String text) {
         status = text;
+        statusAt = host.clock().now();
+        dirty = true;
         Narration.say(text);
     }
 

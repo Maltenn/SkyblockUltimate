@@ -15,8 +15,8 @@ import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -118,7 +118,7 @@ public final class EventTimers implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.event_timers")
                 .name("hud.everyday.event_timers")
-                .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 4))
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 4))
                 .content(reader -> content(reader, (int) (long) settings.get(SHOWN)))
                 .preview(DATE, "Late Winter 14th, Year 531")
                 .preview(TIME, "8:50am")
@@ -160,7 +160,9 @@ public final class EventTimers implements Feature {
         List<Element> lines = new ArrayList<>();
         String date = reader.get(DATE).orElse("");
         String time = reader.get(TIME).orElse("");
-        lines.add(Element.text(Span.of(date + "  ", ThemeTokens.TEXT), Span.of(time, ThemeTokens.ACCENT)));
+        if (!date.isEmpty()) {
+            lines.add(Ui.line(date));
+        }
         List<SkyblockEvent> events = new ArrayList<>();
         for (SkyblockEvent event : SkyblockEvent.values()) {
             if (reader.get(SECONDS.get(event)).isPresent()) {
@@ -171,17 +173,17 @@ public final class EventTimers implements Feature {
         for (SkyblockEvent event : events.subList(0, Math.min(shown, events.size()))) {
             lines.add(describe(event, reader));
         }
-        return Element.column(1, lines);
+        if (lines.isEmpty() && time.isEmpty()) {
+            return Element.EMPTY;
+        }
+        Element clock = time.isEmpty() ? Element.EMPTY : Ui.chip(time, Tone.ACCENT);
+        return Ui.card(Ui.header("minecraft:clock", "Events", clock), lines);
     }
 
     static Element describe(SkyblockEvent event, ValueReader reader) {
         boolean running = reader.get(ACTIVE.get(event)).orElse(false);
         long left = reader.get(SECONDS.get(event)).orElse(0L);
-        if (running) {
-            return Element.text(Span.of(event.displayName() + ": ", ThemeTokens.TEXT),
-                    Span.of("now", ThemeTokens.SUCCESS));
-        }
-        return Element.text(Span.of(event.displayName() + " in ", ThemeTokens.TEXT_MUTED),
-                Span.of(SkyblockCalendar.countdown(Duration.ofSeconds(left)), ThemeTokens.TEXT));
+        return running ? Ui.row(event.displayName(), "Now", Tone.SUCCESS)
+                : Ui.row(event.displayName(), SkyblockCalendar.countdown(Duration.ofSeconds(left)));
     }
 }

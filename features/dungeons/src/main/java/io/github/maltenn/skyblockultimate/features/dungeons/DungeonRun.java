@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -16,8 +17,8 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -152,7 +153,8 @@ public final class DungeonRun implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.score")
                 .name("hud.dungeons.score")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 108))
+                .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(DungeonRun::content)
                 .preview(FLOOR, "F7")
                 .preview(SECONDS, 312L)
@@ -192,27 +194,21 @@ public final class DungeonRun implements Feature {
 
     static Element content(ValueReader values) {
         Optional<String> floor = values.get(FLOOR);
-        long seconds = values.get(SECONDS).orElse(0L);
-        Element head = Element.text(Span.of(floor.orElse("Dungeon") + "  ", ThemeTokens.ACCENT),
-                Span.of(clock(seconds), ThemeTokens.TEXT),
-                Span.of(values.get(SCORE).map(s -> "  " + s + " " + values.get(RANK).orElse("")).orElse(""),
-                        ThemeTokens.ACCENT));
-        List<String> parts = new ArrayList<>();
-        values.get(SECRETS_NEEDED).ifPresent(n -> parts.add(n == 0 ? "Secrets done" : "Secrets +" + n));
-        values.get(CRYPTS).ifPresent(n -> parts.add("Crypts " + Math.min(n, 5) + "/5"));
-        values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> parts.add("Deaths " + n));
-        values.get(PUZZLES).ifPresent(p -> parts.add("Puzzles " + p));
-        List<String> timing = new ArrayList<>();
-        values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> timing.add("Full speed " + clock(s)));
-        values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> timing.add("PB " + clock(b)));
+        Element score = values.get(SCORE).map(n -> Ui.chip(n + values.get(RANK).map(r -> " " + r).orElse(""),
+                n >= 300 ? Tone.SUCCESS : Tone.ACCENT)).orElse(Element.EMPTY);
         List<Element> rows = new ArrayList<>();
-        rows.add(head);
-        if (!parts.isEmpty()) {
-            rows.add(Element.text(Span.of(String.join("  ", parts), ThemeTokens.TEXT)));
+        values.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time", clock(s))));
+        values.get(SECRETS_NEEDED).ifPresent(n -> rows.add(n == 0 ? Ui.row("Secrets", "Done", Tone.SUCCESS)
+                : Ui.row("Secrets", "+" + n, Tone.WARNING)));
+        values.get(CRYPTS).ifPresent(n -> rows.add(Ui.row("Crypts", Math.min(n, 5) + "/5",
+                n >= 5 ? Tone.SUCCESS : Tone.NEUTRAL)));
+        values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Deaths", n.toString(), Tone.DANGER)));
+        values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
+        values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> rows.add(Ui.row("Full speed", clock(s))));
+        values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> rows.add(Ui.row("PB", clock(b))));
+        if (floor.isEmpty() && score == Element.EMPTY && rows.isEmpty()) {
+            return Element.EMPTY;
         }
-        if (!timing.isEmpty()) {
-            rows.add(Element.text(Span.of(String.join("  ", timing), ThemeTokens.TEXT_MUTED)));
-        }
-        return Element.column(1, rows.toArray(Element[]::new));
+        return Ui.card(Ui.header("minecraft:wither_skeleton_skull", floor.orElse("Dungeon"), score), rows);
     }
 }

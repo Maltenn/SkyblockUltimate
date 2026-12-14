@@ -9,6 +9,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -37,8 +39,8 @@ import org.slf4j.LoggerFactory;
 final class GuideHost {
     private static final Logger LOG = LoggerFactory.getLogger(SkyblockUltimateClient.MOD_ID);
     private static final ValueKey<Integer> REVISION = ValueKey.of("sbu.recording_guide.revision", Integer.class);
-    private static final int SHOWN = 8;
-    private static final int MAX_HINT = 48;
+    private static final int SHOWN = 4;
+    private static final int MAX_HINT = 40;
     private static final Gson GSON = new Gson();
 
     private final RecordingGuide guide;
@@ -78,7 +80,7 @@ final class GuideHost {
     /** Adds the panel to the HUD; it is empty (and takes no space) while hidden. */
     void register(Hud hud) {
         hud.add(HudWidget.builder("sbu.recording_guide")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 40))
+                .placement(Placement.screen(Anchor.CENTER_LEFT, 4, 0))
                 .content(values -> values.get(REVISION).map(r -> panel()).orElse(Element.EMPTY))
                 .preview(REVISION, 0)
                 .build());
@@ -86,23 +88,23 @@ final class GuideHost {
 
     private Element panel() {
         List<RecordingGuide.Item> remaining = guide.remaining();
-        List<Element> rows = new ArrayList<>();
         int captured = guide.total() - remaining.size();
-        rows.add(Element.text(Span.of("Recording guide  ", ThemeTokens.ACCENT),
-                Span.of(captured + "/" + guide.total() + " captured", ThemeTokens.TEXT_MUTED)));
+        List<Element> rows = new ArrayList<>();
+        rows.add(Ui.meter(guide.total() == 0 ? 1 : (float) captured / guide.total(),
+                remaining.isEmpty() ? Tone.SUCCESS : Tone.ACCENT));
         if (remaining.isEmpty()) {
-            rows.add(Element.text("Everything is captured. Thank you!"));
+            rows.add(Ui.line("Everything is captured. Thank you!"));
         }
         for (int i = 0; i < Math.min(SHOWN, remaining.size()); i++) {
             RecordingGuide.Item item = remaining.get(i);
-            rows.add(Element.text(Span.of(item.area() + ": ", ThemeTokens.TEXT_MUTED),
-                    Span.of(shorten(item.hint() + (item.optional() ? " (if you can)" : "")))));
+            rows.add(Ui.flat(Span.of(item.area() + "  ", ThemeTokens.TEXT_MUTED),
+                    Span.of(shorten(item.hint() + (item.optional() ? " (if you can)" : "")), ThemeTokens.TEXT)));
         }
         if (remaining.size() > SHOWN) {
-            rows.add(Element.text(Span.of("+ " + (remaining.size() - SHOWN) + " more: /sbu guide list",
-                    ThemeTokens.TEXT_MUTED)));
+            rows.add(Ui.hint("+" + (remaining.size() - SHOWN) + " more  \u00B7  /sbu guide list"));
         }
-        return Element.panel(Element.column(1, rows));
+        return Ui.card(Ui.header("Recording", Ui.chip(captured + "/" + guide.total(),
+                remaining.isEmpty() ? Tone.SUCCESS : Tone.ACCENT)), rows);
     }
 
     /** Keeps the panel narrow: long hints are cut; {@code /sbu guide list} prints them whole. */

@@ -64,7 +64,9 @@ class EverydayTest {
     private static String plain(Element element) {
         return switch (element) {
             case Element.Text text -> text.spans().stream().map(Span::text).collect(Collectors.joining());
-            case Element.Flow flow -> flow.children().stream().map(EverydayTest::plain).collect(Collectors.joining("\n"));
+            case Element.Box box -> plain(box.child());
+            case Element.Flow flow -> flow.children().stream().map(EverydayTest::plain)
+                    .filter(part -> !part.isEmpty()).collect(Collectors.joining(flow.horizontal() ? " " : "\n"));
             default -> "";
         };
     }
@@ -83,7 +85,7 @@ class EverydayTest {
         assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));
         assertEquals(Optional.of(SkyblockCalendar.at(now).clock()), values.get(EventTimers.TIME));
         String widget = plain(EventTimers.content(values, 3));
-        assertTrue(widget.contains("Dark Auction: now"), widget);
+        assertTrue(widget.contains("Dark Auction Now"), widget);
         assertEquals(List.of(), harness.errors());
     }
 
@@ -105,7 +107,7 @@ class EverydayTest {
         harness.accept(sidebar(1_200_000));
         assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
         assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
-        assertEquals("Coins +200k  8M/h", plain(CoinTracker.content(values)));
+        assertEquals("Coins +200k\nRate 8M/h", plain(CoinTracker.content(values)));
     }
 
     @Test
@@ -125,6 +127,9 @@ class EverydayTest {
         assertEquals(Optional.of(5_580L), values.get(SkyblockValues.HEALTH));
         assertEquals(Optional.of(0L), values.get(SkyblockValues.OVERFLOW_MANA));
         assertTrue(values.get(SkillTracker.NEXT_LEVEL).isPresent(), "remaining XP is known from the fraction");
+        String card = plain(SkillTracker.content(values));
+        assertTrue(card.startsWith("Farming +25\nRate "), card);
+        assertTrue(card.contains(" XP/h\nNext level "), card);
     }
 
     @Test
