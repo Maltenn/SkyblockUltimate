@@ -68,6 +68,11 @@ Hypixel Mod API, chat and action bar, sidebar, tab list and menu contents captur
 packets that change them, `/sbu status` and `/sbu record start|stop` (writes
 `.minecraft/skyblockultimate/recordings/*.jsonl` for replay tests).
 
+Typed domain state so far: purse, bits and area from the sidebar, published as values
+(`SkyblockValues`) and events (`PurseChanged`, `AreaChanged`); the line formats still need
+confirming against a live recording. Without access to Fabric's servers, build everything except
+`platform` with `./gradlew build -PskipPlatform`.
+
 Next, in the order of architecture section 14: annotation processor; typed domain state
 (scoreboard sections, tab widgets, menu types, items); mixin health without crashing (today a
 failed injection still stops the game); wiring settings and values into the platform. Not yet

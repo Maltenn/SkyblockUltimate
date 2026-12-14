@@ -2,11 +2,14 @@ package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarState;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -14,14 +17,17 @@ import java.util.Optional;
 /**
  * Turns the fact stream into the current game state, on the client thread.
  *
- * <p>For now it owns three things: the {@link GameContext} that drives feature activation (from
- * the Hypixel Mod API, never from the scoreboard), chat dispatch, and the latest raw snapshots of
+ * <p>For now it owns four things: the {@link GameContext} that drives feature activation (from
+ * the Hypixel Mod API, never from the scoreboard), chat dispatch, the sidebar values (purse, bits,
+ * area) and the published {@link Values}, and the latest raw snapshots of
  * sidebar, tab list, action bar and open menu. Typed per-domain parsers (docs/architecture.md
  * section 5.2) are built on top of these snapshots and move out of this class as they appear.
  */
 public final class GameSession {
     private final Kernel kernel;
     private final ChatDispatcher chat;
+    private final ValueRegistry values;
+    private final SidebarState sidebar;
 
     private boolean onHypixel;
     private Facts.Location location;
@@ -36,6 +42,10 @@ public final class GameSession {
     public GameSession(Kernel kernel, ChatDispatcher chat) {
         this.kernel = Objects.requireNonNull(kernel);
         this.chat = Objects.requireNonNull(chat);
+        // The session provides the published game state, so it also provides the service for it.
+        this.values = new ValueRegistry(kernel.clientThread());
+        kernel.services().register(Values.class, values);
+        this.sidebar = new SidebarState(values, kernel.events());
     }
 
     /** Applies one fact. Must run on the client thread. */
@@ -66,7 +76,12 @@ public final class GameSession {
                     chat.dispatch(line.text().plain());
                 }
             }
-            case Facts.Scoreboard board -> scoreboard = board;
+            case Facts.Scoreboard board -> {
+                scoreboard = board;
+                if (context.onSkyblock()) {
+                    sidebar.accept(board);
+                }
+            }
             case Facts.TabList tab -> tabList = tab;
             case Facts.MenuOpened opened -> {
                 menu = opened;
@@ -103,8 +118,23 @@ public final class GameSession {
         }
         GameContext previous = context;
         context = next;
+        if (!next.onSkyblock()) {
+            sidebar.leaveSkyblock();
+        } else if (previous.onSkyblock()) {
+            sidebar.changeIsland();
+        }
         kernel.features().setContext(next);
         kernel.events().post(new GameContextChanged(previous, next));
+        if (next.onSkyblock() && !previous.onSkyblock()) {
+            // The sidebar can arrive before the location does: read what is already showing.
+            // Not on an island change, where the snapshot still shows the island just left.
+            sidebar.accept(scoreboard);
+        }
+    }
+
+    /** Every published piece of game state (docs/architecture.md section 8.1). */
+    public Values values() {
+        return values;
     }
 
     public GameContext context() {
