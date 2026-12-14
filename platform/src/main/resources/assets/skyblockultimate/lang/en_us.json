@@ -86,5 +86,19 @@
   "skyblockultimate.setting.items.slot_text.rune_level": "Rune level",
   "skyblockultimate.setting.items.slot_text.sack_fill": "Sack fill",
   "skyblockultimate.setting.items.slot_text.skill_level": "Skill level",
-  "skyblockultimate.setting.items.slot_text.collection_tier": "Collection tier"
+  "skyblockultimate.setting.items.slot_text.collection_tier": "Collection tier",
+  "hud.mining.panel": "Mining: commissions, powder, ability, event",
+  "hud.mining.forge": "Forge timers",
+  "skyblockultimate.module.mining": "Mining",
+  "skyblockultimate.feature.mining.hud": "Mining panel",
+  "skyblockultimate.feature.mining.commissions": "Commissions",
+  "skyblockultimate.feature.mining.powder": "Powder rate",
+  "skyblockultimate.feature.mining.forge": "Forge timers",
+  "skyblockultimate.feature.mining.ability": "Pickaxe ability",
+  "skyblockultimate.feature.mining.events": "Mining events",
+  "skyblockultimate.setting.mining.commissions.done_alert": "Alert when one is done",
+  "skyblockultimate.setting.mining.forge.ready_alert": "Alert when ready",
+  "skyblockultimate.setting.mining.ability.ready_alert": "Alert when ready",
+  "skyblockultimate.setting.mining.events.event_alerts": "Alert 20s before an event",
+  "skyblockultimate.setting.mining.events.rare_alerts": "Goblins, stars, ghasts, mineshafts"
 }

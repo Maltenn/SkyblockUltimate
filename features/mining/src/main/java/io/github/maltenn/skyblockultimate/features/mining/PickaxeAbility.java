@@ -1,0 +1,164 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Pickaxe ability cooldown (roadmap area 7, feature 4): which ability you use and the seconds until
+ * it is back, with a short alert when it is. Read from the {@code Pickaxe Ability} tab widget when
+ * it is shown and from the "used" and "available" chat lines otherwise. The cooldown is learned
+ * from your own last full cycle, so Sky Mall, fuel tanks and pets are already in it; until then
+ * the wiki's base cooldown is used.
+ *
+ * <p>Publishes {@code mining.ability} and {@code mining.ability_left} (seconds, 0 when ready).
+ * Unverified wording: both chat lines and the widget.
+ */
+@RegisterFeature(id = "mining.ability", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
+        MiningTab.MINESHAFT})
+public final class PickaxeAbility implements Feature {
+    public static final ValueKey<String> ABILITY = ValueKey.of("mining.ability", String.class);
+    public static final ValueKey<Long> LEFT = ValueKey.of("mining.ability_left", Long.class);
+    public static final Setting<Boolean> READY_ALERT = Setting.toggle("mining.ability.ready_alert", true);
+    /** Learned cooldowns, {@code name=seconds} joined by {@code ;}. Not shown in settings. */
+    static final Setting<String> LEARNED = Setting.text("mining.ability.learned", "");
+
+    /** Base cooldowns from the wiki (the lowest tier's), in seconds. */
+    static final Map<String, Long> BASE = Map.of("Mining Speed Boost", 120L, "Pickobulus", 60L,
+            "Tunnel Vision", 120L, "Maniac Miner", 60L, "Gemstone Infusion", 120L, "Sheer Force", 120L);
+    private static final String NAMES = "Mining Speed Boost|Pickobulus|Tunnel Vision|Maniac Miner|Gemstone Infusion"
+            + "|Sheer Force|Anomalous Desire|Vein Seeker|Hazardous Miner";
+
+    static final TextPattern USED = TextPattern.anchored("chat.mining.ability_used", "Pickaxe Ability!",
+            "You used your (?<ability>" + NAMES + ") Pickaxe Ability!",
+            "You used your Mining Speed Boost Pickaxe Ability!");
+    static final TextPattern READY = TextPattern.anchored("chat.mining.ability_ready", "is now available!",
+            "(?<ability>" + NAMES + ") is now available!", "Pickobulus is now available!");
+
+    private String ability;
+    private long usedAt = -1;
+    private long readyAt = -1;
+    private final Map<String, Long> learned = new LinkedHashMap<>();
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        Alerts alerts = context.service(Alerts.class);
+        InstantSource clock = context.service(InstantSource.class);
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        ValuePublisher<String> name = context.own(values.publish(ABILITY));
+        ValuePublisher<Long> left = context.own(values.publish(LEFT));
+        learned.clear();
+        learned.putAll(decode(settings.get(LEARNED)));
+        ability = null;
+        usedAt = -1;
+        readyAt = -1;
+
+        Runnable publish = () -> {
+            if (ability == null) {
+                return;
+            }
+            name.set(ability);
+            left.set(Math.max(0, readyAt - clock.instant().getEpochSecond()));
+        };
+        Runnable ready = () -> {
+            if (settings.get(READY_ALERT)) {
+                alerts.title(ability + " ready", 1.5);
+                alerts.sound(Alerts.Sound.PING);
+            }
+        };
+        context.own(chat.on(context.featureId(), USED, m -> {
+            ability = m.group("ability");
+            usedAt = clock.instant().getEpochSecond();
+            readyAt = usedAt + cooldown(ability);
+            publish.run();
+        }));
+        context.own(chat.on(context.featureId(), READY, m -> {
+            long now = clock.instant().getEpochSecond();
+            ability = m.group("ability");
+            if (usedAt > 0 && now - usedAt >= 10 && now - usedAt <= 600) {
+                learned.put(ability, now - usedAt);
+                settings.set(LEARNED, encode(learned));
+            }
+            readyAt = now;
+            usedAt = -1;
+            ready.run();
+            publish.run();
+        }));
+        MiningTab.watch(context, "Pickaxe Ability", widget -> widget.flatMap(PickaxeAbility::fromWidget).ifPresent(r -> {
+            long now = clock.instant().getEpochSecond();
+            boolean wasCooling = ability != null && readyAt > now;
+            ability = r.name();
+            readyAt = now + r.secondsLeft();
+            if (wasCooling && r.secondsLeft() == 0) {
+                ready.run();
+            }
+            publish.run();
+        }));
+        context.scheduler().every(10, publish);
+    }
+
+    /** What the widget says: the ability and seconds left (0 when available). */
+    record Reading(String name, long secondsLeft) {
+    }
+
+    static Optional<Reading> fromWidget(TabWidget widget) {
+        for (String raw : widget.lines()) {
+            String line = raw.strip();
+            int colon = line.indexOf(':');
+            if (colon <= 0) {
+                continue;
+            }
+            String name = line.substring(0, colon).strip();
+            String state = line.substring(colon + 1).strip();
+            if (state.equalsIgnoreCase("Available") || state.equalsIgnoreCase("Ready")) {
+                return Optional.of(new Reading(name, 0));
+            }
+            var seconds = MiningTab.seconds(state);
+            if (seconds.isPresent()) {
+                return Optional.of(new Reading(name, seconds.getAsLong()));
+            }
+        }
+        String value = widget.headerValue();
+        return value.isEmpty() ? Optional.empty() : Optional.of(new Reading(value, 0));
+    }
+
+    long cooldown(String name) {
+        return learned.getOrDefault(name, BASE.getOrDefault(name, 120L));
+    }
+
+    static String encode(Map<String, Long> learned) {
+        StringBuilder out = new StringBuilder();
+        learned.forEach((k, v) -> out.append(out.isEmpty() ? "" : ";").append(k).append('=').append(v));
+        return out.toString();
+    }
+
+    static Map<String, Long> decode(String saved) {
+        Map<String, Long> out = new LinkedHashMap<>();
+        for (String part : saved.split(";")) {
+            int eq = part.indexOf('=');
+            if (eq > 0) {
+                try {
+                    out.put(part.substring(0, eq), Long.parseLong(part.substring(eq + 1)));
+                } catch (NumberFormatException ignored) {
+                    // a damaged entry: forget it
+                }
+            }
+        }
+        return out;
+    }
+}

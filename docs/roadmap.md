@@ -155,7 +155,7 @@ The order once milestone 1 is done (assuming option A):
 | M4 | Garden. **Part 1 built 2026-12-14**: Garden panel with pests, visitors, composter and contest alerts (docs/garden.md) | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
 | M5 | Dungeons. **Part 1 built 2026-12-14**: live score HUD, S/S+ alerts, key/blood/puzzle callouts, run stats and personal bests (docs/dungeons.md); wording unverified | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
 | M6 | Performance pack. **Part 1 built 2026-12-14**: presets off/light/strong/custom, decorative stand, name tag, damage number and item limits, hide other players, particle rules (docs/performance.md); off until measured | Armor-stand culling, name-tag limits, particle rules, island presets | `CULL`, `PART` |
-| M7 | Mining | Commissions, powder, forge timers, events, Crystal Hollows and Glacite tools | mining readers |
+| M7 | Mining. **Part 1 built 2026-12-14**: mining panel (commissions with time left, powder per hour, ability cooldown, events and rare alerts), Forge timers on every island (docs/mining.md) | Commissions, powder, forge timers, events, Crystal Hollows and Glacite tools | mining readers |
 | M8 | Crimson Isle and Kuudra | Kuudra phases and profit, faction tracker, minibosses, essence calculator | |
 | M9 | Fishing, foraging, hunting | Trophy fish, fishing HUD, hotspots, Hunting Box, Galatea tools | |
 | M10 | Diana and events | Burrow guesses and routing, rare-mob alerts, Hoppity, Carnival, Spooky | `PART` |

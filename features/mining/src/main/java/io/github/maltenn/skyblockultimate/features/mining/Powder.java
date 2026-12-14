@@ -1,0 +1,126 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.EnumMap;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Powder (roadmap area 7, feature 2) from the tab list's {@code Powders} widget: how much Mithril,
+ * Gemstone and Glacite Powder you hold, what you gained this session and per hour of mining. Only
+ * gains count; spending powder in the Heart of the Mountain does not lower the rate. Kept per
+ * profile in the {@code powder} tracker.
+ *
+ * <p>Publishes {@code mining.powder_<type>}, {@code mining.powder_<type>_session} and
+ * {@code mining.powder_<type>_per_hour} for {@code mithril}, {@code gemstone} and {@code glacite}.
+ * The widget's line format ({@code Mithril: 1,234,567}) is unverified.
+ */
+@RegisterFeature(id = "mining.powder", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
+        MiningTab.MINESHAFT})
+public final class Powder implements Feature {
+    public static final Id TRACKER = Id.of("powder");
+
+    /** The three powders, in the order the panel shows them. */
+    public enum Type {
+        MITHRIL("Mithril", "minecraft:prismarine_crystals"),
+        GEMSTONE("Gemstone", "minecraft:amethyst_shard"),
+        GLACITE("Glacite", "minecraft:packed_ice");
+
+        private final String label;
+        private final String icon;
+        private final ValueKey<Long> amount;
+        private final ValueKey<Long> session;
+        private final ValueKey<Long> perHour;
+
+        Type(String label, String icon) {
+            this.label = label;
+            this.icon = icon;
+            String id = "mining.powder_" + name().toLowerCase(Locale.ROOT);
+            this.amount = ValueKey.of(id, Long.class);
+            this.session = ValueKey.of(id + "_session", Long.class);
+            this.perHour = ValueKey.of(id + "_per_hour", Long.class);
+        }
+
+        public String label() {
+            return label;
+        }
+
+        public String icon() {
+            return icon;
+        }
+
+        public ValueKey<Long> amount() {
+            return amount;
+        }
+
+        public ValueKey<Long> session() {
+            return session;
+        }
+
+        public ValueKey<Long> perHour() {
+            return perHour;
+        }
+
+        String counter() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private final Map<Type, Long> last = new EnumMap<>(Type.class);
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
+        Map<Type, ValuePublisher<Long>> amount = new EnumMap<>(Type.class);
+        Map<Type, ValuePublisher<Long>> session = new EnumMap<>(Type.class);
+        Map<Type, ValuePublisher<Long>> perHour = new EnumMap<>(Type.class);
+        for (Type type : Type.values()) {
+            amount.put(type, context.own(values.publish(type.amount())));
+            session.put(type, context.own(values.publish(type.session())));
+            perHour.put(type, context.own(values.publish(type.perHour())));
+        }
+        last.clear();
+
+        Runnable publishRates = () -> {
+            for (Type type : last.keySet()) {
+                session.get(type).set(Math.round(tracker.session(type.counter())));
+                perHour.get(type).set(Math.round(tracker.perHour(type.counter())));
+            }
+        };
+        MiningTab.watch(context, "Powders", widget -> {
+            if (widget.isEmpty()) {
+                return;
+            }
+            read(widget.get()).forEach((type, gain) -> {
+                if (gain > 0) {
+                    tracker.add(type.counter(), gain);
+                }
+            });
+            last.forEach((type, n) -> amount.get(type).set(n));
+            publishRates.run();
+        });
+        context.scheduler().every(200, publishRates);
+    }
+
+    /** Reads the widget; returns the gain of each powder since the last reading (0 for the first). */
+    Map<Type, Long> read(TabWidget widget) {
+        Map<Type, Long> gains = new EnumMap<>(Type.class);
+        for (Type type : Type.values()) {
+            widget.value(type.label()).ifPresent(text -> MiningTab.number(text).ifPresent(n -> {
+                Long old = last.put(type, n);
+                gains.put(type, old == null ? 0 : n - old);
+            }));
+        }
+        return gains;
+    }
+}
