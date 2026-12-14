@@ -11,6 +11,7 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -27,6 +28,12 @@ import net.minecraft.world.scores.Scoreboard;
 public final class VanillaHudRects {
     /** Vanilla shows an action bar message for 60 ticks, then fades it. */
     private static final int ACTION_BAR_TICKS = 60;
+    /** Vanilla's default title timing: 10 ticks in, 70 shown, 20 out. */
+    private static final int TITLE_TICKS = 100;
+    /** Texts from the packet hooks, measured on the next tick (hooks run on the client thread). */
+    private static volatile Component pendingActionBar;
+    private static volatile Component pendingTitle;
+    private static volatile Component pendingSubtitle;
     /** Vanilla draws at most 15 sidebar lines. */
     private static final int MAX_SIDEBAR_LINES = 15;
 
@@ -39,11 +46,29 @@ public final class VanillaHudRects {
     private Map<VanillaElement, Rect> rects = Map.of();
     private int actionBarWidth;
     private int actionBarTicks;
+    private int titleWidth;
+    private int subtitleWidth;
+    private int titleTicks;
     private int failures;
 
     /** Called by {@code BossHealthOverlayMixin}; not for other use. */
     public static void bossOverlay(BossHealthOverlay overlay) {
         bossOverlay = overlay;
+    }
+
+    /** Called by {@code ClientPacketListenerMixin} for an action bar packet. */
+    public static void actionBarPacket(Component text) {
+        pendingActionBar = text;
+    }
+
+    /** Called by {@code ClientPacketListenerMixin} for a title packet. */
+    public static void titlePacket(Component text) {
+        pendingTitle = text;
+    }
+
+    /** Called by {@code ClientPacketListenerMixin} for a subtitle packet. */
+    public static void subtitlePacket(Component text) {
+        pendingSubtitle = text;
     }
 
     /** Listens for action bar messages, to measure them. */
@@ -75,6 +100,11 @@ public final class VanillaHudRects {
         if (actionBarTicks > 0 && --actionBarTicks == 0) {
             actionBarWidth = 0;
         }
+        if (titleTicks > 0 && --titleTicks == 0) {
+            titleWidth = 0;
+            subtitleWidth = 0;
+        }
+        takePackets(client);
         VanillaLayout.State next;
         try {
             next = measure(client);
@@ -86,6 +116,27 @@ public final class VanillaHudRects {
         if (!next.equals(state)) {
             state = next;
             width = -1; // recompute on the next frame
+        }
+    }
+
+    private void takePackets(Minecraft client) {
+        Component actionBar = pendingActionBar;
+        Component title = pendingTitle;
+        Component subtitle = pendingSubtitle;
+        pendingActionBar = null;
+        pendingTitle = null;
+        pendingSubtitle = null;
+        if (actionBar != null) {
+            actionBarWidth = client.font.width(actionBar);
+            actionBarTicks = ACTION_BAR_TICKS;
+        }
+        if (subtitle != null) {
+            subtitleWidth = client.font.width(subtitle);
+        }
+        if (title != null) {
+            // Vanilla shows a title when its title packet arrives, with the latest subtitle.
+            titleWidth = client.font.width(title);
+            titleTicks = TITLE_TICKS;
         }
     }
 
@@ -141,6 +192,7 @@ public final class VanillaHudRects {
             armor = player.getArmorValue() > 0;
         }
         return new VanillaLayout.State(bossBars, sidebarLines, sidebarWidth, chatWidth, chatHeight, chatScale,
-                good, bad, heartRows, armor, actionBarWidth, 0, 0);
+                good, bad, heartRows, armor, actionBarWidth, titleTicks > 0 ? titleWidth : 0,
+                titleTicks > 0 ? subtitleWidth : 0);
     }
 }
