@@ -12,7 +12,12 @@
       "title": "Feature roadmap",
       "file": "docs/roadmap.md",
       "summary": "Every feature area with value, effort and the building blocks it needs. Top priority: guided progression (quests, achievements, mod level). First QoL milestone: A, Everyday HUD (shipped); next: milestone 2, Prices and items.",
-      "links": [{ "label": "Roadmap (interactive view)", "url": "https://claude.ai/artifact/8mjnpmSTYePYwQW2vgHM8W" }]
+      "links": [
+        {
+          "label": "Roadmap (interactive view)",
+          "url": "https://claude.ai/artifact/8mjnpmSTYePYwQW2vgHM8W"
+        }
+      ]
     },
     {
       "id": "data-repo",
@@ -24,14 +29,18 @@
       "id": "research",
       "title": "Research: optimization, UI, HUD and visuals",
       "file": "docs/research/README.md",
-      "watch": ["docs/research/"],
+      "watch": [
+        "docs/research/"
+      ],
       "summary": "What the best clients and mods (Sodium, Lunar, YACL, owo-lib, Catharsis and more) do for performance, UI, HUD editors and visuals, and what we take from each. Includes the approved Essential rule."
     },
     {
       "id": "game-map",
       "title": "Game knowledge: Hypixel SkyBlock by area",
       "file": "docs/game/README.md",
-      "watch": ["docs/game/"],
+      "watch": [
+        "docs/game/"
+      ],
       "summary": "Each SkyBlock area: how it works, the data the game shows that a mod can read, feature ideas and open questions. Source for the roadmap and the readers."
     },
     {
@@ -51,6 +60,18 @@
       "title": "Client and mod split",
       "file": "docs/client.md",
       "summary": "Two products built in parallel: the free open-source mod for every launcher, and our own client (launcher plus closed add-on modules) for full progression, ghost guide, shared cosmetics, party finder and leaderboards, carrying the monetization. Client architecture, takedown plan, costs, phases and Marc's open questions."
+    },
+    {
+      "id": "meeting-agenda",
+      "title": "Meeting agenda: decisions for Marc and Lucas",
+      "file": "docs/meeting-agenda.md",
+      "summary": "Every open decision (team and ownership, progression design, client launcher, release and launch, money, backend) with context, options, a recommendation and a space for the answer, ordered by urgency. Answers go into decisions.md after the call.",
+      "links": [
+        {
+          "label": "Agenda with tick boxes (phone)",
+          "url": "https://claude.ai/artifact/XCia6E88pQCwe8rWrLR4mh"
+        }
+      ]
     }
   ]
 }
