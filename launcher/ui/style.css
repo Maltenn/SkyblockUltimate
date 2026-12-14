@@ -62,6 +62,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--blue-2); ou
 .switch:checked { background: var(--blue); }
 .switch:checked::after { transform: translateX(14px); }
 .action { justify-content: space-between; }
+.row { display: flex; gap: 10px; }
+.row .primary { flex: 1; }
 .status { display: flex; flex-direction: column; gap: 10px; }
 #result { margin: 0; font-size: 14px; color: var(--muted); white-space: pre-line; line-height: 1.5; }
 #result.good { color: var(--text); }

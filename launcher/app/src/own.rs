@@ -96,9 +96,13 @@ pub fn prepare(
     Ok(Prepared { version, java: mojang::java_binary(&runtime_dir, ctx.os) })
 }
 
-/// Starts the game and returns its process id. The command (token removed) and the game's output
-/// go to `logs/game.log`.
-pub fn start(paths: &Paths, prepared: &Prepared, account: &Account, launcher_version: &str) -> Result<u32, String> {
+/// Starts the game. The command (token removed) and the game's output go to `logs/game.log`.
+pub fn start(
+    paths: &Paths,
+    prepared: &Prepared,
+    account: &Account,
+    launcher_version: &str,
+) -> Result<std::process::Child, String> {
     let ctx = RuleContext::current();
     let layout = Layout {
         game_dir: paths.game_dir.clone(),
@@ -130,6 +134,18 @@ pub fn start(paths: &Paths, prepared: &Prepared, account: &Account, launcher_ver
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         command.creation_flags(CREATE_NO_WINDOW);
     }
-    let child = command.spawn().map_err(|e| format!("could not start Java ({}): {e}", cmd[0]))?;
-    Ok(child.id())
+    command.spawn().map_err(|e| format!("could not start Java ({}): {e}", cmd[0]))
+}
+
+/// The newest crash report written after `since`, as (path, text).
+pub fn newest_crash_report(paths: &Paths, since: std::time::SystemTime) -> Option<(PathBuf, String)> {
+    let dir = paths.game_dir.join("crash-reports");
+    let newest = std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .filter(|(t, _)| *t >= since)
+        .max_by_key(|(t, _)| *t)?;
+    let text = std::fs::read_to_string(&newest.1).ok()?;
+    Some((newest.1, text))
 }

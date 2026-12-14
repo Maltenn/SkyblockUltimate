@@ -57,6 +57,8 @@ struct AppState {
     account: Mutex<Option<Account>>,
     manifest: Mutex<Option<ContentManifest>>,
     prepared: Mutex<Option<own::Prepared>>,
+    /// The game we started in own mode, while it runs.
+    game: Mutex<Option<std::process::Child>>,
 }
 
 impl AppState {
@@ -332,20 +334,82 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
     Ok(report)
 }
 
-/// Own mode: install or update, then start the game. Returns the process id.
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct GameExit {
+    code: Option<i32>,
+    diagnosis: Option<sbu_launcher_core::crash::Diagnosis>,
+}
+
+/// Own mode: install or update, then start the game. Returns the process id; `game-exit` follows
+/// when it stops, with what went wrong if it crashed.
 #[tauri::command]
 async fn play(app: tauri::AppHandle) -> Result<u32, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
+        if state.game.lock().unwrap().is_some() {
+            return Err("The game is already running.".to_string());
+        }
         let account = state.account.lock().unwrap().clone().ok_or("Sign in first.")?;
         install_blocking(&app)?;
         let paths = own::Paths::new(&state.data_dir);
-        let prepared = state.prepared.lock().unwrap();
-        let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
-        own::start(&paths, prepared, &account, VERSION)
+        let child = {
+            let prepared = state.prepared.lock().unwrap();
+            let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
+            own::start(&paths, prepared, &account, VERSION)?
+        };
+        let pid = child.id();
+        *state.game.lock().unwrap() = Some(child);
+        let started = std::time::SystemTime::now();
+        let watcher = app.clone();
+        std::thread::spawn(move || watch_game(&watcher, &paths, started));
+        Ok(pid)
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+fn watch_game(app: &tauri::AppHandle, paths: &own::Paths, started: std::time::SystemTime) {
+    let state = app.state::<AppState>();
+    let code = loop {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let mut game = state.game.lock().unwrap();
+        let Some(child) = game.as_mut() else { break None };
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                *game = None;
+                break status.code();
+            }
+            Ok(None) => {}
+            Err(_) => {
+                *game = None;
+                break None;
+            }
+        }
+    };
+    let log = std::fs::read_to_string(paths.logs.join("game.log")).unwrap_or_default();
+    let report = own::newest_crash_report(paths, started);
+    let mut diagnosis = sbu_launcher_core::crash::diagnose(&log, report.as_ref().map(|r| r.1.as_str()), code);
+    if let (Some(d), Some((path, _))) = (diagnosis.as_mut(), report.as_ref())
+        && d.report.is_none()
+    {
+        d.report = Some(path.to_string_lossy().into_owned());
+    }
+    let _ = app.emit("game-exit", GameExit { code, diagnosis });
+}
+
+#[tauri::command]
+fn stop_game(state: State<AppState>) -> Result<(), String> {
+    if let Some(child) = state.game.lock().unwrap().as_mut() {
+        child.kill().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn open_log(state: State<AppState>) -> Result<(), String> {
+    let path = own::Paths::new(&state.data_dir).logs.join("game.log");
+    tauri_plugin_opener::open_path(path, None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -426,6 +490,7 @@ fn main() {
                 account: Mutex::new(None),
                 manifest: Mutex::new(None),
                 prepared: Mutex::new(None),
+                game: Mutex::new(None),
             });
             Ok(())
         })
@@ -436,6 +501,8 @@ fn main() {
             set_choice,
             install,
             play,
+            stop_game,
+            open_log,
             sign_in_microsoft,
             sign_in_offline,
             sign_out

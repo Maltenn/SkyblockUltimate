@@ -52,6 +52,11 @@ workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11
   `instances/skyblock/minecraft`. Usable with an approved Microsoft sign-in, or **today in
   development builds with an offline account** (singleplayer only; offline accounts cannot join
   Hypixel), which lets Marc's PC test the whole path before approval.
+  While the game runs the button becomes **Stop**, and **Log** opens `game.log`. When the game
+  stops with an error, the launcher says in one line what went wrong and which mod to blame
+  (`core/src/crash.rs`: out of memory, incompatible mods, failed mixins, the crash report's
+  suspected mods). The log and crash-report wording it reads was written from memory of Fabric's
+  format; check it against a real crash on Marc's PC.
 
 ## 4. Instance rules
 
@@ -164,7 +169,7 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
 ## 10. Next steps
 
 - Content pipeline: built (#143); still to do: the publish step and the per-mod licence check.
-- Own mode: game log view and crash helper in the UI, stop button, natives check on macOS.
+- Own mode: natives check on macOS; a live log view inside the launcher.
 - Keychain token storage, updater plugin with its key, NSIS installer signing.
 - Detect a second copy of a mod the player installed by hand (read `fabric.mod.json` ids).
 
@@ -183,8 +188,8 @@ clients where players actually complain ([research/commercial-clients.md](resear
 | Clutter, "endless menus" | Minimal wording, short labels, blue theme shared with the in-game HUD, works from small to large windows | Built |
 | Mods break after updates | Matching sets only (mod, modules, performance set tested together); failed update keeps the old set; never update while the game runs | Built |
 | Generic for every server | SkyBlock-only: tuned memory default, SkyBlock performance set, the mod's own SkyBlock features | Built |
+| "The game crashed" and nothing else | One line naming the cause and the mod to blame, the log one click away | Built (#145) |
 
-Still to beat them: a start-to-menu time measured on Marc's PC (target under 3 s to the window,
-already far below), a crash helper that names the broken mod, and per-instance screenshots and logs
-in the launcher.
+Still to beat them: a start-to-menu time measured on Marc's PC, and per-instance screenshots in
+the launcher.
 
