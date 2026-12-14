@@ -17,7 +17,10 @@ a live window onto them, plus a quick way to add and close them.
 
 Labels on the repo: `idea` (not planned yet), `todo` (planned), `doing` (someone is on it).
 A closed issue counts as done. Priority is one more label: `priority: high` 🔴, `priority: medium` 🟡,
-`priority: low` 🟢 (none = not rated yet). The board sorts each section by priority and shows the dot. Issues made on github.com or in the GitHub app show up the same way.
+`priority: low` 🟢 (none = not rated yet). Owner labels `for-lucas` and `for-marc` say who an item is meant
+for (none = anyone); the board shows "for Lucas" on an unclaimed one. Assistants and people in the
+repo list and claim items with `node tools/todo.mjs` (CLAUDE.md, "Start here"); a claim assigns the
+issue and labels it `doing`, exactly like `/start`. The board sorts each section by priority and shows the dot. Issues made on github.com or in the GitHub app show up the same way.
 
 ## Server layout
 
@@ -112,7 +115,9 @@ Never paste a token or webhook URL into a chat, an issue or a commit. Everything
 
 Afterwards, optional: in Server Settings > Roles, take Administrator away from the bot's role (the
 commands do not need it), and fill `USER_MAP` in `wrangler.toml` with
-`{"<discord id>":"<github login>"}` for both of you, then `npm run deploy`, so `/start` assigns issues.
+`{"<discord id>":"<github login>"}` for both of you (Lucas is `v1dd7`), then `npm run deploy`, so
+`/start` assigns issues. Without his entry, Lucas's `/start` labels an item `doing` but leaves it
+unassigned, and assistants then see it as taken by nobody in particular.
 
 If the script could not connect the GitHub feed (token without the Webhooks permission): repo
 Settings > Webhooks > Add webhook, Payload URL = `DISCORD_ACTIVITY_WEBHOOK` from `.env` with

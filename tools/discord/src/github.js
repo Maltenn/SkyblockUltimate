@@ -13,6 +13,13 @@ export const PRIORITIES = {
   low: { name: 'priority: low', color: '0e8a16', description: 'Nice to have', emoji: '🟢', rank: 2 },
 };
 
+// Who an item is meant for. Optional; anyone may still pick up an item with no owner label.
+// `login` maps the GitHub account to the person (used by tools/todo.mjs).
+export const OWNERS = {
+  lucas: { name: 'for-lucas', color: '5319e7', description: 'Meant for Lucas (v1dd7) and his assistant', login: 'v1dd7', person: 'Lucas' },
+  marc: { name: 'for-marc', color: '0052cc', description: 'Meant for Marc (Maltenn) and his assistant', login: 'Maltenn', person: 'Marc' },
+};
+
 export const labelNames = (issue) => issue.labels.map((l) => (typeof l === 'string' ? l : l.name));
 
 export function priorityOf(issue) {
@@ -50,6 +57,8 @@ export function github(token, repo, fetchImpl = fetch) {
     comment: (n, body) => call('POST', `${r}/issues/${n}/comments`, { body }),
     addLabels: (n, labels) => call('POST', `${r}/issues/${n}/labels`, { labels }),
     addAssignees: (n, assignees) => call('POST', `${r}/issues/${n}/assignees`, { assignees }),
+    removeAssignees: (n, assignees) => call('DELETE', `${r}/issues/${n}/assignees`, { assignees }),
+    me: () => call('GET', '/user'),
     // Pull requests also come back from the issues API; drop them.
     openIssues: async () =>
       (await call('GET', `${r}/issues?state=open&per_page=100`)).filter((i) => !i.pull_request),

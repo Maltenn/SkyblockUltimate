@@ -1,9 +1,45 @@
-# Skyblock Ultimate: context for AI agents (Codex, Antigravity and others)
+# Skyblock Ultimate: instructions for AI agents (Codex, ChatGPT, Antigravity and others)
 
-The shared context and working rules for this repo are in [CLAUDE.md](CLAUDE.md). Read it before
-doing anything here; it applies to every agent, not only Claude.
+You are working in a repo shared by two people, Marc (GitHub `Maltenn`) and Lucas (`v1dd7`), each
+with their own AI assistants. **[CLAUDE.md](CLAUDE.md) is the full shared context and applies to
+every agent, not only Claude: read it before changing anything.** This file repeats the parts you
+need first; if the two ever differ, CLAUDE.md wins (and fix this file).
 
-Short version: pull first, write findings to `docs/`, commit and push between tasks, never commit
-other mods' code (`sources/` is local only), no secrets in the repo. The mod is written in Java
-(Fabric). Claude coordinates the work on Marc's PC; when Claude hands you a task, do that task and
-report back rather than changing unrelated files.
+## Start every session like this
+
+1. `git pull --rebase`.
+2. Look at the to-do list: `node tools/todo.mjs` (Node 22+; GitHub login via `gh auth login` or a
+   `GITHUB_TOKEN` with Issues read/write). It lists what you have claimed, what is free to claim
+   (items for your person first, then by priority) and what is taken.
+3. Ask your person which item to take if they have not said, then claim it:
+   `node tools/todo.mjs claim <n> --agent "Codex"` (or "ChatGPT", "Claude Code"...). Never work on an
+   issue assigned to someone else, and do not take a `for-marc` item for Lucas (or the reverse)
+   without asking.
+4. Branch from main, do the work, commit and push in small steps with clear messages.
+5. Long item: `node tools/todo.mjs note <n> "progress"`. Finished: open a PR (`Closes #<n>`), merge
+   once CI is green, then `node tools/todo.mjs done <n> "PR #<pr>"`. Cannot finish:
+   `node tools/todo.mjs release <n> "why"`. New work found: `node tools/todo.mjs new "Title" --body "..."`.
+
+If you cannot run commands (plain ChatGPT reading the repo), read the open issues on GitHub
+(labels `todo`, `doing`, `idea`, `for-lucas`, `for-marc`; assigned = taken) and tell your person
+what to claim; they can claim in Discord with `/start <n>`.
+
+## Standing rules
+
+- **Document as you go.** Findings go in `docs/` (decisions in `docs/decisions.md`, research in
+  `docs/research/` or `docs/mods/`), and CLAUDE.md's Status section stays current. A finding that
+  only lives in your chat is lost to the other person.
+- **Commit and push after every task**, so the other person can pull the latest.
+- **Keep the issues in sync** (they are the Discord to-do board): claim when you start, close with a
+  link to the PR or decision when done, open follow-up issues for what is left.
+- **Every big plan** gets a doc in `docs/` and an entry in `docs/plans.json` (it becomes a Discord
+  `#plans` forum thread when it lands on main).
+- **Other mods' code** (decompiled or downloaded) stays in `sources/`, git-ignored, never committed.
+  Adapting a file is only allowed under the license rules in CLAUDE.md rule 4; SkyHanni is ideas only.
+  Never open the Essential mod's own source repository.
+- **No secrets** in the repo; keys go in `.env` (git-ignored). The repo goes public at the first
+  beta, so keep private terms between Marc and Lucas and personal details out of it.
+- **Progression (quests, achievements, mod levels) is Lucas's design.** Do not build it without him.
+- **Code:** Java 25, Fabric, Minecraft 26.4. Read `docs/architecture.md` before writing code; only
+  `platform/` may touch Minecraft. Build and test: `./gradlew build` (without Fabric's servers:
+  `./gradlew build -PskipPlatform`). Warnings are errors.
