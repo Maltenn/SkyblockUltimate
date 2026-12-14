@@ -30,7 +30,7 @@ class LiveRecordingsTest {
         URL folder = LiveRecordingsTest.class.getResource("/recordings/live");
         if (folder != null) {
             try (Stream<Path> files = Files.list(Path.of(folder.toURI()))) {
-                files.filter(f -> f.toString().endsWith(".jsonl")).sorted().forEach(f -> recordings.add(Recording.read(f)));
+                files.filter(f -> f.toString().endsWith(".jsonl") || f.toString().endsWith(".jsonl.gz")).sorted().forEach(f -> recordings.add(Recording.read(f)));
             }
         }
 

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.tab;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 /**
@@ -29,7 +30,7 @@ public final class TabPatterns {
                     + "|Pet Sitter|Kat|Fire Sales|Election|Event|Skills|Stats|Island|Minions|Island closes in"
                     + "|North Stars|Collection|Jacob's Contest|Slayer|Daily Quests|Active Effects|Bestiary"
                     + "|Essence|Forges|Timers|Opened Rooms|Party|Trapper|Commissions|Powders|Crystals"
-                    + "|Unclaimed chests|Rain|Broodmother|Eyes placed|Protector|Dragon|Volcano|Reputation"
+                    + "|Unclaimed chests|Rain|Broodmother|Eyes placed|Protector|Dragon|Volcano|(?:Mage |Barbarian )?Reputation"
                     + "|Faction Quests|Trophy Fish|Rift Info|Shen's Auction|Composter|Garden Level|Copper"
                     + "|Sowdust|Pests|Pest Traps|Full Traps|No Bait|Visitors|Crop Milestones|Crystal"
                     + "|Frozen Corpses|Scrap|Event Trackers|Agatha's Contest|Miria's Contest|Moonglade Beacon"
@@ -67,7 +68,8 @@ public final class TabPatterns {
     public static void register(PatternCatalog catalog) {
         for (TextPattern pattern : new TextPattern[] {
                 PLAYERS_HEADER, INFO_HEADER, KNOWN_WIDGET, AREA, PROFILE, SKYBLOCK_LEVEL, GEMS, FAIRY_SOULS, BANK}) {
-            catalog.add(pattern, Confidence.OBSERVED, REFERENCE);
+            String key = pattern.key().value();
+            catalog.add(pattern, LiveEvidence.confidence(key, Confidence.OBSERVED), LiveEvidence.source(key, REFERENCE));
         }
     }
 }

@@ -13,6 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.GZIPInputStream;
 
 /**
  * A recorded fact stream, as written by the in-game {@code /sbu record} command: one JSON fact
@@ -28,8 +29,11 @@ public record Recording(List<TimedFact> facts) {
         return new Recording(List.of(facts));
     }
 
+    /** Reads a {@code .jsonl} file, or a gzip-compressed {@code .jsonl.gz} one (large live recordings). */
     public static Recording read(Path file) {
-        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        try (InputStream raw = Files.newInputStream(file);
+             InputStream in = file.toString().endsWith(".gz") ? new GZIPInputStream(raw) : raw;
+             Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
             return read(reader, file.toString());
         } catch (IOException e) {
             throw new UncheckedIOException(e);

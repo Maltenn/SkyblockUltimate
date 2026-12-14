@@ -34,6 +34,7 @@ public final class SidebarParser {
         List<String> section = new ArrayList<>();
         List<String> unparsed = new ArrayList<>();
         boolean objectiveNext = false;
+        boolean areaNext = false;
         for (GameText raw : fact.lines()) {
             String line = CleanText.clean(raw.plain()).strip();
             lines.add(line);
@@ -50,12 +51,24 @@ public final class SidebarParser {
                 out.objective = line;
                 continue;
             }
+            boolean afterTime = areaNext;
+            areaNext = false;
+            if (afterTime && out.area == null && !isValueLine(line)) {
+                Matcher area = matches(SidebarPatterns.AREA_AFTER_TIME, line);
+                if (area != null) {
+                    out.area = area.group("area").strip();
+                    continue;
+                }
+            }
+            boolean hadTime = out.time != null;
             if (!read(line, out)) {
                 if (matches(SidebarPatterns.OBJECTIVE, line) != null) {
                     objectiveNext = true;
                 } else if (matches(SidebarPatterns.FOOTER, line) == null) {
                     unparsed.add(line);
                 }
+            } else if (!hadTime && out.time != null) {
+                areaNext = true;
             }
         }
         if (!section.isEmpty()) {
@@ -63,6 +76,19 @@ public final class SidebarParser {
         }
         String title = CleanText.clean(fact.title().plain()).strip();
         return out.build(new Sidebar(title, lines, sections, unparsed));
+    }
+
+    /** True if the line is one of the value lines, so it is never taken for an area name. */
+    private boolean isValueLine(String line) {
+        for (TextPattern pattern : new TextPattern[] {SidebarPatterns.AREA, SidebarPatterns.SERVER,
+                SidebarPatterns.DATE, SidebarPatterns.TIME, SidebarPatterns.PROFILE_MODE, SidebarPatterns.PURSE,
+                SidebarPatterns.BITS, SidebarPatterns.COPPER, SidebarPatterns.MOTES, SidebarPatterns.NORTH_STARS,
+                SidebarPatterns.OBJECTIVE, SidebarPatterns.FOOTER}) {
+            if (matches(pattern, line) != null) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Reads one line into {@code out}; false if it is none of the value lines. */

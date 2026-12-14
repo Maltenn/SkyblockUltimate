@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.menu;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.List;
@@ -79,7 +80,8 @@ public final class MenuTypes {
 
     public static void register(PatternCatalog catalog) {
         for (Type type : ALL) {
-            catalog.add(type.pattern(), type.confidence(), type.source());
+            String key = type.pattern().key().value();
+            catalog.add(type.pattern(), LiveEvidence.confidence(key, type.confidence()), LiveEvidence.source(key, type.source()));
         }
     }
 

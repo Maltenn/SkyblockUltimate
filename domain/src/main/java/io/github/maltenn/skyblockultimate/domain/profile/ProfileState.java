@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.Objects;
 import java.util.Optional;
@@ -44,8 +45,11 @@ public final class ProfileState {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(JOINED, Confidence.OBSERVED, "reference-mod pattern tests");
-        catalog.add(PROFILE_ID, Confidence.OBSERVED, "reference-mod pattern tests");
+        for (TextPattern pattern : new TextPattern[] {JOINED, PROFILE_ID}) {
+            String key = pattern.key().value();
+            catalog.add(pattern, LiveEvidence.confidence(key, Confidence.OBSERVED),
+                    LiveEvidence.source(key, "reference-mod pattern tests"));
+        }
     }
 
     /** Listens for the join lines. The subscriptions live as long as the session. */

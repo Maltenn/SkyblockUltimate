@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.sidebar;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 /**
@@ -32,6 +33,15 @@ public final class SidebarPatterns {
             "sidebar.area",
             "[⏣ф] (?<area>.+)",
             "⏣ Village", "ф Wizard Tower", "⏣ Your Island");
+    /**
+     * The area line as Hypixel sends it since late 2026: the location icon is no longer a text
+     * character, so the line is just the name ("Your Island", "Plot - 12", "The Garden x8" with a
+     * pest count). Only the line right after the time is read this way.
+     */
+    public static final TextPattern AREA_AFTER_TIME = TextPattern.of(
+            "sidebar.area_after_time",
+            "(?<area>[A-Z][^:]*?)(?: +x\\d+)?",
+            "Your Island", "Village", "Plot - 12", "The Garden  x8", "Crimson Isle");
     public static final TextPattern PROFILE_MODE = TextPattern.of(
             "sidebar.profile_mode",
             "[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)",
@@ -70,8 +80,9 @@ public final class SidebarPatterns {
 
     public static void register(PatternCatalog catalog) {
         for (TextPattern pattern : new TextPattern[] {
-                SERVER, DATE, TIME, AREA, PROFILE_MODE, PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER}) {
-            catalog.add(pattern, Confidence.OBSERVED, REFERENCE);
+                SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE, PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER}) {
+            String key = pattern.key().value();
+            catalog.add(pattern, LiveEvidence.confidence(key, Confidence.OBSERVED), LiveEvidence.source(key, REFERENCE));
         }
     }
 }
