@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Issues stay in sync with the work** (Marc): every thread marks its issue `doing`
+  when it starts and closes it with a link when done or approved, so the Discord board is current.
+- **2026-12-14**: **Team rule approved** (Marc): nobody opens the Essential mod's own source
+  repository (source-available licence forbids using it as a reference). Essential's open-source
+  libraries (Elementa, Vigilance, UniversalCraft, LGPL-3.0) are fine. See research README §5.
+
 - **2026-12-14**: **Guided progression is the top priority** (Marc). Quests through the whole game,
   custom achievements and a mod level that unlocks rewards (mainly cosmetics) are the mod's core
   identity. Lucas designs it; the foundation hooks it needs are listed in

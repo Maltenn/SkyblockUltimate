@@ -17,6 +17,10 @@ context for every assistant and every person working here; keep it current.
    MIT, Apache-2.0 or LGPL-3.0(-or-later) project if it keeps the original notice and the commit
    message names the source. SkyHanni (LGPL-2.1) and anything unclear: ideas only.
 5. No secrets in the repo: API keys go in `.env` (git-ignored).
+6. **Keep the GitHub issues in sync with the work** (they are the to-do board in Discord). When you
+   start something, find its issue (or open one) and label it `doing`; when it is done, merged or
+   approved, close it with a comment linking the PR or decision. Open follow-up issues for what is
+   left. Check the open issues at the end of every task so the board never shows finished work.
 
 ## Status
 
@@ -39,9 +43,6 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   with cosmetic rewards), designed by Lucas. First QoL milestone: A, "Everyday HUD".
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
-- **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
-  Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
-  code in `tools/discord/`.
 
 ## Code layout and build
 
@@ -152,7 +153,7 @@ The comparison and what we take from each: [docs/comparison.md](docs/comparison.
 
 Research on optimization, UI, HUD editors and visuals from the best clients and mods (Sodium,
 Lunar, YACL, owo-lib, Catharsis and more), with recommendations for the foundation:
-[docs/research/README.md](docs/research/README.md). Proposed rule there: never open the Essential
+[docs/research/README.md](docs/research/README.md). Team rule (approved 2026-12-14): never open the Essential
 mod's own source repository (its licence forbids using it as a reference). Essential's open-source
 libraries (Elementa, Vigilance, UniversalCraft: LGPL-3.0) are fine to read and use.
 
