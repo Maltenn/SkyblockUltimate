@@ -4,8 +4,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.core.FeatureToggles;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
@@ -15,8 +15,11 @@ import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -40,21 +43,34 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private Kernel kernel;
     private GameSession session;
     private FactRecorder recorder;
+    private SettingsPersistence settingsFile;
+    /** One background thread for file writes, so saves never stall a frame and never overlap. */
+    private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
+        Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private int captureFailures;
     private long tick;
     private boolean captureHooksApplied;
 
     @Override
     public void onInitializeClient() {
         // Fabric runs client entrypoints on the thread that becomes the client thread.
-        kernel = new Kernel(loadModules(), FeatureToggles.defaults(), this::reportFeatureError);
+        kernel = new Kernel(loadModules(), this::reportFeatureError);
+        settingsFile = new SettingsPersistence(kernel.settings(),
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("settings.json"),
+                io, problem -> LOG.warn("Skyblock Ultimate: {}", problem));
+        LOG.info("Skyblock Ultimate settings: {}", settingsFile.load());
         ChatDispatcher chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
+        CaptureHooks.installed(captureHooksApplied);
         if (!captureHooksApplied) {
-            LOG.error("Skyblock Ultimate: packet hooks did not apply; sidebar, tab list and menu capture are off");
+            LOG.error("Skyblock Ultimate: packet hooks did not apply; sidebar, tab list and menus are polled instead");
         }
         capture.register();
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
@@ -65,6 +81,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
         recorder = new FactRecorder(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("recordings"));
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            kernel.features().shutdown();
+            settingsFile.flush();
+        });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
         SelfTest.registerIfRequested(this);
@@ -82,9 +102,17 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private void onEndTick(Minecraft client) {
         tick++;
-        capture.tick(client);
+        try {
+            capture.tick(client);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            // Reading the game must never take the game down, whatever another mod did to it.
+            if (captureFailures++ < 3) {
+                LOG.error("Skyblock Ultimate could not read the game state this tick", e);
+            }
+        }
         queue.drain(this::apply);
         kernel.tick();
+        settingsFile.tick();
     }
 
     private void apply(Fact fact) {
@@ -107,6 +135,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     GameSession session() {
         return session;
+    }
+
+    SettingsPersistence settingsFile() {
+        return settingsFile;
     }
 
     FactRecorder recorder() {

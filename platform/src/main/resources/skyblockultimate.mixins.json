@@ -1,5 +1,5 @@
 {
-  "required": true,
+  "required": false,
   "package": "io.github.maltenn.skyblockultimate.platform.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
@@ -7,6 +7,6 @@
     "PlayerTabOverlayAccessor"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }

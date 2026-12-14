@@ -2,6 +2,19 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Hooks are optional, with polling as the fallback.** No mixin may be
+  "required"; each hook reports to a `HookWatch` and its consumer polls while the hook is missing
+  or unproven. Why: other mods and Minecraft updates break injection points, and that must
+  degrade one capability, not crash the game.
+- **2026-12-14**: **Feature registration by annotation processor** (`@RegisterModule` on the
+  package, `@RegisterFeature` on the class), generating a `ModuleProvider` per module. Feature
+  classes load only on first activation.
+- **2026-12-14**: **License: LGPL-3.0-or-later**, with a written permission that add-ons and
+  packs may use any license (`LICENSE-ADDONS.md`). Marc delegated the choice. Main reason: it is
+  the only option that lets us adapt code from Skyblocker and NotEnoughUpdates (same license) while
+  still absorbing MIT and Apache-2.0 code; forks must stay open; add-on authors are unrestricted.
+  Cost: the source must be public from the first release. Changeable until the first public
+  release or outside contribution. Full reasoning: [research/license.md](research/license.md).
 - **2026-12-14**: **Target Minecraft 26.4** (Marc). The platform layer moves from 26.3 to 26.4;
   the port should touch only `platform` and version properties (architecture.md §20).
   **Done 2026-12-14:** it changed only the version lines and one call in `platform` (Minecraft

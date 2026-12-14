@@ -51,6 +51,8 @@ public final class GameCapture {
     private Facts.TabList lastTabList;
     private Facts.MenuContents lastMenuContents;
     private int openMenuId = -1;
+    private long ticks;
+    private Comparator<PlayerInfo> tabOrder;
 
     public GameCapture(FactQueue queue) {
         this.queue = Objects.requireNonNull(queue);
@@ -92,7 +94,10 @@ public final class GameCapture {
         if (connection == null) {
             return;
         }
-        if (CaptureHooks.scoreboardChanged) {
+        // A hook that is missing or unproven is replaced by re-reading every few ticks; the
+        // comparison with the last snapshot keeps that from producing duplicate facts.
+        ticks++;
+        if (CaptureHooks.scoreboardChanged || CaptureHooks.SIDEBAR.pollDue(ticks)) {
             CaptureHooks.scoreboardChanged = false;
             Facts.Scoreboard board = readSidebar(connection.scoreboard());
             if (!board.equals(lastScoreboard)) {
@@ -100,7 +105,7 @@ public final class GameCapture {
                 queue.offer(board);
             }
         }
-        if (CaptureHooks.tabListChanged) {
+        if (CaptureHooks.tabListChanged || CaptureHooks.TAB_LIST.pollDue(ticks)) {
             CaptureHooks.tabListChanged = false;
             Facts.TabList tab = readTabList(connection);
             if (!tab.equals(lastTabList)) {
@@ -108,7 +113,7 @@ public final class GameCapture {
                 queue.offer(tab);
             }
         }
-        if (CaptureHooks.menuChanged) {
+        if (CaptureHooks.menuChanged || CaptureHooks.MENU.pollDue(ticks)) {
             CaptureHooks.menuChanged = false;
             if (client.gui.screen() instanceof AbstractContainerScreen<?> container
                     && container.getMenu().containerId == openMenuId) {
@@ -136,13 +141,28 @@ public final class GameCapture {
         return new Facts.Scoreboard(GameTexts.of(objective.getDisplayName()), lines);
     }
 
-    private static Facts.TabList readTabList(ClientPacketListener connection) {
+    private Facts.TabList readTabList(ClientPacketListener connection) {
         List<GameText> entries = connection.getListedOnlinePlayers().stream()
-                .sorted(PlayerTabOverlayAccessor.sbu$playerComparator())
+                .sorted(tabOrder())
                 .limit(MAX_TAB_ENTRIES)
                 .map(GameCapture::tabName)
                 .toList();
         return new Facts.TabList(GameTexts.of(CaptureHooks.tabHeader), GameTexts.of(CaptureHooks.tabFooter), entries);
+    }
+
+    /**
+     * Vanilla's tab list order. If the accessor mixin could not be installed, fall back to ordering
+     * by name, which keeps the list stable instead of failing every tick.
+     */
+    private Comparator<PlayerInfo> tabOrder() {
+        if (tabOrder == null) {
+            try {
+                tabOrder = PlayerTabOverlayAccessor.sbu$playerComparator();
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                tabOrder = Comparator.comparing(info -> info.getProfile().name(), String.CASE_INSENSITIVE_ORDER);
+            }
+        }
+        return tabOrder;
     }
 
     private static GameText tabName(PlayerInfo info) {
