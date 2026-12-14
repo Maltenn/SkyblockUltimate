@@ -1,0 +1,139 @@
+package io.github.maltenn.skyblockultimate.api.ui;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * A description of what to show: an immutable tree that features build and the toolkit lays out
+ * and draws. Features never draw (docs/architecture.md section 8.4); they describe, and the
+ * platform paints the result through one cached draw list.
+ *
+ * <p>Layout follows box constraints: a parent hands each child the largest size it may take, the
+ * child answers with its size, and the parent places it. Elements are cheap records; a HUD widget
+ * builds a new tree only when a value it reads changes.
+ */
+@Experimental
+public sealed interface Element {
+    /** Nothing: takes no space and draws nothing. */
+    record Empty() implements Element {
+    }
+
+    /** One line of text. */
+    record Text(List<Span> spans, ColorRef color, TextShadow shadow, float scale) implements Element {
+        public Text {
+            spans = List.copyOf(spans);
+            Objects.requireNonNull(color);
+            Objects.requireNonNull(shadow);
+            if (!(scale > 0)) {
+                throw new IllegalArgumentException("scale must be positive");
+            }
+        }
+
+        public Text withColor(ColorRef value) {
+            return new Text(spans, value, shadow, scale);
+        }
+
+        public Text withShadow(TextShadow value) {
+            return new Text(spans, color, value, scale);
+        }
+
+        public Text withScale(float value) {
+            return new Text(spans, color, shadow, value);
+        }
+    }
+
+    /** A child inside padding, with an optional background and border. */
+    record Box(Element child, BoxStyle style) implements Element {
+        public Box {
+            Objects.requireNonNull(child);
+            Objects.requireNonNull(style);
+        }
+    }
+
+    /**
+     * Children side by side ({@code horizontal}) or stacked. {@code cross} places them across that
+     * axis; {@link Align#STRETCH} gives every child the full cross size.
+     */
+    record Flow(boolean horizontal, List<Element> children, float gap, Align cross) implements Element {
+        public Flow {
+            children = List.copyOf(children);
+            Objects.requireNonNull(cross);
+        }
+    }
+
+    /** Inside a {@link Flow}: shares the leftover main-axis space with other flexible children by weight. */
+    record Flex(Element child, float weight) implements Element {
+        public Flex {
+            Objects.requireNonNull(child);
+            if (!(weight > 0)) {
+                throw new IllegalArgumentException("weight must be positive");
+            }
+        }
+    }
+
+    /** Children on top of each other, the first at the back, each aligned to {@code alignment}. */
+    record Stack(List<Element> children, Anchor alignment) implements Element {
+        public Stack {
+            children = List.copyOf(children);
+            Objects.requireNonNull(alignment);
+        }
+    }
+
+    /** A progress bar. {@code progress} is clamped to 0..1. */
+    record Bar(float progress, float width, float height, ColorRef fill, ColorRef track) implements Element {
+        public Bar {
+            Objects.requireNonNull(fill);
+            Objects.requireNonNull(track);
+            progress = Float.isNaN(progress) ? 0 : Math.max(0, Math.min(1, progress));
+        }
+    }
+
+    /** An item's icon, for example {@code minecraft:diamond} or a SkyBlock item id. */
+    record ItemIcon(String itemId, float size) implements Element {
+        public ItemIcon {
+            Objects.requireNonNull(itemId);
+        }
+    }
+
+    /** Fixed empty space. */
+    record Spacer(float width, float height) implements Element {
+    }
+
+    // Shorthands, so feature code reads like a description.
+
+    Element EMPTY = new Empty();
+
+    static Text text(String text) {
+        return new Text(List.of(Span.of(text)), ThemeTokens.TEXT, TextShadow.SHADOW, 1f);
+    }
+
+    static Text text(Span... spans) {
+        return new Text(Arrays.asList(spans), ThemeTokens.TEXT, TextShadow.SHADOW, 1f);
+    }
+
+    static Flow row(float gap, Element... children) {
+        return new Flow(true, Arrays.asList(children), gap, Align.CENTER);
+    }
+
+    static Flow column(float gap, Element... children) {
+        return new Flow(false, Arrays.asList(children), gap, Align.START);
+    }
+
+    static Flow column(float gap, List<Element> children) {
+        return new Flow(false, children, gap, Align.START);
+    }
+
+    static Box panel(Element child) {
+        return new Box(child, BoxStyle.HUD_PANEL);
+    }
+
+    static Flex flex(Element child) {
+        return new Flex(child, 1f);
+    }
+
+    static Bar bar(float progress, float width, float height) {
+        return new Bar(progress, width, height, ThemeTokens.ACCENT, ThemeTokens.BAR_TRACK);
+    }
+}

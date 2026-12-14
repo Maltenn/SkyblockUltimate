@@ -77,8 +77,8 @@ text and global config directly, which is the main source of their mess.
 6. **Test the parsers.** Every regex and every menu reader gets fixture tests (recorded chat lines,
    recorded menus, captured by a debug command that writes what the player sees to a file).
 7. **Keep the backend optional.** Everything core must work with no server of ours. Prefer keyless
-   public endpoints; if we ever need player data without asking for a key, Skyblocker's proxy with
-   Mojang session proof is the model.
+   public endpoints. (Correction 2026-12-14: Hypixel's API policy prohibits proxying the API for
+   third parties, so Skyblocker's proxy is not a model we can copy; see research/hypixel-rules.md.)
 
 ## 5. Platform
 

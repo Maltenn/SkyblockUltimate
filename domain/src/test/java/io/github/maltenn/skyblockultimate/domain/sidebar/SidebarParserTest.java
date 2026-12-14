@@ -1,0 +1,89 @@
+package io.github.maltenn.skyblockultimate.domain.sidebar;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class SidebarParserTest {
+    private final SidebarParser parser;
+
+    SidebarParserTest() {
+        PatternCatalog catalog = new PatternCatalog();
+        SidebarPatterns.register(catalog);
+        parser = new SidebarParser(catalog);
+    }
+
+    private ParsedSidebar parse(String... lines) {
+        return parser.parse(new Facts.Scoreboard(GameText.of("§e§lSKYBLOCK"),
+                Arrays.stream(lines).map(GameText::of).toList()));
+    }
+
+    @Test
+    void readsAFullHubSidebar() {
+        // The layout of a hub sidebar, with the emoji fillers and leftover colour codes Hypixel
+        // puts in the team prefixes and suffixes.
+        ParsedSidebar read = parse(
+                "§712/14/26 §8m1A🎂",
+                "👾",
+                " Late Winter 14th🎉",
+                " §710:40pm §b☽",
+                " §7⏣ §bVillage",
+                " §7♲ §7Ironman",
+                "🌠",
+                "Purse: §6423,085,776 §e(+5)",
+                "Bits: §b140,965",
+                "",
+                "Objective",
+                "§eTalk to the Banker",
+                "",
+                "§ewww.hypixel.net");
+
+        assertEquals("SKYBLOCK", read.sidebar().title());
+        assertEquals(Optional.of(423_085_776L), read.purse());
+        assertEquals(Optional.of(140_965L), read.bits());
+        assertEquals(Optional.of("Village"), read.area());
+        assertEquals(Optional.of("m1A"), read.server());
+        assertEquals(Optional.of(new SkyblockDate(SkyblockDate.Season.LATE_WINTER, 14)), read.date());
+        assertEquals(Optional.of("10:40pm"), read.time());
+        assertEquals(Optional.of("Ironman"), read.profileMode());
+        assertEquals(Optional.of("Talk to the Banker"), read.objective());
+        assertTrue(read.sidebar().unparsed().isEmpty(), read.sidebar().unparsed().toString());
+        assertEquals(List.of(
+                List.of("12/14/26 m1A"),
+                List.of("Late Winter 14th", "10:40pm ☽", "⏣ Village", "♲ Ironman"),
+                List.of("Purse: 423,085,776 (+5)", "Bits: 140,965"),
+                List.of("Objective", "Talk to the Banker"),
+                List.of("www.hypixel.net")), read.sidebar().sections());
+    }
+
+    @Test
+    void readsIslandCurrenciesAndReportsUnknownLines() {
+        ParsedSidebar read = parse(
+                "ф Wizard Tower", "Motes: 137,242", "Copper: 3,416", "North Stars: 1,539",
+                "Slayer Quest", "Revenant Horror IV", " (12/1,500) Combat XP");
+        assertEquals(Optional.of("Wizard Tower"), read.area());
+        assertEquals(Optional.of(137_242L), read.motes());
+        assertEquals(Optional.of(3_416L), read.copper());
+        assertEquals(Optional.of(1_539L), read.northStars());
+        assertTrue(read.purse().isEmpty());
+        assertEquals(List.of("Slayer Quest", "Revenant Horror IV", "(12/1,500) Combat XP"), read.sidebar().unparsed());
+    }
+
+    @Test
+    void anEmptyOrStrangeSidebarIsNotAnError() {
+        ParsedSidebar read = parse();
+        assertTrue(read.sidebar().lines().isEmpty());
+        read = parse("Purse: lots", "Late Winter 40th", "⏣ ");
+        assertTrue(read.purse().isEmpty());
+        assertTrue(read.date().isEmpty());
+        assertTrue(read.area().isEmpty());
+    }
+}

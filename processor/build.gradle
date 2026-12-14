@@ -1,0 +1,5 @@
+// Compile-time registration: turns @RegisterModule and @RegisterFeature into generated code.
+// Used by feature projects as `annotationProcessor project(':processor')`.
+dependencies {
+    implementation project(':api')
+}

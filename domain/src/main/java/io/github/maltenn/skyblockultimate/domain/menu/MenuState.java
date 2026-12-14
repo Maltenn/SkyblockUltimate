@@ -1,0 +1,104 @@
+package io.github.maltenn.skyblockultimate.domain.menu;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * The open menu: its type from the title ({@link MenuTypes}), its items as plain text, the
+ * {@link SkyblockValues#MENU} value and {@link MenuChanged} events. Runs only on SkyBlock.
+ */
+public final class MenuState {
+    private final PatternCatalog catalog;
+    private final PublishedValues values;
+    private final SimpleEventBus events;
+    private final UnparsedReport unparsed;
+    private int containerId = -1;
+    private Menu menu;
+
+    public MenuState(PatternCatalog catalog, PublishedValues values, SimpleEventBus events, UnparsedReport unparsed) {
+        this.catalog = Objects.requireNonNull(catalog);
+        this.values = Objects.requireNonNull(values);
+        this.events = Objects.requireNonNull(events);
+        this.unparsed = Objects.requireNonNull(unparsed);
+    }
+
+    public void opened(Facts.MenuOpened opened) {
+        String title = CleanText.clean(opened.title().plain()).strip();
+        Optional<MenuTypes.Recognised> recognised = MenuTypes.recognise(catalog, title);
+        if (recognised.isEmpty()) {
+            unparsed.add("menu.title", title);
+        }
+        String type = recognised.map(MenuTypes.Recognised::type).orElse(Menu.UNKNOWN);
+        Optional<String> detail = recognised.flatMap(MenuTypes.Recognised::detail);
+        containerId = opened.containerId();
+        change(new Menu(type, title, detail, opened.containerSlots(), List.of()));
+    }
+
+    public void contents(Facts.MenuContents contents) {
+        if (menu == null || contents.containerId() != containerId) {
+            return;
+        }
+        List<MenuItem> items = new ArrayList<>(contents.items().size());
+        for (SlotItem slot : contents.items()) {
+            items.add(item(slot));
+        }
+        change(new Menu(menu.type(), menu.title(), menu.titleDetail(), menu.slots(), items));
+    }
+
+    public void closed(Facts.MenuClosed closed) {
+        if (menu != null && closed.containerId() == containerId) {
+            close();
+        }
+    }
+
+    /** Forget the menu without a fact, for example when the connection or island changes. */
+    public void close() {
+        if (menu != null) {
+            change(null);
+        }
+        containerId = -1;
+    }
+
+    public Optional<Menu> menu() {
+        return Optional.ofNullable(menu);
+    }
+
+    public void leaveSkyblock() {
+        close();
+        values.withdrawAll();
+    }
+
+    private void change(Menu next) {
+        Optional<Menu> previous = Optional.ofNullable(menu);
+        menu = next;
+        if (next == null || !next.known()) {
+            values.clear(SkyblockValues.MENU);
+        } else {
+            values.set(SkyblockValues.MENU, next.type());
+        }
+        events.post(new MenuChanged(Optional.ofNullable(next), previous));
+    }
+
+    private static MenuItem item(SlotItem slot) {
+        List<String> lore = new ArrayList<>(slot.lore().size());
+        for (GameText line : slot.lore()) {
+            lore.add(CleanText.clean(line.plain()));
+        }
+        return new MenuItem(slot.slot(), slot.itemId(), Optional.ofNullable(slot.skyblockId()), slot.count(),
+                CleanText.clean(slot.name().plain()).strip(), lore);
+    }
+}

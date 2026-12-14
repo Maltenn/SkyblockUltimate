@@ -2,6 +2,110 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **UI toolkit and HUD model built** ([ui-toolkit.md](ui-toolkit.md)). Features
+  describe HUD content as `Element` trees from a content function that reruns only when a value it
+  read changes; draw lists are cached and replayed. Placement is target + two of nine anchors +
+  offset + scale, clamped when drawn only; layouts are a base plus sparse per-context overrides in
+  their own file. The editor model (snap, auto-anchor, attach, multi-select, undo/redo, resolution
+  preview) is pure Java in `core`; only the painter and input plumbing are in `platform`.
+- **2026-12-14**: Project tracking lives in **GitHub Issues** (labels `idea`, `todo`, `doing`; closed =
+  done) and is mirrored into Discord: a GitHub webhook feed, a live board message edited by a GitHub
+  Action, and slash commands served by a Cloudflare Worker. No always-on PC needed. See
+  [discord.md](discord.md).
+- **2026-12-14**: **Data repository delivery and integrity** ([data-repo.md](data-repo.md)).
+  Data is published as signed GitHub releases (gzipped JSON bundle, Ed25519-signed index, the
+  public key built into the mod); each data set has its own schema version folder and old
+  versions are kept in parallel; a bad data set keeps its last good copy; no built-in key means
+  bundled data only. Pattern overrides carry their own examples. Why: data must be fixable in
+  minutes without a release, but never become a way to push anything into players' games.
+- **2026-12-14**: **Hooks are optional, with polling as the fallback.** No mixin may be
+  "required"; each hook reports to a `HookWatch` and its consumer polls while the hook is missing
+  or unproven. Why: other mods and Minecraft updates break injection points, and that must
+  degrade one capability, not crash the game.
+- **2026-12-14**: **Feature registration by annotation processor** (`@RegisterModule` on the
+  package, `@RegisterFeature` on the class), generating a `ModuleProvider` per module. Feature
+  classes load only on first activation.
+- **2026-12-14**: **License: LGPL-3.0-or-later**, with a written permission that add-ons and
+  packs may use any license (`LICENSE-ADDONS.md`). Marc delegated the choice. Main reason: it is
+  the only option that lets us adapt code from Skyblocker and NotEnoughUpdates (same license) while
+  still absorbing MIT and Apache-2.0 code; forks must stay open; add-on authors are unrestricted.
+  Cost: the source must be public from the first release. Changeable until the first public
+  release or outside contribution. Full reasoning: [research/license.md](research/license.md).
+- **2026-12-14**: **Target Minecraft 26.4** (Marc). The platform layer moves from 26.3 to 26.4;
+  the port should touch only `platform` and version properties (architecture.md §20).
+  **Done 2026-12-14:** it changed only the version lines and one call in `platform` (Minecraft
+  renamed its text visitor to `visitUnbounded`). No leak into `api`, `core` or `domain`.
+- **2026-12-14**: **Cosmetics are in scope** (Marc). Local cosmetics first; shared cosmetics need
+  an optional service of ours and are a later decision (architecture.md §19).
+- **2026-12-14**: **FPS optimisation is a product feature** (Marc): our own paths near zero cost,
+  plus optional SkyBlock-aware culling features that only skip drawing and work alongside Sodium
+  and Iris (architecture.md §18).
+- **2026-12-14**: **Own UI toolkit** for the settings screen and HUD editor (no existing library
+  fits; YACL at most a stopgap). Supersedes the earlier "replaceable GUI library" starting point.
+  From the UI research (pull request 3); see architecture.md §17 for the other adopted findings.
+- **2026-12-14**: **Settings storage**: values kept as JSON by stable id, unknown ids preserved,
+  overrides (kill switch) in memory only, feature toggles are the settings `<feature id>.enabled`.
+  JSON library: Gson (the one Minecraft already ships).
+- **2026-12-14**: **Platform build**: Minecraft 26.3 (now 26.4, see above), Fabric Loader 0.20.1, Fabric API 0.169.4,
+  Loom 1.20.2, Gradle 9.9.4 (Loom needs a newer Gradle than 9.1). Minecraft 26.4 is already out;
+  moving up is a `platform`-only change once Hypixel players move.
+- **2026-12-14**: **Hypixel Mod API**: compile against Hypixel's own library (`net.hypixel:mod-api`,
+  compile only) and require the official Fabric mod (`hypixel-mod-api`) at runtime. We never
+  bundle or reimplement it.
+- **2026-12-14**: **Captured facts are recorded as JSON lines** (`{"tick":..,"type":..,"fact":{..}}`,
+  Gson, not bundled in our jar because Minecraft ships it). Type names are a stable format: add
+  freely, never rename.
+- **2026-12-14**: **Command keybinds are in scope** (Marc): one deliberate key press or click may
+  send one chat command; no chains, repeats, timers or game events as the cause.
+- **2026-12-14**: **Features never import Minecraft classes: kept** after research
+  ([research/minecraft-isolation.md](research/minecraft-isolation.md)); Marc leans the same way.
+  Cost controls: API views implemented by Minecraft's own classes, intent-based drawing, adapter
+  companions inside `platform`.
+- **2026-12-14**: **No API keys and no proxy backend.** Hypixel's API policy forbids asking players
+  for keys, shipping keys and proxying the API for third parties
+  ([research/hypixel-rules.md](research/hypixel-rules.md)). Keyless public endpoints only.
+- **2026-12-14**: **Default names** (Marc can change them until the first release): mod id
+  `skyblockultimate`, package `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo
+  `SkyblockUltimate-Data`.
+- **2026-12-14**: **Build**: Gradle 9 multi-project, Groovy build files, JUnit 5, warnings as
+  errors, language level from the `javaRelease` property (25). GitHub Actions builds every pull
+  request.
+- **2026-12-14**: Foundation architecture adopted as written in [architecture.md](architecture.md)
+  (proposed by review of the first design sketch; Marc to confirm the open questions in its §16).
+  The individual decisions:
+  - **Four layers, one-way dependencies**: `features` use only `api`; `core` (kernel), `domain`
+    (Skyblock state) and `platform` sit below. Enforced by separate Gradle projects. Why: boundaries
+    that are only conventions eroded in all three reference mods.
+  - **Only `platform` touches Minecraft, Fabric and mixins.** Features compile without Minecraft on
+    the classpath. Why: Hypixel SkyBlock is reported to accept only the two newest Minecraft
+    versions, so ports are routine; this confines each port to one project and lets features be
+    unit-tested without the game.
+  - **Feature lifecycle with owned resources** (`FeatureContext`): the framework registers and
+    releases everything a feature uses. Inactive features cost nothing. Why: none of the reference
+    mods can truly disable a feature.
+  - **Modules may depend on other modules' exported APIs** (declared, acyclic), never on internals.
+    Replaces "modules never talk to each other", which was unworkable.
+  - **API maturity levels**: all `@Experimental` until four probe features and three real feature
+    areas have used it; then `@Stable` with its own semantic version. Why: freezing an unproven
+    API is how foundations get reworked.
+  - **Add-on shaped now, public add-on jars later** (after `@Stable`). The mod never downloads or
+    executes code. Data-only **packs** are the first community extension.
+  - **Customization spine: Values, Triggers, Actions.** Custom HUD, rules, packs and any future
+    scripting are front-ends over these registries. A script engine is not built now.
+  - **Data tiers**: data and fixed-schema declarative content in a schema-versioned data repo;
+    logic stays in Java. Remote data may correct and disable, never enable, change user settings or
+    deliver code.
+  - **Threading**: all feature and domain code on the client thread; network thread only captures
+    immutable facts; background work through the feature context.
+  - **Hypixel rules in the design**: the API has no input, movement, packet or menu-interaction
+    capability; one rate-limited outbound gateway for single user-initiated commands; rules rating
+    per feature; remote kill switch.
+  - **Features describe what to draw; `platform` draws.** One HUD system and one editor.
+  - **Testing basis**: recorded game facts replayed without Minecraft; every pattern needs an
+    example; architecture tests in CI.
+  - **Settings GUI**: our own settings schema, rendered through a replaceable GUI layer. MoulConfig
+    is ruled out (needs the Kotlin runtime). Supersedes the "YACL or MoulConfig" note in
+    comparison.md §5.
 - **2026-12-13**: The mod is written in **Java** (Marc). Java matches Skyblocker, needs no Kotlin
   runtime, and annotation processing covers compile-time registration. Planned platform: Fabric,
   MC 26.3, Java 25.

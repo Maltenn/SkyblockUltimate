@@ -1,0 +1,37 @@
+package io.github.maltenn.skyblockultimate.api.skyblock;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * An item in a menu slot, as plain text.
+ *
+ * @param slot slot index within the menu, not counting the player's inventory
+ * @param itemId Minecraft item id, for example {@code minecraft:player_head}
+ * @param skyblockId SkyBlock item id, empty for menu buttons and panes
+ * @param name display name without colour codes
+ * @param lore lore lines without colour codes
+ */
+@Experimental
+public record MenuItem(int slot, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore) {
+    public MenuItem {
+        Objects.requireNonNull(itemId, "itemId");
+        Objects.requireNonNull(skyblockId, "skyblockId");
+        Objects.requireNonNull(name, "name");
+        lore = List.copyOf(lore);
+    }
+
+    /** The value of a {@code Key: value} lore line, for example {@code loreValue("Cost")}. */
+    public Optional<String> loreValue(String key) {
+        String prefix = key + ":";
+        for (String line : lore) {
+            String stripped = line.strip();
+            if (stripped.startsWith(prefix)) {
+                return Optional.of(stripped.substring(prefix.length()).strip());
+            }
+        }
+        return Optional.empty();
+    }
+}

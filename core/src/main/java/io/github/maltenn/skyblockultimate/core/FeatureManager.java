@@ -1,0 +1,235 @@
+package io.github.maltenn.skyblockultimate.core;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Event;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.feature.GameContext;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Consumer;
+
+/**
+ * Owns the lifecycle of every feature: decides which are active, creates and releases their
+ * resources, and switches off a feature that keeps failing.
+ */
+public final class FeatureManager implements ErrorSink {
+    /** Errors after which a feature is switched off for the session. */
+    public static final int MAX_ERRORS = 3;
+
+    private final ClientThread clientThread;
+    private final SimpleEventBus bus;
+    private final TickScheduler scheduler;
+    private final ServiceRegistry services;
+    private final FeatureToggles toggles;
+    private final ErrorSink errorLog;
+    private final Map<Id, Entry> entries = new LinkedHashMap<>();
+    private GameContext context = GameContext.NOWHERE;
+
+    public FeatureManager(
+            ClientThread clientThread, SimpleEventBus bus, TickScheduler scheduler, ServiceRegistry services,
+            FeatureToggles toggles, ErrorSink errorLog, List<FeatureDescriptor> features) {
+        this.clientThread = Objects.requireNonNull(clientThread);
+        this.bus = Objects.requireNonNull(bus);
+        this.scheduler = Objects.requireNonNull(scheduler);
+        this.services = Objects.requireNonNull(services);
+        this.toggles = Objects.requireNonNull(toggles);
+        this.errorLog = Objects.requireNonNull(errorLog);
+        for (FeatureDescriptor feature : features) {
+            if (entries.putIfAbsent(feature.id(), new Entry(feature)) != null) {
+                throw new IllegalArgumentException("duplicate feature id: " + feature.id());
+            }
+        }
+    }
+
+    /** Tells the manager where the player is now, then activates and deactivates to match. */
+    public void setContext(GameContext newContext) {
+        clientThread.check("FeatureManager.setContext");
+        context = Objects.requireNonNull(newContext);
+        refresh();
+    }
+
+    /** Re-evaluates every feature, for example after a setting or the kill switch changed. */
+    public void refresh() {
+        clientThread.check("FeatureManager.refresh");
+        for (Entry entry : entries.values()) {
+            if (entry.failed) {
+                continue;
+            }
+            boolean shouldRun = toggles.isEnabled(entry.descriptor) && scopeMatches(entry);
+            if (shouldRun && entry.active == null) {
+                activate(entry);
+            } else if (!shouldRun && entry.active != null) {
+                deactivate(entry);
+            }
+        }
+    }
+
+    public FeatureState state(Id featureId) {
+        Entry entry = entry(featureId);
+        if (entry.failed) {
+            return FeatureState.FAILED;
+        }
+        if (entry.active != null) {
+            return FeatureState.ACTIVE;
+        }
+        return toggles.isEnabled(entry.descriptor) ? FeatureState.ENABLED : FeatureState.DISABLED;
+    }
+
+    /** Gives a failed feature another chance, for example from a button in the settings screen. */
+    public void resetFailure(Id featureId) {
+        clientThread.check("FeatureManager.resetFailure");
+        Entry entry = entry(featureId);
+        entry.failed = false;
+        entry.errors = 0;
+        refresh();
+    }
+
+    /** Deactivates everything, for shutdown. */
+    public void shutdown() {
+        clientThread.check("FeatureManager.shutdown");
+        entries.values().stream().filter(e -> e.active != null).forEach(this::deactivate);
+    }
+
+    /** Counts an error against its feature and switches the feature off when it keeps failing. */
+    @Override
+    public void report(Id owner, String during, Throwable error) {
+        errorLog.report(owner, during, error);
+        Entry entry = entries.get(owner);
+        if (entry == null || entry.failed) {
+            return;
+        }
+        entry.errors++;
+        if (entry.errors >= MAX_ERRORS) {
+            entry.failed = true;
+            if (entry.active != null) {
+                deactivate(entry);
+            }
+        }
+    }
+
+    private boolean scopeMatches(Entry entry) {
+        try {
+            return entry.descriptor.scope().matches(context);
+        } catch (RuntimeException e) {
+            report(entry.descriptor.id(), "evaluating scope", e);
+            return false;
+        }
+    }
+
+    private void activate(Entry entry) {
+        ActiveContext active = new ActiveContext(entry.descriptor.id());
+        entry.active = active;
+        try {
+            Feature feature = Objects.requireNonNull(entry.descriptor.factory().get(), "factory returned null");
+            feature.activate(active);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            // A half-activated feature must not keep half of its listeners.
+            deactivate(entry);
+            entry.failed = true;
+            errorLog.report(entry.descriptor.id(), "activation", e);
+        }
+    }
+
+    private void deactivate(Entry entry) {
+        ActiveContext active = entry.active;
+        entry.active = null;
+        if (active != null) {
+            active.closeAll(errorLog);
+        }
+    }
+
+    private Entry entry(Id featureId) {
+        Entry entry = entries.get(featureId);
+        if (entry == null) {
+            throw new IllegalArgumentException("unknown feature: " + featureId);
+        }
+        return entry;
+    }
+
+    private static final class Entry {
+        final FeatureDescriptor descriptor;
+        ActiveContext active;
+        int errors;
+        boolean failed;
+
+        Entry(FeatureDescriptor descriptor) {
+            this.descriptor = descriptor;
+        }
+    }
+
+    /** The context of one activation. Everything it hands out is recorded and closed with it. */
+    private final class ActiveContext implements FeatureContext {
+        private final Id id;
+        private final Deque<AutoCloseable> owned = new ArrayDeque<>();
+        private final Scheduler scopedScheduler;
+        private boolean closed;
+
+        ActiveContext(Id id) {
+            this.id = id;
+            Scheduler raw = scheduler.scopedTo(id);
+            this.scopedScheduler = new Scheduler() {
+                @Override
+                public Subscription after(int delayTicks, Runnable task) {
+                    return own(raw.after(delayTicks, task));
+                }
+
+                @Override
+                public Subscription every(int periodTicks, Runnable task) {
+                    return own(raw.every(periodTicks, task));
+                }
+            };
+        }
+
+        @Override
+        public Id featureId() {
+            return id;
+        }
+
+        @Override
+        public <E extends Event> Subscription on(Class<E> type, EventPriority priority, Consumer<? super E> handler) {
+            return own(bus.subscribe(id, type, priority, handler));
+        }
+
+        @Override
+        public Scheduler scheduler() {
+            return scopedScheduler;
+        }
+
+        @Override
+        public <S> S service(Class<S> type) {
+            return services.get(type);
+        }
+
+        @Override
+        public <R extends AutoCloseable> R own(R resource) {
+            clientThread.check("FeatureContext");
+            Objects.requireNonNull(resource);
+            if (closed) {
+                throw new IllegalStateException("feature " + id + " is no longer active");
+            }
+            owned.push(resource);
+            return resource;
+        }
+
+        /** Releases in reverse order of acquisition. One failing close does not stop the rest. */
+        void closeAll(ErrorSink log) {
+            closed = true;
+            while (!owned.isEmpty()) {
+                try {
+                    owned.pop().close();
+                } catch (Exception e) {
+                    log.report(id, "releasing a resource", e);
+                }
+            }
+        }
+    }
+}

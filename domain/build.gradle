@@ -1,0 +1,8 @@
+// SkyBlock state built from captured game facts. Pure Java: no Minecraft, no Fabric.
+dependencies {
+    api project(':api')
+    api project(':core')
+    // The one JSON library (docs/decisions.md). Minecraft ships Gson, so the mod jar does not
+    // bundle it; this is for compiling and for tests.
+    implementation "com.google.code.gson:gson:${gson_version}"
+}

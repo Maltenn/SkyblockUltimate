@@ -1,0 +1,27 @@
+// Kernel implementation. Pure Java: no Minecraft, no Fabric.
+dependencies {
+    api project(':api')
+    implementation "com.google.code.gson:gson:${gson_version}"
+}
+
+// The data repository's latest release, built into the jar as the offline fallback
+// (docs/data-repo.md). data/ is refreshed with `node tools/sync-data.mjs`.
+def bundledData = layout.buildDirectory.dir('generated/bundled-data')
+def generateBundledData = tasks.register('generateBundledData') {
+    def source = rootProject.layout.projectDirectory.dir('data')
+    inputs.dir(source.dir('datasets'))
+    inputs.file(source.file('sequence.txt'))
+    outputs.dir(bundledData)
+    doLast {
+        def out = bundledData.get().dir('skyblockultimate/data').asFile
+        project.delete(out)
+        def paths = []
+        project.copy {
+            from(source) { include 'datasets/**/*.json', 'sequence.txt' }
+            into out
+            eachFile { if (it.name != 'sequence.txt') paths << it.relativePath.pathString }
+        }
+        new File(out, 'files.txt').text = paths.sort().join('\n') + '\n'
+    }
+}
+sourceSets.main.resources.srcDir(files(bundledData).builtBy(generateBundledData))

@@ -1,0 +1,23 @@
+package io.github.maltenn.skyblockultimate.domain.fact;
+
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * One item in a menu slot, reduced to what SkyBlock parsers need.
+ *
+ * @param slot slot index within the container part of the menu
+ * @param itemId Minecraft item id, for example {@code minecraft:player_head}
+ * @param skyblockId the SkyBlock item id from the item's custom data, or null for items without one
+ *     (menu buttons, glass panes)
+ * @param count stack size
+ * @param name display name
+ * @param lore lore lines, top to bottom
+ */
+public record SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore) {
+    public SlotItem {
+        Objects.requireNonNull(itemId, "itemId");
+        Objects.requireNonNull(name, "name");
+        lore = List.copyOf(lore);
+    }
+}

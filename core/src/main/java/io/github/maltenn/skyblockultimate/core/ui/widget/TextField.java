@@ -1,0 +1,161 @@
+package io.github.maltenn.skyblockultimate.core.ui.widget;
+
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Constraints;
+import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import java.util.function.Consumer;
+
+/**
+ * A one-line text input. Editing logic lives in {@link TextEditState}; this class draws it, keeps
+ * the caret in view by scrolling the text, and places the caret on click.
+ */
+public final class TextField extends Component {
+    static final float PAD = 4;
+
+    private final String placeholder;
+    private final TextEditState state;
+    private final Consumer<String> onChange;
+    private UiContext lastContext;
+    private float scroll;
+
+    public TextField(String placeholder, TextEditState state, Consumer<String> onChange) {
+        this.placeholder = placeholder;
+        this.state = state;
+        this.onChange = onChange;
+    }
+
+    public TextEditState state() {
+        return state;
+    }
+
+    @Override
+    public Role role() {
+        return Role.TEXT_FIELD;
+    }
+
+    @Override
+    public String label() {
+        return placeholder;
+    }
+
+    @Override
+    public String valueText() {
+        return state.text();
+    }
+
+    @Override
+    public boolean focusable() {
+        return enabled();
+    }
+
+    @Override
+    public Size measure(UiContext ctx, Constraints c) {
+        return new Size(c.clampWidth(120), c.clampHeight(ctx.measurer().lineHeight() + 2 * PAD));
+    }
+
+    @Override
+    public boolean onPointerDown(PointerEvent event) {
+        if (!enabled() || lastContext == null) {
+            return enabled();
+        }
+        state.moveTo(indexAt(event.x()), event.shift());
+        repaint();
+        return true;
+    }
+
+    @Override
+    public void onPointerDrag(PointerEvent event) {
+        if (lastContext != null) {
+            state.moveTo(indexAt(event.x()), true);
+            repaint();
+        }
+    }
+
+    private int indexAt(float x) {
+        String text = state.text();
+        float local = x - bounds().x() - PAD + scroll;
+        int best = 0;
+        float bestDistance = Float.MAX_VALUE;
+        for (int i = 0; i <= text.length(); i = i < text.length() ? text.offsetByCodePoints(i, 1) : i + 1) {
+            float d = Math.abs(lastContext.measurer().width(text.substring(0, i), false) - local);
+            if (d < bestDistance) {
+                bestDistance = d;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    @Override
+    public boolean onKey(KeyEvent event) {
+        if (!enabled() || lastContext == null) {
+            return false;
+        }
+        if (event.key() == Key.TAB || event.key() == Key.ESCAPE || event.key() == Key.ENTER) {
+            return false;
+        }
+        String before = state.text();
+        boolean used = state.key(event, lastContext.clipboard());
+        changed(before);
+        return used;
+    }
+
+    @Override
+    public boolean onChar(int codePoint) {
+        if (!enabled()) {
+            return false;
+        }
+        String before = state.text();
+        state.typed(codePoint);
+        changed(before);
+        return true;
+    }
+
+    private void changed(String before) {
+        if (!before.equals(state.text())) {
+            onChange.accept(state.text());
+        }
+        repaint();
+    }
+
+    @Override
+    public void paint(DrawList out, UiContext ctx) {
+        lastContext = ctx;
+        Rect b = bounds();
+        var theme = ctx.theme();
+        var m = ctx.measurer();
+        out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), theme.color(ThemeTokens.SURFACE));
+        out.strokeRect(b.x(), b.y(), b.width(), b.height(), 1, ctx.radius(),
+                theme.color(isFocused() ? ThemeTokens.FOCUS_RING : ThemeTokens.BORDER));
+        String text = state.text();
+        float inner = Math.max(0, b.width() - 2 * PAD);
+        float caretX = m.width(text.substring(0, state.caret()), false);
+        if (caretX - scroll > inner) {
+            scroll = caretX - inner;
+        } else if (caretX < scroll) {
+            scroll = caretX;
+        }
+        float tx = b.x() + PAD - scroll;
+        float ty = b.y() + PAD;
+        out.pushClip(b.x() + PAD, b.y(), inner, b.height());
+        if (text.isEmpty() && !isFocused()) {
+            out.text(placeholder, b.x() + PAD, ty, 1, theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
+        }
+        if (state.hasSelection()) {
+            float s0 = m.width(text.substring(0, state.selectionStart()), false);
+            float s1 = m.width(text.substring(0, state.selectionEnd()), false);
+            out.fillRect(tx + s0, ty, s1 - s0, m.lineHeight(), 0, (theme.color(ThemeTokens.ACCENT) & 0x00FFFFFF) | 0x80000000);
+        }
+        out.text(text, tx, ty, 1, theme.color(ThemeTokens.TEXT), false, TextShadow.NONE);
+        if (isFocused()) {
+            out.fillRect(tx + caretX, ty - 1, 1, m.lineHeight() + 1, 0, theme.color(ThemeTokens.TEXT));
+        }
+        out.popClip();
+    }
+}
