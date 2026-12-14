@@ -572,7 +572,8 @@ with mock values for the editor. The editor has undo, multi-select and a resolut
 with Catharsis, the existing SkyBlock texture standard, instead of inventing a pack format.
 
 **Process.**
-- Never open Essential's source code: its licence forbids use as a reference.
+- Never open the Essential mod's own source code: its licence forbids use as a reference. Essential's
+  open-source libraries (Elementa, Vigilance, UniversalCraft, LGPL-3.0) are fine to read and use.
 - Lunar Client's official SkyBlock Fabric pack is a real distribution path, so releases are also
   tested inside Lunar's Fabric mode.
 

@@ -53,7 +53,8 @@ source are marked in each report.
   Reborn and Hypixel Plus require it; Skyblocker already integrates with it.
 - **owo-lib stops at 26.2**; MoulConfig and Elementa need Kotlin; Fzzy Config's licence forbids
   bundling; SBO's WeaveUI is "all rights reserved".
-- **Essential's source licence forbids using it even as a reference.** See the team rule in §5.
+- **Essential's mod source licence forbids using it even as a reference.** Its open-source libraries
+  (Elementa, Vigilance, UniversalCraft, LGPL-3.0) are fine. See the team rule in §5.
 
 ## 3. Recommendations for the foundation
 
@@ -218,8 +219,12 @@ Grouped by architecture section. Each points to the report with the details and 
 
 ## 5. Proposed team rule (needs Marc's OK)
 
-**Never open the Essential source repository.** Its licence forbids using it even as a reference for
-other projects. Treat the Lunar, Feather/Dawn and Badlion jars the same way: study only their public
+**Never open the Essential mod's own source repository.** It is published under the "Essential Mod
+Source Available License", which forbids using it even as a reference for other projects. This does
+**not** cover Essential's separate open-source libraries listed at
+<https://essential.gg/wiki/open-source-libraries>: Elementa, Vigilance and UniversalCraft are LGPL-3.0
+(checked 2026-12-14 in each repository's LICENSE) and are fine to read and use under that licence.
+Other projects on that page keep their own licences; check each one before use. Treat the Lunar, Feather/Dawn and Badlion jars the same way: study only their public
 pages. (Before this was known, one research pass skimmed the Essential repository. The cosmetics report
 only states public facts about Essential, but whoever acts on it should not rely on Essential's code.)
 
