@@ -225,22 +225,23 @@ are checked in the game by the client game test.
   26.4 `Gui` no longer exposes it, and `BossHealthOverlayAccessor` reads its bars; without them,
   room for one bar), sidebar
   line count and width (game font), chat width, height and scale settings, good and bad effect
-  icons, heart rows and armour, and the action bar text width (from the overlay-message event).
+  icons, heart rows and armour, the action bar text width (Hypixel's comes as an overlay
+  system-chat message, from Fabric's message event; the `/title actionbar` packet through an
+  optional `ClientPacketListenerMixin` hook) and the title and subtitle widths (same mixin; shown
+  for vanilla's default 100 ticks).
   An element that is not showing gets the box it would have with one typical entry, so a widget
-  attached to it does not jump. Title is a typical box (its live text is not read yet); sound
-  subtitles always use a typical box.
+  attached to it does not jump. Sound subtitles always use a typical box.
 - **World-based client game test.** `platform/src/gametest` (Fabric's client game test API,
   enabled in `platform/build.gradle`): `gradlew :platform:runClientGameTest` creates a
   singleplayer world, adds a boss bar, a three-line sidebar, a good and a bad effect and an action
-  bar with commands, checks that `VanillaHudRects` measured each one, draws a widget with rounded
+  bar, a title and a subtitle with commands, checks that `VanillaHudRects` measured each one, draws a widget with rounded
   corners and two item icons attached to the sidebar, opens the HUD editor in the world, and takes
   the screenshots `sbu-gametest-hud` and `sbu-gametest-editor`. The result is written to
   `sbu-gametest.txt` in the test's run folder; a failed check fails the run. Needs a display, so it
   runs on a developer PC, not in CI (CI compiles it). The self-test's sample widget is now rounded
   and outlined too.
 
-Still to do on the platform side: an SDF pipeline for exact corners, the title's live size, and
-the settings screen that right-click should open.
+Still to do on the platform side: an SDF pipeline for exact corners and the settings screen that right-click should open.
 
 ## Open points
 

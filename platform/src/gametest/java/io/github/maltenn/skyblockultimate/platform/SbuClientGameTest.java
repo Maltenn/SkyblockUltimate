@@ -58,6 +58,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
             context.waitTicks(10);
             world.getServer().runCommand("title @a actionbar \"Skyblock Ultimate game test\"");
+            world.getServer().runCommand("title @a subtitle \"rounded corners\"");
+            world.getServer().runCommand("title @a title \"SBU\"");
             context.waitTicks(10);
 
             VanillaLayout.State state = context.computeOnClient(client -> mod.hud().vanilla().state());
@@ -67,6 +69,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("sidebar width measured", state.sidebarWidth() > 0);
             check("good and bad effects counted", state.beneficialEffects() == 1 && state.harmfulEffects() == 1);
             check("action bar measured", state.actionBarWidth() > 0);
+            check("title and subtitle measured", state.titleWidth() > 0 && state.subtitleWidth() > 0);
             check("vanilla measurement never failed", mod.hud().vanilla().failures() == 0);
             Map<VanillaElement, Rect> rects = context.computeOnClient(client ->
                     mod.hud().vanilla().at(client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight()));
