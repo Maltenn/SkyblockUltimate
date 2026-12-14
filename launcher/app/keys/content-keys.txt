@@ -1,0 +1,6 @@
+# Public Ed25519 keys (base64 of the raw 32 bytes) that sign the launcher's content manifests.
+# One per line; several may be listed so a key can be rotated. Generate with
+#   cargo run -p sbu-launcher-core --example manifest_tool -- keygen <private-key-out>
+# and keep the private half out of every repository (docs/launcher.md §5).
+# Empty until the first content release: the launcher then only installs from a local
+# development manifest (SBU_DEV_MANIFEST, debug builds).
