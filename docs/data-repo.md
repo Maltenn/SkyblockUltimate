@@ -9,10 +9,14 @@ player's settings, add a network host or make the client do anything toward the 
 
 ## Where it lives
 
-GitHub repository `Maltenn/SkyblockUltimate-Data`. Until Marc creates it, it is scaffolded in
-[`data-repo/`](../data-repo/) of this repository, laid out exactly as the separate repository
-will be, and the mod bundles that folder. Moving it out is one command (see "Splitting it out").
-It must be public by the first release, because players fetch it without credentials.
+GitHub repository `Maltenn/SkyblockUltimate-Data` (private; created 2026-12-14, `v1dd7` invited).
+Its `main` was split from `data-repo/` of this repository, and the first signed release
+`data-1` is published (signature checked against the key in `data-keys.txt`). The signing key's
+private half exists only in that repository's `SBU_DATA_SIGNING_KEY` secret; the local file was
+deleted after use, so rotating means a new key pair (several keys may be listed). From now on
+edit data there; `data-repo/` here is still the bundled snapshot until a sync script replaces it.
+Still to do: branch protection on `main` (needs the repository to be public, or a paid plan,
+while it is private) and making it public before the first release.
 
 ## Layout
 
