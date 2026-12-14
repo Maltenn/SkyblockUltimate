@@ -223,8 +223,12 @@ other projects. Treat the Lunar, Feather/Dawn and Badlion jars the same way: stu
 pages. (Before this was known, one research pass skimmed the Essential repository. The cosmetics report
 only states public facts about Essential, but whoever acts on it should not rely on Essential's code.)
 
-## 6. Open questions for Marc
+## 6. Questions raised here, now decided
 
-1. Pick the project licence soon. It decides how we may bundle LGPL libraries such as YACL.
-2. Target 26.3 only, or move straight to 26.4 now that it is out?
-3. Should cosmetics or badges ever be in scope? The reports recommend "not in the foundation".
+All three are settled in [../decisions.md](../decisions.md) (2026-12-14):
+
+1. **Licence**: LGPL-3.0-or-later, with a written permission that add-ons and packs may use any
+   licence. Bundling LGPL libraries such as YACL is therefore fine.
+2. **Minecraft version**: target 26.4 (the port is done).
+3. **Cosmetics**: in scope (Marc), local cosmetics first; shared cosmetics need an optional service
+   and are a later decision. This overrides recommendation 43's "not in the foundation".
