@@ -47,6 +47,27 @@ public interface Prices {
      */
     OptionalDouble value(SkyblockItem item);
 
+    /**
+     * The value of one item by price key, the same order as {@link #value}: Bazaar instant sell,
+     * else lowest BIN, else NPC. For drops known only by name, see {@link #idForName}.
+     */
+    default OptionalDouble valueOf(String priceKey) {
+        OptionalDouble price = bazaarSell(priceKey);
+        if (price.isEmpty()) {
+            price = lowestBin(priceKey);
+        }
+        return price.isPresent() ? price : npcSell(priceKey);
+    }
+
+    /**
+     * The SkyBlock id of an item by its display name, without colour codes and in any letter case
+     * ({@code Scythe Blade} to {@code SCYTHE_BLADE}), from Hypixel's item list. Empty when unknown or
+     * before the list has loaded.
+     */
+    default Optional<String> idForName(String displayName) {
+        return Optional.empty();
+    }
+
     /** When Bazaar prices were last refreshed. */
     Optional<Instant> bazaarUpdated();
 

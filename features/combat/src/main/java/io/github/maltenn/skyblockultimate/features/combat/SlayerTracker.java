@@ -158,6 +158,10 @@ public final class SlayerTracker implements Feature {
                 .preview(AVERAGE, 145L)
                 .preview(BossHighlight.HEALTH, 2_400_000L)
                 .preview(BossHighlight.TIMER, "02:41")
+                .preview(BossHighlight.PHASE, "12 hits")
+                .preview(SlayerProfit.PROFIT_SESSION, 41_200_000L)
+                .preview(SlayerProfit.PROFIT_PER_HOUR, 18_600_000L)
+                .preview(SlayerProfit.LAST_DROP, "Scythe Blade 18.2M")
                 .build()));
     }
 
@@ -195,12 +199,22 @@ public final class SlayerTracker implements Feature {
             head = Element.text(Span.of("Slayer ", ThemeTokens.TEXT_MUTED),
                     Span.of(boss.orElse("Boss"), ThemeTokens.TEXT),
                     Span.of("  " + shortNumber(health.get()) + "❤", ThemeTokens.ACCENT),
+                    Span.of(values.get(BossHighlight.PHASE).map(p -> "  " + p).orElse(""), ThemeTokens.TEXT),
                     Span.of(values.get(BossHighlight.TIMER).map(t -> "  " + t).orElse(""), ThemeTokens.TEXT_MUTED));
         }
         Element stats = Element.text(Span.of(session + " slain, " + rate + "/h", ThemeTokens.TEXT),
                 Span.of(average.map(a -> "  avg " + a / 60 + "m " + String.format("%02d", a % 60) + "s").orElse(""),
                         ThemeTokens.TEXT_MUTED));
-        return Element.column(1, head, stats);
+        Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION);
+        if (profit.isEmpty() || profit.get() == 0) {
+            return Element.column(1, head, stats);
+        }
+        Element money = Element.text(
+                Span.of((profit.get() >= 0 ? "+" : "-") + shortNumber(Math.abs(profit.get())), ThemeTokens.ACCENT),
+                Span.of(values.get(SlayerProfit.PROFIT_PER_HOUR).map(h -> "  " + shortNumber(Math.abs(h))
+                        + (h < 0 ? " lost" : "") + "/h").orElse(""), ThemeTokens.TEXT),
+                Span.of(values.get(SlayerProfit.LAST_DROP).map(d -> "  " + d).orElse(""), ThemeTokens.TEXT_MUTED));
+        return Element.column(1, head, stats, money);
     }
 
     /** 2,400,000 as 2.4M, as Hypixel shows boss health. */
