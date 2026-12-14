@@ -195,6 +195,17 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.defense` | verified | `924\ue008` |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.skill_xp` | unverified | `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
+| `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
+| `mob.spawned_by` | unverified | `Spawned by: Player` |
+
+## Mobs (name tags)
+
+While a feature needs them (`Mobs.need()`), `platform` reads the entities near the player every 4
+ticks (within 48 blocks) into an `entities` fact, and `domain/world/MobReader` groups them: each
+name-tag armor stand belongs to the visible body right under it; a stack of tags with a name but no
+visible body still makes a mob, without a box. Invisible bodies are never read (Hypixel rules).
+Features get `Mob` records (name, level, health, boss, "Spawned by", your own boss) and the
+`MobsUpdated` event. Details: [combat-fishing.md](combat-fishing.md).
 
 ## Not done yet
 

@@ -1,0 +1,102 @@
+package io.github.maltenn.skyblockultimate.domain.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
+import org.junit.jupiter.api.Test;
+
+class MobReaderTest {
+    private final MobReader reader;
+
+    MobReaderTest() {
+        PatternCatalog catalog = new PatternCatalog();
+        MobReader.register(catalog);
+        reader = new MobReader(catalog);
+    }
+
+    private static SeenEntity tag(int id, String name, double x, double y, double z) {
+        return new SeenEntity(id, SeenEntity.NAME_TAG, name, x, y, z, 0.5, 1.975);
+    }
+
+    private static SeenEntity body(int id, double x, double y, double z, double width, double height) {
+        return new SeenEntity(id, SeenEntity.MOB, null, x, y, z, width, height);
+    }
+
+    private List<Mob> read(SeenEntity... entities) {
+        return reader.read(new Facts.Entities("Me", 0, 64, 0, List.of(entities)));
+    }
+
+    @Test
+    void groupsANameTagWithTheBodyUnderIt() {
+        List<Mob> mobs = read(
+                body(10, 5, 64, 5, 0.6, 1.95),
+                tag(11, "[Lv90] Zombie 1,500/2,000❤", 5, 64 + 1.95 + 0.3, 5));
+        assertEquals(1, mobs.size());
+        Mob zombie = mobs.get(0);
+        assertEquals(10, zombie.id());
+        assertEquals("Zombie", zombie.name());
+        assertEquals(OptionalInt.of(90), zombie.level());
+        assertEquals(OptionalLong.of(1500), zombie.health());
+        assertEquals(OptionalLong.of(2000), zombie.maxHealth());
+        assertFalse(zombie.boss());
+        assertTrue(zombie.box().isPresent());
+    }
+
+    @Test
+    void findsYourOwnSlayerBoss() {
+        List<Mob> mobs = read(
+                body(20, 10, 64, 10, 0.6, 2.9),
+                tag(21, "☠ Voidgloom Seraph 15M❤", 10, 67.4, 10),
+                tag(22, "03:59", 10, 67.1, 10),
+                tag(23, "Spawned by: Me", 10, 66.8, 10),
+                body(30, 20, 64, 20, 0.6, 2.9),
+                tag(31, "☠ Voidgloom Seraph 2.5M❤", 20, 67.4, 20),
+                tag(32, "Spawned by: Someone", 20, 66.8, 20));
+        assertEquals(2, mobs.size());
+        Mob mine = mobs.get(0);
+        assertTrue(mine.boss());
+        assertTrue(mine.ownedByPlayer());
+        assertEquals("Voidgloom Seraph", mine.name());
+        assertEquals(OptionalLong.of(15_000_000), mine.health());
+        assertEquals(List.of("☠ Voidgloom Seraph 15M❤", "03:59", "Spawned by: Me"), mine.lines());
+        assertFalse(mobs.get(1).ownedByPlayer());
+    }
+
+    @Test
+    void aNamedTagWithNoBodyStillCountsWithoutABox() {
+        List<Mob> mobs = read(tag(40, "[Lv5] Yeti 1.5M/2M❤", 3, 70, 3), tag(41, "Some hologram", 30, 70, 30));
+        assertEquals(1, mobs.size());
+        assertEquals("Yeti", mobs.get(0).name());
+        assertTrue(mobs.get(0).box().isEmpty());
+        assertEquals(OptionalLong.of(1_500_000), mobs.get(0).health());
+    }
+
+    @Test
+    void bodiesWithoutATagAreNotMobs() {
+        assertEquals(List.of(), read(body(50, 1, 64, 1, 0.6, 1.8)));
+    }
+
+    @Test
+    void nearestFirst() {
+        List<Mob> mobs = read(
+                body(1, 30, 64, 0, 0.6, 1.95), tag(2, "[Lv1] Far 10❤", 30, 66.2, 0),
+                body(3, 3, 64, 0, 0.6, 1.95), tag(4, "[Lv1] Near 10❤", 3, 66.2, 0));
+        assertEquals(List.of("Near", "Far"), mobs.stream().map(Mob::name).toList());
+    }
+
+    @Test
+    void readsShortNumbers() {
+        assertEquals(OptionalLong.of(2_000), MobReader.number("2,000"));
+        assertEquals(OptionalLong.of(1_500), MobReader.number("1.5k"));
+        assertEquals(OptionalLong.of(2_000_000_000), MobReader.number("2B"));
+        assertEquals(OptionalLong.empty(), MobReader.number(null));
+    }
+}

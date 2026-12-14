@@ -158,8 +158,12 @@ final class SelfTest {
                 .anyMatch(m -> m.id().value().equals("everyday")));
         check("items features loaded", mod.kernel().modules().stream()
                 .anyMatch(m -> m.id().value().equals("items")));
-        check("combat and fishing features loaded", mod.kernel().modules().stream()
-                .filter(m -> m.id().value().equals("combat") || m.id().value().equals("fishing")).count() == 2);
+        check("combat, fishing and world features loaded", mod.kernel().modules().stream()
+                .filter(m -> List.of("combat", "fishing", "world").contains(m.id().value())).count() == 3);
+        check("mobs, world shapes and waypoints registered",
+                mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.Mobs.class) != null
+                        && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.WorldShapes.class) != null
+                        && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.Waypoints.class) != null);
         check("command keys registered", mod.commandKeys() != null
                 && CommandKeys.normalize(" /warp garden ").equals("warp garden"));
         check("prices, tooltips and slot overlays registered",

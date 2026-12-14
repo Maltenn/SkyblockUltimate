@@ -7,9 +7,11 @@ import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
@@ -29,6 +31,8 @@ import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
 import io.github.maltenn.skyblockultimate.domain.tab.TabState;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
+import io.github.maltenn.skyblockultimate.domain.world.MobReader;
+import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +57,7 @@ public final class GameSession {
     private static final Id TAB = Id.of("domain.tab");
     private static final Id MENU = Id.of("domain.menu");
     private static final Id ACTION_BAR = Id.of("domain.actionbar");
+    private static final Id MOBS = Id.of("domain.mobs");
 
     private final Kernel kernel;
     private final ChatDispatcher chat;
@@ -64,6 +69,8 @@ public final class GameSession {
     private final MenuState menus;
     private final ProfileState profile;
     private final ActionBarState actionBarState;
+    private final MobState mobs;
+    private final PublishedValues contextValues;
 
     private boolean onHypixel;
     private Facts.Location location;
@@ -87,6 +94,7 @@ public final class GameSession {
         MenuTypes.register(patterns);
         ProfileState.register(patterns);
         ActionBarState.register(patterns);
+        MobReader.register(patterns);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);
@@ -94,6 +102,9 @@ public final class GameSession {
                 new TabListParser(patterns), new PublishedValues(values), kernel.events(), profile, unparsed);
         this.menus = new MenuState(patterns, new PublishedValues(values), kernel.events(), unparsed);
         this.actionBarState = new ActionBarState(patterns, new PublishedValues(values), kernel.events());
+        this.contextValues = new PublishedValues(values);
+        this.mobs = new MobState(new MobReader(patterns), kernel.events());
+        kernel.services().register(Mobs.class, mobs);
         profile.listen(chat);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
             @Override
@@ -181,6 +192,11 @@ public final class GameSession {
                 }
                 guard(MENU, "menu", () -> menus.closed(closed));
             }
+            case Facts.Entities seen -> {
+                if (context.onSkyblock()) {
+                    guard(MOBS, "mobs", () -> mobs.accept(seen));
+                }
+            }
             default -> {
                 // A fact type this version does not use yet (for example from a newer recording).
             }
@@ -201,13 +217,20 @@ public final class GameSession {
         }
         GameContext previous = context;
         context = next;
+        if (next.island().isPresent()) {
+            contextValues.set(SkyblockValues.ISLAND, next.island().get());
+        } else {
+            contextValues.withdrawAll();
+        }
         if (!next.onSkyblock()) {
             guard(SIDEBAR, "sidebar", sidebar::leaveSkyblock);
             guard(TAB, "tab list", tab::leaveSkyblock);
             guard(MENU, "menu", menus::leaveSkyblock);
             guard(ACTION_BAR, "action bar", actionBarState::leaveSkyblock);
+            guard(MOBS, "mobs", mobs::clear);
             profile.leaveSkyblock();
         } else if (previous.onSkyblock()) {
+            guard(MOBS, "mobs", mobs::clear);
             guard(SIDEBAR, "sidebar", sidebar::changeIsland);
             guard(TAB, "tab list", tab::changeIsland);
         } else {
@@ -258,6 +281,11 @@ public final class GameSession {
     /** Text the readers did not recognise, for the debug report. */
     public UnparsedReport unparsed() {
         return unparsed;
+    }
+
+    /** The mob reader: {@code platform} asks it whether entities need reading. */
+    public MobState mobs() {
+        return mobs;
     }
 
     /** Every published piece of game state (docs/architecture.md section 8.1). */

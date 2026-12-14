@@ -76,4 +76,31 @@ public final class Facts {
     /** The open menu closed. */
     public record MenuClosed(int containerId) implements Fact {
     }
+
+    /**
+     * The entities near the player that the vanilla client draws, read every few ticks while a
+     * feature needs mobs. {@code self} is the player's own name (for "Spawned by" tags) and
+     * {@code x, y, z} where the player stands.
+     */
+    public record Entities(String self, double x, double y, double z, List<SeenEntity> entities) implements Fact {
+        public Entities {
+            Objects.requireNonNull(self, "self");
+            entities = List.copyOf(entities);
+        }
+    }
+
+    /**
+     * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
+     * a name), {@code player} or {@code mob}; {@code name} is the shown name in plain text, or null.
+     */
+    public record SeenEntity(int id, String kind, String name, double x, double y, double z, double width,
+            double height) {
+        public static final String NAME_TAG = "name_tag";
+        public static final String PLAYER = "player";
+        public static final String MOB = "mob";
+
+        public SeenEntity {
+            Objects.requireNonNull(kind, "kind");
+        }
+    }
 }

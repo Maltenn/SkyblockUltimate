@@ -12,6 +12,9 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
  */
 @Experimental
 public final class SkyblockValues {
+    /** The island id from the Hypixel Mod API, such as {@code hub} or {@code garden}. */
+    public static final ValueKey<String> ISLAND = ValueKey.of("skyblock.island", String.class);
+
     // From the sidebar.
 
     /** Coins in the purse, whole coins. */
