@@ -66,6 +66,27 @@ final class SbuCommands {
                                     say(ctx, off ? "Mob highlight off" : "Highlighting " + names + " where you can see them");
                                     return 1;
                                 })))
+                .then(ClientCommands.literal("perf")
+                        .executes(ctx -> {
+                            say(ctx, "Performance preset: " + mod.kernel().settings().get(PERF_PRESET)
+                                    + ". /sbu perf off|light|strong|custom");
+                            return 1;
+                        })
+                        .then(ClientCommands.argument("preset", StringArgumentType.word())
+                                .suggests((c, b) -> {
+                                    PERF_PRESETS.forEach(b::suggest);
+                                    return b.buildFuture();
+                                })
+                                .executes(ctx -> {
+                                    String preset = StringArgumentType.getString(ctx, "preset").toLowerCase(java.util.Locale.ROOT);
+                                    if (!PERF_PRESETS.contains(preset)) {
+                                        say(ctx, "Presets: " + String.join(", ", PERF_PRESETS));
+                                        return 0;
+                                    }
+                                    mod.kernel().settings().set(PERF_PRESET, preset);
+                                    say(ctx, "Performance preset: " + preset);
+                                    return 1;
+                                })))
                 .then(ruleCommands(mod))
                 .then(ClientCommands.literal("values").executes(ctx -> listValues(ctx, mod, ""))
                         .then(ClientCommands.argument("filter", StringArgumentType.word())
@@ -171,9 +192,13 @@ final class SbuCommands {
         return 1;
     }
 
-    private static final int WAYPOINT_COLOR = 0xFF55FFFF;
+    private static final int WAYPOINT_COLOR = 0xFF7AA2F7;
     /** The setting of the combat.mob_highlight feature (same id, so the same value). */
     private static final Setting<String> HIGHLIGHT_NAMES = Setting.text("combat.mob_highlight.names", "");
+    /** The performance.limits feature's preset (same id and choices, so the same value). */
+    private static final List<String> PERF_PRESETS = List.of("off", "light", "strong", "custom");
+    private static final Setting<String> PERF_PRESET = Setting.choice("performance.preset", "off", "off", "light",
+            "strong", "custom");
 
     private static int listWaypoints(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
         Optional<String> island = mod.session().context().island();
@@ -355,6 +380,11 @@ final class SbuCommands {
         mod.prices().status().forEach(line -> say(ctx, "Prices: " + line));
         say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()
                 ? "applied" : "missing, protection is off"));
+        say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
+                .entityHookApplied() ? "applied" : "missing") + ", particle hook "
+                + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied() ? "applied" : "missing")
+                + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.hiddenCount() + " entities hidden"
+                + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.failed() ? ", FAILED (off)" : ""));
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()
                 + (mod.hud().vanilla().failures() > 0 ? ", " + mod.hud().vanilla().failures() + " failed measurement(s)" : ""));
         say(ctx, "Custom: " + mod.services().custom().widgets().size() + " widget(s), "

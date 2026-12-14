@@ -1,8 +1,10 @@
 package io.github.maltenn.skyblockultimate.core;
 
 import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
+import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
@@ -47,6 +49,7 @@ public final class StandardServices {
     private final SlotOverlayRegistry slotOverlays;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
+    private final RenderLimitRegistry renderLimits;
     private final WaypointStore waypoints;
 
     /**
@@ -80,6 +83,8 @@ public final class StandardServices {
         services.register(ItemGuard.class, itemGuard);
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
         services.register(WorldShapes.class, worldShapes);
+        renderLimits = new RenderLimitRegistry(kernel.clientThread());
+        services.register(RenderLimits.class, renderLimits);
         waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
         waypoints.load();
         services.register(Waypoints.class, waypoints);
@@ -131,6 +136,10 @@ public final class StandardServices {
 
     public ItemGuardRegistry itemGuard() {
         return itemGuard;
+    }
+
+    public RenderLimitRegistry renderLimits() {
+        return renderLimits;
     }
 
     public WorldShapeRegistry worldShapes() {

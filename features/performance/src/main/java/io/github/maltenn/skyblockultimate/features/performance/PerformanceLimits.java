@@ -1,0 +1,92 @@
+package io.github.maltenn.skyblockultimate.features.performance;
+
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * The performance pack (roadmap area 14, architecture §18.2): limits on what the game draws,
+ * chosen by a preset or one by one. Rendering only; nothing leaves the world or reaches the server.
+ *
+ * <p>Presets ({@code performance.preset}): {@code off} (default until measured), {@code light}
+ * (hide decorative armor stands, cap damage numbers and ground items), {@code strong} (also limit
+ * name tags, hide other players on busy islands, thin particles), {@code custom} (the settings
+ * below). Busy islands: hub, Dungeon Hub, Crimson Isle, Dwarven Mines. Re-applied whenever a
+ * setting or the island changes.
+ */
+@RegisterFeature(id = "performance.limits")
+public final class PerformanceLimits implements Feature {
+    public static final Setting<String> PRESET = Setting.choice("performance.preset", "off", "off", "light", "strong",
+            "custom");
+    public static final Setting<Boolean> DECORATIVE = Setting.toggle("performance.decorative_stands", true);
+    public static final Setting<Long> NAME_TAG_DISTANCE = Setting.wholeNumber("performance.name_tag_distance", 0, 0, 256);
+    public static final Setting<Long> MAX_NAME_TAGS = Setting.wholeNumber("performance.max_name_tags", 0, 0, 1000);
+    public static final Setting<String> KEEP_NAMES = Setting.text("performance.keep_names", "");
+    public static final Setting<Long> MAX_DAMAGE = Setting.wholeNumber("performance.max_damage_numbers", 30, 0, 500);
+    public static final Setting<Long> MAX_ITEMS = Setting.wholeNumber("performance.max_items", 0, 0, 1000);
+    public static final Setting<String> HIDE_PLAYERS = Setting.choice("performance.hide_players", "off", "off", "busy",
+            "everywhere");
+    public static final Setting<String> HIDDEN_PARTICLES = Setting.text("performance.hidden_particles", "");
+    public static final Setting<Long> PARTICLE_PERCENT = Setting.wholeNumber("performance.particle_percent", 100, 0, 100);
+
+    static final Set<String> BUSY = Set.of("hub", "dungeon_hub", "crimson_isle", "dwarven_mines");
+
+    /** Names that stay visible under every preset: what players look for in a crowd. */
+    static final List<String> ALWAYS_KEEP = List.of("✯", "[lv", "slayer", "spawned by");
+
+    private static final List<Setting<?>> ALL = List.of(PRESET, DECORATIVE, NAME_TAG_DISTANCE, MAX_NAME_TAGS,
+            KEEP_NAMES, MAX_DAMAGE, MAX_ITEMS, HIDE_PLAYERS, HIDDEN_PARTICLES, PARTICLE_PERCENT);
+
+    @Override
+    public void activate(FeatureContext context) {
+        Settings settings = context.service(Settings.class);
+        Values values = context.service(Values.class);
+        ValueKey<String> island = SkyblockValues.ISLAND;
+        RenderLimits.Handle handle = context.own(context.service(RenderLimits.class).apply(Limits.NONE));
+        Runnable apply = () -> handle.set(limits(settings, values.get(island).orElse("")));
+        for (Setting<?> setting : ALL) {
+            context.own(settings.onChange(setting, v -> apply.run()));
+        }
+        // The island comes from the location; checking once a second is plenty for a preset.
+        context.scheduler().every(20, apply);
+        apply.run();
+    }
+
+    static Limits limits(Settings s, String island) {
+        boolean busy = BUSY.contains(island);
+        return switch (s.get(PRESET)) {
+            case "light" -> new Limits(true, 0, 0, ALWAYS_KEEP, 30, 150, false, Set.of(), 100);
+            case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, busy, Set.of(), busy ? 50 : 75);
+            case "custom" -> new Limits(s.get(DECORATIVE), (int) (long) s.get(NAME_TAG_DISTANCE),
+                    (int) (long) s.get(MAX_NAME_TAGS), keep(s.get(KEEP_NAMES)), (int) (long) s.get(MAX_DAMAGE),
+                    (int) (long) s.get(MAX_ITEMS), switch (s.get(HIDE_PLAYERS)) {
+                        case "everywhere" -> true;
+                        case "busy" -> busy;
+                        default -> false;
+                    }, particles(s.get(HIDDEN_PARTICLES)), (int) (long) s.get(PARTICLE_PERCENT));
+            default -> Limits.NONE;
+        };
+    }
+
+    private static List<String> keep(String text) {
+        List<String> mine = Arrays.stream(text.split(",")).map(String::strip).filter(t -> !t.isEmpty()).toList();
+        return java.util.stream.Stream.concat(ALWAYS_KEEP.stream(), mine.stream()).toList();
+    }
+
+    /** {@code crit, minecraft:enchanted_hit} as full ids. */
+    static Set<String> particles(String text) {
+        return Arrays.stream(text.split(",")).map(String::strip).filter(t -> !t.isEmpty())
+                .map(t -> t.contains(":") ? t : "minecraft:" + t).collect(Collectors.toSet());
+    }
+}

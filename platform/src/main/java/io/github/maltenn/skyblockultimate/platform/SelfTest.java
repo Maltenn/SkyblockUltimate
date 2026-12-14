@@ -158,8 +158,8 @@ final class SelfTest {
                 .anyMatch(m -> m.id().value().equals("everyday")));
         check("items features loaded", mod.kernel().modules().stream()
                 .anyMatch(m -> m.id().value().equals("items")));
-        check("combat, fishing, world, garden and dungeon features loaded", mod.kernel().modules().stream()
-                .filter(m -> List.of("combat", "fishing", "world", "garden", "dungeons").contains(m.id().value())).count() == 5);
+        check("combat, fishing, world, garden, dungeon and performance features loaded", mod.kernel().modules().stream()
+                .filter(m -> List.of("combat", "fishing", "world", "garden", "dungeons", "performance").contains(m.id().value())).count() == 6);
         check("mobs, world shapes and waypoints registered",
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.Mobs.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.WorldShapes.class) != null
@@ -173,6 +173,9 @@ final class SelfTest {
         // Reading a real ItemStack needs a loaded world in 26.4 (item components are bound then), so
         // that check lives in the world-based client game test (SbuClientGameTest).
         check("item protection hook applied", io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied());
+        check("render limit hooks applied (entities, particles)",
+                io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.entityHookApplied()
+                        && io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied());
         check("alerts, trackers and triggers registered",
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class) != null

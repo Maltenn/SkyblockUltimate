@@ -26,6 +26,7 @@ include 'features:fishing'
 include 'features:world'
 include 'features:garden'
 include 'features:dungeons'
+include 'features:performance'
 // A machine that cannot reach Fabric's and Mojang's servers can still build and test everything
 // else with -PskipPlatform.
 if (!providers.gradleProperty('skipPlatform').isPresent()) {
