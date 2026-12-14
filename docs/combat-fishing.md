@@ -37,7 +37,7 @@ Ten keys, unbound at first, each sending one command per press.
 3. `/sbu key list` shows every key, its binding and its command; `/sbu key clear 1` empties it.
 
 A key does nothing while a screen (chat, inventory) is open, and holding it does not repeat the
-command. The commands are the settings `keybinds.1.command` to `keybinds.10.command`.
+command. The commands are the settings `keybinds.key_1.command` to `keybinds.key_10.command` (an id part may not start with a digit).
 
 ## For developers
 
