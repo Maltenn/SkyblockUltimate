@@ -41,6 +41,7 @@ final class SbuCommands {
         say(ctx, "Hooks: " + CaptureHooks.watches());
         say(ctx, "Settings: " + mod.settingsFile().file()
                 + (mod.settingsFile().hasUnsavedChanges() ? " (unsaved changes)" : ""));
+        say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         return 1;
     }
