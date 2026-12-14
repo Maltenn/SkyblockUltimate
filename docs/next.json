@@ -12,7 +12,7 @@
     { "issue": 79, "step": "When you want a creative break: write the mascot brief (personality, silhouette, colours) on the issue." }
   ],
   "marc": [
-    { "issue": 130, "step": "Answer Decisions for Marc (https://claude.ai/artifact/Kd29LgGqKnH13Zpjz4W7Wh, 13 quick calls; Fill recommended, adjust, Copy answers, paste to Claude)." },
+    { "issue": 130, "step": "Answer Decisions for Marc (https://claude.ai/artifact/Kd29LgGqKnH13Zpjz4W7Wh, 17 quick calls; Fill recommended, adjust, Copy answers, paste to Claude)." },
     { "issue": 80, "step": "From a project Microsoft account, register the launcher's Azure app and send the Mojang allow-list request (issue has the steps)." },
     { "issue": 123, "step": "On your PC, measure FPS with /sbu perf off, light and strong in the Hub, Dungeon Hub and Garden; put the numbers in docs/performance.md." },
     { "issue": 93, "step": "With Lucas, answer Meeting topics 2 (https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1); items 1.1 to 1.3 settle this one." },

@@ -196,3 +196,61 @@ Why: You asked to maximise token value.
 Why: Lucas mostly writes quests and docs.
 
 **Decision:** ______
+
+## Launcher keys and releases
+
+### 4.1 Content-signing key for the launcher
+
+*Blocks work now* · launcher thread, #89
+
+**Create a separate signing key for launcher manifests?** You run manifest_tool keygen and add it as a CI secret in SkyblockUltimate-Data. Until then the launcher installs only from local dev manifests.
+
+- [ ] **Yes, separate key, written backup with Lucas** (recommended): A leak of one key never touches the other.
+- [ ] **Reuse the data repo key**: One key less; one leak breaks both.
+- [ ] Other: ______
+
+Why: Separate keys limit damage.
+
+**Decision:** ______
+
+### 4.2 Where signed manifests live
+
+*Before beta* · #89, #17, #81
+
+**Publish launcher-stable.json and .sig as release assets in SkyblockUltimate-Data?** Public downloads wait for #17 or a Cloudflare front on the website (#81).
+
+- [ ] **Data repo releases** (recommended): Reuses the signed-release setup we already run.
+- [ ] **Website only**: Needs #81 first.
+- [ ] Other: ______
+
+Why: Already built and signed there.
+
+**Decision:** ______
+
+### 4.3 Launcher self-update key
+
+*Before beta* · #89
+
+**Create a Tauri updater key (tauri signer generate) the same way?** Signs launcher self-updates. Same handling: CI secret plus a written backup.
+
+- [ ] **Yes, now** (recommended): Updates work from the first public build.
+- [ ] **At first public build**: One step less now.
+- [ ] Other: ______
+
+Why: A lost key means users reinstall by hand.
+
+**Decision:** ______
+
+### 4.4 Module download tokens
+
+*Can wait* · #89
+
+**Where do closed-module download tokens come from in profile mode?** Only matters once the first closed module exists.
+
+- [ ] **Decide with the first closed module** (recommended): Design against a real module.
+- [ ] **Decide now**: Earlier, but guessing.
+- [ ] Other: ______
+
+Why: Nothing to protect yet.
+
+**Decision:** ______
