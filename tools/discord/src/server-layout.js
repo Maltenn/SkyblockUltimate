@@ -56,6 +56,14 @@ export const LAYOUT = [
         fallbackTopic: 'Ideas to talk through. When one is ready, run /idea or /todo to track it on GitHub.',
       },
       {
+        name: 'plans',
+        type: FORUM,
+        topic: 'One post per big plan (architecture, roadmap, backend, monetization...). Posted and updated automatically from docs/ on GitHub. Discuss in the post.',
+        tags: ['Plan', 'Design', 'Research', 'Business', 'Decided'],
+        fallbackTopic: 'Big plans from docs/ on GitHub, posted and updated automatically.',
+        webhook: 'Plans',
+      },
+      {
         name: 'research',
         type: FORUM,
         topic: 'One post per finding: how other mods do something, Hypixel changes, API notes. Write the result into docs/ too.',
@@ -90,7 +98,7 @@ One client mod for Hypixel SkyBlock, built by two friends (and a couple of Claud
 **Where things are**
 📌 **Start here**: this guide and #announcements.
 💬 **Community**: #general, #off-topic, Hangout voice.
-🛠️ **Development** (Developers): #board is the live to-do list, #activity is the GitHub feed, #dev-chat for talk, #commands for the bot, #ideas and #research are forums (one post per topic).
+🛠️ **Development** (Developers): #board is the live to-do list, #activity is the GitHub feed, #dev-chat for talk, #commands for the bot, #ideas, #plans and #research are forums (one post per topic; #plans fills itself from the docs on GitHub).
 🧪 **Testing** (Developers + Testers): #builds, #bug-reports, #test-feedback.
 
 **How work is tracked**

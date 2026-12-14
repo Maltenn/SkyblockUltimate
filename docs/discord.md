@@ -119,6 +119,22 @@ Settings > Webhooks > Add webhook, Payload URL = `DISCORD_ACTIVITY_WEBHOOK` from
 `/github` on the end, content type `application/json`, events: Pushes, Pull requests, Pull request
 reviews, Issues, Issue comments, Releases.
 
+## Plans forum
+
+Every big plan (architecture, roadmap, data repo, research, game map, backend, monetization, ...)
+has its own thread in the `#plans` forum, so it is easy to find and discuss.
+
+- The list is [docs/plans.json](plans.json): id, title, file, a short summary, optional extra links,
+  and `watch` (more files or folders whose changes count as an update).
+- `.github/workflows/discord-plans.yml` runs on every push to main that touches `docs/`. A plan whose
+  file is on main and has no thread yet gets one; a plan whose files changed gets its first post
+  refreshed and an "Updated: <commit>" reply. Plans whose file does not exist yet are skipped, so a
+  planned doc appears by itself once it merges. Thread ids are saved to `docs/plans-discord.json`
+  by the workflow.
+- Setup (once): run `npm run server -- --apply` in the bot folder to add the `#plans` forum and its
+  webhook (saved as `DISCORD_PLANS_WEBHOOK` in `.env`), add that value as a GitHub Actions secret
+  of the same name, then Actions > "Discord plans" > Run workflow to post all existing plans.
+
 ## Test builds for testers
 
 `.github/workflows/test-build.yml` builds the mod and publishes a GitHub **pre-release** with the jar
