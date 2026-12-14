@@ -21,6 +21,18 @@ class SidebarParserTest {
         parser = new SidebarParser(catalog);
     }
 
+    @Test
+    void liveCurrenciesAndIronmanTitle() {
+        ParsedSidebar read = parser.parse(new Facts.Scoreboard(GameText.of("SKYBLOCK ♲"),
+                List.of(GameText.of("Brass: 260"), GameText.of("Motes: 2,868,062.5 (+10)"))));
+        assertEquals(Optional.of("Ironman"), read.profileMode());
+        assertEquals(Optional.of(260L), read.copper());
+        assertEquals(Optional.of(2_868_062.5), read.motes());
+        assertEquals(Optional.of(2_868_052.5), parse("Motes: 2,868,052.5").motes());
+        assertTrue(parse("Motes: 2,8.5").motes().isEmpty());
+        assertTrue(parse("Village ♲").profileMode().isEmpty());
+    }
+
     private ParsedSidebar parse(String... lines) {
         return parser.parse(new Facts.Scoreboard(GameText.of("§e§lSKYBLOCK"),
                 Arrays.stream(lines).map(GameText::of).toList()));
@@ -70,7 +82,7 @@ class SidebarParserTest {
                 "ф Wizard Tower", "Motes: 137,242", "Copper: 3,416", "North Stars: 1,539",
                 "Slayer Quest", "Revenant Horror IV", " (12/1,500) Combat XP");
         assertEquals(Optional.of("Wizard Tower"), read.area());
-        assertEquals(Optional.of(137_242L), read.motes());
+        assertEquals(Optional.of(137_242.0), read.motes());
         assertEquals(Optional.of(3_416L), read.copper());
         assertEquals(Optional.of(1_539L), read.northStars());
         assertTrue(read.purse().isEmpty());

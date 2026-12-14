@@ -75,6 +75,10 @@ public final class SidebarParser {
             sections.add(section);
         }
         String title = CleanText.clean(fact.title().plain()).strip();
+        if (out.profileMode == null && title.equals("SKYBLOCK ♲")
+                && matches(SidebarPatterns.PROFILE_MODE, title) != null) {
+            out.profileMode = "Ironman";
+        }
         return out.build(new Sidebar(title, lines, sections, unparsed));
     }
 
@@ -116,7 +120,12 @@ public final class SidebarParser {
         } else if (out.copper == null && (m = matches(SidebarPatterns.COPPER, line)) != null) {
             out.copper = CleanText.number(m.group("amount"));
         } else if (out.motes == null && (m = matches(SidebarPatterns.MOTES, line)) != null) {
-            out.motes = CleanText.number(m.group("amount"));
+            try {
+                double amount = Double.parseDouble(m.group("amount").replace(",", ""));
+                out.motes = Double.isFinite(amount) ? amount : null;
+            } catch (NumberFormatException ignored) {
+                return false;
+            }
         } else if (out.northStars == null && (m = matches(SidebarPatterns.NORTH_STARS, line)) != null) {
             out.northStars = CleanText.number(m.group("amount"));
         } else {

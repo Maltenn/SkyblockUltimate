@@ -40,7 +40,7 @@ public final class MenuTypes {
             observed("collection", "(?<detail>[\\w' ]+?) Collection(?: (?<tier>[IVXL]+))?",
                     "Carrot Collection", "Chili Pepper Collection IX"),
             wiki("bestiary", "Bestiary", "Bestiary"),
-            observed("crafted_minions", "Crafted Minions", "Crafted Minions"),
+            observed("crafted_minions", paged("Crafted Minions"), "Crafted Minions"),
             wiki("minion", "(?<detail>[\\w ]+ Minion) (?<tier>[IVX]+)", "Cobblestone Minion I", "Snow Minion XI"),
             wiki("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
             wiki("bazaar_item", "(?<category>[^➜]+) ➜ (?<detail>.+)", "Farming ➜ Wheat"),
@@ -56,10 +56,10 @@ public final class MenuTypes {
             wiki("hub_selector", "SkyBlock Hub Selector", "SkyBlock Hub Selector"),
             wiki("slayer_rng", "(?<detail>Slayer|[\\w ]+) RNG Meter", "Slayer RNG Meter", "Revenant Horror RNG Meter"),
             wiki("slayer", "Slayer", "Slayer"),
-            wiki("pets", "Pets(?: \\((?<detail>\\d+/\\d+)\\))?", "Pets", "Pets (1/3)"),
-            wiki("wardrobe", "Wardrobe(?: \\((?<detail>\\d+/\\d+)\\))?", "Wardrobe (1/2)"),
-            wiki("accessory_bag", "Accessory Bag(?: \\((?<detail>\\d+/\\d+)\\))?", "Accessory Bag", "Accessory Bag (2/3)"),
-            wiki("equipment_and_stats", "Your Equipment and Stats", "Your Equipment and Stats"),
+            wiki("pets", paged("Pets"), "Pets", "Pets (1/3)"),
+            wiki("wardrobe", paged("(?:Wardrobe|Armor Sets)"), "Wardrobe (1/2)"),
+            wiki("accessory_bag", paged("Accessory Bag"), "Accessory Bag", "Accessory Bag (2/3)"),
+            wiki("equipment_and_stats", paged("(?:Equipment Sets|Your Equipment and Stats)"), "Your Equipment and Stats"),
             wiki("profile_management", "Profile Management", "Profile Management"),
             wiki("skyblock_leveling", "SkyBlock Leveling", "SkyBlock Leveling"),
             wiki("museum", "Your Museum", "Your Museum"),
@@ -68,12 +68,19 @@ public final class MenuTypes {
             wiki("anvil", "Anvil", "Anvil"),
             wiki("croesus", "Croesus", "Croesus"),
             wiki("party_finder", "Party Finder", "Party Finder"),
-            wiki("contacts", "Contacts Directory", "Contacts Directory"),
+            wiki("contacts", paged("(?:Contacts Directory|Abiphone(?: Flip[+])?(?:: [A-Za-z0-9 -]+)?)"), "Contacts Directory"),
             wiki("composter_upgrades", "Composter Upgrades", "Composter Upgrades"),
             wiki("garden_upgrades", "Garden Upgrades", "Garden Upgrades"),
             wiki("heart_of_the_forest", "Heart of the Forest", "Heart of the Forest"),
-            wiki("melody", "Melody", "Melody"),
+            wiki("melody", "Melody(?: ♫)?", "Melody", "Melody ♫"),
+            observed("harp", "Harp - (?<detail>.+)", "Harp - Hymn to the Joy"),
+            observed("loadouts", paged("Loadouts"), "(1/3) Loadouts"),
             wiki("confirm", "Confirm", "Confirm"));
+
+    // Current pages precede the title. Older screens placed them after it.
+    private static String paged(String title) {
+        return "(?:\\((?<page>\\d+/\\d+)\\) " + title + "|" + title + "(?: \\((?<detail>\\d+/\\d+)\\))?)";
+    }
 
     private MenuTypes() {
     }
@@ -91,6 +98,9 @@ public final class MenuTypes {
             Matcher matcher = catalog.compiled(type.pattern()).matcher(title);
             if (matcher.matches()) {
                 String detail = matcher.pattern().namedGroups().containsKey("detail") ? matcher.group("detail") : null;
+                if (detail == null && matcher.pattern().namedGroups().containsKey("page")) {
+                    detail = matcher.group("page");
+                }
                 return Optional.of(new Recognised(type.id(), Optional.ofNullable(detail)));
             }
         }

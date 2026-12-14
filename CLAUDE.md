@@ -78,6 +78,8 @@ Read the last one before picking up anything the other side started.
 
 ## Status
 
+- #48 local replay added three scrubbed sessions and 30 newly verified keys. See docs/game-state.md for remaining gaps.
+
 Foundation done; first features built (December 2026). Milestone A, "Everyday HUD": SkyBlock clock
 and event timers, coin and skill trackers, chat alerts, and the player's own widgets and rules
 (**[docs/customization.md](docs/customization.md)**: `/sbu widget`, `/sbu rule`, `/sbu values`).

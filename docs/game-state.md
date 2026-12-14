@@ -9,7 +9,7 @@ features use, and how every piece of game text stays correctable without a relea
 All through `api`, never by reading Minecraft or raw text:
 
 - **Values** (`SkyblockValues`, read with `Values`): purse, bits, area, date, time, server, objective,
-  profile mode, copper, motes, North Stars (sidebar); tab area, profile, profile id, SkyBlock level,
+  profile mode, Brass (legacy Copper), fractional Motes, North Stars (sidebar); tab area, profile, profile id, SkyBlock level,
   gems, fairy souls, bank (tab list and chat); the open menu's type. Present only on SkyBlock and
   only once the game has shown them; a line missing from one update keeps its last value, because
   the sidebar flickers while Hypixel rewrites it.
@@ -102,6 +102,28 @@ so new patterns join the list by themselves and verified ones leave it.
 - Items marked "if you can" depend on the profile (Ironman, Abiphone, a finished dungeon) and come
   last. Guidance only: the mod never clicks or sends a command for the player.
 
+## Guided sessions, 2026-12-14 (#48)
+
+The two scrubbed sessions retain scoreboard and menu evidence and numeric action bars.
+Private chat, profile screens, tab lists, item contents and account balances unrelated to
+these checks were omitted. Both sessions together add 29 verified keys. A hit verifies
+one observed wording, not every alternative in a pattern.
+
+Ironman appeared in the scoreboard title. Garden Brass uses skyblock.brass and still
+updates skyblock.copper. Fractional Rift balances use skyblock.motes_exact alongside
+the legacy whole-number skyblock.motes. The old area icon stays readable but is no
+longer a recording task. Page numbers can precede menu names.
+
+Unclassified examples include Plot - 14, Sowdust, Rift Dimension, Slayer Quest,
+Revenant Horror V, combat progress, Crafting, Recipe Book, Catacombs Gate, Composter
+and Your Bags. These need dedicated readers if features start consuming them.
+A third capture adds one verified skill XP pattern. The same +14.9 Combat
+gain appeared on three consecutive action bars with a zero target. Replay must
+emit one event even as health changes. Only the three complete XP frames are
+retained. Mob nameplates still lack verified evidence.
+The guide now checks action bar segments for skill XP. Mob tags require a separate
+entity capture and privacy review, so the normal checklist omits them.
+
 ## What the first live recording showed (2026-12-14)
 
 Recorded on Minecraft 26.4 with a large tour of menus (hub, garden, Crimson Isle, private island).
@@ -131,13 +153,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.time` | verified | `8:50am` |
 | `sidebar.area` | observed | `⏣ Village` (icon no longer sent as text in December 2026) |
 | `sidebar.area_after_time` | verified | `Your Island`, `Plot - 12` (the line after the time) |
-| `sidebar.profile_mode` | observed | `? Ironman` |
+| `sidebar.profile_mode` | verified | `SKYBLOCK ♲` |
 | `sidebar.purse` | verified | `Purse: 1,234,567` |
 | `sidebar.bits` | verified | `Bits: 140,965` |
-| `sidebar.copper` | observed | `Copper: 3,416` |
-| `sidebar.motes` | observed | `Motes: 137,242` |
-| `sidebar.north_stars` | observed | `North Stars: 1,539` |
-| `sidebar.objective` | observed | `Objective` |
+| `sidebar.copper` | verified | `Brass: 260` |
+| `sidebar.motes` | verified | `Motes: 2,868,062.5 (+10)` |
+| `sidebar.north_stars` | verified | `North Stars: 1,539` |
+| `sidebar.objective` | verified | `Objective` |
 | `sidebar.footer` | verified | `www.hypixel.net` |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
@@ -155,46 +177,48 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.collection_category` | verified | `Farming Collections` |
 | `menu.collection` | verified | `Carrot Collection` |
 | `menu.bestiary` | verified | `Bestiary` |
-| `menu.crafted_minions` | observed | `Crafted Minions` |
-| `menu.minion` | unverified | `Cobblestone Minion I` |
+| `menu.crafted_minions` | verified | `(1/3) Crafted Minions` |
+| `menu.minion` | verified | `Cobblestone Minion I` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
-| `menu.auction_house` | unverified | `Auction House` |
-| `menu.auctions_browser` | unverified | `Auctions Browser` |
+| `menu.auction_house` | verified | `Auction House` |
+| `menu.auctions_browser` | verified | `Auctions Browser` |
 | `menu.bank` | verified | `Personal Bank Account` |
 | `menu.bank_deposit` | verified | `Bank Deposit` |
 | `menu.bank_withdrawal` | verified | `Bank Withdrawal` |
 | `menu.booster_cookie` | verified | `Booster Cookie` |
-| `menu.community_shop` | unverified | `Community Shop` |
+| `menu.community_shop` | verified | `Community Shop` |
 | `menu.calendar` | verified | `Calendar and Events` |
 | `menu.fast_travel` | verified | `Fast Travel` |
-| `menu.hub_selector` | unverified | `SkyBlock Hub Selector` |
-| `menu.slayer_rng` | unverified | `Slayer RNG Meter` |
-| `menu.slayer` | unverified | `Slayer` |
-| `menu.pets` | unverified | `Pets` |
-| `menu.wardrobe` | unverified | `Wardrobe (1/2)` |
-| `menu.accessory_bag` | unverified | `Accessory Bag` |
-| `menu.equipment_and_stats` | unverified | `Your Equipment and Stats` |
+| `menu.hub_selector` | verified | `SkyBlock Hub Selector` |
+| `menu.slayer_rng` | verified | `Slayer RNG Meter` |
+| `menu.slayer` | verified | `Slayer` |
+| `menu.pets` | verified | `Pets` |
+| `menu.wardrobe` | verified | `(1/3) Armor Sets` |
+| `menu.accessory_bag` | verified | `(1/6) Accessory Bag` |
+| `menu.equipment_and_stats` | verified | `(1/2) Equipment Sets` |
 | `menu.profile_management` | verified | `Profile Management` |
 | `menu.skyblock_leveling` | verified | `SkyBlock Leveling` |
-| `menu.museum` | unverified | `Your Museum` |
+| `menu.museum` | verified | `Your Museum` |
 | `menu.fairy_souls` | verified | `Fairy Souls Guide` |
-| `menu.enchant_item` | unverified | `Enchant Item` |
-| `menu.anvil` | unverified | `Anvil` |
-| `menu.croesus` | unverified | `Croesus` |
-| `menu.party_finder` | unverified | `Party Finder` |
-| `menu.contacts` | unverified | `Contacts Directory` |
-| `menu.composter_upgrades` | unverified | `Composter Upgrades` |
+| `menu.enchant_item` | verified | `Enchant Item` |
+| `menu.anvil` | verified | `Anvil` |
+| `menu.croesus` | verified | `Croesus` |
+| `menu.party_finder` | verified | `Party Finder` |
+| `menu.contacts` | verified | `(1/4) Abiphone Flip+: Clockwork` |
+| `menu.composter_upgrades` | verified | `Composter Upgrades` |
 | `menu.garden_upgrades` | verified | `Garden Upgrades` |
-| `menu.heart_of_the_forest` | unverified | `Heart of the Forest` |
-| `menu.melody` | unverified | `Melody` |
-| `menu.confirm` | unverified | `Confirm` |
+| `menu.heart_of_the_forest` | verified | `Heart of the Forest` |
+| `menu.melody` | verified | `Melody ♫` |
+| `menu.harp` | verified | `Harp - Hymn to the Joy` |
+| `menu.loadouts` | verified | `(1/3) Loadouts` |
+| `menu.confirm` | verified | `Confirm` |
 | `chat.profile.joined` | verified | `You are playing on profile: Banana` |
 | `chat.profile.id` | verified | `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
 | `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | `924\ue008` |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
-| `actionbar.skill_xp` | unverified | `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
+| `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
 

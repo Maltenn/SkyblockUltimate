@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.guide;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -44,6 +45,12 @@ public final class RecordingGuide {
                 continue;
             }
             Id key = entry.declared().key();
+            if (key.value().equals("sidebar.area")) {
+                continue; // Legacy icon-only line. Current areas follow the clock.
+            }
+            if (key.value().startsWith("mob.")) {
+                continue; // Entity snapshots depend on a mob feature and are not ordinary guide captures.
+            }
             patterns.put(key, entry.declared());
             Hints.Hint hint = Hints.of(key.value(), entry.declared().examples());
             items.put(key, new Item(key, hint.area(), hint.text(), hint.optional(), seen.contains(key)));
@@ -108,10 +115,12 @@ public final class RecordingGuide {
             }
             case Facts.Chat line -> {
                 if (line.actionBar()) {
-                    return false;
+                    prefix = "actionbar.";
+                    texts.addAll(ActionBarState.segments(line.text().plain()));
+                } else {
+                    prefix = "chat.";
+                    texts.add(line.text().plain());
                 }
-                prefix = "chat.";
-                texts.add(line.text().plain());
             }
             default -> {
                 return false;
@@ -124,7 +133,12 @@ public final class RecordingGuide {
                 continue;
             }
             Pattern pattern = catalog.compiled(patterns.get(item.key()));
-            for (String text : texts) {
+            List<String> candidates = texts;
+            if (fact instanceof Facts.Scoreboard board && item.key().value().equals("sidebar.profile_mode")) {
+                candidates = new ArrayList<>(texts);
+                candidates.add(clean(board.title()));
+            }
+            for (String text : candidates) {
                 if (!text.isEmpty() && pattern.matcher(text).matches()) {
                     Item done = new Item(item.key(), item.area(), item.hint(), item.optional(), true);
                     e.setValue(done);
