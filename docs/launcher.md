@@ -75,6 +75,15 @@ never goes down** (no rollback), schema version check, safe file names only.
   re-hosted (client.md §4.4); Modrinth publishes SHA-512, which is why the manifest uses it.
 - **Key**: its own key pair, separate from the data repository's key. Private half only as a CI
   secret plus the written backup (client.md §4.7).
+- **How it is built**: `launcher/content/<channel>.json` lists the dependencies and the
+  performance set by Modrinth slug. The **Launcher content** workflow (run by hand: channel, the
+  mod jar's download URL and version) builds the mod, resolves each Modrinth project to its newest
+  release for the Minecraft version (a beta only with a warning; a missing performance mod is left
+  out with a warning, a missing dependency fails), writes the manifest with
+  `tools/launcher/manifest.mjs` and signs it when the `SBU_CONTENT_SIGNING_KEY` secret exists. The
+  result is a build artifact; publishing it stays a deliberate step.
+- Default performance set (working default until the per-mod licence check, client.md §4.4):
+  Sodium, Lithium, ImmediatelyFast, Entity Culling, More Culling, ModernFix on; Iris off.
 - **Where it is published (proposal)**: release assets `launcher-<channel>.json` and `.json.sig`
   in SkyblockUltimate-Data, which already has a signing workflow. Both repos are private until
   the first beta, so nothing can download them anonymously before then; the website (#81) on
@@ -154,8 +163,7 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
 
 ## 10. Next steps
 
-- Content pipeline: a workflow that builds the mod jar, resolves the performance set for 26.4 on
-  Modrinth (after the licence check per mod, client.md §4.4), writes and signs the manifest.
+- Content pipeline: built (#143); still to do: the publish step and the per-mod licence check.
 - Own mode: game log view and crash helper in the UI, stop button, natives check on macOS.
 - Keychain token storage, updater plugin with its key, NSIS installer signing.
 - Detect a second copy of a mod the player installed by hand (read `fabric.mod.json` ids).

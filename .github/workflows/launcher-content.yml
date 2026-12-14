@@ -1,0 +1,67 @@
+# Builds the launcher's content manifest (docs/launcher.md §5): the mod jar plus the dependencies and
+# performance set resolved on Modrinth for the Minecraft version in launcher/content/<channel>.json.
+# Signs it when the SBU_CONTENT_SIGNING_KEY secret exists (base64 Ed25519 seed from
+# `manifest_tool keygen`). Uploads the manifest, its signature and the mod jar as a build artifact;
+# publishing them is a separate, deliberate step.
+name: Launcher content
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Channel (stable or beta)
+        default: stable
+      mod_url:
+        description: https URL the mod jar will be downloaded from (the release asset)
+        required: true
+      mod_version:
+        description: Mod version (semver)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build --no-daemon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the manifest
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          MOD_URL: ${{ inputs.mod_url }}
+          MOD_VERSION: ${{ inputs.mod_version }}
+        run: |
+          jar=$(ls platform/build/libs/*.jar | grep -v -E -- '-(sources|dev)\.jar$' | head -1)
+          mkdir -p out
+          cp "$jar" "out/skyblockultimate-${MOD_VERSION}.jar"
+          node tools/launcher/manifest.mjs --channel "$CHANNEL" --mod-jar "$jar" \
+            --mod-url "$MOD_URL" --mod-version "$MOD_VERSION" --out "out/launcher-${CHANNEL}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sign
+        env:
+          KEY: ${{ secrets.SBU_CONTENT_SIGNING_KEY }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "No SBU_CONTENT_SIGNING_KEY secret: manifest left unsigned." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/key"
+          cd launcher && cargo run -q -p sbu-launcher-core --example manifest_tool -- sign "../out/launcher-${CHANNEL}.json" "$RUNNER_TEMP/key"
+          rm -f "$RUNNER_TEMP/key"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-content-${{ inputs.channel }}
+          path: out/
+          retention-days: 30

@@ -127,7 +127,7 @@ pub fn select(
     loop {
         let versions: BTreeMap<&str, semver::Version> = candidates
             .iter()
-            .map(|f| (f.id.as_str(), semver::Version::parse(&f.version).expect("validated")))
+            .filter_map(|f| semver::Version::parse(&f.version).ok().map(|v| (f.id.as_str(), v)))
             .collect();
         let mut dropped = BTreeSet::new();
         for f in &candidates {
