@@ -13,7 +13,7 @@ import java.util.function.Consumer;
  * can read from here too.
  */
 @Experimental
-public interface Values {
+public interface Values extends ValueReader {
     /**
      * Starts providing a value. Hand the result to {@code context.own(...)}.
      *
@@ -22,6 +22,7 @@ public interface Values {
     <T> ValuePublisher<T> publish(ValueKey<T> key);
 
     /** The current value, or empty while unknown or not published. */
+    @Override
     <T> Optional<T> get(ValueKey<T> key);
 
     /** The current value by id alone, for templates and rules that only know the name. */

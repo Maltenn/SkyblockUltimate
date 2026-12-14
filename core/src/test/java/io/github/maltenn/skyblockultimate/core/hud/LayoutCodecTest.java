@@ -1,0 +1,77 @@
+package io.github.maltenn.skyblockultimate.core.hud;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class LayoutCodecTest {
+    private static HudLayout sample() {
+        HudLayout layout = new HudLayout();
+        layout.setHudScale(1.5f);
+        layout.setConstantPixelSize(true);
+        layout.put(null, Id.of("a"), WidgetLayout.of(Placement.screen(Anchor.TOP_RIGHT, -4, 4).withScale(1.25f)));
+        layout.put(null, Id.of("b"), WidgetLayout.of(Placement.below(Id.of("a"), 2)).withLocked(true)
+                .withStyle(new WidgetStyle(ColorRef.token("hud_background"), 3f, 2f, TextShadow.OUTLINE)));
+        layout.put(Id.of("island.garden"), Id.of("a"), WidgetLayout.of(new Placement(
+                new Placement.Target.Vanilla(VanillaElement.HOTBAR), Anchor.TOP_CENTER, Anchor.BOTTOM_CENTER, 0, -2, 1))
+                .withHidden(true).withStyle(new WidgetStyle(ColorRef.argb(0x80112233), null, null, null)));
+        return layout;
+    }
+
+    @Test
+    void roundTripsEverything() {
+        HudLayout layout = sample();
+        LayoutCodec.Loaded back = LayoutCodec.read(LayoutCodec.write(layout));
+        assertTrue(back.problems().isEmpty());
+        assertEquals(layout, back.layout());
+        assertEquals(LayoutCodec.write(layout), LayoutCodec.write(back.layout()));
+    }
+
+    @Test
+    void shareStringsRoundTripAndRejectJunk() {
+        String share = LayoutCodec.toShareString(sample());
+        assertTrue(share.startsWith(LayoutCodec.SHARE_PREFIX));
+        assertEquals(sample(), LayoutCodec.fromShareString("  " + share + "\n").layout());
+        assertThrows(IllegalArgumentException.class, () -> LayoutCodec.fromShareString("hello"));
+        assertThrows(IllegalArgumentException.class, () -> LayoutCodec.fromShareString(LayoutCodec.SHARE_PREFIX + "!!!"));
+    }
+
+    @Test
+    void oneBrokenEntryDoesNotLoseTheRest() {
+        String json = """
+                {"format":1,"base":{
+                  "good":{"target":"screen","at":"top_left","self":"top_left","x":1,"y":2},
+                  "bad":{"target":"moon","at":"top_left","self":"top_left","x":1,"y":2},
+                  "Bad Id":{"target":"screen","at":"top_left","self":"top_left","x":1,"y":2},
+                  "add_on.widget":{"target":"widget:good","at":"bottom_left","self":"top_left","x":0,"y":0}
+                }}""";
+        LayoutCodec.Loaded loaded = LayoutCodec.read(json);
+        assertEquals(2, loaded.problems().size());
+        assertEquals(2, loaded.layout().base().size());
+        assertThrows(IllegalArgumentException.class, () -> LayoutCodec.read("{\"format\":2}"));
+    }
+
+    @Test
+    void savesAtomicallyAndFallsBackToTheBackup(@TempDir Path dir) throws Exception {
+        Path file = dir.resolve("hud_layout.json");
+        LayoutCodec.save(file, sample());
+        HudLayout second = sample();
+        second.put(null, Id.of("c"), WidgetLayout.of(Placement.screen(Anchor.CENTER, 0, 0)));
+        LayoutCodec.save(file, second);
+        Files.writeString(file, "{ broken", StandardCharsets.UTF_8);
+        assertEquals(sample(), LayoutCodec.load(file).orElseThrow().layout());
+        assertTrue(LayoutCodec.load(dir.resolve("missing.json")).isEmpty());
+    }
+}

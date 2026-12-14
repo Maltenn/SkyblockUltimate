@@ -58,8 +58,8 @@ Mojang's servers; without those, the pure-Java modules still build with
 
 | Project | What | May use Minecraft |
 | --- | --- | --- |
-| `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
-| `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
+| `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors, UI elements and the HUD service (`api.ui`, `api.hud`) | No |
+| `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services; UI toolkit (`core.ui`) and HUD runtime and editor model (`core.hud`) | No |
 | `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher, and the typed readers (sidebar, tab list, menus, profile) with their pattern catalogue | No |
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
@@ -115,10 +115,18 @@ the kill switch and pattern overrides; `/sbu status` shows the data line.
 **License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
 [reasoning](docs/research/license.md)).
 
-Next: per-area typed readers and items, the UI toolkit and HUD editor are being built in parallel
-threads. Not yet checked: the
-dev-client self-test after the settings and hook changes (compiles in CI; run
-`./gradlew :platform:runClient -PsbuSelfTest` on a machine with the game), and anything on the
+**UI toolkit and HUD editor** ([docs/ui-toolkit.md](docs/ui-toolkit.md)): features add HUD widgets
+through the `Hud` service with a content function over values (rebuilt only when a read value
+changes) and preview values for the editor. Built and tested in `core`: layout, cached draw lists,
+themes as JSON, animation, interactive components with focus, the HUD runtime, layouts with
+per-context overrides and share strings, and the full editor model. In `platform/ui`: the painter
+over the 26.4 GUI renderer, the HUD layer, `hud_layout.json`, the editor screen (`/sbu hud` or its
+key) and the narrator bridge; the self-test screenshots the editor
+(`platform/run/screenshots/sbu-hud-editor.png`). Still to do: rounded corners, SkyBlock item
+icons, the remaining vanilla element positions, a world-based client game test (list in the doc).
+
+Next: per-area typed readers and items are being built in a parallel thread. The dev-client self-test passes (20 checks,
+2026-12-14, Marc's PC). Not yet checked: anything on the
 live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay
 fixtures).
 

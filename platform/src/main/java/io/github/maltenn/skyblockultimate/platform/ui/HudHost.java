@@ -1,0 +1,152 @@
+package io.github.maltenn.skyblockultimate.platform.ui;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.GameContext;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Optional;
+import java.util.concurrent.Executor;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Connects the HUD to the game: creates {@link HudRuntime}, registers it as the {@link Hud}
+ * service, loads and saves {@code hud_layout.json}, and draws it each frame from a Fabric HUD
+ * element placed after the vanilla HUD.
+ */
+public final class HudHost {
+    private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+    public static final String FILE_NAME = "hud_layout.json";
+
+    private final HudRuntime runtime;
+    private final HudLayout layout;
+    private final Path file;
+    private final Executor io;
+    private final Supplier<GameContext> context;
+    private final MinecraftPainter painter = new MinecraftPainter();
+    private final VanillaHudRects vanilla = new VanillaHudRects();
+    private String lastIsland;
+    private Id contextId;
+    private long frames;
+    private int drawFailures;
+
+    public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
+        this.file = configDir.resolve(FILE_NAME);
+        this.io = io;
+        this.context = context;
+        this.layout = load(file);
+        this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.VANILLA,
+                (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
+                kernel.clientThread());
+        kernel.services().register(Hud.class, runtime);
+    }
+
+    private static HudLayout load(Path file) {
+        try {
+            Optional<LayoutCodec.Loaded> loaded = LayoutCodec.load(file);
+            if (loaded.isEmpty()) {
+                return new HudLayout();
+            }
+            loaded.get().problems().forEach(problem -> LOG.warn("Skyblock Ultimate HUD layout: {}", problem));
+            return loaded.get().layout();
+        } catch (IOException | RuntimeException e) {
+            LOG.error("Skyblock Ultimate could not read {}; starting with the default HUD layout", file, e);
+            return new HudLayout();
+        }
+    }
+
+    /** Adds the HUD layer after every vanilla HUD element. */
+    public void register() {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
+    }
+
+    private void draw(GuiGraphicsExtractor graphics) {
+        Minecraft client = Minecraft.getInstance();
+        if (client.gui.screen() instanceof HudEditorScreen) {
+            return; // the editor draws every widget itself
+        }
+        try {
+            HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
+            runtime.frame(painter.begin(graphics), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
+            frames++;
+        } catch (RuntimeException e) {
+            if (drawFailures++ < 3) {
+                LOG.error("Skyblock Ultimate could not draw the HUD", e);
+            }
+        } finally {
+            painter.end();
+        }
+    }
+
+    /** The layout context for the current island ({@code island.<id>}), or {@code null} off SkyBlock. */
+    public Id contextId() {
+        String island = context.get().island().orElse(null);
+        if (island == null) {
+            lastIsland = null;
+            contextId = null;
+        } else if (!island.equals(lastIsland)) {
+            lastIsland = island;
+            contextId = islandContext(island);
+        }
+        return contextId;
+    }
+
+    /** {@code island.<id>} with the Mod API's island name made into a valid id segment. */
+    static Id islandContext(String island) {
+        String segment = island.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9_]", "_");
+        if (segment.isEmpty() || !Character.isLetter(segment.charAt(0))) {
+            segment = "i" + segment;
+        }
+        return Id.of("island." + segment);
+    }
+
+    /** Saves a copy of the layout on the background writer. Call on the client thread. */
+    public void save() {
+        HudLayout snapshot = layout.copy();
+        io.execute(() -> {
+            try {
+                LayoutCodec.save(file, snapshot);
+            } catch (IOException e) {
+                LOG.error("Skyblock Ultimate could not save {}", file, e);
+            }
+        });
+    }
+
+    public HudRuntime runtime() {
+        return runtime;
+    }
+
+    public HudLayout layout() {
+        return layout;
+    }
+
+    public Path file() {
+        return file;
+    }
+
+    public MinecraftPainter painter() {
+        return painter;
+    }
+
+    public VanillaHudRects vanilla() {
+        return vanilla;
+    }
+
+    /** Frames the HUD layer has drawn, for {@code /sbu status} and the self-test. */
+    public long frames() {
+        return frames;
+    }
+}
