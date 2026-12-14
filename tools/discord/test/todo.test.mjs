@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { triage, claim, finish, release, ClaimError, formatList } from '../src/todo.js';
+import { triage, claim, finish, release, ClaimError, formatList, nextFor, formatNext } from '../src/todo.js';
 import { github } from '../src/github.js';
 import { renderBoard } from '../src/board.js';
 
@@ -40,6 +40,30 @@ function fakeGitHub(issues, { onAssign } = {}) {
 }
 
 const names = (i) => i.labels.map((l) => l.name).sort();
+
+test('next puts claimed work before personal priorities and shared high items', () => {
+  const issues = [
+    issue(1, ['todo', 'priority: high']), issue(2, ['todo', 'priority: medium']),
+    issue(3, ['todo', 'for-lucas', 'priority: low']), issue(5, ['for-lucas', 'priority: high']),
+    issue(4, ['for-lucas', 'priority: high']), issue(6, ['doing'], ['v1dd7']),
+    issue(7, ['for-marc', 'priority: high']), issue(8, ['for-lucas'], ['Maltenn']),
+    issue(9, ['idea', 'for-lucas']), issue(10, ['doing', 'priority: high']),
+    issue(11, ['for-lucas'], [], { pull_request: {} }),
+  ];
+  const numbers = (limit) => nextFor(issues, 'V1DD7', limit).map((i) => i.number);
+  assert.deepEqual(numbers(20), [6, 4, 5, 3, 1]);
+  assert.deepEqual(numbers(2), [6, 4]);
+});
+
+test('next shows the first sentence and ends with a runnable claim only when work exists', () => {
+  const items = [issue(92, ['for-lucas'], [], { body: 'Pick a quest!\nThen another.' }), issue(48, [])];
+  const text = formatNext(items, 'v1dd7');
+  assert.ok(text.includes('#92 Issue 92 [unrated]\nhttps://github.com/x/y/issues/92\nPick a quest!'));
+  assert.doesNotMatch(text, /Then another/);
+  assert.match(text, /no description/);
+  assert.ok(text.endsWith('node tools/todo.mjs claim 92'));
+  assert.doesNotMatch(formatNext([], 'v1dd7'), /claim/);
+});
 
 test('triage puts items meant for me first and hides the other person\'s and taken items', () => {
   const t = triage([

@@ -4,6 +4,7 @@
 //
 //   node tools/todo.mjs                       what is claimed by you, free to claim, taken
 //   node tools/todo.mjs --all                 also ideas and items meant for the other person
+//   node tools/todo.mjs next [--for lucas|marc] [--limit N]
 //   node tools/todo.mjs show 12               one item with its description and comments
 //   node tools/todo.mjs claim 12 [--agent "Codex"] [--force]
 //   node tools/todo.mjs note 12 "what changed, what is left"
@@ -13,8 +14,8 @@
 //
 // Rules for using it: CLAUDE.md, "Start here". Discord's #board and #activity follow on their own.
 import { execFileSync } from 'node:child_process';
-import { github } from './discord/src/github.js';
-import { ClaimError, claim, create, finish, formatLine, formatList, note, release, triage } from './discord/src/todo.js';
+import { github, OWNERS } from './discord/src/github.js';
+import { ClaimError, claim, create, finish, formatLine, formatList, formatNext, nextFor, note, release, triage } from './discord/src/todo.js';
 
 const REPO = process.env.GITHUB_REPO || 'Maltenn/SkyblockUltimate';
 
@@ -57,12 +58,27 @@ const need = (text, what) => {
 };
 
 const { cmd, args, flags } = parse(process.argv.slice(2));
-const gh = github(token(), REPO);
-const login = process.env.SBU_GITHUB_LOGIN || (await gh.me()).login;
 const url = (n) => `https://github.com/${REPO}/issues/${n}`;
 
 try {
+  let target, limit;
+  if (cmd === 'next') {
+    if ('for' in flags) {
+      const key = flags.for?.toLowerCase();
+      if (!Object.hasOwn(OWNERS, key)) throw new ClaimError('--for takes lucas or marc.');
+      target = OWNERS[key].login;
+    }
+    if ('limit' in flags) {
+      limit = Number(flags.limit);
+      if (!Number.isSafeInteger(limit) || limit < 1) throw new ClaimError('--limit takes a positive integer.');
+    }
+  }
+  const gh = github(token(), REPO);
+  const login = target || process.env.SBU_GITHUB_LOGIN || (await gh.me()).login;
   switch (cmd) {
+    case 'next':
+      console.log(formatNext(nextFor(await gh.openIssues(), login, limit), login));
+      break;
     case 'list':
       console.log(formatList(triage(await gh.openIssues(), login), login, { all: !!flags.all }));
       break;
@@ -102,7 +118,7 @@ try {
       break;
     }
     default:
-      console.error(`Unknown command "${cmd}". Commands: list, show, claim, note, release, done, new. See the top of tools/todo.mjs.`);
+      console.error(`Unknown command "${cmd}". Commands: list, next, show, claim, note, release, done, new. See the top of tools/todo.mjs.`);
       process.exit(2);
   }
 } catch (e) {

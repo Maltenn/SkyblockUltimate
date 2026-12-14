@@ -42,6 +42,26 @@ export function triage(openIssues, login) {
   return { mine, claimable, taken, ideas, others };
 }
 
+export function nextFor(openIssues, login, limit = 5) {
+  const { mine, claimable } = triage(openIssues, login);
+  const free = claimable.filter((i) => ownerOf(i) || priorityOf(i) === 'high');
+  return [...mine, ...free].slice(0, limit);
+}
+
+export function formatNext(items, login, { discord = false } = {}) {
+  const heading = `Next for ${ownerForLogin(login)?.person ?? login}`;
+  if (!items.length) return `${heading}\nNo recommended items right now.`;
+  // Leave room for two five-item lists within Discord's 6,000 characters across embeds.
+  const clip = (s, max) => discord && s.length > max ? s.slice(0, max - 1) + '…' : s;
+  const lines = items.map((i) => {
+    const body = i.body?.trim().replace(/\s+/g, ' ') || '(no description)';
+    const sentence = body.split(/(?<=[.!?])\s+/, 1)[0];
+    const status = assignedTo(i, login) ? ', claimed' : '';
+    return `#${i.number} ${clip(i.title, 150)} [${priorityOf(i) ?? 'unrated'}${status}]\n${i.html_url}\n${clip(sentence, 240)}`;
+  });
+  return [heading, ...lines, `node tools/todo.mjs claim ${items[0].number}`].join('\n\n');
+}
+
 export function formatLine(issue) {
   const p = priorityOf(issue);
   const owner = ownerOf(issue);

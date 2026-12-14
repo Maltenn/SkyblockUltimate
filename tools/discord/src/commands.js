@@ -1,4 +1,5 @@
 // Slash command definitions, registered once with scripts/register-commands.mjs.
+import { OWNERS } from './github.js';
 const STRING = 3, INTEGER = 4;
 
 const PRIORITY = {
@@ -11,6 +12,14 @@ const PRIORITY = {
 };
 
 export const COMMANDS = [
+  {
+    name: 'next',
+    description: 'Show recommended work in order, privately',
+    options: [{
+      type: STRING, name: 'who', description: 'Whose list to show', required: false,
+      choices: Object.entries(OWNERS).map(([value, owner]) => ({ name: owner.person, value })),
+    }],
+  },
   {
     name: 'idea',
     description: 'Save an idea as a GitHub issue (label: idea)',

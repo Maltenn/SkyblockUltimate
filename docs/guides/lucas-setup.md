@@ -66,7 +66,6 @@ done**. The full rules are in CLAUDE.md ("Start here" and "Working rules"); the 
 
 ## 4. What is waiting for you
 
-- Items labelled `for-lucas` on the board, starting with #48 (the guided recording,
-  [recording.md](recording.md)).
+- Start with [Your first hour](lucas-first-tasks.md) for the live list and the recommended order.
 - Progression design (quests, achievements, mod levels) is yours: the assistants prepare templates
   (#78) and the list of quests the mod cannot prove (#77) for you.

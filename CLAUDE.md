@@ -14,6 +14,7 @@ Whoever opens this repo, Marc, Lucas, or an assistant (Claude Code, Codex, ChatG
    ideas; `show <n>` prints one item with its comments. Needs Node 22+ and a GitHub login:
    `gh auth login` once, or a `GITHUB_TOKEN` with Issues read/write on this repo. Without Node:
    `gh issue list --label todo --search "no:assignee -label:doing"`.
+   For a short ordered list, run `node tools/todo.mjs next [--for lucas|marc] [--limit N]` or use `/next` in Discord.
 3. **Claim before you start:** `node tools/todo.mjs claim <n> --agent "<your assistant>"`. A claim =
    you are assigned, the issue is labelled `doing`, and a comment says so. The script refuses an
    item someone else has, and one labelled for the other person unless you pass `--force` after

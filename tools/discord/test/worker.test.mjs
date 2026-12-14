@@ -122,6 +122,31 @@ test('command definitions are valid for Discord', () => {
   }
 });
 
+test('next uses the caller mapping, honors who and shows both lists for unknown callers', async () => {
+  const fetchIssues = async () => Response.json(['lucas', 'marc'].map((name, i) => ({
+    number: i + 1, labels: ['for-' + name], title: name, html_url: 'https://github.com/x/y/issues/' + (i + 1),
+  })));
+  const mapped = await runCommand(cmd('next'), env(''), fetchIssues);
+  assert.equal(mapped.embeds.length, 1);
+  assert.match(mapped.embeds[0].description, /Next for Marc.*claim 2$/s);
+  const lucas = await runCommand(cmd('next', { who: 'lucas' }), env(''), fetchIssues);
+  assert.match(lucas.embeds[0].description, /Next for Lucas.*claim 1$/s);
+  const both = await runCommand(cmd('next'), { ...env(''), USER_MAP: '' }, fetchIssues);
+  assert.deepEqual(both.embeds, [...lucas.embeds, ...mapped.embeds]);
+});
+
+test('next defers privately', async () => {
+  const { kp, pub } = await keys();
+  const f = fakeFetch();
+  let pending;
+  const response = await makeHandler(f.fn)(await signed(kp, cmd('next')), env(pub), {
+    waitUntil: (task) => { pending = task; },
+  });
+  assert.deepEqual(await response.json(), { type: 5, data: { flags: 64 } });
+  await pending;
+  assert.match(f.calls.at(-1).body.embeds[0].description, /Next for Marc/);
+});
+
 test('review opens privately and buttons update in place', async () => {
   const { kp, pub } = await keys();
   const f = fakeFetch();

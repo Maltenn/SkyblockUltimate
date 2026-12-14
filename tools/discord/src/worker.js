@@ -1,7 +1,8 @@
 // Cloudflare Worker: Discord "interactions endpoint" for the project's slash commands and the
 // /review menu. Discord POSTs each command or button press here; we verify the signature, answer
 // at once ("thinking..."), do the GitHub work in the background, then edit the reply.
-import { github, LABELS, PRIORITIES } from './github.js';
+import { github, LABELS, OWNERS, PRIORITIES } from './github.js';
+import { formatNext, nextFor, ownerForLogin } from './todo.js';
 import { buildBoard } from './board.js';
 import { link, setPriority, makeTodo, start, done } from './actions.js';
 import { renderReview, handleReview } from './review.js';
@@ -54,6 +55,14 @@ export async function runCommand(interaction, env, fetchImpl = fetch) {
   const userMap = JSON.parse(env.USER_MAP || '{}');
 
   switch (interaction.data.name) {
+    case 'next': {
+      const owner = o.who ? OWNERS[o.who] : ownerForLogin(userMap[user.id]);
+      const people = owner ? [owner] : Object.values(OWNERS);
+      const issues = await gh.openIssues();
+      return { embeds: people.map(({ login }) => ({
+        description: formatNext(nextFor(issues, login), login, { discord: true }),
+      })) };
+    }
     case 'idea': {
       const issue = await gh.createIssue(o.title, (o.details ?? '') + footer, withPriority([LABELS.idea.name], o.priority));
       return { content: `💡 Idea saved:${prioText(o.priority)} ${link(issue)}` };
@@ -119,8 +128,8 @@ export function makeHandler(fetchImpl = (...a) => fetch(...a)) {
     if (interaction.type === PING) return json({ type: PONG });
     if (interaction.type === APPLICATION_COMMAND) {
       ctx.waitUntil(finish(interaction, env, fetchImpl, runCommand));
-      // The review menu is personal: only the person who opened it sees it.
-      return json(interaction.data.name === 'review' ? { type: DEFERRED, data: { flags: EPHEMERAL } } : { type: DEFERRED });
+      const personal = ['review', 'next'].includes(interaction.data.name);
+      return json(personal ? { type: DEFERRED, data: { flags: EPHEMERAL } } : { type: DEFERRED });
     }
     if (interaction.type === MESSAGE_COMPONENT) {
       ctx.waitUntil(finish(interaction, env, fetchImpl, runComponent));
