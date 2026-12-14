@@ -91,6 +91,11 @@ never goes down** (no rollback), schema version check, safe file names only.
 - Module downloads carry a bearer token from our backend (`ModuleAccess`). Until backend phase 1
   and sign-in exist there is no token, so the free mod and performance set install and modules show
   as "needs sign-in". The value of a module stays on our servers (client.md §4.5).
+- Where the token comes from: the backend (`tools/backend`, backend.md) signs players in through
+  the Mojang join check and returns a 12-hour session token. In own mode the launcher holds the
+  Minecraft token and can run that same check itself before installing; in profile mode it has no
+  Minecraft token, so modules there need another route (for example the mod handing its session to
+  the launcher on the next start). To decide with the first closed module.
 
 ## 7. Sign-in
 
