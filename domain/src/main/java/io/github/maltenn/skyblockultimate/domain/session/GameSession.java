@@ -283,12 +283,12 @@ public final class GameSession {
         return unparsed;
     }
 
-    /** Every published piece of game state (docs/architecture.md section 8.1). */
     /** The mob reader: {@code platform} asks it whether entities need reading. */
     public MobState mobs() {
         return mobs;
     }
 
+    /** Every published piece of game state (docs/architecture.md section 8.1). */
     public Values values() {
         return values;
     }
