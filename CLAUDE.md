@@ -11,9 +11,11 @@ context for every assistant and every person working here; keep it current.
    Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`.
 3. **Commit and push between tasks**, so the other person can always pull the latest:
    small commits, clear messages. Work that changes code goes on a branch and through a pull request.
-4. **Never commit other authors' mod code.** The reference mods are studied locally in `sources/`
-   (git-ignored). Notes about them are fine; copied code is not, unless its license allows it and
-   the file keeps its notice (see licenses below).
+4. **Other authors' mod code.** The reference mods are studied locally in `sources/`
+   (git-ignored) and never committed wholesale. Default: re-implement the idea in our own code.
+   We are LGPL-3.0-or-later ([why](docs/research/license.md)), so a file may be adapted from an
+   MIT, Apache-2.0 or LGPL-3.0(-or-later) project if it keeps the original notice and the commit
+   message names the source. SkyHanni (LGPL-2.1) and anything unclear: ideas only.
 5. No secrets in the repo: API keys go in `.env` (git-ignored).
 
 ## Status
