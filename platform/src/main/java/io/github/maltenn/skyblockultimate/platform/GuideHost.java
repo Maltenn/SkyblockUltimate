@@ -38,6 +38,7 @@ final class GuideHost {
     private static final Logger LOG = LoggerFactory.getLogger(SkyblockUltimateClient.MOD_ID);
     private static final ValueKey<Integer> REVISION = ValueKey.of("sbu.recording_guide.revision", Integer.class);
     private static final int SHOWN = 8;
+    private static final int MAX_HINT = 48;
     private static final Gson GSON = new Gson();
 
     private final RecordingGuide guide;
@@ -95,7 +96,7 @@ final class GuideHost {
         for (int i = 0; i < Math.min(SHOWN, remaining.size()); i++) {
             RecordingGuide.Item item = remaining.get(i);
             rows.add(Element.text(Span.of(item.area() + ": ", ThemeTokens.TEXT_MUTED),
-                    Span.of(item.hint() + (item.optional() ? " (if you can)" : ""))));
+                    Span.of(shorten(item.hint() + (item.optional() ? " (if you can)" : "")))));
         }
         if (remaining.size() > SHOWN) {
             rows.add(Element.text(Span.of("+ " + (remaining.size() - SHOWN) + " more: /sbu guide list",
@@ -104,7 +105,12 @@ final class GuideHost {
         return Element.panel(Element.column(1, rows));
     }
 
-    /** Called once per tick: shows the panel while recording or when the player turned it on. */
+    /** Keeps the panel narrow: long hints are cut; {@code /sbu guide list} prints them whole. */
+    private static String shorten(String hint) {
+        return hint.length() <= MAX_HINT ? hint : hint.substring(0, MAX_HINT - 1).strip() + "…";
+    }
+
+        /** Called once per tick: shows the panel while recording or when the player turned it on. */
     void tick(boolean recording) {
         boolean show = shownByPlayer || recording;
         if (show != visible) {
