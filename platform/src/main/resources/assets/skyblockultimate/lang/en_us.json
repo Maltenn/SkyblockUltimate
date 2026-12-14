@@ -65,6 +65,10 @@
   "skyblockultimate.setting.items.menu_value.min_total": "Hide below",
   "skyblockultimate.setting.items.menu_value.every_menu": "Every menu",
   "skyblockultimate.setting.items.search.keep_seconds": "Keep query (s)",
+  "skyblockultimate.feature.combat.slayer_profit": "Slayer profit",
+  "skyblockultimate.feature.combat.slayer_minibosses": "Miniboss alert",
+  "skyblockultimate.setting.combat.slayer_profit.alert_value": "Drop alert from",
+  "skyblockultimate.setting.combat.slayer_profit.half_price": "Aatrox half price",
   "hud.fishing.tracker": "Fishing",
   "skyblockultimate.feature.fishing.tracker": "Fishing panel",
   "skyblockultimate.setting.fishing.tracker.trophy_alerts": "Trophy alerts"

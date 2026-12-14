@@ -56,6 +56,19 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 ### Part 2 (built 2026-12-14): highlights and waypoints
 
+- **Slayer profit** (`combat.slayer_profit`, #118): every rare drop in chat is priced (Bazaar
+  sell, else lowest BIN, else NPC; the name is looked up in Hypixel's item list) and the quest
+  cost is taken off at each kill or failed quest (coins by boss and tier; Riftstalker costs Motes
+  and counts as free; `half_price` for Mayor Aatrox). The slayer HUD gets a third line:
+  `+41.2M  18.6M/h  Scythe Blade 18.2M`. Drops worth at least `alert_value` (1M) get a title with
+  the price and a bell. Values `slayer.profit_session`, `slayer.profit_per_hour`,
+  `slayer.last_drop`; trigger `slayer.drop` (`item`, `count`, `value`). Kept per profile in the
+  `slayer` tracker. Not counted yet: token drops that go straight to sacks.
+- **Miniboss alert** (`combat.slayer_minibosses`): a title with the miniboss's name and a ping,
+  once per miniboss, only during your quest. Trigger `slayer.miniboss` (`name`).
+- **Boss phase**: the slayer HUD shows what the boss needs now, read from its name tags:
+  Voidgloom's hit shield (`12 hits`) or Inferno Demonlord's attunement (`ASHEN`). Value
+  `slayer.boss_phase`.
 - **Your slayer boss** (`combat.boss_highlight`): a red box around your own boss, only where you
   can see it (never through walls), and its health and timer in the slayer HUD. Settings
   `combat.boss_highlight.box` and `combat.boss_highlight.color` (hex, `AARRGGBB` or `RRGGBB`). Values
@@ -96,5 +109,6 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 - Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
 - Boss helpers (Voidgloom hits, Inferno attunement) and a damage indicator.
-- Slayer profit per hour and the RNG meter need the slayer menus recorded first.
+- The RNG meter needs the slayer menus recorded first. Drop lines, quest costs, miniboss names and
+  boss phase tags are from the wiki and other mods' tests, unverified.
 - Name tag and "Spawned by" wording is unverified until a live recording with a slayer boss.

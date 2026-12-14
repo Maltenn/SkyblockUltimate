@@ -16,6 +16,7 @@ public final class FixedPrices implements Prices {
     private final Map<String, Double> lowestBin = new HashMap<>();
     private final Map<String, Double> npc = new HashMap<>();
     private final Map<String, double[]> averages = new HashMap<>();
+    private final Map<String, String> names = new HashMap<>();
 
     public FixedPrices bazaar(String product, double buy, double sell) {
         bazaar.put(product.toUpperCase(Locale.ROOT), new double[] {buy, sell});
@@ -37,6 +38,17 @@ public final class FixedPrices implements Prices {
     public OptionalDouble averageBin(String priceKey, int days) {
         double[] pair = averages.get(priceKey);
         return pair == null || (days != 1 && days != 3) ? OptionalDouble.empty() : OptionalDouble.of(pair[days == 1 ? 0 : 1]);
+    }
+
+    /** Lets {@link #idForName} know an item's display name. */
+    public FixedPrices name(String id, String displayName) {
+        names.put(displayName.toLowerCase(Locale.ROOT), id);
+        return this;
+    }
+
+    @Override
+    public Optional<String> idForName(String displayName) {
+        return Optional.ofNullable(names.get(displayName.strip().toLowerCase(Locale.ROOT)));
     }
 
     public FixedPrices npc(String id, double price) {
