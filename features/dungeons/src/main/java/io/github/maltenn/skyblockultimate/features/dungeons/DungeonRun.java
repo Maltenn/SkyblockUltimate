@@ -1,0 +1,218 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
+
+/**
+ * Live dungeon score (roadmap area 10, feature 1): floor, time, score estimate and rank, secrets
+ * still needed, crypts, deaths, puzzles, and how long full speed points last. Reads the sidebar and
+ * the tab list every half second. Alerts once when the run reaches S (270) and S+ (300).
+ *
+ * <p>Publishes {@code dungeon.floor}, {@code dungeon.seconds}, {@code dungeon.score},
+ * {@code dungeon.rank}, {@code dungeon.secrets_needed}, {@code dungeon.crypts},
+ * {@code dungeon.deaths}, {@code dungeon.puzzles} (such as {@code 1/2}) and
+ * {@code dungeon.full_speed_left}; fires {@code dungeon.score_reached} (field {@code score}).
+ */
+@RegisterFeature(id = "dungeons.score", islands = {"dungeon"})
+public final class DungeonRun implements Feature {
+    public static final ValueKey<String> FLOOR = ValueKey.of("dungeon.floor", String.class);
+    public static final ValueKey<Long> SECONDS = ValueKey.of("dungeon.seconds", Long.class);
+    public static final ValueKey<Long> SCORE = ValueKey.of("dungeon.score", Long.class);
+    public static final ValueKey<String> RANK = ValueKey.of("dungeon.rank", String.class);
+    public static final ValueKey<Long> SECRETS_NEEDED = ValueKey.of("dungeon.secrets_needed", Long.class);
+    public static final ValueKey<Long> CRYPTS = ValueKey.of("dungeon.crypts", Long.class);
+    public static final ValueKey<Long> DEATHS = ValueKey.of("dungeon.deaths", Long.class);
+    public static final ValueKey<String> PUZZLES = ValueKey.of("dungeon.puzzles", String.class);
+    public static final ValueKey<Long> FULL_SPEED_LEFT = ValueKey.of("dungeon.full_speed_left", Long.class);
+
+    public static final Setting<Boolean> S_ALERT = Setting.toggle("dungeons.score.s_alert", true);
+    public static final Setting<Boolean> S_PLUS_ALERT = Setting.toggle("dungeons.score.s_plus_alert", true);
+
+    /** A party member's or our own "mimic killed" note; Hypixel itself does not say it (unverified). */
+    public static final TextPattern MIMIC = TextPattern.of("chat.dungeon.mimic_killed",
+            "(?i).*\\bmimic (?:dead|killed)!?.*", "Party > [MVP+] Player1: Mimic Killed!", "Mimic dead!");
+
+    private String floor;
+    private long lastSeconds;
+    private boolean mimic;
+    private boolean sAlerted;
+    private boolean sPlusAlerted;
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        Alerts alerts = context.service(Alerts.class);
+        Triggers triggers = context.service(Triggers.class);
+        SkyblockState state = context.service(SkyblockState.class);
+        ValuePublisher<String> floorValue = context.own(values.publish(FLOOR));
+        ValuePublisher<Long> seconds = context.own(values.publish(SECONDS));
+        ValuePublisher<Long> score = context.own(values.publish(SCORE));
+        ValuePublisher<String> rank = context.own(values.publish(RANK));
+        ValuePublisher<Long> secretsNeeded = context.own(values.publish(SECRETS_NEEDED));
+        ValuePublisher<Long> crypts = context.own(values.publish(CRYPTS));
+        ValuePublisher<Long> deaths = context.own(values.publish(DEATHS));
+        ValuePublisher<String> puzzles = context.own(values.publish(PUZZLES));
+        ValuePublisher<Long> fullSpeed = context.own(values.publish(FULL_SPEED_LEFT));
+        floor = null;
+        lastSeconds = 0;
+        mimic = false;
+        sAlerted = false;
+        sPlusAlerted = false;
+
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), MIMIC, m -> mimic = true));
+        Runnable read = () -> {
+            List<String> side = DungeonText.lines(state.sidebar());
+            List<String> tab = DungeonText.lines(state.tabList());
+            Optional<String> f = DungeonText.floor(side);
+            OptionalLong time = DungeonText.seconds(side);
+            if (f.isEmpty()) {
+                return;
+            }
+            long now = time.orElse(0);
+            if (!f.get().equals(floor) || now < lastSeconds) {
+                // A new run: the floor changed or the clock went back.
+                mimic = false;
+                sAlerted = false;
+                sPlusAlerted = false;
+            }
+            floor = f.get();
+            lastSeconds = now;
+            Optional<DungeonScore.Run> run = run(floor, now, side, tab, mimic);
+            floorValue.set(floor);
+            seconds.set(now);
+            fullSpeed.set(DungeonScore.fullSpeedLeft(floor, now));
+            if (run.isEmpty()) {
+                return;
+            }
+            DungeonScore.Run r = run.get();
+            int total = DungeonScore.of(r).total();
+            score.set((long) total);
+            rank.set(DungeonScore.rank(total));
+            int needed = DungeonScore.secretsNeeded(r);
+            if (needed >= 0) {
+                secretsNeeded.set((long) needed);
+            } else {
+                secretsNeeded.clear();
+            }
+            crypts.set((long) r.crypts());
+            deaths.set((long) r.deaths());
+            DungeonText.Puzzles p = DungeonText.puzzles(tab);
+            int all = p.solved() + p.failed() + p.open();
+            if (all > 0) {
+                puzzles.set(p.solved() + "/" + all);
+            } else {
+                puzzles.clear();
+            }
+            if (total >= 270 && !sAlerted) {
+                sAlerted = true;
+                triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 270L));
+                if (settings.get(S_ALERT) && total < 300) {
+                    alerts.chat("Score 270: S reached");
+                }
+            }
+            if (total >= 300 && !sPlusAlerted) {
+                sPlusAlerted = true;
+                triggers.fire(Id.of("dungeon.score_reached"), Map.of("score", 300L));
+                if (settings.get(S_PLUS_ALERT)) {
+                    alerts.title("300 score", 2);
+                    alerts.chat("Score 300: S+ reached");
+                    alerts.sound(Alerts.Sound.PING);
+                }
+            }
+        };
+        context.scheduler().every(10, read);
+        read.run();
+
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.score")
+                .name("hud.dungeons.score")
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 108))
+                .content(DungeonRun::content)
+                .preview(FLOOR, "F7")
+                .preview(SECONDS, 312L)
+                .preview(SCORE, 287L)
+                .preview(RANK, "S")
+                .preview(SECRETS_NEEDED, 6L)
+                .preview(CRYPTS, 3L)
+                .preview(DEATHS, 1L)
+                .preview(PUZZLES, "2/3")
+                .preview(FULL_SPEED_LEFT, 528L)
+                .preview(DungeonStats.BEST, 401L)
+                .build()));
+    }
+
+    /** The run's numbers, or empty before the tab list shows the dungeon lines. */
+    static Optional<DungeonScore.Run> run(String floor, long seconds, List<String> side, List<String> tab,
+            boolean mimic) {
+        var cleared = DungeonText.percent(side, DungeonText.CLEARED);
+        var secretsPct = DungeonText.percent(tab, DungeonText.SECRETS_PCT);
+        if (cleared.isEmpty() && secretsPct.isEmpty()) {
+            return Optional.empty();
+        }
+        DungeonText.Puzzles p = DungeonText.puzzles(tab);
+        return Optional.of(new DungeonScore.Run(floor, seconds, cleared.orElse(0), or(tab, DungeonText.ROOMS),
+                secretsPct.orElse(0), or(tab, DungeonText.SECRETS), or(tab, DungeonText.CRYPTS),
+                or(tab, DungeonText.DEATHS), p.failed(), p.open(), mimic));
+    }
+
+    private static int or(List<String> lines, java.util.regex.Pattern pattern) {
+        OptionalInt n = DungeonText.integer(lines, pattern);
+        return n.orElse(0);
+    }
+
+    static String clock(long seconds) {
+        return seconds / 60 + ":" + String.format("%02d", seconds % 60);
+    }
+
+    static Element content(ValueReader values) {
+        Optional<String> floor = values.get(FLOOR);
+        long seconds = values.get(SECONDS).orElse(0L);
+        Element head = Element.text(Span.of(floor.orElse("Dungeon") + "  ", ThemeTokens.ACCENT),
+                Span.of(clock(seconds), ThemeTokens.TEXT),
+                Span.of(values.get(SCORE).map(s -> "  " + s + " " + values.get(RANK).orElse("")).orElse(""),
+                        ThemeTokens.ACCENT));
+        List<String> parts = new ArrayList<>();
+        values.get(SECRETS_NEEDED).ifPresent(n -> parts.add(n == 0 ? "Secrets done" : "Secrets +" + n));
+        values.get(CRYPTS).ifPresent(n -> parts.add("Crypts " + Math.min(n, 5) + "/5"));
+        values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> parts.add("Deaths " + n));
+        values.get(PUZZLES).ifPresent(p -> parts.add("Puzzles " + p));
+        List<String> timing = new ArrayList<>();
+        values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> timing.add("Full speed " + clock(s)));
+        values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> timing.add("PB " + clock(b)));
+        List<Element> rows = new ArrayList<>();
+        rows.add(head);
+        if (!parts.isEmpty()) {
+            rows.add(Element.text(Span.of(String.join("  ", parts), ThemeTokens.TEXT)));
+        }
+        if (!timing.isEmpty()) {
+            rows.add(Element.text(Span.of(String.join("  ", timing), ThemeTokens.TEXT_MUTED)));
+        }
+        return Element.column(1, rows.toArray(Element[]::new));
+    }
+}

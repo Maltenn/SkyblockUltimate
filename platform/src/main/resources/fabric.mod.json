@@ -14,7 +14,8 @@
       "io.github.maltenn.skyblockultimate.features.combat.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.fishing.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.world.GeneratedModule",
-      "io.github.maltenn.skyblockultimate.features.garden.GeneratedModule"]
+      "io.github.maltenn.skyblockultimate.features.garden.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.dungeons.GeneratedModule"]
   },
   "mixins": ["skyblockultimate.mixins.json"],
   "depends": {

@@ -1,0 +1,6 @@
+// Milestone 5 (docs/roadmap.md): Dungeon score, callouts and run stats. Features use `api` only.
+dependencies {
+    implementation project(':api')
+    annotationProcessor project(':processor')
+    testImplementation project(':testkit')
+}

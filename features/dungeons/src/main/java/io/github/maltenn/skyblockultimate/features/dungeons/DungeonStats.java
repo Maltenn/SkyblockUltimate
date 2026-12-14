@@ -1,0 +1,105 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Run statistics (roadmap area 10, feature 9): when Hypixel prints the end-of-run
+ * {@code Team Score: 287 (S)} line, counts the run for its floor (runs, S+ runs, score) and keeps the
+ * personal best time per floor, with a note when it improves.
+ *
+ * <p>Publishes {@code dungeon.best_seconds} (the current floor's best), {@code dungeon.runs_session}
+ * and {@code dungeon.last_score}; fires {@code dungeon.run_finished} (fields {@code floor},
+ * {@code score}, {@code rank}, {@code seconds}, {@code best}). The best time is kept as the setting
+ * {@code dungeons.stats.best.<floor>} (seconds, 0 for none), so it survives restarts.
+ */
+@RegisterFeature(id = "dungeons.stats", islands = {"dungeon"})
+public final class DungeonStats implements Feature {
+    public static final ValueKey<Long> BEST = ValueKey.of("dungeon.best_seconds", Long.class);
+    public static final ValueKey<Long> RUNS = ValueKey.of("dungeon.runs_session", Long.class);
+    public static final ValueKey<Long> LAST_SCORE = ValueKey.of("dungeon.last_score", Long.class);
+    public static final Id TRACKER = Id.of("dungeons");
+    public static final Setting<Boolean> PB_ALERT = Setting.toggle("dungeons.stats.pb_alert", true);
+
+    public static final TextPattern TEAM_SCORE = TextPattern.anchored("chat.dungeon.team_score", "Team Score:",
+            "^\\s*Team Score: (?<score>\\d+) \\((?<rank>S\\+|S|A|B|C|D)\\)",
+            "                         Team Score: 287 (S)", "Team Score: 300 (S+)");
+
+    /** The personal best setting for a floor such as {@code F7}. */
+    static Setting<Long> best(String floor) {
+        return Setting.wholeNumber("dungeons.stats.best." + floor.toLowerCase(Locale.ROOT), 0, 0, 86_400);
+    }
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        Alerts alerts = context.service(Alerts.class);
+        Triggers triggers = context.service(Triggers.class);
+        Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
+        ValuePublisher<Long> best = context.own(values.publish(BEST));
+        ValuePublisher<Long> runs = context.own(values.publish(RUNS));
+        ValuePublisher<Long> last = context.own(values.publish(LAST_SCORE));
+        runs.set(Math.round(tracker.session("runs")));
+
+        Runnable showBest = () -> values.get(DungeonRun.FLOOR).ifPresentOrElse(f -> {
+            long b = settings.get(best(f));
+            if (b > 0) {
+                best.set(b);
+            } else {
+                best.clear();
+            }
+        }, best::clear);
+        context.scheduler().every(40, showBest);
+        showBest.run();
+
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), TEAM_SCORE, m -> {
+            String floor = values.get(DungeonRun.FLOOR).orElse("");
+            long seconds = values.get(DungeonRun.SECONDS).orElse(0L);
+            long score = m.number("score");
+            String rank = m.group("rank");
+            String f = floor.toLowerCase(Locale.ROOT);
+            tracker.add("runs", 1);
+            if (!f.isEmpty()) {
+                tracker.add("runs_" + f, 1);
+                tracker.add("score_" + f, score);
+                if (rank.equals("S+")) {
+                    tracker.add("s_plus_" + f, 1);
+                }
+            }
+            runs.set(Math.round(tracker.session("runs")));
+            last.set(score);
+            boolean newBest = false;
+            if (!floor.isEmpty() && seconds > 0) {
+                Setting<Long> setting = best(floor);
+                long old = settings.get(setting);
+                if (old == 0 || seconds < old) {
+                    settings.set(setting, seconds);
+                    best.set(seconds);
+                    newBest = old > 0;
+                }
+            }
+            triggers.fire(Id.of("dungeon.run_finished"), Map.of("floor", floor, "score", score, "rank", rank,
+                    "seconds", seconds, "best", newBest));
+            if (newBest && settings.get(PB_ALERT)) {
+                alerts.chat("New best on " + floor + ": " + DungeonRun.clock(seconds));
+                alerts.sound(Alerts.Sound.LEVEL_UP);
+            }
+        }));
+    }
+}
