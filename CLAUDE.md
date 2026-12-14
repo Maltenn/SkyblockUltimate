@@ -143,7 +143,8 @@ The comparison and what we take from each: [docs/comparison.md](docs/comparison.
 Research on optimization, UI, HUD editors and visuals from the best clients and mods (Sodium,
 Lunar, YACL, owo-lib, Catharsis and more), with recommendations for the foundation:
 [docs/research/README.md](docs/research/README.md). Proposed rule there: never open the Essential
-source repository (its licence forbids using it as a reference).
+mod's own source repository (its licence forbids using it as a reference). Essential's open-source
+libraries (Elementa, Vigilance, UniversalCraft: LGPL-3.0) are fine to read and use.
 
 ## Game knowledge (docs/game/)
 
