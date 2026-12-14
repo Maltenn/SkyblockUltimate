@@ -140,6 +140,8 @@ final class SelfTest {
         check("recording guide lists what is still unverified", mod.guide().guide().total() > 0);
         check("recording guide panel on the HUD",
                 mod.hud().runtime().widgets().contains(Id.of("sbu.recording_guide")));
+        check("data notices panel on the HUD",
+                mod.hud().runtime().widgets().contains(Id.of("sbu.data_notices")));
     }
 
     private void openEditor(Minecraft client) {

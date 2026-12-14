@@ -69,6 +69,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private SettingsPersistence settingsFile;
     private HudHost hud;
     private GuideHost guide;
+    private NoticeHost notices;
     private KeyMapping hudEditorKey;
     private boolean openHudEditor;
     private ChatDispatcher chat;
@@ -101,6 +102,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         guide = new GuideHost(session.patterns(), session.values(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         guide.register(hud.runtime());
+        notices = new NoticeHost(session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
+        notices.register(hud.runtime());
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
@@ -165,6 +168,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         var rejected = session.setPatternOverrides(directives.patternOverrides(), directives::isPatternKilled);
         rejected.forEach((key, reason) -> LOG.warn("Skyblock Ultimate: pattern override {} rejected: {}", key, reason));
         directives.notices().forEach(n -> LOG.info("Skyblock Ultimate notice ({}): {}: {}", n.severity(), n.title(), n.text()));
+        notices.update(directives.notices());
         if (killed > 0) {
             LOG.warn("Skyblock Ultimate: {} feature(s) switched off by the kill switch", killed);
         }
@@ -197,6 +201,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         kernel.tick();
         settingsFile.tick();
         guide.tick(recorder.isRecording());
+        notices.tick();
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
         }
@@ -231,6 +236,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     Kernel kernel() {
         return kernel;
+    }
+
+    NoticeHost notices() {
+        return notices;
     }
 
     GuideHost guide() {

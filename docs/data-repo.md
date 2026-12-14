@@ -90,16 +90,26 @@ commits on `main`, so it only grows (never force-push `main`).
      profile; docs/game-state.md). An override is used only if it matches its examples and keeps
      the declared named groups; otherwise the built-in pattern stays and the rejection is reported.
      A killed pattern is not matched at all.
-   - Notices: shown in the settings screen and once per session in chat (UI not built yet).
+   - Notices: chat once per session, warnings pinned on the HUD (see "Notices in the game").
 
 **In the game** (`SkyblockUltimateClient.startData`): `DataService` runs steps 1-4. It starts at
 mod init, refreshes on the IO thread every 10 minutes, and applies results on the client thread
-in `tick()`. Notices are only logged until the settings screen exists. `/sbu status` shows the
+in `tick()`. `/sbu status` shows the
 data line (release, origin, kills, overrides, last check). The cache is
 `.minecraft/skyblockultimate/data/`. Downloads fail with HTTP 404 while the data repository is
 private (players have no credentials), so the bundled copy is used until it is public. For
 development against a local unsigned build: `-Dsbu.data.allowUnsigned=true` (only when no key is
 built in).
+
+## Notices in the game
+
+Each notice that applies to this mod version is announced once per session in chat (colour by
+severity). Warning and critical notices also stay on screen as the HUD panel `sbu.data_notices`
+(top centre, movable in the HUD editor) until the player runs `/sbu notices dismiss`.
+`/sbu notices` lists every current notice. Dismissed ids are kept in
+`config/skyblockultimate/dismissed_notices.json`, so a dismissed notice stays quiet in later
+sessions: to say something new, publish it under a new id. Logic: `core/data/NoticeBoard`;
+drawing and storage: `platform/NoticeHost`.
 
 ## Integrity
 
