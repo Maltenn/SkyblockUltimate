@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Guided progression is the top priority** (Marc). Quests through the whole game,
+  custom achievements and a mod level that unlocks rewards (mainly cosmetics) are the mod's core
+  identity. Lucas designs it; the foundation hooks it needs are listed in
+  [roadmap.md](roadmap.md#top-priority-guided-progression-quests-achievements-mod-level).
+  Meanwhile the first QoL milestone is **A, "Everyday HUD"** (custom widgets, clock and event
+  timers, coin and skill trackers, chat alerts), chosen because it uses verified readers and builds
+  the Triggers, rules and tracker storage that quests need. Default ids (`skyblockultimate`,
+  `io.github.maltenn.skyblockultimate`, `/sbu`) approved the same day.
 - **2026-12-14**: **UI toolkit and HUD model built** ([ui-toolkit.md](ui-toolkit.md)). Features
   describe HUD content as `Element` trees from a content function that reruns only when a value it
   read changes; draw lists are cached and replayed. Placement is target + two of nine anchors +

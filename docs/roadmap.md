@@ -1,7 +1,8 @@
 # Feature roadmap
 
-Drafted 2026-12-14 for issue #14 ("Choose the first features to build after the foundation").
-This is a proposal: Marc picks the first milestone, and the order after it can change as we learn.
+Drafted 2026-12-14 for issue #14. The guided progression system (quests, achievements, mod level)
+is the top priority overall; Marc chose milestone A as the first QoL milestone the same day. The
+order after it can change as we learn.
 
 Sources: the game map ([docs/game/](game/README.md), each file's "Where a mod can help"), the
 reference mod studies ([docs/mods/](mods/), [comparison](comparison.md)), the research
@@ -22,6 +23,28 @@ customization, §10 rules, §14 probe features, §18 performance, §19 cosmetics
   clicks, moves, aims, fishes, farms or accepts for the player is not on this list at all; see
   [Never build](#never-build).
 - **Rank** inside each area table: the order we would build that area in.
+
+## Top priority: guided progression (quests, achievements, mod level)
+
+Decided by Marc on 2026-12-14: **the mod's core identity is guiding the player through the whole
+game's progression.** Quests lead from a new profile to the endgame; custom achievements mark
+milestones; a **mod level** rises as quests and achievements are completed and unlocks rewards,
+mainly cosmetics, so progressing in SkyBlock also feels like progressing in the mod. Lucas (v1dd7)
+is designing it; this section lists what the foundation must give it, so the QoL work below builds
+those parts on the way.
+
+| Needed by quests | What it is | Comes from |
+| --- | --- | --- |
+| Progress snapshot per profile | Skill levels and XP, collection tiers, bestiary, SkyBlock level, slayer levels, Catacombs, HotM, garden level, museum, Magical Power, fairy souls; kept per profile and updated from the tab list, menus seen and level-up chat | `TAB`, `MENU`, `CHAT`, `AB`, a new progress store |
+| Triggers | Named events with fields: skill level up, collection tier, boss killed, item obtained, area entered, menu opened | `VTA` (built in milestone A) |
+| Conditions | "Done when" written in the bounded expression language over values, never code | `VTA` |
+| Quest data | Quests, chains and achievements as data in SkyblockUltimate-Data, so they grow without a release and can be fixed remotely | `DATA` |
+| Persistent progress | Which quests and achievements are done, mod level and XP, per profile, crash-safe | `TRK` storage |
+| Guide UI | Quest log screen, a "current quest" HUD widget, waypoints and highlights toward objectives | `HUD`, `WORLD`, `SLOT` |
+| Rewards | Mod-level unlocks: themes, HUD skins, own-player cosmetics, titles; local first | `COS` |
+
+Rules: quests only tell and show. They never click, move or send anything for the player.
+Milestone A builds the Triggers, Values, rules and tracker storage that quests stand on.
 
 ## Building blocks
 
@@ -70,7 +93,7 @@ one feature of each kind runs on `api` only.
 Each option is a small set that shows off the HUD editor and uses only readers that are already
 verified. All three are safe.
 
-### Option A (recommended): "Everyday HUD"
+### Option A (chosen 2026-12-14): "Everyday HUD"
 
 Things every player sees in every session, built on verified readers plus the cheapest missing
 blocks. It exercises probes (a) and (b) and the customization spine, which is our main difference

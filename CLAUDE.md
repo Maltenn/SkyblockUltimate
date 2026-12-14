@@ -33,7 +33,8 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
   Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
   code in `tools/discord/`.
 - **Feature roadmap: [docs/roadmap.md](docs/roadmap.md)**: catalogue by area with value, effort and
-  building blocks needed, and the first-milestone options (issue #14).
+  building blocks needed. **Top priority: guided progression** (quests, achievements, a mod level
+  with cosmetic rewards), designed by Lucas. First QoL milestone: A, "Everyday HUD".
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 - **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
