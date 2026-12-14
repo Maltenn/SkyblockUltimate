@@ -68,6 +68,11 @@ public final class Kernel {
         return modules;
     }
 
+    /** The tick scheduler, for kernel-level parts that are not features. */
+    public TickScheduler scheduler() {
+        return scheduler;
+    }
+
     public SimpleEventBus events() {
         return bus;
     }

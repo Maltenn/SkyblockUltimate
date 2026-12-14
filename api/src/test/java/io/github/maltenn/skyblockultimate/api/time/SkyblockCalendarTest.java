@@ -1,0 +1,85 @@
+package io.github.maltenn.skyblockultimate.api.time;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate.Season;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
+
+class SkyblockCalendarTest {
+    @Test
+    void epochIsYearOneEarlySpringFirst() {
+        SkyblockCalendar.Time time = SkyblockCalendar.at(Instant.ofEpochSecond(SkyblockCalendar.EPOCH_SECOND));
+        assertEquals(1, time.year());
+        assertEquals(new SkyblockDate(Season.EARLY_SPRING, 1), time.date());
+        assertEquals("12:00am", time.clock());
+    }
+
+    @Test
+    void matchesTheWikisWorkedExample() {
+        // docs/game/islands-events-mayors.md: Unix 1797218200 is Year 531, 14th of Early Winter.
+        SkyblockCalendar.Time time = SkyblockCalendar.at(Instant.ofEpochSecond(1_797_218_200L));
+        assertEquals(531, time.year());
+        assertEquals(new SkyblockDate(Season.EARLY_WINTER, 14), time.date());
+        assertEquals("Early Winter 14th, Year 531", time.dateText());
+    }
+
+    @Test
+    void hoursAreFiftySecondsAndClockShowsTensOfMinutes() {
+        Instant day = SkyblockCalendar.startOf(531, new SkyblockDate(Season.LATE_WINTER, 14));
+        assertEquals("8:50am", SkyblockCalendar.at(day.plusSeconds(8 * 50 + 49)).clock());
+        assertEquals("12:00pm", SkyblockCalendar.at(day.plusSeconds(12 * 50)).clock());
+        assertEquals("11:50pm", SkyblockCalendar.at(day.plusSeconds(1_199)).clock());
+        assertEquals(new SkyblockDate(Season.LATE_WINTER, 14), SkyblockCalendar.at(day).date());
+    }
+
+    @Test
+    void darkAuctionAtMinuteFiftyFiveAndJacobAtFifteen() {
+        Instant now = Instant.parse("2026-12-14T16:30:00Z");
+        SkyblockEvent.Window auction = SkyblockEvent.DARK_AUCTION.current(now);
+        assertEquals(55, auction.start().atZone(ZoneOffset.UTC).getMinute());
+        assertFalse(auction.isActive(now));
+        assertTrue(Duration.between(now, auction.start()).toMinutes() <= 60);
+        SkyblockEvent.Window jacob = SkyblockEvent.JACOBS_CONTEST.current(now);
+        assertEquals(15, jacob.start().atZone(ZoneOffset.UTC).getMinute());
+        assertEquals(Duration.ofMinutes(20), Duration.between(jacob.start(), jacob.end()));
+        assertEquals(Duration.ofHours(1),
+                Duration.between(jacob.start(), SkyblockEvent.JACOBS_CONTEST.following(now).start()));
+    }
+
+    @Test
+    void yearlyEventsFallOnTheirDates() {
+        Instant now = Instant.ofEpochSecond(1_797_218_200L); // Early Winter 14th, Year 531
+        assertEquals(new SkyblockDate(Season.AUTUMN, 29),
+                SkyblockCalendar.at(SkyblockEvent.SPOOKY_FESTIVAL.current(now).start()).date());
+        assertEquals(532, SkyblockCalendar.at(SkyblockEvent.SPOOKY_FESTIVAL.current(now).start()).year());
+        assertEquals(new SkyblockDate(Season.LATE_WINTER, 29),
+                SkyblockCalendar.at(SkyblockEvent.NEW_YEAR.current(now).start()).date());
+        assertEquals(new SkyblockDate(Season.EARLY_SUMMER, 1),
+                SkyblockCalendar.at(SkyblockEvent.TRAVELING_ZOO.current(now).start()).date());
+        // Early Winter 1st to 3rd: one real hour.
+        Instant second = SkyblockCalendar.startOf(531, new SkyblockDate(Season.EARLY_WINTER, 2));
+        assertTrue(SkyblockEvent.TRAVELING_ZOO.current(second).isActive(second));
+        Instant fourth = SkyblockCalendar.startOf(531, new SkyblockDate(Season.EARLY_WINTER, 4));
+        assertFalse(SkyblockEvent.TRAVELING_ZOO.current(fourth).isActive(fourth));
+    }
+
+    @Test
+    void countdownsAndOrdinals() {
+        assertEquals("45s", SkyblockCalendar.countdown(Duration.ofSeconds(45)));
+        assertEquals("12m 05s", SkyblockCalendar.countdown(Duration.ofSeconds(725)));
+        assertEquals("3h 05m", SkyblockCalendar.countdown(Duration.ofMinutes(185)));
+        assertEquals("2d 4h", SkyblockCalendar.countdown(Duration.ofHours(52)));
+        assertEquals("0s", SkyblockCalendar.countdown(Duration.ofSeconds(-5)));
+        assertEquals("1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 31st",
+                String.join(" ", SkyblockCalendar.ordinal(1), SkyblockCalendar.ordinal(2), SkyblockCalendar.ordinal(3),
+                        SkyblockCalendar.ordinal(4), SkyblockCalendar.ordinal(11), SkyblockCalendar.ordinal(12),
+                        SkyblockCalendar.ordinal(13), SkyblockCalendar.ordinal(21), SkyblockCalendar.ordinal(22),
+                        SkyblockCalendar.ordinal(31)));
+    }
+}

@@ -1,0 +1,33 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+
+/**
+ * Alert output to the player only: a line in their own chat, a sound played on their client.
+ * Nothing is sent to the server.
+ */
+final class PlayerOutput implements ClientOutput {
+    @Override
+    public void chat(String text) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.sendSystemMessage(Component.literal(text));
+        }
+    }
+
+    @Override
+    public void sound(Alerts.Sound sound) {
+        var manager = Minecraft.getInstance().getSoundManager();
+        switch (sound) {
+            case PING -> manager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 2.0f));
+            case LEVEL_UP -> manager.play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f));
+            case BELL -> manager.play(SimpleSoundInstance.forUI(SoundEvents.BELL_BLOCK, 1.0f));
+            case WARNING -> manager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6f));
+        }
+    }
+}

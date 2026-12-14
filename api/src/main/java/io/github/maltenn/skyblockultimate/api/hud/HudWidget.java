@@ -52,6 +52,16 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
             public <T> Optional<T> get(ValueKey<T> key) {
                 return Optional.ofNullable(values.get(key)).map(key.type()::cast);
             }
+
+            @Override
+            public Optional<Object> get(Id id) {
+                for (Map.Entry<ValueKey<?>, Object> entry : values.entrySet()) {
+                    if (entry.getKey().id().equals(id)) {
+                        return Optional.of(entry.getValue());
+                    }
+                }
+                return Optional.empty();
+            }
         };
     }
 

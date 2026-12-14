@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.core.StandardServices;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.data.BundledData;
 import io.github.maltenn.skyblockultimate.core.data.DataRepoClient;
@@ -71,6 +72,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private HudHost hud;
     private GuideHost guide;
     private NoticeHost notices;
+    private StandardServices services;
     private KeyMapping hudEditorKey;
     private boolean openHudEditor;
     private ChatDispatcher chat;
@@ -106,6 +108,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         guide.register(hud.runtime());
         notices = new NoticeHost(session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         notices.register(hud.runtime());
+        // Clock, triggers, alerts, trackers and the player's own widgets and rules, before features start.
+        services = new StandardServices(kernel, session.values(), hud.runtime(), Clock.systemUTC(),
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
+                problem -> LOG.warn("Skyblock Ultimate: {}", problem));
+        services.setOutput(new PlayerOutput());
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
@@ -130,6 +137,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             kernel.features().shutdown();
             settingsFile.flush();
+            services.flush();
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
@@ -219,6 +227,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.tick(client);
         kernel.tick();
         settingsFile.tick();
+        services.tick();
         guide.tick(recorder.isRecording());
         notices.tick();
         while (hudEditorKey.consumeClick()) {
@@ -259,6 +268,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     NoticeHost notices() {
         return notices;
+    }
+
+    StandardServices services() {
+        return services;
     }
 
     GuideHost guide() {

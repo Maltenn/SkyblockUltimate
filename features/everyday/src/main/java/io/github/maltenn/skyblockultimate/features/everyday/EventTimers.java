@@ -1,0 +1,187 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The SkyBlock clock and countdowns to scheduled events (roadmap A2), computed from real time, so
+ * they need no game text at all. Publishes {@code clock.date}, {@code clock.time} and, per event,
+ * {@code event.<id>.seconds} (until it starts; 0 while it runs) and {@code event.<id>.active}, so
+ * custom widgets and rules can use them. Reminds the player shortly before chosen events start and
+ * fires the triggers {@code event.starting_soon} and {@code event.started}.
+ */
+@RegisterFeature(id = "everyday.event_timers")
+public final class EventTimers implements Feature {
+    public static final ValueKey<String> DATE = ValueKey.of("clock.date", String.class);
+    public static final ValueKey<String> TIME = ValueKey.of("clock.time", String.class);
+    public static final Setting<Long> SHOWN = Setting.wholeNumber("everyday.event_timers.shown", 5, 1, 9);
+    public static final Setting<Boolean> REMIND = Setting.toggle("everyday.event_timers.remind", true);
+    public static final Setting<Long> REMIND_SECONDS =
+            Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600);
+    /** Events reminded by default: the ones players plan around. */
+    private static final Set<SkyblockEvent> REMINDED = Set.of(SkyblockEvent.DARK_AUCTION,
+            SkyblockEvent.JACOBS_CONTEST, SkyblockEvent.SPOOKY_FESTIVAL, SkyblockEvent.SEASON_OF_JERRY,
+            SkyblockEvent.NEW_YEAR, SkyblockEvent.TRAVELING_ZOO);
+    static final Id STARTING_SOON = Id.of("event.starting_soon");
+    static final Id STARTED = Id.of("event.started");
+
+    private static final Map<SkyblockEvent, ValueKey<Long>> SECONDS = new EnumMap<>(SkyblockEvent.class);
+    private static final Map<SkyblockEvent, ValueKey<Boolean>> ACTIVE = new EnumMap<>(SkyblockEvent.class);
+    private static final Map<SkyblockEvent, Setting<Boolean>> REMIND_EVENT = new EnumMap<>(SkyblockEvent.class);
+
+    static {
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            SECONDS.put(event, ValueKey.of("event." + event.id() + ".seconds", Long.class));
+            ACTIVE.put(event, ValueKey.of("event." + event.id() + ".active", Boolean.class));
+            REMIND_EVENT.put(event, Setting.toggle("everyday.event_timers.remind." + event.id(), REMINDED.contains(event)));
+        }
+    }
+
+    private final Map<SkyblockEvent, Instant> remindedFor = new EnumMap<>(SkyblockEvent.class);
+    private final Map<SkyblockEvent, Instant> startedFor = new EnumMap<>(SkyblockEvent.class);
+    private boolean primed;
+
+    /** Countdown for one event, as {@link #describe} shows it. */
+    public static ValueKey<Long> secondsKey(SkyblockEvent event) {
+        return SECONDS.get(event);
+    }
+
+    public static ValueKey<Boolean> activeKey(SkyblockEvent event) {
+        return ACTIVE.get(event);
+    }
+
+    @Override
+    public void activate(FeatureContext context) {
+        primed = false;
+        remindedFor.clear();
+        startedFor.clear();
+        InstantSource clock = context.service(InstantSource.class);
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        Alerts alerts = context.service(Alerts.class);
+        Triggers triggers = context.service(Triggers.class);
+
+        ValuePublisher<String> date = context.own(values.publish(DATE));
+        ValuePublisher<String> time = context.own(values.publish(TIME));
+        Map<SkyblockEvent, ValuePublisher<Long>> seconds = new EnumMap<>(SkyblockEvent.class);
+        Map<SkyblockEvent, ValuePublisher<Boolean>> active = new EnumMap<>(SkyblockEvent.class);
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            seconds.put(event, context.own(values.publish(SECONDS.get(event))));
+            active.put(event, context.own(values.publish(ACTIVE.get(event))));
+        }
+
+        Runnable update = () -> {
+            Instant now = clock.instant();
+            SkyblockCalendar.Time sb = SkyblockCalendar.at(now);
+            date.set(sb.dateText());
+            time.set(sb.clock());
+            for (SkyblockEvent event : SkyblockEvent.values()) {
+                SkyblockEvent.Window window = event.current(now);
+                boolean running = window.isActive(now);
+                long left = running ? 0 : Duration.between(now, window.start()).getSeconds();
+                seconds.get(event).set(left);
+                active.get(event).set(running);
+                remind(event, window, left, running, settings, alerts, triggers);
+            }
+            primed = true;
+        };
+        update.run();
+        context.scheduler().every(20, update);
+
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.event_timers")
+                .name("hud.everyday.event_timers")
+                .placement(Placement.screen(Anchor.TOP_RIGHT, -4, 4))
+                .content(reader -> content(reader, (int) (long) settings.get(SHOWN)))
+                .preview(DATE, "Late Winter 14th, Year 531")
+                .preview(TIME, "8:50am")
+                .preview(SECONDS.get(SkyblockEvent.DARK_AUCTION), 760L)
+                .preview(ACTIVE.get(SkyblockEvent.DARK_AUCTION), false)
+                .preview(SECONDS.get(SkyblockEvent.JACOBS_CONTEST), 0L)
+                .preview(ACTIVE.get(SkyblockEvent.JACOBS_CONTEST), true)
+                .preview(SECONDS.get(SkyblockEvent.SPOOKY_FESTIVAL), 93_600L)
+                .preview(ACTIVE.get(SkyblockEvent.SPOOKY_FESTIVAL), false)
+                .build()));
+    }
+
+    private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
+                        Settings settings, Alerts alerts, Triggers triggers) {
+        if (running) {
+            Instant previous = startedFor.put(event, window.start());
+            if (primed && !window.start().equals(previous)) {
+                triggers.fire(STARTED, Map.of("event", event.id(), "name", event.displayName()));
+            }
+            return;
+        }
+        if (left > settings.get(REMIND_SECONDS) || window.start().equals(remindedFor.get(event))) {
+            return;
+        }
+        remindedFor.put(event, window.start());
+        // Not on the first update after joining, when the moment to remind may already be past.
+        if (!primed) {
+            return;
+        }
+        triggers.fire(STARTING_SOON, Map.of("event", event.id(), "name", event.displayName(), "seconds", left));
+        if (settings.get(REMIND) && settings.get(REMIND_EVENT.get(event))) {
+            alerts.title(event.displayName() + " in " + SkyblockCalendar.countdown(Duration.ofSeconds(left)), 3);
+            alerts.sound(Alerts.Sound.PING);
+        }
+    }
+
+    /** The widget: date and time, then the next events, soonest first. */
+    static Element content(ValueReader reader, int shown) {
+        List<Element> lines = new ArrayList<>();
+        String date = reader.get(DATE).orElse("");
+        String time = reader.get(TIME).orElse("");
+        lines.add(Element.text(Span.of(date + "  ", ThemeTokens.TEXT), Span.of(time, ThemeTokens.ACCENT)));
+        List<SkyblockEvent> events = new ArrayList<>();
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            if (reader.get(SECONDS.get(event)).isPresent()) {
+                events.add(event);
+            }
+        }
+        events.sort(Comparator.comparingLong(e -> reader.get(SECONDS.get(e)).orElse(Long.MAX_VALUE)));
+        for (SkyblockEvent event : events.subList(0, Math.min(shown, events.size()))) {
+            lines.add(describe(event, reader));
+        }
+        return Element.column(1, lines);
+    }
+
+    static Element describe(SkyblockEvent event, ValueReader reader) {
+        boolean running = reader.get(ACTIVE.get(event)).orElse(false);
+        long left = reader.get(SECONDS.get(event)).orElse(0L);
+        if (running) {
+            return Element.text(Span.of(event.displayName() + ": ", ThemeTokens.TEXT),
+                    Span.of("now", ThemeTokens.SUCCESS));
+        }
+        return Element.text(Span.of(event.displayName() + " in ", ThemeTokens.TEXT_MUTED),
+                Span.of(SkyblockCalendar.countdown(Duration.ofSeconds(left)), ThemeTokens.TEXT));
+    }
+}

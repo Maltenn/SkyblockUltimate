@@ -1,0 +1,97 @@
+package io.github.maltenn.skyblockultimate.core;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
+import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
+import java.nio.file.Path;
+import java.time.InstantSource;
+import java.util.Objects;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+
+/**
+ * The services every feature may use besides the game state: the real-time clock
+ * ({@link InstantSource}), {@link Triggers}, {@link Alerts} and {@link Trackers}, plus the player's
+ * own widgets and rules ({@link CustomContent}). One place builds them, so the game and the test
+ * kit are wired the same way. Create it after the game session and the HUD, before features
+ * activate.
+ */
+public final class StandardServices {
+    private static final Id OWNER = Id.of("core.services");
+
+    private final TriggerRegistry triggers;
+    private final AlertCenter alerts;
+    private final TrackerStore trackers;
+    private final CustomContent custom;
+
+    /**
+     * @param configDir the mod's config folder: {@code trackers/} and {@code custom.json} go there
+     * @param io runs file writes, one at a time and in order
+     */
+    public StandardServices(Kernel kernel, Values values, Hud hud, InstantSource clock, Path configDir, Executor io,
+                            Consumer<String> problems) {
+        Objects.requireNonNull(kernel);
+        ServiceRegistry services = kernel.services();
+        services.register(InstantSource.class, Objects.requireNonNull(clock));
+        ErrorSink errors = (owner, during, error) -> kernel.features().report(owner, during, error);
+        triggers = new TriggerRegistry(kernel.clientThread(), errors);
+        services.register(Triggers.class, triggers);
+        alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER));
+        alerts.register(hud);
+        services.register(Alerts.class, alerts);
+        trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
+        services.register(Trackers.class, trackers);
+        // Trackers are per profile: follow the profile id from the tab list and chat.
+        values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isPresent()) {
+                trackers.setProfile(id);
+            }
+        });
+        custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
+                configDir.resolve("custom.json"), io, problems);
+        custom.load();
+        custom.start(kernel.events(), triggers, hud);
+    }
+
+    /** Where alert chat lines and sounds go; set by the platform. */
+    public void setOutput(ClientOutput output) {
+        alerts.setOutput(output);
+    }
+
+    /** Call once per client tick. */
+    public void tick() {
+        trackers.tick();
+        custom.tick();
+    }
+
+    /** Saves everything pending, on the calling thread. For shutdown. */
+    public void flush() {
+        trackers.flush();
+        custom.flush();
+    }
+
+    public TriggerRegistry triggers() {
+        return triggers;
+    }
+
+    public AlertCenter alerts() {
+        return alerts;
+    }
+
+    public TrackerStore trackers() {
+        return trackers;
+    }
+
+    public CustomContent custom() {
+        return custom;
+    }
+}

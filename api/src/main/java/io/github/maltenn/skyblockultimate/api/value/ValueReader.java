@@ -13,4 +13,12 @@ import java.util.Optional;
 public interface ValueReader {
     /** The current value, or empty while unknown. */
     <T> Optional<T> get(ValueKey<T> key);
+
+    /**
+     * The current value by id alone, whatever its type, for templates and rules that only know the
+     * name. Readers that cannot look values up by id return empty.
+     */
+    default Optional<Object> get(io.github.maltenn.skyblockultimate.api.Id id) {
+        return Optional.empty();
+    }
 }

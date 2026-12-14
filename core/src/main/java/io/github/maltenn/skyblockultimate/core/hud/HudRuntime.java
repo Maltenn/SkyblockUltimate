@@ -286,12 +286,18 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         void rebuild(Id context) {
             dirty = false;
             builds++;
-            Set<ValueKey<?>> read = new HashSet<>();
+            Set<Id> read = new HashSet<>();
             ValueReader tracking = new ValueReader() {
                 @Override
                 public <T> Optional<T> get(ValueKey<T> key) {
-                    read.add(key);
+                    read.add(key.id());
                     return values.get(key);
+                }
+
+                @Override
+                public Optional<Object> get(Id id) {
+                    read.add(id);
+                    return values.get(id);
                 }
             };
             Element element;
@@ -335,12 +341,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             return new Size(node.width(), node.height());
         }
 
-        private void updateDependencies(Set<ValueKey<?>> read) {
-            Set<Id> ids = new HashSet<>();
-            for (ValueKey<?> key : read) {
-                ids.add(key.id());
-                if (!dependencies.containsKey(key.id())) {
-                    dependencies.put(key.id(), values.observe(key, v -> {
+        private void updateDependencies(Set<Id> ids) {
+            for (Id id : ids) {
+                if (!dependencies.containsKey(id)) {
+                    dependencies.put(id, values.observe(id, v -> {
                         dirty = true;
                     }));
                 }

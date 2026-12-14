@@ -34,6 +34,9 @@ public interface Values extends ValueReader {
      */
     <T> Subscription observe(ValueKey<T> key, Consumer<Optional<T>> observer);
 
+    /** Like {@link #observe(ValueKey, Consumer)}, by id and whatever the value's type. */
+    Subscription observe(Id id, Consumer<Optional<Object>> observer);
+
     /** Ids currently published, for the editor's value picker. */
     Set<Id> published();
 }

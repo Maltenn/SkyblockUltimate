@@ -1,0 +1,149 @@
+package io.github.maltenn.skyblockultimate.core.custom;
+
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+
+/**
+ * Reads a rule as a player types it after {@code /sbu rule add <name>}:
+ *
+ * <pre>
+ * chat "RARE DROP" do title "{message}" sound bell
+ * matches "^You caught a (?&lt;fish&gt;.+)!$" if skyblock.area == "Crimson Isle" do chat "Fish: {fish}"
+ * trigger event.starting_soon if event == "jacobs_contest" do title "Jacob in {seconds:time}" cooldown 60
+ * </pre>
+ *
+ * <p>The start is {@code chat "text"}, {@code matches "regex"} or {@code trigger <id>}; an optional
+ * {@code if <condition>} runs up to {@code do}; after {@code do} come {@code title "text"},
+ * {@code chat "text"}, {@code sound <ping|level_up|bell|warning>} and {@code cooldown <seconds>} in
+ * any order. Text goes in double quotes; {@code \"} is a quote inside.
+ */
+public final class RuleSpec {
+    private RuleSpec() {
+    }
+
+    /**
+     * @throws IllegalArgumentException with a message a player can act on
+     */
+    public static CustomContent.Rule parse(String name, String spec) {
+        List<String> words = words(spec);
+        int i = 0;
+        if (i < words.size() && words.get(i).equalsIgnoreCase("when")) {
+            i++;
+        }
+        if (i + 1 >= words.size()) {
+            throw new IllegalArgumentException("start with chat \"text\", matches \"pattern\" or trigger <name>");
+        }
+        String kind = words.get(i).toLowerCase(Locale.ROOT);
+        String what = unquote(words.get(i + 1));
+        CustomContent.When when = switch (kind) {
+            case "chat" -> CustomContent.When.chatContains(what);
+            case "matches" -> CustomContent.When.chatMatches(what);
+            case "trigger" -> CustomContent.When.trigger(what);
+            default -> throw new IllegalArgumentException(
+                    "start with chat \"text\", matches \"pattern\" or trigger <name>, not '" + words.get(i) + "'");
+        };
+        i += 2;
+        Optional<Expression> condition = Optional.empty();
+        if (i < words.size() && words.get(i).equalsIgnoreCase("if")) {
+            int doAt = indexOf(words, "do", i + 1);
+            if (doAt < 0) {
+                throw new IllegalArgumentException("after the condition, write 'do' and the actions");
+            }
+            condition = Optional.of(Expression.parse(String.join(" ", words.subList(i + 1, doAt))));
+            i = doAt;
+        }
+        if (i >= words.size() || !words.get(i).equalsIgnoreCase("do")) {
+            throw new IllegalArgumentException("write 'do' and then the actions: title, chat, sound, cooldown");
+        }
+        i++;
+        Optional<Template> title = Optional.empty();
+        Optional<Template> chat = Optional.empty();
+        Optional<Alerts.Sound> sound = Optional.empty();
+        int cooldown = 0;
+        while (i < words.size()) {
+            String action = words.get(i).toLowerCase(Locale.ROOT);
+            if (i + 1 >= words.size()) {
+                throw new IllegalArgumentException("'" + action + "' needs a value after it");
+            }
+            String value = words.get(i + 1);
+            switch (action) {
+                case "title" -> title = Optional.of(Template.parse(unquote(value)));
+                case "chat" -> chat = Optional.of(Template.parse(unquote(value)));
+                case "sound" -> {
+                    try {
+                        sound = Optional.of(Alerts.Sound.valueOf(unquote(value).toUpperCase(Locale.ROOT)));
+                    } catch (IllegalArgumentException e) {
+                        throw new IllegalArgumentException("sounds: " + Arrays.stream(Alerts.Sound.values())
+                                .map(s -> s.name().toLowerCase(Locale.ROOT)).toList());
+                    }
+                }
+                case "cooldown" -> {
+                    try {
+                        cooldown = Integer.parseInt(unquote(value));
+                    } catch (NumberFormatException e) {
+                        throw new IllegalArgumentException("cooldown is a number of seconds");
+                    }
+                }
+                default -> throw new IllegalArgumentException(
+                        "unknown action '" + words.get(i) + "'; use title, chat, sound or cooldown");
+            }
+            i += 2;
+        }
+        return new CustomContent.Rule(name, true, when, condition, title, chat, sound, cooldown);
+    }
+
+    private static int indexOf(List<String> words, String word, int from) {
+        for (int i = from; i < words.size(); i++) {
+            if (words.get(i).equalsIgnoreCase(word)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Quoted words keep their quotes here, so a condition can tell text from names. */
+    static List<String> words(String spec) {
+        List<String> out = new ArrayList<>();
+        int i = 0;
+        while (i < spec.length()) {
+            char c = spec.charAt(i);
+            if (Character.isWhitespace(c)) {
+                i++;
+            } else if (c == '"') {
+                StringBuilder word = new StringBuilder("\"");
+                i++;
+                while (i < spec.length() && spec.charAt(i) != '"') {
+                    if (spec.charAt(i) == '\\' && i + 1 < spec.length() && spec.charAt(i + 1) == '"') {
+                        word.append("\\\"");
+                        i += 2;
+                        continue;
+                    }
+                    word.append(spec.charAt(i++));
+                }
+                if (i >= spec.length()) {
+                    throw new IllegalArgumentException("a quote is not closed");
+                }
+                i++;
+                out.add(word.append('"').toString());
+            } else {
+                int start = i;
+                while (i < spec.length() && !Character.isWhitespace(spec.charAt(i)) && spec.charAt(i) != '"') {
+                    i++;
+                }
+                out.add(spec.substring(start, i));
+            }
+        }
+        return out;
+    }
+
+    private static String unquote(String word) {
+        if (word.length() >= 2 && word.startsWith("\"") && word.endsWith("\"")) {
+            return word.substring(1, word.length() - 1).replace("\\\"", "\"");
+        }
+        return word;
+    }
+}

@@ -20,7 +20,9 @@ context for every assistant and every person working here; keep it current.
 
 ## Status
 
-Foundation phase (December 2026). No features yet: the foundation is built and proven first.
+Foundation done; first features built (December 2026). Milestone A, "Everyday HUD": SkyBlock clock
+and event timers, coin and skill trackers, chat alerts, and the player's own widgets and rules
+(**[docs/customization.md](docs/customization.md)**: `/sbu widget`, `/sbu rule`, `/sbu values`).
 
 - **Foundation design: [docs/architecture.md](docs/architecture.md).** Read it before writing any
   code. It sets the layers, the feature lifecycle, threading, data, customization, add-on and
@@ -67,7 +69,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
-| `features/<area>/` (not yet created) | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint | No |
+| `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A) | No |
 
 Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no
 Minecraft on the classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.

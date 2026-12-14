@@ -1,0 +1,34 @@
+package io.github.maltenn.skyblockultimate.core.custom;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import org.junit.jupiter.api.Test;
+
+class RuleSpecTest {
+    @Test
+    void readsWhenIfAndDo() {
+        assertEquals("drop: when chat contains \"RARE DROP\", title \"{message}\", sound bell",
+                RuleSpec.parse("drop", "chat \"RARE DROP\" do title \"{message}\" sound bell").describe());
+        assertEquals("fish: when chat matches /^You caught a (?<fish>.+)!$/ if skyblock.area == \"Crimson Isle\","
+                        + " chat \"Fish: {fish}\"",
+                RuleSpec.parse("fish", "when matches \"^You caught a (?<fish>.+)!$\" if skyblock.area == \"Crimson Isle\""
+                        + " do chat \"Fish: {fish}\"").describe());
+        CustomContent.Rule jacob = RuleSpec.parse("jacob",
+                "trigger event.starting_soon if event == \"jacobs_contest\" do title \"Jacob in {seconds:time}\" cooldown 60");
+        assertEquals(60, jacob.cooldownSeconds());
+        assertEquals("event == \"jacobs_contest\"", jacob.condition().orElseThrow().source());
+        assertEquals("say \"hi\"", RuleSpec.parse("q", "chat \"x\" do chat \"say \\\"hi\\\"\"").chat().orElseThrow().source());
+    }
+
+    @Test
+    void explainsMistakes() {
+        assertEquals("write 'do' and then the actions: title, chat, sound, cooldown",
+                assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" title \"b\""))
+                        .getMessage());
+        assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" do sound kazoo"));
+        assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "whisper \"a\" do title \"b\""));
+        assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" if a > 1 title \"b\""));
+        assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" do"));
+    }
+}

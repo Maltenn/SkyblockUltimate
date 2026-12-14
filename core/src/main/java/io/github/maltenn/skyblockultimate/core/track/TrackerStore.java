@@ -1,0 +1,250 @@
+package io.github.maltenn.skyblockultimate.core.track;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.TreeMap;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+/**
+ * The {@link Trackers} service: counters per profile, totals saved to
+ * {@code trackers/<profile>.json} a short while after the last change, crash-safe, off the client
+ * thread. Sessions live in memory and start over when the profile changes.
+ *
+ * <p>Until a profile is known, counters go to the profile {@code unknown}.
+ */
+public final class TrackerStore implements Trackers {
+    /** Ticks without further changes before a save starts (ten seconds). */
+    public static final int SAVE_DELAY_TICKS = 200;
+    static final String UNKNOWN = "unknown";
+    private static final Pattern SAFE_NAME = Pattern.compile("[A-Za-z0-9_-]{1,64}");
+    private static final Gson GSON = new Gson();
+
+    private final ClientThread thread;
+    private final InstantSource clock;
+    private final Path folder;
+    private final Executor io;
+    private final Consumer<String> problems;
+    private final Map<Id, Handle> handles = new LinkedHashMap<>();
+    private String profile = UNKNOWN;
+    private Map<String, Map<String, Double>> totals = new TreeMap<>();
+    private final Map<Id, Session> sessions = new HashMap<>();
+    private boolean dirty;
+    private int quietTicks;
+
+    /**
+     * @param folder where the per-profile files go
+     * @param io runs file writes, one at a time and in order
+     */
+    public TrackerStore(ClientThread thread, InstantSource clock, Path folder, Executor io, Consumer<String> problems) {
+        this.thread = Objects.requireNonNull(thread);
+        this.clock = Objects.requireNonNull(clock);
+        this.folder = Objects.requireNonNull(folder);
+        this.io = Objects.requireNonNull(io);
+        this.problems = Objects.requireNonNull(problems);
+        totals = load(profile);
+    }
+
+    @Override
+    public Tracker tracker(Id id) {
+        Objects.requireNonNull(id);
+        return handles.computeIfAbsent(id, Handle::new);
+    }
+
+    /**
+     * Switches to another profile (its id, or empty when unknown): saves the current one, loads the
+     * other and starts new sessions.
+     */
+    public void setProfile(Optional<String> profileId) {
+        thread.check("TrackerStore.setProfile");
+        String next = profileId.filter(p -> SAFE_NAME.matcher(p).matches()).orElse(UNKNOWN);
+        if (next.equals(profile)) {
+            return;
+        }
+        flush();
+        profile = next;
+        totals = load(next);
+        sessions.clear();
+    }
+
+    /** The profile counters currently go to. */
+    public String profile() {
+        return profile;
+    }
+
+    /** Call once per client tick. Starts a save when changes have settled. */
+    public void tick() {
+        if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
+            String json = snapshot();
+            Path file = fileOf(profile);
+            io.execute(() -> write(file, json));
+        }
+    }
+
+    /** Saves pending changes now, on the calling thread. For shutdown and profile switches. */
+    public void flush() {
+        if (dirty) {
+            write(fileOf(profile), snapshot());
+        }
+    }
+
+    private String snapshot() {
+        dirty = false;
+        quietTicks = 0;
+        JsonObject root = new JsonObject();
+        root.addProperty("version", 1);
+        root.add("totals", GSON.toJsonTree(totals));
+        return GSON.toJson(root);
+    }
+
+    private void write(Path file, String json) {
+        try {
+            AtomicFiles.write(file, json.getBytes(UTF_8));
+        } catch (IOException | RuntimeException e) {
+            problems.accept("Trackers could not be saved: " + e);
+        }
+    }
+
+    private Map<String, Map<String, Double>> load(String name) {
+        Map<String, Map<String, Double>> result = new TreeMap<>();
+        Path file = fileOf(name);
+        try {
+            Optional<byte[]> bytes = AtomicFiles.read(file, TrackerStore::isReadable);
+            if (bytes.isEmpty()) {
+                if (Files.exists(file)) {
+                    problems.accept("Tracker file " + file.getFileName() + " could not be read; starting from zero");
+                }
+                return result;
+            }
+            JsonObject root = JsonParser.parseString(new String(bytes.get(), UTF_8)).getAsJsonObject();
+            JsonObject all = root.getAsJsonObject("totals");
+            for (var tracker : all.entrySet()) {
+                Map<String, Double> counters = new TreeMap<>();
+                for (var counter : tracker.getValue().getAsJsonObject().entrySet()) {
+                    double value = counter.getValue().getAsDouble();
+                    if (Double.isFinite(value)) {
+                        counters.put(counter.getKey(), value);
+                    }
+                }
+                result.put(tracker.getKey(), counters);
+            }
+        } catch (IOException | RuntimeException e) {
+            problems.accept("Tracker file " + file.getFileName() + " could not be read: " + e);
+        }
+        return result;
+    }
+
+    static boolean isReadable(byte[] bytes) {
+        try {
+            JsonObject root = JsonParser.parseString(new String(bytes, UTF_8)).getAsJsonObject();
+            return root.has("totals") && root.get("totals").isJsonObject();
+        } catch (JsonParseException | IllegalStateException e) {
+            return false;
+        }
+    }
+
+    private Path fileOf(String name) {
+        return folder.resolve(name + ".json");
+    }
+
+    /** Session state of one tracker. */
+    private static final class Session {
+        final Map<String, Double> amounts = new HashMap<>();
+        Duration active = Duration.ZERO;
+        Instant lastActivity;
+    }
+
+    private final class Handle implements Tracker {
+        private final Id id;
+
+        Handle(Id id) {
+            this.id = id;
+        }
+
+        private Session session() {
+            return sessions.computeIfAbsent(id, i -> new Session());
+        }
+
+        @Override
+        public void add(String counter, double amount) {
+            thread.check("Tracker.add");
+            Objects.requireNonNull(counter);
+            if (!Double.isFinite(amount) || amount == 0) {
+                return;
+            }
+            Session session = session();
+            Instant now = clock.instant();
+            if (session.lastActivity != null) {
+                Duration gap = Duration.between(session.lastActivity, now);
+                if (!gap.isNegative() && gap.compareTo(IDLE_AFTER) <= 0) {
+                    session.active = session.active.plus(gap);
+                }
+            }
+            session.lastActivity = now;
+            session.amounts.merge(counter, amount, Double::sum);
+            totals.computeIfAbsent(id.value(), k -> new TreeMap<>()).merge(counter, amount, Double::sum);
+            dirty = true;
+            quietTicks = 0;
+        }
+
+        @Override
+        public double session(String counter) {
+            Session session = sessions.get(id);
+            return session == null ? 0 : session.amounts.getOrDefault(counter, 0.0);
+        }
+
+        @Override
+        public double total(String counter) {
+            Map<String, Double> counters = totals.get(id.value());
+            return counters == null ? 0 : counters.getOrDefault(counter, 0.0);
+        }
+
+        @Override
+        public double perHour(String counter) {
+            Duration active = activeTime();
+            if (active.compareTo(Duration.ofMinutes(1)) < 0) {
+                return 0;
+            }
+            return session(counter) * 3_600_000.0 / active.toMillis();
+        }
+
+        @Override
+        public Duration activeTime() {
+            Session session = sessions.get(id);
+            if (session == null) {
+                return Duration.ZERO;
+            }
+            // Time since the last addition counts while it is not yet a break.
+            Duration since = session.lastActivity == null ? Duration.ZERO
+                    : Duration.between(session.lastActivity, clock.instant());
+            return since.isNegative() || since.compareTo(IDLE_AFTER) > 0 ? session.active : session.active.plus(since);
+        }
+
+        @Override
+        public void resetSession() {
+            thread.check("Tracker.resetSession");
+            sessions.remove(id);
+        }
+    }
+}
