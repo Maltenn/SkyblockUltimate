@@ -51,6 +51,8 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 /sbu rule add drop chat "RARE DROP" do title "{message}" sound bell
 /sbu rule add fish matches "^You caught a (?<fish>.+)!$" if skyblock.area == "Crimson Isle" do chat "Fish: {fish}"
 /sbu rule add jacob trigger event.starting_soon if event == "jacobs_contest" do title "Jacob in {seconds:time}" cooldown 60
+/sbu rule add quiet chat "has joined your party" do hide
+/sbu rule add short matches "^You caught a (?<fish>.+)!$" do replace "Fish: {fish}"
 /sbu rule list | remove <name> | on <name> | off <name>
 ```
 
@@ -58,7 +60,17 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
   become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.
 - **If** (optional): a condition over values and the trigger's fields: `== != < <= > >=`,
   `contains`, `and`, `or`, `not`, brackets, numbers, `"text"`, `true`, `false`.
-- **Do**: `title "text"`, `chat "text"`, `sound ping|level_up|bell|warning`, `cooldown <seconds>`.
+- **Do**: `title "text"`, `chat "text"`, `sound ping|level_up|bell|warning`, `cooldown <seconds>`,
+  and for chat rules `hide` (the line is not shown) or `replace "text"` (shown as this text
+  instead). Hidden and replaced lines still reach every feature and the other rules; only what you
+  see changes. A rule can hide a line and still play a sound for it.
+
+### Chat filter
+
+`/sbu settings chat` lists one switch per kind of noise (feature `everyday.chat_filter`, all off by
+default): warping messages, profile and welcome lines, ability damage, ability cooldowns and
+"blocks in the way", lobby join messages, friend and guild logins, kill combo lines. `/sbu status`
+shows how many lines were hidden. Features can add their own with the `ChatFilter` service.
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),

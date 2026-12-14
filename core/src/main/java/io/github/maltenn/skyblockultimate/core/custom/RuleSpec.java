@@ -18,8 +18,9 @@ import java.util.Optional;
  *
  * <p>The start is {@code chat "text"}, {@code matches "regex"} or {@code trigger <id>}; an optional
  * {@code if <condition>} runs up to {@code do}; after {@code do} come {@code title "text"},
- * {@code chat "text"}, {@code sound <ping|level_up|bell|warning>} and {@code cooldown <seconds>} in
- * any order. Text goes in double quotes; {@code \"} is a quote inside.
+ * {@code chat "text"}, {@code sound <ping|level_up|bell|warning>}, {@code cooldown <seconds>},
+ * {@code hide} (the chat line is not shown) and {@code replace "text"} (shown as this text instead)
+ * in any order. Text goes in double quotes; {@code \"} is a quote inside.
  */
 public final class RuleSpec {
     private RuleSpec() {
@@ -57,15 +58,22 @@ public final class RuleSpec {
             i = doAt;
         }
         if (i >= words.size() || !words.get(i).equalsIgnoreCase("do")) {
-            throw new IllegalArgumentException("write 'do' and then the actions: title, chat, sound, cooldown");
+            throw new IllegalArgumentException("write 'do' and then the actions: title, chat, sound, hide, replace, cooldown");
         }
         i++;
         Optional<Template> title = Optional.empty();
         Optional<Template> chat = Optional.empty();
         Optional<Alerts.Sound> sound = Optional.empty();
         int cooldown = 0;
+        boolean hide = false;
+        Optional<Template> replace = Optional.empty();
         while (i < words.size()) {
             String action = words.get(i).toLowerCase(Locale.ROOT);
+            if (action.equals("hide")) {
+                hide = true;
+                i++;
+                continue;
+            }
             if (i + 1 >= words.size()) {
                 throw new IllegalArgumentException("'" + action + "' needs a value after it");
             }
@@ -73,6 +81,7 @@ public final class RuleSpec {
             switch (action) {
                 case "title" -> title = Optional.of(Template.parse(unquote(value)));
                 case "chat" -> chat = Optional.of(Template.parse(unquote(value)));
+                case "replace" -> replace = Optional.of(Template.parse(unquote(value)));
                 case "sound" -> {
                     try {
                         sound = Optional.of(Alerts.Sound.valueOf(unquote(value).toUpperCase(Locale.ROOT)));
@@ -89,11 +98,11 @@ public final class RuleSpec {
                     }
                 }
                 default -> throw new IllegalArgumentException(
-                        "unknown action '" + words.get(i) + "'; use title, chat, sound or cooldown");
+                        "unknown action '" + words.get(i) + "'; use title, chat, sound, hide, replace or cooldown");
             }
             i += 2;
         }
-        return new CustomContent.Rule(name, true, when, condition, title, chat, sound, cooldown);
+        return new CustomContent.Rule(name, true, when, condition, title, chat, sound, cooldown, hide, replace);
     }
 
     private static int indexOf(List<String> words, String word, int from) {
