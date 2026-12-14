@@ -1,0 +1,182 @@
+# The launcher (client track)
+
+Status: **foundation built** (2026-12-14, issue #89). Plan and reasons: [client.md](client.md) §4.
+Code: [`launcher/`](../launcher). Decided at the Marc and Lucas call: Tauri 2, open-source
+launcher, closed game modules, client named "Skyblock Ultimate" ([decisions.md](decisions.md)).
+
+## 1. Where it lives
+
+**A `launcher/` folder in this repository**, not a separate repo (decided 2026-12-14, recorded in
+decisions.md). client.md §3 planned a private `SkyblockUltimate-Client` repo while the launcher was
+meant to be closed; the call then made the launcher open source, so it now sits beside the mod:
+same licence (LGPL-3.0-or-later), same issues and Discord board, same CI, one pull request when a
+change touches both (for example a new mod version in the content manifest). It goes public with
+the rest at the first beta (#17). If it ever needs its own repo, `git subtree split -P launcher`
+keeps its history. **The closed modules do not live here**: they go in the private
+`SkyblockUltimate-Plus` repo when the first one is built (client.md §3).
+
+## 2. Layout and build
+
+| Path | What |
+| --- | --- |
+| `launcher/core` | Crate `sbu-launcher-core`: all logic, no UI. Manifest, installs, targets, module boundary, sign-in, launch command. Tested without network or Minecraft |
+| `launcher/app` | Tauri 2 shell: commands the UI calls, the sign-in loopback, settings in the app data folder |
+| `launcher/ui` | Plain HTML, CSS and JS (no build step). Blue, clean, minimal wording, responsive (CLAUDE.md rule 12) |
+| `launcher/app/keys/content-keys.txt` | Public keys that sign content manifests (empty until the first release) |
+| `launcher/core/examples/manifest_tool.rs` | `keygen`, `sign`, and `dev` (unsigned manifest from local jars) |
+| `.github/workflows/launcher.yml` | Linux: fmt, clippy, tests. Windows: tests and a release `.exe` uploaded as a build artifact |
+
+Build: Rust stable (1.85 or newer) in `launcher/`: `cargo test --workspace`, run the app with
+`cargo run -p skyblock-ultimate-launcher`. Linux needs the WebKitGTK 4.1 packages (see the
+workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11 ships with.
+
+## 3. Two modes
+
+- **Profile mode (now).** Mojang has not approved our Microsoft app yet (#80), so the launcher
+  installs into a launcher the player already has, and that launcher signs in and starts the game:
+  - **Official Minecraft Launcher**: writes Fabric's version file (`versions/<id>/<id>.json` from
+    `meta.fabricmc.net`, plus the empty jar Fabric's installer also writes) and a "Skyblock
+    Ultimate" profile in `launcher_profiles.json` (and the Microsoft Store copy if present), with
+    its **own game folder** in our app data, so our mods never mix with the player's other
+    profiles. Every other profile and setting is kept; a changed memory setting survives updates.
+    Default memory 4 GB.
+  - **Prism Launcher**: an instance `instances/SkyblockUltimate` with `instance.cfg` (player's
+    own changes kept) and `mmc-pack.json` (Minecraft 26.4, Intermediary 26.4, Fabric Loader 0.20.1;
+    Prism adds LWJGL and Java itself). Prism should be closed while installing.
+- **Own mode.** The launcher prepares the instance and starts the game itself: Mojang's version
+  list, the 26.4 version file and Fabric's profile (merged), client jar, libraries and assets from
+  Mojang, and Mojang's own Java 25 runtime (`java-runtime-epsilon`), all checked by SHA-1 and
+  fetched by 12 parallel workers that skip what is already there (`core/src/mojang.rs`). Then it
+  builds the command (OS rules, classpath, placeholders) and starts Java with the game's output in
+  `logs/game.log` (token redacted). Shared files live once in `shared/`, the instance in
+  `instances/skyblock/minecraft`. Usable with an approved Microsoft sign-in, or **today in
+  development builds with an offline account** (singleplayer only; offline accounts cannot join
+  Hypixel), which lets Marc's PC test the whole path before approval.
+
+## 4. Instance rules
+
+- The launcher changes **only files it wrote**, listed in `<game dir>/.sbu-launcher/managed.json`.
+  The player's own jars are never touched.
+- A jar with our file name that we did not write: adopted if its hash matches, otherwise reported as
+  a conflict and left alone.
+- Every download is checked (size and SHA-512) before it is moved into `mods/`; old files go only
+  after every new one is in place. A failed update leaves the previous set working.
+- Updates run before the game starts, never while it runs.
+
+## 5. Content manifest
+
+One signed JSON per channel (`stable`, `beta`): Minecraft and Loader versions, Java major, and
+every jar with id, kind (`mod`, `dependency`, `module`, `performance`), version, file name, https
+URL, size, SHA-512, SPDX licence, optional or not, and `requires` ranges. Same trust model as the
+data repository: Ed25519 over the exact bytes, several keys allowed for rotation, **a serial that
+never goes down** (no rollback), schema version check, safe file names only.
+
+- Performance mods are **downloaded unmodified from their own host** (Modrinth CDN), never
+  re-hosted (client.md §4.4); Modrinth publishes SHA-512, which is why the manifest uses it.
+- **Key**: its own key pair, separate from the data repository's key. Private half only as a CI
+  secret plus the written backup (client.md §4.7).
+- **Where it is published (proposal)**: release assets `launcher-<channel>.json` and `.json.sig`
+  in SkyblockUltimate-Data, which already has a signing workflow. Both repos are private until
+  the first beta, so nothing can download them anonymously before then; the website (#81) on
+  Cloudflare can front them later. Until the first release the launcher only installs from a
+  local dev manifest: `cargo run -p sbu-launcher-core --example manifest_tool -- dev dev.json
+  <jars...>`, then start a debug build with `SBU_DEV_MANIFEST=dev.json`.
+
+## 6. Closed-module boundary
+
+- This open-source launcher **never contains module code**. It downloads module jars listed in the
+  signed manifest, checks them and writes them to `mods/` before the game starts. The mod itself
+  still never downloads or runs code (architecture §9).
+- A module is `access: signed-in` (free client modules: progression, party finder, leaderboards)
+  or `access: supporter` (Ultimate+: ghost-guide route library, cloud sync, premium track, extra
+  cosmetic slots; working default from decisions.md until Marc and Lucas decide, meeting-topics-2).
+  The backend checks the entitlement again on every download. Each module is installed **only as a matching set**: each
+  `requires` range (usually on `skyblockultimate`) must hold against the versions in the same
+  manifest, or the module is left out with a reason. In game, the kernel refuses an add-on with a
+  wrong API range as well.
+- Module downloads carry a bearer token from our backend (`ModuleAccess`). Until backend phase 1
+  and sign-in exist there is no token, so the free mod and performance set install and modules show
+  as "needs sign-in". The value of a module stays on our servers (client.md §4.5).
+- Where the token comes from: the backend (`tools/backend`, backend.md) signs players in through
+  the Mojang join check and returns a 12-hour session token. In own mode the launcher holds the
+  Minecraft token and can run that same check itself before installing; in profile mode it has no
+  Minecraft token, so modules there need another route (for example the mod handing its session to
+  the launcher on the next start). To decide with the first closed module.
+
+## 7. Sign-in
+
+`AccountProvider` with two implementations:
+- **Microsoft**: authorization code with PKCE in the system browser, redirect to
+  `http://localhost:28562/callback`, then Xbox Live, XSTS (with plain-language errors for no Xbox
+  profile, region and child accounts), Minecraft login, entitlement and profile; refresh supported.
+  Complete and tested against recorded answers, but **switched off until a client id is built in**
+  (`SBU_MSA_CLIENT_ID` at build time, after #80). The Entra app needs that redirect URI registered
+  as a public-client (mobile and desktop) redirect.
+- **Offline**: development builds only, for starting the game locally in own mode. Offline
+  accounts cannot join Hypixel.
+- Tokens stay in memory for now; the OS keychain (`SecretStore` in the core, `keyring` crate in
+  the app) is the follow-up before own mode ships. Tokens never reach our backend or a log.
+
+## 8. Updater design
+
+Two separate updates, both signed, both applied only while the game is not running:
+
+1. **Launcher self-update**: Tauri's updater plugin. It checks a `latest.json` at start, downloads
+   in the background and installs on the next restart. The plugin verifies its **own** key
+   (minisign, generated with `tauri signer generate`, private half in CI only); the plugin is not
+   switched on yet because it refuses to run without that public key. Endpoint: our website on
+   Cloudflare (#81), with GitHub release assets as the origin once the repo is public. Windows
+   installer: NSIS, signed with Azure Artifact Signing (client.md §4.7) before the first public
+   build, since unsigned installers trigger SmartScreen.
+2. **Content update**: the manifest (§5), checked at start and before every Play. Changes apply
+   with the rules in §4. Rollback protection is per install.
+
+Channels: `stable` and `beta` for both. A bad release is fixed forward with a higher serial (the
+launcher never accepts an older one); a broken mod feature is switched off faster through the
+data repository's kill switch.
+
+## 9. What only Marc's PC can test
+
+Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
+
+- [ ] Start the Windows build (artifact `skyblock-ultimate-launcher-windows` from the launcher
+      workflow, or `cargo run -p skyblock-ultimate-launcher` in `launcher/`); it should find
+      `%APPDATA%\.minecraft` and `%APPDATA%\PrismLauncher`.
+- [ ] Make a dev manifest from the built mod jar, Fabric API and the Hypixel Mod API jar
+      (`manifest_tool dev`), start a debug build with `SBU_DEV_MANIFEST`, install into Prism, and
+      start the instance there: the mod should load (`/sbu status`).
+- [ ] Same into the official launcher: the "Skyblock Ultimate" profile appears and starts with
+      Fabric (this fetches the Fabric profile from `meta.fabricmc.net`).
+- [ ] Own mode in a debug build: pick "Skyblock Ultimate", make an offline account, press Play.
+      It downloads Minecraft 26.4, Fabric and Java 25 (a few hundred MB the first time) and
+      starts the game in singleplayer with the mod. Logs: `%APPDATA%\io.github.maltenn.skyblockultimate.launcher\logs\game.log`.
+- [ ] After #80: build with `SBU_MSA_CLIENT_ID`, sign in, then own mode on Hypixel.
+
+## 10. Next steps
+
+- Content pipeline: a workflow that builds the mod jar, resolves the performance set for 26.4 on
+  Modrinth (after the licence check per mod, client.md §4.4), writes and signs the manifest.
+- Own mode: game log view and crash helper in the UI, stop button, natives check on macOS.
+- Keychain token storage, updater plugin with its key, NSIS installer signing.
+- Detect a second copy of a mod the player installed by hand (read `fabric.mod.json` ids).
+
+## 11. Better than Lunar and Feather, not equal
+
+Marc's bar (2026-12-14): we aim to own this market, so the launcher must beat the commercial
+clients where players actually complain ([research/commercial-clients.md](research/commercial-clients.md)).
+
+| Their weak spot | What we do instead | Status |
+| --- | --- | --- |
+| Slow launcher, heavy installer (Electron or Java) | Tauri: a few MB, native webview; downloads in parallel, nothing re-downloaded that is already right | Built (start time not measured yet) |
+| Login loops and sign-in problems | Profile mode needs no sign-in of ours at all; own mode uses the official Microsoft flow in the system browser with plain-language errors (no Xbox profile, child account, no game) | Built, waiting on #80 |
+| Ads, store banners, upsells in menus | One screen: where to play, what is installed, one button. No store on the play screen (client.md §7) | Built |
+| Patched or re-hosted mods (Lunar's Sodium) | Performance mods unmodified from their own host, each one a switch, hashes in a signed list | Built |
+| Closed, account-handling code players must trust | Launcher open source; tokens never leave the PC and never reach a log | Built (keychain next) |
+| Clutter, "endless menus" | Minimal wording, short labels, blue theme shared with the in-game HUD, works from small to large windows | Built |
+| Mods break after updates | Matching sets only (mod, modules, performance set tested together); failed update keeps the old set; never update while the game runs | Built |
+| Generic for every server | SkyBlock-only: tuned memory default, SkyBlock performance set, the mod's own SkyBlock features | Built |
+
+Still to beat them: a start-to-menu time measured on Marc's PC (target under 3 s to the window,
+already far below), a crash helper that names the broken mod, and per-instance screenshots and logs
+in the launcher.
+

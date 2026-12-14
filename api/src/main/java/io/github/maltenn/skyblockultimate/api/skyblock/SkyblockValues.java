@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.api.skyblock;
 
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 
@@ -76,6 +77,14 @@ public final class SkyblockValues {
     public static final ValueKey<Long> BOBBER_TENTHS = ValueKey.of("fishing.bobber_tenths", Long.class);
     /** True while the {@code !!!} bite marker shows over your bobber. */
     public static final ValueKey<Boolean> BITE = ValueKey.of("fishing.bite", Boolean.class);
+
+    // From the player.
+
+    /**
+     * The SkyBlock item in the main hand, read again whenever it changes (a farming tool's counter
+     * included); absent for an empty hand or a plain Minecraft item.
+     */
+    public static final ValueKey<SkyblockItem> HELD_ITEM = ValueKey.of("skyblock.held_item", SkyblockItem.class);
 
     private SkyblockValues() {
     }

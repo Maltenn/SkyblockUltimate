@@ -1,0 +1,18 @@
+[package]
+name = "skyblock-ultimate-launcher"
+description = "Skyblock Ultimate launcher (Tauri 2 shell over sbu-launcher-core)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+sbu-launcher-core = { path = "../core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde.workspace = true
+serde_json.workspace = true
