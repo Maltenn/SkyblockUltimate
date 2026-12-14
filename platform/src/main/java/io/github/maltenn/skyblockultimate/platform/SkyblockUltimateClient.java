@@ -88,6 +88,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private CommandKeys commandKeys;
     private EntityCapture entities;
     private boolean openHudEditor;
+    private String settingsQuery;
     private ChatDispatcher chat;
     private DataService data;
     private ItemCatalogService items;
@@ -275,6 +276,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             openHudEditor = false;
             client.gui.setScreen(new HudEditorScreen(hud));
         }
+        if (settingsQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
+            String query = settingsQuery;
+            settingsQuery = null;
+            client.gui.setScreen(new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(kernel, hud, query));
+        }
+    }
+
+    /** Opens the settings screen on the next tick, searching for {@code query} (may be empty). */
+    void requestSettings(String query) {
+        settingsQuery = query;
     }
 
     /** Opens the HUD editor on the next tick. */

@@ -263,8 +263,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     }
 
     private void openSettings(Id link) {
-        // The generated settings screen is not built yet; say which settings would open.
-        say(I18n.get("skyblockultimate.hud_editor.no_settings", link.value()));
+        minecraft.gui.setScreen(new SettingsScreen(host.kernel(), host, link.value()));
     }
 
     private void say(String text) {

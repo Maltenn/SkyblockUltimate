@@ -94,7 +94,7 @@ public final class RegistrationProcessor extends AbstractProcessor {
                 continue;
             }
             if (checkFeature(type, info, module, featureIds)) {
-                module.features.add(new FeatureEntry(type.getQualifiedName().toString(), info));
+                module.features.add(new FeatureEntry(type.getQualifiedName().toString(), info, settingFields(type)));
             }
         }
 
@@ -145,6 +145,21 @@ public final class RegistrationProcessor extends AbstractProcessor {
         return ok;
     }
 
+    /** The feature's {@code public static final Setting} fields, in source order. */
+    private List<String> settingFields(TypeElement type) {
+        TypeMirror setting = processingEnv.getTypeUtils().erasure(processingEnv.getElementUtils()
+                .getTypeElement("io.github.maltenn.skyblockultimate.api.setting.Setting").asType());
+        List<String> out = new ArrayList<>();
+        for (Element e : type.getEnclosedElements()) {
+            if (e.getKind() == ElementKind.FIELD && e.getModifiers().containsAll(Set.of(Modifier.PUBLIC, Modifier.STATIC,
+                    Modifier.FINAL)) && processingEnv.getTypeUtils().isSameType(
+                    processingEnv.getTypeUtils().erasure(e.asType()), setting)) {
+                out.add(e.getSimpleName().toString());
+            }
+        }
+        return out;
+    }
+
     private static Module moduleOf(TypeElement type, Map<String, Module> modules) {
         Element enclosing = type;
         while (enclosing != null && !(enclosing instanceof PackageElement)) {
@@ -186,7 +201,11 @@ public final class RegistrationProcessor extends AbstractProcessor {
                     .append(feature.info.enabledByDefault()).append(", ")
                     // A lambda, not a method reference to a loaded class: the feature class is
                     // loaded only when the feature first activates.
-                    .append("() -> new ").append(feature.className).append("())");
+                    .append("() -> new ").append(feature.className).append("(), ")
+                    .append("() -> java.util.List.<").append(API).append("setting.Setting<?>>of(")
+                    .append(feature.settings.stream().map(f -> feature.className + "." + f)
+                            .collect(Collectors.joining(", ")))
+                    .append("))");
             separator = ",\n";
         }
         out.append(")));\n    }\n}\n");
@@ -266,6 +285,6 @@ public final class RegistrationProcessor extends AbstractProcessor {
         }
     }
 
-    private record FeatureEntry(String className, RegisterFeature info) {
+    private record FeatureEntry(String className, RegisterFeature info, List<String> settings) {
     }
 }
