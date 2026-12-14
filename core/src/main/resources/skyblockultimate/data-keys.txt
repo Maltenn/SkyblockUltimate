@@ -2,3 +2,5 @@
 # One per line. Until a key is added here, the mod uses only its bundled data and refuses
 # downloads. Create the key pair with `node tools/keygen.mjs` in the data repository
 # (docs/data-repo.md, "Signing key"). Never put the private key anywhere in this repository.
+# Key 1, created 2026-12-14 (private half only in the data repository's Actions secret).
+MCowBQYDK2VwAyEA+r+T+L9NKerx1aKchgPkf9YwQsoxnaH3CYngnwh94Z0=
