@@ -128,8 +128,10 @@ never goes down** (no rollback), schema version check, safe file names only.
   as a public-client (mobile and desktop) redirect.
 - **Offline**: development builds only, for starting the game locally in own mode. Offline
   accounts cannot join Hypixel.
-- Tokens stay in memory for now; the OS keychain (`SecretStore` in the core, `keyring` crate in
-  the app) is the follow-up before own mode ships. Tokens never reach our backend or a log.
+- Only the Microsoft refresh token is kept, in the OS keychain (Windows Credential Manager, macOS
+  Keychain, Secret Service on Linux; `app/src/secrets.rs`). At start the launcher signs back in
+  from it in the background; a refused token is deleted, a network error keeps it for next time.
+  Tokens never reach our backend, a file or a log.
 
 ## 8. Updater design
 
@@ -170,7 +172,7 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
 
 - Content pipeline: built (#143); still to do: the publish step and the per-mod licence check.
 - Own mode: natives check on macOS; a live log view inside the launcher.
-- Keychain token storage, updater plugin with its key, NSIS installer signing.
+- Updater plugin with its key, NSIS installer signing (#144, keys from Marc).
 - Detect a second copy of a mod the player installed by hand (read `fabric.mod.json` ids).
 
 ## 11. Better than Lunar and Feather, not equal

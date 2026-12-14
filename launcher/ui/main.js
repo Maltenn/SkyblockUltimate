@@ -167,4 +167,6 @@ listen("game-exit", async ({ payload }) => {
   await refresh();
 });
 
+listen("account-changed", () => refresh());
+
 refresh().then(loadContent);

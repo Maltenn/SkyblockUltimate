@@ -5,11 +5,14 @@
 
 mod loopback;
 mod own;
+mod secrets;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use sbu_launcher_core::auth::{Account, AccountProvider, MicrosoftAuth, OfflineAuth, ProviderStatus};
+use sbu_launcher_core::auth::{
+    Account, AccountKind, AccountProvider, MicrosoftAuth, OfflineAuth, ProviderStatus, SecretStore,
+};
 use sbu_launcher_core::fetch::{FetchError, Fetcher, HttpFetcher, Request};
 use sbu_launcher_core::instance::{Action, GameDir};
 use sbu_launcher_core::manifest::{ContentManifest, Kind, TrustedKeys};
@@ -23,6 +26,8 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const MSA_CLIENT_ID: Option<&str> = option_env!("SBU_MSA_CLIENT_ID");
 const CONTENT_KEYS: &str = include_str!("../keys/content-keys.txt");
 /// Where signed manifests are published: `launcher-<channel>.json` and `.json.sig`.
+/// Keychain entry holding the Microsoft refresh token.
+const REFRESH_KEY: &str = "microsoft-refresh";
 const MANIFEST_BASE: &str = "https://github.com/Maltenn/SkyblockUltimate-Data/releases/latest/download/";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -422,6 +427,10 @@ async fn sign_in_microsoft(app: tauri::AppHandle) -> Result<AccountView, String>
         tauri_plugin_opener::open_url(&url, None::<&str>).map_err(|e| e.to_string())?;
         let answer = listener.wait(std::time::Duration::from_secs(300)).map_err(|e| e.to_string())?;
         let account = state.microsoft.finish(&start, &answer.code, &answer.state).map_err(|e| e.to_string())?;
+        if let Some(token) = &account.refresh_token {
+            // Best effort: without the keychain the player signs in again next start.
+            let _ = secrets::Keychain.set(REFRESH_KEY, token);
+        }
         let view = AccountView { name: account.name.clone(), kind: account.kind };
         *state.account.lock().unwrap() = Some(account);
         Ok(view)
@@ -444,7 +453,45 @@ fn sign_in_offline(state: State<AppState>, name: String) -> Result<AccountView, 
 
 #[tauri::command]
 fn sign_out(state: State<AppState>) {
-    *state.account.lock().unwrap() = None;
+    let was = state.account.lock().unwrap().take();
+    if was.is_some_and(|a| a.kind == AccountKind::Microsoft) {
+        let _ = secrets::Keychain.delete(REFRESH_KEY);
+    }
+}
+
+/// Signs back in from the keychain's refresh token, in the background, at start.
+fn restore_account(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        let state = app.state::<AppState>();
+        if state.microsoft.status() != ProviderStatus::Ready {
+            return;
+        }
+        let Some(token) = secrets::Keychain.get(REFRESH_KEY) else { return };
+        let stub = Account {
+            kind: AccountKind::Microsoft,
+            name: String::new(),
+            uuid: String::new(),
+            xuid: None,
+            access_token: String::new(),
+            expires_at: 0,
+            refresh_token: Some(token),
+        };
+        match state.microsoft.refresh(&stub) {
+            Ok(account) => {
+                if let Some(t) = &account.refresh_token {
+                    let _ = secrets::Keychain.set(REFRESH_KEY, t);
+                }
+                *state.account.lock().unwrap() = Some(account);
+                let _ = app.emit("account-changed", ());
+            }
+            // Network trouble or a server error: keep the token and try again next start.
+            Err(sbu_launcher_core::auth::AuthError::Fetch(e))
+                if !e.status().is_some_and(|s| (400..500).contains(&s)) => {}
+            Err(_) => {
+                let _ = secrets::Keychain.delete(REFRESH_KEY);
+            }
+        }
+    });
 }
 
 fn now_iso() -> String {
@@ -492,6 +539,7 @@ fn main() {
                 prepared: Mutex::new(None),
                 game: Mutex::new(None),
             });
+            restore_account(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
