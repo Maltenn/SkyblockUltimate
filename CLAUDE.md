@@ -23,7 +23,9 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
 - **Foundation design: [docs/architecture.md](docs/architecture.md).** Read it before writing any
   code. It sets the layers, the feature lifecycle, threading, data, customization, add-on and
   Hypixel-rule constraints.
-- **Language: Java 25**, Fabric, Minecraft 26.3. Decisions: [docs/decisions.md](docs/decisions.md).
+- **Language: Java 25**, Fabric. **Target: Minecraft 26.4** (the platform layer is still on 26.3;
+  the port is pending). In scope besides information features: cosmetics and SkyBlock-aware FPS
+  optimisation (architecture sections 18 and 19). Decisions: [docs/decisions.md](docs/decisions.md).
 - **Names (defaults, changeable until first release):** mod id `skyblockultimate`, package
   `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo `SkyblockUltimate-Data`.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),

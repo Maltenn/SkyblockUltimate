@@ -571,3 +571,84 @@ with Catharsis, the existing SkyBlock texture standard, instead of inventing a p
 - Never open Essential's source code: its licence forbids use as a reference.
 - Lunar Client's official SkyBlock Fabric pack is a real distribution path, so releases are also
   tested inside Lunar's Fabric mode.
+
+## 18. Performance as a product feature
+
+Decided by Marc on 2026-12-14: the mod should also raise frame rate, especially in ways that only
+a SkyBlock mod can. This has two parts with different rules.
+
+### 18.1 Our own cost: near zero (binding for all code)
+
+These restate §12 as targets that are measured, not hoped for.
+
+- With every feature off, the mod adds no measurable frame time: no per-frame or per-tick work
+  exists outside active features.
+- An active HUD widget costs only its draw. Its content is rebuilt when a value it reads changes
+  (the value registry already reports changes only), never per frame.
+- World overlays are retained draw data, culled before submission, batched per primitive.
+- No steady-state allocation on per-frame or per-packet paths (§17).
+- Text matching scales with the number of *matching* candidates, not installed features: anchors
+  first, shared attempts per key (the chat dispatcher works this way today).
+- The replay benchmark (§12) and the in-game profiler make each of these a number. A feature that
+  exceeds its budget is reported by name.
+
+### 18.2 Optional FPS features tuned to SkyBlock
+
+General optimisation mods (Sodium, Lithium, Entity Culling, ImmediatelyFast) cannot know what a
+SkyBlock entity *means*. We can, because the domain layer already classifies it. These are normal
+features: each has a toggle, a scope, and is off-limits to anything that changes what the server
+is told.
+
+| Idea | What it does | Notes |
+| --- | --- | --- |
+| Armor-stand and display-entity culling | SkyBlock uses thousands of invisible armor stands as name tags, holograms and mob parts. Skip the ones that are off screen, far away or decorative | Biggest expected win on hub, garden and dungeon lobbies |
+| Hologram and name-tag limits | Distance and count limits for floating text, with a keep-list for important ones | |
+| Particle rules by source | Hide or thin particle types per island or situation (crop break, ability spam, other players' effects) while keeping the ones features or the player need | Driven by a data file, so new particle spam is fixed without a release |
+| Other players | Hide or simplify players and their pets, armor and effects in crowded places, per island | Already common in other mods |
+| Damage-number and item-drop limits | Cap floating damage text and ground items drawn at once | |
+| Our own overlays | Level of detail and hard caps for waypoints, boxes and labels; a "performance preset" that lowers them together | |
+| Island presets | One switch per island type that applies a tested set of the above | Shareable as packs (§8.1) |
+
+Rules for this group:
+
+1. **Rendering only.** Nothing is cancelled toward the server, no packet is dropped or changed,
+   no entity is removed from the client world. We only decide not to draw. This keeps it inside
+   Hypixel's "client performance" category and the 2021 QoL post (§10).
+2. **Hide, never reveal.** These features only remove things from view. They never make hidden
+   things visible and never remove something that blocks sight of what the game hides.
+3. **Work with Sodium and Iris, do not replace them.** We do not touch chunk rendering, shaders or
+   the render pipeline. Entity and particle decisions go through the same documented hooks that
+   culling mods use, and are tested together with Sodium, Iris, Entity Culling and ImmediatelyFast
+   in the client game tests. If a general mod already does a job, we detect it and step aside.
+4. **Decisions are cached per entity**, made when the entity appears or its data changes, so the
+   feature that saves frame time does not spend it deciding.
+5. **Measured before shipped.** Each one needs a before/after number from the replay benchmark or
+   an in-game capture on a named scene. No number, no feature.
+6. They live in `features/performance`, with the game-facing part as an adapter companion in
+   `platform` (§2).
+
+## 19. Cosmetics
+
+Decided by Marc on 2026-12-14: cosmetics are in scope.
+
+- **Local cosmetics first**: things only the player sees or that change only the look of their own
+  game (custom item textures and models through Catharsis-compatible packs, capes or accessories
+  on the own player, name and rank styling, GUI themes, HUD skins, animations). These need no
+  server and fit the "aesthetic" category of Hypixel's rules.
+- **Shared cosmetics** (other mod users see yours) need a service of ours that maps players to
+  cosmetics. That is allowed by §10 as an optional extra: the mod must work fully without it, it
+  gets its own privacy switch, it sends only the player's UUID, and it must not use the Hypixel
+  API. It is a later decision with its own cost (hosting, moderation, abuse), not part of the
+  foundation.
+- Cosmetics never change hitboxes, visibility of other players in a way that reveals them, or
+  anything a server could observe.
+- Architecturally a cosmetic is declarative content (§7.1 tier 2) drawn by `platform` through the
+  same closed set of primitives, plus a small set of player-model attachment points. Themes and
+  skins are packs.
+
+## 20. Target version
+
+Decided by Marc on 2026-12-14: **the target is Minecraft 26.4** (released 8 December 2026). The
+platform layer was first built on 26.3; the port to 26.4 is the first real test of §11: it should
+touch `platform` and `gradle.properties` only. Any change it forces in `api`, `core` or `domain`
+is recorded as an abstraction leak and fixed there.

@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Target Minecraft 26.4** (Marc). The platform layer moves from 26.3 to 26.4;
+  the port should touch only `platform` and version properties (architecture.md §20).
+- **2026-12-14**: **Cosmetics are in scope** (Marc). Local cosmetics first; shared cosmetics need
+  an optional service of ours and are a later decision (architecture.md §19).
+- **2026-12-14**: **FPS optimisation is a product feature** (Marc): our own paths near zero cost,
+  plus optional SkyBlock-aware culling features that only skip drawing and work alongside Sodium
+  and Iris (architecture.md §18).
 - **2026-12-14**: **Own UI toolkit** for the settings screen and HUD editor (no existing library
   fits; YACL at most a stopgap). Supersedes the earlier "replaceable GUI library" starting point.
   From the UI research (pull request 3); see architecture.md §17 for the other adopted findings.
