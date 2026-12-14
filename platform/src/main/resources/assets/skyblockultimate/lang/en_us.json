@@ -68,5 +68,8 @@
   "skyblockultimate.feature.combat.slayer_profit": "Slayer profit",
   "skyblockultimate.feature.combat.slayer_minibosses": "Miniboss alert",
   "skyblockultimate.setting.combat.slayer_profit.alert_value": "Drop alert from",
-  "skyblockultimate.setting.combat.slayer_profit.half_price": "Aatrox half price"
+  "skyblockultimate.setting.combat.slayer_profit.half_price": "Aatrox half price",
+  "hud.fishing.tracker": "Fishing",
+  "skyblockultimate.feature.fishing.tracker": "Fishing panel",
+  "skyblockultimate.setting.fishing.tracker.trophy_alerts": "Trophy alerts"
 }

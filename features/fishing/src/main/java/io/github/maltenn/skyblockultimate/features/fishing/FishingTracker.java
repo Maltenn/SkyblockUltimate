@@ -1,0 +1,224 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * The fishing panel (#119): sea creatures caught this session and per hour, catches since your
+ * last rare creature (and which it was), and on the Crimson Isle trophy fish: the total, the last
+ * catch, an alert for a Diamond and for the first catch of any fish in any tier. Counts are kept
+ * per profile ({@code sea_creatures} and {@code trophy_fish} trackers). The panel shows while you
+ * fish and hides {@link #IDLE} after the last catch.
+ *
+ * <p>Publishes {@code fishing.caught_session}, {@code fishing.caught_per_hour},
+ * {@code fishing.since_rare}, {@code fishing.last_rare}, {@code fishing.trophy_total},
+ * {@code fishing.trophy_last}; fires {@code fishing.trophy} (fields {@code fish}, {@code tier},
+ * {@code first}). Unverified wording: the catch messages, from the wiki and other mods' tests.
+ */
+@RegisterFeature(id = "fishing.tracker")
+public final class FishingTracker implements Feature {
+    public static final ValueKey<Long> CAUGHT_SESSION = ValueKey.of("fishing.caught_session", Long.class);
+    public static final ValueKey<Long> CAUGHT_PER_HOUR = ValueKey.of("fishing.caught_per_hour", Long.class);
+    public static final ValueKey<Long> SINCE_RARE = ValueKey.of("fishing.since_rare", Long.class);
+    public static final ValueKey<String> LAST_RARE = ValueKey.of("fishing.last_rare", String.class);
+    public static final ValueKey<Long> TROPHY_TOTAL = ValueKey.of("fishing.trophy_total", Long.class);
+    public static final ValueKey<String> TROPHY_LAST = ValueKey.of("fishing.trophy_last", String.class);
+    /** True while fishing: a catch within {@link #IDLE}. */
+    public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.active", Boolean.class);
+    public static final Setting<Boolean> TROPHY_ALERTS = Setting.toggle("fishing.tracker.trophy_alerts", true);
+    public static final Id TROPHY_TRACKER = Id.of("trophy_fish");
+    static final Duration IDLE = Duration.ofMinutes(3);
+    static final String CAUGHT = "caught";
+    static final String SINCE = "since_rare";
+
+    /** Common catch messages; the rare ones are {@link SeaCreatureAlerts#CREATURES}. */
+    static final List<String> COMMON = List.of(
+            "A Squid appeared.",
+            "You caught a Sea Walker.",
+            "You stumbled upon a Sea Guardian.",
+            "It looks like you've disrupted the Sea Witch's brewing session. Watch out, she's furious!",
+            "You reeled in a Sea Archer.",
+            "The Rider of the Deep has emerged.",
+            "Huh? A Catfish!",
+            "Is this even a fish? It's the Carrot King!",
+            "Gross! A Sea Leech!",
+            "You've discovered a Guardian Defender of the sea.",
+            "You have awoken the Deep Sea Protector, prepare for a battle!",
+            "A Night Squid appeared.",
+            "From beneath the lava appears a Magma Slug.",
+            "You hear a faint Moo from the lava... A Moogma appears.",
+            "A small but fearsome Lava Leech emerges.",
+            "You feel the heat radiating as a Pyroclastic Worm surfaces.",
+            "A Lava Flame flies out from beneath the lava.",
+            "A Fire Eel slithers out from the depths.",
+            "Taurus and his steed emerge.",
+            "A Frozen Steve has been caught!",
+            "It's a snowman! He looks harmless.",
+            "The Grinch stole Jerry's Gifts...get them back!",
+            "Frosty the snow blaster is here to bring some chills!",
+            "A tiny fin emerges from the water, you've caught a Nurse Shark.",
+            "You spot a fin as blue as the water it came from, it's a Blue Shark.",
+            "A striped beast bounds from the depths, the wild Tiger Shark!",
+            "Phew! It's only a Scarecrow.",
+            "You hear trotting from beneath the waves, you caught a Nightmare.",
+            "It must be a full moon, a Werewolf appears.",
+            "A Trash Gobbler is attracted to the trash you're fishing.",
+            "A Dumpster Diver has emerged from the swamp!",
+            "A Banshee screams from the depths!",
+            "An Oasis Rabbit appears from the water.",
+            "An Oasis Sheep appears from the water.",
+            "A Water Worm surfaces!",
+            "A Poisoned Water Worm surfaces!",
+            "A Flaming Worm surfaces from the depths!",
+            "A Lava Blaze has surfaced from the depths!",
+            "A Lava Pigman arose from the depths!");
+
+    /** The common messages in groups of {@link #GROUP}, one pattern each (patterns are capped in length). */
+    static final List<TextPattern> COMMON_CATCHES = commonPatterns();
+    static final int GROUP = 8;
+
+    static final TextPattern TROPHY = TextPattern.anchored("chat.fishing.trophy_fish", "TROPHY FISH!",
+            "TROPHY FISH! You caught an? (?<fish>[A-Za-z0-9' ]+?) (?<tier>BRONZE|SILVER|GOLD|DIAMOND)\\.",
+            "TROPHY FISH! You caught a Moldfin SILVER.", "TROPHY FISH! You caught an Obfuscated 1 DIAMOND.");
+
+    private Instant lastCatch;
+
+    private static List<TextPattern> commonPatterns() {
+        List<TextPattern> patterns = new ArrayList<>();
+        for (int from = 0; from < COMMON.size(); from += GROUP) {
+            List<String> group = COMMON.subList(from, Math.min(from + GROUP, COMMON.size()));
+            String alternatives = String.join("|", group.stream().map(java.util.regex.Pattern::quote).toList());
+            patterns.add(TextPattern.of("chat.fishing.common_catch_" + (from / GROUP + 1),
+                    "(?<double>Double Hook! )?(?:" + alternatives + ")", group.get(0), "Double Hook! " + group.get(group.size() - 1)));
+        }
+        return List.copyOf(patterns);
+    }
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        InstantSource clock = context.service(InstantSource.class);
+        Settings settings = context.service(Settings.class);
+        Alerts alerts = context.service(Alerts.class);
+        Triggers triggers = context.service(Triggers.class);
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        Tracker creatures = context.service(Trackers.class).tracker(SeaCreatureAlerts.TRACKER);
+        Tracker trophies = context.service(Trackers.class).tracker(TROPHY_TRACKER);
+        ValuePublisher<Long> session = context.own(values.publish(CAUGHT_SESSION));
+        ValuePublisher<Long> perHour = context.own(values.publish(CAUGHT_PER_HOUR));
+        ValuePublisher<Long> since = context.own(values.publish(SINCE_RARE));
+        ValuePublisher<String> lastRare = context.own(values.publish(LAST_RARE));
+        ValuePublisher<Long> trophyTotal = context.own(values.publish(TROPHY_TOTAL));
+        ValuePublisher<String> trophyLast = context.own(values.publish(TROPHY_LAST));
+        ValuePublisher<Boolean> active = context.own(values.publish(ACTIVE));
+        lastCatch = null;
+
+        Runnable publish = () -> {
+            session.set(Math.round(creatures.session(CAUGHT)));
+            perHour.set(Math.round(creatures.perHour(CAUGHT)));
+            since.set(Math.round(creatures.total(SINCE)));
+            trophyTotal.set(Math.round(trophies.total("total")));
+            active.set(lastCatch != null && Duration.between(lastCatch, clock.instant()).compareTo(IDLE) < 0);
+        };
+        java.util.function.Consumer<TextMatch> common = m -> {
+            int n = m.group("double") != null ? 2 : 1;
+            creatures.add(CAUGHT, n);
+            creatures.add(SINCE, n);
+            lastCatch = clock.instant();
+            publish.run();
+        };
+        for (TextPattern pattern : COMMON_CATCHES) {
+            context.own(chat.on(context.featureId(), pattern, common::accept));
+        }
+        for (SeaCreatureAlerts.Creature creature : SeaCreatureAlerts.CREATURES) {
+            context.own(chat.on(context.featureId(), creature.pattern(), m -> {
+                int n = m.text().startsWith("Double Hook!") ? 2 : 1;
+                creatures.add(CAUGHT, n);
+                creatures.add(SINCE, -creatures.total(SINCE));
+                lastRare.set(creature.name());
+                lastCatch = clock.instant();
+                publish.run();
+            }));
+        }
+        context.own(chat.on(context.featureId(), TROPHY, m -> {
+            String fish = m.group("fish");
+            String tier = m.group("tier");
+            String key = fish.toLowerCase(Locale.ROOT).replace(' ', '_') + "." + tier.toLowerCase(Locale.ROOT);
+            boolean first = trophies.total(key) == 0;
+            trophies.add(key, 1);
+            trophies.add("total", 1);
+            trophyLast.set(fish + " " + tier);
+            lastCatch = clock.instant();
+            triggers.fire(Id.of("fishing.trophy"), Map.of("fish", fish, "tier", tier, "first", first));
+            if (settings.get(TROPHY_ALERTS) && (first || tier.equals("DIAMOND"))) {
+                alerts.title((first ? "New: " : "") + fish + " " + tier, 3);
+                alerts.sound(tier.equals("DIAMOND") ? Alerts.Sound.BELL : Alerts.Sound.LEVEL_UP);
+            }
+            publish.run();
+        }));
+        context.scheduler().every(100, publish);
+        publish.run();
+
+        context.own(context.service(Hud.class).add(HudWidget.builder("fishing.tracker")
+                .name("hud.fishing.tracker")
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 156))
+                .content(FishingTracker::content)
+                .preview(ACTIVE, true)
+                .preview(CAUGHT_SESSION, 148L)
+                .preview(CAUGHT_PER_HOUR, 412L)
+                .preview(SINCE_RARE, 37L)
+                .preview(LAST_RARE, "Thunder")
+                .preview(TROPHY_TOTAL, 132L)
+                .preview(TROPHY_LAST, "Moldfin SILVER")
+                .build()));
+    }
+
+    static Element content(ValueReader values) {
+        if (!values.get(ACTIVE).orElse(false)) {
+            return Element.EMPTY;
+        }
+        List<Element> rows = new ArrayList<>();
+        rows.add(Element.text(Span.of("Fishing  ", ThemeTokens.ACCENT),
+                Span.of(values.get(CAUGHT_SESSION).orElse(0L) + " caught", ThemeTokens.TEXT),
+                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.TEXT_MUTED)));
+        Optional<String> rare = values.get(LAST_RARE);
+        rows.add(Element.text(Span.of(values.get(SINCE_RARE).orElse(0L) + " since rare", ThemeTokens.TEXT),
+                Span.of(rare.map(r -> "  last " + r).orElse(""), ThemeTokens.TEXT_MUTED)));
+        Optional<String> trophy = values.get(TROPHY_LAST);
+        if (trophy.isPresent()) {
+            rows.add(Element.text(Span.of("Trophy " + values.get(TROPHY_TOTAL).orElse(0L), ThemeTokens.TEXT),
+                    Span.of("  " + trophy.get(), ThemeTokens.TEXT_MUTED)));
+        }
+        return Element.column(1, rows);
+    }
+}
