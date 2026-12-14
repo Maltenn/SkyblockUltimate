@@ -23,6 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Launcher manifest builder
+        run: node --test tools/launcher/test/*.test.mjs
       - name: Quest sheet converter and checks
         run: node --test tools/quests/test/*.test.mjs
       - name: Example quest data is valid

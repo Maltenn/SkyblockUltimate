@@ -1,0 +1,16 @@
+{
+  "_readme": "What the launcher installs on the stable channel. tools/launcher/manifest.mjs turns this into the signed manifest (docs/launcher.md §5). Dependencies and performance mods come unmodified from Modrinth, newest release for the Minecraft version. 'default': false means off until the player switches it on.",
+  "minecraft": "26.4",
+  "fabricLoader": "0.20.1",
+  "java": 25,
+  "dependencies": ["fabric-api", "hypixel-mod-api"],
+  "performance": [
+    { "slug": "sodium" },
+    { "slug": "lithium" },
+    { "slug": "immediatelyfast" },
+    { "slug": "entityculling" },
+    { "slug": "moreculling" },
+    { "slug": "modernfix" },
+    { "slug": "iris", "default": false }
+  ]
+}

@@ -33,6 +33,7 @@ pub struct ManifestFile {
     /// Stable id, e.g. `skyblockultimate`, `fabric-api`, `sodium`, `sbu-cosmetics`.
     pub id: String,
     pub kind: Kind,
+    /// Semver for our own jars (mod, modules); anything for others (Modrinth's version name).
     pub version: String,
     /// File name written into `mods/`.
     pub file: String,
@@ -205,8 +206,12 @@ impl ContentManifest {
                     f.id
                 )));
             }
-            semver::Version::parse(&f.version)
-                .map_err(|_| ManifestError::Invalid(format!("{}: version {} is not semver", f.id, f.version)))?;
+            // Our own jars carry semver so `requires` can range over them; Modrinth version names
+            // ("mc26.4-0.7.0-fabric") are kept as they are.
+            if matches!(f.kind, Kind::Mod | Kind::Module) {
+                semver::Version::parse(&f.version)
+                    .map_err(|_| ManifestError::Invalid(format!("{}: version {} is not semver", f.id, f.version)))?;
+            }
             for (dep, req) in &f.requires {
                 semver::VersionReq::parse(req)
                     .map_err(|_| ManifestError::Invalid(format!("{}: bad requirement {dep} {req}", f.id)))?;
