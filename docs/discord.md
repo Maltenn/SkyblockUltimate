@@ -119,6 +119,13 @@ Settings > Webhooks > Add webhook, Payload URL = `DISCORD_ACTIVITY_WEBHOOK` from
 `/github` on the end, content type `application/json`, events: Pushes, Pull requests, Pull request
 reviews, Issues, Issue comments, Releases.
 
+## Test builds for testers
+
+`.github/workflows/test-build.yml` builds the mod and publishes a GitHub **pre-release** with the jar
+and install/recording steps (`.github/release/test-build-notes.md`). Start it by pushing a tag
+`test-<date>` or from the Actions tab. The release appears in `#activity` through the GitHub feed.
+The repo is private, so testers need GitHub access to download.
+
 ## Changing it
 
 - Layout: `src/server-layout.js`, then `npm run server -- --apply`.
