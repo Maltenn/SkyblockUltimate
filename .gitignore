@@ -1,0 +1,28 @@
+# Other authors' mod code: study it locally, never commit it
+sources/
+decompiled/
+*.jar
+*.class
+*.zip
+
+# Build output
+.gradle/
+build/
+out/
+run/
+bin/
+.kotlin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Secrets
+.env
+*.key
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
