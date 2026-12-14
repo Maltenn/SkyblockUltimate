@@ -1,0 +1,43 @@
+# Builds the mod and publishes it as a GitHub pre-release, for testers.
+# Start it by pushing a tag named test-* (git tag test-2026-12-14 && git push origin test-2026-12-14)
+# or from the Actions tab ("Test build" > Run workflow). The release shows up in Discord's #activity.
+name: Test build
+
+on:
+  push:
+    tags: ['test-*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-build
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew build --no-daemon
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            tag="test-$(date -u +%Y%m%d-%H%M)"
+          fi
+          jar=$(ls platform/build/libs/*.jar | grep -v -E -- '-(sources|dev)\.jar$' | head -1)
+          cp "$jar" "skyblockultimate-${tag}.jar"
+          gh release create "$tag" "skyblockultimate-${tag}.jar" \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "Test build ${tag}" \
+            --notes-file .github/release/test-build-notes.md
