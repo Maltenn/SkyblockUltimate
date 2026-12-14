@@ -78,6 +78,11 @@ changes and inherits the rest from its parent. Built in: `vanilla` (square, game
 no theme defines draws magenta so it is easy to spot; a test checks that both built-in themes
 define every token. Changing the theme re-records every widget once.
 
+**Style rule (Marc, 2026-12-14), for the mod, the client and the launcher:** really clean, smooth,
+minimal wording, responsive, blue. `modern` (accent `#7AA2F7`, rounded, dark blue surfaces) is
+the default HUD theme. Widgets use short labels ("Pests 4", not "Pests alive: 4"), the accent
+colour for titles and animate changes instead of jumping.
+
 ## Animation
 
 Time-based, never per frame or tick. `AnimationClock` advances from the real clock with each step
