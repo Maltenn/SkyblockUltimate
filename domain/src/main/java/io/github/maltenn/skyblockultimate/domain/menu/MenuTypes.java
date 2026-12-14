@@ -1,0 +1,116 @@
+package io.github.maltenn.skyblockultimate.domain.menu;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.regex.Matcher;
+
+/**
+ * Known SkyBlock menus, recognised by their title. The type id is the part of the pattern key after
+ * {@code menu.}; the optional {@code detail} group is the varying part of the title (an item name,
+ * a page counter). The first matching type wins, so specific titles come before general ones.
+ *
+ * <p>Titles come from the wiki's {@code /UI} pages (docs/game/) and are unverified until a recording
+ * contains them, except where the reference mods' own tests show the same title.
+ */
+public final class MenuTypes {
+    private static final String WIKI = "wiki /UI pages (docs/game)";
+    private static final String REFERENCE = "reference-mod pattern tests";
+
+    /** One menu type. */
+    public record Type(String id, TextPattern pattern, Confidence confidence, String source) {
+        public Type {
+            Objects.requireNonNull(id, "id");
+            Objects.requireNonNull(pattern, "pattern");
+        }
+    }
+
+    /** Every built-in type, in matching order. */
+    public static final List<Type> ALL = List.of(
+            observed("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
+            observed("your_skills", "Your Skills", "Your Skills"),
+            wiki("skill", "(?<detail>\\w+) Skill", "Hunting Skill", "Farming Skill"),
+            wiki("collections", "Collections", "Collections"),
+            observed("collection_category", "(?<detail>\\w+) Collections", "Farming Collections", "Boss Collections"),
+            observed("collection", "(?<detail>[\\w' ]+?) Collection(?: (?<tier>[IVXL]+))?",
+                    "Carrot Collection", "Chili Pepper Collection IX"),
+            wiki("bestiary", "Bestiary", "Bestiary"),
+            observed("crafted_minions", "Crafted Minions", "Crafted Minions"),
+            wiki("minion", "(?<detail>[\\w ]+ Minion) (?<tier>[IVX]+)", "Cobblestone Minion I", "Snow Minion XI"),
+            wiki("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
+            wiki("bazaar_item", "(?<category>[^➜]+) ➜ (?<detail>.+)", "Farming ➜ Wheat"),
+            wiki("auction_house", "(?:Co-op )?Auction House", "Auction House", "Co-op Auction House"),
+            wiki("auctions_browser", "Auctions Browser", "Auctions Browser"),
+            wiki("bank", "(?:Personal|Co-op) Bank Account", "Personal Bank Account"),
+            wiki("bank_deposit", "Bank Deposit", "Bank Deposit"),
+            wiki("bank_withdrawal", "Bank Withdrawal", "Bank Withdrawal"),
+            wiki("booster_cookie", "Booster Cookie", "Booster Cookie"),
+            wiki("community_shop", "Community Shop", "Community Shop"),
+            wiki("calendar", "Calendar and Events", "Calendar and Events"),
+            wiki("fast_travel", "Fast Travel", "Fast Travel"),
+            wiki("hub_selector", "SkyBlock Hub Selector", "SkyBlock Hub Selector"),
+            wiki("slayer_rng", "(?<detail>Slayer|[\\w ]+) RNG Meter", "Slayer RNG Meter", "Revenant Horror RNG Meter"),
+            wiki("slayer", "Slayer", "Slayer"),
+            wiki("pets", "Pets(?: \\((?<detail>\\d+/\\d+)\\))?", "Pets", "Pets (1/3)"),
+            wiki("wardrobe", "Wardrobe(?: \\((?<detail>\\d+/\\d+)\\))?", "Wardrobe (1/2)"),
+            wiki("accessory_bag", "Accessory Bag(?: \\((?<detail>\\d+/\\d+)\\))?", "Accessory Bag", "Accessory Bag (2/3)"),
+            wiki("equipment_and_stats", "Your Equipment and Stats", "Your Equipment and Stats"),
+            wiki("profile_management", "Profile Management", "Profile Management"),
+            wiki("skyblock_leveling", "SkyBlock Leveling", "SkyBlock Leveling"),
+            wiki("museum", "Your Museum", "Your Museum"),
+            wiki("fairy_souls", "Fairy Souls Guide", "Fairy Souls Guide"),
+            wiki("enchant_item", "Enchant Item", "Enchant Item"),
+            wiki("anvil", "Anvil", "Anvil"),
+            wiki("croesus", "Croesus", "Croesus"),
+            wiki("party_finder", "Party Finder", "Party Finder"),
+            wiki("contacts", "Contacts Directory", "Contacts Directory"),
+            wiki("composter_upgrades", "Composter Upgrades", "Composter Upgrades"),
+            wiki("garden_upgrades", "Garden Upgrades", "Garden Upgrades"),
+            wiki("heart_of_the_forest", "Heart of the Forest", "Heart of the Forest"),
+            wiki("melody", "Melody", "Melody"),
+            wiki("confirm", "Confirm", "Confirm"));
+
+    private MenuTypes() {
+    }
+
+    public static void register(PatternCatalog catalog) {
+        for (Type type : ALL) {
+            catalog.add(type.pattern(), type.confidence(), type.source());
+        }
+    }
+
+    /** The type of a cleaned menu title, with its detail, or empty if no type matches. */
+    public static Optional<Recognised> recognise(PatternCatalog catalog, String title) {
+        for (Type type : ALL) {
+            Matcher matcher = catalog.get(type.pattern()).compiled().matcher(title);
+            if (matcher.matches()) {
+                String detail = matcher.pattern().namedGroups().containsKey("detail") ? matcher.group("detail") : null;
+                return Optional.of(new Recognised(type.id(), Optional.ofNullable(detail)));
+            }
+        }
+        return Optional.empty();
+    }
+
+    /** A recognised title. */
+    public record Recognised(String type, Optional<String> detail) {
+    }
+
+    /** Type ids, for docs and tests. */
+    public static List<String> ids() {
+        List<String> ids = new ArrayList<>();
+        ALL.forEach(type -> ids.add(type.id()));
+        return ids;
+    }
+
+    private static Type wiki(String id, String regex, String... examples) {
+        return new Type(id, TextPattern.of("menu." + id, regex, examples), Confidence.UNVERIFIED, WIKI);
+    }
+
+    private static Type observed(String id, String regex, String... examples) {
+        return new Type(id, TextPattern.of("menu." + id, regex, examples), Confidence.OBSERVED, REFERENCE);
+    }
+}
