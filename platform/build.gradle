@@ -64,6 +64,10 @@ fabricApi {
         eula = true
     }
 }
+// The game test needs a display, so CI cannot run it, but it does compile it.
+tasks.named('build') {
+    dependsOn 'compileGametestJava'
+}
 
 loom {
     runs {
