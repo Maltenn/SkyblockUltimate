@@ -68,5 +68,6 @@
   "skyblockultimate.feature.combat.slayer_profit": "Slayer profit",
   "skyblockultimate.feature.combat.slayer_minibosses": "Miniboss alert",
   "skyblockultimate.setting.combat.slayer_profit.alert_value": "Drop alert from",
-  "skyblockultimate.setting.combat.slayer_profit.half_price": "Aatrox half price"
+  "skyblockultimate.setting.combat.slayer_profit.half_price": "Aatrox half price",
+  "skyblockultimate.feature.garden.farming": "Farming rate"
 }
