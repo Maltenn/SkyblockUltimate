@@ -46,6 +46,12 @@ public final class ItemReader {
     }
 
     /**
+     * Attribute with the gem in each universal slot ({@code COMBAT_0} to {@code SAPPHIRE}); typed
+     * slots ({@code RUBY_0}) name their gem themselves.
+     */
+    public static final String GEM_TYPES = "gem_types";
+
+    /**
      * @param data the custom data; an item without a SkyBlock {@code id} is not a SkyBlock item
      * @param name display name without colour codes
      * @param lore lore lines without colour codes
@@ -78,6 +84,7 @@ public final class ItemReader {
             map.forEach((key, level) -> enchantments.put(String.valueOf(key), integer(level)));
         }
         Map<String, String> gems = new HashMap<>();
+        Map<String, String> gemTypes = new HashMap<>();
         List<String> unlocked = new ArrayList<>();
         if (data.get("gems") instanceof Map<?, ?> map) {
             map.forEach((key, value) -> {
@@ -86,7 +93,11 @@ public final class ItemReader {
                     if (value instanceof List<?> list) {
                         list.forEach(entry -> unlocked.add(String.valueOf(entry)));
                     }
-                } else if (!slot.endsWith("_gem")) {
+                } else if (slot.endsWith("_gem")) {
+                    if (value instanceof String gemType) {
+                        gemTypes.put(slot.substring(0, slot.length() - 4), gemType);
+                    }
+                } else {
                     if (value instanceof String quality) {
                         gems.put(slot, quality);
                     } else if (value instanceof Map<?, ?> gem && gem.get("quality") instanceof String quality) {
@@ -101,6 +112,10 @@ public final class ItemReader {
                 attributes.put(key, value);
             }
         });
+        if (!gemTypes.isEmpty()) {
+            // Universal slots (COMBAT_0) name their gem in a separate "COMBAT_0_gem" field.
+            attributes.put(GEM_TYPES, Map.copyOf(gemTypes));
+        }
         Object uuid = data.get("uuid");
         Object modifier = data.get("modifier");
         return Optional.of(new SkyblockItem(

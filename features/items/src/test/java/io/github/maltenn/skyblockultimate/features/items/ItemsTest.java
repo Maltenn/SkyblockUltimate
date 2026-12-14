@@ -154,4 +154,22 @@ class ItemsTest {
                 "Filled: 64/64 100%!", "Price per unit: 1 coin");
         assertEquals("Filled: ready to claim", tooltip(filled).get(0));
     }
+
+    @Test
+    void estimatedValueWithItsParts() {
+        harness.prices().bazaar("RECOMBOBULATOR_3000", 7_500_000, 7_000_000)
+                .bazaar("HOT_POTATO_BOOK", 90_000, 80_000)
+                .bazaar("FUMING_POTATO_BOOK", 1_100_000, 1_000_000)
+                .bazaar("PERFECT_JASPER_GEM", 20_000_000, 18_000_000)
+                .bazaar("FINE_SAPPHIRE_GEM", 30_000, 25_000);
+        SkyblockItem hyperion = item("{\"id\":\"HYPERION\",\"rarity_upgrades\":1,\"hot_potato_count\":12,"
+                + "\"enchantments\":{\"ultimate_wise\":5},"
+                + "\"gems\":{\"COMBAT_0\":\"PERFECT\",\"COMBAT_0_gem\":\"JASPER\",\"SAPPHIRE_0\":\"FINE\"}}",
+                "Hyperion", 1, "MYTHIC DUNGEON SWORD");
+        List<String> lines = tooltip(hyperion);
+        // 950M + 1.9M (book) + 18M + 25k (gems) + 10 × 80k + 2 × 1M (books) + 7M (recomb)
+        assertTrue(lines.contains("Est. value: 979.7M"), lines.toString());
+        assertTrue(lines.contains("base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M"), lines.toString());
+        assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1)).stream().noneMatch(l -> l.startsWith("Est.")));
+    }
 }
