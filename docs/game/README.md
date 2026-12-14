@@ -8,34 +8,32 @@ feature ideas for a mod, and open questions.
 
 - The **official wiki (wiki.hypixel.net) closed in July 2026**; its pages now redirect to a forum
   post. The source here is the community **Fandom wiki** (hypixel-skyblock.fandom.com).
-- Researched 2026-12-14 by 10 parallel research agents. The fetch tool allows about 100 page reads
-  an hour across all agents, so the **first pass read only 4 to 12 pages per area**. A second pass
-  is planned to fill the gaps each file lists under "Open questions".
-- Some Fandom copies the fetch tool returned were older snapshots (for example, Fishing and
-  Foraging pages without the 2025 changes). Check newer systems against the live game.
-- Claims are tagged by where they came from: `[wiki]` = read on a wiki page; `[recall]`,
-  `[prior]`, `[background]`, `[recalled]` or `[unverified]` = the agent's general knowledge, not
-  checked. Untagged sections in early files are mostly wiki-based but should be treated as
-  unverified until the second pass.
-- **Exact chat, scoreboard and tab-list wording is the weakest part**: the wiki rarely documents
-  it. The reliable source for those strings is the regex/pattern files in the reference mods
-  (`sources/`, local only) and captures from the live game.
+- **Second pass (2026-12-14):** all 6,309 wiki articles (revisions up to that day) were loaded
+  through the wiki's own API, and 10 agents rewrote one area each, reading 40-75 pages per area,
+  including the `/UI` pages that describe in-game menus slot by slot. The first pass (4-12 pages
+  per area) is replaced.
+- Where the wiki still doesn't support a claim it is tagged `[unverified]`. Where wiki pages
+  disagree with each other, the file gives both values under "Open questions".
+- **Exact scoreboard, tab-list and action-bar text, and many system chat lines, are still the
+  weakest part**: the wiki rarely documents them. Boss dialogue (`[BOSS] ...`), event and some
+  island messages are well covered. For the rest, use the reference mods' pattern files
+  (`sources/`, local only) and live-game captures.
 - Facts are summarized in our own words; nothing is copied wholesale from the wiki.
 
 ## Areas
 
-| File | Covers | First-pass depth |
+| File | Covers | Notes |
 | --- | --- | --- |
-| [islands-events-mayors.md](islands-events-mayors.md) | Islands and locations, travel, SkyBlock calendar and time math, scheduled events, mayors and elections | Calendar and election math solid; warps, newer islands and perk lists thin |
-| [skills-collections-progression.md](skills-collections-progression.md) | Skills and XP curves, collections, bestiary, museum, fairy souls, essence, stats, SkyBlock Level, profile types, Bingo | Skills, collections, Bingo solid; SkyBlock Level and profile modes unverified |
-| [combat-slayers.md](combat-slayers.md) | Damage, mobs, bestiary, slayer system and every slayer boss, Spider's Den, The End | Revenant, Voidgloom, Inferno, Bloodfiend solid; Tarantula, Sven stats, dragons missing |
-| [dungeons.md](dungeons.md) | Catacombs: floors, classes, rooms, secrets, score, puzzles, bosses F1-M7, loot | Score, requirements, chests solid; puzzles and bosses F1-F6 mostly unverified |
-| [crimson-kuudra-rift.md](crimson-kuudra-rift.md) | Crimson Isle factions and Dojo, attributes, Kuudra tiers and phases, the Rift | Kuudra, Dojo, Rift Time solid; Rift zones and Crimson quests thin |
-| [mining.md](mining.md) | Mining stats, Dwarven Mines, Crystal Hollows, Glacite, Heart of the Mountain, powders | HotM fully documented; commissions, Forge, Glacite missing |
-| [farming-garden.md](farming-garden.md) | Farming fortune, crops, tools, the Garden, visitors, composter, pests, Jacob's contests | Pests, composter, contests solid; visitors list and tools thin |
-| [fishing-foraging-hunting.md](fishing-foraging-hunting.md) | Fishing stats and sea creatures, trophy fishing, foraging and Galatea, Hunting and shards | Thinnest file: trophy fish, foraging rework and Hunting mostly missing |
-| [economy-minions.md](economy-minions.md) | Coins, bank, Bazaar, Auction House, Booster Cookie and Bits, Dark Auction, minions and fuel | Bazaar, bank, fuel, cookie solid; AH fees, minion upgrades thin |
-| [items-gear.md](items-gear.md) | Rarities, item data (NBT), reforges, enchants, Experimentation Table, pets, accessories and Magical Power, gear | Rarity, accessories, pets, enchants solid; stars, armor sets, weapons missing |
+| [islands-events-mayors.md](islands-events-mayors.md) | Every island and unlock, Fast Travel warps, Abiphone, SkyBlock clock formulas, full event calendar, all mayors/ministers and perks, elections | Election history on the wiki stops around year 257: read the current mayor in game or from the API |
+| [skills-collections-progression.md](skills-collections-progression.md) | Skill XP tables (1-60, Catacombs, Runecrafting, Social), Hunting, collections, bestiary, museum, fairy souls (267), essence, harp, stats, SkyBlock Level, profile modes, Bingo | Skill level-up and collection chat lines not on the wiki |
+| [combat-slayers.md](combat-slayers.md) | Damage/EHP/ferocity/mana formulas, bestiary, every slayer boss and tier (incl. Tarantula V), slayer levels, RNG meter, Spider's Den, The End, dragon loot weight, Zealots | Slayer quest chat and "Spawned by" nametag unverified |
+| [dungeons.md](dungeons.md) | Catacombs XP, classes, floors, score formula, every puzzle with solutions, every boss F1-F7/M7 by phase, chests, Croesus, RNG meter, stars | Scoreboard/tab text and system chat for secrets/keys unverified |
+| [crimson-kuudra-rift.md](crimson-kuudra-rift.md) | Crimson Isle factions, reputation, quests, minibosses, Dojo, attributes (Hunting Box system), Kuudra tiers/phases/loot, the Rift zones, Rift Time, Enigma Souls, Timecharms, Vampire slayer | |
+| [mining.md](mining.md) | Mining formulas, reworked HotM tree, commissions, Forge recipes, Dwarven events, Crystal Hollows, Glacite mineshafts and corpses, fossils, drills | Forge/commission completion chat not on wiki |
+| [farming-garden.md](farming-garden.md) | Fortune, crops, tools, Garden levels/plots, 137 visitors, composter, pests, Greenhouse and mutations, chips, Jacob's contests, Anita | Garden scoreboard/tab text unverified |
+| [fishing-foraging-hunting.md](fishing-foraging-hunting.md) | Rods and parts, sea creatures by location with spawn messages, all 18 trophy fish, hotspots, Galatea foraging, Heart of the Forest, Hunting skill, shards and tools | |
+| [economy-minions.md](economy-minions.md) | Purse, bank tiers and interest, Bazaar and AH rules, Booster Cookie, Bits, Fame, Dark Auction, sacks, minions, fuel, upgrades, slots | Per-minion speed table not in the text snapshot: read it from the game |
+| [items-gear.md](items-gear.md) | Rarities, item data, Recombobulator, books, reforges and stones, power stones, enchants, Experimentation Table, pets, accessories and Magical Power, sets, equipment, stars, gems | Pet XP table and pet chat lines not on wiki |
 
 ## Cross-cutting findings for the mod
 
@@ -56,6 +54,7 @@ feature ideas for a mod, and open questions.
 
 ## Next steps
 
-- Second research pass per file, on the pages each file lists as unread.
+- Close each file's "Open questions", mostly by reading the reference mods' patterns and
+  capturing scoreboard, tab list and chat in the live game.
 - Build a string catalogue (chat messages, scoreboard and tab-list patterns) from the reference
   mods and live captures, because the wiki does not document it well.
