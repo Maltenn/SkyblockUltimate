@@ -69,6 +69,9 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 - **Boss phase**: the slayer HUD shows what the boss needs now, read from its name tags:
   Voidgloom's hit shield (`12 hits`) or Inferno Demonlord's attunement (`ASHEN`). Value
   `slayer.boss_phase`.
+- **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
+  healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
+  health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.
 - **Your slayer boss** (`combat.boss_highlight`): a red box around your own boss, only where you
   can see it (never through walls), and its health and timer in the slayer HUD. Settings
   `combat.boss_highlight.box` and `combat.boss_highlight.color` (hex, `AARRGGBB` or `RRGGBB`). Values

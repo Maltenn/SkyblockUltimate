@@ -194,4 +194,18 @@ class CombatTest {
         assertEquals(Optional.of("ASHEN"), BossHighlight.phase(List.of("ASHEN ♨8", "☠ Inferno Demonlord 20M❤")));
         assertEquals(Optional.empty(), BossHighlight.phase(List.of("02:41")));
     }
+
+    @Test
+    void damagePerSecondAndTimeToKill() {
+        harness.accept(bossNear("Me", "10M"));
+        now = now.plusSeconds(1);
+        harness.accept(bossNear("Me", "8M"));
+        assertEquals(Optional.empty(), values.get(BossHighlight.DPS), "not enough time yet");
+        now = now.plusSeconds(1);
+        harness.accept(bossNear("Me", "6M"));
+        assertEquals(Optional.of(2_000_000L), values.get(BossHighlight.DPS));
+        assertEquals(Optional.of(3L), values.get(BossHighlight.TIME_TO_KILL));
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertEquals(Optional.empty(), values.get(BossHighlight.DPS));
+    }
 }

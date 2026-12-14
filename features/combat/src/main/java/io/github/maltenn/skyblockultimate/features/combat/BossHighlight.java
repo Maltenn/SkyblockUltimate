@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -34,6 +35,10 @@ public final class BossHighlight implements Feature {
      * ({@code 12 hits}) or Inferno Demonlord's attunement ({@code ASHEN}). Unverified wording.
      */
     public static final ValueKey<String> PHASE = ValueKey.of("slayer.boss_phase", String.class);
+    /** Your damage per second on the boss over the last {@link DamageRate#WINDOW}. */
+    public static final ValueKey<Long> DPS = ValueKey.of("slayer.boss_dps", Long.class);
+    /** Seconds until the boss dies at that rate. */
+    public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
     public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
 
@@ -51,6 +56,10 @@ public final class BossHighlight implements Feature {
         ValuePublisher<Long> maxHealth = context.own(values.publish(MAX_HEALTH));
         ValuePublisher<String> timer = context.own(values.publish(TIMER));
         ValuePublisher<String> phase = context.own(values.publish(PHASE));
+        ValuePublisher<Long> dps = context.own(values.publish(DPS));
+        ValuePublisher<Long> ttk = context.own(values.publish(TIME_TO_KILL));
+        InstantSource clock = context.service(InstantSource.class);
+        DamageRate rate = new DamageRate();
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
@@ -60,11 +69,24 @@ public final class BossHighlight implements Feature {
                 maxHealth.clear();
                 timer.clear();
                 phase.clear();
+                dps.clear();
+                ttk.clear();
+                rate.reset();
                 box.set(List.of());
                 return;
             }
             Mob mob = boss.get();
             mob.health().ifPresentOrElse(health::set, health::clear);
+            if (mob.health().isPresent()) {
+                rate.sample(mob.id(), clock.instant(), mob.health().getAsLong());
+                rate.perSecond(clock.instant()).ifPresentOrElse(d -> {
+                    dps.set(Math.round(d));
+                    ttk.set(Math.round(Math.ceil(mob.health().getAsLong() / d)));
+                }, () -> {
+                    dps.clear();
+                    ttk.clear();
+                });
+            }
             mob.maxHealth().ifPresentOrElse(maxHealth::set, maxHealth::clear);
             mob.lines().stream().filter(l -> TIMER_LINE.matcher(l).matches()).findFirst()
                     .ifPresentOrElse(timer::set, timer::clear);
