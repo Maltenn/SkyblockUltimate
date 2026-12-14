@@ -2,6 +2,9 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Every big plan gets its own Discord thread** (Marc), in the `#plans` forum,
+  posted and updated automatically from `docs/plans.json` when the doc changes on main.
+
 - **2026-12-14**: **Issues stay in sync with the work** (Marc): every thread marks its issue `doing`
   when it starts and closes it with a link when done or approved, so the Discord board is current.
 - **2026-12-14**: **Team rule approved** (Marc): nobody opens the Essential mod's own source

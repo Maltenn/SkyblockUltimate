@@ -1,0 +1,53 @@
+# Posts each big plan (docs/plans.json) as a thread in Discord's #plans forum, and posts an update in
+# that thread whenever its doc changes on main. Setup: docs/discord.md ("Plans forum").
+name: Discord plans
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-plans
+  cancel-in-progress: false
+
+jobs:
+  plans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Files changed in this push
+        id: changed
+        run: |
+          {
+            echo 'files<<EOF'
+            if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+              git diff --name-only "${{ github.event.before }}" "${{ github.sha }}"
+            fi
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
+      - name: Sync the plan threads
+        run: node tools/discord/scripts/sync-plans.mjs
+        env:
+          DISCORD_PLANS_WEBHOOK: ${{ secrets.DISCORD_PLANS_WEBHOOK }}
+          CHANGED_FILES: ${{ steps.changed.outputs.files }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+      - name: Save new thread ids
+        run: |
+          if ! git diff --quiet docs/plans-discord.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/plans-discord.json
+            git commit -m "Record Discord thread ids for plans"
+            git push
+          fi

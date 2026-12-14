@@ -21,6 +21,9 @@ context for every assistant and every person working here; keep it current.
    start something, find its issue (or open one) and label it `doing`; when it is done, merged or
    approved, close it with a comment linking the PR or decision. Open follow-up issues for what is
    left. Check the open issues at the end of every task so the board never shows finished work.
+7. **Every big plan gets a Discord thread** (Marc). Write the plan as a doc in `docs/` and add an
+   entry to [docs/plans.json](docs/plans.json). When it lands on main, a workflow posts it as its
+   own thread in the `#plans` forum and posts an update there every time the doc changes.
 
 ## Status
 
