@@ -93,6 +93,12 @@
       "file": "docs/guides/working-together.md",
       "summary": "How Marc's and Lucas's assistants hand work to each other: issues for who does what, issue notes for handoffs, docs/ for findings, PRs for changes, and the exact steps for turning a recording into scrubbed test data and verified patterns.",
       "full": true
+    },
+    {
+      "id": "launcher",
+      "title": "Launcher (client track)",
+      "file": "docs/launcher.md",
+      "summary": "The open-source Tauri 2 launcher in launcher/: profile mode into the official launcher or Prism until Microsoft sign-in is approved (#80), signed content manifest, closed-module boundary, sign-in seam, updater design, and what needs Marc's PC to test."
     }
   ]
 }

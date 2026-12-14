@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skyblock Ultimate</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <h1>Skyblock Ultimate</h1>
+        <p class="sub">Launcher <span id="version"></span><span id="dev" hidden> · development build</span></p>
+      </div>
+    </div>
+    <div class="account" id="account">
+      <span id="account-name">Not signed in</span>
+      <button id="sign-in" class="ghost">Sign in with Microsoft</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="where-h">
+      <h2 id="where-h">Where to play</h2>
+      <p class="hint" id="mode-hint"></p>
+      <div class="targets" role="radiogroup" aria-labelledby="where-h">
+        <button class="target" role="radio" data-target="official" aria-checked="false">
+          <strong>Minecraft Launcher</strong>
+          <span class="path" data-path="official">Not found</span>
+        </button>
+        <button class="target" role="radio" data-target="prism" aria-checked="false">
+          <strong>Prism Launcher</strong>
+          <span class="path" data-path="prism">Not found</span>
+        </button>
+        <button class="target" role="radio" data-target="own" aria-checked="false" disabled>
+          <strong>Skyblock Ultimate</strong>
+          <span class="path">After Microsoft approves our sign-in</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="content-h">
+      <h2 id="content-h">What gets installed</h2>
+      <p class="hint" id="content-hint">Loading…</p>
+      <ul class="files" id="files"></ul>
+    </section>
+
+    <section class="panel action" aria-labelledby="play-h">
+      <h2 id="play-h">Install</h2>
+      <p class="hint">Installs or updates Skyblock Ultimate, its required mods and the performance set in the launcher you picked. Your own mods there are never touched.</p>
+      <div class="grow"></div>
+      <div class="progress" id="progress" hidden>
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <span id="progress-text"></span>
+      </div>
+      <p id="result" role="status" aria-live="polite"></p>
+      <button id="install" class="primary">Install or update</button>
+    </section>
+  </main>
+
+  <dialog id="offline-dialog">
+    <form method="dialog">
+      <h2>Offline test account</h2>
+      <p class="hint">Development builds only. Offline accounts cannot join Hypixel.</p>
+      <label>Name <input id="offline-name" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+" required></label>
+      <menu><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary">Use</button></menu>
+    </form>
+  </dialog>
+
+  <footer>Not affiliated with Mojang, Microsoft or Hypixel. Open source, LGPL-3.0-or-later.</footer>
+  <script src="main.js"></script>
+</body>
+</html>

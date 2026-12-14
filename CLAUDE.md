@@ -93,6 +93,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
   Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
+- **Launcher: [docs/launcher.md](docs/launcher.md)** (issue #89). Open-source Tauri 2 launcher in `launcher/`; profile mode now, own sign-in after #80.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
   [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
@@ -126,6 +127,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
+| `launcher/` | The client's launcher (Rust, Tauri 2; not Gradle): `core` crate with all logic and tests, `app` Tauri shell, `ui` plain HTML. Profile mode into the official launcher or Prism until Microsoft sign-in is approved. **[docs/launcher.md](docs/launcher.md)**; build with `cargo test --workspace` in `launcher/` | No (installs it) |
 | `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat` and `features/fishing` (milestone 3: slayer tracker, sea creature alerts; command keys `/sbu key` in platform; [docs/combat-fishing.md](docs/combat-fishing.md)) | No |
 
 Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no

@@ -1,0 +1,329 @@
+//! The signed content manifest: one JSON file per channel (`stable`, `beta`) that lists every jar
+//! the launcher installs (our mod, its dependencies, closed modules, performance mods) with its
+//! size and SHA-512. Same trust model as the data repository (`docs/data-repo.md`): an Ed25519
+//! signature over the exact bytes, several public keys built in so a key can be rotated, and a
+//! serial number that never goes down (no rollback to an older, vulnerable set).
+
+use base64::Engine;
+use ed25519_dalek::{Signature, Verifier, VerifyingKey};
+use serde::{Deserialize, Serialize};
+
+use crate::hash::Expected;
+
+pub const SCHEMA: u32 = 1;
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ContentManifest {
+    pub schema: u32,
+    /// `stable` or `beta`.
+    pub channel: String,
+    /// Increases with every publish. The launcher refuses a manifest older than one it has used.
+    pub serial: u64,
+    pub published: String,
+    pub minecraft: String,
+    pub fabric_loader: String,
+    pub java: u32,
+    pub files: Vec<ManifestFile>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ManifestFile {
+    /// Stable id, e.g. `skyblockultimate`, `fabric-api`, `sodium`, `sbu-cosmetics`.
+    pub id: String,
+    pub kind: Kind,
+    pub version: String,
+    /// File name written into `mods/`.
+    pub file: String,
+    pub url: String,
+    pub size: u64,
+    pub sha512: String,
+    /// SPDX id, shown in the launcher's About screen. `LicenseRef-SBU-Closed` for closed modules.
+    pub license: String,
+    /// A player may switch it off (performance mods) or on (`default_on: false`).
+    #[serde(default)]
+    pub optional: bool,
+    #[serde(default = "yes")]
+    pub default_on: bool,
+    /// Who may download it (closed modules need a signed-in launcher session).
+    #[serde(default)]
+    pub access: Access,
+    /// Other entries this one needs, as `id` to a semver requirement, e.g.
+    /// `{"skyblockultimate": ">=0.2.0, <0.3.0"}`. Checked before anything is written.
+    #[serde(default)]
+    pub requires: std::collections::BTreeMap<String, String>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kind {
+    /// Skyblock Ultimate itself (open source).
+    Mod,
+    /// Fabric API, the Hypixel Mod API mod: things our mod depends on.
+    Dependency,
+    /// A closed add-on module of ours (docs/client.md §3). Only installed by the launcher.
+    Module,
+    /// Sodium and friends, downloaded unmodified from their own host.
+    Performance,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Default)]
+#[serde(rename_all = "kebab-case")]
+pub enum Access {
+    #[default]
+    Public,
+    /// Download URL answers only with a launcher session token (docs/launcher.md §6).
+    SignedIn,
+}
+
+impl ManifestFile {
+    pub fn expected(&self) -> Expected {
+        Expected::Sha512(self.sha512.clone())
+    }
+}
+
+#[derive(Debug, thiserror::Error, PartialEq)]
+pub enum ManifestError {
+    #[error("no signing key is built in; refusing unsigned content")]
+    NoKeys,
+    #[error("signature does not match any built-in key")]
+    BadSignature,
+    #[error("signature file is not valid base64 Ed25519")]
+    MalformedSignature,
+    #[error("manifest is not valid JSON: {0}")]
+    Json(String),
+    #[error("manifest schema {0} is newer than this launcher understands ({SCHEMA}); update the launcher")]
+    Schema(u32),
+    #[error("manifest serial {got} is older than {seen}, already used here (rollback refused)")]
+    Rollback { got: u64, seen: u64 },
+    #[error("{0}")]
+    Invalid(String),
+}
+
+/// Public keys the launcher trusts, as base64 of the raw 32-byte Ed25519 key, one per line
+/// (`#` comments allowed), the same format as the mod's `data-keys.txt`.
+#[derive(Debug, Clone, Default)]
+pub struct TrustedKeys(Vec<VerifyingKey>);
+
+impl TrustedKeys {
+    pub fn parse(text: &str) -> Result<Self, ManifestError> {
+        let mut keys = Vec::new();
+        for line in text.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
+            let raw = base64::engine::general_purpose::STANDARD
+                .decode(line)
+                .map_err(|_| ManifestError::Invalid(format!("bad key line: {line}")))?;
+            let raw: [u8; 32] = raw.try_into().map_err(|_| ManifestError::Invalid("key is not 32 bytes".into()))?;
+            keys.push(VerifyingKey::from_bytes(&raw).map_err(|_| ManifestError::Invalid("not an Ed25519 key".into()))?);
+        }
+        Ok(Self(keys))
+    }
+
+    pub fn from_keys(keys: Vec<VerifyingKey>) -> Self {
+        Self(keys)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.0.is_empty()
+    }
+
+    /// Checks `signature_b64` (the `.sig` file's text) over exactly `bytes`.
+    pub fn verify(&self, bytes: &[u8], signature_b64: &str) -> Result<(), ManifestError> {
+        if self.0.is_empty() {
+            return Err(ManifestError::NoKeys);
+        }
+        let raw = base64::engine::general_purpose::STANDARD
+            .decode(signature_b64.trim())
+            .map_err(|_| ManifestError::MalformedSignature)?;
+        let sig = Signature::from_slice(&raw).map_err(|_| ManifestError::MalformedSignature)?;
+        if self.0.iter().any(|k| k.verify(bytes, &sig).is_ok()) { Ok(()) } else { Err(ManifestError::BadSignature) }
+    }
+}
+
+impl ContentManifest {
+    /// Verifies the signature, parses, checks the schema, rollback and internal consistency.
+    /// `last_serial` is the highest serial this install has applied (0 on first run).
+    pub fn verify_and_parse(
+        bytes: &[u8],
+        signature_b64: &str,
+        keys: &TrustedKeys,
+        last_serial: u64,
+    ) -> Result<Self, ManifestError> {
+        keys.verify(bytes, signature_b64)?;
+        let manifest = Self::parse(bytes, false)?;
+        if manifest.serial < last_serial {
+            return Err(ManifestError::Rollback { got: manifest.serial, seen: last_serial });
+        }
+        Ok(manifest)
+    }
+
+    /// Parses and validates without a signature, and allows `file://` URLs. Only for local
+    /// development builds (`SBU_DEV_MANIFEST`), never for anything downloaded.
+    pub fn parse_unsigned(bytes: &[u8]) -> Result<Self, ManifestError> {
+        Self::parse(bytes, true)
+    }
+
+    fn parse(bytes: &[u8], dev: bool) -> Result<Self, ManifestError> {
+        let manifest: ContentManifest =
+            serde_json::from_slice(bytes).map_err(|e| ManifestError::Json(e.to_string()))?;
+        if manifest.schema > SCHEMA {
+            return Err(ManifestError::Schema(manifest.schema));
+        }
+        manifest.validate(dev)?;
+        Ok(manifest)
+    }
+
+    fn validate(&self, dev: bool) -> Result<(), ManifestError> {
+        let mut ids = std::collections::HashSet::new();
+        let mut names = std::collections::HashSet::new();
+        for f in &self.files {
+            if !ids.insert(&f.id) {
+                return Err(ManifestError::Invalid(format!("duplicate id {}", f.id)));
+            }
+            if !names.insert(f.file.to_ascii_lowercase()) {
+                return Err(ManifestError::Invalid(format!("duplicate file name {}", f.file)));
+            }
+            if !safe_file_name(&f.file) {
+                return Err(ManifestError::Invalid(format!("unsafe file name {:?}", f.file)));
+            }
+            if !(f.url.starts_with("https://") || (dev && f.url.starts_with("file://"))) {
+                return Err(ManifestError::Invalid(format!("{}: only https downloads are allowed", f.id)));
+            }
+            if f.sha512.len() != 128 || !f.sha512.bytes().all(|b| b.is_ascii_hexdigit()) {
+                return Err(ManifestError::Invalid(format!("{}: sha512 must be 128 hex characters", f.id)));
+            }
+            if f.kind == Kind::Module && f.access != Access::SignedIn {
+                return Err(ManifestError::Invalid(format!("{}: closed modules must be access signed-in", f.id)));
+            }
+            semver::Version::parse(&f.version)
+                .map_err(|_| ManifestError::Invalid(format!("{}: version {} is not semver", f.id, f.version)))?;
+            for (dep, req) in &f.requires {
+                semver::VersionReq::parse(req)
+                    .map_err(|_| ManifestError::Invalid(format!("{}: bad requirement {dep} {req}", f.id)))?;
+            }
+        }
+        if !self.files.iter().any(|f| f.kind == Kind::Mod) {
+            return Err(ManifestError::Invalid("no mod entry".into()));
+        }
+        Ok(())
+    }
+
+    pub fn file(&self, id: &str) -> Option<&ManifestFile> {
+        self.files.iter().find(|f| f.id == id)
+    }
+}
+
+/// A plain file name: no directories, no `..`, no Windows-reserved characters, ends in `.jar`.
+pub fn safe_file_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= 128
+        && name.ends_with(".jar")
+        && !name.starts_with('.')
+        && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '+'))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ed25519_dalek::{Signer, SigningKey};
+
+    pub(crate) fn sample() -> String {
+        let h = "a".repeat(128);
+        format!(
+            r#"{{"schema":1,"channel":"stable","serial":7,"published":"2026-12-14T00:00:00Z",
+            "minecraft":"26.4","fabricLoader":"0.20.1","java":25,"files":[
+            {{"id":"skyblockultimate","kind":"mod","version":"0.2.0","file":"skyblockultimate-0.2.0.jar",
+              "url":"https://example.invalid/sbu.jar","size":3,"sha512":"{h}","license":"LGPL-3.0-or-later"}},
+            {{"id":"sbu-cosmetics","kind":"module","version":"0.1.0","file":"sbu-cosmetics-0.1.0.jar",
+              "url":"https://example.invalid/c.jar","size":3,"sha512":"{h}","license":"LicenseRef-SBU-Closed",
+              "access":"signed-in","requires":{{"skyblockultimate":">=0.2.0, <0.3.0"}}}}]}}"#
+        )
+    }
+
+    fn signed(key: &SigningKey, text: &str) -> String {
+        base64::engine::general_purpose::STANDARD.encode(key.sign(text.as_bytes()).to_bytes())
+    }
+
+    #[test]
+    fn accepts_a_signed_manifest_and_any_listed_key() {
+        let old = SigningKey::from_bytes(&[1; 32]);
+        let new = SigningKey::from_bytes(&[2; 32]);
+        let keys = TrustedKeys::from_keys(vec![old.verifying_key(), new.verifying_key()]);
+        let text = sample();
+        let m = ContentManifest::verify_and_parse(text.as_bytes(), &signed(&new, &text), &keys, 0).unwrap();
+        assert_eq!(m.serial, 7);
+        assert_eq!(m.file("sbu-cosmetics").unwrap().access, Access::SignedIn);
+        assert!(m.file("skyblockultimate").unwrap().default_on);
+    }
+
+    #[test]
+    fn refuses_tampering_unknown_keys_rollback_and_no_keys() {
+        let key = SigningKey::from_bytes(&[1; 32]);
+        let keys = TrustedKeys::from_keys(vec![key.verifying_key()]);
+        let text = sample();
+        let sig = signed(&key, &text);
+        let tampered = text.replace("0.2.0.jar", "0.2.1.jar");
+        assert_eq!(
+            ContentManifest::verify_and_parse(tampered.as_bytes(), &sig, &keys, 0),
+            Err(ManifestError::BadSignature)
+        );
+        let stranger = SigningKey::from_bytes(&[9; 32]);
+        assert_eq!(
+            ContentManifest::verify_and_parse(text.as_bytes(), &signed(&stranger, &text), &keys, 0),
+            Err(ManifestError::BadSignature)
+        );
+        assert_eq!(
+            ContentManifest::verify_and_parse(text.as_bytes(), &sig, &keys, 8),
+            Err(ManifestError::Rollback { got: 7, seen: 8 })
+        );
+        assert_eq!(
+            ContentManifest::verify_and_parse(text.as_bytes(), &sig, &TrustedKeys::default(), 0),
+            Err(ManifestError::NoKeys)
+        );
+    }
+
+    #[test]
+    fn local_files_only_in_unsigned_dev_manifests() {
+        let key = SigningKey::from_bytes(&[1; 32]);
+        let keys = TrustedKeys::from_keys(vec![key.verifying_key()]);
+        let text = sample().replace("https://example.invalid/c.jar", "file:///tmp/c.jar");
+        assert!(ContentManifest::parse_unsigned(text.as_bytes()).is_ok());
+        assert!(matches!(
+            ContentManifest::verify_and_parse(text.as_bytes(), &signed(&key, &text), &keys, 0),
+            Err(ManifestError::Invalid(_))
+        ));
+    }
+
+    #[test]
+    fn key_file_format_matches_the_data_repo() {
+        let key = SigningKey::from_bytes(&[3; 32]);
+        let line = base64::engine::general_purpose::STANDARD.encode(key.verifying_key().to_bytes());
+        let keys = TrustedKeys::parse(&format!("# comment\n\n{line}\n")).unwrap();
+        assert!(!keys.is_empty());
+        assert!(TrustedKeys::parse("not base64!").is_err());
+    }
+
+    #[test]
+    fn rejects_unsafe_entries() {
+        for (from, to) in [
+            ("sbu-cosmetics-0.1.0.jar", "../evil.jar"),
+            ("https://example.invalid/c.jar", "http://example.invalid/c.jar"),
+            (r#""access":"signed-in","#, ""),
+            ("\"version\":\"0.1.0\"", "\"version\":\"one\""),
+        ] {
+            let text = sample().replacen(from, to, 1);
+            assert!(matches!(ContentManifest::parse_unsigned(text.as_bytes()), Err(ManifestError::Invalid(_))), "{to}");
+        }
+        assert!(matches!(
+            ContentManifest::parse_unsigned(sample().replace("\"schema\":1", "\"schema\":2").as_bytes()),
+            Err(ManifestError::Schema(2))
+        ));
+        assert!(safe_file_name("sodium-fabric-0.7.0+mc26.4.jar"));
+        assert!(!safe_file_name("CON:.jar"));
+        assert!(!safe_file_name("a/b.jar"));
+    }
+}

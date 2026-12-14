@@ -1,0 +1,419 @@
+//! Skyblock Ultimate launcher: a thin Tauri 2 shell over `sbu-launcher-core`.
+//! Design: docs/launcher.md. Every rule lives in the core crate; this file wires it to the window.
+
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod loopback;
+
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+
+use sbu_launcher_core::auth::{Account, AccountProvider, MicrosoftAuth, OfflineAuth, ProviderStatus};
+use sbu_launcher_core::fetch::{FetchError, Fetcher, HttpFetcher, Request};
+use sbu_launcher_core::instance::{Action, GameDir};
+use sbu_launcher_core::manifest::{ContentManifest, Kind, TrustedKeys};
+use sbu_launcher_core::modules::{self, Choices, ModuleAccess, NoAccess, Skipped};
+use sbu_launcher_core::targets::{self, Detected, Env, TargetKind};
+use serde::{Deserialize, Serialize};
+use tauri::{Emitter, Manager, State};
+
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Our Microsoft (Entra) app's client id, set at build time once Mojang approves it (issue #80).
+const MSA_CLIENT_ID: Option<&str> = option_env!("SBU_MSA_CLIENT_ID");
+const CONTENT_KEYS: &str = include_str!("../keys/content-keys.txt");
+/// Where signed manifests are published: `launcher-<channel>.json` and `.json.sig`.
+const MANIFEST_BASE: &str = "https://github.com/Maltenn/SkyblockUltimate-Data/releases/latest/download/";
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+struct Settings {
+    target: Option<TargetKind>,
+    channel: String,
+    choices: Choices,
+    official_dir: Option<PathBuf>,
+    prism_dir: Option<PathBuf>,
+    last_serial: u64,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            target: None,
+            channel: "stable".into(),
+            choices: Choices { modules: true, ..Default::default() },
+            official_dir: None,
+            prism_dir: None,
+            last_serial: 0,
+        }
+    }
+}
+
+struct AppState {
+    data_dir: PathBuf,
+    settings: Mutex<Settings>,
+    fetcher: Arc<dyn Fetcher>,
+    microsoft: MicrosoftAuth,
+    account: Mutex<Option<Account>>,
+    manifest: Mutex<Option<ContentManifest>>,
+}
+
+impl AppState {
+    fn settings_path(&self) -> PathBuf {
+        self.data_dir.join("settings.json")
+    }
+    fn save(&self, settings: &Settings) -> Result<(), String> {
+        std::fs::create_dir_all(&self.data_dir).map_err(|e| e.to_string())?;
+        sbu_launcher_core::instance::write_atomic(&self.settings_path(), &serde_json::to_vec_pretty(settings).unwrap())
+            .map_err(|e| e.to_string())
+    }
+    fn detected(&self, settings: &Settings) -> Detected {
+        let mut d = targets::detect(&Env::current());
+        if settings.official_dir.is_some() {
+            d.official = settings.official_dir.clone();
+        }
+        if settings.prism_dir.is_some() {
+            d.prism = settings.prism_dir.clone();
+        }
+        d
+    }
+}
+
+/// Reads `file://` URLs from disk in debug builds (dev manifests); everything else goes to HTTP.
+struct AppFetcher(HttpFetcher);
+
+impl Fetcher for AppFetcher {
+    fn send(&self, request: &Request) -> Result<Vec<u8>, FetchError> {
+        if cfg!(debug_assertions)
+            && let Request::Get { url, .. } = request
+            && let Some(path) = url.strip_prefix("file:///")
+        {
+            let path = if cfg!(windows) { path.to_string() } else { format!("/{path}") };
+            return std::fs::read(&path).map_err(|e| FetchError::Network { url: url.clone(), message: e.to_string() });
+        }
+        self.0.send(request)
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Overview {
+    version: &'static str,
+    dev_build: bool,
+    detected: Detected,
+    settings: Settings,
+    microsoft: ProviderStatus,
+    account: Option<AccountView>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AccountView {
+    name: String,
+    kind: sbu_launcher_core::auth::AccountKind,
+}
+
+#[tauri::command]
+fn overview(state: State<AppState>) -> Overview {
+    let settings = state.settings.lock().unwrap().clone();
+    Overview {
+        version: VERSION,
+        dev_build: cfg!(debug_assertions),
+        detected: state.detected(&settings),
+        microsoft: state.microsoft.status(),
+        account: state.account.lock().unwrap().as_ref().map(|a| AccountView { name: a.name.clone(), kind: a.kind }),
+        settings,
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ManifestView {
+    channel: String,
+    serial: u64,
+    minecraft: String,
+    fabric_loader: String,
+    files: Vec<FileView>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct FileView {
+    id: String,
+    kind: Kind,
+    version: String,
+    license: String,
+    optional: bool,
+    enabled: bool,
+}
+
+fn fetch_manifest(state: &AppState) -> Result<ContentManifest, String> {
+    if cfg!(debug_assertions)
+        && let Some(path) = std::env::var_os("SBU_DEV_MANIFEST")
+    {
+        let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", PathBuf::from(&path).display()))?;
+        return ContentManifest::parse_unsigned(&bytes).map_err(|e| e.to_string());
+    }
+    let keys = TrustedKeys::parse(CONTENT_KEYS).map_err(|e| e.to_string())?;
+    if keys.is_empty() {
+        return Err("No content has been published yet. Developers: set SBU_DEV_MANIFEST in a debug build.".into());
+    }
+    let (channel, last_serial) = {
+        let s = state.settings.lock().unwrap();
+        (s.channel.clone(), s.last_serial)
+    };
+    let url = format!("{MANIFEST_BASE}launcher-{channel}.json");
+    let bytes = state.fetcher.get(&url).map_err(|e| e.to_string())?;
+    let sig = state.fetcher.get(&format!("{url}.sig")).map_err(|e| e.to_string())?;
+    ContentManifest::verify_and_parse(&bytes, &String::from_utf8_lossy(&sig), &keys, last_serial)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn load_manifest(app: tauri::AppHandle) -> Result<ManifestView, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let manifest = fetch_manifest(&state)?;
+        let choices = state.settings.lock().unwrap().choices.clone();
+        let view = ManifestView {
+            channel: manifest.channel.clone(),
+            serial: manifest.serial,
+            minecraft: manifest.minecraft.clone(),
+            fabric_loader: manifest.fabric_loader.clone(),
+            files: manifest
+                .files
+                .iter()
+                .map(|f| FileView {
+                    id: f.id.clone(),
+                    kind: f.kind,
+                    version: f.version.clone(),
+                    license: f.license.clone(),
+                    optional: f.optional,
+                    enabled: !f.optional || choices.enabled.get(&f.id).copied().unwrap_or(f.default_on),
+                })
+                .collect(),
+        };
+        *state.manifest.lock().unwrap() = Some(manifest);
+        Ok(view)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn set_target(state: State<AppState>, target: TargetKind) -> Result<(), String> {
+    let mut s = state.settings.lock().unwrap();
+    s.target = Some(target);
+    state.save(&s)
+}
+
+#[tauri::command]
+fn set_choice(state: State<AppState>, id: String, enabled: bool) -> Result<(), String> {
+    let mut s = state.settings.lock().unwrap();
+    s.choices.enabled.insert(id, enabled);
+    state.save(&s)
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct Progress {
+    step: String,
+    done: usize,
+    total: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct InstallReport {
+    target: TargetKind,
+    game_dir: PathBuf,
+    downloaded: Vec<String>,
+    kept: usize,
+    removed: Vec<String>,
+    conflicts: Vec<String>,
+    skipped: Vec<Skipped>,
+    next_step: String,
+}
+
+#[tauri::command]
+async fn install(app: tauri::AppHandle) -> Result<InstallReport, String> {
+    tauri::async_runtime::spawn_blocking(move || install_blocking(&app)).await.map_err(|e| e.to_string())?
+}
+
+fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
+    let state = app.state::<AppState>();
+    let progress = |step: &str, done: usize, total: usize| {
+        let _ = app.emit("install-progress", Progress { step: step.into(), done, total });
+    };
+    let settings = state.settings.lock().unwrap().clone();
+    let target = settings.target.ok_or("Choose where to install first.")?;
+    let manifest = match state.manifest.lock().unwrap().clone() {
+        Some(m) => m,
+        None => fetch_manifest(&state)?,
+    };
+    let detected = state.detected(&settings);
+
+    progress("Preparing the profile", 0, 0);
+    let (game_dir, next_step) = match target {
+        TargetKind::Official => {
+            let mc = detected.official.clone().ok_or("The official Minecraft Launcher was not found on this PC.")?;
+            let url = targets::fabric_profile_url(&manifest.minecraft, &manifest.fabric_loader);
+            let fabric = state.fetcher.get(&url).map_err(|e| e.to_string())?;
+            let game_dir = state.data_dir.join("profiles").join("official");
+            targets::install_official_profile(&mc, &fabric, &game_dir, &now_iso()).map_err(|e| e.to_string())?;
+            (
+                game_dir,
+                "Open the Minecraft Launcher, pick the \"Skyblock Ultimate\" profile and press Play.".to_string(),
+            )
+        }
+        TargetKind::Prism => {
+            let prism = detected.prism.clone().ok_or("Prism Launcher was not found on this PC.")?;
+            let game_dir = targets::install_prism_instance(&prism, &manifest.minecraft, &manifest.fabric_loader)
+                .map_err(|e| e.to_string())?;
+            (
+                game_dir,
+                "Open Prism Launcher (restart it if it was open) and start the \"Skyblock Ultimate\" instance."
+                    .to_string(),
+            )
+        }
+        TargetKind::Own => {
+            return Err("Our own sign-in and game start come once Mojang approves the launcher; use the official launcher or Prism for now.".into());
+        }
+    };
+
+    let access: &dyn ModuleAccess = &NoAccess;
+    let selection = modules::select(&manifest, &settings.choices, access).map_err(|e| e.to_string())?;
+    let game = GameDir::new(&game_dir);
+    let plan = game.plan(&selection, manifest.serial).map_err(|e| e.to_string())?;
+    let mut report = InstallReport {
+        target,
+        game_dir: game_dir.clone(),
+        downloaded: vec![],
+        kept: 0,
+        removed: vec![],
+        conflicts: vec![],
+        skipped: selection.skipped.clone(),
+        next_step,
+    };
+    for action in &plan.actions {
+        match action {
+            Action::Keep { .. } | Action::Adopt { .. } => report.kept += 1,
+            Action::Download { selected } => {
+                report.downloaded.push(format!("{} {}", selected.file.id, selected.file.version))
+            }
+            Action::Remove { file } => report.removed.push(file.clone()),
+            Action::Conflict { file, .. } => report.conflicts.push(file.clone()),
+        }
+    }
+    game.apply(&plan, state.fetcher.as_ref(), &mut |done, total| progress("Downloading", done, total))
+        .map_err(|e| e.to_string())?;
+    {
+        let mut s = state.settings.lock().unwrap();
+        s.last_serial = s.last_serial.max(manifest.serial);
+        state.save(&s)?;
+    }
+    progress("Done", 1, 1);
+    Ok(report)
+}
+
+#[tauri::command]
+async fn sign_in_microsoft(app: tauri::AppHandle) -> Result<AccountView, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let start = state.microsoft.begin().map_err(|e| e.to_string())?;
+        let listener = loopback::Listener::bind().map_err(|e| e.to_string())?;
+        let url = start.browser_url.clone().expect("Microsoft sign-in has a browser page");
+        tauri_plugin_opener::open_url(&url, None::<&str>).map_err(|e| e.to_string())?;
+        let answer = listener.wait(std::time::Duration::from_secs(300)).map_err(|e| e.to_string())?;
+        let account = state.microsoft.finish(&start, &answer.code, &answer.state).map_err(|e| e.to_string())?;
+        let view = AccountView { name: account.name.clone(), kind: account.kind };
+        *state.account.lock().unwrap() = Some(account);
+        Ok(view)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+fn sign_in_offline(state: State<AppState>, name: String) -> Result<AccountView, String> {
+    if !cfg!(debug_assertions) {
+        return Err("Offline accounts exist only in development builds.".into());
+    }
+    let start = OfflineAuth.begin().map_err(|e| e.to_string())?;
+    let account = OfflineAuth.finish(&start, &name, "").map_err(|e| e.to_string())?;
+    let view = AccountView { name: account.name.clone(), kind: account.kind };
+    *state.account.lock().unwrap() = Some(account);
+    Ok(view)
+}
+
+#[tauri::command]
+fn sign_out(state: State<AppState>) {
+    *state.account.lock().unwrap() = None;
+}
+
+fn now_iso() -> String {
+    // Seconds precision is enough for the launcher profile's "created" and "lastUsed".
+    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let days = secs / 86_400;
+    let (y, m, d) = civil_from_days(days as i64);
+    let rem = secs % 86_400;
+    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}.000Z", rem / 3600, rem / 60 % 60, rem % 60)
+}
+
+/// Days since 1970-01-01 to a calendar date (Howard Hinnant's algorithm).
+fn civil_from_days(z: i64) -> (i64, u32, u32) {
+    let z = z + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = (doy - (153 * mp + 2) / 5 + 1) as u32;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 } as u32;
+    (yoe + era * 400 + i64::from(m <= 2), m, d)
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let data_dir = app.path().app_data_dir()?;
+            let settings = std::fs::read(data_dir.join("settings.json"))
+                .ok()
+                .and_then(|b| serde_json::from_slice(&b).ok())
+                .unwrap_or_default();
+            let fetcher: Arc<dyn Fetcher> =
+                Arc::new(AppFetcher(HttpFetcher::new(&format!("SkyblockUltimateLauncher/{VERSION}"))));
+            let microsoft =
+                MicrosoftAuth::new(MSA_CLIENT_ID.map(str::to_string), loopback::REDIRECT_URI, fetcher.clone());
+            app.manage(AppState {
+                data_dir,
+                settings: Mutex::new(settings),
+                fetcher,
+                microsoft,
+                account: Mutex::new(None),
+                manifest: Mutex::new(None),
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            overview,
+            load_manifest,
+            set_target,
+            set_choice,
+            install,
+            sign_in_microsoft,
+            sign_in_offline,
+            sign_out
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running the launcher");
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn dates() {
+        assert_eq!(super::civil_from_days(0), (1970, 1, 1));
+        assert_eq!(super::civil_from_days(20_436), (2025, 12, 14));
+    }
+}

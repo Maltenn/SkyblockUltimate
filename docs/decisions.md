@@ -2,6 +2,18 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **The launcher lives in `launcher/` in this repository** (delegated; Marc asked
+  for the launcher to be started, issue #89). The launcher is open source since the Marc and Lucas
+  call, so a separate private `SkyblockUltimate-Client` repo (client.md §3) no longer fits: one
+  repo keeps one licence, one board, one CI and one PR for changes that touch the mod and the
+  launcher. Closed modules still get their own private repo. Splitting later stays possible
+  (`git subtree split`). Also chosen for the foundation ([launcher.md](launcher.md)): Rust core
+  crate with a thin Tauri 2 shell and a no-build HTML UI; **profile mode first** (installs into the
+  official launcher or Prism, which sign in) while Microsoft approval (#80) is pending; Microsoft
+  sign-in built behind an interface and switched on by a build-time client id; a signed content
+  manifest with its own Ed25519 key, SHA-512 hashes and a never-decreasing serial; closed modules
+  installed only as a matching set and only with a backend token.
+
 - **2026-12-14**: **Guides live in `docs/guides/` and as Discord threads** (Marc). Setup for Lucas,
   the guided recording walkthrough, and how both assistants hand work to each other (including the
   steps for turning a recording into verified patterns). Each is posted in full as its own `#plans`
