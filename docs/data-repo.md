@@ -80,12 +80,11 @@ commits on `main`, so it only grows (never force-push `main`).
    - Kill switch: `KillSwitchApplier.apply(...)` overrides `<feature>.enabled` to off in memory
      (the kernel's settings overrides), then `FeatureManager.refresh()`. The user's own setting
      is never written.
-   - Patterns: `ChatDispatcher.setRemote(overrides, directives::isPatternKilled)`. An override is
-     used only if it matches its examples and keeps the declared named groups; otherwise the
-     built-in pattern stays and the rejection is reported. A killed pattern is not matched at all.
-   - The game-state readers (pull request 5) apply overrides through
-     `GameSession.setPatternOverrides`; that takes regex only today and should take
-     `PatternOverride` (regex + new examples) so a wording change can ship its new examples.
+   - Patterns: `GameSession.setPatternOverrides(overrides, directives::isPatternKilled)`, one call
+     for chat (`ChatDispatcher.setRemote`) and the game-state readers (sidebar, tab list, menus,
+     profile; docs/game-state.md). An override is used only if it matches its examples and keeps
+     the declared named groups; otherwise the built-in pattern stays and the rejection is reported.
+     A killed pattern is not matched at all.
    - Notices: shown in the settings screen and once per session in chat (UI not built yet).
 
 Not wired into the platform yet: creating the client at startup, the refresh timer, and the calls

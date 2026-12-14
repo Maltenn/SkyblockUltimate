@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import java.util.ArrayList;
@@ -89,8 +90,10 @@ class GameStateReplayTest {
 
     @Test
     void aRemoteOverrideFixesAReaderWithoutARelease() {
-        harness.session().setPatternOverrides(Map.of(Id.of("sidebar.purse"),
-                "(?:Purse|Piggy|Wallet): (?<coins>[\\d,]+)(?:\\.\\d+)?(?: \\(\\+[\\d,.]+\\))?"));
+        // Hypixel renamed the line: the fix ships with an example of the new wording.
+        harness.session().setPatternOverrides(Map.of(Id.of("sidebar.purse"), new PatternOverride(
+                "(?:Purse|Piggy|Wallet): (?<coins>[\\d,]+)(?:\\.\\d+)?(?: \\(\\+[\\d,.]+\\))?",
+                List.of("Wallet: 1,000"))), key -> false);
         Recording recording = Recording.resource("/recordings/skyblock-session.jsonl");
         List<TimedFact> facts = new ArrayList<>(recording.facts().stream().filter(f -> f.tick() <= 46).toList());
         facts.add(io.github.maltenn.skyblockultimate.domain.fact.FactCodec.decode(

@@ -100,7 +100,7 @@ public final class SidebarParser {
     }
 
     private Matcher matches(TextPattern declared, String line) {
-        Matcher matcher = catalog.get(declared).compiled().matcher(line);
+        Matcher matcher = catalog.compiled(declared).matcher(line);
         return matcher.matches() ? matcher : null;
     }
 }

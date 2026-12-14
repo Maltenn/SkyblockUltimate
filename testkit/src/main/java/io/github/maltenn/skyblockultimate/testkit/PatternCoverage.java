@@ -68,7 +68,7 @@ public final class PatternCoverage {
                     : Set.of();
             int count = 0;
             for (String text : texts) {
-                if (catalog.get(entry.declared()).compiled().matcher(text).matches()) {
+                if (catalog.compiled(entry.declared()).matcher(text).matches()) {
                     count++;
                 }
             }

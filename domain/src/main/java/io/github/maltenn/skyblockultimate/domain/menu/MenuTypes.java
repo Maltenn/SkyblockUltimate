@@ -86,7 +86,7 @@ public final class MenuTypes {
     /** The type of a cleaned menu title, with its detail, or empty if no type matches. */
     public static Optional<Recognised> recognise(PatternCatalog catalog, String title) {
         for (Type type : ALL) {
-            Matcher matcher = catalog.get(type.pattern()).compiled().matcher(title);
+            Matcher matcher = catalog.compiled(type.pattern()).matcher(title);
             if (matcher.matches()) {
                 String detail = matcher.pattern().namedGroups().containsKey("detail") ? matcher.group("detail") : null;
                 return Optional.of(new Recognised(type.id(), Optional.ofNullable(detail)));

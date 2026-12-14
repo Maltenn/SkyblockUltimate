@@ -41,10 +41,13 @@ Rules they follow:
 
 ## Remote fixes
 
-Every pattern has a stable key in one `PatternCatalog`. `GameSession.setPatternOverrides(map)`
-replaces expressions by key, for chat and for these readers alike, and returns the rejected ones.
-An override must still match the pattern's built-in examples and keep its named groups, or the
-built-in stays in force. `tab.known_widget` is the list of widget names, so a new Hypixel widget
+Every pattern has a stable key in one `PatternCatalog`. The data repository's `patterns` data set
+(docs/data-repo.md) delivers `PatternOverride`s: a replacement regex plus examples of the new
+wording. `GameSession.setPatternOverrides(overrides, isKilled)` applies them to chat and to these
+readers alike and returns the rejected ones. An override must match its own examples (or the
+declared ones when it brings none) and keep the declared named groups, or the built-in stays in
+force. A pattern the kill switch turns off matches nothing, so its reader just reports the value as
+not shown. `tab.known_widget` is the list of widget names, so a new Hypixel widget
 can be added from the data repository too. Loading overrides from SkyblockUltimate-Data is the data
 repo work; it only needs to call that method.
 

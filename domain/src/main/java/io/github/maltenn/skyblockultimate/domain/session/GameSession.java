@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
@@ -31,6 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * Turns the fact stream into the current game state, on the client thread.
@@ -220,16 +222,18 @@ public final class GameSession {
     }
 
     /**
-     * Replaces the remote pattern overrides from the data repository (pattern key to expression),
-     * for chat and for the sidebar, tab-list and menu readers alike. An override that fails
-     * validation is ignored and the built-in expression stays in force.
+     * Applies what the data repository says about patterns, for chat and for the sidebar, tab-list
+     * and menu readers alike (docs/data-repo.md): replacement expressions, each with examples of the
+     * new wording, and the kill switch's test for patterns that must match nothing. An override that
+     * fails validation is ignored and the built-in expression stays in force.
      *
+     * @param isDisabled true for pattern keys the kill switch turns off
      * @return the rejected overrides with the reason, for the debug report
      */
-    public Map<Id, String> setPatternOverrides(Map<Id, String> overrides) {
+    public Map<Id, String> setPatternOverrides(Map<Id, PatternOverride> overrides, Predicate<Id> isDisabled) {
         kernel.clientThread().check("GameSession.setPatternOverrides");
-        Map<Id, String> rejected = new LinkedHashMap<>(chat.setOverrides(overrides));
-        rejected.putAll(patterns.setOverrides(overrides));
+        Map<Id, String> rejected = new LinkedHashMap<>(chat.setRemote(overrides, isDisabled));
+        rejected.putAll(patterns.setRemote(overrides, isDisabled));
         return rejected;
     }
 

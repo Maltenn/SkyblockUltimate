@@ -107,11 +107,11 @@ public final class TabListParser {
     }
 
     private boolean matches(TextPattern declared, String text) {
-        return catalog.get(declared).compiled().matcher(text).matches();
+        return catalog.compiled(declared).matcher(text).matches();
     }
 
     private Matcher matcher(TextPattern declared, String text) {
-        Matcher matcher = catalog.get(declared).compiled().matcher(text);
+        Matcher matcher = catalog.compiled(declared).matcher(text);
         return matcher.matches() ? matcher : null;
     }
 
