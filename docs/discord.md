@@ -16,7 +16,8 @@ a live window onto them, plus a quick way to add and close them.
 | Slash commands | `/idea`, `/todo`, `/start`, `/done`, `/status` | Cloudflare Worker (`tools/discord/src/worker.js`) | Free tier, always on |
 
 Labels on the repo: `idea` (not planned yet), `todo` (planned), `doing` (someone is on it).
-A closed issue counts as done. Issues made on github.com or in the GitHub app show up the same way.
+A closed issue counts as done. Priority is one more label: `priority: high` 🔴, `priority: medium` 🟡,
+`priority: low` 🟢 (none = not rated yet). The board sorts each section by priority and shows the dot. Issues made on github.com or in the GitHub app show up the same way.
 
 ## Server layout
 
@@ -58,7 +59,17 @@ track it on GitHub, `/start` when someone begins, `/done` when finished. `#board
 - `/start number`: labels the issue `doing`, comments who started, and assigns them if their Discord id
   is in `USER_MAP` (in `wrangler.toml`).
 - `/done number [note]`: comments the note and closes the issue as completed.
+- `/priority number level`: sets 🔴 high, 🟡 medium, 🟢 low, or clears it. `/idea` and `/todo` also take
+  an optional `priority`.
+- `/review [list]`: opens a menu only you can see, one card per issue (highest priority first), with a
+  list picker (everything, ideas, to do, in progress, no priority yet) and buttons: ◀ ▶ to move,
+  🔴 🟡 🟢 ⚪ to set priority, 📋 make to-do, 🔨 start, ✅ done, 💤 park (close as not planned; reopen
+  on GitHub to bring it back). Good for a weekly triage together.
 - `/status`: shows the board right there.
+
+Why buttons and not emoji reactions: the commands run on a Cloudflare Worker that Discord calls only
+when someone uses a command or presses a button. Reactions would need a bot that stays connected all
+the time (a PC or paid host that is always on). Buttons do the same job and keep it free and always on.
 
 ## Setup (one time, Marc, about 30 minutes)
 
@@ -112,6 +123,7 @@ reviews, Issues, Issue comments, Releases.
 
 - Layout: `src/server-layout.js`, then `npm run server -- --apply`.
 - Commands: `src/`, then `npm run register` (if `src/commands.js` changed) and `npm run deploy`.
+- Review menu: `src/review.js`; shared issue changes: `src/actions.js`.
 - Board layout: `src/board.js`; the Action picks it up on its next run.
 - Tests: `npm test` (no network, no tokens).
 

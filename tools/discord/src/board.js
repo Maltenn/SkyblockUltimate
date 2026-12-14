@@ -1,12 +1,15 @@
 // Builds the "live board" Discord message from the repo's GitHub Issues.
 // Used by the GitHub Action (scripts/update-board.mjs) and by the /status command.
 
+import { PRIORITIES, priorityOf, priorityRank } from './github.js';
+
 const MAX_PER_SECTION = 12;
 
 function line(issue) {
   const who = issue.assignees?.length ? ` · ${issue.assignees.map((a) => a.login).join(', ')}` : '';
   const title = issue.title.length > 80 ? issue.title.slice(0, 77) + '...' : issue.title;
-  return `[#${issue.number}](${issue.html_url}) ${title}${who}`;
+  const p = priorityOf(issue);
+  return `${p ? PRIORITIES[p].emoji + ' ' : ''}[#${issue.number}](${issue.html_url}) ${title}${who}`;
 }
 
 function section(title, items, empty) {
@@ -18,7 +21,8 @@ function section(title, items, empty) {
 
 const has = (issue, label) => issue.labels.some((l) => (typeof l === 'string' ? l : l.name) === label);
 
-export function sortIssues(open) {
+export function sortIssues(openIn) {
+  const open = [...openIn].sort((a, b) => priorityRank(a) - priorityRank(b) || a.number - b.number);
   const doing = open.filter((i) => has(i, 'doing'));
   const todo = open.filter((i) => !has(i, 'doing') && has(i, 'todo'));
   const ideas = open.filter((i) => !has(i, 'doing') && !has(i, 'todo') && has(i, 'idea'));
@@ -56,7 +60,7 @@ export function renderBoard({ open, done, commits, repo, now = new Date() }) {
         url: `https://github.com/${repo}/issues`,
         description,
         color: 0x2ea043,
-        footer: { text: 'Updates automatically when issues or main change' },
+        footer: { text: '🔴 high · 🟡 medium · 🟢 low · /review to sort through it · updates automatically' },
         timestamp: now.toISOString(),
       },
     ],
