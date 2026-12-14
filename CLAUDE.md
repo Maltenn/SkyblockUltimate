@@ -20,6 +20,9 @@ context for every assistant and every person working here; keep it current.
 
 Research phase (December 2026). No mod code yet.
 
+- **Language: Java** (decided 2026-12-13). Planned platform: Fabric, Minecraft 26.3, Java 25.
+  See [docs/decisions.md](docs/decisions.md).
+
 ## Reference mods studied (docs/mods/)
 
 | Mod | Loader / MC | Language | License | Doc |

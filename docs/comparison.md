@@ -80,13 +80,12 @@ text and global config directly, which is the main source of their mess.
    public endpoints; if we ever need player data without asking for a key, Skyblocker's proxy with
    Mojang session proof is the model.
 
-## 5. Platform decision (recommendation, not yet decided)
+## 5. Platform
 
-- **Fabric, newest MC that Hypixel players use (26.3 now)**, Java 25. All three references are
-  Fabric on 26.2/26.3.
-- **Language: open question.** Kotlin is what SkyHanni and SBO use (concise config DSLs, KSP for
-  compile-time registration). Java matches Skyblocker and needs no Kotlin runtime.
-  Recommendation: Java unless the friend prefers Kotlin; annotation processing works in either.
+- **Language: Java (decided by Marc, 2026-12-13).** Matches Skyblocker and needs no Kotlin
+  runtime. Compile-time registration is done with a Java annotation processor instead of KSP.
+- **Fabric, newest MC that Hypixel players use (26.3 now)**, Java 25 (recommended). All three
+  references are Fabric on 26.2/26.3.
 - **Single MC version at first.** Add Stonecutter only when we must support two versions.
 - **Config: our own thin layer** (declare once, atomic writes, migrations) with a screen built on
   an existing library (YACL or MoulConfig) rather than writing a UI toolkit like SBO's WeaveUI.
@@ -119,7 +118,7 @@ Everything below is covered by at least one reference mod; the studies list them
 
 ## 8. Suggested first steps
 
-1. Decide language and MC version (section 5) with the friend; record it in `docs/decisions.md`.
+1. Language is decided (Java). Confirm the MC version (section 5) and set up the Gradle/Fabric project.
 2. Build the skeleton: compile-time feature registry, island-scoped event bus, config layer,
    game-state layer (Mod API location, packet-driven scoreboard/tab cache, chat dispatcher with
    keyed patterns), HUD element base with a position editor.
