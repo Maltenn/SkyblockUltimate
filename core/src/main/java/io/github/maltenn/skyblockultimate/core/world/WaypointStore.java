@@ -1,0 +1,185 @@
+package io.github.maltenn.skyblockultimate.core.world;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+
+/** The {@link Waypoints} service, stored in {@code waypoints.json}, saved a moment after each change. */
+public final class WaypointStore implements Waypoints {
+    private static final int SAVE_DELAY_TICKS = 40;
+
+    private final ClientThread thread;
+    private final Path file;
+    private final Executor io;
+    private final Consumer<String> problems;
+    private final Map<String, List<Waypoint>> islands = new LinkedHashMap<>();
+    private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private boolean dirty;
+    private int quietTicks;
+
+    public WaypointStore(ClientThread thread, Path file, Executor io, Consumer<String> problems) {
+        this.thread = Objects.requireNonNull(thread);
+        this.file = Objects.requireNonNull(file);
+        this.io = Objects.requireNonNull(io);
+        this.problems = Objects.requireNonNull(problems);
+    }
+
+    @Override
+    public List<Waypoint> on(String island) {
+        return List.copyOf(islands.getOrDefault(island, List.of()));
+    }
+
+    @Override
+    public void put(String island, Waypoint waypoint) {
+        thread.check("Waypoints.put");
+        List<Waypoint> list = islands.computeIfAbsent(island, k -> new ArrayList<>());
+        list.removeIf(w -> w.name().equalsIgnoreCase(waypoint.name()));
+        list.add(waypoint);
+        changed();
+    }
+
+    @Override
+    public boolean remove(String island, String name) {
+        thread.check("Waypoints.remove");
+        List<Waypoint> list = islands.get(island);
+        if (list == null || !list.removeIf(w -> w.name().equalsIgnoreCase(name))) {
+            return false;
+        }
+        if (list.isEmpty()) {
+            islands.remove(island);
+        }
+        changed();
+        return true;
+    }
+
+    @Override
+    public Subscription onChange(Runnable listener) {
+        listeners.add(Objects.requireNonNull(listener));
+        return () -> listeners.remove(listener);
+    }
+
+    private void changed() {
+        dirty = true;
+        quietTicks = 0;
+        for (Runnable listener : listeners) {
+            listener.run();
+        }
+    }
+
+    /** Call once per client tick. Starts a save when changes have settled. */
+    public void tick() {
+        if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
+            String json = toJson();
+            dirty = false;
+            io.execute(() -> write(json));
+        }
+    }
+
+    /** Saves pending changes now. For shutdown. */
+    public void flush() {
+        if (dirty) {
+            dirty = false;
+            write(toJson());
+        }
+    }
+
+    private void write(String json) {
+        try {
+            AtomicFiles.write(file, json.getBytes(UTF_8));
+        } catch (IOException | RuntimeException e) {
+            problems.accept("Waypoints could not be saved: " + e);
+        }
+    }
+
+    /** Loads the file, if there is one. Entries that are not valid are skipped. */
+    public void load() {
+        thread.check("Waypoints.load");
+        try {
+            Optional<byte[]> bytes = AtomicFiles.read(file, WaypointStore::isReadable);
+            if (bytes.isEmpty()) {
+                if (Files.exists(file)) {
+                    problems.accept("waypoints.json could not be read; no waypoints loaded");
+                }
+                return;
+            }
+            loadJson(new String(bytes.get(), UTF_8));
+        } catch (IOException e) {
+            problems.accept("waypoints.json could not be read: " + e);
+        }
+    }
+
+    static boolean isReadable(byte[] bytes) {
+        try {
+            return JsonParser.parseString(new String(bytes, UTF_8)).isJsonObject();
+        } catch (JsonParseException e) {
+            return false;
+        }
+    }
+
+    void loadJson(String json) {
+        islands.clear();
+        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        JsonObject all = root.has("islands") && root.get("islands").isJsonObject()
+                ? root.getAsJsonObject("islands") : new JsonObject();
+        for (Map.Entry<String, JsonElement> island : all.entrySet()) {
+            if (!island.getValue().isJsonArray()) {
+                continue;
+            }
+            List<Waypoint> list = new ArrayList<>();
+            for (JsonElement element : island.getValue().getAsJsonArray()) {
+                try {
+                    JsonObject o = element.getAsJsonObject();
+                    list.add(new Waypoint(o.get("name").getAsString(), o.get("x").getAsInt(), o.get("y").getAsInt(),
+                            o.get("z").getAsInt(), (int) Long.parseLong(o.get("color").getAsString(), 16)));
+                } catch (RuntimeException e) {
+                    problems.accept("A waypoint on " + island.getKey() + " was skipped: " + e.getMessage());
+                }
+            }
+            if (!list.isEmpty()) {
+                islands.put(island.getKey(), list);
+            }
+        }
+    }
+
+    String toJson() {
+        JsonObject all = new JsonObject();
+        islands.forEach((island, list) -> {
+            JsonArray array = new JsonArray();
+            for (Waypoint w : list) {
+                JsonObject o = new JsonObject();
+                o.addProperty("name", w.name());
+                o.addProperty("x", w.x());
+                o.addProperty("y", w.y());
+                o.addProperty("z", w.z());
+                o.addProperty("color", String.format("%08X", w.argb()));
+                array.add(o);
+            }
+            all.add(island, array);
+        });
+        JsonObject root = new JsonObject();
+        root.addProperty("version", 1);
+        root.add("islands", all);
+        return root.toString();
+    }
+}

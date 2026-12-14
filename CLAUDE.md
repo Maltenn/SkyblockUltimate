@@ -95,7 +95,12 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
 - **Launcher: [docs/launcher.md](docs/launcher.md)** (issue #89). Open-source Tauri 2 launcher in `launcher/`; profile mode now, own sign-in after #80.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
-  [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
+  [docs/backend.md](docs/backend.md), decided. **Phase 1 is built in `tools/backend`** (Cloudflare
+  Worker: Mojang sign-in, accounts and profiles, cosmetics sync, party finder with voice pool,
+  privacy; `npm test` there). Not deployed: Marc's go-live steps are in its README.
+- **Progression prep for Lucas: [docs/progression/](docs/progression/README.md)**: the quest sheet template
+  (xlsx/csv, 22 goal types, skins column), `tools/quests/` (sheet to quest data converter, checks, JSON
+  Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
   summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
@@ -128,7 +133,8 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
 | `launcher/` | The client's launcher (Rust, Tauri 2; not Gradle): `core` crate with all logic and tests, `app` Tauri shell, `ui` plain HTML. Profile mode into the official launcher or Prism until Microsoft sign-in is approved. **[docs/launcher.md](docs/launcher.md)**; build with `cargo test --workspace` in `launcher/` | No (installs it) |
-| `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat` and `features/fishing` (milestone 3: slayer tracker, sea creature alerts; command keys `/sbu key` in platform; [docs/combat-fishing.md](docs/combat-fishing.md)) | No |
+| `tools/backend/` | Online backend: Cloudflare Worker + D1 + Durable Objects, JavaScript, tested with `npm test` ([README](tools/backend/README.md)) | No |
+| `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat`, `features/fishing` and `features/world` (milestone 3: slayer tracker, boss and mob highlights, sea creature alerts, waypoints; command keys `/sbu key`, `/sbu highlight`, `/sbu waypoint` in platform; mobs and world shapes in `api.world`; [docs/combat-fishing.md](docs/combat-fishing.md)) | No |
 
 Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no
 Minecraft on the classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.

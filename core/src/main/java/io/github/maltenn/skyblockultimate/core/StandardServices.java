@@ -1,5 +1,9 @@
 package io.github.maltenn.skyblockultimate.core;
 
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.core.world.WaypointStore;
+import io.github.maltenn.skyblockultimate.core.world.WorldShapeRegistry;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -42,6 +46,8 @@ public final class StandardServices {
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
     private final ItemGuardRegistry itemGuard;
+    private final WorldShapeRegistry worldShapes;
+    private final WaypointStore waypoints;
 
     /**
      * @param configDir the mod's config folder: {@code trackers/} and {@code custom.json} go there
@@ -72,6 +78,11 @@ public final class StandardServices {
         services.register(SlotOverlays.class, slotOverlays);
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
         services.register(ItemGuard.class, itemGuard);
+        worldShapes = new WorldShapeRegistry(kernel.clientThread());
+        services.register(WorldShapes.class, worldShapes);
+        waypoints = new WaypointStore(kernel.clientThread(), configDir.resolve("waypoints.json"), io, problems);
+        waypoints.load();
+        services.register(Waypoints.class, waypoints);
         custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
@@ -86,6 +97,7 @@ public final class StandardServices {
     /** Call once per client tick. */
     public void tick() {
         trackers.tick();
+        waypoints.tick();
         custom.tick();
         slotOverlays.tick();
     }
@@ -93,6 +105,7 @@ public final class StandardServices {
     /** Saves everything pending, on the calling thread. For shutdown. */
     public void flush() {
         trackers.flush();
+        waypoints.flush();
         custom.flush();
     }
 
@@ -118,6 +131,14 @@ public final class StandardServices {
 
     public ItemGuardRegistry itemGuard() {
         return itemGuard;
+    }
+
+    public WorldShapeRegistry worldShapes() {
+        return worldShapes;
+    }
+
+    public WaypointStore waypoints() {
+        return waypoints;
     }
 
     public CustomContent custom() {

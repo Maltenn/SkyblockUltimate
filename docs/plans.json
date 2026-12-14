@@ -95,6 +95,23 @@
       "full": true
     },
     {
+      "id": "quest-sheet",
+      "title": "Guide: the quest sheet (for Lucas)",
+      "file": "docs/progression/quest-sheet.md",
+      "full": true,
+      "watch": [
+        "docs/progression/quest-sheet.md",
+        "docs/progression/quest-template.csv"
+      ],
+      "summary": "How Lucas writes quests in the shared sheet: columns, the 22 goal types, skins for quest menus, and how the converter turns the sheet into quest data. Template: docs/progression/quest-template.xlsx."
+    },
+    {
+      "id": "provable-quests",
+      "title": "Which quests the mod can prove",
+      "file": "docs/progression/provable-quests.md",
+      "summary": "Every kind of SkyBlock milestone sorted into: provable any time from game state, provable only from install on, and not provable. Ends with the options for progress made before install (meeting item 2.3), for Marc and Lucas to decide."
+    },
+    {
       "id": "launcher",
       "title": "Launcher (client track)",
       "file": "docs/launcher.md",

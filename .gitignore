@@ -31,3 +31,8 @@ desktop.ini
 # Launcher (Rust/Tauri) build output
 launcher/target/
 launcher/app/gen/
+# Node
+node_modules/
+.wrangler/
+dist/
+.dev.vars

@@ -1,0 +1,32 @@
+# Skyblock Ultimate online backend (docs/backend.md). Marc deploys it; see tools/backend/README.md.
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler secret put SESSION_SECRET      (random, at least 32 bytes; signs session tokens)
+#   npx wrangler secret put ADMIN_TOKEN         (random; for /v1/admin/* calls)
+#   npx wrangler secret put DISCORD_BOT_TOKEN   (optional; creates voice invites for the party finder)
+name = "skyblockultimate-backend"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Off switch: anything but "true" answers 503 everywhere except /v1/health.
+BACKEND_ENABLED = "true"
+MOJANG_SESSION_URL = "https://sessionserver.mojang.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "skyblockultimate"
+# Marc: replace with the id printed by `npx wrangler d1 create skyblockultimate`.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[durable_objects.bindings]]
+name = "LOBBIES"
+class_name = "PartyLobby"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["PartyLobby"]
+
+# Housekeeping: expired sign-in nonces, voice channel leases, inactive accounts.
+[triggers]
+crons = ["*/10 * * * *"]

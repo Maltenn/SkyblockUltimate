@@ -1,0 +1,27 @@
+id,kind,chain,step,title,text,goal,target,amount,requires,where,hint,guide,skin_type,skin,skip_on,notes
+off_to_the_hub,quest,Example: first steps,1,Off to the Hub,"Leave your island and arrive in the Hub, the centre of SkyBlock.",visit_area,Hub,,,Hub / Village,/warp hub takes you there from anywhere.,,player,,,Example of a goal with no amount.
+meet_bramass,quest,Example: first steps,2,Meet the beast slayer,Talk to Bramass Beastslayer to start your Bestiary.,talk_npc,Bramass Beastslayer,,,Hub,,,npc,Bramass Beastslayer,,NPC skins are captured in game by name (docs/progression/skins.md).
+farming_5,quest,Example: first steps,3,Green fingers,Reach Farming 5.,skill_level,Farming,5,,Hub / Farm,Wheat in the Hub farm is the quickest start.,,item,WHEAT,,
+wheat_3,quest,Example: first steps,4,A sack of wheat,Reach Wheat collection III.,collection_tier,WHEAT,III,,Hub / Farm,,,item,WHEAT,,Tiers can be written III or 3.
+wheat_minion,quest,Example: first steps,5,Your first helper,Craft a Wheat Minion I and place it on your island.,minion_craft,Wheat,1,,Private Island,,,item,WHEAT_GENERATOR_1,,"Target is the minion type, amount the tier."
+enchanted_bread,quest,Example: first steps,6,"Bread, but better",Craft an Enchanted Bread.,obtain_item,ENCHANTED_BREAD,1,,,Unlocked by the Wheat collection.,,item,ENCHANTED_BREAD,,Use SkyBlock item ids. A name works too but the converter warns that it guessed.
+fairy_souls_5,quest,Example: first steps,7,Soul searcher,Find 5 Fairy Souls.,fairy_souls,,5,,Hub,They glow pink; the Hub has 80 of them.,https://hypixel-skyblock.fandom.com/wiki/Fairy_Soul,npc,Tia the Fairy,,
+skyblock_level_5,quest,Example: first steps,8,Level 5,Reach SkyBlock Level 5. It unlocks the Garden and the Wardrobe.,skyblock_level,,5,,,Open the SkyBlock Leveling menu to see what gives XP.,,player,,,
+unlock_garden,quest,Example: first steps,9,A garden of your own,Unlock the Garden.,unlock_warp,garden,,,Hub,,,none,,,Proof comes from the Fast Travel menu.
+garden_level_2,quest,Example: first steps,10,Garden level 2,Reach Garden level 2.,garden_level,,2,,The Garden,Visitors give the most Garden XP early on.,,none,,,
+save_100k,quest,Example: first steps,11,Nest egg,"Have 100,000 coins in the bank.",value_at_least,bank,100k,,Hub / Village,,,npc,Banker,,value_at_least checks the current value; amounts like 100k work.
+first_donation,quest,Example: first steps,12,Curator,Donate your first item to the Museum.,museum_donations,,1,,Hub / Museum,,,npc,Madame Eleanor Q. Goldsworth III,"stranded, bingo","No Museum on Stranded and Bingo, so the quest is hidden there."
+read_cookie,quest,Example: first steps,13,Cookie time,Read how the Booster Cookie works before you buy one. Tick this yourself.,manual,,,,,,https://hypixel-skyblock.fandom.com/wiki/Booster_Cookie,none,,,manual = the player ticks it; never counts for cosmetics.
+graveyard_zombies,quest,Example: first fights,1,Graveyard shift,Kill 10 zombies in the Graveyard.,kill_mob,Zombie,10,example_first_steps.meet_bramass,Hub / Graveyard,,,mob,zombie,,A requirement from another chain: write the full id. Counted from install only; bestiary_tier counts past kills too.
+crypt_ghoul_1,quest,Example: first fights,2,Into the crypts,Reach Crypt Ghoul tier 1 in the Bestiary.,bestiary_tier,Crypt Ghoul,1,,Hub / Graveyard,,,mob,zombie,,
+combat_5,quest,Example: first fights,3,Fighter,Reach Combat 5.,skill_level,Combat,5,,,,,player,,,
+revenant_1,quest,Example: first fights,4,Revenant Horror,Defeat a tier I Revenant Horror.,slayer_boss,Revenant,1,,Hub,Start the quest with Maddox in the Hub tavern.,,boss,Revenant Horror,,
+zombie_slayer_1,quest,Example: first fights,5,Zombie Slayer 1,Reach Zombie Slayer level 1.,slayer_level,zombie,1,,,,,npc,Maddox the Slayer,,
+arachne,quest,Example: first fights,6,Spider queen,Defeat Arachne.,kill_boss,Arachne,1,,Spider's Den / Arachne's Sanctuary,Bring a group.,,boss,Arachne,,
+entrance,quest,Example: first fights,7,The Catacombs,Clear the Catacombs Entrance.,dungeon_floor,Entrance,1,,Dungeon Hub,Talk to Mort to queue.,,npc,Mort,,
+catacombs_5,quest,Example: first fights,8,Dungeon regular,Reach Catacombs level 5.,catacombs_level,,5,,Dungeon Hub,,,boss,The Watcher,,
+floor_1,quest,Example: first fights,9,Bonzo's floor,Clear Floor 1 three times.,dungeon_floor,F1,3,,Dungeon Hub,,,boss,Bonzo,,
+dwarven_mines,quest,Example: into the mines,1,Under the mountain,Reach the Dwarven Mines.,visit_area,Dwarven Mines,,example_first_steps.off_to_the_hub,Dwarven Mines,,,none,,,
+commissions_3,quest,Example: into the mines,2,Odd jobs,Complete 3 commissions.,chat_event,chat.mining.commission_complete,3,,Dwarven Mines,,,none,,,chat_event needs a pattern key from the catalogue; this one is an example.
+hotm_2,quest,Example: into the mines,3,Heart of the Mountain,Reach Heart of the Mountain tier 2.,hotm_tier,,2,,Dwarven Mines,,,none,,,
+fairy_souls_50,achievement,,,Fairy friend,Find 50 Fairy Souls.,fairy_souls,,50,,,,,npc,Tia the Fairy,,An achievement: no chain or step needed.

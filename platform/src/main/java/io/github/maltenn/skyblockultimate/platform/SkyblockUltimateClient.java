@@ -53,6 +53,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
+import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
+import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,6 +85,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private StandardServices services;
     private KeyMapping hudEditorKey;
     private CommandKeys commandKeys;
+    private EntityCapture entities;
     private boolean openHudEditor;
     private ChatDispatcher chat;
     private DataService data;
@@ -128,6 +131,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         commandKeys = new CommandKeys(kernel.settings(), keyCategory);
+        entities = new EntityCapture(queue, session.mobs());
+        new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
         startData();
         startItems();
         kernel.features().refresh();
@@ -238,6 +243,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         tick++;
         try {
             capture.tick(client);
+            entities.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.
             if (captureFailures++ < 3) {

@@ -87,9 +87,9 @@ recording confirmed the text (docs/game-state.md).
 | `NET` | Outbound gateway and HTTP service (keyless public endpoints, cached) | Data repo fetcher exists; general gateway missing (§14 step 9) |
 | `PRICE` | Price service: Bazaar (keyless API), lowest BIN, NPC prices, craft cost | Missing; needs `NET`. Lowest-BIN source is an open question (see below) |
 | `SLOT` | Menu overlays: slot highlights, slot text, extra tooltip lines | Missing; architecture probe (c) |
-| `ENT` | Entity capture: name tags, armor stands grouped into one SkyBlock mob, owner ("Spawned by") | Missing; architecture probe (d) |
+| `ENT` | Entity capture: name tags, armor stands grouped into one SkyBlock mob, owner ("Spawned by") | Built 2026-12-14 (`Mobs`, docs/combat-fishing.md) |
 | `PART` | Particle capture (type, position) | Missing |
-| `WORLD` | World shapes: waypoints, boxes, lines, beacons, text, with culling | Missing; architecture probe (d) |
+| `WORLD` | World shapes: waypoints, boxes, lines, beacons, text, with culling | Built 2026-12-14 (`WorldShapes` over vanilla gizmos) |
 | `KEY` | Command keybinds: one command per key press (allowed, docs/research/hypixel-rules.md §2) | Built 2026-12-14 (`/sbu key`, docs/combat-fishing.md) |
 | `CULL` | Render decision hooks for entities, name tags and particles (draw or skip, cached per entity) | Missing; §18.2 |
 | `COS` | Cosmetic primitives: player attachment points, item appearance pipeline, Catharsis compatibility | Missing; §19 |
@@ -151,7 +151,7 @@ The order once milestone 1 is done (assuming option A):
 | Milestone | Theme | Main features | New blocks |
 | --- | --- | --- | --- |
 | M2 | Prices and items (probe c). **Built 2026-12-14**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD, item protection, Bazaar order status (docs/prices.md). AH fee calculator waits for a recording of the auction menus | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
-| M3 | World and mobs (probe d). **Part 1 built 2026-12-14**: slayer HUD and tracker, rare sea creature alerts, command keybinds (docs/combat-fishing.md). Part 2 (waypoints, boss highlight) needs `ENT` and `WORLD` | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
+| M3 | World and mobs (probe d). **Part 1 built 2026-12-14**: slayer HUD and tracker, rare sea creature alerts, command keybinds (docs/combat-fishing.md). **Part 2 built 2026-12-14**: own boss highlight and HP, mob highlight by name, player waypoints. Fairy souls wait for a data set | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
 | M4 | Garden | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
 | M5 | Dungeons | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
 | M6 | Performance pack | Armor-stand culling, name-tag limits, particle rules, island presets | `CULL`, `PART` |

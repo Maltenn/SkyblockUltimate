@@ -1,0 +1,28 @@
+package io.github.maltenn.skyblockultimate.api.world;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * The SkyBlock mobs near the player, read every few ticks while some feature needs them. Obtain
+ * it with {@code context.service(Mobs.class)} and call {@link #need()} in {@code activate}
+ * ({@code context.own(mobs.need())}); reading entities costs time, so nothing is read while no
+ * feature needs it. Each read posts {@link MobsUpdated}.
+ *
+ * <p>Only entities the vanilla client shows are read: invisible bodies are left out.
+ */
+@Experimental
+public interface Mobs {
+    /** Turns reading on until the returned subscription is closed. */
+    Subscription need();
+
+    /** The mobs from the latest read, nearest first. Empty while nothing needs them or outside SkyBlock. */
+    List<Mob> nearby();
+
+    /** Your own slayer boss, if one is near. */
+    default Optional<Mob> ownBoss() {
+        return nearby().stream().filter(m -> m.boss() && m.ownedByPlayer()).findFirst();
+    }
+}
