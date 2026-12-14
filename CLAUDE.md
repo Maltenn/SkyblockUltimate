@@ -52,8 +52,8 @@ Mojang's servers; without those, the pure-Java modules still build with
 
 | Project | What | May use Minecraft |
 | --- | --- | --- |
-| `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
-| `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
+| `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors, UI elements and the HUD service (`api.ui`, `api.hud`) | No |
+| `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services; UI toolkit (`core.ui`) and HUD runtime and editor model (`core.hud`) | No |
 | `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher | No |
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
@@ -98,8 +98,15 @@ unavailable".
 **License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
 [reasoning](docs/research/license.md)).
 
-Next: typed domain state (scoreboard sections, tab widgets, menu types, items), the UI toolkit
-and HUD editor, and the data repository are being built in parallel threads. Not yet checked: the
+**UI toolkit and HUD editor** ([docs/ui-toolkit.md](docs/ui-toolkit.md)): features add HUD widgets
+through the `Hud` service with a content function over values (rebuilt only when a read value
+changes) and preview values for the editor. Built and tested in `core`: layout, cached draw lists,
+themes as JSON, animation, interactive components with focus, the HUD runtime, layouts with
+per-context overrides and share strings, and the full editor model. Still to do in `platform`: the
+painter over Minecraft's GUI renderer, the HUD layer, the editor screen (list in the doc).
+
+Next: typed domain state (scoreboard sections, tab widgets, menu types, items), the platform half
+of the HUD, and the data repository are being built in parallel threads. Not yet checked: the
 dev-client self-test after the settings and hook changes (compiles in CI; run
 `./gradlew :platform:runClient -PsbuSelfTest` on a machine with the game), and anything on the
 live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay

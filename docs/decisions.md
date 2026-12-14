@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **UI toolkit and HUD model built** ([ui-toolkit.md](ui-toolkit.md)). Features
+  describe HUD content as `Element` trees from a content function that reruns only when a value it
+  read changes; draw lists are cached and replayed. Placement is target + two of nine anchors +
+  offset + scale, clamped when drawn only; layouts are a base plus sparse per-context overrides in
+  their own file. The editor model (snap, auto-anchor, attach, multi-select, undo/redo, resolution
+  preview) is pure Java in `core`; only the painter and input plumbing are in `platform`.
 - **2026-12-14**: **Hooks are optional, with polling as the fallback.** No mixin may be
   "required"; each hook reports to a `HookWatch` and its consumer polls while the hook is missing
   or unproven. Why: other mods and Minecraft updates break injection points, and that must

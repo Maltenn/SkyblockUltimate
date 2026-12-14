@@ -1,0 +1,255 @@
+package io.github.maltenn.skyblockultimate.core.hud;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditor;
+import io.github.maltenn.skyblockultimate.core.hud.editor.HudEditorView;
+import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.input.Key;
+import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.core.ui.input.Modifiers;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class HudEditorTest {
+    private final FakeCatalog catalog = new FakeCatalog();
+    private final HudLayout layout = new HudLayout();
+    private final List<Id> opened = new ArrayList<>();
+    private Id purse;
+    private Id bits;
+    private Id timer;
+    private HudEditor editor;
+
+    @BeforeEach
+    void setUp() {
+        purse = catalog.add("purse", 60, 10, Placement.screen(Anchor.TOP_LEFT, 10, 10));
+        bits = catalog.add("bits", 40, 10, Placement.screen(Anchor.TOP_LEFT, 10, 100));
+        timer = catalog.add("timer", 50, 20, Placement.screen(Anchor.TOP_RIGHT, -10, 10));
+        editor = new HudEditor(layout, catalog, opened::add);
+        editor.setScreen(400, 300, 2, Map.of(VanillaElement.HOTBAR, new Rect(109, 278, 182, 22)));
+    }
+
+    private static PointerEvent at(float x, float y) {
+        return new PointerEvent(x, y, PointerEvent.LEFT, Modifiers.NONE);
+    }
+
+    private static PointerEvent at(float x, float y, int mods) {
+        return new PointerEvent(x, y, PointerEvent.LEFT, mods);
+    }
+
+    private void drag(float x0, float y0, float x1, float y1, int mods) {
+        editor.pointerDown(at(x0, y0, mods));
+        editor.pointerMove(at((x0 + x1) / 2, (y0 + y1) / 2, mods));
+        editor.pointerMove(at(x1, y1, mods));
+        editor.pointerUp(at(x1, y1, mods));
+    }
+
+    @Test
+    void dragMovesAndAutoAnchorsAndUndoRestoresExactly() {
+        drag(20, 15, 320, 215, Modifiers.ALT);
+        assertEquals(new Rect(310, 210, 60, 10), editor.rects().get(purse));
+        Placement p = layout.at(null, purse).orElseThrow().placement();
+        assertEquals(Anchor.BOTTOM_RIGHT, p.at());
+
+        // The same layout on a wider screen keeps the widget at the right side.
+        editor.setScreen(800, 300, 2, Map.of());
+        assertEquals(710, editor.rects().get(purse).x());
+        editor.setScreen(400, 300, 2, Map.of());
+
+        assertTrue(editor.undo());
+        assertTrue(layout.at(null, purse).isEmpty(), "undo removes the entry it created");
+        assertEquals(new Rect(10, 10, 60, 10), editor.rects().get(purse));
+        assertTrue(editor.redo());
+        assertEquals(new Rect(310, 210, 60, 10), editor.rects().get(purse));
+    }
+
+    @Test
+    void dropSnappedUnderAnotherWidgetAttachesToIt() {
+        // Drag bits from (10,100) so it lands just below purse (purse bottom = 20), 1 px off on each axis.
+        drag(15, 105, 16, 26, Modifiers.NONE);
+        Placement p = layout.at(null, bits).orElseThrow().placement();
+        assertEquals(new Placement.Target.Widget(purse), p.target());
+        assertEquals(Anchor.BOTTOM_LEFT, p.at());
+        assertEquals(Anchor.TOP_LEFT, p.self());
+        assertEquals(new Rect(10, 20, 40, 10), editor.rects().get(bits));
+
+        // Moving the parent moves the stack.
+        drag(15, 12, 115, 62, Modifiers.ALT);
+        assertEquals(new Rect(110, 70, 40, 10), editor.rects().get(bits));
+
+        // Dragging the child away on its own detaches it.
+        drag(115, 75, 215, 175, Modifiers.ALT);
+        assertInstanceOf(Placement.Target.Screen.class, layout.at(null, bits).orElseThrow().placement().target());
+    }
+
+    @Test
+    void attachingRefusesCycles() {
+        assertTrue(editor.attachBelow(bits, purse));
+        assertFalse(editor.attachBelow(purse, bits));
+        assertFalse(editor.attachBelow(purse, purse));
+    }
+
+    @Test
+    void escapeCancelsADragWithoutAnUndoStep() {
+        editor.pointerDown(at(20, 15));
+        editor.pointerMove(at(200, 200));
+        editor.key(new KeyEvent(Key.ESCAPE, 0));
+        editor.pointerUp(at(200, 200));
+        assertEquals(new Rect(10, 10, 60, 10), editor.rects().get(purse));
+        assertFalse(editor.history().canUndo());
+    }
+
+    @Test
+    void multiSelectMovesAlignsAndDistributesAsOneUndoStep() {
+        editor.pointerDown(at(5, 5));
+        editor.pointerMove(at(80, 120));
+        editor.pointerUp(at(80, 120));
+        assertEquals(Set.of(purse, bits), editor.selection());
+
+        editor.key(new KeyEvent(Key.RIGHT, Modifiers.SHIFT));
+        assertEquals(20, editor.rects().get(purse).x());
+        assertEquals(20, editor.rects().get(bits).x());
+        editor.undo();
+        assertEquals(10, editor.rects().get(purse).x());
+        assertEquals(10, editor.rects().get(bits).x());
+
+        editor.select(purse, bits, timer);
+        editor.align(HudEditor.Edge.TOP);
+        assertEquals(10, editor.rects().get(bits).y());
+        editor.distribute(true);
+        Rect a = editor.rects().get(purse);
+        Rect b = editor.rects().get(bits);
+        Rect c = editor.rects().get(timer);
+        assertEquals(b.x() - a.right(), c.x() - b.right(), 0.01);
+        editor.undo();
+        editor.undo();
+        assertEquals(new Rect(10, 100, 40, 10), editor.rects().get(bits));
+    }
+
+    @Test
+    void ctrlClickTogglesSelectionAndLockedWidgetsStayPut() {
+        editor.pointerDown(at(20, 15));
+        editor.pointerUp(at(20, 15));
+        editor.pointerDown(at(20, 105, Modifiers.CTRL));
+        editor.pointerUp(at(20, 105, Modifiers.CTRL));
+        assertEquals(Set.of(purse, bits), editor.selection());
+        editor.select(bits);
+        editor.toggleLocked();
+        editor.nudge(5, 5);
+        assertEquals(new Rect(10, 100, 40, 10), editor.rects().get(bits));
+        drag(20, 105, 200, 200, Modifiers.ALT);
+        assertEquals(new Rect(10, 100, 40, 10), editor.rects().get(bits));
+    }
+
+    @Test
+    void cornerHandleScalesAroundTheOppositeCorner() {
+        editor.select(purse);
+        // Bottom-right corner of purse is at (70, 20); drag it to (130, 30): twice as wide.
+        drag(70, 20, 130, 30, Modifiers.ALT);
+        Rect r = editor.rects().get(purse);
+        assertEquals(new Rect(10, 10, 120, 20), r);
+        assertEquals(2f, layout.at(null, purse).orElseThrow().placement().scale(), 1e-4);
+    }
+
+    @Test
+    void contextEditsAreSparseOverridesOfTheBase() {
+        Id garden = Id.of("island.garden");
+        editor.setScope(garden);
+        editor.setCurrentContext(Id.of("island.hub"));
+        assertTrue(editor.editingElsewhere());
+        editor.select(purse);
+        editor.nudge(0, 50);
+        assertEquals(60, editor.rects().get(purse).y());
+        assertTrue(layout.at(null, purse).isEmpty());
+        assertEquals(Set.of(purse), layout.overrides().get(garden).keySet());
+
+        editor.setScope(null);
+        assertEquals(10, editor.rects().get(purse).y());
+        editor.select(timer);
+        editor.nudge(-5, 0);
+        // The base change shows in the garden too, where timer has no override.
+        editor.setScope(garden);
+        assertEquals(335, editor.rects().get(timer).x());
+        editor.select(purse);
+        editor.resetSelected();
+        assertTrue(layout.overrides().isEmpty());
+    }
+
+    @Test
+    void resolutionPreviewMapsInputIntoThePreviewedScreen() {
+        editor.setPreview(ScreenProfile.PRESETS.get(2)); // 1080p at GUI 4: 480 x 270
+        assertEquals(480, editor.screen().width());
+        float s = editor.viewScale();
+        float ox = editor.viewOffsetX();
+        float oy = editor.viewOffsetY();
+        assertEquals(420, editor.rects().get(timer).x());
+        // Click where the previewed timer is drawn on the real screen, and drag it.
+        float gx = ox + 430 * s;
+        float gy = oy + 15 * s;
+        editor.pointerDown(at(gx, gy, Modifiers.ALT));
+        editor.pointerMove(at(gx - 100 * s, gy + 50 * s, Modifiers.ALT));
+        editor.pointerUp(at(gx - 100 * s, gy + 50 * s, Modifiers.ALT));
+        assertEquals(320, editor.rects().get(timer).x(), 0.01);
+        assertEquals(60, editor.rects().get(timer).y(), 0.01);
+    }
+
+    @Test
+    void hudScaleIsConvertedInOnePlace() {
+        layout.setHudScale(2);
+        editor.setScreen(400, 300, 2, Map.of());
+        assertEquals(200, editor.screen().width());
+        // Purse sits at layout (10,10), so at GUI (20,20).
+        editor.pointerDown(at(25, 25, Modifiers.ALT));
+        editor.pointerMove(at(45, 45, Modifiers.ALT));
+        editor.pointerUp(at(45, 45, Modifiers.ALT));
+        assertEquals(new Rect(20, 20, 60, 10), editor.rects().get(purse));
+    }
+
+    @Test
+    void keysHideUndoAndSelectAll() {
+        editor.key(new KeyEvent(Key.A, Modifiers.CTRL));
+        assertEquals(3, editor.selection().size());
+        editor.select(timer);
+        editor.key(new KeyEvent(Key.DELETE, 0));
+        assertTrue(editor.entry(timer).hidden());
+        editor.key(new KeyEvent(Key.Z, Modifiers.CTRL));
+        assertFalse(editor.entry(timer).hidden());
+        editor.key(new KeyEvent(Key.Z, Modifiers.CTRL | Modifiers.SHIFT));
+        assertTrue(editor.entry(timer).hidden());
+        editor.key(new KeyEvent(Key.A, Modifiers.CTRL));
+        assertEquals(Set.of(purse, bits), editor.selection());
+    }
+
+    @Test
+    void rightClickOpensSettingsAndOverlapsAreReported() {
+        editor.pointerDown(new PointerEvent(20, 15, PointerEvent.RIGHT, 0));
+        assertEquals(List.of(purse), opened);
+        assertTrue(editor.overlaps().isEmpty());
+        editor.select(bits);
+        editor.nudge(0, -88);
+        assertEquals(1, editor.overlaps().size());
+    }
+
+    @Test
+    void viewDrawsWithoutErrors() {
+        editor.select(purse);
+        editor.setPreview(ScreenProfile.PRESETS.get(0));
+        DrawList out = new DrawList();
+        HudEditorView.paint(editor, Themes.MODERN, out);
+        assertTrue(out.size() > 10);
+    }
+}

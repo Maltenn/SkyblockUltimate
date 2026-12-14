@@ -356,6 +356,8 @@ versions and migrations. Alpha-network sessions use a sandbox so tests never pol
 - One HUD system: every widget is movable, scalable, anchorable to screen edges or to other
   widgets, and linked back to its settings. Layouts can differ per context (island, in menu).
 - One editor for all of it. No second position system, ever.
+- Built: the model, runtime and editor are in `core` ([ui-toolkit.md](ui-toolkit.md)); the painter
+  and editor screen in `platform` are still to do.
 - Menu overlays are chosen once when a menu opens (matched against the menu type), not per frame.
 
 ---
