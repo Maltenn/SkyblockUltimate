@@ -68,4 +68,43 @@ class FishingTest {
         chat("What is this creature!?");
         assertEquals(List.of("sound BELL"), harness.alerts());
     }
+
+    @Test
+    void countsCatchesAndCatchesSinceTheLastRare() {
+        Values values = harness.kernel().services().get(Values.class);
+        assertEquals(Optional.of(false), values.get(FishingTracker.ACTIVE));
+        chat("A Squid appeared.");
+        chat("Double Hook! You caught a Sea Walker.");
+        chat("A Fire Eel slithers out from the depths.");
+        assertEquals(Optional.of(4L), values.get(FishingTracker.CAUGHT_SESSION));
+        assertEquals(Optional.of(4L), values.get(FishingTracker.SINCE_RARE));
+        assertEquals(Optional.of(true), values.get(FishingTracker.ACTIVE));
+        chat("You hear a massive rumble as Thunder emerges.");
+        assertEquals(Optional.of(5L), values.get(FishingTracker.CAUGHT_SESSION));
+        assertEquals(Optional.of(0L), values.get(FishingTracker.SINCE_RARE));
+        assertEquals(Optional.of("Thunder"), values.get(FishingTracker.LAST_RARE));
+    }
+
+    @Test
+    void trophyFishAlertsOnFirstCatchAndDiamond() {
+        Values values = harness.kernel().services().get(Values.class);
+        chat("TROPHY FISH! You caught a Moldfin SILVER.");
+        chat("TROPHY FISH! You caught a Moldfin SILVER.");
+        chat("TROPHY FISH! You caught an Obfuscated 1 DIAMOND.");
+        assertEquals(List.of("title New: Moldfin SILVER", "sound LEVEL_UP", "title New: Obfuscated 1 DIAMOND", "sound BELL"),
+                harness.alerts());
+        assertEquals(Optional.of(3L), values.get(FishingTracker.TROPHY_TOTAL));
+        assertEquals(Optional.of("Obfuscated 1 DIAMOND"), values.get(FishingTracker.TROPHY_LAST));
+    }
+
+    @Test
+    void patternExamplesMatch() {
+        List<io.github.maltenn.skyblockultimate.api.text.TextPattern> patterns = new ArrayList<>(FishingTracker.COMMON_CATCHES);
+        patterns.add(FishingTracker.TROPHY);
+        for (var pattern : patterns) {
+            for (String example : pattern.examples()) {
+                assertEquals(true, pattern.compiled().matcher(example).matches(), example);
+            }
+        }
+    }
 }
