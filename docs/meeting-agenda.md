@@ -1,6 +1,6 @@
 # Meeting agenda: decisions for Marc and Lucas
 
-Prepared 2026-12-14 for a call between Marc and Lucas. 34 open decisions, grouped by topic and ordered by urgency inside each group. Each has the question, short context, the options with their trade-offs, our recommendation and a space for the answer. Tracking: issue #74. Phone-friendly version with tick boxes and a Copy decisions button: https://claude.ai/artifact/XCia6E88pQCwe8rWrLR4mh
+Prepared 2026-12-14 for a call between Marc and Lucas. 32 open decisions, grouped by topic and ordered by urgency inside each group. Each has the question, short context, the options with their trade-offs, our recommendation and a space for the answer. Tracking: issue #74. Phone-friendly version with tick boxes and a Copy decisions button: https://claude.ai/artifact/ARTIFACT_SLUG
 
 **After the meeting:** paste the answers back to Claude (or fill in the Decision lines here); they go into [decisions.md](decisions.md), and the source docs and issues are updated.
 
@@ -41,9 +41,9 @@ Settle these first: every later answer depends on who decides and who does the w
 
 **Question:** Which areas does each of you own, with the final say there?
 
-Two people, each with an AI assistant, working in one repo. Lucas designs progression and is the YouTube channel; Marc has driven the code, docs and decisions so far. Nothing written says who decides when you disagree.
+Two people, each with an AI assistant, working in one repo. Lucas designs progression; Marc has driven the code, docs and decisions so far. Nothing written says who decides when you disagree.
 
-- [ ] **One owner per area.** Fast and clear. Suggested split: Marc owns engineering, mod, client and backend; Lucas owns progression design, quest and guide content, cosmetics style, community and launch. Money, legal and anything public need both.
+- [ ] **One owner per area.** Fast and clear. Suggested split: Marc owns engineering, mod, client and backend; Lucas owns progression design, quest and guide content, cosmetics style, community. Money, legal and anything public need both.
 - [ ] **Both decide everything together.** Fair, but slow, and every call waits for a meeting.
 - [ ] **Marc decides, Lucas advises.** Fastest, but weak buy-in from the person who brings the audience.
 - [ ] Other: ______
@@ -196,7 +196,7 @@ Art is the largest cost in the client plan. Rewards for levels and the free rewa
 
 **Question:** Should the ghost be the player's skin, a glowing outline, or our own guide character?
 
-The ghost only you see walks routes (fairy souls, parkour, NPCs). It is a client feature. A guide character could become a mascot for Lucas's videos.
+The ghost only you see walks routes (fairy souls, parkour, NPCs). It is a client feature. A guide character could become a mascot.
 
 - [ ] **Player's own skin, translucent.** Instantly understood; no art needed.
 - [ ] **Own guide character.** Brandable mascot; needs art.
@@ -207,24 +207,7 @@ The ghost only you see walks routes (fairy souls, parkour, NPCs). It is a client
 
 **Decision:** ______
 
-### 2.8 In-game tutorial videos
-
-*Can wait* · Source: issues #70, #54
-
-**Question:** How should guides show things that need a video?
-
-Marc said this needs workshopping. Real video in the game is heavy (decoder, size, licence).
-
-- [ ] **Ghost guide for routes, short clips or images for menus, YouTube link for long ones.** Covers almost everything, light, and sends views to Lucas's channel.
-- [ ] **Real video player in game.** Most like YouTube; heavy and risky on low-end PCs.
-- [ ] **YouTube links only.** Almost free; you leave the game.
-- [ ] Other: ______
-
-**Recommended:** The mix: ghost for routes, clips and images for mechanics, a Watch on YouTube button for long explanations.
-
-**Decision:** ______
-
-### 2.9 Who keeps guides current
+### 2.8 Who keeps guides current
 
 *Can wait* · Source: issue #54
 
@@ -299,19 +282,19 @@ Paid SkyBlock tools have a reputation as account stealers. The launcher is the p
 
 **Question:** Keep Skyblock Ultimate Client for the launcher and Ultimate+ for the subscription?
 
-Changeable until the first release. Minecraft may never be the main name; Hypixel cannot appear at all. Lucas's audience will hear the name first, so it should be one he likes saying.
+Changeable until the first release. Minecraft may never be the main name; Hypixel cannot appear at all. It should be a name you both like.
 
 - [ ] **Keep the defaults.** Consistent with the mod; no work.
-- [ ] **Pick new names now.** Better brand if there is a strong idea; must be settled before the first video.
+- [ ] **Pick new names now.** Better brand if there is a strong idea; must be settled before anything public.
 - [ ] Other: ______
 
-**Recommended:** Keep the defaults unless Lucas has a stronger brand idea; lock them before any public video.
+**Recommended:** Keep the defaults unless Lucas has a stronger brand idea; lock them before the first public release.
 
 **Decision:** ______
 
 ## 4. Release and launch
 
-When the world first sees the mod, where, and how Lucas's channel is used.
+When the world first sees the mod and where.
 
 ### 4.1 First public release: when and what
 
@@ -321,12 +304,12 @@ When the world first sees the mod, where, and how Lucas's channel is used.
 
 Shipped on main: Everyday HUD, prices and items, slayer tracker and sea creature alerts. None of it has been checked on the live server yet (issues #48 and #60). Phase 1 of the plan is a public beta of the mod plus a profile-mode client.
 
-- [ ] **Quiet public beta of the mod after in-game checks pass.** Real users find bugs before the big video; builds trust on Modrinth early.
+- [ ] **Quiet public beta of the mod after in-game checks pass.** Real users find bugs before the big launch; builds trust on Modrinth early.
 - [ ] **Wait until the mod has the light progression checklist.** Launches with our identity feature, but later.
-- [ ] **Launch mod and client together with the big video.** One big moment, but more risk of a buggy first impression.
+- [ ] **Launch mod and client together.** One big moment, but more risk of a buggy first impression.
 - [ ] Other: ______
 
-**Recommended:** Quiet mod beta once #48 and #60 pass; save the big launch video for the client with progression and the ghost guide.
+**Recommended:** Quiet mod beta once #48 and #60 pass; save the big launch for the client with progression and the ghost guide.
 
 **Decision:** ______
 
@@ -378,24 +361,7 @@ Code is LGPL, so forks can reuse it. Without a separate licence, forks could reu
 
 **Decision:** ______
 
-### 4.5 Lucas's YouTube launch plan
-
-*Before first release* · Source: client.md §7, §10
-
-**Question:** When does Lucas first talk about the project, and what do the videos show?
-
-Lucas's channel is our main growth path. Teasing too early with nothing to download wastes attention; too late and there is no audience on launch day. He co-owns the project, so videos must say so (disclosure).
-
-- [ ] **Devlog teasers during the beta, big launch video for the client.** Builds a waitlist and Discord; launch day has an audience.
-- [ ] **One big reveal at launch.** Maximum surprise; no feedback before launch.
-- [ ] **Show it now, early and often.** Fast feedback; risk of hype for features that are months away.
-- [ ] Other: ______
-
-**Recommended:** Short devlog teasers once the beta is public, a Discord to collect players, and the big video when the client shows progression and the ghost guide. Always say it is his project.
-
-**Decision:** ______
-
-### 4.6 Beta testers
+### 4.5 Beta testers
 
 *Before first release* · Source: monetization.md §1.2
 
@@ -558,7 +524,7 @@ Estimated $0 up to about 1,000 daily users and about $12 to $25 a month at 10,00
 Progress is read on the player's PC, so it can be faked. Stakes are cosmetic only.
 
 - [ ] **Global boards: plausibility rules plus review, opt-in.** The exciting version; needs moderation.
-- [ ] **Friends-only boards first.** Faking is pointless; less exciting for a launch video.
+- [ ] **Friends-only boards first.** Faking is pointless; less exciting at launch.
 - [ ] Other: ______
 
 **Recommended:** Plausibility rules, opt-in global boards reviewed at the top, friends view by default.

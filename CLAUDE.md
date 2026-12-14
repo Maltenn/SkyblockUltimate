@@ -53,7 +53,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   platform rewards); never paywalled features. Open questions for Marc at the end.
 - **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
   [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
-- **Open decisions for Marc and Lucas, in one place: [docs/meeting-agenda.md](docs/meeting-agenda.md)** (34 items
+- **Open decisions for Marc and Lucas, in one place: [docs/meeting-agenda.md](docs/meeting-agenda.md)** (32 items
   by urgency; answers go into decisions.md after their call).
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
