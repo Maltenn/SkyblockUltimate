@@ -39,6 +39,13 @@ final class SbuCommands {
                     mod.requestHudEditor();
                     return 1;
                 }))
+                .then(ClientCommands.literal("settings").executes(ctx -> {
+                    mod.requestSettings("");
+                    return 1;
+                }).then(ClientCommands.argument("search", StringArgumentType.greedyString()).executes(ctx -> {
+                    mod.requestSettings(StringArgumentType.getString(ctx, "search"));
+                    return 1;
+                })))
                 .then(ClientCommands.literal("record")
                         .then(ClientCommands.literal("start").executes(ctx -> startRecording(ctx, mod)))
                         .then(ClientCommands.literal("stop").executes(ctx -> stopRecording(ctx, mod))))
