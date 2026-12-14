@@ -1,0 +1,156 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Booster Cookie and Bits (roadmap M2, economy 6): a HUD line with the Bits on hand and the time
+ * left on the Cookie Buff (from the tab list's Cookie Buff widget), and in the Bits shop a tooltip
+ * line with coins per Bit, so the best thing to buy with Bits is easy to see.
+ *
+ * <p>Unverified wording: the Cookie Buff widget lines and the {@code Cost} lore in the Bits shop
+ * come from the wiki and other mods, not yet from a recording.
+ */
+@RegisterFeature(id = "items.cookie_bits")
+public final class CookieAndBits implements Feature {
+    /** Seconds left on the Cookie Buff; 0 when it is not active. */
+    public static final ValueKey<Long> COOKIE_SECONDS = ValueKey.of("cookie.seconds_left", Long.class);
+    static final String WIDGET = "Cookie Buff";
+    private static final Pattern DURATION_PART = Pattern.compile("(\\d+)\\s*([ydhms])");
+    private static final Pattern BITS_COST = Pattern.compile("^([\\d,]+) Bits$");
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        ValuePublisher<Long> cookie = context.own(values.publish(COOKIE_SECONDS));
+        context.on(TabWidgetChanged.class, e -> {
+            if (WIDGET.equals(e.name())) {
+                if (e.widget().isEmpty()) {
+                    cookie.clear();
+                } else {
+                    OptionalLong seconds = cookieSeconds(e.widget().get().headerValue(), e.widget().get().lines());
+                    if (seconds.isPresent()) {
+                        cookie.set(seconds.getAsLong());
+                    } else {
+                        cookie.clear();
+                    }
+                }
+            }
+        });
+        Prices prices = context.service(Prices.class);
+        context.own(context.service(Tooltips.class).add(context.featureId(), item -> coinsPerBit(item, prices)));
+        context.own(context.service(Hud.class).add(HudWidget.builder("items.cookie_bits")
+                .name("hud.items.cookie_bits")
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 40))
+                .content(CookieAndBits::content)
+                .preview(SkyblockValues.BITS, 12_500L)
+                .preview(COOKIE_SECONDS, 3L * 86_400 + 4 * 3_600)
+                .build()));
+    }
+
+    static Element content(ValueReader values) {
+        Optional<Long> bits = values.get(SkyblockValues.BITS);
+        Optional<Long> cookie = values.get(COOKIE_SECONDS);
+        String cookieText = cookie.map(s -> s <= 0 ? "not active" : duration(s)).orElse("-");
+        return Element.column(1,
+                Element.text(Span.of("Bits ", ThemeTokens.TEXT_MUTED),
+                        Span.of(bits.map(Format::shortNumber).orElse("-"), ThemeTokens.TEXT)),
+                Element.text(Span.of("Cookie ", ThemeTokens.TEXT_MUTED), Span.of(cookieText,
+                        cookie.filter(s -> s > 0).isPresent() ? ThemeTokens.TEXT : ThemeTokens.DANGER)));
+    }
+
+    /**
+     * The widget shows the time left as {@code 3d 4h 12m} (on the header line or the line below)
+     * or says the buff is not active.
+     */
+    static OptionalLong cookieSeconds(String headerValue, List<String> lines) {
+        for (String text : prepend(headerValue, lines)) {
+            if (text.toLowerCase(java.util.Locale.ROOT).contains("not active")) {
+                return OptionalLong.of(0);
+            }
+            Matcher part = DURATION_PART.matcher(text);
+            long seconds = 0;
+            boolean any = false;
+            while (part.find()) {
+                any = true;
+                long amount = Long.parseLong(part.group(1));
+                seconds += switch (part.group(2)) {
+                    case "y" -> amount * 365 * 86_400;
+                    case "d" -> amount * 86_400;
+                    case "h" -> amount * 3_600;
+                    case "m" -> amount * 60;
+                    default -> amount;
+                };
+            }
+            if (any) {
+                return OptionalLong.of(seconds);
+            }
+        }
+        return OptionalLong.empty();
+    }
+
+    private static List<String> prepend(String first, List<String> rest) {
+        java.util.ArrayList<String> all = new java.util.ArrayList<>();
+        all.add(first);
+        all.addAll(rest);
+        return all;
+    }
+
+    static List<TooltipLine> coinsPerBit(SkyblockItem item, Prices prices) {
+        List<String> lore = item.lore();
+        for (int i = 0; i + 1 < lore.size(); i++) {
+            if (!lore.get(i).strip().equals("Cost")) {
+                continue;
+            }
+            Matcher cost = BITS_COST.matcher(lore.get(i + 1).strip());
+            if (!cost.matches()) {
+                return List.of();
+            }
+            long bits = Long.parseLong(cost.group(1).replace(",", ""));
+            OptionalDouble value = prices.value(item);
+            if (bits <= 0 || value.isEmpty()) {
+                return List.of();
+            }
+            return List.of(new TooltipLine("Coins per Bit: " + Format.coins(value.getAsDouble() / bits),
+                    TooltipLine.AQUA));
+        }
+        return List.of();
+    }
+
+    static String duration(long seconds) {
+        long days = seconds / 86_400;
+        long hours = seconds % 86_400 / 3_600;
+        long minutes = seconds % 3_600 / 60;
+        if (days > 0) {
+            return days + "d " + hours + "h";
+        }
+        if (hours > 0) {
+            return hours + "h " + minutes + "m";
+        }
+        return minutes + "m";
+    }
+}

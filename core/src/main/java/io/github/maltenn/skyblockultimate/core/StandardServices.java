@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.core;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
@@ -10,6 +12,8 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
+import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import java.nio.file.Path;
@@ -20,7 +24,8 @@ import java.util.function.Consumer;
 
 /**
  * The services every feature may use besides the game state: the real-time clock
- * ({@link InstantSource}), {@link Triggers}, {@link Alerts} and {@link Trackers}, plus the player's
+ * ({@link InstantSource}), {@link Triggers}, {@link Alerts}, {@link Trackers}, {@link Tooltips} and
+ * {@link SlotOverlays}, plus the player's
  * own widgets and rules ({@link CustomContent}). One place builds them, so the game and the test
  * kit are wired the same way. Create it after the game session and the HUD, before features
  * activate.
@@ -32,6 +37,8 @@ public final class StandardServices {
     private final AlertCenter alerts;
     private final TrackerStore trackers;
     private final CustomContent custom;
+    private final TooltipRegistry tooltips;
+    private final SlotOverlayRegistry slotOverlays;
 
     /**
      * @param configDir the mod's config folder: {@code trackers/} and {@code custom.json} go there
@@ -56,6 +63,10 @@ public final class StandardServices {
                 trackers.setProfile(id);
             }
         });
+        tooltips = new TooltipRegistry(kernel.clientThread(), errors);
+        services.register(Tooltips.class, tooltips);
+        slotOverlays = new SlotOverlayRegistry(kernel.clientThread(), errors);
+        services.register(SlotOverlays.class, slotOverlays);
         custom = new CustomContent(kernel.clientThread(), values, alerts, clock, errors,
                 configDir.resolve("custom.json"), io, problems);
         custom.load();
@@ -71,6 +82,7 @@ public final class StandardServices {
     public void tick() {
         trackers.tick();
         custom.tick();
+        slotOverlays.tick();
     }
 
     /** Saves everything pending, on the calling thread. For shutdown. */
@@ -89,6 +101,14 @@ public final class StandardServices {
 
     public TrackerStore trackers() {
         return trackers;
+    }
+
+    public TooltipRegistry tooltips() {
+        return tooltips;
+    }
+
+    public SlotOverlayRegistry slotOverlays() {
+        return slotOverlays;
     }
 
     public CustomContent custom() {

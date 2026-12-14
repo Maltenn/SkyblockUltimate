@@ -1,0 +1,23 @@
+package io.github.maltenn.skyblockultimate.api.item;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.List;
+
+/**
+ * Extra lines under SkyBlock item tooltips. Providers run on the client thread while a tooltip is
+ * drawn, so they must be quick: read cached values, never the network or the disk. Lines are
+ * appended below the game's own lore, in the order the providers were added. Hand the result to
+ * {@code context.own(...)}.
+ */
+@Experimental
+public interface Tooltips {
+    Subscription add(Id owner, Provider provider);
+
+    @FunctionalInterface
+    interface Provider {
+        /** Lines to add for this item; an empty list adds nothing. */
+        List<TooltipLine> lines(SkyblockItem item);
+    }
+}

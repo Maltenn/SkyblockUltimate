@@ -23,5 +23,6 @@
   "hud.sbu.alert": "Alerts",
   "hud.everyday.event_timers": "SkyBlock clock and events",
   "hud.everyday.coin_tracker": "Coins per hour",
-  "hud.everyday.skill_tracker": "Skill XP per hour"
+  "hud.everyday.skill_tracker": "Skill XP per hour",
+  "hud.items.cookie_bits": "Booster Cookie and Bits"
 }

@@ -1,0 +1,68 @@
+package io.github.maltenn.skyblockultimate.platform.item;
+
+import com.mojang.serialization.JsonOps;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
+
+/**
+ * Turns an {@link ItemStack} into a {@link SkyblockItem}. The custom data is converted to plain
+ * values (through JSON) and read by the domain's {@link ItemReader}. Results are cached per stack
+ * instance and checked against the stack's current custom data, name and count, so a slot drawn
+ * every frame is read once. Client thread only.
+ */
+public final class ItemBridge {
+    private static final int CACHE_SIZE = 512;
+
+    private record Entry(CustomData data, Object name, int count, Optional<SkyblockItem> item) {
+    }
+
+    /** Keyed by stack instance: ItemStack does not override equals. */
+    private final Map<ItemStack, Entry> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<ItemStack, Entry> eldest) {
+            return size() > CACHE_SIZE;
+        }
+    };
+
+    /** The SkyBlock item, or empty for vanilla items, menu panes and anything without an id. */
+    public Optional<SkyblockItem> read(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return Optional.empty();
+        }
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null || data.isEmpty()) {
+            return Optional.empty();
+        }
+        Object name = stack.get(DataComponents.CUSTOM_NAME);
+        Entry cached = cache.get(stack);
+        if (cached != null && cached.data == data && cached.name == name && cached.count == stack.getCount()) {
+            return cached.item;
+        }
+        Optional<SkyblockItem> item = parse(stack, data);
+        cache.put(stack, new Entry(data, name, stack.getCount(), item));
+        return item;
+    }
+
+    private static Optional<SkyblockItem> parse(ItemStack stack, CustomData data) {
+        try {
+            String json = NbtOps.INSTANCE.convertTo(JsonOps.INSTANCE, data.copyTag()).toString();
+            Map<String, Object> values = ItemReader.parseJson(json);
+            ItemLore lore = stack.get(DataComponents.LORE);
+            List<String> lines = lore == null ? List.of()
+                    : lore.lines().stream().map(line -> GameTexts.of(line).plain()).toList();
+            return ItemReader.read(values, GameTexts.of(stack.getHoverName()).plain(), lines, stack.getCount());
+        } catch (RuntimeException e) {
+            return Optional.empty();
+        }
+    }
+}

@@ -243,6 +243,7 @@ final class SbuCommands {
                 + ", " + mod.hud().frames() + " frames drawn");
         say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
         say(ctx, "Items: " + mod.items().status());
+        mod.prices().status().forEach(line -> say(ctx, "Prices: " + line));
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()
                 + (mod.hud().vanilla().failures() > 0 ? ", " + mod.hud().vanilla().failures() + " failed measurement(s)" : ""));
         say(ctx, "Custom: " + mod.services().custom().widgets().size() + " widget(s), "

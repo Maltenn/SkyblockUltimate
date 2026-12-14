@@ -1,0 +1,77 @@
+package io.github.maltenn.skyblockultimate.domain.item;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class ItemReaderTest {
+    /** Custom data as the platform hands it over: JSON from the item's NBT. */
+    private static final String HYPERION = """
+            {"id":"HYPERION","uuid":"7f1d","modifier":"heroic","rarity_upgrades":1,"upgrade_level":7,
+             "hot_potato_count":15,"art_of_war_count":1,
+             "enchantments":{"ultimate_wise":5,"sharpness":6},
+             "gems":{"unlocked_slots":["COMBAT_0","SAPPHIRE_0"],"COMBAT_0":"PERFECT","COMBAT_0_gem":"JASPER",
+                     "SAPPHIRE_1":{"quality":"FINE","uuid":"x"}},
+             "ability_scroll":["IMPLOSION_SCROLL"],"timestamp":1700000000000}
+            """;
+
+    @Test
+    void readsAWeapon() {
+        SkyblockItem item = ItemReader.read(ItemReader.parseJson(HYPERION), "Heroic Hyperion",
+                List.of("Gear Score: 1000", "", "a MYTHIC DUNGEON SWORD a"), 1).orElseThrow();
+        assertEquals("HYPERION", item.id());
+        assertEquals("7f1d", item.uuid().orElseThrow());
+        assertEquals(Rarity.MYTHIC, item.rarity().orElseThrow());
+        assertEquals("DUNGEON SWORD", item.type());
+        assertTrue(item.isDungeonItem());
+        assertTrue(item.recombobulated());
+        assertEquals("heroic", item.reforge().orElseThrow());
+        assertEquals(7, item.stars());
+        assertEquals(15, item.hotPotatoBooks());
+        assertTrue(item.artOfWar());
+        assertEquals(Map.of("ultimate_wise", 5, "sharpness", 6), item.enchantments());
+        assertEquals(Map.of("COMBAT_0", "PERFECT", "SAPPHIRE_1", "FINE"), item.gems());
+        assertEquals(List.of("COMBAT_0", "SAPPHIRE_0"), item.unlockedGemSlots());
+        assertTrue(item.attribute("ability_scroll").isPresent());
+        assertEquals(1.7e12, item.number("timestamp").orElseThrow().doubleValue());
+    }
+
+    @Test
+    void readsAPetFromItsJsonString() {
+        String data = "{\"id\":\"PET\",\"petInfo\":\"{\\\"type\\\":\\\"ENDER_DRAGON\\\",\\\"tier\\\":\\\"LEGENDARY\\\","
+                + "\\\"exp\\\":2.5E7,\\\"heldItem\\\":\\\"PET_ITEM_TIER_BOOST\\\"}\"}";
+        SkyblockItem item = ItemReader.read(ItemReader.parseJson(data), "[Lvl 100] Ender Dragon", List.of(), 1)
+                .orElseThrow();
+        var pet = item.pet().orElseThrow();
+        assertEquals("ENDER_DRAGON", pet.type());
+        assertEquals(Rarity.LEGENDARY, pet.tier());
+        assertEquals(100, pet.level().getAsInt());
+        assertEquals(2.5e7, pet.exp());
+        assertEquals("PET_ITEM_TIER_BOOST", pet.heldItem().orElseThrow());
+    }
+
+    @Test
+    void plainRarityLineAndOlderStars() {
+        SkyblockItem item = ItemReader.read(Map.of("id", "LIVID_DAGGER", "dungeon_item_level", 3.0),
+                "Livid Dagger", List.of("LEGENDARY DUNGEON SWORD"), 1).orElseThrow();
+        assertEquals(Rarity.LEGENDARY, item.rarity().orElseThrow());
+        assertFalse(item.recombobulated());
+        assertEquals(3, item.stars());
+        assertEquals(Rarity.VERY_SPECIAL, ItemReader.read(Map.of("id", "X"), "X", List.of("VERY SPECIAL"), 1)
+                .orElseThrow().rarity().orElseThrow());
+    }
+
+    @Test
+    void notASkyblockItem() {
+        assertTrue(ItemReader.read(Map.of(), "Glass Pane", List.of(), 1).isEmpty());
+        assertTrue(ItemReader.read(ItemReader.parseJson("not json"), "x", List.of(), 1).isEmpty());
+        // A lore without a rarity line leaves rarity empty rather than guessing.
+        assertTrue(ItemReader.read(Map.of("id", "X"), "X", List.of("Click to open"), 1).orElseThrow().rarity().isEmpty());
+    }
+}

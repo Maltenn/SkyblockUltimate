@@ -1,0 +1,46 @@
+package io.github.maltenn.skyblockultimate.api.price;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+/**
+ * Item prices, all from keyless public sources and cached, so every method is a quick lookup that
+ * may be called while drawing. Prices are per single item; multiply by the stack count yourself.
+ * A price that is unknown (no source has it yet, or the item is not sold there) is empty.
+ */
+@Experimental
+public interface Prices {
+    /** Bazaar instant-buy price (what buying one right now costs). */
+    OptionalDouble bazaarBuy(String productId);
+
+    /** Bazaar instant-sell price (what selling one right now gives, before tax). */
+    OptionalDouble bazaarSell(String productId);
+
+    /** Lowest Buy It Now price on the Auction House, by price key (see {@link #priceKey}). */
+    OptionalDouble lowestBin(String priceKey);
+
+    /** What an NPC pays for one. */
+    OptionalDouble npcSell(String skyblockId);
+
+    /**
+     * The key an item is priced under. Usually its SkyBlock id; enchanted books become
+     * {@code ENCHANTMENT_<NAME>_<LEVEL>}, pets {@code <TYPE>;<tier index>} (as the Auction House
+     * groups them), runes {@code <RUNE>_RUNE;<level>}, potions {@code POTION_<NAME>;<level>}.
+     */
+    String priceKey(SkyblockItem item);
+
+    /**
+     * One coin value for one of this item: the Bazaar instant-sell price for Bazaar products, else
+     * the lowest BIN, else the NPC price.
+     */
+    OptionalDouble value(SkyblockItem item);
+
+    /** When Bazaar prices were last refreshed. */
+    Optional<Instant> bazaarUpdated();
+
+    /** When lowest BIN prices were last refreshed. */
+    Optional<Instant> lowestBinUpdated();
+}

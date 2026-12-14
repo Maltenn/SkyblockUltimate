@@ -20,6 +20,7 @@ include 'domain'
 include 'testkit'
 include 'processor'
 include 'features:everyday'
+include 'features:items'
 // A machine that cannot reach Fabric's and Mojang's servers can still build and test everything
 // else with -PskipPlatform.
 if (!providers.gradleProperty('skipPlatform').isPresent()) {

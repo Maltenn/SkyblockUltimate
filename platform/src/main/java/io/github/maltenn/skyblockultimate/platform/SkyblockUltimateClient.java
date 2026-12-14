@@ -13,6 +13,10 @@ import io.github.maltenn.skyblockultimate.core.data.DataService;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
 import io.github.maltenn.skyblockultimate.core.data.HttpDataFetcher;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
+import io.github.maltenn.skyblockultimate.core.price.PriceService;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
@@ -34,6 +38,7 @@ import java.net.URI;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.fabricmc.api.ClientModInitializer;
@@ -62,6 +67,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
     /** Where signed data releases are published (docs/data-repo.md). */
     static final String DATA_RELEASES = "https://github.com/Maltenn/SkyblockUltimate-Data/releases";
+    /** Lowest BIN prices, computed every 15 minutes by the data repository's prices workflow. */
+    static final String LOWEST_BIN = DATA_RELEASES + "/download/prices/lowest_bin.json";
 
     private final FactQueue queue = new FactQueue();
     private final GameCapture capture = new GameCapture(queue);
@@ -78,6 +85,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ChatDispatcher chat;
     private DataService data;
     private ItemCatalogService items;
+    private PriceService prices;
+    private ItemHooks itemHooks;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -183,6 +192,17 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 ItemCatalogService.DEFAULT_INTERVAL);
         items.start();
         hud.painter().setItemCatalog(items);
+        // Prices (docs/prices.md): Bazaar from Hypixel's keyless endpoint, NPC prices from the item
+        // list, lowest BIN from the data repository. Downloads only while on SkyBlock.
+        prices = new PriceService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
+                Optional.of(new PriceService.Source(URI.create(LOWEST_BIN),
+                        new HttpDataFetcher(HttpDataFetcher.GITHUB_HOSTS, "SkyblockUltimate/" + version))),
+                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), io, Clock.systemUTC(),
+                items::catalog, kernel.events()::post);
+        kernel.services().register(Prices.class, prices);
+        itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(),
+                kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
+        itemHooks.register();
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
@@ -224,6 +244,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             data.tick();
         }
         items.tick();
+        prices.tick(session.context().onSkyblock());
         hud.tick(client);
         kernel.tick();
         settingsFile.tick();
@@ -289,6 +310,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     ItemCatalogService items() {
         return items;
+    }
+
+    ItemHooks itemHooks() {
+        return itemHooks;
+    }
+
+    PriceService prices() {
+        return prices;
     }
 
     SettingsPersistence settingsFile() {
