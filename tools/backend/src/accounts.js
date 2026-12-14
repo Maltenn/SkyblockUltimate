@@ -64,7 +64,10 @@ export async function deleteProfile(request, env, profileIdRaw) {
   const account = await requireSession(request, env);
   const profileId = normalizeUuid(profileIdRaw);
   if (!profileId) throw new HttpError(400, 'bad_profile_id');
-  await env.DB.prepare('DELETE FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(account.uuid, profileId).run();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM profiles WHERE uuid = ?1 AND profile_id = ?2').bind(account.uuid, profileId),
+    env.DB.prepare('DELETE FROM quest_done WHERE uuid = ?1 AND profile_id = ?2').bind(account.uuid, profileId),
+  ]);
   return new Response(null, { status: 204 });
 }
 
@@ -84,11 +87,12 @@ export async function setLeaderboardOptIn(request, env) {
 export async function exportData(request, env) {
   const account = await requireSession(request, env);
   const one = (sql) => env.DB.prepare(sql).bind(account.uuid);
-  const [acc, profiles, unlocks, equipped] = await env.DB.batch([
+  const [acc, profiles, unlocks, equipped, quests] = await env.DB.batch([
     one('SELECT uuid, name, created, last_seen, flags FROM accounts WHERE uuid = ?1'),
     one('SELECT profile_id, cute_name, game_mode, created, last_seen FROM profiles WHERE uuid = ?1'),
     one('SELECT cosmetic_id, source, at FROM unlocks WHERE uuid = ?1'),
     one('SELECT slot, cosmetic_id FROM equipped WHERE uuid = ?1'),
+    one('SELECT profile_id, quest_id, via, at FROM quest_done WHERE uuid = ?1'),
   ]);
   const a = acc.results[0];
   return json({
@@ -103,6 +107,7 @@ export async function exportData(request, env) {
     profiles: profiles.results,
     unlocks: unlocks.results,
     equipped: equipped.results,
+    quests: quests.results,
     note: 'Party listings are kept only while they are open (at most 30 minutes) and are not part of this export.',
   });
 }
@@ -119,6 +124,7 @@ export async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM profiles WHERE uuid = ?1').bind(account.uuid),
     env.DB.prepare('DELETE FROM unlocks WHERE uuid = ?1').bind(account.uuid),
     env.DB.prepare('DELETE FROM equipped WHERE uuid = ?1').bind(account.uuid),
+    env.DB.prepare('DELETE FROM quest_done WHERE uuid = ?1').bind(account.uuid),
     keepMarker
       ? env.DB.prepare("UPDATE accounts SET name = '', session_gen = session_gen + 1 WHERE uuid = ?1").bind(account.uuid)
       : env.DB.prepare('DELETE FROM accounts WHERE uuid = ?1').bind(account.uuid),
