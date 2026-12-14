@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -147,10 +148,12 @@ final class SelfTest {
         sample = hud.add(HudWidget.builder("selftest.sample")
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 24))
                 .content(values -> values.get(SkyblockValues.PURSE)
-                        .map(purse -> (Element) Element.panel(Element.row(4,
+                        // Rounded and outlined, so the screenshot shows the rounded-corner drawing.
+                        .map(purse -> (Element) new Element.Box(Element.row(4,
                                 new Element.ItemIcon("gold_ingot", 16),
                                 Element.text(Span.of("Purse: ", ThemeTokens.TEXT_MUTED),
-                                        Span.of(String.format("%,d", purse))))))
+                                        Span.of(String.format("%,d", purse)))),
+                                BoxStyle.HUD_PANEL.withRadius(4).withBorder(ThemeTokens.ACCENT, 1)))
                         .orElse(Element.EMPTY))
                 .preview(SkyblockValues.PURSE, 1_234_567L)
                 .build());

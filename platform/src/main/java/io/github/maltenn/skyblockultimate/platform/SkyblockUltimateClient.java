@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.core.data.DataRepoClient;
 import io.github.maltenn.skyblockultimate.core.data.DataService;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
 import io.github.maltenn.skyblockultimate.core.data.HttpDataFetcher;
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
@@ -73,6 +74,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private boolean openHudEditor;
     private ChatDispatcher chat;
     private DataService data;
+    private ItemCatalogService items;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -105,6 +107,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.UNKNOWN.getValue(),
                 KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"))));
         startData();
+        startItems();
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
@@ -157,6 +160,20 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
     }
 
+    /**
+     * SkyBlock item appearances for item icons, from Hypixel's keyless item list: cached in
+     * {@code .minecraft/skyblockultimate/items}, refreshed daily on the IO thread.
+     */
+    private void startItems() {
+        String version = FabricLoader.getInstance().getModContainer(MOD_ID)
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0.0.0");
+        items = new ItemCatalogService(new HttpDataFetcher(ItemCatalogService.HOSTS, "SkyblockUltimate/" + version),
+                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("items"), io, Clock.systemUTC(),
+                ItemCatalogService.DEFAULT_INTERVAL);
+        items.start();
+        hud.painter().setItemCatalog(items);
+    }
+
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
     private void applyDirectives(RemoteDirectives directives) {
         List<FeatureDescriptor> features = kernel.modules().stream().flatMap(m -> m.features().stream()).toList();
@@ -194,6 +211,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         if (data != null) {
             data.tick();
         }
+        items.tick();
+        hud.tick(client);
         kernel.tick();
         settingsFile.tick();
         guide.tick(recorder.isRecording());
@@ -244,6 +263,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Null if the data could not be loaded at startup. */
     DataService data() {
         return data;
+    }
+
+    ItemCatalogService items() {
+        return items;
     }
 
     SettingsPersistence settingsFile() {

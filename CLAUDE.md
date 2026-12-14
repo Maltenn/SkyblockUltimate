@@ -123,8 +123,12 @@ themes as JSON, animation, interactive components with focus, the HUD runtime, l
 per-context overrides and share strings, and the full editor model. In `platform/ui`: the painter
 over the 26.4 GUI renderer, the HUD layer, `hud_layout.json`, the editor screen (`/sbu hud` or its
 key) and the narrator bridge; the self-test screenshots the editor
-(`platform/run/screenshots/sbu-hud-editor.png`). Still to do: rounded corners, SkyBlock item
-icons, the remaining vanilla element positions, a world-based client game test (list in the doc).
+(`platform/run/screenshots/sbu-hud-editor.png`). Rounded corners (`core.ui.RoundedRect`, no
+shader), SkyBlock item icons (`core.item`: Hypixel's keyless item list, cached, refreshed daily)
+and all ten vanilla element positions (`core.hud.VanillaLayout`) are in. **World-based client game
+test:** `./gradlew :platform:runClientGameTest` (needs a display) creates a world, checks the HUD
+there and takes screenshots. Still to do: an SDF corner shader, the title's live size, the
+settings screen.
 
 Next: per-area typed readers and items are being built in a parallel thread. The dev-client self-test passes (20 checks,
 2026-12-14, Marc's PC). Not yet checked: anything on the

@@ -55,6 +55,9 @@ final class SbuCommands {
         say(ctx, "HUD: " + mod.hud().runtime().widgets().size() + " widget(s), layout " + mod.hud().file()
                 + ", " + mod.hud().frames() + " frames drawn");
         say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
+        say(ctx, "Items: " + mod.items().status());
+        say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()
+                + (mod.hud().vanilla().failures() > 0 ? ", " + mod.hud().vanilla().failures() + " failed measurement(s)" : ""));
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
                 + mod.guide().guide().total() + " still to capture");

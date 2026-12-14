@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "skyblockultimate-gametest",
+  "version": "1.0.0",
+  "name": "Skyblock Ultimate game test",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["io.github.maltenn.skyblockultimate.platform.SbuClientGameTest"]
+  },
+  "depends": {
+    "skyblockultimate": "*"
+  }
+}

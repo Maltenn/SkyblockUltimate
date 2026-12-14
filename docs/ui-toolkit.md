@@ -157,15 +157,15 @@ Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:
    which applies the pose and intersects nested clips. Item icons: vanilla ids draw their item;
    before a world is joined (title screen) and for SkyBlock ids, a grey placeholder is drawn,
    because the game cannot make item stacks before item components are bound (found by the
-   self-test: it crashed the editor at the title screen). Corners are still square.
+   self-test: it crashed the editor at the title screen). Rounded corners and SkyBlock item icons:
+   see "HUD editor polish" below.
 2. **`MinecraftTextMeasurer`** over the game font, bold included; falls back to 6 px per character
    and a 9 px line before the font loads.
 3. **`HudHost`** registers one Fabric HUD element after all vanilla ones
    (`HudElementRegistry.addLast`) that calls `HudRuntime.frame` with `HudSpace.of(guiWidth,
    guiHeight, guiScale, layout)`, the vanilla element rectangles and the context
    `island.<Mod API island>`. Drawing errors are logged three times and never crash the game.
-   `VanillaHudRects` reports the hotbar, experience bar and health/food row from the game's fixed
-   layout; boss bar, sidebar, chat and action bar depend on content and are still to do.
+   `VanillaHudRects` reports every vanilla element (see "HUD editor polish" below).
 4. **Startup:** `HudHost` creates `HudRuntime` (vanilla theme), registers it as the `Hud` service
    before features activate, loads `config/skyblockultimate/hud_layout.json` (a damaged file falls
    back to its backup, then to an empty layout) and saves a copy on the background writer whenever
@@ -191,9 +191,54 @@ Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:
 
 ![HUD editor at the title screen, from the self-test](images/hud-editor-selftest.png)
 
-Still to do on the platform side: rounded corners (SDF pipeline), item icons for SkyBlock ids
-(needs the item data repository), the remaining vanilla element rectangles, a world-based client
-game test, and the settings screen that right-click should open.
+## HUD editor polish (issue #18)
+
+Added 2026-12-14. The pure-Java halves are tested in `core`; the platform halves compile in CI and
+are checked in the game by the client game test.
+
+- **Rounded corners without a shader.** `core.ui.RoundedRect` cuts a rounded rectangle (fill or
+  outline) into plain rectangles: one row per GUI pixel in each corner, the row's edge where the
+  corner circle crosses its middle, and the pixel the edge cuts through drawn at partial alpha
+  (cheap anti-aliasing). A radius of 4 costs about 25 rectangles in the same pipeline as a square
+  fill, with no allocation. Tests check the covered area against the exact shape (w·h − (4 − π)r²),
+  that nothing overlaps or leaves the bounds, and the outline ring. `MinecraftPainter` uses it for
+  any radius of half a pixel or more; `BoxStyle.withRadius` and the theme's `radius` token now
+  show. An SDF pipeline (one quad, exact edges) stays the later upgrade, with this as fallback.
+- **SkyBlock item icons.** `core.item`: `ItemCatalog` parses Hypixel's keyless item list
+  (`https://api.hypixel.net/v2/resources/skyblock/items`; allowed by our API policy, no key) into
+  an `ItemAppearance` per SkyBlock id: the vanilla item, player-head skin, leather dye and glint.
+  `LegacyMaterials` maps the list's Minecraft 1.8 material names and durabilities to modern ids
+  (`SKULL_ITEM`:3 → `player_head`, `INK_SACK`:4 → `lapis_lazuli`, `GOLD_SPADE` → `golden_shovel`;
+  written from the vanilla 1.13 rename tables). `ItemCatalogService` caches the list in
+  `.minecraft/skyblockultimate/items/`, downloads it at most once a day with an ETag (once an hour
+  after a failure) on the IO thread, and keeps the old list when a download fails or is empty.
+  `MinecraftPainter.item` looks a SkyBlock id up there first, then the vanilla registry, and
+  builds the stack with the `PROFILE` (skin, resolved locally, never looked up), `DYED_COLOR` and
+  `ENCHANTMENT_GLINT_OVERRIDE` components; stacks are cached per id and dropped when a new list
+  arrives. `/sbu status` shows an "Items" line. The format of the list was written from
+  knowledge of the API and could not be fetched from the cloud; the parser is lenient (unknown
+  entries are skipped and counted). Not done: textures from texture packs (Catharsis), and the
+  item's own `item_model` should Hypixel add one.
+- **Every vanilla element.** `core.hud.VanillaLayout` computes all ten rectangles from vanilla's
+  layout rules plus a `State` the platform measures once per tick (`VanillaHudRects.tick`): boss
+  bar count (accessor mixin `BossHealthOverlayAccessor`; without it, room for one bar), sidebar
+  line count and width (game font), chat width, height and scale settings, good and bad effect
+  icons, heart rows and armour, and the action bar text width (from the overlay-message event).
+  An element that is not showing gets the box it would have with one typical entry, so a widget
+  attached to it does not jump. Title is a typical box (its live text is not read yet); sound
+  subtitles always use a typical box.
+- **World-based client game test.** `platform/src/gametest` (Fabric's client game test API,
+  enabled in `platform/build.gradle`): `gradlew :platform:runClientGameTest` creates a
+  singleplayer world, adds a boss bar, a three-line sidebar, a good and a bad effect and an action
+  bar with commands, checks that `VanillaHudRects` measured each one, draws a widget with rounded
+  corners and two item icons attached to the sidebar, opens the HUD editor in the world, and takes
+  the screenshots `sbu-gametest-hud` and `sbu-gametest-editor`. The result is written to
+  `sbu-gametest.txt` in the test's run folder; a failed check fails the run. Needs a display, so it
+  runs on a developer PC, not in CI (CI compiles it). The self-test's sample widget is now rounded
+  and outlined too.
+
+Still to do on the platform side: an SDF pipeline for exact corners, the title's live size, and
+the settings screen that right-click should open.
 
 ## Open points
 
