@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
@@ -47,6 +49,23 @@ final class SbuCommands {
                             return 1;
                         })))
                 .then(widgetCommands(mod))
+                .then(keyCommands(mod))
+                .then(waypointCommands(mod))
+                .then(ClientCommands.literal("highlight")
+                        .executes(ctx -> {
+                            String names = mod.kernel().settings().get(HIGHLIGHT_NAMES);
+                            say(ctx, names.isBlank() ? "No mobs highlighted. /sbu highlight <name>, <name>..."
+                                    : "Highlighted mobs: " + names + " (/sbu highlight off to stop)");
+                            return 1;
+                        })
+                        .then(ClientCommands.argument("names", StringArgumentType.greedyString())
+                                .executes(ctx -> {
+                                    String names = StringArgumentType.getString(ctx, "names").strip();
+                                    boolean off = names.equalsIgnoreCase("off");
+                                    mod.kernel().settings().set(HIGHLIGHT_NAMES, off ? "" : names);
+                                    say(ctx, off ? "Mob highlight off" : "Highlighting " + names + " where you can see them");
+                                    return 1;
+                                })))
                 .then(ruleCommands(mod))
                 .then(ClientCommands.literal("values").executes(ctx -> listValues(ctx, mod, ""))
                         .then(ClientCommands.argument("filter", StringArgumentType.word())
@@ -87,6 +106,96 @@ final class SbuCommands {
                                             ? "Removed widget " + name : "No widget called " + name);
                                     return 1;
                                 })));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> keyCommands(SkyblockUltimateClient mod) {
+        return ClientCommands.literal("key")
+                .executes(ctx -> listKeys(ctx, mod))
+                .then(ClientCommands.literal("list").executes(ctx -> listKeys(ctx, mod)))
+                .then(ClientCommands.literal("set")
+                        .then(ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT))
+                                .then(ClientCommands.argument("command", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            int n = IntegerArgumentType.getInteger(ctx, "n");
+                                            mod.commandKeys().set(n, StringArgumentType.getString(ctx, "command"));
+                                            say(ctx, "Key " + n + " (" + mod.commandKeys().binding(n) + ") sends /"
+                                                    + mod.commandKeys().command(n).orElse("") + ". Bind it in Controls.");
+                                            return 1;
+                                        }))))
+                .then(ClientCommands.literal("clear")
+                        .then(ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT))
+                                .executes(ctx -> {
+                                    int n = IntegerArgumentType.getInteger(ctx, "n");
+                                    mod.commandKeys().set(n, "");
+                                    say(ctx, "Key " + n + " cleared");
+                                    return 1;
+                                })));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> waypointCommands(SkyblockUltimateClient mod) {
+        return ClientCommands.literal("waypoint")
+                .executes(ctx -> listWaypoints(ctx, mod))
+                .then(ClientCommands.literal("list").executes(ctx -> listWaypoints(ctx, mod)))
+                .then(ClientCommands.literal("add")
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                                .executes(ctx -> addWaypoint(ctx, mod))))
+                .then(ClientCommands.literal("remove")
+                        .then(ClientCommands.argument("name", StringArgumentType.greedyString())
+                                .executes(ctx -> {
+                                    Optional<String> island = mod.session().context().island();
+                                    String name = StringArgumentType.getString(ctx, "name");
+                                    boolean removed = island.isPresent()
+                                            && mod.services().waypoints().remove(island.get(), name);
+                                    say(ctx, removed ? "Removed waypoint " + name : "No waypoint called " + name + " here");
+                                    return 1;
+                                })));
+    }
+
+    private static int addWaypoint(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        Optional<String> island = mod.session().context().island();
+        if (island.isEmpty()) {
+            say(ctx, "Waypoints are kept per SkyBlock island; join SkyBlock first");
+            return 0;
+        }
+        String name = StringArgumentType.getString(ctx, "name").strip();
+        var pos = ctx.getSource().getPlayer().blockPosition();
+        try {
+            mod.services().waypoints().put(island.get(),
+                    new io.github.maltenn.skyblockultimate.api.world.Waypoint(name, pos.getX(), pos.getY(), pos.getZ(),
+                            WAYPOINT_COLOR));
+        } catch (IllegalArgumentException e) {
+            say(ctx, e.getMessage());
+            return 0;
+        }
+        say(ctx, "Waypoint " + name + " set at " + pos.getX() + " " + pos.getY() + " " + pos.getZ() + " on " + island.get());
+        return 1;
+    }
+
+    private static final int WAYPOINT_COLOR = 0xFF55FFFF;
+    /** The setting of the combat.mob_highlight feature (same id, so the same value). */
+    private static final Setting<String> HIGHLIGHT_NAMES = Setting.text("combat.mob_highlight.names", "");
+
+    private static int listWaypoints(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        Optional<String> island = mod.session().context().island();
+        var list = island.map(i -> mod.services().waypoints().on(i)).orElse(List.of());
+        if (list.isEmpty()) {
+            say(ctx, "No waypoints on this island. Stand somewhere and use /sbu waypoint add <name>");
+            return 1;
+        }
+        say(ctx, "Waypoints on " + island.get() + ":");
+        for (var w : list) {
+            say(ctx, " " + w.name() + " at " + w.x() + " " + w.y() + " " + w.z());
+        }
+        return 1;
+    }
+
+    private static int listKeys(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        say(ctx, "Command keys (bind them in Options, Controls, Skyblock Ultimate):");
+        for (int n = 1; n <= CommandKeys.COUNT; n++) {
+            say(ctx, " " + n + " [" + mod.commandKeys().binding(n) + "]: "
+                    + mod.commandKeys().command(n).map(c -> "/" + c).orElse("(none, /sbu key set " + n + " <command>)"));
+        }
+        return 1;
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> ruleCommands(SkyblockUltimateClient mod) {
@@ -243,6 +352,9 @@ final class SbuCommands {
                 + ", " + mod.hud().frames() + " frames drawn");
         say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
         say(ctx, "Items: " + mod.items().status());
+        mod.prices().status().forEach(line -> say(ctx, "Prices: " + line));
+        say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()
+                ? "applied" : "missing, protection is off"));
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()
                 + (mod.hud().vanilla().failures() > 0 ? ", " + mod.hud().vanilla().failures() + " failed measurement(s)" : ""));
         say(ctx, "Custom: " + mod.services().custom().widgets().size() + " widget(s), "

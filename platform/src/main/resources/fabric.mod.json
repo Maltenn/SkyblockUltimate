@@ -9,7 +9,13 @@
   "environment": "client",
   "entrypoints": {
     "client": ["io.github.maltenn.skyblockultimate.platform.SkyblockUltimateClient"],
-    "skyblockultimate:modules": ["io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule"]
+    "skyblockultimate:modules": ["io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.items.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.combat.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.fishing.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.world.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.garden.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.dungeons.GeneratedModule"]
   },
   "mixins": ["skyblockultimate.mixins.json"],
   "depends": {

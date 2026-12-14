@@ -4,6 +4,40 @@ One all-encompassing, cohesive and efficient client mod for Hypixel SkyBlock. Tw
 (Marc, GitHub `Maltenn`, and a friend), each with their own AI assistant. This file is the shared
 context for every assistant and every person working here; keep it current.
 
+## Start here (every session, every assistant)
+
+Whoever opens this repo, Marc, Lucas, or an assistant (Claude Code, Codex, ChatGPT), starts the same way:
+
+1. `git pull --rebase` (or clone `https://github.com/Maltenn/SkyblockUltimate`).
+2. **See the to-do list:** `node tools/todo.mjs`. It shows what you have claimed, what is free to
+   claim (items meant for you first, then by priority) and what someone else is on. `--all` adds
+   ideas; `show <n>` prints one item with its comments. Needs Node 22+ and a GitHub login:
+   `gh auth login` once, or a `GITHUB_TOKEN` with Issues read/write on this repo. Without Node:
+   `gh issue list --label todo --search "no:assignee -label:doing"`.
+3. **Claim before you start:** `node tools/todo.mjs claim <n> --agent "<your assistant>"`. A claim =
+   you are assigned, the issue is labelled `doing`, and a comment says so. The script refuses an
+   item someone else has, and one labelled for the other person unless you pass `--force` after
+   asking them. **Never work on an issue assigned to someone else.** Only claim what you will start
+   now; one or two items at a time.
+4. **Work it:** branch from main (`<name>/<short-topic>`), follow the rules below, write what you
+   learn into `docs/`, commit and push as you go. For a long item, leave progress on the issue:
+   `node tools/todo.mjs note <n> "done X, left Y"` (it shows in Discord `#activity`).
+5. **Finish:** open a PR, merge it once CI is green, then `node tools/todo.mjs done <n> "PR #<pr>"`.
+   Cannot finish? `node tools/todo.mjs release <n> "why"` gives it back with the reason.
+   Found more work? `node tools/todo.mjs new "Title" --body "..." [--for lucas|marc] [--priority high]`
+   (`--idea` for something not decided yet).
+
+Owner labels: `for-lucas` (GitHub `v1dd7`) and `for-marc` (`Maltenn`) say who an item is meant
+for; no label means anyone. Ideas (`idea`) are not decided: talk them through with the other person
+(Discord `#ideas`) before building. Lucas owns progression design (quests, achievements, mod
+levels): do not build it without Lucas. The Discord `#board` and `#activity` follow the issues on
+their own; `/start` and `/done` in Discord do the same as `claim` and `done`.
+
+Guides (also pinned as threads in Discord `#plans`): [setup for Lucas](docs/guides/lucas-setup.md),
+[guided recording](docs/guides/recording.md), and **[how both assistants work
+together](docs/guides/working-together.md)** (handoffs, and the steps for processing a recording).
+Read the last one before picking up anything the other side started.
+
 ## Working rules (for people and assistants)
 
 1. **Pull before you start**: `git pull --rebase`.
@@ -17,6 +51,21 @@ context for every assistant and every person working here; keep it current.
    MIT, Apache-2.0 or LGPL-3.0(-or-later) project if it keeps the original notice and the commit
    message names the source. SkyHanni (LGPL-2.1) and anything unclear: ideas only.
 5. No secrets in the repo: API keys go in `.env` (git-ignored).
+6. **Keep the GitHub issues in sync with the work** (they are the to-do board in Discord). When you
+   start something, find its issue (or open one) and claim it (`node tools/todo.mjs claim <n>`:
+   assigned to you plus `doing`, see "Start here"); when it is done, merged or
+   approved, close it with a comment linking the PR or decision. Open follow-up issues for what is
+   left. Check the open issues at the end of every task so the board never shows finished work.
+7. **Every big plan gets a Discord thread** (Marc). Write the plan as a doc in `docs/` and add an
+   entry to [docs/plans.json](docs/plans.json). When it lands on main, a workflow posts it as its
+   own thread in the `#plans` forum and posts an update there every time the doc changes.
+8. **This repo goes public at the first beta.** Keep private terms between Marc and Lucas (time,
+   money split, contracts) and personal details out of it, in code, docs, issues and commits.
+9. **Pull requests:** one per piece of work, its body says who asked for it and links the issue
+   (`Closes #<n>`). Merge once CI is green; ask the other person first when it changes something
+   they own or a decision they made. Never merge red CI, and never skip or disable a test to get green.
+10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
+   commit, a doc or an issue.
 
 ## Status
 
@@ -37,11 +86,24 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Feature roadmap: [docs/roadmap.md](docs/roadmap.md)**: catalogue by area with value, effort and
   building blocks needed. **Top priority: guided progression** (quests, achievements, a mod level
   with cosmetic rewards), designed by Lucas. First QoL milestone: A, "Everyday HUD".
+- **Two products (Marc, 2026-12-14): [docs/client.md](docs/client.md).** The free open-source mod
+  for every launcher (all QoL features), and our own client (launcher plus closed add-on modules:
+  full progression, ghost guide, shared cosmetics, leaderboards, party finder) built in parallel;
+  the client carries the monetization. Decisions from the Marc and Lucas call in its §11.
+- **Monetization options: [docs/monetization.md](docs/monetization.md)** (its recommendation still holds for the mod; the client part is in client.md).
+  Recommended: free and complete mod, community support (donations, Patreon with off-game perks,
+  platform rewards). Its open questions were answered on 2026-12-14 (§6): income from the start, large client features may be paid, the mod stays free.
+- **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
+  [docs/backend.md](docs/backend.md), decided. **Phase 1 is built in `tools/backend`** (Cloudflare
+  Worker: Mojang sign-in, accounts and profiles, cosmetics sync, party finder with voice pool,
+  privacy; `npm test` there). Not deployed: Marc's go-live steps are in its README.
+- **Progression prep for Lucas: [docs/progression/](docs/progression/README.md)**: the quest sheet template
+  (xlsx/csv, 22 goal types, skins column), `tools/quests/` (sheet to quest data converter, checks, JSON
+  Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
+- **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
+  summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
-- **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
-  Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
-  code in `tools/discord/`.
 
 ## Code layout and build
 
@@ -69,7 +131,8 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
-| `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A) | No |
+| `tools/backend/` | Online backend: Cloudflare Worker + D1 + Durable Objects, JavaScript, tested with `npm test` ([README](tools/backend/README.md)) | No |
+| `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat`, `features/fishing` and `features/world` (milestone 3: slayer tracker, boss and mob highlights, sea creature alerts, waypoints; command keys `/sbu key`, `/sbu highlight`, `/sbu waypoint` in platform; mobs and world shapes in `api.world`; [docs/combat-fishing.md](docs/combat-fishing.md)), `features/garden` (milestone 4: Garden panel and alerts; [docs/garden.md](docs/garden.md)), `features/dungeons` (milestone 5: live score, callouts, run stats; [docs/dungeons.md](docs/dungeons.md)) | No |
 
 Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no
 Minecraft on the classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.
@@ -152,7 +215,7 @@ The comparison and what we take from each: [docs/comparison.md](docs/comparison.
 
 Research on optimization, UI, HUD editors and visuals from the best clients and mods (Sodium,
 Lunar, YACL, owo-lib, Catharsis and more), with recommendations for the foundation:
-[docs/research/README.md](docs/research/README.md). Proposed rule there: never open the Essential
+[docs/research/README.md](docs/research/README.md). Team rule (approved 2026-12-14): never open the Essential
 mod's own source repository (its licence forbids using it as a reference). Essential's open-source
 libraries (Elementa, Vigilance, UniversalCraft: LGPL-3.0) are fine to read and use.
 

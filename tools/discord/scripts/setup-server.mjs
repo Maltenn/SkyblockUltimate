@@ -47,8 +47,9 @@ const put = (key, value) => {
 };
 if (webhooks.Board) put('DISCORD_BOARD_WEBHOOK', webhooks.Board);
 if (webhooks.GitHub) put('DISCORD_ACTIVITY_WEBHOOK', webhooks.GitHub);
+if (webhooks.Plans) put('DISCORD_PLANS_WEBHOOK', webhooks.Plans);
 writeFileSync(envPath, text);
-console.log('\nSaved the #board and #activity webhook URLs in tools/discord/.env.');
+console.log('\nSaved the #board, #activity and #plans webhook URLs in tools/discord/.env.');
 
 // Connect the GitHub activity feed if the token is allowed to manage repo webhooks.
 if (webhooks.GitHub && env.GITHUB_TOKEN && env.GITHUB_REPO) {

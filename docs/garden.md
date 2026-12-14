@@ -1,0 +1,37 @@
+# Milestone 4: the Garden
+
+Built 2026-12-14 from the Garden's tab-list widgets. Their wording was checked against the live recording of
+2026-12-14 (`testkit/src/test/resources/recordings/live/`), and `GardenTest` replays it. Display and
+alerts only, as Hypixel allows.
+
+## For players (`features/garden`, only in the Garden)
+
+One HUD panel, **Garden** (`garden.hud`, move it with `/sbu hud`), with a line per part:
+
+| Feature | Line | Alerts (settings) |
+| --- | --- | --- |
+| `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
+| `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
+| `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
+| `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Title and chat `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
+
+Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.pest_plots`,
+`garden.pest_cooldown`, `garden.spray`, `garden.repellent`, `garden.pest_traps`, `garden.visitors`,
+`garden.visitor_names`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,
+`garden.composter_time_left`, `garden.stored_compost`, `garden.contest_crops`,
+`garden.contest_starts_in` (seconds). Triggers: `garden.pests` (`alive`, `plots`),
+`garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
+
+## For developers
+
+- Each feature reads one tab widget through `GardenTab.watch` (the widget now, then
+  `TabWidgetChanged`) and its `Key: value` lines. Widget names are in the `tab.known_widget` pattern.
+- Hypixel puts private-use glyphs in front of some lines (`\ue051 Pumpkin` in the contest widget);
+  `GardenTab.name` drops leading symbols.
+
+## Not done yet
+
+- Visitor offers: requirement cost against copper. This needs the visitor menu recorded.
+- Pest plot highlight: plot borders need the plot grid (24 plots of 96x96 around the barn) and the
+  plot numbering.
+- The contest widget during a contest, crop milestones, the Greenhouse, and the fortune calculator.

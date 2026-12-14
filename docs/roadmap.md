@@ -24,6 +24,17 @@ customization, §10 rules, §14 probe features, §18 performance, §19 cosmetics
   [Never build](#never-build).
 - **Rank** inside each area table: the order we would build that area in.
 
+## Two products: the mod and the client
+
+Decided by Marc on 2026-12-14 ([client.md](client.md), issue #72): we build **two products in
+parallel**. The **mod** is free and open source for every launcher and has every QoL and
+information feature in this catalogue. Our own **client** (a launcher) installs the same mod plus
+closed add-on modules for the features that need our servers or carry the mod's identity: the
+**full progression system** (#51), the **ghost guide** (#69), **shared cosmetics** and the reward
+track (#53), **leaderboards** (#52) and the **party finder** (#56); it also carries the
+monetization. The mod keeps a light local version of progression (a "what next" checklist and
+local achievements). Client phases: [client.md §10](client.md#10-phased-plan-both-tracks-in-parallel).
+
 ## Top priority: guided progression (quests, achievements, mod level)
 
 Decided by Marc on 2026-12-14: **the mod's core identity is guiding the player through the whole
@@ -42,6 +53,13 @@ those parts on the way.
 | Persistent progress | Which quests and achievements are done, mod level and XP, per profile, crash-safe | `TRK` storage |
 | Guide UI | Quest log screen, a "current quest" HUD widget, waypoints and highlights toward objectives | `HUD`, `WORLD`, `SLOT` |
 | Rewards | Mod-level unlocks: themes, HUD skins, own-player cosmetics, titles; local first | `COS` |
+
+**Decided 2026-12-14 (Marc and Lucas):** everything is **per profile** (quests, mod XP, level), and
+cosmetic unlocks carry over between profiles; **flat XP** (every quest gives the same XP, a level is
+a fixed number of quests, about 10, and later quests simply take longer); cosmetic progression counts
+only what the mod can confirm from game data (#77 lists what can't be); quests are drafted by Lucas
+in a shared sheet and converted to data (#78), and quest menus show the NPC, boss or mob skins
+involved. The ghost guide is our own translucent mascot (#79).
 
 Rules: quests only tell and show. They never click, move or send anything for the player.
 Milestone A builds the Triggers, Values, rules and tracker storage that quests stand on.
@@ -69,10 +87,10 @@ recording confirmed the text (docs/game-state.md).
 | `NET` | Outbound gateway and HTTP service (keyless public endpoints, cached) | Data repo fetcher exists; general gateway missing (§14 step 9) |
 | `PRICE` | Price service: Bazaar (keyless API), lowest BIN, NPC prices, craft cost | Missing; needs `NET`. Lowest-BIN source is an open question (see below) |
 | `SLOT` | Menu overlays: slot highlights, slot text, extra tooltip lines | Missing; architecture probe (c) |
-| `ENT` | Entity capture: name tags, armor stands grouped into one SkyBlock mob, owner ("Spawned by") | Missing; architecture probe (d) |
+| `ENT` | Entity capture: name tags, armor stands grouped into one SkyBlock mob, owner ("Spawned by") | Built 2026-12-14 (`Mobs`, docs/combat-fishing.md) |
 | `PART` | Particle capture (type, position) | Missing |
-| `WORLD` | World shapes: waypoints, boxes, lines, beacons, text, with culling | Missing; architecture probe (d) |
-| `KEY` | Command keybinds: one command per key press (allowed, docs/research/hypixel-rules.md §2) | Missing; small |
+| `WORLD` | World shapes: waypoints, boxes, lines, beacons, text, with culling | Built 2026-12-14 (`WorldShapes` over vanilla gizmos) |
+| `KEY` | Command keybinds: one command per key press (allowed, docs/research/hypixel-rules.md §2) | Built 2026-12-14 (`/sbu key`, docs/combat-fishing.md) |
 | `CULL` | Render decision hooks for entities, name tags and particles (draw or skip, cached per entity) | Missing; §18.2 |
 | `COS` | Cosmetic primitives: player attachment points, item appearance pipeline, Catharsis compatibility | Missing; §19 |
 | `REPO` | Static game data (item list, recipes, fairy souls, room data), from our data repo | Data repo exists; these data sets not yet |
@@ -132,10 +150,10 @@ The order once milestone 1 is done (assuming option A):
 
 | Milestone | Theme | Main features | New blocks |
 | --- | --- | --- | --- |
-| M2 | Prices and items (probe c) | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
-| M3 | World and mobs (probe d) | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
-| M4 | Garden | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
-| M5 | Dungeons | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
+| M2 | Prices and items (probe c). **Built 2026-12-14**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD, item protection, Bazaar order status (docs/prices.md). AH fee calculator waits for a recording of the auction menus | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
+| M3 | World and mobs (probe d). **Part 1 built 2026-12-14**: slayer HUD and tracker, rare sea creature alerts, command keybinds (docs/combat-fishing.md). **Part 2 built 2026-12-14**: own boss highlight and HP, mob highlight by name, player waypoints. Fairy souls wait for a data set | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
+| M4 | Garden. **Part 1 built 2026-12-14**: Garden panel with pests, visitors, composter and contest alerts (docs/garden.md) | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
+| M5 | Dungeons. **Part 1 built 2026-12-14**: live score HUD, S/S+ alerts, key/blood/puzzle callouts, run stats and personal bests (docs/dungeons.md); wording unverified | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
 | M6 | Performance pack | Armor-stand culling, name-tag limits, particle rules, island presets | `CULL`, `PART` |
 | M7 | Mining | Commissions, powder, forge timers, events, Crystal Hollows and Glacite tools | mining readers |
 | M8 | Crimson Isle and Kuudra | Kuudra phases and profit, faction tracker, minibosses, essence calculator | |
@@ -143,6 +161,10 @@ The order once milestone 1 is done (assuming option A):
 | M10 | Diana and events | Burrow guesses and routing, rare-mob alerts, Hoppity, Carnival, Spooky | `PART` |
 | M11 | Rift | Rift time, Enigma Souls, Vampire slayer | |
 | M12 | Cosmetics | GUI themes, HUD skins, own-player capes and accessories, Catharsis compatibility | `COS` |
+
+Client track (parallel, [client.md](client.md)): profile-mode installer, then our own launcher with
+Microsoft sign-in, then closed modules: shared cosmetics and reward track, ghost guide, full
+progression with Lucas, leaderboards, party finder; monetization last.
 
 Customization grows alongside every milestone: each feature publishes its values and triggers, so
 users can rebuild or restyle it (architecture §8.1).
@@ -281,7 +303,7 @@ Values, Triggers and Actions that users get.
 
 | Rank | Feature | Value | Effort | Needs | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Slayer HUD: boss, tier, XP, kills to spawn, boss HP, timer | H | M | `SB`, `CHAT`, `ENT` | Slayer sidebar section not yet read |
+| 1 | Slayer HUD: boss, tier, XP, kills to spawn, boss HP, timer | H | M | `SB`, `CHAT`, `ENT` | M3: quest, progress and spawn alert built; boss HP waits for `ENT`. Wording unverified |
 | 2 | Slayer tracker: kills, time per boss, profit per hour, RNG meter | H | M | `TRK`, `PRICE`, `MENU` | |
 | 3 | Own boss and miniboss highlight, others dimmed | H | S | `ENT`, `WORLD` | Visible entities only |
 | 4 | Boss helpers: Voidgloom hits and glyph warning, Inferno attunement, Revenant/Tarantula timers | H | L | `ENT`, `CHAT`, `WORLD` | One per boss |
@@ -366,7 +388,7 @@ Local first, no uploads, no per-player lookups (docs/research/cosmetics-and-visu
 | 3 | Own-player cosmetics: capes, accessories, name styling (only you see them) | M | L | `COS` | |
 | 4 | Contributor badges from a curated manifest in the data repo | L | S | `COS`, `DATA` | UUID list, matched locally |
 | 5 | Visual words: replace any text client-side | L | S | `CHAT` | |
-| 6 | Shared cosmetics (other users see yours) | L | XL | own service | Later decision (§19) |
+| 6 | Shared cosmetics (other users see yours) | L | XL | own service | Client only (client.md) |
 
 ## Never build
 
@@ -378,9 +400,8 @@ ESP, invisible mobs). Highlights that point at the answer are the furthest we go
 
 ## Open questions
 
-1. **Lowest BIN source.** The keyless Hypixel auctions endpoint is about 50+ pages; computing
-   lowest BIN ourselves every few minutes is heavy but needs no third party. The alternative is a
-   community source (NEU's lowest-BIN file) through the outbound gateway. Decide before M2.
+1. **Lowest BIN source.** Decided 2026-12-14 (Marc): the data repository computes it every 15
+   minutes from Hypixel's public auction list and publishes one small file (docs/prices.md).
 2. **Item data set** (item list, recipes, NPC prices) for the recipe viewer, accessories and craft
    cost: build our own in SkyblockUltimate-Data, or read the NEU repository (check its license).
 3. **Dungeon room data**: we need our own scan of rooms and secret positions; the wiki only has

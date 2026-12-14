@@ -2,6 +2,88 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Guides live in `docs/guides/` and as Discord threads** (Marc). Setup for Lucas,
+  the guided recording walkthrough, and how both assistants hand work to each other (including the
+  steps for turning a recording into verified patterns). Each is posted in full as its own `#plans`
+  thread by the existing plans workflow and kept current from the doc, so the Discord copy is never
+  stale and no new channel or secret was needed. Raw recordings never leave the recorder's PC except,
+  at most, to `#dev-chat`; only scrubbed copies are committed.
+
+- **2026-12-14**: **Shared to-do handoff** (Marc). Any assistant either of us uses (Claude Code,
+  Codex, ChatGPT) must see the to-do list, claim items and follow the same rules straight from the
+  repo. GitHub issues stay the list; a **claim** is assign yourself + `doing` + a comment, made with
+  `node tools/todo.mjs claim <n>` (or `/start` in Discord), which refuses items someone else holds.
+  Owner labels `for-lucas` / `for-marc`. CLAUDE.md "Start here" holds the flow; AGENTS.md (read
+  by Codex and other agents) repeats the rules. A separate Discord `#handoffs` channel was not
+  added: progress notes are issue comments and already appear in `#activity`. Issue #85.
+
+- **2026-12-14**: **Decisions from the Marc and Lucas call** ([meeting-agenda.md](meeting-agenda.md),
+  numbers below are its items). These replace the matching recommendations and open questions in
+  client.md §11, backend.md §14 and monetization.md §6.
+  - **Team.** One owner per area with the final say there (1.1); money, legal and public
+    announcements need both. Time commitment and the terms between Marc and Lucas are handled
+    privately, outside this repository (1.2, 1.3).
+  - **Progression (Lucas).** Light checklist in the mod, full system in the client (2.1).
+    **Flat XP:** every quest gives the same XP and a level is a fixed number of quests (for example
+    10); quests take longer as the game gets harder (2.2). **Progress before install:** not decided
+    yet; first list every quest the mod cannot prove from game data, then decide (2.3, issue #77).
+    **Everything per profile** (quests, XP, level); cosmetic unlocks carry over between profiles
+    (2.4). Lucas drafts quests in a shared sheet from our templates and the assistants turn them
+    into data; quest menus show the skins of the NPCs, bosses and mobs involved (2.5, issue #78).
+  - **Cosmetics and guides.** Where cosmetic art comes from is decided later (2.6). The ghost guide
+    is **our own slightly translucent mascot** (2.7, issue #79). Lucas and the assistants keep
+    guides current at first, the community later (2.8).
+  - **Client.** Apply for Microsoft sign-in (Mojang allow list) **now, from a project account**
+    (3.1, issue #80). **Tauri 2** (3.2). **Open-source launcher, closed game modules** (3.3). The
+    client is called **"Skyblock Ultimate"**; "Ultimate+" is a placeholder to revisit (3.4).
+  - **Release.** No date set (4.1). Publish on **Modrinth, CurseForge and GitHub releases**; the
+    client gets **its own website** (4.2, issue #81). Repos **public at the first beta, no
+    contributor agreement** (4.3, #17). Cosmetic art under a **separate all-rights-reserved
+    licence** (4.4). A **small closed beta group** from Lucas's community, downloads only from our
+    official channels (4.5).
+  - **Money.** **Aim for income from the start** (5.1). **Client features:** everything the popular
+    free mods offer stays free and the free version must be better than all of them, but **the
+    really large client features may be paid** (5.2; this replaces "all client features free").
+    **Never sell capes**; earned capes are fine (5.3). Revenue is split between Marc and Lucas; a
+    company waits until close to launch (5.4). **Ko-fi plus GitHub Sponsors** for the mod (5.5, issue #82).
+    **Supporter badge also visible in the mod**, so mod users can see who runs the paid client (5.6, issue #83).
+    **Two weeks** of early access for supporters (5.7).
+  - **Backend.** **Cloudflare** (6.1). **Cosmetic progression counts only what can be confirmed**
+    (6.2) and **we never use our own Hypixel API key**; the mod must confirm things itself from what
+    the game shows (6.3). **Fixed pool** of Discord voice channels (6.4). **Marc** is the named
+    privacy contact (6.5).
+  - Risks accepted with 5.2 and 5.6 (see [client.md §5](client.md#5-monetization-under-the-split)):
+    a paid feature must never give a SkyBlock advantage (Hypixel rules), and a mod that shows a
+    badge for an out-of-game purchase is close to the "verify out-of-game content" clause of
+    Mojang's Usage Guidelines. Both fall under the takedown plan (client.md §8).
+
+- **2026-12-14**: **Two products: the mod and our own client, built in parallel** (Marc).
+  [client.md](client.md), issue #72.
+  - The **mod** stays free, open source and complete for every launcher (Prism, Modrinth App,
+    official launcher, Lunar): all QoL and information features, never paywalled or held back.
+  - The **client** is our own launcher that installs the same mod plus **closed add-on modules**
+    (ordinary add-on jars under `LICENSE-ADDONS.md`, using only the API) for the full progression
+    system, ghost guide, shared cosmetics, leaderboards and party finder, and carries the
+    monetization. The launcher downloads jars before the game starts; the mod itself still never
+    downloads or executes code (architecture §9).
+  - **No written Mojang permission will be sought** (Mojang does not give it). Marc accepts the
+    risk of paid cosmetics and a supporter tier in the client and the team prepares to take paid
+    parts offline if Mojang objects (client.md §8). This replaces monetization.md's "Phase 3 only
+    after asking Mojang".
+  - Why: the mod stays the safe, trusted base nobody can take away; risk (sales, sign-in, servers)
+    is isolated where it can be switched off. Growth: Lucas's YouTube audience plus polish.
+  - Recommended then, answered at the 2026-12-14 call (see above): all client features free; "never sell capes"
+    kept; light progression checklist in the mod; open-source launcher; Tauri 2.
+
+- **2026-12-14**: **Every big plan gets its own Discord thread** (Marc), in the `#plans` forum,
+  posted and updated automatically from `docs/plans.json` when the doc changes on main.
+
+- **2026-12-14**: **Issues stay in sync with the work** (Marc): every thread marks its issue `doing`
+  when it starts and closes it with a link when done or approved, so the Discord board is current.
+- **2026-12-14**: **Team rule approved** (Marc): nobody opens the Essential mod's own source
+  repository (source-available licence forbids using it as a reference). Essential's open-source
+  libraries (Elementa, Vigilance, UniversalCraft, LGPL-3.0) are fine. See research README §5.
+
 - **2026-12-14**: **Guided progression is the top priority** (Marc). Quests through the whole game,
   custom achievements and a mod level that unlocks rewards (mainly cosmetics) are the mod's core
   identity. Lucas designs it; the foundation hooks it needs are listed in
@@ -120,3 +202,17 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-13**: The project lives in a private GitHub repo shared by Marc and a friend. Findings
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
+
+## 2026-12-14: lowest BIN prices come from our data repository
+
+Marc chose this over each client scanning the auction list itself (about 60 pages every few
+minutes per player) and over a community price API (a third-party dependency, SkyHanni's weak
+spot). A scheduled workflow in SkyblockUltimate-Data reads Hypixel's public auction list every 15
+minutes and publishes `lowest_bin.json` on the release `prices`. Details: docs/prices.md.
+
+
+## 2026-12-14: UI style: clean, minimal, blue
+
+Marc: everything players see (mod HUD and screens, client, launcher) is really clean, smooth,
+minimal in wording, responsive, and blue themed. The blue `modern` theme is now the HUD default.
+Details: docs/ui-toolkit.md, Themes.

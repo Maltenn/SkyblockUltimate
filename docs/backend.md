@@ -1,0 +1,346 @@
+# Online backend: plan
+
+Status: **decided (section 14); phase 1 built, not deployed yet** (section 15). Researched 2026-12-14
+with four parallel research passes (hosting, identity and anti-cheat, cosmetics and party finder,
+privacy and rules). Prices and limits change; re-check before building. Not legal advice.
+
+Why: mod progression (#51), ranks and leaderboards (#52), shared cosmetics (#53) and the party
+finder (#56) all need a small service of our own. Everything else in the mod keeps working without
+it (architecture §10: the backend is an optional extra, never required to play).
+
+## 1. Summary
+
+- **Host on Cloudflare** (Workers + D1 + Durable Objects + R2), where the Discord Worker already
+  runs. $0 to about 1k daily users, about $5 to $25 a month at 10k, about $60 to $100 at 50k.
+  Almost no operations work for two hobby developers.
+- **Identity: Mojang session-server join verification.** The mod asks Mojang to vouch for it,
+  exactly like joining a server. The player's login token goes only to Mojang; we receive their
+  UUID and name. No passwords, no emails, **never a Hypixel API key**.
+- **Progress cannot be proven.** Everything the mod reads (sidebar, tab list, chat, menus) can be
+  faked by a modified client, and Hypixel offers no signed proof. So: **rewards stay cosmetic,
+  leaderboards are opt-in and checked** (plausibility rules, rate caps, review of the top, quiet
+  removal). This is the main design decision, and it decides what is worth building.
+- **Cosmetics:** curated items only (no uploads), assets on a CDN, one batched lookup "what do
+  these nearby players wear". Free, earned by mod level. **No paid capes, ever** (Minecraft Usage
+  Guidelines forbid selling capes or cape-like items).
+- **Party finder:** listings live a few minutes in a Durable Object, pushed to open screens over
+  WebSocket. Joining is one click = one `/party` command. Voice: a fixed pool of Discord voice
+  channels handed out with short-lived invites.
+- **Privacy:** store the minimum, opt-in for anything others can see, self-service export and
+  delete through `/sbu privacy`, a one-page privacy notice. Many players are children, so
+  high-privacy defaults and filtered free text.
+
+## 2. Architecture
+
+```
+ Mod (platform/net, one client)                     Cloudflare
+ ─────────────────────────────                      ────────────────────────────────────────
+ BackendClient (HTTP + WebSocket,   ── HTTPS ──▶    api Worker  (auth, progress, boards,
+   off-thread, optional, kill switch)                           cosmetics, privacy, reports)
+                                                      ├─ D1: accounts, progress, scores,
+                                                      │       equipped, reports, bans
+                                                      ├─ KV / Cache API: board snapshots,
+                                                      │       cosmetics lookups (cached)
+                                                      ├─ R2 + CDN: cosmetic assets (hashed URLs)
+                                                      ├─ Durable Objects: party lobbies
+                                                      │       (one per activity, WebSocket,
+                                                      │        hibernation, alarm expiry)
+                                                      └─ Cron: board snapshots, cleanup,
+                                                              voice-pool release
+ Discord Worker (exists, tools/discord) ◀── shares D1 / service binding ── admin slash
+                                                      commands, report queue, voice invites
+```
+
+- One new Worker (`tools/backend/` or a repo of its own, decided at build time), same Node
+  toolchain and `wrangler` deploy as `tools/discord`. Marc deploys with his own tokens, as now.
+- In the mod: the backend is reached only from `platform` through one `BackendClient` service;
+  features see values and events (`mod.level`, `party.listings`, `cosmetics.equipped(uuid)`), never
+  HTTP. Off-thread, cached, and turned off by a setting or the data repository's kill switch.
+- Versioned API (`/v1/...`). The mod tolerates the backend being down: queue progress locally
+  (crash-safe storage already exists) and sync later.
+
+### Data (D1, first cut)
+
+| Table | Columns | Notes |
+| --- | --- | --- |
+| `accounts` | uuid (pk), name, created, last_seen, flags (banned, shadow, board_opt_in) | name refreshed at each login |
+| `progress` | uuid, profile_id, key, value, updated | quest/achievement state; keys come from data, not code |
+| `xp_events` | uuid, source, amount, at | append-only, for audits and rate caps; pruned after 90 days |
+| `scores` | board, uuid, score, updated; index (board, score DESC) | live values |
+| `ranks` | board, uuid, rank | written by the snapshot cron |
+| `equipped` | uuid, slot, cosmetic_id | only curated ids |
+| `unlocks` | uuid, cosmetic_id, at | |
+| `reports` | id, reporter, target, kind, ref, text, at, status | moderation queue |
+| `discord_links` | uuid, discord_id, at | optional, opt-in |
+
+**Quest design stays data.** Lucas owns quests and achievements. The backend stores only
+opaque keys (`quest:garden.unlock`), states and XP amounts read from the signed quest catalogue in
+SkyblockUltimate-Data, so the server can check "this quest exists and gives 50 XP" without knowing
+what it is about. New quests ship as data, with no backend change.
+
+## 3. Identity and sign-in
+
+The flow (same shape as SkyblockOverhaul's `/auth/mojang/start|finish`, Apache-2.0, and NEU's
+Ursa Minor backend):
+
+1. Mod: `POST /v1/auth/start {name}` → server returns a random 128-bit nonce, stored about 60 s,
+   single-use, bound to that name.
+2. Mod calls Mojang `sessionserver.mojang.com/session/minecraft/join` with the nonce as serverId
+   (in Fabric: the session service's `joinServer`). **The access token goes only to Mojang.**
+3. Mod: `POST /v1/auth/finish {name, nonce}` → server calls `hasJoined?username=&serverId=`,
+   deletes the nonce, takes the **UUID from Mojang's answer**, never from the client, and returns
+   a signed session token (HMAC, about 12 h). The mod re-runs the join when it expires.
+
+Rules:
+- **Only accept nonces we issued.** Otherwise any Minecraft server owner could replay a join
+  hash from their own server to impersonate players.
+- Sign in once per game session (Mojang reportedly allows about 6 joins per 30 s per account;
+  undocumented) and keep sessions valid if Mojang is down (it had outages in July and August 2026,
+  reported by news sites).
+- Every account costs a paid Minecraft licence, which keeps fake accounts expensive.
+- Explain it in the mod and docs in one line: "Like joining a server: your game asks Mojang to
+  vouch for you. Your login token goes only to Mojang, never to us."
+
+## 4. Trusting progress (anti-cheat)
+
+What we can and cannot know:
+
+| Claim | Can the server verify it? |
+| --- | --- |
+| This request comes from account X | **Yes** (Mojang join) |
+| Player X reached Farming 50, cleared F7, unlocked the Garden | **No.** Read from the screen; a modified client can lie. No keyless Hypixel endpoint returns a player's profile |
+| The claim is plausible | **Partly**: rules below |
+| Game reference data (skill XP tables, collection tiers, item ids) | **Yes**, from keyless `/v2/resources/*` |
+
+Layers, cheapest first:
+1. **Stakes stay low.** Mod XP gives only cosmetics and titles; nothing tradable, nothing that
+   helps in game. Achievements and quest progress are personal by default. Cheating then only
+   wins a cape nobody envies, which removes most of the motive.
+2. **Plausibility rules on the server:** quest ids and XP amounts must match the signed catalogue;
+   counters only go up per profile; gains per hour capped per activity at the best known rate plus
+   a margin; no timestamps in the future or bursts of old ones; fields must agree (skill XP fits
+   the level); deltas from real sessions count more than a one-off "I am level 60".
+3. **Statistics:** flag outliers against players at the same level (z-score), new accounts that
+   jump straight to the top, identical report patterns from many accounts.
+4. **Human review of the top:** a board shows the top N only after a moderator glance (Discord
+   admin command). Review criteria stay private (osu!'s lesson).
+5. **Quiet removal:** a shadow flag hides a player from boards for everyone else while they still
+   see themselves. Bans and reversals through admin commands, all logged.
+6. **Board design:** friends, guild and party views by default, the global board opt-in. Forgery
+   matters least where people know each other.
+
+Optional later layer, **needs Hypixel's OK first**: register our own Hypixel API application and
+spot-check flagged or top players' public profiles server-side with our own key. The API policy
+forbids user keys, keys in mods and proxying the API for third parties, but appears to allow a
+project's own server key used for its own features (NEU's backend works this way). This changes
+our earlier "no backend key" line (architecture §10), so it is a decision for Marc and a question
+for Hypixel, not a plan. Players can hide API data, so "not visible" means "unverified", never
+"cheater". Community APIs (Coflnet, EliteFarmers) only with their consent.
+
+## 5. Leaderboards
+
+- Clients write only their own scores through checked endpoints (section 4).
+- A cron every 5 to 10 minutes builds snapshots: top 100 per board as cached JSON, and each
+  player's rank into `ranks`. Clients read snapshots, so "what is my rank" never scans the table
+  live (D1 is one thread per database, about 1,000 queries a second).
+- Boards: overall mod level, season level, per area (quests done this month). Seasons reset
+  scores into a new board key; history kept for titles ("Season 1 top 100").
+- Only opted-in players appear by name; everyone else is hidden, not anonymised-with-hints.
+  Paginated and rate-limited, no bulk export, so boards cannot be scraped into a tracker.
+
+## 6. Cosmetics
+
+- **Catalogue and assets:** curated items (capes, back pieces, hats, name colours from a fixed
+  palette, HUD themes) with a `manifest.json` (id, type, slot, unlock rule, content hash) in the
+  data repository, files on R2 behind the CDN with immutable hashed URLs. The mod checks the
+  manifest at start and daily.
+- **Who wears what:** `POST /v1/equipped {uuids: [≤100]}` returns ids for mod users only.
+  The mod calls it when players come into view, debounced about 2 s; caches positives 5 min,
+  negatives 10 min; clears on server switch; backs off on 429. The answer is cached at the edge,
+  so most calls never reach D1 (this is the biggest cost lever).
+- **Unlocks:** from mod level and achievements, checked against the server's account record, so a
+  client cannot equip what it has not unlocked (although the level itself is only as honest as
+  section 4).
+- **Local first still works:** without the backend, the player sees their own cosmetics.
+- Rules: aesthetic only, drawn only on our clients, nothing that hides or reveals players or
+  changes hitboxes (architecture §19). No uploads and no free-text names: no moderation or
+  copyright problems. Free only; if paid items ever come, **never capes or cape-like items**
+  (Minecraft Usage Guidelines), and never anything that helps in game.
+
+## 7. Party finder (#56)
+
+- **What it adds:** every activity Hypixel's own finder does not cover (slayers, Diana, fishing
+  and sea creatures, mining events, carries as their own type), optional voice, and a link to
+  Hypixel's own Party Finder for dungeons and Kuudra instead of a copy of it.
+- **Listing:** `{id, activity, tier, leaderUuid, leaderName, slots {max, filled},
+  requirements {key: min}, tags[], note (≤80 chars, filtered), voice {enabled, invite?}, created,
+  expires}`. Expires after 30 min unless the leader's mod renews it; closes when the Mod API's
+  party info says the party is full or gone.
+- **Join flow:** a player presses "Ask to join"; the leader sees the request in game and presses
+  "Invite", which sends `/party invite <name>`. **Every party command comes from one click.** No
+  auto-invite, auto-accept, auto-kick or auto-warp (BetterPF-style auto-kick is a rules risk).
+  Requirements shown are what each player's own mod reports: a hint, not a guarantee.
+- **Live updates:** one Durable Object per activity (split if one gets hot) holds listings in its
+  SQLite storage, expires them with an alarm, and pushes changes over WebSocket with hibernation
+  (outgoing messages are free, no charge while idle). The mod connects only while the finder screen
+  is open or it has a listing; one HTTP snapshot on open is also the fallback. Polling instead
+  would cost hundreds of dollars a month at a few thousand players.
+- **Discord voice:** a stateless Worker cannot see who is in a voice channel (that needs Discord's
+  gateway, which a Durable Object cannot hold cheaply). So start with a **fixed pool** of voice
+  channels ("Party 1" to "Party 20") in a Parties category. A listing with voice gets a free
+  channel and a unique invite (`max_age` 30 min, `max_uses` = slots); the channel returns to the
+  pool when the listing ends. Created-and-deleted channels only if we later run a small always-on
+  gateway bot. The mod opens the invite link in the browser on click.
+- Listings are also mirrored into a Discord channel so people on Discord can see and join.
+- Optional Discord account link through Discord's OAuth (Linked Roles), proved on our side by the
+  Mojang sign-in. Gives a "Verified player" role and lets the bot DM a party (only if they opt in).
+
+## 8. Privacy and safety
+
+- A Minecraft UUID and name, and an IP address, are personal data under GDPR.
+- **Minimum data:** no emails, passwords, hardware ids, chat logs or IPs in our database.
+  Cloudflare's own logs only.
+- **Basis:** the features a player turns on (sign-in, XP, cosmetics, their own listings) run as
+  part of the service they asked for; anything others see that the player did not post
+  (global board entry, public profile, Discord link) is **opt-in and off by default**. This also
+  avoids the GDPR consent-age rules (13 to 16 by country) for the core.
+- **Children:** many players are under 16, some under 13. High-privacy defaults, no nudging,
+  party notes filtered for contact details (emails, phone numbers, social handles, invite links),
+  preset tags preferred over free text. Discord features say 13+ (Discord's own minimum).
+- **Rights, self-service** (the Mojang sign-in proves who is asking): `/sbu privacy export`,
+  `/sbu privacy delete`, `/sbu privacy leaderboard off`.
+- **Retention:** listings gone within hours, `xp_events` 90 days, inactive accounts deleted after
+  18 months, reports a year.
+- **Documents before launch:** one-page privacy notice (who, what, why, who sees it, processors:
+  Cloudflare and Discord, retention, rights, children, contact), short terms, a written retention
+  policy and security note (the amended US COPPA rule, in force since 2026-04-22, asks for both),
+  and a short risk assessment for the UK Online Safety Act (party notes are user-to-user content;
+  even small services need reporting and quick takedown). Accept Cloudflare's DPA in the dashboard.
+- **Notices:** "Not affiliated with Hypixel" (already required) and Mojang's "NOT AN OFFICIAL
+  MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT."
+
+## 9. Hypixel rules fit
+
+- Allowed Modifications cover aesthetic and information mods; nothing on the page speaks about a
+  mod's own server or about other mod users seeing cosmetics. Other SkyBlock mods do both; it is
+  tolerated, not confirmed (unverified gap).
+- Keep the spirit of the API policy even where it does not strictly apply: rank only our own mod
+  XP, never build stat histories of other players, never send other players' game data to the
+  backend (only UUIDs for the cosmetics lookup), never tie a nick to a real name.
+- Party commands only on a click (docs/research/hypixel-rules.md §2).
+
+## 10. Moderation
+
+- Free text only in party notes (≤80 chars), filtered (multilingual word list, leetspeak
+  normalised, links and contact details blocked). Names come from Mojang, no custom names.
+- Report and block in game (block hides a player's listings and cosmetics locally).
+- Rate limits per UUID: one open listing, about 5 edits a minute, report limits; Cloudflare
+  rate-limiting rules per IP.
+- Admin tools as Discord slash commands in a private channel on the existing Worker: `/sbu-ban`,
+  `/sbu-unban`, `/sbu-shadow`, `/listing-remove`, `/reports`, `/lookup`. Every action logged.
+
+## 11. Phased plan
+
+| Phase | What | Depends on |
+| --- | --- | --- |
+| 0 | Decisions below; privacy notice and terms drafts | Marc |
+| 1 | Backend skeleton: Worker, D1 schema, Mojang sign-in, `/sbu privacy`, kill switch; `BackendClient` in `platform` | phase 0 |
+| 2 | Cosmetics sync: manifest, equipped lookup, unlock check, first free items | phase 1, art |
+| 3 | Progress sync and mod XP server side, with plausibility rules | phase 1, Lucas's quest catalogue (#51) |
+| 4 | Leaderboards: friends/party views, then opt-in global with snapshots and review | phase 3 |
+| 5 | Party finder: lobbies, WebSocket, one-click invites, Discord voice pool and mirror | phase 1 (can run parallel to 2 to 4) |
+| 6 | Seasons and the free reward track; optional Discord account link | phases 2 to 4 |
+
+Phases 2 and 5 do not depend on progression, so they can start before Lucas's quest design is
+final.
+
+## 12. Costs (estimates, not measured)
+
+Assumptions: 2 h play a day, about 50 requests an hour (cosmetics lookups dominate), progress
+sync every 5 min, 20% of players open the party finder for 30 min.
+
+| Daily users | Monthly cost |
+| --- | --- |
+| up to 1k | $0 (free tier), or the $5 Workers Paid plan for headroom |
+| 10k | about $12 to $25 |
+| 50k (100k peak) | about $60 to $100 (less with 15-min progress sync and good caching) |
+
+Main risks: a Durable Object that never hibernates (about $3.50 a month each), cosmetics lookups
+that miss the cache, polling instead of WebSockets. Alternatives checked: Supabase ($25 a month
+from the start at real scale), a VPS with Postgres and Redis (flat price, but backups, patching and
+uptime fall on us), Firebase (weak for leaderboards, strong lock-in). Cloudflare lock-in is
+moderate: D1 is SQLite, only the Durable Object code would need rewriting.
+
+## 13. Risks
+
+- **Faked progress** on public boards (section 4): mitigated, never solved.
+- **Hypixel's stance** on mod backends and shared cosmetics is unwritten; a rule change could
+  force features off (the kill switch covers this).
+- **Mojang sign-in** outages or endpoint changes: sessions outlive outages; everything degrades to
+  local.
+- **Moderation load** grows with free text and voice; keep text minimal.
+- **Legal duties** for a service used by children (privacy notice, takedown, risk assessment):
+  small but real; do them before public launch.
+- **Bus factor:** two people. Keep it serverless, documented and scripted like `tools/discord`.
+
+## 14. Decisions (Marc and Lucas, 2026-12-14)
+
+1. **Host: Cloudflare** (Workers, D1, Durable Objects).
+2. **Trust model: cosmetic progression counts only what can be confirmed.** Nothing a client merely
+   reports unlocks cosmetics or ranks; which quests are provable is being listed in #77.
+3. **Never our own Hypixel API key.** The mod confirms things itself from what the game shows
+   (tab list, menus, chat, Mod API); no server-side spot checks.
+4. **Cosmetics**: paid non-cape cosmetics and a supporter tier in the client; the supporter badge
+   is also shown in the mod (#83); never capes for sale.
+5. **Voice: fixed pool** of Discord voice channels.
+6. **Privacy contact: Marc.**
+
+## 15. Built so far (2026-12-14, issue #90)
+
+Code: [tools/backend](../tools/backend/README.md), with the API reference and Marc's go-live steps.
+66 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
+
+- **Sign-in** as in section 3: server-issued 40-hex nonce, single use, 60 s, bound to the name, at
+  most 5 a minute per name; UUID from Mojang's `hasJoined`; HMAC session tokens for 12 h, ended at
+  once by logout, a ban or a privacy delete (a per-account session generation).
+- **Accounts and profiles:** SkyBlock profiles registered per account (at most 12).
+- **Quest progress** (issue #108, after #77): per profile, checked against the quest catalogue that the
+  Worker reads from SkyblockUltimate-Data's signed releases (same Ed25519 key and checks as the
+  mod; refreshed by the cron, kept in D1). Only quests the mod can prove are stored (`proof` state
+  or live, never self); `sync` only for state quests; prerequisites (the `requires` list and the
+  previous chain step) must be done; live completions are capped at 60 an hour. Flat XP (100 per
+  quest, a level per 10 quests, both settings). **Open in #93, not decided by the code:** progress
+  made before install (each completion records `via`, live or sync, so any option can be applied
+  later) and achievement XP (recorded with 0 XP for now).
+- **Cosmetics:** placeholder catalogue (`src/catalogue.js`) with free items and server-granted ones;
+  unlocks are per account and carry over between profiles; equip checks the slot and the unlock;
+  batched lookup of up to 100 UUIDs, hiding banned and shadow-flagged players. Nothing a client
+  reports unlocks anything; grants come only from the admin API for now.
+- **Party finder:** one `PartyLobby` Durable Object per activity with SQLite storage, 30-minute
+  listings renewed by edits, alarm expiry, hibernating WebSockets (`snapshot`, `listing.upsert`,
+  `listing.remove`, `join.request` to the leader only), "Ask to join" requests, preset tags,
+  filtered notes. Fixed voice pool (decision 6.4) leased per listing with a unique Discord invite
+  (`max_uses` = party size) when a bot token is set; the cron frees leases that ran out.
+- **Privacy:** export, delete (including open listings), leaderboard opt-in off by default;
+  accounts unused for 18 months are deleted by the cron; banned or shadow-flagged accounts keep a
+  bare uuid marker so deleting cannot undo moderation.
+- **Admin:** grants, bans and shadow flags, the voice pool, an audit log (`ADMIN_TOKEN`).
+- **Off switch:** `BACKEND_ENABLED`.
+
+Not built yet (follow-up issues): the mod side (`BackendClient` in `platform`, `/sbu privacy`, the
+cosmetics renderer, the finder screen), Discord slash commands for the admin API, unlocking
+cosmetics from mod levels, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, Cloudflare
+rate-limiting rules, a word list for notes, and the privacy notice.
+
+## Sources
+
+Cloudflare: developers.cloudflare.com/workers/platform/pricing, /d1/platform/limits,
+/durable-objects/best-practices/websockets, /durable-objects/platform/limits. Mojang join flow:
+wiki.vg/Protocol_Encryption; SBO `MojangAuth.kt` (Apache-2.0); NEU ursa-minor README. Hypixel:
+developer.hypixel.net/policies, support.hypixel.net Allowed Modifications and Parties,
+api.hypixel.net. Minecraft Usage Guidelines: minecraft.net/usage-guidelines. Discord:
+docs.discord.com/developers (channel, invites, rate limits, voice, linked roles), Developer
+Policy. Privacy: ICO games guidance (Children's Code), FTC COPPA amendments (Federal Register
+2025-04-22), Ofcom small-services guidance, Cloudflare DPA. Cosmetics: optifine.readthedocs.io/capes,
+MinecraftCapes and Cape Provider (Modrinth). Other games: Steamworks leaderboards, osu! wiki,
+speedrun.com moderation rules.

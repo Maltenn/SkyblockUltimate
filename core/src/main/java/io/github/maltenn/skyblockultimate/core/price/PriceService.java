@@ -1,0 +1,179 @@
+package io.github.maltenn.skyblockultimate.core.price;
+
+import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
+import java.net.URI;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * The {@link Prices} service. Bazaar prices come from Hypixel's keyless Bazaar endpoint every five
+ * minutes, NPC prices from the item list ({@link ItemCatalog}), lowest BIN from a configurable
+ * file in the common community format (docs/prices.md says which source the mod uses). Every
+ * download runs on the background executor and only while the player is on SkyBlock; reads are
+ * lookups in immutable tables.
+ */
+public final class PriceService implements Prices {
+    public static final URI BAZAAR = URI.create("https://api.hypixel.net/v2/skyblock/bazaar");
+    public static final Set<String> HYPIXEL_HOSTS = Set.of("api.hypixel.net");
+    public static final Duration BAZAAR_INTERVAL = Duration.ofMinutes(5);
+    public static final Duration LOWEST_BIN_INTERVAL = Duration.ofMinutes(10);
+    public static final Duration RETRY_AFTER_FAILURE = Duration.ofMinutes(5);
+    private static final int MAX_BYTES = 32 * 1024 * 1024;
+
+    private final PriceFeed<Map<String, double[]>> bazaar;
+    private final PriceFeed<Map<String, Double>> lowestBin;
+    private final Supplier<ItemCatalog> catalog;
+    private final Consumer<PricesUpdated> events;
+
+    /**
+     * @param hypixel fetcher allowed to reach {@link #HYPIXEL_HOSTS}
+     * @param lowestBinSource where lowest BIN prices come from, with a fetcher allowed to reach it;
+     *     empty to have no lowest BIN prices
+     * @param cacheDir where the last downloads are kept
+     * @param events receives one event per refreshed source, on the thread that calls {@link #tick}
+     */
+    public PriceService(DataFetcher hypixel, Optional<Source> lowestBinSource, Path cacheDir, Executor background,
+                        Clock clock, Supplier<ItemCatalog> catalog, Consumer<PricesUpdated> events) {
+        bazaar = new PriceFeed<>("Bazaar", BAZAAR, hypixel, PriceTables::bazaar, Map.of(),
+                cacheDir.resolve("bazaar.json"), background, clock, BAZAAR_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES);
+        lowestBin = lowestBinSource
+                .map(source -> new PriceFeed<>("Lowest BIN", source.uri(), source.fetcher(), PriceTables::lowestBin,
+                        Map.<String, Double>of(), cacheDir.resolve("lowest_bin.json"), background, clock,
+                        LOWEST_BIN_INTERVAL, RETRY_AFTER_FAILURE, MAX_BYTES))
+                .orElse(null);
+        this.catalog = Objects.requireNonNull(catalog);
+        this.events = Objects.requireNonNull(events);
+    }
+
+    /** A lowest BIN source: the file's address and a fetcher whose allowlist covers it. */
+    public record Source(URI uri, DataFetcher fetcher) {
+    }
+
+    /** Call every client tick, on the client thread. */
+    public void tick(boolean onSkyblock) {
+        bazaar.tick(onSkyblock);
+        if (bazaar.takeChanged()) {
+            events.accept(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        }
+        if (lowestBin != null) {
+            lowestBin.tick(onSkyblock);
+            if (lowestBin.takeChanged()) {
+                events.accept(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+            }
+        }
+    }
+
+    /** Lines for {@code /sbu status}. */
+    public List<String> status() {
+        List<String> lines = new ArrayList<>();
+        lines.add(bazaar.status() + " (" + bazaar.table().size() + " products)");
+        lines.add(lowestBin == null ? "Lowest BIN: no source set"
+                : lowestBin.status() + " (" + lowestBin.table().size() + " items)");
+        return lines;
+    }
+
+    @Override
+    public OptionalDouble bazaarBuy(String productId) {
+        double[] prices = bazaar.table().get(productId.toUpperCase(Locale.ROOT));
+        return prices == null || prices[0] <= 0 ? OptionalDouble.empty() : OptionalDouble.of(prices[0]);
+    }
+
+    @Override
+    public OptionalDouble bazaarSell(String productId) {
+        double[] prices = bazaar.table().get(productId.toUpperCase(Locale.ROOT));
+        return prices == null || prices[1] <= 0 ? OptionalDouble.empty() : OptionalDouble.of(prices[1]);
+    }
+
+    @Override
+    public OptionalDouble lowestBin(String priceKey) {
+        if (lowestBin == null) {
+            return OptionalDouble.empty();
+        }
+        Double price = lowestBin.table().get(priceKey.toUpperCase(Locale.ROOT));
+        return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    @Override
+    public OptionalDouble npcSell(String skyblockId) {
+        return catalog.get().npcSellPrice(skyblockId);
+    }
+
+    @Override
+    public String priceKey(SkyblockItem item) {
+        return key(item);
+    }
+
+    /** See {@link Prices#priceKey}. */
+    public static String key(SkyblockItem item) {
+        if (item.pet().isPresent()) {
+            PetInfo pet = item.pet().get();
+            return pet.type() + ";" + pet.tier().ordinal();
+        }
+        String id = item.id().toUpperCase(Locale.ROOT);
+        if (id.equals("ENCHANTED_BOOK") && item.enchantments().size() == 1) {
+            var entry = item.enchantments().entrySet().iterator().next();
+            return "ENCHANTMENT_" + entry.getKey().toUpperCase(Locale.ROOT) + "_" + entry.getValue();
+        }
+        if ((id.equals("RUNE") || id.equals("UNIQUE_RUNE"))
+                && item.attribute("runes").orElse(null) instanceof Map<?, ?> runes && runes.size() == 1) {
+            var entry = runes.entrySet().iterator().next();
+            return String.valueOf(entry.getKey()).toUpperCase(Locale.ROOT) + "_RUNE;" + level(entry.getValue());
+        }
+        if (id.equals("POTION") && item.attribute("potion").orElse(null) instanceof String potion) {
+            return "POTION_" + potion.toUpperCase(Locale.ROOT) + ";" + item.number("potion_level").map(Number::intValue).orElse(0);
+        }
+        return id;
+    }
+
+    private static int level(Object value) {
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        try {
+            return (int) Double.parseDouble(String.valueOf(value));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    @Override
+    public OptionalDouble value(SkyblockItem item) {
+        String key = key(item);
+        OptionalDouble price = bazaarSell(key);
+        if (price.isEmpty()) {
+            price = lowestBin(key);
+        }
+        if (price.isEmpty()) {
+            price = npcSell(item.id());
+        }
+        return price;
+    }
+
+    @Override
+    public Optional<Instant> bazaarUpdated() {
+        return bazaar.updated();
+    }
+
+    @Override
+    public Optional<Instant> lowestBinUpdated() {
+        return lowestBin == null ? Optional.empty() : lowestBin.updated();
+    }
+}

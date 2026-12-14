@@ -11,7 +11,12 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
+import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -91,7 +96,31 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             check("HUD draws in the world", mod.hud().frames() > framesBefore);
             report.add("item list: " + mod.items().status());
+            check("SkyBlock item read from a stack's custom data",
+                    context.computeOnClient(client -> SelfTest.readsSkyblockItem(mod)));
             context.takeScreenshot("sbu-gametest-hud");
+
+            // World shapes (waypoint beam, box and label) a few blocks in front of the player.
+            WorldShapeRenderer.drawAnywhere = true;
+            long shapeFramesBefore = WorldShapeRenderer.frames();
+            WorldShapes.Handle shapes = context.computeOnClient(client -> {
+                var p = client.player.position();
+                Waypoint w = new Waypoint("Test", (int) Math.floor(p.x) + 3, (int) Math.floor(p.y), (int) Math.floor(p.z) + 3,
+                        0xFF55FFFF);
+                return mod.services().worldShapes().add(List.of(
+                        new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), true, true),
+                        new Shape.Beam(w.center(), w.argb()),
+                        new Shape.Label(w.center().add(0, 1.5, 0), w.name(), w.argb(), true, true)));
+            });
+            context.waitTicks(10);
+            check("world shapes draw", WorldShapeRenderer.frames() > shapeFramesBefore);
+            check("world shapes never failed", WorldShapeRenderer.failures() == 0);
+            context.takeScreenshot("sbu-gametest-world-shapes");
+            context.computeOnClient(client -> {
+                shapes.close();
+                return null;
+            });
+            WorldShapeRenderer.drawAnywhere = false;
 
             context.setScreen(() -> new HudEditorScreen(mod.hud()));
             context.waitTicks(10);

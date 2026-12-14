@@ -1,0 +1,158 @@
+package io.github.maltenn.skyblockultimate.core.price;
+
+import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
+import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import java.io.IOException;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * One price file that is downloaded on a background executor at a fixed interval, kept in a disk
+ * cache, and offered as an immutable table. Downloads happen only while {@link #tick} is told the
+ * player is on SkyBlock, so a player elsewhere costs nothing.
+ *
+ * @param <T> the parsed table
+ */
+final class PriceFeed<T> {
+    interface Parser<T> {
+        T parse(byte[] body) throws DataFormatException;
+    }
+
+    private final String name;
+    private final URI uri;
+    private final DataFetcher fetcher;
+    private final Parser<T> parser;
+    private final Path cacheFile;
+    private final Executor background;
+    private final Clock clock;
+    private final Duration interval;
+    private final Duration retry;
+    private final int maxBytes;
+    private final AtomicBoolean inFlight = new AtomicBoolean();
+    private final AtomicBoolean changed = new AtomicBoolean();
+    private volatile T table;
+    private volatile Instant updated;
+    private volatile Instant nextRefresh = Instant.MIN;
+    private volatile String lastResult = "not loaded yet";
+    private boolean cacheLoaded;
+
+    PriceFeed(String name, URI uri, DataFetcher fetcher, Parser<T> parser, T empty, Path cacheFile, Executor background,
+              Clock clock, Duration interval, Duration retry, int maxBytes) {
+        this.name = name;
+        this.uri = Objects.requireNonNull(uri);
+        this.fetcher = Objects.requireNonNull(fetcher);
+        this.parser = Objects.requireNonNull(parser);
+        this.table = Objects.requireNonNull(empty);
+        this.cacheFile = Objects.requireNonNull(cacheFile);
+        this.background = Objects.requireNonNull(background);
+        this.clock = Objects.requireNonNull(clock);
+        this.interval = interval;
+        this.retry = retry;
+        this.maxBytes = maxBytes;
+    }
+
+    /** Call every client tick: loads the cache once, then downloads when due and {@code active}. */
+    void tick(boolean active) {
+        if (!cacheLoaded) {
+            cacheLoaded = true;
+            run(this::loadCache);
+            return;
+        }
+        if (active && !clock.instant().isBefore(nextRefresh)) {
+            run(this::refresh);
+        }
+    }
+
+    /** True once after each new table, so the owner can post one event on the client thread. */
+    boolean takeChanged() {
+        return changed.getAndSet(false);
+    }
+
+    T table() {
+        return table;
+    }
+
+    Optional<Instant> updated() {
+        return Optional.ofNullable(updated);
+    }
+
+    String status() {
+        return name + ": " + lastResult;
+    }
+
+    private void run(Runnable task) {
+        if (!inFlight.compareAndSet(false, true)) {
+            return;
+        }
+        nextRefresh = Instant.MAX;
+        try {
+            background.execute(() -> {
+                try {
+                    task.run();
+                } finally {
+                    inFlight.set(false);
+                }
+            });
+        } catch (RejectedExecutionException e) {
+            inFlight.set(false);
+        }
+    }
+
+    void loadCache() {
+        try {
+            Optional<byte[]> cached = AtomicFiles.read(cacheFile, this::parses);
+            if (cached.isPresent()) {
+                Instant written = Files.getLastModifiedTime(cacheFile).toInstant();
+                install(parser.parse(cached.get()), written);
+                lastResult = "cached copy from " + written;
+                Instant due = written.plus(interval);
+                nextRefresh = due.isAfter(clock.instant()) ? due : clock.instant();
+                return;
+            }
+            lastResult = "no cached copy";
+        } catch (IOException | DataFormatException | RuntimeException e) {
+            lastResult = "cache unreadable: " + e.getMessage();
+        }
+        nextRefresh = clock.instant();
+    }
+
+    void refresh() {
+        Instant now = clock.instant();
+        try {
+            DataFetcher.Response response = fetcher.fetch(uri, Optional.empty(), maxBytes);
+            T fresh = parser.parse(response.body());
+            AtomicFiles.write(cacheFile, response.body());
+            install(fresh, now);
+            lastResult = "updated at " + now;
+            nextRefresh = now.plus(interval);
+        } catch (IOException | DataFormatException | RuntimeException e) {
+            lastResult = "download failed at " + now + ": " + e.getMessage();
+            nextRefresh = now.plus(retry);
+        }
+    }
+
+    private void install(T fresh, Instant when) {
+        table = fresh;
+        updated = when;
+        changed.set(true);
+    }
+
+    private boolean parses(byte[] content) {
+        try {
+            parser.parse(content);
+            return true;
+        } catch (DataFormatException | RuntimeException e) {
+            return false;
+        }
+    }
+}

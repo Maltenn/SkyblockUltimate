@@ -1,0 +1,635 @@
+{
+  "$schema": "../../../schemas/quests.v1.schema.json",
+  "schema": 1,
+  "chains": [
+    {
+      "id": "example_first_steps",
+      "title": "Example: first steps"
+    },
+    {
+      "id": "example_first_fights",
+      "title": "Example: first fights"
+    },
+    {
+      "id": "example_into_the_mines",
+      "title": "Example: into the mines"
+    },
+    {
+      "id": "achievements",
+      "title": "Achievements"
+    }
+  ],
+  "quests": [
+    {
+      "id": "example_first_steps.off_to_the_hub",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 1,
+      "title": "Off to the Hub",
+      "text": "Leave your island and arrive in the Hub, the centre of SkyBlock.",
+      "goal": {
+        "type": "visit_area",
+        "target": "hub"
+      },
+      "proof": "live",
+      "where": {
+        "island": "hub",
+        "area": "Village"
+      },
+      "hint": "/warp hub takes you there from anywhere.",
+      "skin": {
+        "type": "player"
+      }
+    },
+    {
+      "id": "example_first_steps.meet_bramass",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 2,
+      "title": "Meet the beast slayer",
+      "text": "Talk to Bramass Beastslayer to start your Bestiary.",
+      "goal": {
+        "type": "talk_npc",
+        "target": "bramass_beastslayer"
+      },
+      "proof": "live",
+      "requires": [
+        "example_first_steps.off_to_the_hub"
+      ],
+      "where": {
+        "island": "hub"
+      },
+      "skin": {
+        "type": "npc",
+        "ref": "bramass_beastslayer",
+        "name": "Bramass Beastslayer"
+      }
+    },
+    {
+      "id": "example_first_steps.farming_5",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 3,
+      "title": "Green fingers",
+      "text": "Reach Farming 5.",
+      "goal": {
+        "type": "skill_level",
+        "target": "farming",
+        "amount": 5
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.meet_bramass"
+      ],
+      "where": {
+        "island": "hub",
+        "area": "Farm"
+      },
+      "hint": "Wheat in the Hub farm is the quickest start.",
+      "skin": {
+        "type": "item",
+        "item": "WHEAT"
+      }
+    },
+    {
+      "id": "example_first_steps.wheat_3",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 4,
+      "title": "A sack of wheat",
+      "text": "Reach Wheat collection III.",
+      "goal": {
+        "type": "collection_tier",
+        "target": "WHEAT",
+        "amount": 3
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.farming_5"
+      ],
+      "where": {
+        "island": "hub",
+        "area": "Farm"
+      },
+      "skin": {
+        "type": "item",
+        "item": "WHEAT"
+      }
+    },
+    {
+      "id": "example_first_steps.wheat_minion",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 5,
+      "title": "Your first helper",
+      "text": "Craft a Wheat Minion I and place it on your island.",
+      "goal": {
+        "type": "minion_craft",
+        "target": "wheat",
+        "amount": 1
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.wheat_3"
+      ],
+      "where": {
+        "island": "private_island"
+      },
+      "skin": {
+        "type": "item",
+        "item": "WHEAT_GENERATOR_1"
+      }
+    },
+    {
+      "id": "example_first_steps.enchanted_bread",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 6,
+      "title": "Bread, but better",
+      "text": "Craft an Enchanted Bread.",
+      "goal": {
+        "type": "obtain_item",
+        "target": "ENCHANTED_BREAD",
+        "amount": 1
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.wheat_minion"
+      ],
+      "hint": "Unlocked by the Wheat collection.",
+      "skin": {
+        "type": "item",
+        "item": "ENCHANTED_BREAD"
+      }
+    },
+    {
+      "id": "example_first_steps.fairy_souls_5",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 7,
+      "title": "Soul searcher",
+      "text": "Find 5 Fairy Souls.",
+      "goal": {
+        "type": "fairy_souls",
+        "amount": 5
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.enchanted_bread"
+      ],
+      "where": {
+        "island": "hub"
+      },
+      "hint": "They glow pink; the Hub has 80 of them.",
+      "guide": "https://hypixel-skyblock.fandom.com/wiki/Fairy_Soul",
+      "skin": {
+        "type": "npc",
+        "ref": "tia_the_fairy",
+        "name": "Tia the Fairy"
+      }
+    },
+    {
+      "id": "example_first_steps.skyblock_level_5",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 8,
+      "title": "Level 5",
+      "text": "Reach SkyBlock Level 5. It unlocks the Garden and the Wardrobe.",
+      "goal": {
+        "type": "skyblock_level",
+        "amount": 5
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.fairy_souls_5"
+      ],
+      "hint": "Open the SkyBlock Leveling menu to see what gives XP.",
+      "skin": {
+        "type": "player"
+      }
+    },
+    {
+      "id": "example_first_steps.unlock_garden",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 9,
+      "title": "A garden of your own",
+      "text": "Unlock the Garden.",
+      "goal": {
+        "type": "unlock_warp",
+        "target": "garden"
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.skyblock_level_5"
+      ],
+      "where": {
+        "island": "hub"
+      },
+      "skin": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "example_first_steps.garden_level_2",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 10,
+      "title": "Garden level 2",
+      "text": "Reach Garden level 2.",
+      "goal": {
+        "type": "garden_level",
+        "amount": 2
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.unlock_garden"
+      ],
+      "where": {
+        "island": "garden"
+      },
+      "hint": "Visitors give the most Garden XP early on.",
+      "skin": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "example_first_steps.save_100k",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 11,
+      "title": "Nest egg",
+      "text": "Have 100,000 coins in the bank.",
+      "goal": {
+        "type": "value_at_least",
+        "target": "bank",
+        "amount": 100000
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.garden_level_2"
+      ],
+      "where": {
+        "island": "hub",
+        "area": "Village"
+      },
+      "skin": {
+        "type": "npc",
+        "ref": "banker",
+        "name": "Banker"
+      }
+    },
+    {
+      "id": "example_first_steps.first_donation",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 12,
+      "title": "Curator",
+      "text": "Donate your first item to the Museum.",
+      "goal": {
+        "type": "museum_donations",
+        "amount": 1
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_steps.save_100k"
+      ],
+      "where": {
+        "island": "hub",
+        "area": "Museum"
+      },
+      "skin": {
+        "type": "npc",
+        "ref": "madame_eleanor_q_goldsworth_iii",
+        "name": "Madame Eleanor Q. Goldsworth III"
+      },
+      "skipOn": [
+        "stranded",
+        "bingo"
+      ]
+    },
+    {
+      "id": "example_first_steps.read_cookie",
+      "kind": "quest",
+      "chain": "example_first_steps",
+      "step": 13,
+      "title": "Cookie time",
+      "text": "Read how the Booster Cookie works before you buy one. Tick this yourself.",
+      "goal": {
+        "type": "manual"
+      },
+      "proof": "self",
+      "requires": [
+        "example_first_steps.first_donation"
+      ],
+      "guide": "https://hypixel-skyblock.fandom.com/wiki/Booster_Cookie",
+      "skin": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "example_first_fights.graveyard_zombies",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 1,
+      "title": "Graveyard shift",
+      "text": "Kill 10 zombies in the Graveyard.",
+      "goal": {
+        "type": "kill_mob",
+        "target": "zombie",
+        "amount": 10
+      },
+      "proof": "live",
+      "requires": [
+        "example_first_steps.meet_bramass"
+      ],
+      "where": {
+        "island": "hub",
+        "area": "Graveyard"
+      },
+      "skin": {
+        "type": "mob",
+        "entity": "minecraft:zombie"
+      }
+    },
+    {
+      "id": "example_first_fights.crypt_ghoul_1",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 2,
+      "title": "Into the crypts",
+      "text": "Reach Crypt Ghoul tier 1 in the Bestiary.",
+      "goal": {
+        "type": "bestiary_tier",
+        "target": "crypt_ghoul",
+        "amount": 1
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_fights.graveyard_zombies"
+      ],
+      "where": {
+        "island": "hub",
+        "area": "Graveyard"
+      },
+      "skin": {
+        "type": "mob",
+        "entity": "minecraft:zombie"
+      }
+    },
+    {
+      "id": "example_first_fights.combat_5",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 3,
+      "title": "Fighter",
+      "text": "Reach Combat 5.",
+      "goal": {
+        "type": "skill_level",
+        "target": "combat",
+        "amount": 5
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_fights.crypt_ghoul_1"
+      ],
+      "skin": {
+        "type": "player"
+      }
+    },
+    {
+      "id": "example_first_fights.revenant_1",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 4,
+      "title": "Revenant Horror",
+      "text": "Defeat a tier I Revenant Horror.",
+      "goal": {
+        "type": "slayer_boss",
+        "target": "zombie",
+        "amount": 1
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_fights.combat_5"
+      ],
+      "where": {
+        "island": "hub"
+      },
+      "hint": "Start the quest with Maddox in the Hub tavern.",
+      "skin": {
+        "type": "boss",
+        "ref": "revenant_horror",
+        "name": "Revenant Horror"
+      }
+    },
+    {
+      "id": "example_first_fights.zombie_slayer_1",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 5,
+      "title": "Zombie Slayer 1",
+      "text": "Reach Zombie Slayer level 1.",
+      "goal": {
+        "type": "slayer_level",
+        "target": "zombie",
+        "amount": 1
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_fights.revenant_1"
+      ],
+      "skin": {
+        "type": "npc",
+        "ref": "maddox_the_slayer",
+        "name": "Maddox the Slayer"
+      }
+    },
+    {
+      "id": "example_first_fights.arachne",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 6,
+      "title": "Spider queen",
+      "text": "Defeat Arachne.",
+      "goal": {
+        "type": "kill_boss",
+        "target": "arachne",
+        "amount": 1
+      },
+      "proof": "live",
+      "requires": [
+        "example_first_fights.zombie_slayer_1"
+      ],
+      "where": {
+        "island": "spiders_den",
+        "area": "Arachne's Sanctuary"
+      },
+      "hint": "Bring a group.",
+      "skin": {
+        "type": "boss",
+        "ref": "arachne",
+        "name": "Arachne"
+      }
+    },
+    {
+      "id": "example_first_fights.entrance",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 7,
+      "title": "The Catacombs",
+      "text": "Clear the Catacombs Entrance.",
+      "goal": {
+        "type": "dungeon_floor",
+        "target": "E",
+        "amount": 1
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_fights.arachne"
+      ],
+      "where": {
+        "island": "dungeon_hub"
+      },
+      "hint": "Talk to Mort to queue.",
+      "skin": {
+        "type": "npc",
+        "ref": "mort",
+        "name": "Mort"
+      }
+    },
+    {
+      "id": "example_first_fights.catacombs_5",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 8,
+      "title": "Dungeon regular",
+      "text": "Reach Catacombs level 5.",
+      "goal": {
+        "type": "catacombs_level",
+        "amount": 5
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_fights.entrance"
+      ],
+      "where": {
+        "island": "dungeon_hub"
+      },
+      "skin": {
+        "type": "boss",
+        "ref": "the_watcher",
+        "name": "The Watcher"
+      }
+    },
+    {
+      "id": "example_first_fights.floor_1",
+      "kind": "quest",
+      "chain": "example_first_fights",
+      "step": 9,
+      "title": "Bonzo's floor",
+      "text": "Clear Floor 1 three times.",
+      "goal": {
+        "type": "dungeon_floor",
+        "target": "F1",
+        "amount": 3
+      },
+      "proof": "state",
+      "requires": [
+        "example_first_fights.catacombs_5"
+      ],
+      "where": {
+        "island": "dungeon_hub"
+      },
+      "skin": {
+        "type": "boss",
+        "ref": "bonzo",
+        "name": "Bonzo"
+      }
+    },
+    {
+      "id": "example_into_the_mines.dwarven_mines",
+      "kind": "quest",
+      "chain": "example_into_the_mines",
+      "step": 1,
+      "title": "Under the mountain",
+      "text": "Reach the Dwarven Mines.",
+      "goal": {
+        "type": "visit_area",
+        "target": "dwarven_mines"
+      },
+      "proof": "live",
+      "requires": [
+        "example_first_steps.off_to_the_hub"
+      ],
+      "where": {
+        "island": "dwarven_mines"
+      },
+      "skin": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "example_into_the_mines.commissions_3",
+      "kind": "quest",
+      "chain": "example_into_the_mines",
+      "step": 2,
+      "title": "Odd jobs",
+      "text": "Complete 3 commissions.",
+      "goal": {
+        "type": "chat_event",
+        "target": "chat.mining.commission_complete",
+        "amount": 3
+      },
+      "proof": "live",
+      "requires": [
+        "example_into_the_mines.dwarven_mines"
+      ],
+      "where": {
+        "island": "dwarven_mines"
+      },
+      "skin": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "example_into_the_mines.hotm_2",
+      "kind": "quest",
+      "chain": "example_into_the_mines",
+      "step": 3,
+      "title": "Heart of the Mountain",
+      "text": "Reach Heart of the Mountain tier 2.",
+      "goal": {
+        "type": "hotm_tier",
+        "amount": 2
+      },
+      "proof": "state",
+      "requires": [
+        "example_into_the_mines.commissions_3"
+      ],
+      "where": {
+        "island": "dwarven_mines"
+      },
+      "skin": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "achievements.fairy_souls_50",
+      "kind": "achievement",
+      "chain": "achievements",
+      "title": "Fairy friend",
+      "text": "Find 50 Fairy Souls.",
+      "goal": {
+        "type": "fairy_souls",
+        "amount": 50
+      },
+      "proof": "state",
+      "skin": {
+        "type": "npc",
+        "ref": "tia_the_fairy",
+        "name": "Tia the Fairy"
+      }
+    }
+  ]
+}

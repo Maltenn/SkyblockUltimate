@@ -1,0 +1,105 @@
+package io.github.maltenn.skyblockultimate.core.price;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Map.Entry;
+
+/** Parsers for the price files: immutable maps from key to coins, any thread may read them. */
+public final class PriceTables {
+    private PriceTables() {
+    }
+
+    /**
+     * Bazaar prices from Hypixel's keyless {@code /v2/skyblock/bazaar}: for each product, the
+     * best current order. {@code buy_summary} lists sell offers (lowest first: the instant-buy
+     * price) and {@code sell_summary} buy orders (highest first: the instant-sell price), each entry
+     * with {@code pricePerUnit}. Where a list is missing or empty, {@code quick_status.buyPrice} and
+     * {@code sellPrice} (averages over the top orders) stand in.
+     *
+     * @return product id to {@code {buy, sell}}; a zero price (no orders) is left out
+     */
+    public static Map<String, double[]> bazaar(byte[] json) throws DataFormatException {
+        JsonObject root = object(json, "bazaar");
+        if (root.has("success") && !root.get("success").getAsBoolean()) {
+            throw new DataFormatException("bazaar answered success=false");
+        }
+        if (!root.has("products") || !root.get("products").isJsonObject()) {
+            throw new DataFormatException("bazaar has no products");
+        }
+        Map<String, double[]> prices = new HashMap<>();
+        for (Entry<String, JsonElement> entry : root.getAsJsonObject("products").entrySet()) {
+            if (!entry.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonObject product = entry.getValue().getAsJsonObject();
+            JsonElement quick = product.get("quick_status");
+            JsonObject status = quick != null && quick.isJsonObject() ? quick.getAsJsonObject() : new JsonObject();
+            double buy = first(product, "buy_summary");
+            if (buy <= 0) {
+                buy = number(status, "buyPrice");
+            }
+            double sell = first(product, "sell_summary");
+            if (sell <= 0) {
+                sell = number(status, "sellPrice");
+            }
+            if (buy > 0 || sell > 0) {
+                prices.put(entry.getKey().toUpperCase(Locale.ROOT), new double[] {buy, sell});
+            }
+        }
+        return Map.copyOf(prices);
+    }
+
+    /**
+     * Lowest BIN prices: one JSON object from price key to coins, the common community format
+     * ({@code {"HYPERION": 1.2E9, "ENDER_DRAGON;4": 6.5E8}}). An optional {@code prices} wrapper
+     * object is unwrapped, so a file may also carry {@code updated} and other fields beside it.
+     */
+    public static Map<String, Double> lowestBin(byte[] json) throws DataFormatException {
+        JsonObject root = object(json, "lowest BIN");
+        if (root.has("prices") && root.get("prices").isJsonObject()) {
+            root = root.getAsJsonObject("prices");
+        }
+        Map<String, Double> prices = new HashMap<>();
+        for (Entry<String, JsonElement> entry : root.entrySet()) {
+            JsonElement value = entry.getValue();
+            if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() > 0) {
+                prices.put(entry.getKey().toUpperCase(Locale.ROOT), value.getAsDouble());
+            }
+        }
+        return Map.copyOf(prices);
+    }
+
+    private static JsonObject object(byte[] json, String what) throws DataFormatException {
+        try {
+            JsonElement element = JsonParser.parseString(new String(json, StandardCharsets.UTF_8));
+            if (!element.isJsonObject()) {
+                throw new DataFormatException(what + " is not a JSON object");
+            }
+            return element.getAsJsonObject();
+        } catch (JsonParseException | IllegalStateException e) {
+            throw new DataFormatException(what + " is not valid JSON", e);
+        }
+    }
+
+    /** {@code pricePerUnit} of a summary's first entry, or 0. */
+    private static double first(JsonObject product, String summary) {
+        JsonElement list = product.get(summary);
+        if (list == null || !list.isJsonArray() || list.getAsJsonArray().isEmpty()) {
+            return 0;
+        }
+        JsonElement top = list.getAsJsonArray().get(0);
+        return top.isJsonObject() ? number(top.getAsJsonObject(), "pricePerUnit") : 0;
+    }
+
+    private static double number(JsonObject object, String key) {
+        JsonElement value = object.get(key);
+        return value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() ? value.getAsDouble() : 0;
+    }
+}

@@ -1,0 +1,46 @@
+package io.github.maltenn.skyblockultimate.api.item;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.util.Locale;
+import java.util.Optional;
+
+/** SkyBlock item rarity, lowest first, with the colour the game uses for it. */
+@Experimental
+public enum Rarity {
+    COMMON(0xFFFFFF),
+    UNCOMMON(0x55FF55),
+    RARE(0x5555FF),
+    EPIC(0xAA00AA),
+    LEGENDARY(0xFFAA00),
+    MYTHIC(0xFF55FF),
+    DIVINE(0x55FFFF),
+    SPECIAL(0xFF5555),
+    VERY_SPECIAL(0xFF5555),
+    ULTIMATE(0xAA0000),
+    ADMIN(0xAA0000);
+
+    private final int rgb;
+
+    Rarity(int rgb) {
+        this.rgb = rgb;
+    }
+
+    /** 0xRRGGBB. */
+    public int rgb() {
+        return rgb;
+    }
+
+    /** {@code "VERY SPECIAL"} or {@code "very_special"} to the rarity. */
+    public static Optional<Rarity> parse(String text) {
+        try {
+            return Optional.of(valueOf(text.strip().toUpperCase(Locale.ROOT).replace(' ', '_')));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
+
+    /** As the game writes it, {@code "VERY SPECIAL"}. */
+    public String display() {
+        return name().replace('_', ' ');
+    }
+}

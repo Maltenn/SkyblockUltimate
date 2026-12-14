@@ -72,6 +72,22 @@ final class SelfTest {
 
     private void tick(Minecraft client) {
         long now = mod.ticks();
+        try {
+            runStep(client, now);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            // A broken step reports FAIL and the run still finishes, instead of crashing the game.
+            LOG.error("Skyblock Ultimate self-test step {} threw", step, e);
+            check("step " + step + " ran without an exception (" + e + ")", false);
+            if (step < 3) {
+                step = 3;
+                stepTick = now - 20;
+            } else {
+                step = 4;
+            }
+        }
+    }
+
+    private void runStep(Minecraft client, long now) {
         switch (step) {
             case 0 -> {
                 if (now >= START_AFTER_TICKS) {
@@ -140,6 +156,23 @@ final class SelfTest {
         check("Hud service registered", mod.kernel().services().get(Hud.class) == mod.hud().runtime());
         check("everyday features loaded", mod.kernel().modules().stream()
                 .anyMatch(m -> m.id().value().equals("everyday")));
+        check("items features loaded", mod.kernel().modules().stream()
+                .anyMatch(m -> m.id().value().equals("items")));
+        check("combat, fishing, world, garden and dungeon features loaded", mod.kernel().modules().stream()
+                .filter(m -> List.of("combat", "fishing", "world", "garden", "dungeons").contains(m.id().value())).count() == 5);
+        check("mobs, world shapes and waypoints registered",
+                mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.Mobs.class) != null
+                        && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.WorldShapes.class) != null
+                        && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.world.Waypoints.class) != null);
+        check("command keys registered", mod.commandKeys() != null
+                && CommandKeys.normalize(" /warp garden ").equals("warp garden"));
+        check("prices, tooltips and slot overlays registered",
+                mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.price.Prices.class) != null
+                        && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.item.Tooltips.class) != null
+                        && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.item.SlotOverlays.class) != null);
+        // Reading a real ItemStack needs a loaded world in 26.4 (item components are bound then), so
+        // that check lives in the world-based client game test (SbuClientGameTest).
+        check("item protection hook applied", io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied());
         check("alerts, trackers and triggers registered",
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class) != null
@@ -233,5 +266,24 @@ final class SelfTest {
         if (!ok) {
             failures.add(what);
         }
+    }
+
+    /** A stack built like Hypixel's: custom data with id, reforge, stars and an enchantment. */
+    static boolean readsSkyblockItem(SkyblockUltimateClient mod) {
+        net.minecraft.nbt.CompoundTag data = new net.minecraft.nbt.CompoundTag();
+        data.putString("id", "HYPERION");
+        data.putString("modifier", "heroic");
+        data.putInt("upgrade_level", 5);
+        net.minecraft.nbt.CompoundTag enchantments = new net.minecraft.nbt.CompoundTag();
+        enchantments.putInt("ultimate_wise", 5);
+        data.put("enchantments", enchantments);
+        net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(
+                net.minecraft.world.item.Items.IRON_SWORD);
+        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(data));
+        var item = mod.itemHooks().bridge().read(stack);
+        return item.isPresent() && item.get().id().equals("HYPERION") && item.get().stars() == 5
+                && item.get().reforge().orElse("").equals("heroic")
+                && item.get().enchantments().getOrDefault("ultimate_wise", 0) == 5;
     }
 }

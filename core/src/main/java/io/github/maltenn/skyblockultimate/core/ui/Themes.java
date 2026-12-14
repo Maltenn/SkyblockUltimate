@@ -2,7 +2,8 @@ package io.github.maltenn.skyblockultimate.core.ui;
 
 /**
  * The built-in themes. {@code vanilla} looks like the game (square corners, dark translucent
- * panels); {@code modern} inherits from it and changes only what differs.
+ * panels); {@code modern} inherits from it and changes only what differs. {@code modern}, the blue
+ * one, is the default (Marc, 2026-12-14: clean, smooth, minimal wording, responsive, blue).
  */
 public final class Themes {
     private Themes() {

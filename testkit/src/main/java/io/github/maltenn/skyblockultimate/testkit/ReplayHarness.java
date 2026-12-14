@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.core.FeatureToggles;
 import io.github.maltenn.skyblockultimate.core.Kernel;
@@ -35,6 +36,7 @@ import java.util.Objects;
 public final class ReplayHarness {
     private final List<String> errors = new ArrayList<>();
     private final List<String> alerts = new ArrayList<>();
+    private final FixedPrices prices = new FixedPrices();
     private final HudRuntime hud;
     private final StandardServices standard;
     private final Kernel kernel;
@@ -85,6 +87,7 @@ public final class ReplayHarness {
                 }
             });
             session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
+            kernel.services().register(Prices.class, prices);
         } else {
             hud = null;
             standard = null;
@@ -138,6 +141,11 @@ public final class ReplayHarness {
     /** The standard services, when built {@link #withServices}. */
     public StandardServices services() {
         return Objects.requireNonNull(standard, "built without services");
+    }
+
+    /** The prices features see, when built {@link #withServices}; set them before the features need them. */
+    public FixedPrices prices() {
+        return prices;
     }
 
     /** Alerts shown so far, as {@code title ...}, {@code chat ...} and {@code sound ...}. */
