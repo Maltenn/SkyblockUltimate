@@ -126,3 +126,11 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-13**: The project lives in a private GitHub repo shared by Marc and a friend. Findings
   are written to `docs/` and pushed between tasks so either side can pull them. Other mods' source
   stays local in `sources/` and is never committed.
+
+## 2026-12-14: lowest BIN prices come from our data repository
+
+Marc chose this over each client scanning the auction list itself (about 60 pages every few
+minutes per player) and over a community price API (a third-party dependency, SkyHanni's weak
+spot). A scheduled workflow in SkyblockUltimate-Data reads Hypixel's public auction list every 15
+minutes and publishes `lowest_bin.json` on the release `prices`. Details: docs/prices.md.
+

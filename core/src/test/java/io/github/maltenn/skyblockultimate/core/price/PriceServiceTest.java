@@ -1,0 +1,115 @@
+package io.github.maltenn.skyblockultimate.core.price;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.core.data.DataFetcher;
+import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PriceServiceTest {
+    @TempDir
+    Path folder;
+
+    private static final String BAZAAR = """
+            {"success":true,"lastUpdated":1,"products":{
+              "ENCHANTED_DIAMOND":{"product_id":"ENCHANTED_DIAMOND","quick_status":{"buyPrice":170.5,"sellPrice":160.2}},
+              "ENCHANTMENT_ULTIMATE_WISE_5":{"quick_status":{"buyPrice":2000000,"sellPrice":0}},
+              "BROKEN":{"quick_status":"x"}}}
+            """;
+    private static final String LOWEST_BIN = "{\"updated\":1,\"prices\":{\"HYPERION\":9.5E8,\"ENDER_DRAGON;4\":6.0E8}}";
+    private static final String ITEMS = """
+            {"success":true,"items":[{"id":"ENCHANTED_DIAMOND","material":"DIAMOND","name":"Enchanted Diamond",
+              "npc_sell_price":128}]}
+            """;
+
+    static SkyblockItem item(String id, Map<String, Integer> enchantments, Optional<PetInfo> pet,
+                             Map<String, Object> attributes, int count) {
+        return new SkyblockItem(id, Optional.empty(), id, List.of(), count, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, enchantments, Map.of(), List.of(), pet, attributes);
+    }
+
+    @Test
+    void tablesParse() throws DataFormatException {
+        Map<String, double[]> bazaar = PriceTables.bazaar(BAZAAR.getBytes(StandardCharsets.UTF_8));
+        assertEquals(2, bazaar.size());
+        assertEquals(160.2, bazaar.get("ENCHANTED_DIAMOND")[1]);
+        assertEquals(Map.of("HYPERION", 9.5e8, "ENDER_DRAGON;4", 6.0e8),
+                PriceTables.lowestBin(LOWEST_BIN.getBytes(StandardCharsets.UTF_8)));
+        assertEquals(Map.of("A", 1.0), PriceTables.lowestBin("{\"A\":1,\"B\":0,\"C\":\"x\"}".getBytes(StandardCharsets.UTF_8)));
+        assertThrows(DataFormatException.class, () -> PriceTables.bazaar("{\"success\":false}".getBytes(StandardCharsets.UTF_8)));
+        assertThrows(DataFormatException.class, () -> PriceTables.lowestBin("[]".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void priceKeys() {
+        assertEquals("HYPERION", PriceService.key(item("HYPERION", Map.of(), Optional.empty(), Map.of(), 1)));
+        assertEquals("ENCHANTMENT_ULTIMATE_WISE_5",
+                PriceService.key(item("ENCHANTED_BOOK", Map.of("ultimate_wise", 5), Optional.empty(), Map.of(), 1)));
+        assertEquals("ENCHANTED_BOOK", PriceService.key(item("ENCHANTED_BOOK", Map.of("a", 1, "b", 2),
+                Optional.empty(), Map.of(), 1)));
+        PetInfo dragon = new PetInfo("ENDER_DRAGON", Rarity.LEGENDARY, OptionalInt.empty(), 0, Optional.empty(),
+                Optional.empty());
+        assertEquals("ENDER_DRAGON;4", PriceService.key(item("PET", Map.of(), Optional.of(dragon), Map.of(), 1)));
+        assertEquals("MUSIC_RUNE;3", PriceService.key(item("RUNE", Map.of(), Optional.empty(),
+                Map.of("runes", Map.of("MUSIC", 3.0)), 1)));
+        assertEquals("POTION_CRITICAL;4", PriceService.key(item("POTION", Map.of(), Optional.empty(),
+                Map.of("potion", "critical", "potion_level", 4.0), 1)));
+    }
+
+    @Test
+    void downloadsWhileOnSkyblockAndPicksTheRightPrice() throws DataFormatException {
+        List<URI> asked = new ArrayList<>();
+        DataFetcher hypixel = (uri, etag, max) -> {
+            asked.add(uri);
+            return new DataFetcher.Response(200, BAZAAR.getBytes(StandardCharsets.UTF_8), Optional.empty());
+        };
+        DataFetcher github = (uri, etag, max) -> {
+            asked.add(uri);
+            return new DataFetcher.Response(200, LOWEST_BIN.getBytes(StandardCharsets.UTF_8), Optional.empty());
+        };
+        ItemCatalog catalog = ItemCatalog.parse(ITEMS.getBytes(StandardCharsets.UTF_8));
+        List<PricesUpdated> events = new ArrayList<>();
+        PriceService prices = new PriceService(hypixel,
+                Optional.of(new PriceService.Source(URI.create("https://github.com/x/lowest_bin.json"), github)),
+                folder, Runnable::run, Clock.fixed(Instant.parse("2026-12-14T00:00:00Z"), ZoneOffset.UTC),
+                () -> catalog, events::add);
+
+        prices.tick(false); // loads the (missing) cache
+        prices.tick(false); // not on SkyBlock: nothing is downloaded
+        assertTrue(asked.isEmpty());
+        prices.tick(true);
+        assertEquals(2, asked.size());
+        assertEquals(2, events.size());
+
+        assertEquals(170.5, prices.bazaarBuy("enchanted_diamond").getAsDouble());
+        assertTrue(prices.bazaarSell("ENCHANTMENT_ULTIMATE_WISE_5").isEmpty());
+        assertEquals(128, prices.npcSell("ENCHANTED_DIAMOND").getAsDouble());
+        assertEquals(160.2, prices.value(item("ENCHANTED_DIAMOND", Map.of(), Optional.empty(), Map.of(), 64))
+                .getAsDouble());
+        assertEquals(9.5e8, prices.value(item("HYPERION", Map.of(), Optional.empty(), Map.of(), 1)).getAsDouble());
+        assertTrue(prices.value(item("NOTHING", Map.of(), Optional.empty(), Map.of(), 1)).isEmpty());
+
+        prices.tick(true); // not due again for five minutes
+        assertEquals(2, asked.size());
+        assertTrue(folder.resolve("bazaar.json").toFile().exists());
+    }
+}

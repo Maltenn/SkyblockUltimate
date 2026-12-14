@@ -1,0 +1,7 @@
+// Milestone 2, "Prices and items" (docs/roadmap.md): price tooltips, slot text, the item upgrade
+// audit and the Booster Cookie and Bits HUD. Features use `api` only.
+dependencies {
+    implementation project(':api')
+    annotationProcessor project(':processor')
+    testImplementation project(':testkit')
+}

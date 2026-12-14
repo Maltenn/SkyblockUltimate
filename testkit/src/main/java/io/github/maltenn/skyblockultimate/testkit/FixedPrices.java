@@ -1,0 +1,82 @@
+package io.github.maltenn.skyblockultimate.testkit;
+
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.core.price.PriceService;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+/** {@link Prices} with prices set by the test, keyed the same way as the real service. */
+public final class FixedPrices implements Prices {
+    private final Map<String, double[]> bazaar = new HashMap<>();
+    private final Map<String, Double> lowestBin = new HashMap<>();
+    private final Map<String, Double> npc = new HashMap<>();
+
+    public FixedPrices bazaar(String product, double buy, double sell) {
+        bazaar.put(product.toUpperCase(Locale.ROOT), new double[] {buy, sell});
+        return this;
+    }
+
+    public FixedPrices lowestBin(String key, double price) {
+        lowestBin.put(key.toUpperCase(Locale.ROOT), price);
+        return this;
+    }
+
+    public FixedPrices npc(String id, double price) {
+        npc.put(id.toUpperCase(Locale.ROOT), price);
+        return this;
+    }
+
+    @Override
+    public OptionalDouble bazaarBuy(String productId) {
+        double[] prices = bazaar.get(productId.toUpperCase(Locale.ROOT));
+        return prices == null ? OptionalDouble.empty() : OptionalDouble.of(prices[0]);
+    }
+
+    @Override
+    public OptionalDouble bazaarSell(String productId) {
+        double[] prices = bazaar.get(productId.toUpperCase(Locale.ROOT));
+        return prices == null ? OptionalDouble.empty() : OptionalDouble.of(prices[1]);
+    }
+
+    @Override
+    public OptionalDouble lowestBin(String priceKey) {
+        Double price = lowestBin.get(priceKey.toUpperCase(Locale.ROOT));
+        return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    @Override
+    public OptionalDouble npcSell(String skyblockId) {
+        Double price = npc.get(skyblockId.toUpperCase(Locale.ROOT));
+        return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    @Override
+    public String priceKey(SkyblockItem item) {
+        return PriceService.key(item);
+    }
+
+    @Override
+    public OptionalDouble value(SkyblockItem item) {
+        String key = priceKey(item);
+        OptionalDouble price = bazaarSell(key);
+        if (price.isEmpty()) {
+            price = lowestBin(key);
+        }
+        return price.isPresent() ? price : npcSell(item.id());
+    }
+
+    @Override
+    public Optional<Instant> bazaarUpdated() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<Instant> lowestBinUpdated() {
+        return Optional.empty();
+    }
+}

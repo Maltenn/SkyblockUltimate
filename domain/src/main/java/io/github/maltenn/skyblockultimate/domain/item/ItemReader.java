@@ -1,0 +1,186 @@
+package io.github.maltenn.skyblockultimate.domain.item;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
+import com.google.gson.reflect.TypeToken;
+import io.github.maltenn.skyblockultimate.api.item.PetInfo;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Reads a {@link SkyblockItem} from an item's custom data (Hypixel's {@code ExtraAttributes},
+ * since 1.20.5 the {@code minecraft:custom_data} component), its name and its lore. The custom data
+ * comes in as plain Java values (String, Number, Map, List), so this class needs no Minecraft.
+ *
+ * <p>Field names, as Hypixel writes them: {@code id}, {@code uuid}, {@code modifier} (reforge),
+ * {@code rarity_upgrades} (Recombobulator), {@code upgrade_level} or the older
+ * {@code dungeon_item_level} (stars), {@code hot_potato_count}, {@code art_of_war_count},
+ * {@code enchantments}, {@code gems} (slot to quality, or to an object with {@code quality};
+ * {@code unlocked_slots}; {@code <slot>_gem} names the gem in a universal slot) and
+ * {@code petInfo} (a JSON string). Every other field stays reachable through
+ * {@link SkyblockItem#attributes()}.
+ */
+public final class ItemReader {
+    private static final Gson GSON = new Gson();
+    private static final Set<String> KNOWN = Set.of("id", "uuid", "modifier", "rarity_upgrades", "upgrade_level",
+            "dungeon_item_level", "hot_potato_count", "art_of_war_count", "enchantments", "gems", "petInfo");
+    /**
+     * The rarity line: an optional obfuscated character on each side when recombobulated
+     * ({@code a LEGENDARY DUNGEON SWORD a}), the rarity, then the item type.
+     */
+    private static final Pattern RARITY_LINE = Pattern.compile(
+            "^(?:\\S )?(VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)"
+                    + "(?: ([A-Z][A-Z ]*?))?(?: \\S)?$");
+    private static final Pattern PET_LEVEL = Pattern.compile("^\\[Lvl (\\d+)]");
+
+    private ItemReader() {
+    }
+
+    /**
+     * @param data the custom data; an item without a SkyBlock {@code id} is not a SkyBlock item
+     * @param name display name without colour codes
+     * @param lore lore lines without colour codes
+     */
+    public static Optional<SkyblockItem> read(Map<String, Object> data, String name, List<String> lore, int count) {
+        Object id = data.get("id");
+        if (!(id instanceof String text) || text.isBlank()) {
+            return Optional.empty();
+        }
+        Optional<Rarity> rarity = Optional.empty();
+        String type = "";
+        for (int i = lore.size() - 1; i >= 0; i--) {
+            String line = lore.get(i).strip();
+            if (line.isEmpty()) {
+                continue;
+            }
+            Matcher matcher = RARITY_LINE.matcher(line);
+            if (matcher.matches()) {
+                rarity = Rarity.parse(matcher.group(1));
+                type = matcher.group(2) == null ? "" : matcher.group(2).strip();
+            }
+            break;
+        }
+        int stars = integer(data.get("upgrade_level"));
+        if (stars == 0) {
+            stars = integer(data.get("dungeon_item_level"));
+        }
+        Map<String, Integer> enchantments = new HashMap<>();
+        if (data.get("enchantments") instanceof Map<?, ?> map) {
+            map.forEach((key, level) -> enchantments.put(String.valueOf(key), integer(level)));
+        }
+        Map<String, String> gems = new HashMap<>();
+        List<String> unlocked = new ArrayList<>();
+        if (data.get("gems") instanceof Map<?, ?> map) {
+            map.forEach((key, value) -> {
+                String slot = String.valueOf(key);
+                if (slot.equals("unlocked_slots")) {
+                    if (value instanceof List<?> list) {
+                        list.forEach(entry -> unlocked.add(String.valueOf(entry)));
+                    }
+                } else if (!slot.endsWith("_gem")) {
+                    if (value instanceof String quality) {
+                        gems.put(slot, quality);
+                    } else if (value instanceof Map<?, ?> gem && gem.get("quality") instanceof String quality) {
+                        gems.put(slot, quality);
+                    }
+                }
+            });
+        }
+        Map<String, Object> attributes = new HashMap<>();
+        data.forEach((key, value) -> {
+            if (!KNOWN.contains(key) && value != null) {
+                attributes.put(key, value);
+            }
+        });
+        Object uuid = data.get("uuid");
+        Object modifier = data.get("modifier");
+        return Optional.of(new SkyblockItem(
+                text,
+                uuid instanceof String u && !u.isBlank() ? Optional.of(u) : Optional.empty(),
+                name,
+                lore,
+                count,
+                rarity,
+                type,
+                integer(data.get("rarity_upgrades")) > 0,
+                modifier instanceof String m && !m.isBlank() ? Optional.of(m) : Optional.empty(),
+                stars,
+                integer(data.get("hot_potato_count")),
+                integer(data.get("art_of_war_count")) > 0,
+                enchantments,
+                gems,
+                unlocked,
+                pet(data.get("petInfo"), name),
+                attributes));
+    }
+
+    /** {@code petInfo}: a JSON string on live items, an object in some older copies. */
+    static Optional<PetInfo> pet(Object raw, String name) {
+        Map<String, Object> info;
+        if (raw instanceof String json) {
+            try {
+                info = GSON.fromJson(json, new TypeToken<Map<String, Object>>() { }.getType());
+            } catch (JsonParseException e) {
+                return Optional.empty();
+            }
+        } else if (raw instanceof Map<?, ?> map) {
+            info = new HashMap<>();
+            map.forEach((key, value) -> info.put(String.valueOf(key), value));
+        } else {
+            return Optional.empty();
+        }
+        if (info == null || !(info.get("type") instanceof String type) || !(info.get("tier") instanceof String tier)) {
+            return Optional.empty();
+        }
+        Optional<Rarity> rarity = Rarity.parse(tier);
+        if (rarity.isEmpty()) {
+            return Optional.empty();
+        }
+        Matcher level = PET_LEVEL.matcher(name.strip());
+        return Optional.of(new PetInfo(
+                type,
+                rarity.get(),
+                level.find() ? OptionalInt.of(Integer.parseInt(level.group(1))) : OptionalInt.empty(),
+                info.get("exp") instanceof Number exp ? exp.doubleValue() : 0,
+                nonBlank(info.get("heldItem")),
+                nonBlank(info.get("skin"))));
+    }
+
+    private static Optional<String> nonBlank(Object value) {
+        return value instanceof String text && !text.isBlank() ? Optional.of(text) : Optional.empty();
+    }
+
+    /** Hypixel stores small numbers as int, byte or a numeric string, depending on the field's age. */
+    static int integer(Object value) {
+        if (value instanceof Number number) {
+            return number.intValue();
+        }
+        if (value instanceof String text) {
+            try {
+                return (int) Double.parseDouble(text.strip());
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+        return 0;
+    }
+
+    /** Parses custom data that arrives as a JSON object text (how the platform hands it over). */
+    public static Map<String, Object> parseJson(String json) {
+        try {
+            Map<String, Object> map = GSON.fromJson(json, new TypeToken<Map<String, Object>>() { }.getType());
+            return map == null ? Map.of() : map;
+        } catch (JsonParseException e) {
+            return Map.of();
+        }
+    }
+}

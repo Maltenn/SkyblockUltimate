@@ -1,0 +1,71 @@
+package io.github.maltenn.skyblockultimate.core.item;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+class ItemOverlaysTest {
+    private final List<String> errors = new ArrayList<>();
+    private final ClientThread thread = new ClientThread();
+
+    ItemOverlaysTest() {
+        thread.bindToCurrentThread();
+    }
+
+    private static SkyblockItem item(String id) {
+        return new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test
+    void tooltipsInOrderAndAFailingProviderIsSkipped() {
+        TooltipRegistry tooltips = new TooltipRegistry(thread, (owner, during, e) -> errors.add(owner + " " + during));
+        tooltips.add(Id.of("a"), item -> List.of(new TooltipLine("one", 0)));
+        tooltips.add(Id.of("b"), item -> {
+            throw new IllegalStateException("boom");
+        });
+        Subscription c = tooltips.add(Id.of("c"), item -> IntStream.range(0, 50)
+                .mapToObj(i -> new TooltipLine("line " + i, 0)).toList());
+        List<TooltipLine> lines = tooltips.lines(item("X"));
+        assertEquals("one", lines.get(0).text());
+        assertEquals(1 + TooltipRegistry.MAX_LINES_PER_PROVIDER, lines.size());
+        assertEquals(List.of("b tooltip for X"), errors);
+        c.close();
+        assertEquals(1, tooltips.lines(item("X")).size());
+    }
+
+    @Test
+    void slotDecorationsAreCachedAndTheFirstProviderWins() {
+        SlotOverlayRegistry overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(during));
+        int[] calls = {0};
+        overlays.add(Id.of("a"), (item, menu) -> {
+            calls[0]++;
+            return item.id().equals("A") ? Optional.of(SlotDecoration.text("5", 0xFFAA00)) : Optional.empty();
+        });
+        overlays.add(Id.of("b"), (item, menu) -> Optional.of(SlotDecoration.highlight(0x80FF0000)));
+        assertEquals("5", overlays.decoration(item("A"), Optional.empty()).orElseThrow().text().orElseThrow());
+        assertTrue(overlays.decoration(item("B"), Optional.empty()).orElseThrow().highlight().isPresent());
+        for (int i = 0; i < 10; i++) {
+            overlays.decoration(item("A"), Optional.empty());
+        }
+        assertEquals(2, calls[0]);
+        for (int i = 0; i < SlotOverlayRegistry.CLEAR_EVERY_TICKS; i++) {
+            overlays.tick();
+        }
+        overlays.decoration(item("A"), Optional.empty());
+        assertEquals(3, calls[0]);
+        assertTrue(errors.isEmpty());
+    }
+}

@@ -132,7 +132,7 @@ The order once milestone 1 is done (assuming option A):
 
 | Milestone | Theme | Main features | New blocks |
 | --- | --- | --- | --- |
-| M2 | Prices and items (probe c) | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
+| M2 | Prices and items (probe c). **In progress**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD built (docs/prices.md) | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
 | M3 | World and mobs (probe d) | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
 | M4 | Garden | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
 | M5 | Dungeons | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
@@ -378,9 +378,8 @@ ESP, invisible mobs). Highlights that point at the answer are the furthest we go
 
 ## Open questions
 
-1. **Lowest BIN source.** The keyless Hypixel auctions endpoint is about 50+ pages; computing
-   lowest BIN ourselves every few minutes is heavy but needs no third party. The alternative is a
-   community source (NEU's lowest-BIN file) through the outbound gateway. Decide before M2.
+1. **Lowest BIN source.** Decided 2026-12-14 (Marc): the data repository computes it every 15
+   minutes from Hypixel's public auction list and publishes one small file (docs/prices.md).
 2. **Item data set** (item list, recipes, NPC prices) for the recipe viewer, accessories and craft
    cost: build our own in SkyblockUltimate-Data, or read the NEU repository (check its license).
 3. **Dungeon room data**: we need our own scan of rooms and secret positions; the wiki only has
