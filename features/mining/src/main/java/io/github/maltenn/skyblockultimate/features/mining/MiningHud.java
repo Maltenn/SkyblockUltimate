@@ -1,0 +1,99 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * One mining panel over the other mining features' values: the event in the header, then each
+ * commission with a meter and the time left at your pace, commissions per hour, powder with its
+ * rate and the pickaxe ability. A part is left out while its feature is off or has nothing to say.
+ */
+@RegisterFeature(id = "mining.hud", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
+        MiningTab.MINESHAFT})
+public final class MiningHud implements Feature {
+    /** A published commission line: {@code Goblin Slayer: 40% ~3m 10s} or {@code Mithril Miner: DONE}. */
+    private static final Pattern COMMISSION = Pattern.compile("(?<name>.+?): (?:(?<done>DONE)|(?<pct>\\d+)%(?: ~(?<eta>.+))?)");
+
+    @Override
+    public void activate(FeatureContext context) {
+        HudWidget.Builder widget = HudWidget.builder("mining.hud")
+                .name("hud.mining.panel")
+                .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
+                .content(MiningHud::content)
+                .preview(MiningEvents.EVENT, "2x Powder")
+                .preview(MiningEvents.ELAPSED, 260L)
+                .preview(Commissions.LIST, "Goblin Slayer: 64% ~2m 40s\nRoyal Mines Titanium: DONE")
+                .preview(Commissions.SESSION, 7L)
+                .preview(Commissions.PER_HOUR, 18L)
+                .preview(Powder.Type.MITHRIL.amount(), 1_284_000L)
+                .preview(Powder.Type.MITHRIL.perHour(), 46_000L)
+                .preview(Powder.Type.GEMSTONE.amount(), 3_410_000L)
+                .preview(PickaxeAbility.ABILITY, "Mining Speed Boost")
+                .preview(PickaxeAbility.LEFT, 0L);
+        context.own(context.service(Hud.class).add(widget.build()));
+    }
+
+    static Element content(ValueReader values) {
+        List<Element> rows = new ArrayList<>();
+        values.get(Commissions.LIST).filter(t -> !t.isBlank()).ifPresent(list -> {
+            for (String line : list.split("\n")) {
+                Matcher m = COMMISSION.matcher(line);
+                if (!m.matches()) {
+                    continue;
+                }
+                if (m.group("done") != null) {
+                    rows.add(Ui.row(m.group("name"), "Done", Tone.SUCCESS));
+                    rows.add(Ui.meter(1, Tone.SUCCESS));
+                } else {
+                    int pct = Integer.parseInt(m.group("pct"));
+                    rows.add(m.group("eta") == null ? Ui.row(m.group("name"), pct + "%")
+                            : Ui.row(m.group("name"), Span.of("~" + m.group("eta") + "  ", ThemeTokens.TEXT_MUTED),
+                                    Span.of(pct + "%", ThemeTokens.TEXT)));
+                    rows.add(Ui.meter(pct / 100f));
+                }
+            }
+        });
+        values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
+                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)
+                        + "/h", ThemeTokens.TEXT_MUTED))));
+        for (Powder.Type type : Powder.Type.values()) {
+            values.get(type.amount()).ifPresent(amount -> {
+                long rate = values.get(type.perHour()).orElse(0L);
+                rows.add(rate > 0
+                        ? Ui.row(type.label(), Span.of("+" + MiningTab.compact(rate) + "/h  ", ThemeTokens.TEXT_MUTED),
+                                Span.of(MiningTab.compact(amount), ThemeTokens.TEXT))
+                        : Ui.row(type.label(), MiningTab.compact(amount)));
+            });
+        }
+        values.get(PickaxeAbility.ABILITY).ifPresent(ability -> {
+            long left = values.get(PickaxeAbility.LEFT).orElse(0L);
+            rows.add(left > 0 ? Ui.row(ability, left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS));
+        });
+        Element chip = values.get(MiningEvents.EVENT)
+                .map(e -> Ui.chip(e + values.get(MiningEvents.ELAPSED).map(s -> " · " + s / 60 + "m").orElse(""),
+                        Tone.ACCENT))
+                .or(() -> values.get(MiningEvents.SOON).map(e -> Ui.chip(e + " soon", Tone.WARNING)))
+                .orElse(Element.EMPTY);
+        if (rows.isEmpty() && chip == Element.EMPTY) {
+            return Element.EMPTY;
+        }
+        return Ui.card(Ui.header("minecraft:iron_pickaxe", "Mining", chip), rows);
+    }
+}

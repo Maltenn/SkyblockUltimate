@@ -1,0 +1,192 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Forge timers (roadmap area 7, feature 3) from the tab list's {@code Forges} widget, on every
+ * island: each slot's item and time left, counted down here between readings, and an alert once
+ * when it is ready. The slots are saved, so the timers keep running after you leave the mines or
+ * restart the game, which is when they matter.
+ *
+ * <p>Publishes {@code mining.forge} (one line per slot, {@code Refined Diamond: 2h 5m} or
+ * {@code Refined Mithril: Ready}), {@code mining.forge_ready} (slots ready) and
+ * {@code mining.forge_next} (seconds until the next one); fires {@code mining.forge_ready}
+ * (field {@code item}). The widget's line format is unverified.
+ */
+@RegisterFeature(id = "mining.forge")
+public final class Forge implements Feature {
+    public static final ValueKey<String> SLOTS = ValueKey.of("mining.forge", String.class);
+    public static final ValueKey<Long> READY = ValueKey.of("mining.forge_ready", Long.class);
+    public static final ValueKey<Long> NEXT = ValueKey.of("mining.forge_next", Long.class);
+    public static final Setting<Boolean> READY_ALERT = Setting.toggle("mining.forge.ready_alert", true);
+    /** Saved slots, {@code slot|item|ready epoch second|alerted} joined by {@code ;}. Not shown in settings. */
+    static final Setting<String> SAVED = Setting.text("mining.forge.saved", "");
+
+    /** {@code 1) Refined Diamond: 2h 5m}, {@code Slot 2: Refined Mithril Ready!}, {@code 3) EMPTY}. */
+    static final Pattern LINE = Pattern.compile(
+            "(?:Slot\\s*)?#?(?<slot>\\d+)[).:]?\\s+(?<item>.+?)(?::\\s*|\\s+)(?<time>Ready!?|READY|COMPLETED?|(?:\\d+[dhms]\\s*)+)");
+    static final Pattern FREE = Pattern.compile("(?:Slot\\s*)?#?(?<slot>\\d+)[).:]?\\s+(?:EMPTY|Empty|LOCKED|Locked|Unused)\\.?");
+
+    /** One busy slot. */
+    record Slot(String item, long readyAt, boolean alerted) {
+    }
+
+    private final Map<Integer, Slot> slots = new TreeMap<>();
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        Alerts alerts = context.service(Alerts.class);
+        Triggers triggers = context.service(Triggers.class);
+        InstantSource clock = context.service(InstantSource.class);
+        ValuePublisher<String> text = context.own(values.publish(SLOTS));
+        ValuePublisher<Long> ready = context.own(values.publish(READY));
+        ValuePublisher<Long> next = context.own(values.publish(NEXT));
+        slots.clear();
+        slots.putAll(decode(settings.get(SAVED)));
+
+        Runnable tick = () -> {
+            long now = clock.instant().getEpochSecond();
+            boolean changed = false;
+            for (Map.Entry<Integer, Slot> e : slots.entrySet()) {
+                Slot slot = e.getValue();
+                if (slot.readyAt() <= now && !slot.alerted()) {
+                    e.setValue(new Slot(slot.item(), slot.readyAt(), true));
+                    changed = true;
+                    triggers.fire(Id.of("mining.forge_ready"), Map.of("item", slot.item()));
+                    if (settings.get(READY_ALERT)) {
+                        alerts.title(slot.item() + " ready", 3);
+                        alerts.sound(Alerts.Sound.BELL);
+                    }
+                }
+            }
+            if (changed) {
+                settings.set(SAVED, encode(slots));
+            }
+            text.set(text(now));
+            ready.set(slots.values().stream().filter(s -> s.readyAt() <= now).count());
+            slots.values().stream().mapToLong(Slot::readyAt).filter(t -> t > now).min()
+                    .ifPresentOrElse(t -> next.set(t - now), next::clear);
+        };
+        MiningTab.watch(context, "Forges", widget -> {
+            if (widget.isPresent() && read(widget.get(), clock.instant())) {
+                settings.set(SAVED, encode(slots));
+            }
+            tick.run();
+        });
+        context.scheduler().every(20, tick);
+        tick.run();
+
+        context.own(context.service(Hud.class).add(HudWidget.builder("mining.forge")
+                .name("hud.mining.forge")
+                .placement(Placement.below(Id.of("items.cookie_bits"), 4))
+                .content(Forge::content)
+                .preview(SLOTS, "Refined Diamond: 2h 5m\nRefined Mithril: Ready\nDivan's Drill: 14h 2m")
+                .preview(READY, 1L)
+                .build()));
+    }
+
+    /** Reads the widget into the slots; true when anything changed. */
+    boolean read(TabWidget widget, Instant now) {
+        boolean changed = false;
+        for (String raw : widget.lines()) {
+            String line = raw.strip();
+            Matcher free = FREE.matcher(line);
+            if (free.matches()) {
+                changed |= slots.remove(Integer.parseInt(free.group("slot"))) != null;
+                continue;
+            }
+            Matcher m = LINE.matcher(line);
+            if (!m.matches()) {
+                continue;
+            }
+            int index = Integer.parseInt(m.group("slot"));
+            String item = m.group("item").strip();
+            String time = m.group("time");
+            long left = Character.isDigit(time.charAt(0)) ? MiningTab.seconds(time).orElse(0) : 0;
+            long readyAt = now.getEpochSecond() + left;
+            Slot old = slots.get(index);
+            if (old != null && old.item().equals(item) && (left == 0 ? old.readyAt() <= readyAt
+                    : Math.abs(old.readyAt() - readyAt) < 90)) {
+                continue; // same process; keep the finer countdown and the alerted flag
+            }
+            slots.put(index, new Slot(item, readyAt, left == 0 && old != null && old.item().equals(item) && old.alerted()));
+            changed = true;
+        }
+        return changed;
+    }
+
+    /** One line per slot, as published. */
+    String text(long now) {
+        List<String> lines = new ArrayList<>();
+        slots.values().forEach(s -> lines.add(s.item() + ": "
+                + (s.readyAt() <= now ? "Ready" : MiningTab.duration(s.readyAt() - now))));
+        return String.join("\n", lines);
+    }
+
+    static String encode(Map<Integer, Slot> slots) {
+        List<String> parts = new ArrayList<>();
+        slots.forEach((i, s) -> parts.add(i + "|" + s.item().replace("|", "").replace(";", "") + "|" + s.readyAt()
+                + "|" + (s.alerted() ? 1 : 0)));
+        return String.join(";", parts);
+    }
+
+    static Map<Integer, Slot> decode(String saved) {
+        Map<Integer, Slot> out = new TreeMap<>();
+        for (String part : saved.split(";")) {
+            String[] f = part.split("\\|");
+            if (f.length == 4) {
+                try {
+                    out.put(Integer.parseInt(f[0]), new Slot(f[1], Long.parseLong(f[2]), f[3].equals("1")));
+                } catch (NumberFormatException ignored) {
+                    // a hand-edited or damaged entry: skip it
+                }
+            }
+        }
+        return out;
+    }
+
+    static Element content(ValueReader values) {
+        String text = values.get(SLOTS).orElse("");
+        if (text.isBlank()) {
+            return Element.EMPTY;
+        }
+        long ready = values.get(READY).orElse(0L);
+        List<Element> rows = new ArrayList<>();
+        for (String line : text.split("\n")) {
+            int colon = line.lastIndexOf(": ");
+            String item = line.substring(0, colon);
+            String time = line.substring(colon + 2);
+            rows.add(time.equals("Ready") ? Ui.row(item, "Ready", Tone.SUCCESS) : Ui.row(item, time));
+        }
+        Element chip = ready > 0 ? Ui.chip(ready + " ready", Tone.SUCCESS) : Element.EMPTY;
+        return Ui.card(Ui.header("minecraft:anvil", "Forge", chip), rows);
+    }
+}
