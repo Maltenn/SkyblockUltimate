@@ -76,6 +76,30 @@ public final class PriceTables {
         return Map.copyOf(prices);
     }
 
+    /**
+     * The data repository's {@code averages.json}: per price key the 1-day and 3-day median lowest
+     * BIN as {@code [day, threeDays]}, {@code NaN} where one is missing.
+     */
+    public static Map<String, double[]> averages(byte[] json) throws DataFormatException {
+        JsonObject root = object(json, "BIN averages");
+        Map<String, double[]> out = new HashMap<>();
+        String[] spans = {"day", "three_days"};
+        for (int i = 0; i < spans.length; i++) {
+            if (!root.has(spans[i]) || !root.get(spans[i]).isJsonObject()) {
+                continue;
+            }
+            for (Entry<String, JsonElement> entry : root.getAsJsonObject(spans[i]).entrySet()) {
+                JsonElement value = entry.getValue();
+                if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber() && value.getAsDouble() > 0) {
+                    double[] pair = out.computeIfAbsent(entry.getKey().toUpperCase(Locale.ROOT),
+                            k -> new double[] {Double.NaN, Double.NaN});
+                    pair[i] = value.getAsDouble();
+                }
+            }
+        }
+        return Map.copyOf(out);
+    }
+
     private static JsonObject object(byte[] json, String what) throws DataFormatException {
         try {
             JsonElement element = JsonParser.parseString(new String(json, StandardCharsets.UTF_8));

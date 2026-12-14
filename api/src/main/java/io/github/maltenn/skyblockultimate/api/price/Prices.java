@@ -22,6 +22,15 @@ public interface Prices {
     /** Lowest Buy It Now price on the Auction House, by price key (see {@link #priceKey}). */
     OptionalDouble lowestBin(String priceKey);
 
+    /**
+     * The typical lowest BIN over the last day ({@code days} 1) or three days ({@code days} 3): the
+     * median of hourly lowest BINs, so a single snipe or manipulated listing barely moves it. Empty
+     * for other spans and for keys with too little history.
+     */
+    default OptionalDouble averageBin(String priceKey, int days) {
+        return OptionalDouble.empty();
+    }
+
     /** What an NPC pays for one. */
     OptionalDouble npcSell(String skyblockId);
 
@@ -37,6 +46,27 @@ public interface Prices {
      * the lowest BIN, else the NPC price.
      */
     OptionalDouble value(SkyblockItem item);
+
+    /**
+     * The value of one item by price key, the same order as {@link #value}: Bazaar instant sell,
+     * else lowest BIN, else NPC. For drops known only by name, see {@link #idForName}.
+     */
+    default OptionalDouble valueOf(String priceKey) {
+        OptionalDouble price = bazaarSell(priceKey);
+        if (price.isEmpty()) {
+            price = lowestBin(priceKey);
+        }
+        return price.isPresent() ? price : npcSell(priceKey);
+    }
+
+    /**
+     * The SkyBlock id of an item by its display name, without colour codes and in any letter case
+     * ({@code Scythe Blade} to {@code SCYTHE_BLADE}), from Hypixel's item list. Empty when unknown or
+     * before the list has loaded.
+     */
+    default Optional<String> idForName(String displayName) {
+        return Optional.empty();
+    }
 
     /** When Bazaar prices were last refreshed. */
     Optional<Instant> bazaarUpdated();

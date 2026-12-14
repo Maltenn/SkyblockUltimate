@@ -36,6 +36,8 @@ class CombatTest {
     void start() {
         List<ModuleDescriptor> modules = new GeneratedModule().modules();
         harness = ReplayHarness.withServices(folder, (InstantSource) () -> now, modules.toArray(ModuleDescriptor[]::new));
+        harness.prices().name("SCYTHE_BLADE", "Scythe Blade").lowestBin("SCYTHE_BLADE", 18_200_000)
+                .name("FOUL_FLESH", "Foul Flesh").bazaar("FOUL_FLESH", 30_000, 25_000);
         values = harness.kernel().services().get(Values.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
@@ -146,5 +148,50 @@ class CombatTest {
         assertEquals("2.4M", SlayerTracker.shortNumber(2_400_000));
         assertEquals("950", SlayerTracker.shortNumber(950));
         assertEquals("15k", SlayerTracker.shortNumber(15_000));
+    }
+
+    @Test
+    void dropsArePricedAndQuestsCost() {
+        harness.kernel().services().get(Settings.class).set(SlayerTracker.SPAWN_ALERT, false);
+        harness.accept(sidebar("Slayer Quest", "Voidgloom Seraph IV", "Slay the boss!"));
+        harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
+        assertEquals(Optional.of(-50_000L), values.get(SlayerProfit.PROFIT_SESSION));
+        harness.accept(chat("VERY RARE DROP! (2x Foul Flesh) (+150% ✯ Magic Find)"));
+        assertEquals(Optional.of("2x Foul Flesh 50k"), values.get(SlayerProfit.LAST_DROP));
+        assertEquals(List.of(), harness.alerts(), "below the alert value");
+        harness.accept(chat("CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)"));
+        assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION));
+        assertEquals(List.of("title Scythe Blade 18.2M", "sound BELL"), harness.alerts());
+        harness.accept(sidebar());
+        now = now.plusSeconds(60);
+        harness.accept(chat("RARE DROP! (Scythe Blade)"));
+        assertEquals(Optional.of(18_200_000L), values.get(SlayerProfit.PROFIT_SESSION), "no quest, long after the kill");
+    }
+
+    @Test
+    void questCosts() {
+        assertEquals(java.util.OptionalLong.of(150_000), SlayerProfit.questCost("Inferno Demonlord IV"));
+        assertEquals(java.util.OptionalLong.of(100_000), SlayerProfit.questCost("Revenant Horror V"));
+        assertEquals(java.util.OptionalLong.empty(), SlayerProfit.questCost("Sven Packmaster IX"));
+    }
+
+    @Test
+    void minibossAlertOncePerMobDuringAQuest() {
+        Facts.Entities mini = new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(5, Facts.SeenEntity.MOB, null, 3, 64, 3, 0.6, 2.9),
+                tag(6, "[Lv420] Voidcrazed Maniac 1.2M❤", 67)));
+        harness.accept(mini);
+        assertEquals(List.of(), harness.alerts(), "no quest");
+        harness.accept(sidebar("Slayer Quest", "Voidgloom Seraph IV", "(100/5,000) Combat XP"));
+        harness.accept(mini);
+        harness.accept(mini);
+        assertEquals(List.of("title Voidcrazed Maniac", "sound PING"), harness.alerts());
+    }
+
+    @Test
+    void bossPhaseFromItsTags() {
+        assertEquals(Optional.of("12 hits"), BossHighlight.phase(List.of("☠ Voidgloom Seraph 12 Hits", "02:41")));
+        assertEquals(Optional.of("ASHEN"), BossHighlight.phase(List.of("ASHEN ♨8", "☠ Inferno Demonlord 20M❤")));
+        assertEquals(Optional.empty(), BossHighlight.phase(List.of("02:41")));
     }
 }

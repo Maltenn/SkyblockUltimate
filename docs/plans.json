@@ -127,7 +127,7 @@
       "id": "decisions-for-marc",
       "title": "Decisions for Marc",
       "file": "docs/decisions-for-marc.md",
-      "summary": "13 calls only Marc makes: Microsoft app, performance default, Discord name map, quests data set, skins capture, domain, Ko-fi and Sponsors, code signing, platforms, backend go-live, Cloudflare terms, Codex use, merge rules. Each has a recommended option.",
+      "summary": "17 calls only Marc makes: Microsoft app, performance default, Discord name map, quests data set, skins capture, domain, Ko-fi and Sponsors, code signing, platforms, backend go-live, Cloudflare terms, Codex use, merge rules, launcher signing keys and manifests. Each has a recommended option.",
       "links": [
         {
           "label": "Page with tick boxes",

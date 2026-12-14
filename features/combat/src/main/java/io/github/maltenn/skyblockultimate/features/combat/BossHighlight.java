@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -28,11 +29,18 @@ public final class BossHighlight implements Feature {
     public static final ValueKey<Long> HEALTH = ValueKey.of("slayer.boss_health", Long.class);
     public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("slayer.boss_max_health", Long.class);
     public static final ValueKey<String> TIMER = ValueKey.of("slayer.boss_timer", String.class);
+    /**
+     * What the boss needs from you right now, from its name tags: Voidgloom's hit shield
+     * ({@code 12 hits}) or Inferno Demonlord's attunement ({@code ASHEN}). Unverified wording.
+     */
+    public static final ValueKey<String> PHASE = ValueKey.of("slayer.boss_phase", String.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
     public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
 
     /** The countdown tag under a slayer boss, such as {@code 03:59}. */
     private static final Pattern TIMER_LINE = Pattern.compile("\\d{1,2}:\\d{2}");
+    private static final Pattern HITS = Pattern.compile("(\\d+) Hits?\\b");
+    private static final Pattern ATTUNEMENT = Pattern.compile("\\b(ASHEN|SPIRIT|CRYSTAL|AURIC)\\b");
 
     @Override
     public void activate(FeatureContext context) {
@@ -42,6 +50,7 @@ public final class BossHighlight implements Feature {
         ValuePublisher<Long> health = context.own(values.publish(HEALTH));
         ValuePublisher<Long> maxHealth = context.own(values.publish(MAX_HEALTH));
         ValuePublisher<String> timer = context.own(values.publish(TIMER));
+        ValuePublisher<String> phase = context.own(values.publish(PHASE));
         WorldShapes.Handle box = context.own(context.service(WorldShapes.class).add(List.of()));
         context.own(mobs.need());
         context.on(MobsUpdated.class, e -> {
@@ -50,6 +59,7 @@ public final class BossHighlight implements Feature {
                 health.clear();
                 maxHealth.clear();
                 timer.clear();
+                phase.clear();
                 box.set(List.of());
                 return;
             }
@@ -58,6 +68,7 @@ public final class BossHighlight implements Feature {
             mob.maxHealth().ifPresentOrElse(maxHealth::set, maxHealth::clear);
             mob.lines().stream().filter(l -> TIMER_LINE.matcher(l).matches()).findFirst()
                     .ifPresentOrElse(timer::set, timer::clear);
+            phase(mob.lines()).ifPresentOrElse(phase::set, phase::clear);
             if (settings.get(BOX) && mob.box().isPresent()) {
                 // Never through walls: the highlight shows only what you can already see.
                 box.set(List.of(new Shape.Outline(mob.box().get().grow(0.1), color(settings.get(COLOR)), false, false)));
@@ -65,6 +76,21 @@ public final class BossHighlight implements Feature {
                 box.set(List.of());
             }
         });
+    }
+
+    /** The boss's current demand from its tags: {@code 12 hits} or an attunement word. */
+    static Optional<String> phase(List<String> lines) {
+        for (String line : lines) {
+            Matcher hits = HITS.matcher(line);
+            if (hits.find()) {
+                return Optional.of(hits.group(1) + " hits");
+            }
+            Matcher attunement = ATTUNEMENT.matcher(line);
+            if (attunement.find()) {
+                return Optional.of(attunement.group(1));
+            }
+        }
+        return Optional.empty();
     }
 
     /** {@code AARRGGBB} or {@code RRGGBB} hex; anything else is the default red. */

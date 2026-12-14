@@ -1,0 +1,114 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
+import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Menu value panel and the search query, through the real wiring. */
+class MenuValueTest {
+    @TempDir
+    Path folder;
+
+    private ReplayHarness harness;
+    private Prices prices;
+
+    @BeforeEach
+    void start() {
+        List<ModuleDescriptor> modules = new GeneratedModule().modules();
+        harness = ReplayHarness.withServices(folder, (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"),
+                modules.toArray(ModuleDescriptor[]::new));
+        harness.prices().bazaar("ENCHANTED_DIAMOND", 170.5, 160)
+                .lowestBin("HYPERION", 950_000_000)
+                .npc("ENCHANTED_DIAMOND", 128);
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        prices = harness.kernel().services().get(Prices.class);
+    }
+
+    private static SkyblockItem item(String id, String name, int count, String... lore) {
+        return ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"}"), name, List.of(lore), count).orElseThrow();
+    }
+
+    private static Optional<Menu> menu(String title) {
+        return Optional.of(new Menu(Menu.UNKNOWN, title, Optional.empty(), 54, List.of()));
+    }
+
+    @Test
+    void sameItemsMergeAndSortByValue() {
+        List<SkyblockItem> items = List.of(item("ENCHANTED_DIAMOND", "Enchanted Diamond", 64),
+                item("HYPERION", "Hyperion", 1, "LEGENDARY DUNGEON SWORD"),
+                item("ENCHANTED_DIAMOND", "Enchanted Diamond", 10),
+                item("STONE_PLACEHOLDER", "Nothing", 1));
+        List<MenuValue.Line> lines = MenuValue.lines(items, prices);
+        assertEquals(2, lines.size());
+        assertEquals("HYPERION", lines.get(0).id());
+        assertEquals(74, lines.get(1).count());
+        assertEquals(74 * 160, lines.get(1).value(), 0.001);
+    }
+
+    @Test
+    void sacksCountWhatIsStored() {
+        SkyblockItem sack = item("ENCHANTED_DIAMOND", "Enchanted Diamond", 1, "Stored: 1,200/20.1k", "Click to pickup!");
+        assertEquals(1200, MenuValue.count(sack));
+    }
+
+    @Test
+    void panelOnlyOnStorageMenus() {
+        MenuPanelRegistry panels = harness.services().menuPanels();
+        ElementLayout layout = new ElementLayout(new FixedWidthMeasurer());
+        List<SkyblockItem> items = List.of(item("HYPERION", "Hyperion", 1));
+        Size chest = panels.update(new MenuContents(menu("Large Chest"), items), Themes.MODERN, layout);
+        assertTrue(chest.width() > 0 && chest.height() > 0);
+        assertFalse(panels.drawList().isEmpty());
+        assertEquals(Size.ZERO, panels.update(new MenuContents(menu("SkyBlock Menu"), items), Themes.MODERN, layout));
+        assertEquals(Size.ZERO, panels.update(new MenuContents(menu("Ender Chest (1/9)"), List.of()), Themes.MODERN, layout));
+        harness.kernel().services().get(Settings.class).set(MenuValue.EVERY_MENU, true);
+        panels.tick();
+        for (int i = 0; i < 20; i++) {
+            panels.tick();
+        }
+        assertTrue(panels.update(new MenuContents(menu("SkyBlock Menu"), items), Themes.MODERN, layout).height() > 0);
+        assertTrue(MenuValue.isStorage(menu("Jumbo Backpack (Slot #3)")));
+        assertTrue(MenuValue.isStorage(menu("Enchanted Agronomy Sack")));
+    }
+
+    @Test
+    void searchWordsExclusionsAndValue() {
+        SkyblockItem hyperion = item("HYPERION", "Hyperion", 1, "Gear Score: 700", "LEGENDARY DUNGEON SWORD");
+        SkyblockItem diamonds = item("ENCHANTED_DIAMOND", "Enchanted Diamond", 64, "RARE");
+        assertTrue(ItemSearch.parse("legendary sword").matches(hyperion, prices::value));
+        assertTrue(ItemSearch.parse("SWORD hyper").matches(hyperion, prices::value));
+        assertFalse(ItemSearch.parse("sword -dungeon").matches(hyperion, prices::value));
+        assertTrue(ItemSearch.parse(">500m").matches(hyperion, prices::value));
+        assertFalse(ItemSearch.parse(">500m").matches(diamonds, prices::value));
+        assertTrue(ItemSearch.parse("diamond >=10k").matches(diamonds, prices::value), "64 × 160 = 10,240");
+        assertTrue(ItemSearch.parse("enchanted diamond").matches(diamonds, prices::value), "id words");
+        assertTrue(ItemSearch.parse("  ").matches(diamonds, prices::value));
+        assertTrue(ItemSearch.parse("glass").matchesPlain("§7Glass Pane", List.of()));
+        assertFalse(ItemSearch.parse(">1").matchesPlain("Glass Pane", List.of()));
+    }
+}
