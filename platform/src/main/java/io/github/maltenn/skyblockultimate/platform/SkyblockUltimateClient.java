@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
@@ -203,6 +204,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(),
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
         itemHooks.register();
+        ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), () -> session.context().onSkyblock(),
+                text -> services.alerts().chat(text));
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */

@@ -117,4 +117,34 @@ class ItemsTest {
         assertTrue(tooltip(shopItem).contains("Coins per Bit: 2k"));
         assertTrue(harness.hud().widgets().contains(io.github.maltenn.skyblockultimate.api.Id.of("items.cookie_bits")));
     }
+
+    @Test
+    void protectionByValueAndRarity() {
+        var guard = harness.services().itemGuard();
+        var drop = io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.DROP;
+        assertEquals(Optional.of("worth about 950M coins"),
+                guard.check(item("{\"id\":\"HYPERION\",\"uuid\":\"u1\"}", "Hyperion", 1, "MYTHIC DUNGEON SWORD"), drop));
+        assertEquals(Optional.of("legendary item"),
+                guard.check(item("{\"id\":\"ASPECT_OF_THE_DRAGON\",\"uuid\":\"u2\"}", "AOTD", 1, "LEGENDARY SWORD"), drop));
+        assertTrue(guard.check(item("{\"id\":\"ENCHANTED_DIAMOND\"}", "Enchanted Diamond", 1, "RARE"), drop).isEmpty());
+        // A stack worth more than the limit in total is kept too: 64 x 160 is not, 10k is the limit here.
+        harness.kernel().services().get(Settings.class).set(ItemProtection.MIN_VALUE, 10_000L);
+        assertEquals(Optional.of("worth about 10.2k coins"),
+                guard.check(item("{\"id\":\"ENCHANTED_DIAMOND\"}", "Enchanted Diamond", 64, "RARE"), drop));
+    }
+
+    @Test
+    void bazaarOrders() {
+        SkyblockItem outbid = item("{\"id\":\"ENCHANTED_DIAMOND\"}", "BUY Enchanted Diamond", 1,
+                "Order amount: 64x", "Filled: 10/64 (15.6%)", "", "Price per unit: 150.0 coins");
+        assertEquals("Outbid: best buy order 160", tooltip(outbid).get(0));
+        assertTrue(harness.services().slotOverlays().decoration(outbid, Optional.empty()).orElseThrow()
+                .highlight().isPresent());
+        SkyblockItem best = item("{\"id\":\"ENCHANTED_DIAMOND\"}", "SELL Enchanted Diamond", 1,
+                "Filled: 0/64", "Price per unit: 170.5 coins");
+        assertEquals("Still the best price", tooltip(best).get(0));
+        SkyblockItem filled = item("{\"id\":\"ENCHANTED_DIAMOND\"}", "BUY Enchanted Diamond", 1,
+                "Filled: 64/64 100%!", "Price per unit: 1 coin");
+        assertEquals("Filled: ready to claim", tooltip(filled).get(0));
+    }
 }

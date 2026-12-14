@@ -132,7 +132,7 @@ The order once milestone 1 is done (assuming option A):
 
 | Milestone | Theme | Main features | New blocks |
 | --- | --- | --- | --- |
-| M2 | Prices and items (probe c). **In progress**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD built (docs/prices.md) | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
+| M2 | Prices and items (probe c). **Built 2026-12-14**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD, item protection, Bazaar order status (docs/prices.md). AH fee calculator waits for a recording of the auction menus | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
 | M3 | World and mobs (probe d) | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
 | M4 | Garden | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
 | M5 | Dungeons | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |

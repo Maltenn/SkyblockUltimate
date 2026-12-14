@@ -68,4 +68,23 @@ class ItemOverlaysTest {
         assertEquals(3, calls[0]);
         assertTrue(errors.isEmpty());
     }
+
+    @Test
+    void guardStopsOnceThenLetsTheSameActionThrough() {
+        java.time.Instant[] now = {java.time.Instant.parse("2026-12-14T00:00:00Z")};
+        ItemGuardRegistry guard = new ItemGuardRegistry(thread, (owner, during, e) -> errors.add(during), () -> now[0]);
+        guard.add(Id.of("bad"), (item, action) -> {
+            throw new IllegalStateException("boom");
+        });
+        guard.add(Id.of("a"), (item, action) -> item.id().equals("HYPERION") ? Optional.of("valuable") : Optional.empty());
+        var action = io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.DROP;
+        assertEquals(Optional.of("valuable"), guard.check(item("HYPERION"), action));
+        now[0] = now[0].plusSeconds(1);
+        assertEquals(Optional.empty(), guard.check(item("HYPERION"), action));
+        assertEquals(Optional.of("valuable"), guard.check(item("HYPERION"), action));
+        now[0] = now[0].plusSeconds(10);
+        assertEquals(Optional.of("valuable"), guard.check(item("HYPERION"), action));
+        assertEquals(Optional.empty(), guard.check(item("DIRT"), action));
+        assertTrue(errors.stream().allMatch(e -> e.startsWith("item guard")));
+    }
 }
