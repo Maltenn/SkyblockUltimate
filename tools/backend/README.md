@@ -118,29 +118,48 @@ call answers 503 (the off switch; the data repository's kill switch turns the mo
 
 ## Going live (Marc does these; never paste a token into a chat)
 
-1. In `tools/backend`: `npm ci`, then `npx wrangler login` with the Cloudflare account that runs the
-   Discord Worker.
-2. `npx wrangler d1 create skyblockultimate`, put the printed `database_id` into `wrangler.toml`
-   and commit it (the id is not a secret).
-3. `npm run db:migrate` creates the tables in the real database.
-4. Two secrets, each a fresh random value. Make one with
-   `node -e "console.log(crypto.randomBytes(48).toString('base64url'))"`, then:
-   `npx wrangler secret put SESSION_SECRET` and `npx wrangler secret put ADMIN_TOKEN`. Keep the
-   admin token in a password manager; changing `SESSION_SECRET` signs everyone out.
-5. `npm run deploy`, then open `https://skyblockultimate-backend.<your-subdomain>.workers.dev/v1/health`.
-6. Voice pool (optional, can wait): in Discord make a "Parties" category with voice channels
-   "Party 1" to "Party 10", give the existing bot "Create Invite" there,
-   `npx wrangler secret put DISCORD_BOT_TOKEN` (the bot's token from `tools/discord/.env`), and
-   register the channels (right-click a channel, Copy Channel ID, with Developer Mode on):
+Windows PowerShell on Marc's PC. Every command runs in `G:\SkyblockUltimate\tools\backend`.
 
-   ```sh
-   curl -X PUT https://<worker>/v1/admin/voice-channels \
-     -H "authorization: Bearer $ADMIN_TOKEN" -H "content-type: application/json" \
-     -d '{"channels":[{"id":"<id>","name":"Party 1"}]}'
+1. **Get the code.**
+
+   ```
+   cd G:\SkyblockUltimate
+   git checkout main
+   git pull --rebase
+   cd tools\backend
+   npm ci
    ```
 
-7. Before the public beta: accept Cloudflare's data processing addendum in the dashboard, and
-   publish the privacy notice (docs/backend.md §8; Marc is the privacy contact).
+2. **Sign in to Cloudflare:** `npx wrangler login` (the account that runs the Discord Worker).
+3. **Database:** done 2026-12-14. `skyblockultimate` exists and its id is in `wrangler.toml`.
+4. **Create the tables:** `npm run db:migrate` (answer `y` when it asks).
+5. **Deploy:** `npm run deploy`. It prints the address, like
+   `https://skyblockultimate-backend.<your-subdomain>.workers.dev`. Open `<address>/v1/health` in a
+   browser: it should show `"ok":true`.
+6. **Secrets:** `npm run secrets`. It makes both secrets itself and hands them to Cloudflare
+   without showing them; there is nothing to type or paste.
+   - `SESSION_SECRET` is never shown or saved anywhere else. Changing it later
+     (`npm run secrets -- SESSION_SECRET`) signs every player out.
+   - `ADMIN_TOKEN` is also saved to `tools\backend\.admin-token` (git-ignored) because you need it
+     for admin calls. Copy it from there into your password manager, then delete the file.
+7. **Voice channels** (optional, can wait):
+   1. In Discord, make a "Parties" category with voice channels "Party 1" to "Party 10", and give
+      the existing bot "Create Invite" there.
+   2. `npx wrangler secret put DISCORD_BOT_TOKEN`; paste the bot's token from `tools\discord\.env`
+      at the prompt (it hides what you paste).
+   3. With Developer Mode on in Discord, right-click each channel, Copy Channel ID, and register
+      them (add one `{"id": ..., "name": ...}` per channel):
 
-Switch it off at once: set `BACKEND_ENABLED` to `"false"` in `wrangler.toml` and `npm run deploy`,
-or flip the variable in the Cloudflare dashboard.
+      ```
+      $admin = Read-Host "Admin token"
+      Invoke-RestMethod -Method Put -Uri "<address>/v1/admin/voice-channels" `
+        -Headers @{ authorization = "Bearer $admin" } -ContentType "application/json" `
+        -Body '{"channels":[{"id":"<channel id>","name":"Party 1"}]}'
+      ```
+
+8. **Before the public beta:** accept Cloudflare's data processing addendum in the dashboard, and
+   publish the privacy notice (docs/backend.md §8, issue #102; Marc is the privacy contact).
+
+**Switch it off at once:** Cloudflare dashboard, Workers and Pages, `skyblockultimate-backend`,
+Settings, Variables: set `BACKEND_ENABLED` to `false`. Or change it in `wrangler.toml` and
+`npm run deploy`.

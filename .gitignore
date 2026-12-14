@@ -33,3 +33,4 @@ node_modules/
 .wrangler/
 dist/
 .dev.vars
+.admin-token

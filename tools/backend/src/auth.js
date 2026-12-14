@@ -104,7 +104,8 @@ function fromB64url(s) {
 }
 
 async function hmacKey(env) {
-  const secret = env.SESSION_SECRET;
+  // Trimmed: a value piped in from a Windows shell can end in a line break.
+  const secret = env.SESSION_SECRET?.trim();
   if (!secret || secret.length < 32) throw new HttpError(500, 'not_configured', 'SESSION_SECRET is missing or short');
   return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
     'sign',
