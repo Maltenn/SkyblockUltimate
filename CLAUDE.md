@@ -24,7 +24,7 @@ Research phase (December 2026). No mod code yet.
 
 | Mod | Loader / MC | Language | License | Doc |
 | --- | --- | --- | --- | --- |
-| SkyHanni 9.8.0 | see doc | Kotlin | see doc | [docs/mods/SkyHanni.md](docs/mods/SkyHanni.md) |
+| SkyHanni 9.8.0 | Fabric, MC 26.2/26.3 | Kotlin | LGPL-2.1 | [docs/mods/SkyHanni.md](docs/mods/SkyHanni.md) |
 | Skyblocker (main) | Fabric, MC 26.3 | Java 25 | LGPL-3.0-or-later | [docs/mods/Skyblocker.md](docs/mods/Skyblocker.md) |
 | SkyblockOverhaul (SBO) 0.8.1 | Fabric, MC 26.2/26.3 | Kotlin + Java mixins | Apache-2.0 (some files adapted from LGPL code) | [docs/mods/SBO.md](docs/mods/SBO.md) |
 
