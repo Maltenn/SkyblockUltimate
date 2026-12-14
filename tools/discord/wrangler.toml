@@ -1,0 +1,13 @@
+# Cloudflare Worker that answers Discord slash commands (free tier is plenty).
+# Secrets are NOT stored here. Set them with:
+#   npx wrangler@4 secret put DISCORD_PUBLIC_KEY
+#   npx wrangler@4 secret put GITHUB_TOKEN
+name = "skyblockultimate-discord"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GITHUB_REPO = "Maltenn/SkyblockUltimate"
+# Optional: map Discord user ids to GitHub logins so /start can assign issues.
+# Example: USER_MAP = '{"123456789012345678":"Maltenn"}'
+USER_MAP = "{}"

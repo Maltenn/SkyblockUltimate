@@ -2,6 +2,10 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: Project tracking lives in **GitHub Issues** (labels `idea`, `todo`, `doing`; closed =
+  done) and is mirrored into Discord: a GitHub webhook feed, a live board message edited by a GitHub
+  Action, and slash commands served by a Cloudflare Worker. No always-on PC needed. See
+  [discord.md](discord.md).
 - **2026-12-14**: **Data repository delivery and integrity** ([data-repo.md](data-repo.md)).
   Data is published as signed GitHub releases (gzipped JSON bundle, Ed25519-signed index, the
   public key built into the mod); each data set has its own schema version folder and old
