@@ -29,7 +29,8 @@ import java.util.regex.Pattern;
  * Value of what a storage menu holds (chests, backpacks, Ender Chest and storage pages, sacks,
  * the Personal Vault, minions, the Accessory Bag, wardrobe and pets): a panel beside the menu with
  * the total and the most valuable entries, the same item merged into one line with its count.
- * Sacks count what the lore says is stored, not the one item shown.
+ * Sacks count what the lore says is stored, not the one item shown. Upgraded items count with
+ * their upgrades ({@link ItemValue}).
  */
 @RegisterFeature(id = "items.menu_value")
 public final class MenuValue implements Feature {
@@ -97,7 +98,7 @@ public final class MenuValue implements Feature {
     static List<Line> lines(List<SkyblockItem> items, Prices prices) {
         Map<String, Line> merged = new LinkedHashMap<>();
         for (SkyblockItem item : items) {
-            OptionalDouble each = prices.value(item);
+            OptionalDouble each = ItemValue.estimate(item, prices);
             if (each.isEmpty() || each.getAsDouble() <= 0) {
                 continue;
             }

@@ -63,6 +63,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
+import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -107,6 +108,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private PriceService prices;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
+    private FishingWatch fishingWatch;
     private ValuePublisher<SkyblockItem> heldItem;
     private SkyblockItem lastHeld;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
@@ -149,6 +151,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         commandKeys = new CommandKeys(kernel.settings(), keyCategory);
         entities = new EntityCapture(queue, session.mobs());
+        fishingWatch = new FishingWatch(session.values(), () -> session.context().onSkyblock());
         new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
         startData();
         startItems();
@@ -316,6 +319,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         if (menuExtras != null) {
             menuExtras.tick(client);
         }
+        fishingWatch.tick(client);
         publishHeldItem(client);
         guide.tick(recorder.isRecording());
         notices.tick();

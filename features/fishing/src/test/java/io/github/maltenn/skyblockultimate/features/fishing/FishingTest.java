@@ -107,4 +107,17 @@ class FishingTest {
             }
         }
     }
+
+    @Test
+    void bobberTimerAndBiteTitle() {
+        Values values = harness.kernel().services().get(Values.class);
+        var bobber = values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.BOBBER_TENTHS);
+        var bite = values.publish(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues.BITE);
+        bobber.set(123L);
+        assertEquals(Optional.of(true), values.get(FishingTracker.ACTIVE), "casting shows the panel");
+        assertEquals("  12.3s", FishingTracker.bobber(values::get));
+        bite.set(true);
+        assertEquals(List.of("title !!!"), harness.alerts());
+        assertEquals("  !!!", FishingTracker.bobber(values::get));
+    }
 }

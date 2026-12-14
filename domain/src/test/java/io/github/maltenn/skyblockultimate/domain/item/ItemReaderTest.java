@@ -39,6 +39,7 @@ class ItemReaderTest {
         assertEquals(Map.of("COMBAT_0", "PERFECT", "SAPPHIRE_1", "FINE"), item.gems());
         assertEquals(List.of("COMBAT_0", "SAPPHIRE_0"), item.unlockedGemSlots());
         assertTrue(item.attribute("ability_scroll").isPresent());
+        assertEquals(Map.of("COMBAT_0", "JASPER"), item.attribute(ItemReader.GEM_TYPES).orElseThrow());
         assertEquals(1.7e12, item.number("timestamp").orElseThrow().doubleValue());
     }
 
