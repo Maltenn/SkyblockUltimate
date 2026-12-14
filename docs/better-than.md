@@ -1,0 +1,33 @@
+# Better, not equal: where we stand against SkyHanni, Skyblocker and SBO
+
+Marc's bar (2026-12-14, CLAUDE.md rule 11): every feature must beat the best existing version, not
+just match it. This page is the honest running audit of what has shipped. Sources: our studies in
+[docs/mods/](mods/) (SkyHanni 9.8.0, Skyblocker main, SBO 0.8.1). Update it with every feature PR.
+
+Verdicts: **ahead** (we already do something none of them do, or do it clearly better),
+**level** (about the same), **behind** (theirs is better today).
+
+## Across everything
+
+| Topic | Verdict | Why | To get ahead |
+| --- | --- | --- | --- |
+| Settings screen | **behind** | All three have a full config GUI with search; we only have commands and `settings.json` | Settings screen with search, per-island toggles and a live preview of each widget (#116) |
+| Checked in the real game | **behind** | Theirs run on the live server daily; our milestones 2 to 6 are tested on replays and wiki text only | Recordings (#48, #60, #103, #113), then replay tests from them |
+| Customization | **ahead** | Any value can become a widget, rules turn any trigger into an alert, layouts per island with share strings; theirs are fixed widgets with options | Keep every new feature publishing values and triggers |
+| Text that survives updates | **ahead** | Every pattern has a key, examples and a confidence label, fixable from the signed data repository without a release (SkyHanni has repo patterns; Skyblocker does not) | Keep |
+| Look | **level** | Blue `modern` theme, rounded panels; Skyblocker's fancy tab HUD and status bars are more polished today | Animations, status bars, a designed settings screen |
+
+## By milestone
+
+| Area (ours) | Verdict | Best rival today | What we lack | To get ahead |
+| --- | --- | --- | --- | --- |
+| Everyday HUD: clock, event timers, coin and skill trackers, chat alerts | level | Skyblocker chat rules (hide, replace, action bar, toast, sound); SkyHanni custom scoreboard and chat filter | Chat filter categories, hiding or replacing chat lines, custom scoreboard | Chat rules with hide/replace on top of our trigger rules (#121); a scoreboard rebuilt from typed values |
+| Prices and items | behind | Skyblocker: 1/3-day average BIN, craft cost, estimated value, about 28 slot texts, chest and sack value, recipe book, storage overlay, inventory search | Average BIN, estimated item value, chest/sack value, many slot texts, AH helpers | Averages and craft cost in the data repo job; value breakdown; inventory search (#117) |
+| Slayers | behind | SkyHanni damage indicator (DPS, time to kill, phases) and slayer profit tracker; Skyblocker per-boss helpers | Profit tracker with drop prices, RNG meter, miniboss alerts, per-boss mechanics | Profit and RNG in one panel, boss phase timers (#118) |
+| Fishing | behind | SkyHanni trophy fish, bobber and bite timer, sea creature tracker | All of those beyond rare sea creature alerts | Trophy fish tracker and bite timer (#119) |
+| Waypoints and highlights | level | Skyblocker shared waypoints, fairy souls | Fairy souls (#103), sharing | Ghost guide (#69) is the "ahead" answer |
+| Garden | behind | SkyHanni visitors with prices and craftable hints, farming HUD (BPS, coins/h), fortune, pest waypoints, plot borders | Visitor offer value (#107), farming HUD, fortune, pest locations | One Garden panel that already beats theirs on clarity; add visitor value and farming rate (#120) |
+| Dungeons | behind | Skyblocker room detection with secret waypoints, map, every puzzle and terminal, Croesus profit | Map and secrets, solvers, terminals, chest profit (#113) | Score HUD already shows "secrets still needed" and full-speed time left, which theirs do not; add solvers and chest profit |
+| Performance | ahead on paper | SkyHanni particle hider and hide far/dead entities; Skyblocker compact damage | Not measured yet | Measure (docs/performance.md); only then call it ahead |
+
+Every "behind" row has an issue on the board with the label `todo`.

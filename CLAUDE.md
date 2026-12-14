@@ -66,6 +66,12 @@ Read the last one before picking up anything the other side started.
    they own or a decision they made. Never merge red CI, and never skip or disable a test to get green.
 10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
    commit, a doc or an issue.
+11. **Better, not equal (Marc, 2026-12-14).** The goal is to own this market. A feature ships only
+   when it beats the best version in SkyHanni, Skyblocker and SBO, not when it matches it: check
+   their version first (docs/mods/), name in the PR what ours does better, and list what is still
+   behind in [docs/better-than.md](docs/better-than.md). Matching is a step, not the finish.
+12. **UI style (Marc, 2026-12-14):** really clean, smooth, minimal wording, responsive, blue
+   (the `modern` theme). Short labels, the accent colour for titles, animate instead of jump.
 
 ## Status
 
