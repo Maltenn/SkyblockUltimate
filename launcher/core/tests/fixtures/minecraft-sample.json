@@ -1,0 +1,33 @@
+{
+  "_comment": "Shortened, hand-written sample in the shape of Mojang's 26.4 version file (not a copy). Tests only.",
+  "id": "26.4",
+  "type": "release",
+  "mainClass": "net.minecraft.client.main.Main",
+  "assetIndex": { "id": "36", "url": "https://piston-meta.mojang.com/v1/packages/x/36.json", "sha1": "x" },
+  "javaVersion": { "component": "java-runtime-epsilon", "majorVersion": 25 },
+  "arguments": {
+    "game": [
+      "--username", "${auth_player_name}", "--version", "${version_name}", "--gameDir", "${game_directory}",
+      "--assetsDir", "${assets_root}", "--assetIndex", "${assets_index_name}", "--uuid", "${auth_uuid}",
+      "--accessToken", "${auth_access_token}", "--clientId", "${clientid}", "--xuid", "${auth_xuid}",
+      "--userType", "${user_type}", "--versionType", "${version_type}",
+      { "rules": [ { "action": "allow", "features": { "is_demo_user": true } } ], "value": "--demo" },
+      { "rules": [ { "action": "allow", "features": { "is_quick_play_multiplayer": true } } ], "value": [ "--quickPlayMultiplayer", "${quickPlayMultiplayer}" ] }
+    ],
+    "jvm": [
+      { "rules": [ { "action": "allow", "os": { "name": "osx" } } ], "value": [ "-XstartOnFirstThread" ] },
+      { "rules": [ { "action": "allow", "os": { "name": "windows" } } ], "value": "-XX:HeapDumpPath=MojangTricksIntelDriversForPerformance_javaw.exe_minecraft.exe.heapdump" },
+      { "rules": [ { "action": "allow", "os": { "name": "windows", "version": "^10\\." } } ], "value": [ "-Dos.name=Windows 10", "-Dos.version=10.0" ] },
+      "-Djava.library.path=${natives_directory}",
+      "-Dminecraft.launcher.brand=${launcher_name}",
+      "-Dminecraft.launcher.version=${launcher_version}",
+      "-cp", "${classpath}"
+    ]
+  },
+  "libraries": [
+    { "name": "org.ow2.asm:asm:9.8", "downloads": { "artifact": { "path": "org/ow2/asm/asm/9.8/asm-9.8.jar", "url": "https://libraries.minecraft.net/org/ow2/asm/asm/9.8/asm-9.8.jar", "sha1": "x", "size": 1 } } },
+    { "name": "org.lwjgl:lwjgl:3.3.6", "downloads": { "artifact": { "path": "org/lwjgl/lwjgl/3.3.6/lwjgl-3.3.6.jar", "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/3.3.6/lwjgl-3.3.6.jar", "sha1": "x", "size": 1 } } },
+    { "name": "org.lwjgl:lwjgl:3.3.6:natives-linux", "rules": [ { "action": "allow", "os": { "name": "linux" } } ], "downloads": { "artifact": { "path": "org/lwjgl/lwjgl/3.3.6/lwjgl-3.3.6-natives-linux.jar", "url": "https://libraries.minecraft.net/x.jar", "sha1": "x", "size": 1 } } },
+    { "name": "org.lwjgl:lwjgl:3.3.6:natives-windows", "rules": [ { "action": "allow", "os": { "name": "windows" } } ], "downloads": { "artifact": { "path": "org/lwjgl/lwjgl/3.3.6/lwjgl-3.3.6-natives-windows.jar", "url": "https://libraries.minecraft.net/y.jar", "sha1": "x", "size": 1 } } }
+  ]
+}

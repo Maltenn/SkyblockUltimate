@@ -78,8 +78,8 @@ The foundation already has every seam this needs.
   the kill switch to both products.
 - **Repositories**:
   - `SkyblockUltimate` (this one): the mod, public at release.
-  - `SkyblockUltimate-Client` (new, private): the launcher. Open-sourcing it later is open
-    question 4.
+  - ~~`SkyblockUltimate-Client` (new, private)~~: the launcher is open source (§11) and lives in
+    `launcher/` in this repository ([launcher.md](launcher.md), decided 2026-12-14).
   - `SkyblockUltimate-Plus` (new, private): the closed modules. Builds against the `api` jar
     published from this repo (GitHub Packages Maven), in its own Gradle build with the same
     processor and test kit.

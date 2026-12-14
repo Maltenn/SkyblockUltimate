@@ -10,6 +10,7 @@ One HUD panel, **Garden** (`garden.hud`, move it with `/sbu hud`), with a line p
 
 | Feature | Line | Alerts (settings) |
 | --- | --- | --- |
+| `garden.farming` | `Wheat 77k/h  21.4/s  462k coins/h` while you farm (from the held tool's crop counter over the last 30 s; coins at the better of NPC and Bazaar sell; gone 20 s after you stop) | none |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
@@ -19,7 +20,9 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 `garden.pest_cooldown`, `garden.spray`, `garden.repellent`, `garden.pest_traps`, `garden.visitors`,
 `garden.visitor_names`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,
 `garden.composter_time_left`, `garden.stored_compost`, `garden.contest_crops`,
-`garden.contest_starts_in` (seconds). Triggers: `garden.pests` (`alive`, `plots`),
+`garden.contest_starts_in` (seconds), `garden.crop`, `garden.crops_per_second` (tenths),
+`garden.crops_per_hour`, `garden.coins_per_hour`. The platform also publishes
+`skyblock.held_item`, the SkyBlock item in your main hand. Triggers: `garden.pests` (`alive`, `plots`),
 `garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
 
 ## For developers
@@ -34,4 +37,5 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 - Visitor offers: requirement cost against copper. This needs the visitor menu recorded.
 - Pest plot highlight: plot borders need the plot grid (24 plots of 96x96 around the barn) and the
   plot numbering.
-- The contest widget during a contest, crop milestones, the Greenhouse, and the fortune calculator.
+- The contest widget during a contest, crop milestones (and a milestone ETA from the rate), the
+  Greenhouse, and the fortune calculator. Tool ids and the `mined_crops` counter are unverified.

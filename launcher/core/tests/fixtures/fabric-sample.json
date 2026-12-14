@@ -1,0 +1,13 @@
+{
+  "_comment": "Hand-written sample in the shape of Fabric meta's profile JSON. Tests only.",
+  "id": "fabric-loader-0.20.1-26.4",
+  "inheritsFrom": "26.4",
+  "type": "release",
+  "mainClass": "net.fabricmc.loader.impl.launch.knot.KnotClient",
+  "arguments": { "game": [], "jvm": [ "-DFabricMcEmu= net.minecraft.client.main.Main " ] },
+  "libraries": [
+    { "name": "org.ow2.asm:asm:9.10.1", "url": "https://maven.fabricmc.net/" },
+    { "name": "net.fabricmc:intermediary:26.4", "url": "https://maven.fabricmc.net/" },
+    { "name": "net.fabricmc:fabric-loader:0.20.1", "url": "https://maven.fabricmc.net/" }
+  ]
+}
