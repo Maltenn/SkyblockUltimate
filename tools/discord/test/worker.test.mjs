@@ -121,3 +121,13 @@ test('command definitions are valid for Discord', () => {
     if (firstOptional >= 0) assert.ok(opts.slice(firstOptional).every((o) => !o.required), `${c.name}: required after optional`);
   }
 });
+
+test('review opens privately and buttons update in place', async () => {
+  const { kp, pub } = await keys();
+  const f = fakeFetch();
+  const ctx = { waitUntil: () => {} };
+  const r1 = await makeHandler(f.fn)(await signed(kp, cmd('review')), env(pub), ctx);
+  assert.deepEqual(await r1.json(), { type: 5, data: { flags: 64 } });
+  const r2 = await makeHandler(f.fn)(await signed(kp, { type: 3, application_id: 'app', token: 'tok', member: cmd('x').member, data: { custom_id: 'rv|nav|all|0|0' } }), env(pub), ctx);
+  assert.deepEqual(await r2.json(), { type: 6 });
+});

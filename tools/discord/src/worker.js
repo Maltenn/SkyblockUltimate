@@ -1,11 +1,14 @@
-// Cloudflare Worker: Discord "interactions endpoint" for the project's slash commands.
-// Discord POSTs each command here; we verify the signature, answer "thinking...",
-// do the GitHub work in the background, then edit the reply with the result.
-import { github, LABELS } from './github.js';
+// Cloudflare Worker: Discord "interactions endpoint" for the project's slash commands and the
+// /review menu. Discord POSTs each command or button press here; we verify the signature, answer
+// at once ("thinking..."), do the GitHub work in the background, then edit the reply.
+import { github, LABELS, PRIORITIES } from './github.js';
 import { buildBoard } from './board.js';
+import { link, setPriority, makeTodo, start, done } from './actions.js';
+import { renderReview, handleReview } from './review.js';
 
-const PING = 1, APPLICATION_COMMAND = 2;
-const PONG = 1, DEFERRED = 5;
+const PING = 1, APPLICATION_COMMAND = 2, MESSAGE_COMPONENT = 3;
+const PONG = 1, DEFERRED = 5, DEFERRED_UPDATE = 6;
+const EPHEMERAL = 64;
 
 function hexToBytes(hex) {
   const out = new Uint8Array(hex.length / 2);
@@ -39,8 +42,8 @@ function who(interaction) {
   return { id: u.id, name: u.global_name || u.username };
 }
 
-const link = (issue) => `[#${issue.number} ${issue.title}](<${issue.html_url}>)`;
-const labelNames = (issue) => issue.labels.map((l) => (typeof l === 'string' ? l : l.name));
+const withPriority = (labels, p) => (p && PRIORITIES[p] ? [...labels, PRIORITIES[p].name] : labels);
+const prioText = (p) => (p && PRIORITIES[p] ? ` ${PRIORITIES[p].emoji} ${p} priority` : '');
 
 // Returns the message to show in Discord. Throws on failure.
 export async function runCommand(interaction, env, fetchImpl = fetch) {
@@ -52,36 +55,33 @@ export async function runCommand(interaction, env, fetchImpl = fetch) {
 
   switch (interaction.data.name) {
     case 'idea': {
-      const issue = await gh.createIssue(o.title, (o.details ?? '') + footer, [LABELS.idea.name]);
-      return { content: `💡 Idea saved: ${link(issue)}` };
+      const issue = await gh.createIssue(o.title, (o.details ?? '') + footer, withPriority([LABELS.idea.name], o.priority));
+      return { content: `💡 Idea saved:${prioText(o.priority)} ${link(issue)}` };
     }
     case 'todo': {
       if (o.from_idea) {
-        const issue = await gh.getIssue(o.from_idea);
-        const labels = labelNames(issue).filter((l) => l !== LABELS.idea.name).concat(LABELS.todo.name);
-        const updated = await gh.updateIssue(o.from_idea, { labels: [...new Set(labels)] });
-        return { content: `📋 Idea promoted to a to-do: ${link(updated)}` };
+        let updated = await makeTodo(gh, o.from_idea);
+        if (o.priority) updated = await setPriority(gh, o.from_idea, o.priority);
+        return { content: `📋 Idea promoted to a to-do:${prioText(o.priority)} ${link(updated)}` };
       }
       if (!o.title) return { content: 'Give a `title` for a new to-do, or `from_idea` with an idea number.' };
-      const issue = await gh.createIssue(o.title, (o.details ?? '') + footer, [LABELS.todo.name]);
-      return { content: `📋 To-do added: ${link(issue)}` };
+      const issue = await gh.createIssue(o.title, (o.details ?? '') + footer, withPriority([LABELS.todo.name], o.priority));
+      return { content: `📋 To-do added:${prioText(o.priority)} ${link(issue)}` };
     }
     case 'start': {
-      const issue = await gh.getIssue(o.number);
-      const labels = labelNames(issue).filter((l) => l !== LABELS.idea.name && l !== LABELS.todo.name);
-      const patch = { labels: [...new Set([...labels, LABELS.doing.name])], state: 'open' };
-      if (userMap[user.id]) patch.assignees = [userMap[user.id]];
-      const updated = await gh.updateIssue(o.number, patch);
-      await gh.comment(o.number, `🔨 ${user.name} started on this (from Discord).`);
+      const updated = await start(gh, o.number, user, userMap);
       return { content: `🔨 ${user.name} is on ${link(updated)}` };
     }
     case 'done': {
-      const issue = await gh.getIssue(o.number);
-      const labels = labelNames(issue).filter((l) => l !== LABELS.doing.name);
-      await gh.comment(o.number, `✅ Done${o.note ? `: ${o.note}` : '.'} (${user.name}, from Discord)`);
-      const updated = await gh.updateIssue(o.number, { state: 'closed', state_reason: 'completed', labels });
+      const updated = await done(gh, o.number, user, o.note);
       return { content: `✅ Closed ${link(updated)}${o.note ? `\n> ${o.note}` : ''}` };
     }
+    case 'priority': {
+      const updated = await setPriority(gh, o.number, o.priority);
+      return { content: o.priority === 'none' ? `⚪ Cleared the priority of ${link(updated)}` : `${PRIORITIES[o.priority].emoji} ${link(updated)} is now **${o.priority}** priority` };
+    }
+    case 'review':
+      return renderReview(await gh.openIssues(), o.list ?? 'all', 0);
     case 'status':
       return buildBoard(gh, env.GITHUB_REPO);
     default:
@@ -89,10 +89,16 @@ export async function runCommand(interaction, env, fetchImpl = fetch) {
   }
 }
 
-async function finish(interaction, env, fetchImpl) {
+export async function runComponent(interaction, env, fetchImpl = fetch) {
+  const gh = github(env.GITHUB_TOKEN, env.GITHUB_REPO, fetchImpl);
+  if (!interaction.data.custom_id.startsWith('rv|')) return { content: 'This button is no longer supported.' };
+  return handleReview(interaction, gh, who(interaction), JSON.parse(env.USER_MAP || '{}'));
+}
+
+async function finish(interaction, env, fetchImpl, run) {
   let message;
   try {
-    message = await runCommand(interaction, env, fetchImpl);
+    message = await run(interaction, env, fetchImpl);
   } catch (err) {
     console.error(err);
     message = { content: `⚠️ That did not work: ${String(err.message).slice(0, 300)}` };
@@ -112,8 +118,13 @@ export function makeHandler(fetchImpl = (...a) => fetch(...a)) {
     const interaction = JSON.parse(body);
     if (interaction.type === PING) return json({ type: PONG });
     if (interaction.type === APPLICATION_COMMAND) {
-      ctx.waitUntil(finish(interaction, env, fetchImpl));
-      return json({ type: DEFERRED });
+      ctx.waitUntil(finish(interaction, env, fetchImpl, runCommand));
+      // The review menu is personal: only the person who opened it sees it.
+      return json(interaction.data.name === 'review' ? { type: DEFERRED, data: { flags: EPHEMERAL } } : { type: DEFERRED });
+    }
+    if (interaction.type === MESSAGE_COMPONENT) {
+      ctx.waitUntil(finish(interaction, env, fetchImpl, runComponent));
+      return json({ type: DEFERRED_UPDATE });
     }
     return new Response('Unsupported interaction', { status: 400 });
   };

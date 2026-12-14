@@ -31,7 +31,7 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
   `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo `SkyblockUltimate-Data`.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
-- **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`; closed = done), shown live in
+- **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
   Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
   code in `tools/discord/`.
 

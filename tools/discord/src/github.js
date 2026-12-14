@@ -6,6 +6,22 @@ export const LABELS = {
   doing: { name: 'doing', color: 'f0883e', description: 'Someone is working on it now' },
 };
 
+// Priority labels. Exactly one per issue; none means "not rated yet".
+export const PRIORITIES = {
+  high: { name: 'priority: high', color: 'd73a4a', description: 'Do this first', emoji: '🔴', rank: 0 },
+  medium: { name: 'priority: medium', color: 'fbca04', description: 'Do this soon', emoji: '🟡', rank: 1 },
+  low: { name: 'priority: low', color: '0e8a16', description: 'Nice to have', emoji: '🟢', rank: 2 },
+};
+
+export const labelNames = (issue) => issue.labels.map((l) => (typeof l === 'string' ? l : l.name));
+
+export function priorityOf(issue) {
+  const names = labelNames(issue);
+  return Object.keys(PRIORITIES).find((k) => names.includes(PRIORITIES[k].name)) ?? null;
+}
+
+export const priorityRank = (issue) => (priorityOf(issue) ? PRIORITIES[priorityOf(issue)].rank : 3);
+
 export function github(token, repo, fetchImpl = fetch) {
   async function call(method, path, body) {
     const res = await fetchImpl(`https://api.github.com${path}`, {
