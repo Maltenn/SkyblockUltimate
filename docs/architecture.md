@@ -266,6 +266,8 @@ slayer quest, garden plot, commissions.
 
 ### 7.2 The data repository
 
+Design, layout, delivery and signing in detail: [data-repo.md](data-repo.md).
+
 - A separate Git repository, fetched as one archive, with a copy bundled in the jar as offline
   fallback. It must be public by the time the mod is released, because clients fetch it without
   credentials.

@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Data repository delivery and integrity** ([data-repo.md](data-repo.md)).
+  Data is published as signed GitHub releases (gzipped JSON bundle, Ed25519-signed index, the
+  public key built into the mod); each data set has its own schema version folder and old
+  versions are kept in parallel; a bad data set keeps its last good copy; no built-in key means
+  bundled data only. Pattern overrides carry their own examples. Why: data must be fixable in
+  minutes without a release, but never become a way to push anything into players' games.
 - **2026-12-14**: **Hooks are optional, with polling as the fallback.** No mixin may be
   "required"; each hook reports to a `HookWatch` and its consumer polls while the hook is missing
   or unproven. Why: other mods and Minecraft updates break injection points, and that must
