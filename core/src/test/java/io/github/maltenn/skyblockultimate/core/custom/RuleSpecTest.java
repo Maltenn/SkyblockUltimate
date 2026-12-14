@@ -23,7 +23,7 @@ class RuleSpecTest {
 
     @Test
     void explainsMistakes() {
-        assertEquals("write 'do' and then the actions: title, chat, sound, cooldown",
+        assertEquals("write 'do' and then the actions: title, chat, sound, hide, replace, cooldown",
                 assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" title \"b\""))
                         .getMessage());
         assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" do sound kazoo"));

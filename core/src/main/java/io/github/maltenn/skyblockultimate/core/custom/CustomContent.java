@@ -17,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -120,10 +121,18 @@ public final class CustomContent {
         }
     }
 
-    /** A rule: when, if, do. */
+    /**
+     * A rule: when, if, do. {@code hide} and {@code replace} change how the chat line itself is
+     * shown, so they only fit chat rules; features and other rules still see the original line.
+     */
     public record Rule(String name, boolean enabled, When when, Optional<Expression> condition,
                        Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
-                       int cooldownSeconds) {
+                       int cooldownSeconds, boolean hide, Optional<Template> replace) {
+        public Rule(String name, boolean enabled, When when, Optional<Expression> condition, Optional<Template> title,
+                    Optional<Template> chat, Optional<Alerts.Sound> sound, int cooldownSeconds) {
+            this(name, enabled, when, condition, title, chat, sound, cooldownSeconds, false, Optional.empty());
+        }
+
         public Rule {
             Objects.requireNonNull(name);
             if (name.isBlank() || name.length() > 64) {
@@ -134,8 +143,15 @@ public final class CustomContent {
             Objects.requireNonNull(title);
             Objects.requireNonNull(chat);
             Objects.requireNonNull(sound);
-            if (title.isEmpty() && chat.isEmpty() && sound.isEmpty()) {
-                throw new IllegalArgumentException("a rule needs at least one action: title, chat or sound");
+            Objects.requireNonNull(replace);
+            if (title.isEmpty() && chat.isEmpty() && sound.isEmpty() && !hide && replace.isEmpty()) {
+                throw new IllegalArgumentException("a rule needs at least one action: title, chat, sound, hide or replace");
+            }
+            if ((hide || replace.isPresent()) && when.trigger().isPresent()) {
+                throw new IllegalArgumentException("hide and replace work on chat lines: start with chat or matches");
+            }
+            if (hide && replace.isPresent()) {
+                throw new IllegalArgumentException("use hide or replace, not both");
             }
             if (cooldownSeconds < 0 || cooldownSeconds > 86_400) {
                 throw new IllegalArgumentException("cooldown must be 0 to 86400 seconds");
@@ -143,7 +159,7 @@ public final class CustomContent {
         }
 
         public Rule withEnabled(boolean value) {
-            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds);
+            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds, hide, replace);
         }
 
         /** One line for lists. */
@@ -154,6 +170,10 @@ public final class CustomContent {
             title.ifPresent(t -> out.append(", title \"").append(t.source()).append('"'));
             chat.ifPresent(t -> out.append(", chat \"").append(t.source()).append('"'));
             sound.ifPresent(s -> out.append(", sound ").append(s.name().toLowerCase(Locale.ROOT)));
+            if (hide) {
+                out.append(", hide");
+            }
+            replace.ifPresent(t -> out.append(", replace \"").append(t.source()).append('"'));
             return out.toString();
         }
     }
@@ -188,12 +208,13 @@ public final class CustomContent {
     }
 
     /** Starts listening for chat and triggers and shows the widgets. Call once at startup. */
-    public void start(SimpleEventBus events, Triggers triggers, Hud hudService) {
+    public void start(SimpleEventBus events, Triggers triggers, Hud hudService, ChatFilter chatFilter) {
         thread.check("CustomContent.start");
         this.hud = Objects.requireNonNull(hudService);
         listeners.add(events.subscribe(OWNER, ChatReceived.class,
                 EventPriority.NORMAL, e -> onChat(e.text())));
         listeners.add(triggers.listenAll(this::onTrigger));
+        listeners.add(chatFilter.add(OWNER, this::decide));
         widgets.values().forEach(this::show);
     }
 
@@ -318,35 +339,66 @@ public final class CustomContent {
             return;
         }
         for (Rule rule : List.copyOf(rules.values())) {
-            if (!rule.enabled()) {
-                continue;
+            if (rule.enabled()) {
+                match(rule, line).ifPresent(fields -> run(rule, fields));
             }
-            Map<String, Object> fields = new HashMap<>();
-            fields.put("message", line);
-            if (rule.when().chatContains().isPresent()) {
-                if (!line.toLowerCase(Locale.ROOT).contains(rule.when().chatContains().get().toLowerCase(Locale.ROOT))) {
-                    continue;
-                }
-            } else if (rule.when().chatMatches().isPresent()) {
-                Matcher m = rule.when().chatMatches().get().matcher(line);
-                if (!m.find()) {
-                    continue;
-                }
-                for (int g = 1; g <= m.groupCount(); g++) {
-                    if (m.group(g) != null) {
-                        fields.put(Integer.toString(g), m.group(g));
-                    }
-                }
-                m.pattern().namedGroups().forEach((name, index) -> {
-                    if (m.group(index) != null) {
-                        fields.put(name, m.group(index));
-                    }
-                });
-            } else {
-                continue;
-            }
-            run(rule, fields);
         }
+    }
+
+    /** The rule's fields for this line ({@code message}, groups), or empty when it does not match. */
+    private static Optional<Map<String, Object>> match(Rule rule, String line) {
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("message", line);
+        if (rule.when().chatContains().isPresent()) {
+            if (!line.toLowerCase(Locale.ROOT).contains(rule.when().chatContains().get().toLowerCase(Locale.ROOT))) {
+                return Optional.empty();
+            }
+        } else if (rule.when().chatMatches().isPresent()) {
+            Matcher m = rule.when().chatMatches().get().matcher(line);
+            if (!m.find()) {
+                return Optional.empty();
+            }
+            for (int g = 1; g <= m.groupCount(); g++) {
+                if (m.group(g) != null) {
+                    fields.put(Integer.toString(g), m.group(g));
+                }
+            }
+            m.pattern().namedGroups().forEach((name, index) -> {
+                if (m.group(index) != null) {
+                    fields.put(name, m.group(index));
+                }
+            });
+        } else {
+            return Optional.empty();
+        }
+        return Optional.of(fields);
+    }
+
+    /**
+     * The chat filter part of the rules: the first enabled rule with {@code hide} or {@code replace}
+     * that matches the line (and whose condition holds) decides how it is shown. No cooldown here:
+     * a hidden kind of line stays hidden.
+     */
+    public ChatFilter.Decision decide(String line) {
+        if (line.length() > MAX_CHAT_LINE) {
+            return ChatFilter.Decision.KEEP;
+        }
+        for (Rule rule : List.copyOf(rules.values())) {
+            if (!rule.enabled() || (!rule.hide() && rule.replace().isEmpty())) {
+                continue;
+            }
+            Optional<Map<String, Object>> fields = match(rule, line);
+            if (fields.isEmpty()) {
+                continue;
+            }
+            Function<String, Object> lookup = name -> fields.get().containsKey(name) ? fields.get().get(name)
+                    : byName(values, name);
+            if (rule.condition().isPresent() && !rule.condition().get().test(lookup)) {
+                continue;
+            }
+            return rule.hide() ? ChatFilter.Decision.HIDE : ChatFilter.Decision.replace(rule.replace().get().render(lookup));
+        }
+        return ChatFilter.Decision.KEEP;
     }
 
     void onTrigger(Id trigger, Map<String, Object> fields) {
@@ -474,7 +526,8 @@ public final class CustomContent {
                 text(o, "if").map(Expression::parse), text(o, "title").map(Template::parse),
                 text(o, "chat").map(Template::parse),
                 text(o, "sound").map(s -> Alerts.Sound.valueOf(s.toUpperCase(Locale.ROOT))),
-                o.has("cooldown") ? o.get("cooldown").getAsInt() : 0);
+                o.has("cooldown") ? o.get("cooldown").getAsInt() : 0,
+                o.has("hide") && o.get("hide").getAsBoolean(), text(o, "replace").map(Template::parse));
     }
 
     /** The whole content as JSON, as saved in {@code custom.json}. */
@@ -504,6 +557,10 @@ public final class CustomContent {
             rule.title().ifPresent(t -> o.addProperty("title", t.source()));
             rule.chat().ifPresent(t -> o.addProperty("chat", t.source()));
             rule.sound().ifPresent(s -> o.addProperty("sound", s.name().toLowerCase(Locale.ROOT)));
+            if (rule.hide()) {
+                o.addProperty("hide", true);
+            }
+            rule.replace().ifPresent(t -> o.addProperty("replace", t.source()));
             if (rule.cooldownSeconds() > 0) {
                 o.addProperty("cooldown", rule.cooldownSeconds());
             }

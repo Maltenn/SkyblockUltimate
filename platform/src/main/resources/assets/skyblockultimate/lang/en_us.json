@@ -64,5 +64,13 @@
   "skyblockultimate.setting.items.menu_value.rows": "Rows",
   "skyblockultimate.setting.items.menu_value.min_total": "Hide below",
   "skyblockultimate.setting.items.menu_value.every_menu": "Every menu",
-  "skyblockultimate.setting.items.search.keep_seconds": "Keep query (s)"
+  "skyblockultimate.setting.items.search.keep_seconds": "Keep query (s)",
+  "skyblockultimate.feature.everyday.chat_filter": "Chat filter",
+  "skyblockultimate.setting.everyday.chat_filter.warping": "Warping",
+  "skyblockultimate.setting.everyday.chat_filter.profile": "Profile and welcome",
+  "skyblockultimate.setting.everyday.chat_filter.ability_damage": "Ability damage",
+  "skyblockultimate.setting.everyday.chat_filter.cooldowns": "Cooldowns",
+  "skyblockultimate.setting.everyday.chat_filter.lobby_joins": "Lobby joins",
+  "skyblockultimate.setting.everyday.chat_filter.logins": "Friend and guild logins",
+  "skyblockultimate.setting.everyday.chat_filter.kill_combo": "Kill combo"
 }
