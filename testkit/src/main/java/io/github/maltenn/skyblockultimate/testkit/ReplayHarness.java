@@ -1,16 +1,28 @@
 package io.github.maltenn.skyblockultimate.testkit;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.core.FeatureToggles;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.StandardServices;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
+import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
+import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
+import java.nio.file.Path;
+import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Runs modules against recorded facts without Minecraft, wired the same way as in the game:
@@ -22,6 +34,9 @@ import java.util.List;
  */
 public final class ReplayHarness {
     private final List<String> errors = new ArrayList<>();
+    private final List<String> alerts = new ArrayList<>();
+    private final HudRuntime hud;
+    private final StandardServices standard;
     private final Kernel kernel;
     private final ChatDispatcher chat;
     private final GameSession session;
@@ -32,10 +47,48 @@ public final class ReplayHarness {
     }
 
     public ReplayHarness(FeatureToggles toggles, ModuleDescriptor... modules) {
+        this(toggles, (Services) null, modules);
+    }
+
+    /**
+     * A harness with every service the game offers features: the HUD (measuring text at a fixed
+     * width), triggers, alerts, trackers and the player's custom content, with files in
+     * {@code folder} and time from {@code clock}. Alerts are collected in {@link #alerts()}.
+     */
+    public static ReplayHarness withServices(Path folder, InstantSource clock, ModuleDescriptor... modules) {
+        return new ReplayHarness(FeatureToggles.defaults(), new Services(folder, clock), modules);
+    }
+
+    private record Services(Path folder, InstantSource clock) {
+    }
+
+    private ReplayHarness(FeatureToggles toggles, Services services, ModuleDescriptor... modules) {
         kernel = new Kernel(List.of(modules), toggles, this::recordError);
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
+        if (services != null) {
+            hud = new HudRuntime(session.values(), new HudLayout(), new FixedWidthMeasurer(), Themes.VANILLA,
+                    this::recordError, kernel.clientThread());
+            kernel.services().register(Hud.class, hud);
+            standard = new StandardServices(kernel, session.values(), hud, services.clock(), services.folder(),
+                    Runnable::run, problem -> errors.add("problem: " + problem));
+            standard.setOutput(new ClientOutput() {
+                @Override
+                public void chat(String text) {
+                    alerts.add("chat " + text);
+                }
+
+                @Override
+                public void sound(Alerts.Sound sound) {
+                    alerts.add("sound " + sound);
+                }
+            });
+            session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
+        } else {
+            hud = null;
+            standard = null;
+        }
         kernel.features().refresh();
     }
 
@@ -71,7 +124,25 @@ public final class ReplayHarness {
         while (tick < target) {
             tick++;
             kernel.tick();
+            if (standard != null) {
+                standard.tick();
+            }
         }
+    }
+
+    /** The HUD, when built {@link #withServices}. */
+    public HudRuntime hud() {
+        return Objects.requireNonNull(hud, "built without services");
+    }
+
+    /** The standard services, when built {@link #withServices}. */
+    public StandardServices services() {
+        return Objects.requireNonNull(standard, "built without services");
+    }
+
+    /** Alerts shown so far, as {@code title ...}, {@code chat ...} and {@code sound ...}. */
+    public List<String> alerts() {
+        return List.copyOf(alerts);
     }
 
     public Kernel kernel() {

@@ -1,0 +1,33 @@
+package io.github.maltenn.skyblockultimate.api.alert;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+
+/**
+ * The reviewed ways a feature or a user rule may tell the player something (docs/architecture.md
+ * section 8.1, Actions). Everything here is local to the player's own client: nothing is sent to
+ * the server.
+ */
+@Experimental
+public interface Alerts {
+    /** Big text in the middle of the screen for {@code seconds}, movable in the HUD editor. */
+    void title(String text, double seconds);
+
+    /** A line in the player's own chat, marked as coming from the mod. */
+    void chat(String text);
+
+    /** Plays a sound to the player only. */
+    void sound(Sound sound);
+
+    /** The sounds an alert may play. */
+    @Experimental
+    enum Sound {
+        /** A short, high note. */
+        PING,
+        /** A level-up chime. */
+        LEVEL_UP,
+        /** An attention-grabbing bell, for rare events. */
+        BELL,
+        /** A low warning tone. */
+        WARNING
+    }
+}

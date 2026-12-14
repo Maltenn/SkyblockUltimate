@@ -39,6 +39,21 @@ Rules they follow:
   `domain.menu` and skipped; other readers and the game go on. Text nobody recognises goes to the
   `UnparsedReport` (sidebar lines, unknown widgets, unknown menu titles) for the debug report.
 
+## The action bar
+
+`actionbar/ActionBarState` splits the action bar at runs of two or more spaces and matches each
+segment. Since late 2026 the stat icons are private-use glyphs from Hypixel's resource pack
+(`\ue010` health, `\ue008` defence, `\ue003` mana, `\ue017` overflow mana); the patterns match
+those glyphs, so if Hypixel moves them the data repository can correct the patterns by key. Values:
+`skyblock.health`, `max_health`, `defense`, `mana`, `max_mana`, `overflow_mana`. Skill XP gains
+(`+12.5 Farming (1,234.5/50,000)`) are posted as `SkillXpGained` once per change, since Hypixel
+repeats the bar about twice a second. The live recording also shows a fourth stat, `138/138\ue028`,
+that is not identified yet, and SkyBlock XP gains in the middle slot (`+6 SkyBlock XP (Pet Score)
+(20/100)`).
+
+Every chat line on Hypixel is also posted as `ChatReceived`, for player rules; features should
+still use keyed patterns.
+
 ## Remote fixes
 
 Every pattern has a stable key in one `PatternCatalog`. The data repository's `patterns` data set
@@ -176,6 +191,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.confirm` | unverified | `Confirm` |
 | `chat.profile.joined` | verified | `You are playing on profile: Banana` |
 | `chat.profile.id` | verified | `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
+| `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
+| `actionbar.defense` | verified | `924\ue008` |
+| `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
+| `actionbar.skill_xp` | unverified | `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 
 ## Not done yet
 

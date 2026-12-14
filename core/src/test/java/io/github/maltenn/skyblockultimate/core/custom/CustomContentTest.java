@@ -1,0 +1,133 @@
+package io.github.maltenn.skyblockultimate.core.custom;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class CustomContentTest {
+    @TempDir
+    Path folder;
+
+    private final ClientThread thread = new ClientThread();
+    private final List<String> shown = new ArrayList<>();
+    private Instant now = Instant.parse("2026-12-14T12:00:00Z");
+    private ValueRegistry values;
+
+    private CustomContent content() {
+        thread.bindToCurrentThread();
+        values = new ValueRegistry(thread);
+        Alerts alerts = new Alerts() {
+            @Override
+            public void title(String text, double seconds) {
+                shown.add("title " + text);
+            }
+
+            @Override
+            public void chat(String text) {
+                shown.add("chat " + text);
+            }
+
+            @Override
+            public void sound(Sound sound) {
+                shown.add("sound " + sound);
+            }
+        };
+        return new CustomContent(thread, values, alerts, (InstantSource) () -> now,
+                (owner, during, error) -> shown.add("error " + during + ": " + error.getMessage()),
+                folder.resolve("custom.json"), Runnable::run, problem -> shown.add("problem " + problem));
+    }
+
+    @Test
+    void chatRulesFireWithFieldsConditionsAndCooldown() {
+        CustomContent content = content();
+        values.publish(ValueKey.of("skyblock.area", String.class)).set("Hub");
+        content.putRule(new CustomContent.Rule("drop", true,
+                CustomContent.When.chatMatches("RARE DROP! (?<item>.+)"), Optional.of(Expression.parse("skyblock.area == \"Hub\"")),
+                Optional.of(Template.parse("{item}!")), Optional.empty(), Optional.of(Alerts.Sound.BELL), 10));
+        content.putRule(new CustomContent.Rule("party", true, CustomContent.When.chatContains("joined the party"),
+                Optional.empty(), Optional.empty(), Optional.of(Template.parse("Someone joined: {message}")),
+                Optional.empty(), 0));
+
+        content.onChat("RARE DROP! Judgement Core");
+        content.onChat("RARE DROP! Foul Flesh"); // inside the cooldown
+        now = now.plusSeconds(11);
+        content.onChat("RARE DROP! Foul Flesh");
+        content.onChat("Bob JOINED THE PARTY.");
+        content.onChat("Nothing to see");
+
+        assertEquals(List.of("title Judgement Core!", "sound BELL", "title Foul Flesh!", "sound BELL",
+                "chat Someone joined: Bob JOINED THE PARTY."), shown);
+    }
+
+    @Test
+    void triggerRulesUseTheTriggerFields() {
+        CustomContent content = content();
+        content.putRule(new CustomContent.Rule("level", true, CustomContent.When.trigger("skill.xp_gained"),
+                Optional.of(Expression.parse("gained > 100")), Optional.empty(),
+                Optional.of(Template.parse("{skill} +{gained:short}")), Optional.empty(), 0));
+        content.onTrigger(Id.of("skill.xp_gained"), Map.of("skill", "Mining", "gained", 50.0));
+        content.onTrigger(Id.of("skill.xp_gained"), Map.of("skill", "Mining", "gained", 1_500.0));
+        content.onTrigger(Id.of("other"), Map.of("skill", "Mining", "gained", 1_500.0));
+        assertEquals(List.of("chat Mining +1.5k"), shown);
+    }
+
+    @Test
+    void widgetsRenderTemplatesAndHideByCondition() {
+        CustomContent content = content();
+        values.publish(ValueKey.of("skyblock.purse", Long.class)).set(2_500_000L);
+        CustomContent.CustomWidget widget = new CustomContent.CustomWidget("purse",
+                List.of(Template.parse("Purse: {skyblock.purse:short}")),
+                Optional.of(Expression.parse("skyblock.purse > 1000")));
+        assertEquals(Element.text("Purse: 2.5M"), CustomContent.content(widget, values));
+        CustomContent.CustomWidget hidden = new CustomContent.CustomWidget("purse",
+                List.of(Template.parse("x")), Optional.of(Expression.parse("skyblock.purse > 9000000")));
+        assertEquals(Element.EMPTY, CustomContent.content(hidden, values));
+    }
+
+    @Test
+    void savesAndLoadsAndSkipsBrokenEntries() {
+        CustomContent content = content();
+        content.putWidget(new CustomContent.CustomWidget("purse", List.of(Template.parse("Purse: {skyblock.purse}")),
+                Optional.empty()));
+        content.putRule(new CustomContent.Rule("drop", false, CustomContent.When.chatContains("RARE DROP"),
+                Optional.empty(), Optional.of(Template.parse("{message}")), Optional.empty(),
+                Optional.of(Alerts.Sound.PING), 5));
+        content.flush();
+        String saved = content.toJson();
+
+        CustomContent loaded = content();
+        loaded.load();
+        assertEquals(saved, loaded.toJson());
+        assertEquals("drop (off): when chat contains \"RARE DROP\", title \"{message}\", sound ping",
+                loaded.rules().getFirst().describe());
+
+        CustomContent broken = content();
+        broken.loadJson("{\"widgets\":[{\"id\":\"Bad Name\",\"lines\":[\"x\"]}],"
+                + "\"rules\":[{\"name\":\"r\",\"chatContains\":\"x\",\"title\":\"{oops\"}]}");
+        assertEquals(0, broken.widgets().size());
+        assertEquals(0, broken.rules().size());
+        assertEquals(2, shown.stream().filter(s -> s.startsWith("problem")).count());
+    }
+
+    @Test
+    void rulesNeedAnAction() {
+        assertThrows(IllegalArgumentException.class, () -> new CustomContent.Rule("x", true,
+                CustomContent.When.chatContains("a"), Optional.empty(), Optional.empty(), Optional.empty(),
+                Optional.empty(), 0));
+    }
+}

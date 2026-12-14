@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.testkit;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
@@ -35,6 +36,7 @@ public final class PatternCoverage {
         Set<String> tab = new LinkedHashSet<>();
         Set<String> menus = new LinkedHashSet<>();
         Set<String> chat = new LinkedHashSet<>();
+        Set<String> actionBar = new LinkedHashSet<>();
         for (Recording recording : recordings) {
             for (TimedFact timed : recording.facts()) {
                 switch (timed.fact()) {
@@ -51,6 +53,8 @@ public final class PatternCoverage {
                     case Facts.Chat line -> {
                         if (!line.actionBar()) {
                             chat.add(line.text().plain());
+                        } else {
+                            actionBar.addAll(ActionBarState.segments(line.text().plain()));
                         }
                     }
                     default -> {
@@ -65,6 +69,7 @@ public final class PatternCoverage {
                     : key.startsWith("tab.") ? tab
                     : key.startsWith("menu.") ? menus
                     : key.startsWith("chat.") ? chat
+                    : key.startsWith("actionbar.") ? actionBar
                     : Set.of();
             int count = 0;
             for (String text : texts) {

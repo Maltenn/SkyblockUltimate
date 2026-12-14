@@ -1,0 +1,82 @@
+package io.github.maltenn.skyblockultimate.core.track;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class TrackerStoreTest {
+    @TempDir
+    Path folder;
+
+    private Instant now = Instant.parse("2026-12-14T12:00:00Z");
+    private final InstantSource clock = () -> now;
+    private final List<String> problems = new ArrayList<>();
+
+    private TrackerStore store() {
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        return new TrackerStore(thread, clock, folder, Runnable::run, problems::add);
+    }
+
+    @Test
+    void ratesUseActiveTimeOnly() {
+        Tracker coins = store().tracker(Id.of("coins"));
+        coins.add("net", 1_000);
+        now = now.plusSeconds(60);
+        coins.add("net", 1_000);
+        now = now.plusSeconds(60);
+        coins.add("net", 1_000);
+        assertEquals(Duration.ofMinutes(2), coins.activeTime());
+        assertEquals(90_000, coins.perHour("net"), 0.001);
+
+        now = now.plus(Duration.ofHours(1)); // a break
+        coins.add("net", 1_000);
+        assertEquals(Duration.ofMinutes(2), coins.activeTime(), "the break does not count");
+        assertEquals(4_000, coins.session("net"));
+    }
+
+    @Test
+    void totalsAreSavedPerProfileAndSessionsStartOverOnSwitch() throws Exception {
+        TrackerStore store = store();
+        Tracker skills = store.tracker(Id.of("skills"));
+        store.setProfile(Optional.of("aaaa-1111"));
+        skills.add("Farming", 500);
+        for (int i = 0; i < TrackerStore.SAVE_DELAY_TICKS; i++) {
+            store.tick();
+        }
+        assertTrue(Files.exists(folder.resolve("aaaa-1111.json")));
+
+        store.setProfile(Optional.of("bbbb-2222"));
+        assertEquals(0, skills.total("Farming"), "the handle follows the profile");
+        skills.add("Farming", 10);
+
+        store.setProfile(Optional.of("aaaa-1111"));
+        assertEquals(500, skills.total("Farming"));
+        assertEquals(0, skills.session("Farming"), "sessions start over");
+
+        TrackerStore reopened = store();
+        reopened.setProfile(Optional.of("bbbb-2222"));
+        assertEquals(10, reopened.tracker(Id.of("skills")).total("Farming"), "flushed on the switch");
+        assertEquals(List.of(), problems);
+    }
+
+    @Test
+    void unsafeProfileNamesGoToUnknown() {
+        TrackerStore store = store();
+        store.setProfile(Optional.of("../../evil"));
+        assertEquals(TrackerStore.UNKNOWN, store.profile());
+    }
+}

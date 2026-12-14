@@ -8,7 +8,8 @@
   "license": "LGPL-3.0-or-later",
   "environment": "client",
   "entrypoints": {
-    "client": ["io.github.maltenn.skyblockultimate.platform.SkyblockUltimateClient"]
+    "client": ["io.github.maltenn.skyblockultimate.platform.SkyblockUltimateClient"],
+    "skyblockultimate:modules": ["io.github.maltenn.skyblockultimate.features.everyday.GeneratedModule"]
   },
   "mixins": ["skyblockultimate.mixins.json"],
   "depends": {

@@ -1,0 +1,33 @@
+package io.github.maltenn.skyblockultimate.api.track;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import java.time.Duration;
+
+/**
+ * Named counters for one tracker (coins, skill XP, drops), kept per SkyBlock profile.
+ *
+ * <p>Each counter has a session amount (since the game started, the profile changed or the
+ * player reset it) and a total that is saved. Rates use active time only: time between two
+ * additions counts while the gap is shorter than {@link Trackers#IDLE_AFTER}, so a break does not
+ * drag the rate down. Used on the client thread.
+ */
+@Experimental
+public interface Tracker {
+    /** Adds to a counter's session and total amount and marks the tracker active now. */
+    void add(String counter, double amount);
+
+    /** Amount this session. */
+    double session(String counter);
+
+    /** Amount ever recorded on this profile. */
+    double total(String counter);
+
+    /** Session amount per hour of active time; 0 until a minute of activity has passed. */
+    double perHour(String counter);
+
+    /** Active time this session. */
+    Duration activeTime();
+
+    /** Clears the session amounts and active time. Totals stay. */
+    void resetSession();
+}

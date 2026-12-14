@@ -1,0 +1,152 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Runs the whole module through the real wiring: game session, HUD, alerts, trackers and triggers. */
+class EverydayTest {
+    @TempDir
+    Path folder;
+
+    /** Five seconds before a Dark Auction (minute :55), the morning of 2026-12-14. */
+    private Instant now = Instant.parse("2026-12-14T16:54:55Z");
+    private ReplayHarness harness;
+    private Values values;
+
+    private void start() {
+        List<ModuleDescriptor> modules = new GeneratedModule().modules();
+        harness = ReplayHarness.withServices(folder, (InstantSource) () -> now, modules.toArray(ModuleDescriptor[]::new));
+        values = harness.kernel().services().get(Values.class);
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+    }
+
+    private void seconds(int count) {
+        for (int i = 0; i < count; i++) {
+            now = now.plusSeconds(1);
+            harness.ticks(20);
+        }
+    }
+
+    private static Facts.Scoreboard sidebar(long purse) {
+        return new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/14/26 m1A"), GameText.of(" Late Winter 14th"), GameText.of(" 8:50am"),
+                        GameText.of("Purse: " + purse)));
+    }
+
+    private static Facts.Chat actionBar(String text) {
+        return new Facts.Chat(GameText.of(text), true);
+    }
+
+    private static String plain(Element element) {
+        return switch (element) {
+            case Element.Text text -> text.spans().stream().map(Span::text).collect(Collectors.joining());
+            case Element.Flow flow -> flow.children().stream().map(EverydayTest::plain).collect(Collectors.joining("\n"));
+            default -> "";
+        };
+    }
+
+    @Test
+    void eventTimersCountDownAndRemindBeforeTheDarkAuction() {
+        now = Instant.parse("2026-12-14T16:53:30Z");
+        start();
+        assertEquals(Optional.of(90L), values.get(EventTimers.secondsKey(SkyblockEvent.DARK_AUCTION)));
+        assertEquals(List.of(), harness.alerts(), "no reminder yet");
+
+        seconds(31); // past the one-minute mark
+        assertEquals(List.of("title Dark Auction in 1m 00s", "sound PING"), harness.alerts());
+
+        seconds(60);
+        assertEquals(Optional.of(true), values.get(EventTimers.activeKey(SkyblockEvent.DARK_AUCTION)));
+        assertEquals(Optional.of(SkyblockCalendar.at(now).clock()), values.get(EventTimers.TIME));
+        String widget = plain(EventTimers.content(values, 3));
+        assertTrue(widget.contains("Dark Auction: now"), widget);
+        assertEquals(List.of(), harness.errors());
+    }
+
+    @Test
+    void remindersFollowTheirSettings() {
+        now = Instant.parse("2026-12-14T16:53:30Z");
+        start();
+        harness.kernel().services().get(Settings.class).set(EventTimers.REMIND, false);
+        seconds(31);
+        assertEquals(List.of(), harness.alerts());
+    }
+
+    @Test
+    void coinTrackerCountsPurseChangesPerProfile() {
+        start();
+        harness.accept(sidebar(1_000_000));
+        harness.accept(sidebar(1_250_000));
+        seconds(90);
+        harness.accept(sidebar(1_200_000));
+        assertEquals(Optional.of(200_000L), values.get(CoinTracker.SESSION));
+        assertTrue(values.get(CoinTracker.PER_HOUR).orElseThrow() > 7_000_000, "200k in 90 s is about 8M/h");
+        assertEquals("Coins +200k  8M/h", plain(CoinTracker.content(values)));
+    }
+
+    @Test
+    void skillTrackerReadsTheActionBarOncePerGain() {
+        start();
+        List<Map<String, Object>> fired = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("skill.xp_gained"), fired::add);
+        String bar = "5,580/5,205     +12.5 Farming (1,000/50,000)     747/747 400";
+        harness.accept(actionBar(bar));
+        harness.accept(actionBar(bar)); // Hypixel repeats the bar
+        seconds(60);
+        harness.accept(actionBar("5,580/5,205     +12.5 Farming (1,012.5/50,000)     747/747"));
+
+        assertEquals(2, fired.size());
+        assertEquals(Optional.of("Farming"), values.get(SkillTracker.LAST));
+        assertEquals(Optional.of(25L), values.get(SkillTracker.SESSION));
+        assertEquals(Optional.of(5_580L), values.get(SkyblockValues.HEALTH));
+        assertEquals(Optional.of(0L), values.get(SkyblockValues.OVERFLOW_MANA));
+        assertTrue(values.get(SkillTracker.NEXT_LEVEL).isPresent(), "remaining XP is known from the fraction");
+    }
+
+    @Test
+    void rareDropsShowATitleFromTheChosenRarity() {
+        start();
+        harness.accept(new Facts.Chat(GameText.of("RARE DROP! Enchanted Ender Pearl (+120% ✯ Magic Find)"), false));
+        assertEquals(List.of(), harness.alerts(), "plain rare drops are below the default level");
+        harness.accept(new Facts.Chat(GameText.of("CRAZY RARE DROP! Judgement Core"), false));
+        assertEquals(List.of("title Judgement Core", "sound BELL"), harness.alerts());
+    }
+
+    @Test
+    void customWidgetsCanUseTheseValues() {
+        start();
+        harness.accept(sidebar(5_000_000));
+        harness.accept(sidebar(6_000_000));
+        var content = harness.services().custom();
+        content.putWidget(new io.github.maltenn.skyblockultimate.core.custom.CustomContent.CustomWidget("coins",
+                List.of(io.github.maltenn.skyblockultimate.core.custom.Template.parse(
+                        "Made {coins.session:short}, DA in {event.dark_auction.seconds:time}")),
+                Optional.empty()));
+        assertEquals("Made 1M, DA in 5s", plain(io.github.maltenn.skyblockultimate.core.custom.CustomContent.content(
+                content.widgets().getFirst(), values)));
+    }
+}

@@ -1,11 +1,20 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
+import io.github.maltenn.skyblockultimate.core.custom.Expression;
+import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
+import io.github.maltenn.skyblockultimate.core.custom.Template;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.network.chat.Component;
@@ -13,6 +22,8 @@ import net.minecraft.network.chat.Component;
 /**
  * The {@code /sbu} client command. {@code hud} opens the HUD editor; the developer tools: {@code status} shows what
  * the mod currently knows, {@code record start|stop} writes the fact stream to a file for tests.
+ * {@code widget}, {@code rule}, {@code values} and {@code tracker} manage the player's own widgets,
+ * rules and trackers (docs/customization.md).
  * These commands only print locally; nothing is sent to the server.
  */
 final class SbuCommands {
@@ -35,6 +46,15 @@ final class SbuCommands {
                             say(ctx, count == 0 ? "No notices to dismiss" : "Dismissed " + count + " notice(s)");
                             return 1;
                         })))
+                .then(widgetCommands(mod))
+                .then(ruleCommands(mod))
+                .then(ClientCommands.literal("values").executes(ctx -> listValues(ctx, mod, ""))
+                        .then(ClientCommands.argument("filter", StringArgumentType.word())
+                                .executes(ctx -> listValues(ctx, mod, StringArgumentType.getString(ctx, "filter")))))
+                .then(ClientCommands.literal("tracker")
+                        .then(ClientCommands.literal("reset")
+                                .then(ClientCommands.argument("tracker", StringArgumentType.word())
+                                        .executes(ctx -> resetTracker(ctx, mod)))))
                 .then(ClientCommands.literal("guide").executes(ctx -> toggleGuide(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listGuide(ctx, mod)))
                         .then(ClientCommands.literal("reset").executes(ctx -> {
@@ -42,6 +62,167 @@ final class SbuCommands {
                             say(ctx, "Recording guide: progress cleared");
                             return 1;
                         })));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> widgetCommands(SkyblockUltimateClient mod) {
+        return ClientCommands.literal("widget")
+                .executes(ctx -> listWidgets(ctx, mod))
+                .then(ClientCommands.literal("list").executes(ctx -> listWidgets(ctx, mod)))
+                .then(ClientCommands.literal("add")
+                        .then(ClientCommands.argument("text", StringArgumentType.greedyString())
+                                .executes(ctx -> putWidget(ctx, mod, mod.services().custom().freeWidgetId()))))
+                .then(ClientCommands.literal("set")
+                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                                .then(ClientCommands.argument("text", StringArgumentType.greedyString())
+                                        .executes(ctx -> putWidget(ctx, mod, StringArgumentType.getString(ctx, "name"))))))
+                .then(ClientCommands.literal("if")
+                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                                .then(ClientCommands.argument("condition", StringArgumentType.greedyString())
+                                        .executes(ctx -> widgetCondition(ctx, mod)))))
+                .then(ClientCommands.literal("remove")
+                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    String name = StringArgumentType.getString(ctx, "name");
+                                    say(ctx, mod.services().custom().removeWidget(name)
+                                            ? "Removed widget " + name : "No widget called " + name);
+                                    return 1;
+                                })));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> ruleCommands(SkyblockUltimateClient mod) {
+        return ClientCommands.literal("rule")
+                .executes(ctx -> listRules(ctx, mod))
+                .then(ClientCommands.literal("list").executes(ctx -> listRules(ctx, mod)))
+                .then(ClientCommands.literal("add")
+                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                                .then(ClientCommands.argument("rule", StringArgumentType.greedyString())
+                                        .executes(ctx -> addRule(ctx, mod)))))
+                .then(ClientCommands.literal("remove")
+                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    String name = StringArgumentType.getString(ctx, "name");
+                                    say(ctx, mod.services().custom().removeRule(name)
+                                            ? "Removed rule " + name : "No rule called " + name);
+                                    return 1;
+                                })))
+                .then(ClientCommands.literal("on")
+                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                                .executes(ctx -> switchRule(ctx, mod, true))))
+                .then(ClientCommands.literal("off")
+                        .then(ClientCommands.argument("name", StringArgumentType.word())
+                                .executes(ctx -> switchRule(ctx, mod, false))));
+    }
+
+    /** Lines are separated by " | ". */
+    private static int putWidget(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String name) {
+        CustomContent custom = mod.services().custom();
+        try {
+            List<Template> lines = Arrays.stream(StringArgumentType.getString(ctx, "text").split(" \\| "))
+                    .map(Template::parse).toList();
+            Optional<Expression> showIf = custom.widgets().stream().filter(w -> w.id().equals(name)).findFirst()
+                    .flatMap(CustomContent.CustomWidget::showIf);
+            custom.putWidget(new CustomContent.CustomWidget(name, lines, showIf));
+            say(ctx, "Widget " + name + " saved. Move it with /sbu hud; see the value names with /sbu values");
+            return 1;
+        } catch (IllegalArgumentException e) {
+            ctx.getSource().sendError(Component.literal("[SBU] " + e.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int widgetCondition(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        CustomContent custom = mod.services().custom();
+        String name = StringArgumentType.getString(ctx, "name");
+        String condition = StringArgumentType.getString(ctx, "condition");
+        var widget = custom.widgets().stream().filter(w -> w.id().equals(name)).findFirst();
+        if (widget.isEmpty()) {
+            ctx.getSource().sendError(Component.literal("[SBU] No widget called " + name));
+            return 0;
+        }
+        try {
+            Optional<Expression> showIf = condition.equalsIgnoreCase("always") ? Optional.empty()
+                    : Optional.of(Expression.parse(condition));
+            custom.putWidget(new CustomContent.CustomWidget(name, widget.get().lines(), showIf));
+            say(ctx, showIf.isEmpty() ? "Widget " + name + " is always shown"
+                    : "Widget " + name + " shows only while: " + condition);
+            return 1;
+        } catch (IllegalArgumentException e) {
+            ctx.getSource().sendError(Component.literal("[SBU] " + e.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int listWidgets(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        var widgets = mod.services().custom().widgets();
+        if (widgets.isEmpty()) {
+            say(ctx, "No custom widgets yet. Example: /sbu widget add Purse: {skyblock.purse:short}");
+            return 1;
+        }
+        for (var widget : widgets) {
+            say(ctx, widget.id() + ": " + String.join(" | ", widget.lines().stream().map(Template::source).toList())
+                    + widget.showIf().map(e -> " §7(if " + e.source() + ")").orElse(""));
+        }
+        return 1;
+    }
+
+    private static int addRule(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        String name = StringArgumentType.getString(ctx, "name");
+        try {
+            CustomContent.Rule rule = RuleSpec.parse(name, StringArgumentType.getString(ctx, "rule"));
+            mod.services().custom().putRule(rule);
+            say(ctx, "Rule saved: " + rule.describe());
+            return 1;
+        } catch (IllegalArgumentException e) {
+            ctx.getSource().sendError(Component.literal("[SBU] " + e.getMessage()));
+            return 0;
+        }
+    }
+
+    private static int listRules(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        var rules = mod.services().custom().rules();
+        if (rules.isEmpty()) {
+            say(ctx, "No rules yet. Example: /sbu rule add drop chat \"RARE DROP\" do title \"{message}\" sound bell");
+            return 1;
+        }
+        rules.forEach(rule -> say(ctx, rule.describe()));
+        return 1;
+    }
+
+    private static int switchRule(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, boolean on) {
+        String name = StringArgumentType.getString(ctx, "name");
+        say(ctx, mod.services().custom().setRuleEnabled(name, on)
+                ? "Rule " + name + (on ? " on" : " off") : "No rule called " + name);
+        return 1;
+    }
+
+    private static int listValues(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod,
+                                  String filter) {
+        var values = mod.session().values();
+        int shown = 0;
+        for (Id id : values.published()) {
+            if (!id.value().contains(filter)) {
+                continue;
+            }
+            String value = values.get(id).map(v -> Template.format(v, "")).orElse("-");
+            say(ctx, "{" + id.value() + "} = " + value);
+            shown++;
+        }
+        if (shown == 0) {
+            say(ctx, "No values" + (filter.isEmpty() ? "" : " containing '" + filter + "'") + " right now");
+        }
+        return 1;
+    }
+
+    private static int resetTracker(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        String name = StringArgumentType.getString(ctx, "tracker");
+        try {
+            mod.services().trackers().tracker(Id.of(name)).resetSession();
+            say(ctx, "Tracker " + name + ": session reset");
+            return 1;
+        } catch (IllegalArgumentException e) {
+            ctx.getSource().sendError(Component.literal("[SBU] Tracker names are like coins or skills"));
+            return 0;
+        }
     }
 
     private static int status(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
@@ -64,6 +245,9 @@ final class SbuCommands {
         say(ctx, "Items: " + mod.items().status());
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()
                 + (mod.hud().vanilla().failures() > 0 ? ", " + mod.hud().vanilla().failures() + " failed measurement(s)" : ""));
+        say(ctx, "Custom: " + mod.services().custom().widgets().size() + " widget(s), "
+                + mod.services().custom().rules().size() + " rule(s); trackers for profile "
+                + mod.services().trackers().profile());
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
         say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
                 + mod.guide().guide().total() + " still to capture");

@@ -20,6 +20,7 @@ import java.util.function.Consumer;
 public final class ValueRegistry implements Values {
     private final ClientThread clientThread;
     private final Map<Id, Slot<?>> slots = new HashMap<>();
+    private final Map<Id, List<Consumer<Optional<Object>>>> byId = new HashMap<>();
 
     public ValueRegistry(ClientThread clientThread) {
         this.clientThread = Objects.requireNonNull(clientThread);
@@ -98,6 +99,21 @@ public final class ValueRegistry implements Values {
     }
 
     @Override
+    public Subscription observe(Id id, Consumer<Optional<Object>> observer) {
+        clientThread.check("Values.observe");
+        Objects.requireNonNull(id);
+        Objects.requireNonNull(observer);
+        List<Consumer<Optional<Object>>> list = byId.computeIfAbsent(id, i -> new ArrayList<>());
+        list.add(observer);
+        return () -> {
+            clientThread.check("Subscription.close");
+            if (list.remove(observer) && list.isEmpty()) {
+                byId.remove(id, list);
+            }
+        };
+    }
+
+    @Override
     public Set<Id> published() {
         Set<Id> ids = new TreeSet<>();
         slots.forEach((id, slot) -> {
@@ -130,7 +146,7 @@ public final class ValueRegistry implements Values {
         }
     }
 
-    private static final class Slot<T> {
+    private final class Slot<T> {
         final ValueKey<T> key;
         final List<Consumer<Optional<T>>> observers = new ArrayList<>();
         T current;
@@ -148,6 +164,13 @@ public final class ValueRegistry implements Values {
             Optional<T> now = Optional.ofNullable(value);
             for (Consumer<Optional<T>> observer : List.copyOf(observers)) {
                 observer.accept(now);
+            }
+            List<Consumer<Optional<Object>>> untyped = byId.get(key.id());
+            if (untyped != null) {
+                Optional<Object> any = Optional.ofNullable(value);
+                for (Consumer<Optional<Object>> observer : List.copyOf(untyped)) {
+                    observer.accept(any);
+                }
             }
         }
     }

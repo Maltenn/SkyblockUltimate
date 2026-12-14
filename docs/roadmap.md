@@ -95,6 +95,9 @@ verified. All three are safe.
 
 ### Option A (chosen 2026-12-14): "Everyday HUD"
 
+**Built 2026-12-14** (docs/customization.md): all five features, plus the `CLOCK`, `AB`, `TRK`
+and `VTA` blocks (triggers, alerts, custom widgets, rules with conditions).
+
 Things every player sees in every session, built on verified readers plus the cheapest missing
 blocks. It exercises probes (a) and (b) and the customization spine, which is our main difference
 from the other mods.

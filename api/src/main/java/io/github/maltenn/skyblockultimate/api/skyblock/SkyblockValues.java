@@ -54,6 +54,13 @@ public final class SkyblockValues {
     /** Bank balance as the tab list shows it, often abbreviated, for example {@code 1.2B}. */
     public static final ValueKey<String> BANK = ValueKey.of("skyblock.bank", String.class);
 
+    // From the action bar.
+    public static final ValueKey<Long> HEALTH = ValueKey.of("skyblock.health", Long.class);
+    public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("skyblock.max_health", Long.class);
+    public static final ValueKey<Long> DEFENSE = ValueKey.of("skyblock.defense", Long.class);
+    public static final ValueKey<Long> MANA = ValueKey.of("skyblock.mana", Long.class);
+    public static final ValueKey<Long> MAX_MANA = ValueKey.of("skyblock.max_mana", Long.class);
+    public static final ValueKey<Long> OVERFLOW_MANA = ValueKey.of("skyblock.overflow_mana", Long.class);
     // From menus.
 
     /** Type of the open SkyBlock menu, for example {@code bazaar}; absent while no known menu is open. */

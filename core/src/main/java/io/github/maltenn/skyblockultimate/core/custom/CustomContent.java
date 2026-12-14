@@ -1,0 +1,530 @@
+package io.github.maltenn.skyblockultimate.core.custom;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.EventPriority;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
+import io.github.maltenn.skyblockultimate.core.storage.AtomicFiles;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
+
+/**
+ * What players build themselves without code (docs/architecture.md section 8.1): custom HUD
+ * widgets (lines of {@link Template} text, optionally shown only while an {@link Expression} holds)
+ * and rules ("when this chat line or trigger arrives, if this condition holds, show a title, write
+ * a chat line, play a sound"). Stored in {@code custom.json}, saved a moment after each change.
+ *
+ * <p>Everything runs on the client thread. Rules only ever use the {@link Alerts} actions, which
+ * are local to the player: nothing here can send anything to the server.
+ */
+public final class CustomContent {
+    public static final int MAX_WIDGETS = 100;
+    public static final int MAX_RULES = 200;
+    public static final int MAX_LINES = 20;
+    public static final int MAX_CHAT_LINE = 1_000;
+    public static final int SAVE_DELAY_TICKS = 20;
+    private static final Id OWNER = Id.of("core.custom");
+    private static final Pattern WIDGET_ID = Pattern.compile("[a-z0-9_]{1,32}");
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+
+    /** A custom HUD widget. Its HUD id is {@code custom.<id>}. */
+    public record CustomWidget(String id, List<Template> lines, Optional<Expression> showIf) {
+        public CustomWidget {
+            if (!WIDGET_ID.matcher(id).matches()) {
+                throw new IllegalArgumentException("widget names use a-z, 0-9 and _ only (up to 32): " + id);
+            }
+            lines = List.copyOf(lines);
+            if (lines.isEmpty() || lines.size() > MAX_LINES) {
+                throw new IllegalArgumentException("a widget has 1 to " + MAX_LINES + " lines");
+            }
+            Objects.requireNonNull(showIf);
+        }
+
+        public Id hudId() {
+            return Id.of("custom." + id);
+        }
+    }
+
+    /** What starts a rule. Exactly one of the three is set. */
+    public record When(Optional<String> chatContains, Optional<Pattern> chatMatches, Optional<Id> trigger) {
+        public When {
+            int set = (chatContains.isPresent() ? 1 : 0) + (chatMatches.isPresent() ? 1 : 0) + (trigger.isPresent() ? 1 : 0);
+            if (set != 1) {
+                throw new IllegalArgumentException("a rule starts on exactly one of: chat text, chat pattern, trigger");
+            }
+        }
+
+        public static When chatContains(String text) {
+            if (text.isBlank()) {
+                throw new IllegalArgumentException("the chat text to look for is empty");
+            }
+            return new When(Optional.of(text), Optional.empty(), Optional.empty());
+        }
+
+        public static When chatMatches(String regex) {
+            if (regex.length() > 300) {
+                throw new IllegalArgumentException("chat pattern is longer than 300 characters");
+            }
+            try {
+                return new When(Optional.empty(), Optional.of(Pattern.compile(regex)), Optional.empty());
+            } catch (PatternSyntaxException e) {
+                throw new IllegalArgumentException("chat pattern is not valid: " + e.getDescription());
+            }
+        }
+
+        public static When trigger(String id) {
+            return new When(Optional.empty(), Optional.empty(), Optional.of(Id.of(id)));
+        }
+
+        String describe() {
+            return chatContains.map(t -> "chat contains \"" + t + "\"")
+                    .or(() -> chatMatches.map(p -> "chat matches /" + p.pattern() + "/"))
+                    .orElseGet(() -> "trigger " + trigger.orElseThrow());
+        }
+    }
+
+    /** A rule: when, if, do. */
+    public record Rule(String name, boolean enabled, When when, Optional<Expression> condition,
+                       Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
+                       int cooldownSeconds) {
+        public Rule {
+            Objects.requireNonNull(name);
+            if (name.isBlank() || name.length() > 64) {
+                throw new IllegalArgumentException("a rule needs a name of up to 64 characters");
+            }
+            Objects.requireNonNull(when);
+            Objects.requireNonNull(condition);
+            Objects.requireNonNull(title);
+            Objects.requireNonNull(chat);
+            Objects.requireNonNull(sound);
+            if (title.isEmpty() && chat.isEmpty() && sound.isEmpty()) {
+                throw new IllegalArgumentException("a rule needs at least one action: title, chat or sound");
+            }
+            if (cooldownSeconds < 0 || cooldownSeconds > 86_400) {
+                throw new IllegalArgumentException("cooldown must be 0 to 86400 seconds");
+            }
+        }
+
+        public Rule withEnabled(boolean value) {
+            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds);
+        }
+
+        /** One line for lists. */
+        public String describe() {
+            StringBuilder out = new StringBuilder(name).append(enabled ? "" : " (off)").append(": when ")
+                    .append(when.describe());
+            condition.ifPresent(c -> out.append(" if ").append(c.source()));
+            title.ifPresent(t -> out.append(", title \"").append(t.source()).append('"'));
+            chat.ifPresent(t -> out.append(", chat \"").append(t.source()).append('"'));
+            sound.ifPresent(s -> out.append(", sound ").append(s.name().toLowerCase(Locale.ROOT)));
+            return out.toString();
+        }
+    }
+
+    private final ClientThread thread;
+    private final ValueReader values;
+    private final Alerts alerts;
+    private final InstantSource clock;
+    private final ErrorSink errors;
+    private final Path file;
+    private final Executor io;
+    private final Consumer<String> problems;
+    private final Map<String, CustomWidget> widgets = new LinkedHashMap<>();
+    private final Map<String, Rule> rules = new LinkedHashMap<>();
+    private final Map<String, Instant> lastFired = new HashMap<>();
+    private final Map<String, Subscription> shown = new HashMap<>();
+    private final List<Subscription> listeners = new ArrayList<>();
+    private Hud hud;
+    private boolean dirty;
+    private int quietTicks;
+
+    public CustomContent(ClientThread thread, ValueReader values, Alerts alerts, InstantSource clock, ErrorSink errors,
+                         Path file, Executor io, Consumer<String> problems) {
+        this.thread = Objects.requireNonNull(thread);
+        this.values = Objects.requireNonNull(values);
+        this.alerts = Objects.requireNonNull(alerts);
+        this.clock = Objects.requireNonNull(clock);
+        this.errors = Objects.requireNonNull(errors);
+        this.file = Objects.requireNonNull(file);
+        this.io = Objects.requireNonNull(io);
+        this.problems = Objects.requireNonNull(problems);
+    }
+
+    /** Starts listening for chat and triggers and shows the widgets. Call once at startup. */
+    public void start(SimpleEventBus events, Triggers triggers, Hud hudService) {
+        thread.check("CustomContent.start");
+        this.hud = Objects.requireNonNull(hudService);
+        listeners.add(events.subscribe(OWNER, ChatReceived.class,
+                EventPriority.NORMAL, e -> onChat(e.text())));
+        listeners.add(triggers.listenAll(this::onTrigger));
+        widgets.values().forEach(this::show);
+    }
+
+    // Widgets ----------------------------------------------------------------------------------
+
+    public List<CustomWidget> widgets() {
+        return List.copyOf(widgets.values());
+    }
+
+    /** Adds or replaces a widget and shows it. */
+    public void putWidget(CustomWidget widget) {
+        thread.check("CustomContent.putWidget");
+        if (!widgets.containsKey(widget.id()) && widgets.size() >= MAX_WIDGETS) {
+            throw new IllegalArgumentException("at most " + MAX_WIDGETS + " custom widgets");
+        }
+        hide(widget.id());
+        widgets.put(widget.id(), widget);
+        show(widget);
+        changed();
+    }
+
+    /** A free widget name: {@code widget1}, {@code widget2} ... */
+    public String freeWidgetId() {
+        for (int i = 1; ; i++) {
+            if (!widgets.containsKey("widget" + i)) {
+                return "widget" + i;
+            }
+        }
+    }
+
+    public boolean removeWidget(String id) {
+        thread.check("CustomContent.removeWidget");
+        if (widgets.remove(id) == null) {
+            return false;
+        }
+        hide(id);
+        changed();
+        return true;
+    }
+
+    private void show(CustomWidget widget) {
+        if (hud == null) {
+            return;
+        }
+        try {
+            shown.put(widget.id(), hud.add(HudWidget.builder(widget.hudId().value())
+                    .name(widget.id())
+                    .placement(Placement.screen(Anchor.TOP_LEFT, 4, 40))
+                    .content(reader -> content(widget, reader))
+                    .build()));
+        } catch (RuntimeException e) {
+            errors.report(OWNER, "showing custom widget " + widget.id(), e);
+        }
+    }
+
+    private void hide(String id) {
+        Subscription handle = shown.remove(id);
+        if (handle != null) {
+            handle.close();
+        }
+    }
+
+    /** What a custom widget shows for the given values. */
+    public static Element content(CustomWidget widget, ValueReader reader) {
+        Function<String, Object> lookup = name -> byName(reader, name);
+        if (widget.showIf().isPresent() && !widget.showIf().get().test(lookup)) {
+            return Element.EMPTY;
+        }
+        List<Element> lines = new ArrayList<>();
+        for (Template line : widget.lines()) {
+            lines.add(Element.text(line.render(lookup)));
+        }
+        return lines.size() == 1 ? lines.getFirst() : Element.column(1, lines);
+    }
+
+    private static Object byName(ValueReader reader, String name) {
+        try {
+            return reader.get(Id.of(name)).orElse(null);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    // Rules ------------------------------------------------------------------------------------
+
+    public List<Rule> rules() {
+        return List.copyOf(rules.values());
+    }
+
+    public void putRule(Rule rule) {
+        thread.check("CustomContent.putRule");
+        if (!rules.containsKey(rule.name()) && rules.size() >= MAX_RULES) {
+            throw new IllegalArgumentException("at most " + MAX_RULES + " rules");
+        }
+        rules.put(rule.name(), rule);
+        changed();
+    }
+
+    public boolean removeRule(String name) {
+        thread.check("CustomContent.removeRule");
+        boolean removed = rules.remove(name) != null;
+        if (removed) {
+            lastFired.remove(name);
+            changed();
+        }
+        return removed;
+    }
+
+    public boolean setRuleEnabled(String name, boolean enabled) {
+        thread.check("CustomContent.setRuleEnabled");
+        Rule rule = rules.get(name);
+        if (rule == null) {
+            return false;
+        }
+        rules.put(name, rule.withEnabled(enabled));
+        changed();
+        return true;
+    }
+
+    void onChat(String line) {
+        if (line.length() > MAX_CHAT_LINE) {
+            return;
+        }
+        for (Rule rule : List.copyOf(rules.values())) {
+            if (!rule.enabled()) {
+                continue;
+            }
+            Map<String, Object> fields = new HashMap<>();
+            fields.put("message", line);
+            if (rule.when().chatContains().isPresent()) {
+                if (!line.toLowerCase(Locale.ROOT).contains(rule.when().chatContains().get().toLowerCase(Locale.ROOT))) {
+                    continue;
+                }
+            } else if (rule.when().chatMatches().isPresent()) {
+                Matcher m = rule.when().chatMatches().get().matcher(line);
+                if (!m.find()) {
+                    continue;
+                }
+                for (int g = 1; g <= m.groupCount(); g++) {
+                    if (m.group(g) != null) {
+                        fields.put(Integer.toString(g), m.group(g));
+                    }
+                }
+                m.pattern().namedGroups().forEach((name, index) -> {
+                    if (m.group(index) != null) {
+                        fields.put(name, m.group(index));
+                    }
+                });
+            } else {
+                continue;
+            }
+            run(rule, fields);
+        }
+    }
+
+    void onTrigger(Id trigger, Map<String, Object> fields) {
+        for (Rule rule : List.copyOf(rules.values())) {
+            if (rule.enabled() && rule.when().trigger().filter(trigger::equals).isPresent()) {
+                run(rule, fields);
+            }
+        }
+    }
+
+    private void run(Rule rule, Map<String, Object> fields) {
+        try {
+            Function<String, Object> lookup = name -> fields.containsKey(name) ? fields.get(name) : byName(values, name);
+            if (rule.condition().isPresent() && !rule.condition().get().test(lookup)) {
+                return;
+            }
+            Instant now = clock.instant();
+            Instant last = lastFired.get(rule.name());
+            if (last != null && rule.cooldownSeconds() > 0 && now.isBefore(last.plusSeconds(rule.cooldownSeconds()))) {
+                return;
+            }
+            lastFired.put(rule.name(), now);
+            rule.title().ifPresent(t -> alerts.title(t.render(lookup), 3));
+            rule.chat().ifPresent(t -> alerts.chat(t.render(lookup)));
+            rule.sound().ifPresent(alerts::sound);
+        } catch (RuntimeException e) {
+            errors.report(OWNER, "rule " + rule.name(), e);
+        }
+    }
+
+    // Storage ----------------------------------------------------------------------------------
+
+    private void changed() {
+        dirty = true;
+        quietTicks = 0;
+    }
+
+    /** Call once per client tick. Starts a save when changes have settled. */
+    public void tick() {
+        if (dirty && ++quietTicks >= SAVE_DELAY_TICKS) {
+            String json = toJson();
+            dirty = false;
+            io.execute(() -> write(json));
+        }
+    }
+
+    /** Saves pending changes now. For shutdown. */
+    public void flush() {
+        if (dirty) {
+            dirty = false;
+            write(toJson());
+        }
+    }
+
+    private void write(String json) {
+        try {
+            AtomicFiles.write(file, json.getBytes(UTF_8));
+        } catch (IOException | RuntimeException e) {
+            problems.accept("Custom widgets and rules could not be saved: " + e);
+        }
+    }
+
+    /** Loads the file, if there is one. Entries that are not valid are skipped and reported. */
+    public void load() {
+        thread.check("CustomContent.load");
+        try {
+            Optional<byte[]> bytes = AtomicFiles.read(file, CustomContent::isReadable);
+            if (bytes.isEmpty()) {
+                if (Files.exists(file)) {
+                    problems.accept("custom.json could not be read; custom widgets and rules are empty");
+                }
+                return;
+            }
+            loadJson(new String(bytes.get(), UTF_8));
+        } catch (IOException e) {
+            problems.accept("custom.json could not be read: " + e);
+        }
+    }
+
+    static boolean isReadable(byte[] bytes) {
+        try {
+            return JsonParser.parseString(new String(bytes, UTF_8)).isJsonObject();
+        } catch (JsonParseException e) {
+            return false;
+        }
+    }
+
+    void loadJson(String json) {
+        JsonObject root = JsonParser.parseString(json).getAsJsonObject();
+        for (JsonElement element : array(root, "widgets")) {
+            try {
+                JsonObject o = element.getAsJsonObject();
+                List<Template> lines = new ArrayList<>();
+                for (JsonElement line : array(o, "lines")) {
+                    lines.add(Template.parse(line.getAsString()));
+                }
+                CustomWidget widget = new CustomWidget(o.get("id").getAsString(), lines,
+                        text(o, "showIf").map(Expression::parse));
+                widgets.put(widget.id(), widget);
+            } catch (RuntimeException e) {
+                problems.accept("A custom widget in custom.json was skipped: " + e.getMessage());
+            }
+        }
+        for (JsonElement element : array(root, "rules")) {
+            try {
+                Rule rule = ruleFrom(element.getAsJsonObject());
+                rules.put(rule.name(), rule);
+            } catch (RuntimeException e) {
+                problems.accept("A rule in custom.json was skipped: " + e.getMessage());
+            }
+        }
+    }
+
+    static Rule ruleFrom(JsonObject o) {
+        When when;
+        if (text(o, "chatContains").isPresent()) {
+            when = When.chatContains(text(o, "chatContains").get());
+        } else if (text(o, "chatMatches").isPresent()) {
+            when = When.chatMatches(text(o, "chatMatches").get());
+        } else {
+            when = When.trigger(text(o, "trigger").orElseThrow(() ->
+                    new IllegalArgumentException("rule has no chatContains, chatMatches or trigger")));
+        }
+        return new Rule(o.get("name").getAsString(), !o.has("enabled") || o.get("enabled").getAsBoolean(), when,
+                text(o, "if").map(Expression::parse), text(o, "title").map(Template::parse),
+                text(o, "chat").map(Template::parse),
+                text(o, "sound").map(s -> Alerts.Sound.valueOf(s.toUpperCase(Locale.ROOT))),
+                o.has("cooldown") ? o.get("cooldown").getAsInt() : 0);
+    }
+
+    /** The whole content as JSON, as saved in {@code custom.json}. */
+    public String toJson() {
+        JsonObject root = new JsonObject();
+        root.addProperty("version", 1);
+        JsonArray widgetArray = new JsonArray();
+        for (CustomWidget widget : widgets.values()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("id", widget.id());
+            JsonArray lines = new JsonArray();
+            widget.lines().forEach(l -> lines.add(l.source()));
+            o.add("lines", lines);
+            widget.showIf().ifPresent(e -> o.addProperty("showIf", e.source()));
+            widgetArray.add(o);
+        }
+        root.add("widgets", widgetArray);
+        JsonArray ruleArray = new JsonArray();
+        for (Rule rule : rules.values()) {
+            JsonObject o = new JsonObject();
+            o.addProperty("name", rule.name());
+            o.addProperty("enabled", rule.enabled());
+            rule.when().chatContains().ifPresent(t -> o.addProperty("chatContains", t));
+            rule.when().chatMatches().ifPresent(p -> o.addProperty("chatMatches", p.pattern()));
+            rule.when().trigger().ifPresent(t -> o.addProperty("trigger", t.value()));
+            rule.condition().ifPresent(e -> o.addProperty("if", e.source()));
+            rule.title().ifPresent(t -> o.addProperty("title", t.source()));
+            rule.chat().ifPresent(t -> o.addProperty("chat", t.source()));
+            rule.sound().ifPresent(s -> o.addProperty("sound", s.name().toLowerCase(Locale.ROOT)));
+            if (rule.cooldownSeconds() > 0) {
+                o.addProperty("cooldown", rule.cooldownSeconds());
+            }
+            ruleArray.add(o);
+        }
+        root.add("rules", ruleArray);
+        return GSON.toJson(root);
+    }
+
+    private static JsonArray array(JsonObject o, String name) {
+        return o.has(name) && o.get(name).isJsonArray() ? o.getAsJsonArray(name) : new JsonArray();
+    }
+
+    private static Optional<String> text(JsonObject o, String name) {
+        return o.has(name) && !o.get(name).isJsonNull() ? Optional.of(o.get(name).getAsString()) : Optional.empty();
+    }
+
+    /** Stops listening and removes the widgets from the HUD. */
+    public void stop() {
+        listeners.forEach(Subscription::close);
+        listeners.clear();
+        List.copyOf(shown.keySet()).forEach(this::hide);
+    }
+}

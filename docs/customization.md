@@ -1,0 +1,93 @@
+# Customization and milestone A ("Everyday HUD")
+
+What milestone A built (docs/roadmap.md), how players use it, and how features plug into it.
+Code: `core/custom`, `core/track`, `core/alert`, `core/trigger`, `core/StandardServices`,
+`domain/actionbar`, `api/time`, and the first feature module `features/everyday`.
+
+## For players
+
+Everything here prints only to your own screen; nothing is sent to the server.
+
+### Built-in widgets (move them with `/sbu hud`)
+
+| Widget | Shows | Settings |
+| --- | --- | --- |
+| SkyBlock clock and events | SkyBlock date and time, then the next events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt) | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event |
+| Coins per hour | Purse change this session and per hour of active play, per profile | reset with `/sbu tracker reset coins` |
+| Skill XP per hour | The skill trained last, XP per hour, XP this session, time to the next level | reset with `/sbu tracker reset skills` |
+| Alerts | Big text for alerts and rules | |
+
+Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
+crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
+
+Times count active play only: a gap of more than three minutes between gains pauses the clock, so
+a break does not lower your rate.
+
+### Your own widgets
+
+```
+/sbu widget add Purse: {skyblock.purse:short} | Bank: {skyblock.bank}
+/sbu widget set widget1 Coins: {coins.per_hour:short}/h
+/sbu widget if widget1 skyblock.area == "Hub"
+/sbu widget if widget1 always
+/sbu widget list
+/sbu widget remove widget1
+/sbu values            (every value you can use, with its current value)
+/sbu values event      (only names containing "event")
+```
+
+` | ` separates lines. A placeholder is `{name}` or `{name:format}`; formats: `short` (1.2M),
+`comma` (1,234,567), `int`, `1dp`, `2dp`, `time` (seconds as 12m 40s), `percent`, `upper`,
+`lower`. A missing value shows as `-`.
+
+Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.area`,
+`skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
+`clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
+`coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
+
+### Rules
+
+```
+/sbu rule add drop chat "RARE DROP" do title "{message}" sound bell
+/sbu rule add fish matches "^You caught a (?<fish>.+)!$" if skyblock.area == "Crimson Isle" do chat "Fish: {fish}"
+/sbu rule add jacob trigger event.starting_soon if event == "jacobs_contest" do title "Jacob in {seconds:time}" cooldown 60
+/sbu rule list | remove <name> | on <name> | off <name>
+```
+
+- **When**: `chat "text"` (contains, any case), `matches "regex"` (named and numbered groups
+  become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.
+- **If** (optional): a condition over values and the trigger's fields: `== != < <= > >=`,
+  `contains`, `and`, `or`, `not`, brackets, numbers, `"text"`, `true`, `false`.
+- **Do**: `title "text"`, `chat "text"`, `sound ping|level_up|bell|warning`, `cooldown <seconds>`.
+
+Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
+`skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),
+`server.restarting` (`reason`).
+
+Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
+`config/skyblockultimate/trackers/<profile id>.json`.
+
+## For developers
+
+- **Services** (`core/StandardServices`, built by the platform and by
+  `ReplayHarness.withServices`): `InstantSource` (real time; tests pass a fixed clock),
+  `Triggers`, `Alerts`, `Trackers`, besides `Values`, `Settings`, `Hud`, `ChatPatterns` and
+  `SkyblockState`.
+- **Publish values for everything a feature shows**, so players can rebuild it in a widget or use
+  it in a rule. Fire a trigger for every moment a player might want an alert or a quest step.
+- **Trackers** (`Trackers.tracker(id)`): per-profile counters with session and saved totals, and
+  rates over active time. The handle follows profile switches.
+- **Alerts**: `title` (a HUD widget, movable), `chat` (prefixed `[SBU] `), `sound`. No other
+  actions exist on purpose: rules can never send anything to the server.
+- **Calendar** (`api/time`): `SkyblockCalendar.at(instant)`, `SkyblockEvent.X.current(now)`.
+- **Values by name**: `ValueReader.get(Id)` and `Values.observe(Id, ...)` read a value whatever
+  its type; the HUD tracks these reads like typed ones.
+- **Tests**: `ReplayHarness.withServices(folder, clock, modules...)` runs feature modules through
+  the real wiring; `harness.alerts()` lists titles, chat lines and sounds shown.
+
+## Not done yet
+
+- A settings screen for these (today: `settings.json`, commands, and the HUD editor for placement).
+- An in-game editor for widgets and rules (today: commands).
+- Resyncing the clock with the sidebar date (the computed clock matched the wiki's worked example).
+- The skill XP action-bar wording is unverified; record a session while training a skill.

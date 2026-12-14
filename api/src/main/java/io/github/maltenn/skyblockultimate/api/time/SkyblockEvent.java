@@ -1,0 +1,102 @@
+package io.github.maltenn.skyblockultimate.api.time;
+
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockDate.Season;
+import java.time.Instant;
+import java.util.Objects;
+
+/**
+ * The scheduled SkyBlock events that follow the clock (docs/game/islands-events-mayors.md section
+ * 2). Mayor perks can add or cancel events; those need game data and are not modelled here.
+ */
+@Experimental
+public enum SkyblockEvent {
+    /** Every third day at midnight (days 1, 4, 7 ...); real time minute :55. Lasts a few minutes. */
+    DARK_AUCTION("dark_auction", "Dark Auction", Cycle.EVERY_THIRD_DAY, 0, 300, 0, 0),
+    /** Every third day (days 2, 5, 8 ...), lasting one SkyBlock day; real time :15 to :35. */
+    JACOBS_CONTEST("jacobs_contest", "Jacob's Contest", Cycle.EVERY_THIRD_DAY, 1, 1_200, 0, 0),
+    /** Early Summer 1-3 and Early Winter 1-3. */
+    TRAVELING_ZOO("traveling_zoo", "Traveling Zoo", Cycle.TWICE_A_YEAR, 0, 3_600, Season.EARLY_SUMMER.ordinal(), 1),
+    /** Autumn 29-31. */
+    SPOOKY_FESTIVAL("spooky_festival", "Spooky Festival", Cycle.YEARLY, 0, 3_600, Season.AUTUMN.ordinal(), 29),
+    /** Late Winter 24-26. */
+    SEASON_OF_JERRY("season_of_jerry", "Season of Jerry", Cycle.YEARLY, 0, 3_600, Season.LATE_WINTER.ordinal(), 24),
+    /** Late Winter 29-31. */
+    NEW_YEAR("new_year", "New Year Celebration", Cycle.YEARLY, 0, 3_600, Season.LATE_WINTER.ordinal(), 29),
+    /** The election booth opens on Late Summer 27. */
+    ELECTION_OPENS("election_opens", "Election booth opens", Cycle.YEARLY, 0, 60, Season.LATE_SUMMER.ordinal(), 27),
+    /** The new mayor takes office on Late Spring 27. */
+    ELECTION_OVER("election_over", "Election over", Cycle.YEARLY, 0, 60, Season.LATE_SPRING.ordinal(), 27),
+    /** Hoppity's Hunt: Early Spring 1 to Late Spring 31. */
+    HOPPITYS_HUNT("hoppitys_hunt", "Hoppity's Hunt", Cycle.YEARLY, 0, 93 * 1_200, Season.EARLY_SPRING.ordinal(), 1);
+
+    private enum Cycle { EVERY_THIRD_DAY, TWICE_A_YEAR, YEARLY }
+
+
+    /** When an event runs: {@code start} inclusive, {@code end} exclusive. */
+    @Experimental
+    public record Window(SkyblockEvent event, Instant start, Instant end) {
+        public Window {
+            Objects.requireNonNull(event, "event");
+            Objects.requireNonNull(start, "start");
+            Objects.requireNonNull(end, "end");
+        }
+
+        public boolean isActive(Instant now) {
+            return !now.isBefore(start) && now.isBefore(end);
+        }
+    }
+
+    private final String id;
+    private final String displayName;
+    private final Cycle cycle;
+    private final int offset;
+    private final int lengthSeconds;
+    private final int month0;
+    private final int day;
+
+    SkyblockEvent(String id, String displayName, Cycle cycle, int offset, int lengthSeconds, int month0, int day) {
+        this.id = id;
+        this.displayName = displayName;
+        this.cycle = cycle;
+        this.offset = offset;
+        this.lengthSeconds = lengthSeconds;
+        this.month0 = month0;
+        this.day = day;
+    }
+
+    /** Stable id, usable in value and setting ids. */
+    public String id() {
+        return id;
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    /**
+     * The window running at {@code now}, or else the next one to start.
+     */
+    public Window current(Instant now) {
+        long today = SkyblockCalendar.dayIndex(now);
+        long period = switch (cycle) {
+            case EVERY_THIRD_DAY -> 3;
+            case TWICE_A_YEAR -> SkyblockCalendar.DAYS_PER_YEAR / 2;
+            case YEARLY -> SkyblockCalendar.DAYS_PER_YEAR;
+        };
+        long first = cycle == Cycle.EVERY_THIRD_DAY ? offset : (long) month0 * SkyblockCalendar.DAYS_PER_MONTH + day - 1;
+        long startDay = today - Math.floorMod(today - first, period);
+        Window window = window(startDay);
+        return now.isBefore(window.end()) ? window : window(startDay + period);
+    }
+
+    /** The window that starts after the one {@link #current} returns. */
+    public Window following(Instant now) {
+        return current(current(now).end());
+    }
+
+    private Window window(long startDay) {
+        Instant start = SkyblockCalendar.startOfDay(startDay);
+        return new Window(this, start, start.plusSeconds(lengthSeconds));
+    }
+}

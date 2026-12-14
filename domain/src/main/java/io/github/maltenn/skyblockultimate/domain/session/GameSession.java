@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.session;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
@@ -11,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -50,6 +52,7 @@ public final class GameSession {
     private static final Id SIDEBAR = Id.of("domain.sidebar");
     private static final Id TAB = Id.of("domain.tab");
     private static final Id MENU = Id.of("domain.menu");
+    private static final Id ACTION_BAR = Id.of("domain.actionbar");
 
     private final Kernel kernel;
     private final ChatDispatcher chat;
@@ -60,6 +63,7 @@ public final class GameSession {
     private final TabState tab;
     private final MenuState menus;
     private final ProfileState profile;
+    private final ActionBarState actionBarState;
 
     private boolean onHypixel;
     private Facts.Location location;
@@ -82,12 +86,14 @@ public final class GameSession {
         TabPatterns.register(patterns);
         MenuTypes.register(patterns);
         ProfileState.register(patterns);
+        ActionBarState.register(patterns);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);
         this.tab = new TabState(
                 new TabListParser(patterns), new PublishedValues(values), kernel.events(), profile, unparsed);
         this.menus = new MenuState(patterns, new PublishedValues(values), kernel.events(), unparsed);
+        this.actionBarState = new ActionBarState(patterns, new PublishedValues(values), kernel.events());
         profile.listen(chat);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
             @Override
@@ -133,8 +139,14 @@ public final class GameSession {
             case Facts.Chat line -> {
                 if (line.actionBar()) {
                     actionBar = line.text();
+                    if (context.onSkyblock()) {
+                        guard(ACTION_BAR, "action bar", () -> actionBarState.accept(line.text().plain()));
+                    }
                 } else {
                     chat.dispatch(line.text().plain());
+                    if (onHypixel) {
+                        kernel.events().post(new ChatReceived(line.text().plain()));
+                    }
                 }
             }
             case Facts.Scoreboard board -> {
@@ -193,6 +205,7 @@ public final class GameSession {
             guard(SIDEBAR, "sidebar", sidebar::leaveSkyblock);
             guard(TAB, "tab list", tab::leaveSkyblock);
             guard(MENU, "menu", menus::leaveSkyblock);
+            guard(ACTION_BAR, "action bar", actionBarState::leaveSkyblock);
             profile.leaveSkyblock();
         } else if (previous.onSkyblock()) {
             guard(SIDEBAR, "sidebar", sidebar::changeIsland);
