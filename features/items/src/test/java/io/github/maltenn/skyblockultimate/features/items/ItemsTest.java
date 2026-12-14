@@ -35,6 +35,7 @@ class ItemsTest {
         harness.prices().bazaar("ENCHANTED_DIAMOND", 170.5, 160)
                 .bazaar("ENCHANTMENT_ULTIMATE_WISE_5", 2_100_000, 1_900_000)
                 .lowestBin("HYPERION", 950_000_000)
+                .averageBin("HYPERION", 940_000_000, 925_000_000)
                 .lowestBin("ENDER_DRAGON;4", 600_000_000)
                 .npc("ENCHANTED_DIAMOND", 128)
                 .npc("GOD_POTION_2", 0.5);
@@ -68,6 +69,12 @@ class ItemsTest {
                 "[Lvl 100] Ender Dragon", 1)).contains("Lowest BIN: 600M"));
         assertTrue(tooltip(item("{\"id\":\"ENCHANTED_BOOK\",\"enchantments\":{\"ultimate_wise\":5}}", "Enchanted Book", 1))
                 .contains("Bazaar: Buy 2.1M / Sell 1.9M"));
+    }
+
+    @Test
+    void lowestBinShowsItsDayAndThreeDayMedians() {
+        assertTrue(tooltip(item("{\"id\":\"HYPERION\"}", "Hyperion", 1, "LEGENDARY DUNGEON SWORD"))
+                .contains("Lowest BIN: 950M · 1d 940M · 3d 925M"));
     }
 
     @Test

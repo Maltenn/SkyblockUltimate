@@ -75,11 +75,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Where signed data releases are published (docs/data-repo.md). */
     static final String DATA_RELEASES = "https://github.com/Maltenn/SkyblockUltimate-Data/releases";
     /** Lowest BIN prices, computed every 15 minutes by the data repository's prices workflow. */
+    static final String LOWEST_BIN = DATA_RELEASES + "/download/prices/lowest_bin.json";
     /** The inventory search feature ({@code features/items}); the platform draws its box. */
     static final Id SEARCH_FEATURE = Id.of("items.search");
     /** Same definition as {@code InventorySearch.KEEP_SECONDS}. */
     static final Setting<Long> SEARCH_KEEP = Setting.wholeNumber("items.search.keep_seconds", 10, 0, 300);
-    static final String LOWEST_BIN = DATA_RELEASES + "/download/prices/lowest_bin.json";
 
     private final FactQueue queue = new FactQueue();
     private final GameCapture capture = new GameCapture(queue);

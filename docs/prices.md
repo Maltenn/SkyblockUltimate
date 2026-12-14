@@ -21,6 +21,7 @@ read once.
 | Bazaar instant buy and sell | Hypixel's keyless `api.hypixel.net/v2/skyblock/bazaar` (`quick_status`) | every 5 min, only while on SkyBlock |
 | NPC sell price | Hypixel's keyless item list (`npc_sell_price`), already loaded for item icons | daily |
 | Lowest BIN | `SkyblockUltimate-Data`, release `prices`, file `lowest_bin.json` | every 10 min, only while on SkyBlock |
+| 1-day and 3-day BIN | same release, `averages.json`: median of hourly lowest BINs (`tools/bin-history.mjs`, history kept in `history.json`) | every 30 min |
 
 **Lowest BIN (decided by Marc 2026-12-14):** the data repository computes it, so players download
 one small file instead of the whole auction list and we depend on no third party. Its workflow
@@ -30,6 +31,11 @@ display data only and is not signed; a broken file just means no lowest BIN line
 
 Everything is cached on disk (`.minecraft/skyblockultimate/prices/`), so prices show right after
 joining. `/sbu status` shows when each source last updated.
+
+**Averages are medians.** Each hour the job keeps one lowest BIN per item; the 1-day and 3-day
+figures are the median of those (at least 6 and 18 hours of data). A mean, as other mods show,
+moves a lot with one snipe or one manipulated listing; a median barely does. The tooltip shows them
+on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averageBin(key, days)`).
 
 **Price keys** (`Prices.priceKey`, shared with the data repository's script): the SkyBlock id;
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
