@@ -4,21 +4,22 @@ dependencies {
     implementation "com.google.code.gson:gson:${gson_version}"
 }
 
-// The data repository's files, built into the jar as the offline fallback (docs/data-repo.md).
-// Source: data-repo/datasets while the data repository still lives in this repository.
+// The data repository's latest release, built into the jar as the offline fallback
+// (docs/data-repo.md). data/ is refreshed with `node tools/sync-data.mjs`.
 def bundledData = layout.buildDirectory.dir('generated/bundled-data')
 def generateBundledData = tasks.register('generateBundledData') {
-    def source = rootProject.layout.projectDirectory.dir('data-repo')
+    def source = rootProject.layout.projectDirectory.dir('data')
     inputs.dir(source.dir('datasets'))
+    inputs.file(source.file('sequence.txt'))
     outputs.dir(bundledData)
     doLast {
         def out = bundledData.get().dir('skyblockultimate/data').asFile
         project.delete(out)
         def paths = []
         project.copy {
-            from(source) { include 'datasets/**/*.json' }
+            from(source) { include 'datasets/**/*.json', 'sequence.txt' }
             into out
-            eachFile { paths << it.relativePath.pathString }
+            eachFile { if (it.name != 'sequence.txt') paths << it.relativePath.pathString }
         }
         new File(out, 'files.txt').text = paths.sort().join('\n') + '\n'
     }
