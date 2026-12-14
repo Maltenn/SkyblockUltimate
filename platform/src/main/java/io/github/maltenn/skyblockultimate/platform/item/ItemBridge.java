@@ -23,13 +23,13 @@ import net.minecraft.world.item.component.ItemLore;
 public final class ItemBridge {
     private static final int CACHE_SIZE = 512;
 
-    private record Entry(CustomData data, Object name, int count, Optional<SkyblockItem> item) {
+    private record Cached(CustomData data, Object name, int count, Optional<SkyblockItem> item) {
     }
 
     /** Keyed by stack instance: ItemStack does not override equals. */
-    private final Map<ItemStack, Entry> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
+    private final Map<ItemStack, Cached> cache = new LinkedHashMap<>(CACHE_SIZE, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<ItemStack, Entry> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<ItemStack, Cached> eldest) {
             return size() > CACHE_SIZE;
         }
     };
@@ -44,12 +44,12 @@ public final class ItemBridge {
             return Optional.empty();
         }
         Object name = stack.get(DataComponents.CUSTOM_NAME);
-        Entry cached = cache.get(stack);
+        Cached cached = cache.get(stack);
         if (cached != null && cached.data == data && cached.name == name && cached.count == stack.getCount()) {
             return cached.item;
         }
         Optional<SkyblockItem> item = parse(stack, data);
-        cache.put(stack, new Entry(data, name, stack.getCount(), item));
+        cache.put(stack, new Cached(data, name, stack.getCount(), item));
         return item;
     }
 
