@@ -9,6 +9,7 @@
 //! - [`modules`]: the boundary for closed add-on modules.
 //! - [`auth`]: Microsoft sign-in behind [`auth::AccountProvider`], with an offline dev stub.
 //! - [`launch`]: Mojang and Fabric version files to a Java command line.
+//! - [`mojang`]: own mode downloads (client jar, libraries, assets, Java runtime).
 //! - [`fetch`]: the network seam; tests use [`fetch::MemoryFetcher`].
 
 pub mod auth;
@@ -18,6 +19,7 @@ pub mod instance;
 pub mod launch;
 pub mod manifest;
 pub mod modules;
+pub mod mojang;
 pub mod targets;
 
 /// The Minecraft version this launcher build installs by default.

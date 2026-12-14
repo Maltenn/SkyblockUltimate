@@ -43,12 +43,15 @@ workflow); Windows needs nothing beyond Rust and the WebView2 runtime Windows 11
   - **Prism Launcher**: an instance `instances/SkyblockUltimate` with `instance.cfg` (player's
     own changes kept) and `mmc-pack.json` (Minecraft 26.4, Intermediary 26.4, Fabric Loader 0.20.1;
     Prism adds LWJGL and Java itself). Prism should be closed while installing.
-- **Own mode (after approval).** The launcher signs in and starts the game itself. The core has the
-  pieces: the Microsoft chain (§7) and the launch command (Mojang version file plus Fabric profile
-  merged, OS rules, classpath, placeholders, token redacted in logs). Still to build: downloading
-  the client jar, libraries, assets and the Java 25 runtime (`java-runtime-epsilon`) from Mojang's
-  manifests, and starting and watching the process. The "Skyblock Ultimate" option in the UI is
-  greyed out until then.
+- **Own mode.** The launcher prepares the instance and starts the game itself: Mojang's version
+  list, the 26.4 version file and Fabric's profile (merged), client jar, libraries and assets from
+  Mojang, and Mojang's own Java 25 runtime (`java-runtime-epsilon`), all checked by SHA-1 and
+  fetched by 12 parallel workers that skip what is already there (`core/src/mojang.rs`). Then it
+  builds the command (OS rules, classpath, placeholders) and starts Java with the game's output in
+  `logs/game.log` (token redacted). Shared files live once in `shared/`, the instance in
+  `instances/skyblock/minecraft`. Usable with an approved Microsoft sign-in, or **today in
+  development builds with an offline account** (singleplayer only; offline accounts cannot join
+  Hypixel), which lets Marc's PC test the whole path before approval.
 
 ## 4. Instance rules
 
@@ -141,12 +144,36 @@ Cloud sessions cannot reach Mojang's, Fabric's or Modrinth's servers.
       start the instance there: the mod should load (`/sbu status`).
 - [ ] Same into the official launcher: the "Skyblock Ultimate" profile appears and starts with
       Fabric (this fetches the Fabric profile from `meta.fabricmc.net`).
-- [ ] After #80: build with `SBU_MSA_CLIENT_ID`, sign in, then own mode.
+- [ ] Own mode in a debug build: pick "Skyblock Ultimate", make an offline account, press Play.
+      It downloads Minecraft 26.4, Fabric and Java 25 (a few hundred MB the first time) and
+      starts the game in singleplayer with the mod. Logs: `%APPDATA%\io.github.maltenn.skyblockultimate.launcher\logs\game.log`.
+- [ ] After #80: build with `SBU_MSA_CLIENT_ID`, sign in, then own mode on Hypixel.
 
 ## 10. Next steps
 
 - Content pipeline: a workflow that builds the mod jar, resolves the performance set for 26.4 on
   Modrinth (after the licence check per mod, client.md §4.4), writes and signs the manifest.
-- Own mode: Mojang file and Java runtime downloads, process start and log view.
+- Own mode: game log view and crash helper in the UI, stop button, natives check on macOS.
 - Keychain token storage, updater plugin with its key, NSIS installer signing.
 - Detect a second copy of a mod the player installed by hand (read `fabric.mod.json` ids).
+
+## 11. Better than Lunar and Feather, not equal
+
+Marc's bar (2026-12-14): we aim to own this market, so the launcher must beat the commercial
+clients where players actually complain ([research/commercial-clients.md](research/commercial-clients.md)).
+
+| Their weak spot | What we do instead | Status |
+| --- | --- | --- |
+| Slow launcher, heavy installer (Electron or Java) | Tauri: a few MB, native webview; downloads in parallel, nothing re-downloaded that is already right | Built (start time not measured yet) |
+| Login loops and sign-in problems | Profile mode needs no sign-in of ours at all; own mode uses the official Microsoft flow in the system browser with plain-language errors (no Xbox profile, child account, no game) | Built, waiting on #80 |
+| Ads, store banners, upsells in menus | One screen: where to play, what is installed, one button. No store on the play screen (client.md §7) | Built |
+| Patched or re-hosted mods (Lunar's Sodium) | Performance mods unmodified from their own host, each one a switch, hashes in a signed list | Built |
+| Closed, account-handling code players must trust | Launcher open source; tokens never leave the PC and never reach a log | Built (keychain next) |
+| Clutter, "endless menus" | Minimal wording, short labels, blue theme shared with the in-game HUD, works from small to large windows | Built |
+| Mods break after updates | Matching sets only (mod, modules, performance set tested together); failed update keeps the old set; never update while the game runs | Built |
+| Generic for every server | SkyBlock-only: tuned memory default, SkyBlock performance set, the mod's own SkyBlock features | Built |
+
+Still to beat them: a start-to-menu time measured on Marc's PC (target under 3 s to the window,
+already far below), a crash helper that names the broken mod, and per-instance screenshots and logs
+in the launcher.
+

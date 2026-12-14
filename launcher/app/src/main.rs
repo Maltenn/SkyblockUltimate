@@ -4,6 +4,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod loopback;
+mod own;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
@@ -55,6 +56,7 @@ struct AppState {
     microsoft: MicrosoftAuth,
     account: Mutex<Option<Account>>,
     manifest: Mutex<Option<ContentManifest>>,
+    prepared: Mutex<Option<own::Prepared>>,
 }
 
 impl AppState {
@@ -102,6 +104,8 @@ struct Overview {
     detected: Detected,
     settings: Settings,
     microsoft: ProviderStatus,
+    /// Own mode can be used: approved sign-in, or a development build (offline account).
+    own_available: bool,
     account: Option<AccountView>,
 }
 
@@ -120,6 +124,7 @@ fn overview(state: State<AppState>) -> Overview {
         dev_build: cfg!(debug_assertions),
         detected: state.detected(&settings),
         microsoft: state.microsoft.status(),
+        own_available: state.microsoft.status() == ProviderStatus::Ready || cfg!(debug_assertions),
         account: state.account.lock().unwrap().as_ref().map(|a| AccountView { name: a.name.clone(), kind: a.kind }),
         settings,
     }
@@ -276,7 +281,19 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
             )
         }
         TargetKind::Own => {
-            return Err("Our own sign-in and game start come once Mojang approves the launcher; use the official launcher or Prism for now.".into());
+            if !(state.microsoft.status() == ProviderStatus::Ready || cfg!(debug_assertions)) {
+                return Err("Coming once Microsoft approves our sign-in.".into());
+            }
+            let paths = own::Paths::new(&state.data_dir);
+            let prepared = own::prepare(
+                &paths,
+                state.fetcher.as_ref(),
+                &manifest.minecraft,
+                &manifest.fabric_loader,
+                &|step, done, total| progress(step, done, total),
+            )?;
+            *state.prepared.lock().unwrap() = Some(prepared);
+            (paths.game_dir, "Ready to play.".to_string())
         }
     };
 
@@ -313,6 +330,22 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
     }
     progress("Done", 1, 1);
     Ok(report)
+}
+
+/// Own mode: install or update, then start the game. Returns the process id.
+#[tauri::command]
+async fn play(app: tauri::AppHandle) -> Result<u32, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        let account = state.account.lock().unwrap().clone().ok_or("Sign in first.")?;
+        install_blocking(&app)?;
+        let paths = own::Paths::new(&state.data_dir);
+        let prepared = state.prepared.lock().unwrap();
+        let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
+        own::start(&paths, prepared, &account, VERSION)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -392,6 +425,7 @@ fn main() {
                 microsoft,
                 account: Mutex::new(None),
                 manifest: Mutex::new(None),
+                prepared: Mutex::new(None),
             });
             Ok(())
         })
@@ -401,6 +435,7 @@ fn main() {
             set_target,
             set_choice,
             install,
+            play,
             sign_in_microsoft,
             sign_in_offline,
             sign_out

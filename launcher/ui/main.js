@@ -23,9 +23,14 @@ async function refresh() {
     el.title = found || "";
     el.closest(".target").disabled = !found;
   }
+  const own = document.querySelector('[data-target="own"]');
+  own.disabled = !state.ownAvailable;
+  $("own-path").textContent = state.ownAvailable ? "Built in" : "Soon";
   for (const el of document.querySelectorAll(".target")) {
     el.setAttribute("aria-checked", String(el.dataset.target === state.settings.target));
   }
+  const playing = state.settings.target === "own";
+  $("install").textContent = playing ? "Play" : "Install";
   const approved = state.microsoft.status === "ready";
   $("mode-hint").textContent = approved ? "" : "Your launcher signs you in";
   const chip = $("account");
@@ -85,6 +90,11 @@ $("install").addEventListener("click", async () => {
   $("progress").hidden = false;
   show("Installing…");
   try {
+    if (state.settings.target === "own") {
+      await invoke("play");
+      show("Game started", "good");
+      return;
+    }
     const r = await invoke("install");
     const lines = [r.nextStep];
     if (r.downloaded.length) lines.push(`Updated ${r.downloaded.length}`);
@@ -130,6 +140,7 @@ $("offline-dialog").addEventListener("close", async () => {
 
 listen("install-progress", ({ payload }) => {
   $("fill").style.width = payload.total ? `${(100 * payload.done) / payload.total}%` : "6%";
+  if (payload.step && payload.step !== "Done") $("result").textContent = payload.step;
 });
 
 refresh().then(loadContent);
