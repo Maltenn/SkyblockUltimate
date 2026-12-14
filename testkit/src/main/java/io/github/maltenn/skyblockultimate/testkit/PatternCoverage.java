@@ -1,0 +1,119 @@
+package io.github.maltenn.skyblockultimate.testkit;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.TimedFact;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Which catalogue patterns a recording contains: the evidence that moves a pattern from
+ * {@link Confidence#OBSERVED} or {@link Confidence#UNVERIFIED} to {@link Confidence#VERIFIED}.
+ *
+ * <p>Each pattern is tried against the texts of its own kind, by key prefix: {@code sidebar.}
+ * against sidebar lines, {@code tab.} against tab-list entries and widget names, {@code menu.}
+ * against menu titles, {@code chat.} against chat lines. Texts are cleaned the way the readers
+ * clean them.
+ */
+public final class PatternCoverage {
+    private final Map<Id, Integer> hits = new LinkedHashMap<>();
+    private final Map<Id, PatternCatalog.Entry> entries = new LinkedHashMap<>();
+
+    private PatternCoverage() {
+    }
+
+    public static PatternCoverage of(PatternCatalog catalog, List<Recording> recordings) {
+        Set<String> sidebar = new LinkedHashSet<>();
+        Set<String> tab = new LinkedHashSet<>();
+        Set<String> menus = new LinkedHashSet<>();
+        Set<String> chat = new LinkedHashSet<>();
+        for (Recording recording : recordings) {
+            for (TimedFact timed : recording.facts()) {
+                switch (timed.fact()) {
+                    case Facts.Scoreboard board -> board.lines().forEach(line -> sidebar.add(clean(line)));
+                    case Facts.TabList list -> list.entries().forEach(entry -> {
+                        String text = clean(entry);
+                        tab.add(text);
+                        int colon = text.indexOf(':');
+                        if (colon > 0) {
+                            tab.add(text.substring(0, colon).strip());
+                        }
+                    });
+                    case Facts.MenuOpened opened -> menus.add(clean(opened.title()));
+                    case Facts.Chat line -> {
+                        if (!line.actionBar()) {
+                            chat.add(line.text().plain());
+                        }
+                    }
+                    default -> {
+                    }
+                }
+            }
+        }
+        PatternCoverage coverage = new PatternCoverage();
+        for (PatternCatalog.Entry entry : catalog.entries()) {
+            String key = entry.declared().key().value();
+            Set<String> texts = key.startsWith("sidebar.") ? sidebar
+                    : key.startsWith("tab.") ? tab
+                    : key.startsWith("menu.") ? menus
+                    : key.startsWith("chat.") ? chat
+                    : Set.of();
+            int count = 0;
+            for (String text : texts) {
+                if (catalog.compiled(entry.declared()).matcher(text).matches()) {
+                    count++;
+                }
+            }
+            coverage.hits.put(entry.declared().key(), count);
+            coverage.entries.put(entry.declared().key(), entry);
+        }
+        return coverage;
+    }
+
+    private static String clean(GameText text) {
+        return CleanText.clean(text.plain()).strip();
+    }
+
+    /** Number of distinct texts in the recordings that the pattern matched. */
+    public int hits(Id key) {
+        return hits.getOrDefault(key, 0);
+    }
+
+    /** Patterns marked verified that no recording contains: a claim without evidence. */
+    public List<Id> verifiedWithoutEvidence() {
+        List<Id> keys = new ArrayList<>();
+        entries.forEach((key, entry) -> {
+            if (entry.confidence() == Confidence.VERIFIED && hits(key) == 0) {
+                keys.add(key);
+            }
+        });
+        return keys;
+    }
+
+    /** Patterns not yet marked verified that the recordings do contain: ready to be marked. */
+    public List<Id> readyToVerify() {
+        List<Id> keys = new ArrayList<>();
+        entries.forEach((key, entry) -> {
+            if (entry.confidence() != Confidence.VERIFIED && hits(key) > 0) {
+                keys.add(key);
+            }
+        });
+        return keys;
+    }
+
+    /** A plain-text report, one pattern per line. */
+    public String report() {
+        StringBuilder out = new StringBuilder();
+        entries.forEach((key, entry) -> out.append(String.format("%-34s %-10s %4d hits%n",
+                key, entry.confidence(), hits(key))));
+        return out.toString();
+    }
+}

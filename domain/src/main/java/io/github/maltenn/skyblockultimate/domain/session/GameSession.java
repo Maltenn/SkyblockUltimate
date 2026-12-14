@@ -1,7 +1,13 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
@@ -9,25 +15,51 @@ import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.menu.MenuState;
+import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
+import io.github.maltenn.skyblockultimate.domain.profile.ProfileState;
+import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser;
+import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarState;
+import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
+import io.github.maltenn.skyblockultimate.domain.tab.TabListParser;
+import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
+import io.github.maltenn.skyblockultimate.domain.tab.TabState;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 
 /**
  * Turns the fact stream into the current game state, on the client thread.
  *
- * <p>For now it owns four things: the {@link GameContext} that drives feature activation (from
- * the Hypixel Mod API, never from the scoreboard), chat dispatch, the sidebar values (purse, bits,
- * area) and the published {@link Values}, and the latest raw snapshots of
- * sidebar, tab list, action bar and open menu. Typed per-domain parsers (docs/architecture.md
- * section 5.2) are built on top of these snapshots and move out of this class as they appear.
+ * <p>It owns the {@link GameContext} that drives feature activation (from the Hypixel Mod API,
+ * never from the scoreboard), chat dispatch, the published {@link Values}, the latest raw
+ * snapshots, and the typed readers of docs/architecture.md section 5.2: sidebar, tab list, menus
+ * and profile. Their text patterns are in one {@link PatternCatalog}, correctable from the data
+ * repository through {@link #setPatternOverrides}. A reader that throws is reported and skipped;
+ * it never stops the other readers or the game. The readers run only on SkyBlock.
+ *
+ * <p>The typed state is offered to features as the {@link SkyblockState} service.
  */
 public final class GameSession {
+    private static final Id SIDEBAR = Id.of("domain.sidebar");
+    private static final Id TAB = Id.of("domain.tab");
+    private static final Id MENU = Id.of("domain.menu");
+
     private final Kernel kernel;
     private final ChatDispatcher chat;
     private final ValueRegistry values;
+    private final PatternCatalog patterns = new PatternCatalog();
+    private final UnparsedReport unparsed = new UnparsedReport();
     private final SidebarState sidebar;
+    private final TabState tab;
+    private final MenuState menus;
+    private final ProfileState profile;
 
     private boolean onHypixel;
     private Facts.Location location;
@@ -45,7 +77,34 @@ public final class GameSession {
         // The session provides the published game state, so it also provides the service for it.
         this.values = new ValueRegistry(kernel.clientThread());
         kernel.services().register(Values.class, values);
-        this.sidebar = new SidebarState(values, kernel.events());
+
+        SidebarPatterns.register(patterns);
+        TabPatterns.register(patterns);
+        MenuTypes.register(patterns);
+        ProfileState.register(patterns);
+        this.profile = new ProfileState(new PublishedValues(values), kernel.events());
+        this.sidebar = new SidebarState(
+                new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);
+        this.tab = new TabState(
+                new TabListParser(patterns), new PublishedValues(values), kernel.events(), profile, unparsed);
+        this.menus = new MenuState(patterns, new PublishedValues(values), kernel.events(), unparsed);
+        profile.listen(chat);
+        kernel.services().register(SkyblockState.class, new SkyblockState() {
+            @Override
+            public Sidebar sidebar() {
+                return sidebar.sidebar();
+            }
+
+            @Override
+            public TabList tabList() {
+                return tab.tabList();
+            }
+
+            @Override
+            public Optional<Menu> menu() {
+                return menus.menu();
+            }
+        });
     }
 
     /** Applies one fact. Must run on the client thread. */
@@ -58,7 +117,9 @@ public final class GameSession {
                 location = null;
                 menu = null;
                 menuContents = null;
+                guard(MENU, "menu", menus::close);
                 updateContext();
+                profile.disconnect();
             }
             case Facts.HypixelHello hello -> {
                 onHypixel = true;
@@ -79,17 +140,26 @@ public final class GameSession {
             case Facts.Scoreboard board -> {
                 scoreboard = board;
                 if (context.onSkyblock()) {
-                    sidebar.accept(board);
+                    guard(SIDEBAR, "sidebar", () -> sidebar.accept(board));
                 }
             }
-            case Facts.TabList tab -> tabList = tab;
+            case Facts.TabList list -> {
+                tabList = list;
+                if (context.onSkyblock()) {
+                    guard(TAB, "tab list", () -> tab.accept(list));
+                }
+            }
             case Facts.MenuOpened opened -> {
                 menu = opened;
                 menuContents = null;
+                if (context.onSkyblock()) {
+                    guard(MENU, "menu", () -> menus.opened(opened));
+                }
             }
             case Facts.MenuContents contents -> {
                 if (menu != null && menu.containerId() == contents.containerId()) {
                     menuContents = contents;
+                    guard(MENU, "menu", () -> menus.contents(contents));
                 }
             }
             case Facts.MenuClosed closed -> {
@@ -97,6 +167,7 @@ public final class GameSession {
                     menu = null;
                     menuContents = null;
                 }
+                guard(MENU, "menu", () -> menus.closed(closed));
             }
             default -> {
                 // A fact type this version does not use yet (for example from a newer recording).
@@ -119,17 +190,61 @@ public final class GameSession {
         GameContext previous = context;
         context = next;
         if (!next.onSkyblock()) {
-            sidebar.leaveSkyblock();
+            guard(SIDEBAR, "sidebar", sidebar::leaveSkyblock);
+            guard(TAB, "tab list", tab::leaveSkyblock);
+            guard(MENU, "menu", menus::leaveSkyblock);
+            profile.leaveSkyblock();
         } else if (previous.onSkyblock()) {
-            sidebar.changeIsland();
+            guard(SIDEBAR, "sidebar", sidebar::changeIsland);
+            guard(TAB, "tab list", tab::changeIsland);
+        } else {
+            profile.enterSkyblock();
         }
         kernel.features().setContext(next);
         kernel.events().post(new GameContextChanged(previous, next));
         if (next.onSkyblock() && !previous.onSkyblock()) {
-            // The sidebar can arrive before the location does: read what is already showing.
-            // Not on an island change, where the snapshot still shows the island just left.
-            sidebar.accept(scoreboard);
+            // Sidebar and tab list can arrive before the location does: read what is already
+            // showing. Not on an island change, where the snapshots still show the island just left.
+            Facts.Scoreboard board = scoreboard;
+            Facts.TabList list = tabList;
+            guard(SIDEBAR, "sidebar", () -> sidebar.accept(board));
+            guard(TAB, "tab list", () -> tab.accept(list));
         }
+    }
+
+    /** Runs one reader step; an exception is reported against the reader and does not spread. */
+    private void guard(Id reader, String during, Runnable step) {
+        try {
+            step.run();
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            kernel.features().report(reader, during, e);
+        }
+    }
+
+    /**
+     * Applies what the data repository says about patterns, for chat and for the sidebar, tab-list
+     * and menu readers alike (docs/data-repo.md): replacement expressions, each with examples of the
+     * new wording, and the kill switch's test for patterns that must match nothing. An override that
+     * fails validation is ignored and the built-in expression stays in force.
+     *
+     * @param isDisabled true for pattern keys the kill switch turns off
+     * @return the rejected overrides with the reason, for the debug report
+     */
+    public Map<Id, String> setPatternOverrides(Map<Id, PatternOverride> overrides, Predicate<Id> isDisabled) {
+        kernel.clientThread().check("GameSession.setPatternOverrides");
+        Map<Id, String> rejected = new LinkedHashMap<>(chat.setRemote(overrides, isDisabled));
+        rejected.putAll(patterns.setRemote(overrides, isDisabled));
+        return rejected;
+    }
+
+    /** Every built-in reader pattern with its confidence, for docs and the debug report. */
+    public PatternCatalog patterns() {
+        return patterns;
+    }
+
+    /** Text the readers did not recognise, for the debug report. */
+    public UnparsedReport unparsed() {
+        return unparsed;
     }
 
     /** Every published piece of game state (docs/architecture.md section 8.1). */

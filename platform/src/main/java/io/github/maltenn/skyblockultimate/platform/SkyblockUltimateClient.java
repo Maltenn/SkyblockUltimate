@@ -140,7 +140,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private void applyDirectives(RemoteDirectives directives) {
         List<FeatureDescriptor> features = kernel.modules().stream().flatMap(m -> m.features().stream()).toList();
         int killed = KillSwitchApplier.apply(directives, features, new SettingsFeatureToggles(kernel.settings()));
-        var rejected = chat.setRemote(directives.patternOverrides(), directives::isPatternKilled);
+        // One call for chat and the game-state readers (sidebar, tab list, menus, profile).
+        var rejected = session.setPatternOverrides(directives.patternOverrides(), directives::isPatternKilled);
         rejected.forEach((key, reason) -> LOG.warn("Skyblock Ultimate: pattern override {} rejected: {}", key, reason));
         directives.notices().forEach(n -> LOG.info("Skyblock Ultimate notice ({}): {}: {}", n.severity(), n.title(), n.text()));
         if (killed > 0) {

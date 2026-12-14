@@ -34,6 +34,9 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
   code in `tools/discord/`.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
+- **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
+  Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
+  code in `tools/discord/`.
 
 ## Code layout and build
 
@@ -57,7 +60,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | --- | --- | --- |
 | `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
 | `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
-| `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher | No |
+| `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher, and the typed readers (sidebar, tab list, menus, profile) with their pattern catalogue | No |
 | `processor/` | Annotation processor for compile-time feature registration | No |
 | `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
@@ -75,9 +78,12 @@ Hypixel Mod API, chat and action bar, sidebar, tab list and menu contents captur
 packets that change them, `/sbu status` and `/sbu record start|stop` (writes
 `.minecraft/skyblockultimate/recordings/*.jsonl` for replay tests).
 
-Typed domain state so far: purse, bits and area from the sidebar, published as values
-(`SkyblockValues`) and events (`PurseChanged`, `AreaChanged`); the line formats still need
-confirming against a live recording. Without access to Fabric's servers, build everything except
+Typed domain state: readers for the sidebar, tab list (split into widgets), menus (title to a
+menu type) and profile, offered to features as values (`SkyblockValues`), the `SkyblockState`
+store and events. Every text pattern has a key, examples and a confidence label in one catalogue,
+correctable from the data repository. **Read [docs/game-state.md](docs/game-state.md)**; it also
+says how to turn an `/sbu record` capture into verified patterns. Nothing is verified against the
+live server yet. Without access to Fabric's servers, build everything except
 `platform` with `./gradlew build -PskipPlatform`.
 
 **Registering features** (project `processor/`): put `@RegisterModule(id = "garden")` on the
@@ -109,8 +115,8 @@ the kill switch and pattern overrides; `/sbu status` shows the data line.
 **License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
 [reasoning](docs/research/license.md)).
 
-Next: typed domain state (scoreboard sections, tab widgets, menu types, items), the UI toolkit
-and HUD editor are being built in parallel threads. Not yet checked: the
+Next: per-area typed readers and items, the UI toolkit and HUD editor are being built in parallel
+threads. Not yet checked: the
 dev-client self-test after the settings and hook changes (compiles in CI; run
 `./gradlew :platform:runClient -PsbuSelfTest` on a machine with the game), and anything on the
 live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay
