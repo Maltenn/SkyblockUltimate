@@ -28,10 +28,18 @@ final class CommandKeys {
     CommandKeys(Settings settings, KeyMapping.Category category) {
         this.settings = settings;
         for (int n = 1; n <= COUNT; n++) {
-            commands.add(Setting.text("keybinds.key_" + n + ".command", ""));
+            commands.add(commandSetting(n));
             keys.add(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.command_" + n,
                     InputConstants.UNKNOWN.getValue(), category)));
         }
+    }
+
+    /**
+     * The setting that holds key {@code n}'s command. Kept free of Minecraft types so a unit test can
+     * build every one of them: an invalid id only fails when it is created (CommandKeysTest).
+     */
+    static Setting<String> commandSetting(int n) {
+        return Setting.text("keybinds.key_" + n + ".command", "");
     }
 
     /** Sends the command of each key pressed since the last tick, once per press. */
