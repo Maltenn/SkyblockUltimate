@@ -20,13 +20,13 @@ jobs:
           set +e
           JARS=$(find ~/.gradle .gradle platform/.gradle -name "*.jar" 2>/dev/null | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for j in $(echo "$JARS" | grep -i "minecraft-.*merged\|minecraft-client\|minecraft-common\|net.minecraft"); do unzip -l "$j" | grep -o 'net/minecraft/gizmos/[^ ]*\.class' ; done | sort -u
-          for c in net.minecraft.gizmos.GizmoStyle net.minecraft.gizmos.GizmoProperties 'net.minecraft.gizmos.TextGizmo$Style' net.minecraft.gizmos.TextGizmo \
-                   net.minecraft.gizmos.CuboidGizmo net.minecraft.gizmos.Gizmo net.minecraft.gizmos.GizmoCollector 'net.minecraft.gizmos.Gizmos$TemporaryCollection' \
-                   net.minecraft.world.phys.AABB net.minecraft.client.renderer.state.level.LevelRenderState net.minecraft.client.renderer.state.level.CameraRenderState net.minecraft.client.player.LocalPlayer; do
-            echo "=== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "lambda\$" | head -80
+          for j in $(echo "$JARS" | grep -i "minecraft-.*merged\|minecraft-client\|minecraft-common\|net.minecraft"); do unzip -l "$j" | grep -o 'net/minecraft/client/particle/Particle[A-Za-z]*\.class\|net/minecraft/client/renderer/entity/EntityRender[A-Za-z]*\.class\|net/minecraft/client/renderer/culling/[A-Za-z]*\.class' ; done | sort -u
+          for c in net.minecraft.client.renderer.entity.EntityRenderDispatcher net.minecraft.client.renderer.entity.EntityRenderer \
+                   net.minecraft.client.particle.ParticleEngine net.minecraft.core.particles.ParticleOptions net.minecraft.core.particles.ParticleType \
+                   net.minecraft.world.entity.item.ItemEntity net.minecraft.world.entity.decoration.ArmorStand net.minecraft.client.renderer.culling.Frustum; do
+            echo "=== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "lambda\$" | head -90
           done
-          echo "=== Entity selected"
-          javap -cp "$CP" net.minecraft.world.entity.Entity | grep -i "customname\|invisible\|boundingbox\|position()\|double get[XYZ]()\|getBbHeight\|getBbWidth\|getDisplayName\|isAlive\|isRemoved\|getName()\|getPassengers\|getVehicle\|distanceTo"
-          echo "=== LivingEntity selected"
-          javap -cp "$CP" net.minecraft.world.entity.LivingEntity | grep -i "health"
+          echo "=== Registry"
+          javap -cp "$CP" net.minecraft.core.registries.BuiltInRegistries | grep -i particle
+          javap -cp "$CP" net.minecraft.world.entity.Entity | grep -i "getUUID\|getId()\|tickCount\|isInvisible\|getType()"
+          javap -cp "$CP" net.minecraft.world.entity.LivingEntity | grep -i "getItemBySlot\|EquipmentSlot"
