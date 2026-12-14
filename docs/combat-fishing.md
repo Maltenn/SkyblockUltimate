@@ -28,6 +28,21 @@ repository without a mod update.
 - Value `fishing.rare_catches` (per profile) and trigger `fishing.rare_catch` (field `creature`), so
   a rule can do more, for example post a party message.
 
+### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
+
+- HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch):
+  `Fishing  148 caught  412/h`, `37 since rare  last Thunder`, and after any trophy fish
+  `Trophy 132  Moldfin SILVER`.
+- Sea creatures are counted from their catch messages (about 40 common ones in groups of 8,
+  patterns `chat.fishing.common_catch_<n>`, plus the rare ones), Double Hook counts two.
+- Trophy fish (`TROPHY FISH! You caught a Moldfin SILVER.`): counted per fish and tier, per profile
+  (tracker `trophy_fish`); a title for the first catch of any fish in any tier ("New: Moldfin GOLD")
+  and for every Diamond (setting `fishing.tracker.trophy_alerts`).
+- Values `fishing.caught_session`, `fishing.caught_per_hour`, `fishing.since_rare`,
+  `fishing.last_rare`, `fishing.trophy_total`, `fishing.trophy_last`, `fishing.active`; trigger
+  `fishing.trophy` (`fish`, `tier`, `first`).
+- Not yet: the bobber and bite timer (needs the fishing hook entity captured in `platform`).
+
 ### Command keys (platform, `/sbu key`)
 
 Ten keys, unbound at first, each sending one command per press.

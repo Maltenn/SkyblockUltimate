@@ -64,5 +64,8 @@
   "skyblockultimate.setting.items.menu_value.rows": "Rows",
   "skyblockultimate.setting.items.menu_value.min_total": "Hide below",
   "skyblockultimate.setting.items.menu_value.every_menu": "Every menu",
-  "skyblockultimate.setting.items.search.keep_seconds": "Keep query (s)"
+  "skyblockultimate.setting.items.search.keep_seconds": "Keep query (s)",
+  "hud.fishing.tracker": "Fishing",
+  "skyblockultimate.feature.fishing.tracker": "Fishing panel",
+  "skyblockultimate.setting.fishing.tracker.trophy_alerts": "Trophy alerts"
 }
