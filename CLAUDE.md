@@ -44,6 +44,8 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
 - **Feature roadmap: [docs/roadmap.md](docs/roadmap.md)**: catalogue by area with value, effort and
   building blocks needed. **Top priority: guided progression** (quests, achievements, a mod level
   with cosmetic rewards), designed by Lucas. First QoL milestone: A, "Everyday HUD".
+- **Online backend plan** (progression sync, leaderboards, shared cosmetics, party finder):
+  [docs/backend.md](docs/backend.md). Proposal; Marc's decisions are listed at its end.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 
