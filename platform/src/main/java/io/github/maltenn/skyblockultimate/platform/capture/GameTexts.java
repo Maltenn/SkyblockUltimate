@@ -32,7 +32,7 @@ public final class GameTexts {
         }
         StringBuilder formatted = new StringBuilder();
         String[] lastCodes = {""};
-        component.visit((style, text) -> {
+        component.visitUnbounded((style, text) -> {
             if (!text.isEmpty()) {
                 String codes = codes(style);
                 if (!codes.equals(lastCodes[0])) {

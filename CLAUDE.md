@@ -23,8 +23,7 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
 - **Foundation design: [docs/architecture.md](docs/architecture.md).** Read it before writing any
   code. It sets the layers, the feature lifecycle, threading, data, customization, add-on and
   Hypixel-rule constraints.
-- **Language: Java 25**, Fabric. **Target: Minecraft 26.4** (the platform layer is still on 26.3;
-  the port is pending). In scope besides information features: cosmetics and SkyBlock-aware FPS
+- **Language: Java 25**, Fabric. **Minecraft 26.4** (platform ported 2026-12-14). In scope besides information features: cosmetics and SkyBlock-aware FPS
   optimisation (architecture sections 18 and 19). Decisions: [docs/decisions.md](docs/decisions.md).
 - **Names (defaults, changeable until first release):** mod id `skyblockultimate`, package
   `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo `SkyblockUltimate-Data`.
@@ -33,14 +32,14 @@ Foundation phase (December 2026). No features yet: the foundation is built and p
 
 ## Code layout and build
 
-Gradle multi-project (Gradle 9.9.4, Fabric Loom 1.20.2, Minecraft 26.3, Fabric API 0.169.4).
+Gradle multi-project (Gradle 9.9.4, Fabric Loom 1.20.2, Minecraft 26.4, Fabric API 0.169.4+26.4).
 Build and test everything: `./gradlew build` (needs JDK 25 and network access to Fabric's and
 Mojang's servers; without those, the pure-Java modules still build with
 `./gradlew :api:build :core:build :domain:build :testkit:build -PjavaRelease=21`).
 
 - **Start the game in development:** `./gradlew :platform:runClient`. Joining Hypixel needs a real
   account, so test on Hypixel by putting the built jar (`platform/build/libs/`) into a normal
-  26.3 Fabric instance together with Fabric API and the Hypixel Mod API mod.
+  26.4 Fabric instance together with Fabric API and the Hypixel Mod API mod.
 - **Smoke test:** `./gradlew :platform:runClient -PsbuSelfTest` starts the game, checks that the
   mod came up (kernel on the client thread, packet hooks applied, Mod API present, facts reach the
   session), writes `platform/run/sbu-selftest.txt` and quits.

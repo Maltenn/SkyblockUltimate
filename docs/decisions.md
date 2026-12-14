@@ -4,6 +4,8 @@ Newest first. One entry per decision: date, what was decided, why.
 
 - **2026-12-14**: **Target Minecraft 26.4** (Marc). The platform layer moves from 26.3 to 26.4;
   the port should touch only `platform` and version properties (architecture.md §20).
+  **Done 2026-12-14:** it changed only the version lines and one call in `platform` (Minecraft
+  renamed its text visitor to `visitUnbounded`). No leak into `api`, `core` or `domain`.
 - **2026-12-14**: **Cosmetics are in scope** (Marc). Local cosmetics first; shared cosmetics need
   an optional service of ours and are a later decision (architecture.md §19).
 - **2026-12-14**: **FPS optimisation is a product feature** (Marc): our own paths near zero cost,
@@ -15,7 +17,7 @@ Newest first. One entry per decision: date, what was decided, why.
 - **2026-12-14**: **Settings storage**: values kept as JSON by stable id, unknown ids preserved,
   overrides (kill switch) in memory only, feature toggles are the settings `<feature id>.enabled`.
   JSON library: Gson (the one Minecraft already ships).
-- **2026-12-14**: **Platform build**: Minecraft 26.3, Fabric Loader 0.20.1, Fabric API 0.169.4,
+- **2026-12-14**: **Platform build**: Minecraft 26.3 (now 26.4, see above), Fabric Loader 0.20.1, Fabric API 0.169.4,
   Loom 1.20.2, Gradle 9.9.4 (Loom needs a newer Gradle than 9.1). Minecraft 26.4 is already out;
   moving up is a `platform`-only change once Hypixel players move.
 - **2026-12-14**: **Hypixel Mod API**: compile against Hypixel's own library (`net.hypixel:mod-api`,
