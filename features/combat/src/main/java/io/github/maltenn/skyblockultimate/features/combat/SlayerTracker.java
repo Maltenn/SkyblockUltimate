@@ -159,6 +159,7 @@ public final class SlayerTracker implements Feature {
                 .preview(BossHighlight.HEALTH, 2_400_000L)
                 .preview(BossHighlight.TIMER, "02:41")
                 .preview(BossHighlight.PHASE, "12 hits")
+                .preview(BossHighlight.TIME_TO_KILL, 8L)
                 .preview(SlayerProfit.PROFIT_SESSION, 41_200_000L)
                 .preview(SlayerProfit.PROFIT_PER_HOUR, 18_600_000L)
                 .preview(SlayerProfit.LAST_DROP, "Scythe Blade 18.2M")
@@ -200,6 +201,7 @@ public final class SlayerTracker implements Feature {
                     Span.of(boss.orElse("Boss"), ThemeTokens.TEXT),
                     Span.of("  " + shortNumber(health.get()) + "❤", ThemeTokens.ACCENT),
                     Span.of(values.get(BossHighlight.PHASE).map(p -> "  " + p).orElse(""), ThemeTokens.TEXT),
+                    Span.of(values.get(BossHighlight.TIME_TO_KILL).map(t -> "  ~" + t + "s").orElse(""), ThemeTokens.TEXT),
                     Span.of(values.get(BossHighlight.TIMER).map(t -> "  " + t).orElse(""), ThemeTokens.TEXT_MUTED));
         }
         Element stats = Element.text(Span.of(session + " slain, " + rate + "/h", ThemeTokens.TEXT),
