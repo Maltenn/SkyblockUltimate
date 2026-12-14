@@ -83,6 +83,15 @@ class TabListParserTest {
     }
 
     @Test
+    void aListWithoutSkyblockHeadersIsPlayersOnly() {
+        // Seen live while a server loads: plain names, no "Players (n)" or "Info" columns.
+        ParsedTabList read = parser.parse(tabList(List.of(List.of("[223] Player1 ✴", "Player2", "Player3")), ""));
+        assertEquals(List.of("[223] Player1 ✴", "Player2", "Player3"), read.tabList().players());
+        assertTrue(read.tabList().widgets().isEmpty());
+        assertTrue(read.unknownWidgets().isEmpty());
+    }
+
+    @Test
     void anEmptyTabListIsEmpty() {
         ParsedTabList read = parser.parse(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of()));
         assertTrue(read.tabList().widgets().isEmpty());

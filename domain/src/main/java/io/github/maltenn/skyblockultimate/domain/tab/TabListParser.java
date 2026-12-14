@@ -37,6 +37,17 @@ public final class TabListParser {
         List<String> unknown = new ArrayList<>();
         Values values = new Values();
 
+        if (!hasSectionHeader(fact)) {
+            // While a server loads, the list is plain player names without the SkyBlock columns.
+            for (GameText entry : fact.entries()) {
+                String text = CleanText.clean(entry.plain()).strip();
+                if (!text.isEmpty()) {
+                    players.add(text);
+                }
+            }
+            return values.build(new TabList(players, widgets, List.of()), unknown);
+        }
+
         boolean inPlayers = false;
         String header = null;
         List<String> lines = new ArrayList<>();
@@ -76,6 +87,16 @@ public final class TabListParser {
             }
         }
         return values.build(new TabList(players, widgets, footer), unknown);
+    }
+
+    private boolean hasSectionHeader(Facts.TabList fact) {
+        for (GameText entry : fact.entries()) {
+            String text = CleanText.clean(entry.plain()).strip();
+            if (matches(TabPatterns.PLAYERS_HEADER, text) || matches(TabPatterns.INFO_HEADER, text)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Closes the widget under construction, if any; returns null as the new open header. */

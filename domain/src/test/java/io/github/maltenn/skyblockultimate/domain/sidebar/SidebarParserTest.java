@@ -78,6 +78,20 @@ class SidebarParserTest {
     }
 
     @Test
+    void readsTheAreaAfterTheTimeWhenItsIconIsNotText() {
+        // Live 2026-12-14: the area icon is a private-use font glyph, removed by cleaning.
+        ParsedSidebar read = parse(
+                "12/14/26 m70CE", "  ", " Winter 18th", " 12:10pm ☽", " \ue067 The Garden \ue07f x8",
+                "   Plot - 12", "       ", "Purse: 23,056,953", "Bits: 16,278", "www.hypixel.net");
+        assertEquals(Optional.of("The Garden"), read.area());
+        assertEquals(Optional.of(23_056_953L), read.purse());
+        assertEquals(List.of("Plot - 12"), read.sidebar().unparsed());
+
+        ParsedSidebar island = parse("12/14/26 m115BD", " Winter 17th", " 7:10pm", "  Your Island", "Purse: 5");
+        assertEquals(Optional.of("Your Island"), island.area());
+    }
+
+    @Test
     void anEmptyOrStrangeSidebarIsNotAnError() {
         ParsedSidebar read = parse();
         assertTrue(read.sidebar().lines().isEmpty());

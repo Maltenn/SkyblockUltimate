@@ -58,17 +58,38 @@ repo work; it only needs to call that method.
   run against the live game. Notes only; no code was copied.
 - **unverified**: from the wiki's `/UI` pages (docs/game/) or memory only.
 
-Nothing is verified yet. To verify:
+Verified so far: the keys in `LiveEvidence` (domain/text), from a live recording of 2026-12-14
+(`testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz`). To verify more:
 
 1. In game, `/sbu record start`, play a while (hub, a few menus, another island), `/sbu record stop`.
    The file is in `.minecraft/skyblockultimate/recordings/`.
-2. Replace other players' names (keep your own only if you want to), then copy it to
-   `testkit/src/test/resources/recordings/live/`.
+2. Replace player names: `python tools/scrub_recording.py <recording>.jsonl scrubbed.jsonl` (names
+   from the tab list and ranked names everywhere become `Player1`, `Player2`, ...; profile ids are
+   zeroed). Check the output for names it missed, then copy it to
+   `testkit/src/test/resources/recordings/live/`, gzipped (`.jsonl.gz`) if it is large.
 3. Run `./gradlew :testkit:test -PskipPlatform` and open `testkit/build/reports/game-state/coverage.txt`.
    It lists the hits per pattern, the patterns the recording confirms ("Ready to mark VERIFIED"),
    and every text no reader recognised.
 4. Change those patterns to `Confidence.VERIFIED`. `LiveRecordingsTest` fails if a pattern is marked
    verified that no live recording contains, so the label stays honest.
+
+## What the first live recording showed (2026-12-14)
+
+Recorded on Minecraft 26.4 with a large tour of menus (hub, garden, Crimson Isle, private island).
+
+- **Icons are no longer text characters.** The sidebar area icon (`⏣`) and the garden's pest icon
+  now arrive as private-use glyphs from Hypixel's resource-pack font (for example `\ue067`), which
+  cleaning removes. The old `sidebar.area` pattern therefore matched nothing; the area is now read
+  as the line right after the time (`sidebar.area_after_time`). The action bar shows the same
+  change: health and defence numbers arrive without `❤` or `❈ Defense`, so action-bar readers must
+  not rely on those characters.
+- **While a server loads, the tab list is plain player names** with no `Players (n)` or `Info`
+  headers. The tab reader now treats such a list as players only instead of reporting every name as
+  an unknown widget.
+- `Mage Reputation` and `Barbarian Reputation` are tab widgets on the Crimson Isle.
+- Not read yet (reported, not errors): the garden plot line under the area (`Plot - 12`), the
+  slayer quest section, garden sidebar currencies (`Sowdust`, `Brass`, contest medals), and about
+  twenty garden menus (Desk, Configure Plots, SkyMart, Crop Milestones and others).
 
 ## Pattern catalogue
 
@@ -76,47 +97,48 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `sidebar.server` | observed | `12/14/26 m1A` |
-| `sidebar.date` | observed | `Late Winter 14th` |
-| `sidebar.time` | observed | `8:50am` |
-| `sidebar.area` | observed | `? Village` |
+| `sidebar.server` | verified | `12/14/26 m1A` |
+| `sidebar.date` | verified | `Late Winter 14th` |
+| `sidebar.time` | verified | `8:50am` |
+| `sidebar.area` | observed | `⏣ Village` (icon no longer sent as text in December 2026) |
+| `sidebar.area_after_time` | verified | `Your Island`, `Plot - 12` (the line after the time) |
 | `sidebar.profile_mode` | observed | `? Ironman` |
-| `sidebar.purse` | observed | `Purse: 1,234,567` |
-| `sidebar.bits` | observed | `Bits: 140,965` |
+| `sidebar.purse` | verified | `Purse: 1,234,567` |
+| `sidebar.bits` | verified | `Bits: 140,965` |
 | `sidebar.copper` | observed | `Copper: 3,416` |
 | `sidebar.motes` | observed | `Motes: 137,242` |
 | `sidebar.north_stars` | observed | `North Stars: 1,539` |
 | `sidebar.objective` | observed | `Objective` |
-| `sidebar.footer` | observed | `www.hypixel.net` |
-| `tab.players_header` | observed | `Players (24)` |
-| `tab.info_header` | observed | `Info` |
-| `tab.known_widget` | observed | `Skills` |
-| `tab.area` | observed | `Area: Hub` |
-| `tab.profile` | observed | `Profile: Banana` |
-| `tab.skyblock_level` | observed | `SB Level: [302] 45/100 XP` |
-| `tab.gems` | observed | `Gems: 350` |
-| `tab.fairy_souls` | observed | `Fairy Souls: 11/267` |
-| `tab.bank` | observed | `Bank: 1.2B` |
-| `menu.skyblock_menu` | observed | `SkyBlock Menu` |
-| `menu.your_skills` | observed | `Your Skills` |
-| `menu.skill` | unverified | `Hunting Skill` |
-| `menu.collections` | unverified | `Collections` |
-| `menu.collection_category` | observed | `Farming Collections` |
-| `menu.collection` | observed | `Carrot Collection` |
-| `menu.bestiary` | unverified | `Bestiary` |
+| `sidebar.footer` | verified | `www.hypixel.net` |
+| `tab.players_header` | verified | `Players (24)` |
+| `tab.info_header` | verified | `Info` |
+| `tab.known_widget` | verified | `Skills` |
+| `tab.area` | verified | `Area: Hub` |
+| `tab.profile` | verified | `Profile: Banana` |
+| `tab.skyblock_level` | verified | `SB Level: [302] 45/100 XP` |
+| `tab.gems` | verified | `Gems: 350` |
+| `tab.fairy_souls` | verified | `Fairy Souls: 11/267` |
+| `tab.bank` | verified | `Bank: 1.2B` |
+| `menu.skyblock_menu` | verified | `SkyBlock Menu` |
+| `menu.your_skills` | verified | `Your Skills` |
+| `menu.skill` | verified | `Hunting Skill` |
+| `menu.collections` | verified | `Collections` |
+| `menu.collection_category` | verified | `Farming Collections` |
+| `menu.collection` | verified | `Carrot Collection` |
+| `menu.bestiary` | verified | `Bestiary` |
 | `menu.crafted_minions` | observed | `Crafted Minions` |
 | `menu.minion` | unverified | `Cobblestone Minion I` |
-| `menu.bazaar_category` | unverified | `Bazaar ? Farming` |
-| `menu.bazaar_item` | unverified | `Farming ? Wheat` |
+| `menu.bazaar_category` | verified | `Bazaar ? Farming` |
+| `menu.bazaar_item` | verified | `Farming ? Wheat` |
 | `menu.auction_house` | unverified | `Auction House` |
 | `menu.auctions_browser` | unverified | `Auctions Browser` |
-| `menu.bank` | unverified | `Personal Bank Account` |
-| `menu.bank_deposit` | unverified | `Bank Deposit` |
-| `menu.bank_withdrawal` | unverified | `Bank Withdrawal` |
-| `menu.booster_cookie` | unverified | `Booster Cookie` |
+| `menu.bank` | verified | `Personal Bank Account` |
+| `menu.bank_deposit` | verified | `Bank Deposit` |
+| `menu.bank_withdrawal` | verified | `Bank Withdrawal` |
+| `menu.booster_cookie` | verified | `Booster Cookie` |
 | `menu.community_shop` | unverified | `Community Shop` |
-| `menu.calendar` | unverified | `Calendar and Events` |
-| `menu.fast_travel` | unverified | `Fast Travel` |
+| `menu.calendar` | verified | `Calendar and Events` |
+| `menu.fast_travel` | verified | `Fast Travel` |
 | `menu.hub_selector` | unverified | `SkyBlock Hub Selector` |
 | `menu.slayer_rng` | unverified | `Slayer RNG Meter` |
 | `menu.slayer` | unverified | `Slayer` |
@@ -124,22 +146,22 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.wardrobe` | unverified | `Wardrobe (1/2)` |
 | `menu.accessory_bag` | unverified | `Accessory Bag` |
 | `menu.equipment_and_stats` | unverified | `Your Equipment and Stats` |
-| `menu.profile_management` | unverified | `Profile Management` |
-| `menu.skyblock_leveling` | unverified | `SkyBlock Leveling` |
+| `menu.profile_management` | verified | `Profile Management` |
+| `menu.skyblock_leveling` | verified | `SkyBlock Leveling` |
 | `menu.museum` | unverified | `Your Museum` |
-| `menu.fairy_souls` | unverified | `Fairy Souls Guide` |
+| `menu.fairy_souls` | verified | `Fairy Souls Guide` |
 | `menu.enchant_item` | unverified | `Enchant Item` |
 | `menu.anvil` | unverified | `Anvil` |
 | `menu.croesus` | unverified | `Croesus` |
 | `menu.party_finder` | unverified | `Party Finder` |
 | `menu.contacts` | unverified | `Contacts Directory` |
 | `menu.composter_upgrades` | unverified | `Composter Upgrades` |
-| `menu.garden_upgrades` | unverified | `Garden Upgrades` |
+| `menu.garden_upgrades` | verified | `Garden Upgrades` |
 | `menu.heart_of_the_forest` | unverified | `Heart of the Forest` |
 | `menu.melody` | unverified | `Melody` |
 | `menu.confirm` | unverified | `Confirm` |
-| `chat.profile.joined` | observed | `You are playing on profile: Banana` |
-| `chat.profile.id` | observed | `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
+| `chat.profile.joined` | verified | `You are playing on profile: Banana` |
+| `chat.profile.id` | verified | `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
 
 ## Not done yet
 
