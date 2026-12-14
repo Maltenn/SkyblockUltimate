@@ -1,12 +1,15 @@
 // Builds the "live board" Discord message from the repo's GitHub Issues.
 // Used by the GitHub Action (scripts/update-board.mjs) and by the /status command.
 
-import { PRIORITIES, priorityOf, priorityRank } from './github.js';
+import { OWNERS, PRIORITIES, labelNames, priorityOf, priorityRank } from './github.js';
 
 const MAX_PER_SECTION = 12;
 
 function line(issue) {
-  const who = issue.assignees?.length ? ` · ${issue.assignees.map((a) => a.login).join(', ')}` : '';
+  const owner = Object.values(OWNERS).find((o) => labelNames(issue).includes(o.name));
+  const who = issue.assignees?.length
+    ? ` · ${issue.assignees.map((a) => a.login).join(', ')}`
+    : owner ? ` · for ${owner.person}` : '';
   const title = issue.title.length > 80 ? issue.title.slice(0, 77) + '...' : issue.title;
   const p = priorityOf(issue);
   return `${p ? PRIORITIES[p].emoji + ' ' : ''}[#${issue.number}](${issue.html_url}) ${title}${who}`;

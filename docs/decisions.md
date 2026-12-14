@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Shared to-do handoff** (Marc). Any assistant either of us uses (Claude Code,
+  Codex, ChatGPT) must see the to-do list, claim items and follow the same rules straight from the
+  repo. GitHub issues stay the list; a **claim** is assign yourself + `doing` + a comment, made with
+  `node tools/todo.mjs claim <n>` (or `/start` in Discord), which refuses items someone else holds.
+  Owner labels `for-lucas` / `for-marc`. CLAUDE.md "Start here" holds the flow; AGENTS.md (read
+  by Codex and other agents) repeats the rules. A separate Discord `#handoffs` channel was not
+  added: progress notes are issue comments and already appear in `#activity`. Issue #85.
+
 - **2026-12-14**: **Decisions from the Marc and Lucas call** ([meeting-agenda.md](meeting-agenda.md),
   numbers below are its items). These replace the matching recommendations and open questions in
   client.md §11, backend.md §14 and monetization.md §6.

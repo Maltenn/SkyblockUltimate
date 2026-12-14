@@ -4,6 +4,35 @@ One all-encompassing, cohesive and efficient client mod for Hypixel SkyBlock. Tw
 (Marc, GitHub `Maltenn`, and a friend), each with their own AI assistant. This file is the shared
 context for every assistant and every person working here; keep it current.
 
+## Start here (every session, every assistant)
+
+Whoever opens this repo, Marc, Lucas, or an assistant (Claude Code, Codex, ChatGPT), starts the same way:
+
+1. `git pull --rebase` (or clone `https://github.com/Maltenn/SkyblockUltimate`).
+2. **See the to-do list:** `node tools/todo.mjs`. It shows what you have claimed, what is free to
+   claim (items meant for you first, then by priority) and what someone else is on. `--all` adds
+   ideas; `show <n>` prints one item with its comments. Needs Node 22+ and a GitHub login:
+   `gh auth login` once, or a `GITHUB_TOKEN` with Issues read/write on this repo. Without Node:
+   `gh issue list --label todo --search "no:assignee -label:doing"`.
+3. **Claim before you start:** `node tools/todo.mjs claim <n> --agent "<your assistant>"`. A claim =
+   you are assigned, the issue is labelled `doing`, and a comment says so. The script refuses an
+   item someone else has, and one labelled for the other person unless you pass `--force` after
+   asking them. **Never work on an issue assigned to someone else.** Only claim what you will start
+   now; one or two items at a time.
+4. **Work it:** branch from main (`<name>/<short-topic>`), follow the rules below, write what you
+   learn into `docs/`, commit and push as you go. For a long item, leave progress on the issue:
+   `node tools/todo.mjs note <n> "done X, left Y"` (it shows in Discord `#activity`).
+5. **Finish:** open a PR, merge it once CI is green, then `node tools/todo.mjs done <n> "PR #<pr>"`.
+   Cannot finish? `node tools/todo.mjs release <n> "why"` gives it back with the reason.
+   Found more work? `node tools/todo.mjs new "Title" --body "..." [--for lucas|marc] [--priority high]`
+   (`--idea` for something not decided yet).
+
+Owner labels: `for-lucas` (GitHub `v1dd7`) and `for-marc` (`Maltenn`) say who an item is meant
+for; no label means anyone. Ideas (`idea`) are not decided: talk them through with the other person
+(Discord `#ideas`) before building. Lucas owns progression design (quests, achievements, mod
+levels): do not build it without him. The Discord `#board` and `#activity` follow the issues on
+their own; `/start` and `/done` in Discord do the same as `claim` and `done`.
+
 ## Working rules (for people and assistants)
 
 1. **Pull before you start**: `git pull --rebase`.
@@ -18,12 +47,20 @@ context for every assistant and every person working here; keep it current.
    message names the source. SkyHanni (LGPL-2.1) and anything unclear: ideas only.
 5. No secrets in the repo: API keys go in `.env` (git-ignored).
 6. **Keep the GitHub issues in sync with the work** (they are the to-do board in Discord). When you
-   start something, find its issue (or open one) and label it `doing`; when it is done, merged or
+   start something, find its issue (or open one) and claim it (`node tools/todo.mjs claim <n>`:
+   assigned to you plus `doing`, see "Start here"); when it is done, merged or
    approved, close it with a comment linking the PR or decision. Open follow-up issues for what is
    left. Check the open issues at the end of every task so the board never shows finished work.
 7. **Every big plan gets a Discord thread** (Marc). Write the plan as a doc in `docs/` and add an
    entry to [docs/plans.json](docs/plans.json). When it lands on main, a workflow posts it as its
    own thread in the `#plans` forum and posts an update there every time the doc changes.
+8. **This repo goes public at the first beta.** Keep private terms between Marc and Lucas (time,
+   money split, contracts) and personal details out of it, in code, docs, issues and commits.
+9. **Pull requests:** one per piece of work, its body says who asked for it and links the issue
+   (`Closes #<n>`). Merge once CI is green; ask the other person first when it changes something
+   they own or a decision they made. Never merge red CI, and never skip or disable a test to get green.
+10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
+   commit, a doc or an issue.
 
 ## Status
 
