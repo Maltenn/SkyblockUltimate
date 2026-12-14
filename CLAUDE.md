@@ -108,6 +108,9 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
   summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
+  **Still open:** [docs/meeting-topics-2.md](docs/meeting-topics-2.md) (Marc and Lucas) and
+  [docs/decisions-for-marc.md](docs/decisions-for-marc.md) (Marc only); each item has a recommended option,
+  so work may proceed on it until they answer.
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 

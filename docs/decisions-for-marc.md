@@ -1,0 +1,198 @@
+# Decisions for Marc
+
+Only your calls. Most are quick yes or no. Written 2026-12-14 while Marc was away; every item has a recommended option so work can go ahead on it until you answer. Page with tick boxes and Copy answers: https://claude.ai/artifact/Kd29LgGqKnH13Zpjz4W7Wh
+
+Answers go into [decisions.md](decisions.md). Urgency: **Blocks work now**, **Before beta**, **Can wait**.
+
+## Do this week
+
+### 1.1 Microsoft app and Mojang review
+
+*Blocks work now* · #80
+
+**Register the app and send the review form now?** Longest wait in the whole plan. Six steps in the issue.
+
+- [ ] **Yes, from a new project account** (recommended): The clock starts now.
+- [ ] **After the launcher runs**: Wait blocks the own launcher.
+- [ ] Other: ______
+
+Why: No published timeline; start early.
+
+**Decision:** ______
+
+### 1.2 Performance pack default
+
+*Blocks work now* · #123, docs/performance.md
+
+**Measure the presets and pick a default?** 15 minutes on your PC: off, light, strong in three places.
+
+- [ ] **Light on by default if it gains 10% and keeps name tags** (recommended): Free FPS for everyone.
+- [ ] **Keep off by default**: Players opt in.
+- [ ] **Strong by default**: Most FPS; more risk of hiding something.
+- [ ] Other: ______
+
+Why: Safe gain, measured first.
+
+**Decision:** ______
+
+### 1.3 Discord name map
+
+*Blocks work now* · docs/discord.md
+
+**Add both Discord ids so /start assigns the right person?** Needs your id and Lucas's, then a redeploy.
+
+- [ ] **Yes, both now** (recommended): Claims show who is on what.
+- [ ] **Skip**: /start leaves items unassigned.
+- [ ] Other: ______
+
+Why: Lucas's assistant needs it to claim work.
+
+**Decision:** ______
+
+### 1.4 Quests data set
+
+*Blocks work now* · #94
+
+**Add the quests data set to the data repo?** Lets Lucas's quests ship without a mod release.
+
+- [ ] **Yes, now** (recommended): Ready when the first chain is written.
+- [ ] **When the first chain is done**: One less thing now.
+- [ ] Other: ______
+
+Why: Removes the wait later.
+
+**Decision:** ______
+
+### 1.5 NPC and boss skins
+
+*Before beta* · #95, #48
+
+**How do we capture skins for quest menus?** Hashes only, from a recording.
+
+- [ ] **Add to Lucas's guided recording** (recommended): One session covers both.
+- [ ] **Your own recording session**: Done sooner, more of your time.
+- [ ] Other: ______
+
+Why: Lucas already records.
+
+**Decision:** ______
+
+## Accounts and money
+
+### 2.1 Website domain
+
+*Before beta* · #81
+
+**Which domain?** Cloudflare Registrar sells at cost. SkyBlock is Hypixel's mode name; never use their logo.
+
+- [ ] **skyblockultimate.com** (recommended): Most trusted ending.
+- [ ] **.gg**: Gaming feel.
+- [ ] **.net**: Fallback.
+- [ ] Other: ______
+
+Why: Buy the .com if free, else .gg.
+
+**Decision:** ______
+
+### 2.2 Ko-fi and Sponsors
+
+*Before beta* · #82
+
+**Who holds the accounts and when?** Payout needs an adult holder and tax details.
+
+- [ ] **Marc, at first beta** (recommended): One holder, split privately.
+- [ ] **Lucas**: Closer to the audience.
+- [ ] **Both, separate pages**: Splits donors.
+- [ ] Other: ______
+
+Why: One page, simple split.
+
+**Decision:** ______
+
+### 2.3 Windows code signing
+
+*Before beta* · client.md §4.7
+
+**How do we sign the client installer?** Unsigned installers trigger SmartScreen warnings.
+
+- [ ] **Azure Artifact Signing, individual** (recommended): About $10 a month, ID check.
+- [ ] **OV certificate**: A few hundred a year.
+- [ ] **Unsigned for closed beta**: Free; warnings.
+- [ ] Other: ______
+
+Why: Cheapest real signing; unsigned is fine only for the closed group.
+
+**Decision:** ______
+
+### 2.4 Client platforms
+
+*Can wait* · client.md §9
+
+**Which systems does the client support first?** macOS needs a $99 a year Apple account.
+
+- [ ] **Windows first** (recommended): Most players.
+- [ ] **Windows and macOS**: Wider reach, more cost.
+- [ ] Other: ______
+
+Why: Start where players are.
+
+**Decision:** ______
+
+## Backend and workflow
+
+### 3.1 Backend go-live
+
+*Before beta* · backend.md §15, tools/backend
+
+**Deploy the backend now?** Built and tested, not deployed. Public use needs the privacy notice first.
+
+- [ ] **Deploy now, invite-only testing** (recommended): Real data early; no public use yet.
+- [ ] **Wait for the beta**: Less to run now.
+- [ ] Other: ______
+
+Why: Find problems before testers do.
+
+**Decision:** ______
+
+### 3.2 Cloudflare terms and limits
+
+*Before beta* · #102
+
+**Accept the data processing terms and add rate limits before beta?** Your Cloudflare account; a few clicks.
+
+- [ ] **Yes, before beta** (recommended): Required for the privacy notice.
+- [ ] **Later**: Blocks public sign-in.
+- [ ] Other: ______
+
+Why: Needed anyway.
+
+**Decision:** ______
+
+### 3.3 Codex for mechanical work
+
+*Blocks work now* · your note
+
+**Should sessions on your PC hand mechanical jobs to Codex by default?** Tests, ports, renames, boilerplate.
+
+- [ ] **Yes, by default** (recommended): Saves Claude tokens.
+- [ ] **Only when asked**: More control.
+- [ ] Other: ______
+
+Why: You asked to maximise token value.
+
+**Decision:** ______
+
+### 3.4 Merging Lucas's work
+
+*Before beta* · AGENTS.md
+
+**Do Lucas's pull requests need your review?** Merges are approved when CI is green today.
+
+- [ ] **Docs and data merge on green; code needs one review** (recommended): Fast for content, safe for code.
+- [ ] **Everything merges on green**: Fastest.
+- [ ] **Everything needs your review**: Slowest.
+- [ ] Other: ______
+
+Why: Lucas mostly writes quests and docs.
+
+**Decision:** ______

@@ -66,7 +66,14 @@ done**. The full rules are in CLAUDE.md ("Start here" and "Working rules"); the 
 
 ## 4. What is waiting for you
 
-- Items labelled `for-lucas` on the board, starting with #48 (the guided recording,
-  [recording.md](recording.md)).
-- Progression design (quests, achievements, mod levels) is yours: the assistants prepare templates
-  (#78) and the list of quests the mod cannot prove (#77) for you.
+In this order:
+
+1. **[Meeting topics 2](../meeting-topics-2.md)** with Marc ([page with tick boxes](https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1)):
+   18 questions, the first four (progress before install, achievement XP) block quest work.
+2. **#92: write the first quest chains** in the quest sheet ([quest-sheet.md](../progression/quest-sheet.md)).
+3. **#48: the guided recording** ([recording.md](recording.md)); it also captures NPC and boss
+   skins (#95).
+4. **#79: the guide mascot**, once its direction is picked in Meeting topics 2.
+
+`node tools/todo.mjs` always shows the current `for-lucas` items. Progression design (quests,
+achievements, mod levels) is yours; the assistants prepare templates and data for you.

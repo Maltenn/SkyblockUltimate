@@ -22,4 +22,5 @@ client (2.1); only confirmed progress counts for cosmetics (6.2); never our own 
 (6.3).
 
 Open for Marc and Lucas: how to treat progress made before install (2.3, options in
-provable-quests.md); whether achievements give XP like quests.
+provable-quests.md); whether achievements give XP like quests. Both are in
+[Meeting topics 2](../meeting-topics-2.md) with a recommendation (1.1 to 1.3).
