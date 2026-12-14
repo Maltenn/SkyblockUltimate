@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -47,6 +48,7 @@ final class SbuCommands {
                             return 1;
                         })))
                 .then(widgetCommands(mod))
+                .then(keyCommands(mod))
                 .then(ruleCommands(mod))
                 .then(ClientCommands.literal("values").executes(ctx -> listValues(ctx, mod, ""))
                         .then(ClientCommands.argument("filter", StringArgumentType.word())
@@ -87,6 +89,39 @@ final class SbuCommands {
                                             ? "Removed widget " + name : "No widget called " + name);
                                     return 1;
                                 })));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> keyCommands(SkyblockUltimateClient mod) {
+        return ClientCommands.literal("key")
+                .executes(ctx -> listKeys(ctx, mod))
+                .then(ClientCommands.literal("list").executes(ctx -> listKeys(ctx, mod)))
+                .then(ClientCommands.literal("set")
+                        .then(ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT))
+                                .then(ClientCommands.argument("command", StringArgumentType.greedyString())
+                                        .executes(ctx -> {
+                                            int n = IntegerArgumentType.getInteger(ctx, "n");
+                                            mod.commandKeys().set(n, StringArgumentType.getString(ctx, "command"));
+                                            say(ctx, "Key " + n + " (" + mod.commandKeys().binding(n) + ") sends /"
+                                                    + mod.commandKeys().command(n).orElse("") + ". Bind it in Controls.");
+                                            return 1;
+                                        }))))
+                .then(ClientCommands.literal("clear")
+                        .then(ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT))
+                                .executes(ctx -> {
+                                    int n = IntegerArgumentType.getInteger(ctx, "n");
+                                    mod.commandKeys().set(n, "");
+                                    say(ctx, "Key " + n + " cleared");
+                                    return 1;
+                                })));
+    }
+
+    private static int listKeys(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
+        say(ctx, "Command keys (bind them in Options, Controls, Skyblock Ultimate):");
+        for (int n = 1; n <= CommandKeys.COUNT; n++) {
+            say(ctx, " " + n + " [" + mod.commandKeys().binding(n) + "]: "
+                    + mod.commandKeys().command(n).map(c -> "/" + c).orElse("(none, /sbu key set " + n + " <command>)"));
+        }
+        return 1;
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> ruleCommands(SkyblockUltimateClient mod) {
