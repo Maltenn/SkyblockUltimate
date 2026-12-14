@@ -20,6 +20,6 @@ jobs:
           set +e
           JARS=$(find ~/.gradle .gradle platform/.gradle -name "*.jar" 2>/dev/null | grep -v sources)
           CP=$(echo "$JARS" | tr '\n' ':')
-          for c in net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents\$AllowKeyPress net.fabricmc.fabric.api.client.screen.v1.Screens net.minecraft.client.gui.components.EditBox net.minecraft.world.inventory.Slot net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents; do
+          for c in net.minecraft.client.gui.GuiGraphicsExtractor net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents\$AllowMouseClick net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents\$AllowCharType net.fabricmc.fabric.api.client.screen.v1.ScreenEvents; do
             echo "=== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "lambda\$" | head -70
           done
