@@ -5,11 +5,14 @@
 
 mod loopback;
 mod own;
+mod secrets;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use sbu_launcher_core::auth::{Account, AccountProvider, MicrosoftAuth, OfflineAuth, ProviderStatus};
+use sbu_launcher_core::auth::{
+    Account, AccountKind, AccountProvider, MicrosoftAuth, OfflineAuth, ProviderStatus, SecretStore,
+};
 use sbu_launcher_core::fetch::{FetchError, Fetcher, HttpFetcher, Request};
 use sbu_launcher_core::instance::{Action, GameDir};
 use sbu_launcher_core::manifest::{ContentManifest, Kind, TrustedKeys};
@@ -23,6 +26,8 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const MSA_CLIENT_ID: Option<&str> = option_env!("SBU_MSA_CLIENT_ID");
 const CONTENT_KEYS: &str = include_str!("../keys/content-keys.txt");
 /// Where signed manifests are published: `launcher-<channel>.json` and `.json.sig`.
+/// Keychain entry holding the Microsoft refresh token.
+const REFRESH_KEY: &str = "microsoft-refresh";
 const MANIFEST_BASE: &str = "https://github.com/Maltenn/SkyblockUltimate-Data/releases/latest/download/";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -57,6 +62,8 @@ struct AppState {
     account: Mutex<Option<Account>>,
     manifest: Mutex<Option<ContentManifest>>,
     prepared: Mutex<Option<own::Prepared>>,
+    /// The game we started in own mode, while it runs.
+    game: Mutex<Option<std::process::Child>>,
 }
 
 impl AppState {
@@ -332,20 +339,82 @@ fn install_blocking(app: &tauri::AppHandle) -> Result<InstallReport, String> {
     Ok(report)
 }
 
-/// Own mode: install or update, then start the game. Returns the process id.
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct GameExit {
+    code: Option<i32>,
+    diagnosis: Option<sbu_launcher_core::crash::Diagnosis>,
+}
+
+/// Own mode: install or update, then start the game. Returns the process id; `game-exit` follows
+/// when it stops, with what went wrong if it crashed.
 #[tauri::command]
 async fn play(app: tauri::AppHandle) -> Result<u32, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let state = app.state::<AppState>();
+        if state.game.lock().unwrap().is_some() {
+            return Err("The game is already running.".to_string());
+        }
         let account = state.account.lock().unwrap().clone().ok_or("Sign in first.")?;
         install_blocking(&app)?;
         let paths = own::Paths::new(&state.data_dir);
-        let prepared = state.prepared.lock().unwrap();
-        let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
-        own::start(&paths, prepared, &account, VERSION)
+        let child = {
+            let prepared = state.prepared.lock().unwrap();
+            let prepared = prepared.as_ref().ok_or("The game is not prepared.")?;
+            own::start(&paths, prepared, &account, VERSION)?
+        };
+        let pid = child.id();
+        *state.game.lock().unwrap() = Some(child);
+        let started = std::time::SystemTime::now();
+        let watcher = app.clone();
+        std::thread::spawn(move || watch_game(&watcher, &paths, started));
+        Ok(pid)
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+fn watch_game(app: &tauri::AppHandle, paths: &own::Paths, started: std::time::SystemTime) {
+    let state = app.state::<AppState>();
+    let code = loop {
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        let mut game = state.game.lock().unwrap();
+        let Some(child) = game.as_mut() else { break None };
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                *game = None;
+                break status.code();
+            }
+            Ok(None) => {}
+            Err(_) => {
+                *game = None;
+                break None;
+            }
+        }
+    };
+    let log = std::fs::read_to_string(paths.logs.join("game.log")).unwrap_or_default();
+    let report = own::newest_crash_report(paths, started);
+    let mut diagnosis = sbu_launcher_core::crash::diagnose(&log, report.as_ref().map(|r| r.1.as_str()), code);
+    if let (Some(d), Some((path, _))) = (diagnosis.as_mut(), report.as_ref())
+        && d.report.is_none()
+    {
+        d.report = Some(path.to_string_lossy().into_owned());
+    }
+    let _ = app.emit("game-exit", GameExit { code, diagnosis });
+}
+
+#[tauri::command]
+fn stop_game(state: State<AppState>) -> Result<(), String> {
+    if let Some(child) = state.game.lock().unwrap().as_mut() {
+        child.kill().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+fn open_log(state: State<AppState>) -> Result<(), String> {
+    let path = own::Paths::new(&state.data_dir).logs.join("game.log");
+    tauri_plugin_opener::open_path(path, None::<&str>).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -358,6 +427,10 @@ async fn sign_in_microsoft(app: tauri::AppHandle) -> Result<AccountView, String>
         tauri_plugin_opener::open_url(&url, None::<&str>).map_err(|e| e.to_string())?;
         let answer = listener.wait(std::time::Duration::from_secs(300)).map_err(|e| e.to_string())?;
         let account = state.microsoft.finish(&start, &answer.code, &answer.state).map_err(|e| e.to_string())?;
+        if let Some(token) = &account.refresh_token {
+            // Best effort: without the keychain the player signs in again next start.
+            let _ = secrets::Keychain.set(REFRESH_KEY, token);
+        }
         let view = AccountView { name: account.name.clone(), kind: account.kind };
         *state.account.lock().unwrap() = Some(account);
         Ok(view)
@@ -380,7 +453,45 @@ fn sign_in_offline(state: State<AppState>, name: String) -> Result<AccountView, 
 
 #[tauri::command]
 fn sign_out(state: State<AppState>) {
-    *state.account.lock().unwrap() = None;
+    let was = state.account.lock().unwrap().take();
+    if was.is_some_and(|a| a.kind == AccountKind::Microsoft) {
+        let _ = secrets::Keychain.delete(REFRESH_KEY);
+    }
+}
+
+/// Signs back in from the keychain's refresh token, in the background, at start.
+fn restore_account(app: tauri::AppHandle) {
+    std::thread::spawn(move || {
+        let state = app.state::<AppState>();
+        if state.microsoft.status() != ProviderStatus::Ready {
+            return;
+        }
+        let Some(token) = secrets::Keychain.get(REFRESH_KEY) else { return };
+        let stub = Account {
+            kind: AccountKind::Microsoft,
+            name: String::new(),
+            uuid: String::new(),
+            xuid: None,
+            access_token: String::new(),
+            expires_at: 0,
+            refresh_token: Some(token),
+        };
+        match state.microsoft.refresh(&stub) {
+            Ok(account) => {
+                if let Some(t) = &account.refresh_token {
+                    let _ = secrets::Keychain.set(REFRESH_KEY, t);
+                }
+                *state.account.lock().unwrap() = Some(account);
+                let _ = app.emit("account-changed", ());
+            }
+            // Network trouble or a server error: keep the token and try again next start.
+            Err(sbu_launcher_core::auth::AuthError::Fetch(e))
+                if !e.status().is_some_and(|s| (400..500).contains(&s)) => {}
+            Err(_) => {
+                let _ = secrets::Keychain.delete(REFRESH_KEY);
+            }
+        }
+    });
 }
 
 fn now_iso() -> String {
@@ -426,7 +537,9 @@ fn main() {
                 account: Mutex::new(None),
                 manifest: Mutex::new(None),
                 prepared: Mutex::new(None),
+                game: Mutex::new(None),
             });
+            restore_account(app.handle().clone());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -436,6 +549,8 @@ fn main() {
             set_choice,
             install,
             play,
+            stop_game,
+            open_log,
             sign_in_microsoft,
             sign_in_offline,
             sign_out

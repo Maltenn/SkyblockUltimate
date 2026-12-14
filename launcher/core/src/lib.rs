@@ -10,9 +10,11 @@
 //! - [`auth`]: Microsoft sign-in behind [`auth::AccountProvider`], with an offline dev stub.
 //! - [`launch`]: Mojang and Fabric version files to a Java command line.
 //! - [`mojang`]: own mode downloads (client jar, libraries, assets, Java runtime).
+//! - [`crash`]: what went wrong when the game stopped, and which mod to blame.
 //! - [`fetch`]: the network seam; tests use [`fetch::MemoryFetcher`].
 
 pub mod auth;
+pub mod crash;
 pub mod fetch;
 pub mod hash;
 pub mod instance;

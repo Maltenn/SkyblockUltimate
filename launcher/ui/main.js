@@ -4,6 +4,7 @@ const { listen } = window.__TAURI__.event;
 
 const $ = (id) => document.getElementById(id);
 let state = null;
+let running = false;
 
 const kindLabel = { mod: "Core", dependency: "Required", module: "Client", performance: "Performance" };
 
@@ -30,7 +31,8 @@ async function refresh() {
     el.setAttribute("aria-checked", String(el.dataset.target === state.settings.target));
   }
   const playing = state.settings.target === "own";
-  $("install").textContent = playing ? "Play" : "Install";
+  $("install").textContent = running ? "Stop" : playing ? "Play" : "Install";
+  $("log").hidden = !playing;
   const approved = state.microsoft.status === "ready";
   $("mode-hint").textContent = approved ? "" : "Your launcher signs you in";
   const chip = $("account");
@@ -84,7 +86,13 @@ for (const el of document.querySelectorAll(".target")) {
   });
 }
 
+$("log").addEventListener("click", () => invoke("open_log").catch((e) => show(String(e), "bad")));
+
 $("install").addEventListener("click", async () => {
+  if (running) {
+    await invoke("stop_game").catch((e) => show(String(e), "bad"));
+    return;
+  }
   const button = $("install");
   button.disabled = true;
   $("progress").hidden = false;
@@ -92,7 +100,9 @@ $("install").addEventListener("click", async () => {
   try {
     if (state.settings.target === "own") {
       await invoke("play");
-      show("Game started", "good");
+      running = true;
+      show("Playing", "good");
+      await refresh();
       return;
     }
     const r = await invoke("install");
@@ -144,5 +154,19 @@ listen("install-progress", ({ payload }) => {
   $("fill").style.width = payload.total ? `${(100 * payload.done) / payload.total}%` : "6%";
   if (payload.step && payload.step !== "Done") $("result").textContent = payload.step;
 });
+
+listen("game-exit", async ({ payload }) => {
+  running = false;
+  const d = payload.diagnosis;
+  if (d) {
+    const more = d.suspects.length > 1 ? `\nAlso: ${d.suspects.slice(1, 4).join(", ")}` : "";
+    show(d.summary + more, "bad");
+  } else {
+    show("Ready");
+  }
+  await refresh();
+});
+
+listen("account-changed", () => refresh());
 
 refresh().then(loadContent);
