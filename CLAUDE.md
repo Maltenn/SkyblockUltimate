@@ -11,20 +11,102 @@ context for every assistant and every person working here; keep it current.
    Decisions go in `docs/decisions.md`, research in `docs/research/` or `docs/mods/`.
 3. **Commit and push between tasks**, so the other person can always pull the latest:
    small commits, clear messages. Work that changes code goes on a branch and through a pull request.
-4. **Never commit other authors' mod code.** The reference mods are studied locally in `sources/`
-   (git-ignored). Notes about them are fine; copied code is not, unless its license allows it and
-   the file keeps its notice (see licenses below).
+4. **Other authors' mod code.** The reference mods are studied locally in `sources/`
+   (git-ignored) and never committed wholesale. Default: re-implement the idea in our own code.
+   We are LGPL-3.0-or-later ([why](docs/research/license.md)), so a file may be adapted from an
+   MIT, Apache-2.0 or LGPL-3.0(-or-later) project if it keeps the original notice and the commit
+   message names the source. SkyHanni (LGPL-2.1) and anything unclear: ideas only.
 5. No secrets in the repo: API keys go in `.env` (git-ignored).
 
 ## Status
 
-Research phase (December 2026). No mod code yet.
+Foundation phase (December 2026). No features yet: the foundation is built and proven first.
 
-- **Language: Java** (decided 2026-12-13). Planned platform: Fabric, Minecraft 26.3, Java 25.
-  See [docs/decisions.md](docs/decisions.md).
+- **Foundation design: [docs/architecture.md](docs/architecture.md).** Read it before writing any
+  code. It sets the layers, the feature lifecycle, threading, data, customization, add-on and
+  Hypixel-rule constraints.
+- **Language: Java 25**, Fabric. **Minecraft 26.4** (platform ported 2026-12-14). In scope besides information features: cosmetics and SkyBlock-aware FPS
+  optimisation (architecture sections 18 and 19). Decisions: [docs/decisions.md](docs/decisions.md).
+- **Names (defaults, changeable until first release):** mod id `skyblockultimate`, package
+  `io.github.maltenn.skyblockultimate`, command `/sbu`, data repo `SkyblockUltimate-Data`.
 - **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`, plus `priority: high`/`medium`/`low`; closed = done), shown live in
   Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
   code in `tools/discord/`.
+- Research: [Hypixel rules](docs/research/hypixel-rules.md),
+  [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
+
+## Code layout and build
+
+Gradle multi-project (Gradle 9.9.4, Fabric Loom 1.20.2, Minecraft 26.4, Fabric API 0.169.4+26.4).
+Build and test everything: `./gradlew build` (needs JDK 25 and network access to Fabric's and
+Mojang's servers; without those, the pure-Java modules still build with
+`./gradlew :api:build :core:build :domain:build :testkit:build -PjavaRelease=21`).
+
+- **Start the game in development:** `./gradlew :platform:runClient`. Joining Hypixel needs a real
+  account, so test on Hypixel by putting the built jar (`platform/build/libs/`) into a normal
+  26.4 Fabric instance together with Fabric API and the Hypixel Mod API mod.
+- **Smoke test:** `./gradlew :platform:runClient -PsbuSelfTest` starts the game, checks that the
+  mod came up (kernel on the client thread, packet hooks applied, Mod API present, facts reach the
+  session), writes `platform/run/sbu-selftest.txt` and quits.
+- **Marc's PC:** `GRADLE_USER_HOME` is `F:\Android\gradle` and its `gradle.properties` pins Gradle to
+  JDK 21. Run Gradle with the Java 25 JDK that ships with Prism Launcher:
+  `-Dorg.gradle.java.home=%APPDATA%\PrismLauncher\java\java-runtime-epsilon` (and the same as
+  `JAVA_HOME`).
+
+| Project | What | May use Minecraft |
+| --- | --- | --- |
+| `api/` | Public API: ids, events, feature lifecycle types, scheduler, module descriptors | No |
+| `core/` | Kernel: event bus, tick scheduler, feature manager, module graph, services | No |
+| `domain/` | SkyBlock state from captured game facts: fact types and their recording format, the fact queue, the game session (context, chat dispatch, latest sidebar/tab/menu), the chat dispatcher | No |
+| `processor/` | Annotation processor for compile-time feature registration | No |
+| `testkit/` | Replays recordings through the real wiring without Minecraft (`ReplayHarness`, `Recording`) | No |
+| `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
+| `features/<area>/` (not yet created) | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint | No |
+
+Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no
+Minecraft on the classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.
+
+Done so far, all with tests: kernel (feature lifecycle with owned resources, scoped activation,
+circuit breaker, event bus, scheduler, thread guard, module graph), keyed text patterns with
+remote overrides, chat dispatcher, crash-safe file storage, value registry, typed settings with
+storage, overrides and feature toggles, facts and their JSON-lines recording
+format, replay test kit, and the platform layer (section 14 step 3): location from the official
+Hypixel Mod API, chat and action bar, sidebar, tab list and menu contents captured only after the
+packets that change them, `/sbu status` and `/sbu record start|stop` (writes
+`.minecraft/skyblockultimate/recordings/*.jsonl` for replay tests).
+
+Typed domain state so far: purse, bits and area from the sidebar, published as values
+(`SkyblockValues`) and events (`PurseChanged`, `AreaChanged`); the line formats still need
+confirming against a live recording. Without access to Fabric's servers, build everything except
+`platform` with `./gradlew build -PskipPlatform`.
+
+**Registering features** (project `processor/`): put `@RegisterModule(id = "garden")` on the
+module's root package (`package-info.java`) and `@RegisterFeature(id = "garden.timer", islands =
+{"garden"})` on each public `Feature` class with a no-argument constructor. A feature project adds
+`annotationProcessor project(':processor')`; the build generates `<package>.GeneratedModule` (a
+`ModuleProvider`, also listed in `META-INF/services`) and fails on any mistake. Name that class
+under the `skyblockultimate:modules` entrypoint in `fabric.mod.json`.
+
+**Settings in the game:** the kernel owns the `Settings` service; values load from
+`.minecraft/config/skyblockultimate/settings.json` at startup, save two seconds after the last
+change on a background thread, and flush on shutdown. Every feature's switch is the setting
+`<feature id>.enabled`.
+
+**Broken hooks do not crash the game:** the mixin config is not "required". Each packet hook has a
+`HookWatch`; a hook that is missing or has not fired yet is replaced by polling every 10 ticks,
+and a working one is still double-checked every 100 ticks. `/sbu status` shows hook health. New
+mixins must follow the same rule: optional injection plus a fallback or a clean "feature
+unavailable".
+
+**License:** LGPL-3.0-or-later; add-ons may use any license (`LICENSE-ADDONS.md`,
+[reasoning](docs/research/license.md)).
+
+Next: typed domain state (scoreboard sections, tab widgets, menu types, items), the UI toolkit
+and HUD editor, and the data repository are being built in parallel threads. Not yet checked: the
+dev-client self-test after the settings and hook changes (compiles in CI; run
+`./gradlew :platform:runClient -PsbuSelfTest` on a machine with the game), and anything on the
+live Hypixel server (record a session with `/sbu record`, scrub player names, turn it into replay
+fixtures).
 
 ## Reference mods studied (docs/mods/)
 

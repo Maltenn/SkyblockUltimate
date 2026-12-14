@@ -1,0 +1,6 @@
+// Replays recorded game facts through the domain layer without Minecraft
+// (docs/architecture.md section 13). Used by tests of domain parsers and features.
+dependencies {
+    api project(':domain')
+    api project(':core')
+}

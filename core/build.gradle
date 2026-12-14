@@ -1,0 +1,5 @@
+// Kernel implementation. Pure Java: no Minecraft, no Fabric.
+dependencies {
+    api project(':api')
+    implementation "com.google.code.gson:gson:${gson_version}"
+}

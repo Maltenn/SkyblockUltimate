@@ -1,0 +1,54 @@
+package io.github.maltenn.skyblockultimate.core.storage;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AtomicFilesTest {
+    @TempDir
+    Path dir;
+
+    private static boolean looksComplete(byte[] content) {
+        return new String(content, UTF_8).endsWith("}");
+    }
+
+    private Optional<String> read(Path file) throws IOException {
+        return AtomicFiles.read(file, AtomicFilesTest::looksComplete).map(b -> new String(b, UTF_8));
+    }
+
+    @Test
+    void writesReadsAndKeepsThePreviousVersion() throws IOException {
+        Path file = dir.resolve("nested/settings.json");
+        AtomicFiles.write(file, "{\"v\":1}".getBytes(UTF_8));
+        AtomicFiles.write(file, "{\"v\":2}".getBytes(UTF_8));
+
+        assertEquals(Optional.of("{\"v\":2}"), read(file));
+        assertEquals("{\"v\":1}", Files.readString(AtomicFiles.backupOf(file)));
+        assertFalse(Files.exists(file.resolveSibling("settings.json.tmp")));
+    }
+
+    @Test
+    void fallsBackToTheBackupWhenTheFileIsDamagedOrGone() throws IOException {
+        Path file = dir.resolve("settings.json");
+        AtomicFiles.write(file, "{\"v\":1}".getBytes(UTF_8));
+        AtomicFiles.write(file, "{\"v\":2}".getBytes(UTF_8));
+
+        Files.writeString(file, "{\"v\":3");
+        assertEquals(Optional.of("{\"v\":1}"), read(file));
+        Files.delete(file);
+        assertEquals(Optional.of("{\"v\":1}"), read(file));
+    }
+
+    @Test
+    void missingFileIsEmpty() throws IOException {
+        assertTrue(read(dir.resolve("absent.json")).isEmpty());
+    }
+}
