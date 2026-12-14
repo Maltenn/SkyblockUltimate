@@ -71,3 +71,7 @@ Your list, in order, with the first step of each item: `node tools/todo.mjs next
 (#126), then the guided recording ([recording.md](recording.md)), then the first quest chains.
 Progression design (quests, achievements, mod levels) is yours; the assistants prepare the
 templates and data around it.
+
+Before the quest chains, go through **[Meeting topics 2](../meeting-topics-2.md)** with Marc
+([page with tick boxes](https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1)): its first items (progress
+before install, achievement XP) shape how quests are written.

@@ -2,6 +2,17 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Working defaults while Marc is away** (provisional; Marc asked the assistants to
+  use their best judgment). Until Marc and Lucas answer [meeting-topics-2.md](meeting-topics-2.md)
+  and Marc answers [decisions-for-marc.md](decisions-for-marc.md), work follows the recommended
+  option of each item. The ones that unblock work now: veterans get credit by menu sync, credit by
+  implication and redoing cheap quests, self-report only for manual quests and never for cosmetics
+  (#93); achievements give the same XP as a quest; implied quests count toward cosmetics; the launcher
+  treats progression, party finder and leaderboards as free modules and the ghost-guide route library,
+  cloud sync, premium track and extra cosmetic slots as Ultimate+ (#89); the quests data set is added
+  to the data repository (#94). Anything that spends money, creates accounts or goes public waits for
+  Marc. Issue #130.
+
 - **2026-12-14**: **Ordered "next" lists per person** (Marc: Lucas's assistant or the Discord
   server must hand him a list of what to do first). `docs/next.json` orders each person's items with
   a first step; `node tools/todo.mjs next`, `/next` and the board's "Next up" read it. A file, not
