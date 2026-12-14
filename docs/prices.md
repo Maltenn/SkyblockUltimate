@@ -53,11 +53,24 @@ and refreshed once a second. A provider that throws is reported against its feat
 | `items.protection` | Stops dropping an item worth at least `min_value` coins (default 1M, whole stack counted) or of at least `min_rarity` (default legendary); dropping again within 3 s goes through | `protection.min_value`, `.min_rarity` |
 | `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
 | `items.cookie_bits` | HUD: Bits and Cookie Buff time left (value `cookie.seconds_left`); in the Bits shop, coins per Bit | feature switch |
+| `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount (unverified wording) | `menu_value.rows` (5), `.min_total`, `.every_menu` |
+| `items.search` | Search box above every menu (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 
 Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, the `Cost` /
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Menu panels (`MenuPanels` service)
+
+`MenuPanels.add(owner, contents -> element)` draws an `Element` beside the open menu in the HUD's
+theme; `MenuContents` has the menu (if the reader knows it) and the SkyBlock items in the menu's
+own slots, not the player's inventory. Panels rebuild only when the contents change or once a
+second, otherwise the cached draw list is replayed (`core.item.MenuPanelRegistry`). The platform
+(`platform.item.MenuExtras`) puts them right of the menu, or left when the screen is too narrow,
+and also draws the search box. The search box is our own drawing (not a vanilla text field), takes
+the keyboard only while focused, so typing "e" never closes the menu; the query logic is
+`core.item.ItemSearch` and `MenuSearchState`.
 
 ## Item protection (`ItemGuard` service)
 

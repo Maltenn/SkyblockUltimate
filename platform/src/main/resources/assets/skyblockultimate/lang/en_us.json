@@ -58,5 +58,11 @@
   "skyblockultimate.setting.performance.preset": "Preset",
   "skyblockultimate.setting.dungeons.score.s_plus_alert": "S+ alert",
   "skyblockultimate.setting.dungeons.score.s_alert": "S alert",
-  "skyblockultimate.setting.dungeons.stats.pb_alert": "Personal best alert"
+  "skyblockultimate.setting.dungeons.stats.pb_alert": "Personal best alert",
+  "skyblockultimate.feature.items.menu_value": "Menu value",
+  "skyblockultimate.feature.items.search": "Inventory search",
+  "skyblockultimate.setting.items.menu_value.rows": "Rows",
+  "skyblockultimate.setting.items.menu_value.min_total": "Hide below",
+  "skyblockultimate.setting.items.menu_value.every_menu": "Every menu",
+  "skyblockultimate.setting.items.search.keep_seconds": "Keep query (s)"
 }
