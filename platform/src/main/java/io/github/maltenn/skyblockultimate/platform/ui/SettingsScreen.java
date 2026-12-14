@@ -42,7 +42,8 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         this.host = host;
         SettingsCatalog catalog = new SettingsCatalog(kernel.modules(), (key, fallback) -> {
             String full = "skyblockultimate." + key;
-            return I18n.exists(full) ? I18n.get(full) : fallback;
+            String text = I18n.get(full);
+            return text.equals(full) ? fallback : text;
         });
         this.page = new SettingsPage(catalog, kernel.settings(), () -> kernel.features().refresh(), query);
         Clipboard clipboard = new Clipboard() {
