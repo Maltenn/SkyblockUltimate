@@ -71,14 +71,25 @@ public record TextPattern(Id key, String regex, List<String> examples, Optional<
 
     /**
      * Returns this pattern with a replacement expression, as delivered by the data repository.
-     * The replacement must still match every example and expose the same named groups, so code
-     * that reads the groups keeps working. The anchor is dropped, because the new wording may no
+     * The replacement must still match every declared example and expose the same named groups,
+     * so code that reads the groups keeps working. The anchor is dropped, because the new wording may no
      * longer contain it.
      *
      * @throws IllegalArgumentException if the replacement is not acceptable
      */
     public TextPattern withOverride(String newRegex) {
-        TextPattern replaced = create(key, newRegex, examples, Optional.empty());
+        return withOverride(PatternOverride.of(newRegex));
+    }
+
+    /**
+     * Returns this pattern with a replacement expression and, when the wording changed, the new
+     * examples it must match instead of the declared ones. The named groups must stay the same.
+     *
+     * @throws IllegalArgumentException if the replacement is not acceptable
+     */
+    public TextPattern withOverride(PatternOverride override) {
+        List<String> mustMatch = override.examples().isEmpty() ? examples : override.examples();
+        TextPattern replaced = create(key, override.regex(), mustMatch, Optional.empty());
         if (!replaced.compiled.namedGroups().keySet().equals(compiled.namedGroups().keySet())) {
             throw new IllegalArgumentException("override of " + key + " changes the named groups");
         }

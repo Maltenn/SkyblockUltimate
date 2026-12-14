@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.domain.chat;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.regex.Matcher;
 
 /**
@@ -29,7 +31,8 @@ public final class ChatDispatcher implements ChatPatterns {
     private final ClientThread clientThread;
     private final ErrorSink errors;
     private final Map<Id, Group> groups = new HashMap<>();
-    private final Map<Id, String> overrides = new HashMap<>();
+    private final Map<Id, PatternOverride> overrides = new HashMap<>();
+    private Predicate<Id> disabled = key -> false;
     private Group[] snapshot = new Group[0];
 
     public ChatDispatcher(ClientThread clientThread, ErrorSink errors) {
@@ -75,9 +78,24 @@ public final class ChatDispatcher implements ChatPatterns {
      * @return the keys whose override was rejected, with the reason, for the debug report
      */
     public Map<Id, String> setOverrides(Map<Id, String> newOverrides) {
-        clientThread.check("ChatDispatcher.setOverrides");
+        Map<Id, PatternOverride> converted = new HashMap<>();
+        newOverrides.forEach((key, regex) -> converted.put(key, PatternOverride.of(regex)));
+        return setRemote(converted, key -> false);
+    }
+
+    /**
+     * Applies what the data repository says about patterns: replacement expressions (with the new
+     * wording's examples) and patterns switched off by the kill switch. A disabled pattern is not
+     * matched at all, so its features simply receive nothing. An override that fails validation
+     * is ignored and the built-in expression stays in use.
+     *
+     * @return the keys whose override was rejected, with the reason, for the debug report
+     */
+    public Map<Id, String> setRemote(Map<Id, PatternOverride> newOverrides, Predicate<Id> isDisabled) {
+        clientThread.check("ChatDispatcher.setRemote");
         overrides.clear();
         overrides.putAll(newOverrides);
+        disabled = Objects.requireNonNull(isDisabled);
         Map<Id, String> rejected = new HashMap<>();
         for (Group group : groups.values()) {
             try {
@@ -87,6 +105,7 @@ public final class ChatDispatcher implements ChatPatterns {
                 rejected.put(group.declared.key(), e.getMessage());
             }
         }
+        rebuild();
         return rejected;
     }
 
@@ -132,12 +151,13 @@ public final class ChatDispatcher implements ChatPatterns {
     }
 
     private TextPattern effectiveOrThrow(TextPattern declared) {
-        String override = overrides.get(declared.key());
+        PatternOverride override = overrides.get(declared.key());
         return override == null ? declared : declared.withOverride(override);
     }
 
     private void rebuild() {
-        snapshot = groups.values().toArray(Group[]::new);
+        Predicate<Id> off = disabled;
+        snapshot = groups.values().stream().filter(g -> !off.test(g.declared.key())).toArray(Group[]::new);
     }
 
     private static final class Group {
