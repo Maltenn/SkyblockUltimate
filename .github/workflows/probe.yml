@@ -18,11 +18,20 @@ jobs:
       - name: javap
         run: |
           set +e
-          MC=$(find ~/.gradle .gradle platform/.gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -iv sources | head -50)
-          echo "$MC"
-          CP=$(find ~/.gradle .gradle platform/.gradle -name "*.jar" 2>/dev/null | tr '\n' ':')
-          for c in 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterForeground' \
-                   net.minecraft.client.gui.components.inventory.SlotWidget net.minecraft.world.inventory.ContainerInput \
-                   net.minecraft.client.multiplayer.MultiPlayerGameMode net.minecraft.world.entity.player.Player; do
-            echo "=== $c"; javap -cp "$CP" -p "$c" | grep -v "lambda\$" | grep -iv "private" | head -150
+          JARS=$(find ~/.gradle .gradle platform/.gradle -name "*.jar" 2>/dev/null | grep -v sources)
+          CP=$(echo "$JARS" | tr '\n' ':')
+          echo "=== fabric render classes"
+          for j in $(echo "$JARS" | grep -i "fabric-rendering\|fabric-renderer"); do unzip -l "$j" | grep -o 'net/fabricmc[^ ]*\.class' | grep -iv 'impl\|mixin' ; done | sort -u | head -80
+          echo "=== MC render classes"
+          for j in $(echo "$JARS" | grep -i "minecraft-.*merged\|minecraft-client\|minecraft-common\|net.minecraft"); do unzip -l "$j" | grep -o 'net/minecraft/client/renderer/[^ $]*\.class' ; done | sort -u | grep -i "Shape\|RenderType\|Buffer\|Level\|Beacon\|Debug\|Gizmo\|Submit\|state/\|Pipeline\|Frustum" | head -120
+          for c in net.minecraft.client.renderer.ShapeRenderer net.minecraft.client.renderer.LevelRenderer net.minecraft.client.renderer.MultiBufferSource \
+                   net.minecraft.client.renderer.rendertype.RenderTypes net.minecraft.client.renderer.RenderType net.minecraft.client.renderer.SubmitNodeCollector \
+                   net.minecraft.client.Camera net.minecraft.world.entity.Entity net.minecraft.world.entity.decoration.ArmorStand \
+                   net.minecraft.client.multiplayer.ClientLevel net.minecraft.client.gui.Font net.minecraft.client.renderer.culling.Frustum \
+                   net.minecraft.world.entity.LivingEntity com.mojang.blaze3d.vertex.PoseStack com.mojang.blaze3d.vertex.VertexConsumer \
+                   net.minecraft.gizmos.Gizmos net.minecraft.client.renderer.debug.DebugRenderer; do
+            echo "=== $c"; javap -cp "$CP" "$c" 2>&1 | grep -v "lambda\$" | head -120
+          done
+          for c in $(for j in $(echo "$JARS" | grep -i "fabric-rendering"); do unzip -l "$j" | grep -o 'net/fabricmc[^ ]*\.class' | grep -iv 'impl\|mixin' | grep -i "world\|level"; done | sort -u | sed 's/\.class$//; s#/#.#g'); do
+            echo "=== $c"; javap -cp "$CP" "$c" 2>&1 | head -60
           done
