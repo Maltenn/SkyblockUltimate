@@ -8,10 +8,12 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
@@ -21,6 +23,8 @@ import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -28,7 +32,9 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
@@ -149,7 +155,8 @@ public final class SlayerTracker implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.slayer")
                 .name("hud.combat.slayer")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 60))
+                .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(SlayerTracker::content)
                 .preview(BOSS, "Revenant Horror IV")
                 .preview(PROGRESS, "1,234/2,400 Combat XP")
@@ -188,35 +195,47 @@ public final class SlayerTracker implements Feature {
     }
 
     static Element content(ValueReader values) {
+        // Tracking runs everywhere, but these islands have their own card below the sidebar.
+        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        if (island.equals("garden") || island.equals("dungeon")) {
+            return Element.EMPTY;
+        }
         Optional<String> boss = values.get(BOSS);
+        Optional<Long> health = values.get(BossHighlight.HEALTH);
         long session = values.get(SESSION).orElse(0L);
         long rate = values.get(PER_HOUR).orElse(0L);
         Optional<Long> average = values.get(AVERAGE);
-        Element head = Element.text(Span.of("Slayer ", ThemeTokens.TEXT_MUTED),
-                Span.of(boss.orElse("no quest"), ThemeTokens.TEXT),
-                Span.of(values.get(PROGRESS).map(p -> "  " + p).orElse(""), ThemeTokens.ACCENT));
-        Optional<Long> health = values.get(BossHighlight.HEALTH);
+        Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION).filter(p -> p != 0);
+        if (boss.isEmpty() && health.isEmpty() && session == 0 && rate == 0 && average.isEmpty() && profit.isEmpty()) {
+            return Element.EMPTY;
+        }
+        String progress = values.get(PROGRESS).orElse("");
+        boolean fighting = health.isPresent() || SLAY.equals(progress);
+        Element state = fighting ? Ui.chip("Boss", Tone.DANGER)
+                : boss.isPresent() ? Ui.chip("Quest", Tone.ACCENT) : Ui.chip("No quest", Tone.NEUTRAL);
+        List<Element> rows = new ArrayList<>();
         if (health.isPresent()) {
-            head = Element.text(Span.of("Slayer ", ThemeTokens.TEXT_MUTED),
-                    Span.of(boss.orElse("Boss"), ThemeTokens.TEXT),
-                    Span.of("  " + shortNumber(health.get()) + "❤", ThemeTokens.ACCENT),
-                    Span.of(values.get(BossHighlight.PHASE).map(p -> "  " + p).orElse(""), ThemeTokens.TEXT),
-                    Span.of(values.get(BossHighlight.TIME_TO_KILL).map(t -> "  ~" + t + "s").orElse(""), ThemeTokens.TEXT),
-                    Span.of(values.get(BossHighlight.TIMER).map(t -> "  " + t).orElse(""), ThemeTokens.TEXT_MUTED));
+            rows.add(Ui.row("Health", shortNumber(health.get()), Tone.DANGER));
+            values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
+            values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s", Tone.ACCENT)));
+            values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t)));
+        } else if (!progress.isBlank()) {
+            rows.add(Ui.row("Progress", progress, fighting ? Tone.DANGER : Tone.ACCENT));
         }
-        Element stats = Element.text(Span.of(session + " slain, " + rate + "/h", ThemeTokens.TEXT),
-                Span.of(average.map(a -> "  avg " + a / 60 + "m " + String.format("%02d", a % 60) + "s").orElse(""),
-                        ThemeTokens.TEXT_MUTED));
-        Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION);
-        if (profit.isEmpty() || profit.get() == 0) {
-            return Element.column(1, head, stats);
-        }
-        Element money = Element.text(
-                Span.of((profit.get() >= 0 ? "+" : "-") + shortNumber(Math.abs(profit.get())), ThemeTokens.ACCENT),
-                Span.of(values.get(SlayerProfit.PROFIT_PER_HOUR).map(h -> "  " + shortNumber(Math.abs(h))
-                        + (h < 0 ? " lost" : "") + "/h").orElse(""), ThemeTokens.TEXT),
-                Span.of(values.get(SlayerProfit.LAST_DROP).map(d -> "  " + d).orElse(""), ThemeTokens.TEXT_MUTED));
-        return Element.column(1, head, stats, money);
+        rows.add(Ui.row("Slain", Long.toString(session)));
+        rows.add(Ui.row("Rate", Span.of(Long.toString(rate), ThemeTokens.TEXT), Span.of("/h", ThemeTokens.TEXT_MUTED)));
+        average.ifPresent(a -> rows.add(Ui.row("Average", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
+                Span.of("m ", ThemeTokens.TEXT_MUTED), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
+                Span.of("s", ThemeTokens.TEXT_MUTED))));
+        profit.ifPresent(p -> {
+            Tone tone = p >= 0 ? Tone.SUCCESS : Tone.DANGER;
+            rows.add(Ui.row("Profit", (p >= 0 ? "+" : "-") + shortNumber(Math.abs(p)), tone));
+            values.get(SlayerProfit.PROFIT_PER_HOUR).ifPresent(h -> rows.add(Ui.row("Per hour",
+                    Span.of((h >= 0 ? "+" : "-") + shortNumber(Math.abs(h)), h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER),
+                    Span.of("/h", ThemeTokens.TEXT_MUTED))));
+        });
+        values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
+        return Ui.card(Ui.header("minecraft:rotten_flesh", boss.orElse("Slayer"), state), rows);
     }
 
     /** 2,400,000 as 2.4M, as Hypixel shows boss health. */

@@ -19,8 +19,8 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
-import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * The fishing panel (#119): sea creatures caught this session and per hour, catches since your
@@ -205,7 +204,8 @@ public final class FishingTracker implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("fishing.tracker")
                 .name("hud.fishing.tracker")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 156))
+                .placement(new Placement(new Placement.Target.Widget(Id.of("combat.slayer")),
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(FishingTracker::content)
                 .preview(ACTIVE, true)
                 .preview(SkyblockValues.BOBBER_TENTHS, 123L)
@@ -230,19 +230,16 @@ public final class FishingTracker implements Feature {
         if (!values.get(ACTIVE).orElse(false)) {
             return Element.EMPTY;
         }
+        boolean bite = values.get(SkyblockValues.BITE).orElse(false);
+        String bob = bobber(values).strip();
+        Element chip = bob.isEmpty() ? Element.EMPTY : Ui.chip(bob, bite ? Tone.SUCCESS : Tone.NEUTRAL);
         List<Element> rows = new ArrayList<>();
-        rows.add(Element.text(Span.of("Fishing  ", ThemeTokens.ACCENT),
-                Span.of(values.get(CAUGHT_SESSION).orElse(0L) + " caught", ThemeTokens.TEXT),
-                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.TEXT_MUTED),
-                Span.of(bobber(values), values.get(SkyblockValues.BITE).orElse(false) ? ThemeTokens.ACCENT : ThemeTokens.TEXT)));
-        Optional<String> rare = values.get(LAST_RARE);
-        rows.add(Element.text(Span.of(values.get(SINCE_RARE).orElse(0L) + " since rare", ThemeTokens.TEXT),
-                Span.of(rare.map(r -> "  last " + r).orElse(""), ThemeTokens.TEXT_MUTED)));
-        Optional<String> trophy = values.get(TROPHY_LAST);
-        if (trophy.isPresent()) {
-            rows.add(Element.text(Span.of("Trophy " + values.get(TROPHY_TOTAL).orElse(0L), ThemeTokens.TEXT),
-                    Span.of("  " + trophy.get(), ThemeTokens.TEXT_MUTED)));
-        }
-        return Element.column(1, rows);
+        rows.add(Ui.row("Caught", values.get(CAUGHT_SESSION).orElse(0L) + "  \u00B7  "
+                + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h"));
+        rows.add(Ui.row("Since rare", values.get(SINCE_RARE).orElse(0L) + values.get(LAST_RARE)
+                .map(r -> "  \u00B7  " + r).orElse("")));
+        values.get(TROPHY_LAST).ifPresent(t -> rows.add(Ui.row("Trophy", values.get(TROPHY_TOTAL).orElse(0L)
+                + "  \u00B7  " + t)));
+        return Ui.card(Ui.header("minecraft:fishing_rod", "Fishing", chip), rows);
     }
 }
