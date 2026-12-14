@@ -116,7 +116,7 @@ Never paste a token or webhook URL into a chat, an issue or a commit. Everything
 Afterwards, optional: in Server Settings > Roles, take Administrator away from the bot's role (the
 commands do not need it), and fill `USER_MAP` in `wrangler.toml` with
 `{"<discord id>":"<github login>"}` for both of you (Lucas is `v1dd7`), then `npm run deploy`, so
-`/start` assigns issues. Without his entry, Lucas's `/start` labels an item `doing` but leaves it
+`/start` assigns issues. Without that entry, `/start` from Lucas labels an item `doing` but leaves it
 unassigned, and assistants then see it as taken by nobody in particular.
 
 If the script could not connect the GitHub feed (token without the Webhooks permission): repo
@@ -136,6 +136,10 @@ has its own thread in the `#plans` forum, so it is easy to find and discuss.
   refreshed and an "Updated: <commit>" reply. Plans whose file does not exist yet are skipped, so a
   planned doc appears by itself once it merges. Thread ids are saved to `docs/plans-discord.json`
   by the workflow.
+- **Guides** (`docs/guides/`: setup for Lucas, guided recording, how both assistants work together)
+  use the same forum. Their entries carry `"full": true`, so the thread's first post holds the whole
+  guide (tables become bullet lines, links point to GitHub) and is rewritten whenever the guide
+  changes. A guide too long for one Discord message ends with a link to the rest.
 - Setup (once): run `npm run server -- --apply` in the bot folder to add the `#plans` forum and its
   webhook (saved as `DISCORD_PLANS_WEBHOOK` in `.env`), add that value as a GitHub Actions secret
   of the same name, then Actions > "Discord plans" > Run workflow to post all existing plans.

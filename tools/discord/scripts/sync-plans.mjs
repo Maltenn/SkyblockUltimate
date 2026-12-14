@@ -17,6 +17,7 @@ await syncPlans({
   plans: manifest.plans,
   threads,
   exists: (f) => existsSync(f),
+  read: (f) => readFileSync(f, 'utf8'),
   changed: (env.CHANGED_FILES ?? '').split('\n').map((s) => s.trim()).filter(Boolean),
   webhook: env.DISCORD_PLANS_WEBHOOK,
   repo: env.GITHUB_REPOSITORY,

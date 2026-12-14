@@ -51,3 +51,27 @@ test('a plan file landing later gets its thread then', async () => {
   assert.ok(threads.money);
   assert.equal(d.calls.length, 1);
 });
+
+test('a guide (full: true) carries the whole doc, Discord-friendly, within the message limit', async () => {
+  const { starter, toDiscord } = await import('../src/plans.js');
+  const md = '# Title\n\nSee [the other guide](other.md) and [rules](../../CLAUDE.md).\n\n| A | B | C |\n| --- | --- | --- |\n| x | y | z |\n\n```\n| not | a table |\n```\n';
+  const text = toDiscord(md, { repo: 'o/r', file: 'docs/guides/a.md' });
+  assert.ok(!text.startsWith('# Title'));
+  assert.match(text, /\(https:\/\/github\.com\/o\/r\/blob\/main\/docs\/guides\/other\.md\)/);
+  assert.match(text, /\(https:\/\/github\.com\/o\/r\/blob\/main\/CLAUDE\.md\)/);
+  assert.match(text, /- \*\*x\*\*: y · z/);
+  assert.match(text, /\| not \| a table \|/);
+  const plan = { id: 'g', title: 'Guide', file: 'docs/guides/a.md', summary: 'S', full: true };
+  const long = Array.from({ length: 60 }, (_, i) => `Paragraph ${i} ${'word '.repeat(30)}`).join('\n\n');
+  const msg = starter(plan, { repo: 'o/r', sha: 'abcdef1234', date: '2026-12-14' }, long);
+  const total = msg.embeds.reduce((n, e) => n + (e.title?.length ?? 0) + (e.description?.length ?? 0) + (e.footer?.text.length ?? 0), 0);
+  assert.ok(total <= 6000, `total ${total}`);
+  assert.ok(msg.embeds.every((e) => e.description.length <= 4096));
+  assert.match(msg.embeds.at(-1).description, /Continued on GitHub/);
+});
+
+test('wrapped doc lines are joined for Discord, lists and code stay', async () => {
+  const { toDiscord } = await import('../src/plans.js');
+  const md = 'One line\nwrapped here.\n\n1. Item\n   continues.\n2. Next\n- bullet\n\n```\na\nb\n```\n## Head\nText';
+  assert.equal(toDiscord(md, { repo: 'o/r', file: 'x.md' }), 'One line wrapped here.\n\n1. Item continues.\n2. Next\n- bullet\n\n```\na\nb\n```\n## Head\nText');
+});

@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Guides live in `docs/guides/` and as Discord threads** (Marc). Setup for Lucas,
+  the guided recording walkthrough, and how both assistants hand work to each other (including the
+  steps for turning a recording into verified patterns). Each is posted in full as its own `#plans`
+  thread by the existing plans workflow and kept current from the doc, so the Discord copy is never
+  stale and no new channel or secret was needed. Raw recordings never leave the recorder's PC except,
+  at most, to `#dev-chat`; only scrubbed copies are committed.
+
 - **2026-12-14**: **Shared to-do handoff** (Marc). Any assistant either of us uses (Claude Code,
   Codex, ChatGPT) must see the to-do list, claim items and follow the same rules straight from the
   repo. GitHub issues stay the list; a **claim** is assign yourself + `doing` + a comment, made with

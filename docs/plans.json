@@ -1,5 +1,5 @@
 {
-  "_readme": "Big plans, each posted as its own thread in Discord's #plans forum by .github/workflows/discord-plans.yml. Add an entry when you write a new plan doc. 'watch' lists the files whose changes post an update; an entry whose file does not exist yet is skipped until it lands on main. Thread ids are kept in plans-discord.json (written by the workflow).",
+  "_readme": "Big plans and guides (docs/guides/), each posted as its own thread in Discord's #plans forum by .github/workflows/discord-plans.yml. Add an entry when you write a new plan doc. 'watch' lists the files whose changes post an update; an entry whose file does not exist yet is skipped until it lands on main. 'full': true posts the whole doc in the thread (for guides), not only the summary. Thread ids are kept in plans-discord.json (written by the workflow).",
   "plans": [
     {
       "id": "architecture",
@@ -72,6 +72,27 @@
           "url": "https://claude.ai/artifact/XCia6E88pQCwe8rWrLR4mh"
         }
       ]
+    },
+    {
+      "id": "guide-lucas-setup",
+      "title": "📘 Guide: setup for Lucas",
+      "file": "docs/guides/lucas-setup.md",
+      "summary": "Everything Lucas does once: accept the GitHub invite, install Git, Node, the GitHub CLI and Prism, clone the repo, and open it in ChatGPT/Codex or Claude so the assistant sees the to-do list (`node tools/todo.mjs`), claims items and follows the project rules.",
+      "full": true
+    },
+    {
+      "id": "guide-recording",
+      "title": "📘 Guide: guided recording (install and full menu walkthrough)",
+      "file": "docs/guides/recording.md",
+      "summary": "Install the test build in Prism, run `/sbu record start`, work through the `/sbu guide` checklist (every menu, island and sidebar line still unverified, with where to find it), stop, and send the file back safely. Issue #48.",
+      "full": true
+    },
+    {
+      "id": "guide-working-together",
+      "title": "📘 Guide: how both assistants work together",
+      "file": "docs/guides/working-together.md",
+      "summary": "How Marc's and Lucas's assistants hand work to each other: issues for who does what, issue notes for handoffs, docs/ for findings, PRs for changes, and the exact steps for turning a recording into scrubbed test data and verified patterns.",
+      "full": true
     }
   ]
 }
