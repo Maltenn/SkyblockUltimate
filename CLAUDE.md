@@ -22,6 +22,9 @@ Research phase (December 2026). No mod code yet.
 
 - **Language: Java** (decided 2026-12-13). Planned platform: Fabric, Minecraft 26.3, Java 25.
   See [docs/decisions.md](docs/decisions.md).
+- **To-dos and ideas are GitHub Issues** (labels `idea`, `todo`, `doing`; closed = done), shown live in
+  Discord. Assistants: track work there too. Setup and commands: [docs/discord.md](docs/discord.md),
+  code in `tools/discord/`.
 
 ## Reference mods studied (docs/mods/)
 
