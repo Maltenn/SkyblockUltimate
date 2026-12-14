@@ -2,120 +2,92 @@ package io.github.maltenn.skyblockultimate.domain.sidebar;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AreaChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
-import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
-import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
-import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
+import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.regex.Matcher;
 
 /**
- * Reads purse, bits and area from the SkyBlock sidebar and publishes them as values and events.
- * It runs only when the sidebar actually changed, and only on SkyBlock.
+ * Publishes what the sidebar says as values ({@link SkyblockValues}) and events
+ * ({@link SidebarChanged}, {@link PurseChanged}, {@link AreaChanged}). It runs only when the
+ * sidebar actually changed, and only on SkyBlock.
  *
- * <p>The line formats below are from public knowledge of the sidebar and are not yet confirmed
- * against a recording from the live server; each has a pattern key so it can be corrected from
- * the data repository.
+ * <p>A line that is missing from one update keeps its last value, because the sidebar flickers
+ * while Hypixel rewrites it during events.
  */
 public final class SidebarState {
-    static final TextPattern PURSE = TextPattern.of(
-            "sidebar.purse",
-            "(?:Purse|Piggy): (?<coins>[\\d,]+)(?:\\.\\d+)?(?: \\(\\+[\\d,.]+\\))?",
-            "Purse: 1,234,567", "Piggy: 950", "Purse: 1,234.5", "Purse: 20,100 (+100)");
-    static final TextPattern BITS = TextPattern.of(
-            "sidebar.bits",
-            "Bits: (?<bits>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
-            "Bits: 12,345", "Bits: 500 (+25)");
-    static final TextPattern AREA = TextPattern.of(
-            "sidebar.area",
-            "[\u23E3\u0444] (?<area>.+)",
-            "\u23E3 Village", "\u0444 Wizard Tower");
-
-    private final Values values;
+    private final SidebarParser parser;
+    private final PublishedValues values;
     private final SimpleEventBus events;
-    private ValuePublisher<Long> purse;
-    private ValuePublisher<Long> bits;
-    private ValuePublisher<String> area;
+    private final UnparsedReport unparsed;
+    private Sidebar sidebar = Sidebar.EMPTY;
     private Long lastPurse;
     private String lastArea;
 
-    public SidebarState(Values values, SimpleEventBus events) {
+    public SidebarState(SidebarParser parser, PublishedValues values, SimpleEventBus events, UnparsedReport unparsed) {
+        this.parser = Objects.requireNonNull(parser);
         this.values = Objects.requireNonNull(values);
         this.events = Objects.requireNonNull(events);
+        this.unparsed = Objects.requireNonNull(unparsed);
     }
 
     /** Applies a changed sidebar. Call only while on SkyBlock. */
-    public void accept(Facts.Scoreboard sidebar) {
-        if (purse == null) {
-            purse = values.publish(SkyblockValues.PURSE);
-            bits = values.publish(SkyblockValues.BITS);
-            area = values.publish(SkyblockValues.AREA);
-        }
-        Long newPurse = null;
-        Long newBits = null;
-        String newArea = null;
-        for (GameText line : sidebar.lines()) {
-            String text = line.plain().strip();
-            Matcher matcher;
-            if (newPurse == null && (matcher = PURSE.compiled().matcher(text)).matches()) {
-                newPurse = number(matcher.group("coins"));
-            } else if (newBits == null && (matcher = BITS.compiled().matcher(text)).matches()) {
-                newBits = number(matcher.group("bits"));
-            } else if (newArea == null && (matcher = AREA.compiled().matcher(text)).matches()) {
-                newArea = matcher.group("area").strip();
-            }
-        }
-        // A line that is missing this time (the sidebar flickers during events) keeps its last value.
-        if (newBits != null) {
-            bits.set(newBits);
-        }
-        if (newPurse != null && !newPurse.equals(lastPurse)) {
+    public void accept(Facts.Scoreboard fact) {
+        ParsedSidebar read = parser.parse(fact);
+        read.sidebar().unparsed().forEach(line -> unparsed.add("sidebar", line));
+
+        values.setIfPresent(SkyblockValues.BITS, read.bits());
+        values.setIfPresent(SkyblockValues.SERVER, read.server());
+        values.setIfPresent(SkyblockValues.DATE, read.date());
+        values.setIfPresent(SkyblockValues.TIME, read.time());
+        values.setIfPresent(SkyblockValues.PROFILE_MODE, read.profileMode());
+        values.setIfPresent(SkyblockValues.OBJECTIVE, read.objective());
+        values.setIfPresent(SkyblockValues.COPPER, read.copper());
+        values.setIfPresent(SkyblockValues.MOTES, read.motes());
+        values.setIfPresent(SkyblockValues.NORTH_STARS, read.northStars());
+
+        if (read.purse().isPresent() && !read.purse().get().equals(lastPurse)) {
             Long previous = lastPurse;
-            lastPurse = newPurse;
-            purse.set(newPurse);
+            lastPurse = read.purse().get();
+            values.set(SkyblockValues.PURSE, lastPurse);
             if (previous != null) {
-                events.post(new PurseChanged(previous, newPurse));
+                events.post(new PurseChanged(previous, lastPurse));
             }
         }
-        if (newArea != null && !newArea.equals(lastArea)) {
+        if (read.area().isPresent() && !read.area().get().equals(lastArea)) {
             Optional<String> previous = Optional.ofNullable(lastArea);
-            lastArea = newArea;
-            area.set(newArea);
-            events.post(new AreaChanged(previous, newArea));
+            lastArea = read.area().get();
+            values.set(SkyblockValues.AREA, lastArea);
+            events.post(new AreaChanged(previous, lastArea));
         }
+        if (!read.sidebar().lines().equals(sidebar.lines()) || !read.sidebar().title().equals(sidebar.title())) {
+            sidebar = read.sidebar();
+            events.post(new SidebarChanged(sidebar));
+        }
+    }
+
+    /** The last sidebar read, empty outside SkyBlock. */
+    public Sidebar sidebar() {
+        return sidebar;
     }
 
     /** Forgets everything and withdraws the values: the player left SkyBlock. */
     public void leaveSkyblock() {
-        if (purse != null) {
-            purse.close();
-            bits.close();
-            area.close();
-            purse = null;
-            bits = null;
-            area = null;
-        }
+        values.withdrawAll();
+        sidebar = Sidebar.EMPTY;
         lastPurse = null;
         lastArea = null;
     }
 
-    /** The area is per island: forget it when the island changes, keep purse and bits. */
+    /** Area and objective are per island: forget them when the island changes; keep currencies. */
     public void changeIsland() {
         lastArea = null;
-        if (area != null) {
-            area.clear();
-        }
-    }
-
-    private static Long number(String digits) {
-        try {
-            return Long.parseLong(digits.replace(",", ""));
-        } catch (NumberFormatException e) {
-            return null;
-        }
+        values.clear(SkyblockValues.AREA);
+        values.clear(SkyblockValues.OBJECTIVE);
     }
 }

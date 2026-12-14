@@ -6,15 +6,58 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 /**
  * Keys of the core SkyBlock values, readable through {@code Values} by features, custom HUD
  * widgets and rules. Each is present only while the player is on SkyBlock and the game shows it.
+ *
+ * <p>Where a value comes from is listed in docs/game-state.md, together with the exact text it is
+ * read from and whether that text has been confirmed in a live recording.
  */
 @Experimental
 public final class SkyblockValues {
+    // From the sidebar.
+
     /** Coins in the purse, whole coins. */
     public static final ValueKey<Long> PURSE = ValueKey.of("skyblock.purse", Long.class);
     /** Bits available. */
     public static final ValueKey<Long> BITS = ValueKey.of("skyblock.bits", Long.class);
     /** Name of the area inside the island as the sidebar shows it, for example {@code Village}. */
     public static final ValueKey<String> AREA = ValueKey.of("skyblock.area", String.class);
+    /** Day of the SkyBlock year, from the sidebar's date line. */
+    public static final ValueKey<SkyblockDate> DATE = ValueKey.of("skyblock.date", SkyblockDate.class);
+    /** SkyBlock time of day as shown, for example {@code 10:40pm}. */
+    public static final ValueKey<String> TIME = ValueKey.of("skyblock.time", String.class);
+    /** Server id from the sidebar's first line, for example {@code m1A}. */
+    public static final ValueKey<String> SERVER = ValueKey.of("skyblock.server", String.class);
+    /** The current objective text under the sidebar's {@code Objective} header. */
+    public static final ValueKey<String> OBJECTIVE = ValueKey.of("skyblock.objective", String.class);
+    /** Profile game mode shown in the sidebar: {@code Ironman}, {@code Stranded} or {@code Bingo}; absent on a normal profile. */
+    public static final ValueKey<String> PROFILE_MODE = ValueKey.of("skyblock.profile_mode", String.class);
+    /** Garden copper. */
+    public static final ValueKey<Long> COPPER = ValueKey.of("skyblock.copper", Long.class);
+    /** Rift motes. */
+    public static final ValueKey<Long> MOTES = ValueKey.of("skyblock.motes", Long.class);
+    /** North Stars (Season of Jerry). */
+    public static final ValueKey<Long> NORTH_STARS = ValueKey.of("skyblock.north_stars", Long.class);
+
+    // From the tab list.
+
+    /** Island name as the tab list shows it, for example {@code Hub} or {@code Dungeon Hub}. */
+    public static final ValueKey<String> TAB_AREA = ValueKey.of("skyblock.tab.area", String.class);
+    /** Profile name, for example {@code Banana}. Also read from chat when joining. */
+    public static final ValueKey<String> PROFILE = ValueKey.of("skyblock.profile", String.class);
+    /** Profile UUID from the {@code Profile ID:} chat line. */
+    public static final ValueKey<String> PROFILE_ID = ValueKey.of("skyblock.profile_id", String.class);
+    /** SkyBlock level. */
+    public static final ValueKey<Long> SKYBLOCK_LEVEL = ValueKey.of("skyblock.level", Long.class);
+    /** Gems. */
+    public static final ValueKey<Long> GEMS = ValueKey.of("skyblock.gems", Long.class);
+    /** Fairy souls found. */
+    public static final ValueKey<Long> FAIRY_SOULS = ValueKey.of("skyblock.fairy_souls", Long.class);
+    /** Bank balance as the tab list shows it, often abbreviated, for example {@code 1.2B}. */
+    public static final ValueKey<String> BANK = ValueKey.of("skyblock.bank", String.class);
+
+    // From menus.
+
+    /** Type of the open SkyBlock menu, for example {@code bazaar}; absent while no known menu is open. */
+    public static final ValueKey<String> MENU = ValueKey.of("skyblock.menu", String.class);
 
     private SkyblockValues() {
     }
