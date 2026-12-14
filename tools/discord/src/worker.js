@@ -5,6 +5,7 @@ import { github, LABELS, PRIORITIES } from './github.js';
 import { buildBoard } from './board.js';
 import { link, setPriority, makeTodo, start, done } from './actions.js';
 import { renderReview, handleReview } from './review.js';
+import { discordNext, loadQueue, nextFor, personFor, personForLogin } from './next.js';
 
 const PING = 1, APPLICATION_COMMAND = 2, MESSAGE_COMPONENT = 3;
 const PONG = 1, DEFERRED = 5, DEFERRED_UPDATE = 6;
@@ -84,6 +85,19 @@ export async function runCommand(interaction, env, fetchImpl = fetch) {
       return renderReview(await gh.openIssues(), o.list ?? 'all', 0);
     case 'status':
       return buildBoard(gh, env.GITHUB_REPO);
+    case 'next': {
+      const person = personFor(o.for) ?? personForLogin(userMap[user.id]);
+      if (!person) return { content: 'Whose list? Use `/next for:Lucas` or `/next for:Marc` (or ask Marc to map your Discord account in USER_MAP).' };
+      const [open, queue] = await Promise.all([gh.openIssues(), loadQueue(gh)]);
+      const entries = nextFor(person, open, queue);
+      return {
+        embeds: [{
+          title: `👉 Next for ${person.person}`,
+          description: `${discordNext(person, entries, { max: 10 })}\n\nClaim one with \`/start <number>\`, or in the repo: \`node tools/todo.mjs next\`.`.slice(0, 4000),
+          color: 0x1f6feb,
+        }],
+      };
+    }
     default:
       return { content: `Unknown command: ${interaction.data.name}` };
   }

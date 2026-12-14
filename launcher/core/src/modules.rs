@@ -16,6 +16,10 @@ use crate::manifest::{Access, ContentManifest, Kind, ManifestFile};
 /// Gives the bearer token for `access: signed-in` downloads, if the player has one.
 pub trait ModuleAccess {
     fn token(&self) -> Option<String>;
+    /// Whether the backend says this player has Ultimate+ (`access: supporter`).
+    fn supporter(&self) -> bool {
+        false
+    }
 }
 
 /// No backend session (the state until backend phase 1 and the sign-in approval exist).
@@ -31,6 +35,17 @@ pub struct TokenAccess(pub String);
 impl ModuleAccess for TokenAccess {
     fn token(&self) -> Option<String> {
         Some(self.0.clone())
+    }
+}
+
+/// A token of a player with Ultimate+.
+pub struct SupporterAccess(pub String);
+impl ModuleAccess for SupporterAccess {
+    fn token(&self) -> Option<String> {
+        Some(self.0.clone())
+    }
+    fn supporter(&self) -> bool {
+        true
     }
 }
 
@@ -60,6 +75,7 @@ pub enum Skipped {
     SwitchedOff { id: String },
     ModulesOff { id: String },
     NeedsSignIn { id: String },
+    NeedsSupporter { id: String },
     Incompatible { id: String, needs: String, requirement: String, found: Option<String> },
 }
 
@@ -98,8 +114,10 @@ pub fn select(
             out.skipped.push(Skipped::SwitchedOff { id: f.id.clone() });
         } else if f.kind == Kind::Module && !choices.modules {
             out.skipped.push(Skipped::ModulesOff { id: f.id.clone() });
-        } else if f.access == Access::SignedIn && token.is_none() {
+        } else if f.access != Access::Public && token.is_none() {
             out.skipped.push(Skipped::NeedsSignIn { id: f.id.clone() });
+        } else if f.access == Access::Supporter && !access.supporter() {
+            out.skipped.push(Skipped::NeedsSupporter { id: f.id.clone() });
         } else {
             candidates.push(f);
         }
@@ -145,7 +163,7 @@ pub fn select(
 
     out.install = candidates
         .into_iter()
-        .map(|f| Selected { file: f.clone(), bearer: if f.access == Access::SignedIn { token.clone() } else { None } })
+        .map(|f| Selected { file: f.clone(), bearer: if f.access == Access::Public { None } else { token.clone() } })
         .collect();
     Ok(out)
 }
@@ -221,6 +239,19 @@ mod tests {
         choices.modules = false;
         let s = select(&m, &choices, &TokenAccess("t".into())).unwrap();
         assert_eq!(ids(&s), ["skyblockultimate"]);
+    }
+
+    #[test]
+    fn supporter_modules_need_ultimate_plus() {
+        let mut plus = entry("sbu-routes", Kind::Module, "0.1.0", &[]);
+        plus.access = Access::Supporter;
+        let m = manifest(vec![entry("skyblockultimate", Kind::Mod, "0.3.0", &[]), plus]);
+        let choices = Choices { modules: true, ..Default::default() };
+        let s = select(&m, &choices, &TokenAccess("t".into())).unwrap();
+        assert_eq!(s.skipped, [Skipped::NeedsSupporter { id: "sbu-routes".into() }]);
+        let s = select(&m, &choices, &SupporterAccess("t".into())).unwrap();
+        assert_eq!(ids(&s), ["skyblockultimate", "sbu-routes"]);
+        assert_eq!(s.install[1].bearer.as_deref(), Some("t"));
     }
 
     #[test]

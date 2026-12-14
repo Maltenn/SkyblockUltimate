@@ -112,10 +112,34 @@
       "summary": "Every kind of SkyBlock milestone sorted into: provable any time from game state, provable only from install on, and not provable. Ends with the options for progress made before install (meeting item 2.3), for Marc and Lucas to decide."
     },
     {
+      "id": "meeting-topics-2",
+      "title": "Meeting topics 2: Marc and Lucas",
+      "file": "docs/meeting-topics-2.md",
+      "summary": "18 open questions for Marc and Lucas: progress before install, achievement XP, which big client features are paid, Ultimate+ price, mascot, first routes and guides, beta readiness, player Discord, reports, crash reports, first cosmetics. Each has a recommended option.",
+      "links": [
+        {
+          "label": "Page with tick boxes",
+          "url": "https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1"
+        }
+      ]
+    },
+    {
+      "id": "decisions-for-marc",
+      "title": "Decisions for Marc",
+      "file": "docs/decisions-for-marc.md",
+      "summary": "13 calls only Marc makes: Microsoft app, performance default, Discord name map, quests data set, skins capture, domain, Ko-fi and Sponsors, code signing, platforms, backend go-live, Cloudflare terms, Codex use, merge rules. Each has a recommended option.",
+      "links": [
+        {
+          "label": "Page with tick boxes",
+          "url": "https://claude.ai/artifact/Kd29LgGqKnH13Zpjz4W7Wh"
+        }
+      ]
+    },
+    {
       "id": "launcher",
       "title": "Launcher (client track)",
       "file": "docs/launcher.md",
-      "summary": "The open-source Tauri 2 launcher in launcher/: profile mode into the official launcher or Prism until Microsoft sign-in is approved (#80), signed content manifest, closed-module boundary, sign-in seam, updater design, and what needs Marc's PC to test."
+      "summary": "The open-source Tauri 2 launcher in launcher/: profile mode into the official launcher or Prism, own mode (downloads and starts the game itself; offline dev accounts until Microsoft approval #80), signed content manifest, closed-module boundary, updater design, and how it beats Lunar and Feather."
     }
   ]
 }

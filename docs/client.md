@@ -1,7 +1,7 @@
 # The client and the mod: two tracks
 
-Status: **plan, adopted direction** (Marc, 2026-12-14); the decisions still open are in
-[section 11](#11-open-questions-for-marc). Issue #72. Researched 2026-12-14; prices, approval
+Status: **plan, adopted direction** (Marc, 2026-12-14); decisions from the Marc and Lucas call are in
+[section 11](#11-decided-marc-and-lucas-2026-12-14). Issue #72. Researched 2026-12-14; prices, approval
 processes and rules change, so re-check before acting. Not legal advice.
 
 Related: [architecture.md](architecture.md) (§9 add-ons, §10 rules, §19 cosmetics),
@@ -44,8 +44,8 @@ signature experiences and anything sold are the client.**
 | Account | None needed | Microsoft sign-in in the launcher, Mojang-verified identity for our backend |
 
 Notes:
-- Where the progression line falls is open question 2: the "light version" in the mod is a
-  recommendation, so Prism players meet the idea and have a reason to try the client.
+- Progression split (decided 2026-12-14): a light checklist in the mod, the full system in the client,
+  so Prism players meet the idea and have a reason to try the client.
 - Hypixel rules apply to both products the same way (architecture §10). A closed add-on gets no
   capability the API does not have; nothing in the client automates, reveals hidden information or
   sends anything for the player.
@@ -238,7 +238,7 @@ and prepare to switch the paid parts off (section 8). The mod track is not expos
   about Lunar (commercial-clients.md). MSAL in the system browser, keychain tokens, start-up under
   3 s to the main screen, and profile mode as a fallback.
 - No ads, no store banners on the play screen. The store is one tab.
-- Open-source the launcher (open question 4) so players can see it does not steal accounts; the
+- Open-source the launcher (decided 2026-12-14) so players can see it does not steal accounts; the
   closed parts are game modules, not the code that touches the Microsoft login.
 - Lucas's launch: a video showing the guided progression and ghost guide in the client, with the
   free mod mentioned for Prism users. Both downloads on one website.
@@ -266,7 +266,7 @@ Preparation (before the first sale):
 - Store, subscription, shared cosmetics, party finder and each closed module have their own remote
   switch (backend flag plus data-repository kill switch), tested in CI.
 - A short pre-written public notice and a contact address that one of us reads daily.
-- A business entity before real money flows (open question 6): keeps liability off Marc personally.
+- A business entity before real money flows (closer to launch, decided 2026-12-14): keeps liability off Marc personally.
 
 ## 9. Costs (estimates, not measured)
 

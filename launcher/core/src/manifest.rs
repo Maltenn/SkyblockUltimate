@@ -79,6 +79,9 @@ pub enum Access {
     Public,
     /// Download URL answers only with a launcher session token (docs/launcher.md §6).
     SignedIn,
+    /// Signed in and an Ultimate+ supporter (the large paid client features, decisions.md
+    /// 2026-12-14). The backend checks the entitlement again on download.
+    Supporter,
 }
 
 impl ManifestFile {
@@ -196,8 +199,11 @@ impl ContentManifest {
             if f.sha512.len() != 128 || !f.sha512.bytes().all(|b| b.is_ascii_hexdigit()) {
                 return Err(ManifestError::Invalid(format!("{}: sha512 must be 128 hex characters", f.id)));
             }
-            if f.kind == Kind::Module && f.access != Access::SignedIn {
-                return Err(ManifestError::Invalid(format!("{}: closed modules must be access signed-in", f.id)));
+            if f.kind == Kind::Module && f.access == Access::Public {
+                return Err(ManifestError::Invalid(format!(
+                    "{}: closed modules need access signed-in or supporter",
+                    f.id
+                )));
             }
             semver::Version::parse(&f.version)
                 .map_err(|_| ManifestError::Invalid(format!("{}: version {} is not semver", f.id, f.version)))?;

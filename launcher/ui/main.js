@@ -101,6 +101,8 @@ $("install").addEventListener("click", async () => {
     if (r.conflicts.length) lines.push(`Skipped (file in the way): ${r.conflicts.join(", ")}`);
     const signIn = r.skipped.filter((s) => s.reason === "needs-sign-in").map((s) => s.id);
     if (signIn.length) lines.push(`Sign in for: ${signIn.join(", ")}`);
+    const plus = r.skipped.filter((s) => s.reason === "needs-supporter").map((s) => s.id);
+    if (plus.length) lines.push(`Ultimate+: ${plus.join(", ")}`);
     show(lines.join("\n"), "good");
   } catch (e) {
     show(String(e), "bad");

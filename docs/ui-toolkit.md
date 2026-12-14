@@ -100,8 +100,20 @@ word jumps with Ctrl, cut/copy/paste, select all, length limit, filtered charact
 surrogate pairs). `ScrollList` creates rows only for the visible range, so a settings list with
 thousands of entries costs the same as one with twenty.
 
-Not built yet (next for the settings screen): tabs, dropdown, colour picker, keybind field,
-tooltips, a multi-line text area, and the generated settings screen itself.
+`Choice` cycles through a few values (label left, value right in the accent colour); `FillColumn`
+is a centred full-height card with a header and a body that fills the rest.
+
+**Settings screen** (`/sbu settings [search]`, or a widget's settings link in the HUD editor): the
+annotation processor lists each feature's `public static final Setting` fields in its descriptor;
+`core.setting.SettingsCatalog` turns modules, feature switches and settings into rows with search
+(every word must match; a module or feature match keeps everything under it);
+`core.setting.SettingsPage` builds the components (switch, slider, choice or text field by kind)
+and stores every change at once, restarting or stopping a feature when its switch flips; the
+platform `SettingsScreen` only forwards input and draws. Labels come from the language file
+(`skyblockultimate.module.<id>`, `.feature.<id>`, `.setting.<id>`) or are made from the id.
+
+Not built yet: descriptions under settings, live widget preview next to its settings, tabs,
+colour picker, keybind field, tooltips, a multi-line text area.
 
 ## Placement model
 
