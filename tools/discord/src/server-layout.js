@@ -47,7 +47,7 @@ export const LAYOUT = [
       { name: 'board', topic: 'Live to-do board, updated automatically from GitHub Issues. Read-only.', extra: { everyone: FEED, dev: FEED }, webhook: 'Board' },
       { name: 'activity', topic: 'Every push, pull request and issue on GitHub. Read-only.', extra: { everyone: FEED, dev: FEED }, webhook: 'GitHub' },
       { name: 'dev-chat', topic: 'Day-to-day talk about the code: who is doing what, questions, quick decisions.' },
-      { name: 'commands', topic: 'Use /idea /todo /start /done /status here. See the pinned cheat sheet.', guide: 'commands' },
+      { name: 'commands', topic: 'Use /idea /todo /start /done /next /status here. See the pinned cheat sheet.', guide: 'commands' },
       {
         name: 'ideas',
         type: FORUM,
@@ -118,6 +118,7 @@ Repo: https://github.com/Maltenn/SkyblockUltimate (private). Docs: \`docs/\`, se
 \`/start number\`: mark an issue in progress, and assign you
 \`/done number [note]\`: close an issue as done
 \`/status\`: show the board here
+\`/next\`: what to do first, in order (yours, or \`for:Lucas\` / \`for:Marc\`)
 
 The numbers are GitHub issue numbers; #board lists them. Commands work in any channel, this one just keeps the noise out of #dev-chat.`,
 };

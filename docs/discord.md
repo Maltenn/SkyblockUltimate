@@ -69,6 +69,9 @@ track it on GitHub, `/start` when someone begins, `/done` when finished. `#board
   🔴 🟡 🟢 ⚪ to set priority, 📋 make to-do, 🔨 start, ✅ done, 💤 park (close as not planned; reopen
   on GitHub to bring it back). Good for a weekly triage together.
 - `/status`: shows the board right there.
+- `/next [for]`: one person's list in order, with the first step of each item (from
+  `docs/next.json`; without `for` it uses your own, if your Discord id is in `USER_MAP`). The board
+  shows the top three for each person as "👉 Next up".
 
 Why buttons and not emoji reactions: the commands run on a Cloudflare Worker that Discord calls only
 when someone uses a command or presses a button. Reactions would need a bot that stays connected all

@@ -2,6 +2,7 @@
 // Used by the GitHub Action (scripts/update-board.mjs) and by the /status command.
 
 import { OWNERS, PRIORITIES, labelNames, priorityOf, priorityRank } from './github.js';
+import { discordNext, loadQueue, nextFor } from './next.js';
 
 const MAX_PER_SECTION = 12;
 
@@ -35,13 +36,17 @@ export function sortIssues(openIn) {
 
 export async function buildBoard(gh, repo, now = new Date()) {
   const weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000).toISOString();
-  const [open, done, commits] = await Promise.all([gh.openIssues(), gh.closedSince(weekAgo), gh.recentCommits(5)]);
-  return renderBoard({ open, done, commits, repo, now });
+  const [open, done, commits, queue] = await Promise.all([gh.openIssues(), gh.closedSince(weekAgo), gh.recentCommits(5), loadQueue(gh)]);
+  return renderBoard({ open, done, commits, repo, now, queue });
 }
 
-export function renderBoard({ open, done, commits, repo, now = new Date() }) {
+export function renderBoard({ open, done, commits, repo, now = new Date(), queue = null }) {
   const { doing, todo, ideas, other } = sortIssues(open);
+  const nextUp = queue
+    ? Object.values(OWNERS).map((p) => `__${p.person}__\n${discordNext(p, nextFor(p, open, queue, { anyone: 0 }), { max: 3 })}`)
+    : [];
   const parts = [
+    ...(nextUp.length ? [`**👉 Next up** (full list: \`/next\`)\n${nextUp.join('\n')}`] : []),
     section('🔨 In progress', doing, 'Nothing in progress. Use /start <number>.'),
     section('📋 To do', [...todo, ...other], 'Nothing planned. Add one with /todo.'),
     section('💡 Ideas', ideas, 'No open ideas. Add one with /idea.'),

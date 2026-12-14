@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-14**: **Ordered "next" lists per person** (Marc: Lucas's assistant or the Discord
+  server must hand him a list of what to do first). `docs/next.json` orders each person's items with
+  a first step; `node tools/todo.mjs next`, `/next` and the board's "Next up" read it. A file, not
+  labels, because order matters and a label cannot express it. Lucas's order: setup (#126), the
+  guided recording (#48, which also covers most of #60, #96, #103), the first quest chains (#92),
+  then the remaining in-game recordings, the progress-before-install decision (#93) and the mascot
+  brief (#79).
+
 - **2026-12-14**: **Guides live in `docs/guides/` and as Discord threads** (Marc). Setup for Lucas,
   the guided recording walkthrough, and how both assistants hand work to each other (including the
   steps for turning a recording into verified patterns). Each is posted in full as its own `#plans`

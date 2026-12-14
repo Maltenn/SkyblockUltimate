@@ -11,7 +11,7 @@ Verdicts: **ahead** (we already do something none of them do, or do it clearly b
 
 | Topic | Verdict | Why | To get ahead |
 | --- | --- | --- | --- |
-| Settings screen | **behind** | All three have a full config GUI with search; we only have commands and `settings.json` | Settings screen with search, per-island toggles and a live preview of each widget (#116) |
+| Settings screen | level | `/sbu settings`: every switch and setting in one searchable list, changes apply at once (2026-12-14). Theirs have descriptions per option and more polish | Descriptions, a live preview of each widget beside its settings, per-island overrides |
 | Checked in the real game | **behind** | Theirs run on the live server daily; our milestones 2 to 6 are tested on replays and wiki text only | Recordings (#48, #60, #103, #113), then replay tests from them |
 | Customization | **ahead** | Any value can become a widget, rules turn any trigger into an alert, layouts per island with share strings; theirs are fixed widgets with options | Keep every new feature publishing values and triggers |
 | Text that survives updates | **ahead** | Every pattern has a key, examples and a confidence label, fixable from the signed data repository without a release (SkyHanni has repo patterns; Skyblocker does not) | Keep |

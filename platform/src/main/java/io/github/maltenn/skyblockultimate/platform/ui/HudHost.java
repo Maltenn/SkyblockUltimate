@@ -38,12 +38,14 @@ public final class HudHost {
     private final Supplier<GameContext> context;
     private final MinecraftPainter painter = new MinecraftPainter();
     private final VanillaHudRects vanilla = new VanillaHudRects();
+    private final Kernel kernel;
     private String lastIsland;
     private Id contextId;
     private long frames;
     private int drawFailures;
 
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
+        this.kernel = kernel;
         this.file = configDir.resolve(FILE_NAME);
         this.io = io;
         this.context = context;
@@ -141,6 +143,11 @@ public final class HudHost {
 
     public Path file() {
         return file;
+    }
+
+    /** The kernel, for screens opened from the HUD editor (settings). */
+    public Kernel kernel() {
+        return kernel;
     }
 
     public MinecraftPainter painter() {
