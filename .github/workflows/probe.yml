@@ -1,0 +1,30 @@
+name: probe
+on:
+  push:
+    branches: [claude/api-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :platform:compileJava --no-daemon -q
+      - name: javap
+        run: |
+          set +e
+          MC=$(find ~/.gradle .gradle platform/.gradle -name "*.jar" 2>/dev/null | grep -i minecraft | grep -iv sources | head -50)
+          echo "$MC"
+          CP=$(find ~/.gradle .gradle platform/.gradle -name "*.jar" 2>/dev/null | tr '\n' ':')
+          for c in net.fabricmc.fabric.api.client.screen.v1.ScreenEvents net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback \
+                   net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.world.inventory.Slot \
+                   net.minecraft.client.gui.GuiGraphicsExtractor net.minecraft.nbt.NbtOps net.minecraft.world.item.component.CustomData \
+                   net.minecraft.client.player.LocalPlayer net.minecraft.world.inventory.ClickType net.minecraft.client.gui.screens.Screen; do
+            echo "=== $c"; javap -cp "$CP" -p "$c" | grep -v "lambda\$" | head -120
+          done
+          echo "=== ScreenEvents inner"; javap -cp "$CP" 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterRender' 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' 2>&1 | head -30
