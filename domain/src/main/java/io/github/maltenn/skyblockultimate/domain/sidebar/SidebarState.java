@@ -84,7 +84,7 @@ public final class SidebarState {
         lastArea = null;
     }
 
-    /** Area, objective and time are per island: forget them when the island changes; keep currencies. */
+    /** Area and objective are per island: forget them when the island changes; keep currencies. */
     public void changeIsland() {
         lastArea = null;
         values.clear(SkyblockValues.AREA);
