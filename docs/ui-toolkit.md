@@ -221,7 +221,9 @@ are checked in the game by the client game test.
   item's own `item_model` should Hypixel add one.
 - **Every vanilla element.** `core.hud.VanillaLayout` computes all ten rectangles from vanilla's
   layout rules plus a `State` the platform measures once per tick (`VanillaHudRects.tick`): boss
-  bar count (accessor mixin `BossHealthOverlayAccessor`; without it, room for one bar), sidebar
+  bar count (`BossHealthOverlayMixin` hands over the overlay when the game creates it, since the
+  26.4 `Gui` no longer exposes it, and `BossHealthOverlayAccessor` reads its bars; without them,
+  room for one bar), sidebar
   line count and width (game font), chat width, height and scale settings, good and bad effect
   icons, heart rows and armour, and the action bar text width (from the overlay-message event).
   An element that is not showing gets the box it would have with one typical entry, so a widget

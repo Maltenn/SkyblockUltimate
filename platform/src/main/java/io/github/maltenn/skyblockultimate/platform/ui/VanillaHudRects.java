@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.scores.DisplaySlot;
@@ -29,6 +30,9 @@ public final class VanillaHudRects {
     /** Vanilla draws at most 15 sidebar lines. */
     private static final int MAX_SIDEBAR_LINES = 15;
 
+    /** The game's boss bar overlay, handed over by {@code BossHealthOverlayMixin} when it is created. */
+    private static volatile Object bossOverlay;
+
     private VanillaLayout.State state = VanillaLayout.State.DEFAULT;
     private int width = -1;
     private int height = -1;
@@ -36,6 +40,11 @@ public final class VanillaHudRects {
     private int actionBarWidth;
     private int actionBarTicks;
     private int failures;
+
+    /** Called by {@code BossHealthOverlayMixin}; not for other use. */
+    public static void bossOverlay(BossHealthOverlay overlay) {
+        bossOverlay = overlay;
+    }
 
     /** Listens for action bar messages, to measure them. */
     public void register() {
@@ -90,8 +99,7 @@ public final class VanillaHudRects {
         int chatWidth = (int) Math.floor(options.chatWidth().get() * 280 + 40);
         int chatHeight = (int) Math.floor(options.chatHeightUnfocused().get() * 160 + 20);
         double chatScale = options.chatScale().get();
-        int bossBars = client.gui.getBossOverlay() instanceof BossHealthOverlayAccessor bosses
-                ? bosses.sbu$events().size() : 0;
+        int bossBars = bossOverlay instanceof BossHealthOverlayAccessor bosses ? bosses.sbu$events().size() : 0;
 
         int sidebarLines = 0;
         int sidebarWidth = 0;
