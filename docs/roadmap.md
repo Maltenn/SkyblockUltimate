@@ -54,6 +54,13 @@ those parts on the way.
 | Guide UI | Quest log screen, a "current quest" HUD widget, waypoints and highlights toward objectives | `HUD`, `WORLD`, `SLOT` |
 | Rewards | Mod-level unlocks: themes, HUD skins, own-player cosmetics, titles; local first | `COS` |
 
+**Decided 2026-12-14 (Marc and Lucas):** everything is **per profile** (quests, mod XP, level), and
+cosmetic unlocks carry over between profiles; **flat XP** (every quest gives the same XP, a level is
+a fixed number of quests, about 10, and later quests simply take longer); cosmetic progression counts
+only what the mod can confirm from game data (#77 lists what can't be); quests are drafted by Lucas
+in a shared sheet and converted to data (#78), and quest menus show the NPC, boss or mob skins
+involved. The ghost guide is our own translucent mascot (#79).
+
 Rules: quests only tell and show. They never click, move or send anything for the player.
 Milestone A builds the Triggers, Values, rules and tracker storage that quests stand on.
 

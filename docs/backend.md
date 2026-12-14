@@ -283,19 +283,17 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
   small but real; do them before public launch.
 - **Bus factor:** two people. Keep it serverless, documented and scripted like `tools/discord`.
 
-## 14. Decisions for Marc
+## 14. Decisions (Marc and Lucas, 2026-12-14)
 
-1. **Host on Cloudflare** (recommended) vs a VPS or Supabase.
-2. **Progress trust model:** cosmetic stakes + plausibility rules + reviewed, opt-in global boards
-   (recommended), or friends-only boards and no global ones at first.
-3. **Our own Hypixel API key server-side** for spot checks: ask Hypixel (recommended later, not
-   now) or never.
-4. **Cosmetics free only** (recommended), or paid non-cape items later. *Update 2026-12-14:
-   Marc chose the client split; paid non-cape cosmetics and a supporter tier are planned for the
-   client, with a takedown plan ([client.md §5 and §8](client.md#5-monetization-under-the-split)).*
-5. **Voice:** fixed pool of voice channels (recommended) vs an always-on gateway bot that creates
-   channels.
-6. **Who is the named contact** for privacy requests and reports (needed for the notice).
+1. **Host: Cloudflare** (Workers, D1, Durable Objects).
+2. **Trust model: cosmetic progression counts only what can be confirmed.** Nothing a client merely
+   reports unlocks cosmetics or ranks; which quests are provable is being listed in #77.
+3. **Never our own Hypixel API key.** The mod confirms things itself from what the game shows
+   (tab list, menus, chat, Mod API); no server-side spot checks.
+4. **Cosmetics**: paid non-cape cosmetics and a supporter tier in the client; the supporter badge
+   is also shown in the mod (#83); never capes for sale.
+5. **Voice: fixed pool** of Discord voice channels.
+6. **Privacy contact: Marc.**
 
 ## Sources
 
