@@ -298,15 +298,20 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
 ## 15. Built so far (2026-12-14, issue #90)
 
 Code: [tools/backend](../tools/backend/README.md), with the API reference and Marc's go-live steps.
-54 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
+66 tests run inside the Workers runtime with `npm test` (CI: `.github/workflows/backend.yml`).
 
 - **Sign-in** as in section 3: server-issued 40-hex nonce, single use, 60 s, bound to the name, at
   most 5 a minute per name; UUID from Mojang's `hasJoined`; HMAC session tokens for 12 h, ended at
   once by logout, a ban or a privacy delete (a per-account session generation).
-- **Accounts and profiles:** SkyBlock profiles registered per account (at most 12), so progress can
-  be stored per profile once Lucas's quest catalogue and the provable-quest list (#77) exist.
-  **No progress or XP endpoints yet**: decision 6.2 says only confirmed progress counts, and what is
-  confirmable is still being listed.
+- **Accounts and profiles:** SkyBlock profiles registered per account (at most 12).
+- **Quest progress** (issue #108, after #77): per profile, checked against the quest catalogue that the
+  Worker reads from SkyblockUltimate-Data's signed releases (same Ed25519 key and checks as the
+  mod; refreshed by the cron, kept in D1). Only quests the mod can prove are stored (`proof` state
+  or live, never self); `sync` only for state quests; prerequisites (the `requires` list and the
+  previous chain step) must be done; live completions are capped at 60 an hour. Flat XP (100 per
+  quest, a level per 10 quests, both settings). **Open in #93, not decided by the code:** progress
+  made before install (each completion records `via`, live or sync, so any option can be applied
+  later) and achievement XP (recorded with 0 XP for now).
 - **Cosmetics:** placeholder catalogue (`src/catalogue.js`) with free items and server-granted ones;
   unlocks are per account and carry over between profiles; equip checks the slot and the unlock;
   batched lookup of up to 100 UUIDs, hiding banned and shadow-flagged players. Nothing a client
@@ -323,8 +328,8 @@ Code: [tools/backend](../tools/backend/README.md), with the API reference and Ma
 - **Off switch:** `BACKEND_ENABLED`.
 
 Not built yet (follow-up issues): the mod side (`BackendClient` in `platform`, `/sbu privacy`, the
-cosmetics renderer, the finder screen), Discord slash commands for the admin API, progress and XP
-sync, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, Cloudflare
+cosmetics renderer, the finder screen), Discord slash commands for the admin API, unlocking
+cosmetics from mod levels, leaderboards, a cosmetics manifest in SkyblockUltimate-Data with assets on R2, Cloudflare
 rate-limiting rules, a word list for notes, and the privacy notice.
 
 ## Sources

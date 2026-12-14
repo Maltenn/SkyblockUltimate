@@ -19,10 +19,13 @@ export function player(prefix = 'P') {
  */
 export const joins = new Map();
 export const outbound = [];
-export let discord = null;
-export function setDiscord(fn) {
-  discord = fn;
+/** Stand-ins for other hosts by origin, e.g. https://discord.com. */
+const hosts = new Map();
+export function setHost(origin, fn) {
+  if (fn) hosts.set(origin, fn);
+  else hosts.delete(origin);
 }
+export const setDiscord = (fn) => setHost('https://discord.com', fn);
 
 const realFetch = globalThis.fetch;
 vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
@@ -36,7 +39,8 @@ vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     }
     return Response.json({ id: p.uuid, name: p.name, properties: [] });
   }
-  if (url.origin === 'https://discord.com' && discord) return discord(req);
+  if (hosts.has(url.origin)) return hosts.get(url.origin)(req);
+  if (url.hostname.endsWith('.test')) return new Response('no stand-in for this host', { status: 404 });
   return realFetch(input, init);
 });
 

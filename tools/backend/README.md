@@ -42,6 +42,7 @@ npm run dev            # http://localhost:8787/v1/health
 | `src/party.js`, `src/lobby.js` | Party finder routes and the `PartyLobby` Durable Object (SQLite, alarm expiry, hibernating WebSockets) |
 | `src/voice.js` | Fixed pool of Discord voice channels and invites |
 | `src/filter.js` | Filter for party notes (links, contact details) |
+| `src/progress.js`, `src/datarepo.js` | Quest progress per profile; the quest catalogue read from SkyblockUltimate-Data's signed releases |
 | `src/admin.js` | Admin endpoints (grants, flags, voice pool, audit log) |
 | `migrations/` | D1 schema; add a new numbered file for every change, never edit an applied one |
 
@@ -69,6 +70,17 @@ Errors are `{error, message}` with a fitting status.
 | `GET /v1/privacy/export` | Session. Everything kept about the caller (`/sbu privacy export`) |
 | `DELETE /v1/privacy/account` | Session. Deletes the account, profiles, unlocks, equipped items and party listings (`/sbu privacy delete`) |
 | `PUT /v1/privacy/leaderboard {optIn}` | Session. Off by default |
+
+**Quest progress** (per profile; quests come from the signed `datasets/quests/v1` of SkyblockUltimate-Data)
+
+| Call | What |
+| --- | --- |
+| `GET /v1/profiles/:profileId/progress` | Session. `{catalogue, quests, achievements, xp, level, xpIntoLevel, xpPerLevel, done: [{questId, via, at}]}` |
+| `PUT /v1/profiles/:profileId/quests/:questId {via}` | Session. `via` is `live` (seen as it happened) or `sync` (read from game state, only for `proof: state` quests). Refuses `proof: self` quests (422), missing prerequisites (409, with `missing`), more than 60 live completions an hour (429). 503 until a quests dataset is published |
+
+Flat XP (decision 2.2): `QUEST_XP` per quest, a level every `QUESTS_PER_LEVEL` quests (100 and 10,
+in `wrangler.toml`). Achievements are stored without XP, and progress made before install is
+not treated specially, until #93 decides both; `via` is kept so either answer can be applied later.
 
 **Cosmetics**
 

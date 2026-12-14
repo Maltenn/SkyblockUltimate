@@ -6,6 +6,8 @@ import * as auth from './auth.js';
 import * as cosmetics from './cosmetics.js';
 import { HttpError, errorResponse, json } from './http.js';
 import * as party from './party.js';
+import * as progress from './progress.js';
+import { refreshQuests } from './datarepo.js';
 import { releaseExpired } from './voice.js';
 
 export const API_VERSION = 1;
@@ -20,6 +22,8 @@ const ROUTES = [
   ['GET', /^\/v1\/me$/, accounts.me],
   ['PUT', /^\/v1\/profiles\/([^/]+)$/, accounts.putProfile],
   ['DELETE', /^\/v1\/profiles\/([^/]+)$/, accounts.deleteProfile],
+  ['GET', /^\/v1\/profiles\/([^/]+)\/progress$/, progress.get],
+  ['PUT', /^\/v1\/profiles\/([^/]+)\/quests\/([^/]+)$/, progress.complete],
   ['GET', /^\/v1\/privacy\/export$/, accounts.exportData],
   ['DELETE', /^\/v1\/privacy\/account$/, accounts.deleteAccount],
   ['PUT', /^\/v1\/privacy\/leaderboard$/, accounts.setLeaderboardOptIn],
@@ -67,17 +71,24 @@ export async function handle(request, env) {
   return pathMatched ? json({ error: 'method_not_allowed' }, 405) : json({ error: 'not_found' }, 404);
 }
 
-/** Every 10 minutes: expired nonces, voice leases, accounts unused for 18 months. */
+/** Every 10 minutes: expired nonces, voice leases, accounts unused for 18 months, the quest catalogue. */
 export async function housekeeping(env, at = Date.now()) {
   const old = at - INACTIVE_MS;
   // Moderation markers (banned, shadow) stay; they hold no data besides the uuid.
   await env.DB.batch([
     env.DB.prepare('DELETE FROM auth_nonces WHERE expires <= ?1').bind(at),
     env.DB.prepare('DELETE FROM profiles WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),
+    env.DB.prepare('DELETE FROM quest_done WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),
     env.DB.prepare('DELETE FROM unlocks WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),
     env.DB.prepare('DELETE FROM equipped WHERE uuid IN (SELECT uuid FROM accounts WHERE last_seen < ?1)').bind(old),
     env.DB.prepare('DELETE FROM accounts WHERE last_seen < ?1 AND (flags & 3) = 0').bind(old),
     env.DB.prepare('DELETE FROM audit_log WHERE at < ?1').bind(at - 2 * 365 * 24 * 60 * 60 * 1000),
   ]);
   await releaseExpired(env);
+  try {
+    await refreshQuests(env);
+  } catch (e) {
+    // Keep the last good catalogue; try again on the next run.
+    console.error('quest catalogue refresh failed', e?.message ?? e);
+  }
 }

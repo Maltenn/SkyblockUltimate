@@ -11,6 +11,13 @@ compatibility_date = "2026-12-01"
 # Off switch: anything but "true" answers 503 everywhere except /v1/health.
 BACKEND_ENABLED = "true"
 MOJANG_SESSION_URL = "https://sessionserver.mojang.com"
+# Quest catalogue: signed releases of SkyblockUltimate-Data, checked with the same public key the
+# mod has (core/src/main/resources/.../data-keys.txt). Public values, not secrets.
+DATA_RELEASES = "https://github.com/Maltenn/SkyblockUltimate-Data/releases"
+DATA_KEYS = "MCowBQYDK2VwAyEA+r+T+L9NKerx1aKchgPkf9YwQsoxnaH3CYngnwh94Z0="
+# Flat XP (decision 2.2): every quest gives QUEST_XP; a level is QUESTS_PER_LEVEL quests.
+QUEST_XP = "100"
+QUESTS_PER_LEVEL = "10"
 
 [[d1_databases]]
 binding = "DB"
@@ -27,6 +34,6 @@ class_name = "PartyLobby"
 tag = "v1"
 new_sqlite_classes = ["PartyLobby"]
 
-# Housekeeping: expired sign-in nonces, voice channel leases, inactive accounts.
+# Housekeeping: expired sign-in nonces, voice channel leases, inactive accounts, quest catalogue.
 [triggers]
 crons = ["*/10 * * * *"]
