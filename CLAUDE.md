@@ -9,7 +9,10 @@ context for every assistant and every person working here; keep it current.
 Whoever opens this repo, Marc, Lucas, or an assistant (Claude Code, Codex, ChatGPT), starts the same way:
 
 1. `git pull --rebase` (or clone `https://github.com/Maltenn/SkyblockUltimate`).
-2. **See the to-do list:** `node tools/todo.mjs`. It shows what you have claimed, what is free to
+2. **What to do first:** `node tools/todo.mjs next` (or `next lucas` / `next marc`) prints that
+   person's list in order, each with its first step, from [docs/next.json](docs/next.json); Discord
+   shows the same with `/next` and at the top of `#board`. Keep `docs/next.json` current when you
+   open, finish or re-order an item for a person. **Whole to-do list:** `node tools/todo.mjs`. It shows what you have claimed, what is free to
    claim (items meant for you first, then by priority) and what someone else is on. `--all` adds
    ideas; `show <n>` prints one item with its comments. Needs Node 22+ and a GitHub login:
    `gh auth login` once, or a `GITHUB_TOKEN` with Issues read/write on this repo. Without Node:

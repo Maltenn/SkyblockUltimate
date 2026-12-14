@@ -65,5 +65,13 @@ export const COMMANDS = [
       ],
     }],
   },
+  {
+    name: 'next',
+    description: 'What to work on first, in order (yours, or for one person)',
+    options: [{
+      type: STRING, name: 'for', description: 'Whose list (default: yours)', required: false,
+      choices: [{ name: 'Lucas', value: 'lucas' }, { name: 'Marc', value: 'marc' }],
+    }],
+  },
   { name: 'status', description: 'Show the current board: in progress, to do, ideas, done this week' },
 ];

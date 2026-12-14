@@ -2,6 +2,7 @@
 // The project's to-do list (GitHub Issues), for people and AI assistants. Node 22+, no install.
 // Auth: GITHUB_TOKEN, or the GitHub CLI if you are logged in (`gh auth login`).
 //
+//   node tools/todo.mjs next [lucas|marc]     START HERE: what to do first, in order, with the first step
 //   node tools/todo.mjs                       what is claimed by you, free to claim, taken
 //   node tools/todo.mjs --all                 also ideas and items meant for the other person
 //   node tools/todo.mjs show 12               one item with its description and comments
@@ -13,7 +14,10 @@
 //
 // Rules for using it: CLAUDE.md, "Start here". Discord's #board and #activity follow on their own.
 import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { github } from './discord/src/github.js';
+import { QUEUE_FILE, formatNext, loadQueue, nextFor, personFor, personForLogin } from './discord/src/next.js';
 import { ClaimError, claim, create, finish, formatLine, formatList, note, release, triage } from './discord/src/todo.js';
 
 const REPO = process.env.GITHUB_REPO || 'Maltenn/SkyblockUltimate';
@@ -63,6 +67,15 @@ const url = (n) => `https://github.com/${REPO}/issues/${n}`;
 
 try {
   switch (cmd) {
+    case 'next': {
+      const person = personFor(args[0]) ?? personForLogin(login);
+      if (!person) throw new ClaimError(`No list for @${login}. Use: node tools/todo.mjs next lucas (or marc).`);
+      // The queue from this checkout if there is one (it may be newer than main), else from GitHub.
+      const local = fileURLToPath(new URL(`../${QUEUE_FILE}`, import.meta.url));
+      const queue = existsSync(local) ? JSON.parse(readFileSync(local, 'utf8')) : await loadQueue(gh);
+      console.log(formatNext(person, nextFor(person, await gh.openIssues(), queue), REPO));
+      break;
+    }
     case 'list':
       console.log(formatList(triage(await gh.openIssues(), login), login, { all: !!flags.all }));
       break;
@@ -102,7 +115,7 @@ try {
       break;
     }
     default:
-      console.error(`Unknown command "${cmd}". Commands: list, show, claim, note, release, done, new. See the top of tools/todo.mjs.`);
+      console.error(`Unknown command "${cmd}". Commands: next, list, show, claim, note, release, done, new. See the top of tools/todo.mjs.`);
       process.exit(2);
   }
 } catch (e) {

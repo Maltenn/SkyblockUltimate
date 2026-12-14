@@ -52,7 +52,7 @@ Open the `SkyblockUltimate` folder in your assistant. It reads the project rules
 A good first message to your assistant:
 
 > Pull the repo, read AGENTS.md (or CLAUDE.md) and docs/guides/working-together.md, run
-> `node tools/todo.mjs`, and tell me which items are meant for me and which you would take first.
+> `node tools/todo.mjs next`, and walk me through my list, starting with the first item.
 
 From then on the loop is: **list, claim, work on a branch, write findings in `docs/`, push, PR,
 done**. The full rules are in CLAUDE.md ("Start here" and "Working rules"); the ones people forget:
@@ -66,14 +66,12 @@ done**. The full rules are in CLAUDE.md ("Start here" and "Working rules"); the 
 
 ## 4. What is waiting for you
 
-In this order:
+Your list, in order, with the first step of each item: `node tools/todo.mjs next` in the repo,
+`/next` in Discord, or the "Next up" part at the top of `#board`. The first item is this setup
+(#126), then the guided recording ([recording.md](recording.md)), then the first quest chains.
+Progression design (quests, achievements, mod levels) is yours; the assistants prepare the
+templates and data around it.
 
-1. **[Meeting topics 2](../meeting-topics-2.md)** with Marc ([page with tick boxes](https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1)):
-   18 questions, the first four (progress before install, achievement XP) block quest work.
-2. **#92: write the first quest chains** in the quest sheet ([quest-sheet.md](../progression/quest-sheet.md)).
-3. **#48: the guided recording** ([recording.md](recording.md)); it also captures NPC and boss
-   skins (#95).
-4. **#79: the guide mascot**, once its direction is picked in Meeting topics 2.
-
-`node tools/todo.mjs` always shows the current `for-lucas` items. Progression design (quests,
-achievements, mod levels) is yours; the assistants prepare templates and data for you.
+Before the quest chains, go through **[Meeting topics 2](../meeting-topics-2.md)** with Marc
+([page with tick boxes](https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1)): its first items (progress
+before install, achievement XP) shape how quests are written.
