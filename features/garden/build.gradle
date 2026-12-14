@@ -1,0 +1,6 @@
+// Milestone 4 (docs/roadmap.md): the Garden HUD and alerts. Features use `api` only.
+dependencies {
+    implementation project(':api')
+    annotationProcessor project(':processor')
+    testImplementation project(':testkit')
+}
