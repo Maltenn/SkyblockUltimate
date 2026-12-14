@@ -1,0 +1,66 @@
+package io.github.maltenn.skyblockultimate.core.item;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
+import java.util.OptionalInt;
+import org.junit.jupiter.api.Test;
+
+class ItemCatalogTest {
+    /** The shape of Hypixel's answer, trimmed to a few entries. Skin values are made up. */
+    static final String SAMPLE = """
+            {"success":true,"lastUpdated":1765700000000,"items":[
+              {"material":"DIAMOND_SWORD","name":"Aspect of the End","tier":"RARE","id":"ASPECT_OF_THE_END"},
+              {"material":"SKULL_ITEM","durability":3,"skin":{"value":"c2tpbi1h","signature":"c2ln"},
+               "name":"Hyperion head","id":"SKIN_ITEM_A"},
+              {"material":"SKULL_ITEM","durability":3,"skin":"c2tpbi1i","id":"SKIN_ITEM_B"},
+              {"material":"LEATHER_CHESTPLATE","color":"255,0,128","id":"RED_SHIRT"},
+              {"material":"INK_SACK","durability":4,"glowing":true,"id":"ENCHANTED_LAPIS_LAZULI"},
+              {"material":"PAPER","id":"","name":"no id"},
+              "not an object",
+              {"id":"NO_MATERIAL"}
+            ]}
+            """;
+
+    private static ItemCatalog sample() throws DataFormatException {
+        return ItemCatalog.parse(SAMPLE.getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void readsEveryKindOfEntry() throws DataFormatException {
+        ItemCatalog catalog = sample();
+        assertEquals(5, catalog.size());
+        assertEquals(3, catalog.skipped());
+        assertEquals(1765700000000L, catalog.lastUpdated());
+        assertEquals(Optional.of(ItemAppearance.of("minecraft:diamond_sword")), catalog.appearance("aspect_of_the_end"));
+        assertEquals(Optional.of("c2tpbi1h"), catalog.appearance("SKIN_ITEM_A").orElseThrow().skin());
+        assertEquals(Optional.of("c2tpbi1i"), catalog.appearance("SKIN_ITEM_B").orElseThrow().skin());
+        assertEquals("minecraft:player_head", catalog.appearance("SKIN_ITEM_B").orElseThrow().item());
+        assertEquals(OptionalInt.of(0xFF0080), catalog.appearance("RED_SHIRT").orElseThrow().dyeColor());
+        ItemAppearance lapis = catalog.appearance("ENCHANTED_LAPIS_LAZULI").orElseThrow();
+        assertEquals("minecraft:lapis_lazuli", lapis.item());
+        assertTrue(lapis.glint());
+        assertFalse(catalog.appearance("UNKNOWN").isPresent());
+    }
+
+    @Test
+    void refusesAnswersThatAreNotAnItemList() {
+        assertThrows(DataFormatException.class, () -> ItemCatalog.parse("[]".getBytes(StandardCharsets.UTF_8)));
+        assertThrows(DataFormatException.class, () -> ItemCatalog.parse("{".getBytes(StandardCharsets.UTF_8)));
+        assertThrows(DataFormatException.class,
+                () -> ItemCatalog.parse("{\"success\":false,\"items\":[]}".getBytes(StandardCharsets.UTF_8)));
+        assertThrows(DataFormatException.class, () -> ItemCatalog.parse("{\"success\":true}".getBytes(StandardCharsets.UTF_8)));
+    }
+
+    @Test
+    void colours() {
+        assertEquals(OptionalInt.of(0x0A0B0C), ItemCatalog.color("10, 11, 12"));
+        assertEquals(OptionalInt.empty(), ItemCatalog.color("300,0,0"));
+        assertEquals(OptionalInt.empty(), ItemCatalog.color("red"));
+    }
+}

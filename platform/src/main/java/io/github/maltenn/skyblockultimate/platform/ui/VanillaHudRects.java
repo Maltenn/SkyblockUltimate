@@ -2,36 +2,145 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import java.util.EnumMap;
+import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
+import io.github.maltenn.skyblockultimate.platform.mixin.BossHealthOverlayAccessor;
 import java.util.Map;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.BossHealthOverlay;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerScoreEntry;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 
 /**
- * Where the vanilla HUD elements are, in GUI pixels. For now these are the fixed positions of the
- * game's own layout for the elements that do not move; elements whose size depends on content
- * (boss bars, sidebar, chat, action bar) are left out until they are measured from the game.
- * The map is rebuilt only when the screen size changes, so per-frame callers get the same instance
- * and {@code HudRuntime} sees no change.
+ * Where the vanilla HUD elements are, in GUI pixels: {@link VanillaLayout}'s rules fed with what
+ * the game shows (boss bars, sidebar size, chat settings, effects, hearts, action bar text).
+ * Measured once per client tick, not per frame; the map is rebuilt only when something changed,
+ * so per-frame callers get the same instance and {@code HudRuntime} sees no change.
  */
 public final class VanillaHudRects {
+    /** Vanilla shows an action bar message for 60 ticks, then fades it. */
+    private static final int ACTION_BAR_TICKS = 60;
+    /** Vanilla draws at most 15 sidebar lines. */
+    private static final int MAX_SIDEBAR_LINES = 15;
+
+    /** The game's boss bar overlay, handed over by {@code BossHealthOverlayMixin} when it is created. */
+    private static volatile Object bossOverlay;
+
+    private VanillaLayout.State state = VanillaLayout.State.DEFAULT;
     private int width = -1;
     private int height = -1;
     private Map<VanillaElement, Rect> rects = Map.of();
+    private int actionBarWidth;
+    private int actionBarTicks;
+    private int failures;
+
+    /** Called by {@code BossHealthOverlayMixin}; not for other use. */
+    public static void bossOverlay(BossHealthOverlay overlay) {
+        bossOverlay = overlay;
+    }
+
+    /** Listens for action bar messages, to measure them. */
+    public void register() {
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (overlay) {
+                actionBarWidth = Minecraft.getInstance().font.width(message);
+                actionBarTicks = ACTION_BAR_TICKS;
+            }
+        });
+    }
 
     public Map<VanillaElement, Rect> at(int guiWidth, int guiHeight) {
         if (guiWidth != width || guiHeight != height) {
             width = guiWidth;
             height = guiHeight;
-            rects = compute(guiWidth, guiHeight);
+            rects = VanillaLayout.compute(guiWidth, guiHeight, state);
         }
         return rects;
     }
 
-    static Map<VanillaElement, Rect> compute(int w, int h) {
-        Map<VanillaElement, Rect> out = new EnumMap<>(VanillaElement.class);
-        float left = w / 2f - 91;
-        out.put(VanillaElement.HOTBAR, new Rect(left, h - 22, 182, 22));
-        out.put(VanillaElement.EXPERIENCE_BAR, new Rect(left, h - 29, 182, 5));
-        out.put(VanillaElement.HEALTH_AND_FOOD, new Rect(left, h - 39, 182, 10));
-        return Map.copyOf(out);
+    /** What is measured now, for the game test and {@code /sbu status}. */
+    public VanillaLayout.State state() {
+        return state;
+    }
+
+    /** Call once per client tick. */
+    public void tick(Minecraft client) {
+        if (actionBarTicks > 0 && --actionBarTicks == 0) {
+            actionBarWidth = 0;
+        }
+        VanillaLayout.State next;
+        try {
+            next = measure(client);
+        } catch (RuntimeException | LinkageError e) {
+            // A changed game class must not break the HUD: keep the last good measurement.
+            failures++;
+            return;
+        }
+        if (!next.equals(state)) {
+            state = next;
+            width = -1; // recompute on the next frame
+        }
+    }
+
+    /** Ticks whose measurement failed, for {@code /sbu status}. */
+    public int failures() {
+        return failures;
+    }
+
+    private VanillaLayout.State measure(Minecraft client) {
+        Options options = client.options;
+        int chatWidth = (int) Math.floor(options.chatWidth().get() * 280 + 40);
+        int chatHeight = (int) Math.floor(options.chatHeightUnfocused().get() * 160 + 20);
+        double chatScale = options.chatScale().get();
+        int bossBars = bossOverlay instanceof BossHealthOverlayAccessor bosses ? bosses.sbu$events().size() : 0;
+
+        int sidebarLines = 0;
+        int sidebarWidth = 0;
+        if (client.level != null) {
+            Scoreboard scoreboard = client.level.getScoreboard();
+            Objective objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
+            if (objective != null) {
+                Font font = client.font;
+                sidebarWidth = font.width(objective.getDisplayName());
+                for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
+                    if (entry.isHidden() || sidebarLines >= MAX_SIDEBAR_LINES) {
+                        continue;
+                    }
+                    sidebarLines++;
+                    sidebarWidth = Math.max(sidebarWidth, font.width(
+                            PlayerTeam.formatNameForTeam(scoreboard.getPlayersTeam(entry.owner()), entry.ownerName())));
+                }
+            }
+        }
+
+        int good = 0;
+        int bad = 0;
+        int heartRows = 1;
+        boolean armor = false;
+        LocalPlayer player = client.player;
+        if (player != null) {
+            for (MobEffectInstance effect : player.getActiveEffects()) {
+                if (!effect.showIcon()) {
+                    continue;
+                }
+                if (effect.getEffect().value().isBeneficial()) {
+                    good++;
+                } else {
+                    bad++;
+                }
+            }
+            float hearts = (player.getMaxHealth() + player.getAbsorptionAmount()) / 2f;
+            heartRows = Math.max(1, (int) Math.ceil(hearts / 10f));
+            armor = player.getArmorValue() > 0;
+        }
+        return new VanillaLayout.State(bossBars, sidebarLines, sidebarWidth, chatWidth, chatHeight, chatScale,
+                good, bad, heartRows, armor, actionBarWidth, 0, 0);
     }
 }

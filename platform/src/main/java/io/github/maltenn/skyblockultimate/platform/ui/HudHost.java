@@ -71,6 +71,12 @@ public final class HudHost {
     /** Adds the HUD layer after every vanilla HUD element. */
     public void register() {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
+        vanilla.register();
+    }
+
+    /** Call once per client tick: measures the vanilla HUD elements that widgets can be placed against. */
+    public void tick(Minecraft client) {
+        vanilla.tick(client);
     }
 
     private void draw(GuiGraphicsExtractor graphics) {

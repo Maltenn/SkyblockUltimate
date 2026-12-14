@@ -53,6 +53,22 @@ processResources {
     }
 }
 
+// World-based client game test (src/gametest): `gradlew :platform:runClientGameTest` creates a
+// singleplayer world and checks the HUD in it (Fabric's client game test API). Needs a display.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'skyblockultimate-gametest'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+// The game test needs a display, so CI cannot run it, but it does compile it.
+tasks.named('build') {
+    dependsOn 'compileGametestJava'
+}
+
 loom {
     runs {
         client {
