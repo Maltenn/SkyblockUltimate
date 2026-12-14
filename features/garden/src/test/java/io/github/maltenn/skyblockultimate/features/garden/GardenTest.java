@@ -1,0 +1,146 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.Recording;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** The Garden module through the real wiring, fed with the tab-list text of a live recording. */
+class GardenTest {
+    /** The scrubbed live recording from 2026-12-14, which visits the Garden. */
+    private static final Path LIVE = Path.of("../../testkit/src/test/resources/recordings/live/2026-12-14-menus.jsonl.gz");
+
+    @TempDir
+    Path folder;
+
+    private ReplayHarness harness;
+    private Values values;
+
+    @BeforeEach
+    void start() {
+        List<ModuleDescriptor> modules = new GeneratedModule().modules();
+        harness = ReplayHarness.withServices(folder, (InstantSource) () -> Instant.parse("2026-12-14T12:00:00Z"),
+                modules.toArray(ModuleDescriptor[]::new));
+        values = harness.kernel().services().get(Values.class);
+    }
+
+    private void enterGarden() {
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini70CE", "SKYBLOCK", null, "garden", null));
+    }
+
+    /** The tab list as the live recording shows it in the Garden, with some lines replaced. */
+    private static Facts.TabList tab(String alive, String visitorsHeader, List<String> visitors, String timeLeft,
+            String startsIn) {
+        List<String> entries = new ArrayList<>(List.of("          Coop (3)", "Player15", "", "               Info",
+                "Area: Garden", " Server: mini70CE", " Garden Level: XV",
+                "Composter:", " Organic Matter: 2k", " Fuel: 220k", " Time Left: " + timeLeft, " Stored Compost: 60",
+                "Jacob's Contest:", " Starts In: " + startsIn, " ○ Mushroom", " ○ Carrot", "  Pumpkin",
+                "Pests:", " Alive: " + alive, " Plots: 3, 5, 6, 7, 13, 15, 16", " Spray: None", " Repellent: None",
+                " Bonus: INACTIVE ", " Cooldown: MAX PESTS",
+                "Pest Traps: 1/3", " Full Traps: #1", " No Bait: #1",
+                visitorsHeader));
+        visitors.forEach(v -> entries.add(" " + v));
+        entries.add(" Next Visitor: Queue Full!");
+        return new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList());
+    }
+
+    private static String plain(Element element) {
+        return switch (element) {
+            case Element.Text text -> text.spans().stream().map(Span::text).collect(Collectors.joining());
+            case Element.Flow flow -> flow.children().stream().map(GardenTest::plain).collect(Collectors.joining("\n"));
+            default -> "";
+        };
+    }
+
+    @Test
+    void readsTheGardenWidgets() {
+        enterGarden();
+        harness.accept(tab("8", "Visitors: (5)",
+                List.of("Pearl Dealer", "Cartographer Jamie", "Resident Snooty", "Banker Broadjaw", "Odawa"), "INACTIVE",
+                "9m"));
+        assertEquals(Optional.of(8L), values.get(Pests.ALIVE));
+        assertEquals(Optional.of("3, 5, 6, 7, 13, 15, 16"), values.get(Pests.PLOTS));
+        assertEquals(Optional.of("MAX PESTS"), values.get(Pests.COOLDOWN));
+        assertEquals(Optional.of("1/3"), values.get(Pests.TRAPS));
+        assertEquals(Optional.of(5L), values.get(Visitors.COUNT));
+        assertEquals(Optional.of("Queue Full!"), values.get(Visitors.NEXT));
+        assertEquals(Optional.of(2_000L), values.get(Composter.ORGANIC_MATTER));
+        assertEquals(Optional.of(220_000L), values.get(Composter.FUEL));
+        assertEquals(Optional.of(60L), values.get(Composter.STORED));
+        assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
+        assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
+        String panel = plain(GardenHud.content(values));
+        assertTrue(panel.contains("Pests 8  plots 3, 5, 6, 7, 13, 15, 16"), panel);
+        assertTrue(panel.contains("Visitors 5/5"), panel);
+        assertTrue(panel.contains("Composter INACTIVE  matter 2k, fuel 220k"), panel);
+    }
+
+    @Test
+    void alertsOnPestsQueueComposterAndContest() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(ContestWatch.WANTED, "carrot");
+        List<Map<String, Object>> soon = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("garden.contest_soon"), soon::add);
+        enterGarden();
+        harness.accept(tab("2", "Visitors: (4)", List.of("A", "B", "C", "D"), "1h 2m", "9m"));
+        List<String> before = harness.alerts();
+        assertTrue(before.contains("chat [SBU] Pest trap full: #1"), before.toString());
+        assertTrue(before.contains("chat [SBU] Pest trap needs bait: #1"), before.toString());
+
+        harness.accept(tab("4", "Visitors: (5)", List.of("A", "B", "C", "D", "E"), "INACTIVE", "2m"));
+        List<String> alerts = harness.alerts().subList(before.size(), harness.alerts().size());
+        assertTrue(alerts.contains("title 4 pests!"), alerts.toString());
+        assertTrue(alerts.contains("title Visitor queue full"), alerts.toString());
+        assertTrue(alerts.contains("title Composter stopped"), alerts.toString());
+        assertTrue(alerts.contains("title Jacob's contest in 2m"), alerts.toString());
+        assertEquals(1, soon.size());
+
+        int seen = harness.alerts().size();
+        harness.accept(tab("5", "Visitors: (5)", List.of("A", "B", "C", "D", "E"), "INACTIVE", "1m"));
+        assertEquals(seen, harness.alerts().size(), "each alert once");
+    }
+
+    @Test
+    void contestCropsFilter() {
+        assertTrue(ContestWatch.wanted("", List.of("Wheat")));
+        assertTrue(ContestWatch.wanted("Wheat, Carrot", List.of("Mushroom", "Carrot")));
+        assertEquals(false, ContestWatch.wanted("Cactus", List.of("Mushroom", "Carrot")));
+    }
+
+    @Test
+    void readsTheLiveRecording() {
+        List<Long> pests = new ArrayList<>();
+        List<Long> visitors = new ArrayList<>();
+        List<String> crops = new ArrayList<>();
+        values.observe(Pests.ALIVE, v -> v.ifPresent(pests::add));
+        values.observe(Visitors.COUNT, v -> v.ifPresent(visitors::add));
+        values.observe(ContestWatch.CROPS, v -> v.ifPresent(crops::add));
+        harness.play(Recording.read(LIVE));
+        // The recording leaves the Garden later on, so check what was seen while there.
+        assertTrue(pests.contains(8L), pests.toString());
+        assertTrue(visitors.contains(5L), visitors.toString());
+        assertTrue(crops.contains("Mushroom, Carrot, Pumpkin"), crops.toString());
+        assertEquals(List.of(), harness.errors());
+    }
+}

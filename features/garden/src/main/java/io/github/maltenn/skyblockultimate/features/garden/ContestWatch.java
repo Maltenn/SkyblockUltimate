@@ -1,0 +1,94 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.OptionalLong;
+
+/**
+ * Jacob's contest (roadmap area 6, feature 3), from the tab list's {@code Jacob's Contest} widget:
+ * the next contest's crops and when it starts. An alert a few minutes before a contest with one of
+ * your crops ({@code garden.contest.crops}, empty for any). Fires {@code garden.contest_soon}
+ * (fields {@code crops}, {@code minutes}). The widget's wording during a contest is not recorded
+ * yet; only the "Starts In" form is (2026-12-14 live recording).
+ */
+@RegisterFeature(id = "garden.contest", islands = {"garden"})
+public final class ContestWatch implements Feature {
+    public static final ValueKey<String> CROPS = ValueKey.of("garden.contest_crops", String.class);
+    public static final ValueKey<Long> STARTS_IN = ValueKey.of("garden.contest_starts_in", Long.class);
+    public static final Setting<String> WANTED = Setting.text("garden.contest.crops", "");
+    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("garden.contest.warn_minutes", 2, 0, 30);
+
+    private long lastStartsIn = -1;
+    private boolean warned;
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        Alerts alerts = context.service(Alerts.class);
+        Triggers triggers = context.service(Triggers.class);
+        ValuePublisher<String> crops = context.own(values.publish(CROPS));
+        ValuePublisher<Long> startsIn = context.own(values.publish(STARTS_IN));
+        lastStartsIn = -1;
+        warned = false;
+
+        GardenTab.watch(context, "Jacob's Contest", widget -> {
+            if (widget.isEmpty()) {
+                return;
+            }
+            TabWidget w = widget.get();
+            List<String> next = new ArrayList<>();
+            for (String line : w.lines()) {
+                if (!line.contains(":")) {
+                    String crop = GardenTab.name(line);
+                    if (!crop.isEmpty()) {
+                        next.add(crop);
+                    }
+                }
+            }
+            crops.set(String.join(", ", next));
+            OptionalLong seconds = w.value("Starts In").map(GardenTab::seconds).orElse(OptionalLong.empty());
+            if (seconds.isEmpty()) {
+                startsIn.clear();
+                return;
+            }
+            long s = seconds.getAsLong();
+            startsIn.set(s);
+            if (s > lastStartsIn) {
+                warned = false; // a new contest is announced
+            }
+            lastStartsIn = s;
+            long warnAt = settings.get(WARN_MINUTES) * 60;
+            if (!warned && warnAt > 0 && s <= warnAt && wanted(settings.get(WANTED), next)) {
+                warned = true;
+                String list = String.join(", ", next);
+                alerts.title("Jacob's contest in " + Math.max(1, s / 60) + "m", 3);
+                alerts.chat("Jacob's contest soon: " + list);
+                alerts.sound(Alerts.Sound.BELL);
+                triggers.fire(Id.of("garden.contest_soon"), Map.of("crops", list, "minutes", s / 60));
+            }
+        });
+    }
+
+    /** True when no crop is chosen, or one of the contest's crops is. */
+    static boolean wanted(String setting, List<String> crops) {
+        List<String> wanted = Arrays.stream(setting.split(",")).map(c -> c.strip().toLowerCase(Locale.ROOT))
+                .filter(c -> !c.isEmpty()).toList();
+        return wanted.isEmpty() || crops.stream().anyMatch(c -> wanted.contains(c.toLowerCase(Locale.ROOT)));
+    }
+}

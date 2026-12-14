@@ -53,6 +53,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
+import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import org.slf4j.Logger;
@@ -213,6 +214,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks.register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), () -> session.context().onSkyblock(),
                 text -> services.alerts().chat(text));
+        RenderLimitHook.install(services.renderLimits(),
+                () -> session.context().onSkyblock());
     }
 
     /** Applies the kill switch and pattern overrides; only ever switches things off or corrects them. */
@@ -244,6 +247,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         try {
             capture.tick(client);
             entities.tick(client);
+            RenderLimitHook.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.
             if (captureFailures++ < 3) {

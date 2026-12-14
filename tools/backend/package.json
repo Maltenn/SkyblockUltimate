@@ -12,7 +12,8 @@
     "dev": "wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply skyblockultimate --local",
     "db:migrate": "wrangler d1 migrations apply skyblockultimate --remote",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "secrets": "node scripts/put-secrets.mjs"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.11.3",

@@ -66,11 +66,12 @@ Read the last one before picking up anything the other side started.
    they own or a decision they made. Never merge red CI, and never skip or disable a test to get green.
 10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
    commit, a doc or an issue.
-11. **How it looks (Marc, 2026-12-14).** Everything people see (launcher, HUD, menus, website,
-   in-game screens) is **clean, smooth, minimal in wording, responsive, and blue-themed**. Short
-   labels instead of sentences, one clear action per screen, soft motion (respect reduced motion),
-   layouts that work from small windows to large ones. Codex on Marc's PC is good at visual work
-   and may be used for it.
+11. **Better, not equal (Marc, 2026-12-14).** The goal is to own this market. A feature ships only
+   when it beats the best version in SkyHanni, Skyblocker and SBO, not when it matches it: check
+   their version first (docs/mods/), name in the PR what ours does better, and list what is still
+   behind in [docs/better-than.md](docs/better-than.md). Matching is a step, not the finish.
+12. **UI style (Marc, 2026-12-14):** really clean, smooth, minimal wording, responsive, blue
+   (the `modern` theme). Short labels, the accent colour for titles, animate instead of jump.
 
 ## Status
 
@@ -139,7 +140,7 @@ Mojang's servers; without those, the pure-Java modules still build with
 | `platform/` | The only code that touches Minecraft, Fabric and mixins: entrypoint, capture, `/sbu` command, recorder, self-test. Builds the mod jar for now | Yes |
 | `launcher/` | The client's launcher (Rust, Tauri 2; not Gradle): `core` crate with all logic and tests, `app` Tauri shell, `ui` plain HTML. Profile mode into the official launcher or Prism until Microsoft sign-in is approved. **[docs/launcher.md](docs/launcher.md)**; build with `cargo test --workspace` in `launcher/` | No (installs it) |
 | `tools/backend/` | Online backend: Cloudflare Worker + D1 + Durable Objects, JavaScript, tested with `npm test` ([README](tools/backend/README.md)) | No |
-| `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat`, `features/fishing` and `features/world` (milestone 3: slayer tracker, boss and mob highlights, sea creature alerts, waypoints; command keys `/sbu key`, `/sbu highlight`, `/sbu waypoint` in platform; mobs and world shapes in `api.world`; [docs/combat-fishing.md](docs/combat-fishing.md)) | No |
+| `features/<area>/` | Features, using `api` only, handed in through the `skyblockultimate:modules` Fabric entrypoint. First: `features/everyday` (milestone A), `features/items` (milestone 2: prices, slot text, upgrade audit; [docs/prices.md](docs/prices.md)), `features/combat`, `features/fishing` and `features/world` (milestone 3: slayer tracker, boss and mob highlights, sea creature alerts, waypoints; command keys `/sbu key`, `/sbu highlight`, `/sbu waypoint` in platform; mobs and world shapes in `api.world`; [docs/combat-fishing.md](docs/combat-fishing.md)), `features/garden` (milestone 4: Garden panel and alerts; [docs/garden.md](docs/garden.md)), `features/dungeons` (milestone 5: live score, callouts, run stats; [docs/dungeons.md](docs/dungeons.md)), `features/performance` (milestone 6: render limits through `api.render`; [docs/performance.md](docs/performance.md)) | No |
 
 Rules that the build enforces: warnings are errors; `api`, `core`, `domain` and `testkit` have no
 Minecraft on the classpath. Every public API type carries `@Experimental`, `@Stable` or `@Internal`.

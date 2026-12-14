@@ -35,5 +35,7 @@
   "key.skyblockultimate.command_8": "Command key 8",
   "key.skyblockultimate.command_9": "Command key 9",
   "key.skyblockultimate.command_10": "Command key 10",
-  "hud.combat.slayer": "Slayer quest and tracker"
+  "hud.combat.slayer": "Slayer quest and tracker",
+  "hud.garden.panel": "Garden: pests, visitors, composter, contest",
+  "hud.dungeons.score": "Dungeon: score, secrets, crypts, time"
 }

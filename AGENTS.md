@@ -30,6 +30,10 @@ Before picking up anything the other side started, or a `/sbu record` recording,
 
 ## Standing rules
 
+- **Better, not equal (Marc).** The goal is to own this market: every feature must beat the best
+  version in SkyHanni, Skyblocker and SBO, not just match it. Check theirs first (docs/mods/), say
+  in the PR what ours does better, and keep [docs/better-than.md](docs/better-than.md) current.
+- **UI style (Marc):** really clean, smooth, minimal wording, responsive, blue (the `modern` theme).
 - **Document as you go.** Findings go in `docs/` (decisions in `docs/decisions.md`, research in
   `docs/research/` or `docs/mods/`), and CLAUDE.md's Status section stays current. A finding that
   only lives in your chat is lost to the other person.
@@ -43,8 +47,6 @@ Before picking up anything the other side started, or a `/sbu record` recording,
   Never open the Essential mod's own source repository.
 - **No secrets** in the repo; keys go in `.env` (git-ignored). The repo goes public at the first
   beta, so keep private terms between Marc and Lucas and personal details out of it.
-- **How it looks:** everything people see (launcher, HUD, menus, website) is clean, smooth,
-  minimal in wording, responsive, and blue-themed (Marc, 2026-12-14; CLAUDE.md rule 11).
 - **Progression (quests, achievements, mod levels) is Lucas's design.** Do not build it without Lucas.
 - **Code:** Java 25, Fabric, Minecraft 26.4. Read `docs/architecture.md` before writing code; only
   `platform/` may touch Minecraft. Build and test: `./gradlew build` (without Fabric's servers:

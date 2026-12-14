@@ -152,9 +152,9 @@ The order once milestone 1 is done (assuming option A):
 | --- | --- | --- | --- |
 | M2 | Prices and items (probe c). **Built 2026-12-14**: price tooltips, slot text, upgrade audit, Cookie/Bits HUD, item protection, Bazaar order status (docs/prices.md). AH fee calculator waits for a recording of the auction menus | Price tooltips, item upgrade audit, Bazaar order tracker, AH fee calculator, item protection, Booster Cookie/Bits HUD | `ITEM`, `NET`, `PRICE`, `SLOT` |
 | M3 | World and mobs (probe d). **Part 1 built 2026-12-14**: slayer HUD and tracker, rare sea creature alerts, command keybinds (docs/combat-fishing.md). **Part 2 built 2026-12-14**: own boss highlight and HP, mob highlight by name, player waypoints. Fairy souls wait for a data set | Fairy soul waypoints, slayer HUD and tracker, boss highlight, sea creature alerts, warp keybinds | `ENT`, `WORLD`, `KEY` |
-| M4 | Garden | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
-| M5 | Dungeons | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
-| M6 | Performance pack | Armor-stand culling, name-tag limits, particle rules, island presets | `CULL`, `PART` |
+| M4 | Garden. **Part 1 built 2026-12-14**: Garden panel with pests, visitors, composter and contest alerts (docs/garden.md) | Visitor helper, pests, Jacob contests, composter, fortune calculator, milestones | garden readers |
+| M5 | Dungeons. **Part 1 built 2026-12-14**: live score HUD, S/S+ alerts, key/blood/puzzle callouts, run stats and personal bests (docs/dungeons.md); wording unverified | Score HUD, puzzle solvers, F7 terminal overlays, chest profit, run stats | dungeon readers, room data |
+| M6 | Performance pack. **Part 1 built 2026-12-14**: presets off/light/strong/custom, decorative stand, name tag, damage number and item limits, hide other players, particle rules (docs/performance.md); off until measured | Armor-stand culling, name-tag limits, particle rules, island presets | `CULL`, `PART` |
 | M7 | Mining | Commissions, powder, forge timers, events, Crystal Hollows and Glacite tools | mining readers |
 | M8 | Crimson Isle and Kuudra | Kuudra phases and profit, faction tracker, minibosses, essence calculator | |
 | M9 | Fishing, foraging, hunting | Trophy fish, fishing HUD, hotspots, Hunting Box, Galatea tools | |

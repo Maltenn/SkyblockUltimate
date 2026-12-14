@@ -1,0 +1,6 @@
+// Milestone 6 (docs/roadmap.md): the performance pack. Features use `api` only.
+dependencies {
+    implementation project(':api')
+    annotationProcessor project(':processor')
+    testImplementation project(':testkit')
+}

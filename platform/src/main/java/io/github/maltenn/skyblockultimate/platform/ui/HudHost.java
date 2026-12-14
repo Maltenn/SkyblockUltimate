@@ -48,7 +48,7 @@ public final class HudHost {
         this.io = io;
         this.context = context;
         this.layout = load(file);
-        this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.VANILLA,
+        this.runtime = new HudRuntime(values, layout, new MinecraftTextMeasurer(), Themes.MODERN,
                 (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
                 kernel.clientThread());
         kernel.services().register(Hud.class, runtime);
