@@ -26,7 +26,7 @@ class RecordingGuideTest {
         // Exercise checklist transitions even after the live examples graduate to VERIFIED.
         for (PatternCatalog.Entry e : live.entries()) {
             String key = e.declared().key().value();
-            Confidence confidence = key.equals("sidebar.copper")
+            Confidence confidence = key.equals("sidebar.copper") || key.equals("actionbar.skill_xp")
                     || key.equals("sidebar.profile_mode") || key.equals("sidebar.motes")
                     || key.startsWith("menu.") && !key.equals("menu.skyblock_menu")
                     ? Confidence.UNVERIFIED : e.confidence();

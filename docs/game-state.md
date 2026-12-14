@@ -117,7 +117,10 @@ longer a recording task. Page numbers can precede menu names.
 Unclassified examples include Plot - 14, Sowdust, Rift Dimension, Slayer Quest,
 Revenant Horror V, combat progress, Crafting, Recipe Book, Catacombs Gate, Composter
 and Your Bags. These need dedicated readers if features start consuming them.
-The numeric action bars do not establish skill XP or mob nameplate coverage.
+A third capture adds one verified skill XP pattern. The same +14.9 Combat
+gain appeared on three consecutive action bars with a zero target. Replay must
+emit one event even as health changes. Only the three complete XP frames are
+retained. Mob nameplates still lack verified evidence.
 The guide now checks action bar segments for skill XP. Mob tags require a separate
 entity capture and privacy review, so the normal checklist omits them.
 
@@ -215,7 +218,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | `924\ue008` |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
-| `actionbar.skill_xp` | unverified | `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
+| `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
 

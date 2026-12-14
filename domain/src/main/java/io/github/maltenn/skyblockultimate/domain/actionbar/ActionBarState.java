@@ -59,10 +59,9 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
-        for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA)) {
+        for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
-        catalog.add(SKILL_XP, Confidence.UNVERIFIED, "game knowledge; not yet in a live recording");
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
