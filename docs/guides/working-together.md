@@ -31,8 +31,9 @@ goes through the repo and the GitHub issues**, never only through a chat:
    an issue or comment on their PR with the reason; change it only with a PR that links that.
 6. **Ownership:** progression design is Lucas's; foundation, platform and tooling are Marc's by
    default. Changes inside the other person's area go through a PR that mentions them.
-7. **Pull requests** say who asked for them, link the issue (`Closes #<n>`), and merge once CI is
-   green. Do not merge red CI or disable a test.
+7. **Pull requests** say who asked for them, link the issue (`Closes #<n>`, `Part of #<n>` or
+   `No issue: <why>`), and merge once CI is green. The "Linked issue" check enforces the link and
+   claims a forgotten issue for the PR's author, so the board stays true. Do not merge red CI or disable a test.
 
 ## The "next" lists
 

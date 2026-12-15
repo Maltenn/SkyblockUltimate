@@ -65,7 +65,8 @@ Read the last one before picking up anything the other side started.
 8. **This repo goes public at the first beta.** Keep private terms between Marc and Lucas (time,
    money split, contracts) and personal details out of it, in code, docs, issues and commits.
 9. **Pull requests:** one per piece of work, its body says who asked for it and links the issue
-   (`Closes #<n>`). Merge once CI is green; ask the other person first when it changes something
+   (`Closes #<n>`, `Part of #<n>` or `No issue: <why>`; the template has it, and the "Linked
+   issue" check fails without it and claims the issue for the PR's author). Merge once CI is green; ask the other person first when it changes something
    they own or a decision they made. Never merge red CI, and never skip or disable a test to get green.
 10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
    commit, a doc or an issue.
