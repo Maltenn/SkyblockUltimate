@@ -5,7 +5,8 @@ SkyBlock-aware limits on what the game draws (roadmap area 14, architecture §18
 we can. **Rendering only:** an entity we limit stays in the world and is only not drawn; a
 particle we filter is not created. Nothing reaches the server.
 
-**Off by default until measured** (§18.2 rule 5). To measure on Marc's PC: stand in the hub
+**Off by default until measured** (§18.2 rule 5). Marc's rule (2026-12-15): once measured, `light`
+becomes the default if it gains at least 10 % FPS and keeps every name tag visible. To measure on Marc's PC: stand in the hub
 square, note the FPS with `performance.preset off`, then `light` and `strong`
 (`/sbu perf strong`), same spot and view; repeat in the Dungeon Hub and on the
 Garden. Record the numbers here. Issue: see the milestone 6 follow-up.

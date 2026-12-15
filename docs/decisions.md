@@ -268,3 +268,38 @@ is a deep navy with one blue (#69ADFF), 85 % opaque cards with flat text, a hair
 shadow; widgets fade in, fade out and glide. The HUD editor's help text is replaced by a control
 bar, a contextual line and a shortcuts card. Spec and numbers: docs/design-system.md. Marc's
 look-and-feel calls with the chosen defaults: docs/decisions-for-marc.md, section 5.
+
+## 2026-12-15: Decisions for Marc, answered
+
+Marc's answers to [decisions-for-marc.md](decisions-for-marc.md) (each Decision line there has the
+detail). What needs his own accounts, money or keys is in [guides/marc-steps.md](guides/marc-steps.md).
+
+- **Microsoft app and Mojang review (1.1):** yes, now, from a new project Microsoft account (#80).
+- **Performance pack (1.2):** the `light` preset is on by default if measuring shows at least a
+  10 % FPS gain and name tags stay visible; otherwise off. Waits on the measurement (#123).
+- **Discord name map (1.3):** both ids are in `USER_MAP` (tools/discord/wrangler.toml); Marc
+  redeploys the Worker.
+- **Quests data set (1.4):** added to SkyblockUltimate-Data when Lucas's first chain is done (#94
+  after #92).
+- **NPC and boss skins (1.5):** Marc believes they are public assets that can be found online;
+  Lucas may also have them through Hypixel's creator Discord. Lucas answers where they come from
+  and what we may use (#155) before #95 is built.
+- **Domain (2.1):** skyblockultimate.com. Free on 2026-12-15, about $11 a year at Cloudflare
+  Registrar (same price on renewal); Marc buys it (#81).
+- **Ko-fi and GitHub Sponsors (2.2):** Marc holds both, set up at the first beta (#82).
+- **Windows code signing (2.3):** Azure Artifact Signing with individual validation (#144).
+- **Client platforms (2.4):** Windows first; macOS and Linux later.
+- **Backend (3.1):** deployed (since 2026-12-14), invite-only testing now; no public use until the
+  privacy notice and the items in #102.
+- **Cloudflare terms and limits (3.2):** data processing addendum and rate limits before the beta (#102).
+- **Codex (3.3):** sessions on Marc's PC hand mechanical work to Codex by default (CLAUDE.md rule 13).
+- **Lucas's pull requests (3.4):** docs and data merge on green; code needs one approving review
+  (CLAUDE.md rule 9, AGENTS.md).
+- **Launcher content key (4.1):** its own Ed25519 key, separate from the data repo key; private half
+  only as a CI secret plus a written backup that Marc and Lucas each keep.
+- **Signed manifests (4.2):** published as release assets in SkyblockUltimate-Data.
+- **Launcher self-update key (4.3):** created now, same handling as 4.1.
+- **Module download tokens (4.4):** decided with the first closed module.
+- **Look and feel (5.1 to 5.3):** Marc chose "Other"; the three calls move to
+  [decisions-for-marc-2.md](decisions-for-marc-2.md) and the current defaults (`#69ADFF`, 85 %
+  cards, motion on with a switch) stay until he answers.

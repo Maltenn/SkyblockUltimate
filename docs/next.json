@@ -4,6 +4,7 @@
     { "issue": 126, "step": "Follow docs/guides/lucas-setup.md (about 20 minutes): accept the GitHub invite, install the tools, open the repo in your assistant." },
     { "issue": 48, "step": "Install the newest test build and run /sbu record start; follow docs/guides/recording.md. One long session also covers most of #60, #96 and #103." },
     { "issue": 92, "step": "Upload docs/progression/quest-template.xlsx to Google Drive, share it with Marc, and write the first quest chain (guide: docs/progression/quest-sheet.md)." },
+    { "issue": 155, "step": "Answer on the issue: are NPC and boss skins public (where?), or from the Hypixel creator Discord, and what may we use them for?" },
     { "issue": 96, "step": "In the same recording, open SkyBlock Leveling, Slayer, Catacombs, Trophy Fishing, Rift, Commission Milestones, Crafted Minions and Fast Travel." },
     { "issue": 60, "step": "In game, check price tooltips, slot text, item protection and the Cookie/Bits HUD; record the Community Shop, Your Bazaar Orders and auction creation." },
     { "issue": 103, "step": "Record one slayer quest from start to boss kill with /sbu record." },
@@ -12,13 +13,14 @@
     { "issue": 79, "step": "When you want a creative break: write the mascot brief (personality, silhouette, colours) on the issue." }
   ],
   "marc": [
-    { "issue": 130, "step": "Answer Decisions for Marc (https://claude.ai/artifact/Kd29LgGqKnH13Zpjz4W7Wh, 17 quick calls; Fill recommended, adjust, Copy answers, paste to Claude)." },
-    { "issue": 80, "step": "From a project Microsoft account, register the launcher's Azure app and send the Mojang allow-list request (issue has the steps)." },
-    { "issue": 123, "step": "On your PC, measure FPS with /sbu perf off, light and strong in the Hub, Dungeon Hub and Garden; put the numbers in docs/performance.md." },
+    { "issue": 144, "step": "Follow docs/guides/marc-steps.md: run `npm run register` and `npm run deploy` in discord-bot (2 min), then create the launcher content key and the updater key (§3)." },
+    { "issue": 80, "step": "From a new project Microsoft account, register the launcher's Azure app and send the Mojang review form (six steps on the issue)." },
+    { "issue": 81, "step": "Buy skyblockultimate.com at Cloudflare Registrar (about $11 a year; docs/guides/marc-steps.md §4)." },
+    { "issue": 123, "step": "On your PC, measure FPS with /sbu perf off, light and strong in the Hub, Dungeon Hub and Garden; light becomes the default if it gains 10 % and keeps name tags." },
     { "issue": 93, "step": "With Lucas, answer Meeting topics 2 (https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1); items 1.1 to 1.3 settle this one." },
     { "issue": 116, "step": "In progress with Claude: review the settings screen PR when it lands." },
     { "issue": 89, "step": "In progress with Claude: review the launcher scaffold PR when it lands." },
-    { "issue": 94, "step": "Add the quests data set to SkyblockUltimate-Data once Lucas's first quest chain exists." },
-    { "issue": 95, "step": "Capture NPC and boss skins during a recording (docs/progression/skins.md)." }
+    { "issue": 94, "step": "After Lucas's first quest chain (#92) is done, add the quests data set to SkyblockUltimate-Data." },
+    { "issue": 95, "step": "Wait for Lucas's answer on #155 (are the skins public?); then capture or source them (docs/progression/skins.md)." }
   ]
 }

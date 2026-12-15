@@ -8,6 +8,6 @@ compatibility_date = "2026-12-01"
 
 [vars]
 GITHUB_REPO = "Maltenn/SkyblockUltimate"
-# Optional: map Discord user ids to GitHub logins so /start can assign issues.
-# Example: USER_MAP = '{"123456789012345678":"Maltenn"}'
-USER_MAP = "{}"
+# Discord user id -> GitHub login, so /start assigns the right person and /next knows whose list
+# to show. Discord ids are public, not secrets. Marc and Lucas, added 2026-12-15 (decision 1.3).
+USER_MAP = '{"798692143308210217":"Maltenn","219178688845971457":"v1dd7"}'

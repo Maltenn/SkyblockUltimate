@@ -294,6 +294,9 @@ moderate: D1 is SQLite, only the Durable Object code would need rewriting.
    is also shown in the mod (#83); never capes for sale.
 5. **Voice: fixed pool** of Discord voice channels.
 6. **Privacy contact: Marc.**
+7. **Go-live (Marc, 2026-12-15):** deployed now for **invite-only testing**; no public use until
+   the privacy notice, Cloudflare's data processing addendum and the rate limits in #102, all
+   before the beta.
 
 ## 15. Built so far (2026-12-14, issue #90)
 
