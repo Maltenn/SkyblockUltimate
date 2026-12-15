@@ -278,19 +278,36 @@ class HudEditorTest {
             chrome.paint(editor, Themes.MODERN, out, 400, 300, 0, 0, round == 2, round == 0 ? "Copied" : "", 1);
             assertTrue(out.size() > 10);
         }
-        // The bar: global actions, enabled per state; the contextual line follows the selection.
+        // The strip: Widgets | Undo, Redo | (scope, coordinates) | ?, Done; then the selection bar
+        // under the selected card: scale, lock, hide (design-language.md 9.13).
         editor.select(purse);
         DrawList out = new DrawList();
         chrome.paint(editor, Themes.MODERN, out, 800, 300, 0, 0, false, "", 0);
         List<EditorChrome.Action> actions = chrome.buttons().stream().map(EditorChrome.Button::action).toList();
-        assertEquals(List.of(EditorChrome.Action.SCOPE, EditorChrome.Action.PREVIEW, EditorChrome.Action.UNDO,
-                EditorChrome.Action.REDO, EditorChrome.Action.SHORTCUTS, EditorChrome.Action.DONE,
-                EditorChrome.Action.HIDE, EditorChrome.Action.LOCK, EditorChrome.Action.RESET), actions);
-        EditorChrome.Button done = chrome.buttons().get(5);
+        assertEquals(List.of(EditorChrome.Action.WIDGETS, EditorChrome.Action.UNDO, EditorChrome.Action.REDO,
+                EditorChrome.Action.SHORTCUTS, EditorChrome.Action.DONE, EditorChrome.Action.SCALE_DOWN,
+                EditorChrome.Action.SCALE_UP, EditorChrome.Action.LOCK, EditorChrome.Action.HIDE), actions);
+        EditorChrome.Button done = chrome.buttons().get(4);
         assertEquals(EditorChrome.Action.DONE, chrome.hit(done.rect().centerX(), done.rect().centerY()));
         assertTrue(chrome.covers(done.rect().centerX(), done.rect().centerY()));
+        assertEquals(24, chrome.bar().height());
+        assertEquals(chrome.bar().right() - 2, done.rect().right(), "Done sits flush at the strip's right end");
+        for (EditorChrome.Button b : chrome.buttons()) {
+            assertTrue(b.rect().height() >= 20 && b.rect().width() >= 20, b + " keeps a 20 x 20 target");
+        }
+        // Purse is locked: it cannot be scaled, and the lock shows as on.
+        assertFalse(chrome.buttons().get(5).enabled());
+        assertTrue(chrome.buttons().get(7).active());
+        Rect purseRect = editor.rects().get(purse);
+        assertTrue(chrome.selectionBar().y() >= purseRect.bottom() + 4, "the selection bar sits under the card");
         assertEquals(null, chrome.hit(200, 200));
         assertFalse(chrome.atBottom(), "purse is at the left, clear of the centred bar");
+        // The widget list docks at the left with one row per card.
+        chrome.setWidgetListOpen(true);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 800, 300, 0, 0, false, "", 0);
+        long rows = chrome.buttons().stream().filter(b -> b.action() == EditorChrome.Action.WIDGET).count();
+        assertEquals(catalog.widgets().size(), rows);
+        chrome.setWidgetListOpen(false);
         // A widget under the bar sends the bar to the bottom.
         Id top = catalog.add("top", 120, 20, Placement.screen(Anchor.TOP_CENTER, 0, 4));
         editor = new HudEditor(layout, catalog, opened::add);

@@ -4,9 +4,12 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.hud.PlacementResolver;
+import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,54 +19,72 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * The HUD editor's controls, drawn over the canvas (docs/design-system.md, "Editor"): one floating
- * bar with the global actions, a contextual line under it that changes with what you are doing,
- * a shortcuts card on demand, and a short status toast. They replace the old two lines of help
- * text: every action is one click away and the words appear only where they apply.
- *
- * <p>The bar sits at the top and moves to the bottom when the widget you are working on is under
- * it. Pure layout and drawing in real GUI pixels; the screen routes clicks through {@link #hit}.
+ * The HUD editor's controls, drawn over the canvas (design-language.md section 9.13, the
+ * hud-editor mock):
+ * <ul>
+ *   <li>one compact <b>strip</b>, 24 tall with a 2 px inset, centred at the top, in four groups
+ *       split by hairlines: Widgets | Undo, Redo | the scope chip and the coordinates | ?, Done;</li>
+ *   <li>a <b>selection bar</b> 4 px under the selected card after a drop (never while dragging):
+ *       scale {@code - 100% +}, lock and hide;</li>
+ *   <li>the <b>widget list</b> docked at the left (Widgets), a toggle per card;</li>
+ *   <li>the shortcut sheet on demand ({@code ?} or F1) and a one-line notice.</li>
+ * </ul>
+ * No permanent legend and no hint line: every action is one click away and the words appear only
+ * where they apply. The strip moves to the bottom before a drag that would cover it and stays put
+ * during the drag. Pure layout and drawing in real GUI pixels; the screen routes clicks through
+ * {@link #buttonAt}.
  */
 public final class EditorChrome {
     /** What a click on the chrome asks for. The screen carries it out. */
-    public enum Action { SCOPE, PREVIEW, UNDO, REDO, SHORTCUTS, DONE, HIDE, LOCK, RESET }
+    public enum Action { WIDGETS, UNDO, REDO, SCOPE, SHORTCUTS, DONE, SCALE_DOWN, SCALE_UP, LOCK, HIDE, WIDGET }
 
-    /** A clickable control and where it was drawn. */
-    public record Button(Action action, Rect rect, String label, boolean primary, boolean enabled, boolean active) {
+    /**
+     * A clickable control and where it was drawn.
+     *
+     * @param target the card a {@link Action#WIDGET} row is for, else {@code null}
+     */
+    public record Button(Action action, Rect rect, String label, boolean primary, boolean enabled, boolean active,
+                         Id target) {
     }
 
-    static final float BAR_HEIGHT = 18;
-    static final float BUTTON_HEIGHT = 14;
-    static final float BUTTON_PAD = 6;
-    static final float EDGE = 6;
-    static final float GAP = 3;
-    static final float LINE_HEIGHT = 14;
-    /** Space kept free at the bottom for the hotbar and hearts when the bar moves down. */
+    static final float STRIP_HEIGHT = 24;
+    static final float INSET = 2;
+    static final float CONTROL = 20;
+    static final float PAD = 6;
+    /** Air on each side of a group divider. */
+    static final float DIVIDER_AIR = 2;
+    static final float DIVIDER_HEIGHT = 10;
+    /** Distance of the strip from the screen edge (hud_margin). */
+    static final float EDGE = 8;
+    /** Space under (or over) the selected card's ring for the selection bar. */
+    static final float BAR_GAP = 4;
+    static final float RING = 2;
+    static final float LIST_WIDTH = 120;
+    static final float ROW = 16;
+    static final float NOTICE_HEIGHT = 17;
+    /** Space kept free at the bottom for the hotbar and hearts when the strip moves down. */
     static final float BOTTOM_RESERVE = 44;
 
     /** English defaults for every label; the platform swaps in translations by key. */
     public static final Map<String, String> ENGLISH = Map.ofEntries(
-            Map.entry("scope.everywhere", "Everywhere"),
-            Map.entry("scope.context", "Only %s"),
-            Map.entry("screen.native", "This screen"),
+            Map.entry("widgets", "Widgets"),
             Map.entry("undo", "Undo"),
             Map.entry("redo", "Redo"),
-            Map.entry("shortcuts", "?"),
+            Map.entry("shortcuts", "Shortcuts"),
             Map.entry("done", "Done"),
+            Map.entry("scale_down", "Smaller"),
+            Map.entry("scale_up", "Larger"),
             Map.entry("hide", "Hide"),
             Map.entry("show", "Show"),
             Map.entry("lock", "Lock"),
             Map.entry("unlock", "Unlock"),
-            Map.entry("reset", "Reset"),
-            Map.entry("idle", "Drag to move  \u00B7  Right-click for settings"),
-            Map.entry("selected_many", "%s selected"),
-            Map.entry("free_move", "Alt: no snapping"),
+            Map.entry("everywhere", "Edit everywhere"),
             Map.entry("shortcuts.title", "Shortcuts"),
             Map.entry("shortcuts.list", String.join("\n",
                     "Drag|Move, snaps to edges",
                     "Alt+drag|Move freely",
                     "Corner|Scale",
-                    "Arrows|Nudge (Shift: 10)",
+                    "Arrows|Nudge (Shift: 4)",
                     "+ / -|Scale",
                     "H|Hide or show",
                     "L|Lock",
@@ -73,15 +94,18 @@ public final class EditorChrome {
                     "Ctrl+Z / Y|Undo / redo",
                     "Ctrl+A|Select all",
                     "Ctrl+C / V|Copy / paste layout",
-                    "Right-click|Settings"))
+                    "Right-click|Settings",
+                    "F1|This sheet"))
     );
 
     private final TextMeasurer measurer;
     private Function<String, String> text = ENGLISH::get;
     private final List<Button> buttons = new ArrayList<>();
-    private Rect bar = Rect.EMPTY;
-    private Rect line = Rect.EMPTY;
+    private final List<Rect> surfaces = new ArrayList<>();
+    private Rect strip = Rect.EMPTY;
+    private Rect selectionBar = Rect.EMPTY;
     private boolean atBottom;
+    private boolean widgetList;
 
     public EditorChrome(TextMeasurer measurer) {
         this.measurer = Objects.requireNonNull(measurer);
@@ -99,27 +123,52 @@ public final class EditorChrome {
         return List.copyOf(buttons);
     }
 
+    /** The strip at the top (or the bottom). */
     public Rect bar() {
-        return bar;
+        return strip;
+    }
+
+    /** The selection bar under the selected card, or {@link Rect#EMPTY} when none shows. */
+    public Rect selectionBar() {
+        return selectionBar;
     }
 
     public boolean atBottom() {
         return atBottom;
     }
 
-    /** The action under a point (real GUI pixels), if it is an enabled button. */
-    public Action hit(float x, float y) {
+    public boolean widgetListOpen() {
+        return widgetList;
+    }
+
+    public void setWidgetListOpen(boolean value) {
+        widgetList = value;
+    }
+
+    /** The enabled control under a point (real GUI pixels), or null. */
+    public Button buttonAt(float x, float y) {
         for (Button b : buttons) {
             if (b.enabled() && b.rect().contains(x, y)) {
-                return b.action();
+                return b;
             }
         }
         return null;
     }
 
-    /** True when the point is on any chrome, so the canvas must not take the click. */
+    /** The action under a point (real GUI pixels), if it is an enabled control. */
+    public Action hit(float x, float y) {
+        Button b = buttonAt(x, y);
+        return b == null ? null : b.action();
+    }
+
+    /** True when the point is on any chrome surface, so the canvas must not take the click. */
     public boolean covers(float x, float y) {
-        return bar.contains(x, y) || line.contains(x, y);
+        for (Rect r : surfaces) {
+            if (r.contains(x, y)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -128,127 +177,266 @@ public final class EditorChrome {
      * @param width the screen width in GUI pixels
      * @param height the screen height in GUI pixels
      * @param pointerX the pointer in GUI pixels, for hover
-     * @param showShortcuts whether the shortcuts card is open
-     * @param toast a short message to show, or empty
-     * @param toastOpacity 0..1, for fading the toast out
+     * @param showShortcuts whether the shortcut sheet is open
+     * @param notice a short message to show, or empty
+     * @param noticeOpacity 0..1, for fading the notice out
      */
     public void paint(HudEditor editor, Theme theme, DrawList out, float width, float height, float pointerX,
-                      float pointerY, boolean showShortcuts, String toast, float toastOpacity) {
+                      float pointerY, boolean showShortcuts, String notice, float noticeOpacity) {
         buttons.clear();
-        String scope = editor.scope() == null ? t("scope.everywhere")
-                : String.format(Locale.ROOT, t("scope.context"), shortContext(editor.scope()));
-        String screen = editor.preview() == null ? t("screen.native") : editor.preview().name();
-        List<Button> top = List.of(
-                button(Action.SCOPE, scope, false, true, editor.editingElsewhere()),
-                button(Action.PREVIEW, screen, false, true, editor.preview() != null),
-                button(Action.UNDO, t("undo"), false, editor.history().canUndo(), false),
-                button(Action.REDO, t("redo"), false, editor.history().canRedo(), false),
-                button(Action.SHORTCUTS, t("shortcuts"), false, true, showShortcuts),
-                button(Action.DONE, t("done"), true, true, false));
-        float barWidth = BUTTON_PAD / 2 * 2;
-        for (Button b : top) {
-            barWidth += b.rect().width() + GAP;
-        }
-        barWidth += 2 * GAP; // dividers
-        float barX = Math.round((width - barWidth) / 2);
-
-        // Contextual line content.
-        List<Button> context = new ArrayList<>();
-        String message;
-        boolean muted;
-        if (editor.dragging()) {
-            Rect r = selectionBounds(editor);
-            message = r == null ? "" : String.format(Locale.ROOT, "X %d   Y %d", Math.round(r.x()), Math.round(r.y()));
-            muted = false;
-        } else if (editor.selection().isEmpty()) {
-            message = t("idle");
-            muted = true;
-        } else {
-            if (editor.selection().size() == 1) {
-                Id only = editor.selection().iterator().next();
-                message = editor.catalog().name(only) + "  "
-                        + Math.round(editor.entry(only).placement().scale() * 100) + "%";
-            } else {
-                message = String.format(Locale.ROOT, t("selected_many"), editor.selection().size());
-            }
-            muted = false;
-            boolean allHidden = editor.selection().stream().allMatch(id -> editor.entry(id).hidden());
-            boolean allLocked = editor.selection().stream().allMatch(id -> editor.entry(id).locked());
-            context.add(button(Action.HIDE, t(allHidden ? "show" : "hide"), false, true, allHidden));
-            context.add(button(Action.LOCK, t(allLocked ? "unlock" : "lock"), false, true, allLocked));
-            context.add(button(Action.RESET, t("reset"), false, true, false));
-        }
-        String hint = editor.dragging() ? t("free_move") : "";
-        float lineWidth = measurer.width(message, false) + 2 * BUTTON_PAD;
-        if (!hint.isEmpty()) {
-            lineWidth += 8 + measurer.width(hint, false);
-        }
-        for (Button b : context) {
-            lineWidth += GAP + b.rect().width();
-        }
-        float lineX = Math.round((width - lineWidth) / 2);
-
-        // Top, unless the widget being worked on is under the chrome.
-        float total = BAR_HEIGHT + 4 + LINE_HEIGHT;
-        Rect topZone = new Rect(Math.min(barX, lineX), EDGE, Math.max(barWidth, lineWidth), total);
+        surfaces.clear();
+        selectionBar = Rect.EMPTY;
         Rect work = selectionBounds(editor);
-        atBottom = work != null && work.intersects(topZone) && height > total + BOTTOM_RESERVE + 2 * EDGE + 40;
-        float barY = atBottom ? height - BOTTOM_RESERVE - total - EDGE : EDGE;
-        float lineY = atBottom ? barY + BAR_HEIGHT + 4 : barY + BAR_HEIGHT + 4;
 
-        // The bar.
-        bar = new Rect(barX, barY, barWidth, BAR_HEIGHT);
-        panel(bar, theme, out);
-        float x = barX + BUTTON_PAD / 2;
-        float by = barY + (BAR_HEIGHT - BUTTON_HEIGHT) / 2;
-        for (int i = 0; i < top.size(); i++) {
-            Button b = top.get(i);
-            if (b.action() == Action.UNDO || b.action() == Action.SHORTCUTS) {
-                out.fillRect(x, barY + 4, 1, BAR_HEIGHT - 8, 0, theme.color(ThemeTokens.STRIP_DIVIDER));
-                x += 1 + GAP;
-            }
-            Button placed = place(b, x, by);
-            drawButton(placed, theme, out, pointerX, pointerY);
-            buttons.add(placed);
-            x += b.rect().width() + GAP;
+        // ---- The strip: measure the four groups first, so it hugs its content.
+        String widgetsLabel = t("widgets");
+        String doneLabel = t("done");
+        String scope = editor.scope() == null ? "" : shortContext(editor.scope());
+        float widgetsW = measurer.width(widgetsLabel, TextStyle.MEDIUM) + 2 * PAD;
+        float doneW = measurer.width(doneLabel, TextStyle.MEDIUM) + 2 * PAD;
+        float chipW = scope.isEmpty() ? 0 : measurer.width(scope, TextStyle.CHIP) + 2 * PAD;
+        // The coordinates get a slot of fixed width whenever a card is selected, so the strip never
+        // changes size during a drag; with no selection and no scope that group is left out.
+        float coordW = work != null ? measurer.width("8888, 8888", TextStyle.BODY) + 2 * PAD : 0;
+        boolean third = chipW > 0 || coordW > 0;
+        float divider = 2 * DIVIDER_AIR + 1;
+        float stripW = 2 * INSET + widgetsW + divider + 2 * CONTROL + (third ? divider + chipW + coordW : 0) + divider
+                + CONTROL + doneW;
+        float stripX = Math.round((width - stripW) / 2);
+        Rect topZone = new Rect(stripX, EDGE, stripW, STRIP_HEIGHT + 2 * RING);
+        if (!editor.dragging()) {
+            // Decided before a drag starts, then kept for the whole drag (section 9.13).
+            atBottom = work != null && work.intersects(topZone) && height > STRIP_HEIGHT + BOTTOM_RESERVE + 2 * EDGE + 40;
+        }
+        float stripY = atBottom ? height - BOTTOM_RESERVE - STRIP_HEIGHT - EDGE : EDGE;
+        strip = new Rect(stripX, stripY, stripW, STRIP_HEIGHT);
+        surfaces.add(strip);
+        float radiusHud = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+        Surfaces.floating(out, theme, Surfaces.Kind.RAISED, strip.x(), strip.y(), strip.width(), strip.height(),
+                radiusHud, opaque(theme.color(ThemeTokens.SURFACE_RAISED)));
+
+        float x = stripX + INSET;
+        float cy = stripY + INSET;
+        x = control(out, theme, new Button(Action.WIDGETS, new Rect(x, cy, widgetsW, CONTROL), widgetsLabel, false,
+                true, widgetList, null), pointerX, pointerY, Icon.NONE);
+        x = divider(out, theme, x, stripY);
+        x = control(out, theme, new Button(Action.UNDO, new Rect(x, cy, CONTROL, CONTROL), t("undo"), false,
+                editor.history().canUndo(), false, null), pointerX, pointerY, Icon.UNDO);
+        x = control(out, theme, new Button(Action.REDO, new Rect(x, cy, CONTROL, CONTROL), t("redo"), false,
+                editor.history().canRedo(), false, null), pointerX, pointerY, Icon.REDO);
+        if (third) {
+            x = divider(out, theme, x, stripY);
+        }
+        if (!scope.isEmpty()) {
+            x = chip(out, theme, new Button(Action.SCOPE, new Rect(x, cy, chipW, CONTROL), scope, false, true, true,
+                    null), pointerX, pointerY);
+        }
+        // The selection's position: text_muted while dragging, quieter (text_disabled) at rest.
+        if (work != null) {
+            String at = String.format(Locale.ROOT, "%d, %d", Math.round(editor.toLayoutX(work.x() + RING)),
+                    Math.round(editor.toLayoutY(work.y() + RING)));
+            float tw = measurer.width(at, TextStyle.BODY);
+            out.text(at, x + (coordW - tw) / 2, textY(cy, CONTROL, TextStyle.BODY), TextStyle.BODY,
+                    theme.color(editor.dragging() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_DISABLED), TextShadow.NONE);
+        }
+        x += coordW;
+        x = divider(out, theme, x, stripY);
+        x = control(out, theme, new Button(Action.SHORTCUTS, new Rect(x, cy, CONTROL, CONTROL), t("shortcuts"), false,
+                true, showShortcuts, null), pointerX, pointerY, Icon.HELP);
+        control(out, theme, new Button(Action.DONE, new Rect(x, cy, doneW, CONTROL), doneLabel, true, true, false,
+                null), pointerX, pointerY, Icon.NONE);
+
+        // ---- The selection bar: after a drop, under the selected card.
+        if (work != null && !editor.dragging()) {
+            selectionBar(editor, theme, out, work, width, height, pointerX, pointerY);
         }
 
-        // The contextual line.
-        line = new Rect(lineX, lineY, lineWidth, LINE_HEIGHT);
-        panel(line, theme, out);
-        float tx = lineX + BUTTON_PAD;
-        float ty = lineY + (LINE_HEIGHT - measurer.lineHeight()) / 2 + 1;
-        out.text(message, tx, ty, 1, theme.color(muted ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT), false,
-                TextShadow.NONE);
-        tx += measurer.width(message, false);
-        if (!hint.isEmpty()) {
-            tx += 8;
-            out.text(hint, tx, ty, 1, theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
-            tx += measurer.width(hint, false);
-        }
-        tx += BUTTON_PAD - GAP;
-        for (Button b : context) {
-            Button placed = place(b, tx + GAP, lineY + 1);
-            Button small = new Button(placed.action(), new Rect(placed.rect().x(), lineY + 1,
-                    placed.rect().width(), LINE_HEIGHT - 2), placed.label(), false, true, placed.active());
-            drawButton(small, theme, out, pointerX, pointerY);
-            buttons.add(small);
-            tx += GAP + b.rect().width();
+        // ---- The widget list, docked at the left.
+        if (widgetList) {
+            widgetList(editor, theme, out, height, pointerX, pointerY);
         }
 
-        if (!toast.isEmpty() && toastOpacity > 0) {
-            float w = measurer.width(toast, false) + 2 * BUTTON_PAD;
-            float y = atBottom ? lineY - LINE_HEIGHT - 4 - BAR_HEIGHT - 4 : lineY + LINE_HEIGHT + 4;
-            int bg = fade(theme.color(ThemeTokens.SUCCESS_SOFT), toastOpacity);
-            float tox = Math.round((width - w) / 2);
-            out.fillRect(tox, y, w, LINE_HEIGHT, theme.number(ThemeTokens.RADIUS, 0), bg);
-            out.text(toast, tox + BUTTON_PAD, y + (LINE_HEIGHT - measurer.lineHeight()) / 2 + 1, 1,
-                    fade(theme.color(ThemeTokens.SUCCESS), toastOpacity), false, TextShadow.NONE);
+        // ---- A one-line notice under the strip (over it when the strip is at the bottom).
+        if (!notice.isEmpty() && noticeOpacity > 0) {
+            float w = measurer.width(notice, TextStyle.BODY) + 2 * PAD;
+            float nx = Math.round((width - w) / 2);
+            float ny = atBottom ? stripY - 4 - NOTICE_HEIGHT : stripY + STRIP_HEIGHT + 4;
+            float radius = theme.number(ThemeTokens.RADIUS, 0);
+            DrawList notes = new DrawList();
+            Surfaces.floating(notes, theme, Surfaces.Kind.RAISED, nx, ny, w, NOTICE_HEIGHT, radius,
+                    opaque(theme.color(ThemeTokens.SURFACE_RAISED)));
+            notes.text(notice, nx + PAD, textY(ny, NOTICE_HEIGHT, TextStyle.BODY), TextStyle.BODY,
+                    theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+            out.append(faded(notes, noticeOpacity));
         }
 
         if (showShortcuts) {
             shortcuts(theme, out, width, height);
         }
+    }
+
+    private void selectionBar(HudEditor editor, Theme theme, DrawList out, Rect work, float width, float height,
+                              float px, float py) {
+        List<Id> selected = List.copyOf(editor.selection());
+        boolean allLocked = selected.stream().allMatch(id -> editor.entry(id).locked());
+        boolean allHidden = selected.stream().allMatch(id -> editor.entry(id).hidden());
+        String pct = selected.size() == 1
+                ? Math.round(editor.entry(selected.getFirst()).placement().scale() * 100) + "%" : "";
+        float pctW = Math.max(measurer.width("100%", TextStyle.MEDIUM), measurer.width(pct, TextStyle.MEDIUM)) + 2 * 4;
+        float divider = 2 * DIVIDER_AIR + 1;
+        float w = CONTROL + pctW + CONTROL + divider + 2 * CONTROL;
+        float h = CONTROL;
+        float bx = Math.max(EDGE, Math.min(work.x(), width - w - EDGE));
+        float below = work.bottom() + BAR_GAP;
+        float by = below + h <= height - EDGE ? below : work.y() - BAR_GAP - h;
+        Rect bar = new Rect(Math.round(bx), Math.round(by), w, h);
+        if (bar.intersects(strip)) {
+            return; // never on top of the strip; the keys still work
+        }
+        selectionBar = bar;
+        surfaces.add(bar);
+        float radiusHud = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+        Surfaces.floating(out, theme, Surfaces.Kind.RAISED, bar.x(), bar.y(), bar.width(), bar.height(), radiusHud,
+                opaque(theme.color(ThemeTokens.SURFACE_RAISED)));
+        float x = bar.x();
+        x = control(out, theme, new Button(Action.SCALE_DOWN, new Rect(x, bar.y(), CONTROL, CONTROL),
+                t("scale_down"), false, !allLocked, false, null), px, py, Icon.MINUS);
+        if (!pct.isEmpty()) {
+            float tw = measurer.width(pct, TextStyle.MEDIUM);
+            out.text(pct, x + (pctW - tw) / 2, textY(bar.y(), CONTROL, TextStyle.MEDIUM), TextStyle.MEDIUM,
+                    theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        }
+        x += pctW;
+        x = control(out, theme, new Button(Action.SCALE_UP, new Rect(x, bar.y(), CONTROL, CONTROL),
+                t("scale_up"), false, !allLocked, false, null), px, py, Icon.PLUS);
+        x = divider(out, theme, x, bar.y() - INSET);
+        x = control(out, theme, new Button(Action.LOCK, new Rect(x, bar.y(), CONTROL, CONTROL),
+                t(allLocked ? "unlock" : "lock"), false, true, allLocked, null), px, py, Icon.LOCK);
+        control(out, theme, new Button(Action.HIDE, new Rect(x, bar.y(), CONTROL, CONTROL),
+                t(allHidden ? "show" : "hide"), false, true, allHidden, null), px, py, Icon.EYE);
+    }
+
+    private void widgetList(HudEditor editor, Theme theme, DrawList out, float height, float px, float py) {
+        List<Id> ids = editor.catalog().widgets();
+        float pad = 4;
+        float top = atBottom ? EDGE : strip.bottom() + 4;
+        float maxRows = Math.max(1, (float) Math.floor((height - top - EDGE - 2 * pad) / ROW));
+        int rows = (int) Math.min(ids.size(), maxRows);
+        Rect list = new Rect(EDGE, top, LIST_WIDTH, rows * ROW + 2 * pad);
+        surfaces.add(list);
+        Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), list.y(), list.width(), list.height(),
+                theme.number(ThemeTokens.RADIUS_LARGE, 0), opaque(theme.color(ThemeTokens.SURFACE)));
+        float radius = theme.number(ThemeTokens.RADIUS, 0);
+        for (int i = 0; i < rows; i++) {
+            Id id = ids.get(i);
+            boolean shown = !editor.entry(id).hidden();
+            Rect row = new Rect(list.x() + pad, list.y() + pad + i * ROW, list.width() - 2 * pad, ROW);
+            boolean hover = row.contains(px, py);
+            if (hover) {
+                Surfaces.fill(out, theme, Surfaces.Kind.ROW_HOVER, row.x(), row.y(), row.width(), row.height(), radius,
+                        theme.color(ThemeTokens.SURFACE_HOVER));
+            }
+            String name = fit(editor.catalog().name(id), row.width() - 2 * PAD - 18 - 6);
+            out.text(name, row.x() + PAD, textY(row.y(), ROW, TextStyle.BODY), TextStyle.BODY,
+                    theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+            toggle(out, theme, row.right() - PAD - 18, row.y() + (ROW - 10) / 2, shown);
+            buttons.add(new Button(Action.WIDGET, row, editor.catalog().name(id), false, true, shown, id));
+        }
+    }
+
+    /** The 18 x 10 pill switch of section 6.2: accent track and white knob when on. */
+    private static void toggle(DrawList out, Theme theme, float x, float y, boolean on) {
+        float r = theme.number(ThemeTokens.RADIUS_TOGGLE, 0);
+        if (on) {
+            Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, x, y, 18, 10, r, theme.color(ThemeTokens.ACCENT));
+            out.fillRect(x + 18 - 8, y + 2, 6, 6, r > 0 ? 3 : 0, theme.color(ThemeTokens.KNOB_ON));
+        } else {
+            Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, x, y, 18, 10, r, theme.color(ThemeTokens.SURFACE_SELECTED));
+            out.fillRect(x + 2, y + 2, 6, 6, r > 0 ? 3 : 0, theme.color(ThemeTokens.TEXT_MUTED));
+        }
+    }
+
+    private enum Icon { NONE, UNDO, REDO, HELP, MINUS, PLUS, LOCK, EYE }
+
+    /** Draws one control (section 6.2 and the 7.1 hover) and returns the x after it. */
+    private float control(DrawList out, Theme theme, Button b, float px, float py, Icon icon) {
+        Rect r = b.rect();
+        boolean hover = b.enabled() && r.contains(px, py);
+        float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0);
+        int fg;
+        if (b.primary()) {
+            if (hover) {
+                glow(out, theme, r, radius);
+            }
+            Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, r.x(), r.y(), r.width(), r.height(), radius,
+                    theme.color(hover ? ThemeTokens.ACCENT_HOVER : ThemeTokens.ACCENT));
+            fg = theme.color(ThemeTokens.TEXT_ON_ACCENT);
+        } else {
+            if (hover) {
+                glow(out, theme, r, radius);
+                Surfaces.fill(out, theme, Surfaces.Kind.HOVER, r.x(), r.y(), r.width(), r.height(), radius,
+                        theme.color(ThemeTokens.SURFACE_HOVER));
+                int accent = theme.color(ThemeTokens.ACCENT);
+                out.strokeGradient(r.x(), r.y(), r.width(), r.height(), 1, radius, withAlpha(accent, 0.45f),
+                        withAlpha(accent, 0.30f), 1f);
+            } else if (b.active()) {
+                Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, r.x(), r.y(), r.width(), r.height(), radius,
+                        theme.color(ThemeTokens.SURFACE_SELECTED));
+            }
+            fg = !b.enabled() ? theme.color(ThemeTokens.TEXT_DISABLED)
+                    : b.active() ? theme.color(ThemeTokens.ACCENT_TEXT)
+                    : theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+        }
+        float gx = r.x() + (r.width() - Glyphs.SIZE) / 2;
+        float gy = r.y() + (r.height() - Glyphs.SIZE) / 2;
+        switch (icon) {
+            case UNDO -> Glyphs.undo(out, gx, gy, fg, false);
+            case REDO -> Glyphs.undo(out, gx, gy, fg, true);
+            case HELP -> Glyphs.help(out, gx, gy, fg, measurer);
+            case MINUS -> Glyphs.minus(out, gx, gy, fg);
+            case PLUS -> Glyphs.plus(out, gx, gy, fg);
+            case LOCK -> Glyphs.lock(out, gx, gy, fg, b.active());
+            case EYE -> Glyphs.eye(out, gx, gy, fg, b.active());
+            case NONE -> {
+                float tw = measurer.width(b.label(), TextStyle.MEDIUM);
+                out.text(b.label(), r.x() + (r.width() - tw) / 2, textY(r.y(), r.height(), TextStyle.MEDIUM),
+                        TextStyle.MEDIUM, fg, TextShadow.NONE);
+            }
+        }
+        buttons.add(b);
+        return r.right();
+    }
+
+    /** The scope chip: a quiet tint (white 6 %), never a well and never a warning. */
+    private float chip(DrawList out, Theme theme, Button b, float px, float py) {
+        Rect r = b.rect();
+        boolean hover = r.contains(px, py);
+        float h = 14;
+        float y = r.y() + (r.height() - h) / 2;
+        float inset = 2;
+        out.fillRect(r.x() + inset, y, r.width() - 2 * inset, h, theme.number(ThemeTokens.RADIUS_SMALL, 0),
+                theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.CHIP_QUIET));
+        float tw = measurer.width(b.label(), TextStyle.CHIP);
+        out.text(b.label(), r.x() + (r.width() - tw) / 2, textY(y, h, TextStyle.CHIP), TextStyle.CHIP,
+                theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        buttons.add(b);
+        return r.right();
+    }
+
+    /** The accent glow outside a hovered button (section 7.1): glow colour, 3 px falloff. */
+    private static void glow(DrawList out, Theme theme, Rect r, float radius) {
+        int glow = theme.color(ThemeTokens.GLOW);
+        float falloff = theme.number(ThemeTokens.GLOW_FALLOFF, 0);
+        if (glow >>> 24 != 0 && falloff > 0) {
+            out.shadow(r.x(), r.y(), r.width(), r.height(), radius, falloff, 0, glow);
+        }
+    }
+
+    /** A 1 px hairline group divider (white 7 %, 10 tall) with 2 px of air each side. */
+    private static float divider(DrawList out, Theme theme, float x, float stripY) {
+        out.fillRect(x + DIVIDER_AIR, stripY + (STRIP_HEIGHT - DIVIDER_HEIGHT) / 2, 1, DIVIDER_HEIGHT, 0,
+                theme.color(ThemeTokens.STRIP_DIVIDER));
+        return x + 2 * DIVIDER_AIR + 1;
     }
 
     private void shortcuts(Theme theme, DrawList out, float width, float height) {
@@ -257,75 +445,52 @@ public final class EditorChrome {
         float actionWidth = 0;
         for (String row : rows) {
             String[] parts = row.split("\\|", 2);
-            keyWidth = Math.max(keyWidth, measurer.width(parts[0], false));
-            actionWidth = Math.max(actionWidth, measurer.width(parts.length > 1 ? parts[1] : "", false));
+            keyWidth = Math.max(keyWidth, measurer.width(parts[0], TextStyle.CHIP));
+            actionWidth = Math.max(actionWidth, measurer.width(parts.length > 1 ? parts[1] : "", TextStyle.BODY));
         }
-        float rowHeight = measurer.lineHeight() + 4;
-        float pad = 10;
-        float w = pad * 2 + keyWidth + 8 + 12 + actionWidth;
-        float h = pad * 2 + measurer.lineHeight() + 8 + rows.length * rowHeight;
+        float rowHeight = 14;
+        float pad = 8;
+        float keyCol = keyWidth + 6;
+        float w = pad * 2 + keyCol + 8 + actionWidth;
+        float h = pad * 2 + 9 + 6 + rows.length * rowHeight;
         float x = Math.round((width - w) / 2);
-        float y = Math.round(Math.max(EDGE + BAR_HEIGHT + 6, (height - h) / 2));
+        float y = Math.round(Math.max(strip.bottom() + 6, (height - h) / 2));
         Rect card = new Rect(x, y, w, h);
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, x, y, w, h, radius, opaque(theme.color(ThemeTokens.SURFACE)));
-        out.text(t("shortcuts.title"), x + pad, y + pad, 1, theme.color(ThemeTokens.ACCENT_TEXT), false, TextShadow.NONE);
-        float ry = y + pad + measurer.lineHeight() + 8;
+        out.text(t("shortcuts.title"), x + pad, y + pad, TextStyle.MEDIUM, theme.color(ThemeTokens.ACCENT_TEXT),
+                TextShadow.NONE);
+        float ry = y + pad + 9 + 6;
         for (String row : rows) {
             String[] parts = row.split("\\|", 2);
-            float kw = measurer.width(parts[0], false);
-            float kx = x + pad + keyWidth + 8 - kw;
-            out.fillRect(kx - 4, ry - 2, kw + 8, measurer.lineHeight() + 2, theme.number(ThemeTokens.RADIUS_SMALL, 0),
+            float kw = measurer.width(parts[0], TextStyle.CHIP);
+            float kx = x + pad + keyCol - kw - 3;
+            Surfaces.fill(out, theme, Surfaces.Kind.RAISED, kx - 3, ry, kw + 6, 11, theme.number(ThemeTokens.RADIUS_SMALL, 0),
                     theme.color(ThemeTokens.SURFACE_RAISED));
-            out.text(parts[0], kx, ry, 1, theme.color(ThemeTokens.TEXT), false, TextShadow.NONE);
-            out.text(parts.length > 1 ? parts[1] : "", x + pad + keyWidth + 8 + 12, ry, 1,
-                    theme.color(ThemeTokens.TEXT_SECONDARY), false, TextShadow.NONE);
+            out.text(parts[0], kx, textY(ry, 11, TextStyle.CHIP), TextStyle.CHIP, theme.color(ThemeTokens.TEXT_SECONDARY),
+                    TextShadow.NONE);
+            out.text(parts.length > 1 ? parts[1] : "", x + pad + keyCol + 8, textY(ry, 11, TextStyle.BODY), TextStyle.BODY,
+                    theme.color(ThemeTokens.TEXT), TextShadow.NONE);
             ry += rowHeight;
         }
-        line = line.union(card);
+        surfaces.add(card);
     }
 
-    private Button button(Action action, String label, boolean primary, boolean enabled, boolean active) {
-        float w = measurer.width(label, false) + 2 * BUTTON_PAD;
-        return new Button(action, new Rect(0, 0, Math.max(w, BUTTON_HEIGHT), BUTTON_HEIGHT), label, primary, enabled, active);
+    /** The top of a line of text centred in a box of height {@code h}. */
+    private float textY(float y, float h, TextStyle style) {
+        return y + Math.round((h - measurer.lineHeight(style)) / 2);
     }
 
-    private static Button place(Button b, float x, float y) {
-        return new Button(b.action(), new Rect(x, y, b.rect().width(), b.rect().height()), b.label(), b.primary(),
-                b.enabled(), b.active());
-    }
-
-    private void drawButton(Button b, Theme theme, DrawList out, float px, float py) {
-        Rect r = b.rect();
-        boolean hover = b.enabled() && r.contains(px, py);
-        float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0) + 1;
-        int fg;
-        if (b.primary()) {
-            Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, r.x(), r.y(), r.width(), r.height(), radius,
-                    hover ? theme.color(ThemeTokens.ACCENT_HOVER) : theme.color(ThemeTokens.ACCENT));
-            fg = theme.color(ThemeTokens.TEXT_ON_ACCENT);
-        } else {
-            boolean warn = b.active() && b.action() == Action.SCOPE;
-            if (b.active()) {
-                out.fillRect(r.x(), r.y(), r.width(), r.height(), radius,
-                        theme.color(warn ? ThemeTokens.WARNING_SOFT : ThemeTokens.ACCENT_SOFT));
-            } else if (hover) {
-                Surfaces.fill(out, theme, Surfaces.Kind.HOVER, r.x(), r.y(), r.width(), r.height(), radius,
-                        theme.color(ThemeTokens.SURFACE_HOVER));
-            }
-            fg = !b.enabled() ? fade(theme.color(ThemeTokens.TEXT_MUTED), 0.5f)
-                    : b.active() ? theme.color(warn ? ThemeTokens.WARNING : ThemeTokens.ACCENT_TEXT)
-                    : theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+    /** The text cut with an ellipsis to fit a width. */
+    private String fit(String s, float max) {
+        if (measurer.width(s, TextStyle.BODY) <= max) {
+            return s;
         }
-        float tw = measurer.width(b.label(), false);
-        out.text(b.label(), r.x() + (r.width() - tw) / 2, r.y() + (r.height() - measurer.lineHeight()) / 2 + 1, 1, fg,
-                false, TextShadow.NONE);
-    }
-
-    private static void panel(Rect r, Theme theme, DrawList out) {
-        float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
-        Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, r.x(), r.y(), r.width(), r.height(), radius,
-                opaque(theme.color(ThemeTokens.SURFACE)));
+        String cut = s;
+        while (cut.length() > 1 && measurer.width(cut + "…", TextStyle.BODY) > max) {
+            cut = cut.substring(0, cut.length() - 1);
+        }
+        return cut + "…";
     }
 
     /** Chrome never shows the world through it: controls must read the same everywhere. */
@@ -333,11 +498,20 @@ public final class EditorChrome {
         return argb | 0xFF000000;
     }
 
-    private static int fade(int argb, float opacity) {
-        return Math.round((argb >>> 24) * Math.max(0, Math.min(1, opacity))) << 24 | argb & 0x00FFFFFF;
+    private static int withAlpha(int argb, float alpha) {
+        return Math.round(255 * alpha) << 24 | argb & 0x00FFFFFF;
     }
 
-    /** The union of the selected widgets in GUI pixels, or null. */
+    private static DrawList faded(DrawList list, float opacity) {
+        if (opacity >= 1) {
+            return list;
+        }
+        DrawList out = new DrawList();
+        list.replay(new AlphaPainter().wrap(out, opacity));
+        return out;
+    }
+
+    /** The union of the selected widgets in GUI pixels, ring included, or null. */
     private static Rect selectionBounds(HudEditor editor) {
         Rect union = null;
         Map<Id, Rect> rects = editor.rects();
@@ -347,8 +521,10 @@ public final class EditorChrome {
             if (r == null) {
                 continue;
             }
-            Rect gui = new Rect(editor.viewOffsetX() + r.x() * view, editor.viewOffsetY() + r.y() * view,
-                    r.width() * view, r.height() * view);
+            Rect clamped = PlacementResolver.clamp(r, editor.screen());
+            Rect gui = new Rect(editor.viewOffsetX() + clamped.x() * view - RING,
+                    editor.viewOffsetY() + clamped.y() * view - RING,
+                    clamped.width() * view + 2 * RING, clamped.height() * view + 2 * RING);
             union = union == null ? gui : union.union(gui);
         }
         return union;
