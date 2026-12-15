@@ -117,10 +117,10 @@ Never paste a token or webhook URL into a chat, an issue or a commit. Everything
 9. **Try it**: `/idea title: test` in `#commands`. Within a minute it shows in `#activity` and `#board`.
 
 Afterwards, optional: in Server Settings > Roles, take Administrator away from the bot's role (the
-commands do not need it), and fill `USER_MAP` in `wrangler.toml` with
-`{"<discord id>":"<github login>"}` for both of you (Lucas is `v1dd7`), then `npm run deploy`, so
-`/start` assigns issues. Without that entry, `/start` from Lucas labels an item `doing` but leaves it
-unassigned, and assistants then see it as taken by nobody in particular.
+commands do not need it). `USER_MAP` in `wrangler.toml` maps Discord ids to GitHub logins so
+`/start` assigns issues; both Marc and Lucas are in it since 2026-12-15 (decision 1.3), and it takes
+effect after `npm run deploy`. A new member needs a `"<discord id>":"<github login>"` entry there and
+another deploy; without it, their `/start` labels an item `doing` but leaves it unassigned.
 
 If the script could not connect the GitHub feed (token without the Webhooks permission): repo
 Settings > Webhooks > Add webhook, Payload URL = `DISCORD_ACTIVITY_WEBHOOK` from `.env` with

@@ -1,6 +1,6 @@
 # Decisions for Marc
 
-Only your calls. Most are quick yes or no. Written 2026-12-14 while Marc was away; every item has a recommended option so work can go ahead on it until you answer. Page with tick boxes and Copy answers: https://claude.ai/artifact/Kd29LgGqKnH13Zpjz4W7Wh
+Only your calls. Most are quick yes or no. Written 2026-12-14 while Marc was away. **Answered by Marc on 2026-12-15**; the answers are in each Decision line and in [decisions.md](decisions.md). Items 5.1 to 5.3 moved to [Decisions for Marc 2](decisions-for-marc-2.md). Page with tick boxes and Copy answers: https://claude.ai/artifact/Kd29LgGqKnH13Zpjz4W7Wh
 
 Answers go into [decisions.md](decisions.md). Urgency: **Blocks work now**, **Before beta**, **Can wait**.
 
@@ -18,7 +18,7 @@ Answers go into [decisions.md](decisions.md). Urgency: **Blocks work now**, **Be
 
 Why: No published timeline; start early.
 
-**Decision:** ______
+**Decision:** Yes, from a new project account (Marc, 2026-12-15). Steps: docs/guides/marc-steps.md §1, issue #80.
 
 ### 1.2 Performance pack default
 
@@ -33,7 +33,7 @@ Why: No published timeline; start early.
 
 Why: Safe gain, measured first.
 
-**Decision:** ______
+**Decision:** Light on by default if it gains 10 % and keeps name tags (Marc, 2026-12-15). Waits on the measurement in #123.
 
 ### 1.3 Discord name map
 
@@ -47,7 +47,7 @@ Why: Safe gain, measured first.
 
 Why: Lucas's assistant needs it to claim work.
 
-**Decision:** ______
+**Decision:** Yes, both now (Marc, 2026-12-15). Both ids are in `USER_MAP` in tools/discord/wrangler.toml; live after Marc runs `npm run deploy`.
 
 ### 1.4 Quests data set
 
@@ -61,7 +61,7 @@ Why: Lucas's assistant needs it to claim work.
 
 Why: Removes the wait later.
 
-**Decision:** ______
+**Decision:** When the first chain is done (Marc, 2026-12-15). #94 waits for #92.
 
 ### 1.5 NPC and boss skins
 
@@ -75,7 +75,7 @@ Why: Removes the wait later.
 
 Why: Lucas already records.
 
-**Decision:** ______
+**Decision:** Other (Marc, 2026-12-15): Marc believes the skins are public assets found online; Lucas said so, but he may also have them through Hypixel's creator Discord. Question for Lucas: #155.
 
 ## Accounts and money
 
@@ -92,7 +92,7 @@ Why: Lucas already records.
 
 Why: Buy the .com if free, else .gg.
 
-**Decision:** ______
+**Decision:** skyblockultimate.com (Marc, 2026-12-15). Not registered as of 2026-12-15; about $11 a year at cost. Marc buys it: docs/guides/marc-steps.md §4.
 
 ### 2.2 Ko-fi and Sponsors
 
@@ -107,7 +107,7 @@ Why: Buy the .com if free, else .gg.
 
 Why: One page, simple split.
 
-**Decision:** ______
+**Decision:** Marc, at first beta (Marc, 2026-12-15). #82.
 
 ### 2.3 Windows code signing
 
@@ -122,7 +122,7 @@ Why: One page, simple split.
 
 Why: Cheapest real signing; unsigned is fine only for the closed group.
 
-**Decision:** ______
+**Decision:** Azure Artifact Signing, individual (Marc, 2026-12-15). Steps: docs/guides/marc-steps.md §2.
 
 ### 2.4 Client platforms
 
@@ -136,7 +136,7 @@ Why: Cheapest real signing; unsigned is fine only for the closed group.
 
 Why: Start where players are.
 
-**Decision:** ______
+**Decision:** Windows first (Marc, 2026-12-15).
 
 ## Backend and workflow
 
@@ -152,7 +152,7 @@ Why: Start where players are.
 
 Why: Find problems before testers do.
 
-**Decision:** ______
+**Decision:** Deploy now, invite-only testing (Marc, 2026-12-15). Already deployed 2026-12-14; no public use until the privacy notice (#102).
 
 ### 3.2 Cloudflare terms and limits
 
@@ -166,7 +166,7 @@ Why: Find problems before testers do.
 
 Why: Needed anyway.
 
-**Decision:** ______
+**Decision:** Yes, before beta (Marc, 2026-12-15). #102, docs/guides/marc-steps.md §5.
 
 ### 3.3 Codex for mechanical work
 
@@ -180,7 +180,7 @@ Why: Needed anyway.
 
 Why: You asked to maximise token value.
 
-**Decision:** ______
+**Decision:** Yes, by default (Marc, 2026-12-15).
 
 ### 3.4 Merging Lucas's work
 
@@ -195,7 +195,7 @@ Why: You asked to maximise token value.
 
 Why: Lucas mostly writes quests and docs.
 
-**Decision:** ______
+**Decision:** Docs and data merge on green; code needs one review (Marc, 2026-12-15). In CLAUDE.md rule 9 and AGENTS.md.
 
 ## Launcher keys and releases
 
@@ -211,7 +211,7 @@ Why: Lucas mostly writes quests and docs.
 
 Why: Separate keys limit damage.
 
-**Decision:** ______
+**Decision:** Yes, separate key, written backup with Lucas (Marc, 2026-12-15). Steps: docs/guides/marc-steps.md §3.
 
 ### 4.2 Where signed manifests live
 
@@ -225,7 +225,7 @@ Why: Separate keys limit damage.
 
 Why: Already built and signed there.
 
-**Decision:** ______
+**Decision:** Data repo releases (Marc, 2026-12-15).
 
 ### 4.3 Launcher self-update key
 
@@ -239,7 +239,7 @@ Why: Already built and signed there.
 
 Why: A lost key means users reinstall by hand.
 
-**Decision:** ______
+**Decision:** Yes, now (Marc, 2026-12-15). Steps: docs/guides/marc-steps.md §3.
 
 ### 4.4 Module download tokens
 
@@ -253,7 +253,7 @@ Why: A lost key means users reinstall by hand.
 
 Why: Nothing to protect yet.
 
-**Decision:** ______
+**Decision:** Decide with the first closed module (Marc, 2026-12-15).
 
 ## Look and feel
 
@@ -272,7 +272,7 @@ one-line changes in `core/ui/Themes.java` if you want something else.
 
 Why: Contrast on small 8 px text.
 
-**Decision:** ______
+**Decision:** Other (Marc, 2026-12-15): moved to [Decisions for Marc 2](decisions-for-marc-2.md). Current default stays meanwhile.
 
 ### 5.2 How see-through HUD cards are
 
@@ -287,7 +287,7 @@ Why: Contrast on small 8 px text.
 
 Why: Numbers you glance at must read the same in a cave and in daylight.
 
-**Decision:** ______
+**Decision:** Other (Marc, 2026-12-15): moved to [Decisions for Marc 2](decisions-for-marc-2.md). Current default stays meanwhile.
 
 ### 5.3 Motion on by default
 
@@ -301,4 +301,4 @@ Why: Numbers you glance at must read the same in a cave and in daylight.
 
 Why: Motion is the most visible thing the other mods lack.
 
-**Decision:** ______
+**Decision:** Other (Marc, 2026-12-15): moved to [Decisions for Marc 2](decisions-for-marc-2.md). Current default stays meanwhile.

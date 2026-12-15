@@ -67,7 +67,10 @@ Read the last one before picking up anything the other side started.
 9. **Pull requests:** one per piece of work, its body says who asked for it and links the issue
    (`Closes #<n>`, `Part of #<n>` or `No issue: <why>`; the template has it, and the "Linked
    issue" check fails without it and claims the issue for the PR's author). Merge once CI is green; ask the other person first when it changes something
-   they own or a decision they made. Never merge red CI, and never skip or disable a test to get green.
+   they own or a decision they made. **Lucas's pull requests (Marc, 2026-12-15):** docs and data
+   merge on green; anything that changes code (Java, JavaScript, Rust, Python, workflows, build
+   files) needs one approving review, from Marc or from Marc's assistant on Marc's behalf, before
+   it merges. Never merge red CI, and never skip or disable a test to get green.
 10. **Decompiled or downloaded code from other mods** stays in `sources/` (git-ignored), never in a
    commit, a doc or an issue.
 11. **Better, not equal (Marc, 2026-12-14).** The goal is to own this market. A feature ships only
@@ -76,6 +79,8 @@ Read the last one before picking up anything the other side started.
    behind in [docs/better-than.md](docs/better-than.md). Matching is a step, not the finish.
 12. **UI style (Marc, 2026-12-14):** really clean, smooth, minimal wording, responsive, blue
    (the `modern` theme). Short labels, the accent colour for titles, animate instead of jump.
+13. **Codex for mechanical work (Marc, 2026-12-15):** sessions on Marc's PC hand mechanical jobs
+   (tests, ports, renames, boilerplate) to Codex by default, and review what comes back.
 
 ## Status
 
@@ -115,9 +120,11 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   Schema for the data repo), and which milestones the mod can prove (for decision 2.3). The quest line is Lucas's.
 - **Marc and Lucas decisions (2026-12-14): [docs/meeting-agenda.md](docs/meeting-agenda.md)**, 32 items with their answers,
   summarised in decisions.md. Progression is per profile with flat XP; follow-ups are issues #77 to #83.
-  **Still open:** [docs/meeting-topics-2.md](docs/meeting-topics-2.md) (Marc and Lucas) and
-  [docs/decisions-for-marc.md](docs/decisions-for-marc.md) (Marc only); each item has a recommended option,
-  so work may proceed on it until they answer.
+  **Still open:** [docs/meeting-topics-2.md](docs/meeting-topics-2.md) (Marc and Lucas; each item has a
+  recommended option, so work may proceed on it until they answer). [Decisions for Marc](docs/decisions-for-marc.md)
+  was answered on 2026-12-15 (decisions.md); its three look-and-feel calls moved to
+  [docs/decisions-for-marc-2.md](docs/decisions-for-marc-2.md), current defaults meanwhile. Steps that
+  need Marc's own accounts, money or keys: [docs/guides/marc-steps.md](docs/guides/marc-steps.md).
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 

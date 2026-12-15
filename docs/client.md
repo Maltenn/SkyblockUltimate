@@ -188,6 +188,8 @@ kept as the fallback if Mojang's allow-list review is slow or the client id is e
 - **Linux**: AppImage and Flatpak, no cost.
 - Signing keys (Tauri update key, manifest key, Windows/Apple) live in CI secrets and a written
   backup procedure, never in a repo (rule 5). Two people hold the recovery copy.
+- **Decided by Marc (2026-12-15):** Azure Artifact Signing with individual validation; the client
+  ships for **Windows first** (macOS and Linux later). Steps: [guides/marc-steps.md](guides/marc-steps.md).
 
 ## 5. Monetization under the split
 

@@ -28,7 +28,8 @@ need first; if the two ever differ, CLAUDE.md wins (and fix this file).
    without asking.
 4. Branch from main, do the work, commit and push in small steps with clear messages.
 5. Long item: `node tools/todo.mjs note <n> "progress"`. Finished: open a PR (`Closes #<n>`), merge
-   once CI is green, then `node tools/todo.mjs done <n> "PR #<pr>"`. Cannot finish:
+   once CI is green (Lucas's PRs: docs and data merge on green; a PR that changes code needs one
+   approving review from Marc or his assistant first, decision 3.4 of 2026-12-15), then `node tools/todo.mjs done <n> "PR #<pr>"`. Cannot finish:
    `node tools/todo.mjs release <n> "why"`. New work found: `node tools/todo.mjs new "Title" --body "..."`.
 
 If you cannot run commands (plain ChatGPT reading the repo), read the open issues on GitHub

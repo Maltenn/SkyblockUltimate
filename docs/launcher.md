@@ -78,8 +78,10 @@ never goes down** (no rollback), schema version check, safe file names only.
 
 - Performance mods are **downloaded unmodified from their own host** (Modrinth CDN), never
   re-hosted (client.md §4.4); Modrinth publishes SHA-512, which is why the manifest uses it.
-- **Key**: its own key pair, separate from the data repository's key. Private half only as a CI
-  secret plus the written backup (client.md §4.7).
+- **Key** (decided by Marc, 2026-12-15, decision 4.1): its own key pair, separate from the data
+  repository's key. Private half only as the CI secret `SBU_CONTENT_SIGNING_KEY` plus a written
+  backup that Marc and Lucas each keep (client.md §4.7). Marc creates it:
+  [guides/marc-steps.md](guides/marc-steps.md) §3.
 - **How it is built**: `launcher/content/<channel>.json` lists the dependencies and the
   performance set by Modrinth slug. The **Launcher content** workflow (run by hand: channel, the
   mod jar's download URL and version) builds the mod, resolves each Modrinth project to its newest
@@ -89,7 +91,7 @@ never goes down** (no rollback), schema version check, safe file names only.
   result is a build artifact; publishing it stays a deliberate step.
 - Default performance set (working default until the per-mod licence check, client.md §4.4):
   Sodium, Lithium, ImmediatelyFast, Entity Culling, More Culling, ModernFix on; Iris off.
-- **Where it is published (proposal)**: release assets `launcher-<channel>.json` and `.json.sig`
+- **Where it is published (decided by Marc, 2026-12-15, decision 4.2)**: release assets `launcher-<channel>.json` and `.json.sig`
   in SkyblockUltimate-Data, which already has a signing workflow. Both repos are private until
   the first beta, so nothing can download them anonymously before then; the website (#81) on
   Cloudflare can front them later. Until the first release the launcher only installs from a
@@ -143,7 +145,11 @@ Two separate updates, both signed, both applied only while the game is not runni
    switched on yet because it refuses to run without that public key. Endpoint: our website on
    Cloudflare (#81), with GitHub release assets as the origin once the repo is public. Windows
    installer: NSIS, signed with Azure Artifact Signing (client.md §4.7) before the first public
-   build, since unsigned installers trigger SmartScreen.
+   build, since unsigned installers trigger SmartScreen. Decided by Marc on 2026-12-15: the updater
+   key is created now (4.3, secrets `TAURI_SIGNING_PRIVATE_KEY` and `..._PASSWORD`, written backup
+   like the content key), signing is Azure Artifact Signing with **individual** validation (2.3),
+   and the client ships for **Windows first** (2.4). Steps: [guides/marc-steps.md](guides/marc-steps.md)
+   §2 and §3. Module download tokens in profile mode are decided with the first closed module (4.4).
 2. **Content update**: the manifest (§5), checked at start and before every Play. Changes apply
    with the rules in §4. Rollback protection is per install.
 
