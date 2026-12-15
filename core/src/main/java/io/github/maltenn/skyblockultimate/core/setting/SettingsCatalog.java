@@ -27,10 +27,23 @@ public final class SettingsCatalog {
 
     /**
      * One row. {@code setting} is the feature's on/off switch for {@link Kind#FEATURE} and the
-     * option itself for {@link Kind#OPTION}; null for a section.
+     * option itself for {@link Kind#OPTION}; null for a section. {@code description} is the one
+     * line shown while the row is hovered or focused, empty when there is none.
      */
-    public record Row(Kind kind, String module, FeatureDescriptor feature, Setting<?> setting, String label) {
+    public record Row(Kind kind, String module, FeatureDescriptor feature, Setting<?> setting, String label,
+            String description) {
     }
+
+    /** One area of the settings screen's sidebar: a module. */
+    public record Area(String module, String label) {
+    }
+
+    /**
+     * The sidebar order (design-language.md 9.12): everyday things first, the look last. Modules
+     * not listed come after the listed ones, by id, before Appearance.
+     */
+    static final List<String> AREA_ORDER = List.of("everyday", "combat", "garden", "mining", "dungeons", "fishing",
+            "items", "world", "performance");
 
     private record Item(Row row, String haystack) {
     }
@@ -42,11 +55,13 @@ public final class SettingsCatalog {
     }
 
     private final List<Group> groups = new ArrayList<>();
+    private final Labels labels;
 
     public SettingsCatalog(List<ModuleDescriptor> modules, Labels labels) {
-        Objects.requireNonNull(labels);
+        this.labels = Objects.requireNonNull(labels);
         List<ModuleDescriptor> sorted = new ArrayList<>(modules);
-        sorted.sort((a, b) -> a.id().value().compareTo(b.id().value()));
+        sorted.sort(java.util.Comparator.comparingInt((ModuleDescriptor a) -> rank(a.id().value()))
+                .thenComparing(a -> a.id().value()));
         for (ModuleDescriptor module : sorted) {
             String m = module.id().value();
             String moduleLabel = labels.label("module." + m, humanize(m));
@@ -60,13 +75,15 @@ public final class SettingsCatalog {
                     String s = setting.id().value();
                     String rest = s.startsWith(f + ".") ? after(s, f) : after(s, m);
                     String label = labels.label("setting." + s, humanize(rest));
-                    options.add(new Item(new Row(Kind.OPTION, m, feature, setting, label), fold(label + " " + s)));
+                    options.add(new Item(new Row(Kind.OPTION, m, feature, setting, label,
+                            labels.label("setting." + s + ".desc", "")), fold(label + " " + s)));
                 }
                 features.add(new FeatureGroup(
-                        new Item(new Row(Kind.FEATURE, m, feature, toggle, featureLabel), fold(featureLabel + " " + f)),
+                        new Item(new Row(Kind.FEATURE, m, feature, toggle, featureLabel,
+                                labels.label("feature." + f + ".desc", "")), fold(featureLabel + " " + f)),
                         options));
             }
-            groups.add(new Group(new Item(new Row(Kind.SECTION, m, null, null, moduleLabel), fold(moduleLabel + " " + m)),
+            groups.add(new Group(new Item(new Row(Kind.SECTION, m, null, null, moduleLabel, ""), fold(moduleLabel + " " + m)),
                     features));
         }
     }
@@ -94,6 +111,53 @@ public final class SettingsCatalog {
             if (!body.isEmpty()) {
                 out.add(group.section().row());
                 out.addAll(body);
+            }
+        }
+        return out;
+    }
+
+    private static int rank(String module) {
+        int at = AREA_ORDER.indexOf(module);
+        if (at >= 0) {
+            return at;
+        }
+        return "appearance".equals(module) ? AREA_ORDER.size() + 2 : AREA_ORDER.size() + 1;
+    }
+
+    /** The shown name of one value of a choice setting ({@code choice.<setting id>.<value>}). */
+    public String choiceName(Setting<?> setting, String value) {
+        return labels.label("choice." + setting.id().value() + "." + value, humanize(value));
+    }
+
+    /** The areas in sidebar order. */
+    public List<Area> areas() {
+        List<Area> out = new ArrayList<>();
+        for (Group group : groups) {
+            out.add(new Area(group.section().row().module(), group.section().row().label()));
+        }
+        return out;
+    }
+
+    /** The area whose name or id is exactly {@code text} (case ignored), if any. */
+    public java.util.Optional<Area> areaNamed(String text) {
+        String folded = fold(text.strip());
+        return areas().stream()
+                .filter(a -> fold(a.label()).equals(folded) || a.module().equals(folded))
+                .findFirst();
+    }
+
+    /** An area's features, each with its options (the feature row first). */
+    public List<List<Row>> features(String module) {
+        List<List<Row>> out = new ArrayList<>();
+        for (Group group : groups) {
+            if (!group.section().row().module().equals(module)) {
+                continue;
+            }
+            for (FeatureGroup fg : group.features()) {
+                List<Row> rows = new ArrayList<>();
+                rows.add(fg.feature().row());
+                fg.options().forEach(o -> rows.add(o.row()));
+                out.add(rows);
             }
         }
         return out;

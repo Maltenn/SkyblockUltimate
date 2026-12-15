@@ -464,6 +464,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         return switch (Character.toLowerCase((char) event.keycode())) {
             case 'a' -> Key.A;
             case 'c' -> Key.C;
+            case 'f' -> Key.F;
             case 'v' -> Key.V;
             case 'x' -> Key.X;
             case 'y' -> Key.Y;

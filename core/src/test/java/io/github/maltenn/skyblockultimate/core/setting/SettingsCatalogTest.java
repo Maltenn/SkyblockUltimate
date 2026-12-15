@@ -26,7 +26,11 @@ class SettingsCatalogTest {
             new ModuleDescriptor(Id.of("garden"), Set.of(), List.of(feature("garden.pests", ALERT_AT),
                     feature("garden.contest", CROPS))),
             new ModuleDescriptor(Id.of("dungeons"), Set.of(), List.of(feature("dungeons.score", S_ALERT)))),
-            (key, fallback) -> key.equals("feature.dungeons.score") ? "Live score" : fallback);
+            (key, fallback) -> switch (key) {
+                case "feature.dungeons.score" -> "Live score";
+                case "setting.garden.pests.alert_at.desc" -> "Warn when this many pests are out.";
+                default -> fallback;
+            });
 
     private static List<String> labels(List<SettingsCatalog.Row> rows) {
         return rows.stream().map(r -> r.kind().name().charAt(0) + " " + r.label()).toList();
@@ -34,10 +38,25 @@ class SettingsCatalogTest {
 
     @Test
     void listsModulesFeaturesAndTheirSettings() {
-        assertEquals(List.of("S Dungeons", "F Live score", "O S alert", "S Garden", "F Pests", "O Alert at",
-                "F Contest", "O Crops"), labels(CATALOG.rows("")));
+        // Areas follow the sidebar order (garden before dungeons), not the alphabet.
+        assertEquals(List.of("S Garden", "F Pests", "O Alert at", "F Contest", "O Crops", "S Dungeons",
+                "F Live score", "O S alert"), labels(CATALOG.rows("")));
         assertEquals(6, CATALOG.size());
-        assertEquals("garden.pests.enabled", CATALOG.rows("").get(4).setting().id().value());
+        assertEquals("garden.pests.enabled", CATALOG.rows("").get(1).setting().id().value());
+    }
+
+    @Test
+    void areasFeaturesAndDescriptions() {
+        assertEquals(List.of(new SettingsCatalog.Area("garden", "Garden"), new SettingsCatalog.Area("dungeons", "Dungeons")),
+                CATALOG.areas());
+        assertEquals("garden", CATALOG.areaNamed(" GARDEN ").orElseThrow().module());
+        assertEquals("dungeons", CATALOG.areaNamed("dungeons").orElseThrow().module());
+        assertEquals(java.util.Optional.empty(), CATALOG.areaNamed("gard"));
+        List<List<SettingsCatalog.Row>> garden = CATALOG.features("garden");
+        assertEquals(2, garden.size());
+        assertEquals(List.of("F Pests", "O Alert at"), labels(garden.get(0)));
+        assertEquals("Warn when this many pests are out.", garden.get(0).get(1).description());
+        assertEquals("", garden.get(1).get(1).description());
     }
 
     @Test

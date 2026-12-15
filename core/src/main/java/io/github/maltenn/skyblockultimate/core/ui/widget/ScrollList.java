@@ -3,43 +3,107 @@ package io.github.maltenn.skyblockultimate.core.ui.widget;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
+import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.IntFunction;
+import java.util.function.IntToDoubleFunction;
 
 /**
- * A virtualised list of rows with one fixed height: only rows inside the viewport exist as
- * components, so a settings list with thousands of entries costs the same as one with twenty.
- * Rows are created on demand by index and dropped when they scroll far out of view.
+ * A virtualised list of rows: only rows inside the viewport exist as components, so a settings
+ * list with thousands of entries costs the same as one with twenty. Rows are created on demand by
+ * index and dropped when they scroll far out of view. Rows share one height, or each index has its
+ * own (section labels are taller than rows).
+ *
+ * <p>The scrollbar follows design-language.md 6.2: a 2 gp thumb, no track, hidden at rest; it
+ * shows while the pointer is over the list or for 600 ms after a scroll, widens to 4 gp under the
+ * pointer, and its strip (8 gp over the content edge, or the {@link #gutter}) can be dragged (the
+ * drag stays captured).
  */
 public final class ScrollList extends Component {
+    static final float THUMB = 2;
+    static final float THUMB_HOVER = 4;
+    static final float STRIP = 8;
+    static final float MIN_THUMB = 16;
+    static final double SHOW_AFTER_SCROLL_MS = 600;
+    static final double FADE_MS = 80;
+
     private final IntFunction<Component> rowFactory;
-    private final float rowHeight;
+    private final IntToDoubleFunction heights;
+    private final float unit;
     private final Map<Integer, Component> live = new HashMap<>();
     private final List<Component> visible = new ArrayList<>();
+    private float[] offsets = new float[1];
     private int count;
     private float scroll;
     private UiContext context;
+    private double lastScrollAt = Double.NEGATIVE_INFINITY;
+    private boolean dragging;
+    private float dragFrom;
+    private float dragScroll;
+    private float gutter;
 
+    /** Rows of one height. */
     public ScrollList(int count, float rowHeight, IntFunction<Component> rowFactory) {
-        if (!(rowHeight > 0)) {
-            throw new IllegalArgumentException("row height must be positive");
+        this(count, rowHeight, i -> rowHeight, rowFactory);
+    }
+
+    /**
+     * Rows of their own heights; {@code unit} is one wheel step (a plain row with its gap).
+     */
+    public ScrollList(int count, float unit, IntToDoubleFunction heights, IntFunction<Component> rowFactory) {
+        if (!(unit > 0)) {
+            throw new IllegalArgumentException("unit must be positive");
         }
-        this.count = count;
-        this.rowHeight = rowHeight;
+        this.unit = unit;
+        this.heights = heights;
         this.rowFactory = rowFactory;
+        setCountQuietly(count);
+    }
+
+    private void setCountQuietly(int value) {
+        count = value;
+        offsets = new float[count + 1];
+        for (int i = 0; i < count; i++) {
+            offsets[i + 1] = offsets[i] + (float) Math.max(0, heights.applyAsDouble(i));
+        }
+    }
+
+    /**
+     * Keeps a strip of this width at the right free of rows, for the scrollbar, so a control at a
+     * row's right edge never sits under the scrollbar's strip. Zero (the default) puts the strip
+     * over the rows' edge.
+     */
+    public ScrollList gutter(float width) {
+        gutter = Math.max(0, width);
+        relayout();
+        return this;
+    }
+
+    private float rowWidth() {
+        return Math.max(0, bounds().width() - gutter);
+    }
+
+    private float strip() {
+        return gutter > 0 ? gutter : STRIP;
     }
 
     /** Changes the number of rows, for example after a search; rows are created again. */
     public void setCount(int value) {
-        count = value;
+        setCountQuietly(value);
         live.clear();
+        visible.clear();
         scroll = clampScroll(scroll);
+        if (context != null) {
+            arrange(context);
+        }
         relayout();
     }
 
@@ -52,7 +116,16 @@ public final class ScrollList extends Component {
     }
 
     public float contentHeight() {
-        return count * rowHeight;
+        return offsets[count];
+    }
+
+    /** Top of a row in the content, before scrolling. */
+    public float top(int index) {
+        return offsets[Math.max(0, Math.min(count, index))];
+    }
+
+    public float height(int index) {
+        return offsets[index + 1] - offsets[index];
     }
 
     public void scrollTo(float value) {
@@ -61,6 +134,7 @@ public final class ScrollList extends Component {
             scroll = clamped;
             if (context != null) {
                 arrange(context);
+                lastScrollAt = context.clock().now();
             }
             repaint();
         }
@@ -68,11 +142,12 @@ public final class ScrollList extends Component {
 
     /** Scrolls the least amount that shows the row. */
     public void reveal(int index) {
-        float top = index * rowHeight;
+        float top = top(index);
+        float bottom = top(index + 1);
         if (top < scroll) {
             scrollTo(top);
-        } else if (top + rowHeight > scroll + bounds().height()) {
-            scrollTo(top + rowHeight - bounds().height());
+        } else if (bottom > scroll + bounds().height()) {
+            scrollTo(bottom - bounds().height());
         }
     }
 
@@ -80,19 +155,64 @@ public final class ScrollList extends Component {
         return Math.max(0, Math.min(value, Math.max(0, contentHeight() - bounds().height())));
     }
 
+    /** Index of the row at a content position. */
+    private int indexAt(float contentY) {
+        int at = Arrays.binarySearch(offsets, 0, count + 1, contentY);
+        int index = at >= 0 ? at : -at - 2;
+        return Math.max(0, Math.min(count, index));
+    }
+
     /** Index of the first row at least partly in view. */
     public int firstVisible() {
-        return Math.min(count, (int) Math.floor(scroll / rowHeight));
+        if (count == 0) {
+            return 0;
+        }
+        int i = indexAt(scroll);
+        while (i < count && top(i + 1) <= scroll) {
+            i++;
+        }
+        return Math.min(count, i);
     }
 
     /** Index after the last row at least partly in view. */
     public int endVisible() {
-        return Math.min(count, (int) Math.ceil((scroll + bounds().height()) / rowHeight));
+        float bottom = scroll + bounds().height();
+        int i = firstVisible();
+        while (i < count && top(i) < bottom) {
+            i++;
+        }
+        return i;
     }
 
     /** How many row components exist right now; stays near the number of visible rows. */
     public int liveRows() {
         return live.size();
+    }
+
+    /**
+     * The component of a row, created if needed and placed where it would be (it may be outside
+     * the viewport until {@link #reveal} scrolls to it).
+     */
+    public Component row(int index) {
+        if (index < 0 || index >= count) {
+            return null;
+        }
+        Component row = live.computeIfAbsent(index, i -> adopt(rowFactory.apply(i)));
+        if (context != null) {
+            Rect b = bounds();
+            row.setBounds(new Rect(b.x(), b.y() + top(index) - scroll, rowWidth(), height(index)), context);
+        }
+        return row;
+    }
+
+    /** The index of a live row component, or -1. */
+    public int indexOf(Component row) {
+        for (Map.Entry<Integer, Component> e : live.entrySet()) {
+            if (e.getValue() == row) {
+                return e.getKey();
+            }
+        }
+        return -1;
     }
 
     @Override
@@ -121,7 +241,7 @@ public final class ScrollList extends Component {
         visible.clear();
         for (int i = first; i < end; i++) {
             Component row = live.computeIfAbsent(i, index -> adopt(rowFactory.apply(index)));
-            row.setBounds(new Rect(b.x(), b.y() + i * rowHeight - scroll, b.width(), rowHeight), ctx);
+            row.setBounds(new Rect(b.x(), b.y() + top(i) - scroll, rowWidth(), height(i)), ctx);
             visible.add(row);
         }
     }
@@ -129,7 +249,7 @@ public final class ScrollList extends Component {
     @Override
     public boolean onScroll(float x, float y, float amount) {
         float before = scroll;
-        scrollTo(scroll - amount * rowHeight);
+        scrollTo(scroll - amount * unit);
         return scroll != before;
     }
 
@@ -145,19 +265,105 @@ public final class ScrollList extends Component {
         return true;
     }
 
+    // ---- scrollbar ------------------------------------------------------------------------------
+
+    private boolean overflows() {
+        return contentHeight() > bounds().height() + 0.5f;
+    }
+
+    private float thumbLength() {
+        Rect b = bounds();
+        return Math.min(b.height(), Math.max(MIN_THUMB, b.height() * b.height() / contentHeight()));
+    }
+
+    private float thumbY() {
+        Rect b = bounds();
+        float range = contentHeight() - b.height();
+        return b.y() + (range <= 0 ? 0 : (b.height() - thumbLength()) * scroll / range);
+    }
+
+    /** Whether the thumb shows now (pointer over the list, a drag, or a recent scroll). */
+    public boolean scrollbarShown() {
+        if (!overflows()) {
+            return false;
+        }
+        return dragging || hoverWithin() || context != null && context.clock().now() - lastScrollAt < SHOW_AFTER_SCROLL_MS;
+    }
+
+    @Override
+    protected boolean claimsPoint(float x, float y) {
+        return scrollbarShown() && x >= bounds().right() - strip();
+    }
+
+    @Override
+    public boolean onPointerDown(PointerEvent event) {
+        if (event.button() != PointerEvent.LEFT || !overflows() || event.x() < bounds().right() - strip()) {
+            return false;
+        }
+        float y = thumbY();
+        float len = thumbLength();
+        if (event.y() < y || event.y() >= y + len) {
+            // A click on the strip beside the thumb jumps there, centred on the pointer.
+            float range = contentHeight() - bounds().height();
+            float t = (event.y() - bounds().y() - len / 2) / Math.max(1, bounds().height() - len);
+            scrollTo(t * range);
+        }
+        dragging = true;
+        dragFrom = event.y();
+        dragScroll = scroll;
+        repaint();
+        return true;
+    }
+
+    @Override
+    public void onPointerDrag(PointerEvent event) {
+        if (!dragging) {
+            return;
+        }
+        float range = contentHeight() - bounds().height();
+        float track = Math.max(1, bounds().height() - thumbLength());
+        scrollTo(dragScroll + (event.y() - dragFrom) * range / track);
+    }
+
+    @Override
+    public void onPointerUp(PointerEvent event) {
+        dragging = false;
+        repaint();
+    }
+
     @Override
     public void paint(DrawList out, UiContext ctx) {
+        context = ctx;
         Rect b = bounds();
         out.pushClip(b.x(), b.y(), b.width(), b.height());
         for (Component row : visible) {
             row.paint(out, ctx);
         }
         out.popClip();
-        float content = contentHeight();
-        if (content > b.height()) {
-            float thumbH = Math.max(8, b.height() * b.height() / content);
-            float thumbY = b.y() + (b.height() - thumbH) * scroll / (content - b.height());
-            out.fillRect(b.right() - 2, thumbY, 2, thumbH, 1, ctx.theme().color(ThemeTokens.TEXT_MUTED));
+        if (!overflows()) {
+            return;
         }
+        double sinceScroll = ctx.clock().now() - lastScrollAt;
+        boolean pointer = hoverWithin() || dragging;
+        float alpha;
+        if (pointer) {
+            alpha = 1;
+        } else if (sinceScroll < SHOW_AFTER_SCROLL_MS) {
+            alpha = 1;
+            repaint(); // keep painting until the fade is over
+        } else if (sinceScroll < SHOW_AFTER_SCROLL_MS + FADE_MS && !ctx.clock().reducedMotion()) {
+            alpha = (float) (1 - (sinceScroll - SHOW_AFTER_SCROLL_MS) / FADE_MS);
+            repaint();
+        } else {
+            return;
+        }
+        Component hover = uiRoot() == null ? null : uiRoot().hovered();
+        boolean onThumb = dragging || hover == this;
+        float w = onThumb ? THUMB_HOVER : THUMB;
+        int muted = ctx.theme().color(onThumb ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED);
+        float base = dragging ? 1f : onThumb ? 0.7f : 0.4f;
+        int color = Colors.withAlpha(muted, Math.round(255 * base * alpha));
+        float x = gutter > 0 ? b.right() - gutter / 2 - w / 2 : b.right() - w - 1;
+        out.fillRect(x, thumbY(), w, thumbLength(), w / 2, color);
     }
 }

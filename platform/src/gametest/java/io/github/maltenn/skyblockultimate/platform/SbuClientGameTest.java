@@ -16,6 +16,19 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
+import io.github.maltenn.skyblockultimate.api.feature.Scope;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Dropdown;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Segmented;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Slider;
+import io.github.maltenn.skyblockultimate.core.ui.widget.TextField;
+import io.github.maltenn.skyblockultimate.core.ui.widget.Toggle;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.util.Set;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
@@ -154,7 +167,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
             context.takeScreenshot("sbu-gametest-settings");
-            clickFirstToggle(context);
+            context.setScreen(() -> null);
+            context.waitTicks(3);
+            settingsScreen(context, mod);
             context.setScreen(() -> null);
             context.waitTicks(5);
             context.computeOnClient(client -> {
@@ -313,7 +328,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 mod.hud().kernel(), mod.hud(), "accent"));
         context.waitTicks(10);
         context.takeScreenshot("sbu-gametest-settings-appearance");
-        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class, 0.9f);
+        clickSegment(context, 1);
         int clicked = context.computeOnClient(client -> mod.hud().runtime().theme().color(ThemeTokens.ACCENT));
         check("clicking the Accent choice changes the HUD accent live", clicked == Themes.ACCENTS.get(1).accent());
         context.takeScreenshot("sbu-gametest-settings-accent-clicked");
@@ -395,7 +410,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                 mod.hud().kernel(), mod.hud(), "font"));
         context.waitTicks(10);
-        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class, 0.9f);
+        clickCenter(context, Segmented.class, 0.9f);
         context.waitTicks(3);
         check("clicking the Font choice switches to the game font",
                 context.computeOnClient(client -> "game".equals(settings.get(Appearance.FONT)) && !UiFonts.smooth()));
@@ -1066,68 +1081,371 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
-    /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */
-    private void clickFirstToggle(ClientGameTestContext context) {
-        float[] target = context.computeOnClient(client -> {
-            if (!(client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen s)) {
-                return null;
+    // ---- the settings screen (design-language.md 9.12 and the 6.1 click gate) --------------------
+
+    private static final Setting<Boolean> GT_TOGGLE = Setting.toggle("gametest.controls.toggle", false);
+    private static final Setting<String> GT_CHOICE = Setting.choice("gametest.controls.choice", "one", "one", "two", "three");
+    private static final Setting<String> GT_SIZE = Setting.choice("gametest.controls.size", "s", "xs", "s", "m", "l", "xl",
+            "xxl");
+    private static final Setting<Long> GT_AMOUNT = Setting.wholeNumber("gametest.controls.amount", 50, 0, 100);
+    private static final Setting<String> GT_NAME = Setting.text("gametest.controls.name", "Hyperion");
+    private static final Setting<String> GT_COLOUR = Setting.text("gametest.controls.colour", "#7C74FF");
+    private static final List<Setting<?>> GT_SETTINGS = gameTestSettings();
+
+    private static List<Setting<?>> gameTestSettings() {
+        List<Setting<?>> out = new ArrayList<>(List.of(GT_TOGGLE, GT_CHOICE, GT_SIZE, GT_AMOUNT, GT_NAME, GT_COLOUR));
+        for (int i = 1; i <= 12; i++) {
+            out.add(Setting.toggle("gametest.controls.extra_" + i, false));
+        }
+        return List.copyOf(out);
+    }
+
+    /** One area with every control kind, and enough rows to scroll. */
+    private static List<ModuleDescriptor> gameTestModule() {
+        return List.of(new ModuleDescriptor(Id.of("gametest"), Set.of(), List.of(new FeatureDescriptor(
+                Id.of("gametest.controls"), Scope.always(), RulesRating.SAFE, true, () -> ctx -> { }, () -> GT_SETTINGS))));
+    }
+
+    private static Map<String, Object> values(SkyblockUltimateClient mod) {
+        Map<String, Object> out = new java.util.TreeMap<>();
+        for (Setting<?> s : GT_SETTINGS) {
+            out.put(s.id().value(), mod.kernel().settings().get(s));
+        }
+        out.put("gametest.controls.enabled", mod.kernel().settings().get(Setting.toggle("gametest.controls.enabled", true)));
+        return out;
+    }
+
+    /** The keys whose values differ. */
+    private static List<String> diff(Map<String, Object> before, Map<String, Object> after) {
+        List<String> out = new ArrayList<>();
+        for (String key : before.keySet()) {
+            if (!java.util.Objects.equals(before.get(key), after.get(key))) {
+                out.add(key);
             }
-            for (var c : s.root().focusOrder()) {
-                if (c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Toggle t) {
-                    Rect b = t.bounds();
-                    double scale = client.getWindow().getGuiScale();
-                    return new float[] {(float) ((b.x() + 5) * scale), (float) ((b.y() + b.height() / 2) * scale),
-                            t.isOn() ? 1 : 0, b.x(), b.y()};
+        }
+        return out;
+    }
+
+    private static SettingsScreen screen(net.minecraft.client.Minecraft client) {
+        return client.gui.screen() instanceof SettingsScreen s ? s : null;
+    }
+
+    /** The first component of a type whose label is {@code label} (any label when null). */
+    private static io.github.maltenn.skyblockultimate.core.ui.widget.Component named(net.minecraft.client.Minecraft client,
+            Class<?> type, String label) {
+        SettingsScreen s = screen(client);
+        if (s == null) {
+            return null;
+        }
+        for (var c : s.root().focusOrder()) {
+            if (type.isInstance(c) && (label == null || label.equals(c.label()))) {
+                return c;
+            }
+        }
+        return null;
+    }
+
+    /** The centre and the four inner edges, 2 gp in, of a box (6.1). */
+    private static List<float[]> gatePoints(Rect b) {
+        return List.of(new float[] {b.centerX(), b.centerY()}, new float[] {b.x() + 2, b.centerY()},
+                new float[] {b.right() - 2, b.centerY()}, new float[] {b.centerX(), b.y() + 2},
+                new float[] {b.centerX(), b.bottom() - 2});
+    }
+
+    /** Moves the real cursor to a GUI point and clicks the left button. */
+    private void clickGui(ClientGameTestContext context, float x, float y) {
+        double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+        context.getInput().setCursorPos(x * scale, y * scale);
+        context.waitTicks(1);
+        context.getInput().pressMouse(0);
+        context.waitTicks(2);
+    }
+
+    private void setGuiScale(ClientGameTestContext context, int scale) {
+        context.runOnClient(client -> {
+            client.options.guiScale().set(scale);
+            client.resizeGui();
+            if (scale > 0 && client.getWindow().getGuiScale() != scale) {
+                client.getWindow().setGuiScale(scale); // above the window's normal maximum
+            }
+        });
+        context.waitTicks(3);
+    }
+
+    /**
+     * The settings screen through the real mouse (design-language.md 6.1 gate): the centre and
+     * four inner edges of every control kind, a click on a row's label, a popup that swallows the
+     * click outside it, a slider released outside its track, scrolling, switching areas, opening a
+     * feature, search, and the 480 x 270, 640 x 360 and narrow layouts, with screenshots of each.
+     */
+    private void settingsScreen(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        context.computeOnClient(client -> {
+            GT_SETTINGS.forEach(settings::reset);
+            settings.reset(Setting.toggle("gametest.controls.enabled", true));
+            return null;
+        });
+        int scaleBefore = context.computeOnClient(client -> client.options.guiScale().get());
+        setGuiScale(context, 1); // 854 x 480: the wide sheet with its preview window
+        context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "gametest", gameTestModule()));
+        context.waitTicks(10);
+        report.add("settings sheet " + context.computeOnClient(client -> screen(client).page().sheetBounds())
+                + ", preview " + context.computeOnClient(client -> screen(client).page().previewBounds()));
+        check("settings opens on the named area", "gametest".equals(context.computeOnClient(client -> screen(client).page().area())));
+        check("settings has a preview window from 640 gp wide",
+                context.computeOnClient(client -> screen(client).page().previewBounds().width()) == 150);
+        context.takeScreenshot("sbu-gametest-settings-controls");
+
+        // Toggle: its centre and edges each flip it, and nothing else.
+        Rect toggle = context.computeOnClient(client -> named(client, Toggle.class, "Toggle").bounds());
+        for (float[] p : gatePoints(toggle)) {
+            Map<String, Object> before = context.computeOnClient(client -> values(mod));
+            clickGui(context, p[0], p[1]);
+            List<String> changed = diff(before, context.computeOnClient(client -> values(mod)));
+            check("switch at " + p[0] + "," + p[1] + " flips only itself", changed.equals(List.of(GT_TOGGLE.id().value())));
+        }
+        // Its row's label is part of the target.
+        Rect toggleRow = context.computeOnClient(client -> named(client, Toggle.class, "Toggle").parent().bounds());
+        Map<String, Object> rowBefore = context.computeOnClient(client -> values(mod));
+        clickGui(context, toggleRow.x() + 10, toggleRow.y() + 8);
+        check("a click on the row's label flips its switch",
+                diff(rowBefore, context.computeOnClient(client -> values(mod))).equals(List.of(GT_TOGGLE.id().value())));
+
+        // Segmented choice: every segment at its centre and edges chooses itself.
+        for (int i = 0; i < 3; i++) {
+            final int seg = i;
+            Rect r = context.computeOnClient(client -> ((Segmented) named(client, Segmented.class, "Choice")).segment(seg));
+            for (float[] p : gatePoints(r)) {
+                Map<String, Object> before = context.computeOnClient(client -> values(mod));
+                clickGui(context, p[0], p[1]);
+                Map<String, Object> after = context.computeOnClient(client -> values(mod));
+                List<String> changed = diff(before, after);
+                check("segment " + seg + " at " + p[0] + "," + p[1],
+                        GT_CHOICE.choices().get(seg).equals(after.get(GT_CHOICE.id().value()))
+                                && (changed.isEmpty() || changed.equals(List.of(GT_CHOICE.id().value()))));
+            }
+        }
+
+        // Dropdown: opens at its centre and edges; Escape and a click outside close it, and the
+        // click outside reaches nothing under it.
+        Rect dropdown = context.computeOnClient(client -> named(client, Dropdown.class, "Size").bounds());
+        for (float[] p : gatePoints(dropdown)) {
+            clickGui(context, p[0], p[1]);
+            check("dropdown opens at " + p[0] + "," + p[1],
+                    context.computeOnClient(client -> screen(client).root().popup() instanceof Dropdown.Menu));
+            context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            context.waitTicks(2);
+            check("Escape closes the dropdown, not the screen", context.computeOnClient(client ->
+                    screen(client) != null && screen(client).root().popup() == null));
+        }
+        clickGui(context, dropdown.centerX(), dropdown.centerY());
+        Map<String, Object> beforeOutside = context.computeOnClient(client -> values(mod));
+        clickGui(context, toggle.centerX(), toggle.centerY());
+        check("a click outside the popup only closes it", context.computeOnClient(client ->
+                screen(client).root().popup() == null) && diff(beforeOutside, context.computeOnClient(client -> values(mod))).isEmpty());
+        clickGui(context, dropdown.centerX(), dropdown.centerY());
+        context.takeScreenshot("sbu-gametest-settings-dropdown");
+        Rect option = context.computeOnClient(client -> ((Dropdown.Menu) screen(client).root().popup()).option(3));
+        Map<String, Object> beforeOption = context.computeOnClient(client -> values(mod));
+        clickGui(context, option.centerX(), option.centerY());
+        check("a dropdown option chooses itself", "l".equals(settings.get(GT_SIZE))
+                && diff(beforeOption, context.computeOnClient(client -> values(mod))).equals(List.of(GT_SIZE.id().value())));
+
+        // Slider: the ends and the middle of its track, and a drag released outside keeps its value.
+        Rect track = context.computeOnClient(client -> ((Slider) named(client, Slider.class, "Amount")).track());
+        clickGui(context, track.x() + 2, track.centerY());
+        check("slider left end gives the minimum", settings.get(GT_AMOUNT) == 0);
+        clickGui(context, track.right() - 2, track.y() + 2);
+        check("slider right end gives the maximum", settings.get(GT_AMOUNT) == 100);
+        clickGui(context, track.centerX(), track.bottom() - 2);
+        long middle = settings.get(GT_AMOUNT);
+        check("slider middle gives about half (" + middle + ")", middle >= 45 && middle <= 55);
+        double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+        context.getInput().setCursorPos((track.x() + 2) * scale, track.centerY() * scale);
+        context.waitTicks(1);
+        context.getInput().holdMouse(0);
+        context.waitTicks(1);
+        context.getInput().setCursorPos((track.right() + 60) * scale, (track.centerY() + 50) * scale);
+        context.waitTicks(2);
+        context.getInput().releaseMouse(0);
+        context.waitTicks(2);
+        check("a slider released outside keeps the last value", settings.get(GT_AMOUNT) == 100);
+
+        // Text field: a click focuses it; typing edits the setting.
+        Rect field = context.computeOnClient(client -> named(client, TextField.class, "Name").bounds());
+        clickGui(context, field.right() - 2, field.centerY());
+        check("a click focuses the text field", context.computeOnClient(client ->
+                screen(client).root().focused() == named(client, TextField.class, "Name")));
+        context.getInput().pressKey(InputConstants.KEY_END);
+        context.getInput().typeChars("X");
+        context.waitTicks(2);
+        check("typing edits the text setting", "HyperionX".equals(settings.get(GT_NAME)));
+        context.takeScreenshot("sbu-gametest-settings-edited");
+
+        // Scrolling: one wheel notch down, then a switch that came into view flips only itself.
+        Rect list = context.computeOnClient(client -> screen(client).page().list().bounds());
+        context.getInput().setCursorPos(list.centerX() * scale, list.centerY() * scale);
+        context.waitTicks(1);
+        context.getInput().scroll(-1);
+        context.waitTicks(3);
+        float scrolled = context.computeOnClient(client -> screen(client).page().list().scroll());
+        check("the wheel scrolls the list (" + scrolled + ")", scrolled > 0 && scrolled <= 64);
+        float[] extra = context.computeOnClient(client -> {
+            for (var c : screen(client).root().focusOrder()) {
+                if (c instanceof Toggle t && t.label().startsWith("Extra") && t.bounds().y() >= list.y()
+                        && t.bounds().bottom() <= list.bottom()) {
+                    return new float[] {t.bounds().centerX(), t.bounds().centerY(), Float.parseFloat(t.label().substring(6))};
                 }
             }
             return null;
         });
-        check("settings screen has a switch", target != null);
-        if (target == null) {
-            return;
+        check("a switch is visible after scrolling", extra != null);
+        if (extra != null) {
+            Map<String, Object> before = context.computeOnClient(client -> values(mod));
+            clickGui(context, extra[0], extra[1]);
+            check("after scrolling a click flips exactly that switch",
+                    diff(before, context.computeOnClient(client -> values(mod)))
+                            .equals(List.of("gametest.controls.extra_" + (int) extra[2])));
         }
-        report.add("click at window " + target[0] + "," + target[1] + " (gui " + target[3] + "," + target[4] + ")");
-        context.getInput().setCursorPos(target[0], target[1]);
-        context.waitTicks(2);
-        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
-        context.waitTicks(5);
-        boolean after = context.computeOnClient(client -> {
-            if (client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen s) {
-                for (var c : s.root().focusOrder()) {
-                    if (c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Toggle t) {
-                        return t.isOn();
-                    }
+        context.takeScreenshot("sbu-gametest-settings-scrolled");
+
+        // Areas: a click on the sidebar switches; Appearance shows the preview card.
+        Rect appearance = context.computeOnClient(client -> {
+            for (var c : screen(client).page().areaItems()) {
+                if ("Appearance".equals(c.label())) {
+                    return c.bounds();
                 }
             }
-            return target[2] == 1;
+            return null;
         });
-        check("clicking a settings switch flips it", after != (target[2] == 1));
-        context.takeScreenshot("sbu-gametest-settings-clicked");
+        check("the sidebar lists Appearance", appearance != null);
+        if (appearance != null) {
+            clickGui(context, appearance.x() + 2, appearance.bottom() - 2);
+            check("a sidebar click switches the area",
+                    "appearance".equals(context.computeOnClient(client -> screen(client).page().area())));
+            context.waitTicks(5);
+            context.takeScreenshot("sbu-gametest-settings-appearance-wide");
+        }
 
-        // A choice: clicking moves to the next value.
-        String before = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Choice c ? c.value() : null);
-        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class, 0.9f);
-        String afterChoice = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Choice c ? c.value() : null);
-        check("clicking a settings choice changes it (" + before + " -> " + afterChoice + ")", before != null && !before.equals(afterChoice));
+        // A feature with settings opens in place; the path line goes back.
+        String openable = context.computeOnClient(client -> {
+            var page = screen(client).page();
+            for (var c : page.areaItems()) {
+                if ("Dungeons".equals(c.label())) {
+                    return "Dungeons";
+                }
+            }
+            return null;
+        });
+        if (openable != null) {
+            Rect dungeons = context.computeOnClient(client -> {
+                for (var c : screen(client).page().areaItems()) {
+                    if ("Dungeons".equals(c.label())) {
+                        return c.bounds();
+                    }
+                }
+                return null;
+            });
+            clickGui(context, dungeons.centerX(), dungeons.centerY());
+            Rect firstRow = context.computeOnClient(client -> {
+                var list2 = screen(client).page().list();
+                for (int i = 0; i < list2.count(); i++) {
+                    var row = list2.row(i);
+                    if (row != null && "Live score".equals(row.label())) {
+                        return row.bounds();
+                    }
+                }
+                return null;
+            });
+            check("Dungeons lists Live score", firstRow != null);
+            if (firstRow != null) {
+                clickGui(context, firstRow.x() + 20, firstRow.y() + 8);
+                check("a feature row opens its settings", "dungeons.score".equals(
+                        context.computeOnClient(client -> screen(client).page().openFeature())));
+                context.takeScreenshot("sbu-gametest-settings-feature");
+                Rect path = context.computeOnClient(client -> screen(client).page().pathLine().bounds());
+                clickGui(context, path.x() + 10, path.centerY());
+                check("the path line goes back to the area",
+                        context.computeOnClient(client -> screen(client).page().openFeature()) == null);
+            }
+        }
 
-        // A slider: clicking near its left end sets a low value (the first slider is Card opacity,
-        // 80 to 100, default 92).
-        double sliderBefore = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Slider s ? Double.valueOf(s.value()) : Double.valueOf(-1));
-        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class, 0.05f);
-        double sliderValue = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Slider s ? Double.valueOf(s.value()) : Double.valueOf(-1));
-        report.add("slider " + sliderBefore + " -> " + sliderValue + " after a click near its left end");
-        check("clicking a settings slider sets it", sliderValue >= 0 && sliderValue < sliderBefore && sliderValue <= 85);
-
-        // The wheel: one notch down scrolls a few rows down, one up comes back.
-        context.getInput().setCursorPos(target[0], target[1] + 40);
-        context.getInput().scroll(-1);
+        // Search: "/" focuses it, typing filters across areas, Escape clears it first.
+        context.runOnClient(client -> screen(client).root().focus(null));
+        context.getInput().typeChars("/accent");
+        context.waitTicks(3);
+        check("typing / then words searches", "accent".equals(context.computeOnClient(client -> screen(client).page().query()))
+                && !context.computeOnClient(client -> screen(client).page().rows().isEmpty()));
+        context.takeScreenshot("sbu-gametest-settings-search");
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
         context.waitTicks(2);
-        float scrolled = context.computeOnClient(client -> list(client) == null ? Float.valueOf(-1) : Float.valueOf(list(client).scroll()));
-        context.getInput().scroll(1);
-        context.waitTicks(2);
-        float back = context.computeOnClient(client -> list(client) == null ? Float.valueOf(-1) : Float.valueOf(list(client).scroll()));
-        report.add("scroll down " + scrolled + ", back " + back);
-        check("mouse wheel scrolls the settings list a few rows", scrolled > 0 && scrolled <= 64 && back == 0);
+        check("Escape clears the search and keeps the screen", context.computeOnClient(client ->
+                screen(client) != null && screen(client).page().query().isEmpty()));
+
+        // 427 x 240 (GUI scale 2): the standard sheet without the preview, 16 gp from the edges.
+        // (The window is not resized: resizing the window in the game test loses the GPU device.)
+        context.setScreen(() -> null);
+        setGuiScale(context, 2);
+        context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "appearance", gameTestModule()));
+        context.waitTicks(10);
+        check("at 427 x 240 the sheet keeps 16 gp margins and has no preview", context.computeOnClient(client -> {
+            var page = screen(client).page();
+            return page.sheetBounds().width() == 427 - 32 && page.previewBounds().width() == 0 && !page.narrow();
+        }));
+        context.takeScreenshot("sbu-gametest-settings-scale2");
+        // Narrow: below 420 gp the sidebar becomes an area picker (284 x 160, GUI scale 3 forced
+        // above the window's maximum, so the screen opens after the scale is set).
+        context.setScreen(() -> null);
+        setGuiScale(context, 3);
+        context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "appearance", gameTestModule()));
+        context.waitTicks(10);
+        check("narrow screens get the area picker", context.computeOnClient(client -> screen(client).page().narrow()));
+        Rect picker = context.computeOnClient(client -> screen(client).page().areaPicker().bounds());
+        clickGui(context, picker.centerX(), picker.centerY());
+        context.takeScreenshot("sbu-gametest-settings-narrow");
+        Rect menuBox = context.computeOnClient(client -> screen(client).root().popup() instanceof Dropdown.Menu m
+                ? m.bounds() : null);
+        check("the area picker opens", menuBox != null);
+        if (menuBox != null) {
+            float screenH = context.computeOnClient(client -> (float) client.getWindow().getGuiScaledHeight());
+            check("the area menu stays on screen (" + menuBox + ")", menuBox.y() >= 0 && menuBox.bottom() <= screenH);
+            // The menu opens scrolled to the current area (the last); the real wheel brings the
+            // first area back into view.
+            double guiScale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            context.getInput().setCursorPos(menuBox.centerX() * guiScale, menuBox.centerY() * guiScale);
+            context.waitTicks(1);
+            for (int i = 0; i < 12; i++) {
+                context.getInput().scroll(1);
+            }
+            context.waitTicks(2);
+        }
+        Rect first = context.computeOnClient(client -> screen(client).root().popup() instanceof Dropdown.Menu m
+                && m.option(0).y() >= m.bounds().y() ? m.option(0) : null);
+        check("the wheel scrolls the area menu back to the first area", first != null);
+        if (first != null) {
+            clickGui(context, first.centerX(), first.centerY());
+            String area = context.computeOnClient(client -> screen(client).page().area());
+            check("the area picker switches the area (" + area + ")", !"appearance".equals(area));
+        }
+
+        context.setScreen(() -> null);
+        setGuiScale(context, scaleBefore);
+        context.computeOnClient(client -> {
+            GT_SETTINGS.forEach(settings::reset);
+            return null;
+        });
+    }
+
+    /** Clicks one segment of the first segmented choice, through the real mouse. */
+    private void clickSegment(ClientGameTestContext context, int index) {
+        Rect r = context.computeOnClient(client -> firstOf(client, Segmented.class) instanceof Segmented s
+                ? s.segment(index) : null);
+        if (r == null) {
+            check("settings screen has a segmented choice", false);
+            return;
+        }
+        clickGui(context, r.centerX(), r.centerY());
+        context.waitTicks(1);
     }
 
     private static io.github.maltenn.skyblockultimate.core.ui.widget.Component firstOf(net.minecraft.client.Minecraft client,
@@ -1140,14 +1458,6 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
         }
         return null;
-    }
-
-    private static io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList list(net.minecraft.client.Minecraft client) {
-        var c = firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Toggle.class);
-        while (c != null && !(c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList)) {
-            c = c.parent();
-        }
-        return (io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList) c;
     }
 
     /** Clicks the first component of a type at a fraction of its width, through the real mouse. */
@@ -1413,6 +1723,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     private void check(String name, boolean ok) {
         report.add((ok ? "PASS " : "FAIL ") + name);
+        // Also to the log, so a run that ends early still shows how far it got.
+        org.slf4j.LoggerFactory.getLogger("sbu-gametest").info("{} {}", ok ? "PASS" : "FAIL", name);
         if (!ok) {
             failures.add(name);
         }

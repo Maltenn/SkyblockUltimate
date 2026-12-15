@@ -1,9 +1,12 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPage;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import io.github.maltenn.skyblockultimate.core.ui.input.Clipboard;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
@@ -11,6 +14,8 @@ import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiContext;
 import io.github.maltenn.skyblockultimate.core.ui.widget.UiRoot;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarratedElementType;
@@ -23,29 +28,42 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The settings screen ({@code /sbu settings [search]}): every module, feature switch and feature
- * setting in one searchable list, drawn with our own toolkit in the HUD's theme. Changes are stored
- * at once; a feature switch starts or stops the feature right away. The screen itself is a thin
- * bridge: the page and its components live in {@code core} and are tested there.
+ * The settings screen ({@code /sbu settings [search]}, design-language.md 9.12): a centred sheet
+ * with a sidebar of areas, the area's rows and, on wide screens, a preview of the feature's HUD
+ * card, over the blurred world with the scrim, 4 % grain and two slow aurora glows in the margin.
+ * The screen itself is a thin bridge: the page and its components live in {@code core} and are
+ * tested there. Reopening restores the last area, open feature and scroll position.
  */
 public final class SettingsScreen extends net.minecraft.client.gui.screens.Screen {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+    /** Where the player was when the screen last closed (9.12, memory). */
+    private static SettingsPage.Memory memory;
 
     private final HudHost host;
     private final SettingsPage page;
     private final UiRoot root;
     private final AnimationClock clock = new AnimationClock();
     private int drawFailures;
+    private boolean blurBroken;
 
     public SettingsScreen(Kernel kernel, HudHost host, String query) {
+        this(kernel, host, query, List.of());
+    }
+
+    /** With extra modules listed after the installed ones (the game test adds one of every control kind). */
+    public SettingsScreen(Kernel kernel, HudHost host, String query, List<ModuleDescriptor> extra) {
         super(Component.translatable("skyblockultimate.settings.title"));
         this.host = host;
-        SettingsCatalog catalog = new SettingsCatalog(kernel.modules(), (key, fallback) -> {
+        List<ModuleDescriptor> modules = new ArrayList<>(kernel.modules());
+        modules.addAll(extra);
+        SettingsCatalog catalog = new SettingsCatalog(modules, (key, fallback) -> {
             String full = "skyblockultimate." + key;
             String text = I18n.get(full);
             return text.equals(full) ? fallback : text;
         });
-        this.page = new SettingsPage(catalog, kernel.settings(), () -> kernel.features().refresh(), query);
+        this.page = new SettingsPage(catalog, kernel.settings(), () -> kernel.features().refresh(), query, memory);
+        page.setPreviews(host.runtime());
+        page.onClose(this::onClose);
         Clipboard clipboard = new Clipboard() {
             @Override
             public String get() {
@@ -66,10 +84,17 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         return root;
     }
 
+    /** The page, for the game test. */
+    public SettingsPage page() {
+        return page;
+    }
+
     @Override
     protected void init() {
         root.resize(new Rect(0, 0, width, height));
-        root.focus(page.searchField());
+        if (root.focused() == null && page.initialFocus() != null) {
+            root.focus(page.initialFocus());
+        }
     }
 
     @Override
@@ -78,8 +103,65 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     }
 
     @Override
+    public void onClose() {
+        memory = page.memory();
+        super.onClose();
+    }
+
+    /**
+     * Section 8: the game's own blur at the player's setting with {@code scrim} over it, or
+     * {@code scrim_opaque} when blur is off; then 4 % grain and the aurora (7.1) in the margin.
+     */
+    @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
-        graphics.fill(0, 0, width, height, host.runtime().theme().color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.SCRIM));
+        Theme theme = host.runtime().theme();
+        boolean blurred = false;
+        if (!blurBroken && minecraft != null && minecraft.level != null
+                && minecraft.options.menuBackgroundBlurriness().get() > 0) {
+            try {
+                extractBlurredBackground(graphics);
+                blurred = true;
+            } catch (RuntimeException e) {
+                blurBroken = true;
+                LOG.warn("Skyblock Ultimate: the menu blur is unavailable, using the opaque scrim", e);
+            }
+        }
+        graphics.fill(0, 0, width, height, theme.color(blurred ? ThemeTokens.SCRIM : ThemeTokens.SCRIM_OPAQUE));
+        MinecraftPainter painter = host.painter().begin(graphics);
+        try {
+            aurora(painter, theme);
+            painter.grain(0, 0, width, height, 0, theme.number(ThemeTokens.GRAIN_BACKDROP, 0) / 1000f);
+        } catch (RuntimeException e) {
+            if (drawFailures++ < 3) {
+                LOG.error("Skyblock Ultimate could not draw the settings backdrop", e);
+            }
+        } finally {
+            painter.end();
+        }
+    }
+
+    /**
+     * Two soft glows (blue, violet) in the visible margin around the sheet, on slow Lissajous paths
+     * of 23 s and 31 s on the shared ambient clock; still when ambient motion is off.
+     */
+    private void aurora(MinecraftPainter painter, Theme theme) {
+        double t = host.ambient().running() ? host.ambient().time() : 0;
+        float travel = theme.number(ThemeTokens.AURORA_TRAVEL, 0) / 100f * width;
+        double pa = Math.max(1, theme.number(ThemeTokens.AURORA_PERIOD_A, 23000));
+        double pb = Math.max(1, theme.number(ThemeTokens.AURORA_PERIOD_B, 31000));
+        double a = 2 * Math.PI * t / pa;
+        double b = 2 * Math.PI * t / pb;
+        glow(painter, theme.color(ThemeTokens.AURORA_A), width * 0.18f + travel * (float) Math.sin(a),
+                height * 0.08f + travel * 0.6f * (float) Math.sin(2 * a + 1), height * 0.30f);
+        glow(painter, theme.color(ThemeTokens.AURORA_B), width * 0.91f + travel * (float) Math.sin(b + 2),
+                height * 0.80f + travel * 0.6f * (float) Math.cos(2 * b), height * 0.25f);
+    }
+
+    private static void glow(MinecraftPainter painter, int argb, float cx, float cy, float radius) {
+        if (argb >>> 24 == 0) {
+            return;
+        }
+        painter.shadow(cx - 1, cy - 1, 2, 2, 1, radius, 0, argb);
     }
 
     @Override
@@ -134,11 +216,12 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         Key key = HudEditorScreen.key(event);
-        if (key == Key.ESCAPE) {
-            onClose();
+        // Escape closes the innermost layer first: a popup, then the search, then an open feature.
+        if (root.key(new KeyEvent(key, HudEditorScreen.modifiers(event)))) {
             return true;
         }
-        if (root.key(new KeyEvent(key, HudEditorScreen.modifiers(event)))) {
+        if (key == Key.ESCAPE) {
+            onClose();
             return true;
         }
         return super.keyPressed(event);

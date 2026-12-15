@@ -15,6 +15,12 @@ import java.util.List;
  *
  * <p>The platform's screen forwards input and calls {@link #render(Painter)} each frame. The draw
  * list is recorded again only when a component asked for it.
+ *
+ * <p>Input follows design-language.md 6.1: one layout for drawing and hit testing, the frontmost
+ * child first, a consumed event never reaches its parent, a drag stays captured until release.
+ * One popup layer (a dropdown's menu) sits over everything: it is hit first, a click outside it
+ * closes it without reaching what is under it, Escape closes it first, and focus then returns to
+ * the control that opened it.
  */
 public final class UiRoot {
     private final Component.RootHolder holder;
@@ -24,8 +30,10 @@ public final class UiRoot {
     private boolean needsLayout = true;
     private boolean needsPaint = true;
     private Component focused;
+    private boolean focusVisible = true;
     private Component hovered;
     private Component captured;
+    private Component popupOpener;
     private int paints;
 
     public UiRoot(Component content, UiContext context) {
@@ -42,10 +50,16 @@ public final class UiRoot {
         return context;
     }
 
+    /** The area the screen fills, in UI space. */
+    public Rect viewport() {
+        return viewport;
+    }
+
     /** Sets the area the screen fills, in UI space (on resize and GUI-scale change). */
     public void resize(Rect value) {
         if (!value.equals(viewport)) {
             viewport = value;
+            closePopup();
             markLayout();
         }
     }
@@ -59,12 +73,17 @@ public final class UiRoot {
         needsPaint = true;
     }
 
-    /** Draws the screen, recording again only if something changed. */
-    public void render(Painter painter) {
+    /** Lays out now if something asked for it, so bounds are current before a hit test. */
+    public void layout() {
         if (needsLayout) {
             needsLayout = false;
             holder.setBounds(viewport, context);
         }
+    }
+
+    /** Draws the screen, recording again only if something changed. */
+    public void render(Painter painter) {
+        layout();
         if (needsPaint) {
             needsPaint = false;
             drawList.clear();
@@ -83,6 +102,11 @@ public final class UiRoot {
         return focused;
     }
 
+    /** The component under the pointer, or {@code null}. */
+    public Component hovered() {
+        return hovered;
+    }
+
     public void focus(Component component) {
         if (focused == component) {
             return;
@@ -97,10 +121,67 @@ public final class UiRoot {
         markPaint();
     }
 
+    // ---- popup layer ----------------------------------------------------------------------------
+
+    /**
+     * Shows {@code popup} over everything, at the bounds it already has (the opener places it).
+     * Focus moves into it; closing it returns focus to {@code opener}.
+     */
+    public void openPopup(Component popup, Component opener) {
+        closePopup();
+        holder.setPopup(popup);
+        popupOpener = opener;
+        focus(popup.focusable() ? popup : focused);
+        markPaint();
+    }
+
+    public Component popup() {
+        return holder.popup;
+    }
+
+    /** Closes the popup, if one is open, and gives focus back to the control that opened it. */
+    public void closePopup() {
+        if (holder.popup == null) {
+            return;
+        }
+        Component opener = popupOpener;
+        Component popup = holder.popup;
+        boolean focusInside = false;
+        for (Component c = focused; c != null; c = c.parent()) {
+            focusInside |= c == popup;
+        }
+        boolean hoverInside = false;
+        for (Component c = hovered; c != null; c = c.parent()) {
+            hoverInside |= c == popup;
+        }
+        if (hoverInside) {
+            hovered.hovered = false;
+            hovered = null;
+        }
+        if (captured != null && isInside(captured, popup)) {
+            captured = null;
+        }
+        holder.setPopup(null);
+        popupOpener = null;
+        if (focusInside) {
+            focus(opener);
+        }
+        markPaint();
+    }
+
+    private static boolean isInside(Component c, Component ancestor) {
+        for (Component at = c; at != null; at = at.parent()) {
+            if (at == ancestor) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Focusable components in tree order. */
     public List<Component> focusOrder() {
         List<Component> out = new ArrayList<>();
-        collectFocusable(holder, out);
+        collectFocusable(holder.popup != null ? holder.popup : holder, out);
         return out;
     }
 
@@ -115,12 +196,16 @@ public final class UiRoot {
 
     /** Deepest component under the point, last-painted first. */
     public Component hit(float x, float y) {
+        layout();
         return hit(holder, x, y);
     }
 
     private static Component hit(Component c, float x, float y) {
         if (!c.bounds().contains(x, y)) {
             return null;
+        }
+        if (c.claimsPoint(x, y)) {
+            return c;
         }
         List<Component> kids = c.children();
         for (int i = kids.size() - 1; i >= 0; i--) {
@@ -148,13 +233,40 @@ public final class UiRoot {
             }
             markPaint();
         }
+        if (now != null) {
+            now.onHover(event);
+        }
+    }
+
+    /** Whether focus rings show: true after keyboard input, false after a click. */
+    public boolean focusVisible() {
+        return focusVisible;
+    }
+
+    private void setFocusVisible(boolean value) {
+        if (focusVisible != value) {
+            focusVisible = value;
+            markPaint();
+        }
     }
 
     public boolean pointerDown(PointerEvent event) {
-        for (Component c = hit(event.x(), event.y()); c != null; c = c.parent()) {
+        setFocusVisible(false);
+        Component target = hit(event.x(), event.y());
+        Component popup = holder.popup;
+        if (popup != null && (target == null || !isInside(target, popup))) {
+            // A click outside the popup only closes it; it never reaches what lies under it.
+            closePopup();
+            return true;
+        }
+        for (Component c = target; c != null; c = c.parent()) {
             if (c.onPointerDown(event)) {
-                captured = c;
-                focus(c.focusable() ? c : focused);
+                if (c.root() == this) {
+                    captured = c; // not when the click closed the popup it was in
+                }
+                if (c.focusable() && c.root() == this) {
+                    focus(c);
+                }
                 return true;
             }
         }
@@ -171,6 +283,12 @@ public final class UiRoot {
     }
 
     public boolean scroll(float x, float y, float amount) {
+        if (holder.popup != null) {
+            Component target = hit(x, y);
+            if (target == null || !isInside(target, holder.popup)) {
+                return true; // the page under an open popup does not scroll
+            }
+        }
         for (Component c = hit(x, y); c != null; c = c.parent()) {
             if (c.onScroll(x, y, amount)) {
                 return true;
@@ -180,11 +298,15 @@ public final class UiRoot {
     }
 
     public boolean key(KeyEvent event) {
-        if (focused != null) {
-            for (Component c = focused; c != null; c = c.parent()) {
-                if (c.onKey(event)) {
-                    return true;
-                }
+        setFocusVisible(true);
+        if (holder.popup != null && event.key() == Key.ESCAPE) {
+            closePopup();
+            return true;
+        }
+        Component start = focused != null ? focused : holder.popup != null ? holder.popup : holder.content;
+        for (Component c = start; c != null; c = c.parent()) {
+            if (c.onKey(event)) {
+                return true;
             }
         }
         if (event.key() == Key.TAB) {
@@ -199,7 +321,14 @@ public final class UiRoot {
         return false;
     }
 
+    /** A typed character: the focused component first, then its parents, then the page. */
     public boolean typed(int codePoint) {
-        return focused != null && focused.onChar(codePoint);
+        Component start = focused != null ? focused : holder.content;
+        for (Component c = start; c != null; c = c.parent()) {
+            if (c.onChar(codePoint)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
