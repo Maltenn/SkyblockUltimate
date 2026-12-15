@@ -77,11 +77,12 @@ class HudRuntimeTest {
                 .build());
         List<String> widths = frame(null).stream().filter(c -> c.startsWith("fill ") && c.endsWith("#CC000000"))
                 .map(c -> c.split(" ")[2].split("x")[0]).toList();
-        // The stack: both cards as wide as the longer one; the card on its own keeps the 96 minimum.
-        assertEquals(3, widths.size(), widths.toString());
-        assertEquals(widths.get(0), widths.get(1));
+        // The stack is one card (round 3, joined stacks) as wide as the longer member; the card on
+        // its own keeps the 96 minimum.
+        assertEquals(2, widths.size(), widths.toString());
         assertTrue(Float.parseFloat(widths.get(0)) > 96, widths.toString());
-        assertEquals("96", widths.get(2));
+        assertEquals("96", widths.get(1));
+        assertEquals(2, hud.panels());
     }
     @Test
     void contentIsRebuiltOnlyWhenAValueItReadChanges() {

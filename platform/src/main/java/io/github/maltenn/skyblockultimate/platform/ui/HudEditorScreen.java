@@ -77,6 +77,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         super(Component.translatable("skyblockultimate.hud_editor.title"));
         this.host = host;
         this.editor = new HudEditor(host.layout(), new TranslatingCatalog(host.runtime()), this::openSettings);
+        editor.setMeasurer(measurer);
         chrome.setText(key -> {
             String full = "skyblockultimate.hud_editor.chrome." + key;
             String value = I18n.get(full);
@@ -232,6 +233,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             case HIDE -> editor.toggleHidden();
             case SHOW -> editor.toggleShow();
             case LOCK -> editor.toggleLocked();
+            case GROUP -> chrome.toggleGroup(button.label());
+            case SELECT_WIDGET -> editor.select(button.target());
             case WIDGET -> {
                 editor.select(button.target());
                 editor.toggleHidden();
@@ -265,7 +268,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         }
         // Over the widget list the wheel scrolls it; over any other control it does nothing, so a
         // scroll meant for the chrome never rescales the selected card.
-        if (chrome.scrollList((float) x, (float) y, vertical > 0 ? -1 : 1, editor.catalog().widgets().size())
+        if ((chrome.widgetListOpen()
+                && chrome.scrollList((float) x, (float) y, vertical > 0 ? -1 : 1, chrome.listRowCount(editor)))
                 || chrome.covers((float) x, (float) y)) {
             changed();
             return true;

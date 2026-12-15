@@ -258,6 +258,22 @@ public final class ElementLayout {
         paint(node, x, y, theme, out, false);
     }
 
+    /**
+     * Records the tree without the root box's own fill and edge, its children drawn as on a
+     * surface when {@code onSurface}: a HUD card that shares one panel with the cards stacked on
+     * it (round 3, joined stacks). Anything but a box is recorded as {@link #paint} does.
+     */
+    public void paintContent(LayoutNode node, float x, float y, Theme theme, DrawList out, boolean onSurface) {
+        if (!(node.element() instanceof Element.Box)) {
+            paint(node, x, y, theme, out, onSurface);
+            return;
+        }
+        List<LayoutNode> children = node.children();
+        for (int i = 0; i < children.size(); i++) {
+            paint(children.get(i), x + node.childX()[i], y + node.childY()[i], theme, out, onSurface);
+        }
+    }
+
     /** A box's corner radius in pixels: its own, or the theme's when it asks for a theme radius. */
     public static float radius(BoxStyle style, Theme theme) {
         float r = style.radius();

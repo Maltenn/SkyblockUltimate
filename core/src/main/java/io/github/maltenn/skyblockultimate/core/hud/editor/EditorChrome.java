@@ -13,6 +13,9 @@ import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -37,12 +40,15 @@ import java.util.function.Function;
  */
 public final class EditorChrome {
     /** What a click on the chrome asks for. The screen carries it out. */
-    public enum Action { WIDGETS, UNDO, REDO, SCOPE, SHORTCUTS, DONE, SCALE_DOWN, SCALE_UP, SHOW, LOCK, HIDE, WIDGET }
+    public enum Action {
+        WIDGETS, UNDO, REDO, SCOPE, SHORTCUTS, DONE, SCALE_DOWN, SCALE_UP, SHOW, LOCK, HIDE,
+        GROUP, SELECT_WIDGET, WIDGET
+    }
 
     /**
      * A clickable control and where it was drawn.
      *
-     * @param target the card a {@link Action#WIDGET} row is for, else {@code null}
+     * @param target the card to select or toggle, else {@code null}
      */
     public record Button(Action action, Rect rect, String label, boolean primary, boolean enabled, boolean active,
                          Id target) {
@@ -61,6 +67,10 @@ public final class EditorChrome {
     static final float BAR_GAP = 4;
     static final float RING = 2;
     static final float LIST_WIDTH = 120;
+    private static final float TITLE_HEIGHT = 12;
+    private static final float INDENT = 6;
+    private static final float TOGGLE_ZONE = 24;
+    private static final float NAME_SPACE = PAD + INDENT + TOGGLE_ZONE + 4;
     static final float ROW = 16;
     static final float NOTICE_HEIGHT = 17;
     /** Space kept free at the bottom for the hotbar and hearts when the strip moves down. */
@@ -69,6 +79,14 @@ public final class EditorChrome {
     /** English defaults for every label; the platform swaps in translations by key. */
     public static final Map<String, String> ENGLISH = Map.ofEntries(
             Map.entry("widgets", "Widgets"),
+            Map.entry("area.everyday", "Everyday"),
+            Map.entry("area.garden", "Garden"),
+            Map.entry("area.mining", "Mining"),
+            Map.entry("area.combat", "Combat"),
+            Map.entry("area.fishing", "Fishing"),
+            Map.entry("area.dungeons", "Dungeons"),
+            Map.entry("area.items", "Items"),
+            Map.entry("area.sbu", "Skyblock Ultimate"),
             Map.entry("undo", "Undo"),
             Map.entry("redo", "Redo"),
             Map.entry("shortcuts", "Shortcuts"),
@@ -111,6 +129,7 @@ public final class EditorChrome {
     private Rect selectionBar = Rect.EMPTY;
     private boolean atBottom;
     private boolean widgetList;
+    private final Map<String, Boolean> collapsed = new HashMap<>();
     /** First row of the widget list shown, when the list is taller than the screen. */
     private int listFirst;
     private Rect list = Rect.EMPTY;
@@ -368,40 +387,159 @@ public final class EditorChrome {
                 t(allHidden ? "show" : "hide"), false, true, allHidden, null), px, py, Icon.EYE);
     }
 
+    public void toggleGroup(String area) {
+        collapsed.put(area, !groupCollapsed(area));
+    }
+
+    public boolean groupCollapsed(String area) {
+        return collapsed.getOrDefault(area, true);
+    }
+
+    private record Group(String area, List<Id> ids, boolean live, boolean folded, int shown) {
+        int rows() {
+            return folded ? 1 : 1 + ids.size();
+        }
+    }
+
+    private List<Group> groups(HudEditor editor) {
+        Map<String, List<Id>> areas = new LinkedHashMap<>();
+        for (Id id : editor.catalog().widgets()) {
+            String value = id.value();
+            int dot = value.indexOf('.');
+            String area = dot < 0 ? value : value.substring(0, dot);
+            areas.computeIfAbsent(area, key -> new ArrayList<>()).add(id);
+        }
+        List<Group> groups = new ArrayList<>();
+        areas.forEach((area, ids) -> {
+            boolean live = ids.stream().anyMatch(editor.catalog()::live);
+            Boolean folded = collapsed.get(area);
+            if (folded == null) {
+                folded = !live && ids.stream().noneMatch(editor.selection()::contains);
+                if (widgetList) {
+                    collapsed.put(area, folded);
+                }
+            }
+            int shown = (int) ids.stream().filter(id -> !editor.entry(id).hidden()).count();
+            groups.add(new Group(area, ids, live, folded, shown));
+        });
+        // Stable sort preserves the first catalog occurrence even if a later card is the live one.
+        groups.sort(Comparator.comparing(Group::live).reversed());
+        return groups;
+    }
+
+    /** All scrollable rows, including headers and excluding folded cards and the fixed title. */
+    public int listRowCount(HudEditor editor) {
+        return groups(editor).stream().mapToInt(Group::rows).sum();
+    }
+
     private void widgetList(HudEditor editor, Theme theme, DrawList out, float height, float px, float py) {
+        List<Group> groups = groups(editor);
         List<Id> ids = editor.catalog().widgets();
+        int total = groups.stream().mapToInt(Group::rows).sum();
+        int shown = groups.stream().mapToInt(Group::shown).sum();
+        boolean wide = ids.stream().anyMatch(id ->
+                measurer.width(editor.catalog().name(id), TextStyle.BODY) > LIST_WIDTH - NAME_SPACE);
         float pad = 4;
         float top = atBottom ? EDGE : strip.bottom() + 4;
-        float maxRows = Math.max(1, (float) Math.floor((height - top - EDGE - 2 * pad) / ROW));
-        int rows = (int) Math.min(ids.size(), maxRows);
-        listRows = rows;
-        listFirst = Math.max(0, Math.min(ids.size() - rows, listFirst));
-        list = new Rect(EDGE, top, LIST_WIDTH, rows * ROW + 2 * pad);
+        float start = top + pad + TITLE_HEIGHT + 4;
+        listRows = Math.min(total, Math.max(1, (int) Math.floor((height - EDGE - start - pad) / ROW)));
+        listFirst = Math.max(0, Math.min(total - listRows, listFirst));
+        list = new Rect(EDGE, top, wide ? 132 : LIST_WIDTH, start - top + listRows * ROW + pad);
         surfaces.add(list);
-        Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), list.y(), list.width(), list.height(),
-                theme.number(ThemeTokens.RADIUS_LARGE, 0), opaque(theme.color(ThemeTokens.SURFACE)));
-        float radius = theme.number(ThemeTokens.RADIUS, 0);
-        for (int i = 0; i < rows; i++) {
-            Id id = ids.get(listFirst + i);
-            boolean shown = !editor.entry(id).hidden();
-            Rect row = new Rect(list.x() + pad, list.y() + pad + i * ROW, list.width() - 2 * pad, ROW);
-            boolean hover = row.contains(px, py);
-            if (hover) {
-                Surfaces.fill(out, theme, Surfaces.Kind.ROW_HOVER, row.x(), row.y(), row.width(), row.height(), radius,
-                        theme.color(ThemeTokens.SURFACE_HOVER));
+        float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
+        Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), top, list.width(), list.height(),
+                radius, opaque(theme.color(ThemeTokens.SURFACE)));
+        Surfaces.signatureHighlight(out, theme, list.x(), top, list.width(), radius);
+        Rect title = new Rect(list.x(), top + pad, list.width(), TITLE_HEIGHT);
+        float right = count(out, theme, title, shown, ids.size());
+        out.text(fit(t("widgets"), right - title.x() - 2 * PAD, TextStyle.MEDIUM), title.x() + PAD,
+                textY(title.y(), TITLE_HEIGHT, TextStyle.MEDIUM), TextStyle.MEDIUM,
+                theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+
+        int index = -listFirst;
+        for (Group group : groups) {
+            if (index >= listRows) {
+                break;
             }
-            String name = fit(editor.catalog().name(id), row.width() - 2 * PAD - 18 - 6);
-            out.text(name, row.x() + PAD, textY(row.y(), ROW, TextStyle.BODY), TextStyle.BODY,
-                    theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-            toggle(out, theme, row.right() - PAD - 18, row.y() + (ROW - 10) / 2, shown);
-            add(new Button(Action.WIDGET, row, editor.catalog().name(id), false, true, shown, id));
+            if (index >= 0) {
+                Rect row = new Rect(list.x(), start + index * ROW, list.width(), ROW);
+                groupHeader(out, theme, row, group, row.contains(px, py));
+            }
+            index++;
+            if (!group.folded()) {
+                for (Id id : group.ids()) {
+                    if (index >= 0 && index < listRows) {
+                        Rect row = new Rect(list.x(), start + index * ROW, list.width(), ROW);
+                        widgetRow(out, theme, row, editor, id, row.contains(px, py));
+                    }
+                    index++;
+                }
+            }
         }
-        if (rows < ids.size()) {
-            // A 2 px thumb at the right edge says the list scrolls (the wheel moves it).
-            float trackH = list.height() - 2 * pad;
-            float thumbH = Math.max(8, trackH * rows / ids.size());
-            float thumbY = list.y() + pad + (trackH - thumbH) * listFirst / (ids.size() - rows);
+        if (listRows < total) {
+            float trackH = listRows * ROW;
+            float thumbH = Math.max(8, trackH * listRows / total);
+            float thumbY = start + (trackH - thumbH) * listFirst / (total - listRows);
             out.fillRect(list.right() - 3, thumbY, 2, thumbH, 1, theme.color(ThemeTokens.TEXT_DISABLED));
+        }
+    }
+
+    private float count(DrawList out, Theme theme, Rect row, int shown, int total) {
+        String value = shown + "/" + total;
+        float x = row.right() - PAD - measurer.width(value, TextStyle.BODY);
+        out.text(value, x, textY(row.y(), row.height(), TextStyle.BODY), TextStyle.BODY,
+                theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        return x;
+    }
+
+    private void groupHeader(DrawList out, Theme theme, Rect row, Group group, boolean hover) {
+        rowFill(out, theme, row, hover, false);
+        int color = theme.color(ThemeTokens.TEXT_SECONDARY);
+        float right = group.folded() ? count(out, theme, row, group.shown(), group.ids().size()) - 4
+                : row.right() - PAD;
+        // Two one-pixel diagonals meeting at the tip.
+        for (int i = -2; i <= 2; i++) {
+            float x = group.folded() ? right - 1 - Math.abs(i) : right - 3 + i;
+            float y = group.folded() ? row.centerY() + i : row.centerY() + 1 - Math.abs(i);
+            out.fillRect(x, y, 1, 1, 0, color);
+        }
+        String key = "area." + group.area();
+        String label = t(key);
+        if (label.equals(key)) {
+            label = capitalized(group.area());
+        }
+        out.text(fit(label, right - 9 - row.x() - PAD, TextStyle.MEDIUM), row.x() + PAD,
+                textY(row.y(), ROW, TextStyle.MEDIUM), TextStyle.MEDIUM, color, TextShadow.NONE);
+        add(new Button(Action.GROUP, row, group.area(), false, true, !group.folded(), null));
+    }
+
+    private void widgetRow(DrawList out, Theme theme, Rect row, HudEditor editor, Id id, boolean hover) {
+        boolean selected = editor.selection().contains(id);
+        boolean shown = !editor.entry(id).hidden();
+        rowFill(out, theme, row, hover, selected);
+        if (editor.catalog().live(id)) {
+            out.fillRect(row.x() + PAD, row.centerY() - 2, 4, 4, 2, theme.color(ThemeTokens.SUCCESS));
+        }
+        String name = editor.catalog().name(id);
+        out.text(fit(name, row.width() - NAME_SPACE, TextStyle.BODY), row.x() + PAD + INDENT,
+                textY(row.y(), ROW, TextStyle.BODY), TextStyle.BODY,
+                theme.color(hover || selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        toggle(out, theme, row.right() - PAD - 18, row.centerY() - 5, shown);
+        Rect label = new Rect(row.x(), row.y(), row.width() - TOGGLE_ZONE, ROW);
+        Rect toggle = new Rect(label.right(), row.y(), TOGGLE_ZONE, ROW);
+        add(new Button(Action.SELECT_WIDGET, label, name, false, true, selected, id));
+        add(new Button(Action.WIDGET, toggle, name, false, true, shown, id));
+    }
+
+    private static void rowFill(DrawList out, Theme theme, Rect row, boolean hover, boolean selected) {
+        float radius = theme.number(ThemeTokens.RADIUS, 0);
+        if (selected) {
+            Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, row.x(), row.y(), row.width(), ROW, radius,
+                    theme.color(ThemeTokens.SURFACE_SELECTED));
+            out.fillRect(row.x(), row.y(), 2, ROW, 1, theme.color(ThemeTokens.ACCENT));
+        } else if (hover) {
+            Surfaces.fill(out, theme, Surfaces.Kind.ROW_HOVER, row.x(), row.y(), row.width(), ROW, radius,
+                    theme.color(ThemeTokens.SURFACE_HOVER));
         }
     }
 
@@ -575,12 +713,12 @@ public final class EditorChrome {
     }
 
     /** The text cut with an ellipsis to fit a width. */
-    private String fit(String s, float max) {
-        if (measurer.width(s, TextStyle.BODY) <= max) {
+    private String fit(String s, float max, TextStyle style) {
+        if (measurer.width(s, style) <= max) {
             return s;
         }
         String cut = s;
-        while (cut.length() > 1 && measurer.width(cut + "…", TextStyle.BODY) > max) {
+        while (cut.length() > 1 && measurer.width(cut + "…", style) > max) {
             cut = cut.substring(0, cut.length() - 1);
         }
         return cut + "…";
@@ -628,8 +766,12 @@ public final class EditorChrome {
         String v = context.value();
         int dot = v.lastIndexOf('.');
         String last = dot >= 0 ? v.substring(dot + 1) : v;
-        String spaced = last.replace('_', ' ');
-        return spaced.isEmpty() ? v : Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
+        return last.isEmpty() ? v : capitalized(last);
+    }
+
+    private static String capitalized(String area) {
+        String spaced = area.replace('_', ' ');
+        return Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);
     }
 
     private String t(String key) {

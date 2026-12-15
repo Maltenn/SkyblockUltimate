@@ -107,7 +107,8 @@ class DesignSystemTest {
         // The lit fill first (no shadow on the HUD, design-language.md 4.5.5), its top highlight in
         // three pieces (fading ends), then the edge: hud_border and the glass tint over it.
         assertTrue(modern.get(0).startsWith("fill 0.0,0.0 ") && modern.get(0).contains(" r" + r + " "), modern.get(0));
-        assertEquals(4, modern.stream().filter(c -> c.startsWith("fill")).count(), modern.toString());
+        // Round 3: and the bottom shade, also in three pieces.
+        assertEquals(7, modern.stream().filter(c -> c.startsWith("fill")).count(), modern.toString());
         assertEquals(2, modern.stream().filter(c -> c.equals("stroke r" + r)).count(), modern.toString());
         // Vanilla: square, no shadow (transparent), no hairline (transparent).
         List<String> vanilla = paint(Element.panel(Element.text("Hi")), Themes.VANILLA);

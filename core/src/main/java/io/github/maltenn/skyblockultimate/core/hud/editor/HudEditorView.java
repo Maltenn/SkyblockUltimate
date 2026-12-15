@@ -9,7 +9,6 @@ import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.PlacementResolver;
 import io.github.maltenn.skyblockultimate.core.hud.Snapper;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
-import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
@@ -27,12 +26,11 @@ import java.util.Set;
  *
  * <p>States (docs/design-system.md, "Editor"): an idle widget has only a faint edge, the one under
  * the pointer a clear one, the selection a focus ring two pixels outside with corner handles and a
- * name tag; hidden widgets are ghosts at a third of their opacity with a dashed edge; overlaps get a
+ * name tag and a soft accent wash and glow; a card with nothing on the HUD right now is collapsed to its name;
+ * hidden widgets are only in the widget list (a selected one shows with a dashed edge); overlaps get a
  * warning tint where they meet, never a red frame; snap guides are thin accent lines.
  */
 public final class HudEditorView {
-    /** Opacity of a hidden widget's ghost. */
-    static final float HIDDEN_OPACITY = 0.35f;
     /** Distance of the selection ring outside the widget. */
     static final float RING_GAP = 2;
     static final float HANDLE = 4;
@@ -62,38 +60,49 @@ public final class HudEditorView {
         float radius = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
         int accent = theme.color(ThemeTokens.ACCENT);
         DrawList preview = new DrawList();
-        AlphaPainter fader = new AlphaPainter();
         // The selected cards are drawn last, so the card being worked on is never under another
         // (the same order widgetAt picks in).
         List<Id> order = new java.util.ArrayList<>(editor.catalog().widgets());
         order.sort(java.util.Comparator.comparing(selection::contains));
+        int glow = theme.color(ThemeTokens.GLOW);
         for (Id id : order) {
             Rect placed = rects.get(id);
-            if (placed == null) {
-                continue;
+            if (placed == null || !editor.onCanvas(id)) {
+                continue; // hidden cards live in the widget list (round 3)
             }
             WidgetLayout entry = editor.entry(id);
             Rect drawn = PlacementResolver.clamp(placed, screen);
             boolean selected = selection.contains(id);
-            if (selected && editor.dragging() && !entry.hidden()) {
+            float r = radius * entry.placement().scale();
+            if (selected && editor.dragging()) {
                 // The dragged card lifts: the only shadow a HUD card ever shows (section 4.5.5).
-                Surfaces.dragShadow(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(),
-                        radius * entry.placement().scale());
+                Surfaces.dragShadow(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r);
+            } else if (selected && glow >>> 24 != 0) {
+                // The selected card sits in a soft indigo glow (round 3: the selection in the purple-blue family).
+                out.shadow(drawn.x(), drawn.y(), drawn.width(), drawn.height(), r, 6 * px, 0, glow);
             }
-            preview.clear();
-            editor.catalog().paintPreview(id, preview);
-            out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
-            preview.replay(entry.hidden() ? fader.wrap(out, HIDDEN_OPACITY) : out);
-            out.popTransform();
+            if (editor.collapsed(id)) {
+                collapsed(editor.catalog().name(id), measurer, drawn, px, id.equals(hovered), theme, out);
+            } else {
+                preview.clear();
+                editor.catalog().paintPreview(id, preview);
+                out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
+                preview.replay(out);
+                out.popTransform();
+            }
+            if (selected) {
+                // An accent wash over the selected card, under its ring.
+                out.fillRect(drawn.x(), drawn.y(), drawn.width(), drawn.height(), r, accent & 0x00FFFFFF | 0x1A000000);
+            }
             if (entry.hidden()) {
-                dashed(drawn, px, theme.color(ThemeTokens.TEXT_MUTED), out);
+                dashed(drawn, px, theme.color(ThemeTokens.TEXT_SECONDARY), out);
             } else if (!selected && id.equals(hovered)) {
                 // Hover: a 1 px text_secondary outline at 50 % (section 9.13).
                 int edge = theme.color(ThemeTokens.TEXT_SECONDARY) & 0x00FFFFFF | 0x80000000;
                 out.strokeRect(drawn.x() - px, drawn.y() - px, drawn.width() + 2 * px, drawn.height() + 2 * px, px,
                         radius + px, edge);
             }
-            if (!editor.catalog().live(id) && !(selected && editor.dragging())) {
+            if (selected && !editor.catalog().live(id) && !editor.dragging()) {
                 pill(measurer, drawn, px, screen, theme, out);
             }
         }
@@ -177,6 +186,23 @@ public final class HudEditorView {
     }
 
     /**
+     * A card that shows nothing on the HUD right now, folded to its name (round 3): the HUD card
+     * surface, one line of Body text in text_secondary (text when hovered), never faded.
+     */
+    private static void collapsed(String name, TextMeasurer measurer, Rect drawn, float px, boolean hover, Theme theme,
+                                  DrawList out) {
+        float r = Math.min(theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0)), drawn.height() / 2);
+        Surfaces.fill(out, theme, Surfaces.Kind.HUD, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r,
+                theme.color(ThemeTokens.HUD_BACKGROUND));
+        Surfaces.hudEdge(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r,
+                theme.color(ThemeTokens.HUD_BORDER));
+        float line = measurer != null ? measurer.lineHeight(TextStyle.BODY) : 9;
+        float y = drawn.y() + Math.round((drawn.height() - line) / 2);
+        out.text(name, drawn.x() + HudEditor.COLLAPSED_PAD_X, y, TextStyle.BODY,
+                theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+    }
+
+    /**
      * The selected card's name in a small tag above it (below it at the top of the screen): Body
      * text in {@code text} on {@code surface_raised}, so an untitled card (the default) still says
      * what it is.
@@ -199,7 +225,7 @@ public final class HudEditorView {
 
     /**
      * The "Preview" pill 3 px under a card that shows preview values (section 9.13): 10 tall,
-     * padding 4, surface at 88 %, a 1 px white 4 % edge, Caption text in text_muted. Never shadowed
+     * padding 4, surface at 88 %, a 1 px white 4 % edge, Caption text in text_secondary (round 3: never muted). Never shadowed
      * text over the world.
      */
     private static void pill(TextMeasurer measurer, Rect drawn, float px, Rect screen, Theme theme, DrawList out) {
@@ -217,7 +243,7 @@ public final class HudEditorView {
         out.fillRect(x, y, w, h, r, surface);
         out.strokeRect(x, y, w, h, px, r, 0x0AFFFFFF);
         out.text(label, x + 4 * px, y + 1 * px, caption.withSize(caption.size() * px),
-                theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+                theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
     }
 
     private static float width(TextMeasurer measurer, String text, TextStyle style) {

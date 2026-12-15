@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.LayoutNode;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
@@ -92,6 +93,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private long builds;
     private final AnimationClock clock;
     private final AlphaPainter fader = new AlphaPainter();
+    /**
+     * Stacks drawn as one card (round 3, "merge related cards"): HUD cards stacked straight on
+     * each other share one panel, with a hairline between them, instead of each drawing its own.
+     * Each group is in top-to-bottom order.
+     */
+    private final List<List<Slot>> joined = new ArrayList<>();
 
     /** Enter: ease-out (CSS cubic-bezier(.2, .8, .2, 1)). */
     public static final Easing ENTER = Easing.cubicBezier(.2f, .8f, .2f, 1);
@@ -219,6 +226,32 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     /**
+     * How many card surfaces are on screen: a joined stack counts once (round 3, density first:
+     * the default Garden visit shows 2).
+     */
+    public int panels() {
+        Set<Id> cards = drawnRects().keySet();
+        int count = 0;
+        Set<Slot> counted = new HashSet<>();
+        for (List<Slot> group : joined) {
+            boolean any = false;
+            for (Slot s : group) {
+                counted.add(s);
+                any |= cards.contains(s.widget.id());
+            }
+            if (any) {
+                count++;
+            }
+        }
+        for (Slot slot : order) {
+            if (!counted.contains(slot) && cards.contains(slot.widget.id())) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
      * The share of the screen the cards on screen cover, 0 to 1 (density first: the default
      * layout stays under 0.08). Zero before the first frame.
      */
@@ -266,6 +299,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (placementsDirty || layoutRevision != layout.revision() || !space.equals(lastSpace)
                 || !Objects.equals(context, lastContext) || !vanillaGui.equals(lastVanilla)) {
             resolve(space, vanillaGui, context);
+        }
+        for (int i = 0; i < joined.size(); i++) {
+            paintJoined(joined.get(i), painter, space);
         }
         for (int i = 0; i < order.size(); i++) {
             Slot slot = order.get(i);
@@ -323,6 +359,81 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         target.popTransform();
     }
 
+    /** How much of a card shows this frame: its fade, or 1 or 0 without motion. */
+    private float presence(Slot slot) {
+        if (clock == null || slot.presence == null) {
+            return clock == null && slot.visible && !slot.drawList.isEmpty() ? 1 : 0;
+        }
+        return slot.presence.value();
+    }
+
+    /**
+     * The shared panel of a joined stack: one HUD card surface around every member that shows,
+     * its foot gliding up as a fading member leaves, and a hairline divider where two members
+     * meet. The members draw their content over it without their own panel.
+     */
+    private void paintJoined(List<Slot> group, Painter painter, HudSpace space) {
+        int fill = theme.color(ThemeTokens.HUD_BACKGROUND);
+        if (fill >>> 24 == 0) {
+            return;
+        }
+        float left = Float.MAX_VALUE;
+        float right = -Float.MAX_VALUE;
+        float top = Float.NaN;
+        float bottom = Float.NaN;
+        float alpha = 0;
+        float k = 1;
+        for (int i = 0; i < group.size(); i++) {
+            Slot s = group.get(i);
+            float p = presence(s);
+            if (p <= 0 || s.size.width() <= 0) {
+                continue;
+            }
+            k = space.factor() * s.scale;
+            float x = space.toGui(s.glideX != null ? s.glideX.value() : s.drawX);
+            float y = space.toGui(s.glideY != null ? s.glideY.value() : s.drawY);
+            float foot = y + s.size.height() * k;
+            left = Math.min(left, x);
+            right = Math.max(right, x + s.size.width() * k);
+            if (Float.isNaN(top)) {
+                top = y;
+                bottom = foot;
+            } else {
+                top = Math.min(top, y);
+                bottom = foot > bottom ? bottom + (foot - bottom) * Math.min(1, p) : bottom;
+            }
+            alpha = Math.max(alpha, p);
+        }
+        if (Float.isNaN(top) || alpha <= 0) {
+            return;
+        }
+        Painter target = alpha >= 1 ? painter : fader.wrap(painter, alpha);
+        float r = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0)) * k;
+        float w = right - left;
+        float h = bottom - top;
+        Surfaces.fill(target, theme, Surfaces.Kind.HUD, left, top, w, h, r, fill);
+        Surfaces.hudEdge(target, theme, left, top, w, h, r, theme.color(ThemeTokens.HUD_BORDER));
+        // Hairlines between members, centred in the gap, inset by the card padding.
+        int divider = theme.color(ThemeTokens.DIVIDER);
+        float inset = theme.number(ThemeTokens.HUD_PADDING, 6) * k;
+        float scale = Math.max(1, space.guiScale());
+        float previousFoot = Float.NaN;
+        for (int i = 0; i < group.size(); i++) {
+            Slot s = group.get(i);
+            float p = presence(s);
+            if (p <= 0 || s.size.width() <= 0) {
+                continue;
+            }
+            float y = space.toGui(s.glideY != null ? s.glideY.value() : s.drawY);
+            if (!Float.isNaN(previousFoot) && y >= previousFoot) {
+                float line = Math.round((previousFoot + y) / 2 * scale) / scale;
+                Painter faded = p >= 1 ? target : fader.wrap(painter, Math.min(alpha, p));
+                Surfaces.line(faded, theme, left + inset, line, w - 2 * inset, 0, divider);
+            }
+            previousFoot = y + s.size.height() * k;
+        }
+    }
+
     /** True while any widget is still moving or fading, so a caller can keep drawing. */
     public boolean animating() {
         if (clock == null) {
@@ -372,6 +483,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             Show picked = entries.get(id).show();
             slot.show = picked != null ? picked : slot.widget.show();
         }
+        for (List<Slot> group : joined) {
+            group.sort(java.util.Comparator.comparingDouble(s -> s.drawY));
+        }
     }
 
     /**
@@ -415,6 +529,29 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.stretch = want;
                 slot.restretch();
                 sizes.put(id, slot.size);
+            }
+        }
+        // Joined stacks: the plain cards of one stack share one panel (round 3).
+        Map<Id, List<Slot>> groups = new LinkedHashMap<>();
+        for (Slot slot : order) {
+            Id root = roots.get(slot.widget.id());
+            if (root != null && members.get(root) > 1 && slot.joinable()) {
+                groups.computeIfAbsent(root, r -> new ArrayList<>()).add(slot);
+            }
+        }
+        joined.clear();
+        Set<Slot> bare = new HashSet<>();
+        for (List<Slot> group : groups.values()) {
+            if (group.size() > 1) {
+                joined.add(group);
+                bare.addAll(group);
+            }
+        }
+        for (Slot slot : order) {
+            boolean want = bare.contains(slot);
+            if (want != slot.bare) {
+                slot.bare = want;
+                slot.restretch();
             }
         }
     }
@@ -563,6 +700,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         double activeAt = Double.NEGATIVE_INFINITY;
         /** The card shows a warning value, so it shows even when idle. */
         boolean alert;
+        /** Drawn without its own panel: it is part of a joined stack. */
+        boolean bare;
 
         Slot(HudWidget widget) {
             this.widget = widget;
@@ -631,8 +770,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 element = Element.panel(Element.text(widget.name()));
             }
             previewList.clear();
-            LayoutNode node = previewLayout.layout(styled(element, style), Constraints.UNBOUNDED);
-            previewLayout.paint(node, 0, 0, theme, previewList);
+            // The editor shows a card as the HUD does (round 3: an organised editor, not every row).
+            ElementLayout cards = compactLayouts[Math.clamp(widget.rows(), 1, Ui.DEFAULT_ROWS)];
+            LayoutNode node = cards.layout(styled(element, style), Constraints.UNBOUNDED);
+            cards.paint(node, 0, 0, theme, previewList);
             previewSize = new Size(node.width(), node.height());
         }
 
@@ -655,8 +796,17 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 node = cards.layout(content, new Constraints(stretch, Float.POSITIVE_INFINITY, 0,
                         Float.POSITIVE_INFINITY));
             }
-            cards.paint(node, 0, 0, theme, out);
+            if (bare) {
+                cards.paintContent(node, 0, 0, theme, out, true);
+            } else {
+                cards.paint(node, 0, 0, theme, out);
+            }
             size = new Size(node.width(), node.height());
+        }
+
+        /** A plain HUD card (the theme's panel, no player style), which can share a joined stack's panel. */
+        boolean joinable() {
+            return style.isEmpty() && content instanceof Element.Box box && BoxStyle.HUD_PANEL.equals(box.style());
         }
 
         private void updateDependencies(Set<Id> ids) {
