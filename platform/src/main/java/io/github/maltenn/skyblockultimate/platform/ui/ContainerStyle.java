@@ -403,9 +403,8 @@ public final class ContainerStyle {
         MinecraftPainter painter = hud.painter().begin(graphics);
         try {
             if (screen instanceof InventoryScreen) {
-                // "Crafting", where vanilla puts it, in the label style.
-                painter.text(screen.getTitle().getString(), 97, LABEL_Y, TextStyle.BODY,
-                        theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+                // Density first: the 2 x 2 grid and its arrow already say "Crafting", and the
+                // "Inventory" label goes too (9.4), so the player inventory has no text at all.
                 return;
             }
             String title = screen.getTitle().getString();

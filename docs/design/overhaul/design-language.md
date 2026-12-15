@@ -982,7 +982,8 @@ doc's default is blur plus scrim, because it gives depth without glass.
   gradient, so they recede further.
 - **Player model:** a `surface_sunken` recess, `radius` 3, with the same well treatment.
 - **Labels:**
-  - The "Inventory" label is removed.
+  - The "Inventory" label is removed, and so is the player inventory's "Crafting" label (density
+    first: the 2 × 2 grid and its arrow already say it).
   - The container title is Label style (Inter 9, `text_secondary`); `accent_text` in Title style
     only for SkyBlock menu titles (9.5).
 - **Rarity mark: a tinted well floor** (round 2 art pass, after the tier backgrounds of Destiny 2,

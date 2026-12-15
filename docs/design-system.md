@@ -174,7 +174,8 @@ glow, the hero halo and the aurora (later steps).
   wide and up; the game font at its own size when Inter is off), a trailing `(2/5)` becomes a
   `text_muted` page indicator at the right, and a title too long for the row ends in "…"; a vanilla
   container title in the label style (Regular 9, `text_secondary`); the "Inventory" label is
-  removed. Every title shares the vanilla title's baseline (7 px below y 6), so a larger size grows
+  removed, and so is the player inventory's "Crafting" label (density first: the grid and its
+  arrow say it), so that screen has no text. Every title shares the vanilla title's baseline (7 px below y 6), so a larger size grows
   up into the 17 px header strip and never crosses the panel edge or reaches the slots.
 - **Menu search** (`MenuExtras`) lines its outline and dim up with the item, 1 px inside each slot
   widget, and skips hidden filler slots.
