@@ -39,6 +39,7 @@ import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -261,6 +262,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private List<ModuleDescriptor> loadModules() {
         List<ModuleDescriptor> modules = new ArrayList<>();
+        modules.add(Appearance.module(() -> hud));
         for (ModuleProvider provider : FabricLoader.getInstance()
                 .getEntrypoints(MODULES_ENTRYPOINT, ModuleProvider.class)) {
             modules.addAll(provider.modules());

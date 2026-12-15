@@ -55,6 +55,15 @@ Numbers: `radius` 4 (cards, controls), `radius_small` 2 (chips, meters, keys), `
 (screens, bars, popovers); `spacing` 4; `hud_padding` 5; `surface_text_shadow` 0; durations
 `duration_fast` 100, `duration` 180, `duration_slow` 240 ms.
 
+### Appearance settings
+
+`/sbu settings appearance` (module "Appearance", feature "Custom look", `platform/ui/Appearance.java`)
+changes the HUD live, without a restart: **Theme** (`modern` or `vanilla`), **Accent blue**
+(`bright` `#69ADFF`, the default; `soft` `#7AA2F7`, the earlier one; `deep` `#4C8DFF`), **Card
+opacity %** (30 to 100, default 85; the old panels were 56) and **Reduce motion** (off by
+default). Switching "Custom look" off returns to the built-in `modern`. The settings screen itself
+picks up a new accent the next time it opens.
+
 The `vanilla` theme defines every token with game-like values (square, no shadow, game text
 shadow), for players who want the HUD to look like Minecraft. A test checks both themes define
 every token.
