@@ -1157,7 +1157,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
         context.getInput().setCursorPos(x * scale, y * scale);
         context.waitTicks(1);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(2);
     }
 
@@ -1186,14 +1186,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         int scaleBefore = context.computeOnClient(client -> client.options.guiScale().get());
-        setGuiScale(context, 1); // 854 x 480: the wide sheet with its preview window
+        setGuiScale(context, 1); // 854 x 480: the wide sheet
         context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "gametest", gameTestModule()));
         context.waitTicks(10);
         report.add("settings sheet " + context.computeOnClient(client -> screen(client).page().sheetBounds())
                 + ", preview " + context.computeOnClient(client -> screen(client).page().previewBounds()));
         check("settings opens on the named area", "gametest".equals(context.computeOnClient(client -> screen(client).page().area())));
-        check("settings has a preview window from 640 gp wide",
-                context.computeOnClient(client -> screen(client).page().previewBounds().width()) == 150);
+        // The test area has no HUD card, so no preview window: the rows keep the width.
+        check("an area without a HUD card has no preview window",
+                context.computeOnClient(client -> screen(client).page().previewBounds().width()) == 0);
         context.takeScreenshot("sbu-gametest-settings-controls");
 
         // Toggle: its centre and edges each flip it, and nothing else.
@@ -1263,11 +1264,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
         context.getInput().setCursorPos((track.x() + 2) * scale, track.centerY() * scale);
         context.waitTicks(1);
-        context.getInput().holdMouse(0);
+        context.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(1);
         context.getInput().setCursorPos((track.right() + 60) * scale, (track.centerY() + 50) * scale);
         context.waitTicks(2);
-        context.getInput().releaseMouse(0);
+        context.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(2);
         check("a slider released outside keeps the last value", settings.get(GT_AMOUNT) == 100);
 
@@ -1324,6 +1325,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("a sidebar click switches the area",
                     "appearance".equals(context.computeOnClient(client -> screen(client).page().area())));
             context.waitTicks(5);
+            check("Appearance has a preview window from 640 gp wide (the first HUD card)",
+                    context.computeOnClient(client -> screen(client).page().previewBounds().width()) == 150);
             context.takeScreenshot("sbu-gametest-settings-appearance-wide");
         }
 

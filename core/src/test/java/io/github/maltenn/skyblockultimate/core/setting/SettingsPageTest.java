@@ -195,6 +195,17 @@ class SettingsPageTest {
     }
 
     @Test
+    void wideWithoutACardKeepsTheWidthAndClicks() {
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "look");
+        UiRoot root = open(page, 854, 480);
+        assertEquals(Rect.EMPTY, page.previewBounds());
+        Segmented accent = find(root, Segmented.class, 1);
+        Rect seg = accent.segment(2);
+        click(root, seg.centerX(), seg.centerY());
+        assertEquals("violet", store.get(ACCENT), "segment at " + seg + " list " + page.list().bounds());
+    }
+
+    @Test
     void everyControlKindReactsAtItsCentreAndEdges() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "look");
         UiRoot root = open(page, 480, 270);
