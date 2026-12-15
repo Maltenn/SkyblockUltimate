@@ -45,10 +45,15 @@ public final class ChatStyle {
     public static final Setting<Boolean> SMOOTH = Setting.toggle("appearance.chat.smooth_font", true);
     public static final Setting<Boolean> ROOMY = Setting.toggle("appearance.chat.roomy", true);
     public static final Setting<Boolean> TABS = Setting.toggle("appearance.chat.tabs", true);
-    /** A tab click also switches where the player talks ({@code /chat p} and so on). Off by default. */
-    public static final Setting<Boolean> TAB_SENDS = Setting.toggle("appearance.chat.tab_sends", false);
+    /**
+     * A tab click also switches where the player talks ({@code /chat p} and so on), on Hypixel only.
+     * On by default since round 4 (Marc, 2026-12-15); the command goes out only on the player's own click.
+     */
+    public static final Setting<Boolean> TAB_SENDS = Setting.toggle("appearance.chat.tab_sends", true);
     public static final Setting<Boolean> MERGE = Setting.toggle("appearance.chat.merge_repeats", true);
     public static final Setting<Boolean> ACTION_BAR = Setting.toggle("appearance.chat.action_bar", true);
+    /** In SkyBlock, health, mana and defence from the action bar replace the hearts, hunger and armour rows. */
+    public static final Setting<Boolean> STAT_BARS = Setting.toggle("appearance.chat.stat_bars", true);
     private static final Map<ChatFold, Setting<Boolean>> FOLDS = new EnumMap<>(ChatFold.class);
 
     static {
@@ -67,7 +72,10 @@ public final class ChatStyle {
 
     /** The channel tabs, left to right. */
     public enum Tab {
-        ALL("All"), PARTY("Party"), GUILD("Guild"), PRIVATE("Private"), SYSTEM("System");
+        ALL("All"),
+        /** People only: public, party, guild and private chat, invites and requests; no drops or server output. */
+        CHAT("Chat"),
+        PARTY("Party"), GUILD("Guild"), PRIVATE("Private"), SYSTEM("System");
 
         private final String label;
 
@@ -82,7 +90,7 @@ public final class ChatStyle {
         /** The command a click sends when Tab switches channel is on, or {@code null}. */
         String command() {
             return switch (this) {
-                case ALL -> "chat a";
+                case ALL, CHAT -> "chat a";
                 case PARTY -> "chat p";
                 case GUILD -> "chat g";
                 case PRIVATE, SYSTEM -> null;
@@ -116,6 +124,8 @@ public final class ChatStyle {
     }
 
     private static Settings settings;
+    private static java.util.function.Supplier<io.github.maltenn.skyblockultimate.api.feature.GameContext> context =
+            () -> null;
     private static boolean active;
     private static PatternCatalog catalog;
     private static ChatClassifier classifier;
@@ -135,16 +145,23 @@ public final class ChatStyle {
         classifier = value == null ? null : new ChatClassifier(value);
     }
 
+    /** Where the player is, so a tab click sends {@code /chat} only on Hypixel. */
+    public static void setContext(
+            java.util.function.Supplier<io.github.maltenn.skyblockultimate.api.feature.GameContext> value) {
+        context = value;
+    }
+
     /** The feature that carries the chat settings. */
     public static FeatureDescriptor feature() {
-        List<Setting<?>> list = new ArrayList<>(List.of(SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR));
+        List<Setting<?>> list = new ArrayList<>(List.of(SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
+                STAT_BARS));
         list.addAll(FOLDS.values());
         List<Setting<?>> all = List.copyOf(list);
         Feature feature = context -> {
             settings = context.service(Settings.class);
             active = true;
             for (Setting<?> setting : all) {
-                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR) {
+                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS) {
                     context.own(settings.onChange(setting, value -> relayout()));
                 }
             }
@@ -194,6 +211,11 @@ public final class ChatStyle {
                 && !"vanilla".equals(settings.get(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME));
     }
 
+    /** Whether the stat bars setting is on (the rest of the conditions are in {@link StatBars}). */
+    static boolean barsSetting() {
+        return setting(STAT_BARS);
+    }
+
     public static Tab selected() {
         return tabsOn() ? selected : Tab.ALL;
     }
@@ -225,7 +247,8 @@ public final class ChatStyle {
         }
         selected = tab;
         relayout();
-        if (setting(TAB_SENDS) && tab.command() != null) {
+        var where = context.get();
+        if (setting(TAB_SENDS) && tab.command() != null && where != null && where.onHypixel()) {
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null && minecraft.getConnection() != null) {
                 minecraft.player.connection.sendCommand(tab.command());
@@ -297,24 +320,38 @@ public final class ChatStyle {
         }
         try {
             ChatClassifier.Classified kind = classify(content);
-            if (kind == null || kind.protect()) {
+            if (kind == null) {
                 return true;
             }
-            Tab tab = selected();
-            if (tab == Tab.SYSTEM) {
-                // Every folded line stays reachable here, public ads included.
-                return kind.channel() == ChatChannel.SYSTEM || kind.channel() == ChatChannel.NPC
-                        || kind.fold().isPresent();
-            }
-            Optional<ChatFold> fold = kind.fold();
-            if (fold.isPresent() && setting(FOLDS.get(fold.get()))) {
-                return false;
-            }
-            return tab == Tab.ALL || Tab.of(kind.channel()) == tab;
+            return in(selected(), kind);
         } catch (RuntimeException e) {
             VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
             return true;
         }
+    }
+
+    /**
+     * Whether a classified message shows in {@code tab}: kept lines everywhere (in Chat only those
+     * from people); System every server line, folded ones included; other tabs their channel
+     * without folded noise.
+     */
+    static boolean in(Tab tab, ChatClassifier.Classified kind) {
+        if (kind.protect()) {
+            return tab != Tab.CHAT || kind.people();
+        }
+        if (tab == Tab.SYSTEM) {
+            // Every folded line stays reachable here, public ads included.
+            return kind.channel() == ChatChannel.SYSTEM || kind.channel() == ChatChannel.NPC || kind.fold().isPresent();
+        }
+        Optional<ChatFold> fold = kind.fold();
+        if (fold.isPresent() && setting(FOLDS.get(fold.get()))) {
+            return false;
+        }
+        return switch (tab) {
+            case ALL -> true;
+            case CHAT -> kind.people();
+            default -> Tab.of(kind.channel()) == tab;
+        };
     }
 
     /**
@@ -327,12 +364,12 @@ public final class ChatStyle {
         }
         try {
             ChatClassifier.Classified kind = classify(content);
-            if (kind != null && tabsOn() && selected != Tab.ALL
-                    && !shows(content)) {
+            if (kind != null && tabsOn() && selected != Tab.ALL && !in(selected, kind)) {
                 boolean folded = kind.fold().isPresent() && setting(FOLDS.get(kind.fold().get()));
-                if (!folded) {
-                    UNREAD[Tab.of(kind.channel()).ordinal()] = true;
-                    UNREAD[Tab.ALL.ordinal()] = true;
+                for (Tab tab : Tab.values()) {
+                    if (tab != selected && !folded && in(tab, kind)) {
+                        UNREAD[tab.ordinal()] = true;
+                    }
                 }
             }
             String plain = content.getString();
@@ -365,7 +402,8 @@ public final class ChatStyle {
         }
         try {
             boolean backed = Minecraft.getInstance().options.textBackgroundOpacity().get() >= 0.05;
-            StyledText.Look look = new StyledText.Look(ServerColors.Where.CHAT, TextStyle.BODY, -1, backed);
+            // Medium weight: Regular read too thin on the backing (Marc, round 4).
+            StyledText.Look look = new StyledText.Look(ServerColors.Where.CHAT, TextStyle.MEDIUM, -1, backed);
             return StyledText.component(StyledText.restyle(content.getVisualOrderText(), look));
         } catch (RuntimeException e) {
             VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
