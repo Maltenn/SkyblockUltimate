@@ -62,6 +62,38 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:-classfile']
 }
 
+// Inter font definitions (docs/design/overhaul/design-language.md section 3.2): one per weight,
+// size and oversample (= device pixels per GUI pixel), each a `ttf` provider at that exact size
+// followed by a reference to the game font for characters Inter lacks. Generated, never written by
+// hand; the sizes and oversample range must match platform/ui/UiFonts.java.
+def fontDefinitionsDir = layout.buildDirectory.dir('generated/fontDefinitions')
+def generateFontDefinitions = tasks.register('generateFontDefinitions') {
+    def weights = [r: 'regular', m: 'medium', sb: 'semibold']
+    def sizes = [8, 9, 10, 12, 14, 18, 20]
+    def oversamples = 1..8
+    def out = fontDefinitionsDir
+    inputs.property('fonts', "${weights} ${sizes} ${oversamples}")
+    outputs.dir(out)
+    doLast {
+        def dir = out.get().dir('assets/skyblockultimate/font').asFile
+        dir.mkdirs()
+        weights.each { code, file ->
+            sizes.each { size ->
+                oversamples.each { scale ->
+                    new File(dir, "inter_${code}${size}_x${scale}.json").setText("""{
+  "providers": [
+    {"type": "ttf", "file": "skyblockultimate:inter/inter-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
+    {"type": "reference", "id": "minecraft:default"}
+  ]
+}
+""", 'UTF-8')
+                }
+            }
+        }
+    }
+}
+sourceSets.main.resources.srcDir(files(fontDefinitionsDir).builtBy(generateFontDefinitions))
+
 processResources {
     def props = [version: project.version, minecraft_version: minecraft_version,
                  loader_version: loader_version]

@@ -50,7 +50,7 @@ public final class HudEditorView {
         float px = 1 / view;
         out.pushTransform(editor.viewOffsetX(), editor.viewOffsetY(), view);
         if (editor.preview() != null) {
-            out.fillRect(0, 0, screen.width(), screen.height(), 0, 0x40000000);
+            out.fillRect(0, 0, screen.width(), screen.height(), 0, theme.color(ThemeTokens.EDITOR_SCRIM));
             out.strokeRect(-px, -px, screen.width() + 2 * px, screen.height() + 2 * px, px, 0,
                     theme.color(ThemeTokens.BORDER));
         }
@@ -133,7 +133,7 @@ public final class HudEditorView {
                         entry.hidden() ? ThemeTokens.TEXT_MUTED : ThemeTokens.ACCENT);
             }
         }
-        int guide = accent & 0x00FFFFFF | 0xCC000000;
+        int guide = theme.color(ThemeTokens.GUIDE);
         for (Snapper.Guide g : editor.guides()) {
             if (g.vertical()) {
                 out.fillRect(g.position() - px / 2, g.from(), px, g.to() - g.from(), 0, guide);

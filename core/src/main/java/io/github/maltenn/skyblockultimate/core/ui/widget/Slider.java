@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -126,12 +127,26 @@ public final class Slider extends Component {
         var theme = ctx.theme();
         float t = (float) ((value - min) / (max - min));
         float trackY = b.y() + b.height() / 2 - 1;
-        out.fillRect(b.x(), trackY, b.width(), 2, 1, theme.color(ThemeTokens.BAR_TRACK));
-        out.fillRect(b.x(), trackY, b.width() * t, 2, 1, theme.color(ThemeTokens.ACCENT));
+        // design-language.md 6.2: flat accent fill (never the gradient) on a quiet track.
+        boolean on = enabled();
+        out.fillRect(b.x(), trackY, b.width(), 2, 1,
+                theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN));
+        out.fillRect(b.x(), trackY, b.width() * t, 2, 1,
+                theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED));
         float knobX = b.x() + t * (b.width() - 4);
-        out.fillRect(knobX, b.y(), 4, b.height(), ctx.radius(), theme.color(ThemeTokens.TEXT));
+        float small = theme.number(ThemeTokens.RADIUS_SMALL, 0);
+        // Round 2: the thumb is lit, with a 1 px shadow under it.
+        if (on) {
+            out.shadow(knobX, b.y(), 4, b.height(), small, 1, 1,
+                    theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x4D000000);
+        }
+        int thumb = theme.color(!on ? ThemeTokens.TEXT_DISABLED
+                : isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+        out.fillGradient(knobX, b.y(), 4, b.height(), small, Colors.mix(thumb, 0xFFFFFFFF, 0.35f), thumb, 0.45f,
+                Colors.mix(thumb, 0xFF000000, 0.12f));
         if (isFocused()) {
-            out.strokeRect(knobX - 1, b.y() - 1, 6, b.height() + 2, 1, ctx.radius(), theme.color(ThemeTokens.FOCUS_RING));
+            out.strokeRect(knobX - 1, b.y() - 1, 6, b.height() + 2, 1, small + 1, theme.color(ThemeTokens.FOCUS_GAP));
+            out.strokeRect(knobX - 2, b.y() - 2, 8, b.height() + 4, 1, small + 2, theme.color(ThemeTokens.FOCUS_RING));
         }
     }
 }

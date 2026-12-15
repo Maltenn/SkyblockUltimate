@@ -1,27 +1,35 @@
 package io.github.maltenn.skyblockultimate.platform.ui;
 
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
 
 /**
- * Measures text with the game font, the way {@link MinecraftPainter} draws it. The font is looked
- * up on each call because it does not exist yet when the mod starts and changes on resource reload.
- * Only layout calls this (when a widget's content changes), never the per-frame replay.
+ * Measures text the way {@link MinecraftPainter} draws it: in Inter at the style's size,
+ * rasterised for the current GUI scale, or in the game font at the style's scale when
+ * {@link UiFonts} says so (design-language.md section 3.2). The font is looked up on each call
+ * because it does not exist yet when the mod starts and changes on resource reload. Only layout
+ * calls this (when a widget's content changes), never the per-frame replay.
  */
 public final class MinecraftTextMeasurer implements TextMeasurer {
     /** Line height before the font is loaded: the vanilla font's. */
     private static final float DEFAULT_LINE_HEIGHT = 9;
 
     @Override
-    public float width(String text, boolean bold) {
+    public float width(String text, TextStyle style) {
         Font font = Minecraft.getInstance().font;
         if (font == null || text.isEmpty()) {
-            return text.length() * 6f;
+            return text.length() * 6f * style.scale();
         }
-        return bold ? font.width(Component.literal(text).withStyle(ChatFormatting.BOLD)) : font.width(text);
+        if (UiFonts.smooth()) {
+            return UiFonts.width(font, text, style);
+        }
+        float width = style.gameBold() ? font.width(Component.literal(text).withStyle(ChatFormatting.BOLD))
+                : font.width(text);
+        return width * style.scale();
     }
 
     @Override

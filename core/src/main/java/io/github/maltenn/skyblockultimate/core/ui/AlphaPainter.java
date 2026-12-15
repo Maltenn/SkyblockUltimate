@@ -37,11 +37,11 @@ public final class AlphaPainter implements Painter {
     }
 
     @Override
-    public void text(String text, float x, float y, float scale, int argb, boolean bold, TextShadow shadow) {
+    public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
         // The game skips text whose alpha is very low (it treats it as opaque), so stop drawing it there.
         int faded = fade(argb, alpha);
         if (faded >>> 24 >= 8) {
-            target.text(text, x, y, scale, faded, bold, shadow);
+            target.text(text, x, y, style, faded, shadow);
         }
     }
 
@@ -70,5 +70,47 @@ public final class AlphaPainter implements Painter {
     @Override
     public void popTransform() {
         target.popTransform();
+    }
+
+    @Override
+    public void fillGradient(float x, float y, float width, float height, float radius, int top, int mid,
+            float midStop, int bottom) {
+        target.fillGradient(x, y, width, height, radius, fade(top, alpha), fade(mid, alpha), midStop,
+                fade(bottom, alpha));
+    }
+
+    @Override
+    public void fillHorizontalGradient(float x, float y, float width, float height, float radius, int left, int mid,
+            float midStop, int right) {
+        target.fillHorizontalGradient(x, y, width, height, radius, fade(left, alpha), fade(mid, alpha), midStop,
+                fade(right, alpha));
+    }
+
+    @Override
+    public void strokeGradient(float x, float y, float width, float height, float lineWidth, float radius, int top,
+            int bottom, float stop) {
+        target.strokeGradient(x, y, width, height, lineWidth, radius, fade(top, alpha), fade(bottom, alpha), stop);
+    }
+
+    @Override
+    public void grain(float x, float y, float width, float height, float radius, float peakAlpha) {
+        target.grain(x, y, width, height, radius, peakAlpha * alpha);
+    }
+
+    @Override
+    public void shadow(float x, float y, float width, float height, float radius, float spread, float offsetY,
+            int argb) {
+        target.shadow(x, y, width, height, radius, spread, offsetY, fade(argb, alpha));
+    }
+
+    @Override
+    public float ambientDrift() {
+        return target.ambientDrift();
+    }
+
+    @Override
+    public void driftGradient(float x, float y, float width, float height, float radius, int start, int end,
+            float amplitude) {
+        target.driftGradient(x, y, width, height, radius, fade(start, alpha), fade(end, alpha), amplitude);
     }
 }

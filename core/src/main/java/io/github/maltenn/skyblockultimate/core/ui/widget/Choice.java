@@ -103,12 +103,13 @@ public final class Choice extends Component {
         Rect b = bounds();
         var theme = ctx.theme();
         float ty = b.y() + (b.height() - ctx.measurer().lineHeight()) / 2;
-        out.text(text, b.x(), ty, 1, theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), false,
+        out.text(text, b.x(), ty, 1, theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED), false,
                 TextShadow.NONE);
         String shown = value() + " ›";
         float vw = ctx.measurer().width(shown, false);
         out.text(shown, b.x() + b.width() - vw, ty, 1,
-                theme.color(isHovered() || isFocused() ? ThemeTokens.FOCUS_RING : ThemeTokens.ACCENT), false,
+                theme.color(!enabled() ? ThemeTokens.TEXT_DISABLED
+                        : isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.ACCENT_TEXT), false,
                 TextShadow.NONE);
         if (isFocused()) {
             out.strokeRect(b.x() - 2, b.y(), b.width() + 4, b.height(), 1, ctx.radius(), theme.color(ThemeTokens.FOCUS_RING));

@@ -96,7 +96,7 @@ class ElementLayoutTest {
         layout.paint(layout.layout(t, Constraints.UNBOUNDED), 0, 0, Themes.MODERN, list);
         RecordingPainter rec = new RecordingPainter();
         list.replay(rec);
-        assertEquals(List.of("text a 0,0 #FF69ADFF", "text b 6,0 #FF123456"), rec.calls);
+        assertEquals(List.of("text a 0,0 #FF7C74FF", "text b 6,0 #FF123456"), rec.calls);
     }
 
     @Test

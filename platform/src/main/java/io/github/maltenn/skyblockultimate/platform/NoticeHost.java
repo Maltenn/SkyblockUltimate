@@ -162,7 +162,7 @@ final class NoticeHost {
     private static ColorRef token(Notice.Severity severity) {
         return switch (severity) {
             case CRITICAL -> ThemeTokens.DANGER;
-            case WARNING -> ThemeTokens.ACCENT;
+            case WARNING -> ThemeTokens.ACCENT_TEXT;
             case INFO -> ThemeTokens.TEXT;
         };
     }

@@ -100,7 +100,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         dirty = true;
         if (opening == null) {
             opening = new Tween(host.clock(), 0);
-            opening.animateTo(1, host.runtime().theme().number(ThemeTokens.DURATION_SLOW, 0),
+            opening.animateTo(1, host.runtime().theme().number(ThemeTokens.DURATION, 0),
                     io.github.maltenn.skyblockultimate.core.hud.HudRuntime.ENTER);
         }
     }
@@ -123,12 +123,12 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         // A tinted dim instead of the menu blur: the world and the vanilla HUD stay visible as the
         // reference for placing, while the widgets and controls stand out from them.
         float shown = opening == null ? 1 : opening.value();
-        graphics.fill(0, 0, width, height, AlphaPainter.fade(host.runtime().theme().color(ThemeTokens.SCRIM), 0.6f * shown));
+        graphics.fill(0, 0, width, height, AlphaPainter.fade(host.runtime().theme().color(ThemeTokens.EDITOR_SCRIM), shown));
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        host.clock().advanceTo(System.nanoTime());
+        host.advanceClocks();
         boolean animating = opening != null && !opening.isDone();
         float toast = toastOpacity();
         if (dirty || recordedRevision != host.layout().revision() || toast > 0

@@ -181,8 +181,10 @@ Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:
    because the game cannot make item stacks before item components are bound (found by the
    self-test: it crashed the editor at the title screen). Rounded corners and SkyBlock item icons:
    see "HUD editor polish" below.
-2. **`MinecraftTextMeasurer`** over the game font, bold included; falls back to 6 px per character
-   and a 9 px line before the font loads.
+2. **`MinecraftTextMeasurer`** over the same font the painter draws with (`UiFonts`: Inter at the
+   current GUI scale, or the game font, bold included); falls back to 6 px per character and a
+   9 px line before the font loads. Text is measured and drawn by `TextStyle` (weight and size),
+   see [design-system.md](design-system.md#type-round-2).
 3. **`HudHost`** registers one Fabric HUD element after all vanilla ones
    (`HudElementRegistry.addLast`) that calls `HudRuntime.frame` with `HudSpace.of(guiWidth,
    guiHeight, guiScale, layout)`, the vanilla element rectangles and the context

@@ -7,8 +7,11 @@ import com.mojang.authlib.properties.PropertyMap;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.item.ItemAppearance;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.Painter;
 import io.github.maltenn.skyblockultimate.core.ui.RoundedRect;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
@@ -19,6 +22,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -39,14 +43,42 @@ import org.joml.Matrix3x2fStack;
  * an SDF render pipeline is the later upgrade (docs/ui-toolkit.md). Item icons take SkyBlock ids
  * through the {@link ItemCatalogService} and vanilla ids through the item registry. One painter is
  * reused frame after frame; {@link #begin} points it at the frame's graphics.
+ *
+ * <p>Round 2 (design-language.md sections 3.2, 4.5 and 11): text is drawn in Inter at the exact
+ * screen size through {@link UiFonts} (the game font when chosen or unavailable); gradients are
+ * the game's vertical gradient fill, turned a quarter for horizontal ones and split at their middle
+ * stop, cut into rows for rounded corners like plain fills; grain is the {@code grain} tile sprite
+ * at one texel per screen pixel; shadows are the {@code shadow} nine-slice sprite. If a sprite
+ * fails to draw, that primitive switches itself off and the flat look stays.
  */
 public final class MinecraftPainter implements Painter {
     private static final int OUTLINE_COLOR = 0xFF000000;
     private static final int PLACEHOLDER = 0x80808080;
 
+    private static final Identifier GRAIN = Identifier.fromNamespaceAndPath("skyblockultimate", "grain");
+    private static final Identifier SHADOW = Identifier.fromNamespaceAndPath("skyblockultimate", "shadow");
+    /** The shadow sprite's nine-slice border, in texels (tools/ui/textures.py). */
+    private static final float SHADOW_BORDER = 23;
+    /** Inter text over the world: a 1 device-pixel shadow in black 60 % (section 3.3). */
+    private static final int INTER_SHADOW_ALPHA = 153;
+
     private final Map<String, ItemStack> items = new HashMap<>();
     /** Reused for every rounded shape, so drawing one allocates nothing. */
     private final RoundedRect.Sink sink = this::fillCovered;
+    private final RoundedRect.Sink gradientSink = this::fillGradientPiece;
+    /** The current gradient for {@link #gradientSink}: three stops along y (vertical) or x. */
+    private boolean gradientHorizontal;
+    private float gradientFrom;
+    private float gradientLength;
+    private int gradientFirst;
+    private int gradientMid;
+    private float gradientStop;
+    private int gradientLast;
+    /** Product of the scales pushed with {@link #pushTransform}, for text and grain at device size. */
+    private final float[] scales = new float[64];
+    private AmbientClock ambient;
+    private boolean grainBroken;
+    private boolean shadowBroken;
     private ItemCatalogService catalog;
     private int catalogRevision = -1;
     private int sinkColor;
@@ -61,7 +93,23 @@ public final class MinecraftPainter implements Painter {
         font = Minecraft.getInstance().font;
         transformDepth = 0;
         clipDepth = 0;
+        scales[0] = 1;
         return this;
+    }
+
+    /** The clock the ambient colour loops read ({@link #ambientDrift()}); without one they stay still. */
+    public void setAmbient(AmbientClock value) {
+        ambient = value;
+    }
+
+    @Override
+    public float ambientDrift() {
+        return ambient == null ? 0 : ambient.drift();
+    }
+
+    /** Device pixels per unit of the current transform. */
+    private float deviceScale() {
+        return UiFonts.guiScale() * scales[Math.min(transformDepth, scales.length - 1)];
     }
 
     /** Undoes any transform or clip a broken draw list left open, so the game's own GUI is unaffected. */
@@ -125,37 +173,84 @@ public final class MinecraftPainter implements Painter {
     }
 
     @Override
-    public void text(String text, float x, float y, float scale, int argb, boolean bold, TextShadow shadow) {
+    public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
         if (text.isEmpty() || (argb >>> 24) == 0) {
+            return;
+        }
+        if (UiFonts.smooth()) {
+            smoothText(text, x, y, style, argb, shadow);
             return;
         }
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
+        float scale = style.scale();
         if (scale != 1) {
             pose.scale(scale);
         }
-        if (bold) {
+        if (style.gameBold()) {
             Component component = Component.literal(text).withStyle(ChatFormatting.BOLD);
             if (shadow == TextShadow.OUTLINE) {
-                outline(component, argb);
+                outline(component, argb, 1);
             }
             graphics.text(font, component, 0, 0, argb, shadow == TextShadow.SHADOW);
         } else {
             if (shadow == TextShadow.OUTLINE) {
-                outline(Component.literal(text), argb);
+                outline(Component.literal(text), argb, 1);
             }
             graphics.text(font, text, 0, 0, argb, shadow == TextShadow.SHADOW);
         }
         pose.popMatrix();
     }
 
-    private void outline(Component text, int argb) {
+    /**
+     * Inter at the exact device size: the font rasterised for this many device pixels per GUI
+     * pixel, the origin snapped to a whole device pixel, never scaled (section 3.2). Its shadow is
+     * one device pixel, not the game's one GUI pixel, which reads as a double image at scale 3.
+     */
+    private void smoothText(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
+        float device = deviceScale();
+        int oversample = Math.max(1, Math.round(device));
+        Component component = UiFonts.component(text, UiFonts.font(style, oversample));
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        // Snap the origin to the device pixel grid (the pose has no rotation here).
+        float gui = UiFonts.guiScale();
+        float ax = pose.m20() * gui;
+        float ay = pose.m21() * gui;
+        float sx = pose.m00() * gui;
+        float sy = pose.m11() * gui;
+        if (sx > 0 && sy > 0) {
+            pose.translate((Math.round(ax) - ax) / sx, (Math.round(ay) - ay) / sy);
+        }
+        float px = 1 / device;
+        if (shadow == TextShadow.SHADOW) {
+            int a = Math.round((argb >>> 24) * INTER_SHADOW_ALPHA / 255f);
+            // The game draws text with a very low alpha as opaque, so a faded shadow is left out.
+            if (a >= 8) {
+                pose.pushMatrix();
+                pose.translate(px, px);
+                graphics.text(font, component, 0, 0, a << 24, false);
+                pose.popMatrix();
+            }
+        } else if (shadow == TextShadow.OUTLINE) {
+            outline(component, argb, px);
+        }
+        graphics.text(font, component, 0, 0, argb, false);
+        pose.popMatrix();
+    }
+
+    private void outline(Component text, int argb, float offset) {
         int color = (argb & 0xFF000000) | (OUTLINE_COLOR & 0x00FFFFFF);
-        graphics.text(font, text, -1, 0, color, false);
-        graphics.text(font, text, 1, 0, color, false);
-        graphics.text(font, text, 0, -1, color, false);
-        graphics.text(font, text, 0, 1, color, false);
+        Matrix3x2fStack pose = graphics.pose();
+        float[][] steps = {{-offset, 0}, {offset, 0}, {0, -offset}, {0, offset}};
+        for (float[] step : steps) {
+            pose.pushMatrix();
+            pose.translate(step[0], step[1]);
+            graphics.text(font, text, 0, 0, color, false);
+            pose.popMatrix();
+        }
     }
 
     @Override
@@ -243,6 +338,159 @@ public final class MinecraftPainter implements Painter {
     }
 
     @Override
+    public void fillGradient(float x, float y, float width, float height, float radius, int top, int mid,
+            float midStop, int bottom) {
+        if (width <= 0 || height <= 0 || ((top | mid | bottom) >>> 24) == 0) {
+            return;
+        }
+        gradient(false, y, height, top, mid, midStop, bottom);
+        RoundedRect.fill(x, y, width, height, radius, gradientSink);
+    }
+
+    @Override
+    public void fillHorizontalGradient(float x, float y, float width, float height, float radius, int left, int mid,
+            float midStop, int right) {
+        if (width <= 0 || height <= 0 || ((left | mid | right) >>> 24) == 0) {
+            return;
+        }
+        gradient(true, x, width, left, mid, midStop, right);
+        RoundedRect.fill(x, y, width, height, radius, gradientSink);
+    }
+
+    @Override
+    public void strokeGradient(float x, float y, float width, float height, float lineWidth, float radius, int top,
+            int bottom, float stop) {
+        if (width <= 0 || height <= 0 || lineWidth <= 0 || ((top | bottom) >>> 24) == 0) {
+            return;
+        }
+        gradient(false, y, height, top, bottom, stop, bottom);
+        RoundedRect.stroke(x, y, width, height, lineWidth, radius, gradientSink);
+    }
+
+    private void gradient(boolean horizontal, float from, float length, int first, int mid, float stop, int last) {
+        gradientHorizontal = horizontal;
+        gradientFrom = from;
+        gradientLength = length;
+        gradientFirst = first;
+        gradientMid = mid;
+        gradientStop = Math.max(0, Math.min(1, stop));
+        gradientLast = last;
+    }
+
+    private int gradientAt(float position) {
+        float t = (position - gradientFrom) / gradientLength;
+        return Colors.threeStop(gradientFirst, gradientMid, gradientStop, gradientLast, Math.max(0, Math.min(1, t)));
+    }
+
+    /** One piece of a rounded shape: the gradient over it, split at the middle stop. */
+    private void fillGradientPiece(float x, float y, float width, float height, float coverage) {
+        float start = gradientHorizontal ? x : y;
+        float length = gradientHorizontal ? width : height;
+        float split = gradientFrom + gradientStop * gradientLength;
+        if (split > start + 0.01f && split < start + length - 0.01f) {
+            gradientSpan(x, y, width, height, start, split - start, coverage);
+            gradientSpan(x, y, width, height, split, start + length - split, coverage);
+        } else {
+            gradientSpan(x, y, width, height, start, length, coverage);
+        }
+    }
+
+    private void gradientSpan(float x, float y, float width, float height, float from, float length, float coverage) {
+        int a = gradientAt(from);
+        int b = gradientAt(from + length);
+        if (coverage < 1) {
+            a = Colors.scaleAlpha(a, coverage);
+            b = Colors.scaleAlpha(b, coverage);
+        }
+        if (((a | b) >>> 24) == 0) {
+            return;
+        }
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        if (gradientHorizontal) {
+            // A quarter turn: the game's gradient runs top to bottom, so run it from right to left.
+            pose.translate(from + length, y);
+            pose.rotate((float) (Math.PI / 2));
+            pose.scale(height, length);
+            graphics.fillGradient(0, 0, 1, 1, b, a);
+        } else {
+            pose.translate(x, from);
+            pose.scale(width, length);
+            if (a == b) {
+                graphics.fill(0, 0, 1, 1, a);
+            } else {
+                graphics.fillGradient(0, 0, 1, 1, a, b);
+            }
+        }
+        pose.popMatrix();
+    }
+
+    @Override
+    public void grain(float x, float y, float width, float height, float radius, float peakAlpha) {
+        int alpha = Math.round(Math.max(0, Math.min(1, peakAlpha)) * 255);
+        if (grainBroken || alpha == 0 || width <= 0 || height <= 0) {
+            return;
+        }
+        float r = RoundedRect.clampRadius(width, height, radius);
+        int tint = alpha << 24 | 0xFFFFFF;
+        try {
+            // The middle band at full width, then the top and bottom strips inset by the radius,
+            // so the grain stays inside the rounded corners.
+            grainRect(x, y + r, width, height - 2 * r, tint);
+            if (r > 0) {
+                grainRect(x + r, y, width - 2 * r, r, tint);
+                grainRect(x + r, y + height - r, width - 2 * r, r, tint);
+            }
+        } catch (RuntimeException e) {
+            grainBroken = true;
+        }
+    }
+
+    /** The grain tile at one texel per screen pixel: drawn under a pose of one device pixel per unit. */
+    private void grainRect(float x, float y, float width, float height, int tint) {
+        float device = deviceScale();
+        int w = Math.round(width * device);
+        int h = Math.round(height * device);
+        if (w <= 0 || h <= 0) {
+            return;
+        }
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(x, y);
+        pose.scale(1 / device);
+        graphics.blitSprite(GuiPipeline.TEXTURED, GRAIN, 0, 0, w, h, tint);
+        pose.popMatrix();
+    }
+
+    @Override
+    public void shadow(float x, float y, float width, float height, float radius, float spread, float offsetY,
+            int argb) {
+        if (shadowBroken) {
+            Painter.super.shadow(x, y, width, height, radius, spread, offsetY, argb);
+            return;
+        }
+        if ((argb >>> 24) == 0 || spread <= 0 || width <= 0 || height <= 0) {
+            return;
+        }
+        // The sprite's falloff spans its border; scale it so the border covers the spread outside the
+        // edge and as much inside it (hidden under the box).
+        float k = 2 * spread / SHADOW_BORDER;
+        int w = Math.round((width + 2 * spread) / k);
+        int h = Math.round((height + 2 * spread) / k);
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(x - spread, y - spread + offsetY);
+            pose.scale(k);
+            graphics.blitSprite(GuiPipeline.TEXTURED, SHADOW, 0, 0, w, h, argb);
+        } catch (RuntimeException e) {
+            shadowBroken = true;
+        } finally {
+            pose.popMatrix();
+        }
+    }
+
+    @Override
     public void pushClip(float x, float y, float width, float height) {
         // The game's scissor applies the pose itself and intersects with the clip around it.
         graphics.enableScissor((int) Math.floor(x), (int) Math.floor(y),
@@ -267,6 +515,9 @@ public final class MinecraftPainter implements Painter {
             pose.scale(scale);
         }
         transformDepth++;
+        if (transformDepth < scales.length) {
+            scales[transformDepth] = scales[transformDepth - 1] * scale;
+        }
     }
 
     @Override

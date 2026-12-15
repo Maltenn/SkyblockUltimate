@@ -181,9 +181,9 @@ final class SelfTest {
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.trigger.Triggers.class) != null);
         var settings = mod.kernel().settings();
-        settings.set(io.github.maltenn.skyblockultimate.platform.ui.Appearance.ACCENT, "soft");
+        settings.set(io.github.maltenn.skyblockultimate.platform.ui.Appearance.ACCENT, "blue");
         boolean accentLive = mod.hud().runtime().theme()
-                .color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.ACCENT) == 0xFF7AA2F7;
+                .color(io.github.maltenn.skyblockultimate.api.ui.ThemeTokens.ACCENT) == 0xFF6E8BFF;
         settings.reset(io.github.maltenn.skyblockultimate.platform.ui.Appearance.ACCENT);
         check("appearance settings change the HUD theme live", accentLive
                 && mod.hud().runtime().theme() == io.github.maltenn.skyblockultimate.core.ui.Themes.MODERN);

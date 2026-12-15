@@ -26,9 +26,9 @@ public final class ElementLayout {
             case Element.Text t -> {
                 float w = 0;
                 for (Span span : t.spans()) {
-                    w += measurer.width(span.text(), span.bold());
+                    w += measurer.width(span.text(), TextStyle.of(t.scale(), span.bold()));
                 }
-                yield LayoutNode.leaf(t, c.clampWidth(w * t.scale()), c.clampHeight(measurer.lineHeight() * t.scale()));
+                yield LayoutNode.leaf(t, c.clampWidth(w), c.clampHeight(measurer.lineHeight(TextStyle.of(t.scale(), false))));
             }
             case Element.Spacer s -> LayoutNode.leaf(s, c.clampWidth(s.width()), c.clampHeight(s.height()));
             case Element.ItemIcon i -> LayoutNode.leaf(i, c.clampWidth(i.size()), c.clampHeight(i.size()));
@@ -171,20 +171,6 @@ public final class ElementLayout {
         return theme.number(ThemeTokens.RADIUS, 0);
     }
 
-    /**
-     * Draws the soft shadow under a raised box: two widening rounded layers below it, fading out.
-     * No blur shader, so it costs two fills.
-     */
-    public static void shadow(float x, float y, float w, float h, float radius, int argb, DrawList out) {
-        int alpha = argb >>> 24;
-        if (alpha == 0) {
-            return;
-        }
-        int rgb = argb & 0x00FFFFFF;
-        out.fillRect(x - 1, y, w + 2, h + 2, radius + 1, (alpha / 3) << 24 | rgb);
-        out.fillRect(x, y + 1, w, h + 1, radius, (alpha * 2 / 3) << 24 | rgb);
-    }
-
     private void paint(LayoutNode node, float x, float y, Theme theme, DrawList out, boolean onSurface) {
         boolean surface = onSurface;
         switch (node.element()) {
@@ -195,27 +181,42 @@ public final class ElementLayout {
                         && theme.number(ThemeTokens.SURFACE_TEXT_SHADOW, 1) == 0 ? TextShadow.NONE : t.shadow();
                 for (Span span : t.spans()) {
                     int color = span.color() != null ? theme.color(span.color()) : base;
-                    out.text(span.text(), cx, y, t.scale(), color, span.bold(), shadow);
-                    cx += measurer.width(span.text(), span.bold()) * t.scale();
+                    TextStyle style = TextStyle.of(t.scale(), span.bold());
+                    out.text(span.text(), cx, y, style, color, shadow);
+                    cx += measurer.width(span.text(), style);
                 }
             }
             case Element.Box b -> {
                 BoxStyle s = b.style();
-                float r = Math.min(radius(s, theme), Math.min(node.width(), node.height()) / 2);
-                if (s.elevation() > 0) {
-                    shadow(x, y, node.width(), node.height(), r, theme.color(ThemeTokens.SHADOW), out);
+                float w = node.width();
+                float h = node.height();
+                float r = Math.min(radius(s, theme), Math.min(w, h) / 2);
+                Surfaces.Kind kind = s.background() == null ? null : Surfaces.kindOf(s.background());
+                // Raised boxes get the floating shadow on screens; HUD cards never do (section 4.5.5).
+                if (s.elevation() > 0 && kind != Surfaces.Kind.HUD) {
+                    Surfaces.floatShadow(out, theme, x, y, w, h, r);
                 }
                 if (s.background() != null) {
                     int fill = theme.color(s.background());
                     if (fill >>> 24 != 0) {
-                        out.fillRect(x, y, node.width(), node.height(), r, fill);
+                        if (kind != null) {
+                            Surfaces.fill(out, theme, kind, x, y, w, h, r, fill);
+                        } else {
+                            out.fillRect(x, y, w, h, r, fill);
+                        }
                         surface = true;
                     }
                 }
                 if (s.border() != null && s.borderWidth() > 0) {
                     int line = theme.color(s.border());
                     if (line >>> 24 != 0) {
-                        out.strokeRect(x, y, node.width(), node.height(), s.borderWidth(), r, line);
+                        if (kind == Surfaces.Kind.HUD && s.borderWidth() == 1) {
+                            Surfaces.hudEdge(out, theme, x, y, w, h, r, line);
+                        } else if (ThemeTokens.BORDER.equals(s.border()) && s.borderWidth() == 1) {
+                            Surfaces.glassEdge(out, theme, x, y, w, h, r);
+                        } else {
+                            out.strokeRect(x, y, w, h, s.borderWidth(), r, line);
+                        }
                     }
                 }
             }
@@ -224,7 +225,14 @@ public final class ElementLayout {
                 out.fillRect(x, y, node.width(), node.height(), r, theme.color(b.track()));
                 float filled = node.width() * b.progress();
                 if (filled > 0) {
-                    out.fillRect(x, y, filled, node.height(), Math.min(r, filled / 2), theme.color(b.fill()));
+                    float fr = Math.min(r, filled / 2);
+                    // The default meter (accent) is the signature gradient across its fill, drifting
+                    // on the ambient clock (sections 2.3 and 7.1); a status meter stays flat.
+                    if (ThemeTokens.ACCENT.equals(b.fill())) {
+                        Surfaces.signatureFill(out, theme, x, y, filled, node.height(), fr);
+                    } else {
+                        out.fillRect(x, y, filled, node.height(), fr, theme.color(b.fill()));
+                    }
                 }
             }
             case Element.ItemIcon i -> out.item(i.itemId(), x, y, node.width());

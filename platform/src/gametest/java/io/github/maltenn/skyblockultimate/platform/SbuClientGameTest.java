@@ -17,7 +17,10 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -103,6 +106,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("sbu-gametest-hud");
             context.waitTicks(10);
             context.takeScreenshot("sbu-gametest-design");
+            appearanceChoices(context, mod);
+            roundTwo(context, mod);
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -197,6 +202,167 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         .build()));
     }
 
+    /**
+     * The Appearance choices (design-language.md 2.3 and 2.5): each accent, the lowest card
+     * opacity, Text only and the vanilla theme, applied live, with a screenshot of each. Then the
+     * Appearance page of the settings screen, where a real click on the Accent choice must change
+     * the HUD's accent at once.
+     */
+    private void appearanceChoices(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        context.computeOnClient(client -> {
+            // Start from the defaults: an earlier run's clicks may have saved other values.
+            settings.reset(Appearance.THEME);
+            settings.reset(Appearance.CARD_OPACITY);
+            settings.reset(Appearance.TEXT_ONLY);
+            return null;
+        });
+        for (Themes.Accent accent : Themes.ACCENTS) {
+            context.computeOnClient(client -> {
+                settings.set(Appearance.ACCENT, accent.name());
+                return null;
+            });
+            context.waitTicks(3);
+            int shown = context.computeOnClient(client -> mod.hud().runtime().theme().color(ThemeTokens.ACCENT));
+            check("accent " + accent.name() + " applies live", shown == accent.accent());
+            context.takeScreenshot("sbu-gametest-accent-" + accent.name());
+        }
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.ACCENT);
+            settings.set(Appearance.CARD_OPACITY, 80L);
+            return null;
+        });
+        context.waitTicks(3);
+        int floor = context.computeOnClient(client -> mod.hud().runtime().theme().color(ThemeTokens.HUD_BACKGROUND) >>> 24);
+        check("card opacity 80 % applies live", floor == Math.round(80 * 255 / 100.0));
+        context.takeScreenshot("sbu-gametest-opacity-80");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.CARD_OPACITY);
+            settings.set(Appearance.TEXT_ONLY, true);
+            return null;
+        });
+        context.waitTicks(3);
+        int none = context.computeOnClient(client -> mod.hud().runtime().theme().color(ThemeTokens.HUD_BACKGROUND) >>> 24);
+        check("Text only drops the card", none == 0);
+        context.takeScreenshot("sbu-gametest-text-only");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.TEXT_ONLY);
+            settings.set(Appearance.THEME, "vanilla");
+            return null;
+        });
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-gametest-theme-vanilla");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.THEME);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Appearance defaults give the modern theme",
+                context.computeOnClient(client -> mod.hud().runtime().theme() == Themes.MODERN));
+
+        // The Appearance page: a real click on the Accent value moves to the next accent, live.
+        context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                mod.hud().kernel(), mod.hud(), "accent"));
+        context.waitTicks(10);
+        context.takeScreenshot("sbu-gametest-settings-appearance");
+        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class, 0.9f);
+        int clicked = context.computeOnClient(client -> mod.hud().runtime().theme().color(ThemeTokens.ACCENT));
+        check("clicking the Accent choice changes the HUD accent live", clicked == Themes.ACCENTS.get(1).accent());
+        context.takeScreenshot("sbu-gametest-settings-accent-clicked");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.ACCENT);
+            return null;
+        });
+        context.setScreen(() -> null);
+        context.waitTicks(5);
+    }
+
+    /**
+     * The round 2 foundation (design-language.md 3.2, 4.5 and 7.1): Inter loads and is the text
+     * path; the ambient clock moves and stops with Ambient motion off and with Reduce motion; the
+     * HUD and the settings sheet at GUI scale 2 and 3 (lit surfaces, grain, shadows, Inter); the
+     * Game font fallback; and a real click on the Font choice switching the text path live.
+     */
+    private void roundTwo(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.FONT);
+            settings.reset(Appearance.AMBIENT_MOTION);
+            settings.reset(Appearance.REDUCE_MOTION);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Inter is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
+        report.add("text path: " + context.computeOnClient(client -> UiFonts.status()));
+        report.add("font probe: " + context.computeOnClient(client -> UiFonts.probe()));
+        float first = context.computeOnClient(client -> mod.hud().ambient().drift());
+        context.waitTicks(20);
+        float later = context.computeOnClient(client -> mod.hud().ambient().drift());
+        report.add("ambient drift " + first + " -> " + later);
+        check("the ambient clock moves", first != later);
+        context.computeOnClient(client -> {
+            settings.set(Appearance.AMBIENT_MOTION, false);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Ambient motion off stops the loops", context.computeOnClient(client -> mod.hud().ambient().drift()) == 0);
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.AMBIENT_MOTION);
+            settings.set(Appearance.REDUCE_MOTION, true);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Reduce motion stops the loops", context.computeOnClient(client -> mod.hud().ambient().drift()) == 0);
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.REDUCE_MOTION);
+            return null;
+        });
+
+        int before = context.computeOnClient(client -> client.options.guiScale().get());
+        for (int scale : new int[] {2, 3}) {
+            context.runOnClient(client -> {
+                client.options.guiScale().set(scale);
+                client.resizeGui();
+                if (client.getWindow().getGuiScale() != scale) {
+                    client.getWindow().setGuiScale(scale); // above the window's normal maximum
+                }
+            });
+            context.waitTicks(5);
+            int actual = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            context.takeScreenshot("sbu-gametest-round2-hud-scale" + actual);
+            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                    mod.hud().kernel(), mod.hud(), "appearance"));
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-gametest-round2-settings-scale" + actual);
+            context.setScreen(() -> null);
+            context.waitTicks(3);
+        }
+        context.runOnClient(client -> {
+            client.options.guiScale().set(before);
+            client.resizeGui();
+        });
+        context.waitTicks(5);
+
+        // The Font choice on the settings screen: a real click switches to the game font, live.
+        context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                mod.hud().kernel(), mod.hud(), "font"));
+        context.waitTicks(10);
+        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class, 0.9f);
+        context.waitTicks(3);
+        check("clicking the Font choice switches to the game font",
+                context.computeOnClient(client -> "game".equals(settings.get(Appearance.FONT)) && !UiFonts.smooth()));
+        context.takeScreenshot("sbu-gametest-round2-settings-game-font");
+        context.setScreen(() -> null);
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-gametest-round2-hud-game-font");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.FONT);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
+    }
+
     /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */
     private void clickFirstToggle(ClientGameTestContext context) {
         float[] target = context.computeOnClient(client -> {
@@ -241,11 +407,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         String afterChoice = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Choice c ? c.value() : null);
         check("clicking a settings choice changes it (" + before + " -> " + afterChoice + ")", before != null && !before.equals(afterChoice));
 
-        // A slider: clicking near its left end sets a low value.
+        // A slider: clicking near its left end sets a low value (the first slider is Card opacity,
+        // 80 to 100, default 92).
+        double sliderBefore = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Slider s ? Double.valueOf(s.value()) : Double.valueOf(-1));
         clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class, 0.05f);
         double sliderValue = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Slider s ? Double.valueOf(s.value()) : Double.valueOf(-1));
-        report.add("slider after click: " + sliderValue);
-        check("clicking a settings slider sets it", sliderValue >= 0 && sliderValue < 45);
+        report.add("slider " + sliderBefore + " -> " + sliderValue + " after a click near its left end");
+        check("clicking a settings slider sets it", sliderValue >= 0 && sliderValue < sliderBefore && sliderValue <= 85);
 
         // The wheel: one notch down scrolls a few rows down, one up comes back.
         context.getInput().setCursorPos(target[0], target[1] + 40);

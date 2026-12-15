@@ -49,7 +49,7 @@ public final class SettingsPage {
         this.count = new Label("").color(ThemeTokens.TEXT_MUTED);
         updateCount();
         Panel header = Panel.row().gap(8)
-                .add(new Label("Settings").color(ThemeTokens.ACCENT))
+                .add(new Label("Settings").color(ThemeTokens.ACCENT_TEXT))
                 .add(search)
                 .add(count);
         this.root = new FillColumn(header, list, MAX_WIDTH, 12);
@@ -80,7 +80,7 @@ public final class SettingsPage {
 
     private Component row(SettingsCatalog.Row row) {
         return switch (row.kind()) {
-            case SECTION -> Panel.row().padding(new Insets(0, 4, 0, 0)).add(new Label(row.label()).color(ThemeTokens.ACCENT));
+            case SECTION -> Panel.row().padding(new Insets(0, 4, 0, 0)).add(new Label(row.label()).color(ThemeTokens.TEXT_MUTED));
             case FEATURE -> {
                 @SuppressWarnings("unchecked")
                 Setting<Boolean> toggle = (Setting<Boolean>) row.setting();

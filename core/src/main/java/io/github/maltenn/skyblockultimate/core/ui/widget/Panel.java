@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -103,7 +104,13 @@ public final class Panel extends Component {
     public void paint(DrawList out, UiContext ctx) {
         Rect b = bounds();
         if (background != null) {
-            out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), ctx.theme().color(background));
+            Surfaces.Kind kind = Surfaces.kindOf(background);
+            if (kind != null) {
+                Surfaces.fill(out, ctx.theme(), kind, b.x(), b.y(), b.width(), b.height(), ctx.radius(),
+                        ctx.theme().color(background));
+            } else {
+                out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), ctx.theme().color(background));
+            }
         }
         for (Component child : children) {
             child.paint(out, ctx);
