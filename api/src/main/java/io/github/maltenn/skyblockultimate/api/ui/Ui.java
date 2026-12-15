@@ -89,7 +89,7 @@ public final class Ui {
         if (itemId != null) {
             parts.add(new Element.ItemIcon(itemId, ICON_SIZE));
         }
-        parts.add(flat(Span.of(title, ThemeTokens.ACCENT)));
+        parts.add(flat(Span.of(title, ThemeTokens.ACCENT_TEXT)));
         if (!(trailing instanceof Element.Empty)) {
             parts.add(new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1));
             parts.add(trailing);
@@ -104,7 +104,7 @@ public final class Ui {
 
     /** A label and a value in a tone's colour (for example a warning when something is low). */
     public static Element row(String label, String value, Tone tone) {
-        return row(label, Span.of(value, tone.color()));
+        return row(label, Span.of(value, tone.text()));
     }
 
     /** A label and a value made of several spans (for example "1.2k" plus a muted "/h"). */
@@ -146,13 +146,16 @@ public final class Ui {
 
     /** A small rounded badge with one or two words: a count, a state, a short tag. */
     public static Element chip(String text, Tone tone) {
-        return new Element.Box(flat(Span.of(text, tone.color())),
+        return new Element.Box(flat(Span.of(text, tone.text())),
                 new BoxStyle(tone.soft(), null, 0, BoxStyle.RADIUS_THEME_SMALL, new Insets(3, 1, 3, 1), 0, 0, 0));
     }
 
-    /** Text without the game's shadow, as everything on a card is drawn. */
+    /**
+     * Card text: flat on a filled card when the theme keeps surface text flat (modern), with the
+     * game's shadow when the card has no fill (the "Text only" look) or the theme wants it (vanilla).
+     */
     public static Element.Text flat(Span... spans) {
-        return new Element.Text(Arrays.asList(spans), ThemeTokens.TEXT, TextShadow.NONE, 1f);
+        return new Element.Text(Arrays.asList(spans), ThemeTokens.TEXT, TextShadow.SHADOW, 1f);
     }
 
 }

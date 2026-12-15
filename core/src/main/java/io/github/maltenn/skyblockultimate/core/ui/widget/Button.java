@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.ui.widget;
 
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
@@ -79,12 +80,23 @@ public final class Button extends Component {
     public void paint(DrawList out, UiContext ctx) {
         Rect b = bounds();
         var theme = ctx.theme();
-        int fill = theme.color(pressed || isHovered() ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE);
-        out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), fill);
-        out.strokeRect(b.x(), b.y(), b.width(), b.height(), 1, ctx.radius(),
-                theme.color(isFocused() ? ThemeTokens.FOCUS_RING : ThemeTokens.BORDER));
+        // design-language.md 6.2, secondary button: raised at rest, lighter under the pointer,
+        // selected while pressed; no border inside a panel; a gap and ring when focused.
+        if (enabled()) {
+            int fill = theme.color(pressed ? ThemeTokens.SURFACE_SELECTED
+                    : isHovered() ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED);
+            out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), fill);
+        }
+        if (isFocused()) {
+            out.strokeRect(b.x() - 1, b.y() - 1, b.width() + 2, b.height() + 2, 1, ctx.radius() + 1,
+                    theme.color(ThemeTokens.FOCUS_GAP));
+            out.strokeRect(b.x() - 2, b.y() - 2, b.width() + 4, b.height() + 4, 1, ctx.radius() + 2,
+                    theme.color(ThemeTokens.FOCUS_RING));
+        }
         float tw = ctx.measurer().width(text, false);
+        ColorRef label = !enabled() ? ThemeTokens.TEXT_DISABLED
+                : pressed || isHovered() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY;
         out.text(text, b.x() + (b.width() - tw) / 2, b.y() + (b.height() - ctx.measurer().lineHeight()) / 2, 1,
-                theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
+                theme.color(label), false, TextShadow.NONE);
     }
 }

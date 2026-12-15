@@ -47,9 +47,10 @@ import java.util.Set;
  * context changed. A frame with nothing changed replays the cached draw lists and allocates
  * nothing.
  *
- * <p>Motion (docs/design-system.md): with a clock, a widget that appears fades in while rising
- * 4 pixels, one that disappears fades out while sinking 2, and a widget whose place changes
- * (a stack closing a gap) glides there. All of it replays the same cached draw lists through an
+ * <p>Motion (design-language.md section 7): with a clock, a widget that appears fades in over
+ * {@code duration} (120 ms), one that disappears fades out over {@code duration_exit} (80 ms),
+ * both in place (no rise, no sink), and a widget whose place changes (a stack closing a gap)
+ * glides there over {@code duration_slow} (160 ms). All of it replays the same cached draw lists through an
  * {@link AlphaPainter}; nothing is recorded again. Without a clock, or with reduced motion,
  * everything is instant.
  *
@@ -75,15 +76,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private final AnimationClock clock;
     private final AlphaPainter fader = new AlphaPainter();
 
-    /** Enter: fast start, long gentle settle (CSS cubic-bezier(.16, 1, .3, 1)). */
-    public static final Easing ENTER = Easing.cubicBezier(.16f, 1, .3f, 1);
+    /** Enter: ease-out (CSS cubic-bezier(.2, .8, .2, 1)). */
+    public static final Easing ENTER = Easing.cubicBezier(.2f, .8f, .2f, 1);
     /** Exit: accelerates away (cubic-bezier(.4, 0, 1, 1)). */
     public static final Easing EXIT = Easing.cubicBezier(.4f, 0, 1, 1);
-    /** Moving to a new place (cubic-bezier(.22, 1, .36, 1)). */
-    public static final Easing GLIDE = Easing.cubicBezier(.22f, 1, .36f, 1);
-    /** How far a widget rises while it fades in, and sinks while it fades out, in GUI pixels. */
-    public static final float ENTER_RISE = 4;
-    public static final float EXIT_FALL = 2;
+    /** Moving to a new place: the same ease-out as entering. */
+    public static final Easing GLIDE = ENTER;
 
     public HudRuntime(Values values, HudLayout layout, TextMeasurer measurer, Theme theme, ErrorSink errors,
                       ClientThread clientThread) {
@@ -195,7 +193,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.glideX.set(slot.drawX);
                 slot.glideY.set(slot.drawY);
             }
-            slot.presence.animateTo(want ? 1 : 0, theme.number(want ? ThemeTokens.DURATION : ThemeTokens.DURATION_FAST, 0),
+            slot.presence.animateTo(want ? 1 : 0, theme.number(want ? ThemeTokens.DURATION : ThemeTokens.DURATION_EXIT, 0),
                     want ? ENTER : EXIT);
         }
         float p = slot.presence.value();
@@ -211,9 +209,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         if (list.isEmpty()) {
             return;
         }
-        float lift = want ? (1 - p) * ENTER_RISE : (1 - p) * EXIT_FALL;
         Painter target = p >= 1 ? painter : fader.wrap(painter, p);
-        target.pushTransform(space.toGui(slot.glideX.value()), space.toGui(slot.glideY.value() + lift),
+        target.pushTransform(space.toGui(slot.glideX.value()), space.toGui(slot.glideY.value()),
                 space.factor() * slot.scale);
         list.replay(target);
         target.popTransform();

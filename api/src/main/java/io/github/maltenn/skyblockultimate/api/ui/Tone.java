@@ -13,7 +13,9 @@ public enum Tone {
     ACCENT(ThemeTokens.ACCENT, ThemeTokens.ACCENT_SOFT),
     SUCCESS(ThemeTokens.SUCCESS, ThemeTokens.SUCCESS_SOFT),
     WARNING(ThemeTokens.WARNING, ThemeTokens.WARNING_SOFT),
-    DANGER(ThemeTokens.DANGER, ThemeTokens.DANGER_SOFT);
+    DANGER(ThemeTokens.DANGER, ThemeTokens.DANGER_SOFT),
+    /** Neutral information: a hint worth noticing that is neither good nor bad. */
+    INFO(ThemeTokens.INFO, ThemeTokens.INFO_SOFT);
 
     private final ColorRef color;
     private final ColorRef soft;
@@ -26,6 +28,14 @@ public enum Tone {
     /** The strong colour: text, meter fills, icons. */
     public ColorRef color() {
         return color;
+    }
+
+    /**
+     * The colour for text in this tone. The same as {@link #color()} except for {@link #ACCENT},
+     * whose text uses the lighter accent_text (the accent itself is for shapes only).
+     */
+    public ColorRef text() {
+        return this == ACCENT ? ThemeTokens.ACCENT_TEXT : color;
     }
 
     /** The dark tinted fill behind a chip or a selected row. */

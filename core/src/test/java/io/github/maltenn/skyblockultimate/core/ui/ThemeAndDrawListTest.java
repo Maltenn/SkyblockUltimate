@@ -29,8 +29,8 @@ class ThemeAndDrawListTest {
     void childThemesInheritAndOverride() {
         assertEquals(0xFFFFFFFF, Themes.VANILLA.color(ThemeTokens.TEXT));
         assertEquals(Themes.VANILLA.color(ThemeTokens.BORDER), Themes.MODERN.parent().color(ThemeTokens.BORDER));
-        assertEquals(0xFF69ADFF, Themes.MODERN.color(ThemeTokens.ACCENT));
-        assertEquals(4f, Themes.MODERN.number(ThemeTokens.RADIUS, -1));
+        assertEquals(0xFF7C74FF, Themes.MODERN.color(ThemeTokens.ACCENT));
+        assertEquals(3f, Themes.MODERN.number(ThemeTokens.RADIUS, -1));
         assertEquals(0f, Themes.VANILLA.number(ThemeTokens.RADIUS, -1));
         assertEquals(Theme.MISSING, Themes.VANILLA.color(Id.of("no_such_token")));
     }

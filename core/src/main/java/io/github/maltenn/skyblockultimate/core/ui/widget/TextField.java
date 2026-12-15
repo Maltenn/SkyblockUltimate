@@ -130,9 +130,14 @@ public final class TextField extends Component {
         Rect b = bounds();
         var theme = ctx.theme();
         var m = ctx.measurer();
-        out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), theme.color(ThemeTokens.SURFACE_RAISED));
-        out.strokeRect(b.x(), b.y(), b.width(), b.height(), 1, ctx.radius(),
-                theme.color(isFocused() ? ThemeTokens.FOCUS_RING : ThemeTokens.BORDER));
+        // design-language.md 6.2: a sunken well with no border; focus is an accent line along the
+        // bottom inside the box and an accent caret.
+        out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(),
+                theme.color(isHovered() && !isFocused() ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_SUNKEN));
+        if (isFocused()) {
+            out.fillRect(b.x() + ctx.radius(), b.y() + b.height() - 1, Math.max(0, b.width() - 2 * ctx.radius()), 1, 0,
+                    theme.color(ThemeTokens.ACCENT));
+        }
         String text = state.text();
         float inner = Math.max(0, b.width() - 2 * PAD);
         float caretX = m.width(text.substring(0, state.caret()), false);
@@ -152,9 +157,10 @@ public final class TextField extends Component {
             float s1 = m.width(text.substring(0, state.selectionEnd()), false);
             out.fillRect(tx + s0, ty, s1 - s0, m.lineHeight(), 0, (theme.color(ThemeTokens.ACCENT) & 0x00FFFFFF) | 0x80000000);
         }
-        out.text(text, tx, ty, 1, theme.color(ThemeTokens.TEXT), false, TextShadow.NONE);
+        out.text(text, tx, ty, 1, theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED), false,
+                TextShadow.NONE);
         if (isFocused()) {
-            out.fillRect(tx + caretX, ty - 1, 1, m.lineHeight() + 1, 0, theme.color(ThemeTokens.TEXT));
+            out.fillRect(tx + caretX, ty - 1, 1, m.lineHeight() + 1, 0, theme.color(ThemeTokens.ACCENT));
         }
         out.popClip();
     }

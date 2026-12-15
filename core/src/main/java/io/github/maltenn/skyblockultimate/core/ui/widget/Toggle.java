@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.ui.widget;
 
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
@@ -103,16 +104,21 @@ public final class Toggle extends Component {
         Rect b = bounds();
         var theme = ctx.theme();
         float ty = b.y() + (b.height() - TRACK_H) / 2;
-        out.fillRect(b.x(), ty, TRACK_W, TRACK_H, TRACK_H / 2,
-                theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.BAR_TRACK));
+        // design-language.md 6.2: off is a quiet track with a muted knob, on is the accent track
+        // with the light knob; disabled sinks the track.
+        ColorRef track = !enabled() ? ThemeTokens.SURFACE_SUNKEN : on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED;
+        ColorRef knobColor = !enabled() ? ThemeTokens.TEXT_DISABLED
+                : on ? ThemeTokens.KNOB_ON : isHovered() ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED;
+        out.fillRect(b.x(), ty, TRACK_W, TRACK_H, TRACK_H / 2, theme.color(track));
         float k = knob.value();
         out.fillRect(b.x() + 1 + k * (TRACK_W - TRACK_H), ty + 1, TRACK_H - 2, TRACK_H - 2, (TRACK_H - 2) / 2,
-                theme.color(ThemeTokens.TEXT));
+                theme.color(knobColor));
         if (isFocused()) {
-            out.strokeRect(b.x() - 1, ty - 1, TRACK_W + 2, TRACK_H + 2, 1, TRACK_H / 2, theme.color(ThemeTokens.FOCUS_RING));
+            out.strokeRect(b.x() - 1, ty - 1, TRACK_W + 2, TRACK_H + 2, 1, TRACK_H / 2 + 1, theme.color(ThemeTokens.FOCUS_GAP));
+            out.strokeRect(b.x() - 2, ty - 2, TRACK_W + 4, TRACK_H + 4, 1, TRACK_H / 2 + 2, theme.color(ThemeTokens.FOCUS_RING));
         }
         out.text(text, b.x() + TRACK_W + 4, b.y() + (b.height() - ctx.measurer().lineHeight()) / 2, 1,
-                theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
+                theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED), false, TextShadow.NONE);
         if (animating()) {
             repaint();
         }

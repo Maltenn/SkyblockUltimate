@@ -56,7 +56,8 @@ public final class FillColumn extends Component {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Rect card = card();
-        out.fillRect(card.x(), card.y(), card.width(), card.height(), ctx.radius() * 2,
+        out.fillRect(card.x(), card.y(), card.width(), card.height(),
+                ctx.theme().number(ThemeTokens.RADIUS_LARGE, ctx.radius()),
                 ctx.theme().color(ThemeTokens.SURFACE));
         header.paint(out, ctx);
         body.paint(out, ctx);

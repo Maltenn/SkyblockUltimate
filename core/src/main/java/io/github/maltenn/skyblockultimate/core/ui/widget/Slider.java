@@ -126,12 +126,19 @@ public final class Slider extends Component {
         var theme = ctx.theme();
         float t = (float) ((value - min) / (max - min));
         float trackY = b.y() + b.height() / 2 - 1;
-        out.fillRect(b.x(), trackY, b.width(), 2, 1, theme.color(ThemeTokens.BAR_TRACK));
-        out.fillRect(b.x(), trackY, b.width() * t, 2, 1, theme.color(ThemeTokens.ACCENT));
+        // design-language.md 6.2: flat accent fill (never the gradient) on a quiet track.
+        boolean on = enabled();
+        out.fillRect(b.x(), trackY, b.width(), 2, 1,
+                theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN));
+        out.fillRect(b.x(), trackY, b.width() * t, 2, 1,
+                theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED));
         float knobX = b.x() + t * (b.width() - 4);
-        out.fillRect(knobX, b.y(), 4, b.height(), ctx.radius(), theme.color(ThemeTokens.TEXT));
+        float small = theme.number(ThemeTokens.RADIUS_SMALL, 0);
+        out.fillRect(knobX, b.y(), 4, b.height(), small, theme.color(!on ? ThemeTokens.TEXT_DISABLED
+                : isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY));
         if (isFocused()) {
-            out.strokeRect(knobX - 1, b.y() - 1, 6, b.height() + 2, 1, ctx.radius(), theme.color(ThemeTokens.FOCUS_RING));
+            out.strokeRect(knobX - 1, b.y() - 1, 6, b.height() + 2, 1, small + 1, theme.color(ThemeTokens.FOCUS_GAP));
+            out.strokeRect(knobX - 2, b.y() - 2, 8, b.height() + 4, 1, small + 2, theme.color(ThemeTokens.FOCUS_RING));
         }
     }
 }

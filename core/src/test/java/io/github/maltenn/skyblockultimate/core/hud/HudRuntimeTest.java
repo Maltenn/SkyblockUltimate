@@ -153,7 +153,7 @@ class HudRuntimeTest {
     }
 
     @Test
-    void widgetsFadeInRisingAndFadeOutWithAClock() {
+    void widgetsFadeInAndOutInPlaceWithAClock() {
         io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock clock =
                 new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
         ClientThread thread = new ClientThread();
@@ -167,25 +167,25 @@ class HudRuntimeTest {
         moving.frame(painter, space, Map.of(), null);
         assertEquals(List.of(), painter.calls, "fully transparent on its first frame");
         assertTrue(moving.animating());
-        clock.advanceMillis(60);
+        clock.advanceMillis(40);
         painter.calls.clear();
         moving.frame(painter, space, Map.of(), null);
         String transform = painter.calls.get(0);
         float y = Float.parseFloat(transform.split(" ")[1].split(",")[1]);
-        assertTrue(y > 2 && y < 2 + HudRuntime.ENTER_RISE, "still rising: " + transform);
-        assertTrue(painter.calls.get(1).contains("#") && !painter.calls.get(1).endsWith("#FFF1F6FF"), "still faded");
+        assertEquals(2f, y, 0.001f, "fades in place, no rise: " + transform);
+        assertTrue(painter.calls.get(1).contains("#") && !painter.calls.get(1).endsWith("#FFEDEEFF"), "still faded");
         for (int i = 0; i < 10; i++) {
             clock.advanceMillis(100);
         }
         painter.calls.clear();
         moving.frame(painter, space, Map.of(), null);
-        assertEquals("text Purse 100 0,0 #FFF1F6FF", painter.calls.get(1));
+        assertEquals("text Purse 100 0,0 #FFEDEEFF", painter.calls.get(1));
         assertTrue(!moving.animating());
         // Gone: the old content fades out instead of vanishing.
         purse.clear();
         painter.calls.clear();
         moving.frame(painter, space, Map.of(), null);
-        clock.advanceMillis(40);
+        clock.advanceMillis(30);
         painter.calls.clear();
         moving.frame(painter, space, Map.of(), null);
         assertTrue(painter.calls.stream().anyMatch(c -> c.startsWith("text Purse 100")), painter.calls.toString());

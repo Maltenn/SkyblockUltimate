@@ -95,10 +95,10 @@ class DesignSystemTest {
     void panelsTakeTheirRadiusAndShadowFromTheTheme() {
         List<String> modern = paint(Element.panel(Element.text("Hi")), Themes.MODERN);
         float r = Themes.MODERN.number(ThemeTokens.RADIUS, 0);
-        // Two shadow layers, the fill, the hairline.
-        assertEquals(4, modern.stream().filter(c -> c.startsWith("fill") || c.startsWith("stroke")).count());
-        assertTrue(modern.get(2).contains(" r" + r + " "), modern.get(2));
-        assertEquals("stroke r" + r, modern.get(3));
+        // The fill and the hairline; no shadow (lightness carries elevation, design-language.md 4.4).
+        assertEquals(2, modern.stream().filter(c -> c.startsWith("fill") || c.startsWith("stroke")).count());
+        assertTrue(modern.get(0).contains(" r" + r + " "), modern.get(0));
+        assertEquals("stroke r" + r, modern.get(1));
         // Vanilla: square, no shadow (transparent), no hairline (transparent).
         List<String> vanilla = paint(Element.panel(Element.text("Hi")), Themes.VANILLA);
         assertEquals(1, vanilla.stream().filter(c -> c.startsWith("fill") || c.startsWith("stroke")).count());
@@ -107,9 +107,9 @@ class DesignSystemTest {
 
     @Test
     void themeRadiusSentinelsResolve() {
-        assertEquals(4, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.MODERN));
+        assertEquals(3, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.MODERN));
         assertEquals(2, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_SMALL), Themes.MODERN));
-        assertEquals(6, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_LARGE), Themes.MODERN));
+        assertEquals(5, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_LARGE), Themes.MODERN));
         assertEquals(3, ElementLayout.radius(BoxStyle.NONE.withRadius(3), Themes.MODERN));
         assertEquals(0, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.VANILLA));
     }
