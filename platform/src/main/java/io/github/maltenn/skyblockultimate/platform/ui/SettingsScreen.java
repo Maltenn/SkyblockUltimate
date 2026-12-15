@@ -160,6 +160,6 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     }
 
     private static PointerEvent pointer(MouseButtonEvent event) {
-        return new PointerEvent((float) event.x(), (float) event.y(), event.button(), HudEditorScreen.modifiers(event));
+        return new PointerEvent((float) event.x(), (float) event.y(), MouseButtons.toolkit(event), HudEditorScreen.modifiers(event));
     }
 }

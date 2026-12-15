@@ -181,7 +181,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         float x = (float) event.x();
         float y = (float) event.y();
         if (chrome.covers(x, y)) {
-            EditorChrome.Button button = event.button() == PointerEvent.LEFT ? chrome.buttonAt(x, y) : null;
+            EditorChrome.Button button = MouseButtons.toolkit(event) == PointerEvent.LEFT ? chrome.buttonAt(x, y) : null;
             if (button != null) {
                 perform(button);
             }
@@ -195,7 +195,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             changed();
             return true;
         }
-        editor.pointerDown(pointer(event, event.button()));
+        editor.pointerDown(pointer(event, MouseButtons.toolkit(event)));
         changed();
         return true;
     }
@@ -245,14 +245,14 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        editor.pointerMove(pointer(event, event.button()));
+        editor.pointerMove(pointer(event, MouseButtons.toolkit(event)));
         changed();
         return true;
     }
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        editor.pointerUp(pointer(event, event.button()));
+        editor.pointerUp(pointer(event, MouseButtons.toolkit(event)));
         changed();
         return true;
     }

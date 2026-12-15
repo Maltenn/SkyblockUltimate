@@ -158,7 +158,7 @@ public final class MenuExtras {
                 && event.y() < boxY + BOX_HEIGHT;
         if (inside) {
             search.focus(true);
-            if (event.button() == 1) {
+            if (io.github.maltenn.skyblockultimate.platform.ui.MouseButtons.right(event)) {
                 search.clear(); // right-click clears, like the creative search
             }
             return false;

@@ -26,6 +26,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -74,6 +76,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
+        titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
             for (String command : List.of(
@@ -132,6 +135,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             appearanceChoices(context, mod);
             roundTwo(context, mod);
             menus(context, world, mod);
+            pauseMenu(context, mod);
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -398,7 +402,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
         context.getInput().setCursorPos(center[0], center[1]);
         context.waitTicks(2);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
         check("a click selects the card",
                 context.computeOnClient(client -> editorScreen(client) != null
@@ -413,7 +417,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         double screenCenter = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth() / 2.0) * scale;
         context.getInput().setCursorPos(center[0], center[1]);
         context.waitTicks(1);
-        context.getInput().holdMouse(0);
+        context.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(1);
         double[] grabbed = editorPoint(context, skill, 0.5f, 0.5f);
         double dx = screenCenter - grabbed[0];
@@ -425,7 +429,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("dragging shows in the editor", context.computeOnClient(client -> editorScreen(client) != null
                 && editorScreen(client).editor().dragging()));
         context.takeScreenshot("sbu-gametest-editor-drag");
-        context.getInput().releaseMouse(0);
+        context.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
         double[] end = editorPoint(context, skill, 0, 0);
         report.add("drag moved the skill card from " + start[0] + "," + start[1] + " to " + end[0] + "," + end[1]
@@ -443,7 +447,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (plus != null) {
             context.getInput().setCursorPos(plus[0], plus[1]);
             context.waitTicks(2);
-            context.getInput().pressMouse(0);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
             float scaled = context.computeOnClient(client -> mod.hud().layout().effective(skill, null)
                     .map(e -> e.placement().scale()).orElse(1f));
@@ -457,7 +461,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (widgets != null) {
             context.getInput().setCursorPos(widgets[0], widgets[1]);
             context.waitTicks(2);
-            context.getInput().pressMouse(0);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
             context.waitTicks(3);
             check("clicking Widgets opens the list", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).chrome().widgetListOpen()));
@@ -1042,7 +1046,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         report.add("click at window " + target[0] + "," + target[1] + " (gui " + target[3] + "," + target[4] + ")");
         context.getInput().setCursorPos(target[0], target[1]);
         context.waitTicks(2);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(5);
         boolean after = context.computeOnClient(client -> {
             if (client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen s) {
@@ -1120,8 +1124,248 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
         context.getInput().setCursorPos(at[0], at[1]);
         context.waitTicks(2);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
+    }
+
+    /**
+     * The title screen in our layout (design-language.md 9.1): the column, the hero button, Realms
+     * and the splash hidden, our footer; then real clicks into Singleplayer's world list (a list
+     * with a search field) and Options from the title screen (the backdrop over the panorama).
+     */
+    private void titleScreen(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
+        context.waitTicks(20);
+        boolean restyled = context.computeOnClient(client -> VanillaMenus.restyledLayout(client.gui.screen()));
+        check("title screen takes our layout", restyled);
+        int[] column = context.computeOnClient(client -> {
+            var single = widget(client.gui.screen(), "menu.singleplayer");
+            var multi = widget(client.gui.screen(), "menu.multiplayer");
+            var realms = widget(client.gui.screen(), "menu.online");
+            return single == null || multi == null ? null : new int[] {single.getX(), single.getY(), single.getWidth(),
+                    multi.getY(), realms == null || !realms.isVisible() ? 1 : 0};
+        });
+        check("title column: 200 wide, Multiplayer 24 below Singleplayer, Realms hidden", column != null
+                && column[2] == 200 && column[3] == column[1] + 24 && column[4] == 1);
+        context.takeScreenshot("sbu-menus-title");
+        hover(context, "menu.options");
+        context.takeScreenshot("sbu-menus-title-hover");
+        check("buttons, labels and the title backdrop drew in our look", VanillaSkin.fired(VanillaSkin.Hook.BUTTON)
+                && VanillaSkin.fired(VanillaSkin.Hook.LABEL) && VanillaSkin.fired(VanillaSkin.Hook.TITLE_SCREEN));
+
+        clickWidget(context, "menu.singleplayer");
+        context.waitTicks(10);
+        String worlds = context.computeOnClient(client -> client.gui.screen() == null ? "none"
+                : client.gui.screen().getClass().getSimpleName());
+        report.add("after clicking Singleplayer: " + worlds);
+        check("clicking Singleplayer opens the world list", !worlds.equals("TitleScreen") && !worlds.equals("none"));
+        context.takeScreenshot("sbu-menus-worlds");
+        context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
+        context.waitTicks(10);
+        clickWidget(context, "menu.options");
+        check("clicking Options on the title screen opens the options", context.computeOnClient(client ->
+                client.gui.screen() instanceof net.minecraft.client.gui.screens.options.OptionsScreen));
+        context.takeScreenshot("sbu-menus-options-title");
+        check("the menu backdrop and list separators drew in our look", VanillaSkin.fired(VanillaSkin.Hook.BACKDROP));
+        context.setScreen(() -> new net.minecraft.client.gui.screens.TitleScreen(false));
+        context.waitTicks(5);
+    }
+
+    /**
+     * The pause menu (9.2) and the options screens (9.3) in a world: the left column, a hover, real
+     * clicks on More (expanding in place and back), Options, Video settings (sliders, cycle buttons,
+     * the list and its scroll bar), Mod settings and Back to game, the layout at GUI scale 3, and
+     * the Game menus switch turned off (the game's own pause menu).
+     */
+    private void pauseMenu(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        VanillaMenus.collapse();
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(10);
+        int[] back = context.computeOnClient(client -> {
+            var w = widget(client.gui.screen(), "menu.returnToGame");
+            return w == null ? null : new int[] {w.getX(), w.getWidth()};
+        });
+        check("pause column at x = 24, 160 wide", back != null && back[0] == 24 && back[1] == 160);
+        check("pause menu shows four buttons and More", context.computeOnClient(client -> {
+            var screen = client.gui.screen();
+            return VanillaMenus.moreButton(screen) != null && VanillaMenus.settingsButton(screen) != null
+                    && VanillaMenus.moreItems(screen).stream().noneMatch(w -> w.isVisible());
+        }));
+        context.takeScreenshot("sbu-menus-pause");
+        hover(context, "menu.options");
+        context.takeScreenshot("sbu-menus-pause-hover");
+
+        clickMore(context);
+        boolean open = context.computeOnClient(client -> !VanillaMenus.moreItems(client.gui.screen()).isEmpty()
+                && VanillaMenus.moreItems(client.gui.screen()).stream().allMatch(w -> w.isVisible()));
+        report.add("More shows: " + context.computeOnClient(client -> VanillaMenus.moreItems(client.gui.screen()).stream()
+                .map(w -> w.getMessage().getString()).toList()));
+        check("clicking More shows every other action", open);
+        context.takeScreenshot("sbu-menus-pause-more");
+        clickWidget(context, "gui.stats");
+        check("an action under More opens its screen", context.computeOnClient(client ->
+                client.gui.screen() instanceof net.minecraft.client.gui.screens.achievement.StatsScreen));
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(5);
+        clickMore(context);
+        check("clicking More again hides them", context.computeOnClient(client ->
+                VanillaMenus.moreItems(client.gui.screen()).stream().noneMatch(w -> w.isVisible())));
+
+        clickWidget(context, "menu.options");
+        check("clicking Options opens the options", context.computeOnClient(client ->
+                client.gui.screen() instanceof net.minecraft.client.gui.screens.options.OptionsScreen));
+        context.takeScreenshot("sbu-menus-options");
+        clickWidget(context, "options.video");
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-menus-video");
+        check("sliders, the list and the scroll bar drew in our look", VanillaSkin.fired(VanillaSkin.Hook.SLIDER)
+                && VanillaSkin.fired(VanillaSkin.Hook.LIST) && VanillaSkin.fired(VanillaSkin.Hook.SEPARATOR));
+        context.setScreen(() -> new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(null,
+                net.minecraft.client.Minecraft.getInstance().options));
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-menus-keybinds");
+        check("list headers and key names drew in Inter", VanillaSkin.fired(VanillaSkin.Hook.LIST_TEXT));
+
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(5);
+        clickWidget(context, "skyblockultimate.menu.mod_settings");
+        context.waitTicks(5);
+        check("clicking Mod settings opens our settings", context.computeOnClient(client ->
+                client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen));
+
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(5);
+        clickWidget(context, "menu.returnToGame");
+        check("clicking Back to game closes the menu", context.computeOnClient(client -> client.gui.screen() == null));
+
+        int before = context.computeOnClient(client -> client.options.guiScale().get());
+        context.runOnClient(client -> {
+            client.options.guiScale().set(3);
+            client.resizeGui();
+            if (client.getWindow().getGuiScale() != 3) {
+                client.getWindow().setGuiScale(3);
+            }
+        });
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-menus-pause-scale3");
+        clickMore(context);
+        context.takeScreenshot("sbu-menus-pause-more-scale3");
+        clickMore(context);
+        context.setScreen(() -> null);
+        context.runOnClient(client -> {
+            client.options.guiScale().set(before);
+            client.resizeGui();
+        });
+        context.waitTicks(3);
+
+        context.computeOnClient(client -> {
+            settings.set(Appearance.VANILLA_MENUS, false);
+            return null;
+        });
+        context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
+        context.waitTicks(5);
+        check("Game menus off keeps the game's pause menu", context.computeOnClient(client ->
+                !VanillaMenus.restyledLayout(client.gui.screen()) && VanillaMenus.moreButton(client.gui.screen()) == null));
+        context.takeScreenshot("sbu-menus-pause-off");
+        context.setScreen(() -> null);
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.VANILLA_MENUS);
+            return null;
+        });
+        context.waitTicks(3);
+        report.add("game menus: " + context.computeOnClient(client -> VanillaSkin.status()));
+        for (VanillaSkin.Hook hook : VanillaSkin.Hook.values()) {
+            check("menu hook " + hook + " never failed", !VanillaSkin.failed(hook));
+        }
+    }
+
+    private static net.minecraft.client.gui.components.AbstractWidget widget(net.minecraft.client.gui.screens.Screen screen,
+            String key) {
+        if (screen == null) {
+            return null;
+        }
+        for (var w : net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen)) {
+            if (w.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && t.getKey().equals(key) && w.isVisible()) {
+                return w;
+            }
+        }
+        // Widgets inside lists (the options screens' buttons sit in a list).
+        return nested(screen, key, 0);
+    }
+
+    private static net.minecraft.client.gui.components.AbstractWidget nested(
+            net.minecraft.client.gui.components.events.ContainerEventHandler holder, String key, int depth) {
+        if (depth > 4) {
+            return null;
+        }
+        for (net.minecraft.client.gui.components.events.GuiEventListener c : holder.children()) {
+            if (c instanceof net.minecraft.client.gui.components.AbstractWidget w && w.isVisible()
+                    && w.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                    && t.getKey().equals(key)) {
+                return w;
+            }
+            if (c instanceof net.minecraft.client.gui.components.events.ContainerEventHandler inner) {
+                var found = nested(inner, key, depth + 1);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private double[] centre(ClientGameTestContext context, String key) {
+        return context.computeOnClient(client -> {
+            var w = widget(client.gui.screen(), key);
+            if (w == null) {
+                return null;
+            }
+            double scale = client.getWindow().getGuiScale();
+            return new double[] {(w.getX() + w.getWidth() / 2.0) * scale, (w.getY() + w.getHeight() / 2.0) * scale};
+        });
+    }
+
+    private void hover(ClientGameTestContext context, String key) {
+        double[] at = centre(context, key);
+        if (at != null) {
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(8);
+        }
+    }
+
+    /** Clicks the visible widget labelled by this text key with the real mouse. */
+    private void clickWidget(ClientGameTestContext context, String key) {
+        double[] at = centre(context, key);
+        if (at == null) {
+            check("a button " + key + " is on screen", false);
+            return;
+        }
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(5);
+    }
+
+    private void clickMore(ClientGameTestContext context) {
+        double[] at = context.computeOnClient(client -> {
+            var w = VanillaMenus.moreButton(client.gui.screen());
+            if (w == null) {
+                return null;
+            }
+            double scale = client.getWindow().getGuiScale();
+            return new double[] {(w.getX() + w.getWidth() / 2.0) * scale, (w.getY() + w.getHeight() / 2.0) * scale};
+        });
+        if (at == null) {
+            check("the pause menu has More", false);
+            return;
+        }
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(5);
     }
 
     private void check(String name, boolean ok) {

@@ -359,6 +359,37 @@ Next for it (open): a section list on the left with a jump-to (SkyHanni has cate
 search beats it), one-line descriptions under settings, and a live preview of the widget beside its
 settings.
 
+## Game menus (title, pause, options)
+
+Built for design-language.md 9.1 to 9.3 in `platform/ui/VanillaMenus` (layouts) and
+`platform/ui/VanillaSkin` (drawing), called from the optional mixins in `platform.mixin.skin`.
+One switch, **Appearance → Game menus** (`appearance.style.vanilla_menus`, on), turns all of it
+off; the `vanilla` theme also keeps the game's look. **Splash text** and **Realms button** are
+separate switches, off by default.
+
+- **Title screen:** the game's own buttons moved into one centred column 200 wide (Singleplayer,
+  Multiplayer as the primary button with the hero halo, Options and Quit side by side, language and
+  accessibility icons beside them); 35 % scrim, the two aurora glows, 4 % grain, a 24 gp footer
+  fade, and one footer line `Minecraft 26.4 · Skyblock Ultimate` with the copyright on the right.
+  Buttons from other mods are kept, styled, under the column.
+- **Pause menu:** a context line (`Hypixel · Garden`, or the world name), then Back to game
+  (primary), Options, Mod settings, a 12 gp gap and Disconnect / Save and quit, left-aligned at
+  x = 24 over the darker `scrim_rail`. **More** expands in place (one second column when it would
+  not fit) to every other native action and other mods' buttons; it is remembered for the session.
+- **Every vanilla screen** in `net.minecraft.client.gui.screens` (not inventories, chat or
+  advancements): buttons, sliders (2 gp track and thumb under the label), checkboxes, text
+  fields, tabs, list backgrounds and selections, thin scroll bars, list separators as one
+  `divider`, screen titles in Title style left on the list edge, list group headers and key bind
+  names in Inter. Sodium's, Mod Menu's and every other mod's screen keep their own look.
+- **Safety:** nothing is rebuilt: buttons are only moved and relabelled in English ("Options"
+  for "Options..."), their actions stay the game's. Each hook that throws turns itself off for the
+  session (the vanilla look returns) and shows in `/sbu status` under `game menus`.
+- **Mouse buttons:** Minecraft 26.4 numbers the left button 1 (SDL). `platform/ui/MouseButtons`
+  converts game buttons to toolkit buttons in every screen of ours.
+
+![Title screen](images/design-title.png)
+![Pause menu](images/design-pause.png)
+
 ## Where we stand
 
 | Against | Before | Now |
@@ -373,7 +404,9 @@ Checked in screenshots from the client game test (`gradlew :platform:runClientGa
 font fallback `sbu-gametest-round2-*-game-font.png`; for the HUD overhaul the editor with a real
 mouse selection, drag, drop, scale and widget list: `sbu-gametest-editor.png`,
 `-editor-drag.png`, `-editor-dropped.png`, `-editor-scaled.png`, `-editor-widgets.png`; for menus
-`sbu-gametest-menu-*.png`, `sbu-gametest-chest.png` and `sbu-gametest-inventory.png`). The test also checks that Inter loads, the
+`sbu-gametest-menu-*.png`, `sbu-gametest-chest.png` and `sbu-gametest-inventory.png`; for the game
+menus `sbu-menus-title.png`, `-pause.png`, `-pause-more.png`, `-options.png`, `-video.png`,
+`-keybinds.png`, with real clicks on Back to game, Options, Mod settings, More and an action under More). The test also checks that Inter loads, the
 ambient clock moves and stops with both switches, and that a real click on the Font choice
 switches the text path. The Game UI parts are in `sbu-gametest-ui-hud.png` (chat, scoreboard,
 boss bars), `sbu-gametest-ui-tooltip.png` and `-tooltip-shift.png` (a SkyBlock-like sword hovered
