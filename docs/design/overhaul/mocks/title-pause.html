@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Minecraft · Title and pause</title>
+<link href="https://fonts.googleapis.com/css2?family=Tiny5&display=block" rel="stylesheet">
+<style>
+  /* GUI scale 2: 1 gp = 2 CSS px. Left: title screen (384 gp wide crop). Right: pause menu (256 gp crop). */
+  :root {
+    --surface-raised:#1a1d3a;
+    --surface-hover:#23274c;
+    --text:#edeeff;
+    --text-secondary:#c3c7ee;
+    --text-muted:#9196c8;
+    --accent:#7c74ff;
+    --text-on-accent:#0b0a1e;
+  }
+  body {
+    margin:0; display:flex; width:1280px; height:720px;
+    font:17px/22px "Tiny5", ui-monospace, Consolas, monospace;
+    -webkit-font-smoothing:none;
+    color:var(--text-muted); background:#0b0c1d;
+  }
+  section { position:relative; overflow:hidden; isolation:isolate }
+  #title { width:768px }
+  #pause { width:512px; display:flex; align-items:center }
+  canvas { display:block; image-rendering:pixelated }
+  .scene, section::before { position:absolute; inset:0; width:100%; height:100%; z-index:-2 }
+  section::before { content:""; background:rgb(10 11 30 / 35%); z-index:-1 }
+  #pause .scene { filter:blur(8px); transform:scale(1.06) }
+  /* Pause scrim: 85 % behind the column, easing to the normal 55 % across the open world. */
+  #pause::before { background:linear-gradient(90deg, #0a0b1ed9 0, #0a0b1ed9 240px, #0a0b1e8c 100%) }
+  /* Title: a 24 gp fade under the legal line so it stays readable over any panorama. */
+  #title::after { content:""; position:absolute; inset:auto 0 0; height:48px; z-index:-1;
+    background:linear-gradient(#0a0b1e00, #0a0b1eb3) }
+  #logo { margin:60px auto 0; width:512px; height:128px }
+  nav, .row, .utilities { display:flex; gap:8px }
+  nav { flex-direction:column }
+  #title nav { width:400px; margin:88px auto 0 }
+  .row { position:relative }
+  .row > button { width:196px }
+  .utilities { position:absolute; right:408px }
+  .utilities.end { right:auto; left:408px }
+  .utilities button { width:40px; padding:0 }
+  svg { width:20px; height:20px; stroke:currentColor; stroke-width:1; fill:none }
+  button {
+    display:grid; place-items:center; height:40px; padding:0 12px;
+    font:inherit; color:var(--text-secondary); background:var(--surface-raised);
+    border:0; border-radius:6px;
+  }
+  .primary { background:var(--accent); color:var(--text-on-accent) }
+  footer, .context, .quiet { text-shadow:2px 2px #0a0b1e }
+  footer { position:absolute; inset:auto 4px 2px; display:flex; justify-content:space-between }
+  footer span { white-space:nowrap }
+  #pause nav { margin-left:48px; width:320px }
+  /* A left-anchored column reads on one left edge: labels start 6 gp in, the context line lines up with them. */
+  #pause button { place-items:center start; padding:0 12px }
+  .context { margin-bottom:8px; padding-left:12px }
+  .disconnect { margin-top:16px }
+  .quiet { background:transparent; color:var(--text-muted) }
+</style>
+<section id="title" aria-label="Title screen">
+  <canvas class="scene" width="360" height="360" aria-hidden="true"></canvas>
+  <canvas id="logo" width="256" height="64" aria-label="Minecraft Java Edition"></canvas>
+  <nav>
+    <button>Singleplayer</button>
+    <button class="primary">Multiplayer</button>
+    <div class="row">
+      <div class="utilities">
+        <button aria-label="Language">
+          <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.5"/><ellipse cx="5" cy="5" rx="2" ry="4.5"/><path d="M0 5H10"/></svg>
+        </button>
+      </div>
+      <button>Options</button><button>Quit</button>
+      <div class="utilities end">
+        <button aria-label="Accessibility">
+          <svg viewBox="0 0 10 10"><circle cx="5" cy="1.5" r="1"/><path d="M.5 3.5H9.5M5 3.5V6L2 9.5M5 6L8 9.5"/></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+  <footer><span>Minecraft 26.4 · Skyblock Ultimate</span><span>Copyright Mojang AB. Do not distribute!</span></footer>
+</section>
+<section id="pause" aria-label="Pause menu">
+  <canvas class="scene" width="280" height="360" aria-hidden="true"></canvas>
+  <nav>
+    <div class="context">Hypixel · Garden</div>
+    <button class="primary">Back to game</button>
+    <button>Options</button>
+    <button>Mod settings</button>
+    <button class="disconnect">Disconnect</button>
+    <button class="quiet">More</button>
+  </nav>
+</section>
+<script>
+// Static pixel illustrations. Seeded noise keeps every capture identical.
+let seed = 367;
+const rand = n => (seed = seed * 16807 % 2147483647) % n;
+const [sky, garden, mark] = ['#title .scene','#pause .scene','#logo']
+  .map(selector => document.querySelector(selector).getContext('2d'));
+let ctx = sky;
+function box(x,y,w,h,color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));
+}
+function pine(x,y,s,ink,light) {
+  box(x-s,y-12*s,2*s,12*s,ink);
+  for(let i=0;i<4;i++) {
+    const r=(i+2)*s, top=y-(18-3*i)*s;
+    box(x-r,top,2*r,3*s,ink);
+    box(x-r,top,r,s,light);
+    box(x-r+s,top-s,2*r-2*s,s,ink);
+  }
+}
+// Dusk, snowy ridges and a lake reflecting the square moon.
+['#41468b','#575ea7','#777aca','#a293db','#c9a5db','#ffbdad'].forEach((c,i)=>
+  box(0,[0,58,99,135,159,178][i],360,360,c));
+for(let i=0;i<108;i++) box(rand(360),rand(135),1,1,'#dedfff');
+box(293,104,24,24,'#fff4db');
+box(296,107,5,6,'#efdfd7');
+box(307,118,7,4,'#efdfd7');
+for(let i=0;i<24;i++) {
+  let x=rand(420)-60, y=80+rand(94);
+  box(x,y,20+rand(60),3,'#f8cede75');
+  box(x+14,y-4,18+rand(24),4,'#f8cede75');
+}
+for(let layer=0;layer<3;layer++) {
+  for(let x=0;x<360;x+=4) {
+    let height=0, side=false;
+    for(const [peak,h] of [[14,93],[63,65],[112,42],[210,38],[261,73],[343,88]]) {
+      const d=x-peak+layer*18, v=h-Math.abs(d)*.82;
+      if(v>height) {height=v; side=d>0}
+    }
+    let y=4*Math.floor((202+layer*19-height+rand(6))/4);
+    box(x,y,4,160, ['#8b79bb','#565b9b','#333e76'][layer]);
+    if(side) box(x,y,4,160,['#6865a6','#454b87','#293360'][layer]);
+    if(layer===0 && y<152) box(x,y,4,5+rand(15),side?'#c4bee9':'#ffe1df');
+  }
+}
+box(0,225,360,135,'#4e5797');
+for(let i=0;i<560;i++) {
+  const x=rand(360), y=225+rand(116);
+  box(x,y,rand(18)+3,1+rand(2),Math.abs(x-301)<rand(36)?'#e9b3dc':['#7675b4','#373e7e','#5d65a7'][rand(3)]);
+}
+for(let i=0;i<3;i++) {
+  const ink=['#293566','#202951','#111933'][i];
+  for(let x=0;x<360;x+=4) {
+    const y=224+32*i+Math.floor(Math.abs(Math.sin(x/70))*10);
+    if(x<136-i*28 || x>271+i*26) {
+      box(x,y,4,14,ink);
+      if(!rand(3)) pine(x,y,1+rand(2),ink,'#384379');
+    }
+  }
+}
+for(const [x,y,s] of [[20,294,6],[61,312,4],[91,322,3],[348,314,6],[317,330,4]])
+  pine(x,y,s,'#121933','#25305a');
+for(let x=0;x<360;x+=8) {
+  const y=326-Math.floor(Math.abs(x-180)/38)*8+rand(4);
+  box(x,y,8,80,'#0e132b');
+  box(x,y,8,4,'#2c325a');
+  if(rand(3)) box(x,y-rand(8),2,8,'#242950');
+}
+
+// Garden view from a crop row, looking towards a timber windmill.
+ctx=garden;
+box(0,0,280,360,'#758aca');
+for(let i=0;i<14;i++) box(rand(320)-60,rand(126),30+rand(65),9,'#c9cef0');
+for(let x=0;x<280;x+=8) {
+  box(x,116+rand(6)*6,8,100,'#5c6896');
+  pine(x,204,2+rand(2),'#324c58','#4e6d64');
+}
+box(0,195,280,165,'#574238');
+box(163,104,72,96,'#d4aa81');
+for(let i=0;i<6;i++) box(150+i*7,101-i*8,98-i*14,9,'#873f48');
+for(const x of [163,194,227]) box(x,110,8,90,'#553737');
+for(const y of [117,154,188]) box(160,y,77,7,'#624242');
+for(const x of [175,207]) box(x,130,13,17,'#ffd36c');
+ctx.save();
+ctx.translate(199,102);
+ctx.rotate(.52);
+for(let i=0;i<4;i++) {
+  box(0,-3,83,6,'#543941');
+  box(26,3,56,14,'#f8e4c2');
+  for(let j=0;j<5;j++) box(26+13*j,3,3,14,'#946557');
+  ctx.rotate(Math.PI/2);
+}
+ctx.restore();
+box(192,95,14,14,'#573a34');
+for(let y=201;y<382;y+=6) {
+  for(let x=0;x<280;x+=3) {
+    const row=Math.floor((x-194)/(y-158)*6);
+    if(row===0 || row===-1) box(x,y,3,6,'#b48a61');
+    else if(row%3) {
+      const h=6+rand(10)+(y-201)/10;
+      box(x,y-h,3,h+6,['#779342','#486336','#c7a441','#dbb954'][rand(4)]);
+    }
+  }
+}
+
+// Stand-in for the vanilla logo (the real texture is drawn in game): flat stone letters, no noise.
+ctx=mark;
+const letters={
+  M:['1000001','1100011','1110111','1011101','1001001','1000001','1000001'],
+  I:['111','010','010','010','010','010','111'],
+  N:['100001','110001','111001','101101','100111','100011','100001'],
+  E:['11111','10000','10000','11110','10000','10000','11111'],
+  C:['011111','110000','100000','100000','100000','110000','011111'],
+  R:['111110','100011','100001','111110','100100','100010','100001'],
+  A:['0011100','0110110','1100011','1000001','1111111','1000001','1000001'],
+  F:['11111','10000','10000','11110','10000','10000','10000'],
+  T:['1111111','0001000','0001000','0001000','0001000','0001000','0001000']
+};
+const word='MINECRAFT', u=4, track=1;
+let width=0;
+for(const l of word) width+=letters[l][0].length*u+track*u;
+width-=track*u;
+let ox=Math.round((256-width)/2);
+const cells=[];
+for(const l of word) {
+  const rows=letters[l];
+  rows.forEach((row,y)=>[...row].forEach((bit,x)=>{ if(bit==='1') cells.push([ox+x*u,6+y*u,y]); }));
+  ox+=rows[0].length*u+track*u;
+}
+for(const [x,y] of cells) box(x+1,y+2,u,u,'#1b1a2b');      // drop
+for(const [x,y,r] of cells) box(x,y,u,u,r<3?'#f2f2f7':'#cfcfda');
+ctx.font='9px monospace';
+ctx.textAlign='center';
+ctx.fillStyle='#d8d8e4';
+ctx.fillText('JAVA EDITION',128,50);
+</script>
+</html>
