@@ -271,7 +271,7 @@ public final class EditorChrome {
         ElementLayout.shadow(x, y, w, h, radius, theme.color(ThemeTokens.SHADOW), out);
         out.fillRect(x, y, w, h, radius, opaque(theme.color(ThemeTokens.SURFACE)));
         out.strokeRect(x, y, w, h, 1, radius, theme.color(ThemeTokens.BORDER));
-        out.text(t("shortcuts.title"), x + pad, y + pad, 1, theme.color(ThemeTokens.ACCENT), false, TextShadow.NONE);
+        out.text(t("shortcuts.title"), x + pad, y + pad, 1, theme.color(ThemeTokens.ACCENT_TEXT), false, TextShadow.NONE);
         float ry = y + pad + measurer.lineHeight() + 8;
         for (String row : rows) {
             String[] parts = row.split("\\|", 2);
@@ -304,7 +304,7 @@ public final class EditorChrome {
         int fg;
         if (b.primary()) {
             out.fillRect(r.x(), r.y(), r.width(), r.height(), radius,
-                    hover ? theme.color(ThemeTokens.FOCUS_RING) : theme.color(ThemeTokens.ACCENT));
+                    hover ? theme.color(ThemeTokens.ACCENT_HOVER) : theme.color(ThemeTokens.ACCENT));
             fg = theme.color(ThemeTokens.TEXT_ON_ACCENT);
         } else {
             boolean warn = b.active() && b.action() == Action.SCOPE;
@@ -315,7 +315,7 @@ public final class EditorChrome {
                 out.fillRect(r.x(), r.y(), r.width(), r.height(), radius, theme.color(ThemeTokens.SURFACE_HOVER));
             }
             fg = !b.enabled() ? fade(theme.color(ThemeTokens.TEXT_MUTED), 0.5f)
-                    : b.active() ? theme.color(warn ? ThemeTokens.WARNING : ThemeTokens.ACCENT)
+                    : b.active() ? theme.color(warn ? ThemeTokens.WARNING : ThemeTokens.ACCENT_TEXT)
                     : theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
         }
         float tw = measurer.width(b.label(), false);

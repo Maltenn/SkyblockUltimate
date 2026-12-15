@@ -61,7 +61,6 @@ public final class MenuExtras {
     private static final int BOX_HEIGHT = 14;
     private static final int BOX_GAP = 4;
     private static final int PANEL_GAP = 6;
-    private static final int DIM = 0xC8101014;
 
     private final ItemBridge bridge;
     private final MenuPanelRegistry panels;
@@ -266,7 +265,7 @@ public final class MenuExtras {
                     painter.strokeRect(slot.getX() - 1, slot.getY() - 1, SLOT + 2, SLOT + 2, 1, 2,
                             theme.color(ThemeTokens.ACCENT));
                 } else {
-                    graphics.fill(slot.getX(), slot.getY(), slot.getX() + SLOT, slot.getY() + SLOT, DIM);
+                    graphics.fill(slot.getX(), slot.getY(), slot.getX() + SLOT, slot.getY() + SLOT, theme.color(ThemeTokens.DIM));
                 }
             }
         }
@@ -288,7 +287,7 @@ public final class MenuExtras {
             painter.text(text, boxX + 5, textY, 1, theme.color(ThemeTokens.TEXT), false, TextShadow.NONE);
             String count = Integer.toString(matches);
             float countWidth = Minecraft.getInstance().font.width(count);
-            painter.text(count, boxX + boxWidth - 5 - countWidth, textY, 1, theme.color(ThemeTokens.ACCENT), false,
+            painter.text(count, boxX + boxWidth - 5 - countWidth, textY, 1, theme.color(ThemeTokens.ACCENT_TEXT), false,
                     TextShadow.NONE);
         }
         if (search.focused() && (System.currentTimeMillis() / 500) % 2 == 0) {

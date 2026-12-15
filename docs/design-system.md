@@ -15,70 +15,97 @@ the editor you see what you control, and nothing else.
 
 1. **One anatomy for every widget.** A card with an optional header (icon, title, one chip), then
    label and value rows, meters and hints. Players learn it once.
-2. **Colour means something or nothing.** Blue is "this is the thing" (titles, the main meter).
+2. **Colour means something or nothing.** The indigo accent is "on, selected or current".
    Green is done or good, amber is soon or check this, red is lost or failed. Everything else is
    three greys of text. Features pick a `Tone`, never a colour.
 3. **Words are labels, not sentences.** "Pests", not "Pests alive:". No colons. Units after the
    number, in the muted tone ("38/h"). Commands and help live in the shortcuts card, not on screen.
-4. **Readable over anything.** Cards are 85 % opaque deep navy with a hairline edge and a soft
-   shadow, so they read the same against a bright sky and a dark cave. Text on cards is flat (no
-   Minecraft shadow); text straight over the world keeps the shadow.
-5. **Nothing jumps.** Widgets fade in rising, fade out sinking, and glide when a neighbour
+4. **Readable over anything.** Cards are 92 % opaque deep indigo with a hairline edge and no
+   shadow, so they read the same against a bright sky and a dark cave (a test proves it at the
+   80 % floor). Text on cards is flat (no Minecraft shadow); text straight over the world keeps the
+   shadow.
+5. **Nothing jumps.** Widgets fade in and out in place, and glide when a neighbour
    disappears. Values change instantly (numbers you read must be current).
 6. **Cheap.** Motion replays the cached draw lists through an `AlphaPainter`; shadows are two
    fills; rounded corners are rectangles. A frame with nothing changing still allocates nothing.
 
 ## Tokens (theme `modern`, the default)
 
+Since the visual overhaul (#160, step 1) the `modern` theme is the token set of
+[design/overhaul/design-language.md](design/overhaul/design-language.md) section 2: deep indigo
+surfaces that separate by lightness, one indigo-violet accent, rarity and tuned server colours.
+That doc is the full reference; the names are constants in `api.ui.ThemeTokens` and the values in
+`core.ui.Themes`. The ones widgets use most:
+
 | Token | Value | Use |
 | --- | --- | --- |
-| `text` | `#F1F6FF` | Values, primary content |
-| `text_secondary` | `#BBCBE1` | Labels |
-| `text_muted` | `#8197B5` | Hints, units, disabled |
-| `text_on_accent` | `#0B1322` | Text on a blue fill (the Done button) |
-| `accent` / `accent_soft` | `#69ADFF` / `#1C3657` | Titles, main meter, selection / chip and selected fill |
-| `success` / `success_soft` | `#52D9A3` / `#153A33` | Done, gains |
-| `warning` / `warning_soft` | `#FFC466` / `#3E3220` | Attention, overlaps, "only on this island" |
-| `danger` / `danger_soft` | `#FF7587` / `#43202A` | Boss, losses, deaths |
-| `surface` | `#0D1524` (opaque) | Screens, editor chrome |
-| `surface_raised` | `#17243A` | Fields, key caps, menus |
-| `surface_hover` | `#1F3150` | Control under the pointer |
-| `border` | `#30435E` | Hairlines on screens |
-| `focus_ring` | `#91C8FF` | Keyboard focus, selected widget ring |
-| `hud_background` | `#0B1322` at 85 % | HUD cards |
-| `hud_border` | `#486A96` at 25 % | HUD card hairline |
-| `bar_track` | `#263953` | Empty part of a meter |
-| `scrim` | `#050B16` at 52 % | Behind screens (60 % of it behind the editor) |
-| `shadow` | black at 31 % | Two-layer soft shadow under raised boxes |
+| `surface_sunken` | `#0B0C1D` | Wells: fields, tracks, slots |
+| `surface` / `surface_raised` | `#111328` / `#1A1D3A` | Sheets / buttons, sidebar, chips |
+| `surface_hover` / `surface_selected` | `#23274C` / `#2D325E` | Under the pointer / selected row, pressed button, toggle track off |
+| `text` / `text_secondary` / `text_muted` / `text_disabled` | `#EDEEFF` / `#C3C7EE` / `#9196C8` / `#6A6F9E` | Values / labels / hints (never on the HUD) / disabled |
+| `accent` | `#7C74FF` (indigo) | Shapes only: toggle on, slider fill, primary button, caret, selection bar |
+| `accent_text` | `#B7B4FF` | Accent-coloured text: titles, chip text, the Choice value |
+| `accent_hover` / `accent_pressed` / `knob_on` | `#8E87FF` / `#7068FA` / white | Primary button states, the knob of a switch that is on |
+| `accent_start` → `accent_end` | `#5B8CFF` → `#A66BFF` | The one gradient: HUD meters, XP and boss bar only (painter support comes in step 9) |
+| `focus_ring` / `focus_gap` | `#DEF5FF` / `#0A0B19` | Keyboard focus: a dark gap line, then the ice-white ring |
+| `success` `warning` `danger` `info` (+ `_soft`) | `#4FD6A8` `#FFC870` `#FF7A92` `#6CCBFF` | Status text, meters, chips (`Tone`) |
+| `hud_background` / `hud_border` / `bar_track` | `#111328` at 92 % / `#343A68` / `#22264A` | HUD cards |
+| `scrim` / `scrim_opaque` / `scrim_rail` / `editor_scrim` | 55 / 78 / 85 / 40 % of `#0A0B1E` | Behind screens, without blur, behind the pause column, behind the HUD editor |
+| `tooltip_background`, `menu_background`, `divider`, `slot_*`, `dim` | see design-language.md 2.1 and 2.6 | For the tooltip, container and slot steps |
+| `rarity_*` (12), `mc_dark_blue` `mc_dark_green` `mc_dark_aqua` `mc_yellow` | see design-language.md 2.7 | Item names and edges; tuned `§` colours |
+| `shadow`, `glow` | transparent | Off: elevation is lightness, not shadow |
 
-Numbers: `radius` 4 (cards, controls), `radius_small` 2 (chips, meters, keys), `radius_large` 6
-(screens, bars, popovers); `spacing` 4; `hud_padding` 5; `surface_text_shadow` 0; durations
-`duration_fast` 100, `duration` 180, `duration_slow` 240 ms.
+Numbers: `radius_small` 2, `radius` 3, `radius_large` 5; `gap_xs`…`gap_xl` 2/4/8/12/16;
+`pad_control` 6, `pad_panel` 8, `pad_sheet` 8; `row_height` 16, `control_height` 20, `hud_row` 9;
+`hud_padding` 4 × `hud_padding_v` 3; `hud_opacity_min` 80; `surface_text_shadow` 0; durations
+`duration_fast` 80, `duration` 120, `duration_slow` 160, `duration_exit` 80 ms, `help_delay` 350,
+`notice_hold` 2600.
+
+**Contrast test (fails the build).** `core/src/test/.../ThemeContrastTest` runs the table of
+design-language.md 2.9 for every built-in theme with every accent choice (WCAG 2.2 ratios through
+`core.ui.Contrast`): text on every surface, accent text, ink on the accent, the knob, every status,
+rarity and server colour, and HUD text on a card at the 80 % floor over snow, sky, lava and a
+cave. A translucent screen surface is measured over the theme's opaque scrim over snow, the
+hardest backdrop. A new token value that is hard to read cannot be merged.
 
 ### Appearance settings
 
 `/sbu settings appearance` (module "Appearance", feature "Custom look", `platform/ui/Appearance.java`)
-changes the HUD live, without a restart: **Theme** (`modern` or `vanilla`), **Accent blue**
-(`bright` `#69ADFF`, the default; `soft` `#7AA2F7`, the earlier one; `deep` `#4C8DFF`), **Card
-opacity %** (30 to 100, default 85; the old panels were 56) and **Reduce motion** (off by
-default). Switching "Custom look" off returns to the built-in `modern`. The settings screen itself
-picks up a new accent the next time it opens.
+changes the HUD live, without a restart: **Theme** (`modern` or `vanilla`), **Accent**
+(`indigo` `#7C74FF`, the default; `blue` `#6E8BFF`; `violet` `#9472FF`; each sets `accent`,
+`accent_hover` and `accent_pressed`, list in `Themes.ACCENTS`), **Card opacity %** (80 to 100,
+default 92; 80 is the floor the contrast test measures), **Text only** (no card or edge, HUD text
+straight over the world with the game's shadow; harder to read over snow) and **Reduce motion**
+(every duration 0; off by default). Switching "Custom look" off returns to the built-in `modern`.
+The settings screen follows a change at once.
 
 The `vanilla` theme defines every token with game-like values (square, no shadow, game text
-shadow), for players who want the HUD to look like Minecraft. A test checks both themes define
-every token.
+shadow, the game's aqua accent), for players who want the HUD to look like Minecraft. It shares
+the tuned rarity and server colours. Tests check that both themes define every token and pass the
+contrast table.
 
+### Widgets
+
+The interactive widgets in `core.ui.widget` paint with the state colours of design-language.md
+6.2: **Button** `surface_raised` with a `text_secondary` label, `surface_hover` and `text` under
+the pointer, `surface_selected` pressed, no border; **Toggle** off is a `surface_selected` track
+with a `text_muted` knob, on is the `accent` track with the `knob_on` knob; **Slider** a
+`surface_selected` track with a flat `accent` fill and a `text_secondary` thumb; **TextField** a
+`surface_sunken` well with an `accent` line along the bottom and an `accent` caret when focused;
+**Choice** its value in `accent_text`. Disabled controls use `text_disabled` and sunken tracks.
+Focus is a `focus_gap` line then a `focus_ring` line around the control. Geometry (row heights,
+the 18 × 10 track) changes with the settings rebuild (step 2).
 ## Components (`api.ui.Ui`)
 
 | Component | Anatomy | Example |
 | --- | --- | --- |
-| `card(title, rows…)` / `card(header, rows)` | Theme panel (5 × 4 padding, radius 4, hairline, shadow); rows stacked 2 px apart and stretched to the widest; 5 px under the header | every widget |
-| `header(itemId, title, trailing)` | 12 px item icon, title in accent, a chip pushed to the right | `Garden` + `4 pests` |
+| `card(title, rows…)` / `card(header, rows)` | Theme panel (5 × 4 padding, adius, hairline); rows stacked 2 px apart and stretched to the widest; 5 px under the header | every widget |
+| `header(itemId, title, trailing)` | 12 px item icon, title in ccent_text, a chip pushed to the right | `Garden` + `4 pests` |
 | `row(label, value[, tone])` | Secondary label left, value right-aligned, at least 10 px apart | `Copper    12,480` |
 | `row(label, Span…)` | Value made of spans, for muted units | `38` + `/h` |
 | `itemRow(itemId, label, value)` | 9 px icon, label, right-aligned value | menu value lines |
 | `meter(progress[, tone])` | 3 px bar across the card, rounded ends | skill, RNG, contest |
-| `chip(text, tone)` | Soft tone fill, tone text, radius 2, 3 × 1 padding | `Boss`, `+412k/h` |
+| `chip(text, tone)` | Soft tone fill, tone text (Tone.text(): ccent_text for the accent), radius 2, 3 × 1 padding | `Boss`, `+412k/h` |
 | `line(text)` / `hint(text)` | A sentence in text / muted colour | notices, "+3 more" |
 
 A card whose rows are all empty and that has no header is `Element.EMPTY`, so the widget hides
@@ -88,10 +115,10 @@ and the stack under it closes the gap (with a glide).
 
 | What | Duration | Curve (CSS cubic-bezier) | Effect |
 | --- | --- | --- | --- |
-| Widget appears | `duration` 180 ms | .16, 1, .3, 1 | Fades in, rises 4 px |
-| Widget disappears | `duration_fast` 100 ms | .4, 0, 1, 1 | Fades out, sinks 2 px (old content kept for the fade) |
-| Widget moves (stack reflow, context change) | `duration_slow` 240 ms | .22, 1, .36, 1 | Glides to the new place |
-| Editor opens | `duration_slow` | enter curve | Chrome and canvas fade in, backdrop tints in |
+| Widget appears | `duration` 120 ms | .2, .8, .2, 1 | Fades in, in place |
+| Widget disappears | `duration_exit` 80 ms | .4, 0, 1, 1 | Fades out in place (old content kept for the fade) |
+| Widget moves (stack reflow, context change) | `duration_slow` 160 ms | .2, .8, .2, 1 | Glides to the new place |
+| Editor opens | `duration` 120 ms | enter curve | Chrome and canvas fade in, `editor_scrim` tints in |
 | Status toast | 2.6 s, last 0.4 s fading | linear | Under the editor bar |
 | Drag | none | | Follows the pointer exactly |
 
