@@ -24,6 +24,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -174,6 +176,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 }
                 return null;
             });
+            gameUi(context, world);
         }
         write();
         if (!failures.isEmpty()) {
@@ -809,6 +812,211 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.setScreen(() -> null);
         context.waitTicks(5);
         world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
+    }
+
+    /**
+     * Our look on the game's own UI (design-language.md 9.6 to 9.10), each through the real game
+     * path: a SkyBlock-like item tooltip hovered with the real mouse in the inventory, chat lines,
+     * the scoreboard, two boss bars and the action bar, and Hypixel's four-column tab list (fake
+     * entries, as Hypixel sends them) while the real key is held.
+     */
+    private void gameUi(ClientGameTestContext context, TestSingleplayerContext world) {
+        // Earlier clicks on the settings screen may have changed the theme or switched a feature off.
+        context.computeOnClient(client -> {
+            var settings = mod().kernel().settings();
+            for (var setting : List.of(Appearance.THEME, Appearance.ACCENT, Appearance.FONT, VanillaStyle.TOOLTIPS,
+                    VanillaStyle.CHAT, VanillaStyle.TAB_LIST, VanillaStyle.SCOREBOARD, VanillaStyle.BOSS_BAR,
+                    VanillaStyle.ORIGINAL_COLORS)) {
+                settings.reset(setting);
+            }
+            settings.reset(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("appearance.style.enabled", true));
+            settings.reset(io.github.maltenn.skyblockultimate.api.setting.Setting.toggle("appearance.game_ui.enabled", true));
+            return null;
+        });
+        context.waitTicks(3);
+        check("game UI style is on", context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)));
+        String item = "give @a minecraft:diamond_sword[custom_name={text:\"Aspect of the Dragons\",color:\"gold\",italic:false},"
+                + "tooltip_display={hidden_components:[\"attribute_modifiers\"]},"
+                + "lore=[" + String.join(",",
+                        lore("§7Damage: §c+225"), lore("§7Strength: §c+100"), lore(""),
+                        lore("§6Ability: Dragon Rage §e§lRIGHT CLICK"), lore("§7All Monsters in front of you"),
+                        lore("§7take §a12,000 §7damage. Hit"), lore("§7monsters take large knockback."),
+                        lore("§8Mana Cost: §3100"), lore(""), lore("§8This item can be reforged!"),
+                        lore("§6§lLEGENDARY SWORD"),
+                        tray("Lowest BIN: 1,249,000"), tray("NPC sell: 100,000"), tray("Sack: 12"),
+                        tray("Craft cost: 1,180,000"))
+                + "]] 1";
+        for (String command : List.of(
+                "clear @a",
+                item,
+                "scoreboard players display name Purse_1,234 sbu \"§fPurse: §61,234\"",
+                "scoreboard players display name Bits_567 sbu \"§fBits: §b567\"",
+                "scoreboard players display name www.example.test sbu \"§ewww.hypixel.net\"",
+                "scoreboard players set date sbu 9",
+                "scoreboard players display name date sbu \"§712/15/26 §8m22DG\"",
+                "scoreboard players set blank1 sbu 8",
+                "scoreboard players display name blank1 sbu \" \"",
+                "scoreboard players set season sbu 7",
+                "scoreboard players display name season sbu \" Late Winter 14th\"",
+                "scoreboard players set place sbu 6",
+                "scoreboard players display name place sbu \" §7⏣ §bVillage\"",
+                "scoreboard players set blank2 sbu 5",
+                "scoreboard players display name blank2 sbu \"  \"",
+                "bossbar set sbu:test color purple",
+                "bossbar set sbu:test style notched_10",
+                "bossbar set sbu:test value 70",
+                "bossbar add sbu:test2 \"Voidgloom Seraph IV\"",
+                "bossbar set sbu:test2 color red",
+                "bossbar set sbu:test2 value 40",
+                "bossbar set sbu:test2 players @a",
+                "tellraw @a \"§9Party §8> §b[MVP§c+§b] BlueWisp§f: ready?\"",
+                "tellraw @a \"§9Party §8> §a[VIP] Mallow§f: yep!\"",
+                "tellraw @a \"§eSunfinch joined the party.\"",
+                "tellraw @a \"§8+5 Combat XP §7(§a12.4%§7)\"")) {
+            world.getServer().runCommand(command);
+        }
+        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
+        context.waitTicks(10);
+        long chatBefore = VanillaStyle.frames(VanillaStyle.Area.CHAT);
+        long sidebarBefore = VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD);
+        long bossBefore = VanillaStyle.frames(VanillaStyle.Area.BOSS_BAR);
+        context.waitTicks(5);
+        check("chat draws one backing", VanillaStyle.frames(VanillaStyle.Area.CHAT) > chatBefore);
+        report.add("chat backing: " + io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking.last());
+        check("scoreboard draws as a card", VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) > sidebarBefore);
+        check("boss bars draw in our palette", VanillaStyle.frames(VanillaStyle.Area.BOSS_BAR) > bossBefore);
+        context.takeScreenshot("sbu-gametest-ui-hud");
+
+        // The tooltip: open the inventory and put the real pointer on the sword's slot.
+        context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(
+                net.minecraft.client.Minecraft.getInstance().player));
+        context.waitTicks(5);
+        double[] slot = context.computeOnClient(client -> {
+            if (!(client.gui.screen() instanceof net.minecraft.client.gui.screens.Screen screen)) {
+                return null;
+            }
+            var w = findSword(screen.children());
+            if (w == null) {
+                return null;
+            }
+            double scale = client.getWindow().getGuiScale();
+            return new double[] {(w.getX() + 9) * scale, (w.getY() + 9) * scale};
+        });
+        check("the sword is in a slot", slot != null);
+        if (slot != null) {
+            long tooltipsBefore = VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS);
+            context.getInput().setCursorPos(slot[0], slot[1]);
+            context.waitTicks(5);
+            check("hovering the slot draws our tooltip", VanillaStyle.frames(VanillaStyle.Area.TOOLTIPS) > tooltipsBefore);
+            context.takeScreenshot("sbu-gametest-ui-tooltip");
+            context.getInput().holdShift();
+            context.waitTicks(3);
+            context.takeScreenshot("sbu-gametest-ui-tooltip-shift");
+            context.getInput().releaseShift();
+        }
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+
+        // The tab list: Hypixel's 80 entries in four columns, while the real key is held.
+        List<net.minecraft.client.multiplayer.PlayerInfo> fakes = context.computeOnClient(SbuClientGameTest::addTabEntries);
+        long tabBefore = VanillaStyle.frames(VanillaStyle.Area.TAB_LIST);
+        context.getInput().holdKey(options -> options.keyPlayerList);
+        context.waitTicks(5);
+        check("the tab list draws as our sheet", VanillaStyle.frames(VanillaStyle.Area.TAB_LIST) > tabBefore);
+        context.takeScreenshot("sbu-gametest-ui-tablist");
+        context.getInput().releaseKey(options -> options.keyPlayerList);
+        context.computeOnClient(client -> {
+            removeTabEntries(client, fakes);
+            return null;
+        });
+        context.waitTicks(3);
+        for (VanillaStyle.Area area : VanillaStyle.Area.values()) {
+            check("game UI " + area + " never failed", !VanillaStyle.broken(area));
+        }
+        world.getServer().runCommand("bossbar remove sbu:test2");
+    }
+
+    /** The slot holding the diamond sword, searched through slot groups and other containers. */
+    private static net.minecraft.client.gui.components.inventory.SlotWidget findSword(
+            List<? extends net.minecraft.client.gui.components.events.GuiEventListener> children) {
+        for (var child : children) {
+            if (child instanceof net.minecraft.client.gui.components.inventory.SlotWidget w
+                    && w.slot().getItem().is(net.minecraft.world.item.Items.DIAMOND_SWORD)) {
+                return w;
+            }
+            if (child instanceof net.minecraft.client.gui.components.events.ContainerEventHandler container) {
+                var found = findSword(container.children());
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String lore(String text) {
+        return "{text:\"" + text + "\",italic:false}";
+    }
+
+    /** One of our tooltip lines, marked for the footer tray as ItemHooks marks them. */
+    private static String tray(String text) {
+        return "{text:\"" + text + "\",color:\"gold\",italic:false,insertion:\"" + TooltipStyle.TRAY + "\"}";
+    }
+
+    private static final String[][] TAB = {
+        {"§a§lPlayers §f(4)", "§8[§b214§8] §bOakstep", "§8[§b186§8] §6BlueWisp", "§8[§b153§8] §aMallow",
+                "§8[§b128§8] §7Sunfinch"},
+        {"§b§lInfo", " Profile: §aKiwi", " Bank: §618.2M", " Soulflow: §36.24k"},
+        {"§e§lSkills", " Combat: §a42", " Mining: §a38", " Farming: §a35", " Fishing: §a26"},
+        {"§c§lStats", " Strength: §c684", " Crit chance: §9100%", " Crit damage: §9412%", " Speed: §f245"},
+    };
+
+    @SuppressWarnings("unchecked")
+    private static List<net.minecraft.client.multiplayer.PlayerInfo> addTabEntries(net.minecraft.client.Minecraft client) {
+        List<net.minecraft.client.multiplayer.PlayerInfo> added = new ArrayList<>();
+        try {
+            var connection = client.getConnection();
+            var mapField = connection.getClass().getDeclaredField("playerInfoMap");
+            var listedField = connection.getClass().getDeclaredField("listedPlayers");
+            mapField.setAccessible(true);
+            listedField.setAccessible(true);
+            var map = (Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo>) mapField.get(connection);
+            var listed = (java.util.Set<net.minecraft.client.multiplayer.PlayerInfo>) listedField.get(connection);
+            for (int column = 0; column < 4; column++) {
+                for (int row = 0; row < 20; row++) {
+                    String name = "!" + (char) ('A' + column) + "-" + (char) ('a' + row);
+                    java.util.UUID id = java.util.UUID.nameUUIDFromBytes(name.getBytes(StandardCharsets.UTF_8));
+                    var info = new net.minecraft.client.multiplayer.PlayerInfo(new com.mojang.authlib.GameProfile(id, name), false);
+                    String text = row < TAB[column].length ? TAB[column][row] : "";
+                    info.setTabListDisplayName(net.minecraft.network.chat.Component.literal(text));
+                    map.put(id, info);
+                    listed.add(info);
+                    added.add(info);
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            throw new AssertionError("could not add tab list entries", e);
+        }
+        return added;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void removeTabEntries(net.minecraft.client.Minecraft client, List<net.minecraft.client.multiplayer.PlayerInfo> fakes) {
+        try {
+            var connection = client.getConnection();
+            var mapField = connection.getClass().getDeclaredField("playerInfoMap");
+            var listedField = connection.getClass().getDeclaredField("listedPlayers");
+            mapField.setAccessible(true);
+            listedField.setAccessible(true);
+            var map = (Map<java.util.UUID, net.minecraft.client.multiplayer.PlayerInfo>) mapField.get(connection);
+            var listed = (java.util.Set<net.minecraft.client.multiplayer.PlayerInfo>) listedField.get(connection);
+            for (var info : fakes) {
+                map.remove(info.getProfile().id());
+                listed.remove(info);
+            }
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            throw new AssertionError("could not remove tab list entries", e);
+        }
     }
 
     /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */

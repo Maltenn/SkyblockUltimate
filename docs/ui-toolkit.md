@@ -210,8 +210,9 @@ Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:
    current GUI scale, or the game font, bold included); falls back to 6 px per character and a
    9 px line before the font loads. Text is measured and drawn by `TextStyle` (weight and size),
    see [design-system.md](design-system.md#type-round-2).
-3. **`HudHost`** registers one Fabric HUD element after all vanilla ones
-   (`HudElementRegistry.addLast`) that calls `HudRuntime.frame` with `HudSpace.of(guiWidth,
+3. **`HudHost`** registers one Fabric HUD element after the vanilla ones but before the tab list
+   (`HudElementRegistry.attachElementBefore(PLAYER_LIST, ...)`, so the held tab list covers our
+   cards) that calls `HudRuntime.frame` with `HudSpace.of(guiWidth,
    guiHeight, guiScale, layout)`, the vanilla element rectangles and the context
    `island.<Mod API island>`. Drawing errors are logged three times and never crash the game.
    `VanillaHudRects` reports every vanilla element (see "HUD editor polish" below).
@@ -237,6 +238,16 @@ Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:
    `hud_layout.json` was saved, then removes the sample again. Result on 2026-12-14: PASS (20
    checks). A screenshot of a live HUD widget needs a world, so it waits for a client game test
    (Fabric's `fabric-client-gametest-api-v1`, which can create a world).
+
+8. **Game UI** (`platform/ui/vanilla/`, December 2026): tooltips, chat backing, tab list,
+   scoreboard and boss bar in our style, each behind its own setting, see
+   [design-system.md](design-system.md#game-ui-tooltips-chat-tab-list-scoreboard-boss-bar). Hooks,
+   all optional: `GuiGraphicsExtractorMixin` (tooltip draw, cancelled when ours draws),
+   `TooltipMixin` (tooltip split width), `ChatComponentMixin` plus `ChatBackgroundAccessMixin` and
+   `ChatFocusedAccessMixin` (collect the per-line fills, restyle line colours), `HudMixin`
+   (scoreboard sidebar, action bar colours), `BossHealthOverlayStyleMixin` (bar and name) and
+   `PlayerTabOverlayMixin` (tab list). A part that throws is switched off for the session and
+   the game draws it again.
 
 ![HUD editor at the title screen, from the self-test](images/hud-editor-selftest.png)
 

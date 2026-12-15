@@ -18,6 +18,7 @@ import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
@@ -109,9 +110,13 @@ public final class HudHost {
         }
     }
 
-    /** Adds the HUD layer after every vanilla HUD element. */
+    /**
+     * Adds the HUD layer after the vanilla HUD elements but under the tab list (and the subtitles),
+     * which the player holds a key to read and which cards must not cover (design-language.md 9.8).
+     */
     public void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
+        HudElementRegistry.attachElementBefore(VanillaHudElements.PLAYER_LIST,
+                Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
         vanilla.register();
     }
 

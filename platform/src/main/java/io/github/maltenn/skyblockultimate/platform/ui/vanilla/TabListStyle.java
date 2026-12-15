@@ -1,0 +1,312 @@
+package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
+
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.platform.mixin.PlayerTabOverlayAccessor;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.PlayerFaceExtractor;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+
+/**
+ * The tab list as one sheet (design-language.md 9.8): a {@code hud_background} sheet with
+ * {@code radius_large}, centred 8 gp from the top, padded 8, with the HUD edge, highlight and grain
+ * and no shadow. Hypixel's columns and grouping are kept: bold lines become Section headings in
+ * {@code text_muted}, {@code Label: value} lines become rows with the value right-aligned, player
+ * lines ({@code [214] Name}) get the head, the name and the level without brackets in
+ * {@code text_secondary}, empty lines become 4 gp gaps. Hypixel's header and footer are hidden by
+ * default. When the sheet would need more room than the screen or 480 gp, or the server shows a
+ * score in the list, the game draws its own tab list.
+ */
+public final class TabListStyle {
+    private static final int MAX_ROWS = 20;
+    private static final int DESIGN_WIDTH = 480;
+    private static final int PAD = 8;
+    private static final int COLUMN_GAP = 16;
+    private static final int LABEL_GAP = 8;
+    private static final int LINE = 11;
+    /** The row height when 11 gp rows would not fit the screen (small windows, full columns). */
+    private static final int LINE_COMPACT = 9;
+    /** The sheet is a surface the player holds a key to read: nearly opaque, so boss bars behind it never show through. */
+    private static final int SHEET_ALPHA = 0xF7;
+    private static final int GAP = 4;
+    private static final int HEAD = 8;
+    /** {@code [214] Name}, with whatever Hypixel puts after it (rank, emblem) kept in the name. */
+    private static final Pattern PLAYER = Pattern.compile("^\\[(\\d+)\\]\\s+(\\S.*?)\\s*$");
+    private static final Pattern LABELLED = Pattern.compile("^\\s*([^:]{1,30}):\\s*(.+?)\\s*$");
+    private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
+
+    private TabListStyle() {
+    }
+
+    private enum Kind {
+        HEADING, PLAYER, LABELLED, TEXT, GAP
+    }
+
+    private record Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head,
+            float width) {
+        int height(int line) {
+            return switch (kind) {
+                case GAP -> GAP;
+                case HEADING -> line + 2;
+                default -> line;
+            };
+        }
+    }
+
+    /** Draws the tab list as our sheet and returns {@code true}, or {@code false} for the game to draw it. */
+    public static boolean draw(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,
+            boolean listObjective) {
+        if (listObjective || !VanillaStyle.on(VanillaStyle.Area.TAB_LIST)) {
+            return false;
+        }
+        try {
+            return layoutAndDraw(graphics, overlay, screenWidth, VanillaStyle.theme());
+        } catch (RuntimeException | LinkageError e) {
+            VanillaStyle.fail(VanillaStyle.Area.TAB_LIST, e);
+            return false;
+        }
+    }
+
+    private static boolean layoutAndDraw(GuiGraphicsExtractor graphics, PlayerTabOverlay overlay, int screenWidth,
+            Theme theme) {
+        PlayerTabOverlayAccessor access = (PlayerTabOverlayAccessor) overlay;
+        List<PlayerInfo> infos = access.sbu$playerInfos();
+        if (infos.isEmpty()) {
+            return false;
+        }
+        Font font = Minecraft.getInstance().font;
+        boolean smooth = UiFonts.smooth();
+        StyledText.Look look = new StyledText.Look(ServerColors.Where.HUD, smooth ? TextStyle.BODY : null,
+                theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
+
+        int slots = infos.size();
+        int rows = slots;
+        int cols = 1;
+        while (rows > MAX_ROWS) {
+            cols++;
+            rows = (slots + cols - 1) / cols;
+        }
+        List<List<Row>> columns = new ArrayList<>();
+        for (int c = 0; c < cols; c++) {
+            List<Row> column = new ArrayList<>();
+            for (int i = c * rows; i < Math.min(slots, (c + 1) * rows); i++) {
+                PlayerInfo info = infos.get(i);
+                Row row = classify(overlay.getNameForDisplay(info), info, font, look);
+                if (row.kind() == Kind.GAP && (column.isEmpty() || column.getLast().kind() == Kind.GAP)) {
+                    continue;
+                }
+                column.add(row);
+            }
+            while (!column.isEmpty() && column.getLast().kind() == Kind.GAP) {
+                column.removeLast();
+            }
+            if (!column.isEmpty()) {
+                columns.add(column);
+            }
+        }
+        if (columns.isEmpty() || columns.stream().flatMap(List::stream).noneMatch(TabListStyle::structured)) {
+            return false; // not Hypixel's layout (a plain server list keeps vanilla's pings and heads)
+        }
+
+        float[] widths = new float[columns.size()];
+        float contentWidth = 0;
+        for (int c = 0; c < columns.size(); c++) {
+            for (Row row : columns.get(c)) {
+                widths[c] = Math.max(widths[c], row.width());
+            }
+            contentWidth += widths[c] + (c > 0 ? COLUMN_GAP : 0);
+        }
+
+        // Hypixel's header and footer (ads, store links), only when the player asks for them.
+        List<FormattedCharSequence> header = new ArrayList<>();
+        List<FormattedCharSequence> footer = new ArrayList<>();
+        if (VanillaStyle.setting(VanillaStyle.TAB_HEADER)) {
+            StyledText.Look quiet = new StyledText.Look(ServerColors.Where.HUD, look.inter(),
+                    theme.color(ThemeTokens.TEXT_SECONDARY) & 0xFFFFFF);
+            int wrap = (int) Math.max(contentWidth, 200);
+            if (access.sbu$header() != null) {
+                font.split(access.sbu$header(), wrap).forEach(line -> header.add(StyledText.restyle(line, quiet)));
+            }
+            if (access.sbu$footer() != null) {
+                font.split(access.sbu$footer(), wrap).forEach(line -> footer.add(StyledText.restyle(line, quiet)));
+            }
+            for (FormattedCharSequence line : header) {
+                contentWidth = Math.max(contentWidth, font.width(line));
+            }
+            for (FormattedCharSequence line : footer) {
+                contentWidth = Math.max(contentWidth, font.width(line));
+            }
+        }
+        // 11 gp rows, or 9 gp (the game font's) when a full column would not fit the screen.
+        int line = LINE;
+        int contentHeight = 0;
+        int headerHeight = 0;
+        int footerHeight = 0;
+        float sheetHeight = 0;
+        int room = graphics.guiHeight() - 8 - 4;
+        for (int candidate : new int[] {LINE, LINE_COMPACT}) {
+            line = candidate;
+            contentHeight = columnHeight(columns, candidate);
+            headerHeight = header.isEmpty() ? 0 : header.size() * candidate + PAD;
+            footerHeight = footer.isEmpty() ? 0 : footer.size() * candidate + PAD;
+            sheetHeight = contentHeight + headerHeight + footerHeight + 2 * PAD;
+            if (sheetHeight <= room) {
+                break;
+            }
+        }
+
+        float sheetWidth = (float) Math.ceil(contentWidth + 2 * PAD);
+        if (sheetWidth > Math.min(DESIGN_WIDTH, screenWidth - 16) || sheetHeight > room) {
+            return false; // vanilla's layout fits more; it is used instead
+        }
+        float x = Math.round((screenWidth - sheetWidth) / 2);
+        float y = 8;
+
+        MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
+        try {
+            float radius = theme.number(ThemeTokens.RADIUS_LARGE, 5);
+            int background = theme.color(ThemeTokens.HUD_BACKGROUND);
+            background = Math.max(background >>> 24, SHEET_ALPHA) << 24 | (background & 0xFFFFFF);
+            Surfaces.fill(painter, theme, Surfaces.Kind.HUD, x, y, sheetWidth, sheetHeight, radius, background);
+            Surfaces.hudEdge(painter, theme, x, y, sheetWidth, sheetHeight, radius, theme.color(ThemeTokens.HUD_BORDER));
+
+            float cy = y + PAD;
+            for (FormattedCharSequence text : header) {
+                graphics.text(font, text, Math.round(x + (sheetWidth - font.width(text)) / 2), Math.round(cy + 1), -1, false);
+                cy += line;
+            }
+            if (!header.isEmpty()) {
+                cy += PAD;
+            }
+            float cx = x + PAD;
+            for (int c = 0; c < columns.size(); c++) {
+                float ry = cy;
+                for (Row row : columns.get(c)) {
+                    drawRow(graphics, painter, font, theme, row, cx, ry, widths[c], line);
+                    ry += row.height(line);
+                }
+                cx += widths[c] + COLUMN_GAP;
+            }
+            cy += contentHeight;
+            if (!footer.isEmpty()) {
+                cy += PAD;
+                for (FormattedCharSequence text : footer) {
+                    graphics.text(font, text, Math.round(x + (sheetWidth - font.width(text)) / 2), Math.round(cy + 1), -1,
+                            false);
+                    cy += line;
+                }
+            }
+        } finally {
+            painter.end();
+        }
+        VanillaStyle.drawn(VanillaStyle.Area.TAB_LIST);
+        return true;
+    }
+
+    private static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Font font, Theme theme, Row row,
+            float x, float y, float columnWidth, int line) {
+        float textY = y + (line - 9) / 2f;
+        float right = x + columnWidth;
+        switch (row.kind()) {
+            case HEADING -> painter.text(row.left(), x, textY, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
+                    TextShadow.NONE);
+            case LABELLED -> {
+                painter.text(row.left(), x, textY, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+                painter.text(row.right(), right - MEASURE.width(row.right(), TextStyle.MEDIUM), textY, TextStyle.MEDIUM,
+                        theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+            }
+            case PLAYER -> {
+                face(graphics, row.head(), x, y + (line - HEAD) / 2f);
+                painter.text(row.left(), x + HEAD + 4, textY, TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+                painter.text(row.right(), right - MEASURE.width(row.right(), TextStyle.MEDIUM), textY, TextStyle.MEDIUM,
+                        theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+            }
+            case TEXT -> {
+                float tx = x;
+                if (row.head() != null) {
+                    face(graphics, row.head(), x, y + (line - HEAD) / 2f);
+                    tx += HEAD + 4;
+                }
+                graphics.text(font, row.text(), Math.round(tx), Math.round(textY), -1, false);
+            }
+            case GAP -> {
+            }
+        }
+    }
+
+    private static void face(GuiGraphicsExtractor graphics, PlayerInfo info, float x, float y) {
+        graphics.pose().pushMatrix();
+        try {
+            graphics.pose().translate(x, y);
+            PlayerFaceExtractor.extractRenderState(graphics, info.getSkin(), 0, 0, HEAD);
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    /** The height of the tallest column with rows {@code line} gp high. */
+    private static int columnHeight(List<List<Row>> columns, int line) {
+        int tallest = 0;
+        for (List<Row> column : columns) {
+            int height = 0;
+            for (Row row : column) {
+                height += row.height(line);
+            }
+            tallest = Math.max(tallest, height);
+        }
+        return tallest;
+    }
+
+    /** Whether a row is part of Hypixel's layout (a heading, a player or a label and value). */
+    private static boolean structured(Row row) {
+        return row.kind() == Kind.HEADING || row.kind() == Kind.PLAYER || row.kind() == Kind.LABELLED;
+    }
+
+    private static Row classify(Component name, PlayerInfo info, Font font, StyledText.Look look) {
+        FormattedCharSequence text = name.getVisualOrderText();
+        String plain = StyledText.plain(text);
+        String stripped = plain.strip();
+        if (stripped.isEmpty()) {
+            return new Row(Kind.GAP, null, null, null, null, 0);
+        }
+        if (StyledText.firstStyle(text).isBold() && !stripped.contains(": ")) {
+            String heading = stripped.endsWith(":") ? stripped.substring(0, stripped.length() - 1).strip() : stripped;
+            return new Row(Kind.HEADING, heading, null, null, null, MEASURE.width(heading, TextStyle.MEDIUM));
+        }
+        Matcher player = PLAYER.matcher(stripped);
+        if (player.matches()) {
+            String who = player.group(2);
+            String level = player.group(1);
+            float width = HEAD + 4 + MEASURE.width(who, TextStyle.BODY) + LABEL_GAP + MEASURE.width(level, TextStyle.MEDIUM);
+            return new Row(Kind.PLAYER, who, level, null, info, width);
+        }
+        Matcher labelled = LABELLED.matcher(stripped);
+        if (labelled.matches()) {
+            String label = labelled.group(1).strip();
+            String value = labelled.group(2);
+            float width = MEASURE.width(label, TextStyle.BODY) + LABEL_GAP + MEASURE.width(value, TextStyle.MEDIUM);
+            return new Row(Kind.LABELLED, label, value, null, null, width);
+        }
+        FormattedCharSequence styled = StyledText.restyle(StyledText.stripLeading(text), look);
+        // A real player's own entry (outside Hypixel's layout) shows the head as vanilla does.
+        boolean realPlayer = stripped.equals(info.getProfile().name());
+        return new Row(Kind.TEXT, null, null, styled, realPlayer ? info : null,
+                font.width(styled) + (realPlayer ? HEAD + 4 : 0));
+    }
+}

@@ -1,0 +1,217 @@
+package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
+
+import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.util.FormattedCharSequence;
+
+/**
+ * Server text in our style without touching the game's font code: each character keeps its text,
+ * click and hover data and gets a new {@link Style}. Named colours go through the server colour
+ * table (2.7); when an Inter style is given, characters in the default font move to Inter at the
+ * exact screen size, server bold becoming the next weight (Medium, so in a tooltip the name stays
+ * the only SemiBold line, 3.1), and characters Inter lacks fall back to the game font through the
+ * font definition's reference. Styles are cached, so restyling a line every frame allocates little.
+ */
+public final class StyledText {
+    private static final int CACHE_LIMIT = 2048;
+    private static final Map<Key, Style> CACHE = new HashMap<>();
+    private static int cachedTheme = -1;
+
+    private StyledText() {
+    }
+
+    /** How a line is restyled: where it sits, the Inter style (or none) and the default colour. */
+    record Look(ServerColors.Where where, TextStyle inter, int defaultRgb) {
+        /** Colours only, in the game font. */
+        static Look colors(ServerColors.Where where) {
+            return new Look(where, null, -1);
+        }
+    }
+
+    private record Key(Style style, Look look, int oversample, boolean remap) {
+    }
+
+    /** {@code text} restyled with {@code look}. */
+    static FormattedCharSequence restyle(FormattedCharSequence text, Look look) {
+        int oversample = look.inter() == null ? 0 : UiFonts.guiScale();
+        boolean remap = VanillaStyle.remapColors();
+        if (!remap && look.inter() == null && look.defaultRgb() < 0) {
+            return text;
+        }
+        return sink -> text.accept((index, style, codepoint) ->
+                sink.accept(index, style(style, look, oversample, remap), codepoint));
+    }
+
+    /** {@code component} with its colours through the table, in the game font (for the action bar). */
+    static Component colors(Component component, ServerColors.Where where) {
+        if (!VanillaStyle.remapColors()) {
+            return component;
+        }
+        // Through the character sequence, so legacy codes inside literal text are resolved too.
+        MutableComponent out = Component.empty();
+        Look look = Look.colors(where);
+        StringBuilder run = new StringBuilder();
+        Style[] current = {null};
+        component.getVisualOrderText().accept((index, style, codepoint) -> {
+            if (current[0] != null && !style.equals(current[0])) {
+                out.append(Component.literal(run.toString()).setStyle(style(current[0], look, 0, true)));
+                run.setLength(0);
+            }
+            current[0] = style;
+            run.appendCodePoint(codepoint);
+            return true;
+        });
+        if (current[0] != null) {
+            out.append(Component.literal(run.toString()).setStyle(style(current[0], look, 0, true)));
+        }
+        return out;
+    }
+
+    private static Component lastIn;
+    private static Component lastOut;
+    private static int lastRevision;
+
+    /**
+     * The action bar's text with its colours through the table (design-language.md 9.10), still in
+     * the game font; the last result is kept, since the same message is drawn for many frames.
+     */
+    public static Component actionBar(Component message) {
+        if (message == null || !VanillaStyle.remapColors() || !VanillaStyle.on(VanillaStyle.Area.ACTION_BAR)) {
+            return message;
+        }
+        try {
+            int revision = VanillaStyle.theme().revision();
+            if (message != lastIn || revision != lastRevision) {
+                lastOut = colors(message, ServerColors.Where.CHAT);
+                lastIn = message;
+                lastRevision = revision;
+            }
+            return lastOut;
+        } catch (RuntimeException e) {
+            VanillaStyle.fail(VanillaStyle.Area.ACTION_BAR, e);
+            return message;
+        }
+    }
+
+    static Style style(Style style, Look look, int oversample, boolean remap) {
+        int revision = VanillaStyle.theme().revision();
+        if (revision != cachedTheme || CACHE.size() > CACHE_LIMIT) {
+            CACHE.clear();
+            cachedTheme = revision;
+        }
+        Key key = new Key(style, look, oversample, remap);
+        Style found = CACHE.get(key);
+        if (found == null) {
+            found = compute(style, look, oversample, remap);
+            CACHE.put(key, found);
+        }
+        return found;
+    }
+
+    private static Style compute(Style style, Look look, int oversample, boolean remap) {
+        Style out = style;
+        TextColor color = style.getColor();
+        if (color == null) {
+            if (look.defaultRgb() >= 0) {
+                out = out.withColor(look.defaultRgb());
+            }
+        } else if (remap && !color.serialize().startsWith("#")) {
+            int mapped = ServerColors.map(color.getValue(), VanillaStyle.theme(), look.where());
+            if (mapped != color.getValue()) {
+                out = out.withColor(mapped);
+            }
+        }
+        TextStyle inter = look.inter();
+        if (inter != null && Objects.equals(style.getFont(), FontDescription.DEFAULT)) {
+            TextStyle.Weight weight = inter.weight();
+            if (style.isBold() && weight == TextStyle.Weight.REGULAR) {
+                weight = TextStyle.Weight.MEDIUM;
+            }
+            out = out.withFont(UiFonts.font(inter.withWeight(weight), oversample)).withBold(false);
+        }
+        return out;
+    }
+
+    /** {@code text} as a component with the same characters and styles (so the game can wrap it). */
+    static Component component(FormattedCharSequence text) {
+        MutableComponent out = Component.empty();
+        StringBuilder run = new StringBuilder();
+        Style[] current = {null};
+        text.accept((index, style, codepoint) -> {
+            if (current[0] != null && !style.equals(current[0])) {
+                out.append(Component.literal(run.toString()).setStyle(current[0]));
+                run.setLength(0);
+            }
+            current[0] = style;
+            run.appendCodePoint(codepoint);
+            return true;
+        });
+        if (current[0] != null) {
+            out.append(Component.literal(run.toString()).setStyle(current[0]));
+        }
+        return out;
+    }
+
+    /** The characters of {@code text} without styles. */
+    static String plain(FormattedCharSequence text) {
+        StringBuilder out = new StringBuilder();
+        text.accept((index, style, codepoint) -> {
+            out.appendCodePoint(codepoint);
+            return true;
+        });
+        return out.toString();
+    }
+
+    /** The style of the first character that is not a space, or {@link Style#EMPTY}. */
+    static Style firstStyle(FormattedCharSequence text) {
+        Style[] found = {Style.EMPTY};
+        text.accept((index, style, codepoint) -> {
+            if (Character.isWhitespace(codepoint)) {
+                return true;
+            }
+            found[0] = style;
+            return false;
+        });
+        return found[0];
+    }
+
+    /** {@code text} without its leading spaces (Hypixel indents rows with them). */
+    static FormattedCharSequence stripLeading(FormattedCharSequence text) {
+        return sink -> {
+            boolean[] started = {false};
+            return text.accept((index, style, codepoint) -> {
+                if (!started[0] && Character.isWhitespace(codepoint)) {
+                    return true;
+                }
+                started[0] = true;
+                return sink.accept(index, style, codepoint);
+            });
+        };
+    }
+
+    /** The part of {@code text} from character {@code from} (inclusive) to {@code to} (exclusive). */
+    static FormattedCharSequence slice(FormattedCharSequence text, int from, int to) {
+        return sink -> {
+            int[] at = {0};
+            return text.accept((index, style, codepoint) -> {
+                int i = at[0]++;
+                if (i < from) {
+                    return true;
+                }
+                if (i >= to) {
+                    return false;
+                }
+                return sink.accept(i - from, style, codepoint);
+            });
+        };
+    }
+}
