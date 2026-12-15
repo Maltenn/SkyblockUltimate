@@ -17,9 +17,11 @@ import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.api.world.Waypoint;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
+import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import java.io.IOException;
@@ -29,12 +31,31 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemLore;
 
 /**
  * World-based client game test: {@code gradlew :platform:runClientGameTest} creates a singleplayer
@@ -108,6 +129,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("sbu-gametest-design");
             appearanceChoices(context, mod);
             roundTwo(context, mod);
+            menus(context, world, mod);
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -507,6 +529,286 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             }
             return null;
         });
+    }
+
+    // ---- Inventory, chests and SkyBlock menus (design-language.md 9.4 and 9.5) ----------------------
+
+    private static final String PANE = " ";
+
+    /** A SkyBlock item: custom data with its id, a name and the rarity line as the last lore line. */
+    private static ItemStack skyblockItem(Item item, String id, String name, String... lore) {
+        CompoundTag data = new CompoundTag();
+        data.putString("id", id);
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(data));
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        stack.set(DataComponents.LORE, new ItemLore(java.util.Arrays.stream(lore)
+                .map(line -> (Component) Component.literal(line)).toList()));
+        return stack;
+    }
+
+    private static ItemStack named(Item item, String name) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal(name));
+        return stack;
+    }
+
+    /** Slots of the fake SkyBlock Menu that hold buttons; every other slot is a filler pane. */
+    private static final Map<Integer, ItemStack> BUTTONS = new java.util.LinkedHashMap<>();
+
+    private static SimpleContainer skyblockMenu() {
+        BUTTONS.clear();
+        BUTTONS.put(13, named(Items.PLAYER_HEAD, "Your SkyBlock Profile"));
+        BUTTONS.put(19, named(Items.DIAMOND_SWORD, "Your Skills"));
+        BUTTONS.put(20, named(Items.PAINTING, "Collections"));
+        BUTTONS.put(21, named(Items.BOOK, "Recipe Book"));
+        BUTTONS.put(22, named(Items.EXPERIENCE_BOTTLE, "SkyBlock Leveling"));
+        BUTTONS.put(23, named(Items.WRITABLE_BOOK, "Quest Log"));
+        BUTTONS.put(24, named(Items.CLOCK, "Calendar and Events"));
+        BUTTONS.put(25, named(Items.CHEST, "Storage"));
+        BUTTONS.put(29, named(Items.BUNDLE, "Your Bags"));
+        BUTTONS.put(30, named(Items.BONE, "Pets"));
+        BUTTONS.put(31, named(Items.CRAFTING_TABLE, "Crafting Table"));
+        BUTTONS.put(32, named(Items.LEATHER_CHESTPLATE, "Wardrobe"));
+        BUTTONS.put(33, named(Items.HEART_OF_THE_SEA, "Personal Bank"));
+        BUTTONS.put(47, named(Items.MAP, "Profile Management"));
+        BUTTONS.put(48, named(Items.ARROW, "Go Back"));
+        BUTTONS.put(49, named(Items.BARRIER, "Close"));
+        BUTTONS.put(50, named(Items.REDSTONE_TORCH, "Settings"));
+        BUTTONS.put(51, named(Items.COOKIE, "Booster Cookie"));
+        SimpleContainer container = new SimpleContainer(54);
+        for (int i = 0; i < 54; i++) {
+            container.setItem(i, BUTTONS.containsKey(i) ? BUTTONS.get(i).copy() : named(Items.STAINED_GLASS_PANE.black(), PANE));
+        }
+        return container;
+    }
+
+    private static void fillInventory(Player player) {
+        var inv = player.getInventory();
+        inv.clearContent();
+        inv.setItem(0, skyblockItem(Items.DIAMOND_SWORD, "ASPECT_OF_THE_DRAGONS", "Aspect of the Dragons",
+                "Damage: +225", "LEGENDARY SWORD"));
+        inv.setItem(1, skyblockItem(Items.BOW, "RUNAANS_BOW", "Runaan's Bow", "LEGENDARY BOW"));
+        inv.setItem(2, skyblockItem(Items.GOLDEN_PICKAXE, "STONK_PICKAXE", "Stonk", "EPIC PICKAXE"));
+        inv.setItem(3, skyblockItem(Items.IRON_PICKAXE, "PICKONIMBUS", "Pickonimbus 2000", "RARE PICKAXE"));
+        inv.setItem(4, skyblockItem(Items.ENDER_PEARL, "ASPECT_OF_THE_END", "Aspect of the End", "RARE SWORD"));
+        inv.setItem(8, skyblockItem(Items.NETHER_STAR, "SKYBLOCK_MENU", "SkyBlock Menu", "COMMON"));
+        inv.setItem(9, skyblockItem(Items.AMETHYST_SHARD, "ENCHANTED_AMETHYST", "Enchanted Amethyst", "UNCOMMON"));
+        inv.getItem(9).setCount(16);
+        inv.setItem(10, new ItemStack(Items.DIAMOND, 64));
+        inv.setItem(11, new ItemStack(Items.IRON_INGOT, 3));
+        inv.setItem(13, skyblockItem(Items.CARROT, "ENCHANTED_CARROT", "Enchanted Carrot", "UNCOMMON"));
+        inv.getItem(13).setCount(64);
+        inv.setItem(18, skyblockItem(Items.HEART_OF_THE_SEA, "TITANIUM", "Refined Titanium", "EPIC"));
+        inv.setItem(22, skyblockItem(Items.ENDER_EYE, "SUMMONING_EYE", "Summoning Eye", "EPIC"));
+        inv.setItem(25, skyblockItem(Items.BLAZE_ROD, "DRAGON_CLAW", "Dragon Claw", "MYTHIC"));
+        inv.setItem(31, new ItemStack(Items.EMERALD, 9));
+        inv.setItem(34, skyblockItem(Items.NETHER_STAR, "DIVAN_FRAGMENT", "Divan Fragment", "DIVINE"));
+    }
+
+    private static void open(ClientGameTestContext context, TestSingleplayerContext world, SimpleContainer container,
+            int rows, String title) {
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> rows == 6
+                    ? ChestMenu.sixRows(id, inventory, container) : ChestMenu.threeRows(id, inventory, container),
+                    Component.literal(title)));
+        });
+        context.waitTicks(10);
+    }
+
+    /** The advancement toasts of the fresh world would cover the right half of the menu screenshots. */
+    private static void clearToasts(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.toastManager().clear());
+        context.waitTicks(2);
+    }
+
+    /** The window position of a slot's centre, or null; {@code own} picks the player's slot of that index. */
+    private static double[] slotCentre(ClientGameTestContext context, int index, boolean own) {
+        return context.computeOnClient(client -> {
+            if (!(client.gui.screen() instanceof AbstractContainerScreen<?> screen)) {
+                return null;
+            }
+            double scale = client.getWindow().getGuiScale();
+            for (SlotWidget w : io.github.maltenn.skyblockultimate.platform.item.SlotWidgets.of(screen)) {
+                Slot slot = w.slot();
+                if ((slot.container instanceof Inventory) == own && slot.getContainerSlot() == index) {
+                    return new double[] {(w.getX() + 9) * scale, (w.getY() + 9) * scale};
+                }
+            }
+            return null;
+        });
+    }
+
+    private static String clientSlot(ClientGameTestContext context, int index, boolean own) {
+        return context.computeOnClient(client -> {
+            for (Slot slot : client.player.containerMenu.slots) {
+                if ((slot.container instanceof Inventory) == own && slot.getContainerSlot() == index) {
+                    ItemStack stack = slot.getItem();
+                    return stack.isEmpty() ? "" : stack.getHoverName().getString() + " x" + stack.getCount();
+                }
+            }
+            return "missing";
+        });
+    }
+
+    private void clickSlot(ClientGameTestContext context, int index, boolean own) {
+        double[] at = slotCentre(context, index, own);
+        if (at == null) {
+            check("slot " + index + (own ? " (inventory)" : "") + " is on screen", false);
+            return;
+        }
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
+        // Minecraft 26.4 numbers mouse buttons from 1: 1 is the left button.
+        context.getInput().pressMouse(1);
+        context.waitTicks(4);
+    }
+
+    /**
+     * The menu look (design-language.md 9.4 and 9.5) in a real game window: a SkyBlock Menu with
+     * confirmed filler hidden and navigation in its real slot, an unconfirmed menu, a plain chest,
+     * the inventory and the "Menu look" switch. Real mouse clicks must still move items
+     * exactly as vanilla does, including on a hidden filler slot.
+     */
+    private void menus(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.MENU_LOOK);
+            settings.reset(Appearance.FILLER_PANES);
+            settings.reset(Appearance.RARITY_TINT);
+            return null;
+        });
+        world.getServer().runOnServer(server -> fillInventory(server.getPlayerList().getPlayers().getFirst()));
+        context.waitTicks(5);
+        report.add("menu look: " + context.computeOnClient(client -> ContainerStyle.status()));
+
+        // A confirmed SkyBlock Menu: buttons draw on the panel, filler hidden, Close and Go Back as controls.
+        SimpleContainer menu = skyblockMenu();
+        java.util.Set<Integer> filler = new java.util.HashSet<>();
+        for (int i = 0; i < 54; i++) {
+            if (!BUTTONS.containsKey(i)) {
+                filler.add(i);
+            }
+        }
+        ContainerStyle.forceSkyblockMenu(Optional.of(new MenuLayout("skyblock_menu", MenuLayout.Kind.BUTTONS, filler)));
+        long panels = ContainerStyle.panelsDrawn();
+        open(context, world, menu, 6, "SkyBlock Menu");
+        clearToasts(context);
+        check("the chest menu is restyled", ContainerStyle.panelsDrawn() > panels);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(2);
+        context.takeScreenshot("sbu-gametest-menu-skyblock");
+
+        // Hover a button: the lit hover well behind it, its tooltip as always.
+        double[] skills = slotCentre(context, 19, false);
+        if (skills != null) {
+            context.getInput().setCursorPos(skills[0], skills[1]);
+            context.waitTicks(3);
+            context.takeScreenshot("sbu-gametest-menu-skyblock-hover");
+        }
+        // Hover a hidden filler slot: nothing shows.
+        double[] corner = slotCentre(context, 0, false);
+        if (corner != null) {
+            context.getInput().setCursorPos(corner[0], corner[1]);
+            context.waitTicks(3);
+            context.takeScreenshot("sbu-gametest-menu-skyblock-hover-filler");
+        }
+
+        // Real clicks move items exactly as vanilla: pick up "Your Skills", drop it in an empty inventory slot.
+        clickSlot(context, 19, false);
+        String carried = context.computeOnClient(client -> client.player.containerMenu.getCarried().getHoverName().getString());
+        check("clicking a menu slot picks its item up (" + carried + ")", "Your Skills".equals(carried));
+        clickSlot(context, 27, true);
+        check("clicking an empty inventory slot puts it down", clientSlot(context, 27, true).startsWith("Your Skills")
+                && clientSlot(context, 19, false).isEmpty());
+        boolean serverMoved = world.getServer().computeOnServer(server -> menu.getItem(19).isEmpty()
+                && server.getPlayerList().getPlayers().getFirst().getInventory().getItem(27).getHoverName().getString()
+                        .equals("Your Skills"));
+        check("the server saw the item move", serverMoved);
+        context.takeScreenshot("sbu-gametest-menu-skyblock-moved");
+        // A hidden filler slot still takes its click: the pane comes up, and goes back down.
+        clickSlot(context, 0, false);
+        boolean paneCarried = context.computeOnClient(client ->
+                client.player.containerMenu.getCarried().is(Items.STAINED_GLASS_PANE.black()));
+        check("a click on a hidden filler slot still goes to the game", paneCarried);
+        clickSlot(context, 0, false);
+        check("and the pane goes back", context.computeOnClient(client -> client.player.containerMenu.getCarried().isEmpty())
+                && clientSlot(context, 0, false).startsWith(" "));
+
+        // Filler panes shown by the setting.
+        context.computeOnClient(client -> {
+            settings.set(Appearance.FILLER_PANES, true);
+            return null;
+        });
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-gametest-menu-skyblock-filler-shown");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.FILLER_PANES);
+            return null;
+        });
+
+        // "Menu look" off: the vanilla texture comes back and nothing of ours draws.
+        context.computeOnClient(client -> {
+            settings.set(Appearance.MENU_LOOK, false);
+            return null;
+        });
+        context.waitTicks(3);
+        long off = ContainerStyle.panelsDrawn();
+        context.waitTicks(5);
+        check("Menu look off draws the vanilla menu", ContainerStyle.panelsDrawn() == off);
+        context.takeScreenshot("sbu-gametest-menu-look-off");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.MENU_LOOK);
+            return null;
+        });
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+        context.waitTicks(5);
+
+        // A SkyBlock menu the data repository does not list: drawn as sent, every slot in a well.
+        ContainerStyle.forceSkyblockMenu(Optional.empty());
+        open(context, world, skyblockMenu(), 6, "Pets (2/5)");
+        clearToasts(context);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(2);
+        context.takeScreenshot("sbu-gametest-menu-unconfirmed");
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+        context.waitTicks(5);
+
+        // A plain chest off SkyBlock (section 9.4).
+        ContainerStyle.clearForcedMenu();
+        SimpleContainer chest = new SimpleContainer(27);
+        chest.setItem(0, new ItemStack(Items.OAK_LOG, 32));
+        chest.setItem(4, skyblockItem(Items.GOLDEN_SWORD, "MIDAS_SWORD", "Midas' Sword", "LEGENDARY SWORD"));
+        chest.setItem(10, new ItemStack(Items.COAL, 12));
+        chest.setItem(13, new ItemStack(Items.TORCH, 64));
+        chest.setItem(22, skyblockItem(Items.PRISMARINE_SHARD, "ENCHANTED_PRISMARINE", "Enchanted Prismarine", "RARE"));
+        open(context, world, chest, 3, "Chest");
+        clearToasts(context);
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(2);
+        context.takeScreenshot("sbu-gametest-chest");
+        clickSlot(context, 13, false);
+        clickSlot(context, 30, true);
+        check("a plain chest moves items with real clicks", clientSlot(context, 30, true).startsWith("Torch")
+                && clientSlot(context, 13, false).isEmpty());
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+        context.waitTicks(5);
+
+        // The player inventory.
+        context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+        context.waitTicks(10);
+        double[] hover = slotCentre(context, 0, true);
+        if (hover != null) {
+            context.getInput().setCursorPos(hover[0], hover[1]);
+            context.waitTicks(3);
+        }
+        context.takeScreenshot("sbu-gametest-inventory");
+        check("the inventory is restyled", context.computeOnClient(client -> ContainerStyle.panelsDrawn()) > panels);
+        context.setScreen(() -> null);
+        context.waitTicks(5);
+        world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().getInventory().clearContent());
     }
 
     /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */
