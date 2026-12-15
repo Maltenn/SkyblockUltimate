@@ -179,17 +179,22 @@ the rest of the settings geometry change with the settings rebuild (step 2).
 
 | Component | Anatomy | Example |
 | --- | --- | --- |
-| `card(title, rows…)` / `card(header, rows)` | Theme panel (5 × 4 padding, `radius`, hairline); rows stacked 2 px apart and stretched to the widest; 5 px under the header | every widget |
-| `header(itemId, title, trailing)` | 12 px item icon, title in `accent_text`, a chip pushed to the right | `Garden` + `4 pests` |
-| `row(label, value[, tone])` | Secondary label left, value right-aligned, at least 10 px apart | `Copper    12,480` |
+| `card(title, rows…)` / `card(header, rows)` | `hud_background` panel, 6 × 4 padding (the 1 px `hud_border` edge inside it), `radius_hud` 4, at least 96 wide, no elevation, no header bar; rows 3 px apart and stretched to the widest | every widget |
+| `header(itemId, title, trailing)` | Optional plain title: 12 px item icon, title in `hud_label`, a value or chip pushed to the right, one row gap above the rows | `Farming 42` + `61%` |
+| `row(label, value[, tone])` | `text_secondary` label left, Medium value right-aligned, at least 8 px apart | `Copper    12,480` |
+| `value(text[, tone])` | A Medium value, for a header's right side | `61%` |
 | `row(label, Span…)` | Value made of spans, for muted units | `38` + `/h` |
 | `itemRow(itemId, label, value)` | 9 px icon, label, right-aligned value | menu value lines |
-| `meter(progress[, tone])` | 3 px bar across the card, rounded ends | skill, RNG, contest |
+| `meter(progress[, tone])` | 3 px pill across the card, 4 px under the last row, the signature gradient (drifting) for the accent, a 0.5 px top shade | skill, RNG, contest |
 | `chip(text, tone)` | Soft tone fill, tone text (Tone.text(): `accent_text` for the accent), radius 2, 3 × 1 padding | `Boss`, `+412k/h` |
 | `line(text)` / `hint(text)` | A sentence in text / muted colour | notices, "+3 more" |
 
 A card whose rows are all empty and that has no header is `Element.EMPTY`, so the widget hides
-and the stack under it closes the gap (with a glide).
+and the stack under it closes the gap (with a glide). **Density (spec 9.11):** the live HUD shows
+at most four lines per card; a longer card shows three and `+N more` (meters stay). The editor
+shows every line. A one-line card is 17 px high, three lines 41. Cards stacked with
+`Placement.below` share the widest card's width. Opacity (80 to 100 %) and Text only come from the
+Appearance settings (above).
 
 ## Motion
 
@@ -217,16 +222,22 @@ glow, the hero halo, the aurora and the combat freeze come with step 9.
 
 ![The HUD editor](images/design-editor.png)
 
-- **Bar** (top centre, opaque, radius 6): scope (`Everywhere` or `Only Garden`, amber when that
-  is not where you are), screen preview, undo and redo (dimmed when there is nothing to undo),
-  `?` for shortcuts, and a blue `Done`. It moves to the bottom when the selected widget is under it.
-- **Contextual line** under the bar: idle hint ("Drag to move · Right-click for settings"); with
-  a selection, its name, scale and `Hide` / `Lock` / `Reset`; while dragging, X and Y.
-- **Shortcuts card** (`?` or F1): every key, the only place long help text appears.
-- **Canvas:** idle widgets have a faint edge, the hovered one a clear edge, the selection a focus
-  ring 2 px outside with four handles and a name tag. Hidden widgets are ghosts at 35 % with a
-  dashed edge. Overlaps show a soft amber tint where they meet, only for the selected or hovered
-  widget. Snap guides are thin accent lines.
+Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-editor.png`):
+
+- **Strip** (top centre, opaque `surface_raised`, `radius_hud`, 24 high, controls 20 × 20):
+  `Widgets` | undo, redo (drawn glyphs, `text_disabled` when there is nothing to undo) | scope chip
+  (only when scoped) and the selection's X, Y | `?` and the accent `Done`, flush right. Hover is a
+  soft glow with an accent edge. It moves to the bottom when the selection is under it, and stays
+  put during a drag.
+- **Selection bar** (no inspector panel): 4 px under the selected card after a drop, with
+  − scale % +, lock and show/hide. Hidden while dragging.
+- **Widgets list**: docked at the left under the strip, a name and a switch per widget.
+- **Shortcuts sheet** (`?` or F1): keycaps and every key, the only place long help text appears.
+- **Canvas:** no edge at rest, a 50 % hairline on hover, the selection a `focus_gap` ring then an
+  accent ring 2 px outside with four white handles and a name tag. A dragged card lifts with a
+  drag shadow. A widget not showing in the game right now gets a small `Preview` pill. Hidden
+  widgets are ghosts at 35 % with a dashed edge. Snap guides are the `guide` colour over a dark
+  underlay so they read on sky and on grass.
 
 ## Settings screen
 
@@ -252,7 +263,9 @@ settings.
 Checked in screenshots from the client game test (`gradlew :platform:runClientGameTest`,
 `sbu-gametest-design.png`, `sbu-gametest-editor.png`, `sbu-gametest-settings.png`, and for round 2
 `sbu-gametest-round2-hud-scale2/3.png`, `sbu-gametest-round2-settings-scale2/3.png` and the game
-font fallback `sbu-gametest-round2-*-game-font.png`). The test also checks that Inter loads, the
+font fallback `sbu-gametest-round2-*-game-font.png`; for the HUD overhaul the editor with a real
+mouse selection, drag, drop, scale and widget list: `sbu-gametest-editor.png`,
+`-editor-drag.png`, `-editor-dropped.png`, `-editor-scaled.png`, `-editor-widgets.png`). The test also checks that Inter loads, the
 ambient clock moves and stops with both switches, and that a real click on the Font choice
 switches the text path. Not yet seen on Hypixel itself.
 

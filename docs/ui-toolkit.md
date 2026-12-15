@@ -168,6 +168,29 @@ Every registered widget appears in the editor, drawn from its preview values, so
 be "on screen recently" to be movable (SkyHanni's limitation). A widget with no preview still gets
 a labelled box to grab.
 
+**Overhaul look (design-language.md 9.13, #160).** `EditorChrome` draws one floating strip, top
+centre (it moves to the bottom when the selection is under it, decided before a drag and kept for
+it): `Widgets` | undo, redo | scope chip (only when scoped) and the selection's X, Y (only with a
+selection; `text_muted` while dragging, quieter at rest, in a slot of fixed width so the strip never
+changes size) | `?`, `Done`. There is no inspector panel: after a drop a small **selection bar**
+sits 4 px under the selected card (above it near the bottom), with − scale % +, lock and
+show/hide. **Widgets** opens a list docked at the left with a switch per widget. Icons are drawn
+by `core.hud.editor.Glyphs` (10 × 10, 1 px stroke: undo/redo, lock, eye, minus, plus, help), so
+they need no texture. The canvas: hover is a 50 % `text_secondary` hairline; the selection is a
+`focus_gap` ring then an accent ring 2 px out with four white handles (hidden while dragging or
+locked) and a name tag above; a dragged card lifts with `Surfaces.dragShadow`; snap guides are the
+`guide` colour over a `focus_gap` underlay; a widget that is not showing in the game right now
+(`WidgetCatalog.live`) gets a small `Preview` pill under it. Preview and Reset stay on the P and R
+keys and in the shortcuts sheet. The client game test drives all of it with the real mouse:
+click to select, drag across the screen, + on the selection bar, Widgets (screenshots
+`sbu-gametest-editor*.png`).
+
+**Live HUD versus editor.** The live HUD lays cards out with `new ElementLayout(measurer,
+Ui.MAX_ROWS)`: a card with more than four lines shows three and a `+N more` hint (meters are kept).
+The editor uses a layout without that limit, so it shows every line. Cards placed straight above or
+below each other (`Placement.below` at the same scale) take the widest card's width
+(`HudRuntime.stretchStacks`), so a stack has one straight edge.
+
 ## Platform work
 
 Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:
