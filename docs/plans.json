@@ -146,6 +146,15 @@
       "title": "Design system: how everything looks",
       "file": "docs/design-system.md",
       "summary": "Tokens, components (card, header, rows, meter, chip), tones, motion and the HUD editor look that make our UI beat SkyHanni, Skyblocker and SBO. Every new widget is built from these."
+    },
+    {
+      "id": "visual-overhaul",
+      "title": "Visual overhaul: one purple-blue look",
+      "file": "docs/design/overhaul/design-language.md",
+      "summary": "Every screen in one clean, minimal, futuristic purple-blue look: Minecraft menus, SkyBlock chest menus, tooltips, chat, HUD and our settings. Research, drafts, mocks and the build order are in docs/design/overhaul/. Issue #160.",
+      "watch": [
+        "docs/design/overhaul/design-language.md"
+      ]
     }
   ]
 }

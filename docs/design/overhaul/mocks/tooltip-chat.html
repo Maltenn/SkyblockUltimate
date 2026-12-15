@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyBlock Ultimate · Tooltip, chat and tab list</title>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=block" rel="stylesheet">
+<style>
+  /* GUI scale 2: 1 gp = 2 px. Canvas 640 x 360 gp. Stand-in font: VT323 at 20 px (about an 8 gp cap box, as in chest-menu.html). */
+  * { box-sizing: border-box; margin: 0 }
+  body {
+    /* tokens, design-language.md 2.1-2.7 */
+    --text: #edeeff;
+    --secondary: #c3c7ee;
+    --muted: #9196c8;
+    --hud: #111328eb;
+    --hud-border: #343a68;
+    --raised: #1a1d3a;
+    --tooltip: #15172ff7;
+    --border: #2a2e55;
+    --legendary: #ffb547;
+    background: #202445;
+    color: var(--text);
+    font: 20px/22px "VT323", Consolas, monospace; font-variant-ligatures: none;
+    -webkit-font-smoothing: none;
+  }
+  main { position: relative; width: 1280px; height: 720px; overflow: hidden }
+  .world { position: absolute; inset: 0; width: 100%; height: 100% }
+
+  /* 9.8 Tab list: one sheet, 8 gp from the top, padded 8, hud_border edge, columns sized to content */
+  .tab {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    display: grid; grid-template-columns: repeat(4, auto); column-gap: 32px;
+    padding: 14px 16px 16px;
+    border: 2px solid var(--hud-border); border-radius: 10px;
+    background: var(--hud);
+  }
+  h2 { font: inherit; color: var(--muted); margin-bottom: 4px }
+  .row { display: flex; gap: 16px; align-items: center; color: var(--secondary); white-space: nowrap }
+  .row b { font-weight: inherit; margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums }
+  .players .row { color: var(--text); gap: 8px }
+  .players .row b { color: var(--secondary); padding-left: 8px }   /* no text_muted on the HUD (2.2) */
+  .head { width: 16px; height: 16px; background: var(--skin); flex: none }
+
+  /* 9.6 Tooltip: padding 6 x 5, radius 3, border edge, 2 gp rarity top edge, max width 200 */
+  .tooltip {
+    position: absolute; top: 236px; left: 616px;
+    width: max-content; max-width: 400px;
+    padding: 10px 12px;
+    background: var(--tooltip);
+    border: 2px solid var(--border); border-radius: 6px;
+    color: var(--l7);
+  }
+  .tooltip::before {
+    content: ""; position: absolute; inset: -2px;
+    border-radius: inherit; background: var(--legendary);
+    clip-path: inset(0 0 calc(100% - 4px));
+  }
+  .tooltip h1 { font: inherit; color: var(--legendary) }
+  .gap { height: 8px }               /* an empty lore line becomes a 4 gp gap */
+  .extra { margin-top: 12px }        /* 6 gp, no line */
+  .extra .row { gap: 24px }
+  .hint { color: var(--muted) }
+  .cursor { position: absolute; left: 596px; top: 248px }
+
+  /* 9.7 Closed chat: one backing, radius 3, padding 4 x 2 */
+  .chat {
+    position: absolute; left: 8px; bottom: 64px;
+    padding: 4px 8px;
+    background: var(--hud); border-radius: 6px;
+    color: var(--lf);
+  }
+  .chip {
+    display: inline-block; margin-left: 4px; padding: 0 6px;
+    line-height: 20px; border-radius: 4px;
+    background: var(--raised); color: var(--muted);
+  }
+
+  /* Server colour codes, tuned (proposal in tooltip-chat-notes.md). Each § code maps to one token. */
+  body {
+    --l0: #0b0c1d; --l1: #6b7bff; --l2: #3fbf6f; --l3: #3fc6c6;
+    --l4: #f45f74; --l5: #bc85ff; --l6: #ffb547; --l7: #c3c7ee;
+    --l8: #9196c8; --l9: #7a9bff; --la: #5ee08a; --lb: #5ee3ff;
+    --lc: #ff7a8a; --ld: #ff73d9; --le: #ffe07a; --lf: #edeeff;
+  }
+  .c6 { color: var(--l6) } .c7 { color: var(--l7) } .c8 { color: var(--l8) }
+  .c9 { color: var(--l9) } .ca { color: var(--la) } .cb { color: var(--lb) }
+  .cc { color: var(--lc) } .ce { color: var(--le) } .cf { color: var(--lf) }
+  .l { font-weight: 700 }
+  .chat .c8 { color: var(--l7) }    /* text_muted never on the HUD: dark grey lifts one step there */
+</style>
+<main>
+  <!-- Original block landscape, with no blur behind the HUD. -->
+  <svg class="world" viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
+    <defs>
+      <pattern id="stars" width="83" height="57" patternUnits="userSpaceOnUse">
+        <path fill="#949bd0" d="M6 13h1v1H6zM41 33h1v1h-1zM28 5h1v1h-1zM75 48h1v1h-1zM17 40h1v1h-1z"/>
+        <path fill="#dddffe" d="M57 12h1v1h-1zM31 48h1v3h-1zM30 49h3v1h-3z"/>
+      </pattern>
+      <g id="pine">
+        <path fill="#25213a" d="M-1 0h3v-14h-3z"/>
+        <path fill="#132539" d="M-9-4v-4h3v-4h3v-2h-4v-4h3v-4h2v-4h5v4h2v4h3v4H5v2h2v4h3v4z"/>
+        <path fill="#244154" d="M-2-26h3v4h-3zM-4-22h5v4h-5zM-7-18h9v2h-5v2h-4zM-6-12h6v4h-6zM-9-8h9v2h-9z"/>
+        <path fill="#406073" d="M-2-26h5v1h-5zM-7-18h4v1h-4zM-9-8h5v1h-5z"/>
+      </g>
+      <g id="rock">
+        <path fill="#262640" d="M0 0h64v7h-5v6h-6v5h-8v6h-5v8h-6v6h-6v-8h-7v-3h-6v-8H8v-6H3V7H0z"/>
+        <path fill="#383958" d="M0 0h28v9h-4v9h-5v-5h-6v5H8v-5H3V7H0zM28 18h6v17h-6zM40 6h8v8h-4v6h-4z"/>
+        <path fill="#504965" d="M3 6h5v7H3zM13 8h6v5h-6zM24 10h4v7h-4zM28 27h3v5h-3zM48 9h4v5h-4z"/>
+        <path fill="#4e3847" d="M0 0h64v6h-9v4h-6V6H39v6h-5V8H21V5h-9v4H7V6H0z"/>
+        <path fill="#34605e" d="M0-2h64v5h-8v2h-4V3H32v2h-6V3H9v2H5V3H0z"/>
+        <path fill="#618477" d="M0-2h64v2H0zM6 1h3v1H6zM40 0h5v1h-5z"/>
+      </g>
+      <g id="isle">
+        <use href="#pine" transform="translate(16 -2) scale(.8)"/>
+        <use href="#pine" transform="translate(29 -2) scale(1.4)"/>
+        <use href="#pine" x="44" y="-2"/>
+        <use href="#rock"/>
+      </g>
+      <g id="face">
+        <path fill="currentColor" d="M0 0h8v4H7V3H5V2H3v1H1v1H0z"/>
+        <path fill="#fff" d="M1 4h2v1H1zM5 4h2v1H5z"/>
+        <path fill="#27213c" d="M2 4h1v1H2zM5 4h1v1H5zM3 6h2v1H3z"/>
+      </g>
+    </defs>
+    <path fill="#303965" d="M0 0h320v180H0z"/>
+    <path fill="url(#stars)" d="M0 0h320v111H0z"/>
+    <path fill="#f9ebcf" d="M285 19h14v14h-14z"/>
+    <path fill="#ded5cc" d="M287 27h4v4h-4zM295 20h3v3h-3zM292 25h2v2h-2z"/>
+    <path fill="#494d7b" d="M0 65h14v-4h19v4h25v4h31v4H0zM239 54h30v-4h18v4h33v5h-81zM0 89h45v-4h32v4h103v-6h87v5h53v92H0z"/>
+    <path fill="#65628e" d="M0 105h72v-3h15v-4h64v7h127v-4h42v79H0z"/>
+    <path fill="#9c7e9e" d="M0 121h58v3h44v-4h18v-3h91v5h30v-3h79v61H0z"/>
+    <path fill="#cd979d" d="M0 138h89v-3h59v3h117v-5h55v47H0z"/>
+    <g opacity=".45">
+      <use href="#isle" transform="translate(84 97) scale(.44)"/>
+      <use href="#isle" transform="translate(224 115) scale(.36)"/>
+    </g>
+    <use href="#isle" transform="translate(-18 88) scale(1.42)"/>
+    <path fill="#345989" d="M51 85h8v39h-2v28h-5v-18h-1z"/>
+    <path fill="#5484b8" d="M51 85h3v47h-3zM55 89h2v18h-2zM52 137h2v9h-2z"/>
+    <use href="#isle" transform="translate(253 92) scale(.9)"/>
+    <use href="#pine" transform="translate(307 144) scale(1.7)"/>
+    <use href="#pine" x="278" y="151"/>
+    <use href="#rock" transform="translate(284 145) scale(2)"/>
+    <use href="#rock" transform="translate(249 155) scale(2)"/>
+    <use href="#rock" transform="translate(209 168) scale(2)"/>
+    <use href="#rock" transform="translate(-5 151) scale(2)"/>
+    <use href="#rock" transform="translate(77 170) scale(2)"/>
+  </svg>
+
+  <section class="tab" aria-label="Tab list">
+    <div class="players">
+      <h2>Players (4)</h2>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#deac89;color:#754234"><use href="#face"/></svg>Oakstep<b>214</b></div>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#a9735a;color:#273952"><use href="#face"/></svg>BlueWisp<b>186</b></div>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#e4b69b;color:#ac82da"><use href="#face"/></svg>Mallow<b>153</b></div>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#d09373;color:#e5b655"><use href="#face"/></svg>Sunfinch<b>128</b></div>
+    </div>
+    <div>
+      <h2>Info</h2>
+      <div class="row">Profile<b>Kiwi</b></div>
+      <div class="row">Bank<b>18.2M</b></div>
+      <div class="row">Soulflow<b>6.24k</b></div>
+    </div>
+    <div>
+      <h2>Skills</h2>
+      <div class="row">Combat<b>42</b></div>
+      <div class="row">Mining<b>38</b></div>
+      <div class="row">Farming<b>35</b></div>
+      <div class="row">Fishing<b>26</b></div>
+    </div>
+    <div>
+      <h2>Stats</h2>
+      <div class="row">Strength<b>684</b></div>
+      <div class="row">Crit chance<b>100%</b></div>
+      <div class="row">Crit damage<b>412%</b></div>
+      <div class="row">Speed<b>245</b></div>
+    </div>
+  </section>
+
+  <svg class="cursor" width="12" height="20" viewBox="0 0 6 10" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#0b0c1d" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v2H4v1h1v2H3V9H2V8H1v1H0z"/>
+    <path fill="#edeeff" d="M1 2h1v1h1v1h1v1h1v1H3v1h1v1H3V8H2V7H1z"/>
+  </svg>
+
+  <article class="tooltip">
+    <h1>Aspect of the Dragons</h1>
+    <div>Damage: <span class="cc">+225</span></div>
+    <div>Strength: <span class="cc">+100</span></div>
+    <div class="gap"></div>
+    <div><span class="c6">Ability: Dragon Rage</span> <span class="ce l">RIGHT CLICK</span></div>
+    <div>All Monsters in front of you</div>
+    <div>take <span class="ca">12,000</span> damage. Hit</div>
+    <div>monsters take large knockback.</div>
+    <div class="c8">Mana Cost: <span class="cb">100</span></div>
+    <div class="gap"></div>
+    <div class="c8">This item can be reforged!</div>
+    <div class="c6 l">LEGENDARY SWORD</div>
+    <div class="extra">
+      <div class="row">Lowest BIN<b>1,249,000</b></div>
+      <div class="row">NPC sell<b>100,000</b></div>
+      <div class="hint">Shift · 2 more</div>
+    </div>
+  </article>
+
+  <section class="chat" aria-label="Chat">
+    <div><span class="c9">Party</span> <span class="c8">&gt;</span> <span class="cb">[MVP<span class="cc">+</span>] BlueWisp</span><span class="cf">: ready?</span></div>
+    <div><span class="c9">Party</span> <span class="c8">&gt;</span> <span class="ca">[VIP] Mallow</span><span class="cf">: yep!</span></div>
+    <div class="ce">Sunfinch joined the party.</div>
+    <div class="ca">+5 Combat XP<span class="chip">×3</span></div>
+  </section>
+</main>
+</html>

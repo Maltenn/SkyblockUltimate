@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>HUD editor · Garden</title>
+<!--
+  HUD editor, Garden layout, mid-drag. 1280 x 720 = 640 x 360 gp at GUI scale 2 (1 gp = 2 px).
+  State shown: the Garden card is selected and being dragged; it has snapped to the left edge of the
+  Visitors card (one accent guide, only between the two aligned cards). Per-card options (scale,
+  lock, hide) live in a selection bar that appears under the card after the drop, not while dragging.
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0c1d;color:#edeeff;font:18px/22px Consolas,monospace}
+main{width:1280px;height:720px;position:relative;overflow:hidden;margin:auto}
+#world,.shade,.guide,section,nav,svg.cursor{position:absolute}
+#world{width:100%;height:100%;image-rendering:pixelated}
+/* editor_scrim 40 %, no blur */
+.shade{inset:0;background:#0a0b1e66}
+/* snap guide: 1 gp flat accent at 60 % */
+.guide{background:#7c74ff99}
+nav,div,span,b,em,u,button{display:flex;align-items:center}
+
+/* Top strip: 20 gp tall, surface_raised, radius 3, centred, 16 gp from the top */
+nav{top:32px;left:50%;transform:translateX(-50%);height:40px;background:#1a1d3a;border-radius:6px;padding:0;gap:0;color:#c3c7ee}
+nav button{all:unset;display:flex;align-items:center;justify-content:center;height:40px;padding:0 12px;border-radius:6px;color:#c3c7ee}
+nav button.icon{width:40px;padding:0}
+nav .gap{width:8px}
+nav .chip{height:22px;padding:0 6px;border-radius:4px;background:#0b0c1d;color:#c3c7ee;margin:0 8px}
+nav .xy{color:#9196c8;padding:0 8px 0 4px;min-width:104px;justify-content:flex-end}
+nav .primary{background:#7c74ff;color:#0b0a1e}
+
+/* HUD card: hud_background 92 %, 1 gp hud_border, radius 3, padding 4 x 3 gp, 9 gp lines, 2 gp gaps */
+section{width:224px;background:#111328eb;border-radius:6px;padding:6px 8px;display:grid;gap:4px}
+section:after{content:"";position:absolute;inset:0;border:2px solid #343a68;border-radius:inherit;pointer-events:none}
+section div{justify-content:space-between;height:18px;color:#c3c7ee}
+em{font-style:normal;color:#edeeff}
+u{text-decoration:none;color:#c3c7ee}
+.meter{margin-top:2px;height:4px;background:#22264a;border-radius:4px}
+.meter:before{display:block;content:"";width:69%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5b8cff,#a66bff)}
+
+/* Selection: 1 gp focus_gap + 1 gp focus_ring, four 4 x 4 gp handles */
+.frame{position:absolute;inset:-4px;border:2px solid #def5ff;border-radius:10px;outline:2px solid #0a0b19;outline-offset:-4px;margin:0;pointer-events:none}
+.frame i{position:absolute;width:8px;height:8px;background:#def5ff;outline:2px solid #0a0b19}
+</style>
+<main>
+<canvas id="world" width="320" height="180"></canvas>
+<div class="shade"></div>
+
+<!-- One snap guide: shared left edge of the Visitors card and the dragged card, between them only -->
+<div class="guide" style="left:1024px;top:96px;width:2px;height:356px"></div>
+
+<nav aria-label="HUD editor">
+ <button>Widgets</button>
+ <button class="icon" aria-label="Undo"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges"><path fill="#c3c7ee" d="M2 0h1v1H2zM1 1h2v1H1zM0 2h6v1H0zM1 3h2v1H1zM6 3h1v3H6zM2 4h1v1H2zM1 6h5v1H1z"/></svg></button>
+ <button class="icon" aria-label="Redo"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="transform:scaleX(-1)"><path fill="#6a6f9e" d="M2 0h1v1H2zM1 1h2v1H1zM0 2h6v1H0zM1 3h2v1H1zM6 3h1v3H6zM2 4h1v1H2zM1 6h5v1H1z"/></svg></button>
+ <span class="chip">Garden</span>
+ <span class="xy">512, 180</span>
+ <button class="icon" aria-label="Shortcuts (F1)">?</button>
+ <button class="primary">Done</button>
+</nav>
+
+<!-- General cards: top left, stacked 4 gp apart -->
+<section style="top:32px;left:32px">
+ <div>Spring 12<em>8:40 am</em></div></section>
+<section style="top:70px;left:32px">
+ <div>Purse<em>2.48M</em></div>
+ <div>Session<em style="color:#4fd6a8">+124k</em></div></section>
+
+<!-- Context cards: right column, clear of status effects -->
+<section style="top:96px;right:32px">
+ <div>Visitors<em>3 / 5</em></div>
+ <div>Next<em>1<u>m</u>&nbsp;40<u>s</u></em></div></section>
+
+<section style="top:368px;left:1024px">
+ <div>Garden<em>3<u>m</u>&nbsp;05<u>s</u></em></div>
+ <div>Pests<em>2</em></div>
+ <div>Copper<em>12,480</em></div>
+ <span class="meter"></span>
+ <figure class="frame">
+  <i style="top:-5px;left:-5px"></i><i style="top:-5px;right:-5px"></i>
+  <i style="bottom:-5px;left:-5px"></i><i style="bottom:-5px;right:-5px"></i>
+ </figure>
+</section>
+
+<svg class="cursor" style="left:1112px;top:394px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Drag cursor">
+<path fill="#0a0b19" d="M6 0h4v2h2v2h-2v2h2V4h2v2h2v4h-2v2h-2v-2h-2v2h2v2h-2v2H6v-2H4v-2h2v-2H4v2H2v-2H0V6h2V4h2v2h2V4H4V2h2z"/>
+<path fill="#def5ff" d="M7 1h2v1h1v1H9v4h4V6h1v1h1v2h-1v1h-1V9H9v4h1v1H9v1H7v-1H6v-1h1V9H3v1H2V9H1V7h1V6h1v1h4V3H6V2h1z"/>
+</svg>
+</main>
+<script>
+// Static, seeded pixel landscape. Each world pixel occupies four screen pixels.
+const c=document.querySelector('#world').getContext('2d')
+let seed=35
+function rand(n){seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
+function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.floor(x),Math.floor(y),w,h)}
+box(0,0,320,180,'#86c4fc')
+for(const [x,y,w] of [[-8,35,62],[50,31,31],[201,21,47],[234,26,80],[86,59,38],[186,47,22],[271,62,54]]){
+ box(x,y,w,5,'#cce4fb');box(x+6,y-3,w,6,'#f4fbff');box(x+18,y-6,14,3,'#f4fbff')
+}
+function tree(x,y,h){
+ box(x-3,y-h,6,h,'#533a31');box(x,y-h,3,h,'#805733')
+ for(let j=0;j<3;j++){
+  let w=15-j*4
+  for(let k=-w;k<w;k+=4){
+   box(x+k,y-h-j*7,4,10,['#275444','#397043','#528a44'][j])
+   for(let p=0;p<10;p++)box(x+k+rand(4),y-h-j*7+rand(9),2,2,['#33653a','#478345','#7daf4e'][j])
+  }
+ }
+}
+for(let x=0;x<320;x+=8){
+ let y=91+rand(4)*3
+ box(x,y,8,30,'#629155');box(x,y-2,8,3,'#94bb56')
+ if(rand(5)==1)tree(x,y,10+rand(8))
+}
+box(0,65,320,45,'#95c4eb44')
+box(0,98,320,14,'#659344')
+for(let j=0;j<320;j++)box(rand(320),98+rand(14),3,1,['#729c44','#5c873a'][rand(2)])
+tree(64,109,28);tree(83,111,19);tree(227,110,30);tree(251,107,21);tree(297,108,30);tree(19,106,24)
+// Timber mill with a stepped gable and four canvas sails.
+for(let j=0;j<4;j++){
+ let w=14+j*2
+ box(159-w,56+j*14,w*2,14,'#eed8ae')
+ box(159-w,56+j*14,9,14,'#b49a85')
+ for(let k of [-w,-w+8,w-3])box(159+k,56+j*14,3,14,'#654136')
+ box(158-w,55+j*14,w*2+2,3,'#56372d')
+}
+for(let j=0;j<7;j++){
+ box(140+j*2,55-j*3,38-4*j,4,'#783632')
+ box(151+j,55-j*3,27-3*j,3,'#ba5138')
+}
+box(159,98,8,14,'#422e2b')
+box(160,76,6,7,'#466179')
+box(160,76,1,7,'#fbcb83')
+for(let a=0;a<4;a++){
+ c.save();c.translate(162,62);c.rotate(a*Math.PI/2)
+ for(let j=0;j<39;j++){
+  let y=Math.floor(j/3)
+  box(j,y,1,3,'#52342f')
+  if(j>9){box(j,y-7,1,7,j%9?'#fff1cc':'#a6754b');box(j,y-8,1,1,'#704833')}
+ }
+ c.restore()
+}
+box(158,58,9,9,'#56372d');box(160,60,5,5,'#b57e4a')
+box(0,112,320,68,'#648c39')
+for(let y=112;y<180;y++){
+ let w=10+(y-112)*1.26
+ box(163-w,y,2*Math.round(w),1,'#d5aa69')
+ for(let j=0;j<5;j++)box(163-w+rand(w*2),y,2+rand(6),1,['#e4bf7b','#b58a56','#c2985a'][rand(3)])
+ for(let side of [-1,1])for(let x=w+9;x<175;x+=2){
+  let h=3+rand(5)+Math.floor((y-112)/7)
+  let pos=163+x*side
+  box(pos,y-h,2,h,['#9e702b','#bb902a','#cfa133'][rand(3)])
+  box(pos,y-h,2,Math.floor(h/2),['#f6c446','#ffe782','#e4ad32'][rand(3)])
+ }
+}
+for(let side of [-1,1]){
+ for(let j=0;j<115;j++){
+  let y=113+j*.66
+  for(let h of [5,12])box(163+side*(21+j),y-h-j*h/110,3,3+Math.floor(j/30),'#855736')
+ }
+ for(let j of [0,14,35,66,109]){
+  let x=163+side*(21+j),y=113+j*.66,h=17+Math.floor(j*.19),w=4+Math.floor(j*.07)
+  box(x-w/2,y-h,w,h,'#593923');box(x,y-h,w/2,h,'#956039');box(x-w/2,y-h,w,2,'#ce995f')
+ }
+}
+
+// Compact bitmap alphabet, one byte per column. Keep the DOM text as accessible names.
+const glyph={}
+function alphabet(chars,columns){
+ columns.split(' ').forEach((word,i)=>glyph[chars[i]]=word.match(/../g).map(v=>parseInt(v,16)))
+}
+alphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ','7e0909097e 7f49494936 3e41414122 7f4141221c 7f49494941 7f09090901 3e41415172 7f0808087f 417f41 204040403f 7f08142241 7f40404040 7f020c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 01017f0101 3f4040403f 1f2040201f 7f2018207f 6314081463 0304780403 6151494543')
+alphabet('abcdefghijklmnopqrstuvwxyz','2054545478 7f44444438 3844444428 384444447f 3854545418 087e0901 18a4a4a47c 7f04040478 7d 4080807d 7f102844 3f40 7c04180478 7c04040478 3844444438 fc24242418 18242424fc 7c080404 4854545424 043f4440 3c4040407c 1c2040201c 3c4030403c 4428102844 1ca0a0a07c 4464544c44')
+alphabet('0123456789','3e5149453e 00427f4000 6251494946 2241494936 1814127f10 2745454539 3e49494932 0101710907 3649494936 264949493e')
+alphabet(' .,:+/%?','000000 40 8040 24 08083e0808 6010080403 6313086463 0201510906')
+const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
+const nodes=[]
+while(walker.nextNode())if(walker.currentNode.data.trim()||walker.currentNode.data==='\u00a0')nodes.push(walker.currentNode)
+for(const node of nodes){
+ const text=node.data.replace(/\u00a0/g,' '), canvas=document.createElement('canvas')
+ const letters=Array.from(text,ch=>glyph[ch])
+ canvas.width=letters.reduce((n,g)=>n+2*(g.length+1),0)
+ canvas.height=18
+ canvas.setAttribute('aria-label',text)
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle=getComputedStyle(node.parentElement).color
+ let x=0
+ for(const cols of letters){
+  for(const col of cols){
+   for(let row=0;row<8;row++)if(col&(1<<row))ctx.fillRect(x,2+row*2,2,2)
+   x+=2
+  }
+  x+=2
+ }
+ node.replaceWith(canvas)
+}
+</script>
+</html>

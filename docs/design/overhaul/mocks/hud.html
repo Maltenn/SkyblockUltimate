@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skyblock Ultimate: HUD mock (GUI scale 2, 1280x720)</title>
+<!--
+  Mock of the in-game HUD per docs/design/overhaul/design-language.md (sections 2, 3, 4, 5, 9.9, 9.10, 9.11).
+  One 1280x720 screen at GUI scale 2 (640 x 360 gp; 1 gp = 2 CSS px).
+  Backdrop stress test: left half bright sky (Garden), right half dark cave with lava.
+  Jersey 10 stands in for Minecraft's bitmap font.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=block" rel="stylesheet">
+<style>
+  :root {
+    /* tokens, section 2.8 */
+    --surface-sunken: #0B0C1D;
+    --surface: #111328;
+    --surface-selected: #2D325E;
+    --text: #EDEEFF;
+    --text-secondary: #C3C7EE;
+    --accent: #7C74FF;
+    --accent-text: #B7B4FF;
+    --accent-start: #5B8CFF;
+    --accent-end: #A66BFF;
+    --success: #4FD6A8;
+    --warning: #FFC870;
+    --danger: #FF7A92;
+    --info: #6CCBFF;
+    --hud-background: rgba(17, 19, 40, 0.92); /* 0xEB111328 */
+    --hud-border: #343A68;
+    --bar-track: #22264A;
+    --slot-hover: #2D325E;
+    --slot-hover-edge: #5A5FA0;
+    --rarity-uncommon: #5EE08A;
+    --rarity-rare: #7A9BFF;
+    --rarity-epic: #BC85FF;
+    --rarity-legendary: #FFB547;
+    --rarity-mythic: #FF73D9;
+    --gp: 2px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; }
+  body {
+    position: relative;
+    font-family: "Jersey 10", "Segoe UI Symbol", ui-monospace, Consolas, monospace;
+    font-size: 21px;          /* cap height ~7 gp at scale 2, like the 8 gp Minecraft glyph cell */
+    line-height: 18px;        /* 9 gp HUD line */
+    color: var(--text);
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+    font-variant-numeric: tabular-nums;
+  }
+  canvas#world { position: absolute; inset: 0; width: 1280px; height: 720px; image-rendering: pixelated; }
+
+  /* ---------- HUD card, section 9.11 ---------- */
+  .card {
+    position: absolute;
+    width: 224px;                         /* 112 gp */
+    background: var(--hud-background);
+    border: 2px solid var(--hud-border);  /* 1 gp hud_border */
+    border-radius: 6px;                   /* radius 3 */
+    padding: 4px 6px;                     /* 3 x 4 gp including the 1 gp edge */
+  }
+  .row { display: flex; justify-content: space-between; align-items: baseline; height: 18px; white-space: nowrap; }
+  .row + .row { margin-top: 4px; }        /* 2 gp gap */
+  .lbl { color: var(--text-secondary); }
+  .val { color: var(--text); text-align: right; }
+  .val.warn { color: var(--warning); }
+  .val.gain { color: var(--success); }
+  .val.loss { color: var(--danger); }
+  .meter {
+    margin-top: 6px;                      /* 3 gp above the meter */
+    height: 4px;                          /* 2 gp */
+    border-radius: 2px;                   /* radius capped at half the short side */
+    background: var(--bar-track);
+    overflow: hidden;
+  }
+  .meter > i {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+    background-size: 208px 100%;          /* gradient spans the whole track: colour = position */
+    background-repeat: no-repeat;
+  }
+
+  /* ---------- Action bar, boss-bar-style text over the world (keeps game shadow) ---------- */
+  .sym { font-family: "Segoe UI Symbol", sans-serif; font-size: 15px; }
+  .world-text { position: absolute; white-space: nowrap; font-variant-emoji: text; text-shadow: 2px 2px 0 rgba(0,0,0,0.75); }
+
+  /* ---------- Hotbar ---------- */
+  .hotbar {
+    position: absolute; left: 458px; top: 676px;          /* x 229 gp, y 338 gp */
+    width: 364px; height: 44px;                           /* 182 x 22 gp */
+    background: var(--hud-background);
+    border: 2px solid var(--hud-border);
+    border-radius: 6px;
+    padding: 2px;                                         /* 1 gp + 1 gp edge = 2 gp to the wells */
+    display: flex; gap: 4px;                              /* 20 gp slot pitch, like vanilla */
+  }
+  .slot {
+    position: relative; width: 36px; height: 36px;        /* 18 x 18 gp */
+    background: var(--surface-sunken);
+    border-radius: 4px;                                   /* radius_small */
+    overflow: hidden;
+  }
+  .slot canvas { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; image-rendering: pixelated; }
+  .slot .rar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; opacity: 0.8; } /* 2 gp rarity mark */
+  .slot.sel { background: var(--slot-hover); box-shadow: inset 0 0 0 2px var(--accent); } /* selected = the accent, 1 gp inset */
+  .slot.sel .rar { left: 2px; right: 2px; bottom: 2px; }
+  .slot .count {
+    position: absolute; right: 1px; bottom: 0; font-size: 21px; line-height: 16px;
+    text-shadow: 2px 2px 0 #3B3B3B; color: #fff;
+  }
+
+  /* ---------- Health, armour, hunger icons and XP bar ---------- */
+  .icons { position: absolute; display: flex; gap: 0; }
+  .icons canvas { width: 18px; height: 18px; image-rendering: pixelated; margin-right: -2px; } /* 9 gp icon, 8 gp pitch */
+  .xp {
+    position: absolute; left: 462px; top: 666px; width: 356px; height: 4px;   /* 178 x 2 gp: the HUD meter, 3 gp above the hotbar */
+    background: var(--bar-track); border-radius: 2px; overflow: hidden;
+  }
+  .xp > i { display: block; height: 100%; width: 58%;
+    background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); background-size: 356px 100%; }
+  .xp-level { position: absolute; top: 641px; left: 0; width: 1280px; text-align: center; color: var(--success);
+    text-shadow: 2px 2px 0 #000; }
+
+  .crosshair { position: absolute; left: 631px; top: 351px; width: 18px; height: 18px; mix-blend-mode: difference; }
+  .crosshair::before, .crosshair::after { content: ""; position: absolute; background: #fff; }
+  .crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
+  .crosshair::after  { left: 0; top: 8px; width: 18px; height: 2px; }
+</style>
+</head>
+<body>
+<canvas id="world" width="640" height="360"></canvas>
+
+<!-- One Garden session. Backdrop stress test: left half bright sky, right half dark cave with lava.
+     5 cards became 4, 17 rows became 11, every card fits the 112 gp column, 8 gp from the screen edge. -->
+
+<!-- ===== General cards: top left, over the bright sky ===== -->
+
+<!-- Events: no title (each row names itself), 3 rows, 37 gp -->
+<div class="card" style="left:16px; top:16px;">
+  <div class="row"><span class="lbl">Jacob's contest</span><span class="val">4m 12s</span></div>
+  <div class="row"><span class="lbl">Dark auction</span><span class="val">38m 05s</span></div>
+  <div class="row"><span class="lbl">Star cult</span><span class="val warn">! 25s</span></div>
+</div>
+
+<!-- Skill: title row carries the level and progress, one rate row, meter (known total) -->
+<div class="card" style="left:16px; top:98px;">
+  <div class="row"><span class="lbl">Farming 42</span><span class="val">61%</span></div>
+  <div class="row"><span class="lbl">XP/h</span><span class="val">412k</span></div>
+  <div class="meter"><i style="width:61%"></i></div>
+</div>
+
+<!-- ===== Right edge, over the dark cave and lava ===== -->
+
+<!-- Scoreboard as a card (9.9): vertically centred, every value in text. Hypixel's "SKYBLOCK" title is hidden
+     (it says nothing the player does not know; proposed in hud-notes.md) -->
+<div class="card" style="right:16px; top:326px;">
+  <div class="row"><span class="lbl">Location</span><span class="val">Garden</span></div>
+  <div class="row"><span class="lbl">Purse</span><span class="val">12.48M</span></div>
+  <div class="row"><span class="lbl">Bits</span><span class="val">3,250</span></div>
+</div>
+
+<!-- Garden context card below the sidebar: no title (the sidebar says where we are), no meter (no known total) -->
+<div class="card" style="right:16px; top:408px;">
+  <div class="row"><span class="lbl">Pests</span><span class="val">2</span></div>
+  <div class="row"><span class="lbl">Next visitor</span><span class="val">3m 05s</span></div>
+  <div class="row"><span class="lbl">Copper</span><span class="val">12,480</span></div>
+</div>
+
+<!-- ===== Bottom centre ===== -->
+<div class="crosshair"></div>
+
+<!-- Action bar: game shadow kept, Hypixel's saturated reds and greens mapped to the palette (proposed, hud-notes.md) -->
+<div class="world-text" style="top:584px; left:0; width:1280px; text-align:center;">
+  <span style="color:var(--danger)">1,520/1,520<span class="sym">&#x2764;&#xFE0E;</span></span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--success)">412<span class="sym">&#x2748;&#xFE0E;</span> Defense</span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--info)">840/840<span class="sym">&#x270E;&#xFE0E;</span> Mana</span>
+</div>
+
+<div class="icons" id="hearts" style="left:462px; top:640px;"></div>
+<div class="xp-level">34</div>
+<div class="xp"><i></i></div>
+
+<div class="hotbar" id="hotbar"></div>
+
+<script>
+/* ---------- deterministic noise ---------- */
+let seed = 7;
+const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const shade = (hex, f) => {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.max(0, Math.min(255, Math.round(v * f))));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+};
+
+/* ---------- world backdrop, drawn at 640x360 (one canvas pixel = 1 gp) ---------- */
+const W = 640, H = 360, B = 16;   // 16 gp blocks, 2 gp texels
+const cv = document.getElementById('world');
+const g = cv.getContext('2d');
+
+function block(x, y, base, spots, spotCol) {
+  for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) {
+    let f = 0.86 + rnd() * 0.24;
+    let col = shade(base, f);
+    if (spots && rnd() < spots) col = shade(spotCol, 0.85 + rnd() * 0.3);
+    g.fillStyle = col; g.fillRect(x + tx * 2, y + ty * 2, 2, 2);
+  }
+}
+
+/* Left half: bright sky over the Garden */
+const sky = g.createLinearGradient(0, 0, 0, 230);
+sky.addColorStop(0, '#5E8FFF'); sky.addColorStop(0.65, '#78A7FF'); sky.addColorStop(1, '#BFD8FF');
+g.fillStyle = sky; g.fillRect(0, 0, 320, H);
+// blocky clouds
+g.fillStyle = '#FFFFFF';
+[[40, 30, 96, 12], [56, 22, 48, 8], [150, 64, 80, 10], [230, 18, 72, 12], [246, 12, 32, 6], [10, 96, 56, 8]]
+  .forEach(([x, y, w, h]) => g.fillRect(x, y, w, h));
+g.fillStyle = '#EAF2FF';
+[[40, 42, 96, 4], [150, 74, 80, 3], [230, 30, 72, 4]].forEach(([x, y, w, h]) => g.fillRect(x, y, w, h));
+// distant hills
+g.fillStyle = '#7FB36A';
+for (let x = 0; x < 320; x += 8) { const h = 196 + Math.round(8 * Math.sin(x / 37) + 5 * Math.sin(x / 13)); g.fillRect(x, h, 8, 240 - h); }
+g.fillStyle = '#6A9E57';
+for (let x = 0; x < 320; x += 8) { const h = 214 + Math.round(6 * Math.sin(x / 23 + 1)); g.fillRect(x, h, 8, 240 - h); }
+// ground: grass row, farmland rows with wheat, dirt
+for (let by = 0; by < 8; by++) for (let bx = 0; bx < 20; bx++) {
+  const x = bx * B, y = 232 + by * B;
+  if (y >= H) continue;
+  if (by === 0) { block(x, y, '#5FA046', 0.08, '#4C8A38'); g.fillStyle = shade('#866043', 1); g.fillRect(x, y + 10, B, 6); }
+  else if (by % 2 === 1) { block(x, y, '#5A3A22', 0.15, '#45291A'); }
+  else block(x, y, '#866043', 0.12, '#6E4E35');
+}
+// wheat on farmland rows
+for (let by = 1; by < 8; by += 2) {
+  const y = 232 + by * B;
+  for (let x = 0; x < 320; x += 2) {
+    const h = 6 + Math.round(rnd() * 8);
+    g.fillStyle = rnd() < 0.5 ? '#D9C35A' : '#B9A33E';
+    if (rnd() < 0.7) g.fillRect(x, y - h, 2, h);
+  }
+}
+
+/* Right half: dark cave (stone, ores, lava pool) */
+for (let by = 0; by < 23; by++) for (let bx = 20; bx < 40; bx++) {
+  const x = bx * B, y = by * B;
+  const r = rnd();
+  if (r < 0.05) block(x, y, '#2A2A2A', 0.18, '#0A0A0A');         // coal
+  else if (r < 0.08) block(x, y, '#2A2A2A', 0.14, '#7A6048');    // iron
+  else block(x, y, r < 0.5 ? '#232323' : '#1C1C1C', 0.06, '#121212');
+}
+// open cave volume: darker air pocket in the middle
+const air = g.createRadialGradient(470, 200, 20, 470, 200, 200);
+air.addColorStop(0, 'rgba(8,8,10,0.92)'); air.addColorStop(0.7, 'rgba(10,10,12,0.75)'); air.addColorStop(1, 'rgba(16,16,16,0.0)');
+g.fillStyle = air; g.fillRect(320, 0, 320, H);
+// lava pool, bottom right
+for (let bx = 26; bx < 40; bx++) for (let by = 19; by < 23; by++) {
+  const x = bx * B, y = by * B;
+  if (by === 19 && (bx < 28 || bx > 38)) continue;
+  for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) {
+    const t = rnd();
+    g.fillStyle = t < 0.2 ? '#FFC14D' : t < 0.75 ? '#FF8A00' : '#D85A00';
+    g.fillRect(x + tx * 2, y + ty * 2, 2, 2);
+  }
+}
+const glow = g.createRadialGradient(540, 330, 10, 540, 330, 190);
+glow.addColorStop(0, 'rgba(255,138,0,0.38)'); glow.addColorStop(1, 'rgba(255,138,0,0)');
+g.fillStyle = glow; g.fillRect(320, 120, 320, 240);
+// torch light, upper middle
+const torch = g.createRadialGradient(420, 120, 4, 420, 120, 70);
+torch.addColorStop(0, 'rgba(255,214,140,0.30)'); torch.addColorStop(1, 'rgba(255,214,140,0)');
+g.fillStyle = torch; g.fillRect(340, 40, 160, 160);
+g.fillStyle = '#6B4A2B'; g.fillRect(419, 118, 2, 8); g.fillStyle = '#FFD37A'; g.fillRect(418, 115, 4, 4);
+
+/* ---------- pixel art for hotbar items and status icons (16x16 or 9x9) ---------- */
+function art(w, h, rows, pal) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
+  return c;
+}
+const ITEMS = {
+  sword: { rows: [
+    '..............##',
+    '.............#cc',
+    '............#cC#',
+    '...........#cC#.',
+    '..........#cC#..',
+    '.........#cC#...',
+    '........#cC#....',
+    '..##...#cC#.....',
+    '..#g#.#cC#......',
+    '...#g#cC#.......',
+    '....#gC#........',
+    '....#bg#........',
+    '...#b##g#.......',
+    '..#b#...#.......',
+    '##b#............',
+    '##..............'], pal: { '#': '#0E2A2A', c: '#9BF2EC', C: '#3FC9C0', g: '#E8B93A', b: '#6B4A2B' } },
+  hoe: { rows: [
+    '................',
+    '.......######...',
+    '......#mmmmMM#..',
+    '.......####bM#..',
+    '..........#b#M#.',
+    '.........#b#.#..',
+    '........#b#.....',
+    '.......#b#......',
+    '......#b#.......',
+    '.....#b#........',
+    '....#b#.........',
+    '...#b#..........',
+    '..#b#...........',
+    '.#b#............',
+    '.##.............',
+    '................'], pal: { '#': '#2A1A0E', m: '#F0A6FF', M: '#C46BE0', b: '#8C6239' } },
+  bow: { rows: [
+    '...........###..',
+    '.........##bb#..',
+    '........#bb##s..',
+    '.......#b#..s...',
+    '......#b#..s....',
+    '.....#b#..s.....',
+    '.....#b#.s......',
+    '....#b#.s.......',
+    '....#b#s........',
+    '...#b#s.........',
+    '...#bs..........',
+    '..#bs#..........',
+    '..#s##..........',
+    '.#s#............',
+    '.##.............',
+    '................'], pal: { '#': '#3A2614', b: '#9C6B3A', s: '#E6E6E6' } },
+  rod: { rows: [
+    '.............##.',
+    '............#bs.',
+    '...........#b#s.',
+    '..........#b#.s.',
+    '.........#b#..s.',
+    '........#b#...s.',
+    '.......#b#....s.',
+    '......#b#.....s.',
+    '.....#b#......s.',
+    '....#b#.......s.',
+    '...#b#........s.',
+    '..#b#........ss.',
+    '.#b#.........sh.',
+    '#b#...........h.',
+    '##..............',
+    '................'], pal: { '#': '#2B1B0F', b: '#7A5230', s: '#D8D8D8', h: '#A0A0A0' } },
+  pick: { rows: [
+    '................',
+    '....######......',
+    '...#cccccC##....',
+    '....###CCcC#....',
+    '.......#bCC#....',
+    '......#b#.#C#...',
+    '.....#b#..#C#...',
+    '....#b#....##...',
+    '...#b#..........',
+    '..#b#...........',
+    '.#b#............',
+    '#b#.............',
+    '##..............',
+    '................',
+    '................',
+    '................'], pal: { '#': '#14203A', c: '#B5C8FF', C: '#6E86D9', b: '#8C6239' } },
+  pearl: { rows: [
+    '................',
+    '................',
+    '................',
+    '.....######.....',
+    '....#ggGGgg#....',
+    '...#gGGddGGg#...',
+    '...#gGdddGGg#...',
+    '...#GGddddGG#...',
+    '...#GGGddGGG#...',
+    '...#gGGGGGGg#...',
+    '....#ggGGgg#....',
+    '.....######.....',
+    '................',
+    '................',
+    '................',
+    '................'], pal: { '#': '#06221E', g: '#2E9E8A', G: '#1F6E62', d: '#0D3B34' } },
+  bread: { rows: [
+    '................',
+    '................',
+    '................',
+    '..........###...',
+    '.......###lll#..',
+    '....###llLLll#..',
+    '..##lllLLllll#..',
+    '.#llLLllllLL#...',
+    '#lllllLLlll##...',
+    '#LlllllllL##....',
+    '.#LLLLLLL##.....',
+    '..#######.......',
+    '................',
+    '................',
+    '................',
+    '................'], pal: { '#': '#4A2C10', l: '#D9A45A', L: '#B07A35' } },
+  star: { rows: [
+    '................',
+    '.......##.......',
+    '......#ww#......',
+    '......#ww#......',
+    '.....#wWWw#.....',
+    '.####wWWWWw####.',
+    '.#wwWWWWWWWWww#.',
+    '..##wWWWWWWw##..',
+    '....#wWWWWw#....',
+    '....#wWWWWw#....',
+    '...#wWw##wWw#...',
+    '...#Ww#..#wW#...',
+    '..#w#......#w#..',
+    '..##........##..',
+    '................',
+    '................'], pal: { '#': '#3A3A4A', w: '#FFFFFF', W: '#D8DCF0' } },
+};
+const HEART = ['.##.##...', '#rr#rr#..', '#rRrrr#..', '#rrrrr#..', '.#rrr#...', '..#r#....', '...#.....', '.........', '.........'];
+const HEART9 = ['.##..##..', '#rr##rr#.', '#rRrrrr#.', '#rrrrrr#.', '.#rrrr#..', '..#rr#...', '...##....', '.........', '.........'];
+const FOOD9 = ['......##.', '.....#ww#', '....#bw#.', '..##bb#..', '.#bbbb#..', '#bbBbb#..', '#bBBb#...', '.####....', '.........'];
+
+// hearts: 10 full, danger red; hunger: 10, warning-tinted
+const hearts = document.getElementById('hearts');
+for (let i = 0; i < 10; i++) hearts.appendChild(art(9, 9, HEART9, { '#': '#2A0F18', r: '#FF7A92', R: '#FFD0DA' }));
+
+// hotbar
+const slots = [
+  { k: 'sword', rar: '--rarity-legendary' },
+  { k: 'hoe', rar: '--rarity-mythic' },
+  { k: 'bow', rar: '--rarity-epic' },
+  { k: 'rod', rar: '--rarity-rare' },
+  { k: 'pick', rar: '--rarity-rare' },
+  { k: 'pearl', count: 16 },
+  { k: 'bread', count: 12 },
+  null,
+  { k: 'star' },
+];
+const SEL = 0;
+const bar = document.getElementById('hotbar');
+slots.forEach((s, i) => {
+  const d = document.createElement('div');
+  d.className = 'slot' + (i === SEL ? ' sel' : '');
+  if (s) {
+    const it = ITEMS[s.k];
+    d.appendChild(art(16, 16, it.rows, it.pal));
+    if (s.count) { const c = document.createElement('span'); c.className = 'count'; c.textContent = s.count; d.appendChild(c); }
+  }
+  bar.appendChild(d);
+});
+</script>
+</body>
+</html>

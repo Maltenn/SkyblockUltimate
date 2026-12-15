@@ -303,3 +303,19 @@ detail). What needs his own accounts, money or keys is in [guides/marc-steps.md]
 - **Look and feel (5.1 to 5.3):** Marc chose "Other"; the three calls move to
   [decisions-for-marc-2.md](decisions-for-marc-2.md) and the current defaults (`#69ADFF`, 85 %
   cards, motion on with a switch) stay until he answers.
+
+## 2026-12-15: visual overhaul, one purple-blue look
+
+Marc (2026-12-15): menus looked tacky; he wants a full visual overhaul of Minecraft's screens,
+SkyBlock menus and our own UI in one purple-blue theme, futuristic, clean, minimal, "less is
+more". The language is [docs/design/overhaul/design-language.md](design/overhaul/design-language.md)
+(made by four competing drafts from Claude and Codex, five judges, and critiqued mocks). It
+replaces the 2026-12-14 blue style and decisions-for-marc-2 items 5.1 to 5.3:
+
+- **Accent:** indigo-violet `#7C74FF` for shapes, `#B7B4FF` for coloured text, a `#5B8CFF` to
+  `#A66BFF` gradient only on long meters. Indigo surfaces `#0B0C1D` to `#2D325E`, no shadows.
+- **HUD card opacity:** 80 to 100 %, default 92 %, plus a "Text only" mode.
+- **Motion:** 80 / 120 / 160 ms, nothing moves or zooms, chest menus open instantly; reduce motion
+  sets every duration to 0.
+- Open points (section 16: blur or opaque scrim, Hypixel quick-join, pause "More" default) use the
+  doc's recommended option until Marc answers from the in-game screenshots. Tracked in #160.

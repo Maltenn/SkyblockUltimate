@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skyblock Ultimate mock: SkyBlock Menu (chest) at GUI scale 2</title>
+<!--
+  Static mock for docs/design/overhaul/design-language.md, sections 2, 6.2, 9.4, 9.5 and 9.6.
+  1280 x 720 CSS px = 640 x 360 gp at GUI scale 2 (1 gp = 2 CSS px).
+  Item icons are drawn procedurally below as stand-ins for vanilla item textures.
+  Art-direction pass (2026-12-15) departs from the doc in five places, proposed in chest-menu-notes.md:
+  menu buttons have no well at rest, the rarity mark is a 1 gp underline, empty storage wells recede,
+  lore greys are tinted to the indigo family, and the tooltip anchors to the hovered slot.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=block" rel="stylesheet">
+<style>
+  :root {
+    --g: 2px; /* one GUI pixel at scale 2 */
+
+    /* section 2 tokens */
+    --surface-sunken: #0B0C1D;
+    --surface: #111328;
+    --surface-raised: #1A1D3A;
+    --surface-hover: #23274C;
+    --surface-selected: #2D325E;
+    --tooltip-bg: rgba(21, 23, 47, .97);
+    --menu-bg: rgba(17, 19, 40, .96);
+    --border: #2A2E55;
+    --scrim: rgba(10, 11, 30, .55);
+    --text: #EDEEFF;
+    --text-secondary: #C3C7EE;
+    --text-muted: #9196C8;
+    --accent: #7C74FF;
+    --accent-text: #B7B4FF;
+    --slot-hover: #2D325E;
+    --slot-hover-edge: #5A5FA0;
+
+    --r-small: calc(2 * var(--g));
+    --r: calc(3 * var(--g));
+    --r-large: calc(5 * var(--g));
+
+    /* rarity (2.7) */
+    --rarity-common: #E8EAF6;
+    --rarity-uncommon: #5EE08A;
+    --rarity-rare: #7A9BFF;
+    --rarity-epic: #BC85FF;
+    --rarity-legendary: #FFB547;
+    --rarity-mythic: #FF73D9;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1280px; height: 720px; overflow: hidden;
+    background: #000;
+    font-family: "VT323", ui-monospace, "Consolas", monospace;
+    font-size: 20px;           /* VT323 at 20 px gives an 8 gp cap box, close to Minecraft 1x */
+    line-height: 22px;         /* 11 gp line box */
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+    color: var(--text);
+  }
+
+  /* ---------- world backdrop (stand-in for the Hub), then vanilla blur + scrim (section 8) ---------- */
+  .world {
+    position: absolute; inset: -40px;
+    filter: blur(10px) saturate(1.05);
+    background:
+      /* far hills */
+      radial-gradient(ellipse 520px 140px at 18% 68%, #4f7f3c 0 60%, transparent 61%),
+      radial-gradient(ellipse 620px 160px at 78% 70%, #5a8a42 0 60%, transparent 61%),
+      /* buildings */
+      linear-gradient(#b9a27a, #b9a27a) 30% 52% / 160px 150px no-repeat,
+      linear-gradient(#7a5536, #7a5536) 30% 40% / 190px 40px no-repeat,
+      linear-gradient(#cfc6b4, #cfc6b4) 72% 50% / 220px 170px no-repeat,
+      linear-gradient(#5e4632, #5e4632) 72% 36% / 250px 46px no-repeat,
+      linear-gradient(#8fb6e8, #8fb6e8) 60% 52% / 40px 40px no-repeat,
+      /* ground */
+      linear-gradient(180deg, transparent 0 66%, #5c9a3a 66% 70%, #6b4a2f 70% 100%),
+      /* sky */
+      linear-gradient(180deg, #78A7FF 0%, #a9c8ff 55%, #dbe8ff 66%);
+  }
+  .scrim { position: absolute; inset: 0; background: var(--scrim); }
+
+  /* ---------- panels (9.4 / 9.5) ---------- */
+  .stack {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    display: flex; flex-direction: column;
+    gap: calc(4 * var(--g));
+  }
+  .panel {
+    position: relative;
+    background: var(--menu-bg);
+    border-radius: var(--r-large);
+    padding: calc(8 * var(--g));
+    width: calc(178 * var(--g));          /* 8 + 9*18 + 8 */
+  }
+  .title-row {
+    height: calc(12 * var(--g));
+    display: flex; align-items: flex-start; justify-content: space-between;
+    margin-bottom: calc(2 * var(--g));
+    line-height: 20px;
+  }
+  .title { color: var(--accent-text); }
+  .page  { color: var(--text-muted); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(9, calc(18 * var(--g)));
+    grid-auto-rows: calc(18 * var(--g));
+  }
+  .hotbar { margin-top: calc(4 * var(--g)); }
+
+  .slot { position: relative; }
+  /* the well: 16 x 16 inset 1 gp in the 18 x 18 cell */
+  .slot .well {
+    position: absolute; inset: var(--g);
+    border-radius: var(--r-small);
+    background: var(--surface-sunken);
+    overflow: hidden;
+  }
+  .slot.nav .well { background: var(--surface-raised); }
+  /* empty storage slots: the well stays (it is a drop target) but recedes, so items lead */
+  .slot.empty .well { background: rgba(11, 12, 29, .6); }
+  /* menu buttons on a confirmed menu: the icon sits on the panel; the well appears only on hover */
+  .slot.bare .well { background: transparent; }
+  .slot.hidden .well { display: none; }               /* confirmed filler: nothing at all */
+  .slot.hover .well {
+    background: var(--slot-hover);
+    box-shadow: inset 0 0 0 var(--g) var(--slot-hover-edge);
+  }
+  /* rarity mark: 2 gp bar along the bottom of the well, rarity colour at 80 % */
+  .slot .rar {
+    position: absolute; left: calc(3 * var(--g)); right: calc(3 * var(--g)); bottom: var(--g);
+    height: var(--g);
+    border-radius: var(--g);
+    opacity: .8;
+  }
+  .slot canvas.icon {
+    position: absolute; left: var(--g); top: var(--g);
+    width: calc(16 * var(--g)); height: calc(16 * var(--g));
+    image-rendering: pixelated;
+  }
+  /* slot text: bottom right, 1x text, with Minecraft's shadow (it sits on item art) */
+  .slot .count {
+    position: absolute; right: 0; bottom: -3px;
+    color: var(--text);
+    text-shadow: var(--g) var(--g) 0 #3b3b4a;
+    line-height: 16px;
+    pointer-events: none;
+  }
+
+  /* ---------- tooltip (9.6) ---------- */
+  .tooltip {
+    position: absolute;
+    max-width: calc(200 * var(--g));
+    background: var(--tooltip-bg);
+    border-radius: var(--r);
+    box-shadow: 0 0 0 var(--g) var(--border);           /* 1 gp border edge */
+    padding: calc(5 * var(--g)) calc(6 * var(--g));
+    overflow: hidden;
+    line-height: 20px;
+  }
+  .tooltip::before {                                      /* 2 gp rarity top edge */
+    content: ""; position: absolute; left: 0; right: 0; top: 0;
+    height: calc(2 * var(--g));
+    background: var(--edge, transparent);
+  }
+  .tooltip .name { margin-top: 2px; }
+  .tooltip .gap  { height: calc(4 * var(--g)); }          /* empty lore line => 4 gp gap */
+  .tooltip .ours { margin-top: calc(6 * var(--g)); }
+  .tooltip .row  { display: flex; justify-content: space-between; gap: calc(12 * var(--g)); }
+  .tooltip .row .l { color: var(--text-secondary); }
+  .tooltip .row .v { color: var(--text); text-align: right; }
+  .tooltip .hint { color: var(--text-muted); }
+  .b { text-shadow: 1px 0 0 currentColor; } /* Minecraft bold: glyph repeated 1 gp right */
+
+  /* vanilla formatting colours, kept as Hypixel sends them in lore */
+  .c7 { color: #A9ADCF; } .c8 { color: #7A7FA8; } /* greys tinted to the indigo family; 8.0 and 4.5 : 1 */ .cc { color: #FF5555; }
+  .ca { color: #55FF55; } .c6 { color: #FFAA00; } .ce { color: #FFFF55; }
+  .c3 { color: #00AAAA; } .cb { color: #55FFFF; }
+
+  /* pointer */
+  .cursor { position: absolute; width: 24px; height: 32px; image-rendering: pixelated; }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+
+  <div class="stack">
+    <div class="panel" id="chest">
+      <div class="title-row"><span class="title">SkyBlock Menu</span></div>
+      <div class="grid" id="chest-grid"></div>
+    </div>
+    <div class="panel" id="inv">
+      <div class="grid" id="inv-grid"></div>
+      <div class="grid hotbar" id="hot-grid"></div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tip" style="--edge: var(--rarity-legendary)">
+    <div class="name" style="color: var(--rarity-legendary)">Heroic Aspect of the Dragons</div>
+    <div class="c8">Sword</div>
+    <div class="gap"></div>
+    <div><span class="c7">Damage: </span><span class="cc">+275</span></div>
+    <div><span class="c7">Strength: </span><span class="cc">+150</span></div>
+    <div><span class="c7">Intelligence: </span><span class="ca">+65</span></div>
+    <div class="gap"></div>
+    <div><span class="c6">Ability: Dragon Rage </span><span class="ce b">RIGHT CLICK</span></div>
+    <div class="c7">All monsters in front of you take <span class="ca">12,000</span> damage. Hit monsters take large knockback.</div>
+    <div><span class="c8">Mana Cost: </span><span class="c3">100</span></div>
+    <div class="gap"></div>
+    <div class="c6 b">LEGENDARY SWORD</div>
+    <div class="ours">
+      <div class="row"><span class="l">Lowest BIN</span><span class="v">4,512,000</span></div>
+      <div class="row"><span class="l">Craft cost</span><span class="v">4,880,000</span></div>
+      <div class="hint">Shift · 2 more</div>
+    </div>
+  </div>
+
+  <canvas class="cursor" id="cursor" width="12" height="16"></canvas>
+
+<script>
+/* ---------------- tiny pixel-art item stand-ins (16 x 16) ---------------- */
+function px(ctx, x, y, c) { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); }
+function rect(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+function outlineSword(ctx, blade, bladeHi, hilt, guard) {
+  for (let i = 0; i < 10; i++) { px(ctx, 4 + i, 11 - i, blade); px(ctx, 5 + i, 11 - i, bladeHi); px(ctx, 4 + i, 10 - i, blade); }
+  px(ctx, 14, 1, bladeHi);
+  for (let i = 0; i < 4; i++) px(ctx, 2 + i, 9 + i, guard);
+  px(ctx, 3, 12, hilt); px(ctx, 2, 13, hilt); px(ctx, 1, 14, hilt); px(ctx, 4, 11, hilt);
+  px(ctx, 1, 15, guard);
+}
+const ICONS = {
+  head(ctx) { // player head
+    rect(ctx, 3, 3, 10, 10, '#3b2a1c'); rect(ctx, 3, 6, 10, 7, '#c79a74');
+    rect(ctx, 5, 8, 2, 1, '#ffffff'); rect(ctx, 9, 8, 2, 1, '#ffffff');
+    px(ctx, 6, 8, '#3b5bdb'); px(ctx, 10, 8, '#3b5bdb'); rect(ctx, 6, 11, 4, 1, '#8a5a3c');
+    rect(ctx, 3, 3, 10, 1, '#2a1d13');
+  },
+  diamondSword(ctx) { outlineSword(ctx, '#2bb7b0', '#9ff5ee', '#5a3a1e', '#2a7f7a'); },
+  aotd(ctx) { outlineSword(ctx, '#d79a2c', '#ffe08a', '#5a3a1e', '#8a2be2'); },
+  ironSword(ctx) { outlineSword(ctx, '#9a9a9a', '#e8e8e8', '#5a3a1e', '#6b6b6b'); },
+  painting(ctx) {
+    rect(ctx, 1, 3, 14, 10, '#7a5230'); rect(ctx, 2, 4, 12, 8, '#7cb7ff');
+    rect(ctx, 2, 9, 12, 3, '#4f9a3a'); rect(ctx, 9, 5, 2, 2, '#ffe35a');
+  },
+  book(ctx) {
+    rect(ctx, 3, 2, 10, 12, '#7a2e1d'); rect(ctx, 4, 3, 8, 10, '#a8432a');
+    rect(ctx, 12, 3, 1, 11, '#efe6cf'); rect(ctx, 6, 6, 4, 1, '#ffd36a');
+  },
+  quest(ctx) {
+    rect(ctx, 3, 2, 10, 12, '#4a3b2a'); rect(ctx, 4, 3, 8, 10, '#efe6cf');
+    for (let y = 5; y < 12; y += 2) rect(ctx, 5, y, 6, 1, '#8b7d66');
+    rect(ctx, 11, 1, 2, 5, '#3b3b3b');
+  },
+  xp(ctx) {
+    rect(ctx, 6, 2, 4, 2, '#9b7b4a'); rect(ctx, 5, 4, 6, 1, '#cfe9ff');
+    rect(ctx, 4, 5, 8, 8, '#b9f55a'); rect(ctx, 5, 6, 2, 3, '#efffc0'); rect(ctx, 4, 13, 8, 1, '#7ab02c');
+  },
+  clock(ctx) {
+    rect(ctx, 5, 2, 6, 12, '#d9a92c'); rect(ctx, 3, 4, 10, 8, '#d9a92c'); rect(ctx, 4, 3, 8, 10, '#d9a92c');
+    rect(ctx, 5, 4, 6, 8, '#2b4a8a'); rect(ctx, 4, 5, 8, 6, '#2b4a8a'); rect(ctx, 5, 8, 6, 4, '#4a8a3a');
+    px(ctx, 8, 6, '#ffe35a'); px(ctx, 8, 7, '#ffffff');
+  },
+  chest(ctx) {
+    rect(ctx, 1, 3, 14, 11, '#6b4422'); rect(ctx, 2, 4, 12, 4, '#a2652f'); rect(ctx, 2, 9, 12, 4, '#a2652f');
+    rect(ctx, 7, 6, 2, 4, '#d7d7d7'); rect(ctx, 1, 8, 14, 1, '#3d2610');
+  },
+  bag(ctx) {
+    rect(ctx, 4, 3, 8, 2, '#6b4a2a'); rect(ctx, 3, 5, 10, 9, '#9a6b3c'); rect(ctx, 4, 6, 8, 7, '#b98250');
+    rect(ctx, 6, 2, 4, 1, '#d7b98a');
+  },
+  bone(ctx) {
+    for (let i = 0; i < 8; i++) { px(ctx, 4 + i, 11 - i, '#efe9d6'); px(ctx, 5 + i, 11 - i, '#cfc7ae'); }
+    rect(ctx, 2, 11, 3, 3, '#efe9d6'); rect(ctx, 11, 2, 3, 3, '#efe9d6');
+  },
+  craft(ctx) {
+    rect(ctx, 1, 1, 14, 14, '#8a5a2b'); rect(ctx, 2, 2, 12, 5, '#b57a3c');
+    rect(ctx, 3, 3, 4, 3, '#6b4422'); rect(ctx, 9, 3, 4, 3, '#9b9b9b'); rect(ctx, 2, 8, 12, 6, '#6b4422');
+  },
+  chestplate(ctx) {
+    rect(ctx, 2, 2, 4, 3, '#a0582e'); rect(ctx, 10, 2, 4, 3, '#a0582e'); rect(ctx, 3, 4, 10, 10, '#a0582e');
+    rect(ctx, 6, 3, 4, 3, '#00000000'); ctx.clearRect(6, 2, 4, 3); rect(ctx, 4, 6, 8, 7, '#c06d3c');
+  },
+  gold(ctx) {
+    rect(ctx, 2, 2, 12, 12, '#c8961c'); rect(ctx, 3, 3, 10, 10, '#f2c83a'); rect(ctx, 4, 4, 4, 2, '#fff2a0');
+  },
+  map(ctx) {
+    rect(ctx, 2, 2, 12, 12, '#d9cfa8'); rect(ctx, 3, 3, 10, 10, '#c6b98a');
+    rect(ctx, 4, 5, 4, 3, '#4f8a3a'); rect(ctx, 8, 8, 4, 3, '#3a7ac6'); px(ctx, 10, 5, '#c62f2f');
+  },
+  nametag(ctx) {
+    rect(ctx, 3, 5, 11, 6, '#d7c9a0'); rect(ctx, 2, 6, 1, 4, '#d7c9a0'); px(ctx, 4, 7, '#5a4a30');
+    rect(ctx, 6, 7, 6, 1, '#8b7d66');
+  },
+  barrier(ctx) {
+    rect(ctx, 4, 2, 8, 12, '#d22b2b'); rect(ctx, 2, 4, 12, 8, '#d22b2b'); rect(ctx, 3, 3, 10, 10, '#d22b2b');
+    ctx.clearRect(5, 4, 6, 8); ctx.clearRect(4, 5, 8, 6);
+    for (let i = 0; i < 8; i++) { px(ctx, 4 + i, 4 + i, '#d22b2b'); px(ctx, 5 + i, 4 + i, '#d22b2b'); }
+  },
+  torch(ctx) {
+    rect(ctx, 7, 6, 2, 9, '#6b4422'); rect(ctx, 6, 3, 4, 4, '#e02a2a'); rect(ctx, 7, 4, 2, 2, '#ff8a8a');
+  },
+  cookie(ctx) {
+    rect(ctx, 4, 3, 8, 10, '#c98a4a'); rect(ctx, 3, 4, 10, 8, '#c98a4a');
+    px(ctx, 6, 5, '#5a3418'); px(ctx, 9, 7, '#5a3418'); px(ctx, 5, 9, '#5a3418'); px(ctx, 10, 10, '#5a3418');
+  },
+  star(ctx) {
+    rect(ctx, 7, 1, 2, 14, '#e8f4ff'); rect(ctx, 1, 7, 14, 2, '#e8f4ff');
+    rect(ctx, 5, 5, 6, 6, '#e8f4ff'); rect(ctx, 6, 6, 4, 4, '#ffffff'); px(ctx, 7, 7, '#c9b9ff');
+  },
+  bow(ctx) { // arc around (14,14), string across its ends
+    for (let a = 0; a <= 90; a += 3) {
+      const t = (180 + a) * Math.PI / 180;
+      px(ctx, Math.round(14 + 11 * Math.cos(t)), Math.round(14 + 11 * Math.sin(t)), '#8a5a2b');
+      px(ctx, Math.round(14 + 10 * Math.cos(t)), Math.round(14 + 10 * Math.sin(t)), '#6b4422');
+    }
+    for (let i = 0; i <= 11; i++) px(ctx, 3 + i, 14 - i, '#d8d8e8');
+  },
+  hook(ctx) {
+    for (let i = 0; i < 10; i++) px(ctx, 3 + i, 13 - i, '#7a5230');
+    rect(ctx, 12, 2, 2, 1, '#c8c8c8'); rect(ctx, 13, 3, 1, 4, '#c8c8c8'); rect(ctx, 11, 6, 2, 1, '#c8c8c8');
+  },
+  pick(ctx) {
+    for (let i = 0; i < 10; i++) px(ctx, 3 + i, 13 - i, '#7a5230');
+    rect(ctx, 6, 2, 6, 2, '#2bb7b0'); px(ctx, 5, 3, '#2bb7b0'); px(ctx, 12, 3, '#2bb7b0');
+    rect(ctx, 12, 4, 2, 5, '#2bb7b0'); px(ctx, 13, 9, '#2bb7b0'); rect(ctx, 7, 2, 4, 1, '#9ff5ee');
+  },
+  carrot(ctx) {
+    for (let i = 0; i < 8; i++) { px(ctx, 3 + i, 12 - i, '#f08a1a'); px(ctx, 4 + i, 12 - i, '#d96f0a'); px(ctx, 3 + i, 11 - i, '#f6a64a'); }
+    rect(ctx, 11, 2, 2, 2, '#4fb03a'); px(ctx, 13, 1, '#4fb03a'); px(ctx, 10, 1, '#7ad65a');
+    px(ctx, 1, 14, '#ffffff'); px(ctx, 14, 1, '#ffffff');
+  },
+  pearl(ctx) {
+    rect(ctx, 4, 4, 8, 8, '#1f5a5a'); rect(ctx, 3, 5, 10, 6, '#1f5a5a'); rect(ctx, 5, 3, 6, 10, '#1f5a5a');
+    rect(ctx, 5, 5, 6, 6, '#2f8f86'); rect(ctx, 6, 6, 2, 2, '#9ff5ee');
+  },
+  potion(ctx) {
+    rect(ctx, 7, 1, 2, 2, '#9b7b4a'); rect(ctx, 6, 3, 4, 2, '#cfe9ff');
+    rect(ctx, 4, 5, 8, 8, '#e0457a'); rect(ctx, 5, 6, 2, 3, '#ffc0d6'); rect(ctx, 5, 13, 6, 1, '#a02a55');
+  },
+  helmet(ctx) {
+    rect(ctx, 3, 4, 10, 4, '#4a2a8a'); rect(ctx, 3, 8, 2, 4, '#4a2a8a'); rect(ctx, 11, 8, 2, 4, '#4a2a8a');
+    rect(ctx, 4, 5, 8, 2, '#8a5ae0');
+  },
+  boots(ctx) {
+    rect(ctx, 2, 4, 4, 8, '#2f6fd0'); rect(ctx, 10, 4, 4, 8, '#2f6fd0'); rect(ctx, 1, 11, 5, 3, '#2f6fd0'); rect(ctx, 10, 11, 5, 3, '#2f6fd0');
+    rect(ctx, 3, 5, 2, 4, '#6aa0ff');
+  },
+  wheat(ctx) {
+    for (let i = 0; i < 10; i++) px(ctx, 3 + i, 13 - i, '#c8a22c');
+    [[5,9],[7,7],[9,5],[11,3],[6,11],[8,9],[10,7],[12,5]].forEach(([x,y]) => px(ctx, x, y, '#e8c84a'));
+    px(ctx, 1, 14, '#ffffff'); px(ctx, 14, 1, '#ffffff');
+  },
+};
+function makeIcon(name) {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 16; c.className = 'icon';
+  ICONS[name](c.getContext('2d')); return c;
+}
+
+/* ---------------- slot builder ---------------- */
+function slot({ icon, rarity, count, nav, hidden, hover, id, bare } = {}) {
+  const s = document.createElement('div'); s.className = 'slot';
+  if (bare) s.classList.add('bare');
+  if (!icon && !hidden && !nav) s.classList.add('empty');
+  if (nav) s.classList.add('nav'); if (hidden) s.classList.add('hidden'); if (hover) s.classList.add('hover');
+  if (id) s.id = id;
+  const w = document.createElement('div'); w.className = 'well'; s.appendChild(w);
+  if (rarity) { const r = document.createElement('div'); r.className = 'rar'; r.style.background = `var(--rarity-${rarity})`; w.appendChild(r); }
+  if (icon) s.appendChild(makeIcon(icon));
+  if (count) { const n = document.createElement('span'); n.className = 'count'; n.textContent = count; s.appendChild(n); }
+  return s;
+}
+
+/* SkyBlock Menu: 54 slots. Confirmed menu, so filler panes are hidden (9.5). */
+const menu = {
+  13: { icon: 'head' },          // Your SkyBlock Profile
+  19: { icon: 'diamondSword' },  // Your Skills
+  20: { icon: 'painting' },      // Collections
+  21: { icon: 'book' },          // Recipe Book
+  22: { icon: 'xp' },            // SkyBlock Leveling
+  23: { icon: 'quest' },         // Quest Log
+  24: { icon: 'clock' },         // Calendar and Events
+  25: { icon: 'chest' },         // Storage
+  29: { icon: 'bag' },           // Your Bags
+  30: { icon: 'bone' },          // Pets
+  31: { icon: 'craft' },         // Crafting Table
+  32: { icon: 'chestplate' },    // Wardrobe
+  33: { icon: 'gold' },          // Personal Bank
+  47: { icon: 'map' },           // Fast Travel
+  48: { icon: 'nametag' },       // Profile Management
+  49: { icon: 'barrier', nav: true }, // Close: navigation, stays in its real slot, raised well
+  50: { icon: 'torch' },         // Settings
+  51: { icon: 'cookie' },        // Booster Cookie
+};
+const cg = document.getElementById('chest-grid');
+for (let i = 0; i < 54; i++) cg.appendChild(slot(menu[i] ? { bare: !menu[i].nav, ...menu[i] } : { hidden: true }));
+
+/* player inventory: a quieter panel, no title; empty slots keep their wells */
+const inv = {
+  0: { icon: 'helmet', rarity: 'epic' },
+  8: { icon: 'aotd', rarity: 'legendary', hover: true, id: 'hovered' },
+  1: { icon: 'boots', rarity: 'rare' },
+  3: { icon: 'carrot', rarity: 'uncommon', count: '64' },
+  4: { icon: 'carrot', rarity: 'uncommon', count: '27' },
+  7: { icon: 'potion', rarity: 'rare', count: '3' },
+  10: { icon: 'wheat', rarity: 'uncommon', count: '64' },
+  14: { icon: 'pearl', count: '16' },
+  20: { icon: 'ironSword', rarity: 'common' },
+  25: { icon: 'bag', count: '2' },
+  22: { icon: 'pick', rarity: 'mythic' },
+};
+const ig = document.getElementById('inv-grid');
+for (let i = 0; i < 27; i++) ig.appendChild(slot(inv[i] || {}));
+
+const hot = {
+  0: { icon: 'ironSword', rarity: 'rare' },
+  1: { icon: 'bow', rarity: 'epic' },
+  2: { icon: 'hook', rarity: 'uncommon' },
+  4: { icon: 'pearl', count: '9' },
+  8: { icon: 'star' },            // SkyBlock Menu item
+};
+const hg = document.getElementById('hot-grid');
+for (let i = 0; i < 9; i++) hg.appendChild(slot(hot[i] || {}));
+
+/* ---------------- pointer and tooltip placement (9.6) ---------------- */
+function place() {
+  const g = 2;
+  const r = document.getElementById('hovered').getBoundingClientRect();
+  const mx = Math.round(r.left + r.width * 0.62), my = Math.round(r.top + r.height * 0.55);
+
+  const cur = document.getElementById('cursor');
+  const cx = cur.getContext('2d');
+  const arrow = [
+    'X...........','XX..........','XWX.........','XWWX........','XWWWX.......','XWWWWX......',
+    'XWWWWWX.....','XWWWWWWX....','XWWWWWWWX...','XWWWWWXXXX..','XWWXWWX.....','XWX.XWWX....',
+    'XX..XWWX....','X....XWWX...','.....XWWX...','......XX....'];
+  arrow.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch === 'X') px(cx, x, y, '#0B0C1D'); if (ch === 'W') px(cx, x, y, '#FFFFFF');
+  }));
+  cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+
+  // Proposed 9.6 change: anchored to the hovered SLOT, not the pointer. Left edge 12 gp right of
+  // the 18 gp cell, top level with the cell; it does not move while the pointer stays in the slot.
+  // Right side first (reading order), flips left only when it would not fit; clamped 4 gp inside.
+  const tip = document.getElementById('tip');
+  const tw = tip.offsetWidth, th = tip.offsetHeight;
+  const cellL = r.left, cellR = r.right, cellT = r.top;   // r is the 18 gp cell
+  let tx = cellR + 12 * g, ty = cellT;
+  if (tx + tw > 1280 - 4 * g) tx = cellL - 12 * g - tw;
+  ty = Math.max(4 * g, Math.min(ty, 720 - 4 * g - th));
+  tip.style.left = Math.round(tx / g) * g + 'px';
+  tip.style.top = Math.round(ty / g) * g + 'px';
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(place);
+</script>
+</body>
+</html>
