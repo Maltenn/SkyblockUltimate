@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -38,7 +39,11 @@ public final class GameDataParser {
             "islands", Set.of(1),
             "patterns", Set.of(1),
             "killswitch", Set.of(1),
-            "notices", Set.of(1));
+            "notices", Set.of(1),
+            "menus", Set.of(1));
+
+    /** A double chest has 54 slots; no menu has more. */
+    private static final int MAX_MENU_SLOT = 53;
 
     private static final Pattern PATH = Pattern.compile("datasets/([a-z]+)/v([1-9][0-9]{0,3})/[A-Za-z0-9_.-]+\\.json");
     private static final Pattern NO_CONTROL = Pattern.compile("[^\\u0000-\\u001f\\u00a7]+");
@@ -75,12 +80,16 @@ public final class GameDataParser {
         List<Notice> notices = read("notices", "notices", byDataset, problems, GameDataParser::notice,
                 previous.notices());
 
+        // Optional: added after the first releases; a release without it means "no menu confirmed".
+        List<MenuLayout> menus = !byDataset.containsKey("menus") ? List.of()
+                : read("menus", "menus", byDataset, problems, GameDataParser::menu, previous.menus());
+
         String islandProblem = checkIslands(islands);
         if (islandProblem != null) {
             problems.put("islands", islandProblem);
             islands = previous.islands();
         }
-        return new GameData(sequence, origin, islands, overrides, kills, notices, problems);
+        return new GameData(sequence, origin, islands, overrides, kills, notices, menus, problems);
     }
 
     private static <T> List<T> read(String dataset, String field,
@@ -133,6 +142,7 @@ public final class GameDataParser {
             case IslandInfo i -> i.id().value();
             case KillSwitchEntry k -> k.id().value();
             case Notice n -> n.id().value();
+            case MenuLayout m -> m.type();
             default -> null;
         };
     }
@@ -205,6 +215,27 @@ public final class GameDataParser {
         Notice.Severity severity = Notice.Severity.valueOf(string(o, "severity").toUpperCase(Locale.ROOT));
         return new Notice(id(o, "id"), severity, title, text(o, "text"), versions(o),
                 optional(o, "expires").map(GameDataParser::date));
+    }
+
+    private static MenuLayout menu(JsonObject o) {
+        String type = string(o, "type");
+        if (!MODE.matcher(type).matches()) {
+            throw new IllegalArgumentException("bad menu type '" + type + "'");
+        }
+        MenuLayout.Kind kind = MenuLayout.Kind.valueOf(string(o, "layout").toUpperCase(Locale.ROOT));
+        Set<Integer> filler = new TreeSet<>();
+        JsonArray slots = o.has("filler") ? o.getAsJsonArray("filler") : new JsonArray();
+        if (slots.size() > MAX_MENU_SLOT + 1) {
+            throw new IllegalArgumentException(type + ": too many filler slots");
+        }
+        for (JsonElement e : slots) {
+            int slot = e.getAsInt();
+            if (slot < 0 || slot > MAX_MENU_SLOT) {
+                throw new IllegalArgumentException(type + ": filler slot " + slot + " out of range");
+            }
+            filler.add(slot);
+        }
+        return new MenuLayout(type, kind, filler);
     }
 
     private static VersionRange versions(JsonObject o) {
