@@ -4,7 +4,20 @@
 [docs/design-system.md](../../design-system.md) disagree, this doc describes the target and
 design-system.md describes what is built today. Section 14 lists which earlier decisions it would
 replace. Revised the same day after six art-direction passes on the mocks in [mocks/](mocks/);
-section 17 lists what changed.
+section 17 lists what changed. **Round 2** (same day, after Marc's review of the round 1 mocks):
+a smooth font instead of the pixel font, light and texture on surfaces, and slow colour motion on
+accent elements. The palette is unchanged. Research behind it: `docs/research/ui-overhaul/round2-*.md`
+(praised game UI, font choice, font rendering, shading and texture, animated gradients) and the
+in-game font prototype on branch `claude/font-prototype`. **Round 2 art pass** (same day): six
+mock reviews, each with a second critique by Codex, found the round 2 light too faint to see and
+the grain too strong; the numbers in 2, 4.5, 6.2, 7.1 and 9 were retuned from those mocks (section
+17).
+
+**Visual references (Marc, 2026-12-15).** Looks are taken only from the most praised clean game
+UIs (Destiny 2, NieR: Automata, Returnal, Death Stranding, Ghost of Tsushima, The Last of Us
+Part II) and premium apps (Apple's visionOS materials, Linear, Raycast). Other Minecraft mods and
+clients are never a visual reference; they may be read only for technical how-to (for example how
+text rendering works).
 
 **How it was made.** Four competing drafts are in [drafts/](drafts/): Solid, HUD-first, Glass and
 Codex's Meridian. Five judges reviewed them. Four judges chose **Solid** as the base; one chose
@@ -30,17 +43,21 @@ stress-tested at **320 × 240**. They are also checked at 640 × 360 and 960 × 
 1. **Quiet surfaces, one colour.** Deep indigo panels separate by lightness, not lines. One
    indigo-violet accent means "on, selected or current". The world, the items and the numbers are
    the only loud things.
-2. **The signature is the accent gradient, used sparingly.** A blue-to-violet run (`#5B8CFF` →
-   `#A66BFF`) appears only on long, thin progress lines: HUD meters, the XP bar and the boss bar.
-   It marks the mod without decorating anything else. (Dark backdrop fades from one scrim value to
-   another, section 8, are not accent and do not count.)
+2. **The signature is the accent gradient, used sparingly, and it breathes.** A blue-to-violet
+   run (`#5B8CFF` → `#A66BFF`) appears only on progress lines (HUD meters, the XP bar, the boss
+   bar) and on the two "you are here" marks (the active tab underline and the selected row bar).
+   Its midpoint drifts slowly on one shared 10 s clock (section 7.1). It marks the mod without
+   decorating anything else. (Lighting gradients on surfaces, section 4.5, and dark backdrop fades,
+   section 8, are not accent and do not count.)
 3. **Less is more, measured.** A card shows at most 4 rows. The accent covers under 5 % of a card
    and under 10 % of a screen. Labels are at most 2 words, and there is never a card inside a card.
 4. **The shape that lights up is the shape that responds.** The UI draws, hit-tests, clips and
    narrates every control from one layout (section 6.1). This fixes "clicking doesn't work", and
    every screen must pass the click test before it ships.
-5. **Pixel-true.** Text is drawn only at Minecraft's bitmap font at 1× or 2×, on whole pixels.
-   Text is never scaled, tweened, synthetically small-capped or blurred.
+5. **Sharp, smooth, lit.** Our text is Inter, rasterised at the exact screen size, never the
+   pixel font and never scaled or tweened (section 3). Surfaces are lit from above, with a fine
+   highlight, a glass edge and grain too faint to point at (section 4.5). Text, numbers, items and
+   anything that signals a state never move.
 
 ---
 
@@ -60,25 +77,26 @@ new token below; the existing test already checks that both themes define every 
 | `surface_selected` *(new)* | `0xFF2D325E` | Selected row, active segment, pressed secondary button |
 | `tooltip_background` *(new)* | `0xF715172F` (97 %) | Tooltips |
 | `menu_background` *(new)* | `0xF5111328` (96 %) | Container and chest panels (over blur, so the world barely shows) |
-| `border` | `0xFF2A2E55` | Outer edge of floating sheets only (section 4.3). Never inside a panel |
+| `border` | `0xFF2A2E55` | Flat fallback for the glass edge (section 4.5.3) when gradients are off (vanilla theme, a failed primitive). Never inside a panel |
 | `divider` *(new)* | `0xFF22264A` | 1 gp break between groups when spacing alone is not enough (dense tables only) |
 | `scrim` | `0x8C0A0B1E` (55 %) | Tint over the vanilla blur behind full screens |
 | `scrim_opaque` *(new)* | `0xC70A0B1E` (78 %) | Used instead of `scrim` when the player's blur slider is 0 |
 | `scrim_rail` *(new)* | `0xD90A0B1E` (85 %) | Pause menu: behind the button column, easing to `scrim` across the rest of the world (9.2). Free text on a flat 55 % scrim fails over snow |
 | `editor_scrim` *(new)* | `0x660A0B1E` (40 %) | Behind the HUD editor, with no blur |
-| `shadow` | `0x00000000` | Off. The token is kept for a future shader theme |
-| `glow` *(new)* | `0x00000000` | Off. Same reason |
+| `shadow` | `0xFF000000` | Tint of the drop-shadow sprite on screens (section 4.5.5); its strength comes from `shadow_alpha_*`. *Round 2: on (was off)* |
+| `glow` *(new)* | `0x387C74FF` (accent at 22 %) | Peak of the hover glow on buttons, 3 gp falloff (section 7.1). Follows the Accent setting. *Round 2: on (was off)* |
 
 The surface steps are wider than in Solid's draft, so raised and hover can be told apart at GUI
 scale 2 (judge 4). Luminance roughly doubles from step to step: sunken → surface → raised → hover
-→ selected.
+→ selected. The flat values above stay the reference colour of each level; round 2 draws each one
+as a top-lit gradient between its `_top` and `_bottom` stops (section 4.5.1).
 
 ### 2.2 Text
 
 | Token | ARGB | On `surface` | On `surface_hover` | Rules |
 | --- | --- | --- | --- | --- |
 | `text` | `0xFFEDEEFF` | 15.9 | 12.5 | Values, names, focused labels |
-| `text_secondary` | `0xFFC3C7EE` | 11.1 | 8.7 | Labels, HUD units, HUD card titles. 6.0 : 1 over white at 80 % card opacity |
+| `text_secondary` | `0xFFC3C7EE` | 11.1 | 8.7 | Labels on screens and tooltips. On the HUD, labels, units and card titles use the quieter `hud_label` (2.5) |
 | `text_muted` | `0xFF9196C8` | 6.4 | 5.0 | Section labels, hints, the description line. **Never on the HUD, never on `surface_selected`** (4.3 there) |
 | `text_disabled` *(new)* | `0xFF6A6F9E` | 3.7 | | Disabled labels only. A disabled row always shows its reason in the description line |
 | `text_on_accent` | `0xFF0B0A1E` | 5.4 on `accent` | | Ink (text) on the primary button. Never white text (white on the accent is 3.6 : 1, under 4.5) |
@@ -87,14 +105,15 @@ scale 2 (judge 4). Luminance roughly doubles from step to step: sunken → surfa
 
 | Token | ARGB | Use |
 | --- | --- | --- |
-| `accent` | `0xFF7C74FF` | **Shapes only:** toggle track when on, slider fill (always flat), the selection bar, the active tab underline, the primary button fill, the caret. 5.1 : 1 on `surface` |
+| `accent` | `0xFF7C74FF` | **Shapes only:** toggle track when on, slider fill (always the flat colour, never the signature gradient), the primary button fill, the caret, and the fallback for the selection bar and tab underline. 5.1 : 1 on `surface`. Fills get the lighting gradient of 4.5.1 |
 | `knob_on` *(new)* | `0xFFFFFFFF` | Toggle knob when on. A shape, so it needs 3 : 1 against the track: 3.6 on `indigo`, 3.1 on `blue`, 3.4 on `violet`. A light knob is the switch everyone recognises; a dark one reads as a hole |
 | `accent_hover` *(new)* | `0xFF8E87FF` | Primary button hover (ink 6.6 : 1) |
 | `accent_pressed` *(new)* | `0xFF7068FA` | Primary button pressed (ink 4.7 : 1) |
 | `accent_text` *(new)* | `0xFFB7B4FF` | Accent-coloured text: screen title, active tab label, search match highlight, a highlighted HUD value. 9.6 : 1 on `surface` |
 | `accent_soft` | `0xFF272A60` | "New" chip fill. `accent_text` on it reads at 6.9 : 1 |
-| `accent_start` / `accent_end` *(new)* | `0xFF5B8CFF` / `0xFFA66BFF` | The only accent gradient, horizontal (left to right). Used only on HUD meters, the XP bar and the boss bar fill. Never on sliders, toggles, buttons, underlines, rails or backgrounds, so it stays the mod's signature |
-| `focus_ring` | `0xFFDEF5FF` | 1 gp keyboard-focus outline and the HUD editor selection. Ice white, so it is never mistaken for "on" |
+| `accent_start` / `accent_end` *(new)* | `0xFF5B8CFF` / `0xFFA66BFF` | The signature gradient, along the filled part (left to right; top to bottom on the vertical selection bar). On a meter it spans the fill, not the track, so every fill shows both ends; on the underline, the bar and the highlight the fill is the whole shape. Used only on: HUD meters, menu progress meters, the XP bar, accent boss bar fills, the active tab underline, the 2 gp selected-row bar, the one hero halo per screen (7.1) and, at 65 to 72 %, the top highlight of the frontmost floating sheet (4.5.2). Its midpoint drifts (7.1). A run shorter than 8 gp along the gradient uses flat `accent`, because a short gradient looks stepped. Never on sliders, toggles, buttons, text, rails, panels or backgrounds, so it stays the mod's signature |
+| `focus_ring` | `0xFFDEF5FF` | 1 gp keyboard-focus outline only. Ice white, so it is never mistaken for "on". (The HUD editor's mouse selection uses `accent_text`, 9.13) |
+| `guide` *(new)* | `0xD9A69BFF` (85 %) | HUD editor snap guides, over a 1 device-pixel `focus_gap` underlay at 25 %, so they show over the sky (9.13) |
 | `focus_gap` *(new)* | `0xFF0A0B19` | The 1 gp dark line between a control and its focus ring, so the ring shows over bright fills and snow |
 
 There is one accent hue. Location and action do not get separate colours (a judges' verdict
@@ -128,27 +147,30 @@ number (`+1.2k`, `−3`).
 | Token | ARGB | Use |
 | --- | --- | --- |
 | `hud_background` | `0xEB111328` (92 %, the default) | HUD cards and closed-chat backing. The opacity slider runs 80–100 % |
-| `hud_border` | `0xFF343A68` | 1 gp edge on HUD cards, so cards stay apart over dark caves (1.7 : 1 against a cave, where the card alone is 1.04 : 1) |
+| `hud_border` | `0xFF2C3260` | Base of the 1 gp edge on HUD cards and the hotbar, so cards stay apart over dark caves. The glass tint (white 12 % → 2 %, 4.5.3) lies over it: 2.3 : 1 against a cave at the top, 1.7 at the bottom, where the card alone is 1.04 : 1. *Round 2 art pass: was `#343A68`, which made the frame the loudest part of the card* |
+| `hud_label` *(new)* | `0xFFB8BDE6` | HUD labels, units and card titles. Quieter than `text_secondary`, so values lead without a second weight |
 | `bar_track` | `0xFF22264A` | Empty part of a meter |
 
-The floor is 80 % opacity because of the contrast test. At the floor, over the worst backdrops:
+The floor is 80 % opacity because of the contrast test. At the floor, measured on the card's
+lightest point (the `surface_top` stop of 4.5.1) over the worst backdrops:
 
-| Backdrop | `text` | `text_secondary` |
+| Backdrop | `text` | `hud_label` |
 | --- | --- | --- |
-| White | 8.6 : 1 | 6.0 : 1 |
-| Sky `#78A7FF` | 11.1 : 1 | 7.7 : 1 |
-| Lava `#FF8A00` | 11.5 : 1 | 8.0 : 1 |
+| White | 7.7 : 1 | 4.8 : 1 |
+| Sky `#78A7FF` | 9.9 : 1 | 6.2 : 1 |
+| Lava `#FF8A00` | 10.4 : 1 | 6.5 : 1 |
 
-At HUD-first's 72 % floor, `text_secondary` over white falls to 4.4 : 1 and fails, which is why
-the floor is no longer 72 %. Players who want less card can switch to **Text only** (section
+A darker `hud_label` (`#A9AFD8`) was tried and measured 3.9 over white, so it was dropped. At
+HUD-first's 72 % floor, labels over white fall under 4.5 : 1, which is why the floor is no longer
+72 %. Players who want less card can switch to **Text only** (section
 13.10), which shows a warning that it is hard to read over snow.
 
 ### 2.6 Slots and overlays
 
 | Token | ARGB | Use |
 | --- | --- | --- |
-| `slot_hover` *(new)* | `0xFF2D325E` | Slot well under the pointer, drawn **behind** the item. It replaces vanilla's white square drawn over the item |
-| `slot_hover_edge` *(new)* | `0xFF5A5FA0` | 1 gp inset edge of the hovered well |
+| `slot_hover` *(new)* | `0xFF2D325E` | Flat reference of the slot well under the pointer, drawn **behind** the item. It replaces vanilla's white square drawn over the item. Drawn as a lit well: `slot_hover_top` `0xFF383F76` → `slot_hover_bottom` `0xFF292E55`, with an 11 % top highlight |
+| `slot_hover_edge` *(new)* | `0xFF7F86CC` | 1 gp inset edge of the hovered well. *Round 2 art pass: was `#5A5FA0`, which an item in the accent's own hue hid* |
 | `slot_empty` *(new)* | `0x990B0C1D` (60 %) | Empty slot in a storage container, so empty wells recede and the items lead. Filled slots keep the opaque `surface_sunken` well |
 | `dim` *(new)* | `0xA60B0C1D` (65 %) | Over a slot that misses a search, or over the world behind a popover's sheet |
 
@@ -184,14 +206,14 @@ colours sent as RGB text components are left alone.
 | Code | Value | On `tooltip_background` |
 | --- | --- | --- |
 | `§0` | `text_secondary` (black is unreadable on our dark surfaces) | 10.6 |
-| `§1` | `mc_dark_blue` `#6B7BFF` (lifted from `#0000AA`) | 4.9 |
+| `§1` | `mc_dark_blue` `#7686FF` (lifted from `#0000AA`; round 2 art pass lifted it again from `#6B7BFF`, which measured 4.1 on the lighter tooltip top stop) | 5.5 |
 | `§2` | `mc_dark_green` `#3FBF6F` | 7.4 |
 | `§3` | `mc_dark_aqua` `#3FC6C6` | 8.5 |
 | `§4` | `rarity_ultimate` `#F45F74` | 5.6 |
 | `§5` | `rarity_epic` `#BC85FF` | 6.6 |
 | `§6` | `rarity_legendary` `#FFB547` | 10.0 |
 | `§7` | `text_secondary` `#C3C7EE` | 10.6 |
-| `§8` | `text_muted` `#9196C8`; `text_secondary` on the HUD and the chat backing | 6.2 |
+| `§8` | `text_muted` `#9196C8`; `hud_label` on the HUD, `text_secondary` on the chat backing | 6.2 |
 | `§9` | `rarity_rare` `#7A9BFF` | 6.7 |
 | `§a` | `rarity_uncommon` `#5EE08A` | 10.5 |
 | `§b` | `rarity_divine` `#5EE3FF` | 11.6 |
@@ -220,8 +242,41 @@ both failed before this table.
 .color("scrim_opaque",       0xC70A0B1E)
 .color("scrim_rail",         0xD90A0B1E)
 .color("editor_scrim",       0x660A0B1E)
-.color("shadow",             0x00000000)
-.color("glow",               0x00000000)
+.color("shadow",             0xFF000000)
+.color("glow",               0x387C74FF)   // 22 %
+// lighting (section 4.5): each level's top and bottom stop, about 6 % lightness from the flat colour
+.color("surface_sunken_top",   0xFF080914).color("surface_sunken_bottom",   0xFF0E0F22)
+.color("surface_top",          0xFF191C38).color("surface_bottom",          0xFF0D0F22)   // also HUD cards
+.color("surface_raised_top",   0xFF232749).color("surface_raised_bottom",   0xFF151831)   // also tooltips
+.color("surface_hover_top",    0xFF2A2E57).color("surface_hover_bottom",    0xFF1F2345)
+.color("surface_selected_top", 0xFF363B6D).color("surface_selected_bottom", 0xFF282D56)
+.color("accent_top",           0xFF8B84FF).color("accent_bottom",           0xFF7068F4)
+.color("slot_hover_top",       0xFF383F76).color("slot_hover_bottom",       0xFF292E55)
+.color("highlight_surface",  0x12FFFFFF)   // 7 %, sheets and panels
+.color("highlight_hud",      0x1AFFFFFF)   // 10 %, HUD cards and the hotbar
+.color("highlight_raised",   0x1FFFFFFF)   // 12 %, buttons, sidebar, keycaps
+.color("highlight_tooltip",  0x17FFFFFF)   // 9 %, under the rarity edge
+.color("highlight_hover",    0x24FFFFFF)   // 14 %, hovered buttons and selected items
+.color("highlight_row_hover",0x12FFFFFF)   // 7 %, hovered list rows (quieter than selected)
+.color("highlight_slot",     0x1CFFFFFF)   // 11 %, hovered slot well
+.color("highlight_accent",   0x42FFFFFF)   // 26 %
+.color("shade_bottom",       0x40000000)   // 25 %, 1 gp inside the foot of sheets
+.color("shade_sidebar",      0x2E000000)   // 18 %, 1 gp inside the right edge of the settings sidebar
+.color("lip_sunken",         0x0AFFFFFF)   // 4 %, bottom of wells
+.color("inner_shadow",       0x66000000)   // 40 %, top of deep wells
+.color("edge_top",           0x1FFFFFFF)   // 12 %, reaches edge_bottom by 35 % of the height
+.color("edge_bottom",        0x0AFFFFFF)   // 4 %
+.color("hud_edge_top",       0x1FFFFFFF)   // 12 %, over hud_border
+.color("hud_edge_bottom",    0x05FFFFFF)   // 2 %
+.color("button_edge_top",    0x14FFFFFF)   // 8 %, buttons drawn over the world (title, pause)
+.color("button_edge_bottom", 0x05FFFFFF)   // 2 %
+.color("contact_ring",       0x4D000000)   // 30 %, optional HUD ring
+.color("key_light",          0x1A7C74FF)   // 10 % peak, frontmost sheet only (4.5.6)
+.color("chip_quiet",         0x0FFFFFFF)   // 6 % over surface_raised (HUD editor scope chip)
+.color("strip_divider",      0x12FFFFFF)   // 7 %, between groups in a toolbar strip
+.color("guide",              0xD9A69BFF)   // 85 %, snap guides
+.color("aurora_a",           0x1F5B8CFF)   // 12 %, drawn additively
+.color("aurora_b",           0x1AA66BFF)   // 10 %, drawn additively
 // text
 .color("text",               0xFFEDEEFF)
 .color("text_secondary",     0xFFC3C7EE)
@@ -246,31 +301,60 @@ both failed before this table.
 .color("info",    0xFF6CCBFF).color("info_soft",    0xFF162E45)
 // HUD and slots
 .color("hud_background",     0xEB111328)
-.color("hud_border",         0xFF343A68)
+.color("hud_border",         0xFF2C3260)
+.color("hud_label",          0xFFB8BDE6)
 .color("bar_track",          0xFF22264A)
 .color("slot_hover",         0xFF2D325E)
-.color("slot_hover_edge",    0xFF5A5FA0)
+.color("slot_hover_edge",    0xFF7F86CC)
 .color("slot_empty",         0x990B0C1D)
 .color("dim",                0xA60B0C1D)
 // rarity_*: section 2.7
 // server colours that have no other token (section 2.7)
-.color("mc_dark_blue",  0xFF6B7BFF).color("mc_dark_green", 0xFF3FBF6F)
+.color("mc_dark_blue",  0xFF7686FF).color("mc_dark_green", 0xFF3FBF6F)
 .color("mc_dark_aqua",  0xFF3FC6C6).color("mc_yellow",     0xFFFFE07A)
 // geometry (section 4)
-.number("radius_small", 2).number("radius", 3).number("radius_large", 5)
+.number("radius_small", 2).number("radius", 3).number("radius_hud", 4).number("radius_large", 5)
+.number("radius_toggle", 5)   // pill track (half its 10 gp height)
 .number("spacing", 4)
 .number("gap_xs", 2).number("gap_s", 4).number("gap_m", 8).number("gap_l", 12).number("gap_xl", 16)
 .number("pad_control", 6).number("pad_panel", 8).number("pad_sheet", 8)
-.number("row_height", 16).number("control_height", 20).number("hud_row", 9)
+.number("row_height", 16).number("control_height", 20).number("hud_row", 9).number("hud_row_gap", 3)
+.number("segmented_width", 116)   // settings content column; equal segments
 .number("hud_margin", 8).number("hud_stack_gap", 4)
 .number("border_width", 1)
-.number("hud_padding", 4).number("hud_padding_v", 3)
+.number("hud_padding", 6).number("hud_padding_v", 4).number("hud_label_gap", 8).number("hud_min_width", 96)
+.number("hud_meter", 3).number("hud_meter_gap", 4).number("xp_bar", 2)
 .number("hud_opacity_min", 80)
 .number("surface_text_shadow", 0)
+// lighting, texture, shadow (section 4.5)
+.number("light_mid_stop", 45)   // percent of the height where the flat colour sits
+// grain: PEAK alpha of the two-sided noise, in tenths of a percent
+.number("grain_backdrop", 40).number("grain_surface", 30).number("grain_raised", 25)
+.number("grain_hud", 30).number("grain_accent", 20).number("grain_hud_min_height", 24)
+// shadows: alphas in percent
+.number("shadow_contact_sheet", 30).number("shadow_alpha_sheet", 50)   // contact y+1 2 gp; ambient y+4 14 gp
+.number("shadow_contact_support", 26).number("shadow_alpha_support", 36)
+.number("shadow_alpha_float", 32).number("shadow_alpha_drag", 40)
+.number("shadow_alpha_button", 28)   // buttons over the world: y+1, 3 gp
+.number("inner_shadow_depth", 2).number("highlight_fade", 15)
+.number("sheet_highlight_accent", 65).number("sheet_highlight_accent_mid", 72)
+// type (section 3): sizes in gp, tracking in thousandths of an em
+.number("text_caption", 8).number("text_body", 9).number("text_card_title", 10)
+.number("text_title", 12).number("text_title_large", 14).number("text_display", 20)
+.number("tracking_baked", 16)        // in the font files (3.1); for reference only
+.number("tracking_caps_extra", 60)   // chips and keycaps, applied per glyph
 // motion (section 7)
 .number("duration_fast", 80).number("duration", 120).number("duration_slow", 160)
 .number("duration_exit", 80).number("help_delay", 350).number("notice_hold", 2600)
+.number("glow_in", 120).number("glow_out", 200).number("glow_falloff", 3)
+.number("drift_period", 10000).number("drift_amplitude", 10)
+.number("shimmer_sweep", 1600).number("shimmer_rest", 3400).number("shimmer_alpha", 12)
+.number("rise_sweep", 600).number("hero_halo_alpha", 55).number("hero_halo_spread", 5)
+.number("aurora_period_a", 23000).number("aurora_period_b", 31000).number("aurora_travel", 8)
 ```
+
+The `vanilla` theme sets every lighting `_top`/`_bottom` stop to its flat colour and every
+highlight, shade, edge, key light, grain, glow, shadow, halo and aurora value to 0, so it still looks like the game.
 
 ### 2.9 The contrast test (fails the build)
 
@@ -290,28 +374,110 @@ A test in `core` runs these checks for every theme and every accent choice:
 | `text_muted` | 4.5 : 1 | `scrim_rail` blended over `#FFFFFF` (snow): 4.6 : 1 |
 | Every status colour | 4.5 : 1 | `surface` and its own `_soft` fill |
 | Every rarity colour | 4.5 : 1 | `surface` and `tooltip_background` |
-| `text` and `text_secondary` | 4.5 : 1 | `hud_background`, blended at `hud_opacity_min` over `#FFFFFF`, `#78A7FF` (sky), `#FF8A00` (lava) and `#101010` (cave) |
+| `text` and `hud_label` | 4.5 : 1 | `hud_background` at its `surface_top` stop, blended at `hud_opacity_min` over `#FFFFFF`, `#78A7FF` (sky), `#FF8A00` (lava) and `#101010` (cave). Default theme: `hud_label` 4.8 over white |
+| *Round 2:* every row above | same minimum | Also against the lighter `_top` stop of each surface (the worst case of the lighting gradient; tooltips use `surface_raised_top`). Measured for the default theme with the round 2 art pass stops: `text` ≥ 9.1, `text_secondary` 8.7 on `surface_raised_top` and 6.4 on `surface_selected_top`, `text_muted` 4.55 on `surface_hover_top` (the tightest pass), `accent_text` ≥ 5.5, `rarity_ultimate` 4.6 and `mc_dark_blue` 4.5 on `surface_raised_top` |
+| *Round 2:* `text_on_accent` | 4.5 : 1 | `accent_top` and `accent_bottom` for every accent choice: 6.4 and 4.6 for `indigo` (a bottom stop of `#6F67EA` measured 4.46 and failed) |
+| *Round 2:* `knob_on` | 3 : 1 | `accent_top` and `accent_bottom`: 3.1 and 4.2 for `indigo` (a top stop of `#958FFF` measured 2.7 and failed). The blue and violet choices need the same two checks |
+
+Grain is two-sided with a mean of zero (4.5.4) and highlights sit only on the 1 gp edge, never
+under text, so neither enters the contrast test.
 
 ---
 
 ## 3. Type
 
-- **Font:** Minecraft's active bitmap font and its fallbacks. We never replace
-  `minecraft:default`, and we never use Unicode small caps or synthetic tracking.
-- **Scale:** text is drawn at 1× or 2× only, at whole-pixel origins. Text is never drawn at a
-  scale between those, and never animated in scale.
-- **Shadow:** text drawn on our surfaces has no shadow (`surface_text_shadow` 0). Text drawn
-  straight over the world keeps the game's shadow.
+*Round 2 replaces the bitmap font in our UI.* Marc: "I don't like the pixely Minecraft-looking
+font. I want something looking very clean and professional." Research:
+[font choice](../../research/ui-overhaul/round2-font-choice.md),
+[font rendering](../../research/ui-overhaul/round2-font-rendering.md), and the in-game prototype
+(branch `claude/font-prototype`, screenshots in [round2/](round2/)).
 
-| Role | Scale | Line box | Colour | Use |
+### 3.1 The font
+
+- **Family: Inter** (SIL Open Font License, no Reserved Font Name), for every piece of text we
+  draw, numbers included. It was the clearest of eleven candidates at 8 to 10 px on our indigo
+  surfaces, and its open spacing loses the least when the game drops kerning. Geist is the
+  runner-up, for titles only, if Marc wants a sharper "tech" look (section 16).
+- **Weights, three at most:** Regular 400 (body, labels, hints), Medium 500 (numbers and values,
+  section labels, the selected item of a list or segmented choice), SemiBold 600 (titles and the
+  tooltip item name only). No bold, no light, no italic files. Server text marked bold (`§l`)
+  draws in **Medium** where we draw it, so in a tooltip the name stays the only heavy line;
+  italic (`§o`) uses the game's synthetic slant.
+- **Shipped files:** static Regular, Medium and SemiBold TTFs with `OFL.txt` beside them, in
+  `assets/skyblockultimate/font/inter/` (file names lower case: the game rejects capitals in a
+  resource location). A build script in `tools/fonts/` (fontTools) prepares them before they ship:
+  - freezes **tabular figures** (`tnum`) into the default digits, so numbers do not jitter;
+  - freezes **`cv05`** (tailed `l`) and **`cv08`** (serifed `I`), so `Il1` cannot be misread in
+    item names at 9 px;
+  - adds **+0.016 em** to every advance (Inter's own size-based tracking for 9 px; at 8 px the
+    formula asks +0.024, at 12 px 0, and the difference is under one device pixel at GUI scale 4);
+  - subsets to Latin plus the symbols we draw.
+  The game's TrueType loader ignores OpenType features and kerning, so anything we want from them
+  has to be in the default glyphs. Commit the generated TTFs and the licence, not the generator's
+  inputs. Until the bake exists, the unmodified files work but numbers are proportional (a ship
+  blocker for HUD numbers, not for the first screenshots).
+
+### 3.2 How it is drawn
+
+- **The game's TrueType font provider, rasterised at the exact screen size.** One font definition
+  per weight, size and GUI scale: `skyblockultimate:inter_<r|m|sb><size>_x<scale>`, a `ttf`
+  provider with `size` = the size in gp and `oversample` = the GUI scale, followed by a `reference`
+  to `minecraft:default`. The definitions are generated, never written by hand (scales 1 to 6). At
+  oversample = GUI scale the text is hinted, sharp and grayscale anti-aliased, like a desktop app.
+  At oversample 1 under a higher scale (what a plain resource pack does) it is worse than the
+  bitmap font, so that combination is never used.
+- **Text never scales.** It is drawn only at its generated size, never under a pose scale, and
+  never animated in scale (mid-scale, strokes alternate between 1 and 2 device pixels and shimmer).
+  Text fades and slides; only panels may move. Text origins snap to whole **device** pixels.
+- **Measuring uses the same font id as drawing.** `TextMeasurer.width(text, TextStyle)` replaces
+  the `boolean bold` overload; `TextStyle` holds role, weight and size. Widths differ by 1 to 2 px
+  between oversample values, so every layout re-measures on a GUI scale change (6.1, item 6) and
+  cached draw lists are kept per GUI scale. `MinecraftTextMeasurer` stays as the measurer for the
+  `GAME` role.
+- **Fallback, per character.** Characters Inter lacks (Hypixel's private-use icons for stats,
+  skills and mobs, `❤`, `✦`, other scripts) come from `minecraft:default` through the reference in
+  each definition, inside the same line. They keep their pixel look; drawn replacements for the
+  most common icons are a later task.
+- **Where the game font stays** (role `GAME`): chat (its scale is the player's free setting, so it
+  cannot be rasterised at an exact size; a "Smooth chat font" option is offered later, off by
+  default), the action bar, titles and subtitles, signs, books, name tags, item counts and our
+  slot text on item art. Everything else we draw (HUD cards, our screens, labels on reskinned
+  vanilla screens through the text hook, tooltip boxes with their lore, parsed scoreboard and tab
+  list rows, chest menu titles, notices, the boss bar name) is Inter.
+- **Escape hatch:** Appearance › **Font**: *Smooth* (default) or *Game font*. *Game font* returns
+  every role to the bitmap font at 1× and the round 1 metrics. It is also used automatically if
+  the Inter definitions fail to load; `/sbu status` names the text path in use. The forced-Unicode
+  game setting does not affect our UI.
+- **Never** a mixin into `Font`, never a change to `minecraft:default`, never a global font swap.
+- **Later, not needed for round 2:** our own MTSDF text pipeline (font rendering research, 1 to 7)
+  for kerning (gaps show today in "AV", "To", "Ty") and smooth text scaling. It would sit behind
+  this path as an upgrade, with this path as its fallback.
+
+### 3.3 Roles
+
+- **Shadow:** text on our surfaces has no shadow (`surface_text_shadow` 0). Inter text straight
+  over the world (boss bar name, Text only HUD mode) gets a 1 **device**-pixel shadow in black
+  60 %, drawn as a second pass; the game's 1 gp offset reads as a double image at scale 3 and up.
+  Game-font text over the world keeps the game's shadow.
+- **Sizes** are in gp, one per role. 8 is a caption size: it reads thin at GUI scale 2, so it is
+  drawn in Medium there and never used on the HUD.
+
+| Role | Font | Line box | Colour | Use |
 | --- | --- | --- | --- | --- |
-| Display | 2× | 20 | `text` | Rare: empty-state numbers. At most one per screen. Never a replacement logo |
-| Title | 1× | 12 | `accent_text` | One per screen: screen or menu title, sentence case, left-aligned. 12 gp below it before the first Section label, because colour alone barely separates it from one |
-| Section | 1× | 12 | `text_muted` | Group labels in lists, sentence case ("Combat", not "ᴄᴏᴍʙᴀᴛ"); 8 gp above the label (12 after a title), 2 gp below |
-| Body | 1× | 11 | `text` | Values, item names, focused or hovered row labels |
-| Label | 1× | 11 | `text_secondary` | Row labels at rest, field labels, HUD card titles and units |
-| Hint | 1× | 11 | `text_muted` | Description line, key hints, placeholders (only on opaque panels) |
-| Numeric | 1× | 11 | `text` | Right-aligned in a column sized to the widest expected value (digits advance 6 gp). The unit goes in its own column in `text_secondary`; signs stay attached. Exception: coin prices in tooltips carry no unit, because the label ("Lowest BIN", "NPC sell") already says it is a price |
+| Display | SemiBold 20 | 24 | `text` | Rare: empty-state numbers, the level-up card. At most one per screen. Never a replacement logo |
+| Title | SemiBold 12 (14 when the screen is 640 gp wide or more) | 14 (16) | `accent_text` | One per screen: screen or menu title (SkyBlock chest titles included), sentence case, left-aligned. 12 gp below it before the first Section label |
+| Card title | SemiBold 10 | 12 | `text` | Title line of a screen card or a popover. Not on the HUD |
+| Section | Medium 9 | 12 | `text_muted` | Group labels in lists, sentence case ("Combat", not "ᴄᴏᴍʙᴀᴛ"); 12 gp above the label, 4 gp below. At 8 / 2 the labels read as disabled rows; the space, not a new colour, makes them headings. Dense lists (tab list) keep 2 gp below |
+| Body | Regular 9 | 11 | `text` | Item names, focused or hovered row labels, lore |
+| Label | Regular 9 | 11 | `text_secondary` (`hud_label` on the HUD) | Row labels at rest, field labels, HUD card titles and units |
+| Hint | Regular 9 | 11 | `text_muted` | Description line, key hints, placeholders (only on opaque panels) |
+| Caption | Regular 8 (Medium at GUI scale 2) | 10 | `text_muted` | Title screen bottom line, the "Preview" pill under editor cards. Never on the HUD |
+| Numeric | Medium 9, tabular | 11 | `text` | Values. Right-aligned in a column sized by measuring the widest expected value. The unit goes in its own column in `text_secondary`; signs stay attached. Exception: coin prices in tooltips carry no unit, because the label ("Lowest BIN", "NPC sell") already says it is a price |
+| Chip and keycap | Medium 8, capitals allowed, +0.06 em extra spacing (drawn per glyph) | 9 | per 6.2 | At most two words. The only place capitals are spaced out |
+
+Inter 9 has a cap height of 6.7 gp against the game font's 7 and shares its baseline, so a row
+that mixes an Inter label with a game-font icon still lines up. HUD rows stay 9 tall, with 3 gp
+gaps (`hud_row_gap`; 2 gp made three Inter rows read as one block).
 
 **Number format (one formatter everywhere):**
 - At most 3 significant digits with k, M or B (`1.24M`). The exact value is shown where a decision
@@ -328,11 +494,11 @@ A test in `core` runs these checks for every theme and every accent choice:
 
 ## 4. Space, size, radius, elevation
 
-### 4.1 Spacing (4 gp grid; 2 gp only inside a control or HUD card)
+### 4.1 Spacing (4 gp grid; 2 and 3 gp only inside a control or HUD card)
 
 | Token | gp | Use |
 | --- | --- | --- |
-| `gap_xs` | 2 | Row gap inside HUD cards, icon to text |
+| `gap_xs` | 2 | Icon to text, inside a control |
 | `gap_s` | 4 | Between controls in a group, between buttons in a column |
 | `gap_m` | 8 | Panel padding, between a section label's group and the next, sidebar to content |
 | `gap_l` | 12 | Between groups, before a destructive button |
@@ -348,7 +514,7 @@ A test in `core` runs these checks for every theme and every accent choice:
 | Sidebar item | 18 tall |
 | Utility icon button | 20 × 20 target, 10 × 10 icon (1 gp stroke) |
 | Chip | 11 tall (9 text + 1 above and 1 below), 3 padding each side |
-| HUD row | 9 line + 2 gap |
+| HUD row | 9 line + 3 gap |
 | Slot | 18 × 18 cell, 16 × 16 item (vanilla geometry, never changed) |
 | Tooltip | Max width 200 (220 for our help tooltips) |
 | Smallest click target | 16 tall and 16 wide. Every visible control's full drawn box is clickable |
@@ -357,41 +523,172 @@ A test in `core` runs these checks for every theme and every accent choice:
 
 | Token | gp | Use |
 | --- | --- | --- |
-| `radius_small` | 2 | Chips, meters, slots, keycaps, scroll thumb, toggle track |
-| `radius` | 3 | Buttons, fields, rows, HUD cards, tooltips |
+| `radius_small` | 2 | Chips, meters, slots, keycaps, scroll thumb, buttons inside a toolbar strip |
+| `radius` | 3 | Buttons, fields, rows, tooltips |
+| `radius_hud` | 4 | HUD cards, the hotbar, the HUD editor strip |
+| `radius_toggle` | 5 | The toggle track: a full pill with a round knob |
 | `radius_large` | 5 | Screen sheets, container and chest panels, popovers |
 
 At GUI scale 2, a corner larger than 5 makes small cards look like pills. A radius is capped at
 half the short side. Before we lock these, screenshots at scale 2 must confirm that 5 does not
 look boxy on full sheets (an open point the judges raised).
 
-**Edges.** Only three things get a 1 gp line:
-- Floating sheets (settings sheet, tooltip, popover) get one `border` edge where they meet the
-  scrim.
-- HUD cards get one `hud_border` edge.
+**Edges.** Only four things get a 1 gp line:
+- Floating sheets (settings sheet, tooltip, popover, container panels) get one glass edge
+  (4.5.3) where they meet the scrim.
+- Buttons drawn straight over the world or the backdrop (title screen, pause menu) get the
+  lighter button glass edge (4.5.3). Buttons on a sheet get none.
+- HUD cards get one `hud_border` edge with the glass tint over it.
 - In dense tables, groups are separated by one `divider` line.
 
 Nothing inside a panel gets a border. Every other separation comes from lightness or space.
 
-### 4.4 Elevation (lightness, no shadow)
+### 4.4 Elevation (light, edge, shadow, grain)
 
-| Level | Fill | Example |
-| --- | --- | --- |
-| −1 | `surface_sunken` | Slot, field, track |
-| 0 | Vanilla blur + `scrim` (or `scrim_opaque` at blur 0) | Behind any full screen |
-| 1 | `surface` / `menu_background` / `hud_background` | Sheet, panel, HUD card |
-| 2 | `surface_raised` / `tooltip_background` | Sidebar, button, tooltip, popover |
-| 3 | `surface_hover`, `surface_selected` | States of level 2 |
+*Round 2 replaces "lightness, no shadow".* Levels still separate mainly by lightness; light from
+above, a glass edge, a shadow under floating sheets and fine grain make them read as material.
+*Round 2 art pass:* the first round 2 values (3 to 4 % light, 5 to 6 % grain) could not be seen
+in the mocks while the grain read as dust, so the light is stronger and the grain lighter.
 
-A popover is a `surface_raised` sheet with a `border` edge. It does not dim the screen a second
-time (Solid's extra 40 % scrim is dropped).
+| Level | Fill (4.5.1) | Top highlight (4.5.2) | Edge (4.5.3) | Shadow (4.5.5) | Grain (4.5.4) | Example |
+| --- | --- | --- | --- | --- | --- | --- |
+| −1 sunken | `surface_sunken` inverted gradient | none; 4 % bottom lip | none | inner, deep wells only | 3 % | Slot, field, track, model recess |
+| 0 backdrop | vanilla blur + `scrim` (or `scrim_opaque` at blur 0) | none | none | none | 4 %, plus aurora on two screens (8) | Behind any full screen |
+| 1 surface | `surface` gradient (`menu_background`, `hud_background` keep their alpha) | 7 % (HUD cards 10 %); the frontmost sheet gets the signature highlight and the key light (4.5.6) | glass | sheets: contact + ambient (screens only) | 3 % | Sheet, panel, HUD card |
+| 2 raised | `surface_raised` gradient (`tooltip_background` keeps its alpha) | 12 % (tooltips 9 %) | glass on floating ones; button edge on buttons over the world | 32 % on floating ones; 28 % contact on buttons over the world | 2.5 % | Sidebar, button, tooltip, popover |
+| 3 hover / selected | `surface_hover` / `surface_selected` gradient | 14 % (a hovered list row 7 %) | none (hovered buttons: accent edge, 7.1) | none | 2.5 % | States of level 2 |
+| Accent fill | `accent` gradient (`accent_top` → `accent_bottom`) | 26 % | none | none | 2 % | Primary button, toggle track when on |
+
+A popover is a `surface_raised` sheet with a glass edge and the 32 % shadow. It does not dim the
+screen a second time (Solid's extra 40 % scrim is dropped).
 
 **High contrast option** (one setting, taken from Glass):
 - Every translucent surface becomes 100 % opaque.
-- `border` becomes `#4A4F85`.
+- Edges become flat `#4A4F85`.
+- Grain, aurora, key light and the hover glow are off; gradients and highlights stay.
 - The HUD opacity floor becomes 94 %.
 
 Nothing else changes.
+
+### 4.5 Surfaces: light, edge, texture, shadow *(new in round 2)*
+
+Marc: "more shading and texture". The look comes from visionOS's lit glass edges and Raycast's and
+Linear's inset highlights ([shading and texture research](../../research/ui-overhaul/round2-shading-texture.md)):
+light catches the top, the bottom falls into shade, and a film of grain removes banding. All of it
+is static. Every value below is a theme token (2.8) and is tuned by side-by-side screenshots of
+round 1 and round 2 within the ranges given. **The test is that Marc can see the shading at arm's
+length without looking for it, and cannot point at the grain.**
+
+**4.5.1 Light from above.** Every surface is one continuous vertical gradient with three stops:
+`_top` at the top edge, the flat colour at 45 % of the height (`light_mid_stop`), `_bottom` at the
+bottom edge. The stops are about **6 % lightness** from the flat colour each way (round 2 first
+used 3 to 4 %, which nobody could see at GUI scale 2). Sunken wells invert it (darker at the top),
+so they read as pressed in. The alpha of translucent surfaces is unchanged; only RGB moves.
+
+| Level | Flat | `_top` | `_bottom` |
+| --- | --- | --- | --- |
+| Sunken | `#0B0C1D` | `#080914` | `#0E0F22` |
+| Surface (sheet, panel, HUD card) | `#111328` | `#191C38` | `#0D0F22` |
+| Raised (sidebar, button, tooltip) | `#1A1D3A` | `#232749` | `#151831` |
+| Hover | `#23274C` | `#2A2E57` | `#1F2345` |
+| Selected | `#2D325E` | `#363B6D` | `#282D56` |
+| Slot hover well | `#2D325E` | `#383F76` | `#292E55` |
+| Accent fill (`indigo`) | `#7C74FF` | `#8B84FF` | `#7068F4` |
+
+HUD cards and tooltips use these stops too; the HUD and tooltip mocks each asked for their own
+pair, and both landed within one or two levels of the surface and raised stops above, so they do
+not get separate tokens. For the `blue` and `violet` accent choices the stops are derived the same
+way and must pass the 2.9 rows for `text_on_accent` and `knob_on`: the accent stops are the
+tightest pair in the theme (ink 4.6 at the bottom, the white knob 3.1 at the top).
+
+**4.5.2 Top highlight, the single most important detail.** A 1 gp line inside the top edge, inset
+by the corner radius, full strength in the middle and fading to 0 over the outer 15 % at each end:
+
+| On | Colour at the centre |
+| --- | --- |
+| Surface (sheets, panels) | white 7 % (`highlight_surface`) |
+| HUD cards and the hotbar | white 10 % (`highlight_hud`) |
+| Raised (buttons, sidebar, keycaps) | white 12 % (`highlight_raised`) |
+| Tooltip | white 9 % (`highlight_tooltip`), directly under the rarity edge (9.6) |
+| Hovered button, selected item or segment | white 14 % (`highlight_hover`) |
+| Hovered list row | white 7 % (`highlight_row_hover`), so the selected area outranks a hovered row |
+| Hovered slot well | white 11 % (`highlight_slot`) |
+| Accent fill | white 26 % (`highlight_accent`) |
+| Sunken | none on top; a 1 gp **bottom** lip of white 4 % (`lip_sunken`) |
+| The frontmost floating sheet or popover (one per screen) | the signature gradient instead of white: 65 % at the ends, 72 % at a `#8475FF` middle stop (at 35 % it barely showed). Static: it does not drift (a drift on the chest sheet only is a question for Marc, section 16) |
+
+**Bottom shade.** Sheets and container panels also get a 1 gp line inside the bottom edge in black
+25 % (`shade_bottom`), its ends fading like the highlight, so the foot of the sheet reads as turned
+away from the light. Buttons and HUD cards do not: their darker bottom stop is enough.
+
+**4.5.3 Glass edge.** The 1 gp outer edge is a vertical gradient from white 12 % (`edge_top`) at
+the top to white 4 % (`edge_bottom`) by 35 % of the height, staying there to the bottom, drawn
+over the surface. It replaces the flat `border` on sheets, popovers, tooltips and container
+panels.
+- **HUD cards and the hotbar:** the tint runs white 12 % → 2 % (`hud_edge_top` / `hud_edge_bottom`)
+  over `hud_border` `#2C3260`. The darker base and the lighter tint make the card read as a
+  material, not as a box outline, and the edge still holds 2.3 : 1 against a cave at the top and
+  1.7 at the bottom (2.5). An optional 1 gp **contact ring** of black 30 % outside HUD cards
+  (setting "Card outline", default off) keeps the edge visible over snow and sand and is the
+  answer for anyone who needs more over caves.
+- **Buttons drawn straight over the world or the backdrop** (title screen, pause menu) count as
+  floating: white 8 % → 2 % (`button_edge_top` / `button_edge_bottom`); on the accent fill white
+  18 % → 0. Without an edge they read as flat slabs cut out of the panorama. Buttons on a sheet
+  (settings, chest navigation) get no edge.
+- Still no borders inside panels.
+
+**4.5.4 Grain.** One static texture, `grain.png` (128 × 128, two-sided **blue noise**: each texel
+is white or black with alpha |n|, mean 0, so it does not brighten or darken the surface). It must
+be high-passed: plain white noise reads as compression dirt over the blurred world. It is drawn at
+**one texel per screen pixel**, over the fill and under highlights, icons and text. It is never
+scaled to GUI pixels: blocky grain would bring back the Minecraft look Marc rejected. Each value
+below is the **peak** alpha of the noise, not its mean.
+
+| Surface | Grain alpha (peak) |
+| --- | --- |
+| Backdrop (scrim) behind our full screens, aurora | 4 % |
+| Sunken wells, sheets, panels, container panels | 3 % |
+| HUD cards 24 gp tall or more (smaller cards get none) | 3 % |
+| Raised, hover, selected, tooltips | 2.5 % |
+| Accent fills | 2 % |
+
+Tune between 2 and 5 %. If you can point at the grain from arm's length, it is too strong; at 5 %
+and up it read as dust next to smooth Inter in every mock. Grain never animates (moving grain
+makes small text shimmer). The HUD mock tried 4 % on cards; 3 % holds until in-game screenshots
+over a bright world say otherwise.
+
+**4.5.5 Shadow.** Screens only, never the HUD (over the moving world a shadow reads as dirt).
+
+| Element | Shadow | Offset | Spread past the edge |
+| --- | --- | --- | --- |
+| Sheet, dialog, frontmost container panel | two layers: contact `shadow` at 30 %, plus ambient `#030410` at 50 % | contact y +1 gp; ambient y +4 gp | contact 2 gp; ambient 14 gp |
+| Supporting panel (the player inventory under a chest) | the same two layers at 26 % and 36 % | same | same |
+| Popover, dropdown, tooltip | `shadow` at 32 % | y +1 gp | 6 gp |
+| Button drawn over the world or backdrop (title, pause; not the hero button) | contact `shadow` at 28 % | y +1 gp | 3 gp |
+| Dragged HUD card in the editor | `shadow` at 40 % | y +3 gp | 8 gp |
+| Deep wells (slots, text fields, the model recess; 12 gp tall or more) | inner: black 40 % at the top inside edge fading to 0 over 2 gp | n/a | n/a |
+
+A supporting panel is also one surface step darker than the panel it supports, with its top
+highlight at 60 % strength, so two panels never look like two windows of equal rank.
+
+The drop shadow is a pre-blurred nine-slice sprite (`shadow.png`, 48 × 48, 12 px Gaussian
+falloff), drawn once per layer. Without it, four rounded rects grow 1 to 4 gp outward at black
+10, 6, 4 and 2 %. Meter and slider tracks (2 gp) get no inner shadow; the 3 gp HUD meter track gets
+a 1 device-pixel shade at its top (9.11). Buttons and raised cards get no inner shade: the darker
+bottom stop already does it, and more would look like a 2010s bevel.
+
+**4.5.6 Key light** *(round 2 art pass)*. The frontmost sheet of a screen (the settings sheet, the
+chest panel) gets one soft radial light from its top edge, like light falling on a visionOS glass
+pane: `key_light` (`accent` at 10 % at its peak), centred about 30 % across the top edge, its
+radius about 90 % of the sheet's width and 75 % of its height, fading to 0. It sits over the fill
+and under the grain. Other sheets on the screen get a centred white 3 % sheen instead. Tune
+between 5 and 16 % (the settings mock used a pale lavender at 5.5 %, the chest mock `accent` at
+16 % from the upper left, where Hypixel's empty top row otherwise looks dead). It is static: never
+animated, never on the HUD, never on tooltips, and it does not count toward the accent budget
+(section 5) because it is light on a surface, not an accent shape.
+
+**4.5.7 Where none of this goes.** Text (no gradient, glow or texture on glyphs), item icons, the
+world, chat lines, and vanilla screens we do not know.
 
 ---
 
@@ -404,6 +701,10 @@ Nothing else changes.
 - Each screen has one title in `accent_text` and at most one filled primary button.
 - On a selected row, the accent is a **2 gp bar** on the left edge. The row fill is
   `surface_selected`, not an accent colour.
+- *Round 2:* the hover glow, the hero halo and the signature sheet highlight count toward the
+  screen budget; the key light (4.5.6) does not. Every
+  drifting accent shares one clock (7.1), so all of them read as one moving colour, never as
+  several things competing.
 
 ---
 
@@ -439,30 +740,40 @@ No screen ships without this test passing.
 ### 6.2 State table
 
 Every interactive component has these states. Each state change uses `duration_fast` (80 ms) for
-colour and an instant change for pressed.
+colour and an instant change for pressed. *Round 2:* every fill below is drawn with its lighting
+gradient and top highlight (4.5); the table names the flat colour of the level. Buttons also get
+the hover glow (7.1). List rows, slots, toggles and sliders do not glow. A hovered list row's
+highlight is 7 %, half a hovered button's, so hover never outranks a selection.
 
 | Component | Idle | Hover | Pressed | Focused (keyboard) | Disabled |
 | --- | --- | --- | --- | --- | --- |
 | **Button (secondary)** 20 tall, padding 6, min width 44 (none in a toolbar strip, which hugs its content), `radius` 3 | `surface_raised`, label `text_secondary` | `surface_hover`, label `text` | `surface_selected`, label `text` | Idle look + `focus_gap` 1 gp + `focus_ring` 1 gp outside the box | No fill, label `text_disabled`, no hover |
 | **Button (primary)** one per screen at most | `accent`, label `text_on_accent` | `accent_hover` | `accent_pressed` | + gap and ring | `surface_raised`, label `text_disabled` |
 | **Button (quiet)** e.g. "More" | No fill, label `text_muted` | `surface_hover`, label `text` | `surface_selected` | + gap and ring | label `text_disabled` |
-| **Toggle** 18 × 10 track, `radius_small` 2, 6 × 6 knob inset 2, at the row's right edge | Off: track `surface_selected`, knob `text_muted`. On: track `accent`, knob `knob_on` | Row gets `surface_hover`; off knob becomes `text_secondary` | Knob widens to 8 × 6 for the press | Ring around the track | Track `surface_sunken` in both states, knob `text_disabled` (at the right when on) |
+| **Toggle** 18 × 10 pill track (`radius_toggle` 5), round 6 gp knob inset 2, at the row's right edge. Square tracks and knobs looked mechanical beside Inter | Off: track `surface_selected` with a faint inner shade, knob `text_muted`. On: track `accent` (accent lighting), knob `knob_on` with a 1 gp soft drop | Row gets `surface_hover`; off knob becomes `text_secondary` | Knob stretches to an 8 × 6 pill for the press | Ring around the track | Track `surface_sunken` in both states, knob `text_disabled` (at the right when on) |
 | **Slider** 16-tall target in a row (20 standalone), track 2 tall, min 72 wide; thumb 4 × 10, `radius_small` | Track `surface_selected`, fill flat `accent` (never the gradient), thumb `text_secondary`; value at the right in `text`, unit `text_secondary` | Thumb `text` | Thumb `focus_ring`; follows the drag exactly | Ring around the thumb; ←/→ step, Shift ×10, Home and End | Track `surface_sunken`, fill `surface_selected`, thumb `text_disabled` |
 | **Text field** 20 tall, padding 6, `radius` 3 | `surface_sunken`, no border; placeholder `text_muted` | Fill `surface_raised` | n/a | 1 gp `accent` line along the bottom inside the box, caret 1 gp `accent` (blinks 530 ms on/off; does not blink with reduce motion) | Text `text_disabled` |
 | **Field error** | n/a | n/a | n/a | The bottom line becomes `danger`; the reason shows in the description line | n/a |
-| **Segmented choice** (up to 4 options) 20 tall standalone, 16 in a row (pill 12), on `surface_sunken` | Options `text_muted` | Option `text_secondary` | n/a | Ring around the strip, arrows move | `text_disabled` |
-| **Segmented choice (chosen option)** | `surface_selected` pill inset 2, `text` | n/a | n/a | n/a | n/a |
-| **Dropdown** (more than 4 options) | Row shows the value in `text` and a drawn 5 × 3 gp chevron in `text_muted` (a shape, not the `▾` glyph, which the bitmap font may lack) | Row `surface_hover` | Opens a popover (`surface_raised`, `border` edge, `radius_large`) with 16-tall rows; the current value has a `✓` in `accent` | Ring | `text_disabled` |
+| **Segmented choice** (up to 4 options) 20 tall standalone, 16 in a row (pill 12), on `surface_sunken`. **Fixed width per screen column** (`segmented_width` 116 gp in settings) with **equal segments**, so every strip in a column shares one left edge | Options `text_muted` | Option `text_secondary` | n/a | Ring around the strip, arrows move | `text_disabled` |
+| **Segmented choice (chosen option)** | `surface_selected` pill inset 2 with a 1 gp soft drop, label `text` in Medium | n/a | n/a | n/a | n/a |
+| **Dropdown** (more than 4 options) | Row shows the value in `text` Medium and, 3 gp after it, a drawn 5 × 3 gp chevron in `text_muted` (a shape, not the `▾` glyph, which the bitmap font may lack) | Row `surface_hover` | Opens a popover (`surface_raised`, glass edge, 32 % shadow, `radius_large`) with 16-tall rows; the current value has a `✓` in `accent` | Ring | `text_disabled` |
 | **Tab bar** labels 12 gp apart, 20 tall, no boxes | `text_muted` | `text_secondary` | `text` | Ring around the label | `text_disabled` |
-| **Tab bar (active tab)** | `text` and a 2 gp flat `accent` underline the width of the label; it slides between tabs in `duration` 120 ms | n/a | n/a | n/a | n/a |
-| **List row** 16 tall, full width, `radius` 3 | Transparent; label `text_secondary`, control or value at the right | `surface_hover`, label `text` | `surface_selected` (instant) | Ring inside the row's bounds | Label `text_disabled`; the reason shows in the description line |
-| **List row (selected)** | `surface_selected` + 2 gp `accent` bar on the left edge, label `text` | n/a | n/a | n/a | n/a |
-| **Changed from default** | A 7 gp `↺` in `text_muted` just left of the control, its own 12 × 16 target | Glyph `text` | Resets that value | Ring | Hidden |
+| **Tab bar (active tab)** | `text` and a 2 gp underline the width of the label in the signature gradient, drifting (7.1; flat `accent` only when gradients are unavailable); it slides between tabs in `duration` 120 ms | n/a | n/a | n/a | n/a |
+| **List row** 16 tall, full width, `radius` 3 | Transparent; label `text_secondary`, control or value at the right | `surface_hover` with the 7 % row highlight, label `text` | `surface_selected` (instant) | Ring inside the row's bounds | Label `text_disabled`; the reason shows in the description line |
+| **List row (selected)** | `surface_selected` + 2 gp bar on the left edge in the signature gradient, top to bottom, drifting (7.1), label `text` | n/a | n/a | n/a | n/a |
+| **Changed from default** | An 8 gp `↺` in `text_muted` just left of the control, its own 12 × 16 target | Glyph `text` | Resets that value | Ring | Hidden |
 | **Chip** 11 tall, `radius_small`, at most 6 characters, at most one per row or card | Neutral: `surface_raised` + `text_secondary` (`surface_sunken` when the chip sits on `surface_raised`). Status: `<tone>_soft` + `<tone>`. New: `accent_soft` + `accent_text` | Passive (no hover) unless it filters, then it becomes a 20-tall button | n/a | n/a | n/a |
 | **Scrollbar** 2 wide, thumb only, min 16 long, `radius_small` | Hidden while the list is at rest | Shows while the pointer is over the list: `text_muted` at 40 %; a thumb under the pointer widens to 4 and becomes 70 % | Thumb `text_secondary`; the drag is captured | n/a | Hidden when everything fits |
 | **Scrollbar (behaviour)** | Shows while scrolling and fades out 600 ms after the last scroll (80 ms fade). Its 8-wide hit strip is live whenever the thumb shows, and the strip overlays the content edge, so no gutter is reserved | n/a | n/a | n/a | n/a |
 | **Keycap** 11 tall, padding 3, `radius_small` | `surface_raised`, label `text_secondary`; a conflicting key shows its label in `danger` | n/a | n/a | n/a | n/a |
-| **Slot** 18 × 18 | Filled: `surface_sunken` well, `radius_small`. Empty storage slot: `slot_empty`. Menu-button slot on a confirmed menu (9.5): no well | Well becomes `slot_hover` with a 1 gp `slot_hover_edge` inset, **behind** the item; vanilla's white overlay is not drawn | n/a (vanilla carry and drag unchanged) | n/a | Search miss: `dim` over the whole slot |
+| **Slot** 18 × 18 | Filled: `surface_sunken` well, `radius_small`. Empty storage slot: `slot_empty`. Menu-button slot on a confirmed menu (9.5): no well | Well becomes the lit `slot_hover` well (`slot_hover_top` → `slot_hover_bottom`, 11 % highlight) with a 1 gp `slot_hover_edge` inset, **behind** the item, instantly, with no glow; vanilla's white overlay is not drawn | n/a (vanilla carry and drag unchanged) | n/a | Search miss: `dim` over the whole slot |
+
+*Round 2 notes on the table:* text fields and slot wells
+are deep wells: inverted sunken gradient, 2 gp inner shadow, 4 % bottom lip, 3 % grain. Keycaps
+use the raised gradient. The primary button and the toggle track when on use the accent lighting
+gradient (`accent_top` → `accent_bottom`) with the 26 % highlight, never the signature gradient.
+The slider thumb is lit (a light top stop and a 1 gp shadow under it) and its track gets a faint
+inner shade.
 
 **Focus ring geometry:** a 1 gp `focus_gap` around the control's box, then a 1 gp `focus_ring`
 around that, with radius = the control's radius + 2. Layouts reserve those 2 gp so the ring is
@@ -472,13 +783,17 @@ never clipped. A selected row keeps its selection bar while it is focused.
 
 - **Card (screen).** `surface`, `radius_large`, padding 8. It has no header bar; the title is its
   first line in `accent_text`. Cards are never nested, and an empty card takes no space.
-- **Sheet.** A full-screen panel: `surface`, `radius_large`, padding 8 (`pad_sheet`), plus the
-  `border` edge. A sheet is smaller than the screen, so the blurred world shows around it. A
+- **Sheet.** A full-screen panel: `surface`, `radius_large`, padding 8 (`pad_sheet`), with the
+  lighting, bottom shade, glass edge, two-layer shadow and 3 % grain of 4.5. When it is the
+  frontmost floating surface, its top highlight is the signature gradient (65 to 72 %) and it
+  carries the key light (4.5.6). A sheet is smaller than the screen,
+  so the blurred world shows around it. A
   region that runs flush to the sheet's edge (the settings sidebar) is part of the sheet, not a
   card inside it.
 - **Tooltip.** See section 9.6.
 - **Notice (toast).** `surface_raised`, `radius` 3, padding 6 × 4, one line at the top right,
-  16 gp from the edges.
+  16 gp from the edges. Glass edge and highlight; a shadow only while a screen is open (none over
+  the HUD).
   - It stays for `notice_hold` 2600 ms, then fades in 80 ms.
   - Errors stay until dismissed.
   - At most one notice shows at a time; others queue.
@@ -503,20 +818,62 @@ never clipped. A selected row keeps its selection bar while it is focused.
 - **SkyBlock chest menus:** even the first open is instant, and page changes are instant.
 - **HUD cards:** a card appears with a 120 ms fade and no rise. It disappears with an 80 ms fade.
   Neighbours settle into the freed space over 160 ms.
-- **No spring, no pulse, no glow, no shimmer.** Nothing moves while idle, and nothing loops. A
-  threshold crossing changes the value's colour and adds its symbol instantly.
+- **No spring, no pulse, no bounce.** Shapes never move while idle. Only the colour loops listed
+  in 7.1 run while idle; nothing else loops. A threshold crossing changes the value's colour and
+  adds its symbol instantly, and never animates.
+- **Text moves only by fading and sliding**, never by scaling (3.2).
 - Chat lines appear instantly; a new line never moves a link under the pointer.
 - Every animation retargets from its current painted value when reversed, using the existing
   `AnimationClock`.
 - **Reduce motion** sets every duration to 0, including fades and reflow, and finishes any running
-  transition at once. It does not shorten the dwell and reading times (`help_delay`,
-  `notice_hold`). It is off by default.
+  transition at once. It also freezes every 7.1 loop at phase 0 and drops shimmer and sweeps, which
+  is exactly the static round 1 look. The hover glow becomes an instant colour change. It does not
+  shorten the dwell and reading times (`help_delay`, `notice_hold`). It is off by default.
+
+### 7.1 Ambient colour *(new in round 2)*
+
+Marc: "maybe even slight gradient animation to the colors". The rule, from the praised references
+(Apple's Siri edge glow, Destiny 2's menus, Persona 3 Reload, Hearthstone; see the
+[animated gradient research](../../research/ui-overhaul/round2-animated-gradient.md)): **colour
+moves, shapes do not; edges and backgrounds move, content does not; one clock, one hue family.**
+
+**One clock.** Every loop reads one global phase from `AnimationClock` and uses a sine of it (no
+sawtooth, so there is no seam). All drifting accents on screen move in step.
+
+| Where | What moves | Period | Amplitude | Notes |
+| --- | --- | --- | --- | --- |
+| **Signature gradient** (HUD meters, XP bar, accent boss bar fills, the active tab underline, the selected row bar) | The `#5B8CFF` → `#A66BFF` midpoint drifts back and forth | 10 s (`drift_period`) | ±10 % of the run (`drift_amplitude`; ±15 % read as busy on the XP bar); the end colours stay fixed, so the bar never reads as another colour | Evaluated at 20 Hz (client ticks): a step is well under one 8-bit level per frame |
+| **Menu progress meters** (mod level, quest and collection progress on our screens) | A white band sweeps left to right over the gradient | 1.6 s sweep, ease-in-out, then 3.4 s rest | 12 % alpha (never above 18 %), 25 % of the bar wide, at least 8 gp | Frame time. Always left to right |
+| **HUD meters** | One sweep when the value rises (skill XP gain, timer reset). Never a loop | 600 ms once, ease-out | 12 % | Skipped while the card is fading |
+| **Button hover** | Three things at once: the fill steps to `surface_hover`, the edge turns `accent` (45 % at the top → 30 %), and an accent glow (`glow`) outside the button fades in; size and position never change | glow in 120 ms ease-out, out 200 ms; fill and edge `duration_fast` | glow 0 → 22 % alpha, 3 gp falloff | Buttons only (title, pause, settings, editor strip). Not rows, slots, toggles or HUD cards. The glow alone was lost over the bright panorama |
+| **One hero halo per screen** (title screen primary button; later the level-up card and a "new release" notice) | A soft halo under the button: the shadow nine-slice, 5 gp past the button (`hero_halo_spread`), tinted per vertex `accent_start` / `accent` / `accent_end` (blue left, violet right). Its midpoint drifts on the shared clock | 10 s, the shared sine clock | 40 to 60 % alpha (55 default, `hero_halo_alpha`); midpoint ±`drift_amplitude` | Replaces round 2's rotating 1 gp border, which read as a thin dark outline on the violet fill, looked like gaming-peripheral RGB and broke the one-clock, sine-only rule with its linear 8 s turn. The hero button has no contact shadow. At most one per screen; never on our settings screen, menus or the HUD |
+| **Aurora** behind the title screen and our settings screen only | Two soft radial glows above the scrim and below the sheet, drawn **additively**: A `aurora_a` (blue, 12 %, 60 % of the screen height wide), B `aurora_b` (violet, 10 %, 50 %). Their centres sit in the **visible margin**, not behind the sheet (on the settings screen about (18 %, 8 %) and (91 %, 80 %) of the screen) | 23 s and 31 s per **full** cycle, on Lissajous paths, so they never visibly repeat | Centres move at most 8 % of the screen width | 4 % grain over them, or the radial falloff bands. At 7 % with normal blending, or behind the opaque sheet, nobody saw them. Mocks: a CSS `alternate` animation plays half a cycle per duration, so give it half the period |
+
+**Never animated:** text, numbers, titles (`accent_text` stays static), item slots and icons, chest
+menus, tooltips and lore, chat, the settings list body, sliders, toggles, focus rings, panels and
+surfaces, grain, and **anything that signals a state** (warning and danger colours, timers about
+to expire, cooldowns, alerts, status chips). Decoration must never look like a game state.
+
+**Freezes and pauses:**
+- HUD loops freeze at phase 0 and HUD sweeps are skipped in combat contexts (dungeons, slayer
+  bosses, Kuudra, any context the HUD marks as combat) and while a HUD alert is showing.
+- All loops pause while the window is unfocused or minimised, and while the frame rate is under
+  about 30 fps.
+- A new Appearance toggle, **Ambient motion** (default on), turns off only the 7.1 loops and keeps
+  transitions. Reduce motion turns it off too. This is the WCAG 2.2.2 "pause, stop, hide" control.
+
+**Cost.** Layout and draw lists stay cached. An animated element is a colour op with a phase input
+in the cached list; the painter evaluates it when it submits. No relayout, no text rebuild, no
+full-screen shader. Ops that are invisible (alpha 0, off screen) are skipped, and the clock-driven
+repaint stops when no loop is visible.
 
 ---
 
 ## 8. Blur and backdrop
 
-We do not use glass or translucency over the world for readability.
+We do not use see-through glass over the world for readability: panels stay nearly opaque, and
+the "glass" of round 2 is only the lit edge and highlight of 4.5. The backdrop gets 4 % grain on
+our own full screens, and the aurora (7.1) on the title screen and our settings screen only.
 
 **Behind full screens** (pause, options, our settings, inventory, chests):
 - Draw vanilla's single blur pass at the player's blur setting, with `scrim` (55 %) over it.
@@ -543,6 +900,9 @@ doc's default is blur plus scrim, because it gives depth without glass.
 ### 9.1 Title screen
 
 - **Background:** the panorama stays under `scrim` at 35 %. It is the one cinematic moment.
+  *Round 2:* the two aurora glows (7.1) drift between the scrim and the buttons, with 4 % grain.
+  The primary button carries the screen's one hero halo; the other buttons get the button glass
+  edge, the 28 % contact shadow (4.5.3, 4.5.5) and the hover treatment of 7.1.
 - **Logo:** the vanilla Minecraft logo stays, centred, at its vanilla position.
 - **Buttons:** one centred column 200 wide, 20 tall, 4 apart:
   - Singleplayer
@@ -551,11 +911,12 @@ doc's default is blur plus scrim, because it gives depth without glass.
 - **Language and accessibility:** 20 × 20 icon buttons in the panel style, language left of
   Options and accessibility right of Quit (as vanilla does), so the column stays centred.
 - **Hidden by default, each with a setting:** splash text and Realms.
-- **Bottom line:** two items in 1× `text_muted`. Left: the version with the mod name once,
+- **Bottom line:** two items in Caption style (Inter 8, `text_muted`). Left: the version with the mod name once,
   `Minecraft 26.4 · Skyblock Ultimate`. Right: the copyright line, which stays visible. A 24 gp
   fade (0 → 70 % scrim colour) sits under them, because the 35 % panorama scrim cannot keep
   `text_muted` readable over a bright panorama.
-- **Not added:** no Hypixel or "Play SkyBlock" button, no gradient line, no replacement wordmark.
+- **Not added:** no Hypixel or "Play SkyBlock" button, no gradient line, no replacement wordmark,
+  no animated logo.
   A Hypixel quick-join exists only as an **off-by-default** setting until Marc approves it.
 - **Buttons from other mods:** any button we do not recognise is kept, in our style, under our
   column. If the layout collides, the host layout is kept and only the styling applies.
@@ -565,17 +926,21 @@ doc's default is blur plus scrim, because it gives depth without glass.
 - **Backdrop:** blur + `scrim_rail` behind the column, easing to `scrim` across the open world
   (section 8). No panorama. On a flat 55 % scrim, `text_muted` falls under 2 : 1 over snow; on
   `scrim_rail` it holds 4.6 : 1.
-- **Context line:** at x = 24, vertically centred with the column. One 1× `text_muted` line:
-  server · island (`Hypixel · Garden`; in singleplayer, the world name).
+- **Context line:** at x = 24, vertically centred with the column. One line: the server in Hint
+  style (`text_muted`), then ` · ` and the island in `text_secondary` Medium (`Hypixel · Garden`;
+  in singleplayer, the world name in `text_secondary` Medium). All in muted, it read as a disabled
+  option.
 - **Buttons:** 8 gp below the context line, one column 160 wide, 20 tall, 4 apart, left-aligned at
-  x = 24. Labels are left-aligned 6 gp in, on the same edge as the context line and More (a
+  x = 24. They are drawn over the world, so they get the button glass edge and contact shadow
+  (4.5.3, 4.5.5). Labels are left-aligned 6 gp in, on the same edge as the context line and More (a
   left-anchored column has left-aligned labels; a centred column, as on the title screen, keeps
   centred labels):
   - **Back to game** (primary)
   - **Options**
   - **Mod settings**
   - then a 12 gp gap and **Disconnect** (or **Save and quit**)
-- **More:** a quiet text button under the column. It expands **in place**, in 0 ms, to show every
+- **More:** a quiet text button under the column, with a drawn 6 gp chevron after its label that
+  flips up when expanded (0 ms). It expands **in place**, in 0 ms, to show every
   remaining native action: Advancements, Statistics, Open to LAN, Give Feedback, Report Bugs and
   Player Reporting. Reporting is always two clicks away. The expansion is remembered for the
   session.
@@ -588,7 +953,11 @@ doc's default is blur plus scrim, because it gives depth without glass.
 - **Widgets:** buttons, sliders, cycle buttons, edit boxes, the list background, tabs and the
   scrollbar take section 6 through the built-in resource pack (nine-slice sprites), plus a
   platform hook for text colour.
-- **Title:** 1× `accent_text`, left-aligned to the list's left edge.
+- **Title:** Title style (Inter SemiBold 12, `accent_text`), left-aligned to the list's left edge.
+- **Labels:** button, list and option labels draw in Inter through the text hook; a label we
+  cannot restyle keeps the game font.
+- **Sprites:** the nine-slice widget sprites carry the lighting gradient and the top highlight
+  baked in (they are pixel art at GUI scale, so grain is not baked in; it would be blocky).
 - **List:** the background becomes `surface`. The header and footer separators become one
   `divider` each.
 - **Done** stays (it is the host's navigation), drawn as a secondary button.
@@ -599,30 +968,44 @@ doc's default is blur plus scrim, because it gives depth without glass.
 
 - **Panel:** one `menu_background` panel, `radius_large`, padding 8, where vanilla's texture is.
   Container backgrounds are whole textures, so the panel is drawn in the after-background hook and
-  the vanilla texture is skipped.
+  the vanilla texture is skipped. *Round 2:* surface lighting, 7 % highlight, bottom shade, glass
+  edge, two-layer shadow, 3 % grain and the key light when it is the frontmost panel (4.5).
+  Nothing in a container animates.
 - **Slots:** every slot is a section 6.2 well. Empty slots use `slot_empty`, so the items
-  outweigh the grid. The hotbar is set off by its existing gap.
-- **Player model:** a `surface_sunken` recess, `radius` 3.
+  outweigh the grid. The hotbar is set off by its existing gap. *Round 2:* filled wells get the
+  sunken gradient, the 2 gp inner shadow and the 4 % lip; empty `slot_empty` wells get only the
+  gradient, so they recede further.
+- **Player model:** a `surface_sunken` recess, `radius` 3, with the same well treatment.
 - **Labels:**
   - The "Inventory" label is removed.
-  - The container title is 1× `text_secondary`; `accent_text` only for SkyBlock menu titles
-    (9.5).
-- **Rarity mark:** a 1 gp underline in the rarity colour at 80 %, inset 3 gp from each side and
-  1 gp up from the bottom of the well. It is a setting, default on, and is drawn only for items
-  with a known tier, only in inventory and container slots: never on the HUD hotbar.
+  - The container title is Label style (Inter 9, `text_secondary`); `accent_text` in Title style
+    only for SkyBlock menu titles (9.5).
+- **Rarity mark: a tinted well floor** (round 2 art pass, after the tier backgrounds of Destiny 2,
+  Diablo IV and Apex). The rarity colour rises from 0 at 40 % of the well's height to 16 % at its
+  bottom, with a 1 gp floor line in the rarity colour at 45 %, inset 4 gp, its ends fading. It
+  replaces round 1's 1 gp underline, which looked like a durability bar. It is a setting, default
+  on, and is drawn only for items with a known tier, only in inventory and container slots: never
+  on the HUD hotbar. Screenshot check before it ships: every tier's item must still stand clear of
+  its floor.
 - **Untouched:** counts, durability, cooldown, enchant glint, carried stack, effects, the recipe
   book and its button, creative tabs and the offhand keep their vanilla layers and positions. Our
   panel follows the inventory when the recipe book shifts it.
-- **Slot text:** at most one per slot, bottom right, 1× `text`, with shadow (it sits on item
-  art).
+- **Slot text:** at most one per slot, bottom right, in the game font (role `GAME`, like the
+  vanilla count next to it), `text`, with the game's shadow (it sits on item art).
 
 ### 9.5 SkyBlock chest menus
 
 **Panel and grid.** Same panel as 9.4. The chest keeps its real row count and every slot
 coordinate. **We only draw; we never click, page, move or intercept anything.**
 
-**Title row.** Hypixel's title in 1× `accent_text`. A page indicator `2/5` in `text_muted` sits at
-the right of the title row, when it is known.
+**Title row.** Hypixel's title in Title style (Inter SemiBold, `accent_text`; icon glyphs in it
+fall back to the game font). Like every title it follows the 3.3 width rule: 14 gp at 640 gp wide
+and up, which at GUI scale 2 on 1280 × 720 is always. A page indicator `2/5` in Numeric style, `text_muted`, sits at the
+right of the title row, when it is known.
+
+**Still menus.** Chest menus get the 4.5 surfaces and wells but no 7.1 motion at all: no hover
+glow, no drift, no shimmer. Opening and paging stay instant. (Whether the chest sheet's 1 gp
+signature top highlight may drift is open for Marc, section 16; until he answers it is static.)
 
 **Filler panes are hidden only on confirmed menus.**
 - When the data repository lists the menu type **and** the slot as filler, the slot draws nothing:
@@ -648,8 +1031,9 @@ the right of the title row, when it is known.
   control.
 - No icon is relocated to a title or footer strip, and no hit-test is remapped.
 
-**Player inventory.** A second, quieter panel under the chest, `menu_background`, 4 gp gap, with
-no title.
+**Player inventory.** A second, quieter panel under the chest, 4 gp gap, with no title: a
+supporting panel (4.5.5), one surface step darker, with the lighter shadow and its top highlight
+at 60 %, and no key light.
 
 **Search (Ctrl+F).**
 - A 20-tall field replaces the title text while open. It is not auto-focused when you return to a
@@ -670,8 +1054,19 @@ menu" switch, and none of them automates clicks or paging.
 ### 9.6 Tooltips
 
 **Box:**
-- `tooltip_background`, `radius` 3, padding 6 × 5, `border` edge.
+- `tooltip_background`, `radius` 3, with the raised lighting, the 9 % highlight directly under
+  the rarity edge, glass edge, 32 % shadow and 2.5 % grain (4.5). It never animates (no fade-in
+  drift, no glow).
+- Padding 7 gp at the sides and top, 6 gp at the bottom when there is no footer tray; 3 gp between
+  the item name and the first lore line (at 1 gp the name ran into the stats).
 - Sized to its content, max width 200; then wrap at word boundaries.
+- **Type:** the item name in Card title style (Inter SemiBold 10); lore in Body (Inter Regular 9,
+  line box 11), with Hypixel's icon glyphs falling back to the game font in the same line. Server
+  bold in lore (`RIGHT CLICK`, `LEGENDARY SWORD`) draws in Medium (3.1), so the name is the only
+  heavy line. Wrapped lore is balanced: a wrapped last line never holds a single word when moving
+  one word down fits without adding a line. Lines
+  are 1 gp taller than the game font's, so a long tooltip grows about 10 %; the very-tall rules
+  below still apply. *Game font* (3.2) restores the bitmap font here too.
 - **Item tooltips attach to the hovered slot, not the pointer:** left edge 12 gp right of the
   18 gp cell, top level with the cell. Right side first; it flips left only when it would not fit.
   It stays still while the pointer stays in the slot, so it never jitters and does not cover the
@@ -683,6 +1078,10 @@ menu" switch, and none of them automates clicks or paging.
 - A **2 gp top edge** across the full width in the rarity colour (it follows the corner radius:
   drawn as a rounded rect clipped to the top 2 gp).
 - The item name in its rarity colour.
+- *Round 2, after Destiny 2's item cards:* a **header band** behind the name row: the rarity
+  colour at 16 % under the top edge, fading to 0 3 gp below the name row, and also fading toward
+  the right, so the tooltip never reads more orange than indigo. Static. The name must keep
+  4.5 : 1 over the band's strongest point (legendary: 5.9); the contrast test checks every rarity.
 - No rarity chip, no side bar and no coloured frame. Hypixel's own rarity line stays where the
   server puts it, unchanged.
 
@@ -693,10 +1092,14 @@ menu" switch, and none of them automates clicks or paging.
   trimmed.
 
 **Our additions** (price, sack count, compare):
-- A block after a 6 gp gap (no line).
-- At most 3 rows: label in `text_secondary`, exact value right-aligned in `text`. Coin prices
-  have no unit (section 3).
-- More rows behind **Shift**, shown as one `text_muted` hint row `Shift · 2 more`.
+- A **footer tray** flush with the tooltip's sides and bottom: black 22 % at its top fading to 7 %
+  over the tooltip fill, no line and no seam, 4 gp padding above the rows and 5 gp below. It is part
+  of the box, as the settings sidebar is part of the sheet, not a card inside it. Hypixel's lore and
+  our data read as two zones, as on a Destiny 2 item card.
+- At most 3 rows: label in `text_secondary`, exact value right-aligned in Numeric style (tabular,
+  `text`). Coin prices have no unit (section 3).
+- More rows behind **Shift**, shown as one hint row: a `Shift` keycap (6.2) followed by `2 more`
+  in `text_muted`.
 
 **Very tall lore:**
 - Our additions drop first.
@@ -712,7 +1115,9 @@ menu" switch, and none of them automates clicks or paging.
 
 **Closed chat** keeps one continuous backing behind the visible lines: a single `hud_background`
 rect at the player's chat-opacity setting, `radius` 3, padding 4 × 2, fading with the lines. There
-is no box per line and no bare text over snow.
+is no box per line and no bare text over snow. *Round 2:* the backing gets the surface lighting
+gradient only: no highlight, no edge, no grain, no motion. Chat text stays in the game font
+(3.2).
 
 **Open chat:**
 - One `surface` panel at 92 % behind the history.
@@ -736,7 +1141,8 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
 
 **The sheet:**
 - While the key is held, one `hud_background` sheet, `radius_large`, centred, 8 gp from the top.
-- It is padded 8, with the `hud_border` edge.
+- It is padded 8, with the `hud_border` edge under the glass tint, the 10 % highlight and 3 % grain
+  (as a HUD card, 9.11). No shadow, no motion. Rows are Inter (names Body, values Numeric).
 
 **Content:**
 - Hypixel's columns and grouping are kept (no invented categories).
@@ -745,8 +1151,8 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   its value, 16 gp (`gap_xl`) between Hypixel's columns**, so a right-aligned value never runs
   into the next column's label.
 - Player levels lose their brackets and are `text_secondary`.
-- Column headings use Section style (`text_muted`) with Hypixel's own words ("Info"). Empty spacer
-  lines collapse to 4 gp.
+- Column headings use Section style (`text_muted`) with Hypixel's own words ("Info"), with 2 gp
+  below them. Empty spacer lines collapse to 4 gp.
 
 **Header and footer:** Hypixel's header and footer (ads, store links) are hidden by default, with a
 setting to show them.
@@ -782,17 +1188,18 @@ setting to show them.
 - It keeps vanilla's position and its **native 5 gp height**. We do not shrink it.
 - The track is `bar_track`, `radius_small`. The fill is the bar's own colour mapped onto our
   palette:
-  - pink, purple and blue use the `accent_start` → `accent_end` gradient (flat `accent` until the
-    gradient primitive exists);
-  - red uses `danger`;
+  - pink, purple and blue use the `accent_start` → `accent_end` gradient with the 7.1 drift
+    (flat `accent` until the gradient primitive exists), frozen in combat contexts;
+  - red uses `danger` (status fills never drift or shimmer);
   - green uses `success`;
   - yellow uses `warning`;
   - white uses `text_secondary`.
 - Segment notches become 1 gp `surface_sunken` gaps.
-- The name sits above the bar in 1× `text`, with shadow (it is over the world).
+- The name sits above the bar in Inter Medium 9, `text`, with the 1 device-pixel shadow (3.3;
+  it is over the world). Icon glyphs in it fall back to the game font.
 
 **Action bar:**
-- Centred, shadowed text, as vanilla. Its colours go through the server colour table (2.7), so
+- Centred, shadowed text in the game font, as vanilla. Its colours go through the server colour table (2.7), so
   health, defence and mana stop being the loudest thing on the default HUD. **Original server
   colours** reverts them.
 - Features may take health, mana and defence into a HUD card. They then hide only those segments,
@@ -800,28 +1207,48 @@ setting to show them.
 
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row is hidden by default; hunger never changes there.
-- The XP bar becomes a 2 gp meter on `bar_track` with the accent gradient, 3 gp above the hotbar.
-  Hearts and the level number sit 3 gp above it.
-- Hotbar slots get no rarity marks; the selected-slot frame is the only mark there.
+- The XP bar becomes a 2 gp meter on `bar_track` with the accent gradient across its fill and the
+  7.1 drift (frozen in combat), 3 gp above the hotbar. Hearts and the level number sit 3 gp above it; the
+  level number stays in the game font with its outline.
+- The hotbar is drawn like a HUD card (`radius_hud` 4, the HUD edge and highlight) with sunken
+  wells. Slots get no rarity marks; the selected-slot frame is the only mark there, and it is
+  drawn **inside** the slot, never touching the strip's edge (outside, it made a double outline).
 
 ### 9.11 HUD cards
 
 **Anatomy:**
 ```text
-Farming 42             61%      title (text_secondary) · most useful live value (text)
-XP/h                  412k      label (text_secondary) · value (text), right-aligned
+Farming 42             61%      title (hud_label) · most useful live value (text)
+XP/h                  412k      label (hud_label) · value (text), right-aligned
 Session             1h 12m
-▬▬▬▬▬▬▬▬▬▬▬────────────         2 gp meter, gradient, only for a known total
+▬▬▬▬▬▬▬▬▬▬▬────────────         3 gp meter, gradient across the fill, only for a known total
 ```
 
 **Box:**
-- `hud_background` (92 % by default, slider 80–100), `hud_border` 1 gp edge, `radius` 3.
-- Padding 4 × 3. Lines are 9 tall with 2 gp gaps. There is a 3 gp gap above the meter.
-- This example is **42 gp tall**, with a target width of 112. A one-line card is **15 gp tall**.
+- `hud_background` (92 % by default, slider 80–100), `hud_border` 1 gp edge, `radius_hud` 4.
+- Padding 6 × 4 (`hud_padding`, `hud_padding_v`). Lines are 9 tall with 3 gp gaps
+  (`hud_row_gap`), and at least 8 gp (`hud_label_gap`) between a label and its value. At 4 × 3 and
+  2 gp gaps, Inter (wider and taller-looking than the pixel font) sat on the frame and the rows ran
+  together.
+- Height = 8 + 9 × lines + 3 × (lines − 1), plus 4 + 3 for a meter. A one-line card is **17 gp**
+  tall, a three-row card **41**, and this example (three rows and a meter) **48**.
+- **Width:** a card sizes to its widest row, at least 96 gp (`hud_min_width`); there is no fixed
+  target width (Inter 9 needs about 104 gp of text for "Jacob's contest  38m 05s", so the old 112
+  did not fit). Cards in one stack take the widest card's width, so stacks have one straight edge.
 - There is no header bar, no rail, no shadow and no icon unless an icon replaces a word.
+- *Round 2 surface:* the surface lighting gradient (alpha unchanged), the 10 % top highlight inset
+  by the radius, the glass tint (12 % → 2 %) over `hud_border`, and 3 % grain on cards 24 gp tall or
+  more. The optional contact ring is the "Card outline" setting (4.5.3). Still no drop shadow.
+- *Round 2 type:* the title and labels in Label style in `hud_label`, values in Numeric style
+  (Inter Medium 9, tabular, `text`), so a ticking value never shifts its row. The colour step
+  between label and value carries the hierarchy; no second weight (a SemiBold key value was tried
+  in the editor mock and not adopted: one more weight on the HUD for no gain).
+- *Round 2 motion:* only the meter moves: the 10 s drift, and one 600 ms sweep when the value
+  rises. Both freeze in combat and while a HUD alert shows. Values, labels, the card and any
+  `warning` or `danger` value never animate.
 
 **Rows:**
-- At most 4 rows. Further rows become one `+2 more` row in `text_secondary`. They expand in the
+- At most 4 rows. Further rows become one `+2 more` row in `hud_label`. They expand in the
   editor, or while the HUD cursor (the HUD hover key) is over the card.
 - The title row is optional. Cards whose rows name themselves (the clock, an events list, the
   Garden context card) have no title. A title row always carries a value.
@@ -829,9 +1256,13 @@ Session             1h 12m
 - **Meters:** a card gets a meter only when its main value is progress toward a known total (skill
   level, slayer quest). A card with a meter drops any row that only restates what is left
   (`Next 1.84M`).
+- **Meter shape** (round 2 art pass): 3 gp tall (`hud_meter`; the XP bar stays 2), 4 gp below the
+  last row, both ends rounded. The track is a small well with a 1 device-pixel shade along its top.
+  The signature gradient spans the **fill**, not the track, so a 61 % bar shows blue to violet
+  instead of only its blue end (2.3).
 
 **Colour:**
-- Labels and units are `text_secondary`; values are `text`. Never `text_muted` on the HUD.
+- Labels, units and titles are `hud_label`; values are `text`. Never `text_muted` on the HUD.
 - **Accent:** by default none. A player may highlight one value in `accent_text`, or use the
   meter. Never both, and never alongside an accent title.
 - **Status:**
@@ -847,14 +1278,21 @@ Session             1h 12m
 **Layout:**
 - The default layout covers under **15 % of the screen**.
 - Cards stay out of the centre third, and clear of the hotbar, chat, boss bar and subtitle areas.
-- General cards stack at the top left. Context cards go below the sidebar.
+- General cards stack at the top left. Context cards go below the sidebar, in a second stack on the
+  right edge, vertically centred.
 - Cards sit 8 gp (`hud_margin`) from the screen edge, with 4 gp (`hud_stack_gap`) between
-  stacked cards.
+  stacked cards. Each stack is as wide as its widest card.
+- The roomier padding makes cards taller; the default layout must still pass the 15 % budget,
+  checked by the step 3 screenshots (section 13).
 
 **Modes** (global or per card):
 - **Compact:** no title, one line (`Pests 2 · 38/h`).
-- **Text only:** no background, game text shadow. The setting shows "Hard to read over snow"
-  under it.
+- **Text only:** no background, the 1 device-pixel text shadow (3.3). The setting shows "Hard to
+  read over snow" under it.
+- *Round 2, after Ghost of Tsushima and Returnal:* **Show** per card: *Always* (the default for
+  every card until Marc decides, section 16) or *When active*: the card fades to 0 over
+  `duration_slow` after 10 s without a change and fades back in over `duration` when its value
+  changes. Alerts and `warning` values always show.
 - A **hide-HUD key** hides all our cards at once. The vanilla F1 hides them too.
 
 **Opacity below 80 % is not offered.** The old slider went 30–100. A saved value under 80 is
@@ -863,7 +1301,12 @@ clamped to 80 on load, and a one-time notice says so.
 ### 9.12 Our settings screen (`/sbu settings`)
 
 **Geometry at 480 × 270:**
-- A centred **448 × 238 sheet** (`surface`, `radius_large`, `border` edge, padding 8).
+- A centred **448 × 238 sheet** (`surface`, `radius_large`, padding 8) with the 4.5 sheet
+  treatment: lighting, bottom shade, glass edge, two-layer shadow, 3 % grain, the key light and
+  the static signature-gradient top highlight (it is the frontmost sheet). The aurora (7.1) drifts
+  in the visible margin around it. The sidebar gets the raised gradient and 2.5 % grain, and a 1 gp
+  inner shade (`shade_sidebar`, black 18 %) along its right edge instead of a line; the list body
+  never animates.
 - **Left:** an **88 gp sidebar** in `surface_raised`, flush with the sheet's left edge and full
   height (the sheet's corners clip it). It is part of the sheet, not an inset panel, which would
   be a card inside a card.
@@ -875,7 +1318,7 @@ rows), all of the chrome is these four elements:
 | Element | Where | Behaviour |
 | --- | --- | --- |
 | Search field | Top of the sidebar, 20 tall | Focused only when opened with `/sbu settings <query>` (pre-filled) or by Ctrl+F or `/`. It is never auto-focused on return. It searches all areas, shows each area's name above its results, and highlights matches in `accent_text` without resizing the text. With no results: "No matches" and a quiet "Clear" button. The `/` hint is plain `text_disabled` text, with no keycap box |
-| Areas | Below the search, 18-tall items, at most 9 | The area name only, no icon (outline icons do not survive GUI scale 2; if icons return, they are 16 gp item sprites). `text_secondary` at rest; the selected area is `text` on `surface_selected` with the 2 gp accent bar, inset 4 gp top and bottom |
+| Areas | Below the search, 18-tall items, at most 9 | The area name only, no icon (outline icons do not survive GUI scale 2; if icons return, they are 16 gp item sprites). `text_secondary` at rest; the selected area is `text` Medium on `surface_selected` (14 % highlight) with the 2 gp signature-gradient bar (drifting, 7.1), inset 4 gp top and bottom |
 | Close | Top right of the sheet, 20 × 20 target, 7 gp `×` glyph in `text_muted` | Esc does the same. There is no Done, Save or Cancel |
 | Description line | Bottom of the content column, 12 tall, `text_muted` | The focused or hovered row's one-line description (or its disabled reason). Help never appears as a tooltip |
 
@@ -883,10 +1326,13 @@ rows), all of the chrome is these four elements:
 - Groups with Section labels (`text_muted`, sentence case). Only a group of 5 or more rows gets a
   master toggle at the right of its label, so a short group never shows a toggle above toggles.
 - Rows follow 6.2; every in-row control is row-tall (4.2). There is a 2 gp gap between rows,
-  8 gp above each Section label, and 12 gp between the path line and the first Section label.
+  12 gp above each Section label and 4 gp below it (3.3), and 12 gp between the path line and the
+  first Section label.
+- Segmented choices in the column share one fixed width (116 gp) and one left edge (6.2).
 - The list scrolls by itself under the fixed sidebar. The list area is 182 gp tall
   (238 − 16 padding − 12 path line − 12 gap − 12 description − 4 gap). At 18 gp per row (16 + 2
-  gap), that fits 10 plain rows.
+  gap), that fits 10 plain rows. At 640 × 360 the list area is 216 gp, and 3 sections with 8 rows
+  use 210 of it.
 
 **Feature rows:**
 - Clicking the name or the `›` chevron opens the feature's settings in place, one level deeper.
@@ -904,8 +1350,12 @@ rows), all of the chrome is these four elements:
 - At **640 gp wide or more**, the sheet is about **544 × 276**, centred, so the blurred world
   shows on every side; it does not grow to fill the screen. It adds a **150 gp preview column**
   when the content column keeps at least 280.
-- The preview is one stage sized to the card: the card at its real size over a softly blurred
-  scene, top-aligned, with no header and no caption. Calm space below it stays empty.
+- The preview is **one full-height window** (round 2 art pass), from the first Section label to
+  the last row (about 150 × 204 gp): the world blurred about 6 gp, desaturated, under an indigo
+  tint (`surface` at 38 % at the top to `surface_bottom` at 80 % at the bottom) with a soft inner
+  vignette. The card sits at its real size 8 gp from the window's top-left corner, where a card
+  sits on screen. No header and no caption. (Round 2 first sized the stage to the card and left
+  the space below empty; that empty navy became the largest shape on the screen.)
 - Narrower screens get a quiet **Preview** row that expands under the open feature on demand.
 - The preview never moves while the pointer crosses unrelated rows.
 
@@ -927,19 +1377,32 @@ rows), all of the chrome is these four elements:
 
 **Opening:**
 - The editor shows `editor_scrim` over the live world, with no blur.
-- Cards show live values. Inactive cards show realistic preview values, labelled "Preview" in
-  `text_muted` under the card.
+- Cards show live values. Inactive cards show realistic preview values, labelled by a
+  **Preview** pill 3 gp under the card: 10 gp tall, padding 4, `surface` at 88 %, a 1 gp white 4 %
+  edge, Caption style in `text_muted`. Never shadowed text over the world (it looked dirty over
+  the sky).
+- *Round 2:* no aurora and no backdrop grain here (the player places cards over the real scene).
+  The strip gets the raised lighting, glass edge and 32 % shadow; its buttons get the hover
+  treatment of 7.1.
+  A dragged card gets the 40 % drag shadow (4.5.5), the only shadow a HUD card ever shows.
 
 **Top strip:**
-- One compact strip, 20 tall, centred at the top, on `surface_raised`, `radius` 3. It hugs its
-  content (about 246 gp at 640 wide): buttons have padding 6 and no minimum width.
+- One compact strip, **24 tall with a 2 gp inner inset**, so every control keeps a 20 × 20 target
+  and Done no longer touches the strip's edge. Centred at the top, on `surface_raised`,
+  `radius_hud` 4, its buttons `radius_small` 2 (outer radius = inner radius + inset). It hugs its
+  content: buttons have padding 6 and no minimum width.
+- The controls form four groups (Widgets | Undo, Redo | scope chip, coordinates | ?, Done),
+  separated by 1 gp `strip_divider` lines (white 7 %, 10 gp tall, 2 gp of air each side), after
+  Figma's and Linear's toolbars.
 - In order:
-  - **Widgets**, a quiet button;
+  - **Widgets**, a quiet button with its label in `text_secondary` (in `text_muted` it read as
+    disabled);
   - **Undo** and **Redo** as icon buttons (10 gp glyphs, 20 × 20 targets); a glyph is
     `text_disabled` when there is nothing to undo or redo;
-  - the scope chip when editing a context layout (`Garden`), a neutral chip (`surface_sunken` +
-    `text_secondary`). Editing a layout is normal, so it is never `warning`; `warning` is kept
-    for overlap;
+  - the scope chip when editing a context layout (`Garden`), a quiet tint chip (`chip_quiet`,
+    white 6 % over the strip, `text_secondary`, no inner shadow; as a `surface_sunken` well it
+    read as a black hole). Editing a layout is normal, so it is never `warning`; `warning` is
+    kept for overlap;
   - the coordinates (`512, 180`, `text_muted`), only while dragging, in a fixed-width slot so the
     strip never changes width;
   - a `?` icon button that opens the shortcut sheet (its help line names F1);
@@ -956,7 +1419,7 @@ starts.
 | State | Look |
 | --- | --- |
 | Hover | 1 gp `text_secondary` outline at 50 % |
-| Selected | 1 gp `focus_gap` + 1 gp `focus_ring` outline, four 4 × 4 handles in `focus_ring` with a 1 gp dark outline so they show over bright backdrops (16 × 16 hit targets). A name tag above in 1× `text` on `surface_raised` only when the card has no title row |
+| Selected | 1 gp `focus_gap` + 1 gp `accent_text` outline (`focus_ring` is for keyboard focus only; ice white made the selection louder than Done). Four 4 × 4 handles, white with a 1 gp `accent_text` border and radius 1 (16 × 16 hit targets), shown only when not dragging. A name tag above in Body style (`text`) on `surface_raised` only when the card has no title row |
 | Selection bar | After a drop (never while dragging): a 20 gp `surface_raised` strip 4 gp under the selected card (above it when there is no room) with scale `−` 100% `+`, a lock glyph and a hide glyph, each a 20 × 20 icon button. There is no inspector panel; card opacity stays a global setting in `/sbu settings` |
 | Small card | When the handles would overlap, scale only through the selection bar |
 | Locked | A lock glyph shows; the card is still selectable |
@@ -965,7 +1428,8 @@ starts.
 **Dragging:**
 - The card follows the pointer exactly. There is no spring and no lag.
 - The strip shows the coordinates.
-- Snap guides are 1 gp flat `accent` segments at 60 % alpha, drawn only between the aligned
+- Snap guides are 1 gp `guide` segments (`#A69BFF` at 85 %) over a 1 device-pixel `focus_gap`
+  underlay at 25 % (flat `accent` at 60 % vanished into the sky), drawn only between the aligned
   objects (card edge to card edge, or card to screen edge). Only the screen centre line runs full
   length. They appear only while dragging, within 3 gp of a screen edge, a centre line or another
   card's edge.
@@ -988,15 +1452,20 @@ starts.
 
 1. Every stone or grey bevelled button, slider, field and scrollbar (vanilla and ours), and the
    dirt or dark-list backgrounds.
-2. Glass, translucent panels that need the world behind them, glow, drop shadows and top
-   highlights.
-3. Accent gradients everywhere except HUD meters, the XP bar and the boss bar fill.
-   Specifically: none on sliders, toggles, buttons, tab underlines, selection bars or card rails.
-4. Borders inside panels and header bars on cards. The only edges are the three in 4.3.
+2. See-through glass panels that need the world behind them. *Round 2 brings back, in measured
+   places only:* the lit edge and top highlight (4.5.2, 4.5.3), drop shadows on screens (4.5.5),
+   one static key light per screen (4.5.6) and the hover glow on buttons (7.1). Still never on the
+   HUD: drop shadows, key light and glow.
+3. Accent gradients everywhere except the places listed for `accent_start` / `accent_end` (2.3).
+   Specifically: none on sliders, toggles, buttons, text, panels or card rails.
+4. Borders inside panels and header bars on cards. The only edges are the four in 4.3.
 5. Text shadow on our surfaces.
-6. Unicode small caps, synthetic tracking, scaled or tweened text, and number tweens.
+6. *Round 2:* the pixel font in our own UI (section 3). Unicode small caps, scaled or tweened
+   text, and number tweens. (Letter spacing is now baked into the font, 3.1, so it is no longer
+   "synthetic".)
 7. Filler glass panes on menus the data repo confirms.
-8. Vanilla's white hover square over items, full-square rarity backgrounds, rarity marks on the
+8. Vanilla's white hover square over items, full-square rarity backgrounds, rarity underlines
+   (they read as durability bars; the tinted well floor replaces them), rarity marks on the
    hotbar, and wells under the buttons of confirmed `buttons` menus.
 9. Splash text and the Realms button (each with a setting).
 10. Advancements, Statistics, LAN, Feedback, Bug report and Player reporting from the pause
@@ -1005,14 +1474,16 @@ starts.
     scoreboard, the tab list's header and footer ads, and the hunger row on SkyBlock (each with a
     setting).
 12. Save, Cancel, Done, title bars and footers in our settings, tooltips used as help there,
-    automatic search focus on return, area icons, keycap boxes and font-glyph arrows; the HUD
+    automatic search focus on return, area icons, the keycap box on the search hint (keycaps stay
+    where they name a key, as in the tooltip's `Shift` hint) and font-glyph arrows; the HUD
     editor's inspector panel and full-screen snap lines.
 13. Always-visible scrollbars and reserved scrollbar gutters.
 14. HUD card rails, HUD bare-by-default, `text_muted` on the HUD, more than 4 rows by default,
     cards that show on every island, and HUD opacity below 80 %.
 15. Colons, "Enable" prefixes, labels over 2 words (or 16 characters), and duplicated rarity
     (chips that repeat the lore).
-16. Menu zoom, springs, pulses, idle animation, chat slide-in and first-open chest fades.
+16. Menu zoom, springs, pulses, idle animation other than the 7.1 colour loops, chat slide-in and
+    first-open chest fades.
 
 **We deliberately keep:**
 - the Minecraft logo;
@@ -1036,18 +1507,39 @@ starts.
   - each falls back to vanilla when its hook fails;
   - each is listed in `/sbu status`;
   - the built-in resource pack can be turned off.
-- **Must work on today's renderer.** Everything must work with plain fills and today's
-  `RoundedRect`, with no shader. The only new Painter primitive this doc asks for is a horizontal
-  gradient fill (strips of vertical `fillGradient`, or a rotated quad). Until it exists, gradient
-  places use flat `accent`.
+- **Must work on today's renderer.** Everything must work with plain fills, today's
+  `RoundedRect` and the game's own font loader, with no shader and no new render pipeline. Round 2
+  asks for these Painter primitives, all on the vanilla GUI path:
+  - **vertical gradient fill**, also per `RoundedRect` row (each row coloured at its y), and as a
+    gradient stroke for the glass edge (confirm the 26.4 name of the old `fillGradient` on
+    `GuiGraphicsExtractor`);
+  - **horizontal gradient fill** (the vertical one under a 90° pose, or two quads) for meters,
+    the drifting midpoint and the highlight fade;
+  - **tiled sprite at one texel per screen pixel** for grain (`tile` GUI sprite in the
+    `skyblockultimate` namespace, drawn under a `1 / GUI scale` pose);
+  - **nine-slice sprite** for the drop shadow, and one tinted radial sprite for the aurora;
+  - **colour ops with a phase input** in the cached draw list (7.1);
+  - **text by `TextStyle`** through the generated Inter font ids (3.2).
+  Until a primitive exists, its place draws the round 1 flat look (flat `accent`, flat fill, flat
+  `border`). All of it sits in our own namespace, so a server resource pack cannot override it,
+  and none of it touches Sodium's world rendering.
 - **Test matrix:**
-  - Sodium, Iris, ImmediatelyFast (HUD batching on and off), Mod Menu and FancyMenu;
-  - Furfsky and Hypixel+ above our pack;
-  - uniform font, long translations, GUI scales 2, 3 and 4, and 320 × 240.
+  - Sodium, Iris with a shader pack on, ImmediatelyFast (HUD batching on and off), Mod Menu and
+    FancyMenu;
+  - Furfsky and Hypixel+ above our pack, and Hypixel's own server pack (it adds icon glyphs to
+    `minecraft:default`, which our fallback must show);
+  - the Vulkan backend and macOS (text and sprites); window resize is checked separately first,
+    because it crashed the Vulkan game test once (`VK_ERROR_DEVICE_LOST`);
+  - forced-Unicode font, long translations, GUI scales 1 to 6 for text, 2, 3 and 4 for layout,
+    and 320 × 240.
 - **Render budget:** our whole UI under 0.3 ms per frame. Draw lists are cached, and only animating
   elements rebuild.
 - **Reference material.** No code is copied from other mods, and the Essential mod's source is
-  never opened.
+  never opened. Visual references are only praised game UIs and premium apps (see the top of this
+  doc); mods are read only for technical how-to.
+- **Fonts and licences.** Inter ships under the OFL with `OFL.txt` beside it. A font we modify
+  must have no Reserved Font Name (Inter has none). Satoshi (ITF licence) and IBM Plex (reserved
+  name "Plex") are ruled out.
 
 ---
 
@@ -1056,13 +1548,17 @@ starts.
 - The 6.1 click test passes, mouse and keyboard.
 - The contrast test passes.
 - Screenshots at GUI scale 2, 3 and 4, plus 320 × 240, are attached to the PR.
-- Text is 1× or 2× only, on whole pixels, with no small caps.
+- Our text is Inter through the generated font ids at the current GUI scale, on whole device
+  pixels, never under a pose scale, with no small caps; game-font text only where 3.2 says.
+- Every surface follows the 4.4 table (gradient, highlight, edge, shadow, grain); grain is at one
+  texel per screen pixel.
 - The accent covers under 5 % of a card and under 10 % of a screen. There is one title and at most
   one primary button.
 - HUD cards have at most 4 rows, no `text_muted`, and no rail.
 - Status always has a word, symbol or sign.
-- No new borders, shadows, glow or gradients beyond sections 4.3 and 2.3.
-- Nothing animates while idle, and no value tweens.
+- No borders, shadows, glow or gradients beyond sections 2.3, 4.3 and 4.5.
+- Nothing animates while idle except the 7.1 loops in their listed places; nothing that signals a
+  state animates; no value tweens. With Reduce motion on, the screen is fully still.
 - Labels are at most 2 words, with no colons, and align with their column (left column, left
   labels).
 - Every row in a list is the same height; in-row controls are row-tall.
@@ -1086,14 +1582,28 @@ starts.
   once with `scrim_opaque`, and show Marc. *Effect: every existing HUD card and our settings turn
   purple-blue at once.*
 
+**1b. Font and surfaces (round 2; Marc's two biggest complaints).**
+- Inter through the game's TrueType loader (3.2): generated `inter_<w><size>_x<scale>`
+  definitions for scales 1 to 6, `TextStyle` in `TextMeasurer` and `Painter`, the *Font* setting
+  with its automatic fallback, and the text path in `/sbu status`. Start from the prototype on
+  `claude/font-prototype`.
+- `tools/fonts/`: bake `tnum`, `cv05`, `cv08` and the +0.016 em spacing, subset, keep `OFL.txt`.
+- The surface primitives of section 11 (vertical and horizontal gradients, gradient stroke,
+  device-pixel grain, nine-slice shadow) and the 4.5 tokens, applied first to HUD cards and the
+  settings sheet.
+- Game test screenshots at GUI scale 2, 3 and 4, round 1 against round 2 side by side, to settle
+  the grain, highlight and shadow numbers within their ranges. *Effect: the pixel font is gone and
+  every panel looks lit.*
+
 **2. Settings screen rebuild (Marc's bug).**
 - The input contract (6.1) in the `core.ui` interactive layer, and the 9.12 layout.
 - The click-every-control game test as its gate. *Effect: the screen Marc called tacky and broken
   is the first one he sees fixed.*
 
 **3. HUD cards and HUD editor.**
-- The 9.11 anatomy: 4×3 padding, no header, 4 rows, compact and text-only modes, the opacity
-  floor, empty cards hidden.
+- The 9.11 anatomy: 6 × 4 padding, 3 gp row gaps, cards sized to their widest row, no header,
+  4 rows, compact and text-only modes, the opacity floor, empty cards hidden. Screenshot the
+  default layout to confirm it stays under 15 % of the screen.
 - The 9.13 editor: top strip, snapping, handles.
 
 **4. Built-in resource pack.**
@@ -1105,8 +1615,8 @@ starts.
 
 **5. Tooltips.**
 - 2 gp rarity top edge, opaque box, our additions block with Shift.
-- Slot anchoring, the server colour table, slot hover behind the item, rarity underlines and
-  `slot_empty`.
+- Slot anchoring, the server colour table, the lit slot hover well behind the item, rarity well
+  floors and `slot_empty`; the footer tray for our additions.
 
 **6. SkyBlock chest menus.**
 - Data-repo filler entries for the 20 most-opened menus (SkyBlock Menu, Bazaar, AH, Storage,
@@ -1120,15 +1630,19 @@ with the More expander, "vanilla layout" fallbacks, and the injected-button rule
 **8. Chat, tab list, scoreboard, boss bar, action bar and the vanilla status bars.** Through
 `HudElementRegistry.replaceElement`, each switchable.
 
-**9. Horizontal gradient primitive in the Painter.** Swap flat `accent` for the gradient on meters,
-the XP bar and the boss bar.
+**9. Ambient colour (7.1).** Phase-driven colour ops in the draw list, the shared 10 s drift on
+meters, the XP bar, the boss bar, the tab underline and the selection bar; shimmer, rise sweep,
+hover glow, the hero halo and the aurora; the combat freeze, the pauses and the **Ambient
+motion** toggle. Each one checked against Reduce motion. (The horizontal gradient primitive
+itself already landed in step 1b.)
 
 **10. Compatibility pass (section 11 matrix) and the benchmark screenshot.**
 - The benchmark is a busy SkyBlock chest with a long item tooltip open, four HUD cards and a
   bright world behind them.
 - If that still looks clean and unmistakably ours, the overhaul is done.
 
-The SDF shader is **not** on this list. Nothing in this language needs it.
+No custom shader is on this list. The MTSDF text pipeline (3.2, "Later") comes after it, only if
+kerning or smooth text scaling turns out to matter.
 
 ---
 
@@ -1138,11 +1652,13 @@ The SDF shader is **not** on this list. Nothing in this language needs it.
 | --- | --- |
 | Accent blue `#69ADFF` (choices `bright` `#69ADFF`, `soft` `#7AA2F7`, `deep` `#4C8DFF`); accent used for titles and meters | One indigo-violet accent `#7C74FF` (choices `indigo` / `blue` `#6E8BFF` / `violet` `#9472FF`). The accent is for shapes only; titles use `accent_text` `#B7B4FF`; meters use the `#5B8CFF` → `#A66BFF` gradient |
 | Navy surfaces `#0D1524` / `#17243A` / `#1F3150`, border `#30435E` | Indigo steps `#0B0C1D` / `#111328` / `#1A1D3A` / `#23274C` / `#2D325E`, edge `#2A2E55` only on floating sheets |
-| Card opacity 30–100 %, default 85 % (`hud_background` `0xD90B1322`), `hud_border` 25 % | 80–100 %, default 92 % (`0xEB111328`), `hud_border` `#343A68` opaque, plus a separate Text only mode |
-| `hud_padding` 5, cards with a header (12 px icon + accent title + chip) | 4 × 3 padding, no header bar; an optional plain title in `text_secondary`; at most 4 rows |
-| Radius 2 / 4 / 6 | 2 / 3 / 5 |
+| Card opacity 30–100 %, default 85 % (`hud_background` `0xD90B1322`), `hud_border` 25 % | 80–100 %, default 92 % (`0xEB111328`), `hud_border` `#2C3260` opaque under a glass tint, plus a separate Text only mode |
+| `hud_padding` 5, cards with a header (12 px icon + accent title + chip) | 6 × 4 padding, no header bar; an optional plain title in `hud_label`; at most 4 rows |
+| Radius 2 / 4 / 6 | 2 / 3 / 5, plus 4 for HUD cards and 5 (a pill) for toggles |
 | Motion 100 / 180 / 240 ms; a widget fades in and rises 4 px, sinks 2 px when leaving, glides 240 ms; the editor fades in | 80 / 120 / 160 ms, exit 80. No rise or sink, a 2 gp move only on screen open, no number tweens, chests instant. Reduce motion = every duration 0 |
-| Shadow `0x50000000` on popovers and bars | No shadow anywhere (`0x00000000`) |
+| Shadow `0x50000000` on popovers and bars | *Round 2:* a soft nine-slice drop shadow on screens only (sheets 45 %, popovers and tooltips 32 %), inner shadow in deep wells, none on the HUD (4.5.5) |
+| Minecraft's bitmap font everywhere; flat fills | *Round 2:* Inter (Regular, Medium, SemiBold) rasterised at the GUI scale for our UI, game font for chat and server text over the world (3); top-lit gradient surfaces with highlight, glass edge and grain (4.5) |
+| Nothing loops | *Round 2:* slow colour loops on accent elements only, one shared clock, off with Reduce motion or Ambient motion (7.1) |
 | `focus_ring` `#91C8FF` | `#DEF5FF` with a `#0A0B19` gap |
 | Scrim `0x85050B16` | Blur + `0x8C0A0B1E`, or `0xC70A0B1E` at blur 0 |
 | decisions-for-marc-2 items 5.1–5.3 (look and feel; defaults kept until Marc answers) | This doc is the proposed answer. The defaults above change only after Marc approves the step 1 screenshots |
@@ -1162,7 +1678,7 @@ The SDF shader is **not** on this list. Nothing in this language needs it.
 | Radius 4 boxy / 6 pill-like | 2 / 3 / 5, checked in step 1 screenshots (4.3) |
 | HUD gradient rail, borders everywhere, glow pulse | No rail, edges only in three places, no pulse (4.3, 7) |
 | `text_secondary` fails at 72 % over white | `#C3C7EE` and an 80 % floor: 6.0 : 1 (2.5) |
-| Card invisible over a dark cave | `hud_border` edge, 1.7 : 1 against a cave (2.5) |
+| Card invisible over a dark cave | `hud_border` edge under the glass tint, 2.3 : 1 against a cave at the top and 1.7 at the bottom; "Card outline" for more (2.5) |
 | 2 gp boss bar | Native 5 gp height kept (9.10) |
 | Bare mode undoing readability | Text only is a labelled opt-in with a warning (9.11) |
 | Three-column settings don't fit; header and footer chrome | 448 × 238 sheet, 88 + 344 columns, no header or footer, preview only at ≥ 640 (9.12) |
@@ -1171,8 +1687,12 @@ The SDF shader is **not** on this list. Nothing in this language needs it.
 | Meridian's filler kept, clutter kept | Filler hidden on confirmed menus; splash, Realms, ads and scoreboard clutter hidden by setting (9, 10) |
 | Two accent hues (location vs action) | One accent (2.3) |
 | `control_edge` outlines, reserved scroll gutter | Neither (6.2, 10) |
-| Gradients on tiny elements look stepped | Gradient only on long runs (2.3) |
-| Scale-in and number tweens shimmer bitmap text | No scaling, no tweens (7) |
+| Gradients on tiny elements look stepped | Signature gradient only on runs of 8 gp or more; shorter runs are flat (2.3) |
+| Scale-in and number tweens shimmer bitmap text | No scaling, no tweens (7). Still true for Inter: mid-scale strokes alternate between 1 and 2 device pixels (3.2) |
+| *Round 2 (Marc):* pixel font not clean or professional | Inter at the exact screen size for our UI, game font only where it must stay (3) |
+| *Round 2 (Marc):* needs more shading and texture | Top-lit gradients, inner highlight, glass edge, shadows on screens, faint device-pixel grain (4.5) |
+| *Round 2 (Marc):* slight gradient animation | One slow shared drift on accent lines, menu-meter shimmer, button hover glow, one hero halo, aurora on two screens; never on text, data or state (7.1) |
+| *Round 2 art pass:* the shading still could not be seen; grain read as dust | Light about 6 % each way, stronger highlights, a key light on the frontmost sheet, two-layer shadows, grain at 2.5 to 4 % peak, high-passed (4.5) |
 | Unrequested Hypixel / Play SkyBlock buttons | Off-by-default setting pending Marc (9.1) |
 | Auto-focused search interrupts a second edit | Focus only on command query or Ctrl+F (9.12) |
 | Colour-only status | Always with a word, symbol or sign (2.4) |
@@ -1186,10 +1706,132 @@ The SDF shader is **not** on this list. Nothing in this language needs it.
 - Whether a Hypixel quick-join button goes on the title screen.
 - Whether the pause menu's **More** should start expanded for players outside Hypixel.
 - The accent default: `indigo` `#7C74FF` (proposed), `blue` or `violet`.
+- *Round 2:* Inter everywhere (proposed), or Geist for titles only for a sharper "tech" look.
+- *Round 2:* the grain, highlight and shadow strengths, from the round 1 against round 2
+  screenshots (proposed: the 4.5 values).
+- *Round 2:* whether HUD cards default to *When active* (fade out when idle, as in Ghost of
+  Tsushima) or *Always* (proposed until he answers).
+- *Round 2:* whether item tooltips get a condensed Destiny 2 view (name, type, 3 to 5 key stats)
+  with the full lore behind a key. Not in this doc yet; it changes how lore is shown.
+- *Round 2:* whether lore in our tooltips uses Inter (proposed) or keeps the game font.
+- *Round 2 art pass:* whether the chest sheet's 1 gp signature top highlight drifts on the 7.1
+  clock (frozen with Ambient motion off, Reduce motion and in combat). It would be the only motion
+  on a chest menu. The chest mock proposes it, Codex recommends against it; proposed: static until
+  Marc has seen it move.
+- *Round 2 art pass:* whether we draw item counts ourselves in Inter. They are the last pixel text
+  in a chest menu, but 9.4 keeps vanilla's count layer untouched for compatibility (proposed:
+  keep vanilla's).
+- *Round 2 art pass:* the key light strength (4.5.6), from 5 % lavender to 16 % accent (proposed:
+  10 % accent).
 
 ---
 
 ## 17. Changelog
+
+**2026-12-15, round 2 art pass** (six mock reviews, each with an independent Codex critique, 6.5 to
+7.5 / 10; details in [mocks/](mocks/)`*-notes.md` under "Round 2"). Every reviewer agreed that
+Inter solved the font. The rest fell short of Marc's ask: the 3 to 4 % light could not be seen, the
+5 to 6 % grain read as dust, the HUD text sat on its frame, and motion was mostly invisible or
+read as RGB lighting. The palette stays.
+
+- **Light (4.5.1):** one continuous three-stop gradient with the flat colour at 45 %, about 6 %
+  lightness each way; new `_top` / `_bottom` values for every level, `slot_hover_top` /
+  `_bottom`; `accent_top` `#8B84FF`, `accent_bottom` `#7068F4` (the only pair that keeps both
+  ink ≥ 4.5 and the white knob ≥ 3). HUD cards use the surface stops and tooltips the raised stops;
+  the separate HUD and tooltip pairs the mocks proposed were within a level or two, so no new
+  tokens.
+- **Highlights and edges (4.5.2, 4.5.3):** raised 12 %, hover and selected 14 %, accent 26 %,
+  HUD 10 %, tooltip 9 % under the rarity edge, hovered list row 7 %; the frontmost sheet's
+  signature highlight 65 / 72 / 62 % (was 35 %); a 1 gp bottom shade in sheets; glass edge 12 % →
+  4 % by 35 % of the height; HUD tint 12 % → 2 % over a darker `hud_border` `#2C3260`; buttons
+  over the world get an 8 % → 2 % edge and a 28 % contact shadow.
+- **Grain (4.5.4):** blue noise that must be high-passed; values are peak alpha; backdrop 4 %,
+  sheets, wells and HUD 3 %, raised and tooltips 2.5 %, accent 2 %; range 2 to 5 % (tokens now in
+  tenths of a percent).
+- **Shadow (4.5.5) and the new key light (4.5.6):** sheets get a contact plus an ambient layer;
+  supporting panels are a step darker with lighter shadows; one static accent key light on the
+  frontmost sheet. "Where none of this goes" moves to 4.5.7.
+- **Tokens (2):** new `hud_label` `#B8BDE6`, `guide`, `chip_quiet`, `strip_divider`, `key_light`,
+  `shade_bottom`, `shade_sidebar`, HUD and button edge pairs, `radius_hud` 4, `radius_toggle` 5,
+  `hud_row_gap`, `hud_label_gap`, `hud_min_width`, `hud_meter`, `segmented_width`, halo tokens;
+  `glow` 22 %; `aurora_a` / `_b` 12 / 10 % additive; `drift_amplitude` 10; `mc_dark_blue` lifted
+  to `#7686FF`; `slot_hover_edge` `#7F86CC`; `focus_ring` is keyboard focus only.
+  `hero_border_period` is removed. Contrast test (2.9) remeasured on the new stops; the tightest
+  passes are `text_muted` 4.55 on `surface_hover_top` and `mc_dark_blue` 4.5 on the tooltip top.
+- **Type (3):** server bold draws in Medium, so SemiBold is only for titles and the item name;
+  Section labels get 12 gp above and 4 below; chest titles follow the 14 gp width rule.
+- **Components (6.2):** pill toggles with a round knob; segmented choices at a fixed width with
+  equal segments and a Medium chosen label; the lit slot hover well; Medium dropdown value.
+- **Motion (7.1):** drift ±10 %; the hover treatment is fill + accent edge + 22 % glow with 3 gp
+  falloff; the rotating hero border becomes a hero halo on the shared sine clock; the aurora is
+  additive, in the visible margin, with full-cycle periods.
+- **Areas (9):** pause context line and More chevron; rarity as a tinted well floor instead of an
+  underline; the player inventory as a supporting panel; tooltip padding 7, 16 % header band that
+  also fades right, footer tray for our additions, `Shift` keycap, balanced lore wrapping; hotbar
+  frame inside the slot; HUD cards 6 × 4 with 3 gp rows, sized to content in straight stacks,
+  `hud_label` labels, a 3 gp meter with the gradient across the fill; settings with a full-height
+  preview window, Medium selected area and a shaded sidebar edge; HUD editor with a 24 gp inset
+  strip, group dividers, quiet scope chip, `accent_text` selection, handles hidden while dragging,
+  brighter snap guides and a Preview pill.
+- **For Marc (16):** a drift on the chest sheet's highlight, drawn item counts, the key light
+  strength.
+- **Not adopted:** a global `text_secondary` `#B3B8E2` and `text` `#F1F2FF` (the HUD-only
+  `hud_label` gives the same hierarchy without touching screens); a SemiBold "key value" on HUD
+  cards; a weaker HUD edge tint over the old `hud_border` (the HUD mock's softer border with a
+  lighter tint was chosen); a 1 gp tooltip rarity edge, an 11 % band and 8 gp padding from the
+  chest mock (the tooltip mock's 2 gp edge, 16 % band and 7 gp padding keep the item's identity;
+  the band now also fades right, which answers the "too orange" point); the chest mock's diagonal
+  hover well (the vertical one fits the gradient primitive); taller title buttons and moved
+  columns (vanilla geometry stays for other mods' buttons); a near-white chest title with an accent
+  dash; grain under 2 %; a narrower settings sheet; a gradient frame on the selected hotbar slot.
+
+**2026-12-15, round 2, after Marc's review of the round 1 mocks.** Marc: "It looks closer but I
+don't like the pixely Minecraft-looking font. I want something looking very clean and
+professional. Also more shading and texture, and maybe even slight gradient animation." The
+palette stays. Research in `docs/research/ui-overhaul/round2-*.md`; in-game font prototype on
+`claude/font-prototype` with screenshots in [round2/](round2/).
+
+- **Reference rule (top of doc, 11):** visual references only from praised game UIs (Destiny 2,
+  NieR: Automata, Returnal, Death Stranding, Ghost of Tsushima, The Last of Us Part II) and
+  premium apps (visionOS, Linear, Raycast). Mods only for technical how-to.
+- **Idea (1):** point 2 now lets the signature gradient breathe and adds the tab underline and
+  selection bar; point 5 "Pixel-true" becomes "Sharp, smooth, lit".
+- **Type (3, rewritten):** Inter Regular, Medium and SemiBold through the game's TrueType loader
+  at oversample = GUI scale (`inter_<w><size>_x<scale>`, generated); sizes 8 / 9 / 10 / 12 / 14 /
+  20 gp; tabular figures, `cv05`, `cv08` and +0.016 em baked in by `tools/fonts/`; measuring by
+  `TextStyle` with the drawing font id; per-character fallback to `minecraft:default`; game font
+  kept for chat, action bar, titles, signs, counts and slot text; *Font* setting and automatic
+  fallback; text never scaled; 1 device-pixel shadow for Inter over the world. MTSDF moved to
+  "later".
+- **Surfaces (new 4.5, 4.4 rewritten):** top-lit gradients for every level (`_top` / `_bottom`
+  tokens), 1 gp top highlight (7 / 9 / 11 / 22 %), sunken lip, glass edge (10 % → 3 %) instead of
+  the flat `border`, optional HUD contact ring, two-sided grain at one texel per screen pixel
+  (2 to 6 %), drop shadows on screens only (45 / 32 / 40 %), inner shadow in deep wells. The
+  "no shadow" elevation table is replaced. High contrast turns grain, aurora and glow off.
+- **Tokens (2):** `shadow` and `glow` switched on; lighting, highlight, edge, grain, shadow,
+  aurora, type and motion tokens added; `accent_bottom` lifted to `#746CEE` so ink on the primary
+  button keeps 4.5 : 1 (it measured 4.47). Contrast test gains the `_top` stops and both accent
+  stops.
+- **Motion (7, new 7.1):** "nothing loops" is replaced by a short list of colour loops on one
+  shared clock: 10 s ±15 % gradient drift, menu-meter shimmer (1.6 s sweep, 3.4 s rest, 12 %),
+  a one-shot 600 ms HUD meter sweep, button hover glow (24 %, 120 / 200 ms), one hero border per
+  screen (8 s), aurora behind the title and settings screens (23 s / 31 s). Never on text, data,
+  slots, menus, tooltips or state signals. Frozen in combat and during alerts, paused when
+  unfocused or under 30 fps, off with Reduce motion or the new **Ambient motion** toggle.
+- **Areas (9):** title screen aurora and hero border; Inter titles and labels on options,
+  containers and chest menus; deep-well slots; chest menus stay motion-free; tooltips lit with a
+  shadow, Inter lore and a static rarity header band; chat backing lit but plain; tab list and
+  HUD cards with highlight, glass tint and grain; HUD meter drift and rise sweep; a per-card
+  *When active* option; settings sheet with the accent-gradient highlight and drifting selection
+  bar; HUD editor drag shadow.
+- **Removed or changed rules (10, 11, 12, 13, 14):** "no glow, drop shadows or top highlights"
+  and "gradient only on meters" relaxed to the listed places; the renderer rule lists the new
+  vanilla-path primitives; the test matrix adds Iris with shaders, Hypixel's server pack, Vulkan,
+  macOS and GUI scales 1 to 6; the checklist checks font path, surfaces and loops; new step 1b
+  (font and surfaces) and step 9 (ambient colour).
+- **Not adopted:** the focus-ring "breath" (a moving ring reads as a state); animated grain; glass
+  you can see the world through; a custom text shader for round 2; Persona 5, Hades and Forza
+  Horizon 5 as references (praised for style, or split reviews, not for clean UI).
 
 **2026-12-15, after the mock reviews** (six art-direction passes; details in
 [mocks/](mocks/)`*-notes.md`). The theme stays; the changes cut clutter and fix rules that could

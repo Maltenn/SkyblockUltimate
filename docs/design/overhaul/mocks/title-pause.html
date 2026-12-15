@@ -1,40 +1,73 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>Minecraft · Title and pause</title>
-<link href="https://fonts.googleapis.com/css2?family=Tiny5&display=block" rel="stylesheet">
+<title>Minecraft · Title and pause (round 2)</title>
 <style>
-  /* GUI scale 2: 1 gp = 2 CSS px. Left: title screen (384 gp wide crop). Right: pause menu (256 gp crop). */
+  /* Round 2 mock. GUI scale 2: 1 gp = 2 CSS px; grain is one texel per screen pixel (1 CSS px here).
+     Left: title screen (384 gp crop). Right: pause menu (256 gp crop).
+     Spec: design-language.md §3 (Inter), §4.5 (light, edge, grain), §7.1 (ambient colour), §9.1, §9.2. */
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  @property --mid { syntax:"<percentage>"; inherits:false; initial-value:50% }
+
+  /* Round 2b: light from above at about ±7 % lightness (round 2a's ±3 % could not be seen). */
   :root {
-    --surface-raised:#1a1d3a;
-    --surface-hover:#23274c;
-    --text:#edeeff;
-    --text-secondary:#c3c7ee;
-    --text-muted:#9196c8;
-    --accent:#7c74ff;
-    --text-on-accent:#0b0a1e;
+    --raised-top:#262a4d;  --raised:#1c1f3d;  --raised-bottom:#15182f;
+    --hover-top:#31365f;   --hover:#272b51;   --hover-bottom:#1f2345;
+    --pressed-top:#2d325e; --pressed:#2a2f59; --pressed-bottom:#272c55;
+    --accent-top:#958fff;  --accent:#7c74ff;  --accent-bottom:#7068f4;
+    --accent-start:#5b8cff; --accent-end:#a66bff;
+    --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --text-on-accent:#0b0a1e;
+    --glow:rgb(124 116 255 / 24%);
+    --scrim:#0a0b1e;
   }
+  * { box-sizing:border-box }
   body {
-    margin:0; display:flex; width:1280px; height:720px;
-    font:17px/22px "Tiny5", ui-monospace, Consolas, monospace;
-    -webkit-font-smoothing:none;
+    margin:0; display:flex; width:1280px; height:720px; overflow:hidden;
+    /* Inter Regular 9 gp; tnum/cv05/cv08 and +0.016 em stand in for the tools/fonts bake (§3.1). */
+    font:400 18px/22px "Inter SBU", sans-serif;
+    font-feature-settings:"tnum","cv05","cv08"; letter-spacing:.016em;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
     color:var(--text-muted); background:#0b0c1d;
   }
   section { position:relative; overflow:hidden; isolation:isolate }
   #title { width:768px }
   #pause { width:512px; display:flex; align-items:center }
   canvas { display:block; image-rendering:pixelated }
-  .scene, section::before { position:absolute; inset:0; width:100%; height:100%; z-index:-2 }
-  section::before { content:""; background:rgb(10 11 30 / 35%); z-index:-1 }
+  .scene { position:absolute; inset:0; width:100%; height:100%; z-index:-5 }
+  .scrim { position:absolute; inset:0; z-index:-4; background:rgb(10 11 30 / 35%) }
   #pause .scene { filter:blur(8px); transform:scale(1.06) }
-  /* Pause scrim: 85 % behind the column, easing to the normal 55 % across the open world. */
-  #pause::before { background:linear-gradient(90deg, #0a0b1ed9 0, #0a0b1ed9 240px, #0a0b1e8c 100%) }
-  /* Title: a 24 gp fade under the legal line so it stays readable over any panorama. */
-  #title::after { content:""; position:absolute; inset:auto 0 0; height:48px; z-index:-1;
+  /* §8: pause scrim 85 % behind the column, easing to 55 % across the open world. */
+  /* §8: 85 % from the left edge to 16 gp past the column (x = 400 px), then eased to 55 %. */
+  #pause .scrim { background:linear-gradient(90deg, #0a0b1ed9 0, #0a0b1ed9 400px, #0a0b1ec4 432px, #0a0b1ea6 470px, #0a0b1e8c 100%) }
+
+  /* §7.1 aurora: two soft radial glows above the scrim, below the buttons. 23 s and 31 s,
+     x and y on different periods (Lissajous), centres travel at most 8 % of the width.
+     Round 2b: additive (screen) at 12 % and 10 %; at 7 % normal blend over the panorama it was invisible. */
+  .aurora { position:absolute; z-index:-3; border-radius:50%; pointer-events:none; mix-blend-mode:screen }
+  .aurora > i { position:absolute; inset:0; border-radius:50% }
+  .aurora.a { width:432px; height:432px; left:6%; top:16%; animation:ax 23s ease-in-out infinite alternate }
+  .aurora.a > i { background:radial-gradient(closest-side, rgb(91 140 255 / 12%), rgb(91 140 255 / 5%) 50%, transparent);
+                  animation:ay 17.3s ease-in-out infinite alternate }
+  .aurora.b { width:360px; height:360px; right:4%; top:30%; animation:bx 31s ease-in-out infinite alternate }
+  .aurora.b > i { background:radial-gradient(closest-side, rgb(166 107 255 / 10%), rgb(166 107 255 / 4%) 50%, transparent);
+                  animation:by 21.7s ease-in-out infinite alternate }
+  @keyframes ax { from { transform:translateX(-31px) } to { transform:translateX(31px) } }
+  @keyframes ay { from { transform:translateY(-18px) } to { transform:translateY(18px) } }
+  @keyframes bx { from { transform:translateX(28px) } to { transform:translateX(-28px) } }
+  @keyframes by { from { transform:translateY(16px) } to { transform:translateY(-16px) } }
+
+  /* §4.5.4 backdrop grain, static, over the scrim and aurora. Round 2b: 4 % blue noise
+     (6 % white noise read as compression dirt over the blurred world). */
+  .grain { position:absolute; inset:0; z-index:-2; background:var(--grain4) }
+  /* §8 title footer: 24 gp fade, 0 → 70 % scrim colour. */
+  #title .fade { position:absolute; inset:auto 0 0; height:48px; z-index:-1;
     background:linear-gradient(#0a0b1e00, #0a0b1eb3) }
+
   #logo { margin:60px auto 0; width:512px; height:128px }
   nav, .row, .utilities { display:flex; gap:8px }
-  nav { flex-direction:column }
+  nav { flex-direction:column; position:relative; z-index:0 }
   #title nav { width:400px; margin:88px auto 0 }
   .row { position:relative }
   .row > button { width:196px }
@@ -42,28 +75,108 @@
   .utilities.end { right:auto; left:408px }
   .utilities button { width:40px; padding:0 }
   svg { width:20px; height:20px; stroke:currentColor; stroke-width:1; fill:none }
+
+  /* Button (secondary): raised level, lit from above (§4.5.1, round 2b stops), 12 % top highlight,
+     4 % grain. Round 2b: buttons drawn straight over the world (title, pause) count as floating
+     for the glass edge (§4.5.3, 8 % → 2 %) and get a small contact shadow (black 28 %, y +1 gp,
+     3 gp falloff), so they sit on the panorama instead of being cut out of it. */
   button {
-    display:grid; place-items:center; height:40px; padding:0 12px;
-    font:inherit; color:var(--text-secondary); background:var(--surface-raised);
-    border:0; border-radius:6px;
+    --hl-c:rgb(255 255 255 / 12%);
+    /* §4.5.2: 1 gp line inset by the radius, full in the middle, fading over the outer 15 %. */
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 8%), rgb(255 255 255 / 2%));
+    --fill:linear-gradient(var(--raised-top), var(--raised) 40%, var(--raised) 70%, var(--raised-bottom));
+    position:relative; display:grid; place-items:center; height:40px; padding:0 12px;
+    font:inherit; color:var(--text-secondary); border:0; border-radius:6px; cursor:pointer;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain4), var(--fill);
+    /* contact shadow, then the §7.1 hover rim (0 at rest). In 120 ms ease-out, out 200 ms. */
+    box-shadow:0 2px 6px rgb(0 0 0 / 28%), 0 0 0 0 transparent, 0 0 0 0 transparent;
+    transition:box-shadow 200ms linear, color 80ms linear;
   }
-  .primary { background:var(--accent); color:var(--text-on-accent) }
-  footer, .context, .quiet { text-shadow:2px 2px #0a0b1e }
-  footer { position:absolute; inset:auto 4px 2px; display:flex; justify-content:space-between }
+  /* §4.5.3 glass edge as a 1 gp gradient ring. On hover it turns to accent 40 % (the rim's core). */
+  button::after {
+    content:""; position:absolute; inset:0; padding:2px; border-radius:inherit; pointer-events:none;
+    background:var(--edge);
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  button:hover, button.is-hover {
+    --hl-c:rgb(255 255 255 / 14%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(160 154 255 / 45%), rgb(124 116 255 / 30%));
+    --fill:linear-gradient(var(--hover-top), var(--hover) 40%, var(--hover) 70%, var(--hover-bottom));
+    color:var(--text);
+    /* Accent glow, 0 → 22 %, 3 gp falloff; size and position never change. */
+    box-shadow:0 2px 6px rgb(0 0 0 / 28%), 0 0 6px 0 rgb(124 116 255 / 22%), 0 0 0 0 transparent;
+    transition:box-shadow 120ms cubic-bezier(.2,.8,.2,1), color 80ms linear;
+  }
+  button:active {
+    --fill:linear-gradient(var(--pressed-top), var(--pressed) 40%, var(--pressed) 70%, var(--pressed-bottom));
+    transition:none;
+  }
+  /* Primary: accent lighting gradient (never the signature gradient), 26 % highlight, 2 % grain,
+     edge white 18 % → 0 (reads as the lit lip of a solid object, not an outline). */
+  button.primary, button.primary:hover, button.primary.is-hover {
+    --hl-c:rgb(255 255 255 / 26%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 18%), rgb(255 255 255 / 0%) 60%);
+    --fill:linear-gradient(var(--accent-top), var(--accent) 40%, var(--accent) 70%, var(--accent-bottom));
+    color:var(--text-on-accent); font-weight:500;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain2), var(--fill);
+    box-shadow:0 2px 6px rgb(0 0 0 / 28%);
+  }
+  button.primary:hover, button.primary.is-hover {
+    --fill:linear-gradient(#a09bff, #8e87ff 40%, #8e87ff 70%, #8078fa);
+    box-shadow:0 2px 6px rgb(0 0 0 / 28%), 0 0 6px 0 rgb(124 116 255 / 30%);
+  }
+  /* §7.1 hero, round 2b: a halo, not a ring. The signature gradient, blurred 5 gp past the
+     button at 30 %, under it; its midpoint drifts on the shared 10 s sine clock (±15 %).
+     In game: the pre-blurred shadow nine-slice tinted with per-vertex start/mid/end colours. */
+  button.hero::before {
+    content:""; position:absolute; inset:-6px -10px; border-radius:14px; z-index:-1; pointer-events:none;
+    background:linear-gradient(90deg, var(--accent-start), var(--accent) var(--mid), var(--accent-end));
+    filter:blur(10px); opacity:.55;
+    animation:drift 5s ease-in-out infinite alternate;
+  }
+  button.hero, button.hero:hover, button.hero.is-hover { box-shadow:none }
+  @keyframes drift { from { --mid:35% } to { --mid:65% } }
+
+  /* Inter straight over the world: 1 device-pixel shadow, black 60 % (§3.3). */
+  footer, .context, .quiet { text-shadow:1px 1px 0 rgb(0 0 0 / 60%) }
+  /* Caption: Inter 8 gp, Medium at GUI scale 2, text_muted. */
+  footer { position:absolute; inset:auto 8px 6px; display:flex; justify-content:space-between;
+    font-size:16px; line-height:20px; font-weight:500 }
   footer span { white-space:nowrap }
   #pause nav { margin-left:48px; width:320px }
-  /* A left-anchored column reads on one left edge: labels start 6 gp in, the context line lines up with them. */
+  /* Left-anchored column: labels start 6 gp in, on one edge with the context line and More. */
   #pause button { place-items:center start; padding:0 12px }
-  .context { margin-bottom:8px; padding-left:12px }
+  /* Context line: server muted, island in text_secondary Medium, so it reads as "where", not as a
+     disabled option. */
+  .context { margin-bottom:8px; padding-left:12px; color:var(--text-muted) }
+  .context b { color:var(--text-secondary); font-weight:500 }
   .disconnect { margin-top:16px }
-  .quiet { background:transparent; color:var(--text-muted) }
+  button.quiet, button.quiet:hover, button.quiet.is-hover { background:transparent; color:var(--text-muted); box-shadow:none;
+    display:flex; align-items:center; gap:6px; justify-content:flex-start }
+  button.quiet::after { content:none }
+  button.quiet:hover { color:var(--text) }
+  button.quiet svg { width:12px; height:12px; stroke-width:1.2 }
+
+  /* Reduce motion / Ambient motion off: every loop frozen at phase 0, the static round 1 look. */
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before { animation:none !important; transition:none !important }
+  }
 </style>
 <section id="title" aria-label="Title screen">
   <canvas class="scene" width="360" height="360" aria-hidden="true"></canvas>
+  <div class="scrim"></div>
+  <div class="aurora a" aria-hidden="true"><i></i></div>
+  <div class="aurora b" aria-hidden="true"><i></i></div>
+  <div class="grain"></div>
+  <div class="fade"></div>
   <canvas id="logo" width="256" height="64" aria-label="Minecraft Java Edition"></canvas>
   <nav>
-    <button>Singleplayer</button>
-    <button class="primary">Multiplayer</button>
+    <button class="is-hover">Singleplayer</button>
+    <button class="primary hero">Multiplayer</button>
     <div class="row">
       <div class="utilities">
         <button aria-label="Language">
@@ -82,15 +195,47 @@
 </section>
 <section id="pause" aria-label="Pause menu">
   <canvas class="scene" width="280" height="360" aria-hidden="true"></canvas>
+  <div class="scrim"></div>
+  <div class="grain"></div>
   <nav>
-    <div class="context">Hypixel · Garden</div>
+    <div class="context">Hypixel · <b>Garden</b></div>
     <button class="primary">Back to game</button>
     <button>Options</button>
-    <button>Mod settings</button>
+    <button class="is-hover">Mod settings</button>
     <button class="disconnect">Disconnect</button>
-    <button class="quiet">More</button>
+    <button class="quiet">More<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5L5 6.5L8 3.5"/></svg></button>
   </nav>
 </section>
+<script>
+// §4.5.4 grain: one static 128 × 128 two-sided noise tile per strength. Each texel is white or
+// black with alpha |n| × strength (peak = the token value), mean 0, so it neither brightens nor darkens the surface.
+// Seeded, so every capture is identical. Drawn at one texel per screen pixel.
+(() => {
+  let s = 911;
+  const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  // Round 2b: high-passed (white noise minus its wrapped 3 × 3 mean), a cheap blue-noise
+  // stand-in: no clumps, so it reads as film, not as compression dirt. Peak normalised to 1.
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let noise = white.map((n, i) => {
+    const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) m += at(x + dx, y + dy);
+    return n - m / 9;
+  });
+  const peak = Math.max(...noise.map(Math.abs));
+  noise = noise.map(n => n / peak);
+  for (const pct of [2, 4, 5, 6]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    noise.forEach((n, i) => {
+      const v = n > 0 ? 255 : 0;
+      img.data.set([v, v, v, Math.round(Math.abs(n) * pct / 100 * 255)], i*4);
+    });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+</script>
 <script>
 // Static pixel illustrations. Seeded noise keeps every capture identical.
 let seed = 367;

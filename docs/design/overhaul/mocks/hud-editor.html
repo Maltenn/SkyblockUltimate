@@ -1,94 +1,253 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<title>HUD editor · Garden</title>
+<title>HUD editor · Garden · round 2</title>
 <!--
-  HUD editor, Garden layout, mid-drag. 1280 x 720 = 640 x 360 gp at GUI scale 2 (1 gp = 2 px).
-  State shown: the Garden card is selected and being dragged; it has snapped to the left edge of the
-  Visitors card (one accent guide, only between the two aligned cards). Per-card options (scale,
-  lock, hide) live in a selection bar that appears under the card after the drop, not while dragging.
+  Round 2 mock (design-language.md 9.13, 9.11, 4.5, 7.1). 1280 x 720 = 640 x 360 gp at GUI scale 2
+  (1 gp = 2 CSS px; 1 CSS px = 1 screen pixel, so grain is one texel per screen pixel).
+
+  State: editing the Garden layout, mid-drag. The Farming card is selected and being dragged into
+  the right column. It snaps on two guides: its left edge to the Pests card's left edge (a segment
+  drawn only between the two cards) and its vertical centre to the screen centre line (the only
+  full-length guide). The strip shows the live coordinates. The selection bar (scale, lock, hide)
+  appears only after the drop, so it is not drawn here.
+
+  Round 2: Inter 400/500/600 from fonts/ (OFL, fonts/OFL.txt) with tnum, cv05, cv08 and +0.016 em
+  tracking (what tools/fonts/ will bake in); surfaces lit from above with a 1 gp top highlight,
+  glass edge and static grain; drop shadow on the strip (32 %) and the dragged card (40 %, the only
+  shadow a HUD card ever gets). The only motion: the signature gradient's midpoint drifts on one
+  10 s clock (meters, XP bar). No aurora and no backdrop grain in the editor.
+
+  Round 2 art-direction pass (hud-editor-notes.md, "Round 2"): 24 gp strip with 2 gp inset and
+  hairline group dividers; quiet scope chip (white 6 %, not a sunken hole); selection ring in
+  accent_text with no handles while dragging; lighter snap guides with a dark underlay; cards with
+  6 gp side padding, a stronger light-from-above ramp and a quieter glass tint; SemiBold for the
+  title row's value only; "Preview" as a small pill instead of shadowed text.
+
+  Item icons are read from the git-ignored local copy of Hypixel's pack (sources/hypixel-pack);
+  they are never copied into the repo.
 -->
 <style>
+@font-face{font-family:Inter;src:url(fonts/inter-regular.ttf) format("truetype");font-weight:400}
+@font-face{font-family:Inter;src:url(fonts/inter-medium.ttf) format("truetype");font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-semibold.ttf) format("truetype");font-weight:600}
+@property --mid{syntax:"<percentage>";inherits:true;initial-value:50%}
+
+:root{
+ --gp:2px;
+ /* tokens (2.1 to 2.5) */
+ --text:#f1f2ff;--text2:#b3b8e2;--accent-text:#b7b4ff;--muted:#9196c8;--disabled:#6a6f9e;--ink:#0b0a1e;
+ --accent:#7c74ff;--a0:#5b8cff;--a1:#a66bff;--ring:#def5ff;--gap:#0a0b19;
+ --success:#4fd6a8;--warning:#ffc870;
+ --hud-border:#343a68;--track:#22264a;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#0b0c1d;color:#edeeff;font:18px/22px Consolas,monospace}
-main{width:1280px;height:720px;position:relative;overflow:hidden;margin:auto}
-#world,.shade,.guide,section,nav,svg.cursor{position:absolute}
-#world{width:100%;height:100%;image-rendering:pixelated}
-/* editor_scrim 40 %, no blur */
-.shade{inset:0;background:#0a0b1e66}
-/* snap guide: 1 gp flat accent at 60 % */
-.guide{background:#7c74ff99}
-nav,div,span,b,em,u,button{display:flex;align-items:center}
+html,body{margin:0;background:#0b0c1d}
+body{
+ color:var(--text);
+ font:400 18px/18px Inter,system-ui,sans-serif;          /* Body / Label: Inter 9 gp */
+ letter-spacing:.016em;                                   /* baked tracking (3.1) */
+ font-feature-settings:"tnum" 1,"cv05" 1,"cv08" 1;        /* baked features (3.1) */
+ font-kerning:none;                                       /* the game's TTF loader drops kerning */
+ text-rendering:optimizeLegibility;
+}
+main{width:1280px;height:720px;position:relative;overflow:hidden}
+#world{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+/* editor_scrim 40 %, no blur, no grain, no aurora (9.13) */
+.scrim{position:absolute;inset:0;background:#0a0b1e66}
 
-/* Top strip: 20 gp tall, surface_raised, radius 3, centred, 16 gp from the top */
-nav{top:32px;left:50%;transform:translateX(-50%);height:40px;background:#1a1d3a;border-radius:6px;padding:0;gap:0;color:#c3c7ee}
-nav button{all:unset;display:flex;align-items:center;justify-content:center;height:40px;padding:0 12px;border-radius:6px;color:#c3c7ee}
+/* ---------- signature gradient with the 10 s midpoint drift (7.1) ---------- */
+@keyframes drift{0%{--mid:35%}100%{--mid:65%}}
+.sig{
+ background:linear-gradient(90deg,var(--a0) 0%,var(--accent) var(--mid),var(--a1) 100%);
+ animation:drift 5s cubic-bezier(.37,0,.63,1) infinite alternate;   /* half of the 10 s sine period each way */
+ animation-delay:-2.5s;
+}
+
+/* ---------- shared surface recipe (4.5) ---------- */
+.lit{position:absolute;isolation:isolate}
+/* 4.5.2 top highlight: 1 gp, inset by the radius, fading over the outer 15 % */
+.lit>.hl{position:absolute;top:0;left:var(--r);right:var(--r);height:2px;z-index:2;pointer-events:none;
+ background:linear-gradient(90deg,transparent 0,var(--hlc) 15%,var(--hlc) 85%,transparent 100%)}
+/* 4.5.3 glass edge: 1 gp ring, white 10 % at the top to 3 % at the bottom */
+.lit>.edge{position:absolute;inset:0;border-radius:inherit;padding:2px;z-index:3;pointer-events:none;
+ background:linear-gradient(180deg,#ffffff1a,#ffffff08);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude}
+
+/* ---------- top strip: raised, 20 gp, radius 3, glass edge, 32 % shadow, 4 % grain ---------- */
+nav.lit{
+ --r:8px;--hlc:#ffffff17;
+ top:16px;left:50%;transform:translateX(-50%);height:48px;border-radius:8px;padding:0 4px;
+ display:flex;align-items:center;
+ background:var(--g4),linear-gradient(180deg,#1e2141 0%,#1a1d3a 40%,#1a1d3a 70%,#171a35 100%);
+ box-shadow:0 2px 12px #00000052;
+ color:var(--text2);
+}
+/* the frontmost floating surface on screen: its highlight is the signature gradient at 35 %, static */
+nav.lit>.hl.front{background:linear-gradient(90deg,transparent 0,#5b8cff59 15%,#7c74ff59 50%,#a66bff59 85%,transparent 100%)}
+/* 24 gp strip, 2 gp inner padding, so every control is a 20 gp target inset from the edge */
+nav button{all:unset;position:relative;display:flex;align-items:center;justify-content:center;height:40px;
+ padding:0 12px;border-radius:4px;font:500 18px/18px Inter;letter-spacing:.016em;color:var(--text2)}
 nav button.icon{width:40px;padding:0}
-nav .gap{width:8px}
-nav .chip{height:22px;padding:0 6px;border-radius:4px;background:#0b0c1d;color:#c3c7ee;margin:0 8px}
-nav .xy{color:#9196c8;padding:0 8px 0 4px;min-width:104px;justify-content:flex-end}
-nav .primary{background:#7c74ff;color:#0b0a1e}
+nav button.icon svg{display:block}
+/* group divider: 1 gp, white 7 %, 10 gp tall, 2 gp air each side */
+nav .div{width:2px;height:20px;margin:0 4px;background:#ffffff12}
+/* scope chip: a quiet tinted label, not a hole. White 6 % fill, text_secondary, Medium 8, +0.06 em */
+nav .chip{height:24px;padding:0 8px;border-radius:4px;margin:0 2px 0 6px;display:flex;align-items:center;gap:6px;
+ background:#ffffff0f;font:500 16px/16px Inter;letter-spacing:.06em;color:var(--text2)}
+nav .chip i{width:6px;height:6px;border-radius:3px;background:var(--accent-text)}
+/* coordinates: fixed-width slot, text_muted, Numeric */
+nav .xy{width:100px;display:flex;justify-content:center;font:500 18px/18px Inter;color:var(--muted)}
+/* primary: accent lighting gradient, 22 % highlight, 2 % grain, ink label; inset 2 gp, radius 2 */
+nav .primary{position:relative;isolation:isolate;margin-left:4px;padding:0 14px;color:var(--ink);font-weight:600;
+ background:var(--g2),linear-gradient(180deg,#867fff 0%,#7c74ff 40%,#7c74ff 70%,#746cee 100%);
+ box-shadow:0 1px 0 #00000040}
+nav .primary:before{content:"";position:absolute;top:0;left:4px;right:4px;height:2px;
+ background:linear-gradient(90deg,transparent,#ffffff38 15%,#ffffff38 85%,transparent)}
 
-/* HUD card: hud_background 92 %, 1 gp hud_border, radius 3, padding 4 x 3 gp, 9 gp lines, 2 gp gaps */
-section{width:224px;background:#111328eb;border-radius:6px;padding:6px 8px;display:grid;gap:4px}
-section:after{content:"";position:absolute;inset:0;border:2px solid #343a68;border-radius:inherit;pointer-events:none}
-section div{justify-content:space-between;height:18px;color:#c3c7ee}
-em{font-style:normal;color:#edeeff}
-u{text-decoration:none;color:#c3c7ee}
-.meter{margin-top:2px;height:4px;background:#22264a;border-radius:4px}
-.meter:before{display:block;content:"";width:69%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5b8cff,#a66bff)}
+/* ---------- HUD cards (9.11): hud_background 92 %, lit, hud_border + glass tint, 3 % grain ---------- */
+section.lit{
+ --r:6px;--hlc:#ffffff14;
+ width:224px;border-radius:6px;padding:6px 12px;
+ display:flex;flex-direction:column;gap:4px;
+ background:linear-gradient(180deg,#1a1d3aeb 0%,#111328eb 45%,#111328eb 70%,#0d1022eb 100%);
+}
+section.tall{background:var(--g3),linear-gradient(180deg,#1a1d3aeb 0%,#111328eb 45%,#111328eb 70%,#0d1022eb 100%)}
+section.lit:after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--hud-border);z-index:1;pointer-events:none}
+/* HUD cards: quieter glass tint (6 % to 1 %), so the edge reads as light, not as a lavender frame */
+section.lit>.edge{background:linear-gradient(180deg,#ffffff0f,#ffffff03)}
+.row{display:flex;justify-content:space-between;align-items:center;height:18px;color:var(--text2);white-space:nowrap}
+.v{font-weight:500;color:var(--text)}
+.v.key{font-weight:600}                 /* the title row's value: SemiBold, the one value the eye lands on */                 /* Numeric: Inter Medium 9, tabular */
+.u{font-weight:400;color:var(--text2)}                /* units in text_secondary */
+.pos{color:var(--success)}
+.meter{margin-top:2px;height:4px;border-radius:4px;background:var(--track);overflow:hidden}
+.meter>i{display:block;height:100%;border-radius:inherit}
+/* Caption (Medium 8 at GUI scale 2) under a card that shows preview values; over the world: 1 device-px shadow */
+.caption{position:absolute;height:20px;padding:0 8px;border-radius:4px;display:flex;align-items:center;
+ background:#111328e0;box-shadow:inset 0 0 0 2px #ffffff0a;font:500 16px/16px Inter;letter-spacing:.024em;color:var(--muted)}
 
-/* Selection: 1 gp focus_gap + 1 gp focus_ring, four 4 x 4 gp handles */
-.frame{position:absolute;inset:-4px;border:2px solid #def5ff;border-radius:10px;outline:2px solid #0a0b19;outline-offset:-4px;margin:0;pointer-events:none}
-.frame i{position:absolute;width:8px;height:8px;background:#def5ff;outline:2px solid #0a0b19}
+/* dragged + selected card: 40 % drag shadow (y +3 gp, 8 gp), 1 gp focus_gap + 1 gp focus_ring */
+section.drag{box-shadow:0 0 0 2px var(--gap),0 0 0 4px var(--accent-text),0 6px 16px 2px #00000066}
+/* handles (4 x 4 gp, white, 1 gp accent_text border, radius 1) show only at rest, never during a drag */
+.handle{position:absolute;width:8px;height:8px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--accent-text),0 0 0 4px var(--gap);z-index:4}
+
+/* snap guides: 1 gp guide colour (#A69BFF) at 85 % over a 1 device-px dark underlay at 25 % */
+.guide{position:absolute;background:#a69bffd9;box-shadow:0 0 0 1px #0a0b1940;z-index:0}
+
+/* vanilla hotbar (the game's, not ours) and the round 2 XP meter */
+.hotbar{position:absolute;left:458px;top:676px;width:364px;height:44px;display:flex;padding:2px;
+ background:#0000006b;box-shadow:inset 0 0 0 2px #00000099}
+.hotbar>b{width:40px;height:40px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px #ffffff26}
+.hotbar>b img{width:32px;height:32px;image-rendering:pixelated}
+.hotbar>.sel{position:absolute;left:-2px;top:-2px;width:48px;height:48px;border:4px solid #e8e8e8;box-shadow:0 0 0 2px #000000a0, inset 0 0 0 2px #000000a0}
+.xp{position:absolute;left:458px;top:666px;width:364px;height:4px;border-radius:4px;background:var(--track);overflow:hidden}
+.xp>i{display:block;height:100%;width:38%;border-radius:inherit}
+
+svg.cursor{position:absolute;z-index:9}
 </style>
 <main>
 <canvas id="world" width="320" height="180"></canvas>
-<div class="shade"></div>
+<div class="scrim"></div>
 
-<!-- One snap guide: shared left edge of the Visitors card and the dragged card, between them only -->
-<div class="guide" style="left:1024px;top:96px;width:2px;height:356px"></div>
+<!-- Snap guides (drawn only while dragging) -->
+<!-- 1. screen centre line, the only full-length guide: y = 180 gp -->
+<div class="guide" style="left:0;top:359px;width:1280px;height:2px"></div>
+<!-- 2. shared left edge x = 520 gp, only between the Pests card and the dragged card -->
+<div class="guide" style="left:1040px;top:128px;width:2px;height:190px"></div>
 
-<nav aria-label="HUD editor">
+<!-- Top strip: hugs its content, centred, 8 gp from the top -->
+<nav class="lit" aria-label="HUD editor">
+ <span class="hl front"></span><span class="edge"></span>
  <button>Widgets</button>
- <button class="icon" aria-label="Undo"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges"><path fill="#c3c7ee" d="M2 0h1v1H2zM1 1h2v1H1zM0 2h6v1H0zM1 3h2v1H1zM6 3h1v3H6zM2 4h1v1H2zM1 6h5v1H1z"/></svg></button>
- <button class="icon" aria-label="Redo"><svg width="14" height="14" viewBox="0 0 7 7" shape-rendering="crispEdges" style="transform:scaleX(-1)"><path fill="#6a6f9e" d="M2 0h1v1H2zM1 1h2v1H1zM0 2h6v1H0zM1 3h2v1H1zM6 3h1v3H6zM2 4h1v1H2zM1 6h5v1H1z"/></svg></button>
+ <span class="div"></span>
+ <button class="icon" aria-label="Undo">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#c3c7ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4 3 8l4 4"/><path d="M3 8h9a5 5 0 0 1 0 10H8"/></svg></button>
+ <button class="icon" aria-label="Redo (nothing to redo)">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#6a6f9e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 4 4 4-4 4"/><path d="M17 8H8a5 5 0 0 0 0 10h4"/></svg></button>
+ <span class="div"></span>
  <span class="chip">Garden</span>
- <span class="xy">512, 180</span>
- <button class="icon" aria-label="Shortcuts (F1)">?</button>
+ <span class="xy">520, 159</span>
+ <span class="div"></span>
+ <button class="icon" aria-label="Shortcuts (F1)">
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#9196c8" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M7.6 7.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="10" cy="14.6" r=".3" fill="#9196c8"/></svg></button>
  <button class="primary">Done</button>
 </nav>
 
-<!-- General cards: top left, stacked 4 gp apart -->
-<section style="top:32px;left:32px">
- <div>Spring 12<em>8:40 am</em></div></section>
-<section style="top:70px;left:32px">
- <div>Purse<em>2.48M</em></div>
- <div>Session<em style="color:#4fd6a8">+124k</em></div></section>
+<!-- General cards, top left, 8 gp margin, 4 gp stack gap -->
+<section class="lit" style="top:16px;left:16px" aria-label="Clock">
+ <span class="hl"></span><span class="edge"></span>
+ <div class="row">Spring 12th<span class="v">8:40 <span class="u">am</span></span></div>
+</section>
+<section class="lit tall" style="top:54px;left:16px" aria-label="Purse">
+ <span class="hl"></span><span class="edge"></span>
+ <div class="row">Purse<span class="v">2.48M</span></div>
+ <div class="row">Session<span class="v pos">+124k</span></div>
+</section>
+<section class="lit tall" style="top:114px;left:16px" aria-label="Jacob's contest (preview)">
+ <span class="hl"></span><span class="edge"></span>
+ <div class="row">Next contest<span class="v">Wheat</span></div>
+ <div class="row">Starts in<span class="v">12<span class="u">m</span> 40<span class="u">s</span></span></div>
+</section>
+<span class="caption" style="top:172px;left:16px">Preview</span>
 
-<!-- Context cards: right column, clear of status effects -->
-<section style="top:96px;right:32px">
- <div>Visitors<em>3 / 5</em></div>
- <div>Next<em>1<u>m</u>&nbsp;40<u>s</u></em></div></section>
-
-<section style="top:368px;left:1024px">
- <div>Garden<em>3<u>m</u>&nbsp;05<u>s</u></em></div>
- <div>Pests<em>2</em></div>
- <div>Copper<em>12,480</em></div>
- <span class="meter"></span>
- <figure class="frame">
-  <i style="top:-5px;left:-5px"></i><i style="top:-5px;right:-5px"></i>
-  <i style="bottom:-5px;left:-5px"></i><i style="bottom:-5px;right:-5px"></i>
- </figure>
+<!-- Garden context cards, right column -->
+<section class="lit tall" style="top:16px;left:1040px" aria-label="Visitors">
+ <span class="hl"></span><span class="edge"></span>
+ <div class="row">Visitors<span class="v">3 / 5</span></div>
+ <div class="row">Next visitor<span class="v">1<span class="u">m</span> 40<span class="u">s</span></span></div>
+</section>
+<section class="lit tall" style="top:76px;left:1040px" aria-label="Pests">
+ <span class="hl"></span><span class="edge"></span>
+ <div class="row">Pests<span class="v">2</span></div>
+ <div class="row">Repellent<span class="v">4<span class="u">m</span> 10<span class="u">s</span></span></div>
 </section>
 
-<svg class="cursor" style="left:1112px;top:394px" width="32" height="32" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="Drag cursor">
-<path fill="#0a0b19" d="M6 0h4v2h2v2h-2v2h2V4h2v2h2v4h-2v2h-2v-2h-2v2h2v2h-2v2H6v-2H4v-2h2v-2H4v2H2v-2H0V6h2V4h2v2h2V4H4V2h2z"/>
-<path fill="#def5ff" d="M7 1h2v1h1v1H9v4h4V6h1v1h1v2h-1v1h-1V9H9v4h1v1H9v1H7v-1H6v-1h1V9H3v1H2V9H1V7h1V6h1v1h4V3H6V2h1z"/>
+<!-- The dragged, selected card: 112 x 42 gp at (520, 159), centred on the screen centre line -->
+<section class="lit tall drag" style="top:318px;left:1040px" aria-label="Farming (selected, dragging)">
+ <span class="hl"></span><span class="edge"></span>
+ <div class="row">Farming 42<span class="v key">61%</span></div>
+ <div class="row">XP/h<span class="v">412k</span></div>
+ <div class="row">Session<span class="v">1<span class="u">h</span> 12<span class="u">m</span></span></div>
+ <div class="meter"><i class="sig" style="width:61%"></i></div>
+</section>
+
+<!-- Vanilla HUD: XP meter (round 2: 2 gp, signature gradient, drifting), hotbar with Hypixel's item art -->
+<div class="xp"><i class="sig"></i></div>
+<div class="hotbar">
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/jacob/hoes/theoretical_hoe_cane_3.png" alt="Turing Sugar Cane Hoe"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/jacob/hoes/theoretical_hoe_carrot_3.png" alt="Gauss Carrot Hoe"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/garden/tools/advanced_gardening_axe.png" alt="Advanced Gardening Axe"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/garden/vacuum/infini_vacuum.png" alt="InfiniVacuum"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/garden/pests/sprayonator.png" alt="Sprayonator"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/garden/tools/garden_scythe.png" alt="Garden Scythe"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/garden/tools/hydro_can_ultra_3000_full.png" alt="Hydro Can"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/garden/pests/pest_trap.png" alt="Pest Trap"></b>
+ <b><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/garden/compost.png" alt="Compost"></b>
+ <span class="sel"></span>
+</div>
+
+<!-- Pointer: system move cursor, holding the card -->
+<svg class="cursor" style="left:1163px;top:316px" width="34" height="34" viewBox="0 0 34 34" aria-label="Move cursor">
+ <path d="M17 2l5 5h-3.5v8.5H27V12l5 5-5 5v-3.5h-8.5V27H22l-5 5-5-5h3.5v-8.5H7V22l-5-5 5-5v3.5h8.5V7H12z" fill="#0a0b19" stroke="#0a0b19" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M17 2l5 5h-3.5v8.5H27V12l5 5-5 5v-3.5h-8.5V27H22l-5 5-5-5h3.5v-8.5H7V22l-5-5 5-5v3.5h8.5V7H12z" fill="#f4f6ff"/>
 </svg>
 </main>
 <script>
-// Static, seeded pixel landscape. Each world pixel occupies four screen pixels.
+// ---- Static grain (4.5.4): two-sided noise, mean 0, one texel per screen pixel, 128 x 128 tile ----
+let s=7
+function rnd(){s=s*16807%2147483647;return s/2147483647}
+const noise=new Float32Array(128*128).map(()=>rnd()*2-1)
+for(const pct of [2,3,4,5]){
+ const cv=document.createElement('canvas');cv.width=cv.height=128
+ const x=cv.getContext('2d'),img=x.createImageData(128,128)
+ noise.forEach((n,i)=>{const v=n>0?255:0;img.data.set([v,v,v,Math.round(Math.abs(n)*pct/100*255)],i*4)})
+ x.putImageData(img,0,0)
+ document.documentElement.style.setProperty('--g'+pct,`url(${cv.toDataURL()})`)
+}
+
+// ---- The world behind the editor: static, seeded pixel Garden. Each world pixel is 4 screen pixels. ----
 const c=document.querySelector('#world').getContext('2d')
 let seed=35
 function rand(n){seed=seed*16807%2147483647;return Math.floor(n*seed/2147483647)}
@@ -116,7 +275,6 @@ box(0,65,320,45,'#95c4eb44')
 box(0,98,320,14,'#659344')
 for(let j=0;j<320;j++)box(rand(320),98+rand(14),3,1,['#729c44','#5c873a'][rand(2)])
 tree(64,109,28);tree(83,111,19);tree(227,110,30);tree(251,107,21);tree(297,108,30);tree(19,106,24)
-// Timber mill with a stepped gable and four canvas sails.
 for(let j=0;j<4;j++){
  let w=14+j*2
  box(159-w,56+j*14,w*2,14,'#eed8ae')
@@ -162,37 +320,6 @@ for(let side of [-1,1]){
   let x=163+side*(21+j),y=113+j*.66,h=17+Math.floor(j*.19),w=4+Math.floor(j*.07)
   box(x-w/2,y-h,w,h,'#593923');box(x,y-h,w/2,h,'#956039');box(x-w/2,y-h,w,2,'#ce995f')
  }
-}
-
-// Compact bitmap alphabet, one byte per column. Keep the DOM text as accessible names.
-const glyph={}
-function alphabet(chars,columns){
- columns.split(' ').forEach((word,i)=>glyph[chars[i]]=word.match(/../g).map(v=>parseInt(v,16)))
-}
-alphabet('ABCDEFGHIJKLMNOPQRSTUVWXYZ','7e0909097e 7f49494936 3e41414122 7f4141221c 7f49494941 7f09090901 3e41415172 7f0808087f 417f41 204040403f 7f08142241 7f40404040 7f020c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 01017f0101 3f4040403f 1f2040201f 7f2018207f 6314081463 0304780403 6151494543')
-alphabet('abcdefghijklmnopqrstuvwxyz','2054545478 7f44444438 3844444428 384444447f 3854545418 087e0901 18a4a4a47c 7f04040478 7d 4080807d 7f102844 3f40 7c04180478 7c04040478 3844444438 fc24242418 18242424fc 7c080404 4854545424 043f4440 3c4040407c 1c2040201c 3c4030403c 4428102844 1ca0a0a07c 4464544c44')
-alphabet('0123456789','3e5149453e 00427f4000 6251494946 2241494936 1814127f10 2745454539 3e49494932 0101710907 3649494936 264949493e')
-alphabet(' .,:+/%?','000000 40 8040 24 08083e0808 6010080403 6313086463 0201510906')
-const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
-const nodes=[]
-while(walker.nextNode())if(walker.currentNode.data.trim()||walker.currentNode.data==='\u00a0')nodes.push(walker.currentNode)
-for(const node of nodes){
- const text=node.data.replace(/\u00a0/g,' '), canvas=document.createElement('canvas')
- const letters=Array.from(text,ch=>glyph[ch])
- canvas.width=letters.reduce((n,g)=>n+2*(g.length+1),0)
- canvas.height=18
- canvas.setAttribute('aria-label',text)
- const ctx=canvas.getContext('2d')
- ctx.fillStyle=getComputedStyle(node.parentElement).color
- let x=0
- for(const cols of letters){
-  for(const col of cols){
-   for(let row=0;row<8;row++)if(col&(1<<row))ctx.fillRect(x,2+row*2,2,2)
-   x+=2
-  }
-  x+=2
- }
- node.replaceWith(canvas)
 }
 </script>
 </html>

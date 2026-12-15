@@ -21,7 +21,9 @@ Nothing here is built yet, and the language still needs Marc's approval.
   Every problem the judges raised and how it was fixed is in section 15 of the language.
 - **The language:** [design-language.md](design-language.md). It covers the tokens (with
   drop-in Java), type, spacing, components, motion and every area of the game, plus the
-  reviewer checklist and the build order. Section 17 lists what the mock reviews changed.
+  reviewer checklist and the build order. Section 17 lists what each round changed: round 1, the
+  mock reviews, round 2 (Marc: a smooth font, more shading and texture, slight colour motion) and
+  the round 2 art pass.
 - **Mocks:** [mocks/](mocks/) has one HTML mock per area. Each has a 1280 × 720 screenshot (GUI
   scale 2, 640 × 360 gp) and a `-notes.md` file with the critique and the proposed changes:
   - `settings`: `/sbu settings`
@@ -31,9 +33,37 @@ Nothing here is built yet, and the language still needs Marc's approval.
   - `chest-menu`: a SkyBlock chest menu with an item tooltip
   - `tooltip-chat`: tooltip, chat and tab list (a component sheet)
 
+  Each notes file has a "Round 2" section: what the round 2 rebuild changed, then the art pass
+  (a harsh review, Codex's critique, the fixes and the proposed spec changes, most of them now in
+  the language).
+- **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
+  (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
+  scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why
+  the language uses Inter at oversample = GUI scale (section 3.2). The research behind round 2 is
+  in [docs/research/ui-overhaul/](../../research/ui-overhaul/) (`round2-*.md`).
+
 ## Mock conventions
 
-- The mocks stand in for the game's bitmap font. Use **VT323 at 20 px with a 22 px line and
-  ligatures off** in every mock, so screenshots compare fairly. Not yet switched: `settings` and
-  `title-pause` (Tiny5), `hud` (Jersey 10), `hud-editor` (its own drawn bitmap font). The game
-  always draws Minecraft's font. Re-shoot at 1280 × 720 (Playwright or headless Chrome).
+- **Our text is Inter**, from [mocks/fonts/](mocks/fonts/) (Regular, Medium, SemiBold, with
+  `OFL.txt`), with `tnum`, `cv05`, `cv08`, +0.016 em and kerning off, which is what the
+  `tools/fonts/` bake will do in the game. 1 gp = 2 CSS px.
+- **Game-font text** (chat, the action bar, item counts, the XP level) uses a bitmap stand-in:
+  VT323 at 20 px with a 22 px line and ligatures off, or the game's own `font/ascii.png` where a
+  mock reads vanilla textures. The game always draws Minecraft's font there.
+- **Item and world art is not in the repo.** The mocks read it at view time from the git-ignored
+  `sources/` folder, by relative path (`../../../../sources/...`), and never copy it:
+  - `sources/hypixel-pack/`: Hypixel's SkyBlock server resource pack. Everyone extracts it
+    locally: join Hypixel once with server resource packs allowed, then unzip the newest pack from
+    the `downloads` folder of your `.minecraft` (the game caches server packs there) into
+    `sources/hypixel-pack/`, so that `sources/hypixel-pack/assets/hypixel_skyblock/` exists.
+  - `sources/vanilla-26.4/`: the `assets/` folder unzipped from your local 26.4 client jar
+    (`.minecraft/versions/26.4/26.4.jar`), used by the chest menu mock for vanilla items and
+    `font/ascii.png`.
+
+  Without these folders the slots and backdrops are empty; the layout still renders. Never commit
+  them (Hypixel's and Mojang's art; see the repo's rule on other people's assets).
+- Grain in the mocks is generated in the page as seeded two-sided noise at one texel per screen
+  pixel, with each value as its peak alpha (section 4.5.4). High-pass it (noise minus its 3 × 3
+  mean, as `title-pause` does); plain noise reads as dirt.
+- Re-shoot at 1280 × 720 (Playwright or headless Chrome) after the fonts have loaded, and read the
+  PNG before calling a pass done.

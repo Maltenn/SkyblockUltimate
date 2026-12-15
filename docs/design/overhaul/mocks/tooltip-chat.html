@@ -2,94 +2,219 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkyBlock Ultimate · Tooltip, chat and tab list</title>
+<title>SkyBlock Ultimate · Tooltip, chat and tab list (round 2)</title>
+<!-- Game-font stand-in for the roles that stay in the game font (chat, XP level): VT323, as in round 1. -->
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=block" rel="stylesheet">
 <style>
-  /* GUI scale 2: 1 gp = 2 px. Canvas 640 x 360 gp. Stand-in font: VT323 at 20 px (about an 8 gp cap box, as in chest-menu.html). */
+  /* Round 2 mock. GUI scale 2: 1 gp = 2 px; canvas 640 x 360 gp.
+     Our text: Inter (fonts/, SIL OFL), design-language.md 3. The bake of tools/fonts/ (tabular digits,
+     cv05, cv08, +0.016 em, no kerning) is emulated with CSS features. */
+  @font-face { font-family: "Inter SBU"; font-weight: 400; src: url(fonts/inter-regular.ttf) format("truetype"); font-display: block }
+  @font-face { font-family: "Inter SBU"; font-weight: 500; src: url(fonts/inter-medium.ttf) format("truetype"); font-display: block }
+  @font-face { font-family: "Inter SBU"; font-weight: 600; src: url(fonts/inter-semibold.ttf) format("truetype"); font-display: block }
+  @property --mid { syntax: "<percentage>"; inherits: false; initial-value: 50% }
+
   * { box-sizing: border-box; margin: 0 }
   body {
-    /* tokens, design-language.md 2.1-2.7 */
+    /* tokens, design-language.md 2.1-2.7 and 4.5 */
     --text: #edeeff;
     --secondary: #c3c7ee;
     --muted: #9196c8;
-    --hud: #111328eb;
-    --hud-border: #343a68;
-    --raised: #1a1d3a;
-    --tooltip: #15172ff7;
-    --border: #2a2e55;
     --legendary: #ffb547;
-    background: #202445;
-    color: var(--text);
-    font: 20px/22px "VT323", Consolas, monospace; font-variant-ligatures: none;
-    -webkit-font-smoothing: none;
+    --hud-border: #343a68;
+    --bar-track: #22264a;
+    --accent: #7c74ff;
+    --accent-start: #5b8cff;
+    --accent-end: #a66bff;
+    /* server colour table (2.7) */
+    --l1: #6b7bff; --l2: #3fbf6f; --l3: #3fc6c6; --l4: #f45f74; --l5: #bc85ff; --l6: #ffb547;
+    --l7: #c3c7ee; --l8: #9196c8; --l9: #7a9bff; --la: #5ee08a; --lb: #5ee3ff; --lc: #ff7a8a;
+    --ld: #ff73d9; --le: #ffe07a; --lf: #edeeff;
+    /* lighting stops (4.5.1); alpha of translucent surfaces kept */
+    --lit-surface-92: linear-gradient(180deg, #15172feb 0%, #111328eb 40%, #111328eb 70%, #0f1125eb 100%);
+    --lit-surface-96: linear-gradient(180deg, #15172ff5 0%, #111328f5 40%, #111328f5 70%, #0f1125f5 100%);
+    --lit-raised-97:  linear-gradient(180deg, #22264af7 0%, #1b1e3cf7 38%, #1a1d3af7 62%, #15182ff7 100%);   /* round 2b: stronger raised stops for floating sheets */
+    --lit-sunken:     linear-gradient(180deg, #090a17 0%, #0b0c1d 40%, #0b0c1d 70%, #0d0e20 100%);
+    --lit-sunken-60:  linear-gradient(180deg, #090a1799 0%, #0b0c1d99 40%, #0b0c1d99 70%, #0d0e2099 100%);
+    --lit-selected:   linear-gradient(180deg, #313665 0%, #2d325e 40%, #2d325e 70%, #2a2f59 100%);
+    --lit-raised:     linear-gradient(180deg, #1e2141 0%, #1a1d3a 40%, #1a1d3a 70%, #171a35 100%);
+
+    margin: 0; background: #202445; color: var(--text);
+    font: 400 18px/22px "Inter SBU", sans-serif;
+    letter-spacing: .016em; font-kerning: none;
+    font-feature-settings: "tnum" 1, "cv05" 1, "cv08" 1;
   }
   main { position: relative; width: 1280px; height: 720px; overflow: hidden }
   .world { position: absolute; inset: 0; width: 100%; height: 100% }
+  img.item { width: 32px; height: 32px; image-rendering: pixelated; display: block }
 
-  /* 9.8 Tab list: one sheet, 8 gp from the top, padded 8, hud_border edge, columns sized to content */
+  /* ---- shared surface recipe (4.5): lit fill, grain at 1 texel per screen px, top highlight, glass edge ---- */
+  .glass { position: relative }
+  .glass::before {                     /* 4.5.3 glass edge: white 10 % -> 3 %, 1 gp, outside the content */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+    background: linear-gradient(180deg, #ffffff1a, #ffffff08);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  /* 4.5.2 top highlight: 1 gp inside the top edge, inset by the radius, fading over the outer 15 % */
+  .hl { --hl: #ffffff12; --r: 6px }
+  .hl-line {
+    position: absolute; top: 2px; left: var(--r); right: var(--r); height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--hl) 15%, var(--hl) 85%, transparent);
+  }
+
+  /* ---- 9.8 Tab list: hud_background sheet, radius_large, padded 8, hud_border + glass tint, 7 % highlight, 3 % grain. No shadow, no motion ---- */
   .tab {
     position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
-    display: grid; grid-template-columns: repeat(4, auto); column-gap: 32px;
-    padding: 14px 16px 16px;
-    border: 2px solid var(--hud-border); border-radius: 10px;
-    background: var(--hud);
+    display: grid; grid-template-columns: repeat(4, auto); column-gap: 32px;   /* 16 gp between Hypixel's columns */
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--grain-3), var(--lit-surface-92);
   }
-  h2 { font: inherit; color: var(--muted); margin-bottom: 4px }
-  .row { display: flex; gap: 16px; align-items: center; color: var(--secondary); white-space: nowrap }
-  .row b { font-weight: inherit; margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums }
+  .tab::before { background: linear-gradient(180deg, #ffffff1a, #ffffff08), var(--hud-border) }  /* glass tint over hud_border */
+  .tab h2 { font: 500 18px/24px "Inter SBU"; color: var(--muted); margin-bottom: 4px }      /* Section, Hypixel's words */
+  .row { display: flex; gap: 16px; align-items: center; color: var(--secondary); white-space: nowrap; height: 22px }
+  .row b { font-weight: 500; margin-left: auto; color: var(--text) }                       /* Numeric, right-aligned */
   .players .row { color: var(--text); gap: 8px }
-  .players .row b { color: var(--secondary); padding-left: 8px }   /* no text_muted on the HUD (2.2) */
-  .head { width: 16px; height: 16px; background: var(--skin); flex: none }
+  .players .row b { color: var(--secondary); padding-left: 8px; font-weight: 400 }
+  .head { width: 16px; height: 16px; flex: none; border-radius: 2px; image-rendering: pixelated }
 
-  /* 9.6 Tooltip: padding 6 x 5, radius 3, border edge, 2 gp rarity top edge, max width 200 */
+  /* ---- 9.4 Container panel (a crop of the inventory, so the tooltip has its slot) ---- */
+  .panel {
+    position: absolute; left: 284px; top: 196px;
+    display: grid; grid-template-columns: repeat(5, 36px); grid-auto-rows: 36px;
+    padding: 16px; border-radius: 10px;
+    background: var(--grain-5), var(--lit-surface-96);
+    box-shadow: 0 4px 20px #00000073;                                                    /* 45 %, y +2 gp, 10 gp */
+  }
+  .slot { position: relative; margin: 1px; border-radius: 4px; display: grid; place-items: center }
+  .slot.filled {                                                                          /* sunken gradient, 2 gp inner shadow, 4 % lip */
+    background:
+      linear-gradient(180deg, #00000066, transparent 4px),
+      linear-gradient(0deg, #ffffff0a 0 2px, transparent 2px),
+      var(--grain-5), var(--lit-sunken);
+  }
+  .slot.empty { background: var(--lit-sunken-60) }
+  .slot.hover {                                                                           /* slot_hover behind the item, 1 gp inset edge (2b: lifted) */
+    background: linear-gradient(180deg, #ffffff1c 0 2px, transparent 2px), linear-gradient(180deg, #383f76, #292e55);
+    box-shadow: inset 0 0 0 2px #7f86cc;
+  }
+  .slot .rar { position: absolute; left: 6px; right: 6px; bottom: 2px; height: 2px; border-radius: 1px; opacity: .8 }
+  .r-leg { background: var(--legendary) } .r-epic { background: var(--l5) } .r-rare { background: var(--l9) }
+
+  /* ---- 9.6 Tooltip (round 2b): raised lighting, glass edge, 32 % shadow, 3 % grain, 2 gp rarity edge,
+     static header band, a footer tray for our additions ---- */
   .tooltip {
-    position: absolute; top: 236px; left: 616px;
+    position: absolute; top: 212px; left: 504px;             /* 12 gp right of the hovered 18 gp cell, top level with it */
     width: max-content; max-width: 400px;
-    padding: 10px 12px;
-    background: var(--tooltip);
-    border: 2px solid var(--border); border-radius: 6px;
+    padding: 14px 14px 0;                                    /* 7 gp sides; the 2 gp rarity edge sits in the top padding */
+    border-radius: 6px; overflow: hidden;
+    background:
+      linear-gradient(180deg, #ffb54729 0, #ffb54700 46px) no-repeat,   /* header band: rarity 16 % -> 0 below the name group */
+      var(--grain-3), var(--lit-raised-97);
+    box-shadow: 0 2px 12px #00000052;                                    /* 32 %, y +1 gp, 6 gp */
     color: var(--l7);
   }
-  .tooltip::before {
-    content: ""; position: absolute; inset: -2px;
-    border-radius: inherit; background: var(--legendary);
-    clip-path: inset(0 0 calc(100% - 4px));
+  .tooltip::after {                                          /* 2 gp rarity top edge, following the corner radius */
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: var(--legendary); clip-path: inset(0 0 calc(100% - 4px));
   }
-  .tooltip h1 { font: inherit; color: var(--legendary) }
-  .gap { height: 8px }               /* an empty lore line becomes a 4 gp gap */
-  .extra { margin-top: 12px }        /* 6 gp, no line */
+  .tooltip .hl-line { top: 4px; --hl: #ffffff17 }           /* 9 % raised highlight, directly under the rarity edge */
+  .tooltip h1 { font: 600 20px/24px "Inter SBU"; color: var(--legendary); margin-bottom: 6px }   /* Card title; 3 gp to the lore */
+  .tooltip .gap { height: 8px }                              /* an empty lore line becomes 4 gp */
+  .extra {                                                   /* footer tray: flush, sunken, part of the box (no card in a card) */
+    margin: 12px -14px 0; padding: 8px 14px 10px;
+    background: linear-gradient(180deg, #00000038, #0000001a 8px, #00000012);   /* 2b: soft fall-off, no hard seam */
+  }
   .extra .row { gap: 24px }
-  .hint { color: var(--muted) }
-  .cursor { position: absolute; left: 596px; top: 248px }
+  .extra .row b { font-weight: 500 }
+  .hint { color: var(--muted); margin-top: 2px; display: flex; align-items: center; gap: 6px; height: 22px }
+  .key {                                                     /* keycap: raised gradient, Medium 8, +0.06 em */
+    font: 500 16px/18px "Inter SBU"; letter-spacing: .02em; padding: 0 6px; border-radius: 4px;
+    color: var(--secondary); background: var(--lit-raised); box-shadow: inset 0 2px 0 #ffffff12, inset 0 -2px 0 #00000033;
+  }
+  .sb { font-weight: 500 }                                   /* 2b: server bold (§l) in lore draws in Medium; SemiBold is the name's alone */
+  .cursor { position: absolute; left: 458px; top: 226px }
 
-  /* 9.7 Closed chat: one backing, radius 3, padding 4 x 2 */
+  /* ---- 9.7 Closed chat: one hud_background backing with the surface lighting only. Game font stays ---- */
   .chat {
-    position: absolute; left: 8px; bottom: 64px;
-    padding: 4px 8px;
-    background: var(--hud); border-radius: 6px;
+    position: absolute; left: 4px; bottom: 80px;
+    padding: 4px 8px; border-radius: 6px;
+    background: var(--lit-surface-92);
+    font: 20px/18px "VT323", monospace; letter-spacing: 0; font-feature-settings: normal; font-variant-ligatures: none;
     color: var(--lf);
   }
-  .chip {
-    display: inline-block; margin-left: 4px; padding: 0 6px;
-    line-height: 20px; border-radius: 4px;
-    background: var(--raised); color: var(--muted);
+  .chat div { height: 18px; white-space: nowrap }
+  .chip {                                                    /* ours, so Inter Medium 8: text_secondary on surface_raised */
+    display: inline-block; vertical-align: 1px; margin-left: 4px; padding: 0 6px;
+    font: 500 16px/18px "Inter SBU"; letter-spacing: .06em;
+    border-radius: 4px; background: var(--lit-raised); color: var(--secondary);
   }
+  .c5 { color: var(--l5) } .c6 { color: var(--l6) } .c7 { color: var(--l7) } .c8 { color: var(--l8) }
+  .c9 { color: var(--l9) } .ca { color: var(--la) } .cb { color: var(--lb) } .cc { color: var(--lc) }
+  .ce { color: var(--le) } .cf { color: var(--lf) }
+  .chat .c8 { color: var(--l7) }                             /* §8 lifts to text_secondary on the chat backing */
 
-  /* Server colour codes, tuned (proposal in tooltip-chat-notes.md). Each § code maps to one token. */
-  body {
-    --l0: #0b0c1d; --l1: #6b7bff; --l2: #3fbf6f; --l3: #3fc6c6;
-    --l4: #f45f74; --l5: #bc85ff; --l6: #ffb547; --l7: #c3c7ee;
-    --l8: #9196c8; --l9: #7a9bff; --la: #5ee08a; --lb: #5ee3ff;
-    --lc: #ff7a8a; --ld: #ff73d9; --le: #ffe07a; --lf: #edeeff;
+  /* ---- 9.10 XP bar: 2 gp meter on bar_track, signature gradient with the 7.1 midpoint drift (10 s, ±15 %) ---- */
+  .hotbar {
+    position: absolute; left: 458px; bottom: 0; width: 364px; height: 44px;
+    display: grid; grid-template-columns: repeat(9, 40px); padding: 2px; gap: 0;
+    border-radius: 6px; background: var(--lit-surface-92);
   }
-  .c6 { color: var(--l6) } .c7 { color: var(--l7) } .c8 { color: var(--l8) }
-  .c9 { color: var(--l9) } .ca { color: var(--la) } .cb { color: var(--lb) }
-  .cc { color: var(--lc) } .ce { color: var(--le) } .cf { color: var(--lf) }
-  .l { font-weight: 700 }
-  .chat .c8 { color: var(--l7) }    /* text_muted never on the HUD: dark grey lifts one step there */
+  .hotbar::before { background: linear-gradient(180deg, #ffffff1a, #ffffff08), var(--hud-border) }
+  .hotbar .slot { margin: 2px; border-radius: 4px }
+  .hotbar .sel { box-shadow: inset 0 0 0 2px #edeeffcc }           /* selected-slot frame, the only mark on the hotbar */
+  .xp { position: absolute; left: 458px; bottom: 50px; width: 364px; height: 4px; border-radius: 2px; background: var(--bar-track) }
+  .xp i {
+    position: absolute; inset: 0 auto 0 0; width: 62%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent-start) 0%, var(--accent) var(--mid), var(--accent-end) 100%);
+    background-size: calc(100% / .62) 100%;                  /* the gradient spans the whole bar; the fill reveals it */
+    animation: drift 10s infinite;
+  }
+  @keyframes drift {                                          /* sine-like: 50 -> 65 -> 50 -> 35 -> 50 */
+    0%   { --mid: 50%; animation-timing-function: ease-out }
+    25%  { --mid: 65%; animation-timing-function: ease-in }
+    50%  { --mid: 50%; animation-timing-function: ease-out }
+    75%  { --mid: 35%; animation-timing-function: ease-in }
+    100% { --mid: 50% }
+  }
+  .level {
+    position: absolute; left: 0; right: 0; bottom: 58px; text-align: center;
+    font: 20px/18px "VT323", monospace; letter-spacing: 0; color: #80ff20;
+    text-shadow: 2px 0 #000, -2px 0 #000, 0 2px #000, 0 -2px #000;   /* game font with its outline */
+  }
+  @media (prefers-reduced-motion: reduce) { .xp i { animation: none } }
 </style>
+<script>
+  // grain.png stand-in (4.5.4): 128 x 128, two-sided noise (white or black, alpha |n|, mean 0),
+  // drawn at one texel per screen pixel. Seeded, so every screenshot is the same.
+  (function () {
+    let s = 0x5eed1234;
+    const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const N = 128, c = document.createElement("canvas"); c.width = c.height = N;
+    const g = c.getContext("2d"), img = g.createImageData(N, N);
+    // white noise minus a 3x3 blur of itself: a cheap high-pass, close enough to blue noise for a mock
+    const w = new Float32Array(N * N).map(() => rnd() * 2 - 1);
+    const at = (x, y) => w[((y + N) % N) * N + ((x + N) % N)];
+    const hp = new Float32Array(N * N); let max = 0;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      let b = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) b += at(x + i, y + j);
+      const v = at(x, y) - b / 9; hp[y * N + x] = v; max = Math.max(max, Math.abs(v));
+    }
+    const urls = {};
+    for (const pct of [3, 4, 5]) {
+      for (let k = 0; k < N * N; k++) {
+        const n = hp[k] / max, o = k * 4, v = n > 0 ? 255 : 0;
+        img.data[o] = img.data[o + 1] = img.data[o + 2] = v;
+        img.data[o + 3] = Math.round(Math.abs(n) * 255 * pct / 100);      // round 2b: the token is the PEAK alpha (was 2x, read as paper)
+      }
+      g.putImageData(img, 0, 0);
+      document.documentElement.style.setProperty("--grain-" + pct, `url(${c.toDataURL()}) 0 0 / 128px 128px repeat`);
+    }
+  })();
+</script>
 <main>
-  <!-- Original block landscape, with no blur behind the HUD. -->
+  <!-- Original block landscape (round 1), no blur behind the HUD. -->
   <svg class="world" viewBox="0 0 320 180" shape-rendering="crispEdges" aria-hidden="true">
     <defs>
       <pattern id="stars" width="83" height="57" patternUnits="userSpaceOnUse">
@@ -147,13 +272,14 @@
     <use href="#rock" transform="translate(77 170) scale(2)"/>
   </svg>
 
-  <section class="tab" aria-label="Tab list">
+  <section class="tab glass" aria-label="Tab list">
+    <span class="hl-line" style="--hl:#ffffff12;--r:10px"></span>
     <div class="players">
       <h2>Players (4)</h2>
-      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#deac89;color:#754234"><use href="#face"/></svg>Oakstep<b>214</b></div>
-      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#a9735a;color:#273952"><use href="#face"/></svg>BlueWisp<b>186</b></div>
-      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#e4b69b;color:#ac82da"><use href="#face"/></svg>Mallow<b>153</b></div>
-      <div class="row"><svg class="head" viewBox="0 0 8 8" style="--skin:#d09373;color:#e5b655"><use href="#face"/></svg>Sunfinch<b>128</b></div>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="background:#deac89;color:#754234"><use href="#face"/></svg>Oakstep<b>214</b></div>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="background:#a9735a;color:#273952"><use href="#face"/></svg>BlueWisp<b>186</b></div>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="background:#e4b69b;color:#ac82da"><use href="#face"/></svg>Mallow<b>153</b></div>
+      <div class="row"><svg class="head" viewBox="0 0 8 8" style="background:#d09373;color:#e5b655"><use href="#face"/></svg>Sunfinch<b>128</b></div>
     </div>
     <div>
       <h2>Info</h2>
@@ -177,28 +303,44 @@
     </div>
   </section>
 
+  <!-- Item icons: Hypixel's SkyBlock pack, referenced in place (sources/ is git-ignored; never copied). -->
+  <section class="panel glass" aria-label="Inventory (crop)">
+    <span class="hl-line" style="--hl:#ffffff12;--r:10px"></span>
+    <div class="slot filled"><img class="item" alt="Hyperion" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/hyperion.png"><span class="rar r-leg"></span></div>
+    <div class="slot filled"><img class="item" alt="Terminator" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/slayer/enderman/weapons/terminator.png"><span class="rar r-leg"></span></div>
+    <div class="slot filled"><img class="item" alt="Livid Dagger" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/livid_dagger.png"><span class="rar r-leg"></span></div>
+    <div class="slot filled"><img class="item" alt="Aspect of the End" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_end.png"><span class="rar r-rare"></span></div>
+    <div class="slot hover"><img class="item" alt="Aspect of the Dragons" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_dragon.png"><span class="rar r-leg"></span></div>
+    <div class="slot filled"><img class="item" alt="Juju Shortbow" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/slayer/enderman/weapons/juju_shortbow.png"><span class="rar r-epic"></span></div>
+    <div class="slot filled"><img class="item" alt="Spirit Sceptre" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/dungeons/spirit_sceptre.png"><span class="rar r-leg"></span></div>
+    <div class="slot filled"><img class="item" alt="Midas' Sword" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/midas_sword.png"><span class="rar r-leg"></span></div>
+    <div class="slot empty"></div>
+    <div class="slot empty"></div>
+  </section>
+
   <svg class="cursor" width="12" height="20" viewBox="0 0 6 10" shape-rendering="crispEdges" aria-hidden="true">
     <path fill="#0b0c1d" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v2H4v1h1v2H3V9H2V8H1v1H0z"/>
     <path fill="#edeeff" d="M1 2h1v1h1v1h1v1h1v1H3v1h1v1H3V8H2V7H1z"/>
   </svg>
 
-  <article class="tooltip">
+  <article class="tooltip glass hl" aria-label="Item tooltip">
+    <span class="hl-line"></span>
     <h1>Aspect of the Dragons</h1>
     <div>Damage: <span class="cc">+225</span></div>
     <div>Strength: <span class="cc">+100</span></div>
     <div class="gap"></div>
-    <div><span class="c6">Ability: Dragon Rage</span> <span class="ce l">RIGHT CLICK</span></div>
+    <div><span class="c6">Ability: Dragon Rage</span> <span class="ce sb">RIGHT CLICK</span></div>
     <div>All Monsters in front of you</div>
     <div>take <span class="ca">12,000</span> damage. Hit</div>
     <div>monsters take large knockback.</div>
     <div class="c8">Mana Cost: <span class="cb">100</span></div>
     <div class="gap"></div>
     <div class="c8">This item can be reforged!</div>
-    <div class="c6 l">LEGENDARY SWORD</div>
+    <div class="c6 sb">LEGENDARY SWORD</div>
     <div class="extra">
       <div class="row">Lowest BIN<b>1,249,000</b></div>
       <div class="row">NPC sell<b>100,000</b></div>
-      <div class="hint">Shift · 2 more</div>
+      <div class="hint"><span class="key">Shift</span>2 more</div>
     </div>
   </article>
 
@@ -207,6 +349,18 @@
     <div><span class="c9">Party</span> <span class="c8">&gt;</span> <span class="ca">[VIP] Mallow</span><span class="cf">: yep!</span></div>
     <div class="ce">Sunfinch joined the party.</div>
     <div class="ca">+5 Combat XP<span class="chip">×3</span></div>
+  </section>
+
+  <div class="level" aria-hidden="true">42</div>
+  <div class="xp" aria-label="Experience"><i></i></div>
+  <section class="hotbar glass" aria-label="Hotbar">
+    <span class="hl-line" style="--hl:#ffffff12;--r:6px"></span>
+    <div class="slot filled sel"><img class="item" alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_dragon.png"></div>
+    <div class="slot filled"><img class="item" alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_end.png"></div>
+    <div class="slot filled"><img class="item" alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/slayer/enderman/weapons/terminator.png"></div>
+    <div class="slot filled"><img class="item" alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/dungeons/spirit_sceptre.png"></div>
+    <div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div>
+    <div class="slot filled"><img class="item" alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/hyperion.png"></div>
   </section>
 </main>
 </html>
