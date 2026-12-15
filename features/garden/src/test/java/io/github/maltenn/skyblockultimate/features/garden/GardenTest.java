@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -95,6 +96,37 @@ class GardenTest {
         String panel = plain(GardenHud.content(values));
         assertTrue(panel.startsWith("Pests 8\nVisitors 5/5\nPlots 3, 5, 6, 7, 13, 15, 16"), panel);
         assertTrue(panel.contains("Composter INACTIVE\nMatter 2k\nFuel 220k"), panel);
+        assertTrue(GardenHud.happening(values), "pests alive: the card is happening");
+    }
+
+    @Test
+    void theGardenCardIsHappeningOnlyWhileFarmingOrWithPests() {
+        java.util.Map<io.github.maltenn.skyblockultimate.api.value.ValueKey<?>, Object> map = new java.util.HashMap<>();
+        io.github.maltenn.skyblockultimate.api.value.ValueReader reader = new io.github.maltenn.skyblockultimate.api.value.ValueReader() {
+            @Override
+            public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {
+                return Optional.ofNullable(map.get(key)).map(key.type()::cast);
+            }
+
+            @Override
+            public Optional<Object> get(Id id) {
+                return map.entrySet().stream().filter(e -> e.getKey().id().equals(id)).map(e -> e.getValue()).findFirst();
+            }
+        };
+        map.put(Pests.ALIVE, 0L);
+        map.put(Visitors.COUNT, 2L);
+        assertFalse(GardenHud.happening(reader), "idle on the Garden");
+        assertFalse(plain(GardenHud.content(reader)).contains("Pests"), "no Pests 0 row");
+        map.put(FarmingRate.CROP, "Wheat");
+        map.put(FarmingRate.PER_HOUR, 77_000L);
+        assertTrue(GardenHud.happening(reader), "breaking crops");
+        map.put(ContestWatch.RUNNING, true);
+        assertTrue(plain(GardenHud.content(reader)).startsWith("Wheat 77k/h\nContest Now"),
+                plain(GardenHud.content(reader)));
+        map.remove(FarmingRate.CROP);
+        assertFalse(plain(GardenHud.content(reader)).contains("Contest"), "a contest the player is not farming in");
+        map.put(Pests.ALIVE, 1L);
+        assertTrue(GardenHud.happening(reader), "a pest");
     }
 
     @Test

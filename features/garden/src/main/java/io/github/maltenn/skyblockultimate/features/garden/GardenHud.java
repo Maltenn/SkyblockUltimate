@@ -32,8 +32,10 @@ public final class GardenHud implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(GardenHud::content)
-                // Farming, a pest, a visitor, a contest; the countdowns tick on their own.
-                .activity(FarmingRate.PER_HOUR, Pests.ALIVE, Visitors.COUNT, ContestWatch.CROPS)
+                // Round 4: on screen while farming, while pests are alive and during a contest
+                // the player farms in; a new pest or visitor shows it for a moment.
+                .happening(GardenHud::happening)
+                .activity(Pests.ALIVE, Visitors.COUNT)
                 .preview(FarmingRate.CROP, "Wheat")
                 .preview(FarmingRate.PER_HOUR, 77_000L)
                 .preview(FarmingRate.PER_SECOND_TENTHS, 214L)
@@ -48,7 +50,21 @@ public final class GardenHud implements Feature {
                 .preview(Composter.FUEL, 220_000L)
                 .preview(ContestWatch.CROPS, "Mushroom, Carrot, Pumpkin")
                 .preview(ContestWatch.STARTS_IN, 540L)
+                .preview(ContestWatch.RUNNING, false)
                 .build()));
+    }
+
+    /**
+     * Whether something on the Garden is happening now (round 4): crops broken in the last
+     * {@link FarmingRate#IDLE} (the rate clears after that), or pests alive.
+     */
+    static boolean happening(ValueReader values) {
+        return values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0;
+    }
+
+    /** A Jacob's contest is running and the player is farming in it. */
+    static boolean inContest(ValueReader values) {
+        return values.get(ContestWatch.RUNNING).orElse(false) && values.get(FarmingRate.CROP).isPresent();
     }
 
     static Element content(ValueReader values) {
@@ -57,10 +73,14 @@ public final class GardenHud implements Feature {
         // key (density first).
         List<Element> lines = new ArrayList<>();
         Optional<Long> pests = values.get(Pests.ALIVE);
-        pests.ifPresent(n -> lines.add(Ui.row("Pests", Long.toString(n), n > 0 ? Tone.WARNING : Tone.NEUTRAL)));
+        // "Pests 0" is not news (round 4): the row shows only while pests are alive.
+        pests.filter(n -> n > 0).ifPresent(n -> lines.add(Ui.row("Pests", Long.toString(n), Tone.WARNING)));
         values.get(FarmingRate.CROP).ifPresent(crop -> lines.add(Ui.row(crop,
                 Span.of(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT),
                 Span.of("/h", ThemeTokens.HUD_LABEL))));
+        if (inContest(values)) {
+            lines.add(Ui.row("Contest", "Now", Tone.SUCCESS));
+        }
         values.get(Visitors.COUNT).ifPresent(n -> {
             lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Visitors.NEXT).filter(t -> n < Visitors.MAX).ifPresent(t -> lines.add(Ui.row("Next visitor", t)));

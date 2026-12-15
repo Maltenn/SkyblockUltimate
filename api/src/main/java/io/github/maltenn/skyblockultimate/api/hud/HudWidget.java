@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Function;
 
 /**
@@ -35,18 +36,25 @@ import java.util.function.Function;
  *     rate that decays), or the card never goes idle
  * @param rows how many lines the card shows on the HUD, 1 or 2 (density first); the rest show
  *     while the HUD details key is held and in the editor
+ * @param happening whether the card's subject is happening right now (round 4, Marc: "things should
+ *     only appear if they are actually happening"): crops broken in the last seconds, pests alive,
+ *     an event about to start. A {@link Show#WHEN_ACTIVE} card shows while it is true, and for
+ *     {@link #IDLE_SECONDS} after a change of an activity value. Read on every rebuild of the
+ *     content, with the same values; {@code null} when the card has no such signal. A card with a
+ *     signal and no {@link #activity} values wakes on the signal alone
  */
 @Experimental
 public record HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                         Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues,
-                        Show show, boolean shownByDefault, Set<Id> activity, int rows) {
+                        Show show, boolean shownByDefault, Set<Id> activity, int rows,
+                        Predicate<ValueReader> happening) {
     /** Seconds without a change before a {@link Show#WHEN_ACTIVE} card fades out. */
     public static final int IDLE_SECONDS = 10;
 
     public HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                      Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues) {
         this(id, name, settings, defaultPlacement, content, previewValues, Show.WHEN_ACTIVE, true, Set.of(),
-                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS);
+                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS, null);
     }
 
     public HudWidget {
@@ -106,6 +114,7 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
         private boolean shownByDefault = true;
         private final java.util.LinkedHashSet<Id> activity = new java.util.LinkedHashSet<>();
         private int rows = io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS;
+        private Predicate<ValueReader> happening;
 
         private Builder(Id id) {
             this.id = id;
@@ -165,9 +174,18 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
             return this;
         }
 
+        /**
+         * Whether the card's subject is happening now; a {@link Show#WHEN_ACTIVE} card shows while
+         * it is true (round 4: the HUD is empty while the player is idle).
+         */
+        public Builder happening(Predicate<ValueReader> value) {
+            this.happening = Objects.requireNonNull(value);
+            return this;
+        }
+
         public HudWidget build() {
             return new HudWidget(id, name != null ? name : "hud." + id, settings != null ? settings : id,
-                    placement, content, preview, show, shownByDefault, activity, rows);
+                    placement, content, preview, show, shownByDefault, activity, rows, happening);
         }
     }
 }

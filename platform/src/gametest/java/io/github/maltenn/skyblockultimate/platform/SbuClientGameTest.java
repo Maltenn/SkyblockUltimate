@@ -253,17 +253,21 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * The real default HUD (design-language.md, Density first; 9.11): the game is told it is on
-     * the Garden, so the real features switch on and add their real cards at their real default
-     * places. Three of them draw from their editor preview values (a farming session); every
-     * other card shows only what it would live, which here is nothing, or is off by default.
-     * Checks the density budget (at most 3 cards, 1 or 2 rows each, under 8 % of the screen),
-     * the details key (all rows) and When active (an idle card fades; the clock and warnings stay).
+     * The real default HUD (design-language.md, Density first; 9.11; round 4: only what is
+     * happening). The game is told it is on the Garden, so the real features switch on and add
+     * their real cards at their real default places. Idle, the HUD is empty: no card is happening
+     * (the clock shows only around a reminded event, set off here so the run does not depend on the
+     * hour). Then a farming session (the skill and Garden cards from their editor preview values):
+     * both show; the clock pinned joins the skill card's stack. Checks the density budget (at most
+     * 3 cards, 1 or 2 rows each, under 8 % of the screen), the details key (all rows) and When
+     * active (the skill card fades after 10 s without XP; the Garden card stays while farming).
      */
     private void realDefaults(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         var hud = mod.hud().runtime();
+        var settings = mod.kernel().settings();
         world.getServer().runCommand("title @a clear"); // the measuring title is not part of the HUD
         context.computeOnClient(client -> {
+            settings.set(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES, 0L);
             mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
                     "gametest", "SKYBLOCK", null, "garden", "Garden"));
             return null;
@@ -274,24 +278,50 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));
         context.computeOnClient(client -> {
             resetLayout(mod);
-            hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
+            return null;
+        });
+        context.waitTicks(20);
+        Map<Id, Rect> idle = context.computeOnClient(client -> hud.drawnRects());
+        report.add("idle HUD cards: " + idle);
+        check("idle on the Garden the HUD is empty (" + idle.keySet() + ")", idle.isEmpty());
+        check("the clock waits when no reminded event is near", !context.computeOnClient(client -> hud.onScreen(CLOCK)));
+        context.takeScreenshot("sbu-gametest-hud-idle-empty");
+
+        // Farming: the Garden card is happening (crops broken), the skill card has just gained XP.
+        context.computeOnClient(client -> {
+            hud.preview(java.util.Set.of(SKILL, GARDEN));
+            hud.wake(java.util.Set.of(SKILL));
+            return null;
+        });
+        context.waitTicks(10);
+        Map<Id, Rect> farming = context.computeOnClient(client -> hud.drawnRects());
+        report.add("farming HUD cards: " + farming);
+        check("farming shows the skill and Garden cards (" + farming.keySet() + ")",
+                farming.keySet().equals(java.util.Set.of(SKILL, GARDEN)));
+        check("the Garden card is happening while farming", context.computeOnClient(client -> hud.happening(GARDEN)));
+        context.takeScreenshot("sbu-gametest-hud-farming");
+
+        // The clock pinned (Always) joins the skill card's stack: 3 cards, 2 panels.
+        context.computeOnClient(client -> {
+            mod.hud().layout().put(null, CLOCK, hud.defaultLayout(CLOCK).withShow(
+                    io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
+            hud.wake(java.util.Set.of(SKILL));
             return null;
         });
         context.waitTicks(10);
         Map<Id, Rect> cards = context.computeOnClient(client -> hud.drawnRects());
         float coverage = context.computeOnClient(client -> hud.coverage());
-        report.add("default HUD cards: " + cards + ", coverage " + coverage);
-        check("the Garden default shows the clock, skill and Garden cards (" + cards.keySet() + ")",
+        report.add("pinned clock HUD cards: " + cards + ", coverage " + coverage);
+        check("a pinned clock shows with the farming cards (" + cards.keySet() + ")",
                 cards.keySet().equals(java.util.Set.of(CLOCK, SKILL, GARDEN)));
-        // Round 3: the clock and the skill card are one stack, drawn as one card.
         int panels = context.computeOnClient(client -> hud.panels());
-        report.add("default HUD panels on screen: " + panels);
-        check("the Garden default draws 2 cards (the clock and skill stack joined) (" + panels + ")", panels == 2);
+        report.add("HUD panels on screen: " + panels);
+        check("the pinned clock and the skill card draw as one stack (" + panels + " panels)", panels == 2);
         check("the clock shows one row by default (" + cards.get(CLOCK) + ")",
                 cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 17.5f);
         // A card's height: 8 + 12 per row - 3, so two rows are 29 gp (design-language.md 9.11).
         check("every default card has 1 or 2 rows", cards.values().stream().allMatch(r -> r.height() <= 29.5f));
-        check("the default HUD covers under 8 % of the screen (" + coverage + ")", coverage > 0 && coverage < 0.08f);
+        check("the HUD covers under 8 % of the screen (" + coverage + ")", coverage > 0 && coverage < 0.08f);
         float area = cards.values().stream().map(r -> r.width() * r.height()).reduce(0f, Float::sum);
         report.add("coverage at the 480 x 270 design size: " + area / (480f * 270f));
         context.takeScreenshot("sbu-gametest-hud");
@@ -308,22 +338,32 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         check("releasing the details key folds them again", !context.computeOnClient(client -> hud.expanded()));
 
-        // When active: with no change for 10 s, the skill card fades out. The clock always shows,
-        // and the Garden card stays because "Pests 4" is a warning.
-        java.util.Set<Id> idle = java.util.Set.of(CLOCK, GARDEN);
+        // When active: the clock unpinned leaves; with no XP for 10 s the skill card fades; the
+        // Garden card stays while the farming goes on.
+        context.computeOnClient(client -> {
+            resetLayout(mod);
+            return null;
+        });
+        java.util.Set<Id> stays = java.util.Set.of(GARDEN);
         java.util.Set<Id> left = Map.<Id, Rect>of().keySet();
         for (int i = 0; i < 40; i++) {
             context.waitTicks(20);
             left = context.computeOnClient(client -> java.util.Set.copyOf(hud.drawnRects().keySet()));
-            if (left.equals(idle)) {
+            if (left.equals(stays)) {
                 break;
             }
         }
-        report.add("after 10 s idle: " + left);
-        check("When active: an idle card fades out; the clock and a warning stay", left.equals(idle));
+        report.add("after 10 s without XP: " + left);
+        check("When active: the skill card fades without XP; the Garden card stays while farming", left.equals(stays));
         context.takeScreenshot("sbu-gametest-hud-idle");
         context.waitTicks(10);
         context.takeScreenshot("sbu-gametest-design");
+        // Back to the cards the later steps (themes, the editor) show.
+        context.computeOnClient(client -> {
+            hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
+            settings.reset(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES);
+            return null;
+        });
     }
 
     /**

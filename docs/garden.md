@@ -7,10 +7,11 @@ alerts only, as Hypixel allows.
 ## For players (`features/garden`, only in the Garden)
 
 One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. On the HUD it shows two
-lines: `Pests 4` (amber while any are alive) and the crop rate (`Wheat 77k/h`); a full visitor queue or a stopped composter is a
-warning and moves up. The rest (visitors, plots or next pest, coins/h, composter, contest) shows while the HUD details key (Left
-Alt) is held and in the editor. It fades after 10 s without farming, a pest, a visitor or a contest, and stays while it shows a
-warning (design-system.md, "When active"). The lines:
+lines: `Pests 4` (amber, only while any are alive) and the crop rate (`Wheat 77k/h`), then `Contest Now` while a Jacob's
+contest runs and you farm; a full visitor queue or a stopped composter is a warning and moves up. The rest (visitors, plots or
+next pest, coins/h, composter, next contest) shows while the HUD details key (Left Alt) is held and in the editor. Round 4: it is
+on screen only while something happens (crops broken in the last 20 s, pests alive) and for 10 s after a new pest or visitor,
+and stays while it shows a warning; joining the Garden does not show it (design-language.md 9.11, "Show"). The lines:
 
 | Feature | Line | Alerts (settings) |
 | --- | --- | --- |
