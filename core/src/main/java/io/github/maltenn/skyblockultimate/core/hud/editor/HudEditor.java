@@ -273,6 +273,38 @@ public final class HudEditor {
         return !catalog.live(widget) && !selection.contains(widget);
     }
 
+    /**
+     * Collapsed cards left off the canvas because they would sit on another card (several island
+     * cards share one place): the canvas never shows overlapping cards that are not on the HUD.
+     * They stay in the widget list.
+     */
+    public Set<Id> crowded() {
+        Map<Id, Rect> r = rects();
+        Rect screen = screen();
+        List<Rect> taken = new ArrayList<>();
+        List<Id> folded = new ArrayList<>();
+        for (Id id : catalog.widgets()) {
+            if (!onCanvas(id) || r.get(id) == null) {
+                continue;
+            }
+            if (collapsed(id)) {
+                folded.add(id);
+            } else {
+                taken.add(PlacementResolver.clamp(r.get(id), screen));
+            }
+        }
+        Set<Id> out = new HashSet<>();
+        for (Id id : folded) {
+            Rect c = PlacementResolver.clamp(r.get(id), screen);
+            if (taken.stream().anyMatch(c::intersects)) {
+                out.add(id);
+            } else {
+                taken.add(c);
+            }
+        }
+        return out;
+    }
+
     /** Padding, line and minimum width of a collapsed card, in layout pixels. */
     public static final float COLLAPSED_PAD_X = 6;
     public static final float COLLAPSED_HEIGHT = 15;
@@ -312,8 +344,9 @@ public final class HudEditor {
     /** Pairs of visible widgets that overlap, for the overlap highlight. */
     public List<List<Id>> overlaps() {
         List<Id> visible = new ArrayList<>();
+        Set<Id> crowded = crowded();
         for (Id id : catalog.widgets()) {
-            if (onCanvas(id)) {
+            if (onCanvas(id) && !crowded.contains(id)) {
                 visible.add(id);
             }
         }
@@ -353,7 +386,7 @@ public final class HudEditor {
     /** Hit-tested where the card is drawn: a card pushed past the edge is held on screen. */
     private boolean contains(Id id, float x, float y) {
         Rect r = rects().get(id);
-        return r != null && onCanvas(id) && PlacementResolver.clamp(r, screen()).contains(x, y);
+        return r != null && onCanvas(id) && !(collapsed(id) && crowded().contains(id)) && PlacementResolver.clamp(r, screen()).contains(x, y);
     }
 
     // ---- Pointer --------------------------------------------------------------------------------

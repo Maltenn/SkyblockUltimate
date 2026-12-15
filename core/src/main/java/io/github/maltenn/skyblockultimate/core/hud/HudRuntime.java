@@ -414,7 +414,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         Surfaces.fill(target, theme, Surfaces.Kind.HUD, left, top, w, h, r, fill);
         Surfaces.hudEdge(target, theme, left, top, w, h, r, theme.color(ThemeTokens.HUD_BORDER));
         // Hairlines between members, centred in the gap, inset by the card padding.
-        int divider = theme.color(ThemeTokens.DIVIDER);
+        int divider = theme.color(ThemeTokens.HUD_BORDER);
         float inset = theme.number(ThemeTokens.HUD_PADDING, 6) * k;
         float scale = Math.max(1, space.guiScale());
         float previousFoot = Float.NaN;

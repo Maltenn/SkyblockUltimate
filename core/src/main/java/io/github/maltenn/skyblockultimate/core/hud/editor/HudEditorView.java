@@ -65,9 +65,10 @@ public final class HudEditorView {
         List<Id> order = new java.util.ArrayList<>(editor.catalog().widgets());
         order.sort(java.util.Comparator.comparing(selection::contains));
         int glow = theme.color(ThemeTokens.GLOW);
+        Set<Id> crowded = editor.crowded();
         for (Id id : order) {
             Rect placed = rects.get(id);
-            if (placed == null || !editor.onCanvas(id)) {
+            if (placed == null || !editor.onCanvas(id) || crowded.contains(id)) {
                 continue; // hidden cards live in the widget list (round 3)
             }
             WidgetLayout entry = editor.entry(id);
@@ -158,7 +159,7 @@ public final class HudEditorView {
                         out.fillRect(cx - h / 2, cy - h / 2, h, h, px, theme.color(ThemeTokens.KNOB_ON));
                     }
                 }
-                tag(editor.catalog().name(only), measurer, drawn, px, screen, theme, out);
+                tag(editor, only, measurer, drawn, px, screen, theme, out);
             }
         }
         // Snap guides: 1 px guide segments over a dark underlay one device pixel wider each side,
@@ -207,8 +208,9 @@ public final class HudEditorView {
      * text in {@code text} on {@code surface_raised}, so an untitled card (the default) still says
      * what it is.
      */
-    private static void tag(String name, TextMeasurer measurer, Rect drawn, float px, Rect screen, Theme theme,
+    private static void tag(HudEditor editor, Id only, TextMeasurer measurer, Rect drawn, float px, Rect screen, Theme theme,
                             DrawList out) {
+        String name = editor.catalog().name(only);
         float pad = 4 * px;
         float h = 13 * px;
         float w = width(measurer, name, TextStyle.BODY) * px + 2 * pad;
@@ -217,6 +219,15 @@ public final class HudEditorView {
             return; // at the top edge the selection bar sits below; no room for a tag above
         }
         float x = Math.max(0, Math.min(drawn.x() - RING_GAP * px, screen.width() - w));
+        // Never over another card (round 3: the tag hid the clock above the skill card).
+        Rect at = new Rect(x, y, w, h);
+        Set<Id> crowded = editor.crowded();
+        for (Map.Entry<Id, Rect> e : editor.rects().entrySet()) {
+            if (!e.getKey().equals(only) && editor.onCanvas(e.getKey()) && !crowded.contains(e.getKey())
+                    && PlacementResolver.clamp(e.getValue(), screen).intersects(at)) {
+                return;
+            }
+        }
         Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, h, theme.number(ThemeTokens.RADIUS_SMALL, 0) * px,
                 theme.color(ThemeTokens.SURFACE_RAISED) | 0xFF000000);
         out.text(name, x + pad, y + 2 * px, TextStyle.BODY.withSize(TextStyle.BODY.size() * px),

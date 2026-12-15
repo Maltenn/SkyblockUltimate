@@ -1244,7 +1244,7 @@ Session             1h 12m
 - There is no header bar, no rail, no shadow and no icon unless an icon replaces a word.
 - *Round 3, joined stacks ("merge related cards"):* plain cards stacked straight on each other
   (one placed below another, same horizontal anchor, no sideways offset, same scale, no player
-  style) draw as **one card**: one panel around the stack and a 1 gp `divider` hairline, inset by
+  style) draw as **one card**: one panel around the stack and a 1 gp `hud_border` hairline, inset by
   the card padding, centred in the gap between two members. When a member fades (When active),
   the panel's foot glides up with it. The default clock and skill cards are such a stack, so a
   Garden visit shows **2 cards**. The editor still moves each member on its own.
@@ -1406,7 +1406,8 @@ rows), all of the chrome is these four elements:
   - Cards that show something on the HUD now are drawn in full with live values.
   - A card that is on but shows nothing right now (another island, no data yet) is **collapsed**
     to its name: a 15 gp HUD card with one Body line in `text_secondary`. Selecting it shows its
-    preview at full size.
+    preview at full size. A collapsed card that would sit on another card (island cards share a
+    place) is left off the canvas; it stays in the widget list.
   - **Hidden cards are not on the canvas** (they were 35 % ghosts piled on top of each other). They
     live in the widget list; picking one there selects it and shows it, with a dashed edge, so it
     can be placed.
