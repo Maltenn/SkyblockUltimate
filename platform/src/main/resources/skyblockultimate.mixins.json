@@ -23,7 +23,21 @@
     "PlayerTabOverlayAccessor",
     "PlayerTabOverlayMixin",
     "SlotWidgetMixin",
-    "TooltipMixin"
+    "TooltipMixin",
+    "skin.AbstractButtonSkinMixin",
+    "skin.AbstractScrollAreaSkinMixin",
+    "skin.AbstractSelectionListSkinMixin",
+    "skin.AbstractSliderButtonSkinMixin",
+    "skin.AbstractStringWidgetSkinMixin",
+    "skin.CheckboxSkinMixin",
+    "skin.EditBoxSkinMixin",
+    "skin.KeyEntrySkinMixin",
+    "skin.ListHeaderSkinMixin",
+    "skin.MenuTabBarSkinMixin",
+    "skin.MenuTabButtonSkinMixin",
+    "skin.PlainTextButtonSkinMixin",
+    "skin.ScreenSkinMixin",
+    "skin.TitleScreenSkinMixin"
   ],
   "injectors": {
     "defaultRequire": 0

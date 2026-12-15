@@ -53,9 +53,20 @@ public final class Appearance {
     /** The rarity tint at the bottom of a slot's well, for items with a known tier. */
     public static final Setting<Boolean> RARITY_TINT = Setting.toggle("appearance.style.rarity_tint", true);
 
+    /**
+     * Minecraft's own screens (title, pause, options) in our look (design-language.md 9.1 to 9.3).
+     * Off: every vanilla screen keeps the game's look and layout.
+     */
+    public static final Setting<Boolean> VANILLA_MENUS = Setting.toggle("appearance.style.vanilla_menus", true);
+    /** The title screen's splash text (hidden by default, section 9.1). */
+    public static final Setting<Boolean> TITLE_SPLASH = Setting.toggle("appearance.style.title_splash", false);
+    /** The title screen's Realms button (hidden by default, section 9.1). */
+    public static final Setting<Boolean> TITLE_REALMS = Setting.toggle("appearance.style.title_realms", false);
+
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = List.of(THEME, ACCENT, CARD_OPACITY, TEXT_ONLY, FONT,
-            AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT);
+            AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, TITLE_SPLASH,
+            TITLE_REALMS);
 
     /** The built-in module that carries the appearance settings; the feature applies them to {@code host}. */
     public static ModuleDescriptor module(java.util.function.Supplier<HudHost> host) {

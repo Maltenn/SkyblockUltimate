@@ -43,6 +43,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaMenus;
+import io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
 import java.net.URI;
@@ -138,6 +140,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);
         hud.register();
+        // Minecraft's own screens in our look (design-language.md 9.1 to 9.3), each hook optional.
+        VanillaSkin.install(hud, kernel.settings());
+        VanillaMenus.register(session::context, () -> requestSettings(""));
         guide = new GuideHost(session.patterns(), session.values(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         guide.register(hud.runtime());
