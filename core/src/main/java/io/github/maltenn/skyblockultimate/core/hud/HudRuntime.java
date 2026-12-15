@@ -61,6 +61,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private final Values values;
     private final HudLayout layout;
     private final ElementLayout elementLayout;
+    /** The editor's layout: every card line shown, none folded (design-language.md 9.11). */
+    private final ElementLayout previewLayout;
     private final ErrorSink errors;
     private final ClientThread clientThread;
     private final Map<Id, Slot> slots = new LinkedHashMap<>();
@@ -97,7 +99,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         this.clock = clock;
         this.values = Objects.requireNonNull(values);
         this.layout = Objects.requireNonNull(layout);
-        this.elementLayout = new ElementLayout(measurer);
+        this.elementLayout = new ElementLayout(measurer, io.github.maltenn.skyblockultimate.api.ui.Ui.MAX_ROWS);
+        this.previewLayout = new ElementLayout(measurer);
         this.theme = Objects.requireNonNull(theme);
         this.errors = Objects.requireNonNull(errors);
         this.clientThread = Objects.requireNonNull(clientThread);
@@ -250,6 +253,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 hidden.add(slot.widget.id());
             }
         }
+        stretchStacks(entries, hidden, sizes);
         Map<VanillaElement, Rect> vanilla = new HashMap<>();
         vanillaGui.forEach((k, v) -> vanilla.put(k, space.toLayout(v)));
         Rect screen = space.screen();
@@ -262,6 +266,57 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.drawY = clamped.y();
             slot.scale = entries.get(id).placement().scale();
         }
+    }
+
+    /**
+     * Cards stacked on each other (one placed straight above or below another at the same
+     * horizontal anchor and scale) take the widest card's width, so a stack has one straight edge
+     * (design-language.md 9.11). Narrower cards are recorded again at that width; their content is
+     * not rebuilt.
+     */
+    private void stretchStacks(Map<Id, WidgetLayout> entries, Set<Id> hidden, Map<Id, Size> sizes) {
+        Map<Id, Id> parent = new HashMap<>();
+        for (Slot slot : order) {
+            Id id = slot.widget.id();
+            Placement p = entries.get(id).placement();
+            if (!hidden.contains(id) && p.target() instanceof Placement.Target.Widget(Id above)
+                    && slots.containsKey(above) && !hidden.contains(above) && stacked(p)
+                    && p.scale() == entries.get(above).placement().scale()) {
+                parent.put(id, above);
+            }
+        }
+        Map<Id, Float> widest = new HashMap<>();
+        Map<Id, Integer> members = new HashMap<>();
+        Map<Id, Id> roots = new HashMap<>();
+        for (Slot slot : order) {
+            Id id = slot.widget.id();
+            if (hidden.contains(id)) {
+                continue;
+            }
+            Id root = id;
+            for (int guard = 0; parent.containsKey(root) && guard < order.size(); guard++) {
+                root = parent.get(root);
+            }
+            roots.put(id, root);
+            widest.merge(root, slot.natural.width(), Math::max);
+            members.merge(root, 1, Integer::sum);
+        }
+        for (Slot slot : order) {
+            Id id = slot.widget.id();
+            Id root = roots.get(id);
+            float want = root != null && members.get(root) > 1 ? widest.get(root) : 0;
+            if (want != slot.stretch) {
+                slot.stretch = want;
+                slot.restretch();
+                sizes.put(id, slot.size);
+            }
+        }
+    }
+
+    /** Placed straight above or below its target, sharing the horizontal anchor. */
+    private static boolean stacked(Placement p) {
+        boolean vertical = p.at().fy() == 1 && p.self().fy() == 0 || p.at().fy() == 0 && p.self().fy() == 1;
+        return vertical && p.at().fx() == p.self().fx();
     }
 
     private WidgetLayout entryFor(HudWidget widget, Id context) {
@@ -335,6 +390,13 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return slot(widget).widget.name();
     }
 
+    /** Live while the widget has content to show in this context (it is drawn on the HUD). */
+    @Override
+    public boolean live(Id widget) {
+        Slot slot = slot(widget);
+        return slot.visible && !slot.drawList.isEmpty();
+    }
+
     @Override
     public Id settingsLink(Id widget) {
         return slot(widget).widget.settings();
@@ -364,6 +426,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         WidgetStyle style = WidgetStyle.NONE;
         Size size = Size.ZERO;
         Size previewSize = Size.ZERO;
+        /** The size the content wants on its own, before a stack stretches it. */
+        Size natural = Size.ZERO;
+        /** The width its stack gives it (the stack's widest card), or 0 alone. */
+        float stretch;
+        /** The last content, recorded again when the stack width changes. */
+        Element content = Element.EMPTY;
         boolean dirty = true;
         boolean previewDirty = true;
         boolean visible;
@@ -403,14 +471,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 element = Element.EMPTY;
             }
             updateDependencies(read);
-            Size before = size;
+            Size before = natural;
             if (clock != null && !drawList.isEmpty()) {
                 DrawList swap = ghostList;
                 ghostList = drawList;
                 drawList = swap;
             }
-            size = record(styled(element, style), drawList);
-            if (!size.equals(before)) {
+            content = styled(element, style);
+            record(drawList);
+            if (!natural.equals(before)) {
                 placementsDirty = true;
             }
         }
@@ -428,14 +497,28 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 // Something must be grabbable in the editor even without preview values.
                 element = Element.panel(Element.text(widget.name()));
             }
-            previewSize = record(styled(element, style), previewList);
+            previewList.clear();
+            LayoutNode node = previewLayout.layout(styled(element, style), Constraints.UNBOUNDED);
+            previewLayout.paint(node, 0, 0, theme, previewList);
+            previewSize = new Size(node.width(), node.height());
         }
 
-        private Size record(Element element, DrawList out) {
+        /** Records the content again at the stack's width, without rebuilding it. */
+        void restretch() {
+            record(drawList);
+        }
+
+        /** Lays out the content, at least {@link #stretch} wide, into a draw list; sets natural and size. */
+        private void record(DrawList out) {
             out.clear();
-            LayoutNode node = elementLayout.layout(element, Constraints.UNBOUNDED);
+            LayoutNode node = elementLayout.layout(content, Constraints.UNBOUNDED);
+            natural = new Size(node.width(), node.height());
+            if (stretch > node.width() && !(content instanceof Element.Empty)) {
+                node = elementLayout.layout(content, new Constraints(stretch, Float.POSITIVE_INFINITY, 0,
+                        Float.POSITIVE_INFINITY));
+            }
             elementLayout.paint(node, 0, 0, theme, out);
-            return new Size(node.width(), node.height());
+            size = new Size(node.width(), node.height());
         }
 
         private void updateDependencies(Set<Id> ids) {

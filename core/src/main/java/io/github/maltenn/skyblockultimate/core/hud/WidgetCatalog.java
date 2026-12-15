@@ -22,6 +22,14 @@ public interface WidgetCatalog {
     /** Translation key of the widget's name. */
     String name(Id widget);
 
+    /**
+     * Whether the widget shows live values right now. The editor labels the others with a
+     * Preview pill (design-language.md 9.13).
+     */
+    default boolean live(Id widget) {
+        return true;
+    }
+
     /** What right-clicking the widget opens. */
     Id settingsLink(Id widget);
 }
