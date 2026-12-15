@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · NPC dialogue (round 3)</title>
+<!--
+  Round 3 mock for #179 (NPC dialogue). GUI scale 2 (1 gp = 2 CSS px), 1280 x 720.
+  A chat line "[NPC] Farmer Jon: ..." becomes this box over the live game (the chat line stays in
+  chat history). Name plate, portrait well, typed text, line counter, next hint.
+  Default: line 2 of 4, mid-typing. #last: line 4 of 4, fully typed, close hint.
+  The key is the dedicated rebindable "Next line" key, default Enter (Space is jump; see the
+  "Key safety" comment on #179). Lines also advance on their own, so the key is never required.
+  Visual cues from FFXIV, Genshin Impact, Hades and Persona 5 (slanted plate), none copied.
+  The scene and portrait are one original pixel sprite. Only the caret, chevron and the accent
+  underline's drift move; text never moves. First draft by Codex, art pass by Claude.
+-->
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  :root {
+    --surface:#111328; --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --accent-text:#b7b4ff;
+    --raised:linear-gradient(#232749,#1a1d3a 45%,#151831);
+    --cut:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
+  }
+  * { box-sizing:border-box }
+  body { margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    font:400 19px/28px "Inter SBU",sans-serif; font-feature-settings:"tnum","cv05","cv08";
+    font-kerning:none; letter-spacing:.016em; -webkit-font-smoothing:antialiased; color:var(--text); background:#0b0c1d }
+  canvas { display:block; image-rendering:pixelated }
+  #hub { width:100%; height:100% }
+  main { position:absolute; bottom:94px; left:260px; width:760px; height:152px; border-radius:10px;
+    background:var(--grain3),radial-gradient(ellipse 320px 180px at 12% 0,#7c74ff1a,transparent),
+      linear-gradient(#191c38,var(--surface) 45%,#0d0f22);
+    box-shadow:0 4px 8px #05061670,0 12px 32px #05061666,inset 0 -2px #0002 }
+  main::before { content:""; position:absolute; inset:0; border-radius:inherit; padding:2px;
+    background:linear-gradient(#ffffff30,#ffffff0b 35%);
+    mask:linear-gradient(black,black) content-box,linear-gradient(black,black); mask-composite:exclude }
+  .well { position:absolute; left:20px; top:20px; padding:2px; clip-path:var(--cut);
+    background:linear-gradient(145deg,#9694f6,#49497d 48%,#7472cd) }
+  #portrait { width:108px; height:108px; clip-path:var(--cut);
+    background:radial-gradient(ellipse at 50% 80%,#534d9e,transparent 80%),linear-gradient(#080914,#0e0f22);
+    box-shadow:inset 0 0 24px #7c74ff66 }
+  h1 { position:absolute; left:138px; top:-22px; margin:0; padding:0 16px; font:600 20px/42px "Inter SBU",sans-serif;
+    color:var(--accent-text); filter:drop-shadow(0 3px 4px #05061866) }
+  h1::before { content:""; position:absolute; inset:0; z-index:-1; clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    background:linear-gradient(90deg,#5b8cff,#7c74ff,#a66bff) var(--drift,50%) 100%/200% 3px no-repeat,var(--grain3),var(--raised);
+    animation:drift 10s ease-in-out infinite alternate;
+    box-shadow:inset 0 2px #ffffff26 }
+  .count { position:absolute; right:22px; top:12px; color:var(--text-muted); font-size:15px; font-variant-numeric:tabular-nums }
+  p { position:absolute; margin:0; left:154px; top:42px; white-space:nowrap }
+  .typing::after { content:""; display:inline-block; width:2px; height:20px; margin-left:3px; vertical-align:-3px;
+    background:var(--accent-text); animation:blink 1.2s steps(1) infinite }
+  footer { position:absolute; bottom:16px; right:22px; display:flex; gap:10px; align-items:center;
+    color:var(--text-secondary); font-size:16px; font-weight:500 }
+  kbd { font:inherit; font-size:14px; line-height:24px; padding:0 9px 1px; border-radius:5px; background:var(--raised);
+    border:1px solid #7378a7; box-shadow:inset 0 -2px #444975,inset 0 1px #ffffff22; color:var(--text) }
+  .arrow { width:10px; height:10px; margin:-5px 2px 0 1px; border:solid var(--accent-text); border-width:0 2px 2px 0;
+    rotate:45deg; animation:bob 1.8s ease-in-out infinite }
+  body:not(.last) .end, .last .during { display:none }
+  @keyframes blink { 65% { opacity:0 } }
+  @keyframes bob { 50% { translate:0 3px } }
+  @property --drift { syntax:'<percentage>'; inherits:false; initial-value:50% }
+  @keyframes drift { from { --drift:0% } to { --drift:100% } }
+  @media (prefers-reduced-motion:reduce) { .typing::after,.arrow,h1::before { animation:none } }
+</style>
+<body>
+<script>
+  function showLine() { document.body.classList.toggle('last', location.hash === '#last'); }
+  showLine();
+  addEventListener('hashchange', showLine);
+</script>
+<canvas id="hub" width="320" height="180" aria-hidden="true"></canvas>
+<main aria-labelledby="speaker">
+  <div class="well"><canvas id="portrait" width="36" height="36" aria-hidden="true"></canvas></div>
+  <h1 id="speaker">Farmer Jon</h1>
+  <div class="count"><span class="during">2</span><span class="end">4</span>/4</div>
+  <p class="during typing">Welcome to the Hub! The farms are just past the village.<br>Bring me 64 wheat and I’ll show you something spec</p>
+  <p class="end">See that windmill? My fields are just beyond it.<br>I’ll meet you by the gate. Bring the wheat!</p>
+  <footer><kbd>Enter ↵</kbd><span class="during">Next</span><i class="during arrow"></i><span class="end">Close</span></footer>
+</main>
+<script>
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [3]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+
+// Pixel art in world coordinates. Keep all edges on the 320 x 180 grid.
+(() => {
+  let seed = 179;
+  const rand = n => Math.floor((seed = seed * 16807 % 2147483647) / 2147483647 * n);
+  const ctx = document.querySelector('#hub').getContext('2d');
+  function rect(x,y,w,h,color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+  }
+  function fleck(x,y,w,h,colors,count,size=2) {
+    for (let i=0; i<count; i++) rect(x+rand(w),y+rand(h),1+rand(size),1,colors[rand(colors.length)]);
+  }
+  const sky = ctx.createLinearGradient(0,0,0,85);
+  sky.addColorStop(0,'#5499eb'); sky.addColorStop(1,'#c9ebfb');
+  rect(0,0,320,90,sky);
+  for (const [x,y,w] of [[-4,15,76],[88,27,53],[145,7,64],[201,36,35],[248,19,74]]) {
+    rect(x,y,w,5,'#c6dcf5'); rect(x,y-2,w,5,'#eff9ff');
+    rect(x+9,y-6,w/2,5,'#f6fcff'); rect(x+w-16,y+3,26,2,'#dceefe');
+  }
+  // A distant floating outcrop and a windmill down the road.
+  for (let i=0;i<9;i++) {
+    const h=rand(6)+10-Math.abs(i-4)*2;
+    rect(122+i*4,44,4,h,'#7189ad'); rect(122+i*4,43,4,3,'#64967d');
+  }
+  rect(135,35,3,9,'#586d78'); rect(129,31,15,8,'#528e74'); rect(132,28,10,6,'#72ae77');
+  for (let x=0;x<320;x+=6) {
+    const y=62+rand(6)+6*Math.sin(x/12);
+    rect(x,y,6,90-y,'#689887'); rect(x,y,6,3,'#87bc75');
+  }
+  rect(168,46,16,41,'#b69977'); rect(169,46,10,38,'#f7deb0');
+  for(let i=0;i<6;i++) rect(165+i*2,45-i*2,22-i*4,2,'#86453b');
+  for(const dx of [-1,1]) for(const dy of [-1,1]) {
+    for(let i=0;i<20;i++) {
+      if (i>5) rect(175+dx*i-2+dx*dy,48+dy*i-2,5,5,'#fff7d8');
+      rect(175+dx*i,48+dy*i,2,2,'#694337');
+    }
+  }
+  rect(174,47,4,4,'#412f31');
+  // Paving courses widen towards the player.
+  rect(0,84,320,96,'#746e6b');
+  for(let y=84;y<180;) {
+    const h=2+Math.floor((y-84)/6);
+    for(let x=-rand(h*3);x<320;) {
+      const w=2*h+rand(h*2);
+      rect(x,y,w-1,h-1,['#b6afa2','#a99f93','#aca7a1','#c4b7a2','#9e9893'][rand(5)]);
+      rect(x,y,w-1,1,'#fff7d742');
+      fleck(x,y,w-2,h-1,['#fff8dd33','#594e522c'],w*h/12,4);
+      x+=w;
+    }
+    y+=h;
+  }
+  function house(x,y,s) {
+    ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+    rect(-18,-30,36,30,'#ad7041');
+    for(let j=-30;j<0;j+=3) {
+      rect(-18,j,36,1,'#75452c');
+      fleck(-17,j+1,31,2,['#d59957','#905330'],8,5);
+    }
+    rect(-18,-31,36,5,'#462b2580');
+    for (const k of [-18,-7,4,15]) {
+      rect(k,-31,3,31,'#49302a'); rect(k,-30,1,30,'#674431');
+      rect(k-1,-4,5,4,'#70696a'); rect(k-1,-4,5,1,'#a59b88');
+    }
+    rect(-4,-13,8,13,'#392526'); rect(-3,-11,5,11,'#75432a'); rect(0,-6,1,1,'#ffbe50');
+    for(const k of [-14,8]) for(const j of [-25,-13]) {
+      rect(k-1,j-1,7,9,'#432b25'); rect(k,j,5,6,'#f5b95f');
+      rect(k,j,5,2,'#ffdf88'); rect(k+2,j,1,6,'#75402b'); rect(k,j+3,5,1,'#75402b');
+      rect(k-2,j+7,9,1,'#d39b61');
+    }
+    rect(-20,-17,40,2,'#462c25'); rect(-20,-17,40,1,'#78513a');
+    rect(9,-46,5,13,'#756969'); rect(8,-47,7,2,'#51464a');
+    for(let j=0;j<10;j++) {
+      const w=20-j*2, t=-31-j*2;
+      rect(-w,t,w*2,2,'#e8bc7e'); rect(-2,t,4,2,'#65402c');
+      for(const k of [-w-3,w-4]) {
+        rect(k,t-1,7,4,'#34252a'); rect(k,t-1,7,1,'#795044'); rect(k,t,5,1,'#513532');
+      }
+    }
+    rect(-4,-52,8,3,'#412b2a');
+    ctx.restore();
+  }
+  house(134,86,.68); house(220,87,1); house(69,93,1.45);
+  house(282,98,1.9); house(2,99,2);
+  function leaves(x,y,w,h) {
+    rect(x,y,w,h,'#28603e'); rect(x,y,w,h*.68,'#488939'); rect(x,y,w,h*.23,'#85b83e');
+    fleck(x,y,w-2,h,['#346b34','#477d2d','#235536','#68a033'],w*h/4,3);
+    fleck(x,y,w-2,Math.ceil(h*.4),['#80af30','#aed543','#61972a'],w*h/10,3);
+  }
+  function tree(x,y,s) {
+    rect(x-s,y-6*s,2*s,6*s,'#563726'); rect(x-s,y-6*s,s,6*s,'#805032');
+    for(let i=0;i<12;i++) rect(x-s+rand(2*s),y-rand(5*s)-s,1,s,'#32202355');
+    leaves(x-4*s,y-7*s,8*s,3*s); leaves(x-3*s,y-9*s,6*s,3*s); leaves(x-s,y-10*s,3*s,2*s);
+  }
+  tree(151,86,3); tree(247,96,7); tree(38,102,10); tree(316,106,12);
+  // Sunlit garden borders, poppies and daisies.
+  for (const [x,y,w] of [[0,94,74],[255,98,65],[0,104,43],[281,110,39]]) {
+    rect(x,y,w,13,'#64432f'); leaves(x,y-6,w,12);
+    for(let i=0;i<w/5;i++) {
+      const a=x+rand(w), b=y-rand(9);
+      rect(a,b,1,6,'#75ad32'); rect(a-1,b,3,3,i%3?'#ef4632':'#fff7cd'); rect(a,b+1,2,1,'#ffbd3b');
+    }
+  }
+  // Stepped stone fountain with a shallow pool and two curtains of water.
+  function stone(x,y,w,h) {
+    rect(x,y,w,h,'#4b5263'); rect(x,y,w-1,h-1,'#848996'); rect(x,y,w-1,2,'#c3c8c7');
+    fleck(x,y+2,w-2,h-3,['#626a7d','#a9abb0'],w*h/12);
+  }
+  rect(184,100,82,7,'#302b4266');
+  rect(181,89,70,11,'#268bc7'); rect(186,87,60,4,'#65d7f3');
+  stone(207,64,18,30); stone(211,55,10,10);
+  for(const x of [198,224,211]) {
+    const y=x===211?52:69;
+    rect(x,y,10,94-y,'#277aca'); rect(x,y,6,94-y,'#43adf0'); rect(x,y,2,94-y,'#85e6ff');
+    for(let i=0;i<8;i++) rect(x+rand(9),y+rand(90-y),1,4,'#ccffff75');
+  }
+  stone(198,63,36,7); rect(196,68,40,3,'#68d9ff');
+  fleck(184,91,59,7,['#dafbff','#7adffc'],65,4);
+  for(const x of [177,242]) stone(x,89,13,14);
+  for(let i=0;i<6;i++) stone(180+i*12,97,12,8);
+  // Farmer Jon. Draw once at native resolution, then crop the bust for the well.
+  const sprite = document.createElement('canvas');
+  sprite.width=36; sprite.height=60;
+  const g=sprite.getContext('2d');
+  function block(x,y,w,h,c) { g.fillStyle=c; g.fillRect(x,y,w,h); }
+  block(8,50,20,10,'#36242a'); block(17,54,2,6,'#221821');
+  block(7,28,22,26,'#5d362b'); block(9,29,16,23,'#965332');
+  block(12,29,12,23,'#416b63'); block(13,33,9,18,'#57948a');
+  block(8,27,20,5,'#523028'); block(11,29,12,2,'#f4d39a');
+  block(14,31,6,2,'#f4d39a'); block(16,33,2,2,'#ffc757');
+  for(const x of [4,25]) {
+    block(x,30,7,14,'#673828'); block(x,30,5,10,'#b4693a');
+    block(x,30,6,2,'#cf8547');
+  }
+  block(5,39,26,7,'#633226'); block(6,38,23,6,'#b66432');
+  block(10,38,10,6,'#f6dbab'); block(12,39,7,5,'#d2a16d');
+  block(7,8,22,20,'#6c3627'); block(7,11,19,16,'#bf7144');
+  block(8,13,16,12,'#d98c53'); block(7,11,22,3,'#8c492f');
+  block(8,16,17,2,'#402126'); block(10,15,5,1,'#562e23'); block(20,15,4,1,'#562e23');
+  for(const x of [10,19]) {
+    block(x,18,5,3,'#fff4da'); block(x+1,18,3,3,'#164734'); block(x+1,19,2,2,'#48b96f');
+  }
+  block(15,19,5,8,'#87402c'); block(14,19,5,6,'#e79756');
+  block(14,19,1,5,'#ffb872'); block(14,24,5,2,'#b76139');
+  block(6,7,24,3,'#633527'); block(8,1,20,9,'#b97322');
+  block(8,1,16,7,'#efb63e'); block(8,1,19,1,'#ffe286');
+  block(8,6,20,3,'#863626'); block(8,6,16,1,'#de5932');
+  block(1,9,34,3,'#a85b20'); block(1,8,34,2,'#e7a031'); block(2,8,28,1,'#ffe17b');
+  for(let i=0;i<12;i++) block(9+rand(16),2+rand(4),2,1,i%2?'#d68a28':'#ffd868');
+  block(24,6,4,2,'#467947'); block(26,4,3,2,'#7cb842');
+  ctx.imageSmoothingEnabled=false;
+  rect(92,106,44,5,'#38263866'); rect(100,106,24,4,'#30203366');
+  ctx.drawImage(sprite,89,34,45,75);
+  document.querySelector('#portrait').getContext('2d').drawImage(sprite,0,5,36,36,0,0,36,36);
+  // Crosshair and compact vanilla-style hotbar.
+  rect(157,90,7,1,'#ffffffcd'); rect(160,87,1,7,'#ffffffcd');
+  rect(114,168,92,12,'#15151bcc');
+  for(let i=0;i<9;i++) {
+    rect(115+i*10,169,10,10,'#988f88'); rect(116+i*10,170,9,9,'#373336');
+  }
+  rect(114,168,12,12,'#ebe8dc'); rect(115,169,10,10,'#555055');
+  for(let i=0;i<7;i++) rect(116+i,177-i,2,2,i<3?'#b27749':'#52e0de');
+  rect(117,173,2,2,'#29858f'); rect(121,177,2,2,'#29858f');
+  rect(127,173,6,5,'#b73c27'); rect(128,173,3,3,'#ff6540'); rect(130,171,2,2,'#8bbb47');
+  for(let i=0;i<3;i++) rect(137+i*2,172-i%2,1,6,'#ffcb4e');
+  rect(136,175,7,1,'#bf7732');
+})();
+</script>
+</body>
+</html>
