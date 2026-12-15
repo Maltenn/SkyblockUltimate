@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,6 +22,13 @@ abstract class ChatFocusedAccessMixin {
     @Inject(method = "fill", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$fill(int x0, int y0, int x1, int y1, int color, CallbackInfo ci) {
         if (ChatBacking.fill(graphics, x0, y0, x1, y1, color)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "handleTag", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$tag(int x0, int y0, int x1, int y1, float opacity, GuiMessageTag tag, CallbackInfo ci) {
+        if (ChatBacking.hideTag(tag)) {
             ci.cancel();
         }
     }
