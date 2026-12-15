@@ -47,6 +47,29 @@ class GameDataParserTest {
     }
 
     @Test
+    void menuLayoutsAreOptionalAndReadWhenPresent() {
+        GameData without = parse(base(), GameData.EMPTY);
+        assertEquals(List.of(), without.menus());
+        assertEquals(Map.of(), without.problems());
+
+        Map<String, JsonElement> files = base();
+        files.put("datasets/menus/v1/menus.json", json("{'schema':1,'menus':[{'type':'skyblock_menu',"
+                + "'layout':'buttons','filler':[0,1,2,53]},{'type':'ender_chest','layout':'storage'}]}"));
+        GameData data = parse(files, GameData.EMPTY);
+        assertEquals(Map.of(), data.problems());
+        assertEquals(2, data.menus().size());
+        assertEquals(io.github.maltenn.skyblockultimate.core.item.MenuLayout.Kind.BUTTONS, data.menus().get(0).kind());
+        assertEquals(java.util.Set.of(0, 1, 2, 53), data.menus().get(0).filler());
+        assertTrue(data.menus().get(1).filler().isEmpty());
+
+        files.put("datasets/menus/v1/menus.json", json("{'schema':1,'menus':[{'type':'skyblock_menu',"
+                + "'layout':'buttons','filler':[54]}]}"));
+        GameData bad = parse(files, data);
+        assertTrue(bad.problems().containsKey("menus"));
+        assertEquals(data.menus(), bad.menus());
+    }
+
+    @Test
     void aBadDataSetKeepsThePreviousCopyAndTheOthersStillLoad() {
         GameData previous = parse(base(), GameData.EMPTY);
         Map<String, JsonElement> files = base();

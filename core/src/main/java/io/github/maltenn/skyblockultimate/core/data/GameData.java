@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.data;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -15,12 +16,15 @@ import java.util.Optional;
  *
  * @param sequence the data release it came from; 0 for data bundled in the jar
  * @param origin where it was loaded from, for the debug report
+ * @param menus confirmed SkyBlock menu layouts (buttons or storage, filler slots), for the menu
+ *     look of design-language.md section 9.5; empty until the data repository carries the
+ *     {@code menus} data set
  * @param problems data sets that could not be read from this copy and were kept from the
  *     previous one, with the reason
  */
 public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
         List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
-        Map<String, String> problems) {
+        List<MenuLayout> menus, Map<String, String> problems) {
     public enum Origin {
         EMPTY,
         BUNDLED,
@@ -29,13 +33,14 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
     }
 
     public static final GameData EMPTY =
-            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), Map.of());
+            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
 
     public GameData {
         islands = List.copyOf(islands);
         patternOverrides = List.copyOf(patternOverrides);
         killSwitch = List.copyOf(killSwitch);
         notices = List.copyOf(notices);
+        menus = List.copyOf(menus);
         problems = Map.copyOf(problems);
     }
 
