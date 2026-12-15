@@ -151,6 +151,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 mod.hud().layout().put(null, Id.of("gametest.sample"), null);
                 return null;
             });
+            fontPrototype(context);
         }
         write();
         if (!failures.isEmpty()) {
@@ -195,6 +196,52 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         .content(v -> Ui.card(Ui.header("minecraft:iron_pickaxe", "Mining 45", Ui.chip("+412k/h", Tone.ACCENT)),
                                 List.of(Ui.meter(0.63f), Ui.hint("Next level in 38m"))))
                         .build()));
+    }
+
+    /**
+     * Font prototype (Part of #160): Inter through the vanilla ttf provider next to Minecraft's font,
+     * screenshotted at GUI scale 2 and 3. The window is not resized (a resize crashed the Vulkan
+     * backend with VK_ERROR_DEVICE_LOST in this test), so scale 3 is forced on the 854x480 window.
+     */
+    private void fontPrototype(ClientGameTestContext context) {
+        int before = context.computeOnClient(client -> client.options.guiScale().get());
+        for (int scale : new int[] {2, 3}) {
+            context.runOnClient(client -> {
+                client.options.guiScale().set(scale);
+                client.resizeGui();
+                if (client.getWindow().getGuiScale() != scale) {
+                    client.getWindow().setGuiScale(scale); // above the window's normal maximum
+                }
+            });
+            int actual = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            report.add("font prototype: GUI scale " + actual + ", screen "
+                    + context.computeOnClient(client -> client.getWindow().getGuiScaledWidth() + "x"
+                    + client.getWindow().getGuiScaledHeight()));
+            for (FontProtoScreen.Line line : FontProtoScreen.LINES) {
+                String widths = context.computeOnClient(client -> {
+                    var f = client.font;
+                    return line.weight() + line.size() + " '" + line.text() + "': inter x" + actual + " "
+                            + f.width(FontProtoScreen.styled(line.text(), FontProtoScreen.fontId(line, actual)))
+                            + ", inter x1 " + f.width(FontProtoScreen.styled(line.text(), FontProtoScreen.fontId(line, 1)))
+                            + ", vanilla " + f.width(line.text());
+                });
+                report.add("  " + widths);
+            }
+            boolean loaded = context.computeOnClient(client -> client.font.width(FontProtoScreen.styled("Aspect of the End",
+                    FontProtoScreen.fontId(FontProtoScreen.LINES.get(4), actual))) != client.font.width("Aspect of the End"));
+            check("Inter font loads through the ttf provider at GUI scale " + actual, loaded);
+            for (FontProtoScreen.Page page : FontProtoScreen.Page.values()) {
+                context.setScreen(() -> new FontProtoScreen(page));
+                context.waitTicks(5);
+                context.takeScreenshot("sbu-font-proto-scale" + actual + "-" + page.name().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+        context.setScreen(() -> null);
+        context.runOnClient(client -> {
+            client.options.guiScale().set(before);
+            client.resizeGui();
+        });
+        context.waitTicks(5);
     }
 
     /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */
