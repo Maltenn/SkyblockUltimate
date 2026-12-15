@@ -69,7 +69,7 @@ public final class Appearance {
             TITLE_REALMS);
 
     /** The built-in module that carries the appearance settings; the feature applies them to {@code host}. */
-    public static ModuleDescriptor module(java.util.function.Supplier<HudHost> host) {
+    public static ModuleDescriptor module(java.util.function.Supplier<HudHost> host, FeatureDescriptor dialogue) {
         Feature feature = context -> {
             HudHost hud = host.get();
             Settings settings = context.service(Settings.class);
@@ -95,7 +95,7 @@ public final class Appearance {
         return new ModuleDescriptor(Id.of("appearance"), Set.of(), List.of(new FeatureDescriptor(FEATURE,
                 Scope.always(), RulesRating.SAFE, true, () -> feature, () -> SETTINGS),
                 io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle.feature(host),
-                io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle.feature()));
+                io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle.feature(), dialogue));
     }
 
     /**
