@@ -385,6 +385,7 @@ final class SbuCommands {
         say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
         say(ctx, "Items: " + mod.items().status());
         say(ctx, "UI text: " + io.github.maltenn.skyblockultimate.platform.ui.UiFonts.status());
+        say(ctx, "Menu look: " + io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.status());
         mod.prices().status().forEach(line -> say(ctx, "Prices: " + line));
         say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()
                 ? "applied" : "missing, protection is off"));

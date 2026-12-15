@@ -41,6 +41,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.io.IOException;
@@ -233,6 +234,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(),
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
         itemHooks.register();
+        // Our look on the inventory, chests and SkyBlock menus (design-language.md 9.4 and 9.5).
+        ContainerStyle.install(hud, kernel,
+                kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
+                () -> data == null ? List.of() : data.data().menus(), itemHooks.bridge());
         // After the slot overlays, so the search fades out decorated slots too.
         menuExtras = new MenuExtras(itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
                 () -> session.context().onSkyblock(),

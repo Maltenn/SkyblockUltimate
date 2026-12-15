@@ -88,10 +88,7 @@ public final class ItemHooks {
         try {
             Optional<Menu> menu = screen instanceof InventoryScreen ? Optional.empty() : state.menu();
             Font font = Minecraft.getInstance().font;
-            for (var child : screen.children()) {
-                if (!(child instanceof SlotWidget widget)) {
-                    continue;
-                }
+            for (SlotWidget widget : SlotWidgets.of(screen)) {
                 ItemStack stack = widget.slot().getItem();
                 Optional<SkyblockItem> item = bridge.read(stack);
                 if (item.isEmpty()) {
@@ -117,8 +114,9 @@ public final class ItemHooks {
 
     private static void draw(GuiGraphicsExtractor graphics, Font font, SlotWidget widget, int count,
                              SlotDecoration decoration) {
-        int x = widget.getX();
-        int y = widget.getY();
+        // The item sits 1 px inside the 18 px slot widget.
+        int x = widget.getX() + 1;
+        int y = widget.getY() + 1;
         if (decoration.highlight().isPresent()) {
             graphics.fill(x, y, x + 16, y + 16, decoration.highlight().getAsInt());
         }
