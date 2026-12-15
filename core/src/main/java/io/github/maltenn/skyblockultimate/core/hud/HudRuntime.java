@@ -313,10 +313,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
-    /** Placed straight above or below its target, sharing the horizontal anchor. */
+    /** Placed straight above or below its target, sharing the horizontal anchor with no sideways offset. */
     private static boolean stacked(Placement p) {
         boolean vertical = p.at().fy() == 1 && p.self().fy() == 0 || p.at().fy() == 0 && p.self().fy() == 1;
-        return vertical && p.at().fx() == p.self().fx();
+        return vertical && p.at().fx() == p.self().fx() && p.offsetX() == 0;
     }
 
     private WidgetLayout entryFor(HudWidget widget, Id context) {

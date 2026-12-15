@@ -259,7 +259,17 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        if (editor.selection().isEmpty() || vertical == 0) {
+        if (vertical == 0) {
+            return false;
+        }
+        // Over the widget list the wheel scrolls it; over any other control it does nothing, so a
+        // scroll meant for the chrome never rescales the selected card.
+        if (chrome.scrollList((float) x, (float) y, vertical > 0 ? -1 : 1, editor.catalog().widgets().size())
+                || chrome.covers((float) x, (float) y)) {
+            changed();
+            return true;
+        }
+        if (editor.selection().isEmpty()) {
             return false;
         }
         editor.scaleSelected(vertical > 0 ? 1 + HudEditor.SCALE_STEP : 1 / (1 + HudEditor.SCALE_STEP));

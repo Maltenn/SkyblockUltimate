@@ -315,6 +315,23 @@ class HudEditorTest {
         editor.select(top);
         chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
         assertTrue(chrome.atBottom());
+        // Unselected, the card under the strip still sends it down, where nothing is covered.
+        editor.select();
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 300, 0, 0, false, "", 0);
+        assertTrue(chrome.atBottom(), "the strip goes where it covers fewer cards");
+        // The widget list scrolls with the wheel only while the pointer is over it.
+        chrome.setWidgetListOpen(true);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 90, 0, 0, false, "", 0);
+        int total = catalog.widgets().size();
+        EditorChrome.Button first = chrome.buttons().stream()
+                .filter(b -> b.action() == EditorChrome.Action.WIDGET).findFirst().orElseThrow();
+        assertFalse(chrome.scrollList(300, 100, 1, total));
+        assertTrue(chrome.scrollList(first.rect().centerX(), first.rect().centerY(), 1, total));
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 90, 0, 0, false, "", 0);
+        EditorChrome.Button now = chrome.buttons().stream()
+                .filter(b -> b.action() == EditorChrome.Action.WIDGET).findFirst().orElseThrow();
+        assertEquals(catalog.widgets().get(1), now.target(), "the list moved one row");
+        chrome.setWidgetListOpen(false);
         assertEquals("Garden", EditorChrome.shortContext(Id.of("island.garden")));
     }
 }

@@ -266,7 +266,9 @@ public final class HudEditor {
             for (int j = i + 1; j < visible.size(); j++) {
                 Rect a = r.get(visible.get(i));
                 Rect b = r.get(visible.get(j));
-                if (a != null && b != null && a.intersects(b)) {
+                // Compared where they are drawn: a card pushed past the edge is held on screen.
+                if (a != null && b != null
+                        && PlacementResolver.clamp(a, screen()).intersects(PlacementResolver.clamp(b, screen()))) {
                     out.add(List.of(visible.get(i), visible.get(j)));
                 }
             }
@@ -291,9 +293,10 @@ public final class HudEditor {
         return null;
     }
 
+    /** Hit-tested where the card is drawn: a card pushed past the edge is held on screen. */
     private boolean contains(Id id, float x, float y) {
         Rect r = rects().get(id);
-        return r != null && r.contains(x, y);
+        return r != null && PlacementResolver.clamp(r, screen()).contains(x, y);
     }
 
     // ---- Pointer --------------------------------------------------------------------------------
@@ -496,8 +499,14 @@ public final class HudEditor {
         if (r == null) {
             return null;
         }
+        r = PlacementResolver.clamp(r, screen());
+        float view = viewScale() * space().factor();
+        // A 16 x 16 GUI-pixel target around each drawn handle (section 9.13). A small card draws
+        // no handles and keeps only the tight corner, so most of it still moves.
+        boolean drawn = Math.min(r.width(), r.height()) * view >= 4 * HudEditorView.HANDLE;
+        float reach = drawn ? Math.max(HANDLE, 8 / view) : HANDLE;
         for (Anchor a : new Anchor[] {Anchor.TOP_LEFT, Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, Anchor.BOTTOM_RIGHT}) {
-            if (Math.abs(x - a.xIn(r)) <= HANDLE && Math.abs(y - a.yIn(r)) <= HANDLE) {
+            if (Math.abs(x - a.xIn(r)) <= reach && Math.abs(y - a.yIn(r)) <= reach) {
                 return a;
             }
         }

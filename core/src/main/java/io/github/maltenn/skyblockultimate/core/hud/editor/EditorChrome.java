@@ -102,10 +102,16 @@ public final class EditorChrome {
     private Function<String, String> text = ENGLISH::get;
     private final List<Button> buttons = new ArrayList<>();
     private final List<Rect> surfaces = new ArrayList<>();
+    /** For each button, the index of the surface it sits on. */
+    private final List<Integer> owner = new ArrayList<>();
     private Rect strip = Rect.EMPTY;
     private Rect selectionBar = Rect.EMPTY;
     private boolean atBottom;
     private boolean widgetList;
+    /** First row of the widget list shown, when the list is taller than the screen. */
+    private int listFirst;
+    private Rect list = Rect.EMPTY;
+    private int listRows;
 
     public EditorChrome(TextMeasurer measurer) {
         this.measurer = Objects.requireNonNull(measurer);
@@ -143,12 +149,39 @@ public final class EditorChrome {
 
     public void setWidgetListOpen(boolean value) {
         widgetList = value;
+        if (!value) {
+            listFirst = 0;
+        }
+    }
+
+    /**
+     * Scrolls the widget list when the point (real GUI pixels) is over it.
+     *
+     * @param rows rows to move, positive towards the end
+     * @return true when the list took the scroll (also at its ends), so nothing else does
+     */
+    public boolean scrollList(float x, float y, int rows, int total) {
+        if (!widgetList || !list.contains(x, y)) {
+            return false;
+        }
+        listFirst = Math.max(0, Math.min(total - listRows, listFirst + rows));
+        return true;
     }
 
     /** The enabled control under a point (real GUI pixels), or null. */
     public Button buttonAt(float x, float y) {
-        for (Button b : buttons) {
-            if (b.enabled() && b.rect().contains(x, y)) {
+        // Only the frontmost surface under the point takes the click: a row of the widget list
+        // never reaches a button of the selection bar drawn under it.
+        int front = -1;
+        for (int i = surfaces.size() - 1; i >= 0; i--) {
+            if (surfaces.get(i).contains(x, y)) {
+                front = i;
+                break;
+            }
+        }
+        for (int i = buttons.size() - 1; i >= 0; i--) {
+            Button b = buttons.get(i);
+            if (b.enabled() && b.rect().contains(x, y) && (front < 0 || owner.get(i) == front)) {
                 return b;
             }
         }
@@ -184,6 +217,7 @@ public final class EditorChrome {
     public void paint(HudEditor editor, Theme theme, DrawList out, float width, float height, float pointerX,
                       float pointerY, boolean showShortcuts, String notice, float noticeOpacity) {
         buttons.clear();
+        owner.clear();
         surfaces.clear();
         selectionBar = Rect.EMPTY;
         Rect work = selectionBounds(editor);
@@ -204,11 +238,17 @@ public final class EditorChrome {
                 + CONTROL + doneW;
         float stripX = Math.round((width - stripW) / 2);
         Rect topZone = new Rect(stripX, EDGE, stripW, STRIP_HEIGHT + 2 * RING);
+        float bottomY = height - BOTTOM_RESERVE - STRIP_HEIGHT - EDGE;
+        Rect bottomZone = new Rect(stripX, bottomY - RING, stripW, STRIP_HEIGHT + 2 * RING);
         if (!editor.dragging()) {
-            // Decided before a drag starts, then kept for the whole drag (section 9.13).
-            atBottom = work != null && work.intersects(topZone) && height > STRIP_HEIGHT + BOTTOM_RESERVE + 2 * EDGE + 40;
+            // Decided before a drag starts, then kept for the whole drag (section 9.13): never over
+            // the selected card, and otherwise where it covers fewer cards (the top when tied).
+            boolean room = height > STRIP_HEIGHT + BOTTOM_RESERVE + 2 * EDGE + 40;
+            float top = covered(editor, topZone, work);
+            float bottom = covered(editor, bottomZone, work);
+            atBottom = room && bottom < top;
         }
-        float stripY = atBottom ? height - BOTTOM_RESERVE - STRIP_HEIGHT - EDGE : EDGE;
+        float stripY = atBottom ? bottomY : EDGE;
         strip = new Rect(stripX, stripY, stripW, STRIP_HEIGHT);
         surfaces.add(strip);
         float radiusHud = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
@@ -288,7 +328,13 @@ public final class EditorChrome {
         float h = CONTROL;
         float bx = Math.max(EDGE, Math.min(work.x(), width - w - EDGE));
         float below = work.bottom() + BAR_GAP;
-        float by = below + h <= height - EDGE ? below : work.y() - BAR_GAP - h;
+        float above = work.y() - BAR_GAP - h;
+        boolean belowFits = below + h <= height - EDGE;
+        boolean aboveFits = above >= EDGE && !new Rect(bx, above, w, h).intersects(strip);
+        // Below the card unless that covers another card and above is clear of cards (and room).
+        float by = !belowFits || aboveFits
+                && covered(editor, new Rect(bx, above, w, h), null) < covered(editor, new Rect(bx, below, w, h), null)
+                ? above : below;
         Rect bar = new Rect(Math.round(bx), Math.round(by), w, h);
         if (bar.intersects(strip)) {
             return; // never on top of the strip; the keys still work
@@ -322,13 +368,15 @@ public final class EditorChrome {
         float top = atBottom ? EDGE : strip.bottom() + 4;
         float maxRows = Math.max(1, (float) Math.floor((height - top - EDGE - 2 * pad) / ROW));
         int rows = (int) Math.min(ids.size(), maxRows);
-        Rect list = new Rect(EDGE, top, LIST_WIDTH, rows * ROW + 2 * pad);
+        listRows = rows;
+        listFirst = Math.max(0, Math.min(ids.size() - rows, listFirst));
+        list = new Rect(EDGE, top, LIST_WIDTH, rows * ROW + 2 * pad);
         surfaces.add(list);
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), list.y(), list.width(), list.height(),
                 theme.number(ThemeTokens.RADIUS_LARGE, 0), opaque(theme.color(ThemeTokens.SURFACE)));
         float radius = theme.number(ThemeTokens.RADIUS, 0);
         for (int i = 0; i < rows; i++) {
-            Id id = ids.get(i);
+            Id id = ids.get(listFirst + i);
             boolean shown = !editor.entry(id).hidden();
             Rect row = new Rect(list.x() + pad, list.y() + pad + i * ROW, list.width() - 2 * pad, ROW);
             boolean hover = row.contains(px, py);
@@ -340,8 +388,41 @@ public final class EditorChrome {
             out.text(name, row.x() + PAD, textY(row.y(), ROW, TextStyle.BODY), TextStyle.BODY,
                     theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             toggle(out, theme, row.right() - PAD - 18, row.y() + (ROW - 10) / 2, shown);
-            buttons.add(new Button(Action.WIDGET, row, editor.catalog().name(id), false, true, shown, id));
+            add(new Button(Action.WIDGET, row, editor.catalog().name(id), false, true, shown, id));
         }
+        if (rows < ids.size()) {
+            // A 2 px thumb at the right edge says the list scrolls (the wheel moves it).
+            float trackH = list.height() - 2 * pad;
+            float thumbH = Math.max(8, trackH * rows / ids.size());
+            float thumbY = list.y() + pad + (trackH - thumbH) * listFirst / (ids.size() - rows);
+            out.fillRect(list.right() - 3, thumbY, 2, thumbH, 1, theme.color(ThemeTokens.TEXT_DISABLED));
+        }
+    }
+
+    /**
+     * How much of a zone the visible cards cover, in GUI pixels squared; the selection counts as
+     * covering all of it, so the strip never sits on the card being worked on.
+     */
+    private static float covered(HudEditor editor, Rect zone, Rect work) {
+        if (work != null && work.intersects(zone)) {
+            return Float.MAX_VALUE;
+        }
+        float view = editor.viewScale() * editor.space().factor();
+        float sum = 0;
+        for (Map.Entry<Id, Rect> e : editor.rects().entrySet()) {
+            if (editor.entry(e.getKey()).hidden()) {
+                continue;
+            }
+            Rect c = PlacementResolver.clamp(e.getValue(), editor.screen());
+            float x0 = Math.max(zone.x(), editor.viewOffsetX() + c.x() * view);
+            float y0 = Math.max(zone.y(), editor.viewOffsetY() + c.y() * view);
+            float x1 = Math.min(zone.right(), editor.viewOffsetX() + c.right() * view);
+            float y1 = Math.min(zone.bottom(), editor.viewOffsetY() + c.bottom() * view);
+            if (x1 > x0 && y1 > y0) {
+                sum += (x1 - x0) * (y1 - y0);
+            }
+        }
+        return sum;
     }
 
     /** The 18 x 10 pill switch of section 6.2: accent track and white knob when on. */
@@ -403,8 +484,13 @@ public final class EditorChrome {
                         TextStyle.MEDIUM, fg, TextShadow.NONE);
             }
         }
-        buttons.add(b);
+        add(b);
         return r.right();
+    }
+
+    private void add(Button b) {
+        buttons.add(b);
+        owner.add(surfaces.size() - 1);
     }
 
     /** The scope chip: a quiet tint (white 6 %), never a well and never a warning. */
@@ -419,7 +505,7 @@ public final class EditorChrome {
         float tw = measurer.width(b.label(), TextStyle.CHIP);
         out.text(b.label(), r.x() + (r.width() - tw) / 2, textY(y, h, TextStyle.CHIP), TextStyle.CHIP,
                 theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-        buttons.add(b);
+        add(b);
         return r.right();
     }
 

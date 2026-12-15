@@ -63,7 +63,11 @@ public final class HudEditorView {
         int accent = theme.color(ThemeTokens.ACCENT);
         DrawList preview = new DrawList();
         AlphaPainter fader = new AlphaPainter();
-        for (Id id : editor.catalog().widgets()) {
+        // The selected cards are drawn last, so the card being worked on is never under another
+        // (the same order widgetAt picks in).
+        List<Id> order = new java.util.ArrayList<>(editor.catalog().widgets());
+        order.sort(java.util.Comparator.comparing(selection::contains));
+        for (Id id : order) {
             Rect placed = rects.get(id);
             if (placed == null) {
                 continue;
@@ -136,7 +140,7 @@ public final class HudEditorView {
                 Rect drawn = PlacementResolver.clamp(r, screen);
                 float g = (RING_GAP - 0.5f) * px;
                 Rect around = new Rect(drawn.x() - g, drawn.y() - g, drawn.width() + 2 * g, drawn.height() + 2 * g);
-                if (!entry.locked() && Math.min(drawn.width(), drawn.height()) >= 4 * HANDLE * px) {
+                if (!entry.locked() && Math.min(drawn.width(), drawn.height()) * view >= 4 * HANDLE) {
                     float h = HANDLE * px;
                     for (Anchor a : new Anchor[] {Anchor.TOP_LEFT, Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, Anchor.BOTTOM_RIGHT}) {
                         float cx = a.xIn(around);

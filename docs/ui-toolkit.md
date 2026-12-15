@@ -169,12 +169,14 @@ be "on screen recently" to be movable (SkyHanni's limitation). A widget with no 
 a labelled box to grab.
 
 **Overhaul look (design-language.md 9.13, #160).** `EditorChrome` draws one floating strip, top
-centre (it moves to the bottom when the selection is under it, decided before a drag and kept for
-it): `Widgets` | undo, redo | scope chip (only when scoped) and the selection's X, Y (only with a
+centre (never over the selection, otherwise top or bottom, whichever covers fewer cards; decided
+before a drag and kept for it): `Widgets` | undo, redo | scope chip (only when scoped) and the selection's X, Y (only with a
 selection; `text_muted` while dragging, quieter at rest, in a slot of fixed width so the strip never
 changes size) | `?`, `Done`. There is no inspector panel: after a drop a small **selection bar**
-sits 4 px under the selected card (above it near the bottom), with − scale % +, lock and
-show/hide. **Widgets** opens a list docked at the left with a switch per widget. Icons are drawn
+sits 4 px under the selected card (above it near the bottom, or when below would cover another
+card), with − scale % +, lock and show/hide. **Widgets** opens a list docked at the left with a
+switch per widget; the wheel scrolls it when it is taller than the screen, and never rescales the
+selected card while the pointer is on a control. Icons are drawn
 by `core.hud.editor.Glyphs` (10 × 10, 1 px stroke: undo/redo, lock, eye, minus, plus, help), so
 they need no texture. The canvas: hover is a 50 % `text_secondary` hairline; the selection is a
 `focus_gap` ring then an accent ring 2 px out with four white handles (hidden while dragging or

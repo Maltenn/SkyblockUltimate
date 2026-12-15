@@ -227,11 +227,16 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
 - **Strip** (top centre, opaque `surface_raised`, `radius_hud`, 24 high, controls 20 × 20):
   `Widgets` | undo, redo (drawn glyphs, `text_disabled` when there is nothing to undo) | scope chip
   (only when scoped) and the selection's X, Y | `?` and the accent `Done`, flush right. Hover is a
-  soft glow with an accent edge. It moves to the bottom when the selection is under it, and stays
-  put during a drag.
-- **Selection bar** (no inspector panel): 4 px under the selected card after a drop, with
-  − scale % +, lock and show/hide. Hidden while dragging.
-- **Widgets list**: docked at the left under the strip, a name and a switch per widget.
+  soft glow with an accent edge. It never covers the selection, and otherwise sits where it covers
+  fewer cards (top, or bottom above the hotbar); decided before a drag and kept during it.
+- **Selection bar** (no inspector panel): 4 px under the selected card after a drop (above it when
+  below would cover another card and above is clear), with − scale % +, lock and show/hide.
+  Hidden while dragging.
+- **Widgets list**: docked at the left under the strip, a name and a switch per widget; it scrolls
+  with the wheel (a 2 px thumb) when taller than the screen. The wheel over any control never
+  rescales the selected card, and only the frontmost surface under the pointer takes a click.
+- **Canvas order:** the selected card is drawn last, so it is never under another card; cards are
+  hit-tested and checked for overlap where they are drawn (held on screen at the edge).
 - **Shortcuts sheet** (`?` or F1): keycaps and every key, the only place long help text appears.
 - **Canvas:** no edge at rest, a 50 % hairline on hover, the selection a `focus_gap` ring then an
   accent ring 2 px outside with four white handles and a name tag. A dragged card lifts with a

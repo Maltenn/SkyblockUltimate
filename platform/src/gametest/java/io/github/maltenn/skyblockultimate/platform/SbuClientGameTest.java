@@ -393,7 +393,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         double[] grabbed = editorPoint(context, skill, 0.5f, 0.5f);
         double dx = screenCenter - grabbed[0];
         for (int step = 1; step <= 8; step++) {
-            context.getInput().setCursorPos(center[0] + dx * step / 8, center[1] + 40 * scale * step / 8);
+            context.getInput().setCursorPos(center[0] + dx * step / 8, center[1] + 8 * scale * step / 8);
             context.waitTicks(1);
         }
         context.waitTicks(2);
@@ -437,6 +437,29 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("clicking Widgets opens the list", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).chrome().widgetListOpen()));
             context.takeScreenshot("sbu-gametest-editor-widgets");
+            // The wheel over the list scrolls the list; it never rescales the selected card.
+            float before = context.computeOnClient(client -> mod.hud().layout().effective(skill, null)
+                    .map(e -> e.placement().scale()).orElse(1f));
+            double[] row = context.computeOnClient(client -> {
+                HudEditorScreen s = editorScreen(client);
+                if (s == null) {
+                    return null;
+                }
+                double sc = client.getWindow().getGuiScale();
+                return s.chrome().buttons().stream()
+                        .filter(b -> b.action() == io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGET)
+                        .findFirst().map(b -> new double[] {b.rect().centerX() * sc, b.rect().centerY() * sc}).orElse(null);
+            });
+            check("the widget list has rows", row != null);
+            if (row != null) {
+                context.getInput().setCursorPos(row[0], row[1]);
+                context.waitTicks(2);
+                context.getInput().scroll(-1);
+                context.waitTicks(3);
+                float after = context.computeOnClient(client -> mod.hud().layout().effective(skill, null)
+                        .map(e -> e.placement().scale()).orElse(1f));
+                check("the wheel over the widget list leaves the card's scale alone (" + after + ")", after == before);
+            }
             context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
             context.waitTicks(3);
             check("Escape closes the list first", context.computeOnClient(client -> editorScreen(client) != null
