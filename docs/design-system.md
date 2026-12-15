@@ -221,6 +221,53 @@ value in `accent_text`; **Panel** lit by its background token; the settings shee
 (`FillColumn`) is a full `Surfaces.sheet`. Disabled controls use `text_disabled` and sunken
 tracks. Focus is a `focus_gap` line then a `focus_ring` line around the control. Row heights and
 the rest of the settings geometry change with the settings rebuild (step 2).
+
+### Game UI (tooltips, chat, tab list, scoreboard, boss bar)
+
+Feature "Game UI" (`appearance.game_ui`, module "Appearance", code in `platform/ui/vanilla/`)
+restyles the parts of the screen the game draws itself, per design-language.md 9.6 to 9.10 and
+the `tooltip-chat` mock. Every part has its own switch under `/sbu settings appearance`, and the
+whole feature is off when the theme is `vanilla`. Every hook is an optional mixin
+(`require = 0`): if one does not apply, or a part throws once, that part goes back to the game's
+own drawing for the session and `/sbu status` and the game test report it.
+
+- **Server colours** (`core.ui.ServerColors`, design-language.md 2.7): the sixteen `§` colours
+  map to theme tokens (rarity colours for `§6 §5 §9 §a §d §c §b`, `text` for `§f`, and so on);
+  `§8` is `text_muted` in tooltips, `hud_label` on HUD cards and `text_secondary` in chat. Hex
+  colours are kept. Every code reaches 4.5 : 1 on `tooltip_background` (tested). Setting
+  **Original server colours** (off) turns the remap off everywhere.
+- **Tooltips** (on): `tooltip_background` lit like a floating surface, `float` shadow and glass
+  edge, a 2 gp top edge in the item's rarity colour (read from the rarity line) and a header band
+  of that colour at 16 % fading out. The name is Inter SemiBold in the rarity colour, lore Inter
+  Regular (server bold becomes Medium), empty lore lines are 4 gp gaps. Lines that come from our
+  own features (prices and the like, marked with the tray insertion) go to a footer tray with
+  labels left and values right in Medium; more than three rows show two plus a `Shift` keycap
+  and "N more", and holding Shift shows them all. Lines are split at the width that comes to
+  200 gp of Inter (`TooltipMixin`).
+- **Chat backing** (on): one `hud_background` rect, radius 3, lit only, behind the visible lines
+  and as wide as the longest of them, at the player's chat background opacity, instead of a black
+  bar per line. Chat text stays in the game font; its colours go through the table.
+- **Tab list** (on): the tab list becomes a HUD sheet 8 gp from the top, `radius_large`, with
+  Hypixel's columns kept (headings such as "Players (4)" in Medium `text_muted`, player rows with
+  their face, name and level right-aligned, `Label: value` rows split into label and value). The
+  ads above and below are hidden unless **Tab ads** is on. Our HUD layer draws under the tab list.
+  A list objective, or a list too wide for the screen, falls back to the game's drawing.
+- **Scoreboard card** (on): the sidebar becomes a HUD card at the vanilla place: blank lines,
+  the website and the lobby id are dropped (**Server lines** shows the website again), the title
+  only with **Scoreboard title**, `Label: value` lines and the location become rows.
+- **Boss bar** (on): a `bar_track` with a fill in our palette (pink, purple and blue use the
+  signature gradient; red, green, yellow and white use danger, success, warning and
+  `text_secondary`), 1 gp notches, the name in Inter Medium with a shadow. The action bar keeps
+  the game font with its colours remapped.
+
+Not built yet: the duplicate-message ×N chip, timestamps and the open-chat panel and input
+field (9.7), the scroll for very tall lore (9.6), the hotbar, XP and hunger restyle (9.10), and
+the keycap letter spacing. HUD widgets anchored to the sidebar still measure the vanilla size.
+
+![Tooltip with the footer tray folded](design/overhaul/game-ui/tooltip.png)
+![Tab list sheet](design/overhaul/game-ui/tablist.png)
+![Chat backing, scoreboard card and boss bars](design/overhaul/game-ui/hud.png)
+
 ## Components (`api.ui.Ui`)
 
 | Component | Anatomy | Example |
@@ -319,7 +366,10 @@ mouse selection, drag, drop, scale and widget list: `sbu-gametest-editor.png`,
 `-editor-drag.png`, `-editor-dropped.png`, `-editor-scaled.png`, `-editor-widgets.png`; for menus
 `sbu-gametest-menu-*.png`, `sbu-gametest-chest.png` and `sbu-gametest-inventory.png`). The test also checks that Inter loads, the
 ambient clock moves and stops with both switches, and that a real click on the Font choice
-switches the text path. Not yet seen on Hypixel itself.
+switches the text path. The Game UI parts are in `sbu-gametest-ui-hud.png` (chat, scoreboard,
+boss bars), `sbu-gametest-ui-tooltip.png` and `-tooltip-shift.png` (a SkyBlock-like sword hovered
+with the real cursor, with and without Shift) and `sbu-gametest-ui-tablist.png` (80 tab entries in
+Hypixel's four columns). Not yet seen on Hypixel itself.
 
 ## Rules for new widgets
 

@@ -92,7 +92,7 @@ public final class UiFonts {
                 + ", game " + font.width(PROBE);
     }
 
-    static int guiScale() {
+    public static int guiScale() {
         try {
             return Math.max(1, Minecraft.getInstance().getWindow().getGuiScale());
         } catch (RuntimeException e) {
@@ -112,7 +112,7 @@ public final class UiFonts {
     }
 
     /** The Inter font for this style rasterised for {@code oversample} device pixels per GUI pixel. */
-    static FontDescription font(TextStyle style, int oversample) {
+    public static FontDescription font(TextStyle style, int oversample) {
         int w = style.weight().ordinal();
         int s = sizeIndex(style);
         int o = Math.clamp(oversample, 1, MAX_OVERSAMPLE) - 1;

@@ -3,17 +3,27 @@
   "package": "io.github.maltenn.skyblockultimate.platform.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "AbstractContainerScreenInvoker",
     "AbstractContainerScreenMixin",
     "BossHealthOverlayAccessor",
     "BossHealthOverlayMixin",
+    "BossHealthOverlayStyleMixin",
+    "ChatBackgroundAccessMixin",
+    "ChatComponentMixin",
+    "ChatFocusedAccessMixin",
     "ClientPacketListenerMixin",
+    "ClientTextTooltipAccessor",
     "ContainerScreenMixin",
     "EntityRenderDispatcherMixin",
+    "GuiGraphicsExtractorMixin",
+    "HudMixin",
     "InventoryScreenMixin",
     "MultiPlayerGameModeMixin",
     "ParticleEngineMixin",
     "PlayerTabOverlayAccessor",
-    "SlotWidgetMixin"
+    "PlayerTabOverlayMixin",
+    "SlotWidgetMixin",
+    "TooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 0
