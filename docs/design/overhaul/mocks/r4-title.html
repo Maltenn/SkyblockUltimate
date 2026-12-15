@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Title screen (round 4)</title>
+<!--
+  Round 4 mock: the title screen. GUI scale 2, 1280 x 720.
+  What changed vs round 3 (feedback-round4.md, "Title": "far more detail; a pixel-art piece much
+  bigger than the screen, with the home page navigating through it so it feels expansive"):
+  - The art is now a whole sky archipelago, 1500 x 252 art pixels (3.5 screens wide), drawn from
+    code in this file (original; no Hypixel or Mojang art): a farm island (crop rows, barn,
+    windmill, pond, scarecrow), the hub town (clock tower, bank with a gold pediment, auction hall
+    with a banner, domed library, chapel, fountain, dock, crystal grotto underneath, waterfall),
+    the mines (snow-capped mountain with exposed ores, a lit mine mouth, rails, minecart, crane,
+    forge) and a park (forest, lake, observatory with a telescope, a shimmering portal). Rope
+    bridges with lanterns join them.
+  - Detail: 1 art px = 3 CSS px (round 3 used 4), dithered sky and strata, moon rim light on every
+    right-facing face, grass overhang, roots and vines, window lights.
+  - The camera: a slow pan across the whole world and back (150 s), with a gentle vertical drift.
+    Five parallax layers (sky 0.06, far islands 0.22, mid islands and cloud bank 0.5, main 1,
+    cloud sea 1.3), offsets rounded to whole screen pixels so the pixels stay crisp while moving.
+  - Living details, per frame: windmill sails, clock hands, the tower beacon, fountain spray,
+    two waterfalls, chimney smoke, a waving banner, a minecart, the portal field, breathing
+    crystals, flickering lanterns, a bird flock, fireflies, an airship crossing the mid sky,
+    twinkling stars and a shooting star. Smooth light (lanterns, windows, crystals) is added over
+    the pixels with a light blend, the only non-pixel layer.
+  - The mark, the wordmark, the buttons and the left scrim are unchanged from round 3.
+  - Captures: ?speed=N speeds the camera for a recording; window.shot(fraction, ms) freezes a
+    frame at a camera position.
+-->
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  @property --mid { syntax:"<percentage>"; inherits:false; initial-value:50% }
+  :root {
+    --raised-top:#262a4d; --raised:#1c1f3d; --raised-bottom:#15182f;
+    --hover-top:#31365f; --hover:#272b51; --hover-bottom:#1f2345;
+    --accent-top:#958fff; --accent:#7c74ff; --accent-bottom:#7068f4;
+    --accent-start:#5b8cff; --accent-end:#a66bff; --accent-text:#b7b4ff;
+    --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --text-on-accent:#0b0a1e;
+  }
+  * { box-sizing:border-box }
+  body {
+    margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    font:400 18px/22px "Inter SBU", sans-serif; font-feature-settings:"tnum","cv05","cv08";
+    letter-spacing:.016em; -webkit-font-smoothing:antialiased; color:var(--text-secondary); background:#0a0b1e;
+  }
+  canvas.layer { position:absolute; left:0; top:0; width:1280px; height:720px; image-rendering:pixelated; pointer-events:none }
+  #view { position:absolute; left:0; top:0; width:1280px; height:720px; z-index:-9; image-rendering:pixelated }
+  /* Moon halo and aurora: smooth light over the pixels, additive. */
+  .glow { position:absolute; border-radius:50%; pointer-events:none; mix-blend-mode:screen }
+  .aurora { z-index:-5; width:760px; height:300px; left:420px; top:-80px; filter:blur(18px);
+    background:radial-gradient(closest-side, rgb(91 140 255 / 18%), rgb(166 107 255 / 8%) 55%, transparent);
+    animation:aur 18s ease-in-out infinite alternate }
+  .aurora.b { left:700px; top:-40px; width:600px; height:260px;
+    background:radial-gradient(closest-side, rgb(166 107 255 / 16%), rgb(124 116 255 / 6%) 55%, transparent);
+    animation-duration:23s; animation-direction:alternate-reverse }
+  @keyframes aur { from { transform:translate(-40px,0) scale(1) } to { transform:translate(40px,14px) scale(1.08) } }
+  /* Left scrim behind the column (scrim_rail 85 % easing to clear), plus a soft vignette. */
+  .scrim { position:absolute; inset:0; z-index:-4;
+    background:
+      linear-gradient(90deg, #0a0b1ee0 0, #0a0b1ed0 300px, #0a0b1e90 470px, #0a0b1e30 640px, transparent 780px),
+      radial-gradient(120% 90% at 65% 45%, transparent 55%, #05061299 100%) }
+  .grain { position:absolute; inset:0; z-index:-3; background:var(--grain4); pointer-events:none }
+  .fade { position:absolute; inset:auto 0 0; height:56px; z-index:-2; background:linear-gradient(#0a0b1e00, #0a0b1ec0) }
+
+  /* ---------- mark and wordmark ---------- */
+  .brand { position:absolute; left:96px; top:132px; display:flex; align-items:center; gap:20px }
+  .brand svg { width:76px; height:86px; overflow:visible; filter:drop-shadow(0 6px 14px rgb(40 30 140 / 55%)) }
+  .word { display:flex; flex-direction:column; gap:6px }
+  .word .sky { font:600 46px/46px "Inter SBU"; letter-spacing:.14em; color:var(--text);
+    background:linear-gradient(#ffffff, #d9d7ff 55%, #b7b4ff); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 0 rgb(10 11 30 / 70%)) }
+  .word .ult { display:flex; align-items:center; gap:12px; font:500 15px/16px "Inter SBU"; letter-spacing:.62em;
+    color:var(--accent-text); padding-left:2px }
+  .word .ult::after { content:""; flex:1; height:2px; border-radius:1px; max-width:96px;
+    background:linear-gradient(90deg, rgb(183 180 255 / 70%), transparent) }
+
+  /* ---------- buttons (round 2 style kept: lit raised fill, glass edge, contact shadow) ---------- */
+  nav { position:absolute; left:96px; top:316px; width:400px; display:flex; flex-direction:column; gap:8px }
+  .row { display:flex; gap:8px }
+  .row > button:first-child { flex:1 }
+  button {
+    --hl-c:rgb(255 255 255 / 12%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 2%));
+    --fill:linear-gradient(var(--raised-top), var(--raised) 40%, var(--raised) 70%, var(--raised-bottom));
+    position:relative; display:flex; align-items:center; gap:12px; height:40px; padding:0 14px; flex:none;
+    font:inherit; color:var(--text-secondary); border:0; border-radius:6px; cursor:pointer;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain4), var(--fill);
+    box-shadow:0 2px 6px rgb(0 0 0 / 30%);
+    transition:box-shadow 200ms linear, color 80ms linear, transform 90ms ease-out;
+  }
+  button::after { content:""; position:absolute; inset:0; padding:2px; border-radius:inherit; pointer-events:none;
+    background:var(--edge);
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+  button:hover, button.is-hover {
+    --edge:linear-gradient(rgb(160 154 255 / 45%), rgb(124 116 255 / 30%));
+    --fill:linear-gradient(var(--hover-top), var(--hover) 40%, var(--hover) 70%, var(--hover-bottom));
+    color:var(--text); box-shadow:0 2px 6px rgb(0 0 0 / 30%), 0 0 8px rgb(124 116 255 / 24%);
+  }
+  button:active { transform:scale(.985) }
+  button svg { width:18px; height:18px; flex:none; stroke:currentColor; stroke-width:1.4; fill:none; opacity:.85 }
+  button .label { flex:1; text-align:left }
+  .icon { flex:none; width:40px; padding:0; justify-content:center }
+
+  /* Quick join: the primary (accent lighting gradient, ink text) and the screen's one hero halo. */
+  button.primary {
+    --hl-c:rgb(255 255 255 / 28%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 60%);
+    --fill:linear-gradient(var(--accent-top), var(--accent) 40%, var(--accent) 70%, var(--accent-bottom));
+    height:52px; color:var(--text-on-accent); font-weight:600; font-size:19px;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain2), var(--fill);
+  }
+  button.primary svg { stroke:none; fill:var(--text-on-accent); opacity:1; width:16px; height:16px }
+  button.primary .ping { display:flex; align-items:center; gap:7px; font:500 15px/16px "Inter SBU"; color:rgb(11 10 30 / 72%) }
+  button.primary .ping i { width:7px; height:7px; border-radius:50%; background:#1f8c68; box-shadow:0 0 0 2px rgb(255 255 255 / 25%) }
+  button.hero::before { content:""; position:absolute; inset:-6px -10px; border-radius:16px; z-index:-1; pointer-events:none;
+    background:linear-gradient(90deg, var(--accent-start), var(--accent) var(--mid), var(--accent-end));
+    filter:blur(12px); opacity:.55; animation:drift 5s ease-in-out infinite alternate }
+  @keyframes drift { from { --mid:35% } to { --mid:65% } }
+  .gap { height:6px }
+
+  footer { position:absolute; right:12px; bottom:8px; font:500 14px/18px "Inter SBU"; color:var(--text-muted);
+    text-shadow:1px 1px 0 rgb(0 0 0 / 60%) }
+  /* Cursor stand-in for the static capture. */
+  .cursor { position:absolute; left:404px; top:394px; width:22px; height:22px; z-index:5 }
+  @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important } }
+</style>
+<body>
+<canvas id="view" width="1280" height="720"></canvas>
+<div class="glow aurora"></div><div class="glow aurora b"></div>
+<div class="scrim"></div><div class="grain"></div><div class="fade"></div>
+
+<div class="brand" aria-label="Skyblock Ultimate">
+  <!-- The mark: one block, floating, its underside a shard (an island). Top face lit, sides in two indigo steps. -->
+  <svg viewBox="0 0 64 72" aria-hidden="true">
+    <defs>
+      <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8d6ff"/><stop offset=".55" stop-color="#a49eff"/><stop offset="1" stop-color="#8b84ff"/></linearGradient>
+      <linearGradient id="left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d66f0"/><stop offset="1" stop-color="#4d47c4"/></linearGradient>
+      <linearGradient id="right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4740b0"/><stop offset="1" stop-color="#332e86"/></linearGradient>
+      <linearGradient id="shard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2670"/><stop offset="1" stop-color="#5b8cff" stop-opacity=".9"/></linearGradient>
+    </defs>
+    <path d="M32 3 60 19 32 35 4 19Z" fill="url(#top)"/>
+    <path d="M4 19 32 35V49L4 33Z" fill="url(#left)"/>
+    <path d="M60 19 32 35V49L60 33Z" fill="url(#right)"/>
+    <path d="M4 33 32 49 32 70Z" fill="#2b2774"/>
+    <path d="M60 33 32 49 32 70Z" fill="url(#shard)"/>
+    <path d="M32 3 60 19 32 35 4 19Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
+    <path d="M32 35V70" stroke="#fff" stroke-opacity=".18" stroke-width="1"/>
+    <!-- a small sky notch cut into the top face: the "sky" in SkyBlock -->
+    <path d="M32 12 44 19 32 26 20 19Z" fill="#0f1030" fill-opacity=".22"/>
+  </svg>
+  <div class="word">
+    <div class="sky">SKYBLOCK</div>
+    <div class="ult">ULTIMATE</div>
+  </div>
+</div>
+
+<nav>
+  <button class="primary hero">
+    <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>
+    <span class="label">Hypixel</span>
+    <span class="ping"><i></i>28 ms</span>
+  </button>
+  <div class="gap"></div>
+  <button class="is-hover"><svg viewBox="0 0 18 18"><circle cx="9" cy="6" r="3"/><path d="M3 16c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/></svg><span class="label">Singleplayer</span></button>
+  <button><svg viewBox="0 0 18 18"><circle cx="6" cy="7" r="2.5"/><circle cx="12.5" cy="7" r="2.5"/><path d="M1.5 15c.6-2.6 2.3-3.8 4.5-3.8s3.9 1.2 4.5 3.8M10 11.4c.8-.4 1.6-.6 2.5-.6 2.2 0 3.9 1.2 4.5 3.8"/></svg><span class="label">Multiplayer</span></button>
+  <div class="row">
+    <button><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.6"/><path d="M9 1.5v2.2M9 14.3v2.2M1.5 9h2.2M14.3 9h2.2M3.7 3.7l1.6 1.6M12.7 12.7l1.6 1.6M3.7 14.3l1.6-1.6M12.7 5.3l1.6-1.6"/></svg><span class="label">Options</span></button>
+    <button class="icon" aria-label="Language"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/><ellipse cx="9" cy="9" rx="3" ry="7"/><path d="M2 9h14"/></svg></button>
+    <button class="icon" aria-label="Accessibility"><svg viewBox="0 0 18 18"><circle cx="9" cy="3.5" r="1.6"/><path d="M2.5 6.5h13M9 6.5v4L5.5 16M9 10.5l3.5 5.5"/></svg></button>
+    <button class="icon" aria-label="Quit"><svg viewBox="0 0 18 18"><path d="M9 2v6M5 4.6a6 6 0 1 0 8 0"/></svg></button>
+  </div>
+</nav>
+<footer>Copyright Mojang AB. Do not distribute!</footer>
+<svg class="cursor" viewBox="0 0 11 11"><path d="M0 0v9l2.4-2.2L4 10l1.6-.7L4 6.2h3.2Z" fill="#fff" stroke="#000" stroke-width=".7"/></svg>
+
+<script>
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [2, 4]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+</script>
+<script>
+// =============================================================================================
+// The world: an original pixel-art SkyBlock sky archipelago at night, 1500 x 252 art pixels
+// (3.5x the screen), drawn here from code and seeded so every capture is identical. Five
+// parallax layers are painted once into offscreen canvases; a camera pans across them on a slow
+// loop. Moving details (windmill, water, fountain, birds, lanterns, minecart, portal, airship,
+// fireflies, shooting stars) are drawn per frame on top. Scale: 1 art px = 3 CSS px (GUI scale 2
+// means 1.5 gp), so the art has a third more detail than round 3 (which used 4).
+// =============================================================================================
+const S = 3, VW = Math.ceil(1280 / S), VH = 240, WW = 1500, WH = 252;
+let seed = 7331;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const ri = n => Math.floor(rnd() * n);
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+const dith = (x, y) => BAYER[((y & 3) << 2) + (x & 3)];
+function layer(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; return { c, x, w, h }; }
+let g;
+const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); };
+const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+const pick = (a) => a[ri(a.length)];
+const WALKERS = [], TOWER = {}, FOUNTAIN = {}, PORTAL = {}, BANNERS = [], WATERFALL = [], CRYST = [];
+
+// Parallax factors: how far each layer moves for one art pixel of camera travel.
+const F = { sky:.06, far:.22, mid:.5, main:1, front:1.3 };
+const span = WW - VW;                       // camera travel on the main layer
+const lw = f => Math.ceil(VW + span * f) + 4;
+const L = {
+  sky:   layer(lw(F.sky), WH),
+  far:   layer(lw(F.far), WH),
+  mid:   layer(lw(F.mid), WH),
+  main:  layer(WW, WH),
+  front: layer(lw(F.front), WH),
+};
+
+// ------------------------------------------------------------------------------- sky
+const SKYC = ['#07081a','#0a0c22','#0e102c','#121537','#171a43','#1d1f50','#25245d','#2e296a','#3a3078','#473785','#563f91','#674a9c','#7a55a5','#8d61ab'];
+const STARS = [];
+(function paintSky() {
+  const { x: ctx, w, h } = L.sky; g = ctx;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const f = Math.min(1, Math.max(0, (y - 6) / 200)) * (SKYC.length - 1);
+    px(x, y, SKYC[Math.min(SKYC.length - 1, Math.floor(f + dith(x, y)))]);
+  }
+  // a faint nebula band, dithered, crossing diagonally
+  for (let y = 0; y < 150; y++) for (let x = 0; x < w; x++) {
+    const d = Math.abs((y - 20) - (x - 40) * .32) / 26;
+    const n = Math.sin(x * .07 + y * .05) * .3 + Math.sin(x * .023 - y * .11) * .3;
+    const v = 1 - d + n * .4;
+    if (v > .55 && dith(x, y) < (v - .55) * 1.4) px(x, y, v > .85 ? '#3b3280' : '#2a2566');
+  }
+  // static stars (twinklers are drawn per frame)
+  for (let i = 0; i < 420; i++) {
+    const x = ri(w), y = ri(165), b = rnd();
+    if (b > .9) STARS.push({ x, y, p: rnd() * 6.28, s: .6 + rnd() });
+    else px(x, y, b > .6 ? '#8c88d0' : b > .3 ? '#5a5698' : '#413d7e');
+  }
+  // moon with craters, lit rim and a pixel halo ring
+  const mx = 330, my = 42, mr = 15;
+  for (let y = -mr - 6; y <= mr + 6; y++) for (let x = -mr - 6; x <= mr + 6; x++) {
+    const d = Math.sqrt(x * x + y * y);
+    if (d > mr && d < mr + 6 && dith(x + 64, y + 64) < (1 - (d - mr) / 6) * .28) px(mx + x, my + y, '#3c3484');
+  }
+  for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) {
+    const d = x * x + y * y; if (d > mr * mr) continue;
+    let c = '#e4e0ff';
+    if (x + y < -12 && d > (mr - 3) * (mr - 3)) c = '#faf8ff';
+    if (x - y > 9) c = dith(x + 40, y + 40) < .5 ? '#c7c0ee' : '#d5cff6';
+    if (x - y > 16) c = '#b2a9e1';
+    if (x - y > 21) c = '#9c92d4';
+    px(mx + x, my + y, c);
+  }
+  for (const [x, y, r] of [[-4, -3, 3.2], [5, 4, 2.2], [-2, 8, 1.6], [7, -6, 1.4], [-9, 3, 1.3]])
+    for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++)
+      if (xx * xx + yy * yy <= r * r) px(mx + x + xx, my + y + yy, (xx + yy > 0) ? '#d8d2f7' : '#b9b0e4');
+})();
+
+// ------------------------------------------------------------------------------- islands
+// An island is a top profile and a bottom profile; paint() fills strata, rim light and shade.
+function makeIsland(cx, top, hw, depth, opts = {}) {
+  const x0 = cx - hw, x1 = cx + hw, T = {}, B = {};
+  const j = []; for (let x = x0 - 2; x <= x1 + 2; x++) j[x - x0 + 2] = ri(7) - 3;
+  for (let x = x0; x <= x1; x++) {
+    const u = (x - cx) / hw;
+    T[x] = Math.round((opts.topFn ? opts.topFn(x) : top) + (Math.abs(u) > .94 ? 1 + (Math.abs(u) > .98 ? 1 : 0) : 0));
+    const sm = (j[x - x0 + 1] + j[x - x0 + 2] * 2 + j[x - x0 + 3]) / 4;
+    const lobe = 1 + .22 * Math.sin(x * .045 + cx) + .12 * Math.sin(x * .13 + top);
+    let b = top + 5 + depth * lobe * Math.pow(Math.max(0, 1 - u * u), opts.pow || 1.6) + sm * (1 - Math.abs(u) * .6);
+    if (ri(17) === 0 && Math.abs(u) < .8) b += 4 + ri(10 * (1 - Math.abs(u)) + 2);  // stalactites
+    B[x] = Math.round(b);
+  }
+  // widen stalactites to 2-3 px and taper them
+  for (let x = x0 + 1; x < x1; x++) { const m = Math.max(B[x - 1], B[x + 1]); if (B[x] < m - 3) B[x] = Math.round((B[x] + m) / 2 - 1); }
+  return { x0, x1, T, B, cx, top, hw, depth, has(x, y) { return x >= x0 && x <= x1 && y >= T[x] && y <= B[x]; } };
+}
+const ROCK = [['#2c2763','#28235c'], ['#25205a','#221d53'], ['#302a6b','#2b2564'], ['#211c50','#1e1a4b']];
+function paintIsland(isl, o = {}) {
+  const grass = o.grass || ['#4f9c96', '#3f8789', '#5fb0a4'];
+  for (let x = isl.x0; x <= isl.x1; x++) for (let y = isl.T[x]; y <= isl.B[x]; y++) {
+    const d = y - isl.T[x], k = isl.B[x] - y;
+    let c;
+    if (d === 0) c = (x * 7) % 5 === 0 ? grass[2] : grass[0];
+    else if (d === 1) c = (x % 3) ? grass[1] : '#2f6a72';
+    else if (d === 2) c = (x * 3 % 7) ? '#2b5868' : '#5a4776';
+    else if (d <= 6) c = (x + y) % 7 === 0 ? '#634f80' : (dith(x, y) < .5 ? '#4b3a65' : '#45355e');
+    else {
+      const band = Math.floor((d + Math.round(Math.sin(x * .09) * 2) + (x * 7 % 3)) / 6);
+      const pair = ROCK[band % ROCK.length]; c = dith(x, y) < .5 ? pair[0] : pair[1];
+      if (d > 30) c = dith(x, y) < .6 ? '#1e1a4a' : '#1b1744';
+      if (d > 52) c = dith(x, y) < .5 ? '#171439' : '#151236';
+      if (k < 3) c = '#120f2e';
+      const hsh = ((x * 73856093) ^ (y * 19349663)) >>> 0;
+      if (d > 8 && hsh % 97 === 0) c = '#433b8c';                          // pebble catching light
+      if (d > 8 && hsh % 61 === 0) { c = '#120f2e'; }                      // crack
+      if (d > 8 && (hsh >> 3) % 211 === 0 && k > 6) c = '#2c5c66';         // moss
+      if (d > 9 && d % 9 === 0 && Math.sin(x * .11 + d * 1.7) > .35) c = '#3d3684';
+      if (d > 9 && d % 9 === 1 && Math.sin(x * .11 + d * 1.7 - 1.7) > .35) c = '#17143a';
+      if (o.ores && d > 8 && rnd() < o.oreRate) { c = pick(o.ores); }
+    }
+    // moon is upper right: right-facing faces lit, left faces in shade, cracks along strata
+    const r1 = isl.has(x + 1, y), l1 = isl.has(x - 1, y);
+    if (!r1 && d > 2) c = d > 8 ? '#6f60c8' : '#8a76c4';
+    else if (!isl.has(x + 2, y) && d > 8) c = '#4e44a3';
+    else if (!isl.has(x + 4, y) && d > 8 && dith(x, y) < .4) c = '#3d3590';
+    if (!l1 && d > 1) c = '#131130';
+    if (!isl.has(x, y + 1)) c = '#100d2a';
+    px(x, y, c);
+  }
+  // grass overhang and droop on the lip
+  for (let x = isl.x0; x <= isl.x1; x++) if (ri(9) === 0) { const n = 1 + ri(3); for (let i = 1; i <= n; i++) px(x, isl.T[x] + 2 + i, i === n ? '#3f8789' : '#2f6a72'); }
+  // roots and vines under the rock
+  for (let i = 0; i < (o.vines ?? 18); i++) {
+    const x = isl.x0 + 6 + ri(isl.x1 - isl.x0 - 12), l = 4 + ri(14), b = isl.B[x];
+    for (let k = 0; k < l; k++) px(x + (k > 6 && x % 2 ? 1 : 0), b + k - 1, k === l - 1 ? '#5aa79a' : (k % 4 === 0 ? '#3e8483' : '#2b5c66'));
+  }
+}
+// Distant island silhouettes (far and mid layers): flat colours, a few warm lights.
+function paintSilhouette(cx, top, hw, depth, col, lit, rim) {
+  const isl = makeIsland(cx, top, hw, depth);
+  for (let x = isl.x0; x <= isl.x1; x++) for (let y = isl.T[x]; y <= isl.B[x]; y++) {
+    let c = col; if (y === isl.T[x]) c = rim; if (!isl.has(x + 1, y) && y > isl.T[x] + 2) c = rim;
+    px(x, y, c);
+  }
+  // little rooftops and trees on top
+  for (let x = isl.x0 + 3; x < isl.x1 - 3; x += 2 + ri(5)) {
+    const h = 1 + ri(hw > 20 ? 6 : 3);
+    for (let k = 1; k <= h; k++) px(x, isl.T[x] - k, col);
+    if (ri(3) === 0) { px(x + 1, isl.T[x] - 1, col); px(x - 1, isl.T[x] - 1, col); }
+    if (lit && ri(3) === 0) px(x, isl.T[x] - 1 - ri(h), lit);
+  }
+  return isl;
+}
+
+// ------------------------------------------------------------------------------- far + mid layers
+(function paintFar() {
+  g = L.far.x;
+  for (let i = 0; i < 11; i++) paintSilhouette(20 + i * 64 + ri(30), 128 + ri(34), 10 + ri(18), 8 + ri(10), '#2a2462', i % 3 ? null : '#c99a6a', '#3a3280');
+})();
+const MID = [];
+(function paintMid() {
+  g = L.mid.x;
+  for (let i = 0; i < 8; i++) {
+    const cx = 60 + i * 128 + ri(40), top = 120 + ri(36), hw = 22 + ri(20);
+    const isl = paintSilhouette(cx, top, hw, 18 + ri(14), '#231e58', '#ffbf6a', '#4a3f9a');
+    MID.push({ cx, top, hw });
+    // a lighthouse-like spire on some of them
+    if (i % 3 === 1) { for (let k = 0; k < 16; k++) { rect(cx - 1, top - k, 3, 1, k > 12 ? '#4a3f9a' : '#2a2466'); } px(cx, top - 17, '#ffe7a8'); MID[MID.length - 1].beacon = [cx, top - 17]; }
+  }
+})();
+
+// ------------------------------------------------------------------------------- main layer
+const LIGHTS = [];   // [x, y, radius, colour, flicker] in main-layer art px, for the smooth glow pass
+const LANTERNS = []; // flickering lantern pixels
+g = L.main.x;
+// The four islands, left to right: farm, hub town, mines, park and observatory.
+const FARM  = makeIsland(178, 162, 150, 52);
+const HUBT = x => (x >= 530 && x < 726) ? 124 : ((x >= 470 && x < 530) || (x >= 726 && x < 800)) ? 135 : 146;
+const HUB   = makeIsland(625, 146, 238, 74, { pow: 1.4, topFn: HUBT });
+const MINE  = makeIsland(1040, 156, 146, 60);
+const PARK  = makeIsland(1350, 138, 132, 58);
+
+// --- bridges first (behind the islands' lips)
+function bridge(xa, ya, xb, yb, sag) {
+  for (let x = xa; x <= xb; x++) {
+    const t = (x - xa) / (xb - xa), y = Math.round(ya + (yb - ya) * t + Math.sin(t * Math.PI) * sag);
+    px(x, y, x % 3 === 0 ? '#5b4470' : '#7a5a7a'); px(x, y + 1, '#3a2b52');
+    const ry = Math.round(ya - 6 + (yb - ya) * t + Math.sin(t * Math.PI) * (sag - 2));
+    px(x, ry, '#6b5a8a');
+    if (x % 6 === 0) for (let k = ry + 1; k < y; k++) px(x, k, '#4a3d6a');
+  }
+  LANTERNS.push([xa + 1, ya - 8], [xb - 1, yb - 8]);
+  for (const [lx, ly] of [[xa + 1, ya - 7], [xb - 1, yb - 7]]) { for (let k = 0; k < 7; k++) px(lx, ly + k, '#3a2f60'); }
+}
+bridge(322, 162, 392, 146, 9);
+bridge(858, 146, 900, 156, 6);
+bridge(1182, 156, 1222, 138, 7);
+
+paintIsland(FARM, { vines: 16 });
+paintIsland(HUB, { vines: 30 });
+paintIsland(MINE, { vines: 10 });
+paintIsland(PARK, { vines: 22 });
+
+// --- reusable props
+function tree(x, y, r, kind = 0) {
+  const trunk = kind === 2 ? '#cfc9e6' : '#2d2252';
+  for (let k = 1; k <= 3 + (kind === 2 ? 4 : 0); k++) px(x, y - k, trunk);
+  if (kind === 2) { px(x, y - 3, '#3a3360'); px(x, y - 6, '#3a3360'); }
+  const top = y - 3 - (kind === 2 ? 4 : 0) - r;
+  const pal = kind === 1 ? ['#173040', '#1f4552', '#3b7478'] : kind === 2 ? ['#24403a', '#2f5a48', '#5c9a74'] : ['#1c3b4c', '#26505f', '#4a8a86'];
+  for (let yy = -r; yy <= r + 1; yy++) for (let xx = -r - 1; xx <= r + 1; xx++) {
+    const e = xx * xx / ((r + 1) * (r + 1)) + yy * yy / (r * r); if (e > 1.02 || (e > .8 && ri(4) === 0)) continue;
+    let c = pal[0]; if (xx - yy * .8 > r * .2) c = pal[1]; if (xx - yy > r * .9 || (e > .5 && xx > 0 && yy < 0)) c = pal[2];
+    if (dith(x + xx, top + yy) < .12 && c !== pal[0]) c = pal[0];
+    px(x + xx, top + yy, c);
+  }
+}
+function pine(x, y, h) {
+  px(x, y - 1, '#2d2252');
+  for (let k = 0; k < h; k++) { const w = Math.max(0, Math.floor((h - k) / 2.4)); for (let xx = -w; xx <= w; xx++) px(x + xx, y - 2 - k, xx > 0 ? '#2b5a62' : (xx === 0 ? '#24505a' : '#173444')); }
+}
+function house(x, base, w, h, o = {}) {
+  const y0 = base - h, split = Math.floor(w * .55);
+  const wallL = o.wallL || '#8f87c0', wallR = o.wallR || '#d0c7ef';
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    let c = xx >= split ? wallR : wallL;
+    if (o.timber && (xx === 0 || xx === w - 1 || yy === 0 || xx === split)) c = '#4a3a66';
+    else if (yy % 4 === 3 && (xx + yy) % 3 !== 1) c = xx >= split ? '#bcb2e0' : '#7d75b0';
+    px(x + xx, y0 + yy, c);
+  }
+  for (let i = 0; i <= (o.roofH || Math.ceil(w / 2)); i++) {
+    const ww = w + 2 - 2 * i; if (ww <= 0) break;
+    for (let xx = 0; xx < ww; xx++) {
+      let c = xx >= ww / 2 ? (o.roof2 || '#5a50b4') : (o.roof || '#352f7c');
+      if (i === 0) c = '#221d58';
+      if (i > 0 && (xx + i) % 4 === 0) c = xx >= ww / 2 ? (o.roof3 || '#6c62c6') : '#2c2770';
+      px(x - 1 + i + xx, y0 - 1 - i, c);
+    }
+  }
+  if (o.chimney) { rect(x + w - 3, y0 - 5, 2, 4, '#4a3f7a'); SMOKE.push([x + w - 2, y0 - 6]); }
+  for (let wx = 2; wx < w - 2; wx += 4) for (let wy = 2; wy < h - 4; wy += 5) {
+    if ((wx * 3 + wy + x) % 7 === 0) { rect(x + wx, y0 + wy, 2, 2, '#2a2450'); continue; }
+    rect(x + wx, y0 + wy, 2, 2, '#ffc463'); px(x + wx, y0 + wy, '#ffe6a0');
+    LIGHTS.push([x + wx + 1, y0 + wy + 1, 7, '255 190 110', 0]);
+  }
+  if (o.door) { const dx = x + Math.floor(w / 2) - 1; rect(dx, base - 4, 3, 4, '#2a1f4a'); px(dx + 1, base - 4, '#3b2d62'); px(dx + 2, base - 2, '#ffd27a'); }
+}
+function lantern(x, base) { for (let k = 1; k <= 6; k++) px(x, base - k, '#3a2f60'); px(x + 1, base - 6, '#3a2f60'); LANTERNS.push([x + 1, base - 5]); }
+function fence(x0, x1, base) { for (let x = x0; x <= x1; x++) { px(x, base - 2, '#6a5486'); if (x % 3 === 0) px(x, base - 1, '#4f3e6a'), px(x, base - 3, '#7a6496'); } }
+const SMOKE = [];
+// a cluster of crystal shards hanging from the rock: three points, lit edge, white tip glint
+function shards(x, y, c) {
+  for (const [dx, len] of [[-2, 5], [0, 8], [2, 4]]) for (let k = 0; k < len; k++) {
+    const w = k < len - 2 ? 1 : 0;
+    px(x + dx, y + k, k === len - 1 ? '#ffffff' : c); if (w) px(x + dx + 1, y + k, '#2a2462');
+    if (k === 0) px(x + dx - 1, y, '#2a2462');
+  }
+}
+
+// --- FARM island (x 28 to 328): fields, barn, windmill, pond, scarecrow
+(function farm() {
+  const t = FARM.top;
+  // crop plots: rows of wheat, carrots, pumpkins, melons in tilled soil
+  const plots = [[52, 34, 'wheat'], [92, 30, 'carrot'], [128, 26, 'pumpkin'], [236, 30, 'wheat'], [272, 24, 'melon']];
+  for (const [x0, w, kind] of plots) {
+    for (let x = x0; x < x0 + w; x++) { px(x, t, x % 2 ? '#5a3f5e' : '#6b4b68'); px(x, t + 1, '#3f2c4c'); }
+    for (let x = x0 + 1; x < x0 + w - 1; x += 2) {
+      if (kind === 'wheat') { const h = 3 + (x % 3 === 0 ? 1 : 0); for (let k = 1; k <= h; k++) px(x, t - k, k === h ? '#e8c978' : (k > 1 ? '#c9a95e' : '#7d8a4a')); if (x % 4 === 1) px(x + 1, t - h + 1, '#d6b46a'); }
+      if (kind === 'carrot') { px(x, t - 1, '#3e8a5a'); px(x, t - 2, '#5fb070'); px(x - (x % 4 === 1 ? 1 : 0), t - 3, '#5fb070'); }
+      if (kind === 'pumpkin' && x % 4 === 1) { rect(x - 1, t - 3, 3, 3, '#e08a3a'); px(x + 1, t - 3, '#ffb15a'); px(x - 1, t - 1, '#b0602a'); px(x, t - 4, '#3e8a5a'); }
+      if (kind === 'melon' && x % 4 === 1) { rect(x - 1, t - 3, 3, 3, '#4fa05a'); px(x, t - 3, '#7fd07a'); px(x - 1, t - 2, '#2f7040'); px(x + 1, t - 1, '#2f7040'); }
+    }
+  }
+  // barn with a hay loft
+  house(170, t, 26, 15, { door: true, wallL: '#7a4a78', wallR: '#a2639a', roof: '#3a2a6a', roof2: '#6a4aa0', roof3: '#7a5ab0', timber: true });
+  rect(180, t - 22, 6, 4, '#2a1f40'); rect(181, t - 21, 4, 2, '#e8c978');
+  // windmill (sails animated per frame)
+  for (let yy = 0; yy < 30; yy++) { const w = 9 - Math.floor(yy / 8); const off = Math.floor((9 - w) / 2); for (let xx = 0; xx < w; xx++) px(214 + off + xx, t - yy - 1, xx >= w / 2 ? '#d0c7ef' : '#8f87c0'); }
+  rect(216, t - 30, 5, 3, '#352f7c'); px(218, t - 31, '#5a50b4');
+  px(218, t - 10, '#ffc463'); px(218, t - 18, '#ffd27a'); LIGHTS.push([218, t - 14, 10, '255 190 110', 0]);
+  // pond with moon reflection
+  for (let x = 140; x < 160; x++) { const d = Math.abs(x - 150) < 8 ? 2 : 1; for (let k = 0; k < d; k++) px(x, t + k, '#2a4f8a'); }
+  // scarecrow, fence, hay bales, trees
+  px(118, t - 1, '#6a5486'); px(118, t - 2, '#6a5486'); px(118, t - 3, '#6a5486'); rect(116, t - 4, 5, 1, '#8a6a9a'); rect(117, t - 6, 3, 2, '#e8c978'); px(118, t - 7, '#3a2a5a');
+  fence(40, 50, t); fence(300, 318, t);
+  for (const x of [200, 204]) { rect(x, t - 3, 3, 3, '#d6b46a'); px(x + 2, t - 3, '#f0d48a'); px(x, t - 1, '#a8884a'); }
+  tree(34, t, 6, 1); tree(44, t, 4); tree(165, t, 5); tree(228, t, 4, 1); tree(316, t, 5); pine(324, t, 10);
+  lantern(60 - 12, t); lantern(166, t); lantern(232, t); lantern(296, t);
+})();
+
+// --- HUB island (x 387 to 863): a terraced town on a hill: clock tower, bank, auction hall,
+//     fountain square, domed library, chapel, dock, crystal grotto underneath, waterfall
+(function hub() {
+  const T = x => HUB.T[x];
+  // retaining walls and stairs where the terraces step
+  for (const [xs, dir] of [[470, 1], [530, 1], [726, -1], [800, -1]]) {
+    const hi = Math.min(T(xs - 1), T(xs)), lo = Math.max(T(xs - 1), T(xs));
+    const wx = dir > 0 ? xs : xs - 1;
+    for (let y = hi; y <= lo; y++) for (let k = 0; k < 3; k++) {
+      const xx = wx + (dir > 0 ? k : -k);
+      let c = ((y + (k > 1 ? 2 : 0)) % 4 === 0) ? '#6a62a0' : (dir > 0 ? (k === 0 ? '#4a4290' : '#8a82bf') : (k === 0 ? '#c8c0ea' : '#a59dd2'));
+      if (y === hi) c = '#e2dcff';
+      px(xx, y, c);
+    }
+    // a little stair up the step
+    for (let i = 0; i < lo - hi; i += 2) { const sx = dir > 0 ? xs - 2 - i : xs + 2 + i; px(sx, lo - i - 1, '#b8b0e0'); px(sx, lo - i, '#7d75b0'); px(sx - dir, lo - i - 1, '#b8b0e0'); }
+  }
+  // cobbled path along every terrace
+  for (let x = 392; x < 856; x++) if (x % 3) px(x, T(x), (x % 7) ? '#8fb8b0' : '#6f9a98');
+  // the dock with a moored skiff hanging over the void
+  rect(388, T(395) - 1, 16, 1, '#7a5a7a'); for (const x of [389, 395, 401]) rect(x, T(395), 1, 5, '#4a3a5a');
+  for (let xx = 0; xx < 12; xx++) { px(372 + xx, T(395) + 4, xx === 0 || xx === 11 ? '#5a4470' : '#8a6a8a'); if (xx > 0 && xx < 11) px(372 + xx, T(395) + 5, '#5a4470'); }
+  for (let k = 0; k < 10; k++) px(378, T(395) + 3 - k, '#9a8aba'); for (let k = 0; k < 6; k++) px(379 + Math.floor(k / 2), T(395) - 5 + k, '#d8d0f0');
+  tree(410, T(410), 6, 1); tree(424, T(424), 8); pine(436, T(436), 16);
+  house(442, T(442), 20, 18, { door: true, chimney: true });
+  lantern(466, T(466));
+  // middle terrace (left): the bank, columns and a gold pediment
+  (function bank(x) {
+    const t = T(x), w = 40, h = 22, y0 = t - h;
+    rect(x, y0, w, h, '#a69ed0'); rect(x + w / 2, y0, w / 2, h, '#cfc6ee');
+    for (let c = 2; c < w; c += 6) { rect(x + c, y0 + 3, 3, h - 4, '#efeaff'); px(x + c, y0 + 3, '#ffffff'); rect(x + c + 2, y0 + 3, 1, h - 4, '#bfb6e6'); }
+    rect(x - 2, y0, w + 4, 3, '#e6e0ff'); rect(x - 2, y0 + 2, w + 4, 1, '#8f87c0'); rect(x - 3, t - 1, w + 6, 1, '#8f87c0'); rect(x - 2, t - 2, w + 4, 1, '#b8b0e0');
+    for (let i = 0; i < 10; i++) rect(x - 1 + i * 2, y0 - 1 - i, w + 2 - i * 4, 1, i === 0 ? '#c89a3a' : (i % 2 ? '#ffd27a' : '#e8b44a'));
+    px(x + w / 2, y0 - 6, '#fff2c0'); px(x + w / 2 - 1, y0 - 5, '#fff2c0'); px(x + w / 2 + 1, y0 - 5, '#fff2c0'); LIGHTS.push([x + w / 2, y0 - 5, 18, '255 210 120', 0]);
+    rect(x + w / 2 - 3, t - 9, 6, 7, '#2a1f4a'); rect(x + w / 2 - 2, t - 8, 4, 6, '#ffc463'); LIGHTS.push([x + w / 2, t - 5, 11, '255 190 110', 0]);
+  })(482);
+  // top terrace: the clock tower, the hub's landmark
+  (function towerAt(x) {
+    const t = T(x), w = 16, h = 86, y0 = t - h;
+    for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+      let c = xx >= 8 ? '#cbc2ee' : '#8a82bf'; if (yy % 6 === 5) c = xx >= 8 ? '#b3a9de' : '#7a72b0';
+      if ((yy % 12 < 6 ? xx === 4 : xx === 11) && yy % 6 !== 5) c = xx >= 8 ? '#b9b0e0' : '#7f77b6';
+      if (xx === 0) c = '#6a62a0'; if (xx === w - 1) c = '#e8e2ff';
+      px(x + xx, y0 + yy, c);
+    }
+    for (const yb of [0, 30]) { for (let xx = -2; xx <= w + 1; xx++) { px(x + xx, y0 + yb, xx >= 8 ? '#ece6ff' : '#a39bd2'); px(x + xx, y0 + yb + 1, '#6a62a0'); } }
+    for (let xx = -2; xx <= w + 1; xx += 2) px(x + xx, y0 - 1, '#8a82c0');
+    for (let yy = 38; yy < h - 8; yy += 11) { rect(x + 3, y0 + yy, 2, 5, '#ffc870'); rect(x + 11, y0 + yy, 2, 5, '#ffe07a'); LIGHTS.push([x + 8, y0 + yy + 2, 10, '255 190 110', 0]); }
+    rect(x + 6, t - 8, 4, 8, '#2a1f4a'); rect(x + 7, t - 7, 2, 7, '#ffc463');
+    // belfry arches and the clock face (hands per frame)
+    for (const ax of [3, 10]) { rect(x + ax, y0 + 20, 3, 7, '#2a2458'); px(x + ax + 1, y0 + 19, '#2a2458'); }
+    LIGHTS.push([x + 8, y0 + 24, 12, '255 200 120', 1]);
+    for (let yy = -5; yy <= 5; yy++) for (let xx = -5; xx <= 5; xx++) { const d = xx * xx + yy * yy; if (d <= 27) px(x + 8 + xx, y0 + 10 + yy, d > 19 ? '#c89a3a' : (d < 2 ? '#2a2560' : '#f5f2ff')); }
+    for (const [a, b] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) px(x + 8 + a, y0 + 10 + b, '#8a82bf');
+    LIGHTS.push([x + 8, y0 + 10, 20, '235 230 255', 0]);
+    for (let i = 0; i < 30; i++) { const ww = 18 - Math.floor(i * 18 / 30); if (ww <= 0) break; for (let xx = 0; xx < ww; xx++) px(x - 1 + Math.floor((18 - ww) / 2) + xx, y0 - 2 - i, xx >= ww / 2 ? ((xx + i) % 5 ? '#6a60cc' : '#7c72da') : ((xx + i) % 5 ? '#3a3388' : '#443c96')); }
+    TOWER.x = x + 8; TOWER.y = y0 + 10; TOWER.top = y0 - 32;
+  })(540);
+  // the auction hall with a banner
+  house(566, T(566), 32, 20, { door: true, roof: '#3f3290', roof2: '#6a58c4', roof3: '#7c6ad4', roofH: 10 });
+  for (let k = 0; k < 9; k++) px(582, T(582) - 31 - k, '#3a2f60'); BANNERS.push([583, T(582) - 39]);
+  // the fountain square
+  { const t = T(612); rect(606, t - 4, 22, 4, '#a69ed0'); rect(606, t - 4, 22, 1, '#e2dcff'); rect(608, t - 3, 18, 1, '#3a6fb0'); rect(608, t - 2, 18, 1, '#2a4f8a'); rect(616, t - 11, 2, 7, '#cfc6ee'); rect(613, t - 11, 8, 1, '#e2dcff');
+    FOUNTAIN.x = 617; FOUNTAIN.y = t - 12; LIGHTS.push([617, t - 7, 16, '120 180 255', 0]); }
+  lantern(602, T(602)); lantern(632, T(632));
+  house(638, T(638), 16, 16, { chimney: true, timber: true, wallL: '#8a7ab0', wallR: '#c8bce6' });
+  house(658, T(658), 12, 12, { roof: '#2f3a86', roof2: '#5068c0' });
+  tree(676, T(676), 7); tree(686, T(686), 5, 1);
+  // the library with a dome
+  (function dome(x) {
+    const t = T(x);
+    rect(x, t - 18, 30, 18, '#9d94cc'); rect(x + 15, t - 18, 15, 18, '#cfc6ee'); rect(x - 1, t - 19, 32, 1, '#e6e0ff');
+    for (let yy = 0; yy < 11; yy++) { const w = Math.round(Math.sqrt(121 - yy * yy) * 1.3); for (let xx = -w; xx <= w; xx++) px(x + 15 + xx, t - 20 - yy, xx > 2 ? ((xx + yy) % 4 ? '#5a6ad0' : '#6a7ae0') : (xx > -2 ? '#4650b0' : '#34388a')); }
+    rect(x + 14, t - 33, 3, 2, '#e2dcff'); px(x + 15, t - 34, '#b7b4ff'); px(x + 15, t - 35, '#ffffff');
+    for (let wx = 3; wx < 28; wx += 6) { rect(x + wx, t - 14, 2, 7, '#ffc463'); px(x + wx, t - 15, '#ffe6a0'); LIGHTS.push([x + wx + 1, t - 11, 9, '255 190 110', 0]); }
+  })(692);
+  lantern(729, T(729));
+  house(734, T(734), 18, 16, { door: true, roof: '#3a2f80', roof2: '#6250c0' });
+  house(756, T(756), 12, 12, {});
+  pine(774, T(774), 15); tree(784, T(784), 7, 1); tree(795, T(795), 5);
+  // low terrace: the chapel with a lit bell, and the east lookout
+  house(806, T(806), 16, 18, { roofH: 12, roof: '#2f2a78', roof2: '#5850b8' });
+  px(813, T(806) - 33, '#ffe07a'); LIGHTS.push([813, T(806) - 32, 12, '255 210 120', 1]);
+  tree(828, T(828), 6); pine(840, T(840), 17); tree(850, T(850), 5, 1); lantern(856, T(856));
+  // villagers stroll the terraces (drawn per frame): [x0, x1, terrace y, colour]
+  WALKERS.push([400, 466, T(400), '#e2dcff'], [478, 526, T(478), '#ffb547'], [600, 690, T(600), '#7c74ff'], [596, 632, T(596), '#5ee08a'], [736, 796, T(736), '#ff8aa0'], [812, 852, T(812), '#5ee3ff']);
+  // underside: a crystal grotto in the rock
+  for (const [x, y, c] of [[560, 186, '#5ee3ff'], [600, 200, '#bc85ff'], [648, 194, '#5ee3ff'], [690, 182, '#bc85ff'], [520, 178, '#bc85ff'], [740, 176, '#5ee3ff']]) {
+    CRYST.push([x, y, c]); shards(x, y, c);
+  }
+  WATERFALL.push({ x: 404, top: T(404) + 1, w: 3 });
+})();
+
+// --- MINES island (x 894 to 1186): a two-peaked mountain, mine mouth, rails, minecart, crane, forge
+(function mines() {
+  const t = MINE.top; WALKERS.push([936, 990, t, '#ffd27a']);
+  // height map: two peaks and a saddle, with small ridges
+  const H = {};
+  for (let x = 926; x <= 1160; x++) {
+    const p1 = 82 * Math.max(0, 1 - Math.abs(x - 1010) / 84), p2 = 60 * Math.max(0, 1 - Math.abs(x - 1092) / 70);
+    H[x] = Math.round(Math.max(p1, p2) + Math.sin(x * .41) * 1.5 + Math.sin(x * .13) * 2.5);
+  }
+  for (let x = 926; x <= 1160; x++) {
+    const h = Math.max(0, H[x]), slope = ((H[x + 4] ?? 0) - (H[x - 4] ?? 0)) / 3;   // < 0: falls to the right, faces the moon
+    for (let k = 0; k < h; k++) {
+      const y = t - k, band = Math.floor((k + Math.round(Math.sin(x * .2) * 2)) / 6) % 2;
+      let c = slope < -1 ? (band ? '#5a51ad' : '#5048a2') : slope < 1 ? (band ? '#423b88' : '#3c357e') : (band ? '#2e2868' : '#2a2462');
+      // ridge lines: a lit seam every so often down the slopes
+      // snow on the upper reaches, densest at the very top, lit on the moon side
+      const alt = k;
+      if (alt > 50 && k > h - 5) c = slope < 0 ? '#f4f2ff' : '#bdb5e6';
+      else if (alt > 58 && k > h - 10 && dith(x, y) < .55) c = slope < 0 ? '#d8d2f8' : '#9a92cc';
+      if (k === h - 1 && slope < -1) c = alt > 46 ? '#ffffff' : '#7a6ed0';
+      px(x, y, c);
+    }
+  }
+  // ore veins: a few small clusters, each one kind
+  for (const [x, y, c] of [[1000, t - 22, '#ffd27a'], [1030, t - 34, '#5ee3ff'], [1105, t - 18, '#ff6b7a'], [972, t - 12, '#4f7dff'], [1062, t - 14, '#ffd27a']]) {
+    for (const [a, b] of [[0, 0], [1, 0], [0, 1], [2, 1], [1, 2], [-1, 1]]) px(x + a, y + b, (a + b) % 2 ? c : '#2a2462'); px(x, y, '#ffffff');
+  }
+  // the mine mouth on the right flank: timber frame, warm inner glow
+  const mx = 1076;
+  rect(mx, t - 20, 24, 20, '#0d0b22'); for (let k = 0; k < 20; k++) { px(mx - 1, t - k, '#7a5a5a'); px(mx + 24, t - k, '#9a7262'); }
+  rect(mx - 2, t - 21, 28, 2, '#b08070'); rect(mx - 2, t - 21, 28, 1, '#d0a08a');
+  for (let k = 0; k < 14; k++) { const w = 16 - Math.floor(k * .4); rect(mx + 12 - w / 2, t - 14 + k, w, 1, k < 2 ? '#3a2030' : '#2a1626'); }
+  LIGHTS.push([mx + 12, t - 7, 26, '255 170 90', 1]); LANTERNS.push([mx + 2, t - 15], [mx + 22, t - 15]);
+  // rails out of the mine to a cliff-edge buffer (the cart rides them per frame)
+  for (let x = mx + 4; x < 1172; x++) { px(x, t - 1, '#a8a8c8'); if (x % 3 === 0) px(x, t, '#6a4a5a'); }
+  rect(1172, t - 4, 2, 4, '#b08070');
+  // a crane hoisting a crate over the edge
+  for (let k = 0; k < 40; k++) px(1150, t - k, k % 4 ? '#6a5a8a' : '#8a7aaa'); rect(1146, t - 40, 30, 2, '#8a7aaa'); for (let k = 0; k < 16; k++) px(1174, t - 38 + k, '#c8c8e8');
+  rect(1171, t - 22, 7, 5, '#9a7262'); rect(1171, t - 22, 7, 1, '#c89a6a'); px(1174, t - 20, '#5a3a3a');
+  // tents and a forge with chimney smoke
+  house(940, t, 18, 12, { door: true, chimney: true, wallL: '#6a5a8a', wallR: '#9a8aba', roof: '#3a2a5a', roof2: '#5a4a7a' });
+  rect(951, t - 5, 3, 3, '#ff8a4a'); LIGHTS.push([952, t - 4, 12, '255 140 70', 1]);
+  for (const [x, c] of [[1116, '#8a4a6a'], [1132, '#4a5a9a']]) for (let k = 0; k < 9; k++) for (let xx = -k; xx <= k; xx++) px(x + xx, t - 10 + k, xx > 0 ? c : '#2a2450');
+  pine(906, t, 14); pine(916, t, 10); pine(1160, t, 12); lantern(930, t); lantern(1110, t); lantern(1144, t);
+  for (const [x, y, c] of [[990, 192, '#ffd27a'], [1040, 202, '#5ee3ff'], [1090, 190, '#ff6b7a'], [1060, 184, '#ffd27a']]) { CRYST.push([x, y, c]); shards(x, y, c); }
+})();
+
+// --- PARK island (x 1218 to 1482): tall forest, lake, observatory, portal
+(function park() {
+  const t = PARK.top; WALKERS.push([1338, 1380, t, '#bc85ff']);
+  for (const [x, r, k] of [[1226, 7, 1], [1240, 9, 0], [1258, 6, 2], [1268, 8, 1], [1284, 5, 2], [1410, 7, 1], [1428, 9, 0], [1446, 6, 2], [1462, 7, 1], [1474, 5, 0]]) tree(x, t, r, k);
+  pine(1250, t, 18); pine(1296, t, 14); pine(1440, t, 16); pine(1478, t, 11);
+  // lake
+  for (let x = 1300; x < 1336; x++) { const d = Math.round(3 * Math.sin((x - 1300) / 36 * Math.PI)); for (let k = 0; k <= d; k++) px(x, t + k, k ? '#24407a' : '#3a6aa8'); }
+  // observatory with an open dome and telescope
+  (function obs(x) {
+    rect(x, t - 16, 22, 16, '#9d94cc'); rect(x + 11, t - 16, 11, 16, '#cfc6ee');
+    for (let yy = 0; yy < 10; yy++) { const w = Math.round(Math.sqrt(100 - yy * yy) * 1.15); for (let xx = -w; xx <= w; xx++) px(x + 11 + xx, t - 17 - yy, xx > 0 ? '#e2dcff' : '#8f87c0'); }
+    rect(x + 12, t - 27, 3, 10, '#1a1636');
+    for (let k = 0; k < 10; k++) { px(x + 14 + k, t - 26 - Math.round(k * .7), '#4a4a7a'); px(x + 14 + k, t - 25 - Math.round(k * .7), '#8a8ab8'); }
+    rect(x + 4, t - 10, 2, 3, '#ffc463'); rect(x + 15, t - 10, 2, 3, '#ffc463'); LIGHTS.push([x + 11, t - 8, 12, '255 190 110', 0]);
+  })(1346);
+  lantern(1340, t); lantern(1374, t);
+  // the portal: an obsidian-like arch whose field shimmers per frame
+  rect(1384, t - 22, 2, 22, '#2a2050'); rect(1398, t - 22, 2, 22, '#2a2050'); rect(1384, t - 24, 16, 2, '#3a2f70');
+  PORTAL.x = 1386; PORTAL.y = t - 22; PORTAL.w = 12; PORTAL.h = 22;
+  LIGHTS.push([1392, t - 11, 24, '170 120 255', 1]);
+  WATERFALL.push({ x: 1478, top: t + 2, w: 2 });
+})();
+
+// ------------------------------------------------------------------------------- cloud sea
+const CLOUDS = [];
+(function paintFront() {
+  g = L.front.x; const w = L.front.w;
+  for (let i = 0; i < 70; i++) CLOUDS.push({ x: i * (w / 60) - 20 + ri(14), y: 214 + ri(30), r: 7 + ri(12) });
+  for (const back of [true, false]) for (const c of CLOUDS) {
+    if ((c.r > 12) !== back) continue;
+    for (let yy = -c.r; yy <= 10; yy++) for (let xx = -c.r * 2; xx <= c.r * 2; xx++) {
+      if ((xx * xx) / 4 + yy * yy > c.r * c.r) continue;
+      let col = back ? '#2e2a68' : '#3c3580';
+      if (yy < -c.r * .4) col = back ? '#433b88' : '#55499c';
+      if (yy < -c.r * .7) col = back ? '#5e52a6' : '#7262b4';
+      if (yy < -c.r * .86 && xx > -c.r) col = '#9886cf';
+      if (dith(c.x + xx, yy) < .18 && yy > -c.r * .4) col = back ? '#28245e' : '#342e76';
+      px(Math.round(c.x + xx), Math.round(c.y + yy), col);
+    }
+  }
+})();
+// a softer distant cloud bank painted into the mid layer bottom
+(function midClouds() {
+  g = L.mid.x;
+  for (let x = 0; x < L.mid.w; x++) { const h = 22 + Math.round(Math.sin(x * .05) * 5 + Math.sin(x * .13) * 3); for (let k = 0; k < h; k++) { const y = WH - k; px(x, y, k > h - 2 ? '#3f3888' : (dith(x, y) < .5 ? '#2a2566' : '#2d2869')); } }
+})();
+
+// ------------------------------------------------------------------------------- per-frame details
+const view = document.getElementById('view'), V = view.getContext('2d'); V.imageSmoothingEnabled = false;
+const params = new URLSearchParams(location.search), SPEED = +(params.get('speed') || 1);
+const PERIOD = 150000;                   // one full sweep there and back, ms
+let camX = 0, camY = 6, offs = {};
+function setCamera(frac, t) {
+  camX = span * frac; camY = 6 + 5 * Math.sin(t / 11000);
+  for (const k in F) offs[k] = [Math.round(camX * F[k] * S), Math.round(camY * (k === 'sky' ? .3 : k === 'far' ? .6 : 1) * S)];
+}
+const P = (k, x, y, c, a) => { const o = offs[k]; V.fillStyle = c; if (a !== undefined) V.globalAlpha = a; V.fillRect(x * S - o[0], y * S - o[1], S, S); if (a !== undefined) V.globalAlpha = 1; };
+const onScreen = (k, x, pad = 30) => { const sx = x * S - offs[k][0]; return sx > -pad * S && sx < 1280 + pad * S; };
+const BIRDS = Array.from({ length: 7 }, (_, i) => ({ dx: [0, -6, -12, -18, -5, -11, -17][i], dy: [0, 3, 6, 9, -3, -6, -9][i], ph: i * .7 }));
+const FLIES = Array.from({ length: 26 }, () => ({ x: [60, 300, 1240, 1300, 1420, 700][ri(6)] + ri(60), y: 120 + ri(30), p: rnd() * 6.28, s: .5 + rnd() }));
+
+function render(t) {
+  V.clearRect(0, 0, 1280, 720);
+  const draw = k => V.drawImage(L[k].c, -offs[k][0], -offs[k][1], L[k].w * S, L[k].h * S);
+  draw('sky');
+  // twinkling stars and a shooting star every 13 s
+  for (const s of STARS) { const tw = .5 + .5 * Math.sin(t / (700 * s.s) + s.p); P('sky', s.x, s.y, tw > .55 ? '#ffffff' : '#a9a6e6'); if (tw > .85) { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) P('sky', s.x + a, s.y + b, '#6e6aa8'); } }
+  const sp = (t % 13000) / 1400;
+  if (sp < 1) { const sx = 120 + Math.round(camX * F.sky) + sp * 90, sy = 18 + sp * 34; for (let k = 0; k < 14; k++) P('sky', Math.round(sx - k * 1.6), Math.round(sy - k * .6), k < 2 ? '#ffffff' : '#b7b4ff', (1 - k / 14) * (1 - sp)); }
+  draw('far');
+  draw('mid');
+  // mid beacons and the airship that crosses the mid sky
+  for (const m of MID) if (m.beacon) { const b = .5 + .5 * Math.sin(t / 600 + m.cx); P('mid', m.beacon[0], m.beacon[1], b > .5 ? '#fff2c0' : '#ffbf6a'); }
+  (function airship() {
+    const x = Math.round(((t / 260) % (L.mid.w + 80)) - 40), y = 70 + Math.round(Math.sin(t / 3000) * 2);
+    for (let yy = -4; yy <= 4; yy++) for (let xx = -13; xx <= 13; xx++) if (xx * xx / 169 + yy * yy / 16 <= 1) P('mid', x + xx, y + yy, yy < -1 ? '#6a60b8' : yy < 2 ? '#4a4290' : '#332d72');
+    for (let xx = -5; xx <= 5; xx++) P('mid', x + xx, y + 7, '#2a2458'); P('mid', x - 3, y + 7, '#ffd27a'); P('mid', x + 2, y + 7, '#ffd27a');
+    P('mid', x - 14, y - 2, '#3a3480'); P('mid', x - 15, y - 3, '#3a3480'); P('mid', x - 15, y + 2, '#3a3480');
+    P('mid', x + 12, y + 1, (t / 500 | 0) % 2 ? '#ff6b7a' : '#5a2040');
+  })();
+  draw('main');
+  // windmill sails
+  { const hx = 218, hy = FARM.top - 29, a0 = t / 2400;
+    for (let k = 0; k < 4; k++) { const a = a0 + k * Math.PI / 2;
+      for (let r = 1; r <= 15; r++) { const sx = Math.round(hx + Math.cos(a) * r), sy = Math.round(hy + Math.sin(a) * r); P('main', sx, sy, '#3a3388');
+        if (r > 3) { const ox = Math.round(-Math.sin(a) * 1.7), oy = Math.round(Math.cos(a) * 1.7), ox2 = Math.round(-Math.sin(a) * 2.6), oy2 = Math.round(Math.cos(a) * 2.6);
+          P('main', sx + ox, sy + oy, r % 3 ? '#e3ddff' : '#c9c1f0'); P('main', sx + ox2, sy + oy2, r % 2 ? '#c9c1f0' : '#a89ee0'); } } }
+    P('main', hx, hy, '#ffe07a'); }
+  // clock hands and the tower beacon
+  { const a = t / 9000, b = t / 600;
+    for (let r = 1; r <= 2; r++) P('main', TOWER.x + Math.round(Math.cos(a) * r), TOWER.y + Math.round(Math.sin(a) * r), '#2a2560');
+    for (let r = 1; r <= 3; r++) P('main', TOWER.x + Math.round(Math.cos(b) * r), TOWER.y + Math.round(Math.sin(b) * r), '#4a4590');
+    const p = .5 + .5 * Math.sin(t / 700); P('main', TOWER.x, TOWER.top, p > .5 ? '#ffffff' : '#b7b4ff'); P('main', TOWER.x, TOWER.top - 1, '#b7b4ff');
+    if (p > .3) { P('main', TOWER.x - 1, TOWER.top, '#7c74ff'); P('main', TOWER.x + 1, TOWER.top, '#7c74ff'); } }
+  // fountain spray: two arcs of droplets
+  for (let i = 0; i < 10; i++) { const ph = ((t / 900 + i / 10) % 1), side = i % 2 ? 1 : -1;
+    const x = FOUNTAIN.x + side * Math.round(ph * 6), y = FOUNTAIN.y + Math.round(-4 * Math.sin(ph * Math.PI) + ph * 6);
+    P('main', x, y, ph < .5 ? '#e4f2ff' : '#7aa8f0'); }
+  P('main', FOUNTAIN.x, FOUNTAIN.y - 1, '#e4f2ff');
+  // waterfalls into the cloud sea
+  for (const w of WATERFALL) for (let y = w.top; y < 242; y++) for (let k = 0; k < w.w; k++) {
+    const ph = (y * 3 + k * 5 - Math.floor(t / 55)) % 9;
+    P('main', w.x + k - (y > w.top + 20 ? 1 : 0), y, ph < 2 ? '#e4f2ff' : ph < 5 ? '#a9d0ff' : '#7aa8f0', y > 205 ? Math.max(0, 1 - (y - 205) / 36) : 1);
+  }
+  // chimney smoke puffs
+  for (const [sx, sy] of SMOKE) for (let i = 0; i < 4; i++) { const ph = ((t / 2600 + i / 4) % 1); P('main', sx + Math.round(Math.sin(ph * 5 + sx) * 1.5 + ph * 4), sy - Math.round(ph * 14), '#8f87c0', .55 * (1 - ph)); }
+  // banner wave
+  for (const [bx, by] of BANNERS) for (let xx = 0; xx < 6; xx++) for (let yy = 0; yy < 4; yy++) P('main', bx + xx, by + yy + Math.round(Math.sin(t / 400 + xx * .9) * .6), yy === 1 && xx > 1 && xx < 4 ? '#d8d6ff' : (xx % 2 ? '#7c74ff' : '#6a62e8'));
+  // the minecart rides the rails out of the mine and back
+  { const ph = .5 - .5 * Math.cos(t / 5200), x = Math.round(1082 + ph * 84), y = MINE.top - 1;
+    for (let xx = 0; xx < 6; xx++) { P('main', x + xx, y - 1, '#6a6a8a'); P('main', x + xx, y - 2, xx === 0 || xx === 5 ? '#8a8aa8' : '#ffd27a'); }
+    P('main', x + 1, y, '#2a2450'); P('main', x + 4, y, '#2a2450'); P('main', x + 2, y - 3, '#ffe07a'); }
+  // the portal shimmers
+  for (let yy = 0; yy < PORTAL.h; yy++) for (let xx = 0; xx < PORTAL.w; xx++) {
+    const v = Math.sin(xx * .9 + t / 300) + Math.sin(yy * .7 - t / 420) + Math.sin((xx + yy) * .5 + t / 700);
+    P('main', PORTAL.x + xx, PORTAL.y + yy, v > 1.2 ? '#e6d8ff' : v > .2 ? '#a66bff' : v > -.8 ? '#7c4ae0' : '#4a2aa0');
+  }
+  // crystals breathe; lanterns flicker
+  for (const [x, y, c] of CRYST) P('main', x, y, (Math.sin(t / 800 + x) > .3) ? '#ffffff' : c);
+  for (const [x, y] of LANTERNS) { const f = .5 + .5 * Math.sin(t / 170 + x * 1.7) * Math.sin(t / 430 + x); P('main', x, y, f > .3 ? '#ffe07a' : '#ffb547'); P('main', x, y + 1, '#c87a2a'); }
+  // villagers stroll back and forth (2 x 4 px, two-frame step)
+  for (const [x0, x1, y, c] of WALKERS) { const ph = .5 - .5 * Math.cos(t / (2600 + x0 * 7) + x0), x = Math.round(x0 + (x1 - x0) * ph), step = (t / 220 | 0) % 2;
+    P('main', x, y - 4, '#e8c9a8'); P('main', x, y - 3, c); P('main', x, y - 2, c); P('main', x + (Math.sin(t / (2600 + x0 * 7) + x0) > 0 ? 1 : -1), y - 3, c, .7); P('main', x - step, y - 1, '#2a2450'); P('main', x + 1 - step, y - 1, '#2a2450'); }
+  // birds crossing the hub, wings flapping
+  { const bx = ((t / 70) % (WW + 200)) - 100, by = 96 + Math.sin(t / 4000) * 8;
+    for (const b of BIRDS) { const x = Math.round(bx + b.dx), y = Math.round(by + b.dy), up = Math.sin(t / 160 + b.ph) > 0;
+      P('main', x, y, '#1a1840'); P('main', x - 1, y + (up ? -1 : 1), '#1a1840'); P('main', x + 1, y + (up ? -1 : 1), '#1a1840'); } }
+  // fireflies over the farm and park
+  for (const f of FLIES) { const x = Math.round(f.x + Math.sin(t / 1900 * f.s + f.p) * 8), y = Math.round(f.y + Math.sin(t / 1300 * f.s + f.p * 2) * 5);
+    const a = .5 + .5 * Math.sin(t / 500 * f.s + f.p); if (a > .35) P('main', x, y, '#e8ff9a', a); }
+  // smooth light: warm and cool glows added over the pixels (the only non-pixel layer)
+  V.globalCompositeOperation = 'lighter';
+  const glow = (k, x, y, r, rgb, a) => { const o = offs[k], sx = x * S - o[0] + 1.5, sy = y * S - o[1] + 1.5, R = r * S;
+    if (sx < -R || sx > 1280 + R) return; const gr = V.createRadialGradient(sx, sy, 0, sx, sy, R);
+    gr.addColorStop(0, `rgb(${rgb} / ${a})`); gr.addColorStop(.35, `rgb(${rgb} / ${a * .35})`); gr.addColorStop(1, `rgb(${rgb} / 0)`); V.fillStyle = gr; V.fillRect(sx - R, sy - R, 2 * R, 2 * R); };
+  for (const [x, y, r, rgb, fl] of LIGHTS) glow('main', x, y, r, rgb, (fl ? .16 + .06 * Math.sin(t / 230 + x) : .14));
+  for (const [x, y] of LANTERNS) glow('main', x, y, 11, '255 200 120', .2 + .05 * Math.sin(t / 170 + x * 1.7));
+  for (const [x, y, c] of CRYST) glow('main', x, y + 1, 9, c === '#5ee3ff' ? '94 227 255' : c === '#bc85ff' ? '188 133 255' : '255 210 122', .22 + .08 * Math.sin(t / 800 + x));
+  glow('main', FOUNTAIN.x, FOUNTAIN.y, 10, '160 200 255', .12);
+  glow('main', TOWER.x, TOWER.top, 12, '183 180 255', .25 + .15 * Math.sin(t / 700));
+  glow('sky', 330, 42, 60, '200 190 255', .10);
+  V.globalCompositeOperation = 'source-over';
+  draw('front');
+}
+
+let frozen = null;
+function tick(now) {
+  if (frozen === null) { const t = now * SPEED; setCamera(.5 - .5 * Math.cos(2 * Math.PI * t / PERIOD), now); render(now); }
+  requestAnimationFrame(tick);
+}
+// For captures: window.shot(fraction of the camera's travel, animation time in ms).
+window.shot = (frac, t) => { frozen = t; setCamera(frac, t); render(t); };
+setCamera(0, 0); render(0);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(tick);
+</script>
+</body>
+</html>
