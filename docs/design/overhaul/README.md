@@ -27,6 +27,9 @@ Nothing here is built yet, and the language still needs Marc's approval.
 - **Mocks:** [mocks/](mocks/) has one HTML mock per area. Each has a 1280 × 720 screenshot (GUI
   scale 2, 640 × 360 gp) and a `-notes.md` file with the critique and the proposed changes:
   - `settings`: `/sbu settings`
+  - `settings-presets` (round 3, #175): the Presets page, an area in Simple mode and a feature
+    tab in Advanced mode, three 1280 × 720 screens stacked; plan in
+    [settings-presets.md](../../settings-presets.md)
   - `hud`: HUD cards, scoreboard, hotbar and status bars
   - `hud-editor`: the HUD editor mid-drag
   - `title-pause`: the title screen and pause menu

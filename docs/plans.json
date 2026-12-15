@@ -155,6 +155,16 @@
       "watch": [
         "docs/design/overhaul/design-language.md"
       ]
+    },
+    {
+      "id": "settings-presets",
+      "title": "Settings presets and Advanced mode",
+      "file": "docs/settings-presets.md",
+      "summary": "Presets for everything (#175): one global preset (Minimal, Balanced, Everything) plus a preset per area, layered under the player's own changes with reset to preset. Balanced is the uncrowded default (Density first). /sbu settings gets Simple and Advanced modes; Advanced tabs into a feature (General, HUD card, Alerts, Islands). Covers HUD layouts, migration and tests.",
+      "watch": [
+        "docs/settings-presets.md",
+        "docs/design/overhaul/mocks/settings-presets.html"
+      ]
     }
   ]
 }
