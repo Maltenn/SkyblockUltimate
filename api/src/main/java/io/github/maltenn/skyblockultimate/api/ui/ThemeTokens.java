@@ -137,6 +137,8 @@ public final class ThemeTokens {
     public static final ColorRef CONTACT_RING = ColorRef.token("contact_ring");
     /** The soft radial light on the frontmost sheet (section 4.5.6); follows the Accent setting. */
     public static final ColorRef KEY_LIGHT = ColorRef.token("key_light");
+    /** The centred white sheen on a supporting sheet, which gets no key light (section 4.5.6). */
+    public static final ColorRef SHEEN = ColorRef.token("sheen");
     /** The quiet chip fill over SURFACE_RAISED (HUD editor scope chip). */
     public static final ColorRef CHIP_QUIET = ColorRef.token("chip_quiet");
     /** Between groups in a toolbar strip. */
@@ -280,6 +282,14 @@ public final class ThemeTokens {
     /** The frontmost sheet's signature-gradient highlight: alpha at the ends and at the middle, percent. */
     public static final String SHEET_HIGHLIGHT_ACCENT = "sheet_highlight_accent";
     public static final String SHEET_HIGHLIGHT_ACCENT_MID = "sheet_highlight_accent_mid";
+    /** The rarity tint at the bottom of a slot well, in percent (section 9.4). */
+    public static final String RARITY_FLOOR = "rarity_floor";
+    /** The 1 px rarity line near the bottom of a slot well, in percent. */
+    public static final String RARITY_FLOOR_LINE = "rarity_floor_line";
+    /** A supporting panel's top highlight, in percent of a sheet's (section 4.5.5). */
+    public static final String SUPPORT_HIGHLIGHT = "support_highlight";
+    /** The accent light inside the top of the hovered slot well, in percent (section 6.2). */
+    public static final String SLOT_HOVER_LIGHT = "slot_hover_light";
 
     // Type (section 3): sizes in GUI pixels; tracking in thousandths of an em.
     public static final String TEXT_CAPTION = "text_caption";

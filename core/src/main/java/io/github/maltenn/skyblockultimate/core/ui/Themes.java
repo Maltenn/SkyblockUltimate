@@ -112,6 +112,9 @@ public final class Themes {
                 .color("hud_edge_top", 0).color("hud_edge_bottom", 0)
                 .color("button_edge_top", 0).color("button_edge_bottom", 0)
                 .color("contact_ring", 0).color("key_light", 0).color("chip_quiet", 0).color("strip_divider", 0)
+                .color("sheen", 0)
+                .number("rarity_floor", 0).number("rarity_floor_line", 0).number("support_highlight", 100)
+                .number("slot_hover_light", 0)
                 .color("aurora_a", 0).color("aurora_b", 0)
                 .number("light_mid_stop", 45)
                 .number("grain_backdrop", 0).number("grain_surface", 0).number("grain_raised", 0)
@@ -254,6 +257,7 @@ public final class Themes {
             .color("button_edge_bottom", 0x05FFFFFF)
             .color("contact_ring", 0x4D000000)
             .color("key_light", 0x1A7C74FF)
+            .color("sheen", 0x08FFFFFF)
             .color("chip_quiet", 0x0FFFFFFF)
             .color("strip_divider", 0x12FFFFFF)
             .color("guide", 0xD9A69BFF)
@@ -317,6 +321,9 @@ public final class Themes {
             .number("shadow_alpha_button", 28)
             .number("inner_shadow_depth", 2).number("highlight_fade", 15)
             .number("sheet_highlight_accent", 65).number("sheet_highlight_accent_mid", 72)
+            // containers (sections 9.4 and 9.5): the rarity well floor and the supporting panel, in percent
+            .number("rarity_floor", 16).number("rarity_floor_line", 45).number("support_highlight", 60)
+            .number("slot_hover_light", 14)
             // type (section 3): sizes in gp, tracking in thousandths of an em
             .number("text_caption", 8).number("text_body", 9).number("text_card_title", 10)
             .number("text_title", 12).number("text_title_large", 14).number("text_display", 20)

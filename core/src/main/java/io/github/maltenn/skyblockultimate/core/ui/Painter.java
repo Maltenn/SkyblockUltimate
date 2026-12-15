@@ -96,6 +96,14 @@ public interface Painter {
     }
 
     /**
+     * A soft radial light: {@code argb} at the centre, fading smoothly to nothing at the edge of the
+     * ellipse with these radii (the key light, section 4.5.6). Callers clip it to their surface.
+     * Painters without a light texture draw nothing: the surface keeps its plain lighting.
+     */
+    default void radialLight(float centerX, float centerY, float radiusX, float radiusY, int argb) {
+    }
+
+    /**
      * The drift of the ambient colour loops at this moment, -1 to 1 (a sine on one shared clock,
      * design-language.md section 7.1); 0 when ambient motion is off or reduced. Painters without a
      * clock stay at 0, the static look.
