@@ -71,7 +71,9 @@ public final class ItemHooks {
                 return;
             }
             for (TooltipLine line : tooltips.lines(item.get())) {
-                lines.add(Component.literal(line.text()).withColor(line.rgb()));
+                // Marked, so our tooltip draws them in its footer tray (design-language.md 9.6).
+                lines.add(Component.literal(line.text()).withStyle(style -> style.withColor(line.rgb())
+                        .withInsertion(io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle.TRAY)));
             }
         } catch (RuntimeException | LinkageError e) {
             if (!tooltipFailed) {
