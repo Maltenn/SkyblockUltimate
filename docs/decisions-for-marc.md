@@ -260,6 +260,9 @@ Why: Nothing to protect yet.
 Defaults chosen by the design thread on 2026-12-14 ([design-system.md](design-system.md)); all are
 one-line changes in `core/ui/Themes.java` if you want something else.
 
+**Try them in the game first:** `/sbu settings appearance` flips the accent blue, the card opacity
+and Reduce motion live while you watch the HUD (steps in [guides/visual-test.md](guides/visual-test.md)).
+
 ### 5.1 Accent blue
 
 *Can wait* · #127
