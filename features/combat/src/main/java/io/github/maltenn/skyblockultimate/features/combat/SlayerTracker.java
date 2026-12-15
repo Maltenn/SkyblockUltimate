@@ -156,7 +156,7 @@ public final class SlayerTracker implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.slayer")
                 .name("hud.combat.slayer")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(SlayerTracker::content)
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION)

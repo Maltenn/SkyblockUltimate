@@ -480,18 +480,20 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
 
         // The selection bar's Show button pins the card (Always) and back (When active).
+        context.waitTicks(10); // let the selection bar settle after the scale step
         double[] show = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SHOW);
         check("the selection bar has Show", show != null);
         if (show != null) {
             context.getInput().setCursorPos(show[0], show[1]);
-            context.waitTicks(2);
-            context.getInput().pressMouse(0);
-            context.waitTicks(3);
+            context.waitTicks(5);
+            report.add("Show button at " + show[0] + "," + show[1] + " (window px)");
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
             check("clicking Show makes the card always shown", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).editor().show(skill) == io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
             context.takeScreenshot("sbu-gametest-editor-show");
-            context.getInput().pressMouse(0);
-            context.waitTicks(3);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
             check("clicking Show again returns to When active", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).editor().show(skill) == io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE));
         }

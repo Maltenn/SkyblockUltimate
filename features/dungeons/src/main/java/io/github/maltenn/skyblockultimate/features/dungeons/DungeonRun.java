@@ -154,7 +154,7 @@ public final class DungeonRun implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.score")
                 .name("hud.dungeons.score")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(DungeonRun::content)
                 .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES) // the run clock ticks on its own
                 .preview(FLOOR, "F7")

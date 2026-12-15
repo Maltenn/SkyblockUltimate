@@ -30,7 +30,7 @@ public final class GardenHud implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.hud")
                 .name("hud.garden.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(GardenHud::content)
                 // Farming, a pest, a visitor, a contest; the countdowns tick on their own.
                 .activity(FarmingRate.PER_HOUR, Pests.ALIVE, Visitors.COUNT, ContestWatch.CROPS)

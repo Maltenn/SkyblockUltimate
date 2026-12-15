@@ -35,7 +35,7 @@ public final class MiningHud implements Feature {
         HudWidget.Builder widget = HudWidget.builder("mining.hud")
                 .name("hud.mining.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
                 // Commission progress, a finished commission, an event coming, the ability coming back.
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT)
