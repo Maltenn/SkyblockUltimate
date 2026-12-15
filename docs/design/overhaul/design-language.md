@@ -1279,6 +1279,30 @@ built 2026-12-15, setting **Stat bars**, on). In SkyBlock, while the action bar 
   wells. Slots get no rarity marks; the selected-slot frame is the only mark there, and it is
   drawn **inside** the slot, never touching the strip's edge (outside, it made a double outline).
 
+### 9.10a NPC dialogue box (#179, built in round 4)
+
+Mock: `mocks/r3-npc-dialogue.html`. A `[NPC] Name: text` chat line on SkyBlock opens a box centred
+above the action bar (380 x 70 gp at most, 80 gp above the bottom), opaque `surface` with the
+float shadow, grain, a soft accent light and the signature highlight; drawn in front of chat and
+the sidebar while an NPC talks.
+- **Parts:** the portrait well at the left (the NPC's head from the nearest loaded player model of
+  that name, or the one standing at its name hologram; a default skin chosen by the name until it
+  loads), the name plate standing on the top edge with the drifting signature underline, the line
+  typed at 45 characters a second with a blinking caret, `n/m` at the top right, and the key hint
+  (`Enter  Next` with a bobbing chevron, `Close` on the last line).
+- **Keys (the key-safety rules on #179):** the rebindable *Next dialogue line* key (default Enter)
+  first finishes the typing, then moves on, and on the last line closes. **Escape closes the whole
+  dialogue** (Marc, round 4) and does not pause; that NPC's further lines stay in chat only until
+  they pause for 4 s. Lines also move on by themselves (1.6 s plus 45 ms a character, at most 7 s
+  once typed), and the last closes itself, so no key is ever needed. *Space also advances* is off
+  by default and then works only with the box open, no movement key held, on the ground (not
+  flying, swimming or riding), no damage in the last 5 s, off dungeon and Kuudra islands and
+  without a slayer boss, and never for a Space held from before the box appeared.
+- **Never:** keys are not read while any screen is open (the box hides and its time stops);
+  nothing is sent to the server; the chat line always stays in chat. The *NPC dialogue* switch in
+  Appearance turns the box off. If the key hook does not apply, Escape pauses and Space jumps as
+  usual; the box still advances with the Next key and on its own. Reduced motion shows lines whole.
+
 ### 9.11 HUD cards
 
 **Anatomy:**

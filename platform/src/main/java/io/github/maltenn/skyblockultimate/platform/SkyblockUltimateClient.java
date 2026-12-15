@@ -106,6 +106,12 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private KeyMapping hudEditorKey;
     /** Held: every HUD card shows, with up to four rows (density first keeps the rest off the HUD). */
     private KeyMapping hudDetailsKey;
+    /** The NPC dialogue box (issue #179); its feature sits in the Appearance module. */
+    private final io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost dialogue =
+            new io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost(() -> hud,
+                    () -> session != null && session.context().onSkyblock(),
+                    () -> session == null ? Optional.empty() : session.context().island(),
+                    () -> session.values());
     private CommandKeys commandKeys;
     private EntityCapture entities;
     private boolean openHudEditor;
@@ -143,6 +149,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
         StatBars.setSource(session.patterns(), session::context);
+        dialogue.setCatalog(session.patterns());
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> client.execute(() -> {
                     ChatStyle.sessionEnded();
@@ -171,6 +178,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
                 InputConstants.KEY_LALT, keyCategory));
         commandKeys = new CommandKeys(kernel.settings(), keyCategory);
+        dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
+                InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs());
         fishingWatch = new FishingWatch(session.values(), () -> session.context().onSkyblock());
         new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
@@ -287,7 +296,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private List<ModuleDescriptor> loadModules() {
         List<ModuleDescriptor> modules = new ArrayList<>();
-        modules.add(Appearance.module(() -> hud));
+        modules.add(Appearance.module(() -> hud, dialogue.feature()));
         for (ModuleProvider provider : FabricLoader.getInstance()
                 .getEntrypoints(MODULES_ENTRYPOINT, ModuleProvider.class)) {
             modules.addAll(provider.modules());
@@ -327,6 +336,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             capture.tick(client);
             entities.tick(client);
             RenderLimitHook.tick(client);
+            dialogue.tick(client);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // Reading the game must never take the game down, whatever another mod did to it.
             if (captureFailures++ < 3) {
