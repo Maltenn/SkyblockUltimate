@@ -53,6 +53,11 @@ Nothing here is built yet, and the language still needs Marc's approval.
   simple item, with enchants, stars, reforge, gems, recomb and potato books worked out) and
   `r4-settings` (two pages with animated transitions; PNGs `-garden`, `-mining`, `-transition`,
   `?demo` for the loop). Motion and sound for settings: [settings-feel.md](settings-feel.md).
+- **Round 4 stat bars** (Marc: "look more like an actual MMO"): `mocks/r4-bars` compares four
+  directions for health, mana and defence above the hotbar (Sleek, Orbs, Frame, Segmented) in
+  full, hit and low states, plus absorption, overflow mana, spend preview and Rift time; pick
+  Sleek. Research: [round4-mmo-bars.md](../../research/ui-overhaul/round4-mmo-bars.md). The
+  switch between the full look and a toned-down one: [themes.md](../../themes.md).
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why

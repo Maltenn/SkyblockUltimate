@@ -165,6 +165,17 @@
         "docs/settings-presets.md",
         "docs/design/overhaul/mocks/settings-presets.html"
       ]
+    },
+    {
+      "id": "themes",
+      "title": "Themes: Overhaul, Lite, Classic",
+      "file": "docs/themes.md",
+      "summary": "Three looks a player picks on first launch and anytime in settings: Overhaul (the full MMO look, everything restyled), Lite (our cards, tooltips and menus restyled lightly; vanilla title, pause, hotbar, chat font and bars kept) and Classic (the SkyBlock look plus every QoL feature). Each surface mapped per look, built as an Appearance preset over the existing settings, with per-surface overrides in Advanced mode. Proposal awaiting Marc's OK.",
+      "watch": [
+        "docs/themes.md",
+        "docs/research/ui-overhaul/round4-mmo-bars.md",
+        "docs/design/overhaul/mocks/r4-bars.html"
+      ]
     }
   ]
 }

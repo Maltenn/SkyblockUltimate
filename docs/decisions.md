@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-15**: **Proposal, awaiting Marc's OK: three looks, Overhaul, Lite and Classic.**
+  Marc (round 4) wants the MMO look optional: "a toned down version of the full out UI redesign.
+  So people don't feel forced into the visual overhaul". A Look is an Appearance preset over the
+  existing `appearance.*` settings: Overhaul (everything restyled, theme `MODERN`), Lite (our cards,
+  tooltips and menus in a calm new `LITE` theme; vanilla title, pause, hotbar, chat font and bars
+  kept), Classic (theme `VANILLA`, game font, no vanilla surface restyled, every QoL feature kept).
+  Picked on first launch before Minimal / Balanced / Everything, changeable anytime, overridable per
+  surface in Advanced mode. Plan: [themes.md](themes.md). Bars direction for Overhaul: **Sleek**
+  ([round4-mmo-bars.md](research/ui-overhaul/round4-mmo-bars.md)).
+
 - **2026-12-15**: **Every PR names its issue, enforced by CI.** Lucas's first PR (#149) did the work
   well but skipped the claim and close steps, so the board showed #48 unassigned and #126 open. A
   "Linked issue" check (`.github/workflows/pr-issue.yml`) now fails a PR without `Closes #n`,

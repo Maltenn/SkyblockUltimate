@@ -80,9 +80,12 @@ all and is the only level that may pass 3 cards.
 | Card show mode | When active | When active (clock: Always) | Always for trackers, When active for the rest |
 | Chat alerts | rare drops, boss spawns | plus area alerts that need action | every alert |
 | Item overlays | rarity tint | plus slot text, price in tooltip footer | plus menu value, upgrade audit |
-| Game UI restyle (Appearance) | on | on | on |
+| Game UI restyle (Appearance) | follows the Look | follows the Look | follows the Look |
 | Ambient motion | off | on | on |
 | Screen covered by the default HUD | under 3 % | under 8 % (Density first) | no cap, warned in the editor |
+
+How the game looks is a separate choice, the **Look** (Overhaul, Lite, Classic), proposed in
+[themes.md](themes.md); the global preset never changes it.
 
 Per area, as a first cut (tuned with Marc on screenshots before it ships):
 
