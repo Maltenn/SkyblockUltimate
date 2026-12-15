@@ -1,0 +1,268 @@
+<!doctype html>
+<!--
+  Round 4 · health, mana and defence bars · 1280 × 720, GUI scale 2 (1 gp = 2 px).
+  Four directions (panels), each in three states stacked: full (with overflow mana), damage
+  taken (the light ghost holds 400 ms, then drains), low (under 30 %, breathing on a 1.2 s cycle).
+  Backdrops vary per state on purpose: grass, a dark cave with lava, snow (the contrast worst case).
+  Bottom strip: the extras on the recommended direction. Research:
+  docs/research/ui-overhaul/round4-mmo-bars.md. Themes: docs/themes.md.
+  Tokens from design-language.md 2: danger #FF7A92, info #6CCBFF, success #4FD6A8, warning #FFC870,
+  accent gradient #5B8CFF → #A66BFF. Text never scales or moves; only fills, ghosts and glows animate.
+  Art passes: (1) 3 × 4 grid clipped the orbs and readouts, the level number hit the bars, the
+  number over the ghost was unreadable; moved to 2 × 2 panels, level as a pill on the XP line,
+  defence between the bars, warm ghost and a hard outline on numbers. (2) numbers were 5.5 gp, under the 8 gp floor; bars
+  now 9 gp like the built bar, numbers ~7.5 gp, Frame mana number outside its bar, orbs deeper.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Stat bars (round 4)</title>
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  :root {
+    --sunken:#0b0c1d; --surface:#111328; --raised:#1a1d3a; --hud-border:#2c3260;
+    --text:#edeeff; --text2:#c3c7ee; --muted:#9196c8; --hud-label:#b8bde6; --accent-text:#b7b4ff;
+    --danger:#ff7a92; --info:#6ccbff; --success:#4fd6a8; --warning:#ffc870;
+    --a0:#5b8cff; --a1:#a66bff;
+    --ol:0 1px 0 #0b0c1dcc, 0 0 2px #0b0c1dd9, 0 0 1px #0b0c1d;
+  }
+  * { box-sizing:border-box; margin:0 }
+  body { width:1280px; height:720px; overflow:hidden; background:#07081a; color:var(--text2);
+    font:400 14px/18px "Inter SBU", sans-serif; font-feature-settings:"tnum","cv05","cv08";
+    letter-spacing:.016em; -webkit-font-smoothing:antialiased; font-kerning:none; padding:0 8px }
+
+  .head { height:30px; display:flex; align-items:center; gap:16px }
+  .head h1 { font:600 15px/18px "Inter SBU"; color:var(--accent-text) }
+  .head span { font:400 12px/16px "Inter SBU"; color:var(--muted) }
+  .panels { display:grid; grid-template-columns:repeat(2, 628px); gap:8px }
+  .panel { border-radius:8px; padding:0 0 3px; background:#0d0f24; box-shadow:inset 0 0 0 1px #1d2045 }
+  .ptitle { height:24px; display:flex; align-items:baseline; gap:8px; padding:5px 10px 0 }
+  .ptitle b { font:600 13px/16px "Inter SBU"; color:var(--text) }
+  .ptitle i { font-style:normal; font:400 12px/16px "Inter SBU"; color:var(--muted) }
+  .ptitle .pick { margin-left:auto; font:500 10px/14px "Inter SBU"; letter-spacing:.06em; color:#0b0a1e;
+    background:var(--accent-text); border-radius:3px; padding:0 6px }
+  .state { display:flex; gap:0; margin:0 3px 3px }
+  .slabel { width:50px; display:flex; align-items:center; font:500 11px/14px "Inter SBU"; color:var(--hud-label); padding-left:7px }
+
+  /* a slice of world with the hotbar at the bottom */
+  .cell { position:relative; width:572px; height:90px; border-radius:5px; overflow:hidden; isolation:isolate }
+  .cell::before { content:""; position:absolute; inset:-20px; z-index:-2; filter:blur(5px);
+    background:
+      radial-gradient(40% 40% at 18% 20%, #fff7 0, transparent 70%),
+      linear-gradient(#86b4ff 0, #a8ccff 30%, #6f9a55 31%, #5b8445 56%, #7a5a3c 57%, #5d4630 100%) }
+  .cell.hit::before { background:
+      radial-gradient(30% 60% at 72% 40%, #ff8a0070 0, transparent 70%),
+      linear-gradient(#2a2c33 0, #3a3c44 40%, #26272c 100%) }
+  .cell.low::before { background:linear-gradient(#cfe2ff 0, #e9f1ff 30%, #f4f7fb 31%, #ffffff 60%, #e5ebf3 100%) }
+  .cell .vig { position:absolute; inset:0; z-index:-1; pointer-events:none }
+
+  /* vanilla-sized hotbar (182 × 22 gp), drawn as a HUD card with sunken wells (9.10) */
+  .hotbar { position:absolute; left:50%; bottom:4px; width:364px; height:44px; margin-left:-182px;
+    display:flex; padding:2px; border-radius:8px;
+    background:linear-gradient(#1c1f40f0, #111328eb 45%, #0d0f22eb);
+    box-shadow:inset 0 0 0 1px var(--hud-border), inset 0 1px 0 #ffffff1f }
+  .slot { width:40px; height:40px; position:relative; display:grid; place-items:center }
+  .slot::before { content:""; position:absolute; inset:2px; border-radius:4px;
+    background:linear-gradient(#090a18, #0e1024); box-shadow:inset 0 2px 3px #0008, inset 0 -1px 0 #ffffff0d }
+  .slot.sel::after { content:""; position:absolute; inset:3px; border-radius:3px; box-shadow:inset 0 0 0 2px var(--accent-text) }
+  .it { position:relative; width:16px; height:16px; transform:rotate(45deg); border-radius:3px;
+    background:linear-gradient(135deg, var(--c1), var(--c2)); box-shadow:inset 2px 2px 0 #ffffff44, inset -2px -2px 0 #0004; opacity:.9 }
+  .it.sword { width:5px; height:24px; border-radius:2px }
+  .xp { position:absolute; left:50%; width:364px; margin-left:-182px; bottom:52px; height:4px; border-radius:2px; background:#22264acc }
+  .xp i { position:absolute; inset:0 auto 0 0; width:62%; border-radius:2px; background:linear-gradient(90deg, var(--a0), var(--a1)) }
+  .lvl { position:absolute; left:50%; bottom:47px; transform:translateX(-50%); height:14px; padding:0 4px; border-radius:7px;
+    background:#0b0c1d; box-shadow:inset 0 0 0 1px #2c3260; font:500 10px/14px "Inter SBU"; color:#b8ff8a }
+
+  /* shared bar build */
+  .bar { position:absolute; height:var(--h, 18px); border-radius:calc(var(--h, 18px) / 2); overflow:hidden;
+    background:linear-gradient(#07081a, #0b0c1d 50%, #10122a); box-shadow:inset 0 0 0 1px #2c3260, inset 0 2px 2px #0009 }
+  .bar .ghost, .bar .fill, .bar .over, .bar .cost { position:absolute; top:0; bottom:0; left:0 }
+  .bar .ghost { width:calc(var(--g) * 100%); background:linear-gradient(#fff6e8, #ffe2c2); animation:ghost 2.4s cubic-bezier(.3,0,.2,1) infinite }
+  .bar .fill { width:calc(var(--p) * 100%); background:var(--fillg); border-radius:inherit }
+  .bar .fill::after { content:""; position:absolute; left:3px; right:3px; top:1px; height:1px; background:#ffffff70; border-radius:1px }
+  .bar.hp { --fillg:linear-gradient(#ffa4b4, #ff7a92 45%, #d44f6b) }
+  .bar.mp { --fillg:linear-gradient(#a8e2ff, #6ccbff 45%, #3c97d6) }
+  .bar.rift { --fillg:linear-gradient(#a6f3d6, #4fd6a8 45%, #2c9e7a) }
+  .bar .ticks { position:absolute; inset:0; background:
+      linear-gradient(90deg, transparent calc(25% - .5px), #0b0c1d55 0 calc(25% + .5px), transparent 0),
+      linear-gradient(90deg, transparent calc(50% - .5px), #0b0c1d55 0 calc(50% + .5px), transparent 0),
+      linear-gradient(90deg, transparent calc(75% - .5px), #0b0c1d55 0 calc(75% + .5px), transparent 0) }
+  .bar .over { left:calc(var(--p) * 100%); width:calc(var(--o) * 100%);
+    background:linear-gradient(#ffe3a6, #ffc870 45%, #d99a3a); box-shadow:inset 1px 0 0 #fff8 }
+  .bar .cost { left:calc((var(--p) - var(--c)) * 100%); width:calc(var(--c) * 100%);
+    background:repeating-linear-gradient(135deg, #0b0c1d66 0 2px, transparent 2px 4px) }
+  .num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font:500 14px/1 "Inter SBU"; color:#fff; letter-spacing:.02em; text-shadow:var(--ol) }
+  .num .mx { color:#ffffffd0; font-weight:400 }
+  .bar.mp .ghost, .orb.mp .ghost { background:linear-gradient(#eaf7ff, #cdeaff) }
+
+  .hit .bar.hp .fill { animation:flash 2.4s infinite }
+  @keyframes ghost { 0%, 17% { width:calc(var(--g) * 100%) } 32%, 100% { width:calc(var(--p) * 100%) } }
+  @keyframes flash { 0%, 2% { filter:brightness(1.45) } 5%, 100% { filter:none } }
+
+  .low .bar.hp { animation:glow 1.2s ease-in-out infinite }
+  .low .bar.hp .fill { animation:breathe 1.2s ease-in-out infinite }
+  .low .bar.hp .num, .low .orb.hp .num { color:#ffd0d9 }
+  .low .vig { background:radial-gradient(130% 160% at 50% 30%, transparent 60%, #ff3d6a30 100%); animation:breatheV 1.2s ease-in-out infinite }
+  @keyframes breathe { 0%, 100% { filter:brightness(.92) } 50% { filter:brightness(1.3) saturate(1.1) } }
+  @keyframes glow { 0%, 100% { box-shadow:inset 0 0 0 1px #ff7a9299, inset 0 2px 2px #0009, 0 0 4px #ff7a9244 } 50% { box-shadow:inset 0 0 0 1px #ff7a92, inset 0 2px 2px #0009, 0 0 12px #ff7a92aa } }
+  @keyframes breatheV { 0%, 100% { opacity:.5 } 50% { opacity:1 } }
+
+  .def { position:absolute; display:flex; align-items:center; gap:4px; height:18px; padding:0 7px 0 6px; border-radius:9px;
+    background:linear-gradient(#1c1f40f0, #111328eb); box-shadow:inset 0 0 0 1px var(--hud-border), inset 0 1px 0 #ffffff1a;
+    font:500 12px/1 "Inter SBU"; color:var(--text) }
+  .shield { width:10px; height:11px; background:linear-gradient(#7ff0c6, #4fd6a8 50%, #2c9e7a);
+    clip-path:polygon(50% 0, 100% 16%, 100% 52%, 50% 100%, 0 52%, 0 16%) }
+  .tag { position:absolute; font:500 12px/14px "Inter SBU"; color:var(--accent-text); text-shadow:var(--ol) }
+  .ovf { position:absolute; height:2px; border-radius:1px; background:linear-gradient(90deg, var(--a0), var(--a1)); box-shadow:0 0 4px #a66bff99 }
+
+  /* 1 · Sleek: 12 px bars where hearts and hunger were, defence badge between */
+  .sleek .bar { --h:18px; bottom:63px; width:154px }
+  .sleek .bar.hp { left:calc(50% - 182px) }
+  .sleek .bar.mp { left:calc(50% + 28px) }
+  .sleek .def { left:50%; transform:translateX(-50%); bottom:63px }
+  .sleek .ovf { bottom:84px; left:calc(50% + 28px) }
+  .sleek .tag { left:calc(50% + 188px); bottom:65px }
+
+  /* 2 · Orbs: glass globes at both ends of the hotbar */
+  .orb { position:absolute; bottom:5px; width:78px; height:78px; border-radius:50%; overflow:hidden;
+    background:radial-gradient(circle at 50% 40%, #151838, #07081a 70%);
+    box-shadow:inset 0 0 0 2px #2c3260, inset 0 0 0 3px #0b0c1d, 0 0 0 1px #ffffff18, 0 3px 8px #0008 }
+  .orb.hp { left:calc(50% - 182px - 84px) }
+  .orb.mp { left:calc(50% + 182px + 6px) }
+  .orb .fill, .orb .ghost { position:absolute; left:0; right:0; bottom:0 }
+  .orb .ghost { height:calc(var(--g) * 100%); background:#ffeedd; animation:ghostV 2.4s cubic-bezier(.3,0,.2,1) infinite }
+  .orb .fill { height:calc(var(--p) * 100%); background:var(--orbg) }
+  .orb .fill::before { content:""; position:absolute; left:-10%; right:-10%; top:-2px; height:4px; border-radius:50%; background:var(--surfc); opacity:.9 }
+  .orb.hp { --orbg:radial-gradient(90% 70% at 35% 15%, #ff8fa3, #e8526f 45%, #8e2441); --surfc:#ffb0bf }
+  .orb.mp { --orbg:radial-gradient(90% 70% at 35% 15%, #8cd8ff, #4aa8ec 45%, #1d4f93); --surfc:#b8e6ff }
+  .orb::after { content:""; position:absolute; left:16%; top:7%; width:50%; height:26%; border-radius:50%;
+    background:radial-gradient(closest-side, #ffffff55, transparent); pointer-events:none }
+  .orb .num { font-size:15px; flex-direction:column; gap:3px; z-index:2 }
+  .orb .fill { box-shadow:inset 0 -6px 10px #0005 }
+  .orb .num small { font:400 11px/1 "Inter SBU"; color:#ffffffc0 }
+  .orbs .def { left:50%; transform:translateX(-50%); bottom:64px }
+  .orbs .ring { position:absolute; left:calc(50% + 182px + 2px); bottom:1px; width:86px; height:86px; border-radius:50%;
+    background:conic-gradient(from 210deg, var(--a0), var(--a1) calc(var(--o) * 100%), transparent 0);
+    -webkit-mask:radial-gradient(closest-side, transparent 88%, #000 90%); mask:radial-gradient(closest-side, transparent 88%, #000 90%) }
+  .orbs .tag { left:calc(50% + 182px - 38px); bottom:72px }
+  .low .orb.hp { animation:glowO 1.2s ease-in-out infinite }
+  .low .orb.hp .fill { animation:breathe 1.2s ease-in-out infinite }
+  .hit .orb.hp .fill { animation:flash 2.4s infinite }
+  @keyframes ghostV { 0%, 17% { height:calc(var(--g) * 100%) } 32%, 100% { height:calc(var(--p) * 100%) } }
+  @keyframes glowO { 0%, 100% { box-shadow:inset 0 0 0 2px #ff7a9299, inset 0 0 0 3px #0b0c1d, 0 0 4px #ff7a9255 } 50% { box-shadow:inset 0 0 0 2px #ff7a92, inset 0 0 0 3px #0b0c1d, 0 0 14px #ff7a92aa } }
+
+  /* 3 · Frame: one compact card above the hotbar (XP line hidden: the frame carries the level) */
+  .pframe .xp, .pframe .lvl { display:none }
+  .frame { position:absolute; left:50%; bottom:51px; width:364px; margin-left:-182px; height:36px; border-radius:7px;
+    background:linear-gradient(#1c1f40f2, #111328ee 45%, #0d0f22ee);
+    box-shadow:inset 0 0 0 1px var(--hud-border), inset 0 1px 0 #ffffff1f }
+  .frame .xpl { position:absolute; left:298px; right:6px; bottom:6px; height:2px; border-radius:1px; background:#22264a }
+  .frame .xpl i { position:absolute; inset:0 auto 0 0; width:62%; border-radius:1px; background:linear-gradient(90deg, var(--a0), var(--a1)) }
+  .frame .face { position:absolute; left:4px; top:4px; width:28px; height:28px; border-radius:4px; overflow:hidden;
+    background:
+      linear-gradient(#3b2a1e 0 25%, transparent 25%),
+      linear-gradient(90deg, transparent 12.5%, #fff 12.5% 25%, #3a4fc2 25% 37.5%, transparent 37.5% 62.5%, #3a4fc2 62.5% 75%, #fff 75% 87.5%, transparent 87.5%) 0 50% / 100% 12.5% no-repeat,
+      linear-gradient(90deg, transparent 37.5%, #8a5a44 37.5% 62.5%, transparent 62.5%) 0 75% / 100% 12.5% no-repeat,
+      #c89878;
+    box-shadow:inset 0 0 0 1px #0006 }
+  .frame .lv { position:absolute; left:20px; top:22px; height:13px; padding:0 3px; border-radius:6px;
+    background:#0b0c1d; box-shadow:inset 0 0 0 1px #2c3260; font:500 10px/13px "Inter SBU"; color:#b8ff8a }
+  .frame .bar.hp { --h:18px; left:38px; top:4px; width:254px }
+  .frame .bar.mp { --h:8px; left:38px; top:25px; width:200px }
+  .frame .mpn { position:absolute; left:244px; top:21px; font:500 13px/14px "Inter SBU"; color:#b8e6ff }
+  .frame .mpn span { color:#b8e6ff99 }
+  
+  .frame .def { right:5px; top:4px }
+  .frame .ovf { left:38px; top:34px; height:1px }
+  .frame .tag { right:62px; top:-13px }
+  .low .frame { box-shadow:inset 0 0 0 1px #ff7a9277, inset 0 1px 0 #ffffff1f, 0 0 10px #ff7a9244 }
+
+  /* 4 · Segmented: 20 cells per bar, chamfered ends, readouts outside */
+  .seg .bar { --h:12px; bottom:66px; width:150px; border-radius:0; box-shadow:none; background:#0b0c1dd9 }
+  .seg .bar.hp { left:calc(50% - 168px); clip-path:polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%) }
+  .seg .bar.mp { left:calc(50% + 18px); clip-path:polygon(0 0, calc(100% - 5px) 0, 100% 100%, 5px 100%) }
+  .seg .bar .fill, .seg .bar .ghost { border-radius:0;
+    -webkit-mask:repeating-linear-gradient(90deg, #000 0 5.5px, transparent 5.5px 7.5px);
+    mask:repeating-linear-gradient(90deg, #000 0 5.5px, transparent 5.5px 7.5px) }
+  .seg .read { position:absolute; bottom:63px; font:600 15px/18px "Inter SBU"; color:var(--text); letter-spacing:.03em; text-shadow:var(--ol) }
+  .seg .read small { font:500 10px/1 "Inter SBU"; color:var(--hud-label); letter-spacing:.12em; margin:0 3px }
+  .seg .read.hp { right:calc(50% + 172px); text-align:right }
+  .seg .read.mp { left:calc(50% + 172px) }
+  .seg .read.hp b { color:#ffc0cb }
+  .seg .read.mp b { color:#b8e6ff }
+  .seg .hex { position:absolute; left:50%; bottom:63px; transform:translateX(-50%); width:44px; height:18px;
+    clip-path:polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
+    background:#2f356a; display:grid; place-items:center; font:600 12px/1 "Inter SBU"; color:#9ff0d0 }
+  .seg .hex span { position:absolute; inset:1px; clip-path:inherit; background:linear-gradient(#1a1d3a, #0e1024); z-index:-1 }
+  .seg .ovf { bottom:81px; left:calc(50% + 18px) }
+  .seg .tag { left:calc(50% + 172px); bottom:72px }
+  .seg.low .read.hp b { color:var(--danger) }
+  .seg.low .bar.hp { animation:none; filter:drop-shadow(0 0 5px #ff7a92aa) }
+
+  /* extras strip */
+  .extras { display:grid; grid-template-columns:120px repeat(4, 1fr); gap:6px; margin-top:8px }
+  .xl { display:flex; flex-direction:column; justify-content:center; padding-left:4px }
+  .xl b { font:600 13px/16px "Inter SBU"; color:var(--text) }
+  .xl i { font-style:normal; font:400 12px/16px "Inter SBU"; color:var(--muted) }
+  .ex { position:relative; height:56px; border-radius:7px; overflow:hidden; background:#0d0f24; box-shadow:inset 0 0 0 1px #1d2045 }
+  .ex .t { position:absolute; left:10px; top:5px; font:500 12px/14px "Inter SBU"; color:var(--text) }
+  .ex .bar { --h:18px; left:10px; bottom:8px; width:154px }
+  .ex .tag { left:172px; bottom:10px }
+  .ex .ovf { left:10px; bottom:29px }
+</style>
+
+<div class="head"><h1>Stat bars · round 4</h1><span>Four directions · full, damage taken (ghost holding), low (breathing) · GUI scale 2</span></div>
+<div class="panels" id="panels"></div>
+<div class="extras">
+  <div class="xl"><b>Sleek extras</b><i>only when present</i></div>
+  <div class="ex"><div class="t">Absorption</div>
+    <div class="bar hp" style="--p:.82;--g:.82;--o:.18"><i class="fill"></i><i class="over"></i><b class="num">2,990<span class="mx">/2,450</span></b></div><span class="tag" style="color:#ffd99a">+540</span></div>
+  <div class="ex"><div class="t">Overflow mana</div><i class="ovf" style="width:44px"></i>
+    <div class="bar mp" style="--p:1;--g:1"><i class="fill"></i><b class="num">612<span class="mx">/612</span></b></div><span class="tag">+164</span></div>
+  <div class="ex"><div class="t">Spend preview</div>
+    <div class="bar mp" style="--p:.7;--g:.7;--c:.24"><i class="fill"></i><i class="cost"></i><b class="num">428<span class="mx">/612</span></b></div><span class="tag" style="color:var(--hud-label)">−150</span></div>
+  <div class="ex"><div class="t">Rift time</div>
+    <div class="bar rift" style="--p:.62;--g:.62"><i class="fill"></i><i class="ticks"></i><b class="num">12:30</b></div><span class="tag" style="color:#8ff0c8">left</span></div>
+</div>
+
+<script>
+const items = [["#e8eef8","#8fa3c4","sword"],["#ffd36e","#c48a1c"],["#9a7cff","#5a3fc4"],["#5ee08a","#2a8a4a"],["#ff73d9","#a33c8a"],["#7a9bff","#3f5cc4"],["#ffb547","#b06a14"],["#c3c7ee","#6a6f9e"],["#5ee3ff","#2a8aa8"]];
+const hotbar = () => `<div class="xp"><i></i></div><div class="lvl">214</div><div class="hotbar">${items.map((c, i) =>
+  `<div class="slot${i === 0 ? " sel" : ""}"><i class="it${c[2] ? " " + c[2] : ""}" style="--c1:${c[0]};--c2:${c[1]}"></i></div>`).join("")}</div>`;
+
+const S = {
+  full: { p:1, g:1, hp:["2,450","2,450"], mp:1, mpn:["612","612"], o:.27, ov:"+164" },
+  hit:  { p:.62, g:.9, hp:["1,520","2,450"], mp:.72, mpn:["440","612"], o:0 },
+  low:  { p:.21, g:.21, hp:["520","2,450"], mp:.23, mpn:["140","612"], o:0 },
+};
+const num = n => `<b class="num">${n[0]}<span class="mx">/${n[1]}</span></b>`;
+const bar = (k, s, opts = {}) => {
+  const p = k === "hp" ? s.p : s.mp, g = k === "hp" ? s.g : s.mp, n = k === "hp" ? s.hp : s.mpn;
+  return `<div class="bar ${k}" style="--p:${p};--g:${g}"><i class="ghost"></i><i class="fill"></i>${k === "hp" && opts.ticks ? '<i class="ticks"></i>' : ""}${opts.nonum ? "" : num(n)}</div>`;
+};
+const def = `<div class="def"><i class="shield"></i>1,184</div>`;
+const D = {
+  sleek: s => `${bar("hp", s, { ticks:true })}${bar("mp", s)}${def}${s.o ? `<i class="ovf" style="width:${Math.round(160 * s.o)}px"></i><span class="tag">${s.ov}</span>` : ""}`,
+  orbs: s => {
+    const orb = k => { const p = k === "hp" ? s.p : s.mp, g = k === "hp" ? s.g : s.mp, n = k === "hp" ? s.hp : s.mpn;
+      return `<div class="orb ${k}" style="--p:${p};--g:${g}"><i class="ghost"></i><i class="fill"></i><b class="num">${n[0]}<small>${n[1]}</small></b></div>`; };
+    return `${orb("hp")}${orb("mp")}${s.o ? `<i class="ring" style="--o:${s.o}"></i><span class="tag">${s.ov}</span>` : ""}${def}`;
+  },
+  pframe: s => `<div class="frame"><div class="face"></div><div class="lv">214</div>${bar("hp", s, { ticks:true })}${bar("mp", s, { nonum:true })}<div class="mpn">${s.mpn[0]}<span>/${s.mpn[1]}</span></div><div class="xpl"><i></i></div>${def}${s.o ? `<i class="ovf" style="width:${Math.round(268 * s.o)}px"></i>` : ""}</div>`,
+  seg: s => `<div class="read hp"><b>${s.hp[0]}</b><small>HP</small></div>${bar("hp", s, { nonum:true })}<div class="hex"><span></span>1,184</div>${bar("mp", s, { nonum:true })}<div class="read mp"><small>MP</small><b>${s.mpn[0]}</b></div>${s.o ? `<i class="ovf" style="width:${Math.round(150 * s.o)}px"></i><span class="tag" style="bottom:65px;left:calc(50% + 232px)">${s.ov}</span>` : ""}`,
+};
+const dirs = [
+  ["sleek", "1 · Sleek", "thin bars, numbers inside, ghost on damage", true],
+  ["orbs", "2 · Orbs", "life and mana globes at the hotbar's ends"],
+  ["pframe", "3 · Frame", "one compact player card above the hotbar"],
+  ["seg", "4 · Segmented", "cells, chamfered ends, readouts outside"],
+];
+const names = { full:"Full", hit:"Hit", low:"Low" };
+document.getElementById("panels").innerHTML = dirs.map(([k, name, desc, pick]) =>
+  `<div class="panel"><div class="ptitle"><b>${name}</b><i>${desc}</i>${pick ? '<span class="pick">PICK</span>' : ""}</div>` +
+  ["full", "hit", "low"].map(st => `<div class="state"><div class="slabel">${names[st]}</div><div class="cell ${k} ${st}"><div class="vig"></div>${hotbar()}${D[k](S[st])}</div></div>`).join("") +
+  `</div>`).join("");
+</script>
+</html>

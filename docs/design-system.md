@@ -204,6 +204,9 @@ loops of section 7.1; on by default) and **Reduce motion** (every duration 0 and
 at phase 0; off by default). Switching "Custom look" off returns to the built-in `modern`.
 The settings screen follows a change at once.
 
+Proposed (awaiting Marc): one **Look** choice over these settings, Overhaul, Lite or Classic,
+with a new derived `lite` theme ([themes.md](themes.md)).
+
 The `vanilla` theme defines every token with game-like values (square, no shadow, game text
 shadow, the game's aqua accent), for players who want the HUD to look like Minecraft. It shares
 the tuned rarity and server colours. Tests check that both themes define every token and pass the
