@@ -142,6 +142,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
             context.takeScreenshot("sbu-gametest-settings");
+            clickFirstToggle(context);
             context.setScreen(() -> null);
             context.waitTicks(5);
             context.computeOnClient(client -> {
@@ -194,6 +195,109 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         .content(v -> Ui.card(Ui.header("minecraft:iron_pickaxe", "Mining 45", Ui.chip("+412k/h", Tone.ACCENT)),
                                 List.of(Ui.meter(0.63f), Ui.hint("Next level in 38m"))))
                         .build()));
+    }
+
+    /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */
+    private void clickFirstToggle(ClientGameTestContext context) {
+        float[] target = context.computeOnClient(client -> {
+            if (!(client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen s)) {
+                return null;
+            }
+            for (var c : s.root().focusOrder()) {
+                if (c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Toggle t) {
+                    Rect b = t.bounds();
+                    double scale = client.getWindow().getGuiScale();
+                    return new float[] {(float) ((b.x() + 5) * scale), (float) ((b.y() + b.height() / 2) * scale),
+                            t.isOn() ? 1 : 0, b.x(), b.y()};
+                }
+            }
+            return null;
+        });
+        check("settings screen has a switch", target != null);
+        if (target == null) {
+            return;
+        }
+        report.add("click at window " + target[0] + "," + target[1] + " (gui " + target[3] + "," + target[4] + ")");
+        context.getInput().setCursorPos(target[0], target[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(0);
+        context.waitTicks(5);
+        boolean after = context.computeOnClient(client -> {
+            if (client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen s) {
+                for (var c : s.root().focusOrder()) {
+                    if (c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Toggle t) {
+                        return t.isOn();
+                    }
+                }
+            }
+            return target[2] == 1;
+        });
+        check("clicking a settings switch flips it", after != (target[2] == 1));
+        context.takeScreenshot("sbu-gametest-settings-clicked");
+
+        // A choice: clicking moves to the next value.
+        String before = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Choice c ? c.value() : null);
+        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class, 0.9f);
+        String afterChoice = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Choice c ? c.value() : null);
+        check("clicking a settings choice changes it (" + before + " -> " + afterChoice + ")", before != null && !before.equals(afterChoice));
+
+        // A slider: clicking near its left end sets a low value.
+        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class, 0.05f);
+        double sliderValue = context.computeOnClient(client -> firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Slider.class) instanceof io.github.maltenn.skyblockultimate.core.ui.widget.Slider s ? Double.valueOf(s.value()) : Double.valueOf(-1));
+        report.add("slider after click: " + sliderValue);
+        check("clicking a settings slider sets it", sliderValue >= 0 && sliderValue < 45);
+
+        // The wheel: one notch down scrolls a few rows down, one up comes back.
+        context.getInput().setCursorPos(target[0], target[1] + 40);
+        context.getInput().scroll(-1);
+        context.waitTicks(2);
+        float scrolled = context.computeOnClient(client -> list(client) == null ? Float.valueOf(-1) : Float.valueOf(list(client).scroll()));
+        context.getInput().scroll(1);
+        context.waitTicks(2);
+        float back = context.computeOnClient(client -> list(client) == null ? Float.valueOf(-1) : Float.valueOf(list(client).scroll()));
+        report.add("scroll down " + scrolled + ", back " + back);
+        check("mouse wheel scrolls the settings list a few rows", scrolled > 0 && scrolled <= 64 && back == 0);
+    }
+
+    private static io.github.maltenn.skyblockultimate.core.ui.widget.Component firstOf(net.minecraft.client.Minecraft client,
+            Class<?> type) {
+        if (client.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen s) {
+            for (var c : s.root().focusOrder()) {
+                if (type.isInstance(c)) {
+                    return c;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList list(net.minecraft.client.Minecraft client) {
+        var c = firstOf(client, io.github.maltenn.skyblockultimate.core.ui.widget.Toggle.class);
+        while (c != null && !(c instanceof io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList)) {
+            c = c.parent();
+        }
+        return (io.github.maltenn.skyblockultimate.core.ui.widget.ScrollList) c;
+    }
+
+    /** Clicks the first component of a type at a fraction of its width, through the real mouse. */
+    private void clickCenter(ClientGameTestContext context, Class<?> type, float across) {
+        double[] at = context.computeOnClient(client -> {
+            var c = firstOf(client, type);
+            if (c == null) {
+                return null;
+            }
+            Rect b = c.bounds();
+            double scale = client.getWindow().getGuiScale();
+            return new double[] {(b.x() + b.width() * across) * scale, (b.y() + b.height() / 2) * scale};
+        });
+        if (at == null) {
+            check("settings screen has a " + type.getSimpleName(), false);
+            return;
+        }
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(0);
+        context.waitTicks(3);
     }
 
     private void check(String name, boolean ok) {
