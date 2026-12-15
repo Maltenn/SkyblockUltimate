@@ -2,128 +2,199 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Skyblock Ultimate: HUD mock (GUI scale 2, 1280x720)</title>
+<title>Skyblock Ultimate: HUD mock, round 2 (GUI scale 2, 1280x720)</title>
 <!--
-  Mock of the in-game HUD per docs/design/overhaul/design-language.md (sections 2, 3, 4, 5, 9.9, 9.10, 9.11).
-  One 1280x720 screen at GUI scale 2 (640 x 360 gp; 1 gp = 2 CSS px).
-  Backdrop stress test: left half bright sky (Garden), right half dark cave with lava.
-  Jersey 10 stands in for Minecraft's bitmap font.
+  Round 2 mock of the in-game HUD per docs/design/overhaul/design-language.md
+  (sections 2, 3, 4.4, 4.5, 7.1, 9.9, 9.10, 9.11). One 1280x720 screen at GUI scale 2
+  (640 x 360 gp; 1 gp = 2 CSS px).
+
+  Backdrop stress test: left half a real Minecraft daytime scene (the title panorama from
+  Hypixel's SkyBlock pack), right half a dark cave with lava (drawn below).
+
+  Assets that are NOT committed: every image under ../../../../sources/hypixel-pack/ comes from
+  Hypixel's server resource pack, extracted locally into the git-ignored sources/ folder. It is
+  referenced, never copied. Without that folder the item slots and the left backdrop are empty.
+
+  Fonts: Inter Regular / Medium / SemiBold from fonts/ (SIL OFL 1.1, fonts/OFL.txt). The game
+  font is kept only where the spec keeps it (action bar, item counts, XP level): Jersey 10 from
+  Google Fonts stands in for it.
+
+  Round 2 art-direction pass (hud-notes.md, "Round 2 review"): more padding and row gap, radius 4 gp,
+  quieter labels (proposed hud_label), stronger top light, softer edge, 3 gp skill meter with the
+  gradient across the fill, cards stacked and sized by content.
+
+  Motion (7.1): the signature gradient's midpoint drifts (+-10 %) on one shared 10 s clock (all meters in
+  step); a 600 ms sweep runs once on the skill meter when its value "rises" (simulated every
+  12 s, first at 3 s, so the 600 ms screenshot shows the resting state). Everything else is static.
+  prefers-reduced-motion freezes it at phase 0 (the round 1 look).
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=block" rel="stylesheet">
 <style>
+  @font-face { font-family: "Inter SBU"; src: url("fonts/inter-regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+  @font-face { font-family: "Inter SBU"; src: url("fonts/inter-medium.ttf") format("truetype"); font-weight: 500; font-display: block; }
+  @font-face { font-family: "Inter SBU"; src: url("fonts/inter-semibold.ttf") format("truetype"); font-weight: 600; font-display: block; }
+
+  /* One shared clock for every drifting accent (7.1): the gradient midpoint, +-10 % of the run (proposed, was 15), 10 s period. */
+  @property --mid { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+  @keyframes drift { from { --mid: 40%; } to { --mid: 60%; } }
+
   :root {
-    /* tokens, section 2.8 */
-    --surface-sunken: #0B0C1D;
-    --surface: #111328;
-    --surface-selected: #2D325E;
+    /* tokens, section 2 */
+    --surface-sunken-top: #090A17;
+    --surface-sunken-bottom: #0D0E20;
+    --surface-selected-top: #313665;
+    --surface-selected-bottom: #2A2F59;
     --text: #EDEEFF;
     --text-secondary: #C3C7EE;
+    --hud-label: #B8BDE6;         /* proposed hud_label: 4.76 : 1 on hud_top over white at the 80 % floor */
     --accent: #7C74FF;
-    --accent-text: #B7B4FF;
     --accent-start: #5B8CFF;
+    --accent-mid: #807BFF;        /* sRGB midpoint of the two ends: the flat accent "moving" */
     --accent-end: #A66BFF;
     --success: #4FD6A8;
     --warning: #FFC870;
     --danger: #FF7A92;
     --info: #6CCBFF;
-    --hud-background: rgba(17, 19, 40, 0.92); /* 0xEB111328 */
-    --hud-border: #343A68;
+    --hud-alpha: 0.92;            /* hud_background 0xEB111328, slider 80-100 % */
+    --hud-border: #2C3260;         /* round 2 review: softer than #343A68, see hud-notes Round 2 review */
     --bar-track: #22264A;
-    --slot-hover: #2D325E;
-    --slot-hover-edge: #5A5FA0;
-    --rarity-uncommon: #5EE08A;
-    --rarity-rare: #7A9BFF;
-    --rarity-epic: #BC85FF;
-    --rarity-legendary: #FFB547;
-    --rarity-mythic: #FF73D9;
+    /* round 2 surface tokens (4.5) */
+    --highlight-surface: rgba(255, 255, 255, 0.10);
+    --highlight-hover: rgba(255, 255, 255, 0.11);
+    --edge-top: rgba(255, 255, 255, 0.12);
+    --edge-bottom: rgba(255, 255, 255, 0.02);
+    --lip-sunken: rgba(255, 255, 255, 0.04);
+    --well-inner-shadow: rgba(0, 0, 0, 0.40);
     --gp: 2px;
+    animation: drift 5s ease-in-out -2.5s infinite alternate;   /* -2.5 s: starts at phase 0, the centre */
   }
+  @media (prefers-reduced-motion: reduce) { :root { animation: none; } .sweep::after { display: none; } }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1280px; height: 720px; overflow: hidden; background: #000; }
   body {
     position: relative;
-    font-family: "Jersey 10", "Segoe UI Symbol", ui-monospace, Consolas, monospace;
-    font-size: 21px;          /* cap height ~7 gp at scale 2, like the 8 gp Minecraft glyph cell */
-    line-height: 18px;        /* 9 gp HUD line */
+    font-family: "Inter SBU", system-ui, sans-serif;
+    font-size: 18px;              /* Inter 9 gp */
+    line-height: 18px;            /* HUD line 9 gp */
+    letter-spacing: 0.016em;      /* baked into the shipped files (3.1) */
+    font-feature-settings: "tnum" 1, "cv05" 1, "cv08" 1;
     color: var(--text);
-    -webkit-font-smoothing: none;
-    font-smooth: never;
-    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- backdrop ---------- */
+  .sky {
+    position: absolute; left: 0; top: 0; width: 640px; height: 720px;
+    background: #7FA8FF url("../../../../sources/hypixel-pack/assets/minecraft/textures/gui/title/background/panorama_0.png") center / auto 720px no-repeat;
   }
   canvas#world { position: absolute; inset: 0; width: 1280px; height: 720px; image-rendering: pixelated; }
 
-  /* ---------- HUD card, section 9.11 ---------- */
+  /* ---------- HUD card, section 9.11 with the round 2 surface (4.5) ---------- */
+  /* Cards stack automatically: 8 gp from the edge, 4 gp apart, each as wide as its content (min 96 gp). */
+  .stack { position: absolute; display: flex; flex-direction: column; gap: 8px; }
+  .stack.left { left: 16px; top: 16px; align-items: stretch; }      /* one column width per stack: the widest card sets it */
+  .stack.right { right: 16px; top: 50%; transform: translateY(-50%); align-items: stretch; }
   .card {
-    position: absolute;
-    width: 224px;                         /* 112 gp */
-    background: var(--hud-background);
-    border: 2px solid var(--hud-border);  /* 1 gp hud_border */
-    border-radius: 6px;                   /* radius 3 */
-    padding: 4px 6px;                     /* 3 x 4 gp including the 1 gp edge */
+    position: relative;
+    min-width: 192px;                               /* 96 gp */
+    border-radius: 8px;                             /* proposed hud radius 4 gp (was 3) */
+    padding: 9px 12px 9px;                          /* 1 gp edge + 6 x 4 gp: proposed hud padding 6 x 4 (was 4 x 3) */
+    /* grain (4 %, cards 24 gp tall or more) over the top-lit fill; alpha of the fill unchanged */
+    background:
+      var(--grain-hud),
+      linear-gradient(180deg,
+        rgba(25, 28, 58, var(--hud-alpha)) 0%,      /* proposed hud_top    #191C3A */
+        rgba(19, 22, 46, var(--hud-alpha)) 45%,     /* proposed hud_mid    #13162E */
+        rgba(14, 16, 35, var(--hud-alpha)) 100%);   /* proposed hud_bottom #0E1023 */
+    background-size: 128px 128px, auto;             /* one grain texel per screen pixel */
   }
-  .row { display: flex; justify-content: space-between; align-items: baseline; height: 18px; white-space: nowrap; }
-  .row + .row { margin-top: 4px; }        /* 2 gp gap */
-  .lbl { color: var(--text-secondary); }
-  .val { color: var(--text); text-align: right; }
+  /* glass edge: white 10 % -> 3 % laid over hud_border, so it is never darker than round 1 */
+  .card::after, .hotbar::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none;
+    background: linear-gradient(180deg, var(--edge-top), var(--edge-bottom)), linear-gradient(var(--hud-border), var(--hud-border));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+  }
+  /* top highlight: 1 gp inside the top edge, inset by the radius, fading over the outer 15 % */
+  .card::before, .hotbar::before {
+    content: ""; position: absolute; left: 8px; right: 8px; top: 2px; height: 2px; pointer-events: none;   /* inset by the 4 gp radius */
+    background: linear-gradient(90deg, transparent, var(--highlight-surface) 15%, var(--highlight-surface) 85%, transparent);
+  }
+  .row { position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; height: 18px; white-space: nowrap; } /* 8 gp min label-value gap */
+  .row + .row { margin-top: 6px; }                  /* proposed 3 gp row gap (was 2) */
+  .lbl { color: var(--hud-label); font-weight: 400; }               /* Label: Regular 9, quieter than values */
+  .val { color: var(--text); font-weight: 500; text-align: right; } /* Numeric: Medium 9, tabular */
   .val.warn { color: var(--warning); }
-  .val.gain { color: var(--success); }
-  .val.loss { color: var(--danger); }
+
+  /* 2 gp meter with the drifting signature gradient; the gradient spans the whole track (colour = position) */
   .meter {
-    margin-top: 6px;                      /* 3 gp above the meter */
-    height: 4px;                          /* 2 gp */
-    border-radius: 2px;                   /* radius capped at half the short side */
-    background: var(--bar-track);
-    overflow: hidden;
+    position: relative; margin-top: 8px;            /* 4 gp above the meter */
+    height: 6px; border-radius: 3px;                /* proposed 3 gp HUD meter (was 2); radius = half the short side */
+    box-shadow: inset 0 1px 0 rgba(0, 0, 0, 0.35);  /* the track is a well: 1 device px of shade at the top */
+    background: var(--bar-track); overflow: hidden;
   }
-  .meter > i {
-    display: block; height: 100%;
-    background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
-    background-size: 208px 100%;          /* gradient spans the whole track: colour = position */
-    background-repeat: no-repeat;
+  .meter > i, .xp > i {
+    position: relative; display: block; height: 100%; overflow: hidden; border-radius: inherit;   /* rounded at both ends */
+    background: linear-gradient(90deg, var(--accent-start) 0%, var(--accent-mid) var(--mid), var(--accent-end) 100%);   /* the whole run on the fill, so every fill shows blue to violet */
   }
+  /* one 600 ms sweep when the value rises: white 12 %, 25 % of the bar wide, left to right, ease-out */
+  .sweep::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: calc(var(--track) * 0.25); left: calc(var(--track) * -0.25);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12) 50%, transparent);
+    animation: sweep 600ms cubic-bezier(0.2, 0.8, 0.2, 1) 1 forwards;
+  }
+  @keyframes sweep { to { left: var(--track); } }
 
-  /* ---------- Action bar, boss-bar-style text over the world (keeps game shadow) ---------- */
+  /* ---------- text over the world in the game font (action bar, counts, level) ---------- */
+  .game { font-family: "Jersey 10", ui-monospace, monospace; font-size: 21px; line-height: 18px; letter-spacing: 0; font-feature-settings: normal; }
   .sym { font-family: "Segoe UI Symbol", sans-serif; font-size: 15px; }
-  .world-text { position: absolute; white-space: nowrap; font-variant-emoji: text; text-shadow: 2px 2px 0 rgba(0,0,0,0.75); }
+  .world-text { position: absolute; white-space: nowrap; font-variant-emoji: text; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75); }
 
-  /* ---------- Hotbar ---------- */
+  /* ---------- hotbar: a HUD surface (22 gp tall, so no grain) holding sunken wells ---------- */
   .hotbar {
-    position: absolute; left: 458px; top: 676px;          /* x 229 gp, y 338 gp */
-    width: 364px; height: 44px;                           /* 182 x 22 gp */
-    background: var(--hud-background);
-    border: 2px solid var(--hud-border);
-    border-radius: 6px;
-    padding: 2px;                                         /* 1 gp + 1 gp edge = 2 gp to the wells */
-    display: flex; gap: 4px;                              /* 20 gp slot pitch, like vanilla */
+    position: absolute; left: 458px; top: 676px;   /* 182 x 22 gp, vanilla position */
+    width: 364px; height: 44px; border-radius: 8px;   /* same 4 gp radius as the cards */
+    padding: 4px; display: flex; gap: 4px;          /* 1 gp edge + 1 gp; 20 gp slot pitch like vanilla */
+    background: linear-gradient(180deg,
+      rgba(21, 23, 47, var(--hud-alpha)) 0%, rgba(17, 19, 40, var(--hud-alpha)) 40%,
+      rgba(17, 19, 40, var(--hud-alpha)) 70%, rgba(15, 17, 37, var(--hud-alpha)) 100%);
   }
+  .hotbar::before { top: 2px; }
   .slot {
-    position: relative; width: 36px; height: 36px;        /* 18 x 18 gp */
-    background: var(--surface-sunken);
-    border-radius: 4px;                                   /* radius_small */
-    overflow: hidden;
+    position: relative; width: 36px; height: 36px;  /* 18 x 18 gp */
+    border-radius: 4px;                             /* radius_small */
+    /* sunken well: 2 gp inner shadow at the top, 5 % grain, inverted gradient (darker on top) */
+    background:
+      linear-gradient(180deg, var(--well-inner-shadow), transparent 4px),
+      var(--grain-well),
+      linear-gradient(180deg, var(--surface-sunken-top), var(--surface-sunken-bottom));
+    background-size: auto, 128px 128px, auto;
   }
-  .slot canvas { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; image-rendering: pixelated; }
-  .slot .rar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; opacity: 0.8; } /* 2 gp rarity mark */
-  .slot.sel { background: var(--slot-hover); box-shadow: inset 0 0 0 2px var(--accent); } /* selected = the accent, 1 gp inset */
-  .slot.sel .rar { left: 2px; right: 2px; bottom: 2px; }
-  .slot .count {
-    position: absolute; right: 1px; bottom: 0; font-size: 21px; line-height: 16px;
-    text-shadow: 2px 2px 0 #3B3B3B; color: #fff;
+  .slot::after {                                    /* 1 gp bottom lip, white 4 % */
+    content: ""; position: absolute; left: 4px; right: 4px; bottom: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--lip-sunken) 15%, var(--lip-sunken) 85%, transparent);
   }
+  .slot img, .slot canvas { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; image-rendering: pixelated; }
+  /* selected: the only mark on the hotbar. surface_selected gradient, 11 % highlight, 1 gp accent inset */
+  .slot.sel {
+    background:
+      linear-gradient(90deg, transparent 2px, var(--highlight-hover) 6px, var(--highlight-hover) 30px, transparent 34px) 0 2px / 100% 2px no-repeat,
+      linear-gradient(180deg, var(--surface-selected-top), var(--surface-selected-bottom));
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .slot.sel::after { display: none; }
+  .slot .count { position: absolute; right: 1px; bottom: 0; line-height: 16px; color: #fff; text-shadow: 2px 2px 0 #3B3B3B; }
 
-  /* ---------- Health, armour, hunger icons and XP bar ---------- */
-  .icons { position: absolute; display: flex; gap: 0; }
+  /* ---------- hearts, XP bar ---------- */
+  .icons { position: absolute; display: flex; }
   .icons canvas { width: 18px; height: 18px; image-rendering: pixelated; margin-right: -2px; } /* 9 gp icon, 8 gp pitch */
-  .xp {
-    position: absolute; left: 462px; top: 666px; width: 356px; height: 4px;   /* 178 x 2 gp: the HUD meter, 3 gp above the hotbar */
-    background: var(--bar-track); border-radius: 2px; overflow: hidden;
+  .xp {                                             /* 2 gp meter, 3 gp above the hotbar */
+    position: absolute; left: 462px; top: 666px; width: 356px; height: 4px;
+    background: var(--bar-track); border-radius: 2px; overflow: hidden; --track: 356px;
   }
-  .xp > i { display: block; height: 100%; width: 58%;
-    background: linear-gradient(90deg, var(--accent-start), var(--accent-end)); background-size: 356px 100%; }
-  .xp-level { position: absolute; top: 641px; left: 0; width: 1280px; text-align: center; color: var(--success);
-    text-shadow: 2px 2px 0 #000; }
+  .xp-level { position: absolute; top: 641px; left: 0; width: 1280px; text-align: center; color: var(--success); text-shadow: 2px 2px 0 #000; }
 
   .crosshair { position: absolute; left: 631px; top: 351px; width: 18px; height: 18px; mix-blend-mode: difference; }
   .crosshair::before, .crosshair::after { content: ""; position: absolute; background: #fff; }
@@ -132,55 +203,57 @@
 </style>
 </head>
 <body>
+<div class="sky"></div>
 <canvas id="world" width="640" height="360"></canvas>
 
-<!-- One Garden session. Backdrop stress test: left half bright sky, right half dark cave with lava.
-     5 cards became 4, 17 rows became 11, every card fits the 112 gp column, 8 gp from the screen edge. -->
+<!-- One Garden session, the same 4 cards and 11 rows as round 1. 8 gp from the screen edge, 4 gp between cards. -->
 
 <!-- ===== General cards: top left, over the bright sky ===== -->
 
 <!-- Events: no title (each row names itself), 3 rows, 37 gp -->
-<div class="card" style="left:16px; top:16px;">
+<div class="stack left">
+<div class="card">
   <div class="row"><span class="lbl">Jacob's contest</span><span class="val">4m 12s</span></div>
   <div class="row"><span class="lbl">Dark auction</span><span class="val">38m 05s</span></div>
   <div class="row"><span class="lbl">Star cult</span><span class="val warn">! 25s</span></div>
 </div>
 
-<!-- Skill: title row carries the level and progress, one rate row, meter (known total) -->
-<div class="card" style="left:16px; top:98px;">
+<!-- Skill: title row carries the level and progress, one rate row, meter (known total), 31 gp -->
+<div class="card">
   <div class="row"><span class="lbl">Farming 42</span><span class="val">61%</span></div>
   <div class="row"><span class="lbl">XP/h</span><span class="val">412k</span></div>
-  <div class="meter"><i style="width:61%"></i></div>
+  <div class="meter" style="--track:100%"><i id="skill-fill" style="width:61%"></i></div>
+</div>
 </div>
 
 <!-- ===== Right edge, over the dark cave and lava ===== -->
 
-<!-- Scoreboard as a card (9.9): vertically centred, every value in text. Hypixel's "SKYBLOCK" title is hidden
-     (it says nothing the player does not know; proposed in hud-notes.md) -->
-<div class="card" style="right:16px; top:326px;">
+<!-- Scoreboard as a card (9.9), vertically centred, every parsed value in text, "SKYBLOCK" title hidden -->
+<div class="stack right">
+<div class="card">
   <div class="row"><span class="lbl">Location</span><span class="val">Garden</span></div>
   <div class="row"><span class="lbl">Purse</span><span class="val">12.48M</span></div>
   <div class="row"><span class="lbl">Bits</span><span class="val">3,250</span></div>
 </div>
 
-<!-- Garden context card below the sidebar: no title (the sidebar says where we are), no meter (no known total) -->
-<div class="card" style="right:16px; top:408px;">
+<!-- Garden context card below the sidebar: no title, no meter (no known total) -->
+<div class="card">
   <div class="row"><span class="lbl">Pests</span><span class="val">2</span></div>
   <div class="row"><span class="lbl">Next visitor</span><span class="val">3m 05s</span></div>
   <div class="row"><span class="lbl">Copper</span><span class="val">12,480</span></div>
 </div>
+</div>
 
-<!-- ===== Bottom centre ===== -->
 <div class="crosshair"></div>
 
-<!-- Action bar: game shadow kept, Hypixel's saturated reds and greens mapped to the palette (proposed, hud-notes.md) -->
-<div class="world-text" style="top:584px; left:0; width:1280px; text-align:center;">
+<!-- Action bar: game font with the game shadow (3.2 keeps it), colours through the server colour table (9.10) -->
+<div class="world-text game" style="top:584px; left:0; width:1280px; text-align:center;">
   <span style="color:var(--danger)">1,520/1,520<span class="sym">&#x2764;&#xFE0E;</span></span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--success)">412<span class="sym">&#x2748;&#xFE0E;</span> Defense</span>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--info)">840/840<span class="sym">&#x270E;&#xFE0E;</span> Mana</span>
 </div>
 
-<div class="icons" id="hearts" style="left:462px; top:640px;"></div>
-<div class="xp-level">34</div>
-<div class="xp"><i></i></div>
+<div class="icons" id="hearts" style="left:462px; top:642px;"></div>
+<div class="xp-level game">34</div>
+<div class="xp"><i style="width:58%"></i></div>
 
 <div class="hotbar" id="hotbar"></div>
 
@@ -194,67 +267,50 @@ const shade = (hex, f) => {
   return `rgb(${c[0]},${c[1]},${c[2]})`;
 };
 
-/* ---------- world backdrop, drawn at 640x360 (one canvas pixel = 1 gp) ---------- */
-const W = 640, H = 360, B = 16;   // 16 gp blocks, 2 gp texels
-const cv = document.getElementById('world');
-const g = cv.getContext('2d');
+/* ---------- grain.png stand-in (4.5.4): 128 x 128, high-passed noise, each texel white or black
+   with alpha |n| x peak, mean 0, so it neither brightens nor darkens. Drawn one texel per screen pixel. */
+function grain(peak) {
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d'), img = x.createImageData(N, N);
+  const w = new Float32Array(N * N).map(() => rnd() * 2 - 1);
+  for (let y = 0; y < N; y++) for (let i = 0; i < N; i++) {
+    const at = (a, b) => w[((b + N) % N) * N + ((a + N) % N)];
+    let n = at(i, y) - (at(i - 1, y) + at(i + 1, y) + at(i, y - 1) + at(i, y + 1)) / 4;   // high-pass: blue-ish
+    n = Math.max(-1, Math.min(1, n));
+    const p = (y * N + i) * 4, v = n > 0 ? 255 : 0;
+    img.data[p] = img.data[p + 1] = img.data[p + 2] = v;
+    img.data[p + 3] = Math.round(Math.abs(n) * peak * 255);
+  }
+  x.putImageData(img, 0, 0);
+  return `url(${c.toDataURL()})`;
+}
+document.documentElement.style.setProperty('--grain-hud', grain(0.04));   // HUD cards 24 gp or taller
+document.documentElement.style.setProperty('--grain-well', grain(0.05));  // sunken wells
 
+/* ---------- right half: dark cave (stone, ores, lava), drawn at 640 x 360 (one canvas pixel = 1 gp) ---------- */
+const H = 360, B = 16;   // 16 gp blocks, 2 gp texels
+const g = document.getElementById('world').getContext('2d');
 function block(x, y, base, spots, spotCol) {
   for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) {
-    let f = 0.86 + rnd() * 0.24;
-    let col = shade(base, f);
+    let col = shade(base, 0.86 + rnd() * 0.24);
     if (spots && rnd() < spots) col = shade(spotCol, 0.85 + rnd() * 0.3);
     g.fillStyle = col; g.fillRect(x + tx * 2, y + ty * 2, 2, 2);
   }
+  // faint block seams, so the wall reads as blocks rather than noise
+  g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x, y + B - 1, B, 1); g.fillRect(x + B - 1, y, 1, B);
+  g.fillStyle = 'rgba(255,255,255,0.03)'; g.fillRect(x, y, B, 1);
 }
-
-/* Left half: bright sky over the Garden */
-const sky = g.createLinearGradient(0, 0, 0, 230);
-sky.addColorStop(0, '#5E8FFF'); sky.addColorStop(0.65, '#78A7FF'); sky.addColorStop(1, '#BFD8FF');
-g.fillStyle = sky; g.fillRect(0, 0, 320, H);
-// blocky clouds
-g.fillStyle = '#FFFFFF';
-[[40, 30, 96, 12], [56, 22, 48, 8], [150, 64, 80, 10], [230, 18, 72, 12], [246, 12, 32, 6], [10, 96, 56, 8]]
-  .forEach(([x, y, w, h]) => g.fillRect(x, y, w, h));
-g.fillStyle = '#EAF2FF';
-[[40, 42, 96, 4], [150, 74, 80, 3], [230, 30, 72, 4]].forEach(([x, y, w, h]) => g.fillRect(x, y, w, h));
-// distant hills
-g.fillStyle = '#7FB36A';
-for (let x = 0; x < 320; x += 8) { const h = 196 + Math.round(8 * Math.sin(x / 37) + 5 * Math.sin(x / 13)); g.fillRect(x, h, 8, 240 - h); }
-g.fillStyle = '#6A9E57';
-for (let x = 0; x < 320; x += 8) { const h = 214 + Math.round(6 * Math.sin(x / 23 + 1)); g.fillRect(x, h, 8, 240 - h); }
-// ground: grass row, farmland rows with wheat, dirt
-for (let by = 0; by < 8; by++) for (let bx = 0; bx < 20; bx++) {
-  const x = bx * B, y = 232 + by * B;
-  if (y >= H) continue;
-  if (by === 0) { block(x, y, '#5FA046', 0.08, '#4C8A38'); g.fillStyle = shade('#866043', 1); g.fillRect(x, y + 10, B, 6); }
-  else if (by % 2 === 1) { block(x, y, '#5A3A22', 0.15, '#45291A'); }
-  else block(x, y, '#866043', 0.12, '#6E4E35');
-}
-// wheat on farmland rows
-for (let by = 1; by < 8; by += 2) {
-  const y = 232 + by * B;
-  for (let x = 0; x < 320; x += 2) {
-    const h = 6 + Math.round(rnd() * 8);
-    g.fillStyle = rnd() < 0.5 ? '#D9C35A' : '#B9A33E';
-    if (rnd() < 0.7) g.fillRect(x, y - h, 2, h);
-  }
-}
-
-/* Right half: dark cave (stone, ores, lava pool) */
 for (let by = 0; by < 23; by++) for (let bx = 20; bx < 40; bx++) {
-  const x = bx * B, y = by * B;
-  const r = rnd();
-  if (r < 0.05) block(x, y, '#2A2A2A', 0.18, '#0A0A0A');         // coal
-  else if (r < 0.08) block(x, y, '#2A2A2A', 0.14, '#7A6048');    // iron
-  else block(x, y, r < 0.5 ? '#232323' : '#1C1C1C', 0.06, '#121212');
+  const x = bx * B, y = by * B, r = rnd();
+  if (r < 0.05) block(x, y, '#2A2A2A', 0.18, '#0A0A0A');          // coal
+  else if (r < 0.08) block(x, y, '#2A2A2A', 0.14, '#7A6048');     // iron
+  else if (r < 0.095) block(x, y, '#2A2A2A', 0.12, '#3FD0C8');    // diamond
+  else block(x, y, r < 0.5 ? '#262626' : '#1E1E1E', 0.06, '#121212');
 }
-// open cave volume: darker air pocket in the middle
-const air = g.createRadialGradient(470, 200, 20, 470, 200, 200);
-air.addColorStop(0, 'rgba(8,8,10,0.92)'); air.addColorStop(0.7, 'rgba(10,10,12,0.75)'); air.addColorStop(1, 'rgba(16,16,16,0.0)');
+const air = g.createRadialGradient(470, 190, 20, 470, 190, 210);   // open cave volume
+air.addColorStop(0, 'rgba(8,8,10,0.92)'); air.addColorStop(0.7, 'rgba(10,10,12,0.72)'); air.addColorStop(1, 'rgba(16,16,16,0)');
 g.fillStyle = air; g.fillRect(320, 0, 320, H);
-// lava pool, bottom right
-for (let bx = 26; bx < 40; bx++) for (let by = 19; by < 23; by++) {
+for (let bx = 26; bx < 40; bx++) for (let by = 19; by < 23; by++) {   // lava pool
   const x = bx * B, y = by * B;
   if (by === 19 && (bx < 28 || bx > 38)) continue;
   for (let ty = 0; ty < 8; ty++) for (let tx = 0; tx < 8; tx++) {
@@ -266,189 +322,56 @@ for (let bx = 26; bx < 40; bx++) for (let by = 19; by < 23; by++) {
 const glow = g.createRadialGradient(540, 330, 10, 540, 330, 190);
 glow.addColorStop(0, 'rgba(255,138,0,0.38)'); glow.addColorStop(1, 'rgba(255,138,0,0)');
 g.fillStyle = glow; g.fillRect(320, 120, 320, 240);
-// torch light, upper middle
 const torch = g.createRadialGradient(420, 120, 4, 420, 120, 70);
 torch.addColorStop(0, 'rgba(255,214,140,0.30)'); torch.addColorStop(1, 'rgba(255,214,140,0)');
 g.fillStyle = torch; g.fillRect(340, 40, 160, 160);
 g.fillStyle = '#6B4A2B'; g.fillRect(419, 118, 2, 8); g.fillStyle = '#FFD37A'; g.fillRect(418, 115, 4, 4);
 
-/* ---------- pixel art for hotbar items and status icons (16x16 or 9x9) ---------- */
+/* ---------- small pixel art: hearts (vanilla sprite shape) and the SkyBlock menu star (vanilla
+   nether star, which is not in Hypixel's pack) ---------- */
 function art(w, h, rows, pal) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const x = c.getContext('2d');
   rows.forEach((r, y) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i, y, 1, 1); } }));
   return c;
 }
-const ITEMS = {
-  sword: { rows: [
-    '..............##',
-    '.............#cc',
-    '............#cC#',
-    '...........#cC#.',
-    '..........#cC#..',
-    '.........#cC#...',
-    '........#cC#....',
-    '..##...#cC#.....',
-    '..#g#.#cC#......',
-    '...#g#cC#.......',
-    '....#gC#........',
-    '....#bg#........',
-    '...#b##g#.......',
-    '..#b#...#.......',
-    '##b#............',
-    '##..............'], pal: { '#': '#0E2A2A', c: '#9BF2EC', C: '#3FC9C0', g: '#E8B93A', b: '#6B4A2B' } },
-  hoe: { rows: [
-    '................',
-    '.......######...',
-    '......#mmmmMM#..',
-    '.......####bM#..',
-    '..........#b#M#.',
-    '.........#b#.#..',
-    '........#b#.....',
-    '.......#b#......',
-    '......#b#.......',
-    '.....#b#........',
-    '....#b#.........',
-    '...#b#..........',
-    '..#b#...........',
-    '.#b#............',
-    '.##.............',
-    '................'], pal: { '#': '#2A1A0E', m: '#F0A6FF', M: '#C46BE0', b: '#8C6239' } },
-  bow: { rows: [
-    '...........###..',
-    '.........##bb#..',
-    '........#bb##s..',
-    '.......#b#..s...',
-    '......#b#..s....',
-    '.....#b#..s.....',
-    '.....#b#.s......',
-    '....#b#.s.......',
-    '....#b#s........',
-    '...#b#s.........',
-    '...#bs..........',
-    '..#bs#..........',
-    '..#s##..........',
-    '.#s#............',
-    '.##.............',
-    '................'], pal: { '#': '#3A2614', b: '#9C6B3A', s: '#E6E6E6' } },
-  rod: { rows: [
-    '.............##.',
-    '............#bs.',
-    '...........#b#s.',
-    '..........#b#.s.',
-    '.........#b#..s.',
-    '........#b#...s.',
-    '.......#b#....s.',
-    '......#b#.....s.',
-    '.....#b#......s.',
-    '....#b#.......s.',
-    '...#b#........s.',
-    '..#b#........ss.',
-    '.#b#.........sh.',
-    '#b#...........h.',
-    '##..............',
-    '................'], pal: { '#': '#2B1B0F', b: '#7A5230', s: '#D8D8D8', h: '#A0A0A0' } },
-  pick: { rows: [
-    '................',
-    '....######......',
-    '...#cccccC##....',
-    '....###CCcC#....',
-    '.......#bCC#....',
-    '......#b#.#C#...',
-    '.....#b#..#C#...',
-    '....#b#....##...',
-    '...#b#..........',
-    '..#b#...........',
-    '.#b#............',
-    '#b#.............',
-    '##..............',
-    '................',
-    '................',
-    '................'], pal: { '#': '#14203A', c: '#B5C8FF', C: '#6E86D9', b: '#8C6239' } },
-  pearl: { rows: [
-    '................',
-    '................',
-    '................',
-    '.....######.....',
-    '....#ggGGgg#....',
-    '...#gGGddGGg#...',
-    '...#gGdddGGg#...',
-    '...#GGddddGG#...',
-    '...#GGGddGGG#...',
-    '...#gGGGGGGg#...',
-    '....#ggGGgg#....',
-    '.....######.....',
-    '................',
-    '................',
-    '................',
-    '................'], pal: { '#': '#06221E', g: '#2E9E8A', G: '#1F6E62', d: '#0D3B34' } },
-  bread: { rows: [
-    '................',
-    '................',
-    '................',
-    '..........###...',
-    '.......###lll#..',
-    '....###llLLll#..',
-    '..##lllLLllll#..',
-    '.#llLLllllLL#...',
-    '#lllllLLlll##...',
-    '#LlllllllL##....',
-    '.#LLLLLLL##.....',
-    '..#######.......',
-    '................',
-    '................',
-    '................',
-    '................'], pal: { '#': '#4A2C10', l: '#D9A45A', L: '#B07A35' } },
-  star: { rows: [
-    '................',
-    '.......##.......',
-    '......#ww#......',
-    '......#ww#......',
-    '.....#wWWw#.....',
-    '.####wWWWWw####.',
-    '.#wwWWWWWWWWww#.',
-    '..##wWWWWWWw##..',
-    '....#wWWWWw#....',
-    '....#wWWWWw#....',
-    '...#wWw##wWw#...',
-    '...#Ww#..#wW#...',
-    '..#w#......#w#..',
-    '..##........##..',
-    '................',
-    '................'], pal: { '#': '#3A3A4A', w: '#FFFFFF', W: '#D8DCF0' } },
-};
-const HEART = ['.##.##...', '#rr#rr#..', '#rRrrr#..', '#rrrrr#..', '.#rrr#...', '..#r#....', '...#.....', '.........', '.........'];
 const HEART9 = ['.##..##..', '#rr##rr#.', '#rRrrrr#.', '#rrrrrr#.', '.#rrrr#..', '..#rr#...', '...##....', '.........', '.........'];
-const FOOD9 = ['......##.', '.....#ww#', '....#bw#.', '..##bb#..', '.#bbbb#..', '#bbBbb#..', '#bBBb#...', '.####....', '.........'];
-
-// hearts: 10 full, danger red; hunger: 10, warning-tinted
+const STAR = ['................', '.......##.......', '......#ww#......', '......#ww#......', '.....#wWWw#.....', '.####wWWWWw####.',
+  '.#wwWWWWWWWWww#.', '..##wWWWWWWw##..', '....#wWWWWw#....', '....#wWWWWw#....', '...#wWw##wWw#...', '...#Ww#..#wW#...',
+  '..#w#......#w#..', '..##........##..', '................', '................'];
 const hearts = document.getElementById('hearts');
 for (let i = 0; i < 10; i++) hearts.appendChild(art(9, 9, HEART9, { '#': '#2A0F18', r: '#FF7A92', R: '#FFD0DA' }));
 
-// hotbar
+/* ---------- hotbar: real textures from Hypixel's SkyBlock pack (referenced, never copied) ---------- */
+const PACK = '../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/';
 const slots = [
-  { k: 'sword', rar: '--rarity-legendary' },
-  { k: 'hoe', rar: '--rarity-mythic' },
-  { k: 'bow', rar: '--rarity-epic' },
-  { k: 'rod', rar: '--rarity-rare' },
-  { k: 'pick', rar: '--rarity-rare' },
-  { k: 'pearl', count: 16 },
-  { k: 'bread', count: 12 },
+  { src: 'jacob/hoes/theoretical_hoe_wheat_3.png' },             // Euclid's wheat hoe, held
+  { src: 'island_relevant/garden/melon_dicer_3.png' },
+  { src: 'uncategorized/aspect_of_the_end.png' },
+  { src: 'island_relevant/garden/vacuum/infini_vacuum.png' },
+  { src: 'island_relevant/garden/pests/sprayonator.png' },
+  { src: 'community_center/mayor/diana/daedalus_blade.png' },
+  { src: 'island_relevant/garden/compost.png', count: 64 },
   null,
-  { k: 'star' },
+  { star: true },                                                  // SkyBlock menu
 ];
 const SEL = 0;
 const bar = document.getElementById('hotbar');
 slots.forEach((s, i) => {
   const d = document.createElement('div');
   d.className = 'slot' + (i === SEL ? ' sel' : '');
-  if (s) {
-    const it = ITEMS[s.k];
-    d.appendChild(art(16, 16, it.rows, it.pal));
-    if (s.count) { const c = document.createElement('span'); c.className = 'count'; c.textContent = s.count; d.appendChild(c); }
-  }
+  if (s && s.src) { const im = new Image(); im.src = PACK + s.src; im.alt = ''; d.appendChild(im); }
+  if (s && s.star) d.appendChild(art(16, 16, STAR, { '#': '#3A3A4A', w: '#FFFFFF', W: '#D8DCF0' }));
+  if (s && s.count) { const c = document.createElement('span'); c.className = 'count game'; c.textContent = s.count; d.appendChild(c); }
   bar.appendChild(d);
 });
+
+/* ---------- demo of the one-shot meter sweep (7.1): a skill XP gain every 12 s, first at 3 s ---------- */
+const fill = document.getElementById('skill-fill');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const rise = () => { fill.classList.remove('sweep'); void fill.offsetWidth; fill.classList.add('sweep'); };
+  setTimeout(() => { rise(); setInterval(rise, 12000); }, 3000);
+}
 </script>
 </body>
 </html>
