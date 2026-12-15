@@ -187,6 +187,9 @@ public final class ContainerStyle {
         if (style.drawn == screen) {
             return true; // the chest texture comes in two blits; the first one drew everything
         }
+        // The plan of the last frame stays readable until now, so overlays drawn after the screen
+        // (the menu search) still know which slots are hidden.
+        style.plan.clear();
         try {
             return style.drawBackground(screen, graphics);
         } catch (RuntimeException | LinkageError e) {
@@ -264,7 +267,6 @@ public final class ContainerStyle {
 
     private void endFrame() {
         drawn = null;
-        plan.clear();
     }
 
     private void fail(Throwable e) {
@@ -279,11 +281,10 @@ public final class ContainerStyle {
         if (!(chest || screen instanceof InventoryScreen) || !(screen instanceof Frame frame) || !enabled()) {
             return false;
         }
-        plan.clear();
         widgets.clear();
         widgets.addAll(SlotWidgets.of(screen));
         boolean skyblock = chest && (forcedSkyblock || onSkyblock.getAsBoolean());
-        Optional<MenuLayout> layout = skyblock ? layout() : Optional.empty();
+        Optional<MenuLayout> layout = skyblock ? layout(screen) : Optional.empty();
         boolean showFiller = kernel.settings().get(Appearance.FILLER_PANES);
         boolean rarityTint = kernel.settings().get(Appearance.RARITY_TINT);
         if (infos.size() > CACHE_SIZE) {
@@ -318,7 +319,9 @@ public final class ContainerStyle {
             int top = frame.sbuTop();
             int width = frame.sbuWidth();
             int height = frame.sbuHeight();
-            boolean split = chest && containerBottom != Integer.MIN_VALUE && inventoryTop != Integer.MAX_VALUE
+            // SkyBlock menus get the chest sheet over a supporting inventory panel (9.5); a vanilla
+            // chest stays one panel, like every other vanilla container (9.4).
+            boolean split = skyblock && containerBottom != Integer.MIN_VALUE && inventoryTop != Integer.MAX_VALUE
                     && inventoryTop - containerBottom >= 2 * GAP_PAD + PANEL_GAP;
             if (split) {
                 int chestBottom = containerBottom + GAP_PAD;
@@ -350,7 +353,7 @@ public final class ContainerStyle {
         return true;
     }
 
-    private Optional<MenuLayout> layout() {
+    private Optional<MenuLayout> layout(AbstractContainerScreen<?> screen) {
         if (forcedSkyblock) {
             return forcedLayout;
         }
@@ -362,7 +365,14 @@ public final class ContainerStyle {
         if (byType.isEmpty()) {
             return Optional.empty();
         }
-        return state.menu().map(Menu::type).map(byType::get);
+        // The menu state is published from captured packets; trust it only for the screen it was
+        // read from (same title and slot count), never for the next menu while the state catches up.
+        String title = net.minecraft.ChatFormatting.stripFormatting(screen.getTitle().getString());
+        long slots = screen.getMenu().slots.stream().filter(slot -> !(slot.container instanceof Inventory)).count();
+        return state.menu()
+                .filter(menu -> menu.title().equals(title) && menu.slots() == slots)
+                .map(Menu::type)
+                .map(byType::get);
     }
 
     private Info info(ItemStack stack) {
@@ -394,23 +404,31 @@ public final class ContainerStyle {
         try {
             if (screen instanceof InventoryScreen) {
                 // "Crafting", where vanilla puts it, in the label style.
-                painter.text(screen.getTitle().getString(), 97, 7, TextStyle.BODY,
+                painter.text(screen.getTitle().getString(), 97, LABEL_Y, TextStyle.BODY,
                         theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
                 return;
             }
             String title = screen.getTitle().getString();
             boolean skyblock = forcedSkyblock || onSkyblock.getAsBoolean();
             if (!skyblock) {
-                painter.text(title, 8, 5, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+                painter.text(title, LABEL_X, LABEL_Y, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY),
+                        TextShadow.NONE);
                 return;
             }
             // A SkyBlock menu: the title in the title style and accent text, a page indicator at the right.
+            // Every style shares the vanilla title's baseline, so a larger title grows upwards into the
+            // 17 px header strip and never reaches the first row of slots or crosses the panel edge.
             MenuLook.Title parts = MenuLook.title(title);
-            painter.text(parts.text(), 8, 3, TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
-            if (parts.page().isPresent() && screen instanceof Frame frame) {
-                String page = parts.page().get();
-                float w = new MinecraftTextMeasurer().width(page, TextStyle.MEDIUM);
-                painter.text(page, frame.sbuWidth() - 8 - w, 5, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
+            int right = screen instanceof Frame frame ? frame.sbuWidth() - LABEL_X : Integer.MAX_VALUE;
+            String page = parts.page().orElse("");
+            MinecraftTextMeasurer measure = new MinecraftTextMeasurer();
+            float pageWidth = page.isEmpty() ? 0 : measure.width(page, TextStyle.MEDIUM);
+            TextStyle style = titleStyle(screen.width);
+            float room = right - LABEL_X - (page.isEmpty() ? 0 : pageWidth + 8);
+            String text = fit(measure, parts.text(), style, room);
+            painter.text(text, LABEL_X, LABEL_Y, style, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+            if (!page.isEmpty() && right != Integer.MAX_VALUE) {
+                painter.text(page, right - pageWidth, LABEL_Y, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
                         TextShadow.NONE);
             }
         } finally {
@@ -418,6 +436,31 @@ public final class ContainerStyle {
         }
     }
 
-    /** Chest titles (section 9.5): SemiBold at the 3.3 width rule's size for wide screens. */
-    private static final TextStyle TITLE = TextStyle.TITLE_LARGE;
+    /** Where vanilla puts a container's title, from the frame's corner; its baseline is 7 px lower. */
+    private static final int LABEL_X = 8;
+    private static final int LABEL_Y = 6;
+
+    /**
+     * Chest titles (sections 3.3 and 9.5): Title style, 14 on screens 640 GUI px wide and up, else 12.
+     * In the game font (chosen, or Inter missing) the title stays at the game's own size, since a
+     * scaled pixel font would grow downwards into the slots.
+     */
+    private static TextStyle titleStyle(int screenWidth) {
+        if (!UiFonts.smooth()) {
+            return TextStyle.MEDIUM;
+        }
+        return screenWidth >= 640 ? TextStyle.TITLE_LARGE : TextStyle.TITLE;
+    }
+
+    /** The text cut with an ellipsis to fit {@code room}, so a long title never runs under the page indicator. */
+    private static String fit(MinecraftTextMeasurer measure, String text, TextStyle style, float room) {
+        if (measure.width(text, style) <= room) {
+            return text;
+        }
+        String cut = text;
+        while (!cut.isEmpty() && measure.width(cut + "…", style) > room) {
+            cut = cut.substring(0, cut.length() - 1);
+        }
+        return cut.strip() + "…";
+    }
 }

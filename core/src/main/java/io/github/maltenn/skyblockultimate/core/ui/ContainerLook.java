@@ -224,7 +224,9 @@ public final class ContainerLook {
         int color = theme.color(ThemeTokens.TEXT_MUTED);
         float cy = y + Math.round(h / 2) - 1;
         float end = x + w;
-        out.fillRect(x, cy, w - 1, 1, 0, color);
+        // The shaft runs to the tip pixel; the head steps back diagonally from it, so the two
+        // strokes meet in a point instead of a blunt bar.
+        out.fillRect(x, cy, w, 1, 0, color);
         for (int i = 1; i <= 3; i++) {
             out.fillRect(end - 1 - i, cy - i, 1, 1, 0, color);
             out.fillRect(end - 1 - i, cy + i, 1, 1, 0, color);

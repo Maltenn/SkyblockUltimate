@@ -155,10 +155,10 @@ glow, the hero halo and the aurora (later steps).
   "outside" for a click is unchanged). The chest is the frontmost sheet: `menu_background` lit from
   above, two-layer shadow, grain, the signature top highlight, bottom shade, glass edge and the
   **key light** (`key_light`, accent 10 %, centred 30 % across the top edge, clipped inside the
-  rounded corners). The player inventory under a chest is a **supporting panel** 4 px below it:
+  rounded corners). In a SkyBlock menu the player inventory under the chest is a **supporting panel** 4 px below it:
   one step darker (`surface` to `surface_sunken`), 26 % / 36 % shadows, highlight at
   `support_highlight` 60 %, and a centred white `sheen` 3 % instead of the key light. The player
-  inventory on its own is one frontmost panel with a sunken recess (`radius` 3) behind the player
+  vanilla chest stays one panel (9.4). The player inventory on its own is one frontmost panel with a sunken recess (`radius` 3) behind the player
   model and a drawn arrow where the crafting arrow was.
 - **Wells** 17 × 17 centred in each 18 px cell (`radius_small`), so a hairline of panel separates
   neighbours: filled slots get the deep sunken well (inverted gradient, inner shadow, lip, grain);
@@ -170,9 +170,14 @@ glow, the hero halo and the aurora (later steps).
 - **Rarity tint** for items with a known tier: the tier colour rising from 0 at 40 % of the well to
   `rarity_floor` 16 % at its foot, plus a 1 px line at `rarity_floor_line` 45 %, inset 4 px with
   fading ends. Setting **Rarity tint**, on by default.
-- **Titles**: a SkyBlock menu title in SemiBold 14 `accent_text`, a trailing `(2/5)` becomes a
-  `text_muted` page indicator at the right; a vanilla container title in the label style (Regular
-  9, `text_secondary`); the "Inventory" label is removed.
+- **Titles**: a SkyBlock menu title in Title style `accent_text` (SemiBold 12, 14 on screens 640 px
+  wide and up; the game font at its own size when Inter is off), a trailing `(2/5)` becomes a
+  `text_muted` page indicator at the right, and a title too long for the row ends in "…"; a vanilla
+  container title in the label style (Regular 9, `text_secondary`); the "Inventory" label is
+  removed. Every title shares the vanilla title's baseline (7 px below y 6), so a larger size grows
+  up into the 17 px header strip and never crosses the panel edge or reaches the slots.
+- **Menu search** (`MenuExtras`) lines its outline and dim up with the item, 1 px inside each slot
+  widget, and skips hidden filler slots.
 - **Filler** is hidden only when the data repository's `menus` data set lists the menu type and the
   slot, and the slot really holds a blank-named glass pane: no well, no item, no highlight, no
   tooltip; the click still goes to the server. Without that data (today) filler stays visible.
