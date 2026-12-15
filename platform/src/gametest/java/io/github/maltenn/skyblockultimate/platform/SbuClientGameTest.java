@@ -86,6 +86,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
+        if (System.getProperty("sbu.fontVariants") != null) {
+            fontVariants(context, mod);
+            return;
+        }
         if (Boolean.getBoolean("sbu.fontCompare")) {
             fontCompare(context, mod);
             return;
@@ -287,6 +291,141 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         write();
         if (!failures.isEmpty()) {
             throw new AssertionError("Font comparison failed: " + failures);
+        }
+    }
+
+    /**
+     * Round 4 font variants (branch claude/font-variants, {@code -PsbuFontVariants=<file>}): each
+     * line of the file is {@code <label> <family> w<shift> <none|soft|outline> b<lift %>}; every
+     * variant is rendered on the same sample at each GUI scale of {@code -PsbuFontScales}: the
+     * Garden HUD cards with the details key held and chat lines below them, the settings rows
+     * (search "style") and an item tooltip with numbers. Screenshots {@code fv-<label>-s<scale>-*}.
+     */
+    private void fontVariants(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        List<String[]> variants = new ArrayList<>();
+        try {
+            for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(System.getProperty("sbu.fontVariants")))) {
+                if (!line.isBlank() && !line.startsWith("#")) {
+                    variants.add(line.trim().split("\\s+"));
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new AssertionError("Font variants file unreadable", e);
+        }
+        List<Integer> scales = new ArrayList<>();
+        for (String s : System.getProperty("sbu.fontScales", "2,3").split(",")) {
+            scales.add(Integer.parseInt(s.trim()));
+        }
+        String sect = "§";
+        List<String> chatLines = List.of(
+                sect + "8[" + sect + "a264" + sect + "8] " + sect + "b[MVP" + sect + "c+" + sect + "b] Lumen" + sect + "f: anyone up for dungeons?",
+                sect + "9Party " + sect + "8> " + sect + "b[MVP" + sect + "c+" + sect + "b] BlueWisp" + sect + "f: ready? 1.2M/h at 9:41",
+                sect + "2Guild > " + sect + "b[MVP" + sect + "d+" + sect + "b] Corvid " + sect + "e[Em]" + sect + "f: guild meeting at 8",
+                sect + "dFrom " + sect + "b[MVP" + sect + "c+" + sect + "b] Sunfinch" + sect + "7: trade me when you can",
+                sect + "6" + sect + "lRARE DROP! " + sect + "9Summoning Eye " + sect + "b(+246% Magic Find)",
+                sect + "aYou sold " + sect + "fEnchanted Bread " + sect + "afor " + sect + "65 coins" + sect + "a!");
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            var hud = mod.hud().runtime();
+            var settings = mod.kernel().settings();
+            String item = "give @a minecraft:diamond_sword[custom_name={text:\"Aspect of the Dragons\",color:\"gold\",italic:false},"
+                    + "tooltip_display={hidden_components:[\"attribute_modifiers\"]},"
+                    + "lore=[" + String.join(",",
+                            lore(sect + "7Damage: " + sect + "c+225"), lore(sect + "7Strength: " + sect + "c+100"), lore(""),
+                            lore(sect + "6Ability: Dragon Rage " + sect + "e" + sect + "lRIGHT CLICK"),
+                            lore(sect + "7All Monsters in front of you"),
+                            lore(sect + "7take " + sect + "a12,000 " + sect + "7damage. Hit"),
+                            lore(sect + "7monsters take large knockback."),
+                            lore(sect + "8Mana Cost: " + sect + "3100"), lore(""), lore(sect + "8This item can be reforged!"),
+                            lore(sect + "6" + sect + "lLEGENDARY SWORD"),
+                            tray("Lowest BIN: 1,249,000"), tray("NPC sell: 100,000"), tray("Sack: 12"),
+                            tray("Craft cost: 1,180,000"))
+                    + "]] 1";
+            world.getServer().runCommand("clear @a");
+            world.getServer().runCommand(item);
+            context.computeOnClient(client -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                return null;
+            });
+            context.waitTicks(5);
+            context.computeOnClient(client -> {
+                resetLayout(mod);
+                hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
+                return null;
+            });
+            context.waitTicks(10);
+            for (int scale : scales) {
+                setGuiScale(context, scale);
+                for (String[] v : variants) {
+                    String label = v[0];
+                    String family = v[1];
+                    int shift = Integer.parseInt(v[2].substring(1));
+                    var edge = io.github.maltenn.skyblockultimate.platform.ui.FontTuning.Edge.valueOf(v[3].toUpperCase(java.util.Locale.ROOT));
+                    float lift = Integer.parseInt(v[4].substring(1)) / 100f;
+                    context.computeOnClient(client -> {
+                        io.github.maltenn.skyblockultimate.platform.ui.FontTuning.set(shift, edge, lift);
+                        UiFonts.setFamily(family);
+                        settings.set(Appearance.FONT, "game");
+                        settings.set(Appearance.FONT, "smooth");
+                        hud.wake();
+                        ChatStyle.reset();
+                        client.gui.hud.getChat().clearMessages(false);
+                        return null;
+                    });
+                    for (String line : chatLines) {
+                        world.getServer().runCommand("tellraw @a \"" + line + "\"");
+                    }
+                    context.waitTicks(10);
+                    report.add(label + " s" + scale + ": " + context.computeOnClient(client -> UiFonts.status() + "; " + UiFonts.probe()));
+                    check(label + " loaded", context.computeOnClient(client -> UiFonts.smooth()));
+                    String name = "fv-" + label + "-s" + scale;
+                    context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
+                    context.waitTicks(6);
+                    context.takeScreenshot(name + "-hud");
+                    context.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
+                    context.waitTicks(3);
+                    context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                            mod.hud().kernel(), mod.hud(), "style"));
+                    context.waitTicks(10);
+                    context.getInput().setCursorPos(0, 0);
+                    context.waitTicks(2);
+                    context.takeScreenshot(name + "-settings");
+                    context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(
+                            net.minecraft.client.Minecraft.getInstance().player));
+                    context.waitTicks(5);
+                    double[] slot = context.computeOnClient(client -> {
+                        if (!(client.gui.screen() instanceof net.minecraft.client.gui.screens.Screen screen)) {
+                            return null;
+                        }
+                        var w = findSword(screen.children());
+                        if (w == null) {
+                            return null;
+                        }
+                        double gui = client.getWindow().getGuiScale();
+                        return new double[] {(w.getX() + 9) * gui, (w.getY() + 9) * gui};
+                    });
+                    check(label + " tooltip slot found", slot != null);
+                    if (slot != null) {
+                        context.getInput().setCursorPos(slot[0], slot[1]);
+                        context.waitTicks(5);
+                        context.takeScreenshot(name + "-tooltip");
+                    }
+                    context.setScreen(() -> null);
+                    context.waitTicks(5);
+                }
+            }
+            context.computeOnClient(client -> {
+                io.github.maltenn.skyblockultimate.platform.ui.FontTuning.set(0,
+                        io.github.maltenn.skyblockultimate.platform.ui.FontTuning.Edge.NONE, 0);
+                UiFonts.setFamily("inter");
+                settings.reset(Appearance.FONT);
+                return null;
+            });
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Font variants failed: " + failures);
         }
     }
 

@@ -242,6 +242,10 @@ public final class MinecraftPainter implements Painter {
             device *= rest;
         }
         float px = 1 / device;
+        argb = FontTuning.lift(argb);
+        if (shadow == TextShadow.NONE) {
+            FontTuning.edge(graphics, px, argb >>> 24, color -> graphics.text(font, component, 0, 0, color, false));
+        }
         if (shadow == TextShadow.SHADOW) {
             int a = Math.round((argb >>> 24) * INTER_SHADOW_ALPHA / 255f);
             // The game draws text with a very low alpha as opaque, so a faded shadow is left out.

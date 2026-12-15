@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.FontTuning;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.HashMap;
 import java.util.Map;
@@ -146,6 +147,12 @@ public final class StyledText {
                 weight = TextStyle.Weight.MEDIUM;
             }
             out = out.withFont(UiFonts.font(inter.withWeight(weight), oversample)).withBold(false);
+            TextColor lifted = out.getColor();
+            int base = lifted == null ? 0xFFFFFF : lifted.getValue();
+            int up = FontTuning.lift(0xFF000000 | base) & 0xFFFFFF;
+            if (up != base) {
+                out = out.withColor(up);
+            }
         }
         if (look.noShadow()) {
             out = out.withoutShadow();

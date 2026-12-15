@@ -1,0 +1,10 @@
+inter-base inter w0 none b0
+sora-A sora w1 soft b0
+sora-B sora_ls25 w1 none b15
+sora-C sora_ls25 w1 soft b0
+sg-A spacegrotesk w1 soft b0
+sg-B spacegrotesk_ls25 w1 none b15
+sg-C spacegrotesk_ls25 w1 soft b0
+exo-A exo2_ls25 w1 soft b0
+exo-B exo2_ls25 w2 none b0
+exo-C exo2_ls25 w1 none b15

@@ -74,11 +74,39 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
     def out = fontDefinitionsDir
     // Font candidates for round 3 (branch claude/font-candidates only): same weights and sizes, oversample 1 to 4.
     def candidates = ['geist', 'manrope', 'sora', 'spacegrotesk', 'exo2']
-    inputs.property('fonts', "${weights} ${sizes} ${oversamples} ${candidates}")
+    // Round 4 font variants (branch claude/font-variants only): letter-spaced copies (+0.25 and +0.5 gp
+    // at the body size, tools/fonts/spacing.py) and a supersampled raster (oversample twice the
+    // device scale) of the three finalists. Family id: <font>[_ls25|_ls50][_ss].
+    def finalists = ['sora', 'spacegrotesk', 'exo2']
+    inputs.property('fonts', "${weights} ${sizes} ${oversamples} ${candidates} ${finalists} v2")
     outputs.dir(out)
     doLast {
         def dir = out.get().dir('assets/skyblockultimate/font').asFile
         dir.mkdirs()
+        finalists.each { base ->
+            ['', 'ls25', 'ls50'].each { spacing ->
+                [1, 2].each { raster ->
+                    if (spacing == '' && raster == 1) {
+                        return
+                    }
+                    def family = base + (spacing ? "_${spacing}" : '') + (raster > 1 ? '_ss' : '')
+                    def stem = base + (spacing ? "-${spacing}" : '')
+                    weights.each { code, file ->
+                        sizes.each { size ->
+                            (1..4).each { scale ->
+                                new File(dir, "${family}_${code}${size}_x${scale}.json").setText("""{
+  "providers": [
+    {"type": "ttf", "file": "skyblockultimate:${base}/${stem}-${file}.ttf", "size": ${size}, "oversample": ${scale * raster}, "shift": [0, 0]},
+    {"type": "reference", "id": "minecraft:default"}
+  ]
+}
+""", 'UTF-8')
+                            }
+                        }
+                    }
+                }
+            }
+        }
         weights.each { code, file ->
             sizes.each { size ->
                 oversamples.each { scale ->
@@ -140,6 +168,14 @@ loom {
     runs.configureEach {
         if (name == 'clientGameTest' && project.hasProperty('sbuFontCompare')) {
             vmArg '-Dsbu.fontCompare=true'
+        }
+        // `-PsbuFontVariants=<file>` renders the variants listed in that file, one per line as
+        // `<label> <family> w<shift> <none|soft|outline> b<lift %>` (branch claude/font-variants);
+        // `-PsbuFontScales=2,3` picks the GUI scales.
+        if (name == 'clientGameTest' && project.hasProperty('sbuFontVariants')) {
+            vmArg "-Dsbu.fontVariants=${file(project.property('sbuFontVariants')).absolutePath}"
+            programArgs '--width', '1920', '--height', '1080'
+            vmArg "-Dsbu.fontScales=${project.findProperty('sbuFontScales') ?: '2,3'}"
         }
     }
 }

@@ -168,13 +168,13 @@ public final class UiFonts {
 
     /** The Inter font for this style rasterised for {@code oversample} device pixels per GUI pixel. */
     public static FontDescription font(TextStyle style, int oversample) {
-        int w = style.weight().ordinal();
+        int w = Math.min(style.weight().ordinal() + FontTuning.weightShift(), TextStyle.Weight.values().length - 1);
         int s = sizeIndex(style);
         int o = Math.clamp(oversample, 1, MAX_OVERSAMPLE) - 1;
         FontDescription found = FONTS[w][s][o];
         if (found == null) {
             found = new FontDescription.Resource(Identifier.fromNamespaceAndPath("skyblockultimate",
-                    family + "_" + style.weight().code() + SIZES[s] + "_x" + (o + 1)));
+                    family + "_" + TextStyle.Weight.values()[w].code() + SIZES[s] + "_x" + (o + 1)));
             FONTS[w][s][o] = found;
         }
         return found;
