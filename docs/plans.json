@@ -165,6 +165,15 @@
         "docs/settings-presets.md",
         "docs/design/overhaul/mocks/settings-presets.html"
       ]
+    },
+    {
+      "id": "game-guides",
+      "title": "How-to guides for everything in SkyBlock",
+      "file": "docs/game/guides/README.md",
+      "summary": "Ongoing research into how to do everything in SkyBlock, from both community wikis, Hypixel patch notes and YouTube guides. Researchers write one guide per topic; a daily organizer checks new patch notes and marks what is stale. Coverage list and run log inside. First guide: every Abiphone contact.",
+      "watch": [
+        "docs/game/guides/README.md"
+      ]
     }
   ]
 }

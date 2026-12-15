@@ -1,0 +1,90 @@
+# How-to guides: how to do everything in SkyBlock
+
+The area files one level up say **what** each part of the game is. The guides here say **how to
+do it**: step by step, in a good order, with the traps, and with when each fact last changed.
+They feed the progression quests (docs/progression/), the ghost guide and NPC features, and the
+in-game guides menu (#54).
+
+Asked for by Marc (2026-12-15): research that runs around the clock, combining YouTube guides,
+both community wikis and Hypixel's patch notes, and keeps track of what is current.
+
+## Sources, in order of trust for "what is true now"
+
+1. **Patch notes**: Hypixel's SkyBlock changelogs (hypixel.net forum threads, mirrored on both
+   wikis as `Changelog/<year>/<Month day>`). They date every change, so they decide what is
+   current.
+2. **The two community wikis** (the official wiki.hypixel.net closed in July 2026):
+   - Fandom: <https://hypixel-skyblock.fandom.com/wiki/SkyBlock>
+   - Minecraft Wiki: <https://hypixelskyblock.minecraft.wiki/>
+   Read both; where they disagree, the newer edit with a patch note behind it wins, and the
+   disagreement goes in the guide's "Open questions".
+3. **YouTube guides**: good for order, routes, costs in practice and traps; often out of date.
+   Note the upload date, and check each claim against the patch notes after that date.
+4. **Live game**: `/sbu record` captures settle anything the others leave open.
+
+## How a guide is written
+
+- One file per topic, named after the goal (`abiphone-contacts.md`). Copy the header of
+  [abiphone-contacts.md](abiphone-contacts.md): topic, area file, **Checked** date, **Current as
+  of** (latest patch that touched the topic), and every source with a link and, for wiki pages,
+  the revision id.
+- Sections: the short version (steps), the full detail (tables), "What changed when" (from patch
+  notes), "For the mod" (quest, guide and timer ideas), "Open questions".
+- Facts in our own words. Never copy wiki prose or transcripts wholesale; quote at most a few
+  words. Video claims carry a timestamp `[v mm:ss]`.
+- Mark anything that only one source says, or that sources contradict.
+
+## How the research runs
+
+Two roles, run by scheduled tasks (see [research-log.md](research-log.md) for each run):
+
+- **Researchers** (one to three per run) each take the next topic from the list below whose
+  status is `todo` (highest priority first), read both wikis, the patch notes for that topic and
+  one or two recent YouTube guides, write or extend the guide, and set the status to `draft`.
+- **Organizer** (daily) reads the newest patch notes on both wikis, marks every guide a patch
+  touched as `stale` with the reason, checks drafts against each other and the area files, moves
+  outdated claims into "What changed when", and sets checked drafts to `current`. It also adds
+  new topics to the list when patch notes add content.
+
+Reach: YouTube and the Fandom wiki block cloud fetches, so runs use the built-in browser on
+Marc's PC when it is open (YouTube transcript panel, Fandom `/api.php`). The Minecraft Wiki can
+be read from the cloud. A run that cannot reach a source says so in the log instead of guessing.
+
+## Coverage
+
+Status: `todo`, `draft` (written, not cross-checked), `current` (checked against both wikis and
+patch notes), `stale` (a later patch changed it). Priority: what new players and the progression
+quests need first.
+
+| Topic | File | Priority | Status | Checked |
+| --- | --- | --- | --- | --- |
+| Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft | 2026-12-15 |
+| Raising SkyBlock Level fast (every XP source) | | high | todo | |
+| First day: from new profile to first minion upgrades | | high | todo | |
+| Fairy souls: all 267, by island and route | | high | todo | |
+| Unlocking every island and Fast Travel scroll | | high | todo | |
+| Skills 0 to 50 the cheapest way, each skill | | high | todo | |
+| Collections that unlock key recipes | | medium | todo | |
+| Slayers: first boss of each, gear and order | | high | todo | |
+| Dungeons: entry to F7, class picks, gear by floor | | high | todo | |
+| Heart of the Mountain and powder, best path | | medium | todo | |
+| Commissions and Dwarven Mines progression | | medium | todo | |
+| Crystal Hollows: Nucleus run and gemstones | | medium | todo | |
+| Glacite Tunnels, mineshafts and fossils | | medium | todo | |
+| Garden: levels, visitors, milestones, pests | | high | todo | |
+| Jacob's contests: medals and brackets | | medium | todo | |
+| Fishing: rods, sea creatures and trophy fish | | medium | todo | |
+| Crimson Isle: factions, reputation and Kuudra | | medium | todo | |
+| The Rift: every Enigma Soul and Timecharm | | medium | todo | |
+| Museum: donations and milestones | | medium | todo | |
+| Pets: leveling, Kat upgrades, best pets per area | | medium | todo | |
+| Accessories and Magical Power, cheapest path | | high | todo | |
+| Minions: best setups and upgrades | | medium | todo | |
+| Bestiary milestones | | low | todo | |
+| Hoppity's Hunt and the Chocolate Factory | | medium | todo | |
+| Events calendar: what to do at each event | | medium | todo | |
+| Mayors: which perks change what you should do | | low | todo | |
+| Making money at each stage | | high | todo | |
+| Galatea, foraging and Hunting (shards, attributes) | | medium | todo | |
+| Bingo profiles | | low | todo | |
+| Quests from NPCs across islands (one per island) | | medium | todo | |
