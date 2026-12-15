@@ -40,6 +40,10 @@ abstract class ChatComponentMixin {
     @Inject(method = DRAW, at = @At("HEAD"), require = 0)
     private void sbu$beginChat(ChatComponent.ChatGraphicsAccess access, int screenHeight, int ticks,
             ChatComponent.DisplayMode mode, CallbackInfo ci) {
+        if (!ChatBacking.wanted()) {
+            ChatBacking.begin(new int[0], 0, 1);
+            return;
+        }
         int count = Math.max(0, Math.min(trimmedMessages.size() - chatScrollbarPos, getLinesPerPage()));
         int[] widths = new int[count];
         for (int i = 0; i < count; i++) {

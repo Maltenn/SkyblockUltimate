@@ -40,9 +40,14 @@ public final class TabListStyle {
     private static final int COLUMN_GAP = 16;
     private static final int LABEL_GAP = 8;
     private static final int LINE = 11;
+    /** The row height when 11 gp rows would not fit the screen (small windows, full columns). */
+    private static final int LINE_COMPACT = 9;
+    /** The sheet is a surface the player holds a key to read: nearly opaque, so boss bars behind it never show through. */
+    private static final int SHEET_ALPHA = 0xF7;
     private static final int GAP = 4;
     private static final int HEAD = 8;
-    private static final Pattern PLAYER = Pattern.compile("^\\[(\\d+)\\]\\s+(\\S+)(.*)$");
+    /** {@code [214] Name}, with whatever Hypixel puts after it (rank, emblem) kept in the name. */
+    private static final Pattern PLAYER = Pattern.compile("^\\[(\\d+)\\]\\s+(\\S.*?)\\s*$");
     private static final Pattern LABELLED = Pattern.compile("^\\s*([^:]{1,30}):\\s*(.+?)\\s*$");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
@@ -55,11 +60,11 @@ public final class TabListStyle {
 
     private record Row(Kind kind, String left, String right, FormattedCharSequence text, PlayerInfo head,
             float width) {
-        int height() {
+        int height(int line) {
             return switch (kind) {
                 case GAP -> GAP;
-                case HEADING -> LINE + 2;
-                default -> LINE;
+                case HEADING -> line + 2;
+                default -> line;
             };
         }
     }
@@ -87,7 +92,7 @@ public final class TabListStyle {
         }
         Font font = Minecraft.getInstance().font;
         boolean smooth = UiFonts.smooth();
-        StyledText.Look look = new StyledText.Look(ServerColors.Where.TOOLTIP, smooth ? TextStyle.BODY : null,
+        StyledText.Look look = new StyledText.Look(ServerColors.Where.HUD, smooth ? TextStyle.BODY : null,
                 theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
 
         int slots = infos.size();
@@ -115,20 +120,16 @@ public final class TabListStyle {
                 columns.add(column);
             }
         }
-        if (columns.isEmpty()) {
-            return false;
+        if (columns.isEmpty() || columns.stream().flatMap(List::stream).noneMatch(TabListStyle::structured)) {
+            return false; // not Hypixel's layout (a plain server list keeps vanilla's pings and heads)
         }
 
         float[] widths = new float[columns.size()];
-        int contentHeight = 0;
         float contentWidth = 0;
         for (int c = 0; c < columns.size(); c++) {
-            int height = 0;
             for (Row row : columns.get(c)) {
                 widths[c] = Math.max(widths[c], row.width());
-                height += row.height();
             }
-            contentHeight = Math.max(contentHeight, height);
             contentWidth += widths[c] + (c > 0 ? COLUMN_GAP : 0);
         }
 
@@ -136,7 +137,7 @@ public final class TabListStyle {
         List<FormattedCharSequence> header = new ArrayList<>();
         List<FormattedCharSequence> footer = new ArrayList<>();
         if (VanillaStyle.setting(VanillaStyle.TAB_HEADER)) {
-            StyledText.Look quiet = new StyledText.Look(ServerColors.Where.TOOLTIP, look.inter(),
+            StyledText.Look quiet = new StyledText.Look(ServerColors.Where.HUD, look.inter(),
                     theme.color(ThemeTokens.TEXT_SECONDARY) & 0xFFFFFF);
             int wrap = (int) Math.max(contentWidth, 200);
             if (access.sbu$header() != null) {
@@ -152,12 +153,26 @@ public final class TabListStyle {
                 contentWidth = Math.max(contentWidth, font.width(line));
             }
         }
-        int headerHeight = header.isEmpty() ? 0 : header.size() * LINE + PAD;
-        int footerHeight = footer.isEmpty() ? 0 : footer.size() * LINE + PAD;
+        // 11 gp rows, or 9 gp (the game font's) when a full column would not fit the screen.
+        int line = LINE;
+        int contentHeight = 0;
+        int headerHeight = 0;
+        int footerHeight = 0;
+        float sheetHeight = 0;
+        int room = graphics.guiHeight() - 8 - 4;
+        for (int candidate : new int[] {LINE, LINE_COMPACT}) {
+            line = candidate;
+            contentHeight = columnHeight(columns, candidate);
+            headerHeight = header.isEmpty() ? 0 : header.size() * candidate + PAD;
+            footerHeight = footer.isEmpty() ? 0 : footer.size() * candidate + PAD;
+            sheetHeight = contentHeight + headerHeight + footerHeight + 2 * PAD;
+            if (sheetHeight <= room) {
+                break;
+            }
+        }
 
         float sheetWidth = (float) Math.ceil(contentWidth + 2 * PAD);
-        float sheetHeight = contentHeight + headerHeight + footerHeight + 2 * PAD;
-        if (sheetWidth > Math.min(DESIGN_WIDTH, screenWidth - 16)) {
+        if (sheetWidth > Math.min(DESIGN_WIDTH, screenWidth - 16) || sheetHeight > room) {
             return false; // vanilla's layout fits more; it is used instead
         }
         float x = Math.round((screenWidth - sheetWidth) / 2);
@@ -166,14 +181,15 @@ public final class TabListStyle {
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
             float radius = theme.number(ThemeTokens.RADIUS_LARGE, 5);
-            Surfaces.fill(painter, theme, Surfaces.Kind.HUD, x, y, sheetWidth, sheetHeight, radius,
-                    theme.color(ThemeTokens.HUD_BACKGROUND));
+            int background = theme.color(ThemeTokens.HUD_BACKGROUND);
+            background = Math.max(background >>> 24, SHEET_ALPHA) << 24 | (background & 0xFFFFFF);
+            Surfaces.fill(painter, theme, Surfaces.Kind.HUD, x, y, sheetWidth, sheetHeight, radius, background);
             Surfaces.hudEdge(painter, theme, x, y, sheetWidth, sheetHeight, radius, theme.color(ThemeTokens.HUD_BORDER));
 
             float cy = y + PAD;
-            for (FormattedCharSequence line : header) {
-                graphics.text(font, line, Math.round(x + (sheetWidth - font.width(line)) / 2), Math.round(cy + 1), -1, false);
-                cy += LINE;
+            for (FormattedCharSequence text : header) {
+                graphics.text(font, text, Math.round(x + (sheetWidth - font.width(text)) / 2), Math.round(cy + 1), -1, false);
+                cy += line;
             }
             if (!header.isEmpty()) {
                 cy += PAD;
@@ -182,18 +198,18 @@ public final class TabListStyle {
             for (int c = 0; c < columns.size(); c++) {
                 float ry = cy;
                 for (Row row : columns.get(c)) {
-                    drawRow(graphics, painter, font, theme, row, cx, ry, widths[c], smooth);
-                    ry += row.height();
+                    drawRow(graphics, painter, font, theme, row, cx, ry, widths[c], line);
+                    ry += row.height(line);
                 }
                 cx += widths[c] + COLUMN_GAP;
             }
             cy += contentHeight;
             if (!footer.isEmpty()) {
                 cy += PAD;
-                for (FormattedCharSequence line : footer) {
-                    graphics.text(font, line, Math.round(x + (sheetWidth - font.width(line)) / 2), Math.round(cy + 1), -1,
+                for (FormattedCharSequence text : footer) {
+                    graphics.text(font, text, Math.round(x + (sheetWidth - font.width(text)) / 2), Math.round(cy + 1), -1,
                             false);
-                    cy += LINE;
+                    cy += line;
                 }
             }
         } finally {
@@ -204,8 +220,8 @@ public final class TabListStyle {
     }
 
     private static void drawRow(GuiGraphicsExtractor graphics, MinecraftPainter painter, Font font, Theme theme, Row row,
-            float x, float y, float columnWidth, boolean smooth) {
-        float textY = y + 1;
+            float x, float y, float columnWidth, int line) {
+        float textY = y + (line - 9) / 2f;
         float right = x + columnWidth;
         switch (row.kind()) {
             case HEADING -> painter.text(row.left(), x, textY, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
@@ -216,7 +232,7 @@ public final class TabListStyle {
                         theme.color(ThemeTokens.TEXT), TextShadow.NONE);
             }
             case PLAYER -> {
-                face(graphics, row.head(), x, y + 1.5f);
+                face(graphics, row.head(), x, y + (line - HEAD) / 2f);
                 painter.text(row.left(), x + HEAD + 4, textY, TextStyle.BODY, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
                 painter.text(row.right(), right - MEASURE.width(row.right(), TextStyle.MEDIUM), textY, TextStyle.MEDIUM,
                         theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
@@ -224,7 +240,7 @@ public final class TabListStyle {
             case TEXT -> {
                 float tx = x;
                 if (row.head() != null) {
-                    face(graphics, row.head(), x, y + 1.5f);
+                    face(graphics, row.head(), x, y + (line - HEAD) / 2f);
                     tx += HEAD + 4;
                 }
                 graphics.text(font, row.text(), Math.round(tx), Math.round(textY), -1, false);
@@ -236,9 +252,30 @@ public final class TabListStyle {
 
     private static void face(GuiGraphicsExtractor graphics, PlayerInfo info, float x, float y) {
         graphics.pose().pushMatrix();
-        graphics.pose().translate(x, y);
-        PlayerFaceExtractor.extractRenderState(graphics, info.getSkin(), 0, 0, HEAD);
-        graphics.pose().popMatrix();
+        try {
+            graphics.pose().translate(x, y);
+            PlayerFaceExtractor.extractRenderState(graphics, info.getSkin(), 0, 0, HEAD);
+        } finally {
+            graphics.pose().popMatrix();
+        }
+    }
+
+    /** The height of the tallest column with rows {@code line} gp high. */
+    private static int columnHeight(List<List<Row>> columns, int line) {
+        int tallest = 0;
+        for (List<Row> column : columns) {
+            int height = 0;
+            for (Row row : column) {
+                height += row.height(line);
+            }
+            tallest = Math.max(tallest, height);
+        }
+        return tallest;
+    }
+
+    /** Whether a row is part of Hypixel's layout (a heading, a player or a label and value). */
+    private static boolean structured(Row row) {
+        return row.kind() == Kind.HEADING || row.kind() == Kind.PLAYER || row.kind() == Kind.LABELLED;
     }
 
     private static Row classify(Component name, PlayerInfo info, Font font, StyledText.Look look) {

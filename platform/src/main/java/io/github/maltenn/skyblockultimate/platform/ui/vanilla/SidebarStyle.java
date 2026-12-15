@@ -42,7 +42,10 @@ public final class SidebarStyle {
     private SidebarStyle() {
     }
 
-    private record Row(String label, String value, FormattedCharSequence text) {
+    private record Row(String label, String value, FormattedCharSequence text, String score) {
+        Row(String label, String value, FormattedCharSequence text) {
+            this(label, value, text, null);
+        }
     }
 
     /** Draws the scoreboard as our card and returns {@code true}, or {@code false} for the game to draw it. */
@@ -72,6 +75,12 @@ public final class SidebarStyle {
                 .sorted(ORDER)
                 .limit(15)
                 .toList();
+        // Hypixel's scores only order the lines (15 down to 1, all different): those red numbers
+        // are dropped (9.9). Any other scoreboard (kills, points) keeps its numbers.
+        net.minecraft.network.chat.numbers.NumberFormat format =
+                objective.numberFormatOrDefault(net.minecraft.network.chat.numbers.StyledFormat.SIDEBAR_DEFAULT);
+        boolean lineNumbers = entries.stream().allMatch(entry -> entry.value() >= 0 && entry.value() <= 15)
+                && entries.stream().map(PlayerScoreEntry::value).distinct().count() == entries.size();
         for (PlayerScoreEntry entry : entries) {
             PlayerTeam team = scoreboard.getPlayersTeam(entry.owner());
             FormattedCharSequence text = PlayerTeam.formatNameForTeam(team, entry.ownerName()).getVisualOrderText();
@@ -99,7 +108,10 @@ public final class SidebarStyle {
                 rows.add(new Row(labelled.group(1).strip(), labelled.group(2), null));
                 continue;
             }
-            rows.add(new Row(null, null, StyledText.restyle(StyledText.stripLeading(text), look)));
+            String score = lineNumbers ? null : entry.formatValue(entry.numberFormatOverride() == null ? format
+                    : entry.numberFormatOverride()).getString().strip();
+            rows.add(new Row(null, null, StyledText.restyle(StyledText.stripLeading(text), look),
+                    score == null || score.isEmpty() ? null : score));
         }
         String title = null;
         if (VanillaStyle.setting(VanillaStyle.SCOREBOARD_TITLE)) {
@@ -123,7 +135,8 @@ public final class SidebarStyle {
         float textWidth = title == null ? 0 : MEASURE.width(title, TextStyle.BODY);
         for (Row row : rows) {
             if (row.text() != null) {
-                textWidth = Math.max(textWidth, font.width(row.text()));
+                textWidth = Math.max(textWidth, font.width(row.text())
+                        + (row.score() == null ? 0 : labelGap + MEASURE.width(row.score(), TextStyle.MEDIUM)));
             } else {
                 labelColumn = Math.max(labelColumn, MEASURE.width(row.label(), TextStyle.BODY));
                 valueColumn = Math.max(valueColumn, MEASURE.width(row.value(), TextStyle.MEDIUM));
@@ -154,6 +167,11 @@ public final class SidebarStyle {
             for (Row row : rows) {
                 if (row.text() != null) {
                     graphics.text(font, row.text(), Math.round(left), Math.round(cy), -1, false);
+                    if (row.score() != null) {
+                        float sw = MEASURE.width(row.score(), TextStyle.MEDIUM);
+                        painter.text(row.score(), right - sw, cy, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_SECONDARY),
+                                TextShadow.NONE);
+                    }
                 } else {
                     painter.text(row.label(), left, cy, TextStyle.BODY, theme.color(ThemeTokens.HUD_LABEL), TextShadow.NONE);
                     float vw = MEASURE.width(row.value(), TextStyle.MEDIUM);

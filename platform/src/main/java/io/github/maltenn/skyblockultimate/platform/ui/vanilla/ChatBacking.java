@@ -18,8 +18,16 @@ import net.minecraft.util.FormattedCharSequence;
  * ({@code §8} as {@code text_secondary}).
  */
 public final class ChatBacking {
-    private static final int PAD_X = 3;
+    /** Left padding: the chat's text starts 4 gp from the screen edge, so 3 keeps the corner off it. */
+    private static final int PAD_LEFT = 3;
+    private static final int PAD_RIGHT = 4;
+    private static final int PAD_Y = 2;
     private static boolean collecting;
+    /**
+     * Whether the line hook has run at least once. Until it has, the game's fills are left alone:
+     * if the fill hook applied but the line hook did not, collecting them would leave no backing.
+     */
+    private static boolean textHookSeen;
     private static boolean textStarted;
     private static GuiGraphicsExtractor graphics;
     private static int[] widths = new int[0];
@@ -29,7 +37,11 @@ public final class ChatBacking {
     private static int bottom;
     private static int alpha;
     private static int width;
-    private static String last = "none";
+    private static float lastX;
+    private static float lastY;
+    private static float lastW;
+    private static float lastH;
+    private static int lastAlpha = -1;
 
     private ChatBacking() {
     }
@@ -40,7 +52,7 @@ public final class ChatBacking {
      * of one entry, in the chat's own scaled coordinates).
      */
     public static void begin(int[] lineWidths, int bottomOfChat, int heightOfEntry) {
-        collecting = VanillaStyle.on(VanillaStyle.Area.CHAT);
+        collecting = textHookSeen && VanillaStyle.on(VanillaStyle.Area.CHAT);
         textStarted = false;
         graphics = null;
         widths = lineWidths;
@@ -50,6 +62,11 @@ public final class ChatBacking {
         bottom = Integer.MIN_VALUE;
         alpha = 0;
         width = 0;
+    }
+
+    /** Whether this chat draw will collect a backing (so the line widths are worth measuring). */
+    public static boolean wanted() {
+        return textHookSeen && VanillaStyle.on(VanillaStyle.Area.CHAT);
     }
 
     /**
@@ -76,11 +93,12 @@ public final class ChatBacking {
 
     /** A chat line is about to be drawn: our backing goes first, then the line with its colours restyled. */
     public static FormattedCharSequence text(FormattedCharSequence message) {
+        textHookSeen = true;
         if (collecting && !textStarted) {
             textStarted = true;
             drawBacking();
         }
-        if (!VanillaStyle.remapColors()) {
+        if (!VanillaStyle.remapColors() || VanillaStyle.broken(VanillaStyle.Area.CHAT)) {
             return message;
         }
         try {
@@ -99,7 +117,20 @@ public final class ChatBacking {
 
     /** The last backing drawn, for the game test report. */
     public static String last() {
-        return last;
+        return lastAlpha < 0 ? "none"
+                : "x " + lastX + " y " + lastY + " w " + lastW + " h " + lastH + " alpha " + lastAlpha;
+    }
+
+    /**
+     * Whether a message tag's indicator is skipped: the plain "System" tag (every Hypixel line
+     * carries it, so its grey bar tells the player nothing and cuts the backing's rounded edge).
+     * The not-secure, modified and error indicators still draw.
+     */
+    public static boolean hideTag(net.minecraft.client.multiplayer.chat.GuiMessageTag tag) {
+        return tag != null && tag.icon() == null
+                && (tag.equals(net.minecraft.client.multiplayer.chat.GuiMessageTag.system())
+                        || tag.equals(net.minecraft.client.multiplayer.chat.GuiMessageTag.systemSinglePlayer()))
+                && VanillaStyle.on(VanillaStyle.Area.CHAT);
     }
 
     private static void drawBacking() {
@@ -112,14 +143,18 @@ public final class ChatBacking {
             int topStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_TOP), flat);
             int bottomStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_BOTTOM), flat);
             // Text starts at 0 in the chat's own coordinates; the game's fills start 4 left of it.
-            float w = width + 2 * PAD_X;
-            float h = bottom - top + 2;
+            float w = width + PAD_LEFT + PAD_RIGHT;
+            float h = bottom - top + 2 * PAD_Y;
             MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
             try {
-                painter.fillGradient(-PAD_X, top - 1, w, h, theme.number(ThemeTokens.RADIUS, 3), topStop, flat,
+                painter.fillGradient(-PAD_LEFT, top - PAD_Y, w, h, theme.number(ThemeTokens.RADIUS, 3), topStop, flat,
                         theme.number(ThemeTokens.LIGHT_MID_STOP, 45) / 100f, bottomStop);
                 VanillaStyle.drawn(VanillaStyle.Area.CHAT);
-                last = "x " + (-PAD_X) + " y " + (top - 1) + " w " + w + " h " + h + " alpha " + alpha;
+                lastX = -PAD_LEFT;
+                lastY = top - PAD_Y;
+                lastW = w;
+                lastH = h;
+                lastAlpha = alpha;
             } finally {
                 painter.end();
             }

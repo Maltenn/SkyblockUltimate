@@ -24,8 +24,11 @@ import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTextTooltip;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import org.joml.Vector2ic;
 
 /**
  * Tooltips in our style (design-language.md 9.6): one lit {@code tooltip_background} box with the
@@ -42,6 +45,8 @@ public final class TooltipStyle {
     private static final Pattern RARITY_LINE = Pattern.compile(
             "^(?:\\S )?(VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)\\b");
     private static final int MAX_TRAY_ROWS = 3;
+    private static final int MAX_WIDTH_ITEM = 200;
+    private static final int MAX_WIDTH_OTHER = 220;
     private static final int SCREEN_MARGIN = 4;
 
     private TooltipStyle() {
@@ -61,12 +66,12 @@ public final class TooltipStyle {
      * to draw it (our look off, a custom tooltip style, or something we cannot measure).
      */
     public static boolean draw(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines, int mouseX,
-            int mouseY, Identifier style) {
+            int mouseY, ClientTooltipPositioner positioner, Identifier style) {
         if (style != null || lines.isEmpty() || !VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)) {
             return false;
         }
         try {
-            return layoutAndDraw(graphics, font, lines, mouseX, mouseY);
+            return layoutAndDraw(graphics, font, lines, mouseX, mouseY, positioner);
         } catch (RuntimeException | LinkageError e) {
             VanillaStyle.fail(VanillaStyle.Area.TOOLTIPS, e);
             return false;
@@ -74,10 +79,13 @@ public final class TooltipStyle {
     }
 
     private static boolean layoutAndDraw(GuiGraphicsExtractor graphics, Font font, List<ClientTooltipComponent> lines,
-            int mouseX, int mouseY) {
+            int mouseX, int mouseY, ClientTooltipPositioner positioner) {
         Theme theme = VanillaStyle.theme();
         boolean smooth = UiFonts.smooth();
-        SlotWidget slot = hoveredItemSlot();
+        // Only a pointer tooltip over a filled slot is an item tooltip; a keyboard-focus or other
+        // positioned tooltip keeps its positioner.
+        boolean pointer = positioner == null || positioner instanceof DefaultTooltipPositioner;
+        SlotWidget slot = pointer ? hoveredItemSlot() : null;
         boolean item = slot != null;
 
         // The tier word, from the last lines up (Hypixel's rarity line is the last lore line).
@@ -87,7 +95,8 @@ public final class TooltipStyle {
             texts.add(line instanceof ClientTextTooltip text ? ((ClientTextTooltipAccessor) text).sbu$text() : null);
         }
         if (item) {
-            for (int i = texts.size() - 1, seen = 0; i >= 1 && seen < 4 && rarity == null; i--) {
+            // Hypixel's rarity line is the last lore line; vanilla attribute and F3+H lines can follow it.
+            for (int i = texts.size() - 1, seen = 0; i >= 1 && seen < 10 && rarity == null; i--) {
                 if (texts.get(i) == null || isTray(texts.get(i))) {
                     continue;
                 }
@@ -102,7 +111,9 @@ public final class TooltipStyle {
                 }
             }
         }
-        int rarityColor = rarity == null ? 0 : theme.color(io.github.maltenn.skyblockultimate.api.Id.of("rarity_" + rarity));
+        io.github.maltenn.skyblockultimate.api.Id rarityToken = rarity == null ? null
+                : io.github.maltenn.skyblockultimate.api.Id.of("rarity_" + rarity);
+        int rarityColor = rarityToken == null || !theme.defines(rarityToken) ? 0 : theme.color(rarityToken);
 
         int lineHeight = smooth ? 11 : 10;
         int nameHeight = smooth ? 12 : 10;
@@ -115,6 +126,7 @@ public final class TooltipStyle {
         List<Row> rows = new ArrayList<>();
         List<Row> tray = new ArrayList<>();
         int contentWidth = 0;
+        int maxWidth = item ? MAX_WIDTH_ITEM : MAX_WIDTH_OTHER;
         for (int i = 0; i < lines.size(); i++) {
             FormattedCharSequence text = texts.get(i);
             if (text == null) {
@@ -146,7 +158,7 @@ public final class TooltipStyle {
             }
             if (i == 0) {
                 FormattedCharSequence styled = StyledText.restyle(text, name);
-                if (rarityColor != 0) {
+                if (rarityColor != 0 && VanillaStyle.remapColors()) {
                     styled = recolor(styled, rarityColor);
                 }
                 rows.add(new Row(Kind.NAME, styled, null, null, font.width(styled), nameHeight));
@@ -159,6 +171,15 @@ public final class TooltipStyle {
             }
             FormattedCharSequence styled = StyledText.restyle(text, lore);
             int width = font.width(styled);
+            if (width > maxWidth) {
+                // Wrapped at word boundaries in the font it is drawn in (9.6: max width, then wrap).
+                for (FormattedCharSequence part : font.split(StyledText.component(styled), maxWidth)) {
+                    int partWidth = font.width(part);
+                    rows.add(new Row(Kind.LORE, part, null, null, partWidth, lineHeight));
+                    contentWidth = Math.max(contentWidth, partWidth);
+                }
+                continue;
+            }
             rows.add(new Row(Kind.LORE, styled, null, null, width, lineHeight));
             contentWidth = Math.max(contentWidth, width);
         }
@@ -176,7 +197,7 @@ public final class TooltipStyle {
         String moreText = hidden + " more";
         int keycapWidth = 0;
         if (hidden > 0) {
-            keycapWidth = Math.round(textWidth("Shift", TextStyle.CHIP)) + 6;
+            keycapWidth = Math.round(textWidth("Shift", TextStyle.CHIP)) + 8;
             int moreWidth = keycapWidth + 4 + Math.round(textWidth(moreText, TextStyle.BODY));
             tray.add(new Row(Kind.MORE, null, null, null, moreWidth, lineHeight));
         }
@@ -187,30 +208,24 @@ public final class TooltipStyle {
         int padX = 7;
         int padTop = 7;
         int nameGap = 3;
-        int height = padTop;
-        for (int i = 0; i < rows.size(); i++) {
-            Row row = rows.get(i);
-            height += row.height();
-            if (row.kind() == Kind.NAME && rows.size() > 1) {
-                height += nameGap;
-                if (rows.get(i + 1).kind() == Kind.GAP) {
-                    height -= rows.get(i + 1).height(); // the name gap stands in for Hypixel's empty line
-                }
-            }
+        int screenW = graphics.guiWidth();
+        int screenH = graphics.guiHeight();
+        int room = screenH - 2 * SCREEN_MARGIN;
+        // Very tall lore (9.6): our additions drop first, then lines close up to the game font's 10 gp.
+        if (boxHeight(rows, tray, padTop, nameGap, lineHeight) > room && !tray.isEmpty()) {
+            tray.clear();
+            hidden = 0;
         }
-        int trayHeight = 0;
-        if (!tray.isEmpty()) {
-            trayHeight = 4 + tray.size() * lineHeight + 5;
-            height += 4;
-        } else {
-            height += 6;
+        if (boxHeight(rows, tray, padTop, nameGap, lineHeight) > room && lineHeight > 10) {
+            lineHeight = 10;
+            rows.replaceAll(row -> row.kind() == Kind.LORE
+                    ? new Row(row.kind(), row.text(), row.value(), row.image(), row.width(), 10) : row);
         }
-        int boxHeight = height + trayHeight;
+        int trayHeight = tray.isEmpty() ? 0 : 4 + tray.size() * lineHeight + 5;
+        int boxHeight = boxHeight(rows, tray, padTop, nameGap, lineHeight);
         int boxWidth = contentWidth + 2 * padX;
 
         // Where: attached to the slot, or beside the pointer, clamped inside the screen.
-        int screenW = graphics.guiWidth();
-        int screenH = graphics.guiHeight();
         int x;
         int y;
         if (item) {
@@ -219,6 +234,10 @@ public final class TooltipStyle {
                 x = slot.getX() - 12 - boxWidth;
             }
             y = slot.getY();
+        } else if (!pointer) {
+            Vector2ic at = positioner.positionTooltip(screenW, screenH, mouseX, mouseY, boxWidth, boxHeight);
+            x = at.x();
+            y = at.y();
         } else {
             x = mouseX + 8;
             if (x + boxWidth > screenW - SCREEN_MARGIN && mouseX - 8 - boxWidth >= SCREEN_MARGIN) {
@@ -281,7 +300,7 @@ public final class TooltipStyle {
                     if (row.kind() == Kind.MORE) {
                         Surfaces.fill(painter, theme, Surfaces.Kind.RAISED, textX, ty, keycapWidth, 10,
                                 theme.number(ThemeTokens.RADIUS_SMALL, 2), theme.color(ThemeTokens.SURFACE_RAISED));
-                        painter.text("Shift", textX + 3, ty + 1, TextStyle.CHIP, theme.color(ThemeTokens.TEXT_SECONDARY),
+                        painter.text("Shift", textX + 4, ty + 1, TextStyle.CHIP, theme.color(ThemeTokens.TEXT_SECONDARY),
                                 TextShadow.NONE);
                         painter.text(moreText, textX + keycapWidth + 4, ty + 1, TextStyle.BODY,
                                 theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
@@ -328,6 +347,22 @@ public final class TooltipStyle {
      */
     public static int splitWidth() {
         return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) && UiFonts.smooth() ? 240 : 0;
+    }
+
+    /** The box height for these rows: padding, the name gap, the lore, and the tray or the bottom padding. */
+    private static int boxHeight(List<Row> rows, List<Row> tray, int padTop, int nameGap, int lineHeight) {
+        int height = padTop;
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            height += row.height();
+            if (row.kind() == Kind.NAME && rows.size() > 1) {
+                height += nameGap;
+                if (rows.get(i + 1).kind() == Kind.GAP) {
+                    height -= rows.get(i + 1).height(); // the name gap stands in for Hypixel's empty line
+                }
+            }
+        }
+        return tray.isEmpty() ? height + 6 : height + 4 + 4 + tray.size() * lineHeight + 5;
     }
 
     private static boolean isTray(FormattedCharSequence text) {
