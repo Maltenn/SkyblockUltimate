@@ -108,6 +108,8 @@ public final class Forge implements Feature {
                 .name("hud.mining.forge")
                 .placement(Placement.below(Id.of("items.cookie_bits"), 4))
                 .content(Forge::content)
+                .activity(READY) // a slot finishing; the countdowns tick on their own
+                .hiddenByDefault() // density first: Forge ready alerts come through chat and titles
                 .preview(SLOTS, "Refined Diamond: 2h 5m\nRefined Mithril: Ready\nDivan's Drill: 14h 2m")
                 .preview(READY, 1L)
                 .build()));
@@ -178,15 +180,20 @@ public final class Forge implements Feature {
         if (text.isBlank()) {
             return Element.EMPTY;
         }
-        long ready = values.get(READY).orElse(0L);
-        List<Element> rows = new ArrayList<>();
+        // No title (the items name the rows); ready slots first, so the two shown rows are the useful ones.
+        List<Element> ready = new ArrayList<>();
+        List<Element> waiting = new ArrayList<>();
         for (String line : text.split("\n")) {
             int colon = line.lastIndexOf(": ");
             String item = line.substring(0, colon);
             String time = line.substring(colon + 2);
-            rows.add(time.equals("Ready") ? Ui.row(item, "Ready", Tone.SUCCESS) : Ui.row(item, time));
+            if (time.equals("Ready")) {
+                ready.add(Ui.row(item, "Ready", Tone.SUCCESS));
+            } else {
+                waiting.add(Ui.row(item, time));
+            }
         }
-        Element chip = ready > 0 ? Ui.chip(ready + " ready", Tone.SUCCESS) : Element.EMPTY;
-        return Ui.card(Ui.header("minecraft:anvil", "Forge", chip), rows);
+        ready.addAll(waiting);
+        return Ui.card(Element.EMPTY, ready);
     }
 }

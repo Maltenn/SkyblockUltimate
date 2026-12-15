@@ -12,9 +12,9 @@ Everything here prints only to your own screen; nothing is sent to the server.
 
 | Widget | Shows | Settings |
 | --- | --- | --- |
-| SkyBlock clock and events | SkyBlock date and time, then the next events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt) | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event |
-| Coins per hour | Purse change this session and per hour of active play, per profile | reset with `/sbu tracker reset coins` |
-| Skill XP per hour | The skill trained last, XP per hour, XP this session, time to the next level | reset with `/sbu tracker reset skills` |
+| SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Always shown | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event |
+| Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
+| Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | Alerts | Big text for alerts and rules | |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),

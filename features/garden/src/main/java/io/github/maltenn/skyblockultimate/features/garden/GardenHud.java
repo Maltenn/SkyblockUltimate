@@ -30,8 +30,10 @@ public final class GardenHud implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.hud")
                 .name("hud.garden.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
                 .content(GardenHud::content)
+                // Farming, a pest, a visitor, a contest; the countdowns tick on their own.
+                .activity(FarmingRate.PER_HOUR, Pests.ALIVE, Visitors.COUNT, ContestWatch.CROPS)
                 .preview(FarmingRate.CROP, "Wheat")
                 .preview(FarmingRate.PER_HOUR, 77_000L)
                 .preview(FarmingRate.PER_SECOND_TENTHS, 214L)
@@ -50,23 +52,24 @@ public final class GardenHud implements Feature {
     }
 
     static Element content(ValueReader values) {
+        // No title (the sidebar names the island). Pests and the crop rate lead; a full visitor
+        // queue or a stopped composter is a warning and so moves up; the rest waits for the details
+        // key (density first).
         List<Element> lines = new ArrayList<>();
         Optional<Long> pests = values.get(Pests.ALIVE);
-        Element count = pests.map(n -> Ui.chip(n + (n == 1 ? " pest" : " pests"),
-                n > 0 ? Tone.WARNING : Tone.SUCCESS)).orElse(Element.EMPTY);
-        values.get(FarmingRate.CROP).ifPresent(crop -> {
-            lines.add(Ui.row(crop, Span.of(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.ACCENT),
-                    Span.of("/h", ThemeTokens.TEXT_MUTED)));
-            values.get(FarmingRate.COINS_PER_HOUR).ifPresent(c -> lines.add(Ui.row("Coins",
-                    Span.of(compact(c), ThemeTokens.TEXT), Span.of("/h", ThemeTokens.TEXT_MUTED))));
-        });
-        pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
-                .ifPresentOrElse(p -> lines.add(Ui.row("Plots", p)),
-                        () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest", t)))));
+        pests.ifPresent(n -> lines.add(Ui.row("Pests", Long.toString(n), n > 0 ? Tone.WARNING : Tone.NEUTRAL)));
+        values.get(FarmingRate.CROP).ifPresent(crop -> lines.add(Ui.row(crop,
+                Span.of(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT),
+                Span.of("/h", ThemeTokens.HUD_LABEL))));
         values.get(Visitors.COUNT).ifPresent(n -> {
             lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Visitors.NEXT).filter(t -> n < Visitors.MAX).ifPresent(t -> lines.add(Ui.row("Next visitor", t)));
         });
+        pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
+                .ifPresentOrElse(p -> lines.add(Ui.row("Plots", p)),
+                        () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest", t)))));
+        values.get(FarmingRate.CROP).flatMap(crop -> values.get(FarmingRate.COINS_PER_HOUR)).ifPresent(c ->
+                lines.add(Ui.row("Coins", Span.of(compact(c), ThemeTokens.TEXT), Span.of("/h", ThemeTokens.HUD_LABEL))));
         values.get(Composter.TIME_LEFT).ifPresent(t -> {
             lines.add(Ui.row("Composter", t, "INACTIVE".equals(t) ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Matter", compact(m))));
@@ -75,12 +78,12 @@ public final class GardenHud implements Feature {
         values.get(ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
             lines.add(Ui.row("Contest", c));
             values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Starts in",
-                    Span.of(Long.toString(s / 60), ThemeTokens.TEXT), Span.of("m", ThemeTokens.TEXT_MUTED))));
+                    Span.of(Long.toString(s / 60), ThemeTokens.TEXT), Span.of("m", ThemeTokens.HUD_LABEL))));
         });
-        if (pests.isEmpty() && lines.isEmpty()) {
+        if (lines.isEmpty()) {
             return Element.EMPTY;
         }
-        return Ui.card(Ui.header("minecraft:wheat", "Garden", count), lines);
+        return Ui.card(Element.EMPTY, lines);
     }
 
     static String compact(long n) {

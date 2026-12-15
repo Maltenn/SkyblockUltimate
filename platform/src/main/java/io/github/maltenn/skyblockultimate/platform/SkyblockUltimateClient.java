@@ -102,6 +102,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private NoticeHost notices;
     private StandardServices services;
     private KeyMapping hudEditorKey;
+    /** Held: every HUD card shows, with up to four rows (density first keeps the rest off the HUD). */
+    private KeyMapping hudDetailsKey;
     private CommandKeys commandKeys;
     private EntityCapture entities;
     private boolean openHudEditor;
@@ -156,6 +158,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(), keyCategory));
+        hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
+                InputConstants.KEY_LALT, keyCategory));
         commandKeys = new CommandKeys(kernel.settings(), keyCategory);
         entities = new EntityCapture(queue, session.mobs());
         fishingWatch = new FishingWatch(session.values(), () -> session.context().onSkyblock());
@@ -336,6 +340,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         guide.tick(recorder.isRecording());
         notices.tick();
         commandKeys.tick(client);
+        hud.runtime().setExpanded(hudDetailsKey.isDown() && client.gui.screen() == null);
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
         }

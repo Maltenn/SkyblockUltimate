@@ -154,8 +154,9 @@ public final class DungeonRun implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.score")
                 .name("hud.dungeons.score")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
                 .content(DungeonRun::content)
+                .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES) // the run clock ticks on its own
                 .preview(FLOOR, "F7")
                 .preview(SECONDS, 312L)
                 .preview(SCORE, 287L)
@@ -194,10 +195,11 @@ public final class DungeonRun implements Feature {
 
     static Element content(ValueReader values) {
         Optional<String> floor = values.get(FLOOR);
-        Element score = values.get(SCORE).map(n -> Ui.chip(n + values.get(RANK).map(r -> " " + r).orElse(""),
-                n >= 300 ? Tone.SUCCESS : Tone.ACCENT)).orElse(Element.EMPTY);
+        // No title: the sidebar names the floor and shows the run time (density first). Score and
+        // what is still missing lead; the rest waits for the details key.
         List<Element> rows = new ArrayList<>();
-        values.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time", clock(s))));
+        values.get(SCORE).ifPresent(n -> rows.add(Ui.row("Score", n + values.get(RANK).map(r -> " " + r).orElse(""),
+                n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         values.get(SECRETS_NEEDED).ifPresent(n -> rows.add(n == 0 ? Ui.row("Secrets", "Done", Tone.SUCCESS)
                 : Ui.row("Secrets", "+" + n, Tone.WARNING)));
         values.get(CRYPTS).ifPresent(n -> rows.add(Ui.row("Crypts", Math.min(n, 5) + "/5",
@@ -206,9 +208,11 @@ public final class DungeonRun implements Feature {
         values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
         values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> rows.add(Ui.row("Full speed", clock(s))));
         values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> rows.add(Ui.row("PB", clock(b))));
-        if (floor.isEmpty() && score == Element.EMPTY && rows.isEmpty()) {
-            return Element.EMPTY;
+        if (rows.isEmpty()) {
+            return floor.isEmpty() && values.get(SECONDS).isEmpty() ? Element.EMPTY
+                    : Ui.card(Ui.row(floor.orElse("Dungeon"), values.get(SECONDS).map(DungeonRun::clock).orElse("–")));
         }
-        return Ui.card(Ui.header("minecraft:wither_skeleton_skull", floor.orElse("Dungeon"), score), rows);
+        values.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Time", clock(s))));
+        return Ui.card(Element.EMPTY, rows);
     }
 }

@@ -29,8 +29,11 @@ there), assuming the boss dies and open puzzles count as failed:
 - speed = 100 until the floor's allowance + 8 minutes, then the wiki's steps
 - bonus = crypts (max 5) + 2 for a mimic on F6/F7 (seen from a "Mimic killed!" party message)
 
-HUD widget `dungeons.score` (minimal: `F7  5:12  287 S`, then `Secrets +6  Crypts 3/5  Puzzles
-2/3`, then `Full speed 8:48  PB 6:41`). Alerts once per run at S (chat) and S+ (title, chat,
+HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run time): `Score 287 S`
+and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,
+PB and the run time while the HUD details key (Left Alt) is held and in the editor. It fades after
+10 s without a change of score, secrets, crypts, deaths or puzzles, and stays while it shows a
+warning. Alerts once per run at S (chat) and S+ (title, chat,
 sound); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values:
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger

@@ -10,9 +10,12 @@ repository without a mod update.
 
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
-- HUD widget **Slayer quest and tracker** (move it with `/sbu hud`): the boss and tier of the current
-  quest, its progress (`1,234/2,400 Combat XP`, then `Slay the boss!`), bosses slain this session,
-  bosses per hour and the average time from quest start to kill.
+- HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
+  progress are on the sidebar, so the card leaves them out. In a fight it shows the boss's health
+  and the time left (a phase warning first); otherwise `Bosses 12  18/h` and the session profit.
+  The rest (kill time estimate, average time from quest start to kill, profit per hour, last drop)
+  shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
+  without a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
 - Values for your own widgets and rules: `slayer.boss`, `slayer.progress`, `slayer.bosses_session`,
   `slayer.bosses_per_hour`, `slayer.average_seconds`. Triggers: `slayer.boss_spawned` (field `boss`)
@@ -30,9 +33,10 @@ repository without a mod update.
 
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
-- HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch):
-  `Fishing  148 caught  412/h`, `37 since rare  last Thunder`, and after any trophy fish
-  `Trophy 132  Moldfin SILVER`.
+- HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
+  and no bobber timer, which the game shows over the bobber): `Caught 148  412/h` and
+  `Since rare 37`; the last rare and, after any trophy fish, `Trophy 132 · Moldfin SILVER` show
+  while the HUD details key is held. It fades after 10 s without a catch.
 - Sea creatures are counted from their catch messages (about 40 common ones in groups of 8,
   patterns `chat.fishing.common_catch_<n>`, plus the rare ones), Double Hook counts two.
 - Trophy fish (`TROPHY FISH! You caught a Moldfin SILVER.`): counted per fish and tier, per profile

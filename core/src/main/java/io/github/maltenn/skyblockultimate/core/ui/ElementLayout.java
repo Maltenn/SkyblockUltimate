@@ -17,6 +17,7 @@ import java.util.List;
 public final class ElementLayout {
     private final TextMeasurer measurer;
     private final int maxCardLines;
+    private final boolean foldHint;
 
     public ElementLayout(TextMeasurer measurer) {
         this(measurer, 0);
@@ -28,21 +29,34 @@ public final class ElementLayout {
      *     every line, as the HUD editor does
      */
     public ElementLayout(TextMeasurer measurer, int maxCardLines) {
-        this.measurer = measurer;
-        this.maxCardLines = maxCardLines;
+        this(measurer, maxCardLines, true);
     }
 
     /**
-     * A HUD card's column with its lines past {@code max} folded: the first {@code max - 1} lines,
-     * then "+n more" in the label colour; meters stay. Anything else is returned as it is.
+     * @param foldHint true to end a folded card with "+n more"; false to drop the extra lines
+     *     without a word, as the density-first HUD does (the details key shows them)
      */
-    static Element.Box fold(Element.Box box, int max) {
+    public ElementLayout(TextMeasurer measurer, int maxCardLines, boolean foldHint) {
+        this.measurer = measurer;
+        this.maxCardLines = maxCardLines;
+        this.foldHint = foldHint;
+    }
+
+    /**
+     * A HUD card's column with its lines past {@code max} folded. With the hint: the first
+     * {@code max - 1} lines, then "+n more" in the label colour. Without it: the first {@code max}
+     * lines and nothing else. Either way a {@code warning} line is kept ahead of a quiet one (a
+     * warning always shows, design-language.md 9.11), the kept lines keep their order, and meters
+     * stay with their line (the card's closing meter always stays). Anything else is returned as it is.
+     */
+    static Element.Box fold(Element.Box box, int max, boolean hint) {
         if (max <= 0 || !BoxStyle.HUD_PANEL.equals(box.style()) || !(box.child() instanceof Element.Flow flow)
                 || flow.horizontal()) {
             return box;
         }
+        List<Element> children = flow.children();
         int lines = 0;
-        for (Element e : flow.children()) {
+        for (Element e : children) {
             if (isLine(e)) {
                 lines++;
             }
@@ -50,21 +64,47 @@ public final class ElementLayout {
         if (lines <= max) {
             return box;
         }
-        List<Element> kept = new ArrayList<>(max + 2);
-        int shown = 0;
-        boolean folded = false;
-        for (Element e : flow.children()) {
-            if (!isLine(e)) {
-                kept.add(e);
-            } else if (shown < max - 1) {
-                kept.add(e);
-                shown++;
-            } else if (!folded) {
-                kept.add(Ui.hint("+" + (lines - shown) + " more"));
-                folded = true;
+        int room = hint ? max - 1 : max;
+        boolean[] keep = new boolean[children.size()];
+        int kept = 0;
+        for (int pass = 0; pass < 2 && kept < room; pass++) {
+            for (int i = 0; i < children.size() && kept < room; i++) {
+                Element e = children.get(i);
+                if (!keep[i] && isLine(e) && (pass == 1 || warns(e))) {
+                    keep[i] = true;
+                    kept++;
+                }
             }
         }
-        return new Element.Box(new Element.Flow(false, kept, flow.gap(), flow.cross()), box.style());
+        List<Element> out = new ArrayList<>(room + 2);
+        boolean lastLineKept = false;
+        for (int i = 0; i < children.size(); i++) {
+            Element e = children.get(i);
+            if (isLine(e)) {
+                lastLineKept = keep[i];
+                if (keep[i]) {
+                    out.add(e);
+                }
+            } else if (lastLineKept || i == children.size() - 1) {
+                out.add(e); // a meter stays with its line; the card's closing meter always stays
+            }
+        }
+        if (hint) {
+            out.add(Ui.hint("+" + (lines - kept) + " more"));
+        }
+        return new Element.Box(new Element.Flow(false, out, flow.gap(), flow.cross()), box.style());
+    }
+
+    /** True when the element shows a {@code warning} value anywhere inside it. */
+    public static boolean warns(Element e) {
+        return switch (e) {
+            case Element.Text t -> t.spans().stream().anyMatch(span -> ThemeTokens.WARNING.equals(span.color()));
+            case Element.Box b -> warns(b.child());
+            case Element.Flex f -> warns(f.child());
+            case Element.Flow f -> f.children().stream().anyMatch(ElementLayout::warns);
+            case Element.Stack s -> s.children().stream().anyMatch(ElementLayout::warns);
+            default -> false;
+        };
     }
 
     /** A line of a card: anything but a meter (bare or in its spacing box) or a spacer. */
@@ -103,7 +143,7 @@ public final class ElementLayout {
     }
 
     private LayoutNode box(Element.Box original, Constraints c) {
-        Element.Box box = fold(original, maxCardLines);
+        Element.Box box = fold(original, maxCardLines, foldHint);
         BoxStyle s = box.style();
         float border = s.border() != null ? s.borderWidth() : 0;
         float padX = s.padding().horizontal() + 2 * border;

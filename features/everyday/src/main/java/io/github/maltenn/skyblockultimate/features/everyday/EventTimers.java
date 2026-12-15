@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
@@ -118,7 +119,8 @@ public final class EventTimers implements Feature {
 
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.event_timers")
                 .name("hud.everyday.event_timers")
-                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 4))
+                .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
+                .show(Show.ALWAYS) // the clock: the one card that always shows (density first)
                 .content(reader -> content(reader, (int) (long) settings.get(SHOWN)))
                 .preview(DATE, "Late Winter 14th, Year 531")
                 .preview(TIME, "8:50am")
@@ -155,14 +157,15 @@ public final class EventTimers implements Feature {
         }
     }
 
-    /** The widget: date and time, then the next events, soonest first. */
+    /**
+     * The clock card: no title (its rows name themselves), the next events, soonest first. The HUD
+     * shows the next two; the details key and the editor show more, then the SkyBlock date and
+     * time, which the sidebar already shows (density first).
+     */
     static Element content(ValueReader reader, int shown) {
         List<Element> lines = new ArrayList<>();
-        String date = reader.get(DATE).orElse("");
+        String date = shortDate(reader.get(DATE).orElse(""));
         String time = reader.get(TIME).orElse("");
-        if (!date.isEmpty()) {
-            lines.add(Ui.line(date));
-        }
         List<SkyblockEvent> events = new ArrayList<>();
         for (SkyblockEvent event : SkyblockEvent.values()) {
             if (reader.get(SECONDS.get(event)).isPresent()) {
@@ -173,11 +176,19 @@ public final class EventTimers implements Feature {
         for (SkyblockEvent event : events.subList(0, Math.min(shown, events.size()))) {
             lines.add(describe(event, reader));
         }
-        if (lines.isEmpty() && time.isEmpty()) {
+        if (!date.isEmpty() || !time.isEmpty()) {
+            lines.add(Ui.row(date, time));
+        }
+        if (lines.isEmpty()) {
             return Element.EMPTY;
         }
-        Element clock = time.isEmpty() ? Element.EMPTY : Ui.chip(time, Tone.ACCENT);
-        return Ui.card(Ui.header("minecraft:clock", "Events", clock), lines);
+        return Ui.card(lines.toArray(Element[]::new));
+    }
+
+    /** {@code Late Winter 14th, Year 531} as {@code Late Winter 14th}: the year never matters at a glance. */
+    static String shortDate(String date) {
+        int comma = date.indexOf(", Year");
+        return comma > 0 ? date.substring(0, comma) : date;
     }
 
     static Element describe(SkyblockEvent event, ValueReader reader) {

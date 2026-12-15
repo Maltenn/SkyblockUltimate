@@ -230,6 +230,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             case SCALE_DOWN -> editor.scaleSelected(1 / (1 + HudEditor.SCALE_STEP));
             case SCALE_UP -> editor.scaleSelected(1 + HudEditor.SCALE_STEP);
             case HIDE -> editor.toggleHidden();
+            case SHOW -> editor.toggleShow();
             case LOCK -> editor.toggleLocked();
             case WIDGET -> {
                 editor.select(button.target());
@@ -481,6 +482,16 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public Placement defaultPlacement(Id widget) {
             return delegate.defaultPlacement(widget);
+        }
+
+        @Override
+        public io.github.maltenn.skyblockultimate.core.hud.WidgetLayout defaultLayout(Id widget) {
+            return delegate.defaultLayout(widget);
+        }
+
+        @Override
+        public io.github.maltenn.skyblockultimate.api.hud.Show defaultShow(Id widget) {
+            return delegate.defaultShow(widget);
         }
 
         @Override

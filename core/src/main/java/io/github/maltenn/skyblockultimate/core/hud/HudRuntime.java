@@ -5,12 +5,14 @@ import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.BoxStyle;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Insets;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -54,13 +56,26 @@ import java.util.Set;
  * {@link AlphaPainter}; nothing is recorded again. Without a clock, or with reduced motion,
  * everything is instant.
  *
+ * <p>Density first (design-language.md, 9.11): a card shows its first {@link HudWidget#rows()}
+ * lines (one or two); while {@link #setExpanded details} are on (the HUD details key is held) it shows up to
+ * {@link Ui#MAX_ROWS} and every card shows. A card that shows {@link Show#WHEN_ACTIVE} fades out
+ * over {@code duration_slow} after {@link HudWidget#IDLE_SECONDS} without a change of its activity
+ * values and fades back in when one changes; a card with a {@code warning} value always shows.
+ * Idle timing needs the clock; without one every card shows.
+ *
  * <p>A widget whose content function throws is reported to the error sink by the widget's id and
  * shown as empty until one of its values changes again; it never takes down the HUD.
  */
 public final class HudRuntime implements Hud, WidgetCatalog {
     private final Values values;
     private final HudLayout layout;
-    private final ElementLayout elementLayout;
+    /** The HUD's layouts by line count: each card folded to its first one or two lines (density first). */
+    private final ElementLayout[] compactLayouts;
+    /** While the details key is held: up to four lines and "+n more". */
+    private final ElementLayout detailLayout;
+    private boolean expanded;
+    /** Widgets drawn from their preview values over the live ones (game-test showcase). */
+    private Set<Id> previewing = Set.of();
     /** The editor's layout: every card line shown, none folded (design-language.md 9.11). */
     private final ElementLayout previewLayout;
     private final ErrorSink errors;
@@ -99,7 +114,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         this.clock = clock;
         this.values = Objects.requireNonNull(values);
         this.layout = Objects.requireNonNull(layout);
-        this.elementLayout = new ElementLayout(measurer, io.github.maltenn.skyblockultimate.api.ui.Ui.MAX_ROWS);
+        this.compactLayouts = new ElementLayout[Ui.DEFAULT_ROWS + 1];
+        for (int rows = 1; rows <= Ui.DEFAULT_ROWS; rows++) {
+            compactLayouts[rows] = new ElementLayout(measurer, rows, false);
+        }
+        this.detailLayout = new ElementLayout(measurer, Ui.MAX_ROWS, true);
         this.previewLayout = new ElementLayout(measurer);
         this.theme = Objects.requireNonNull(theme);
         this.errors = Objects.requireNonNull(errors);
@@ -143,6 +162,88 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return layout;
     }
 
+    /**
+     * Shows every card with up to {@link Ui#MAX_ROWS} lines (true while the HUD details key is held),
+     * or the density-first HUD (false).
+     */
+    public void setExpanded(boolean value) {
+        if (value == expanded) {
+            return;
+        }
+        expanded = value;
+        for (Slot slot : order) {
+            slot.restretch();
+        }
+        placementsDirty = true;
+    }
+
+    public boolean expanded() {
+        return expanded;
+    }
+
+    /** Wakes every When-active card as if its values had just changed. */
+    public void wake() {
+        double now = now();
+        for (Slot slot : order) {
+            slot.activeAt = now;
+        }
+    }
+
+    /**
+     * Draws the given widgets from their preview values (laid over the live ones) instead of only
+     * live values, so a showcase shows real cards with sample data. Empty set: live values only.
+     */
+    public void preview(Set<Id> widgets) {
+        previewing = Set.copyOf(widgets);
+        for (Slot slot : order) {
+            slot.dirty = true;
+        }
+        wake();
+    }
+
+    /**
+     * Where each card is drawn this frame, in layout units after its own scale, for every card
+     * that is on screen (fully or fading). For the density budget (under 8 % of the screen).
+     */
+    public Map<Id, Rect> drawnRects() {
+        Map<Id, Rect> out = new LinkedHashMap<>();
+        for (Slot slot : order) {
+            boolean on = clock == null ? slot.visible && !slot.drawList.isEmpty()
+                    : slot.presence != null && slot.presence.value() > 0;
+            if (on) {
+                out.put(slot.widget.id(), new Rect(slot.drawX, slot.drawY, slot.size.width() * slot.scale,
+                        slot.size.height() * slot.scale));
+            }
+        }
+        return out;
+    }
+
+    /**
+     * The share of the screen the cards on screen cover, 0 to 1 (density first: the default
+     * layout stays under 0.08). Zero before the first frame.
+     */
+    public float coverage() {
+        if (lastSpace == null) {
+            return 0;
+        }
+        Rect screen = lastSpace.screen();
+        float area = 0;
+        for (Rect r : drawnRects().values()) {
+            area += r.width() * r.height();
+        }
+        return screen.width() * screen.height() <= 0 ? 0 : area / (screen.width() * screen.height());
+    }
+
+    private double now() {
+        return clock != null ? clock.now() : 0;
+    }
+
+    /** True while a When-active card has had a change within the idle time, or must show anyway. */
+    private boolean awake(Slot slot) {
+        return slot.show == Show.ALWAYS || expanded || slot.alert || clock == null
+                || now() - slot.activeAt < HudWidget.IDLE_SECONDS * 1000.0;
+    }
+
     /** How many times content functions have run, for tests and the profiler. */
     public long builds() {
         return builds;
@@ -183,7 +284,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** Draws one widget with its enter, exit and glide motion. */
     private void animated(Slot slot, Painter painter, HudSpace space) {
-        boolean want = slot.visible && !slot.drawList.isEmpty();
+        boolean present = slot.visible && !slot.drawList.isEmpty();
+        boolean want = present && awake(slot);
         if (slot.presence == null) {
             slot.presence = new Tween(clock, 0);
             slot.glideX = new Tween(clock, slot.drawX);
@@ -196,7 +298,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 slot.glideX.set(slot.drawX);
                 slot.glideY.set(slot.drawY);
             }
-            slot.presence.animateTo(want ? 1 : 0, theme.number(want ? ThemeTokens.DURATION : ThemeTokens.DURATION_EXIT, 0),
+            // Going idle fades slowly (duration_slow); disappearing for good fades fast (duration_exit).
+            String leave = present ? ThemeTokens.DURATION_SLOW : ThemeTokens.DURATION_EXIT;
+            slot.presence.animateTo(want ? 1 : 0, theme.number(want ? ThemeTokens.DURATION : leave, 0),
                     want ? ENTER : EXIT);
         }
         float p = slot.presence.value();
@@ -208,7 +312,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.glideX.animateTo(slot.drawX, glide, GLIDE);
             slot.glideY.animateTo(slot.drawY, glide, GLIDE);
         }
-        DrawList list = !slot.drawList.isEmpty() ? slot.drawList : slot.ghostList;
+        DrawList list = present ? slot.drawList : slot.ghostList;
         if (list.isEmpty()) {
             return;
         }
@@ -265,6 +369,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.drawX = clamped.x();
             slot.drawY = clamped.y();
             slot.scale = entries.get(id).placement().scale();
+            Show picked = entries.get(id).show();
+            slot.show = picked != null ? picked : slot.widget.show();
         }
     }
 
@@ -320,7 +426,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     private WidgetLayout entryFor(HudWidget widget, Id context) {
-        return layout.effective(widget.id(), context).orElseGet(() -> WidgetLayout.of(widget.defaultPlacement()));
+        return layout.effective(widget.id(), context).orElseGet(() -> defaultLayout(widget));
     }
 
     /** Applies the user's style changes on top of the widget's own element tree. */
@@ -365,6 +471,20 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     @Override
     public Placement defaultPlacement(Id widget) {
         return slot(widget).widget.defaultPlacement();
+    }
+
+    @Override
+    public WidgetLayout defaultLayout(Id widget) {
+        return defaultLayout(slot(widget).widget);
+    }
+
+    private static WidgetLayout defaultLayout(HudWidget widget) {
+        return WidgetLayout.of(widget.defaultPlacement()).withHidden(!widget.shownByDefault());
+    }
+
+    @Override
+    public Show defaultShow(Id widget) {
+        return slot(widget).widget.show();
     }
 
     @Override
@@ -438,6 +558,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         float drawX;
         float drawY;
         float scale = 1;
+        Show show = Show.WHEN_ACTIVE;
+        /** UI time of the last change of an activity value, or of the card appearing. */
+        double activeAt = Double.NEGATIVE_INFINITY;
+        /** The card shows a warning value, so it shows even when idle. */
+        boolean alert;
 
         Slot(HudWidget widget) {
             this.widget = widget;
@@ -447,17 +572,20 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             dirty = false;
             builds++;
             Set<Id> read = new HashSet<>();
+            ValueReader preview = previewing.contains(widget.id()) ? widget.previewReader() : null;
             ValueReader tracking = new ValueReader() {
                 @Override
                 public <T> Optional<T> get(ValueKey<T> key) {
                     read.add(key.id());
-                    return values.get(key);
+                    Optional<T> shown = preview != null ? preview.get(key) : Optional.empty();
+                    return shown.isPresent() ? shown : values.get(key);
                 }
 
                 @Override
                 public Optional<Object> get(Id id) {
                     read.add(id);
-                    return values.get(id);
+                    Optional<Object> shown = preview != null ? preview.get(id) : Optional.empty();
+                    return shown.isPresent() ? shown : values.get(id);
                 }
             };
             Element element;
@@ -471,6 +599,11 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 element = Element.EMPTY;
             }
             updateDependencies(read);
+            boolean wasEmpty = content instanceof Element.Empty;
+            alert = ElementLayout.warns(element);
+            if (wasEmpty && !(element instanceof Element.Empty)) {
+                activeAt = now(); // appearing counts as a change
+            }
             Size before = natural;
             if (clock != null && !drawList.isEmpty()) {
                 DrawList swap = ghostList;
@@ -511,21 +644,30 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         /** Lays out the content, at least {@link #stretch} wide, into a draw list; sets natural and size. */
         private void record(DrawList out) {
             out.clear();
-            LayoutNode node = elementLayout.layout(content, Constraints.UNBOUNDED);
+            ElementLayout cards = expanded ? detailLayout : compactLayouts[widget.rows()];
+            LayoutNode node = cards.layout(content, Constraints.UNBOUNDED);
+            Size before = natural;
             natural = new Size(node.width(), node.height());
+            if (!natural.equals(before)) {
+                placementsDirty = true;
+            }
             if (stretch > node.width() && !(content instanceof Element.Empty)) {
-                node = elementLayout.layout(content, new Constraints(stretch, Float.POSITIVE_INFINITY, 0,
+                node = cards.layout(content, new Constraints(stretch, Float.POSITIVE_INFINITY, 0,
                         Float.POSITIVE_INFINITY));
             }
-            elementLayout.paint(node, 0, 0, theme, out);
+            cards.paint(node, 0, 0, theme, out);
             size = new Size(node.width(), node.height());
         }
 
         private void updateDependencies(Set<Id> ids) {
             for (Id id : ids) {
                 if (!dependencies.containsKey(id)) {
+                    boolean wakes = widget.activity().isEmpty() || widget.activity().contains(id);
                     dependencies.put(id, values.observe(id, v -> {
                         dirty = true;
+                        if (wakes) {
+                            activeAt = now();
+                        }
                     }));
                 }
             }

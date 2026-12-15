@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
@@ -179,6 +180,9 @@ public final class LayoutCodec {
         if (entry.locked()) {
             o.addProperty("locked", true);
         }
+        if (entry.show() != null) {
+            o.addProperty("show", entry.show().name().toLowerCase(Locale.ROOT));
+        }
         WidgetStyle s = entry.style();
         if (!s.isEmpty()) {
             JsonObject style = new JsonObject();
@@ -232,8 +236,9 @@ public final class LayoutCodec {
                     s.has("radius") ? s.get("radius").getAsFloat() : null,
                     s.has("shadow") ? TextShadow.valueOf(s.get("shadow").getAsString().toUpperCase(Locale.ROOT)) : null);
         }
+        Show show = o.has("show") ? Show.valueOf(o.get("show").getAsString().toUpperCase(Locale.ROOT)) : null;
         return new WidgetLayout(p, o.has("hidden") && o.get("hidden").getAsBoolean(),
-                o.has("locked") && o.get("locked").getAsBoolean(), style);
+                o.has("locked") && o.get("locked").getAsBoolean(), style, show);
     }
 
     private static Anchor anchor(JsonObject o, String field) {

@@ -156,8 +156,10 @@ public final class SlayerTracker implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("combat.slayer")
                 .name("hud.combat.slayer")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
                 .content(SlayerTracker::content)
+                // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
+                .activity(SESSION, BOSS, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION)
                 .preview(BOSS, "Revenant Horror IV")
                 .preview(PROGRESS, "1,234/2,400 Combat XP")
                 .preview(SESSION, 12L)
@@ -209,33 +211,30 @@ public final class SlayerTracker implements Feature {
         if (boss.isEmpty() && health.isEmpty() && session == 0 && rate == 0 && average.isEmpty() && profit.isEmpty()) {
             return Element.EMPTY;
         }
-        String progress = values.get(PROGRESS).orElse("");
-        boolean fighting = health.isPresent() || SLAY.equals(progress);
-        Element state = fighting ? Ui.chip("Boss", Tone.DANGER)
-                : boss.isPresent() ? Ui.chip("Quest", Tone.ACCENT) : Ui.chip("No quest", Tone.NEUTRAL);
+        // No title: the sidebar already names the quest and its progress (density first). In a
+        // fight the HUD shows health and the timer (a phase warning first); else kills and profit.
+        // The rest waits for the details key.
         List<Element> rows = new ArrayList<>();
         if (health.isPresent()) {
-            rows.add(Ui.row("Health", shortNumber(health.get()), Tone.DANGER));
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
-            values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s", Tone.ACCENT)));
+            rows.add(Ui.row("Health", shortNumber(health.get()), Tone.DANGER));
             values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t)));
-        } else if (!progress.isBlank()) {
-            rows.add(Ui.row("Progress", progress, fighting ? Tone.DANGER : Tone.ACCENT));
+            values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s")));
         }
-        rows.add(Ui.row("Slain", Long.toString(session)));
-        rows.add(Ui.row("Rate", Span.of(Long.toString(rate), ThemeTokens.TEXT), Span.of("/h", ThemeTokens.TEXT_MUTED)));
-        average.ifPresent(a -> rows.add(Ui.row("Average", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
-                Span.of("m ", ThemeTokens.TEXT_MUTED), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
-                Span.of("s", ThemeTokens.TEXT_MUTED))));
+        rows.add(Ui.row("Bosses", Span.of(Long.toString(session), ThemeTokens.TEXT),
+                Span.of("  " + rate + "/h", ThemeTokens.HUD_LABEL)));
         profit.ifPresent(p -> {
             Tone tone = p >= 0 ? Tone.SUCCESS : Tone.DANGER;
             rows.add(Ui.row("Profit", (p >= 0 ? "+" : "-") + shortNumber(Math.abs(p)), tone));
-            values.get(SlayerProfit.PROFIT_PER_HOUR).ifPresent(h -> rows.add(Ui.row("Per hour",
-                    Span.of((h >= 0 ? "+" : "-") + shortNumber(Math.abs(h)), h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER),
-                    Span.of("/h", ThemeTokens.TEXT_MUTED))));
         });
+        average.ifPresent(a -> rows.add(Ui.row("Average", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
+                Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
+                Span.of("s", ThemeTokens.HUD_LABEL))));
+        profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).ifPresent(h -> rows.add(Ui.row("Profit",
+                Span.of((h >= 0 ? "+" : "-") + shortNumber(Math.abs(h)), h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER),
+                Span.of("/h", ThemeTokens.HUD_LABEL))));
         values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
-        return Ui.card(Ui.header("minecraft:rotten_flesh", boss.orElse("Slayer"), state), rows);
+        return Ui.card(Element.EMPTY, rows);
     }
 
     /** 2,400,000 as 2.4M, as Hypixel shows boss health. */

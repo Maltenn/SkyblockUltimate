@@ -67,6 +67,8 @@ public final class CookieAndBits implements Feature {
                 .name("hud.items.cookie_bits")
                 .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
                 .content(CookieAndBits::content)
+                .hiddenByDefault() // density first: the player adds it in the editor
+                .rows(1) // the buff; Bits (on the sidebar) wait for the details key
                 .preview(SkyblockValues.BITS, 12_500L)
                 .preview(COOKIE_SECONDS, 3L * 86_400 + 4 * 3_600)
                 .build()));
@@ -78,10 +80,10 @@ public final class CookieAndBits implements Feature {
         if (bits.isEmpty() && cookie.isEmpty()) {
             return Element.EMPTY;
         }
-        Element buff = cookie.map(s -> s <= 0 ? Ui.chip("Inactive", Tone.WARNING)
-                : Ui.chip(duration(s), Tone.ACCENT)).orElse(Element.EMPTY);
-        return Ui.card(Ui.header("minecraft:cookie", "Cookie", buff),
-                List.of(Ui.row("Bits", bits.map(Format::shortNumber).orElse("-"))));
+        // One row; Bits are on the sidebar already, so they wait for the details key (density first).
+        Element buff = cookie.map(s -> s <= 0 ? Ui.row("Cookie", "Off", Tone.WARNING)
+                : Ui.row("Cookie", duration(s))).orElse(Element.EMPTY);
+        return Ui.card(Element.EMPTY, List.of(buff, Ui.row("Bits", bits.map(Format::shortNumber).orElse("-"))));
     }
 
     /**

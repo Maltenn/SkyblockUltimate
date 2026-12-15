@@ -19,6 +19,8 @@ import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
@@ -207,6 +209,7 @@ public final class FishingTracker implements Feature {
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.slayer")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(FishingTracker::content)
+                .activity(ACTIVE, CAUGHT_SESSION, SINCE_RARE, TROPHY_TOTAL) // catches; rates decay on their own
                 .preview(ACTIVE, true)
                 .preview(SkyblockValues.BOBBER_TENTHS, 123L)
                 .preview(CAUGHT_SESSION, 148L)
@@ -230,16 +233,15 @@ public final class FishingTracker implements Feature {
         if (!values.get(ACTIVE).orElse(false)) {
             return Element.EMPTY;
         }
-        boolean bite = values.get(SkyblockValues.BITE).orElse(false);
-        String bob = bobber(values).strip();
-        Element chip = bob.isEmpty() ? Element.EMPTY : Ui.chip(bob, bite ? Tone.SUCCESS : Tone.NEUTRAL);
+        // No title and no bobber timer (the game shows it over the bobber): catches and the rare
+        // drought lead (density first); trophy fish wait for the details key.
         List<Element> rows = new ArrayList<>();
-        rows.add(Ui.row("Caught", values.get(CAUGHT_SESSION).orElse(0L) + "  \u00B7  "
-                + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h"));
-        rows.add(Ui.row("Since rare", values.get(SINCE_RARE).orElse(0L) + values.get(LAST_RARE)
-                .map(r -> "  \u00B7  " + r).orElse("")));
+        rows.add(Ui.row("Caught", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),
+                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.HUD_LABEL)));
+        rows.add(Ui.row("Since rare", Long.toString(values.get(SINCE_RARE).orElse(0L))));
+        values.get(LAST_RARE).ifPresent(r -> rows.add(Ui.row("Last rare", r)));
         values.get(TROPHY_LAST).ifPresent(t -> rows.add(Ui.row("Trophy", values.get(TROPHY_TOTAL).orElse(0L)
                 + "  \u00B7  " + t)));
-        return Ui.card(Ui.header("minecraft:fishing_rod", "Fishing", chip), rows);
+        return Ui.card(Element.EMPTY, rows);
     }
 }

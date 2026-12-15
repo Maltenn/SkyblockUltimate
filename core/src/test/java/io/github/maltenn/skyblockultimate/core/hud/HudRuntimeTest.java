@@ -219,4 +219,103 @@ class HudRuntimeTest {
         moving.frame(painter, space, Map.of(), null);
         assertEquals(List.of(), painter.calls);
     }
+
+    private static final ValueKey<Long> TIMER = ValueKey.of("test.timer", Long.class);
+
+    private HudRuntime withClock(io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock clock) {
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        return new HudRuntime(values, layout, new FixedWidthMeasurer(), Themes.MODERN,
+                (owner, during, error) -> errors.add(owner + ": " + error.getMessage()), thread, clock);
+    }
+
+    private static void run(HudRuntime runtime, io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock clock,
+                            HudSpace space, double ms) {
+        for (double t = 0; t < ms; t += 100) {
+            clock.advanceMillis(100);
+            runtime.frame(new RecordingPainter(), space, Map.of(), null);
+        }
+    }
+
+    @Test
+    void whenActiveCardsFadeOutWhenIdleAndBackInOnAChange() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        HudRuntime moving = withClock(clock);
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        ValuePublisher<Long> timer = values.publish(TIMER);
+        moving.add(HudWidget.builder("test.active")
+                .content(v -> Element.text("Purse " + v.get(PURSE).orElse(0L) + " " + v.get(TIMER).orElse(0L)))
+                .activity(PURSE)
+                .build());
+        moving.add(HudWidget.builder("test.clock").show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS)
+                .placement(Placement.screen(Anchor.BOTTOM_LEFT, 2, -2))
+                .content(v -> Element.text("Clock"))
+                .build());
+        purse.set(1L);
+        run(moving, clock, space, 500);
+        assertEquals(2, moving.drawnRects().size(), "both show at first");
+        // A value outside the activity list ticks; the card still goes idle after 10 s.
+        for (int i = 0; i < 11; i++) {
+            timer.set((long) i);
+            run(moving, clock, space, 1000);
+        }
+        assertEquals(List.of(Id.of("test.clock")), List.copyOf(moving.drawnRects().keySet()), "only the clock stays");
+        purse.set(2L);
+        run(moving, clock, space, 300);
+        assertTrue(moving.drawnRects().containsKey(Id.of("test.active")), "a change of an activity value wakes it");
+        // The player can pin it in the editor.
+        layout.put(null, Id.of("test.active"), WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 4, 4))
+                .withShow(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
+        run(moving, clock, space, 12_000);
+        assertTrue(moving.drawnRects().containsKey(Id.of("test.active")), "Always keeps it on screen");
+    }
+
+    @Test
+    void warningsAndTheDetailsKeyKeepIdleCardsOnScreen() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        HudRuntime moving = withClock(clock);
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        moving.add(HudWidget.builder("test.warn")
+                .content(v -> v.get(PURSE).<Element>map(p -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("Pests", Long.toString(p),
+                                p > 0 ? io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING
+                                        : io.github.maltenn.skyblockultimate.api.ui.Tone.NEUTRAL))).orElse(Element.EMPTY))
+                .build());
+        purse.set(2L);
+        run(moving, clock, space, 12_000);
+        assertEquals(1, moving.drawnRects().size(), "a warning always shows");
+        purse.set(0L);
+        run(moving, clock, space, 12_000);
+        assertEquals(0, moving.drawnRects().size(), "idle without a warning");
+        moving.setExpanded(true);
+        run(moving, clock, space, 300);
+        assertEquals(1, moving.drawnRects().size(), "the details key shows every card");
+    }
+
+    @Test
+    void cardsShowTwoLinesAndTheDetailsKeyShowsMore() {
+        Element card = io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                io.github.maltenn.skyblockultimate.api.ui.Ui.row("One", "1"),
+                io.github.maltenn.skyblockultimate.api.ui.Ui.row("Two", "2"),
+                io.github.maltenn.skyblockultimate.api.ui.Ui.row("Three", "3", io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING),
+                io.github.maltenn.skyblockultimate.api.ui.Ui.row("Four", "4"),
+                io.github.maltenn.skyblockultimate.api.ui.Ui.row("Five", "5"));
+        hud.add(HudWidget.builder("test.rows").content(v -> card).build());
+        String compact = String.join("\n", frame(null));
+        assertTrue(compact.contains("One") && compact.contains("Three"), compact);
+        assertTrue(!compact.contains("Two") && !compact.contains("Four") && !compact.contains("more"),
+                "two lines, the warning kept ahead of a quiet one, no hint: " + compact);
+        hud.setExpanded(true);
+        String details = String.join("\n", frame(null));
+        assertTrue(details.contains("Two") && details.contains("Three") && details.contains("+2 more"), details);
+    }
+
+    @Test
+    void aCardHiddenByDefaultWaitsForTheEditor() {
+        hud.add(HudWidget.builder("test.hidden").hiddenByDefault().content(v -> Element.text("Extra")).build());
+        assertEquals(List.of(), frame(null));
+        assertTrue(hud.defaultLayout(Id.of("test.hidden")).hidden());
+        layout.put(null, Id.of("test.hidden"), WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 4, 4)));
+        assertTrue(frame(null).stream().anyMatch(c -> c.contains("Extra")));
+    }
 }

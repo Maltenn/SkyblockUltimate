@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.hud;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
 import java.util.List;
@@ -12,6 +13,19 @@ public interface WidgetCatalog {
     List<Id> widgets();
 
     Placement defaultPlacement(Id widget);
+
+    /**
+     * The widget's entry when no layout has one: its default placement, and hidden for a card the
+     * player adds in the editor (density first).
+     */
+    default WidgetLayout defaultLayout(Id widget) {
+        return WidgetLayout.of(defaultPlacement(widget));
+    }
+
+    /** When the widget shows unless the player picked otherwise. */
+    default Show defaultShow(Id widget) {
+        return Show.ALWAYS;
+    }
 
     /** Content size of the editor preview, before the widget's own scale. */
     Size previewSize(Id widget);

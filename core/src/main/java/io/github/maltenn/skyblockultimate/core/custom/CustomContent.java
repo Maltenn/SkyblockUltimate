@@ -15,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.event.EventPriority;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
@@ -262,6 +263,7 @@ public final class CustomContent {
         }
         try {
             shown.put(widget.id(), hud.add(HudWidget.builder(widget.hudId().value())
+                    .show(Show.ALWAYS) // the player made it, so it shows
                     .name(widget.id())
                     .placement(Placement.screen(Anchor.TOP_LEFT, 4, 40))
                     .content(reader -> content(widget, reader))

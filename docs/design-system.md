@@ -13,12 +13,14 @@ built. How the toolkit works underneath: [ui-toolkit.md](ui-toolkit.md).
 smooth, minimal wording, responsive, blue. The bar is restraint: in play you see your numbers, in
 the editor you see what you control, and nothing else.
 
-![HUD cards built from the components](images/design-hud.png)
+![The default HUD on a Garden visit: the clock card, the skill card and the Garden card](images/design-hud.png)
 
 ## Principles
 
-1. **One anatomy for every widget.** A card with an optional header (icon, title, one chip), then
-   label and value rows, meters and hints. Players learn it once.
+1. **One anatomy for every widget.** A card of label and value rows (an optional header exists,
+   but no built-in card uses one: density first), meters and hints. Players learn it once.
+   **Density first** (design-language.md, Marc): by default at most 3 cards on screen, 1 or 2
+   rows each, under 8 % of the screen; the rest of a card shows while the details key is held.
 2. **Colour means something or nothing.** The indigo accent is "on, selected or current".
    Green is done or good, amber is soon or check this, red is lost or failed. Everything else is
    three greys of text. Features pick a `Tone`, never a colour.
@@ -292,11 +294,32 @@ the keycap letter spacing. HUD widgets anchored to the sidebar still measure the
 | `line(text)` / `hint(text)` | A sentence in text / muted colour | notices, "+3 more" |
 
 A card whose rows are all empty and that has no header is `Element.EMPTY`, so the widget hides
-and the stack under it closes the gap (with a glide). **Density (spec 9.11):** the live HUD shows
-at most four lines per card; a longer card shows three and `+N more` (meters stay). The editor
-shows every line. A one-line card is 17 px high, three lines 41. Cards stacked with
+and the stack under it closes the gap (with a glide). **Density first (spec, 9.11):** the live HUD
+shows a card's first `HudWidget.rows()` lines (1 or 2, `Ui.DEFAULT_ROWS` = 2) and drops the rest
+without a word; a line with a `warning` value is kept ahead of a quiet one, and a meter stays with
+its line. While the **HUD details key** (Left Alt, rebindable, held) is down, every card shows up to
+four lines and folds the rest into `+N more`. The editor shows every line. A one-line card is
+17 px high, two lines 29, three 41. Cards stacked with
 `Placement.below` share the widest card's width. Opacity (80 to 100 %) and Text only come from the
 Appearance settings (above).
+
+## When active
+
+Every card except the clock shows **When active** (design-language.md 9.11, "Show"): it fades out
+over `duration_slow` after 10 s (`HudWidget.IDLE_SECONDS`) without a change of one of its
+activity values, and fades back in over `duration` when one changes. A card with a `warning`
+value, and every card while the details key is held, always shows. The player switches a card
+to **Always** with the Show button on the editor's selection bar; the choice is saved per card
+(and per island scope) in `hud_layout.json` as `"show"`.
+
+Defaults today: the clock card (`everyday.event_timers`, the next two events; the date and time
+only with the details key, since the sidebar shows them) is Always; the skill card (one row,
+`Farming 1.2M/h`) and the island card (Garden, Mining, Dungeon, Slayer or Fishing, two rows) are
+When active; Coins, Cookie and Forge are off until the player adds them in the editor. A Garden
+visit shows 3 cards covering 7.7 % of the game-test window (6.1 % at 480 × 270).
+
+![Holding the details key](images/design-hud-details.png)
+![After 10 s idle: the clock stays, and the Garden card because Pests 4 is a warning](images/design-hud-idle.png)
 
 ## Motion
 
@@ -332,7 +355,9 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
   soft glow with an accent edge. It never covers the selection, and otherwise sits where it covers
   fewer cards (top, or bottom above the hotbar); decided before a drag and kept during it.
 - **Selection bar** (no inspector panel): 4 px under the selected card after a drop (above it when
-  below would cover another card and above is clear), with − scale % +, lock and show/hide.
+  below would cover another card and above is clear), with − scale % +, **Show** (a ring with a
+  dot: Always; a dashed ring: When active), lock and show/hide. Cards that are off by default
+  show dashed and dimmed until the player turns them on.
   Hidden while dragging.
 - **Widgets list**: docked at the left under the strip, a name and a switch per widget; it scrolls
   with the wheel (a 2 px thumb) when taller than the screen. The wheel over any control never
@@ -402,8 +427,11 @@ Checked in screenshots from the client game test (`gradlew :platform:runClientGa
 `sbu-gametest-design.png`, `sbu-gametest-editor.png`, `sbu-gametest-settings.png`, and for round 2
 `sbu-gametest-round2-hud-scale2/3.png`, `sbu-gametest-round2-settings-scale2/3.png` and the game
 font fallback `sbu-gametest-round2-*-game-font.png`; for the HUD overhaul the editor with a real
-mouse selection, drag, drop, scale and widget list: `sbu-gametest-editor.png`,
-`-editor-drag.png`, `-editor-dropped.png`, `-editor-scaled.png`, `-editor-widgets.png`; for menus
+mouse selection, drag, drop, scale, Show and widget list: `sbu-gametest-editor.png`,
+`-editor-drag.png`, `-editor-dropped.png`, `-editor-scaled.png`, `-editor-show.png`,
+`-editor-widgets.png`; for density first the real feature cards on a Garden visit:
+`sbu-gametest-hud.png`, `-hud-details.png`, `-hud-idle.png`, with checks for 3 cards, 1 or 2 rows,
+under 8 % of the screen, the details key and When active; for menus
 `sbu-gametest-menu-*.png`, `sbu-gametest-chest.png` and `sbu-gametest-inventory.png`; for the game
 menus `sbu-menus-title.png`, `-pause.png`, `-pause-more.png`, `-options.png`, `-video.png`,
 `-keybinds.png`, with real clicks on Back to game, Options, Mod settings, More and an action under More). The test also checks that Inter loads, the
@@ -416,7 +444,12 @@ Hypixel's four columns). Not yet seen on Hypixel itself.
 ## Rules for new widgets
 
 - Build with `Ui`. No `BoxStyle`, no raw colours, no `Element.panel` in features.
-- One header, at most one chip in it. Title is the thing, chip is its state or count.
+- No title row and no chip by default (density first): the rows name themselves. Put the one or
+  two rows that matter most first; everything after them shows only with the details key.
+- `HudWidget.Builder`: `.rows(1)` for a one-line card; `.activity(keys…)` names the values whose
+  change wakes the card (leave out countdowns and decaying rates, or it never goes idle);
+  `.show(Show.ALWAYS)` only for the clock (and for tools such as alerts and notices);
+  `.hiddenByDefault()` when the default HUD would pass 3 cards. Nothing the sidebar already shows.
 - Give realistic preview values so the editor shows a filled card.
 - Default placement: general widgets stack in the left column (`Placement.below` the previous);
   island widgets share the slot under the sidebar, since only one island shows at a time.
