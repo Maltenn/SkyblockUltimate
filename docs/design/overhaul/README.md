@@ -46,6 +46,13 @@ Nothing here is built yet, and the language still needs Marc's approval.
 - **Round 4 SkyBlock menu ideas** (for Marc to pick from, per
   [feedback-round4.md](feedback-round4.md)): [mocks/r4-menu-ideas/](mocks/r4-menu-ideas/README.md),
   ten ideas from safe to bold, each with a mock and PNG, plus a recommended mix.
+- **Round 4 mocks** (from [feedback-round4.md](feedback-round4.md)): `mocks/r4-title` (a pixel-art
+  sky archipelago 3.5 screens wide with a slow parallax camera; PNGs `-1` to `-3` at three camera
+  positions, `?speed=6` for a fast pass), `r4-pause` (four layouts by URL hash `#a` to `#d`, PNG
+  each; pick `#a`, the centred stack), `r4-tooltip` (an endgame weapon, an armour piece and a
+  simple item, with enchants, stars, reforge, gems, recomb and potato books worked out) and
+  `r4-settings` (two pages with animated transitions; PNGs `-garden`, `-mining`, `-transition`,
+  `?demo` for the loop). Motion and sound for settings: [settings-feel.md](settings-feel.md).
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why

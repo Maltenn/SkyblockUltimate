@@ -1,0 +1,377 @@
+<!doctype html>
+<!--
+  Round 4 vs round 3 · 1280 × 720, GUI scale 2.
+  Three complete hover states replace the rarity samples to test how much space each item needs.
+  Keep the lit field, cut well, gem divider and recessed prices. No rarity bar.
+  Put upgrades beside the name and stats. Enchants sit as plain rows in one sunken well (no
+  boxes); the ultimate spans the well in its own lit row; capped levels are gold with a gem mark, and filler stays behind the full-lore hint.
+  Light catches the engraving, stars and ultimate separately. Only Mythic gets a foil rim.
+  All text stays fixed and the diamond glint is clipped to its opaque pixels.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Item tooltips (round 4)</title>
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  :root {
+    --surface:#111328; --sunken:#0b0c1d; --raised:#1a1d3a;
+    --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --accent-text:#b7b4ff;
+    --legendary:#ffb547; --epic:#bc85ff; --rare:#7a9bff; --uncommon:#5ee08a;
+    --mc-red:#ff7a8a; --mc-green:#5ee08a; --mc-aqua:#5ee3ff; --lore:#a9adcf; --lore-dim:#7a7fa8;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    display:flex; align-items:center; justify-content:center; gap:24px; font-kerning:none;
+    font:400 17px/22px "Inter SBU", sans-serif; font-feature-settings:"tnum","cv05","cv08"; letter-spacing:.016em;
+    -webkit-font-smoothing:antialiased; color:var(--text-secondary); background:#0b0c1d }
+
+  /* Backdrop: a blurred stand-in of the inventory screen over the world, under scrim. */
+  .world { position:absolute; inset:-30px; z-index:-5; filter:blur(10px);
+    background:
+      radial-gradient(60% 50% at 20% 30%, #3a4f8a 0, transparent 70%),
+      radial-gradient(50% 40% at 85% 70%, #2d4a3c 0, transparent 70%),
+      linear-gradient(#41598f 0, #34477a 40%, #2b3d34 62%, #2a2a2a 100%) }
+  .scrim { position:absolute; inset:0; z-index:-4; background:rgb(10 11 30 / 62%) }
+  .grain { position:absolute; inset:0; z-index:-3; background:var(--grain4) }
+
+
+  .inv { position:absolute; z-index:-2; left:712px; top:168px; padding:16px; border-radius:12px;
+    display:grid; grid-template-columns:repeat(9,40px); gap:2px; background:#191c38;
+    filter:blur(2.5px); opacity:.58; box-shadow:0 12px 32px #05061999 }
+  .inv i { height:40px; border-radius:4px; background:#0b0c1d; display:grid; place-items:center }
+  .inv i:nth-child(n+46) { margin-top:8px }
+  .inv img { width:32px }
+  img, canvas { image-rendering:pixelated }
+  article { position:relative; width:408px; overflow:hidden; border-radius:10px;
+    background:var(--grain3),linear-gradient(#232749,#171a36 45%,#111328);
+    box-shadow:0 2px 4px #0006,0 16px 36px #03041099 }
+  .mythic { width:416px; --r:#ff73d9; --r-deep:#512047 }
+  .legendary { --r:#ffb547; --r-deep:#553114 }
+  .uncommon { width:344px; --r:#5ee08a; --r-deep:#174a30 }
+  article::after, .mythic::before { content:""; position:absolute; inset:0; padding:1.5px;
+    border-radius:inherit; pointer-events:none; z-index:2;
+    mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    background:linear-gradient(165deg,color-mix(in srgb,var(--r) 52%,transparent),#ffffff18 26%,#ffffff09 65%) }
+  .mythic::before { background:linear-gradient(135deg,transparent 24%,#8acaff66,#ff9aed66,transparent 58%,#aa90ff44,transparent 80%);
+    background-size:180% 180%; animation:foil 10s ease-in-out infinite alternate }
+  @keyframes foil { to { background-position:100% 100% } }
+
+  /* Header band: rarity field + engraved hatch + grain, lit from the icon well. */
+  .band { position:relative; display:flex; align-items:center; gap:12px; padding:16px; height:96px;
+    background:linear-gradient(90deg,transparent,#ffffff17 16% 84%,transparent) center 1px / 96% 2px no-repeat; overflow:hidden; isolation:isolate }
+  .band::before { content:""; position:absolute; inset:0; z-index:-2;
+    background:
+      radial-gradient(44% 130% at 0% 50%, color-mix(in srgb, var(--r) 30%, transparent), transparent 70%),
+      linear-gradient(90deg, color-mix(in srgb, var(--r-deep) 70%, #15172f), #15172f 85%) }
+  .band::after { content:""; position:absolute; inset:0; z-index:-1; opacity:.9;
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 4.5%) 0 1px, transparent 1px 6px),
+      var(--grain6);
+    -webkit-mask:linear-gradient(90deg, #000, rgb(0 0 0 / 35%) 75%, transparent);
+            mask:linear-gradient(90deg, #000, rgb(0 0 0 / 35%) 75%, transparent) }
+  /* light sweep (Legendary and above), 9 s */
+  .sweep { position:absolute; inset:0; z-index:-1; pointer-events:none; mix-blend-mode:screen;
+    background:linear-gradient(105deg, transparent 35%, rgb(255 230 190 / 9%) 48%, transparent 60%);
+    background-size:300% 100%; animation:sweep 9s ease-in-out infinite; background-position:120% 0 }
+  @keyframes sweep { 0% { background-position:120% 0 } 55%,100% { background-position:-20% 0 } }
+
+  .legendary .sweep { animation-delay:-4s }
+  .uncommon .band { height:80px }
+  /* Icon well: cut corners, sunken, rarity inner glow. */
+  .well { position:relative; flex:none; width:64px; height:64px; display:grid; place-items:center;
+    clip-path:polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--r) 34%, transparent), transparent),
+      linear-gradient(#0a0b1a, #121430) }
+  .well::after { content:""; position:absolute; inset:0; pointer-events:none;
+    clip-path:inherit; background:linear-gradient(170deg, color-mix(in srgb, var(--r) 70%, transparent), transparent 40%, color-mix(in srgb, var(--r) 25%, transparent));
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding:1.5px;
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+
+  .well img, .well canvas { width:48px; height:48px; filter:drop-shadow(0 2px 2px #0009) }
+  .uncommon .well { width:48px; height:48px }
+  .uncommon canvas { width:32px; height:32px }
+  h2 { margin:0; color:var(--r); font:600 19px/24px "Inter SBU"; white-space:nowrap;
+    letter-spacing:.01em; display:flex; align-items:center; gap:8px }
+  .prefix { font:500 14px/22px "Inter SBU"; padding:0 6px; border-radius:4px;
+    color:#dad9ff; background:#181732a8; box-shadow:inset 0 1px 1px #05061988,0 1px #ffffff1c }
+  .kind, .label { font:600 11px/16px "Inter SBU"; text-transform:uppercase; letter-spacing:.14em }
+  .kind { display:flex; align-items:center; gap:6px; margin-top:4px; color:color-mix(in srgb,var(--r) 75%,#edeeff) }
+  .stars { display:flex; margin-top:4px; gap:2px; color:#ffcb60 }
+  .stars svg { width:14px; height:14px; fill:currentColor; animation:twinkle 9s ease-in-out infinite }
+  .stars svg:nth-child(n+6) { color:#ff586b }
+  .stars svg:nth-child(6) { margin-left:4px }
+  @keyframes twinkle { 0%,16%,100% { filter:none } 8% { filter:brightness(1.38) drop-shadow(0 0 3px currentColor) } }
+  .hero { margin-left:auto; text-align:right }
+  .hero b { display:block; font:600 32px/36px "Inter SBU"; letter-spacing:0; color:var(--text) }
+  .label { color:var(--text-muted); display:block }
+  .hero .label { color:var(--mc-red) }
+  /* Divider ornament under the band: fading line, a cut gem in the middle. */
+  .orn { position:relative; height:0; top:-4px }
+  .orn::before { content:""; position:absolute; left:16px; right:16px; top:4px; height:1px;
+    background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--r) 55%, transparent) 30%, color-mix(in srgb, var(--r) 55%, transparent) 70%, transparent) }
+  .orn::after { content:""; position:absolute; left:50%; top:0; width:8px; height:8px; margin-left:-4px; transform:rotate(45deg);
+    background:linear-gradient(135deg, #fff 0, var(--r) 45%, var(--r-deep)); box-shadow:0 0 8px color-mix(in srgb, var(--r) 60%, transparent), 0 0 0 2px #14162e }
+
+  section { padding:16px; display:grid; gap:8px }
+  .mythic section { padding-block:8px }
+  .stats { display:grid; grid-template-columns:1fr 1fr; column-gap:16px; font-size:15px; line-height:24px }
+  .stats div, .upgrades, .ability, .set, .pair { display:flex; align-items:center; gap:8px }
+  .stats b { margin-left:auto; color:var(--mc-red); font-weight:600 }
+  .stats .int { color:var(--mc-aqua) }
+  small { font:500 12px/16px "Inter SBU"; color:#98acff }
+  .pair { gap:0 }
+  .pair .hero { margin:0; text-align:left; display:flex; align-items:center; gap:8px; width:50% }
+  .pair .hero:first-child .label { color:var(--mc-green) }
+  .upgrades { height:32px; font:500 13px/16px "Inter SBU"; color:var(--text-muted) }
+  .upgrades b, .set b { font-weight:600; color:var(--text) }
+  .pips { display:flex; gap:2px }
+  .pips i { width:5px; height:10px; border-radius:1px; background:linear-gradient(#ffe49a,#e69b40) }
+  .pips i:nth-child(n+11) { background:linear-gradient(#ffa680,#ff596f) }
+  .pips i:nth-child(11) { margin-left:2px }
+  .pips i.empty { background:#34385c }
+  .socket { width:26px; height:26px; display:grid; place-items:center; border-radius:6px;
+    background:#0b0c1d; box-shadow:inset 0 2px 4px #0009,0 1px #ffffff21 }
+  .socket img { width:20px }
+  .socket:first-of-type { margin-left:auto; background:radial-gradient(#344eb0,#090c29) }
+  .enchants { display:grid; grid-template-columns:repeat(3,1fr); gap:0 6px; list-style:none;
+    margin:0; padding:4px; border-radius:8px; background:var(--grain3),linear-gradient(#090a1c,#101229);
+    box-shadow:inset 0 2px 4px #0006,0 1px #ffffff12 }
+  .legendary .enchants { grid-template-columns:repeat(2,1fr) }
+  /* Enchants: no chip boxes. Plain rows in one sunken well, a hairline between rows, the level
+     right-aligned; capped levels in gold with a small cut-gem mark; the ultimate spans the well. */
+  li { height:22px; display:flex; align-items:center; justify-content:space-between; padding:0 8px;
+    font:500 13px/16px "Inter SBU"; color:#aeb3dc; border-top:1px solid rgb(255 255 255 / 4.5%) }
+  li b { font-weight:600; color:#8f94c4 }
+  .max { color:#ffcf77 }
+  .max::before { content:""; display:inline-block; width:4px; height:4px; margin:0 6px 2px 0; transform:rotate(45deg);
+    background:#ffcf77; box-shadow:0 0 4px #ffb547aa; vertical-align:middle }
+  .ultimate, .mythic .ultimate { grid-column:1 / -1; height:26px; margin-bottom:2px; border-radius:5px; border-top:0 }
+  .ultimate + li, .ultimate + li + li, .mythic .ultimate + li + li + li { border-top:0 }
+  .ultimate { position:relative; isolation:isolate; color:#ffb8ec; font-weight:600; letter-spacing:.02em;
+    background:linear-gradient(100deg,#5c2458,#3a1d4c 60%,#24183e); box-shadow:inset 0 1px #ff9edf55,0 0 12px #ff49c430 }
+  .ultimate b { color:#ffd3f4 }
+  .ultimate::before { content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(110deg,transparent 40%,#ffc3f32b,transparent 60%) 120% 0 / 300% 100%;
+    animation:sweep 9s ease-in-out -5s infinite }
+  .legendary .ultimate::before { animation-delay:-1s }
+  .block { padding:8px 12px; background:linear-gradient(110deg,#292c53,#191c38);
+    box-shadow:inset 0 1px #ffffff14; border-radius:6px; font-size:15px; line-height:24px }
+  .block strong { color:var(--legendary); font-weight:600 }
+  p { margin:0; color:var(--text-secondary); font-size:15px; line-height:20px }
+  .set { font-size:14px }
+  .set .pips { margin-left:auto }
+  .set .pips i { width:12px; height:6px }
+  .key { display:inline-flex; align-items:center; gap:5px; height:20px; padding:0 6px; border-radius:4px;
+    font:600 11px/20px "Inter SBU"; letter-spacing:.08em; color:var(--text-secondary);
+    background:linear-gradient(#2a2e55, #1d2042); box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%), 0 1px 0 #07081a }
+  .key svg { width:10px; height:12px }
+  .chip { margin-left:auto; height:20px; padding:0 8px; border-radius:10px; font:500 13px/20px "Inter SBU";
+    color:var(--mc-aqua); background:#132a3d }
+  .foot { display:flex; align-items:center; gap:16px; padding:8px 16px; background:linear-gradient(#0d0f22, #0b0c1d);
+    box-shadow:inset 0 1px 0 rgb(255 255 255 / 4%) }
+  .price { display:flex; flex-direction:column }
+  .price span { font:500 11px/13px "Inter SBU"; letter-spacing:.14em; text-transform:uppercase; color:var(--text-muted) }
+  .price b { font:500 17px/20px "Inter SBU"; color:var(--text) }
+  .foot .more { margin-left:auto; display:flex; align-items:center; gap:6px; color:var(--text-muted); font-size:13px }
+
+  .price b::before { content:""; display:inline-block; width:9px; height:9px; margin-right:6px;
+    border-radius:50%; background:linear-gradient(135deg,#fff8b7,#ffb324); box-shadow:0 0 6px #ffbf3738 }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important } }
+</style>
+<body>
+<div class="world"></div><div class="scrim"></div><div class="grain"></div>
+
+
+<article class="mythic" aria-label="Withered Hyperion">
+  <header class="band">
+    <div class="sweep"></div>
+    <div class="well"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/hyperion.png" alt=""></div>
+    <div>
+      <h2><span class="prefix">Withered</span> Hyperion</h2>
+      <div class="kind">Mythic Sword
+        <svg width="14" height="14" viewBox="0 0 14 14" role="img" aria-label="Recombobulated from Legendary to Mythic">
+          <path fill="#ffb547" d="M1 9l6-4 6 4v3L7 8l-6 4z"/>
+          <path fill="#ff73d9" d="M1 4l6-4 6 4v3L7 3 1 7z"/>
+        </svg>
+      </div>
+      <div class="stars" role="img" aria-label="5 stars and 5 master stars"></div>
+    </div>
+    <div class="hero"><b>290</b><span class="label">Damage</span><small title="Hot Potato and Fuming Books">+30</small></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats">
+      <div>Strength <b>+350</b><small title="Withered">+170</small></div>
+      <div>Intelligence <b class="int">+440</b><small title="Perfect Sapphire">+40</small></div>
+      <div>Ferocity <b>+30</b></div>
+      <div>Crit Damage <b>+100%</b></div>
+    </div>
+    <div class="upgrades">
+      HPB <b>15</b><span class="pips" data-filled="15" role="img" aria-label="10 of 10 Hot Potato Books, 5 of 5 Fuming Books"></span>
+      <div class="socket"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/collections/gemstone/sapphire/perfect_sapphire_gem.png" alt="Perfect Sapphire"></div>
+      <div class="socket" title="Empty Combat slot">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-label="Empty Combat socket" role="img">
+          <path d="M9 1 16 5v8l-7 4-7-4V5Z" stroke="currentColor" fill="none"/>
+          <path d="m6 6 6 6m0-6-6 6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </div>
+    </div>
+    <ul class="enchants" aria-label="Enchantments">
+      <li class="ultimate">Ultimate Wise <b class="max">V</b></li>
+      <li>Champion <b class="max">X</b></li>
+      <li>Cleave <b>V</b></li>
+      <li>Critical <b class="max">VII</b></li>
+      <li>Ender Slayer <b>VI</b></li>
+      <li>Execute <b>V</b></li>
+      <li>Experience <b class="max">IV</b></li>
+      <li>Giant Killer <b>VI</b></li>
+      <li>Looting <b>IV</b></li>
+      <li>Luck <b>VI</b></li>
+      <li>Scavenger <b>IV</b></li>
+      <li>Sharpness <b class="max">VII</b></li>
+      <li>Syphon <b>IV</b></li>
+      <li>Vampirism <b>V</b></li>
+    </ul>
+    <div class="block">
+      <div class="ability"><strong>Wither Impact</strong>
+        <span class="key"><svg viewBox="0 0 10 12"><rect x=".5" y=".5" width="9" height="11" rx="4.5" fill="none" stroke="currentColor"/><path d="M5 .5v5h4.5V5A4.5 4.5 0 0 0 5 .5z" fill="currentColor"/></svg>RIGHT</span>
+        <span class="chip">150 mana</span>
+      </div>
+      <p>Teleport 10 blocks, blast nearby enemies<br>and gain a shield for 5 seconds.</p>
+    </div>
+  </section>
+  <footer class="foot">
+    <div class="price"><span>Lowest BIN</span><b>1,725,000,000</b></div>
+    <div class="more"><span class="key">SHIFT</span>full lore</div>
+  </footer>
+</article>
+
+<article class="legendary" aria-label="Ancient Necron’s Chestplate">
+  <header class="band">
+    <div class="sweep"></div>
+    <div class="well"><canvas id="armor" width="16" height="16"></canvas></div>
+    <div>
+      <h2><span class="prefix">Ancient</span> Necron's Chestplate</h2>
+      <div class="kind">Legendary Chestplate</div>
+      <div class="stars" role="img" aria-label="5 stars"></div>
+    </div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="pair">
+      <div class="hero"><b>+170</b><span class="label">Defense</span></div>
+      <div class="hero"><b>+375</b><span class="label">Health</span></div>
+    </div>
+    <div class="upgrades">HPB <b>10</b><span class="pips" data-filled="10" role="img" aria-label="10 of 10 Hot Potato Books, no Fuming Books"></span></div>
+    <ul class="enchants" aria-label="Enchantments">
+      <li class="ultimate">Ultimate Legion <b class="max">V</b></li>
+      <li>Growth <b>V</b></li>
+      <li>Protection <b>V</b></li>
+      <li>Rejuvenate <b class="max">V</b></li>
+    </ul>
+    <div class="block set"><strong>Witherborn</strong>Full set
+      <span class="pips"><i></i><i></i><i class="empty"></i><i class="empty"></i></span><b>2/4</b>
+    </div>
+  </section>
+  <footer class="foot">
+    <div class="price"><span>Lowest BIN</span><b>31,500,000</b></div>
+    <div class="more"><span class="key">SHIFT</span>full lore</div>
+  </footer>
+</article>
+
+<article class="uncommon" aria-label="Enchanted Diamond">
+  <header class="band">
+    <div class="well"><canvas id="diamond" width="32" height="32"></canvas></div>
+    <div><h2>Enchanted Diamond</h2><div class="kind">Uncommon</div></div>
+  </header>
+  <div class="orn"></div>
+  <section><p>Used in crafting</p></section>
+  <footer class="foot">
+    <div class="price"><span>Sell price</span><b>1,280</b></div>
+    <div class="more"><span class="key">SHIFT</span>full lore</div>
+  </footer>
+</article>
+
+<script>
+const vanilla = '../../../../sources/vanilla-26.4/assets/minecraft/textures/item/';
+const inventory = document.querySelector('.inv') || document.createElement('div');
+const items = ['diamond_sword','bow','diamond_pickaxe','diamond','gold_ingot','ender_pearl','book','emerald','iron_ingot'];
+for (let i = 0; i < 54; i++) {
+  const slot = inventory.appendChild(document.createElement('i'));
+  if ((i * 7) % 13 < 6) slot.appendChild(new Image()).src = vanilla + items[(i * 5) % items.length] + '.png';
+}
+
+for (const row of document.querySelectorAll('.stars')) {
+  const master = row.closest('.mythic');
+  for (let i = 0; i < (master ? 10 : 5); i++) {
+    row.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16"><path d="M8 0 10.3 5.2 16 6 11.8 10 12.9 15.5 8 12.8 3.1 15.5 4.2 10 0 6 5.7 5.2Z"/></svg>');
+    row.lastChild.style.animationDelay = (i * .38 - (master ? 2 : 6)) + 's';
+  }
+}
+for (const bar of document.querySelectorAll('[data-filled]')) {
+  for (let i = 0; i < 15; i++) {
+    bar.appendChild(document.createElement('i')).classList.toggle('empty', i >= Number(bar.dataset.filled));
+  }
+}
+
+function paintItem(id, texture, paint) {
+  const image = new Image();
+  image.onload = () => {
+    const ctx = document.getElementById(id).getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    paint(ctx, image);
+  };
+  image.src = vanilla + texture + '.png';
+}
+paintItem('armor', 'leather_chestplate', (ctx, image) => {
+  ctx.drawImage(image, 0, 0, 16, 16);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = '#d63946';
+  ctx.fillRect(0, 0, 16, 16);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(image, 0, 0, 16, 16);
+});
+paintItem('diamond', 'diamond', (ctx, image) => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function draw(time) {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, 32, 32);
+    ctx.drawImage(image, 0, 0, 32, 32);
+    if (reduced.matches) return;
+    const x = (time % 7000) / 7000 * 120 - 40;
+    const glint = ctx.createLinearGradient(x, 0, x + 18, 8);
+    glint.addColorStop(0, '#ac73ff00');
+    glint.addColorStop(.35, '#ac73ff80');
+    glint.addColorStop(.55, '#fff0ff99');
+    glint.addColorStop(1, '#ac73ff00');
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = glint;
+    ctx.fillRect(0, 0, 32, 32);
+    requestAnimationFrame(draw);
+  }
+  reduced.addEventListener('change', () => { if (!reduced.matches) requestAnimationFrame(draw); });
+  draw(0);
+});
+
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [3, 4, 6]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+</script>
+</body>
+</html>
