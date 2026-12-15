@@ -23,15 +23,21 @@ public record BoxStyle(ColorRef background, ColorRef border, float borderWidth, 
     public static final float RADIUS_THEME_SMALL = -2;
     /** The theme's {@code radius_large} token. */
     public static final float RADIUS_THEME_LARGE = -3;
+    /** The theme's {@code radius_hud} token: HUD cards and the editor strip. */
+    public static final float RADIUS_THEME_HUD = -4;
+    /** The narrowest HUD card ({@code hud_min_width}, design-language.md section 9.11). */
+    public static final float HUD_MIN_WIDTH = 96;
 
     public static final BoxStyle NONE = new BoxStyle(null, null, 0, 0, Insets.NONE, 0, 0, 0);
     /**
-     * The theme's standard HUD card: HUD background, a hairline edge, the theme's corner radius and
-     * a soft shadow. Every widget built with {@link Element#panel} or {@link Ui#card} uses it, so a
-     * theme restyles the whole HUD at once.
+     * The theme's standard HUD card (design-language.md section 9.11): HUD background, the 1 px
+     * {@code hud_border} edge with its glass tint, the theme's HUD radius, padding 6 x 4 including
+     * the edge, at least 96 wide, and no shadow (a shadow over the moving world reads as dirt).
+     * Every widget built with {@link Element#panel} or {@link Ui#card} uses it, so a theme restyles
+     * the whole HUD at once.
      */
     public static final BoxStyle HUD_PANEL = new BoxStyle(ThemeTokens.HUD_BACKGROUND, ThemeTokens.HUD_BORDER, 1,
-            RADIUS_THEME, Insets.symmetric(5, 4), 0, 0, 1);
+            RADIUS_THEME_HUD, Insets.symmetric(5, 3), HUD_MIN_WIDTH, 0, 0);
 
     public BoxStyle {
         Objects.requireNonNull(padding);

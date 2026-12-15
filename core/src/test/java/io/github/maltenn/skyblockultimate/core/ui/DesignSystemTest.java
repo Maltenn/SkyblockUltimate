@@ -61,6 +61,10 @@ class DesignSystemTest {
     }
 
     private List<String> paint(Element e, Theme theme) {
+        return paint(layout, e, theme);
+    }
+
+    private static List<String> paint(ElementLayout layout, Element e, Theme theme) {
         DrawList list = new DrawList();
         layout.paint(layout.layout(e, Constraints.UNBOUNDED), 0, 0, theme, list);
         Detail d = new Detail();
@@ -73,18 +77,23 @@ class DesignSystemTest {
         // Fixed-width measurer: 6 px per character. Widest row decides the card width.
         Element card = Ui.card("Garden", Ui.row("Copper", "12,480"), Ui.row("Pests", "4", Tone.WARNING));
         LayoutNode node = layout.layout(card, Constraints.UNBOUNDED);
-        // "Copper" 36 + gap 10 + "12,480" 36 = 82, plus padding 5 + 5 + border 1 + 1.
-        assertEquals(94, node.width());
+        // "Copper" 36 + gap 8 + "12,480" in Medium 42 (the fixed measurer adds 1 per bold
+        // character) = 86, plus padding 6 + 6 with the edge inside it.
+        assertEquals(98, node.width());
+        // A short card is held at the 96 minimum (design-language.md 9.11), its value still at the edge.
+        Element small = Ui.card(Ui.row("a", "1"));
+        assertEquals(BoxStyle.HUD_MIN_WIDTH, layout.layout(small, Constraints.UNBOUNDED).width());
+        assertEquals(BoxStyle.HUD_MIN_WIDTH - 6 - 7, xOf(paint(small, Themes.MODERN), "1"));
         List<String> calls = paint(card, Themes.MODERN);
         float copperValue = xOf(calls, "12,480");
         float pestsValue = xOf(calls, "4");
-        assertEquals(copperValue + 6 * 6, pestsValue + 6, "values share one right edge");
+        assertEquals(copperValue + 6 * 7, pestsValue + 7, "values share one right edge");
     }
 
     @Test
     void textOnACardIsFlatInModernAndShadowedInVanilla() {
         Element card = Element.panel(Element.text("Hi"));
-        assertTrue(paint(card, Themes.MODERN).contains("text Hi 6.0,5.0 NONE"));
+        assertTrue(paint(card, Themes.MODERN).contains("text Hi 6.0,4.0 NONE"));
         // Vanilla: no hairline, so the text sits at the padding; and the game shadow stays.
         assertTrue(paint(card, Themes.VANILLA).stream().anyMatch(c -> c.startsWith("text Hi") && c.endsWith("SHADOW")));
         // Off a surface the shadow is kept, so text over the world stays readable.
@@ -94,7 +103,7 @@ class DesignSystemTest {
     @Test
     void panelsTakeTheirRadiusAndShadowFromTheTheme() {
         List<String> modern = paint(Element.panel(Element.text("Hi")), Themes.MODERN);
-        float r = Themes.MODERN.number(ThemeTokens.RADIUS, 0);
+        float r = Themes.MODERN.number(ThemeTokens.RADIUS_HUD, 0);
         // The lit fill first (no shadow on the HUD, design-language.md 4.5.5), its top highlight in
         // three pieces (fading ends), then the edge: hud_border and the glass tint over it.
         assertTrue(modern.get(0).startsWith("fill 0.0,0.0 ") && modern.get(0).contains(" r" + r + " "), modern.get(0));
@@ -108,7 +117,7 @@ class DesignSystemTest {
 
     @Test
     void themeRadiusSentinelsResolve() {
-        assertEquals(3, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.MODERN));
+        assertEquals(4, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.MODERN));
         assertEquals(2, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_SMALL), Themes.MODERN));
         assertEquals(5, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_LARGE), Themes.MODERN));
         assertEquals(3, ElementLayout.radius(BoxStyle.NONE.withRadius(3), Themes.MODERN));
@@ -125,7 +134,11 @@ class DesignSystemTest {
         float track = Float.parseFloat(bars.get(0).split(" ")[2].split("x")[0]);
         float fill = Float.parseFloat(bars.get(1).split(" ")[2].split("x")[0]);
         assertEquals(track / 2, fill);
-        assertEquals(6 * "Progress".length() + Ui.LABEL_GAP + 6 * 3, track);
+        // The card is at its 96 minimum, so the meter spans 96 less the padding.
+        assertEquals(BoxStyle.HUD_MIN_WIDTH - 12, track, calls.toString());
+        // 4 between the last row and the meter.
+        float meterY = Float.parseFloat(bars.get(0).split(" ")[1].split(",")[1]);
+        assertEquals(yOf(calls, "Progress") + 9 + Ui.METER_GAP, meterY);
         assertTrue(bars.get(0).contains(" r1.5 "), "radius capped at half the height");
     }
 
@@ -141,7 +154,33 @@ class DesignSystemTest {
     }
 
     @Test
-    void headerGetsMoreRoomThanRows() {
+    void cardsFoldRowsPastFourIntoOneMoreLine() {
+        Element card = Ui.card("T", Ui.row("a", "1"), Ui.row("b", "2"), Ui.row("c", "3"), Ui.row("d", "4"),
+                Ui.meter(0.5f));
+        ElementLayout hud = new ElementLayout(new FixedWidthMeasurer(), Ui.MAX_ROWS);
+        List<String> calls = paint(hud, card, Themes.MODERN);
+        assertTrue(calls.stream().anyMatch(c -> c.startsWith("text b ")), calls.toString());
+        assertFalse(calls.stream().anyMatch(c -> c.startsWith("text c ")), calls.toString());
+        // Title, a, b and "+2 more" for c and d: four lines; the meter stays.
+        assertTrue(calls.stream().anyMatch(c -> c.startsWith("text +2 more ")), calls.toString());
+        assertEquals(2, calls.stream().filter(c -> c.contains("x3.0 ")).count(), calls.toString());
+        // Four lines are shown as they are, and the editor's layout (no limit) shows every line.
+        List<String> four = paint(hud, Ui.card(Ui.row("a", "1"), Ui.row("b", "2"), Ui.row("c", "3"),
+                Ui.row("d", "4")), Themes.MODERN);
+        assertTrue(four.stream().anyMatch(c -> c.startsWith("text d ")), four.toString());
+        assertTrue(paint(card, Themes.MODERN).stream().anyMatch(c -> c.startsWith("text d ")));
+    }
+
+    @Test
+    void oneLineCardIsSeventeenHigh() {
+        // 4 + 9 + 4 (section 9.11); three rows 41.
+        assertEquals(17, layout.layout(Ui.card(Ui.row("a", "1")), Constraints.UNBOUNDED).height());
+        assertEquals(41, layout.layout(Ui.card(Ui.row("a", "1"), Ui.row("b", "2"), Ui.row("c", "3")),
+                Constraints.UNBOUNDED).height());
+    }
+
+    @Test
+    void headerSitsOneRowGapAboveTheRows() {
         Element card = Ui.card("T", Ui.row("a", "1"), Ui.row("b", "2"));
         List<String> calls = paint(card, Themes.MODERN);
         float title = yOf(calls, "T");

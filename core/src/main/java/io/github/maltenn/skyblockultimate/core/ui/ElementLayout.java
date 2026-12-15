@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -15,9 +16,63 @@ import java.util.List;
  */
 public final class ElementLayout {
     private final TextMeasurer measurer;
+    private final int maxCardLines;
 
     public ElementLayout(TextMeasurer measurer) {
+        this(measurer, 0);
+    }
+
+    /**
+     * @param maxCardLines most lines a HUD card ({@link BoxStyle#HUD_PANEL} around a column)
+     *     shows before the rest fold into one "+n more" line (design-language.md 9.11); 0 shows
+     *     every line, as the HUD editor does
+     */
+    public ElementLayout(TextMeasurer measurer, int maxCardLines) {
         this.measurer = measurer;
+        this.maxCardLines = maxCardLines;
+    }
+
+    /**
+     * A HUD card's column with its lines past {@code max} folded: the first {@code max - 1} lines,
+     * then "+n more" in the label colour; meters stay. Anything else is returned as it is.
+     */
+    static Element.Box fold(Element.Box box, int max) {
+        if (max <= 0 || !BoxStyle.HUD_PANEL.equals(box.style()) || !(box.child() instanceof Element.Flow flow)
+                || flow.horizontal()) {
+            return box;
+        }
+        int lines = 0;
+        for (Element e : flow.children()) {
+            if (isLine(e)) {
+                lines++;
+            }
+        }
+        if (lines <= max) {
+            return box;
+        }
+        List<Element> kept = new ArrayList<>(max + 2);
+        int shown = 0;
+        boolean folded = false;
+        for (Element e : flow.children()) {
+            if (!isLine(e)) {
+                kept.add(e);
+            } else if (shown < max - 1) {
+                kept.add(e);
+                shown++;
+            } else if (!folded) {
+                kept.add(Ui.hint("+" + (lines - shown) + " more"));
+                folded = true;
+            }
+        }
+        return new Element.Box(new Element.Flow(false, kept, flow.gap(), flow.cross()), box.style());
+    }
+
+    /** A line of a card: anything but a meter (bare or in its spacing box) or a spacer. */
+    private static boolean isLine(Element e) {
+        if (e instanceof Element.Bar || e instanceof Element.Spacer || e instanceof Element.Empty) {
+            return false;
+        }
+        return !(e instanceof Element.Box b && b.style().background() == null && b.child() instanceof Element.Bar);
     }
 
     public LayoutNode layout(Element element, Constraints c) {
@@ -47,7 +102,8 @@ public final class ElementLayout {
         return new LayoutNode(element, child.width(), child.height(), List.of(child), new float[] {0}, new float[] {0});
     }
 
-    private LayoutNode box(Element.Box box, Constraints c) {
+    private LayoutNode box(Element.Box original, Constraints c) {
+        Element.Box box = fold(original, maxCardLines);
         BoxStyle s = box.style();
         float border = s.border() != null ? s.borderWidth() : 0;
         float padX = s.padding().horizontal() + 2 * border;
@@ -55,6 +111,12 @@ public final class ElementLayout {
         Constraints inner = c.deflate(padX, padY);
         LayoutNode child = layout(box.child(), inner);
         float w = c.clampWidth(Math.max(s.minWidth(), child.width() + padX));
+        if (w - padX > child.width()) {
+            // A minimum width (or a tight parent) made the box wider than its content: lay the
+            // content out again at the full inner width, so a card's values still reach its edge.
+            float innerWidth = w - padX;
+            child = layout(box.child(), new Constraints(innerWidth, innerWidth, inner.minHeight(), inner.maxHeight()));
+        }
         float h = c.clampHeight(Math.max(s.minHeight(), child.height() + padY));
         return new LayoutNode(box, w, h, List.of(child),
                 new float[] {s.padding().left() + border}, new float[] {s.padding().top() + border});
@@ -168,6 +230,9 @@ public final class ElementLayout {
         if (r == BoxStyle.RADIUS_THEME_LARGE) {
             return theme.number(ThemeTokens.RADIUS_LARGE, 0);
         }
+        if (r == BoxStyle.RADIUS_THEME_HUD) {
+            return theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+        }
         return theme.number(ThemeTokens.RADIUS, 0);
     }
 
@@ -221,8 +286,14 @@ public final class ElementLayout {
                 }
             }
             case Element.Bar b -> {
-                float r = Math.min(theme.number(ThemeTokens.RADIUS_SMALL, 0), node.height() / 2);
+                // Both ends fully rounded (section 9.11); the track is a small well, with a shade
+                // half a pixel deep along its top (one device pixel at GUI scale 2).
+                float r = theme.number(ThemeTokens.RADIUS_SMALL, 0) > 0 ? node.height() / 2 : 0;
                 out.fillRect(x, y, node.width(), node.height(), r, theme.color(b.track()));
+                int shade = theme.color(ThemeTokens.INNER_SHADOW);
+                if (shade >>> 24 != 0 && node.width() > 2 * r) {
+                    out.fillRect(x + r, y, node.width() - 2 * r, 0.5f, 0, Colors.withAlpha(shade, (shade >>> 24) / 2));
+                }
                 float filled = node.width() * b.progress();
                 if (filled > 0) {
                     float fr = Math.min(r, filled / 2);

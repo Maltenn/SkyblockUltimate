@@ -6,30 +6,36 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The design system's HUD components (docs/design-system.md). Build widgets from these rather than
- * from raw boxes and colours: every widget then shares one anatomy (a card with a header, label and
- * value rows, meters and chips), one rhythm and one set of meanings, and a theme restyles them all.
+ * The design system's HUD components (docs/design-system.md, design-language.md section 9.11).
+ * Build widgets from these rather than from raw boxes and colours: every widget then shares one
+ * anatomy (a card of label and value rows, an optional plain title row, a meter), one rhythm and
+ * one set of meanings, and a theme restyles them all.
  *
  * <pre>{@code
- * Ui.card(Ui.header("Garden", Ui.chip("4", Tone.WARNING)),
- *         Ui.row("Copper", "12,480"),
- *         Ui.row("Pests", "4", Tone.WARNING),
- *         Ui.meter(0.72f))
+ * Ui.card(Ui.header("Farming 42", Ui.value("61%")),
+ *         Ui.row("XP/h", "412k"),
+ *         Ui.meter(0.61f))
  * }</pre>
  *
  * Writing rule: labels are one or two words ("Pests", not "Pests alive:"), no colons, units after
- * the number ("1.2k/h").
+ * the number ("1.2k/h"). On the HUD a card shows at most {@link #MAX_ROWS} lines (the title
+ * counts) and folds the rest into one "+2 more" line; the HUD editor shows every line. By default a
+ * card has one or two rows and no title.
  */
 @Experimental
 public final class Ui {
-    /** Space between rows inside a card. */
-    public static final float ROW_GAP = 2;
-    /** Space between the header and the first row. */
-    public static final float HEADER_GAP = 5;
-    /** Smallest space between a label and its value. */
-    public static final float LABEL_GAP = 10;
+    /** Space between rows inside a card ({@code hud_row_gap}). */
+    public static final float ROW_GAP = 3;
+    /** Space between the title row and the first row: the same as between rows (no header bar). */
+    public static final float HEADER_GAP = ROW_GAP;
+    /** Smallest space between a label and its value ({@code hud_label_gap}). */
+    public static final float LABEL_GAP = 8;
     public static final float METER_HEIGHT = 3;
+    /** Space between the last row and the meter ({@code hud_meter_gap}). */
+    public static final float METER_GAP = 4;
     public static final float ICON_SIZE = 12;
+    /** Most lines a card shows, its title included; more fold into one "+n more" line. */
+    public static final int MAX_ROWS = 4;
 
     private Ui() {
     }
@@ -50,31 +56,38 @@ public final class Ui {
      */
     public static Element card(Element header, List<Element> rows) {
         List<Element> body = new ArrayList<>(rows.size() + 2);
+        if (!(header instanceof Element.Empty)) {
+            body.add(header);
+        }
         for (Element row : rows) {
-            if (!(row instanceof Element.Empty)) {
+            if (row instanceof Element.Empty) {
+                continue;
+            }
+            if (row instanceof Element.Bar bar && !body.isEmpty()) {
+                // The meter sits 4 below the last row (one more than the row gap).
+                body.add(new Element.Box(bar, BoxStyle.NONE.withPadding(new Insets(0, METER_GAP - ROW_GAP, 0, 0))));
+            } else {
                 body.add(row);
             }
         }
-        boolean titled = !(header instanceof Element.Empty);
-        if (body.isEmpty() && !titled) {
+        // The HUD shows at most MAX_ROWS lines and folds the rest into "+n more"; the editor shows
+        // them all. That happens when the card is laid out, so the full tree stays here.
+        if (body.isEmpty()) {
             return Element.EMPTY;
-        }
-        if (titled) {
-            if (!body.isEmpty()) {
-                // The header gets more air below it than the rows get between them.
-                body.addFirst(new Element.Spacer(0, HEADER_GAP - 2 * ROW_GAP));
-            }
-            body.addFirst(header);
         }
         return new Element.Box(new Element.Flow(false, body, ROW_GAP, Align.STRETCH), BoxStyle.HUD_PANEL);
     }
 
-    /** A card's title in the accent colour. */
+    /**
+     * A card's optional title row, in the quiet label colour like every label (the accent is kept
+     * for one highlighted value or the meter, section 5). A title row should carry a value: use
+     * {@link #header(String, Element)} with {@link #value}.
+     */
     public static Element header(String title) {
         return header(null, title, Element.EMPTY);
     }
 
-    /** A card's title with something on the right, usually a {@link #chip}. */
+    /** A card's title with something on the right: its most useful live {@link #value}, or a {@link #chip}. */
     public static Element header(String title, Element trailing) {
         return header(null, title, trailing);
     }
@@ -89,7 +102,7 @@ public final class Ui {
         if (itemId != null) {
             parts.add(new Element.ItemIcon(itemId, ICON_SIZE));
         }
-        parts.add(flat(Span.of(title, ThemeTokens.ACCENT_TEXT)));
+        parts.add(flat(Span.of(title, ThemeTokens.HUD_LABEL)));
         if (!(trailing instanceof Element.Empty)) {
             parts.add(new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1));
             parts.add(trailing);
@@ -97,22 +110,37 @@ public final class Ui {
         return new Element.Flow(true, parts, 4, Align.CENTER);
     }
 
+    /** A value in the Numeric style (Medium, tabular, {@code text}), for a title row's right side. */
+    public static Element value(String value) {
+        return flat(valueSpan(value, ThemeTokens.TEXT));
+    }
+
+    /** A value in a tone's colour, for a title row's right side. */
+    public static Element value(String value, Tone tone) {
+        return flat(valueSpan(value, tone.text()));
+    }
+
     /** A label on the left and its value on the right. */
     public static Element row(String label, String value) {
-        return row(label, Span.of(value, ThemeTokens.TEXT));
+        return row(label, valueSpan(value, ThemeTokens.TEXT));
     }
 
     /** A label and a value in a tone's colour (for example a warning when something is low). */
     public static Element row(String label, String value, Tone tone) {
-        return row(label, Span.of(value, tone.text()));
+        return row(label, valueSpan(value, tone.text()));
     }
 
-    /** A label and a value made of several spans (for example "1.2k" plus a muted "/h"). */
+    /** A label and a value made of several spans (for example "1.2k" plus a quiet "/h"). */
     public static Element row(String label, Span... value) {
         return new Element.Flow(true, List.of(
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
                 flat(value)), 0, Align.CENTER);
+    }
+
+    /** A value run: Medium weight, so the value leads its label by colour and weight. */
+    private static Span valueSpan(String value, ColorRef color) {
+        return new Span(value, color, true);
     }
 
     /** A row led by a small item icon: an item and what it is worth, how many, and so on. */
@@ -122,7 +150,7 @@ public final class Ui {
                 new Element.Spacer(3, 0),
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
-                flat(Span.of(value, ThemeTokens.TEXT))), 0, Align.CENTER);
+                flat(valueSpan(value, ThemeTokens.TEXT))), 0, Align.CENTER);
     }
 
     /** One line of plain text inside a card, for a sentence that is not a label and value. */

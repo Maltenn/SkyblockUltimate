@@ -61,6 +61,29 @@ class HudRuntimeTest {
     }
 
     @Test
+    void cardsInAStackShareTheWidestCardsWidth() {
+        Id top = Id.of("test.top");
+        hud.add(HudWidget.builder(top.value()).placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("a", "1")))
+                .build());
+        hud.add(HudWidget.builder("test.below").placement(Placement.below(top, 4))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("A much longer label here", "1")))
+                .build());
+        hud.add(HudWidget.builder("test.alone").placement(Placement.screen(Anchor.TOP_RIGHT, -8, 8))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("b", "2")))
+                .build());
+        List<String> widths = frame(null).stream().filter(c -> c.startsWith("fill ") && c.endsWith("#CC000000"))
+                .map(c -> c.split(" ")[2].split("x")[0]).toList();
+        // The stack: both cards as wide as the longer one; the card on its own keeps the 96 minimum.
+        assertEquals(3, widths.size(), widths.toString());
+        assertEquals(widths.get(0), widths.get(1));
+        assertTrue(Float.parseFloat(widths.get(0)) > 96, widths.toString());
+        assertEquals("96", widths.get(2));
+    }
+    @Test
     void contentIsRebuiltOnlyWhenAValueItReadChanges() {
         ValuePublisher<Long> purse = values.publish(PURSE);
         ValuePublisher<Long> bits = values.publish(BITS);

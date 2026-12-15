@@ -88,6 +88,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         return editor;
     }
 
+    /** The controls as last drawn, for the game test's real clicks. */
+    public EditorChrome chrome() {
+        return chrome;
+    }
+
     /** Frames drawn since the screen opened, for the self-test. */
     public long frames() {
         return frames;
@@ -176,15 +181,17 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         float x = (float) event.x();
         float y = (float) event.y();
         if (chrome.covers(x, y)) {
-            EditorChrome.Action action = event.button() == PointerEvent.LEFT ? chrome.hit(x, y) : null;
-            if (action != null) {
-                perform(action);
+            EditorChrome.Button button = event.button() == PointerEvent.LEFT ? chrome.buttonAt(x, y) : null;
+            if (button != null) {
+                perform(button);
             }
             changed();
             return true;
         }
-        if (showShortcuts) {
+        if (showShortcuts || chrome.widgetListOpen()) {
+            // A click outside an open sheet or list closes it and goes no further.
             showShortcuts = false;
+            chrome.setWidgetListOpen(false);
             changed();
             return true;
         }
@@ -206,17 +213,28 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     }
 
     /** Carries out a click on the editor's controls. */
-    private void perform(EditorChrome.Action action) {
-        switch (action) {
+    private void perform(EditorChrome.Button button) {
+        switch (button.action()) {
+            case WIDGETS -> {
+                chrome.setWidgetListOpen(!chrome.widgetListOpen());
+                showShortcuts = false;
+            }
             case SCOPE -> editor.setScope(editor.scope() == null ? host.contextId() : null);
-            case PREVIEW -> cyclePreview();
             case UNDO -> editor.undo();
             case REDO -> editor.redo();
-            case SHORTCUTS -> showShortcuts = !showShortcuts;
+            case SHORTCUTS -> {
+                showShortcuts = !showShortcuts;
+                chrome.setWidgetListOpen(false);
+            }
             case DONE -> onClose();
+            case SCALE_DOWN -> editor.scaleSelected(1 / (1 + HudEditor.SCALE_STEP));
+            case SCALE_UP -> editor.scaleSelected(1 + HudEditor.SCALE_STEP);
             case HIDE -> editor.toggleHidden();
             case LOCK -> editor.toggleLocked();
-            case RESET -> editor.resetSelected();
+            case WIDGET -> {
+                editor.select(button.target());
+                editor.toggleHidden();
+            }
         }
     }
 
@@ -241,7 +259,17 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        if (editor.selection().isEmpty() || vertical == 0) {
+        if (vertical == 0) {
+            return false;
+        }
+        // Over the widget list the wheel scrolls it; over any other control it does nothing, so a
+        // scroll meant for the chrome never rescales the selected card.
+        if (chrome.scrollList((float) x, (float) y, vertical > 0 ? -1 : 1, editor.catalog().widgets().size())
+                || chrome.covers((float) x, (float) y)) {
+            changed();
+            return true;
+        }
+        if (editor.selection().isEmpty()) {
             return false;
         }
         editor.scaleSelected(vertical > 0 ? 1 + HudEditor.SCALE_STEP : 1 / (1 + HudEditor.SCALE_STEP));
@@ -255,6 +283,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         Key key = key(event);
         if (event.key() == InputConstants.KEY_F1 || key == Key.ESCAPE && showShortcuts) {
             showShortcuts = key != Key.ESCAPE && !showShortcuts;
+            changed();
+            return true;
+        }
+        if (key == Key.ESCAPE && chrome.widgetListOpen()) {
+            chrome.setWidgetListOpen(false); // Escape closes the innermost layer first
             changed();
             return true;
         }
@@ -463,6 +496,11 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public String name(Id widget) {
             return I18n.get(delegate.name(widget));
+        }
+
+        @Override
+        public boolean live(Id widget) {
+            return delegate.live(widget);
         }
 
         @Override
