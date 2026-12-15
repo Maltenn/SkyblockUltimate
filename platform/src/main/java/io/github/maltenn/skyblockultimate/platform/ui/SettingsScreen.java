@@ -61,6 +61,11 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
                 clipboard));
     }
 
+    /** The component tree, for the game test. */
+    public UiRoot root() {
+        return root;
+    }
+
     @Override
     protected void init() {
         root.resize(new Rect(0, 0, width, height));
@@ -80,6 +85,12 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         clock.advanceTo(System.nanoTime());
+        clock.setReducedMotion(host.clock().reducedMotion());
+        // Follow the live theme, so an Appearance change shows here at once.
+        if (root.context().theme() != host.runtime().theme()) {
+            UiContext old = root.context();
+            root.setContext(new UiContext(old.measurer(), host.runtime().theme(), old.clock(), old.clipboard()));
+        }
         try {
             root.render(host.painter().begin(graphics));
         } catch (RuntimeException e) {
@@ -115,7 +126,8 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        return root.scroll((float) x, (float) y, (float) -vertical * SettingsPage.ROW_HEIGHT * 3);
+        // Wheel up is positive; the list scrolls by rows, three per notch.
+        return root.scroll((float) x, (float) y, (float) vertical * 3);
     }
 
     @Override
