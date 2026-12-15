@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Item tooltip (round 3)</title>
+<!--
+  Round 3 mock: the item tooltip. GUI scale 2 (1 gp = 2 CSS px), 1280 x 720.
+  What changed vs round 2 (feedback-round3.md, "Item tooltip": too long, a little plain, the rarity
+  top bar looks "really AI", should look like a really cool MMO item; keep prices in the footer):
+  - No rarity top bar. The rarity is a header band instead: a rarity-tinted field with a fine
+    engraved hatch and grain, lit from the icon well, closed by a divider ornament (a line that
+    fades at both ends around a small cut gem). Structure studied from Destiny 2 and Diablo IV
+    item cards (header band, icon well, primary stat, sections); no art taken from them.
+  - An icon well (cut-corner, sunken, rarity inner glow) shows the item at 2x.
+  - The rarity line ("LEGENDARY SWORD") moves into the header under the name, so it is one line,
+    not two. The primary stat (Damage) is the hero number on the right of the header.
+  - Shorter: secondary stats as a two-column grid, the ability as a titled block with its mana cost
+    as a chip and the key as a keycap, "This item can be reforged!" hidden (client-side filter).
+    From 13 lines in round 2 to 7 rows.
+  - Prices stay in the footer, sunken, with the Shift keycap for more.
+  - Ambient: on Legendary and above, a slow light sweep crosses the band (9 s) and a few motes
+    rise in it. Text, numbers and the item never move.
+  - Right: the same band for Uncommon, Rare and Epic, so the rarity system reads at a glance.
+-->
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  :root {
+    --surface:#111328; --sunken:#0b0c1d; --raised:#1a1d3a;
+    --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --accent-text:#b7b4ff;
+    --legendary:#ffb547; --epic:#bc85ff; --rare:#7a9bff; --uncommon:#5ee08a;
+    --mc-red:#ff7a8a; --mc-green:#5ee08a; --mc-aqua:#5ee3ff; --lore:#a9adcf; --lore-dim:#7a7fa8;
+    --pack:'../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/';
+  }
+  * { box-sizing:border-box }
+  body { margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    font:400 17px/22px "Inter SBU", sans-serif; font-feature-settings:"tnum","cv05","cv08"; letter-spacing:.016em;
+    -webkit-font-smoothing:antialiased; color:var(--text-secondary); background:#0b0c1d }
+
+  /* Backdrop: a blurred stand-in of the inventory screen over the world, under scrim. */
+  .world { position:absolute; inset:-30px; z-index:-5; filter:blur(10px);
+    background:
+      radial-gradient(60% 50% at 20% 30%, #3a4f8a 0, transparent 70%),
+      radial-gradient(50% 40% at 85% 70%, #2d4a3c 0, transparent 70%),
+      linear-gradient(#41598f 0, #34477a 40%, #2b3d34 62%, #2a2a2a 100%) }
+  .scrim { position:absolute; inset:0; z-index:-4; background:rgb(10 11 30 / 62%) }
+  .grain { position:absolute; inset:0; z-index:-3; background:var(--grain4) }
+
+  /* A sliver of the inventory, so the tooltip has a slot to belong to. */
+  .inv { position:absolute; left:96px; top:214px; padding:14px; border-radius:10px; z-index:-1;
+    background:linear-gradient(#1b1e3c, #121429); box-shadow:0 2px 3px rgb(0 0 0 / 30%), 0 10px 28px rgb(3 4 16 / 55%);
+    display:grid; grid-template-columns:repeat(5, 36px); gap:0; opacity:.92 }
+  .inv i { width:36px; height:36px; display:grid; place-items:center; position:relative }
+  .inv i::before { content:""; position:absolute; inset:1px; border-radius:3px; background:rgb(11 12 29 / 60%) }
+  .inv i.full::before { background:#0b0c1d }
+  .inv i img { width:32px; height:32px; image-rendering:pixelated; position:relative }
+  .inv i.hover::before { background:#383f76; box-shadow:inset 0 0 0 2px #7f86cc, 0 0 14px rgb(124 116 255 / 35%) }
+  .inv i u { position:absolute; left:6px; right:6px; bottom:2px; height:2px; border-radius:1px; opacity:.8 }
+
+  /* ------------------------------------------------------------------ the tooltip */
+  .tip { position:absolute; width:396px; border-radius:10px; overflow:hidden;
+    background:linear-gradient(#191c37, #13152d 40%, #101228);
+    box-shadow:0 2px 3px rgb(0 0 0 / 35%), 0 14px 34px rgb(3 4 16 / 65%), 0 0 0 1px rgb(255 255 255 / 4%) }
+  .tip.main { box-shadow:0 2px 3px rgb(0 0 0 / 35%), 0 14px 34px rgb(3 4 16 / 65%), 0 0 40px rgb(255 181 71 / 9%) }
+  /* glass edge: brighter at the top, rarity-tinted near the band */
+  .tip::after { content:""; position:absolute; inset:0; padding:1.5px; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(170deg, color-mix(in srgb, var(--r) 55%, transparent), rgb(255 255 255 / 10%) 22%, rgb(255 255 255 / 4%) 60%, rgb(255 255 255 / 2%));
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+  .tip.legendary { --r:var(--legendary); --r-deep:#4a2a10 }
+  .tip.epic { --r:var(--epic); --r-deep:#3e2668 }
+  .tip.rare { --r:var(--rare); --r-deep:#22306a }
+  .tip.uncommon { --r:var(--uncommon); --r-deep:#174a30 }
+
+  /* Header band: rarity field + engraved hatch + grain, lit from the icon well. */
+  .band { position:relative; display:flex; align-items:center; gap:14px; padding:14px 16px 16px; overflow:hidden; isolation:isolate }
+  .band::before { content:""; position:absolute; inset:0; z-index:-2;
+    background:
+      radial-gradient(70% 140% at 0% 50%, color-mix(in srgb, var(--r) 30%, transparent), transparent 70%),
+      linear-gradient(90deg, color-mix(in srgb, var(--r-deep) 70%, #15172f), #15172f 85%) }
+  .band::after { content:""; position:absolute; inset:0; z-index:-1; opacity:.9;
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 4.5%) 0 1px, transparent 1px 6px),
+      var(--grain6);
+    -webkit-mask:linear-gradient(90deg, #000, rgb(0 0 0 / 35%) 75%, transparent);
+            mask:linear-gradient(90deg, #000, rgb(0 0 0 / 35%) 75%, transparent) }
+  /* light sweep (Legendary and above), 9 s */
+  .sweep { position:absolute; inset:0; z-index:-1; pointer-events:none; mix-blend-mode:screen;
+    background:linear-gradient(105deg, transparent 35%, rgb(255 230 190 / 13%) 48%, transparent 60%);
+    background-size:300% 100%; animation:sweep 9s ease-in-out infinite; background-position:62% 0 }
+  @keyframes sweep { 0% { background-position:120% 0 } 55%,100% { background-position:-20% 0 } }
+  .motes i { position:absolute; width:2px; height:2px; border-radius:1px; background:var(--r); opacity:0;
+    box-shadow:0 0 4px var(--r); animation:mote 7s linear infinite }
+  @keyframes mote { 0% { transform:translateY(0); opacity:0 } 20% { opacity:.7 } 100% { transform:translateY(-46px); opacity:0 } }
+
+  /* Icon well: cut corners, sunken, rarity inner glow. */
+  .well { position:relative; flex:none; width:56px; height:56px; display:grid; place-items:center;
+    clip-path:polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--r) 34%, transparent), transparent),
+      linear-gradient(#0a0b1a, #121430) }
+  .well::after { content:""; position:absolute; inset:0; pointer-events:none;
+    clip-path:inherit; background:linear-gradient(170deg, color-mix(in srgb, var(--r) 70%, transparent), transparent 40%, color-mix(in srgb, var(--r) 25%, transparent));
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding:1.5px;
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+  .well img { width:40px; height:40px; image-rendering:pixelated; filter:drop-shadow(0 2px 2px rgb(0 0 0 / 55%)) }
+  .who { flex:1; min-width:0 }
+  .name { font:600 19px/24px "Inter SBU"; color:var(--r); letter-spacing:.01em;
+    text-shadow:0 0 14px color-mix(in srgb, var(--r) 35%, transparent), 0 1px 0 rgb(0 0 0 / 50%) }
+  .kind { margin-top:3px; font:600 12px/14px "Inter SBU"; letter-spacing:.2em; text-transform:uppercase;
+    color:color-mix(in srgb, var(--r) 72%, #c3c7ee) }
+  .hero { text-align:right; flex:none }
+  .hero b { display:block; font:600 28px/28px "Inter SBU"; color:var(--text); letter-spacing:0 }
+  .hero span { font:500 12px/14px "Inter SBU"; letter-spacing:.14em; text-transform:uppercase; color:var(--text-muted) }
+
+  /* Divider ornament under the band: fading line, a cut gem in the middle. */
+  .orn { position:relative; height:9px; margin:-4px 0 0 }
+  .orn::before { content:""; position:absolute; left:16px; right:16px; top:4px; height:1px;
+    background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--r) 55%, transparent) 30%, color-mix(in srgb, var(--r) 55%, transparent) 70%, transparent) }
+  .orn::after { content:""; position:absolute; left:50%; top:0; width:8px; height:8px; margin-left:-4px; transform:rotate(45deg);
+    background:linear-gradient(135deg, #fff 0, var(--r) 45%, var(--r-deep)); box-shadow:0 0 8px color-mix(in srgb, var(--r) 60%, transparent), 0 0 0 2px #14162e }
+
+  .orn.end { margin:-4px 0 4px }
+  .body { padding:10px 16px 12px }
+  .top { display:flex; align-items:center; gap:18px }
+  /* Primary stat: the hero number (Destiny-style), split from the rest by a hairline. */
+  .primary { flex:none; width:96px; padding-right:16px; box-shadow:1px 0 0 rgb(255 255 255 / 7%) }
+  .primary b { display:block; font:600 34px/36px "Inter SBU"; color:var(--text); letter-spacing:-.01em;
+    text-shadow:0 0 18px rgb(255 122 138 / 25%) }
+  .primary span { font:500 11px/13px "Inter SBU"; letter-spacing:.18em; text-transform:uppercase; color:var(--mc-red) }
+  .stats { flex:1; display:grid; row-gap:1px }
+  .stat { display:flex; justify-content:space-between; color:var(--lore) }
+  .stat b { font-weight:500; color:var(--mc-red) }
+  .stat b.int { color:var(--mc-green) }
+  .stat em { font-style:normal; color:var(--rare); font-size:14px; margin-left:4px }
+  .ability { margin-top:12px; padding:9px 11px 10px; border-radius:6px; position:relative;
+    background:linear-gradient(rgb(255 255 255 / 3.5%), rgb(255 255 255 / 1.5%)); box-shadow:inset 0 1px 0 rgb(255 255 255 / 5%) }
+  .ab-head { display:flex; align-items:center; gap:8px; margin-bottom:3px }
+  .ab-head .t { font-weight:600; color:var(--legendary) }
+  .key { display:inline-flex; align-items:center; gap:5px; height:20px; padding:0 6px; border-radius:4px;
+    font:600 11px/20px "Inter SBU"; letter-spacing:.08em; color:var(--text-secondary);
+    background:linear-gradient(#2a2e55, #1d2042); box-shadow:inset 0 1px 0 rgb(255 255 255 / 10%), 0 1px 0 #07081a }
+  .key svg { width:10px; height:12px }
+  .chip { margin-left:auto; height:20px; padding:0 8px; border-radius:10px; font:500 13px/20px "Inter SBU";
+    color:var(--mc-aqua); background:#132a3d }
+  .ab-text { color:var(--lore); font-size:15.5px; line-height:20px }
+  .ab-text b { font-weight:500; color:var(--mc-green) }
+
+  .foot { display:flex; align-items:center; gap:16px; padding:9px 16px 10px; background:linear-gradient(#0d0f22, #0b0c1d);
+    box-shadow:inset 0 1px 0 rgb(255 255 255 / 4%) }
+  .price { display:flex; flex-direction:column }
+  .price span { font:500 11px/13px "Inter SBU"; letter-spacing:.14em; text-transform:uppercase; color:var(--text-muted) }
+  .price b { font:500 17px/20px "Inter SBU"; color:var(--text) }
+  .price b i { font-style:normal; color:#ffe07a; margin-right:5px; font-size:13px }
+  .foot .more { margin-left:auto; display:flex; align-items:center; gap:6px; color:var(--text-muted); font-size:14px }
+
+  .main { left:290px; top:176px }
+
+  /* Rarity strip (right): the band alone for three more rarities. */
+  .strip { position:absolute; left:796px; top:196px; display:flex; flex-direction:column; gap:16px }
+  .strip .tip { position:relative; width:352px }
+  .strip .hero b { font-size:22px; line-height:24px }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important } }
+</style>
+<body>
+<div class="world"></div><div class="scrim"></div><div class="grain"></div>
+
+<div class="inv" aria-hidden="true">
+  <i class="full"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_end.png"><u style="background:#7a9bff"></u></i>
+  <i class="full"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/hyperion.png"><u style="background:#ffb547"></u></i>
+  <i class="full hover"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_dragon.png"><u style="background:#ffb547"></u></i>
+  <i></i><i></i>
+  <i></i><i class="full"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/slayer/enderman/weapons/juju_shortbow.png"><u style="background:#bc85ff"></u></i><i></i><i></i><i></i>
+</div>
+
+<!-- Legendary: the full card -->
+<div class="tip legendary main">
+  <div class="band">
+    <div class="sweep"></div>
+    <div class="motes"><i style="left:30px;top:58px"></i><i style="left:52px;top:64px;animation-delay:-2.3s"></i><i style="left:84px;top:60px;animation-delay:-4.6s"></i><i style="left:20px;top:66px;animation-delay:-5.8s"></i></div>
+    <div class="well"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_dragon.png" alt=""></div>
+    <div class="who">
+      <div class="name">Heroic Aspect of the Dragons</div>
+      <div class="kind">Legendary Sword</div>
+    </div>
+  </div>
+  <div class="orn"></div>
+  <div class="body">
+    <div class="top">
+      <div class="primary"><b>225</b><span>Damage</span></div>
+      <div class="stats">
+        <div class="stat">Strength <span><b>+150</b><em>+50</em></span></div>
+        <div class="stat">Intelligence <span><b class="int">+65</b><em>+65</em></span></div>
+        <div class="stat">Crit Damage <b>+20%</b></div>
+      </div>
+    </div>
+    <div class="ability">
+      <div class="ab-head">
+        <span class="t">Dragon Rage</span>
+        <span class="key"><svg viewBox="0 0 10 12"><rect x=".5" y=".5" width="9" height="11" rx="4.5" fill="none" stroke="currentColor"/><path d="M5 .5v5h4.5V5A4.5 4.5 0 0 0 5 .5z" fill="currentColor"/></svg>RIGHT</span>
+        <span class="chip">100 mana</span>
+      </div>
+      <div class="ab-text">All monsters in front of you take <b>12,000</b> damage. Hit monsters take large knockback.</div>
+    </div>
+  </div>
+  <div class="foot">
+    <div class="price"><span>Lowest BIN</span><b><i>●</i>4,512,000</b></div>
+    <div class="price"><span>Craft</span><b>4,880,000</b></div>
+    <div class="more"><span class="key">SHIFT</span>+2</div>
+  </div>
+</div>
+
+<!-- The band for three more rarities -->
+<div class="strip">
+  <div class="tip epic"><div class="band">
+    <div class="well"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/slayer/enderman/weapons/juju_shortbow.png" alt=""></div>
+    <div class="who"><div class="name">Juju Shortbow</div><div class="kind">Epic Bow</div></div>
+  </div><div class="orn end"></div></div>
+  <div class="tip rare"><div class="band">
+    <div class="well"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/aspect_of_the_end.png" alt=""></div>
+    <div class="who"><div class="name">Aspect of the End</div><div class="kind">Rare Sword</div></div>
+  </div><div class="orn end"></div></div>
+  <div class="tip uncommon"><div class="band">
+    <div class="well"><img src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/golem_sword.png" alt=""></div>
+    <div class="who"><div class="name">Golem Sword</div><div class="kind">Uncommon Sword</div></div>
+  </div><div class="orn end"></div></div>
+</div>
+
+<script>
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [4, 6]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+</script>
+</body>
+</html>

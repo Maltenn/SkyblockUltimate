@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Garden · Skyblock Ultimate settings</title>
+<!--
+  Round 3 /sbu settings, 640 × 360 gp at scale 2. Garden in Simple mode with Balanced defaults.
+  The preview column and permanent help give way to two groups and one hover hint.
+  Round 2 controls sit on a glass sheet with a glowing icon rail, preset chip and fading dot grid.
+  Screen-blended aurora and diagonal rays drift above the dimmed world, under high-pass grain.
+  First pointer movement or keypress releases the staged hover used for the PNG.
+-->
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+
+  /* one clock: the signature-gradient midpoint (colour hint) drifts 35 % <-> 65 % */
+  @property --drift { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+  @keyframes drift { from { --drift: 35%; } to { --drift: 65%; } }
+
+  :root {
+    --surface-sunken:#0B0C1D; --surface:#111328; --surface-raised:#1A1D3A;
+    --surface-hover:#23274C; --surface-selected:#2D325E;
+    --text:#EDEEFF; --text-secondary:#C3C7EE; --text-muted:#9196C8; --text-disabled:#6A6F9E;
+    --accent:#7C74FF; --accent-text:#B7B4FF; --accent-start:#5B8CFF; --accent-end:#A66BFF;
+    --bar-track:#22264A;
+    /* lighting stops, art-direction pass 2: about 6 % lightness each way (was 3 to 4 %, invisible under grain) */
+    --lit-sunken:   linear-gradient(180deg,#080914 0%,#0B0C1D 40%,#0B0C1D 70%,#0E0F22 100%);
+    --lit-surface:  linear-gradient(180deg,#191C38 0%,#111328 42%,#111328 66%,#0D0F22 100%);
+    --lit-raised:   linear-gradient(180deg,#232749 0%,#1A1D3A 42%,#1A1D3A 66%,#151831 100%);
+    --lit-hover:    linear-gradient(180deg,#2A2E57 0%,#23274C 40%,#23274C 70%,#1F2345 100%);
+    --lit-selected: linear-gradient(180deg,#363B6D 0%,#2D325E 40%,#2D325E 70%,#282D56 100%);
+    --lit-accent:   linear-gradient(180deg,#8B84FF 0%,#7C74FF 45%,#7C74FF 65%,#7068F4 100%);
+    animation: drift 5s ease-in-out infinite alternate;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1280px; height:720px; overflow:hidden; background:#000; }
+  body {
+    font-family:"Inter SBU", sans-serif; font-weight:400; font-size:18px; line-height:22px;
+    letter-spacing:0.016em; font-feature-settings:"tnum" 1, "cv05" 1, "cv08" 1;
+    color:var(--text); position:relative;
+  }
+
+  /* ---------- reusable material: grain (::before) + 1 gp top highlight (::after) ---------- */
+  .lit { position:relative; isolation:isolate; }
+  .lit::before {               /* grain: under content, over the fill */
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:var(--grain); background-size:128px 128px; image-rendering:pixelated;
+    opacity:var(--g,.035); border-radius:inherit;
+  }
+  .lit::after {                /* top highlight: inset by the radius, fades over the outer 15 % */
+    content:""; position:absolute; top:0; height:2px; left:var(--r,6px); right:var(--r,6px);
+    z-index:-1; pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,var(--hl,.07)) 15%,rgba(255,255,255,var(--hl,.07)) 85%,transparent);
+  }
+
+  /* toggle 18 x 10 gp, pill (radius 5), round 6 gp knob inset 2 */
+  .toggle { width:36px; height:20px; border-radius:10px; flex:none; --r:8px; --g:.03; --hl:.09; background:var(--lit-selected);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.25); }
+  .toggle i { position:absolute; top:4px; left:4px; width:12px; height:12px; border-radius:50%;
+    background:linear-gradient(180deg,#A2A7D6,#8E93C4); }
+  .toggle.on { --g:.02; --hl:.22; background:var(--lit-accent); box-shadow:none; }
+  .toggle.on i { left:20px; background:linear-gradient(180deg,#FFFFFF,#F1F1FF); box-shadow:0 1px 2px rgba(20,16,70,.35); }
+
+  /* slider: row-tall target, 2 gp track, 4 x 10 gp thumb, flat accent fill */
+  .slider { width:144px; height:32px; display:flex; align-items:center; }
+  .slider .track { position:relative; width:100%; height:4px; border-radius:2px; background:var(--surface-selected);
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.25); }
+  .slider .fill { position:absolute; left:0; top:0; bottom:0; border-radius:2px; background:var(--accent); }
+  .slider .thumb { position:absolute; top:50%; width:8px; height:20px; margin:-10px 0 0 -4px; border-radius:4px;
+    background:linear-gradient(180deg,#F4F4FF,#D9DBF5 55%,#C7CAEC); box-shadow:0 1px 2px rgba(0,0,0,.40); }
+  .value { min-width:56px; text-align:right; white-space:nowrap; font-weight:500; color:var(--text); }
+  .value .u { font-weight:400; color:var(--text-secondary); margin-left:1px; }
+
+  /* segmented choice: fixed 116 gp strip, equal segments, sunken well, chosen pill 12 gp inset 2 */
+  .seg {
+    --g:.035; --hl:0; width:232px; height:32px; padding:4px; border-radius:8px; display:flex;
+    background:linear-gradient(180deg, rgba(0,0,0,.30), rgba(0,0,0,0) 4px), var(--lit-sunken);
+    box-shadow:inset 0 -2px 0 rgba(255,255,255,.04);
+  }
+  .seg span { flex:1; text-align:center; height:24px; line-height:24px; border-radius:5px; color:var(--text-muted); white-space:nowrap; }
+  .seg span.on { --g:.03; --hl:.11; --r:4px; background:var(--lit-selected); color:var(--text); font-weight:500;
+    box-shadow:0 1px 2px rgba(0,0,0,.30); }
+
+
+  body { display:grid; place-items:center; font-kerning:none; background:#10142c }
+  .world { position:absolute; inset:-30px; filter:blur(17px) saturate(.6) brightness(.74); width:1340px; height:780px }
+  .sky { position:absolute; inset:0; overflow:hidden; background:rgb(7 8 29 / 65%); filter:saturate(1.85) }
+  .sky i { position:absolute; width:820px; height:540px; mix-blend-mode:screen; opacity:.26;
+    background:radial-gradient(ellipse,var(--color) 16%,transparent 68%); filter:blur(28px);
+    animation:float 18s ease-in-out infinite }
+  .sky i:first-child { left:-195px; top:-125px; --color:var(--accent-start); rotate:-22deg }
+  .sky i:nth-child(2) { right:-285px; top:32px; --color:var(--accent-end); rotate:-38deg; animation:float 22s ease-in-out -4s infinite reverse }
+  .sky i:last-child { bottom:-242px; left:78px; --color:var(--accent); opacity:.24; animation-duration:16s }
+  .sky::before { content:""; position:absolute; inset:-20%; opacity:.04;
+    background:linear-gradient(122deg,transparent 23%,white 28%,transparent 30%,transparent 71%,white 73%,transparent 80%);
+    animation:rays 20s ease-in-out infinite alternate }
+  @keyframes rays { to { transform:translateX(-7%) } }
+  @keyframes float {
+    0%,100% {transform:translate(-6%,-7%)}
+    35% {transform:translate(12%,2%)}
+    70% {transform:translate(3%,12%)}
+  }
+  .sky::after { content:""; position:absolute; inset:0; background:var(--grain); opacity:.04 }
+  .sheet { width:920px; height:552px; display:grid; grid-template-columns:216px 1fr; overflow:hidden;
+    border-radius:16px; --g:.03; --hl:0;
+    backdrop-filter:blur(20px);
+    background:linear-gradient(#262b55e6,#111328e6 40%,#0b0c1de6);
+    box-shadow:0 0 76px 16px rgb(124 116 255 / 10%),0 20px 48px #05051e77,0 4px 18px #0005,0 1px 3px #0006 }
+  .sheet > .edge {             /* glass edge, 1 gp, white 12 % -> 3 % */
+    position:absolute; inset:0; border-radius:16px; padding:2px; pointer-events:none; z-index:5;
+    background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04) 35%, rgba(255,255,255,.03));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+  }
+  .sheet > .sig-hl {
+    position:absolute; top:2px; left:10px; right:10px; height:2px; z-index:5; pointer-events:none;
+    background:linear-gradient(90deg,var(--accent-start),var(--accent-end)); opacity:.72;
+    box-shadow:0 1px 10px #7c74ff88;
+    -webkit-mask:linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+            mask:linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+  }
+
+
+  svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+  button,input,select { font:inherit; letter-spacing:inherit; color:inherit; border:0; background:none }
+  button,select { cursor:pointer; transition:transform 80ms,filter 120ms,background-color 120ms }
+  button:active,select:active { transform:scale(.98) }
+  button:hover,select:hover { filter:brightness(1.18) }
+  :focus-visible { outline:2px solid var(--accent-text); outline-offset:2px }
+  nav { padding:20px 14px; background:var(--lit-raised); --g:.025; --hl:0; box-shadow:inset -2px 0 #0003 }
+  .search { display:flex; gap:10px; height:40px; align-items:center; margin:0 4px 20px; border-radius:8px; padding:0 12px;
+    color:var(--text-muted); background:var(--lit-sunken); box-shadow:inset 0 2px 4px #0006,0 1px #ffffff12 }
+  .search svg { width:18px }
+  .search input { min-width:0; width:100%; outline:none }
+  .search:focus-within { outline:2px solid var(--accent) }
+  input::placeholder { color:var(--text-muted) }
+  .area { display:flex; align-items:center; gap:14px; height:46px; padding:0 16px; margin-bottom:4px;
+    color:var(--text-secondary); border-radius:8px }
+  .area svg,.row svg { color:var(--text-muted) }
+  .area.sel { background:var(--lit-selected); color:var(--text); font-weight:500; --hl:.14;
+    box-shadow:0 0 20px 5px rgb(124 116 255 / 8%) }
+  .sel svg,.row.active svg,.row:hover svg { color:var(--accent-text) }
+  .sel b { position:absolute; left:0; top:8px; bottom:8px; width:4px; border-radius:2px;
+    background:linear-gradient(var(--accent-start),var(--drift),var(--accent-end)) }
+  main { position:relative; isolation:isolate; padding:20px 28px }
+  main::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(circle at 8.5px 8.5px, rgb(255 255 255 / 4%) .5px, transparent .6px) 0 0/16px 16px;
+    mask-image:linear-gradient(black 18%,transparent 95%) }
+  header { display:flex; align-items:center; gap:16px; height:40px; margin-bottom:20px }
+  h1 { flex:1; font-size:28px; letter-spacing:-.01em; color:var(--accent-text); font-weight:600 }
+  .preset { position:relative; color:var(--text-secondary); display:flex; align-items:center }
+  select { appearance:none; background:var(--lit-raised); border-radius:8px; height:34px; padding:0 32px 0 36px;
+    box-shadow:inset 0 1px #ffffff19,0 2px 4px #0003; font-size:16px; width:148px }
+  option { background:var(--surface) }
+  .preset svg { position:absolute; right:10px; width:16px; pointer-events:none }
+  .preset .layers { left:10px; width:18px; color:var(--accent-text) }
+  .seg button { display:contents }
+  .seg span { transition:transform 80ms, color 120ms }
+  .seg button:hover span { color:var(--text) }
+  .seg button:active span { transform:scale(.98) }
+  section { background:linear-gradient(#23274999,#1a1d3a99); border-radius:12px; padding:4px;
+    box-shadow:inset 0 1px #ffffff12,0 3px 8px #02041330; margin-bottom:16px }
+  .row { display:flex; align-items:center; gap:16px; padding:0 18px; height:60px; position:relative;
+    transition:background-color 120ms ease-out,box-shadow 120ms ease-out; border-radius:8px }
+  .row::before { content:""; position:absolute; left:0; inset-block:7px; width:2px; border-radius:1px;
+    background:linear-gradient(#5b8cff,#a66bff); box-shadow:0 0 8px #7c74ff88; opacity:0; transition:opacity 120ms ease-out }
+  .row:is(:hover,.active,:focus-within)::before { opacity:1 }
+  .row:is(:hover,.active,:focus-within) { background-color:#41498388;
+    box-shadow:inset 0 1px #ffffff16,0 0 16px #7c74ff1a }
+  .name { flex:1 }
+  small { display:none; color:#afb4df; font-size:15px; line-height:20px }
+  .row:is(:hover,.active) small { display:block }
+  .toggle i { transition:left 160ms ease-out }
+  .more { display:grid; place-items:center; width:32px; height:40px }
+  .more svg { width:18px; stroke-width:2.4 }
+  .pointer { position:absolute; right:132px; top:21px; width:20px; height:26px; pointer-events:none;
+    fill:white; stroke:#090a20; filter:drop-shadow(0 2px 2px #0007) }
+  .row svg.pointer { color:#090a20 }
+  .slider { position:relative }
+  .slider input { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer }
+  .slider:focus-within { outline:2px solid var(--accent-text) }
+  [hidden] { display:none!important }
+  @media (prefers-reduced-motion:reduce) { *,*::before { animation:none!important; transition:none!important } }
+</style>
+</head>
+<body>
+<svg class="world" viewBox="0 0 1340 780" stroke="none" style="stroke:none" aria-hidden="true">
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1">
+      <stop stop-color="#39488c"/><stop offset=".42" stop-color="#91bbee"/>
+      <stop offset=".54" stop-color="#ffd7ad"/><stop offset="1" stop-color="#865991"/>
+    </linearGradient>
+    <path id="pine" d="M-12 0v-65h-64v-48h26v-51h22v-54h56v54h22v51h26v48H12V0Z"/>
+  </defs>
+  <path fill="url(#dusk)" d="M0 0h1340v780H0z"/>
+  <path fill="#efcfea" opacity=".55" d="M-50 130h155V98h225v32h99v29H-50zM890 60h155V36h150v24h145v31H890z"/>
+  <circle fill="#fff5c9" cx="1190" cy="244" r="54"/>
+  <path fill="#485183" d="M0 300h110v50h95v65h880v-63h144v-52h70v-54h41v350H0z"/>
+  <path fill="#244556" d="M0 361h110v27h145v60h860v-50h160v-38h65v420H0z"/>
+  <g fill="#112d3d">
+    <use href="#pine" transform="translate(48 485) scale(1.5)"/><use href="#pine" x="165" y="480"/>
+    <use href="#pine" x="1300" y="500"/>
+  </g>
+  <path fill="#58825b" d="M0 469h1340v311H0z"/>
+  <path fill="#294854" d="M0 506h1340v40H0zM0 595h1340v60H0zM0 709h1340v71H0z"/>
+  <path fill="#ae875f" d="M620 455h92l560 325H402z"/>
+  <path fill="#ffd084" d="M120 446h24v32h-24zM1238 418h30v40h-30z"/>
+</svg>
+<div class="sky"><i></i><i></i><i></i></div>
+<div class="sheet lit">
+  <div class="edge"></div><div class="sig-hl"></div>
+  <nav aria-label="Areas">
+    <label class="search">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input type="search" placeholder="Search" aria-label="Search Garden"><span>/</span>
+    </label>
+  </nav>
+  <main>
+    <header>
+      <h1>Garden</h1>
+      <label class="preset">
+        <select aria-label="Preset">
+          <option>Balanced</option><option>Minimal</option>
+          <option>Full</option><option disabled>Custom</option>
+        </select>
+        <svg class="layers" aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+        <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg>
+      </label>
+      <div class="seg lit">
+        <button aria-pressed="true"><span class="lit on">Simple</span></button>
+        <button aria-pressed="false"><span class="lit">Advanced</span></button>
+      </div>
+    </header>
+    <section aria-label="Tracking"></section>
+    <section aria-label="Alerts"></section>
+    <p hidden>No matches</p>
+  </main>
+</div>
+<script>
+  // Wrap at the tile edges when subtracting the local 3 × 3 mean.
+  const tile = document.createElement('canvas');
+  tile.width = tile.height = 128;
+  const ctx = tile.getContext('2d'), pixels = ctx.createImageData(128,128);
+  let seed = 175;
+  const noise = Float32Array.from({length:16384}, () => (seed = seed * 16807 % 2147483647) / 2147483647);
+  for (let n = 0; n < noise.length; n++) {
+    let mean = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      mean += noise[(((n >> 7) + dy) & 127) * 128 + ((n + dx) & 127)] / 9;
+    }
+    const high = noise[n] - mean, shade = high > 0 ? 255 : 0;
+    pixels.data.set([shade,shade,shade,Math.min(255,Math.round(Math.abs(high)*460))],4*n);
+  }
+  ctx.putImageData(pixels,0,0);
+  document.documentElement.style.setProperty('--grain','url('+tile.toDataURL()+')');
+
+  const icon = path => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+  const areas = {
+    General:'M3 6h4m4 0h10M3 12h10m4 0h4M3 18h5m4 0h9M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0M8 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+    Combat:'M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5zM12 6v11',
+    Garden:'M3 21 15 9M6 18C-1 4 13 6 21 3c0 10-2 19-15 15Z',
+    Mining:'m3 21 13-13M6 3q13 0 15 15l-7-8z',
+    Dungeons:'M3 21V4h4v4h3V4h4v4h3V4h4v17h-6v-5a3 3 0 0 0-6 0v5Z',
+    Fishing:'M7 12q7-11 15 0-8 11-15 0Zm0 0L2 7v10zM16 11h.3',
+    Items:'m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
+    HUD:'M3 4h18v16H3zM3 10h18M10 10v10',
+    Appearance:'M12 3a9 9 0 1 0 0 18c4 0-2-7 4-7h2c6 0 2-11-6-11ZM7 12h.4M10 8h.4M15 8h.4'
+  };
+  for (const [name,path] of Object.entries(areas)) {
+    const area = document.createElement('div');
+    area.className = 'area';
+    area.innerHTML = icon(path) + name;
+    if (name === 'Garden') {
+      area.classList.add('lit','sel');
+      area.setAttribute('aria-current','page');
+      area.append(document.createElement('b'));
+    }
+    document.querySelector('nav').append(area);
+  }
+
+  const features = [
+    ['Crop rates','Show crops harvested per hour.','M3 21 18 6M7 17q-6 0-5-6 6-1 5 6Zm0 0q0 6 6 5 1-6-6-5Zm5-5q-6 0-5-6 6-1 5 6Zm0 0q0 6 6 5 1-6-6-5Zm4-4q-1-6 6-6 0 7-6 6Z'],
+    ['Coins per hour','Estimate earnings from harvested crops.','M3 7a9 4 0 1 0 18 0A9 4 0 1 0 3 7Zm0 0v10a9 4 0 0 0 18 0V7M3 12a9 4 0 0 0 18 0'],
+    ['Contest progress','Track your medal and time remaining.','M6 3h12v5q0 7-6 7T6 8zM6 5H2q0 7 5 7M18 5h4q0 7-5 7M12 15v5m-5 1h10'],
+    ['Pest alerts','Warn at 4 active pests.','M7 9h10v7a5 5 0 0 1-10 0ZM9 9V7a3 3 0 0 1 6 0v2M10 5 8 2m6 3 2-3M7 11 3 8m14 3 4-3M7 14H2m15 0h5M7 17l-4 3m14-3 4 3M12 13v7'],
+    ['Visitor arrivals','Notify me when a visitor arrives.','M6 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0ZM2 21q0-6 8-6t8 6M19 8v6m-3-3h6'],
+    ['Composter alerts','Warn when compost production stops.','M4 7h16l-2 14H6zM3 3h18M9 11v6m6-6v6'],
+    ['Trap reminders','Flag full traps and missing bait.','M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM10 21h4M12 2v1']
+  ];
+
+  const groups = document.querySelectorAll('section');
+  const modes = document.querySelectorAll('.seg button');
+  const preset = document.querySelector('select');
+  const search = document.querySelector('input');
+  const defaults = ['1011010','1001000','1111111'];
+  const rows = features.map(([name,hint,path],index) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = icon(path)+'<div class="name">'+name+'<small>'+hint+'</small></div>';
+    if (index === 3) {
+      row.classList.add('active');
+      row.innerHTML += '<svg class="pointer" viewBox="0 0 20 26"><path d="M2 2v21l5-5 4 7 4-2-4-7h7Z"/></svg>'+
+        '<button class="more" aria-label="Advanced pest alerts">'+icon('m9 5 7 7-7 7')+'</button>'+
+        '<label class="slider" hidden><span class="track"><span class="fill"></span><span class="thumb"></span></span>'+
+        '<input aria-label="Pest threshold" type="range" min="1" max="8" value="4"></label><output class="value" hidden></output>';
+    }
+    const toggle = document.createElement('button');
+    toggle.className = 'toggle lit';
+    toggle.setAttribute('role','switch');
+    toggle.setAttribute('aria-label',name);
+    toggle.innerHTML = '<i></i>';
+    toggle.onclick = () => {
+      toggle.setAttribute('aria-checked', toggle.classList.toggle('on'));
+      updatePreset();
+    };
+    row.append(toggle);
+    groups[index < 3 ? 0 : 1].append(row);
+    return row;
+  });
+  const switches = [...document.querySelectorAll('.toggle')];
+  const range = document.querySelector('.slider input');
+  const more = document.querySelector('.more');
+  function setMode(advanced) {
+    modes.forEach((button,i) => {
+      button.firstChild.classList.toggle('on', i === +advanced);
+      button.setAttribute('aria-pressed',i === +advanced);
+    });
+    more.hidden = advanced;
+    range.parentNode.hidden = document.querySelector('output').hidden = !advanced;
+  }
+  modes[0].onclick = () => setMode(false);
+  modes[1].onclick = () => setMode(true);
+  more.onclick = () => { setMode(true); range.focus(); };
+  function updatePreset() {
+    const state = switches.map(s => +s.classList.contains('on')).join('');
+    const match = defaults.indexOf(state);
+    preset.selectedIndex = match < 0 || range.value !== '4' ? 3 : match;
+  }
+  range.oninput = () => {
+    const pos = (range.value-1)/7*100+'%';
+    document.querySelector('.thumb').style.left = document.querySelector('.fill').style.width = pos;
+    document.querySelector('output').value = range.value;
+    rows[3].querySelector('small').textContent = range.value === '1' ? 'Warn at the first pest.' : 'Warn at '+range.value+' active pests.';
+    updatePreset();
+  };
+  preset.onchange = () => {
+    switches.forEach((s,i) => {
+      const on = defaults[preset.selectedIndex][i] === '1';
+      s.classList.toggle('on',on);
+      s.setAttribute('aria-checked',on);
+    });
+    range.value = 4;
+    range.oninput();
+  };
+  preset.onchange();
+  search.oninput = () => {
+    rows.forEach((row,i) => row.hidden = !features[i][0].toLowerCase().includes(search.value.trim().toLowerCase()));
+    groups.forEach(group => group.hidden = !group.querySelector('.row:not([hidden])'));
+    document.querySelector('p').hidden = rows.some(row => !row.hidden);
+  };
+  document.addEventListener('keydown',event => {
+    if (event.key === '/' && event.target !== search) {
+      event.preventDefault();
+      search.focus();
+    }
+  });
+  function releaseHover() {
+    rows[3].classList.remove('active');
+    document.querySelector('.pointer')?.remove();
+  }
+  for (const event of ['pointermove','pointerdown','keydown']) document.addEventListener(event,releaseHover,{once:true});
+</script>
+</body>
+</html>
