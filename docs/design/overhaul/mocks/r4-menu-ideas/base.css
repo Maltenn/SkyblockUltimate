@@ -1,0 +1,66 @@
+/* Shared base for the round 4 SkyBlock menu idea mocks (idea-01 .. idea-10).
+   1280 x 720 at GUI scale 2 (1 gp = 2 CSS px). Each idea adds its own styles on top. */
+@font-face { font-family: "Inter SBU"; src: url("../fonts/inter-regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Inter SBU"; src: url("../fonts/inter-medium.ttf") format("truetype"); font-weight: 500; }
+@font-face { font-family: "Inter SBU"; src: url("../fonts/inter-semibold.ttf") format("truetype"); font-weight: 600; }
+
+:root {
+  --ink: #070815;
+  --base: #0E1024;
+  --sunken: #0B0C1D; --raised: #1A1D3A; --raised-top: #292D54; --raised-bottom: #171A35;
+  --text: #EDEEFF; --text-2: #A9ABD6; --text-3: #6E7099;
+  --accent: #7C74FF; --accent-text: #B7B4FF; --accent-hi: #DDDFFF;
+  --danger: #FF6B7A; --gold: #FFC86B; --good: #5EE08A;
+  --rarity-common: #E8EAF6; --rarity-uncommon: #5EE08A; --rarity-rare: #7A9BFF;
+  --rarity-epic: #BC85FF; --rarity-legendary: #FFB547; --rarity-mythic: #FF73D9;
+  --grain: none;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1280px; height: 720px; overflow: hidden; background: #000;
+  color: var(--text); font-family: "Inter SBU", sans-serif; font-size: 18px; line-height: 22px;
+  letter-spacing: .016em; font-kerning: none; font-feature-settings: "tnum" 1, "cv05" 1, "cv08" 1;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- the Hub behind the menu, blurred, with a scrim ---------- */
+.world {
+  position: absolute; inset: -40px; filter: blur(12px) saturate(.9);
+  background:
+    linear-gradient(#73974a,#446441) 0 68% / 37% 94px no-repeat,
+    linear-gradient(#608747,#395736) 100% 71% / 38% 118px no-repeat,
+    linear-gradient(#704835,#422b25) 12% 54% / 68px 260px no-repeat,
+    linear-gradient(#634632,#382726) 92% 54% / 80px 270px no-repeat,
+    linear-gradient(#3a7049,#254940) 0 23% / 21% 170px no-repeat,
+    linear-gradient(#466f42,#20423e) 100% 25% / 19% 202px no-repeat,
+    linear-gradient(#ffd080,#f69743) 29% 49% / 36px 54px no-repeat,
+    linear-gradient(#ffd080,#f69743) 73% 47% / 42px 60px no-repeat,
+    linear-gradient(#b9a27a,#b9a27a) 30% 52% / 160px 150px no-repeat,
+    linear-gradient(#cfc6b4,#cfc6b4) 72% 50% / 220px 170px no-repeat,
+    linear-gradient(180deg, transparent 0 49%, #77ad41 49%, #488040 68%, #69503d 75%, #443333 79%),
+    linear-gradient(180deg, #78A7FF 0%, #a9c8ff 55%, #dbe8ff 66%);
+}
+.scrim { position: absolute; inset: 0; background: rgba(8, 9, 26, .62); }
+.vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 75% at 50% 50%, transparent 40%, #03041099 100%); }
+.grain { position: absolute; inset: 0; border-radius: inherit; background-image: var(--grain);
+  background-size: 128px 128px; image-rendering: pixelated; pointer-events: none; opacity: .03; }
+
+/* ---------- grid and slots: 18 gp cells ---------- */
+.grid { display: grid; grid-template-columns: repeat(9, 36px); grid-auto-rows: 36px; position: relative; }
+.slot { position: relative; }
+.icon { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; image-rendering: pixelated; z-index: 2; }
+.iso { position: absolute; left: 2px; top: 2px; width: 32px; height: 32px; z-index: 2; }
+.iso .cube { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+.iso .face { position: absolute; image-rendering: pixelated; backface-visibility: hidden; }
+canvas.count { position: absolute; left: 0; top: 0; z-index: 4; image-rendering: pixelated; }
+.cursor { position: absolute; width: 24px; height: 32px; image-rendering: pixelated; z-index: 50; }
+
+/* small shared label styles */
+.title { font-weight: 600; font-size: 28px; line-height: 32px; letter-spacing: -.005em; color: var(--accent-text); }
+.cap { font-size: 18px; color: var(--text-2); }
+.idea-tag {
+  position: absolute; left: 24px; top: 20px; font-size: 16px; line-height: 20px; color: var(--text-3);
+  letter-spacing: .04em; z-index: 60;
+}
+.idea-tag b { color: var(--accent-text); font-weight: 600; }

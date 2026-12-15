@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea 03 · Grouped plates</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .stack { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; }
+  .slab {
+    position: relative; isolation: isolate; width: 356px; padding: 16px; border-radius: 12px;
+    background:
+      radial-gradient(ellipse 80% 70% at 92% -12%, #938aff44, transparent),
+      linear-gradient(154deg, #393d70ee, #1c1e40f7 46%, #101128fa 92%);
+    box-shadow: inset 0 2px #e6e4ff42, inset 0 -4px #03041088, inset 2px 0 #ffffff10,
+      inset -2px 0 #0003, inset 0 0 0 1px #ffffff16, 0 0 0 1px #030410cc,
+      0 4px 0 #050612aa, 0 16px 40px #020310bb, 0 4px 10px #0008;
+  }
+  .slab::before { content: ""; position: absolute; inset: 0 20px auto; height: 2px;
+    background: linear-gradient(90deg, transparent, #dddfff99 32%, #b7b4ff44, transparent); }
+  .grain { opacity: .045; }
+  .title-row { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; margin: -6px 0 6px; }
+  .title-row img { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #b7b4ff88); }
+  .title { text-shadow: 0 2px #03041080, 0 0 18px #7c74ff55; }
+  #inv { background: linear-gradient(165deg, #292c51f5, #11132cf7 78%);
+    filter: brightness(.9); box-shadow: inset 0 2px #dddfff30, inset 0 -2px #0006, 0 0 0 1px #0008, 0 10px 28px #030410bb; }
+  .hotbar { margin-top: 8px; }
+  .item { filter: drop-shadow(0 2px 1px #03041099); }
+  #inv .slot::before { content: ""; position: absolute; inset: 2px; border-radius: 6px;
+    background: linear-gradient(#07081b88, #10132c66); box-shadow: inset 0 2px 4px #0005, 0 1px #dddfff14; }
+  #inv .slot.full::before { background: radial-gradient(ellipse at bottom,
+    color-mix(in srgb, var(--rc, var(--text-3)) 16%, transparent), transparent 80%), #080a1f99; }
+
+  #menu .slot { z-index: 1; }
+  #plates { position: absolute; left: 0; top: 0; width: 324px; height: 216px; z-index: 0; overflow: visible; }
+  .footer { position: absolute; left: -16px; right: -16px; top: 174px; bottom: -16px; z-index: 0;
+    background: linear-gradient(#05061599, #07081a66); border-radius: 0 0 12px 12px;
+    box-shadow: inset 0 2px 0 #03040f88, 0 -1px 0 #dddfff14; }
+  .glabel { position: absolute; z-index: 2; font-size: 16px; line-height: 20px; font-weight: 500; color: var(--accent-hi); opacity: .6; letter-spacing: .03em; }
+  #menu .item { transform: scale(.875); filter: drop-shadow(0 2px 1px #03041099); }
+  #menu .hover .item { transform: translateY(-2px) scale(.95); filter: drop-shadow(0 4px 3px #020310cc); }
+  #menu .hover::before { content: ""; position: absolute; inset: 3px; border-radius: 6px; z-index: 1;
+    background: #dddfff1a; box-shadow: inset 0 0 0 1px #dddfff66, 0 0 14px #7c74ff88; }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+  <div class="vignette"></div>
+  <div class="idea-tag"><b>03</b> &nbsp;Grouped plates</div>
+  <div class="stack">
+    <div class="slab" id="chest">
+      <div class="grain"></div>
+      <div class="title-row"><img id="star" alt=""><span class="title">SkyBlock Menu</span></div>
+      <div class="grid" id="menu">
+        <div class="footer"></div>
+        <svg id="plates" viewBox="0 0 324 216"></svg>
+        <div class="glabel" style="left:40px; top:50px">Progress</div>
+      </div>
+    </div>
+    <div class="slab" id="inv">
+      <div class="grain"></div>
+      <div class="grid" id="inv-grid"></div>
+      <div class="grid hotbar" id="hot-grid"></div>
+    </div>
+  </div>
+<script src="base.js"></script>
+<script>
+SBU.grain();
+document.getElementById('star').src = SBU.VAN + 'item/nether_star.png';
+/* group map (would come from the data repo): runs of cells per group, [row, firstCol, lastCol] */
+const GROUPS = [
+  { id: 'you',        tone: ['#4a5190', '#343a6c'], hi: '#dddfff', runs: [[1, 4, 4]] },
+  { id: 'progress',   tone: ['#4f5fb4', '#34407c'], hi: '#c6d2ff', runs: [[2, 1, 5]], hover: true },
+  { id: 'time-money', tone: ['#5a4a7e', '#3b3157'], hi: '#ffd89a', runs: [[2, 6, 6], [3, 6, 6]] },
+  { id: 'belongings', tone: ['#5a43a0', '#3a2c6c'], hi: '#e0c8ff', runs: [[2, 7, 7], [3, 2, 5]] },
+  { id: 'system',     tone: ['#262a50', '#1a1d3a'], hi: '#dddfff', runs: [[5, 2, 6]] },
+];
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('plates');
+const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+const defs = el('defs', {}); svg.appendChild(defs);
+GROUPS.forEach((g, gi) => {
+  const grad = el('linearGradient', { id: 'g' + gi, x1: 0, y1: 0, x2: 0, y2: 1 });
+  const lift = g.hover ? 1.18 : 1;
+  grad.appendChild(el('stop', { offset: 0, 'stop-color': g.tone[0], 'stop-opacity': .78 * lift }));
+  grad.appendChild(el('stop', { offset: 1, 'stop-color': g.tone[1], 'stop-opacity': .78 * lift }));
+  defs.appendChild(grad);
+  // cells merge into one shape per vertical neighbour: draw the union as rects, then a top highlight per run
+  const gEl = el('g', { filter: g.hover ? 'drop-shadow(0 0 6px #7c74ff88)' : 'drop-shadow(0 2px 2px #03041088)' });
+  g.runs.forEach(([r, c0, c1]) => {
+    gEl.appendChild(el('rect', { x: c0 * 36 + 2, y: r * 36 + 2, width: (c1 - c0 + 1) * 36 - 4, height: 32, rx: 8, fill: `url(#g${gi})` }));
+  });
+  // bridge vertically stacked runs of the same group so they read as one plate
+  g.runs.forEach(([r, c0, c1]) => g.runs.forEach(([r2, d0, d1]) => {
+    if (r2 !== r + 1) return; const x0 = Math.max(c0, d0), x1 = Math.min(c1, d1);
+    if (x0 <= x1) gEl.appendChild(el('rect', { x: x0 * 36 + 2, y: r * 36 + 20, width: (x1 - x0 + 1) * 36 - 4, height: 32, fill: g.tone[1], 'fill-opacity': .78 * lift }));
+  }));
+  g.runs.forEach(([r, c0, c1]) => {
+    gEl.appendChild(el('rect', { x: c0 * 36 + 8, y: r * 36 + 2, width: (c1 - c0 + 1) * 36 - 16, height: 1.5, fill: g.hi, 'fill-opacity': g.hover ? .7 : .4 }));
+    gEl.appendChild(el('rect', { x: c0 * 36 + 8, y: r * 36 + 32.5, width: (c1 - c0 + 1) * 36 - 16, height: 1.5, fill: '#03040f', 'fill-opacity': .5 }));
+  });
+  svg.appendChild(gEl);
+});
+function decorate(slot, entry, i) {
+  if (i === 20) slot.classList.add('hover');
+  if (entry && entry.danger) slot.style.filter = 'drop-shadow(0 0 6px #ff6b7a88)';
+}
+const slots = SBU.grid(document.getElementById('menu'), SBU.MENU, 54, decorate);
+SBU.grid(document.getElementById('inv-grid'), SBU.INV, 27);
+SBU.grid(document.getElementById('hot-grid'), SBU.HOT, 9);
+SBU.ready(() => SBU.cursorAt(slots[20], 14/18, 12/18));
+</script>
+</body>
+</html>

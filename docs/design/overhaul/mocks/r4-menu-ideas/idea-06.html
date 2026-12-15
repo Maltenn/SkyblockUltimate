@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea 06 · Profile hero band</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pool { position: absolute; inset: 0; background: radial-gradient(ellipse 380px 350px, #05061488, transparent); }
+  .stack { position: absolute; left: 462px; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
+  .slab {
+    position: relative; width: 356px; padding: 16px; border-radius: 14px; isolation: isolate; overflow: hidden;
+    background: radial-gradient(ellipse at 90% 0, #625bd628, transparent 62%), linear-gradient(var(--raised), var(--base));
+    box-shadow: inset 0 2px #e1dfff42, inset 0 -2px #020312cc, inset 0 0 0 2px #b7b4ff14,
+                0 2px 0 #050613, 0 12px 32px #020318aa, 0 4px 8px #0007;
+  }
+  .grain { opacity: .04; }
+  .title { position: relative; display: flex; align-items: center; gap: 10px; height: 32px; margin-bottom: 8px;
+    text-shadow: 0 2px 0 #03041088, 0 0 18px #7c74ff55; }
+  #star { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #b7b4ff88); }
+  #menu .item { filter: drop-shadow(0 2px 2px #020314aa); }
+  #inv { filter: brightness(.84) saturate(.9); }
+  #inv .slot::before { content: ""; position: absolute; inset: 2px; border-radius: 6px;
+    background: radial-gradient(ellipse at 50% 90%, color-mix(in srgb, var(--rc, transparent) 18%, transparent), transparent 75%), #07081a99;
+    box-shadow: inset 0 2px 4px #0009, 0 1px #ffffff18; }
+  .hotbar { margin-top: 8px; }
+  .title { font-size: 22px; margin-bottom: 12px; }
+  #star { width: 20px; height: 20px; }
+  .hero { position: relative; height: 160px; margin: 0 -16px -68px; overflow: hidden;
+    background: radial-gradient(ellipse 116px 20px at 94px 140px, #9185ff66, transparent),
+      radial-gradient(ellipse 160px 160px at 116px 52px, #5046b680, transparent),
+      linear-gradient(120deg, var(--sunken), #151632 70%, var(--base));
+    box-shadow: inset 0 8px 16px #030417bb, inset 0 -2px #a49aff33, 0 2px #05061a; }
+  .hero::before { content: ""; position: absolute; inset: -40px;
+    background: conic-gradient(from 160deg at 200px 0, transparent, #9f95ff35 21deg, transparent 48deg);
+    filter: blur(6px); }
+  .pedestal { position: absolute; left: 38px; top: 130px; width: 112px; height: 20px; border-radius: 50%;
+    background: radial-gradient(ellipse, #060720 18%, #423989 60%, #918bff);
+    box-shadow: inset 0 0 0 2px #c5bfff99, 0 4px #27255a, 0 6px #0b0c23, 0 0 22px #7c74ff88; }
+  #player { position: absolute; top: 10px; left: 62px; filter: drop-shadow(0 0 1px #b7b4ffcc) drop-shadow(0 0 10px #7c74ff66) drop-shadow(0 6px 8px #08092399); }
+  .stats { position: absolute; left: 206px; top: 22px; width: 124px; display: grid; justify-items: center; gap: 18px;
+    font-weight: 600; font-size: 22px; letter-spacing: -.02em; text-shadow: 0 2px 4px #030416; }
+  .level { position: relative; width: 68px; height: 68px; display: grid; place-items: center;
+    border-radius: 50%; background: radial-gradient(#786fff24, transparent); }
+  .level::before { content: ""; position: absolute; inset: 0; border-radius: inherit;
+    background: conic-gradient(var(--accent) 0%, var(--accent-text) 64%, #ffffff22 64%);
+    mask-image: radial-gradient(closest-side, transparent 31px, black 32px); }
+  .purse { display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: 20px; }
+  #coin { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #ffc86b55); }
+  #menu .profile::before { content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    background: linear-gradient(var(--raised-top), var(--sunken)); border: 2px solid var(--accent-text);
+    box-shadow: 0 0 16px #7c74ff88, inset 0 0 10px #7c74ff66; }
+  #menu .full:not(.profile)::before { content: ""; position: absolute; inset: 2px; border-radius: 8px;
+    background: linear-gradient(#b7b4ff14, #13152b44); box-shadow: inset 0 1px #dbdfff18, 0 2px 4px #07081a66; }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+  <div class="vignette"></div>
+  <div class="pool"></div>
+  <div class="idea-tag"><b>06</b> &nbsp;Profile hero band</div>
+  <div class="stack">
+    <div class="slab" id="chest">
+      <div class="grain"></div>
+      <div class="title"><img id="star" alt="">SkyBlock Menu</div>
+      <div class="hero">
+        <div class="grain"></div>
+        <div class="pedestal"></div>
+        <canvas id="player" width="64" height="128"></canvas>
+        <div class="stats">
+          <div class="level">287</div>
+          <div class="purse"><img id="coin" alt="">12.4M</div>
+        </div>
+      </div>
+      <div class="grid" id="menu"></div>
+    </div>
+    <div class="slab" id="inv">
+      <div class="grain"></div>
+      <div class="grid" id="inv-grid"></div>
+      <div class="grid hotbar" id="hot-grid"></div>
+    </div>
+  </div>
+<script src="base.js"></script>
+<script>
+SBU.grain();
+const byId = id => document.getElementById(id);
+byId('star').src = SBU.VAN + 'item/nether_star.png';
+SBU.grid(byId('inv-grid'), SBU.INV, 27);
+SBU.grid(byId('hot-grid'), SBU.HOT, 9);
+byId('coin').src = SBU.PACK + 'uncategorized/1000000_coin.png';
+const slots = SBU.grid(byId('menu'), SBU.MENU, 54, (slot, entry, i) => {
+  if (i === 13) slot.classList.add('profile');
+});
+
+function drawPlayer(skin) {
+  const ctx = byId('player').getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.scale(4, 4);
+  const part = (u, v, w, h, x, y) => ctx.drawImage(skin, u, v, w, h, x, y, w, h);
+  part(8, 8, 8, 8, 4, 0);
+  part(20, 20, 8, 12, 4, 8);
+  part(44, 20, 4, 12, 0, 8);
+  part(36, 52, 4, 12, 12, 8);
+  part(4, 20, 4, 12, 4, 20);
+  part(20, 52, 4, 12, 8, 20);
+
+  ctx.globalCompositeOperation = 'source-atop';
+  const shade = ctx.createLinearGradient(16, 4, 0, 14);
+  shade.addColorStop(0, '#b0acff66');
+  shade.addColorStop(.46, '#7c74ff08');
+  shade.addColorStop(1, '#07081555');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, 16, 32);
+  ctx.fillStyle = '#0708154d';
+  ctx.fillRect(4, 8, 8, 1);
+}
+
+SBU.loadImg(SBU.VAN + 'entity/player/wide/steve.png').then(skin => {
+  if (skin) drawPlayer(skin);
+  SBU.ready(() => SBU.cursorAt(slots[13], 32/36, 12/36));
+});
+</script>
+</body>
+</html>

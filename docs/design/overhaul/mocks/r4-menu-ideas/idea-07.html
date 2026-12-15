@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea 07 · Live glances</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pool { position: absolute; inset: 0; background: radial-gradient(ellipse 380px 350px, #05061488, transparent); }
+  .stack { position: absolute; left: 462px; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
+  .slab {
+    position: relative; width: 356px; padding: 16px; border-radius: 14px; isolation: isolate; overflow: hidden;
+    background: radial-gradient(ellipse at 90% 0, #625bd628, transparent 62%), linear-gradient(var(--raised), var(--base));
+    box-shadow: inset 0 2px #e1dfff42, inset 0 -2px #020312cc, inset 0 0 0 2px #b7b4ff14,
+                0 2px 0 #050613, 0 12px 32px #020318aa, 0 4px 8px #0007;
+  }
+  .grain { opacity: .04; }
+  .title { position: relative; display: flex; align-items: center; gap: 10px; height: 32px; margin-bottom: 8px;
+    text-shadow: 0 2px 0 #03041088, 0 0 18px #7c74ff55; }
+  #star { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #b7b4ff88); }
+  #menu .item { filter: drop-shadow(0 2px 2px #020314aa); }
+  #inv { filter: brightness(.84) saturate(.9); }
+  #inv .slot::before { content: ""; position: absolute; inset: 2px; border-radius: 6px;
+    background: radial-gradient(ellipse at 50% 90%, color-mix(in srgb, var(--rc, transparent) 18%, transparent), transparent 75%), #07081a99;
+    box-shadow: inset 0 2px 4px #0009, 0 1px #ffffff18; }
+  .hotbar { margin-top: 8px; }
+  #chest { padding-bottom: 0; background: radial-gradient(ellipse 210px 120px at 50% 42%, #524aad44, transparent),
+    linear-gradient(170deg, var(--raised-top), var(--base) 62%); }
+  #menu .full::before { content: ""; position: absolute; inset: 1px; border-radius: 50%;
+    background: linear-gradient(var(--ink), #1d2042); box-shadow: inset 0 4px 6px #02031399, 0 1px #ffffff25; }
+  #menu .item { transform: scale(.75); }
+  #menu .arc { position: absolute; inset: 1px; border-radius: 50%;
+    background: conic-gradient(var(--accent) var(--progress), #ffffff26 0);
+    mask-image: radial-gradient(closest-side, transparent 14.5px, black 15.5px); }
+  #menu .complete .arc { background: conic-gradient(var(--accent), #afaaff 10%, white 16%, #cccaff 20%, var(--accent) 32%); }
+  #menu .complete::after { content: ""; position: absolute; width: 4px; height: 4px; top: 8px; right: 2px;
+    background: white; border-radius: 50%; box-shadow: 0 0 6px 2px var(--accent-text), 0 0 10px 4px var(--accent); }
+  #menu .pip::after { content: ""; position: absolute; z-index: 3; right: 2px; top: 2px; width: 6px; height: 6px;
+    background: var(--badge, var(--accent-text)); border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--sunken), 0 0 8px var(--badge, var(--accent)); }
+  #menu .pet::after { top: auto; bottom: 2px; --badge: var(--gold); }
+  #menu .hover::before { background: radial-gradient(#9490ff77, #7c74ff33);
+    box-shadow: inset 0 0 0 2px var(--accent-hi), inset 0 0 8px var(--accent), 0 0 16px #7c74ffcc; }
+  #menu .hover .item { transform: scale(.875); }
+  .caption { position: relative; height: 44px; margin: 16px -16px 0; padding: 0 20px; display: flex;
+    align-items: center; justify-content: space-between; font-size: 16px; font-weight: 500;
+    background: linear-gradient(100deg, #37316c66, #07081a88), var(--base); box-shadow: inset 0 2px #b7b4ff22; }
+  .caption b { font-weight: 600; color: var(--accent-text); }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+  <div class="vignette"></div>
+  <div class="pool"></div>
+  <div class="idea-tag"><b>07</b> &nbsp;Live glances</div>
+  <div class="stack">
+    <div class="slab" id="chest">
+      <div class="grain"></div>
+      <div class="title"><img id="star" alt="">SkyBlock Menu</div>
+      <div class="grid" id="menu"></div>
+      <div class="caption">Spooky Festival<b id="countdown"></b></div>
+    </div>
+    <div class="slab" id="inv">
+      <div class="grain"></div>
+      <div class="grid" id="inv-grid"></div>
+      <div class="grid hotbar" id="hot-grid"></div>
+    </div>
+  </div>
+<script src="base.js"></script>
+<script>
+SBU.grain();
+const byId = id => document.getElementById(id);
+byId('star').src = SBU.VAN + 'item/nether_star.png';
+SBU.grid(byId('inv-grid'), SBU.INV, 27);
+SBU.grid(byId('hot-grid'), SBU.HOT, 9);
+const slots = SBU.grid(byId('menu'), SBU.MENU, 54, (slot, entry, index) => {
+  if (!entry) return;
+  const {key, glance} = entry;
+  if (index === 24) slot.classList.add('hover');
+  if (glance?.ring != null) {
+    // Freeze Recipe Book at completion, mid-sweep.
+    const progress = key === 'recipes' ? 1 : glance.ring;
+    const arc = document.createElement('div');
+    arc.className = 'arc';
+    arc.style.setProperty('--progress', progress * 100 + '%');
+    slot.classList.toggle('complete', progress === 1);
+    slot.appendChild(arc);
+  } else if (glance?.pip) {
+    slot.classList.add('pip');
+  } else if (key === 'pets') {
+    slot.classList.add('pip', 'pet');
+  }
+});
+byId('countdown').textContent = SBU.MENU[24].glance.text.split(' in ')[1];
+SBU.ready(() => SBU.cursorAt(slots[24], 26/36, 26/36));
+</script>
+</body>
+</html>
