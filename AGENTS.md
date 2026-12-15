@@ -5,6 +5,16 @@ with their own AI assistants. **[CLAUDE.md](CLAUDE.md) is the full shared contex
 every agent, not only Claude: read it before changing anything.** This file repeats the parts you
 need first; if the two ever differ, CLAUDE.md wins (and fix this file).
 
+## Pre-flight (do all four, every task)
+
+1. `git pull --rebase`, then `node tools/todo.mjs next`.
+2. **Claim before you write anything:** `node tools/todo.mjs claim <n> --agent "<you>"`. No issue
+   yet? `node tools/todo.mjs new "Title"` first, then claim it.
+3. **The PR description says `Closes #<n>`** (or `Part of #<n>`, or `No issue: <why>`). The
+   "Linked issue" check fails without it, and it claims the issue for the PR's author if you forgot.
+4. **After merging:** `node tools/todo.mjs done <n> "PR #<pr>"` if the issue is not closed yet, update
+   `docs/next.json` if your person's list changed, and push the docs you touched.
+
 ## Start every session like this
 
 1. `git pull --rebase`.

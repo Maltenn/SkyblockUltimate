@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: date, what was decided, why.
 
+- **2026-12-15**: **Every PR names its issue, enforced by CI.** Lucas's first PR (#149) did the work
+  well but skipped the claim and close steps, so the board showed #48 unassigned and #126 open. A
+  "Linked issue" check (`.github/workflows/pr-issue.yml`) now fails a PR without `Closes #n`,
+  `Part of #n` or `No issue: why`, and assigns the linked issue to the PR's author with `doing` if
+  nobody holds it. PR template and an AGENTS.md pre-flight list carry the same steps.
+
 - **2026-12-14**: **Working defaults while Marc is away** (provisional; Marc asked the assistants to
   use their best judgment). Until Marc and Lucas answer [meeting-topics-2.md](meeting-topics-2.md)
   and Marc answers [decisions-for-marc.md](decisions-for-marc.md), work follows the recommended
