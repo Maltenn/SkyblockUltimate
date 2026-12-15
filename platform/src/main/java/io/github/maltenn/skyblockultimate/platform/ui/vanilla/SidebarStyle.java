@@ -28,8 +28,9 @@ import net.minecraft.world.scores.Scoreboard;
  * The scoreboard as a HUD card (design-language.md 9.9): on the right edge, vertically centred as
  * vanilla; rows that parse ({@code Purse: 1,234}, the {@code ⏣} location) become label and value
  * rows with the labels in {@code hud_label} and every value in {@code text}; other rows keep their
- * text and colours (through the table). The title, the website line, the lobby id, blank spacer
- * lines and the red score numbers are left out by default.
+ * text and colours (through the table). The title, the website line, the date and lobby id line,
+ * blank spacer lines and the red score numbers are left out by default, and the SkyBlock date and
+ * time lines while our clock card is on the HUD.
  */
 public final class SidebarStyle {
     private static final Comparator<PlayerScoreEntry> ORDER = Comparator.comparing(PlayerScoreEntry::value)
@@ -37,6 +38,11 @@ public final class SidebarStyle {
             .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
     private static final Pattern LABELLED = Pattern.compile("^\\s*([^:]{1,24}):\\s+(.+?)\\s*$");
     private static final Pattern DATE_LINE = Pattern.compile("^\\s*(\\d{1,2}/\\d{1,2}/\\d{2,4})\\s+\\S+\\s*$");
+    private static final Pattern SKYBLOCK_DATE = Pattern.compile(
+            "^(?:Early |Late )?(?:Spring|Summer|Autumn|Winter) \\d{1,2}(?:st|nd|rd|th)$");
+    private static final Pattern SKYBLOCK_TIME = Pattern.compile("^\\d{1,2}:\\d{2} ?(?:am|pm)(?: \\S)?$");
+    private static final io.github.maltenn.skyblockultimate.api.Id CLOCK =
+            io.github.maltenn.skyblockultimate.api.Id.of("everyday.event_timers");
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
 
     private SidebarStyle() {
@@ -46,6 +52,16 @@ public final class SidebarStyle {
         Row(String label, String value, FormattedCharSequence text) {
             this(label, value, text, null);
         }
+    }
+
+    /** Whether our SkyBlock clock card is on the HUD now (then the sidebar's date and time lines are left out). */
+    private static boolean clockShown() {
+        var host = VanillaStyle.host();
+        if (host == null) {
+            return false;
+        }
+        var runtime = host.runtime();
+        return runtime.widgets().contains(CLOCK) && runtime.live(CLOCK);
     }
 
     /** Draws the scoreboard as our card and returns {@code true}, or {@code false} for the game to draw it. */
@@ -66,6 +82,7 @@ public final class SidebarStyle {
     private static void draw(GuiGraphicsExtractor graphics, Objective objective, Theme theme) {
         Scoreboard scoreboard = objective.getScoreboard();
         boolean server = VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER);
+        boolean clock = clockShown();
         boolean smooth = UiFonts.smooth();
         StyledText.Look look = new StyledText.Look(ServerColors.Where.HUD, smooth ? TextStyle.BODY : null,
                 theme.color(ThemeTokens.TEXT) & 0xFFFFFF);
@@ -92,12 +109,11 @@ public final class SidebarStyle {
             if (!server && stripped.toLowerCase(Locale.ROOT).contains("hypixel.net")) {
                 continue;
             }
-            Matcher date = DATE_LINE.matcher(plain);
-            if (!server && date.matches()) {
-                rows.add(new Row(null, null, StyledText.restyle(
-                        net.minecraft.network.chat.Component.literal(date.group(1)).getVisualOrderText(),
-                        new StyledText.Look(ServerColors.Where.HUD, look.inter(), theme.color(ThemeTokens.HUD_LABEL) & 0xFFFFFF))));
-                continue;
+            if (!server && DATE_LINE.matcher(plain).matches()) {
+                continue; // the real date and the lobby id (Density first: nothing a player reads)
+            }
+            if (clock && (SKYBLOCK_DATE.matcher(stripped).matches() || SKYBLOCK_TIME.matcher(stripped).matches())) {
+                continue; // our clock card shows the SkyBlock date and time
             }
             if (stripped.startsWith("⏣") || stripped.startsWith("ф")) {
                 rows.add(new Row("Location", stripped.substring(1).strip(), null));

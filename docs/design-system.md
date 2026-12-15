@@ -243,18 +243,27 @@ own drawing for the session and `/sbu status` and the game test report it.
   own features (prices and the like, marked with the tray insertion) go to a footer tray with
   labels left and values right in Medium; more than three rows show two plus a `Shift` keycap
   and "N more", and holding Shift shows them all. Lines are split at the width that comes to
-  200 gp of Inter (`TooltipMixin`).
+  200 gp of Inter (`TooltipMixin`); a line still wider is wrapped again in Inter, balanced so a
+  wrapped last line never holds a single word. Item tooltips attach 12 gp right of the hovered
+  slot (left when there is no room); keyboard-focus tooltips keep the game's positioner. Very
+  tall lore drops the tray first, then closes lines up to 10 gp.
 - **Chat backing** (on): one `hud_background` rect, radius 3, lit only, behind the visible lines
   and as wide as the longest of them, at the player's chat background opacity, instead of a black
-  bar per line. Chat text stays in the game font; its colours go through the table.
-- **Tab list** (on): the tab list becomes a HUD sheet 8 gp from the top, `radius_large`, with
+  bar per line. The plain grey "System" tag bar that every Hypixel line carries is not drawn (it
+  cut the backing's edge); the not-secure, modified and error tags still are. Chat text stays in the game font; its colours go through the table.
+- **Tab list** (on): the tab list becomes a HUD sheet 8 gp from the top, `radius_large`, nearly
+  opaque (97 %, so boss bars never show through), 11 gp rows (9 gp when a full column would not
+  fit the screen), with
   Hypixel's columns kept (headings such as "Players (4)" in Medium `text_muted`, player rows with
   their face, name and level right-aligned, `Label: value` rows split into label and value). The
   ads above and below are hidden unless **Tab ads** is on. Our HUD layer draws under the tab list.
-  A list objective, or a list too wide for the screen, falls back to the game's drawing.
+  A list objective, a list without Hypixel's layout (a plain server list keeps its pings), or a
+  list too large for the screen falls back to the game's drawing.
 - **Scoreboard card** (on): the sidebar becomes a HUD card at the vanilla place: blank lines,
-  the website and the lobby id are dropped (**Server lines** shows the website again), the title
-  only with **Scoreboard title**, `Label: value` lines and the location become rows.
+  the website and the date and lobby id line are dropped (**Server lines** shows them again;
+  Density first: the real date is nothing a player reads there), the SkyBlock date and time lines
+  are dropped while our clock card is live on the HUD, the title only with **Scoreboard title**,
+  `Label: value` lines and the location become rows.
 - **Boss bar** (on): a `bar_track` with a fill in our palette (pink, purple and blue use the
   signature gradient; red, green, yellow and white use danger, success, warning and
   `text_secondary`), 1 gp notches, the name in Inter Medium with a shadow. The action bar keeps

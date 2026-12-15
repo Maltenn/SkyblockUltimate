@@ -173,7 +173,7 @@ public final class TooltipStyle {
             int width = font.width(styled);
             if (width > maxWidth) {
                 // Wrapped at word boundaries in the font it is drawn in (9.6: max width, then wrap).
-                for (FormattedCharSequence part : font.split(StyledText.component(styled), maxWidth)) {
+                for (FormattedCharSequence part : balancedSplit(font, StyledText.component(styled), maxWidth)) {
                     int partWidth = font.width(part);
                     rows.add(new Row(Kind.LORE, part, null, null, partWidth, lineHeight));
                     contentWidth = Math.max(contentWidth, partWidth);
@@ -347,6 +347,28 @@ public final class TooltipStyle {
      */
     public static int splitWidth() {
         return VanillaStyle.on(VanillaStyle.Area.TOOLTIPS) && UiFonts.smooth() ? 240 : 0;
+    }
+
+    /**
+     * {@code text} wrapped at {@code maxWidth}, balanced (9.6): when the last line would hold a
+     * single word, a narrower width that keeps the same number of lines moves a word down.
+     */
+    private static List<FormattedCharSequence> balancedSplit(Font font, net.minecraft.network.chat.Component text,
+            int maxWidth) {
+        List<FormattedCharSequence> lines = font.split(text, maxWidth);
+        if (lines.size() < 2 || StyledText.plain(lines.getLast()).strip().contains(" ")) {
+            return lines;
+        }
+        for (int width = maxWidth - 4; width >= maxWidth * 2 / 3; width -= 4) {
+            List<FormattedCharSequence> narrower = font.split(text, width);
+            if (narrower.size() != lines.size()) {
+                break;
+            }
+            if (StyledText.plain(narrower.getLast()).strip().contains(" ")) {
+                return narrower;
+            }
+        }
+        return lines;
     }
 
     /** The box height for these rows: padding, the name gap, the lore, and the tray or the bottom padding. */

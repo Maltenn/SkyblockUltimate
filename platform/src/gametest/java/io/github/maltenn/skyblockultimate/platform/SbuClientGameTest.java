@@ -836,6 +836,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);
         check("game UI style is on", context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)));
         String item = "give @a minecraft:diamond_sword[custom_name={text:\"Aspect of the Dragons\",color:\"gold\",italic:false},"
+                + "tooltip_display={hidden_components:[\"attribute_modifiers\"]},"
                 + "lore=[" + String.join(",",
                         lore("§7Damage: §c+225"), lore("§7Strength: §c+100"), lore(""),
                         lore("§6Ability: Dragon Rage §e§lRIGHT CLICK"), lore("§7All Monsters in front of you"),

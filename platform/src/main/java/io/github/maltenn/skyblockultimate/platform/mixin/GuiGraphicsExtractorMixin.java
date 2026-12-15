@@ -21,7 +21,7 @@ abstract class GuiGraphicsExtractorMixin {
     @Inject(method = "tooltip", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$tooltip(Font font, List<ClientTooltipComponent> lines, int xo, int yo,
             ClientTooltipPositioner positioner, Identifier style, int linesBeforeExtraSpace, CallbackInfo ci) {
-        if (TooltipStyle.draw((GuiGraphicsExtractor) (Object) this, font, lines, xo, yo, style)) {
+        if (TooltipStyle.draw((GuiGraphicsExtractor) (Object) this, font, lines, xo, yo, positioner, style)) {
             ci.cancel();
         }
     }

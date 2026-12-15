@@ -141,6 +141,26 @@ public final class StyledText {
         return out;
     }
 
+    /** {@code text} as a component with the same characters and styles (so the game can wrap it). */
+    static Component component(FormattedCharSequence text) {
+        MutableComponent out = Component.empty();
+        StringBuilder run = new StringBuilder();
+        Style[] current = {null};
+        text.accept((index, style, codepoint) -> {
+            if (current[0] != null && !style.equals(current[0])) {
+                out.append(Component.literal(run.toString()).setStyle(current[0]));
+                run.setLength(0);
+            }
+            current[0] = style;
+            run.appendCodePoint(codepoint);
+            return true;
+        });
+        if (current[0] != null) {
+            out.append(Component.literal(run.toString()).setStyle(current[0]));
+        }
+        return out;
+    }
+
     /** The characters of {@code text} without styles. */
     static String plain(FormattedCharSequence text) {
         StringBuilder out = new StringBuilder();
