@@ -4,6 +4,6 @@ package io.github.maltenn.skyblockultimate.core.ui.input;
 public enum Key {
     TAB, ENTER, ESCAPE, SPACE, BACKSPACE, DELETE,
     LEFT, RIGHT, UP, DOWN, HOME, END, PAGE_UP, PAGE_DOWN,
-    A, C, V, X, Y, Z, PLUS, MINUS,
+    A, C, F, V, X, Y, Z, PLUS, MINUS,
     OTHER
 }

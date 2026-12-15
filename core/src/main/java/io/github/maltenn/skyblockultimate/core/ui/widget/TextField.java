@@ -16,14 +16,16 @@ import java.util.function.Consumer;
  * A one-line text input. Editing logic lives in {@link TextEditState}; this class draws it, keeps
  * the caret in view by scrolling the text, and places the caret on click.
  */
-public final class TextField extends Component {
-    static final float PAD = 4;
+public class TextField extends Component {
+    static final float PAD = 6;
 
     private final String placeholder;
     private final TextEditState state;
     private final Consumer<String> onChange;
     private UiContext lastContext;
     private float scroll;
+    private String hint = "";
+    private boolean glass;
 
     public TextField(String placeholder, TextEditState state, Consumer<String> onChange) {
         this.placeholder = placeholder;
@@ -33,6 +35,29 @@ public final class TextField extends Component {
 
     public TextEditState state() {
         return state;
+    }
+
+    /** A short hint at the right while the field is empty and not focused, in {@code text_disabled}. */
+    public TextField hint(String value) {
+        hint = value;
+        return this;
+    }
+
+    /** Draws a small search glass before the text. */
+    public TextField searchGlass() {
+        glass = true;
+        return this;
+    }
+
+    /** Replaces the text, for example when a search is cleared. */
+    public void setText(String value) {
+        String before = state.text();
+        state.setText(value);
+        changed(before);
+    }
+
+    private float textLeft() {
+        return PAD + (glass ? 10 : 0);
     }
 
     @Override
@@ -57,7 +82,7 @@ public final class TextField extends Component {
 
     @Override
     public Size measure(UiContext ctx, Constraints c) {
-        return new Size(c.clampWidth(120), c.clampHeight(ctx.measurer().lineHeight() + 2 * PAD));
+        return new Size(c.clampWidth(120), c.clampHeight(20));
     }
 
     @Override
@@ -80,7 +105,7 @@ public final class TextField extends Component {
 
     private int indexAt(float x) {
         String text = state.text();
-        float local = x - bounds().x() - PAD + scroll;
+        float local = x - bounds().x() - textLeft() + scroll;
         int best = 0;
         float bestDistance = Float.MAX_VALUE;
         for (int i = 0; i <= text.length(); i = i < text.length() ? text.offsetByCodePoints(i, 1) : i + 1) {
@@ -142,18 +167,27 @@ public final class TextField extends Component {
                     theme.color(ThemeTokens.ACCENT));
         }
         String text = state.text();
-        float inner = Math.max(0, b.width() - 2 * PAD);
+        float left = textLeft();
+        float inner = Math.max(0, b.width() - left - PAD);
         float caretX = m.width(text.substring(0, state.caret()), false);
         if (caretX - scroll > inner) {
             scroll = caretX - inner;
         } else if (caretX < scroll) {
             scroll = caretX;
         }
-        float tx = b.x() + PAD - scroll;
-        float ty = b.y() + PAD;
-        out.pushClip(b.x() + PAD, b.y(), inner, b.height());
+        float tx = b.x() + left - scroll;
+        float ty = Math.round(b.y() + (b.height() - m.lineHeight()) / 2);
+        if (glass) {
+            Marks.glass(out, b.x() + PAD, Math.round(b.centerY()) - 3.5f,
+                    theme.color(isFocused() ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED));
+        }
+        if (text.isEmpty() && !isFocused() && !hint.isEmpty()) {
+            float hw = m.width(hint, false);
+            out.text(hint, b.right() - PAD - hw, ty, 1, theme.color(ThemeTokens.TEXT_DISABLED), false, TextShadow.NONE);
+        }
+        out.pushClip(b.x() + left, b.y(), inner, b.height());
         if (text.isEmpty()) {
-            out.text(placeholder, b.x() + PAD, ty, 1, theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
+            out.text(placeholder, b.x() + left, ty, 1, theme.color(ThemeTokens.TEXT_MUTED), false, TextShadow.NONE);
         }
         if (state.hasSelection()) {
             float s0 = m.width(text.substring(0, state.selectionStart()), false);

@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import java.util.Locale;
@@ -25,6 +27,8 @@ public final class Slider extends Component {
     private final double step;
     private final DoubleConsumer onChange;
     private double value;
+    private boolean showValue;
+    private float valueWidth;
 
     public Slider(String text, double min, double max, double step, double initial, DoubleConsumer onChange) {
         if (!(max > min) || !(step > 0)) {
@@ -40,6 +44,27 @@ public final class Slider extends Component {
 
     public double value() {
         return value;
+    }
+
+    /**
+     * Shows the value at the right in a column sized for the widest value, the track before it
+     * (design-language.md 6.2, slider in a list row); the whole width is the control.
+     */
+    public Slider showValue() {
+        showValue = true;
+        return this;
+    }
+
+    /** The track's area: the whole control, or the part before the value column. */
+    public Rect track() {
+        Rect b = bounds();
+        float w = showValue ? Math.max(24, b.width() - valueWidth - 8) : b.width();
+        return new Rect(b.x(), b.y(), w, b.height());
+    }
+
+    private String format(double v) {
+        return step >= 1 && step == Math.rint(step) ? Long.toString(Math.round(v))
+                : String.format(Locale.ROOT, "%.2f", v);
     }
 
     public void setValue(double newValue) {
@@ -69,8 +94,7 @@ public final class Slider extends Component {
 
     @Override
     public String valueText() {
-        return step >= 1 && step == Math.rint(step) ? Long.toString(Math.round(value))
-                : String.format(Locale.ROOT, "%.2f", value);
+        return format(value);
     }
 
     @Override
@@ -80,6 +104,10 @@ public final class Slider extends Component {
 
     @Override
     public Size measure(UiContext ctx, Constraints c) {
+        if (showValue) {
+            measureValue(ctx);
+            return new Size(c.clampWidth(ctx.theme().number(ThemeTokens.SEGMENTED_WIDTH, 116)), c.clampHeight(16));
+        }
         return new Size(c.clampWidth(WIDTH), c.clampHeight(HEIGHT));
     }
 
@@ -97,9 +125,15 @@ public final class Slider extends Component {
         setFromX(event.x());
     }
 
+    private void measureValue(UiContext ctx) {
+        var m = ctx.measurer();
+        valueWidth = Math.max(m.width(format(min), TextStyle.MEDIUM), m.width(format(max), TextStyle.MEDIUM));
+    }
+
     private void setFromX(float x) {
-        Rect b = bounds();
-        double t = b.width() <= 0 ? 0 : (x - b.x()) / b.width();
+        Rect b = track();
+        float thumb = 4;
+        double t = b.width() <= thumb ? 0 : (x - b.x() - thumb / 2) / (b.width() - thumb);
         setValue(min + Math.max(0, Math.min(1, t)) * (max - min));
     }
 
@@ -110,8 +144,8 @@ public final class Slider extends Component {
         }
         double amount = event.shift() ? step * 10 : step;
         switch (event.key()) {
-            case LEFT, DOWN -> setValue(value - amount);
-            case RIGHT, UP -> setValue(value + amount);
+            case LEFT -> setValue(value - amount);
+            case RIGHT -> setValue(value + amount);
             case HOME -> setValue(min);
             case END -> setValue(max);
             default -> {
@@ -123,30 +157,46 @@ public final class Slider extends Component {
 
     @Override
     public void paint(DrawList out, UiContext ctx) {
-        Rect b = bounds();
+        if (showValue) {
+            measureValue(ctx);
+        }
+        Rect b = track();
         var theme = ctx.theme();
         float t = (float) ((value - min) / (max - min));
-        float trackY = b.y() + b.height() / 2 - 1;
-        // design-language.md 6.2: flat accent fill (never the gradient) on a quiet track.
+        float trackY = Math.round(b.y() + b.height() / 2) - 1;
+        // design-language.md 6.2: flat accent fill (never the gradient) on a quiet track with a
+        // faint inner shade.
         boolean on = enabled();
         out.fillRect(b.x(), trackY, b.width(), 2, 1,
                 theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN));
-        out.fillRect(b.x(), trackY, b.width() * t, 2, 1,
+        out.fillRect(b.x(), trackY, b.width(), 0.5f, 0, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x33000000);
+        float thumbW = 4;
+        float thumbH = Math.min(10, b.height());
+        float knobX = b.x() + t * (b.width() - thumbW);
+        out.fillRect(b.x(), trackY, knobX - b.x() + thumbW / 2, 2, 1,
                 theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED));
-        float knobX = b.x() + t * (b.width() - 4);
+        float knobY = Math.round(b.y() + (b.height() - thumbH) / 2);
         float small = theme.number(ThemeTokens.RADIUS_SMALL, 0);
         // Round 2: the thumb is lit, with a 1 px shadow under it.
         if (on) {
-            out.shadow(knobX, b.y(), 4, b.height(), small, 1, 1,
+            out.shadow(knobX, knobY, thumbW, thumbH, small, 1, 1,
                     theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x4D000000);
         }
-        int thumb = theme.color(!on ? ThemeTokens.TEXT_DISABLED
-                : isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
-        out.fillGradient(knobX, b.y(), 4, b.height(), small, Colors.mix(thumb, 0xFFFFFFFF, 0.35f), thumb, 0.45f,
+        boolean hot = isHovered() || isFocused() || parent() != null && parent().hoverWithin();
+        int thumb = theme.color(!on ? ThemeTokens.TEXT_DISABLED : hot ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+        out.fillGradient(knobX, knobY, thumbW, thumbH, small, Colors.mix(thumb, 0xFFFFFFFF, 0.35f), thumb, 0.45f,
                 Colors.mix(thumb, 0xFF000000, 0.12f));
-        if (isFocused()) {
-            out.strokeRect(knobX - 1, b.y() - 1, 6, b.height() + 2, 1, small + 1, theme.color(ThemeTokens.FOCUS_GAP));
-            out.strokeRect(knobX - 2, b.y() - 2, 8, b.height() + 4, 1, small + 2, theme.color(ThemeTokens.FOCUS_RING));
+        if (focusVisible()) {
+            Marks.focusRing(out, theme, knobX, knobY, thumbW, thumbH, small);
+        }
+        if (showValue) {
+            Rect all = bounds();
+            String shown = format(value);
+            var m = ctx.measurer();
+            float vw = m.width(shown, TextStyle.MEDIUM);
+            float ty = Math.round(all.y() + (all.height() - m.lineHeight(TextStyle.MEDIUM)) / 2);
+            out.text(shown, Math.round(all.right() - vw), ty, TextStyle.MEDIUM,
+                    theme.color(on ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED), TextShadow.NONE);
         }
     }
 }

@@ -1,0 +1,70 @@
+package io.github.maltenn.skyblockultimate.core.ui.widget;
+
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Painter;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+
+/**
+ * Small marks every control shares, drawn as shapes rather than glyphs (a glyph may be missing
+ * from the font, design-language.md 6.2): the focus ring, the dropdown chevron, the open chevron,
+ * the search glass and the close cross.
+ */
+public final class Marks {
+    private Marks() {
+    }
+
+    /** A 1 gp {@code focus_gap} then a 1 gp {@code focus_ring} outside the box (6.2). */
+    public static void focusRing(Painter out, Theme theme, float x, float y, float w, float h, float radius) {
+        out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, radius + 1, theme.color(ThemeTokens.FOCUS_GAP));
+        out.strokeRect(x - 2, y - 2, w + 4, h + 4, 1, radius + 2, theme.color(ThemeTokens.FOCUS_RING));
+    }
+
+    /** The ring drawn inside a box, for full-width rows whose outside is clipped. */
+    public static void focusRingInside(Painter out, Theme theme, float x, float y, float w, float h, float radius) {
+        out.strokeRect(x, y, w, h, 1, radius, theme.color(ThemeTokens.FOCUS_RING));
+        out.strokeRect(x + 1, y + 1, w - 2, h - 2, 1, Math.max(0, radius - 1), theme.color(ThemeTokens.FOCUS_GAP));
+    }
+
+    /**
+     * A chevron of two strokes meeting at a point, built from half-pixel steps so it reads as a
+     * line rather than a staircase. {@code down}: a 5 x 3 "v"; otherwise a 3 x 5 "›".
+     */
+    public static void chevron(Painter out, float x, float y, boolean down, int argb) {
+        float step = 0.5f;
+        for (float t = 0; t <= 2.0001f; t += step) {
+            if (down) {
+                out.fillRect(x + t, y + t, 1, 1, 0, argb);
+                out.fillRect(x + 4 - t, y + t, 1, 1, 0, argb);
+            } else {
+                out.fillRect(x + t, y + t, 1, 1, 0, argb);
+                out.fillRect(x + t, y + 4 - t, 1, 1, 0, argb);
+            }
+        }
+    }
+
+    /** A right-pointing chevron {@code height} tall ({@code height / 2 + 1} wide), for titles. */
+    public static void chevron(Painter out, float x, float y, float height, int argb) {
+        float half = (float) Math.floor((height - 1) / 2);
+        for (float t = 0; t <= half + 0.0001f; t += 0.5f) {
+            out.fillRect(x + t, y + t, 1, 1, 0, argb);
+            out.fillRect(x + t, y + 2 * half - t, 1, 1, 0, argb);
+        }
+    }
+
+    /** A 7 x 7 cross (the close button), from half-pixel steps. */
+    public static void cross(Painter out, float x, float y, float size, int argb) {
+        float step = 0.5f;
+        for (float t = 0; t <= size - 1 + 0.0001f; t += step) {
+            out.fillRect(x + t, y + t, 1, 1, 0, argb);
+            out.fillRect(x + size - 1 - t, y + t, 1, 1, 0, argb);
+        }
+    }
+
+    /** A small magnifying glass, 7 x 7: a ring and a short handle. */
+    public static void glass(Painter out, float x, float y, int argb) {
+        out.strokeRect(x, y, 5, 5, 1, 2.5f, argb);
+        for (float t = 0; t <= 1.5001f; t += 0.5f) {
+            out.fillRect(x + 4 + t, y + 4 + t, 1, 1, 0, argb);
+        }
+    }
+}

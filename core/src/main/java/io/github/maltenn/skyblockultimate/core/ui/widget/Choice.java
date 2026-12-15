@@ -111,7 +111,7 @@ public final class Choice extends Component {
                 theme.color(!enabled() ? ThemeTokens.TEXT_DISABLED
                         : isHovered() || isFocused() ? ThemeTokens.TEXT : ThemeTokens.ACCENT_TEXT), false,
                 TextShadow.NONE);
-        if (isFocused()) {
+        if (focusVisible()) {
             out.strokeRect(b.x() - 2, b.y(), b.width() + 4, b.height(), 1, ctx.radius(), theme.color(ThemeTokens.FOCUS_RING));
         }
     }

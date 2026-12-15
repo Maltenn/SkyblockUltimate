@@ -17,7 +17,7 @@ braid, Elementa, Skyblocker's `PositionRule`, Odin and SBA were studied for idea
 | `api/value` | `ValueReader`, which `Values` now extends; HUD content functions read values through it |
 | `core/ui` | Layout (`ElementLayout`, `Constraints`, `LayoutNode`), `DrawList`, the `Painter` and `TextMeasurer` interfaces, themes (`Theme`, `Themes`, `ThemeCodec`), `LegacyText` (§ codes to spans), `TextCanvas` (ASCII painter for tests) |
 | `core/ui/anim` | `AnimationClock`, `Easing` (named curves + CSS cubic-bezier), `Tween`, `Spring` |
-| `core/ui/widget` | Interactive components for screens: `UiRoot` (layout, cached painting, hit test, pointer capture, focus and Tab order), `Panel`, `Label`, `Button`, `Toggle`, `Slider`, `TextField` + `TextEditState`, `ScrollList` (virtualised) |
+| `core/ui/widget` | Interactive components for screens: `UiRoot` (layout, cached painting, hit test, pointer capture, focus and Tab order, one popup layer), `Panel`, `Label`, `Button`, `Toggle`, `Segmented`, `Dropdown`, `Slider`, `TextField` + `TextEditState`, `ScrollList` (virtualised, rows of their own heights), `Marks` |
 | `core/ui/input` | `Key`, `KeyEvent`, `PointerEvent`, `Modifiers`, `Clipboard` |
 | `core/hud` | `HudRuntime` (the live HUD and the editor's catalog), `HudLayout` (base + per-context overrides), `WidgetLayout`, `WidgetStyle`, `PlacementResolver`, `AutoAnchor`, `Snapper`, `EditHistory`, `HudSpace`, `ScreenProfile`, `LayoutCodec` |
 | `core/hud/editor` | `HudEditor` (the editor's whole model, input to edits) and `HudEditorView` (records how it looks) |
@@ -106,19 +106,86 @@ surrogate pairs). `ScrollList` creates rows only for the visible range, so a set
 thousands of entries costs the same as one with twenty.
 
 `Choice` cycles through a few values (label left, value right in the accent colour); `FillColumn`
-is a centred full-height card with a header and a body that fills the rest.
+is a centred full-height card with a header and a body that fills the rest. Both are kept for
+other screens; the settings screen no longer uses them.
 
-**Settings screen** (`/sbu settings [search]`, or a widget's settings link in the HUD editor): the
-annotation processor lists each feature's `public static final Setting` fields in its descriptor;
-`core.setting.SettingsCatalog` turns modules, feature switches and settings into rows with search
-(every word must match; a module or feature match keeps everything under it);
-`core.setting.SettingsPage` builds the components (switch, slider, choice or text field by kind)
-and stores every change at once, restarting or stopping a feature when its switch flips; the
-platform `SettingsScreen` only forwards input and draws. Labels come from the language file
-(`skyblockultimate.module.<id>`, `.feature.<id>`, `.setting.<id>`) or are made from the id.
+**Input contract (design-language.md 6.1).** `UiRoot` draws and hit-tests from one layout:
+`hit` goes to the frontmost child first, a component may `claimsPoint` before its children (the
+list's scroll thumb), and clipped rows never react because a point outside a list never reaches
+its rows. A drag stays captured until release. `onHover` tells the component under the pointer
+where it is (segment hover, the reset mark). Keys and typed characters go to the focused
+component and then its parents, or to the page when nothing is focused (the settings sheet takes
+`/` and Ctrl+F there). **One popup layer** sits over the tree (`openPopup`, `closePopup`): it is
+hit first, a click outside it only closes it, the page under it does not scroll, Escape closes it
+first and focus returns to the control that opened it.
 
-Not built yet: descriptions under settings, live widget preview next to its settings, tabs,
-colour picker, keybind field, tooltips, a multi-line text area.
+**Controls for list rows** (all row-tall, 16 gp, design-language.md 4.2 and 6.2):
+`Toggle(…, bare)` is the track only, its knob lit while the pointer is anywhere on its row;
+`Segmented` is a `segmented_width` (116 gp) sunken strip of up to four equal segments, the chosen
+one a lit `surface_selected` pill in Medium; `Dropdown` shows the value in Medium with a drawn
+chevron and opens a `Dropdown.Menu` popover (16-tall rows, a drawn check on the current value,
+arrow keys, Enter, Escape); `Slider.showValue()` puts the value at the right in a column sized for
+the widest value, with the track before it; `TextField` takes a right-aligned `hint` and a drawn
+search glass. `Marks` draws the shared marks as shapes (focus ring, chevrons, the close cross,
+the search glass), because a font may lack the glyphs. `ScrollList` takes a height per row
+(section labels are taller) and has the 6.2 scrollbar: hidden at rest, a 2 gp thumb while the
+pointer is over the list or for 600 ms after a scroll, 4 gp under the pointer, an 8 gp strip that
+can be dragged.
+
+**Settings screen** (`/sbu settings [search]`, or a widget's settings link in the HUD editor;
+design-language.md 9.12): the annotation processor lists each feature's
+`public static final Setting` fields in its descriptor; `core.setting.SettingsCatalog` turns
+modules, feature switches and settings into areas (sidebar order: everyday first, Appearance
+last), rows, one-line descriptions and choice names, with search (every word must match; a module
+or feature match keeps everything under it). `core.setting.SettingsPage` is the whole screen:
+
+- A centred sheet, 448 x 238 at 480 x 270 (544 x 276 from 640 gp wide), with the sidebar flush at
+  its left (search field, then the areas; the selected one with the drifting signature bar), the
+  close cross at the top right, and the content column: the title (the area, or
+  `Area › Feature` whose area part goes back), the rows and the description line.
+- Rows: a feature's switch (its row opens its settings in place when it has any), or one setting
+  with the control for its kind: switch, segmented choice (up to four values), dropdown (more),
+  slider with its value (whole numbers over a range of up to 1000, and decimals), text field, or a
+  colour field with its swatch. A one-feature area with five or more settings shows them directly
+  under a section label carrying the feature's master switch. Every row is a target: a click on
+  the label flips the switch, moves to the next option, opens the dropdown or focuses the field.
+  A changed value shows the `↺` reset mark before its control. A feature's settings are disabled
+  while it is off, and the description line says why.
+- Every change is stored at once; the session's changes can be undone (the quiet `Undo` at the
+  right of the description line). Switching a feature restarts or stops it.
+- Search is focused only when the screen opens with a query, by Ctrl+F or by `/`. Results show
+  each area's name above its rows, with the matched letters in `accent_text`; "No matches" has a
+  quiet Clear. A query that is exactly an area's name opens that area, and a feature id opens that
+  feature. Escape clears the search, then closes an open feature, then the screen.
+- At 640 gp and wider a 150 gp **preview window** sits right of the rows: a hole in the sheet
+  through which the blurred world shows, tinted toward the surface with a soft vignette, with the
+  open feature's HUD card (`WidgetCatalog.paintPreview`) at its real size 8 gp from the corner.
+  When there is no card to show (search results, a feature without a card) there is no window
+  and the rows keep the width: an empty window would be the largest shape on screen (density
+  first).
+- No description lines under rows: the one-line description shows only in the description line,
+  for the hovered or focused row.
+- Below 420 gp wide the sidebar becomes an area picker (a dropdown) beside the search field. A
+  dropdown menu opens below its control when it fits, else above, else on the roomier side cut to
+  the screen; a cut menu scrolls with the wheel and follows the arrow keys.
+- Reopening restores the last area, open feature and scroll position (`SettingsPage.Memory`).
+
+The platform `SettingsScreen` only forwards input and draws the backdrop: the game's menu blur at
+the player's setting with `scrim` over it (`scrim_opaque` when blur is off), 4 % grain, and two
+aurora glows (blue and violet) drifting on 23 s and 31 s Lissajous paths in the margin on the
+shared ambient clock. Labels come from the language file (`skyblockultimate.module.<id>`,
+`.feature.<id>`, `.setting.<id>`, `.desc` after a feature or setting key for its description,
+`.choice.<setting id>.<value>` for a choice's name) or are made from the id.
+
+Tests: `SettingsPageTest` clicks every control kind at its centre and four inner edges and checks
+exactly one change, the popup swallowing a click outside it, a slider released outside its track,
+scrolling, search, the keyboard, feature pages, undo and the reset mark, memory, and the narrow and
+wide layouts. The client game test does the same through the real mouse
+(`SbuClientGameTest.settingsScreen`).
+
+Not built yet: the quiet Preview row on screens narrower than 640 gp, a persistent `danger` line
+when saving fails, the knob stretch while a switch is pressed, the caret blink, the hover glow,
+keyboard help, a colour picker, a keybind field and a multi-line text area.
 
 ## Placement model
 

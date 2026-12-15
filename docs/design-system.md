@@ -221,8 +221,8 @@ a 1 px shadow; **TextField** a deep `surface_sunken` well (inverted light, inner
 lip) with an `accent` line along the bottom and an `accent` caret when focused; **Choice** its
 value in `accent_text`; **Panel** lit by its background token; the settings sheet
 (`FillColumn`) is a full `Surfaces.sheet`. Disabled controls use `text_disabled` and sunken
-tracks. Focus is a `focus_gap` line then a `focus_ring` line around the control. Row heights and
-the rest of the settings geometry change with the settings rebuild (step 2).
+tracks. Focus is a `focus_gap` line then a `focus_ring` line around the control. In the settings screen
+every in-row control is row-tall (16 gp; see Settings screen below).
 
 ### Game UI (tooltips, chat, tab list, scoreboard, boss bar)
 
@@ -373,16 +373,26 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
 
 ## Settings screen
 
-The settings screen (built in #116 by the QoL thread) uses the same tokens. Review on 2026-12-14
-added: an opaque surface over a tinted backdrop, fields on `surface_raised` so they stand out from
-the page, a placeholder that stays visible in an empty focused search field, and a live colour
-swatch before every colour setting.
+Overhaul look (design-language.md 9.12, mock `docs/design/overhaul/mocks/settings.png`; how it is
+built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
 
 ![Settings screen](images/design-settings.png)
 
-Next for it (open): a section list on the left with a jump-to (SkyHanni has categories; a list plus
-search beats it), one-line descriptions under settings, and a live preview of the widget beside its
-settings.
+- **Sheet:** 448 × 238 centred at 480 × 270 (544 × 276 from 640 gp wide), the full
+  `Surfaces.sheet` treatment, over the blurred world with the two drifting aurora glows in the
+  margin. No title bar, header or footer: the close cross at the top right is the only chrome.
+- **Sidebar:** 88 gp, flush left, raised; the search field (the `/` hint in `text_disabled`, no
+  keycap box) and the area names only, no icons; the selected area in `text` Medium on
+  `surface_selected` with the drifting 2 gp signature bar. Below 420 gp it becomes an area picker.
+- **Content:** the area name in `accent_text` (inside a feature `Area › Feature`, the chevron a
+  drawn shape, the area part goes back), then the rows. Every in-row control is row-tall (16 gp):
+  switch, segmented choice (116 gp, one left edge), dropdown, slider with its value, text and
+  colour fields. The whole row is a target. Changed values show the drawn `↺` reset mark.
+- **Density first:** no description lines under rows and no captions. The description line at the
+  bottom shows only the hovered or focused row's one line; the quiet `Undo` appears there after
+  the first change. Section labels only where a list has more than one group.
+- **Preview:** from 640 gp wide, a 150 gp window through the sheet with the open feature's HUD card
+  at its real size. No card, no window (the rows keep the width).
 
 ## Game menus (title, pause, options)
 

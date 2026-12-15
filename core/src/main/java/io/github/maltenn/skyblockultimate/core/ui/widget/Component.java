@@ -87,12 +87,74 @@ public abstract class Component {
         return focused;
     }
 
+    /**
+     * Whether to draw the focus ring: focused, and the last input was the keyboard (6.2: a click
+     * focuses without a ring; Tab, arrows or a shortcut show it).
+     */
+    public boolean focusVisible() {
+        UiRoot root = uiRoot();
+        return focused && (root == null || root.focusVisible());
+    }
+
     public boolean isHovered() {
         return hovered;
     }
 
     public boolean onPointerDown(PointerEvent event) {
         return false;
+    }
+
+    /**
+     * Whether this component takes the point before its children, for example a list's scroll
+     * thumb, which lies over the rows (design-language.md 6.2, scrollbar).
+     */
+    protected boolean claimsPoint(float x, float y) {
+        return false;
+    }
+
+    /** Whether the pointer is over this component or one of its children. */
+    public boolean hoverWithin() {
+        UiRoot root = root();
+        if (root == null) {
+            return hovered;
+        }
+        for (Component c = root.hovered(); c != null; c = c.parent) {
+            if (c == this) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether the keyboard focus is on this component or one of its children. */
+    public boolean focusWithin() {
+        UiRoot root = root();
+        if (root == null) {
+            return focused;
+        }
+        for (Component c = root.focused(); c != null; c = c.parent) {
+            if (c == this) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Moves the keyboard focus here. */
+    public void requestFocus() {
+        UiRoot root = root();
+        if (root != null) {
+            root.focus(this);
+        }
+    }
+
+    /** The screen this component is on, or {@code null} while it is not attached. */
+    public UiRoot uiRoot() {
+        return root();
+    }
+
+    /** Called when the pointer moves over this component (it is the deepest one under it). */
+    public void onHover(PointerEvent event) {
     }
 
     /** Called while the pointer is held after a down event this component used. */
@@ -142,10 +204,18 @@ public abstract class Component {
     static final class RootHolder extends Component {
         final UiRoot owner;
         final Component content;
+        Component popup;
 
         RootHolder(UiRoot owner, Component content) {
             this.owner = owner;
             this.content = adopt(content);
+        }
+
+        void setPopup(Component value) {
+            if (popup != null) {
+                popup.parent = null;
+            }
+            popup = value == null ? null : adopt(value);
         }
 
         @Override
@@ -161,11 +231,14 @@ public abstract class Component {
         @Override
         public void paint(DrawList out, UiContext ctx) {
             content.paint(out, ctx);
+            if (popup != null) {
+                popup.paint(out, ctx);
+            }
         }
 
         @Override
         public List<Component> children() {
-            return List.of(content);
+            return popup == null ? List.of(content) : List.of(content, popup);
         }
     }
 }

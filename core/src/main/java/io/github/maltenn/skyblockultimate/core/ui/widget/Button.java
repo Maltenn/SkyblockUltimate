@@ -90,7 +90,7 @@ public final class Button extends Component {
                     : isHovered() ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED);
             Surfaces.fill(out, theme, kind, b.x(), b.y(), b.width(), b.height(), ctx.radius(), fill);
         }
-        if (isFocused()) {
+        if (focusVisible()) {
             out.strokeRect(b.x() - 1, b.y() - 1, b.width() + 2, b.height() + 2, 1, ctx.radius() + 1,
                     theme.color(ThemeTokens.FOCUS_GAP));
             out.strokeRect(b.x() - 2, b.y() - 2, b.width() + 4, b.height() + 4, 1, ctx.radius() + 2,

@@ -25,13 +25,23 @@ public final class Toggle extends Component {
 
     private final String text;
     private final Consumer<Boolean> onChange;
+    private final boolean bare;
     private boolean on;
     private Tween knob;
 
     public Toggle(String text, boolean initial, Consumer<Boolean> onChange) {
+        this(text, initial, onChange, false);
+    }
+
+    /**
+     * {@code bare}: the track only, for a list row that draws the label itself; the knob then
+     * lights up while the pointer is anywhere on the row (6.2).
+     */
+    public Toggle(String text, boolean initial, Consumer<Boolean> onChange, boolean bare) {
         this.text = text;
         this.on = initial;
         this.onChange = onChange;
+        this.bare = bare;
     }
 
     public boolean isOn() {
@@ -66,11 +76,21 @@ public final class Toggle extends Component {
 
     @Override
     public Size measure(UiContext ctx, Constraints c) {
+        if (bare) {
+            return new Size(c.clampWidth(TRACK_W), c.clampHeight(16));
+        }
         float w = TRACK_W + 4 + ctx.measurer().width(text, false);
         return new Size(c.clampWidth(w), c.clampHeight(Math.max(TRACK_H, ctx.measurer().lineHeight())));
     }
 
-    private void flip() {
+    /** Flips the switch and reports it (a click on its row). */
+    public void flip() {
+        if (enabled()) {
+            flipNow();
+        }
+    }
+
+    private void flipNow() {
         on = !on;
         onChange.accept(on);
         repaint();
@@ -81,17 +101,21 @@ public final class Toggle extends Component {
         if (!enabled() || event.button() != PointerEvent.LEFT) {
             return false;
         }
-        flip();
+        flipNow();
         return true;
     }
 
     @Override
     public boolean onKey(KeyEvent event) {
         if (enabled() && (event.key() == Key.ENTER || event.key() == Key.SPACE)) {
-            flip();
+            flipNow();
             return true;
         }
         return false;
+    }
+
+    private boolean hot() {
+        return bare && parent() != null ? parent().hoverWithin() : isHovered();
     }
 
     /** Whether the knob is still moving, so the screen keeps repainting until it stops. */
@@ -112,7 +136,7 @@ public final class Toggle extends Component {
         // with the light knob; disabled sinks the track.
         ColorRef track = !enabled() ? ThemeTokens.SURFACE_SUNKEN : on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED;
         ColorRef knobColor = !enabled() ? ThemeTokens.TEXT_DISABLED
-                : on ? ThemeTokens.KNOB_ON : isHovered() ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED;
+                : on ? ThemeTokens.KNOB_ON : hot() ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED;
         float radius = Math.min(TRACK_H / 2, theme.number(ThemeTokens.RADIUS_TOGGLE, TRACK_H / 2));
         if (on && enabled()) {
             Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, b.x(), ty, TRACK_W, TRACK_H, radius, theme.color(track));
@@ -127,9 +151,15 @@ public final class Toggle extends Component {
             out.shadow(kx, ky, KNOB, KNOB, KNOB / 2, 1, 1, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x4D000000);
         }
         out.fillRect(kx, ky, KNOB, KNOB, KNOB / 2, theme.color(knobColor));
-        if (isFocused()) {
+        if (focusVisible()) {
             out.strokeRect(b.x() - 1, ty - 1, TRACK_W + 2, TRACK_H + 2, 1, radius + 1, theme.color(ThemeTokens.FOCUS_GAP));
             out.strokeRect(b.x() - 2, ty - 2, TRACK_W + 4, TRACK_H + 4, 1, radius + 2, theme.color(ThemeTokens.FOCUS_RING));
+        }
+        if (bare) {
+            if (animating()) {
+                repaint();
+            }
+            return;
         }
         out.text(text, b.x() + TRACK_W + 4, b.y() + (b.height() - ctx.measurer().lineHeight()) / 2, 1,
                 theme.color(enabled() ? ThemeTokens.TEXT : ThemeTokens.TEXT_DISABLED), false, TextShadow.NONE);
