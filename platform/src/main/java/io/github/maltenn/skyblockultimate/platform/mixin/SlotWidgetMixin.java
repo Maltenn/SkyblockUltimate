@@ -1,0 +1,43 @@
+package io.github.maltenn.skyblockultimate.platform.mixin;
+
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Slot drawing for {@link ContainerStyle} (design-language.md sections 6.2 and 9.5): the lit hover
+ * well behind the item in place of vanilla's white highlight squares, and nothing at all for a
+ * confirmed filler slot. Input is untouched: the widget still hovers, clicks and narrates as
+ * vanilla. Each hook acts only in a frame whose panel we drew; optional, with vanilla as fallback.
+ */
+@Mixin(SlotWidget.class)
+abstract class SlotWidgetMixin implements ContainerStyle.Applied {
+    @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
+    private void sbu$hidden(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (ContainerStyle.hidden((SlotWidget) (Object) this)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "extractTooltipForNextRenderPass", at = @At("HEAD"), cancellable = true)
+    private void sbu$hiddenTooltip(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (ContainerStyle.hidden((SlotWidget) (Object) this)) {
+            ci.cancel();
+        }
+    }
+
+    @WrapWithCondition(method = "extractSlotHighlight", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    private boolean sbu$highlight(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite, int x, int y,
+                                  int width, int height) {
+        return !ContainerStyle.highlight((SlotWidget) (Object) this, graphics,
+                sprite.getPath().endsWith("slot_highlight_back"));
+    }
+}

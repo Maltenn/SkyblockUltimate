@@ -1,0 +1,57 @@
+package io.github.maltenn.skyblockultimate.platform.mixin;
+
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/**
+ * Container labels and frame for {@link ContainerStyle}: the title in Inter and no "Inventory"
+ * label, only in a frame whose panel we drew; and the vanilla frame (position and size) our panels
+ * take, read, never changed. Optional: without it containers stay vanilla.
+ */
+@Mixin(AbstractContainerScreen.class)
+abstract class AbstractContainerScreenMixin implements ContainerStyle.Frame {
+    @Shadow
+    protected int leftPos;
+    @Shadow
+    protected int topPos;
+    @Shadow
+    @Final
+    protected int imageWidth;
+    @Shadow
+    @Final
+    protected int imageHeight;
+
+    @Inject(method = "extractLabels", at = @At("HEAD"), cancellable = true)
+    private void sbu$labels(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (ContainerStyle.labels((AbstractContainerScreen<?>) (Object) this, graphics)) {
+            ci.cancel();
+        }
+    }
+
+    @Override
+    public int sbuLeft() {
+        return leftPos;
+    }
+
+    @Override
+    public int sbuTop() {
+        return topPos;
+    }
+
+    @Override
+    public int sbuWidth() {
+        return imageWidth;
+    }
+
+    @Override
+    public int sbuHeight() {
+        return imageHeight;
+    }
+}

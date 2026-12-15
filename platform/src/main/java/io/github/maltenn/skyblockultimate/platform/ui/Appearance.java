@@ -43,10 +43,19 @@ public final class Appearance {
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);
     public static final Setting<Boolean> REDUCE_MOTION = Setting.toggle("appearance.style.reduce_motion", false);
+    /**
+     * Our look on the inventory, vanilla containers and SkyBlock chest menus (sections 9.4 and
+     * 9.5). Off is "Use pack menus": the vanilla textures, or a resource pack's, come back.
+     */
+    public static final Setting<Boolean> MENU_LOOK = Setting.toggle("appearance.style.menu_look", true);
+    /** Shows the filler panes that confirmed SkyBlock menus otherwise hide. */
+    public static final Setting<Boolean> FILLER_PANES = Setting.toggle("appearance.style.filler_panes", false);
+    /** The rarity tint at the bottom of a slot's well, for items with a known tier. */
+    public static final Setting<Boolean> RARITY_TINT = Setting.toggle("appearance.style.rarity_tint", true);
 
     static final Id FEATURE = Id.of("appearance.style");
     private static final List<Setting<?>> SETTINGS = List.of(THEME, ACCENT, CARD_OPACITY, TEXT_ONLY, FONT,
-            AMBIENT_MOTION, REDUCE_MOTION);
+            AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT);
 
     /** The built-in module that carries the appearance settings; the feature applies them to {@code host}. */
     public static ModuleDescriptor module(java.util.function.Supplier<HudHost> host) {

@@ -180,12 +180,7 @@ public final class MenuExtras {
             return;
         }
         try {
-            List<SlotWidget> slots = new ArrayList<>();
-            for (var child : screen.children()) {
-                if (child instanceof SlotWidget widget) {
-                    slots.add(widget);
-                }
-            }
+            List<SlotWidget> slots = SlotWidgets.of(screen);
             if (slots.isEmpty()) {
                 return;
             }
