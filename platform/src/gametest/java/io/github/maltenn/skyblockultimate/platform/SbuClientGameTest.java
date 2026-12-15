@@ -89,11 +89,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     HudWidget.builder("gametest.sample").name("Items")
                             .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                                     Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, 0, -4, 1f))
-                            .content(values -> Ui.card(Ui.header("ASPECT_OF_THE_END", "Items",
-                                    Ui.chip("2", Tone.ACCENT)), List.of(Element.row(4,
+                            .content(values -> Ui.card(Ui.header("ASPECT_OF_THE_END", "Items", Ui.value("2")),
+                                    List.of(Element.row(4,
                                     new Element.ItemIcon("diamond_sword", 16),
                                     new Element.ItemIcon("ASPECT_OF_THE_END", 16),
-                                    Ui.flat(Span.of("Rounded ", ThemeTokens.TEXT_MUTED), Span.of("corners"))))))
+                                    Ui.flat(Span.of("Rounded ", ThemeTokens.HUD_LABEL), Span.of("corners"))))))
                             .build()));
             List<Subscription> showcase = context.computeOnClient(client -> showcase(mod));
             context.waitTicks(5);
@@ -135,14 +135,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             boolean editorOpen = context.computeOnClient(client -> client.gui.screen() instanceof HudEditorScreen);
             check("HUD editor opens in a world", editorOpen);
-            context.computeOnClient(client -> {
-                if (client.gui.screen() instanceof HudEditorScreen editor) {
-                    editor.editor().select(Id.of("gametest.sample"));
-                }
-                return null;
-            });
-            context.waitTicks(5);
-            context.takeScreenshot("sbu-gametest-editor");
+            hudEditor(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
             context.waitTicks(10);
@@ -153,7 +146,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.computeOnClient(client -> {
                 widget.close();
                 showcase.forEach(Subscription::close);
-                mod.hud().layout().put(null, Id.of("gametest.sample"), null);
+                for (String id : List.of("gametest.sample", "gametest.clock", "gametest.events", "gametest.skill",
+                        "gametest.garden")) {
+                    mod.hud().layout().put(null, Id.of(id), null);
+                }
                 return null;
             });
         }
@@ -171,34 +167,33 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         var hud = mod.hud().runtime();
         Id garden = Id.of("gametest.garden");
         Id events = Id.of("gametest.events");
+        // design-language.md 9.11 and its hud mock: untitled cards whose rows name themselves, one
+        // titled skill card with a meter, values in Medium, one warning; two stacks 8 from the edges.
+        Id clock = Id.of("gametest.clock");
+        Id skill = Id.of("gametest.skill");
         return List.of(
-                hud.add(HudWidget.builder(garden.value())
-                        .placement(Placement.screen(Anchor.TOP_LEFT, 6, 6))
-                        .content(v -> Ui.card(Ui.header("minecraft:wheat", "Garden", Ui.chip("4 pests", Tone.WARNING)),
-                                List.of(Ui.row("Copper", "12,480"),
-                                        Ui.row("Visitors", "3/5"),
-                                        Ui.row("Contest", "Wheat 4:12", Tone.SUCCESS),
-                                        Ui.meter(0.72f))))
+                hud.add(HudWidget.builder(clock.value()).name("Clock")
+                        .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
+                        .content(v -> Ui.card(Ui.row("Spring 12th", "8:40 am")))
                         .build()),
-                hud.add(HudWidget.builder(events.value())
-                        .placement(Placement.below(garden, 4))
-                        .content(v -> Ui.card("Events",
-                                Ui.row("Dark Auction", "12:04"),
-                                Ui.row("Jacob's Contest", "3:41", Tone.SUCCESS),
-                                Ui.row("Spooky Festival", "2d 4h")))
+                hud.add(HudWidget.builder(events.value()).name("Events")
+                        .placement(Placement.below(clock, 4))
+                        .content(v -> Ui.card(
+                                Ui.row("Jacob's contest", "4m 12s"),
+                                Ui.row("Star cult", "! 25s", Tone.WARNING)))
                         .build()),
-                hud.add(HudWidget.builder("gametest.slayer")
-                        .placement(Placement.below(events, 4))
-                        .content(v -> Ui.card(Ui.header("minecraft:rotten_flesh", "Revenant IV", Ui.chip("Boss", Tone.DANGER)),
-                                List.of(Ui.row("Kills", Span.of("38", ThemeTokens.TEXT), Span.of("/h", ThemeTokens.TEXT_MUTED)),
-                                        Ui.row("Profit", Span.of("1.2M", ThemeTokens.SUCCESS), Span.of("/h", ThemeTokens.TEXT_MUTED)),
-                                        Ui.row("RNG", "41%"),
-                                        Ui.meter(0.41f))))
+                hud.add(HudWidget.builder(skill.value()).name("Skill")
+                        .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                                Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
+                        .content(v -> Ui.card(Ui.header("Farming 42", Ui.value("61%")),
+                                List.of(Ui.row("XP/h", "412k"), Ui.meter(0.61f))))
                         .build()),
-                hud.add(HudWidget.builder("gametest.skill")
-                        .placement(Placement.screen(Anchor.TOP_CENTER, 0, 30))
-                        .content(v -> Ui.card(Ui.header("minecraft:iron_pickaxe", "Mining 45", Ui.chip("+412k/h", Tone.ACCENT)),
-                                List.of(Ui.meter(0.63f), Ui.hint("Next level in 38m"))))
+                hud.add(HudWidget.builder(garden.value()).name("Garden")
+                        .placement(Placement.below(skill, 4))
+                        .content(v -> Ui.card(
+                                Ui.row("Pests", "2"),
+                                Ui.row("Next visitor", "3m 05s"),
+                                Ui.row("Copper", Span.of("+1.2k", ThemeTokens.SUCCESS))))
                         .build()));
     }
 
@@ -361,6 +356,134 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
+    }
+
+    /**
+     * The HUD editor (design-language.md 9.13) through the real mouse: a click selects the skill
+     * card (selection ring, handles, selection bar), a drag moves it (coordinates in the strip,
+     * snap guides, drag shadow) and the drop commits one undo step; the selection bar's + scales
+     * it; Widgets opens the list. Screenshots of each state.
+     */
+    private void hudEditor(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        Id skill = Id.of("gametest.skill");
+        double[] center = editorPoint(context, skill, 0.5f, 0.5f);
+        check("editor shows the skill card", center != null);
+        if (center == null) {
+            return;
+        }
+        context.getInput().setCursorPos(center[0], center[1]);
+        context.waitTicks(2);
+        context.getInput().pressMouse(0);
+        context.waitTicks(3);
+        check("a click selects the card",
+                context.computeOnClient(client -> editorScreen(client) != null
+                        && editorScreen(client).editor().selection().equals(java.util.Set.of(skill))));
+        context.getInput().setCursorPos(center[0], center[1] - 200); // pointer off the card for the screenshot
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-gametest-editor");
+
+        // A real drag: hold, move in steps towards the screen centre, screenshot mid-drag, drop.
+        double[] start = editorPoint(context, skill, 0, 0);
+        double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+        double screenCenter = context.computeOnClient(client -> client.getWindow().getGuiScaledWidth() / 2.0) * scale;
+        context.getInput().setCursorPos(center[0], center[1]);
+        context.waitTicks(1);
+        context.getInput().holdMouse(0);
+        context.waitTicks(1);
+        double[] grabbed = editorPoint(context, skill, 0.5f, 0.5f);
+        double dx = screenCenter - grabbed[0];
+        for (int step = 1; step <= 8; step++) {
+            context.getInput().setCursorPos(center[0] + dx * step / 8, center[1] + 40 * scale * step / 8);
+            context.waitTicks(1);
+        }
+        context.waitTicks(2);
+        check("dragging shows in the editor", context.computeOnClient(client -> editorScreen(client) != null
+                && editorScreen(client).editor().dragging()));
+        context.takeScreenshot("sbu-gametest-editor-drag");
+        context.getInput().releaseMouse(0);
+        context.waitTicks(3);
+        double[] end = editorPoint(context, skill, 0, 0);
+        report.add("drag moved the skill card from " + start[0] + "," + start[1] + " to " + end[0] + "," + end[1]
+                + " (window px)");
+        check("a real mouse drag moves the card", Math.abs(end[0] - start[0]) > 20 * scale);
+        check("the drop is one undo step", context.computeOnClient(client -> editorScreen(client) != null
+                && editorScreen(client).editor().history().canUndo()));
+        context.getInput().setCursorPos(10, 10);
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-gametest-editor-dropped");
+
+        // The selection bar's + scales the card, through the real mouse.
+        double[] plus = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SCALE_UP);
+        check("the selection bar shows after the drop", plus != null);
+        if (plus != null) {
+            context.getInput().setCursorPos(plus[0], plus[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(0);
+            context.waitTicks(3);
+            float scaled = context.computeOnClient(client -> mod.hud().layout().effective(skill, null)
+                    .map(e -> e.placement().scale()).orElse(1f));
+            check("clicking + on the selection bar scales the card (" + scaled + ")", scaled > 1.05f);
+            context.takeScreenshot("sbu-gametest-editor-scaled");
+        }
+
+        // Widgets opens the list at the left; Escape closes it.
+        double[] widgets = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGETS);
+        check("the strip has Widgets", widgets != null);
+        if (widgets != null) {
+            context.getInput().setCursorPos(widgets[0], widgets[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(0);
+            context.waitTicks(3);
+            check("clicking Widgets opens the list", context.computeOnClient(client -> editorScreen(client) != null
+                    && editorScreen(client).chrome().widgetListOpen()));
+            context.takeScreenshot("sbu-gametest-editor-widgets");
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
+            context.waitTicks(3);
+            check("Escape closes the list first", context.computeOnClient(client -> editorScreen(client) != null
+                    && !editorScreen(client).chrome().widgetListOpen()));
+        }
+    }
+
+    private static HudEditorScreen editorScreen(net.minecraft.client.Minecraft client) {
+        return client.gui.screen() instanceof HudEditorScreen s ? s : null;
+    }
+
+    /** A point inside a card on the editor canvas, in window pixels, or null. */
+    private static double[] editorPoint(ClientGameTestContext context, Id widget, float fx, float fy) {
+        return context.computeOnClient(client -> {
+            HudEditorScreen s = editorScreen(client);
+            if (s == null) {
+                return null;
+            }
+            var editor = s.editor();
+            Rect r = editor.rects().get(widget);
+            if (r == null) {
+                return null;
+            }
+            r = io.github.maltenn.skyblockultimate.core.hud.PlacementResolver.clamp(r, editor.screen());
+            float view = editor.viewScale() * editor.space().factor();
+            double scale = client.getWindow().getGuiScale();
+            return new double[] {(editor.viewOffsetX() + (r.x() + r.width() * fx) * view) * scale,
+                    (editor.viewOffsetY() + (r.y() + r.height() * fy) * view) * scale};
+        });
+    }
+
+    /** The centre of an editor control as last drawn, in window pixels, or null. */
+    private static double[] chromeButton(ClientGameTestContext context,
+                                         io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action action) {
+        return context.computeOnClient(client -> {
+            HudEditorScreen s = editorScreen(client);
+            if (s == null) {
+                return null;
+            }
+            double scale = client.getWindow().getGuiScale();
+            for (var b : s.chrome().buttons()) {
+                if (b.action() == action && b.enabled()) {
+                    return new double[] {b.rect().centerX() * scale, b.rect().centerY() * scale};
+                }
+            }
+            return null;
+        });
     }
 
     /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */
