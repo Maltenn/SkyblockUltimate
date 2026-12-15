@@ -44,6 +44,14 @@ public interface WidgetCatalog {
         return true;
     }
 
+    /**
+     * Whether the card is on the HUD right now: live, and pinned, happening or recently changed
+     * (round 4). The editor's Widgets list marks it.
+     */
+    default boolean onScreen(Id widget) {
+        return live(widget);
+    }
+
     /** What right-clicking the widget opens. */
     Id settingsLink(Id widget);
 }

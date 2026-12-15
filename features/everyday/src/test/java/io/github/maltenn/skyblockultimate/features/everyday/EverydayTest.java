@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -69,6 +70,25 @@ class EverydayTest {
                     .filter(part -> !part.isEmpty()).collect(Collectors.joining(flow.horizontal() ? " " : "\n"));
             default -> "";
         };
+    }
+
+    @Test
+    void theClockShowsOnlyAroundAnEventThePlayerIsRemindedOf() {
+        now = Instant.parse("2026-12-14T16:53:30Z");
+        start();
+        var settings = harness.kernel().services().get(io.github.maltenn.skyblockultimate.api.setting.Settings.class);
+        assertTrue(EventTimers.soon(now, settings), "90 s before the Dark Auction");
+        assertTrue(EventTimers.soon(now.plusSeconds(150), settings), "a minute after it started");
+        boolean idleSomewhere = false;
+        for (int minute = 0; minute < 60; minute++) {
+            idleSomewhere |= !EventTimers.soon(now.plusSeconds(minute * 60L), settings);
+        }
+        assertTrue(idleSomewhere, "most of the hour the clock is off the HUD");
+        settings.set(EventTimers.SOON_MINUTES, 0L);
+        assertFalse(EventTimers.soon(now, settings), "0 minutes: only when pinned");
+        settings.reset(EventTimers.SOON_MINUTES);
+        settings.set(EventTimers.REMIND, false);
+        assertFalse(EventTimers.soon(now, settings), "no reminders, no clock");
     }
 
     @Test

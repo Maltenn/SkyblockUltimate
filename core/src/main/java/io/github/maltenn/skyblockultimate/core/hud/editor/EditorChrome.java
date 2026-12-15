@@ -66,11 +66,13 @@ public final class EditorChrome {
     /** Space under (or over) the selected card's ring for the selection bar. */
     static final float BAR_GAP = 4;
     static final float RING = 2;
-    static final float LIST_WIDTH = 120;
+    static final float LIST_WIDTH = 144;
     private static final float TITLE_HEIGHT = 12;
     private static final float INDENT = 6;
     private static final float TOGGLE_ZONE = 24;
-    private static final float NAME_SPACE = PAD + INDENT + TOGGLE_ZONE + 4;
+    /** Room for the "Auto" / "Pinned" mark before a row's switch (round 4). */
+    private static final float MODE_SPACE = 28;
+    private static final float NAME_SPACE = PAD + INDENT + TOGGLE_ZONE + 4 + MODE_SPACE;
     static final float ROW = 16;
     static final float NOTICE_HEIGHT = 17;
     /** Space kept free at the bottom for the hotbar and hearts when the strip moves down. */
@@ -79,6 +81,8 @@ public final class EditorChrome {
     /** English defaults for every label; the platform swaps in translations by key. */
     public static final Map<String, String> ENGLISH = Map.ofEntries(
             Map.entry("widgets", "Widgets"),
+            Map.entry("widget_pinned", "Pinned"),
+            Map.entry("widget_auto", "Auto"),
             Map.entry("area.everyday", "Everyday"),
             Map.entry("area.garden", "Garden"),
             Map.entry("area.mining", "Mining"),
@@ -444,7 +448,7 @@ public final class EditorChrome {
         float start = top + pad + TITLE_HEIGHT + 4;
         listRows = Math.min(total, Math.max(1, (int) Math.floor((height - EDGE - start - pad) / ROW)));
         listFirst = Math.max(0, Math.min(total - listRows, listFirst));
-        list = new Rect(EDGE, top, wide ? 132 : LIST_WIDTH, start - top + listRows * ROW + pad);
+        list = new Rect(EDGE, top, wide ? 160 : LIST_WIDTH, start - top + listRows * ROW + pad);
         surfaces.add(list);
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), top, list.width(), list.height(),
@@ -517,13 +521,24 @@ public final class EditorChrome {
         boolean selected = editor.selection().contains(id);
         boolean shown = !editor.entry(id).hidden();
         rowFill(out, theme, row, hover, selected);
-        if (editor.catalog().live(id)) {
+        // Round 4: the dot says whether the card is on the HUD right now (green) or waiting for
+        // its activity (a dim dot); the mark says when it shows: Pinned (always) or Auto (when active).
+        if (shown && editor.catalog().onScreen(id)) {
             out.fillRect(row.x() + PAD, row.centerY() - 2, 4, 4, 2, theme.color(ThemeTokens.SUCCESS));
+        } else if (shown) {
+            out.fillRect(row.x() + PAD + 1, row.centerY() - 1, 2, 2, 1, theme.color(ThemeTokens.TEXT_DISABLED));
         }
         String name = editor.catalog().name(id);
         out.text(fit(name, row.width() - NAME_SPACE, TextStyle.BODY), row.x() + PAD + INDENT,
                 textY(row.y(), ROW, TextStyle.BODY), TextStyle.BODY,
                 theme.color(hover || selected ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
+        if (shown) {
+            boolean pinned = editor.show(id) == Show.ALWAYS;
+            String mode = t(pinned ? "widget_pinned" : "widget_auto");
+            float mx = row.right() - TOGGLE_ZONE - 2 - measurer.width(mode, TextStyle.CAPTION);
+            out.text(mode, mx, textY(row.y(), ROW, TextStyle.CAPTION), TextStyle.CAPTION,
+                    theme.color(pinned ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_DISABLED), TextShadow.NONE);
+        }
         toggle(out, theme, row.right() - PAD - 18, row.centerY() - 5, shown);
         Rect label = new Rect(row.x(), row.y(), row.width() - TOGGLE_ZONE, ROW);
         Rect toggle = new Rect(label.right(), row.y(), TOGGLE_ZONE, ROW);

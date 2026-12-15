@@ -61,8 +61,10 @@ import java.util.Set;
  * lines (one or two); while {@link #setExpanded details} are on (the HUD details key is held) it shows up to
  * {@link Ui#MAX_ROWS} and every card shows. A card that shows {@link Show#WHEN_ACTIVE} fades out
  * over {@code duration_slow} after {@link HudWidget#IDLE_SECONDS} without a change of its activity
- * values and fades back in when one changes; a card with a {@code warning} value always shows.
- * Idle timing needs the clock; without one every card shows.
+ * values and fades back in when one changes; a card with a {@code warning} value always shows, and
+ * so does a card whose {@link HudWidget#happening} signal is true (round 4: a card shows only
+ * while its subject is happening, so an idle player sees an empty HUD; for such a card appearing
+ * alone is not a change). Idle timing needs the clock; without one every card shows.
  *
  * <p>A widget whose content function throws is reported to the error sink by the widget's id and
  * shown as empty until one of its values changes again; it never takes down the HUD.
@@ -196,6 +198,16 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
     }
 
+    /** Wakes these When-active cards as if their activity values had just changed. */
+    public void wake(Set<Id> widgets) {
+        double now = now();
+        for (Slot slot : order) {
+            if (widgets.contains(slot.widget.id())) {
+                slot.activeAt = now;
+            }
+        }
+    }
+
     /**
      * Draws the given widgets from their preview values (laid over the live ones) instead of only
      * live values, so a showcase shows real cards with sample data. Empty set: live values only.
@@ -205,7 +217,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (Slot slot : order) {
             slot.dirty = true;
         }
-        wake();
+        wake(previewing); // the showcased cards, as if their values had just changed
     }
 
     /**
@@ -273,7 +285,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** True while a When-active card has had a change within the idle time, or must show anyway. */
     private boolean awake(Slot slot) {
-        return slot.show == Show.ALWAYS || expanded || slot.alert || clock == null
+        return slot.show == Show.ALWAYS || expanded || slot.alert || slot.happening || clock == null
                 || now() - slot.activeAt < HudWidget.IDLE_SECONDS * 1000.0;
     }
 
@@ -294,6 +306,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             Slot slot = order.get(i);
             if (slot.dirty) {
                 slot.rebuild(context);
+            }
+            // A card going idle or waking frees or takes its place, so a stack closes the gap.
+            boolean awake = awake(slot);
+            if (awake != slot.placedAwake) {
+                slot.placedAwake = awake;
+                placementsDirty = true;
             }
         }
         if (placementsDirty || layoutRevision != layout.revision() || !space.equals(lastSpace)
@@ -467,12 +485,21 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             if (entry.hidden() || slot.size.width() == 0 || slot.size.height() == 0) {
                 hidden.add(slot.widget.id());
             }
+            slot.show = entry.show() != null ? entry.show() : slot.widget.show();
+            slot.placedAwake = awake(slot);
         }
         stretchStacks(entries, hidden, sizes);
+        // An idle card keeps its fade but takes no space, so the cards under it move up (round 4).
+        Set<Id> asleep = new HashSet<>(hidden);
+        for (Slot slot : order) {
+            if (!slot.placedAwake) {
+                asleep.add(slot.widget.id());
+            }
+        }
         Map<VanillaElement, Rect> vanilla = new HashMap<>();
         vanillaGui.forEach((k, v) -> vanilla.put(k, space.toLayout(v)));
         Rect screen = space.screen();
-        Map<Id, Rect> rects = PlacementResolver.resolve(id -> entries.get(id).placement(), sizes, hidden, screen, vanilla);
+        Map<Id, Rect> rects = PlacementResolver.resolve(id -> entries.get(id).placement(), sizes, asleep, screen, vanilla);
         for (Slot slot : order) {
             Id id = slot.widget.id();
             Rect clamped = PlacementResolver.clamp(rects.get(id), screen);
@@ -480,8 +507,6 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             slot.drawX = clamped.x();
             slot.drawY = clamped.y();
             slot.scale = entries.get(id).placement().scale();
-            Show picked = entries.get(id).show();
-            slot.show = picked != null ? picked : slot.widget.show();
         }
         for (List<Slot> group : joined) {
             group.sort(java.util.Comparator.comparingDouble(s -> s.drawY));
@@ -655,6 +680,17 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     @Override
+    public boolean onScreen(Id widget) {
+        Slot slot = slot(widget);
+        return slot.visible && !slot.drawList.isEmpty() && awake(slot);
+    }
+
+    /** Whether the widget's happening signal is true now (round 4), for tests and the editor. */
+    public boolean happening(Id widget) {
+        return slot(widget).happening;
+    }
+
+    @Override
     public Id settingsLink(Id widget) {
         return slot(widget).widget.settings();
     }
@@ -700,6 +736,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         double activeAt = Double.NEGATIVE_INFINITY;
         /** The card shows a warning value, so it shows even when idle. */
         boolean alert;
+        /** The widget's happening signal was true at the last rebuild. */
+        boolean happening;
+        /** Whether it was awake when places were last resolved: an idle card takes no space. */
+        boolean placedAwake = true;
         /** Drawn without its own panel: it is part of a joined stack. */
         boolean bare;
 
@@ -737,11 +777,23 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 errors.report(widget.id(), "building HUD widget", e);
                 element = Element.EMPTY;
             }
+            boolean now = false;
+            if (widget.happening() != null && !(element instanceof Element.Empty)) {
+                try {
+                    now = widget.happening().test(tracking);
+                } catch (RuntimeException e) {
+                    errors.report(widget.id(), "reading HUD widget activity", e);
+                }
+            }
+            happening = now;
             updateDependencies(read);
             boolean wasEmpty = content instanceof Element.Empty;
             alert = ElementLayout.warns(element);
-            if (wasEmpty && !(element instanceof Element.Empty)) {
-                activeAt = now(); // appearing counts as a change
+            // A card without a happening signal treats appearing as its first change (a tracker's
+            // first gain); one with a signal shows only while it is true (round 4: an idle player
+            // sees an empty HUD even as island cards fill in).
+            if (wasEmpty && !(element instanceof Element.Empty) && widget.happening() == null) {
+                activeAt = now();
             }
             Size before = natural;
             if (clock != null && !drawList.isEmpty()) {
@@ -812,12 +864,20 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         private void updateDependencies(Set<Id> ids) {
             for (Id id : ids) {
                 if (!dependencies.containsKey(id)) {
-                    boolean wakes = widget.activity().isEmpty() || widget.activity().contains(id);
+                    // Without activity values any read value wakes the card, unless it has a happening
+                    // signal, which then decides alone.
+                    boolean wakes = widget.activity().isEmpty() ? widget.happening() == null
+                            : widget.activity().contains(id);
+                    // A card with a happening signal wakes on a change of a value it already had,
+                    // not on the value first arriving (joining an island fills the tab list).
+                    boolean known = widget.happening() == null || values.get(id).isPresent();
+                    boolean[] had = {known};
                     dependencies.put(id, values.observe(id, v -> {
                         dirty = true;
-                        if (wakes) {
+                        if (wakes && had[0]) {
                             activeAt = now();
                         }
+                        had[0] = widget.happening() == null || v.isPresent();
                     }));
                 }
             }

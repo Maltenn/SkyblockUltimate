@@ -30,6 +30,11 @@ import java.util.OptionalLong;
 public final class ContestWatch implements Feature {
     public static final ValueKey<String> CROPS = ValueKey.of("garden.contest_crops", String.class);
     public static final ValueKey<Long> STARTS_IN = ValueKey.of("garden.contest_starts_in", Long.class);
+    /**
+     * Whether a Jacob's contest is running now: the event timers' {@code event.jacobs_contest.active}
+     * value, computed from the SkyBlock calendar (no game text).
+     */
+    public static final ValueKey<Boolean> RUNNING = ValueKey.of("event.jacobs_contest.active", Boolean.class);
     public static final Setting<String> WANTED = Setting.text("garden.contest.crops", "");
     public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("garden.contest.warn_minutes", 2, 0, 30);
 

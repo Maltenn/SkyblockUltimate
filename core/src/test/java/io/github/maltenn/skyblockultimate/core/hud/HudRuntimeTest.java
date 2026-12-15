@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.hud;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -269,6 +270,38 @@ class HudRuntimeTest {
                 .withShow(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
         run(moving, clock, space, 12_000);
         assertTrue(moving.drawnRects().containsKey(Id.of("test.active")), "Always keeps it on screen");
+    }
+
+    @Test
+    void aCardShowsWhileItsSubjectIsHappeningAndAppearingDoesNotWakeIt() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        HudRuntime moving = withClock(clock);
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        ValuePublisher<Long> timer = values.publish(TIMER);
+        purse.set(0L);
+        timer.set(0L);
+        moving.add(HudWidget.builder("test.farming")
+                .content(v -> Element.text("Rate " + v.get(PURSE).orElse(0L) + " " + v.get(TIMER).orElse(0L)))
+                .happening(v -> v.get(PURSE).orElse(0L) > 0)
+                .build());
+        run(moving, clock, space, 500);
+        assertTrue(moving.drawnRects().isEmpty(), "idle: an empty HUD, even right after the card appears");
+        assertFalse(moving.onScreen(Id.of("test.farming")));
+        assertTrue(moving.live(Id.of("test.farming")), "it has live values, it just waits");
+        // Its values tick while nothing happens: with a happening signal and no activity values
+        // that does not wake it.
+        timer.set(5L);
+        run(moving, clock, space, 300);
+        assertTrue(moving.drawnRects().isEmpty(), "a ticking value is not activity");
+        purse.set(3L);
+        run(moving, clock, space, 300);
+        assertTrue(moving.happening(Id.of("test.farming")));
+        assertTrue(moving.onScreen(Id.of("test.farming")));
+        run(moving, clock, space, 15_000);
+        assertEquals(1, moving.drawnRects().size(), "stays while it is happening, past the idle time");
+        purse.set(0L);
+        run(moving, clock, space, 1_000);
+        assertTrue(moving.drawnRects().isEmpty(), "gone as soon as it stops");
     }
 
     @Test

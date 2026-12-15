@@ -47,6 +47,12 @@ public final class EventTimers implements Feature {
     public static final Setting<Boolean> REMIND = Setting.toggle("everyday.event_timers.remind", true);
     public static final Setting<Long> REMIND_SECONDS =
             Setting.wholeNumber("everyday.event_timers.remind_seconds", 60, 10, 600);
+    /**
+     * Round 4 (Marc: things appear only when they are happening): the clock card shows from this
+     * many minutes before a reminded event starts until this many minutes after; pin it in the
+     * editor to keep it.
+     */
+    public static final Setting<Long> SOON_MINUTES = Setting.wholeNumber("everyday.event_timers.soon_minutes", 5, 0, 30);
     /** Events reminded by default: the ones players plan around. */
     private static final Set<SkyblockEvent> REMINDED = Set.of(SkyblockEvent.DARK_AUCTION,
             SkyblockEvent.JACOBS_CONTEST, SkyblockEvent.SPOOKY_FESTIVAL, SkyblockEvent.SEASON_OF_JERRY,
@@ -120,7 +126,9 @@ public final class EventTimers implements Feature {
         context.own(context.service(Hud.class).add(HudWidget.builder("everyday.event_timers")
                 .name("hud.everyday.event_timers")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
-                .show(Show.ALWAYS) // the clock: the one card that always shows (density first)
+                // Round 4: When active like every card; it shows around a reminded event, or pinned.
+                .show(Show.WHEN_ACTIVE)
+                .happening(reader -> soon(clock.instant(), settings))
                 .rows(1) // the next event; the rest wait for the details key (round 3)
                 .content(reader -> content(reader, (int) (long) settings.get(SHOWN)))
                 .preview(DATE, "Late Winter 14th, Year 531")
@@ -132,6 +140,28 @@ public final class EventTimers implements Feature {
                 .preview(SECONDS.get(SkyblockEvent.SPOOKY_FESTIVAL), 93_600L)
                 .preview(ACTIVE.get(SkyblockEvent.SPOOKY_FESTIVAL), false)
                 .build()));
+    }
+
+    /**
+     * True from {@link #SOON_MINUTES} before a reminded event starts until as long after (round 4).
+     * The card's countdowns change every second, so the HUD asks again every second.
+     */
+    static boolean soon(Instant now, Settings settings) {
+        long window = settings.get(SOON_MINUTES) * 60;
+        if (window <= 0 || !settings.get(REMIND)) {
+            return false;
+        }
+        for (SkyblockEvent event : SkyblockEvent.values()) {
+            if (!settings.get(REMIND_EVENT.get(event))) {
+                continue;
+            }
+            SkyblockEvent.Window w = event.current(now);
+            long toStart = Duration.between(now, w.start()).getSeconds();
+            if (toStart >= 0 ? toStart <= window : -toStart <= window && w.isActive(now)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void remind(SkyblockEvent event, SkyblockEvent.Window window, long left, boolean running,
