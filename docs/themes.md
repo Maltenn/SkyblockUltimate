@@ -1,0 +1,224 @@
+# Themes: Overhaul, Lite, Classic
+
+**Status:** proposal, 2026-12-15, awaiting Marc's OK (decisions.md). Part of the visual overhaul
+[#160](https://github.com/Maltenn/SkyblockUltimate/issues/160). Brief (Marc, round 4): "turn this
+MMO in Minecraft into looking more like an actual MMO, just with the option to change the visuals
+back if the user wants. We can do this with themes ... a toned down version of the full out UI
+redesign. So people don't feel forced into the visual overhaul if they still just want skyblock
+look plus the all in one QOL mod." Related: [design-language.md](design/overhaul/design-language.md)
+(what Overhaul looks like), [settings-presets.md](settings-presets.md) (how presets and the
+player's changes layer), [design-system.md](design-system.md) (what is built), and the bars study
+[round4-mmo-bars.md](research/ui-overhaul/round4-mmo-bars.md).
+
+## 1. In five lines
+
+1. A **look** is one choice with three values: **Overhaul**, **Lite**, **Classic**. It decides
+   how every surface is drawn, never which features run.
+2. Features are the same in all three: prices, trackers, alerts, chat tabs and folds, the HUD
+   editor, menu search. Only their skin changes.
+3. A look is an **Appearance preset**: a sparse set of the existing `appearance.*` settings plus a
+   few new per-surface ones. It plugs into the preset layers of settings-presets.md unchanged.
+4. **Advanced mode** lets a player override any surface (for example Overhaul everywhere but the
+   vanilla title screen). Overrides sit on top of the look and survive switching looks.
+5. It is picked on **first launch** (the Presets page asks "Look", then "How much") and anytime
+   under Settings › Appearance; switching is live, no restart.
+
+## 2. The three looks
+
+| | **Overhaul** | **Lite** | **Classic** |
+| --- | --- | --- | --- |
+| Who it is for | Players who want SkyBlock to feel like a modern MMO | Players who like our cards and tooltips but want Minecraft to still look like Minecraft | Players who want SkyBlock as it looks today plus our QoL |
+| Theme (`core` `Themes`) | `MODERN` | `LITE` (new, derived from `MODERN`) | `VANILLA` |
+| Our UI font | Inter (smooth) | Inter (smooth) | Game font |
+| Vanilla screens restyled | All | None | None |
+| Motion | Full (7.1 ambient, transitions) | Transitions only, no ambient colour | None beyond fades the game itself does |
+| One line | Everything restyled: the full purple-blue MMO look | Our own UI in a calm version of the look; vanilla Minecraft kept | The SkyBlock look plus every QoL feature; our widgets dressed like vanilla |
+
+`LITE` is `MODERN` with `Theme.derive` changes, not a new palette: grain peaks 0, the signature
+gradient drawn flat (`accent`), no key light, shadows at half strength, `hud_background` at 85 %,
+and the round 1 flat surfaces wherever round 2 lights them. It passes the same contrast test
+(design-language.md 2.9). `VANILLA` already exists: square corners, the game's text shadow, the
+game's aqua accent, no shadows; it gains the few new tokens below.
+
+## 3. Every surface, per look
+
+Setting names are the real ones where they exist; *new* marks a setting this plan adds.
+
+| Surface | Overhaul | Lite | Classic | Settings it drives |
+| --- | --- | --- | --- | --- |
+| **Title screen** | Our layout and pixel-art world (9.1, r4-title) | Vanilla | Vanilla | `appearance.style.vanilla_menus` (split *new*: `appearance.surface.title`) |
+| **Pause menu** | Our centred stack (9.2, r4-pause) | Vanilla | Vanilla | *new* `appearance.surface.pause` |
+| **Options and other vanilla screens** | Restyled through the built-in pack and text hook (9.3) | Vanilla | Vanilla | `appearance.style.vanilla_menus` |
+| **Inventory and vanilla containers** | Lit panel, wells, hover well (9.4) | Vanilla textures | Vanilla textures | `appearance.style.menu_look` (split *new*: `appearance.surface.containers`) |
+| **SkyBlock chest menus** | Full menu look: key light, wells, title row, rarity tint, filler hidden (9.5) | Light: flat `surface` panel, wells, our title row, rarity tint, filler hidden; no key light, shadow or grain | Vanilla textures (or the player's pack); filler shown; menu search still works with a vanilla-style outline | `menu_look`, `filler_panes`, `rarity_tint`, *new* `appearance.surface.chest_menus` (`full`, `light`, `off`) |
+| **Tooltips** | Full: lit box, rarity edge, foil on Mythic, sectioned lore, our footer tray (9.6, r4-tooltip) | Light: our dark box with the rarity edge, lore in the game font, filler lines hidden, our footer tray; no foil, no lit field | Vanilla tooltip box; our additions (prices, upgrades) appended as plain lines in vanilla colours | `appearance.game_ui.tooltips` (becomes a choice *new*: `full`, `light`, `off`) |
+| **Server colours** (`§` table) | Tuned | Tuned | Original | `appearance.game_ui.original_colors` |
+| **Chat** | Smooth font, roomy backing, tabs, folds (9.7) | Game font, vanilla backing; tabs and folds kept, tabs drawn as a flat strip | Game font, vanilla backing; tabs drawn as vanilla buttons; folds kept | `appearance.chat.smooth_font`, `appearance.chat.roomy`, `appearance.game_ui.chat`; `tabs`, `merge_repeats`, `fold_*` are features and stay on in every look |
+| **Action bar** | Pill backing, Inter, stat segments taken into the bars | Vanilla text (tuned colours) | Vanilla text, original colours | `appearance.chat.action_bar` |
+| **Health, mana, defence bars** | Stat bars (built, 9.10; direction Sleek, round4-mmo-bars.md) | Vanilla hearts, hunger and armour rows | Vanilla rows | `appearance.chat.stat_bars` |
+| **Hotbar and XP bar** | HUD-card hotbar, accent XP meter (9.10) | Vanilla | Vanilla | *new* `appearance.surface.hotbar` |
+| **Boss bar** | Our palette, Inter name (9.10) | Vanilla | Vanilla | `appearance.game_ui.boss_bar` |
+| **HUD cards** | `MODERN` cards: lit, grain, drifting meters | `LITE` cards: flat, no grain, flat accent meters | `VANILLA` cards: square, game font, game text shadow, translucent black like the vanilla chat backing | `appearance.style.theme`, `card_opacity`, `text_only` |
+| **Tab list** | Parsed and restyled (9.8) | Parsed and restyled with `LITE` (it is our widget there) | Vanilla | `appearance.game_ui.tab_list`, `tab_header` |
+| **Scoreboard** | Parsed and restyled (9.9) | Parsed and restyled with `LITE` | Vanilla | `appearance.game_ui.scoreboard`, `scoreboard_title`, `scoreboard_server` |
+| **Our settings screen** | Full sheet, sounds, transitions (9.12, settings-feel.md) | Same layout in `LITE`, no ambient, quieter sounds | Same layout in `VANILLA`: square, game font, vanilla button sounds | follows `theme` and `font` |
+| **HUD editor** | Full (9.13) | `LITE` | `VANILLA` | follows `theme` |
+| **NPC dialogue box** | Full (r3-npc-dialogue) | `LITE` box | Off (vanilla chat lines); the Enter / Escape keys still work | *new* `appearance.surface.npc_dialogue` |
+| **Fonts** | Inter for everything we draw, plus smooth chat | Inter on our cards, tooltip names, settings and editor; game font in chat, action bar and vanilla screens | Game font everywhere | `appearance.style.font`, `appearance.chat.smooth_font` |
+| **Ambient motion** | On | Off | Off | `appearance.style.ambient_motion` |
+
+Rules behind the table:
+- **Lite never restyles a vanilla screen or vanilla HUD element.** It restyles only what is ours
+  (cards, editor, settings, NPC box), plus a light pass on what SkyBlock shows through a vanilla
+  frame that we already parse (tooltips, chest menus, tab list, scoreboard).
+- **Classic changes no vanilla surface at all**, so it is also the look that respects a player's
+  resource pack fully. Our own widgets still have to be drawn; they take the `VANILLA` theme so
+  they look like they belong to the game.
+- **No feature turns off with a look.** Where a feature needs a surface a look leaves vanilla
+  (chat tabs in Classic, menu search in Classic), the feature draws a vanilla-styled version.
+
+## 4. How it plugs in
+
+### 4.1 Settings
+
+- **New setting `appearance.look`**: choice `overhaul`, `lite`, `classic`. It is not stored as a
+  value the code reads everywhere: choosing it applies the matching Appearance preset (4.2). Code
+  keeps reading the per-surface settings, as today.
+- **Existing settings** (`Appearance.java`, `VanillaStyle.java`, `ChatStyle.java`) are kept with
+  their ids, so nothing saved breaks.
+- **New per-surface settings**, under `appearance.surface.*`, where today's switch covers several
+  surfaces at once (`vanilla_menus` covers title, pause and options; `menu_look` covers the
+  inventory and chest menus) or where a surface needs a middle level (`full`, `light`, `off` for
+  tooltips and chest menus). `vanilla_menus` and `menu_look` stay as the master switches; the new
+  ones refine them.
+
+### 4.2 Presets (settings-presets.md)
+
+- The **Appearance area** in the presets plan gets its own level names, as Performance does with
+  `Off`, `Light`, `Strong`: here `Classic`, `Lite`, `Overhaul` (section 3 of that plan allows an
+  area file to rename its levels).
+- Its file is `assets/skyblockultimate/presets/appearance.json` with three sparse levels.
+  **Overhaul has no entries**, because the schema defaults are Overhaul (the same rule as
+  Balanced: one source for the default). Lite and Classic are diffs from it. Example:
+
+```json
+{
+  "area": "appearance",
+  "levels": {
+    "lite": { "settings": {
+      "appearance.style.theme": "lite",
+      "appearance.style.ambient_motion": false,
+      "appearance.style.vanilla_menus": false,
+      "appearance.surface.hotbar": false,
+      "appearance.chat.smooth_font": false,
+      "appearance.chat.roomy": false,
+      "appearance.chat.action_bar": false,
+      "appearance.chat.stat_bars": false,
+      "appearance.game_ui.boss_bar": false,
+      "appearance.surface.containers": false,
+      "appearance.surface.chest_menus": "light",
+      "appearance.game_ui.tooltips": "light"
+    } },
+    "classic": { "settings": {
+      "appearance.style.theme": "vanilla",
+      "appearance.style.font": "game",
+      "appearance.style.ambient_motion": false,
+      "appearance.style.vanilla_menus": false,
+      "appearance.style.menu_look": false,
+      "appearance.style.filler_panes": true,
+      "appearance.game_ui.tooltips": "off",
+      "appearance.game_ui.chat": false,
+      "appearance.game_ui.tab_list": false,
+      "appearance.game_ui.scoreboard": false,
+      "appearance.game_ui.boss_bar": false,
+      "appearance.game_ui.original_colors": true,
+      "appearance.chat.smooth_font": false,
+      "appearance.chat.roomy": false,
+      "appearance.chat.action_bar": false,
+      "appearance.chat.stat_bars": false,
+      "appearance.surface.hotbar": false,
+      "appearance.surface.npc_dialogue": false
+    } }
+  }
+}
+```
+
+- The **global preset** (Minimal, Balanced, Everything) **does not touch the look.** "How much"
+  and "how it looks" are two separate questions. This replaces the row "Game UI restyle
+  (Appearance): on" in settings-presets.md section 3 with "follows the Look".
+- The safety rules of settings-presets.md 2.1 hold: a look only sets client-side display
+  settings, never a feature switch, never a keybind.
+
+### 4.3 The player's changes and Advanced mode
+
+- Everything in settings-presets.md 4.1 applies: a surface the player set by hand is a
+  **player change**, marked with a dot, kept when the look changes, and undone with `↺` or Reset.
+- **Advanced mode, Appearance area:** one row per surface from the table in section 3, each with
+  a 3-segment choice `Overhaul · Lite · Classic` (two segments where a surface has only two
+  states, for example the title screen: `Ours · Vanilla`). A surface that follows the look shows
+  it plainly; one that does not shows `↺`. Below, the fine settings (accent, card opacity, text
+  only, font, rarity tint, filler panes) as today.
+- **Simple mode, Appearance area:** only the Look tiles, Accent and Card opacity.
+
+### 4.4 First launch and the Presets page
+
+- New players land on the Presets page (feedback-round4.md). It asks two things, in order:
+  1. **Look:** three tiles, each a small screenshot of the same scene (hotbar, bars, one card, a
+     tooltip) in that look. Overhaul is preselected. One click to continue.
+  2. **How much:** Minimal, Balanced, Everything (settings-presets.md 5.2).
+- Afterwards both stay at the top of the Presets page, Look first.
+- **Players updating from an older version** keep what they see today: `theme = vanilla` maps to
+  Classic, `vanilla_menus = false` with `modern` to Lite, anything else to Overhaul (with their
+  own changes kept as player changes, settings-presets.md 7).
+
+### 4.5 Code
+
+- `core.ui.Themes`: add `LITE` (derived from `MODERN`); give `VANILLA` the few tokens Lite and
+  Classic need that it lacks; extend `ThemeContrastTest` to `LITE` with every accent.
+- `platform/ui/Appearance`: `THEME` accepts `lite`; add `LOOK` and the `appearance.surface.*`
+  settings; `theme(...)` resolves `lite`.
+- Each surface's hook already checks its own setting and draws vanilla when off (the "broken hooks
+  do not crash the game" rule); the new settings only add checks at those same places. The
+  `full` / `light` levels for tooltips and chest menus are a second recipe in `ContainerLook`
+  and the tooltip painter, built from `LITE` tokens.
+- Applying a look is one `Settings` transaction, so the HUD re-themes once, not per setting.
+
+## 5. Tests
+
+1. **Overhaul is the defaults:** the `overhaul` level has no entries, and loading it changes
+   nothing (same rule as Balanced).
+2. **Classic touches no vanilla surface:** with Classic applied, a game test opens the title,
+   pause, options, inventory, a chest, a tooltip, chat, the tab list and the scoreboard and
+   checks every restyle hook reported "idle" (each hook already exposes its state to `/sbu status`).
+3. **Lite restyles only ours:** the same test with Lite: vanilla screens idle; cards, tooltips
+   (`light`) and chest menus (`light`) active.
+4. **Contrast:** `ThemeContrastTest` passes for `LITE` with each accent.
+5. **Features unchanged:** the set of enabled features is identical before and after switching
+   between all three looks.
+6. **Screenshots:** the client game test takes the benchmark scene (design-language.md 13.10) in
+   each look for Marc.
+
+## 6. Build order
+
+1. `Themes.LITE` and its contrast test; `appearance.look` and the preset file with Overhaul and
+   Classic (Classic needs almost nothing new: today's switches already do it).
+2. The split surface settings (`title`, `pause`, `containers`, `hotbar`, `npc_dialogue`).
+3. Light recipes for tooltips and chest menus.
+4. The Look step on the Presets page and the Advanced surface rows (with #175).
+5. Game test screenshots of all three looks for Marc.
+
+## 7. Better than SkyHanni, Skyblocker and SBO
+
+None of them restyles the game's own screens, so none needs this switch; their look is fixed per
+widget. We offer the full MMO look and a true "just the QoL" mode with one click, and the player
+can mix per surface. That is the answer to "people shouldn't feel forced into the overhaul".
+
+## 8. Open for Marc
+
+1. **Names:** Overhaul, Lite, Classic? (Alternatives: Ultimate / Light / Vanilla.)
+2. **Default for new players:** Overhaul preselected on the first-launch picker (recommended), or
+   no preselection?
+3. **Lite and the stat bars:** Lite keeps vanilla hearts and hunger (recommended, per the brief).
+   Option: a vanilla-pixel-art mana bar in the hunger row for Lite and Classic, so mana is visible
+   without the overhaul. A follow-up if wanted.
+4. **Lite chat:** keep the game font (recommended, per the brief), or Inter in chat too?
