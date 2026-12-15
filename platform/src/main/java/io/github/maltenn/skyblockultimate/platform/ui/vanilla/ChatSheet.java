@@ -1,0 +1,210 @@
+package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
+
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.util.Mth;
+
+/**
+ * The open chat (design-language.md 9.7, issue #174): one surface sheet behind the history with
+ * the channel tabs along its bottom, and a clean input well below it. Drawn in place of the game's
+ * input bar fill, so it sits under the chat lines; the game's text field, caret, suggestions and
+ * scroll bar draw over it unchanged. The selected tab's pill slides to a new tab instead of
+ * jumping; a tab with lines the player has not seen carries an accent dot that breathes slowly.
+ * Client thread only.
+ */
+public final class ChatSheet {
+    /** Tab pills: height, inner padding and gap, in GUI pixels. */
+    static final int TAB_HEIGHT = 11;
+    static final int TAB_PAD = 6;
+    static final int TAB_GAP = 2;
+    /** From the screen's bottom: the tab row's top, the sheet's bottom and the input well. */
+    static final int TABS_FROM_BOTTOM = 34;
+    static final int SHEET_BOTTOM_FROM_BOTTOM = 19;
+    static final int INPUT_TOP_FROM_BOTTOM = 15;
+    private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
+
+    private static final float[] TAB_X = new float[ChatStyle.Tab.values().length];
+    private static final float[] TAB_W = new float[ChatStyle.Tab.values().length];
+    private static float tabsLeft;
+    private static float tabsTop;
+    private static boolean tabsShown;
+    private static float pillX = Float.NaN;
+    private static float pillW;
+    private static long lastNanos;
+    private static long sheets;
+    private static String lastSheet = "none";
+
+    private ChatSheet() {
+    }
+
+    /**
+     * Draws the sheet, tabs and input well in place of the game's input fill. Returns
+     * {@code false} when the game should draw its own fill (our chat look is off).
+     */
+    public static boolean draw(GuiGraphicsExtractor graphics, int screenWidth, int screenHeight) {
+        if (!VanillaStyle.on(VanillaStyle.Area.CHAT)) {
+            tabsShown = false;
+            return false;
+        }
+        MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
+        try {
+            Theme theme = VanillaStyle.theme();
+            Minecraft minecraft = Minecraft.getInstance();
+            ChatComponent chat = minecraft.gui.hud.getChat();
+            float scale = minecraft.options.chatScale().get().floatValue();
+            int lines = chat instanceof ChatStyle.View view ? view.sbu$visibleLines() : 0;
+            double spacing = ChatStyle.spacing(minecraft.options.chatLineSpacing().get());
+            int entry = (int) (9 * (spacing + 1.0));
+            int chatBottom = Mth.floor((screenHeight - 40) / scale);
+            int maxWidth = Mth.ceil(ChatComponent.getWidth(minecraft.options.chatWidth().get()) / scale);
+
+            boolean tabs = ChatStyle.tabsOn();
+            float tabsWidth = tabs ? layoutTabs() : 0;
+            float sheetX = 2;
+            float sheetRight = Math.max((maxWidth + 8) * scale, sheetX + tabsWidth + 8);
+            float bottom = tabs ? screenHeight - SHEET_BOTTOM_FROM_BOTTOM : chatBottom * scale + 3;
+            float top = lines > 0 ? (chatBottom - lines * entry) * scale - 3
+                    : (tabs ? screenHeight - TABS_FROM_BOTTOM - 4 : bottom);
+            float radius = theme.number(ThemeTokens.RADIUS, 3);
+            if (bottom - top > 2) {
+                int flat = theme.color(ThemeTokens.SURFACE);
+                flat = Colors.withAlpha(flat, Math.round(255 * 0.92f));
+                Surfaces.floating(painter, theme, Surfaces.Kind.SURFACE, sheetX, top, sheetRight - sheetX, bottom - top,
+                        radius, flat);
+                painter.grain(sheetX, top, sheetRight - sheetX, bottom - top, radius, 0.03f);
+                Surfaces.signatureHighlight(painter, theme, sheetX, top, sheetRight - sheetX, radius);
+                ChatBacking.sheetDrawn();
+                sheets++;
+                lastSheet = "x " + sheetX + " y " + top + " w " + (sheetRight - sheetX) + " h " + (bottom - top);
+            }
+            if (tabs) {
+                tabsLeft = sheetX + 4;
+                tabsTop = screenHeight - TABS_FROM_BOTTOM;
+                drawTabs(painter, theme, graphics.mouseX(), graphics.mouseY());
+            }
+            tabsShown = tabs;
+            drawInput(painter, theme, screenWidth, screenHeight, radius);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
+            tabsShown = false;
+            return false;
+        } finally {
+            painter.end();
+        }
+    }
+
+    private static float layoutTabs() {
+        float x = 0;
+        for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
+            float w = Math.round(MEASURE.width(tab.label(), TextStyle.CHIP)) + 2 * TAB_PAD;
+            TAB_X[tab.ordinal()] = x;
+            TAB_W[tab.ordinal()] = w;
+            x += w + TAB_GAP;
+        }
+        return x - TAB_GAP;
+    }
+
+    private static void drawTabs(MinecraftPainter painter, Theme theme, int mouseX, int mouseY) {
+        ChatStyle.Tab selected = ChatStyle.selected();
+        float targetX = tabsLeft + TAB_X[selected.ordinal()];
+        float targetW = TAB_W[selected.ordinal()];
+        long now = System.nanoTime();
+        float dt = lastNanos == 0 ? 1 : Math.min(0.1f, (now - lastNanos) / 1e9f);
+        lastNanos = now;
+        if (Float.isNaN(pillX) || VanillaStyle.host() == null || VanillaStyle.host().clock().reducedMotion()) {
+            pillX = targetX;
+            pillW = targetW;
+        } else {
+            float k = 1 - (float) Math.exp(-dt * 18);
+            pillX += (targetX - pillX) * k;
+            pillW += (targetW - pillW) * k;
+            if (Math.abs(targetX - pillX) < 0.05f && Math.abs(targetW - pillW) < 0.05f) {
+                pillX = targetX;
+                pillW = targetW;
+            }
+        }
+        float pillRadius = TAB_HEIGHT / 2f;
+        for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
+            float x = tabsLeft + TAB_X[tab.ordinal()];
+            float w = TAB_W[tab.ordinal()];
+            if (tab != selected && hit(mouseX, mouseY, x, tabsTop, w, TAB_HEIGHT)) {
+                Surfaces.fill(painter, theme, Surfaces.Kind.ROW_HOVER, x, tabsTop, w, TAB_HEIGHT, pillRadius,
+                        theme.color(ThemeTokens.SURFACE_HOVER));
+            }
+        }
+        // The selected pill: the accent, sliding between tabs.
+        Surfaces.fill(painter, theme, Surfaces.Kind.ACCENT, pillX, tabsTop, pillW, TAB_HEIGHT, pillRadius,
+                theme.color(ThemeTokens.ACCENT));
+        float breathe = 0.65f + 0.35f * (float) Math.sin(now / 1e9 * 2.4);
+        for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
+            float x = tabsLeft + TAB_X[tab.ordinal()];
+            float w = TAB_W[tab.ordinal()];
+            boolean on = tab == selected;
+            boolean hover = hit(mouseX, mouseY, x, tabsTop, w, TAB_HEIGHT);
+            int color = theme.color(on ? ThemeTokens.TEXT_ON_ACCENT
+                    : hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+            painter.text(tab.label(), x + TAB_PAD, tabsTop + 2, TextStyle.CHIP, color, TextShadow.NONE);
+            if (!on && ChatStyle.unread(tab)) {
+                int dot = theme.color(ThemeTokens.ACCENT_TEXT);
+                // Inside the pill, in the right padding, centred on the label's height.
+                painter.fillRect(x + w - TAB_PAD + 1.5f, tabsTop + (TAB_HEIGHT - 3) / 2f, 3, 3, 1.5f,
+                        Colors.withAlpha(dot, Math.round((dot >>> 24) * breathe)));
+            }
+        }
+    }
+
+    private static void drawInput(MinecraftPainter painter, Theme theme, int screenWidth, int screenHeight,
+            float radius) {
+        float x = 2;
+        float y = screenHeight - INPUT_TOP_FROM_BOTTOM;
+        float w = screenWidth - 4;
+        float h = 14;
+        int well = Colors.withAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), Math.round(255 * 0.94f));
+        Surfaces.floating(painter, theme, Surfaces.Kind.SUNKEN, x, y, w, h, radius, well);
+        // Focused: a 1 gp accent line along the bottom, brightest at the left where the caret starts.
+        int accent = theme.color(ThemeTokens.ACCENT);
+        painter.fillHorizontalGradient(x + radius, y + h - 1, w - 2 * radius, 1, 0, accent,
+                Colors.withAlpha(accent, 0x80), 0.5f, Colors.withAlpha(accent, 0x10));
+    }
+
+    private static boolean hit(double mx, double my, float x, float y, float w, float h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    /** A click in the open chat: selects a tab and returns {@code true} when it hit one. */
+    public static boolean click(double mouseX, double mouseY) {
+        if (!tabsShown || !ChatStyle.tabsOn()) {
+            return false;
+        }
+        for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
+            if (hit(mouseX, mouseY, tabsLeft + TAB_X[tab.ordinal()], tabsTop, TAB_W[tab.ordinal()], TAB_HEIGHT)) {
+                ChatStyle.select(tab);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The centre of a tab on screen, for the game test's real click; {@code null} before the first draw. */
+    public static double[] tabCenter(ChatStyle.Tab tab) {
+        if (!tabsShown) {
+            return null;
+        }
+        return new double[] {tabsLeft + TAB_X[tab.ordinal()] + TAB_W[tab.ordinal()] / 2, tabsTop + TAB_HEIGHT / 2.0};
+    }
+
+    /** Sheets drawn and the last one's geometry, for the game test report. */
+    public static String report() {
+        return sheets + " sheets, last " + lastSheet;
+    }
+}

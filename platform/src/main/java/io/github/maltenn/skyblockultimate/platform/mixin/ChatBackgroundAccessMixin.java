@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** The closed chat's drawing: per-line fills become our one backing; line colours go through the table. */
 @Mixin(targets = "net.minecraft.client.gui.components.ChatComponent$DrawingBackgroundGraphicsAccess")
@@ -31,6 +32,12 @@ abstract class ChatBackgroundAccessMixin {
         if (ChatBacking.hideTag(tag)) {
             ci.cancel();
         }
+    }
+
+    @Inject(method = "handleMessage", at = @At("HEAD"), require = 0)
+    private void sbu$line(int textTop, float opacity, FormattedCharSequence message,
+            CallbackInfoReturnable<Boolean> cir) {
+        ChatBacking.line(textTop, opacity, message);
     }
 
     @ModifyVariable(method = "handleMessage", at = @At("HEAD"), argsOnly = true, require = 0)

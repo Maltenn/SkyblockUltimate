@@ -53,6 +53,11 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatFold;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -178,6 +183,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 return null;
             });
             gameUi(context, world);
+            chat(context, world);
         }
         write();
         if (!failures.isEmpty()) {
@@ -1060,6 +1066,200 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("game UI " + area + " never failed", !VanillaStyle.broken(area));
         }
         world.getServer().runCommand("bossbar remove sbu:test2");
+    }
+
+    /**
+     * The calm chat (issue #174): Hypixel-shaped lines of each kind arrive through the real chat
+     * path; folds, the merge chip, Inter lines and separators are checked on the laid-out lines;
+     * the open chat's tabs are clicked with the real mouse; the action bar draws on its backing.
+     */
+    private void chat(ClientGameTestContext context, TestSingleplayerContext world) {
+        String rule = "§9§m-----------------------------------------------------";
+        world.getServer().runCommand("title @a actionbar \"\""); // the earlier step's action bar off the shots
+        context.computeOnClient(client -> {
+            var settings = mod().kernel().settings();
+            for (var setting : List.of(ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.TAB_SENDS,
+                    ChatStyle.MERGE, ChatStyle.ACTION_BAR)) {
+                settings.reset(setting);
+            }
+            for (ChatFold fold : ChatFold.values()) {
+                settings.reset(ChatStyle.foldSetting(fold));
+            }
+            ChatStyle.reset();
+            client.gui.hud.getChat().clearMessages(false);
+            return null;
+        });
+        check("tab click does not switch channel by default",
+                !context.computeOnClient(client -> mod().kernel().settings().get(ChatStyle.TAB_SENDS)));
+        List<String> lines = List.of(
+                "§b[MVP§c+§b] Lumen§6 joined the lobby!",
+                "§aYou are playing on profile: §eApple",
+                "§8[§a264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?",
+                "§8[§712§8] §7Peddler§7: SELLING cheap books, visit me /visit Peddler",
+                "§9Party §8> §b[MVP§c+§b] BlueWisp§f: ready?",
+                "§9Party §8> §a[VIP] Mallow§f: yep, warp us",
+                "§2Guild > §b[MVP§d+§b] Corvid §e[Em]§f: guild meeting at 8",
+                "§dFrom §b[MVP§c+§b] Sunfinch§7: §7trade me when you can",
+                "§dTo §a[VIP] Mallow§7: §7omw",
+                "§e[NPC] §bJacob§f: Welcome to the Garden!",
+                "§cThis ability is on cooldown for 3s.",
+                "§cThis ability is on cooldown for 3s.",
+                "§bNew day! §eYour §2Sky Mall §ebuff changed!",
+                "§6§lRARE DROP! §9Summoning Eye §b(+246% ✯ Magic Find)",
+                "§aYou sold §fEnchanted Bread §afor §65 coins§a!",
+                "§aYou sold §fEnchanted Bread §afor §65 coins§a!",
+                "§aYou sold §fEnchanted Bread §afor §65 coins§a!");
+        world.getServer().runCommand("tellraw @a {\"text\":\"" + rule + "\\n§b[MVP§c+§b] BlueWisp §ehas invited you"
+                + " to join their party!\\n§eYou have §c60 §eseconds to accept. §6Click here to join!\\n" + rule + "\"}");
+        for (String line : lines) {
+            world.getServer().runCommand("tellraw @a \"" + line + "\"");
+        }
+        context.waitTicks(10);
+        List<String> laid = context.computeOnClient(client -> {
+            List<String> out = new ArrayList<>();
+            if (client.gui.hud.getChat() instanceof ChatStyle.View view) {
+                for (var line : view.sbu$lines()) {
+                    out.add(ChatStyle.plain(line.content()));
+                }
+            }
+            return out;
+        });
+        List<String> history = context.computeOnClient(client -> {
+            List<String> out = new ArrayList<>();
+            if (client.gui.hud.getChat() instanceof ChatStyle.View view) {
+                for (var message : view.sbu$messages()) {
+                    out.add(message.content().getString());
+                }
+            }
+            return out;
+        });
+        report.add("chat laid out: " + laid);
+        check("folded lobby line stays in the history", history.stream().anyMatch(t -> t.contains("joined the lobby")));
+        check("lobby, profile, ability and Sky Mall lines are folded", laid.stream().noneMatch(t ->
+                t.contains("joined the lobby") || t.contains("playing on profile") || t.contains("on cooldown")
+                        || t.contains("Sky Mall")));
+        check("an ad in public chat is folded", laid.stream().noneMatch(t -> t.contains("Peddler")));
+        check("public, party, guild and private lines show", laid.stream().anyMatch(t -> t.contains("anyone up"))
+                && laid.stream().anyMatch(t -> t.contains("ready?")) && laid.stream().anyMatch(t -> t.contains("Corvid"))
+                && laid.stream().anyMatch(t -> t.contains("Sunfinch")));
+        check("the party invite shows without its separator lines", laid.stream().anyMatch(t -> t.contains("invited you"))
+                && laid.stream().noneMatch(t -> t.strip().matches("[-—]{8,}")));
+        check("rare drop shows", laid.stream().anyMatch(t -> t.contains("RARE DROP")));
+        check("an NPC line shows in All", laid.stream().anyMatch(t -> t.contains("Jacob")));
+        check("three repeats merge into one line with a ×3 chip",
+                laid.stream().filter(t -> t.contains("Enchanted Bread")).count() == 1
+                        && laid.stream().anyMatch(t -> t.contains("Enchanted Bread") && t.endsWith("×3")));
+        check("chat lines are laid out in Inter", context.computeOnClient(client ->
+                client.gui.hud.getChat() instanceof ChatStyle.View view && !view.sbu$lines().isEmpty()
+                        && firstFont(view.sbu$lines().getFirst().content()).contains("inter")));
+        long chipsBefore = ChatBacking.chips();
+        context.waitTicks(5);
+        check("the merge chip draws", ChatBacking.chips() > chipsBefore);
+        context.takeScreenshot("sbu-chat-closed");
+
+        // The open chat with its tabs; each tab chosen with a real click.
+        context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+        context.waitTicks(5);
+        report.add("chat sheet: " + ChatSheet.report());
+        context.takeScreenshot("sbu-chat-open-all");
+        for (ChatStyle.Tab tab : List.of(ChatStyle.Tab.PARTY, ChatStyle.Tab.GUILD, ChatStyle.Tab.PRIVATE,
+                ChatStyle.Tab.SYSTEM, ChatStyle.Tab.ALL)) {
+            double[] at = context.computeOnClient(client -> {
+                double[] center = ChatSheet.tabCenter(tab);
+                double scale = client.getWindow().getGuiScale();
+                return center == null ? null : new double[] {center[0] * scale, center[1] * scale};
+            });
+            check("tab " + tab.label() + " is on screen", at != null);
+            if (at == null) {
+                continue;
+            }
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(2);
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(8);
+            check("a click selects the " + tab.label() + " tab", ChatStyle.selected() == tab);
+            List<String> shown = context.computeOnClient(client -> {
+                List<String> out = new ArrayList<>();
+                if (client.gui.hud.getChat() instanceof ChatStyle.View view) {
+                    for (var line : view.sbu$lines()) {
+                        out.add(ChatStyle.plain(line.content()));
+                    }
+                }
+                return out;
+            });
+            report.add("chat tab " + tab.label() + ": " + shown);
+            switch (tab) {
+                case PARTY -> {
+                    check("Party tab shows party chat, not guild or public",
+                            shown.stream().anyMatch(t -> t.contains("ready?"))
+                                    && shown.stream().noneMatch(t -> t.contains("Corvid") || t.contains("anyone up")));
+                    check("Party tab still shows a private message and the rare drop",
+                            shown.stream().anyMatch(t -> t.contains("Sunfinch"))
+                                    && shown.stream().anyMatch(t -> t.contains("RARE DROP")));
+                    world.getServer().runCommand(
+                            "tellraw @a \"§2Guild > §a[VIP] Wren§f: anyone have a spare Hyperion?\"");
+                    context.waitTicks(5);
+                    check("a guild line marks the Guild tab unread", ChatStyle.unread(ChatStyle.Tab.GUILD));
+                }
+                case GUILD -> check("Guild tab shows guild chat only (plus kept lines)",
+                        shown.stream().anyMatch(t -> t.contains("Wren")) && shown.stream().noneMatch(t -> t.contains("ready?")));
+                case PRIVATE -> check("Private tab shows both directions",
+                        shown.stream().anyMatch(t -> t.contains("Sunfinch")) && shown.stream().anyMatch(t -> t.contains("omw")));
+                case SYSTEM -> check("System tab shows folded server lines and NPC lines",
+                        shown.stream().anyMatch(t -> t.contains("joined the lobby"))
+                                && shown.stream().anyMatch(t -> t.contains("Jacob"))
+                                && shown.stream().noneMatch(t -> t.contains("ready?")));
+                case ALL -> check("All tab is back to the calm chat",
+                        shown.stream().noneMatch(t -> t.contains("joined the lobby")));
+            }
+            context.getInput().setCursorPos(at[0], at[1] - 400); // pointer off the tabs for the screenshot
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-chat-tab-" + tab.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        context.setScreen(() -> null);
+        context.waitTicks(3);
+
+        // A fold switched off brings its lines back at once.
+        context.computeOnClient(client -> {
+            mod().kernel().settings().set(ChatStyle.foldSetting(ChatFold.LOBBY), false);
+            return null;
+        });
+        context.waitTicks(3);
+        check("switching a fold off shows its lines again", context.computeOnClient(client ->
+                client.gui.hud.getChat() instanceof ChatStyle.View view
+                        && view.sbu$lines().stream().anyMatch(l -> ChatStyle.plain(l.content()).contains("joined the lobby"))));
+        context.computeOnClient(client -> {
+            mod().kernel().settings().reset(ChatStyle.foldSetting(ChatFold.LOBBY));
+            return null;
+        });
+
+        // The action bar on its backing, in Inter (chat cleared so the shot shows the bar alone).
+        context.computeOnClient(client -> {
+            client.gui.hud.getChat().clearMessages(false);
+            return null;
+        });
+        String before = ActionBarStyle.report();
+        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
+        context.waitTicks(5);
+        report.add("action bar: " + ActionBarStyle.report());
+        check("the action bar draws on its backing", !ActionBarStyle.report().equals(before)
+                && ActionBarStyle.report().contains("Defense"));
+        context.takeScreenshot("sbu-chat-actionbar");
+        check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
+                && !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
+    }
+
+    /** The font of a laid-out line's first visible character, for the Inter check. */
+    private static String firstFont(net.minecraft.util.FormattedCharSequence line) {
+        String[] found = {""};
+        line.accept((index, style, codepoint) -> {
+            if (Character.isWhitespace(codepoint)) {
+                return true;
+            }
+            found[0] = String.valueOf(style.getFont());
+            return false;
+        });
+        return found[0];
     }
 
     /** The slot holding the diamond sword, searched through slot groups and other containers. */

@@ -1,27 +1,36 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Frames one chat draw for {@link ChatBacking} (design-language.md 9.7) and tells it how wide each
- * visible line is. Optional: without it the backing is never collected and the game's own
- * per-line fills stay.
+ * The chat component's hooks: frames one chat draw for {@link ChatBacking} (design-language.md
+ * 9.7), and the calm chat of {@link ChatStyle} (issue #174): which messages are laid out (tabs
+ * and folds; the history itself is untouched), merged repeats, and the roomier line spacing, read
+ * the same way by drawing, scrolling and clicking. Every injector is optional: without one, that
+ * part of the game's chat simply runs unchanged.
  */
 @Mixin(ChatComponent.class)
-abstract class ChatComponentMixin {
+abstract class ChatComponentMixin implements ChatStyle.View {
     private static final String DRAW = "extractRenderState(Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;"
             + "IILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;)V";
+    private static final String ADD = "addMessage(Lnet/minecraft/network/chat/Component;"
+            + "Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;"
+            + "Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V";
 
     @Shadow
     @Final
@@ -32,16 +41,47 @@ abstract class ChatComponentMixin {
     private List<GuiMessage.Line> trimmedMessages;
 
     @Shadow
+    @Final
+    private List<GuiMessage> allMessages;
+
+    @Shadow
     private int chatScrollbarPos;
 
     @Shadow
     public abstract int getLinesPerPage();
 
+    @Shadow
+    private void refreshTrimmedMessages() {
+        throw new AssertionError("shadowed");
+    }
+
+    @Override
+    public List<GuiMessage> sbu$messages() {
+        return allMessages;
+    }
+
+    @Override
+    public void sbu$refresh() {
+        refreshTrimmedMessages();
+        chatScrollbarPos = Math.max(0, Math.min(chatScrollbarPos, trimmedMessages.size() - getLinesPerPage()));
+    }
+
+    @Override
+    public List<GuiMessage.Line> sbu$lines() {
+        return trimmedMessages;
+    }
+
+    @Override
+    public int sbu$visibleLines() {
+        return Math.max(0, Math.min(trimmedMessages.size() - chatScrollbarPos, getLinesPerPage()));
+    }
+
     @Inject(method = DRAW, at = @At("HEAD"), require = 0)
     private void sbu$beginChat(ChatComponent.ChatGraphicsAccess access, int screenHeight, int ticks,
             ChatComponent.DisplayMode mode, CallbackInfo ci) {
+        float opacity = minecraft.options.textBackgroundOpacity().get().floatValue();
         if (!ChatBacking.wanted()) {
-            ChatBacking.begin(new int[0], 0, 1);
+            ChatBacking.begin(new int[0], 0, 1, opacity);
             return;
         }
         int count = Math.max(0, Math.min(trimmedMessages.size() - chatScrollbarPos, getLinesPerPage()));
@@ -51,12 +91,36 @@ abstract class ChatComponentMixin {
         }
         float scale = minecraft.options.chatScale().get().floatValue();
         int chatBottom = Mth.floor((screenHeight - 40) / scale);
-        int entryHeight = (int) (9 * (minecraft.options.chatLineSpacing().get() + 1.0));
-        ChatBacking.begin(widths, chatBottom, entryHeight);
+        int entryHeight = (int) (9 * (ChatStyle.spacing(minecraft.options.chatLineSpacing().get()) + 1.0));
+        ChatBacking.begin(widths, chatBottom, entryHeight, opacity);
     }
 
     @Inject(method = DRAW, at = @At("RETURN"), require = 0)
     private void sbu$endChat(CallbackInfo ci) {
         ChatBacking.end();
+    }
+
+    /** The line spacing the draw uses (the only double local of the draw method). */
+    @ModifyVariable(method = DRAW, at = @At("STORE"), ordinal = 0, require = 0)
+    private double sbu$spacing(double spacing) {
+        return ChatStyle.spacing(spacing);
+    }
+
+    /** Page size and scrolling use the same spacing as the draw. */
+    @Inject(method = "getLineHeight", at = @At("RETURN"), cancellable = true, require = 0)
+    private void sbu$lineHeight(CallbackInfoReturnable<Integer> cir) {
+        cir.setReturnValue((int) (9.0 * (ChatStyle.spacing(minecraft.options.chatLineSpacing().get()) + 1.0)));
+    }
+
+    @ModifyVariable(method = ADD, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
+    private Component sbu$arrived(Component content) {
+        return ChatStyle.arrived(content, this, minecraft.gui.hud.getGuiTicks());
+    }
+
+    @Inject(method = "addMessageToDisplayQueue", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$shown(GuiMessage message, CallbackInfo ci) {
+        if (!ChatStyle.shows(message)) {
+            ci.cancel();
+        }
     }
 }

@@ -24,6 +24,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
@@ -138,6 +139,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
+        ChatStyle.setCatalog(session.patterns());
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> client.execute(ChatStyle::sessionEnded));
         // The HUD service must exist before features activate, since they add widgets to it.
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);
@@ -265,6 +269,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         int killed = KillSwitchApplier.apply(directives, features, new SettingsFeatureToggles(kernel.settings()));
         // One call for chat and the game-state readers (sidebar, tab list, menus, profile).
         var rejected = session.setPatternOverrides(directives.patternOverrides(), directives::isPatternKilled);
+        ChatStyle.patternsChanged();
         rejected.forEach((key, reason) -> LOG.warn("Skyblock Ultimate: pattern override {} rejected: {}", key, reason));
         directives.notices().forEach(n -> LOG.info("Skyblock Ultimate notice ({}): {}: {}", n.severity(), n.title(), n.text()));
         notices.update(directives.notices());

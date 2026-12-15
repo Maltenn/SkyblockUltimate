@@ -14,8 +14,10 @@ import net.minecraft.util.FormattedCharSequence;
  * {@code radius} 3, with the surface lighting only (no highlight, edge or grain), at the player's
  * chat background opacity and fading with the lines. The game's per-line fills come before any
  * text, so they are collected (and not drawn) and our rect is drawn just before the first line of
- * text. Chat text stays in the game font; its named colours go through the server colour table
- * ({@code §8} as {@code text_secondary}).
+ * text. Lines are laid out in Inter by {@link ChatStyle} when Smooth font is on (then the backing
+ * keeps at least 62 % opacity, since the text has no shadow); named colours go through the server
+ * colour table ({@code §8} as {@code text_secondary}). In the open chat {@link ChatSheet} draws the
+ * sheet instead, and merge chips get their pill here.
  */
 public final class ChatBacking {
     /** Left padding: the chat's text starts 4 gp from the screen edge, so 3 keeps the corner off it. */
@@ -42,6 +44,12 @@ public final class ChatBacking {
     private static float lastW;
     private static float lastH;
     private static int lastAlpha = -1;
+    /** The open chat's sheet was drawn this frame by {@link ChatSheet}: no backing of our own then. */
+    private static boolean sheetDrawn;
+    private static float backgroundOpacity = 0.5f;
+    /** With Inter and no shadow the backing must carry the contrast: at least this opacity. */
+    private static final float SMOOTH_MIN_OPACITY = 0.62f;
+    private static long chips;
 
     private ChatBacking() {
     }
@@ -51,8 +59,9 @@ public final class ChatBacking {
      * {@code i} from the bottom, and the geometry is the game's ({@code chatBottom} and the height
      * of one entry, in the chat's own scaled coordinates).
      */
-    public static void begin(int[] lineWidths, int bottomOfChat, int heightOfEntry) {
+    public static void begin(int[] lineWidths, int bottomOfChat, int heightOfEntry, float opacity) {
         collecting = textHookSeen && VanillaStyle.on(VanillaStyle.Area.CHAT);
+        backgroundOpacity = opacity;
         textStarted = false;
         graphics = null;
         widths = lineWidths;
@@ -91,13 +100,40 @@ public final class ChatBacking {
         return true;
     }
 
-    /** A chat line is about to be drawn: our backing goes first, then the line with its colours restyled. */
-    public static FormattedCharSequence text(FormattedCharSequence message) {
+    /** Called by {@link ChatSheet} when it drew the open chat's sheet for this frame. */
+    static void sheetDrawn() {
+        sheetDrawn = true;
+    }
+
+    private static void ensureBacking() {
         textHookSeen = true;
         if (collecting && !textStarted) {
             textStarted = true;
-            drawBacking();
+            if (!sheetDrawn) {
+                drawBacking();
+            }
         }
+    }
+
+    /**
+     * A chat line is about to be drawn at {@code textTop} (chat coordinates): the backing goes
+     * first, then a merge chip's pill behind its {@code ×N}.
+     */
+    public static void line(int textTop, float opacity, FormattedCharSequence message) {
+        ensureBacking();
+        if (graphics == null || !collecting) {
+            return;
+        }
+        try {
+            drawChip(textTop, opacity, message);
+        } catch (RuntimeException e) {
+            VanillaStyle.fail(VanillaStyle.Area.CHAT, e);
+        }
+    }
+
+    /** A chat line is about to be drawn: our backing goes first, then the line with its colours restyled. */
+    public static FormattedCharSequence text(FormattedCharSequence message) {
+        ensureBacking();
         if (!VanillaStyle.remapColors() || VanillaStyle.broken(VanillaStyle.Area.CHAT)) {
             return message;
         }
@@ -113,6 +149,42 @@ public final class ChatBacking {
     public static void end() {
         collecting = false;
         graphics = null;
+        sheetDrawn = false;
+    }
+
+    /** Merge chips drawn since the game started, for the game test. */
+    public static long chips() {
+        return chips;
+    }
+
+    private static void drawChip(int textTop, float opacity, FormattedCharSequence message) {
+        int[] start = {-1};
+        int[] at = {0};
+        StringBuilder before = new StringBuilder();
+        message.accept((index, style, codepoint) -> {
+            if (start[0] < 0 && style.getColor() != null && style.getColor().getValue() == ChatStyle.CHIP_RGB
+                    && !Character.isWhitespace(codepoint)) {
+                start[0] = at[0];
+            }
+            at[0]++;
+            return true;
+        });
+        if (start[0] < 0) {
+            return;
+        }
+        net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
+        float x0 = font.width(StyledText.slice(message, 0, start[0]));
+        float w = font.width(StyledText.slice(message, start[0], at[0]));
+        Theme theme = VanillaStyle.theme();
+        int fill = theme.color(ThemeTokens.SURFACE_RAISED);
+        int alpha = Math.round((fill >>> 24) * Math.clamp(opacity, 0f, 1f));
+        MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
+        try {
+            painter.fillRect(x0 - 3, textTop - 1, w + 6, 10, 3, Colors.withAlpha(fill, alpha));
+            chips++;
+        } finally {
+            painter.end();
+        }
     }
 
     /** The last backing drawn, for the game test report. */
@@ -139,7 +211,13 @@ public final class ChatBacking {
         }
         try {
             Theme theme = VanillaStyle.theme();
-            int flat = Colors.withAlpha(theme.color(ThemeTokens.HUD_BACKGROUND), alpha);
+            int shown = alpha;
+            if (ChatStyle.smooth() && backgroundOpacity > 0.01f && backgroundOpacity < SMOOTH_MIN_OPACITY) {
+                // The lines fade by scaling the opacity; keep that fade but on a readable floor.
+                float fade = Math.min(1f, alpha / (backgroundOpacity * 255f));
+                shown = Math.round(fade * SMOOTH_MIN_OPACITY * 255f);
+            }
+            int flat = Colors.withAlpha(theme.color(ThemeTokens.HUD_BACKGROUND), shown);
             int topStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_TOP), flat);
             int bottomStop = Colors.rgbWithAlphaOf(theme.color(ThemeTokens.SURFACE_BOTTOM), flat);
             // Text starts at 0 in the chat's own coordinates; the game's fills start 4 left of it.
@@ -154,7 +232,7 @@ public final class ChatBacking {
                 lastY = top - PAD_Y;
                 lastW = w;
                 lastH = h;
-                lastAlpha = alpha;
+                lastAlpha = shown;
             } finally {
                 painter.end();
             }

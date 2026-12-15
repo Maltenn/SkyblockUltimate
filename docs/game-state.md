@@ -215,6 +215,25 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.confirm` | verified | `Confirm` |
 | `chat.profile.joined` | verified | `You are playing on profile: Banana` |
 | `chat.profile.id` | verified | `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
+| `chat.channel.party` | observed | `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`) |
+| `chat.channel.coop` | observed | `Co-op > [VIP] Name: hallo` |
+| `chat.channel.guild` | observed | `Guild > [MVP+] Name [Em]: text`, `Guild > ⚔ [MVP++] Name: !warp` |
+| `chat.channel.officer` | observed | `Officer > [MVP+] Name [Officer]: text` |
+| `chat.channel.private_from` | observed | `From [MVP+] Name: Boop!` |
+| `chat.channel.private_to` | observed | `To [MVP+] Name: danke` |
+| `chat.channel.public` | observed | `[264] [MVP+] Name: text`, `[12] Name: hello`, `Name: text` |
+| `chat.channel.npc` | unverified | `[NPC] Jacob: Welcome to the Garden!`, `[NPC] Bazaar Agent: Hello!` (its own kind for the NPC dialogue box, #179; shown under System) |
+| `chat.keep.party_invite` | unverified | `[MVP+] Name has invited you to join their party!` |
+| `chat.keep.trade_request` | unverified | `[VIP] Name has sent you a trade request. Click here to accept!` |
+| `chat.keep.friend_request` | unverified | `Friend request from [VIP] Name` |
+| `chat.keep.guild_invite` | unverified | `Name has invited you to join their guild!` |
+| `chat.keep.rare_drop` | unverified | `RARE DROP! Enchanted Bone`, `PET DROP! Enderman` |
+| `chat.keep.warning` | unverified | `☠ You died!`, `WARNING: Your inventory is full!`, `[Important] This server will restart soon: Scheduled Reboot` |
+| `chat.fold.separators` | observed | a line of 8 or more `-`, `▬`, `=` (Hypixel's struck-through rule), or an empty line |
+| `chat.fold.lobby` | observed | `[MVP+] Name joined the lobby!`, `Sending to server mini123A...`, `[WATCHDOG ANNOUNCEMENT]` |
+| `chat.fold.ability` | observed | `This ability is on cooldown for 3s.`, `+5 Kill Combo +3% ✯ Magic Find` |
+| `chat.fold.ads` | observed | in public chat only: `visit me`, `/visit Name`, `lowballing`, `selling` |
+| `chat.fold.sky_mall` | observed | `New day! Your Sky Mall buff changed!` |
 | `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | `924\ue008` |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |

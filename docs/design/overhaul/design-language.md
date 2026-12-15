@@ -1143,6 +1143,39 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
 
 **Timestamps** are off by default; when on, they are `text_muted`.
 
+**Round 3: the calm chat** (Marc's walkthrough, issue #174; *built 2026-12-15*, `ChatStyle`,
+`ChatSheet`, `ActionBarStyle` in `platform/ui/vanilla`, patterns in `domain/chat`). This replaces
+"chat text stays in the game font" above:
+- **Smooth font.** Chat lines are wrapped and drawn in Inter (Body 9) with no game shadow; the
+  backing carries the contrast, at least 62 % opaque while the font is smooth (the player's
+  higher opacity is kept; lines still fade). Wrapping happens in Inter, so widths, the backing and
+  click targets match what is drawn. Setting **Smooth font** (on).
+- **Roomy lines.** 11 gp per line (spacing 0.25) unless the player set more; drawing, page size
+  and scrolling all use it. Setting **Roomy lines** (on).
+- **Folds** (each a setting, all on): separator lines (removed even inside a message, such as the
+  rules around a party invite), lobby chatter (joins, server transfers, profile lines, Watchdog),
+  ability spam (cooldowns, kill combo, heals, Autopet, teleport pads), ads in public chat only, and
+  Sky Mall notices. Folded lines stay in the game's history and in the **System** tab; switching a
+  fold off shows them again at once.
+- **Never hidden** by a fold or a tab: private messages, party, trade, friend and guild invites,
+  rare drops and warnings. They show in every tab.
+- **Merge repeats:** the chip is `×N` in a `surface_raised` pill (radius 3) behind it, 2 gp after
+  the text.
+- **Open chat:** one floating `surface` sheet (92 %, grain 3 %, the signature highlight) from the
+  first visible line down to the tab row; below it a full-width sunken input well, 14 gp, with a
+  1 gp accent line along its bottom that fades to the right. The game's text field, caret,
+  suggestions and scroll bar draw over these unchanged.
+- **Channel tabs** along the sheet's bottom: **All, Party, Guild, Private, System**. Chip pills
+  (Medium 8, 11 gp tall, 6 gp padding, 2 gp gap); the selected one is the accent pill, which
+  slides to a newly chosen tab (frozen with Reduce motion); hover is `surface_hover`. A tab with
+  lines the player has not seen carries a 3 gp `accent_text` dot that breathes slowly. Tabs only
+  filter what is laid out, client-side, by recognising Hypixel's formats through the keyed pattern
+  catalogue (`chat.channel.*`, `chat.keep.*`, `chat.fold.*`, game-state.md). Party includes co-op
+  chat, Guild includes officer chat; System holds server lines, NPC lines (`[NPC] Name: text`, their
+  own kind for the dialogue box of #179) and every folded line. The closed chat shows the selected tab too. **Tab switches
+  channel** (off by default): a click on All, Party or Guild also sends `/chat a`, `/chat p` or
+  `/chat g`, only on that click.
+
 ### 9.8 Tab list
 
 **The sheet:**
@@ -1204,7 +1237,10 @@ setting to show them.
 - The name sits above the bar in Inter Medium 9, `text`, with the 1 device-pixel shadow (3.3;
   it is over the world). Icon glyphs in it fall back to the game font.
 
-**Action bar:**
+**Action bar:** *Round 3 (issue #174, built 2026-12-15):* centred in Inter Medium on a pill of
+`hud_background` (radius half its 13 gp height, the HUD edge), fading with the message, without the
+game shadow; Hypixel's five-space gaps between segments shrink to three. Setting **Action bar
+backing** (on); off, or with the game font, the vanilla text below is used.
 - Centred, shadowed text in the game font, as vanilla. Its colours go through the server colour table (2.7), so
   health, defence and mana stop being the loudest thing on the default HUD. **Original server
   colours** reverts them.
@@ -1767,6 +1803,18 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-15, round 3: chat and action bar** (issue #174, Marc's walkthrough: "clean up chat a lot
+by default", next priority chat and action bar).
+
+- **Chat (9.7):** lines wrapped and drawn in Inter on the indigo backing, 11 gp per line; folds for
+  separators (also inside a message), lobby chatter, ability spam, public ads and Sky Mall, each a
+  setting and all still listed in the System tab; repeats within 10 s merge into one line with a
+  `×N` chip; channel tabs All, Party, Guild, Private, System with unread dots and a sliding accent
+  pill; the open chat is one sheet with a sunken input well. NPC lines (`[NPC] Name: text`) are
+  their own kind, shown under System, ready for the dialogue box (#179). Never hidden: DMs, invites,
+  trade requests, rare drops, warnings.
+- **Action bar (9.10):** Inter Medium on a `hud_background` pill, gaps between segments calmed.
 
 **2026-12-15, round 3: HUD and HUD editor** (Marc's walkthrough, [feedback-round3.md](feedback-round3.md):
 HUD "too much", editor "confusing", text "muted and pixelated").

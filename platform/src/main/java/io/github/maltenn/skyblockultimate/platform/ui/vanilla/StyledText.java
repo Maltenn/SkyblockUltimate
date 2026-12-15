@@ -29,8 +29,15 @@ public final class StyledText {
     private StyledText() {
     }
 
-    /** How a line is restyled: where it sits, the Inter style (or none) and the default colour. */
-    record Look(ServerColors.Where where, TextStyle inter, int defaultRgb) {
+    /**
+     * How a line is restyled: where it sits, the Inter style (or none), the default colour and
+     * whether the game's one-GUI-pixel shadow is dropped (text on our own backing needs none).
+     */
+    record Look(ServerColors.Where where, TextStyle inter, int defaultRgb, boolean noShadow) {
+        Look(ServerColors.Where where, TextStyle inter, int defaultRgb) {
+            this(where, inter, defaultRgb, false);
+        }
+
         /** Colours only, in the game font. */
         static Look colors(ServerColors.Where where) {
             return new Look(where, null, -1);
@@ -44,7 +51,7 @@ public final class StyledText {
     static FormattedCharSequence restyle(FormattedCharSequence text, Look look) {
         int oversample = look.inter() == null ? 0 : UiFonts.guiScale();
         boolean remap = VanillaStyle.remapColors();
-        if (!remap && look.inter() == null && look.defaultRgb() < 0) {
+        if (!remap && look.inter() == null && look.defaultRgb() < 0 && !look.noShadow()) {
             return text;
         }
         return sink -> text.accept((index, style, codepoint) ->
@@ -137,6 +144,9 @@ public final class StyledText {
                 weight = TextStyle.Weight.MEDIUM;
             }
             out = out.withFont(UiFonts.font(inter.withWeight(weight), oversample)).withBold(false);
+        }
+        if (look.noShadow()) {
+            out = out.withoutShadow();
         }
         return out;
     }
