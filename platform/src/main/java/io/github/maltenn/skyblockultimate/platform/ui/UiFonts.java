@@ -37,6 +37,8 @@ public final class UiFonts {
     private static final Map<FontDescription, Map<String, Component>> COMPONENTS = new HashMap<>();
     private static final int COMPONENT_CACHE = 512;
 
+    private static String family = "inter";
+    private static int generation;
     private static boolean gameFontChosen;
     private static boolean available;
     private static long checkedAt; // 0: never checked (MIN_VALUE would overflow the subtraction)
@@ -47,6 +49,31 @@ public final class UiFonts {
     /** Appearance › Font: {@code true} for "Game font", {@code false} for "Smooth" (Inter, the default). */
     public static void setGameFont(boolean value) {
         gameFontChosen = value;
+    }
+
+    /**
+     * Font candidates (branch claude/font-candidates): which bundled family the smooth text uses,
+     * {@code inter} by default. Re-apply the theme afterwards so every widget is measured again.
+     */
+    public static void setFamily(String value) {
+        family = value;
+        for (FontDescription[][] bySize : FONTS) {
+            for (FontDescription[] byScale : bySize) {
+                java.util.Arrays.fill(byScale, null);
+            }
+        }
+        COMPONENTS.clear();
+        checkedAt = 0;
+        generation++;
+    }
+
+    /** Changes whenever the family does, so caches of styled text start over. */
+    public static int generation() {
+        return generation;
+    }
+
+    public static String family() {
+        return family;
     }
 
     /** Whether text is drawn in Inter now. */
@@ -119,7 +146,7 @@ public final class UiFonts {
         FontDescription found = FONTS[w][s][o];
         if (found == null) {
             found = new FontDescription.Resource(Identifier.fromNamespaceAndPath("skyblockultimate",
-                    "inter_" + style.weight().code() + SIZES[s] + "_x" + (o + 1)));
+                    family + "_" + style.weight().code() + SIZES[s] + "_x" + (o + 1)));
             FONTS[w][s][o] = found;
         }
         return found;

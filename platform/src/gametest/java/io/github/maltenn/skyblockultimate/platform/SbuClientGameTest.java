@@ -81,6 +81,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
+        if (Boolean.getBoolean("sbu.fontCompare")) {
+            fontCompare(context, mod);
+            return;
+        }
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -182,6 +186,101 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         write();
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /** Font candidates for round 3, in the order they are shown; Inter is the baseline. */
+    private static final List<String> FONT_FAMILIES = List.of("inter", "geist", "manrope", "sora", "spacegrotesk", "exo2");
+
+    /**
+     * Font candidates (branch claude/font-candidates, {@code -PsbuFontCompare}): the same sample
+     * per family at GUI scale 2, drawn exactly as Inter is (TrueType provider, oversample = GUI
+     * scale): the Garden HUD cards, the Appearance settings page and an item tooltip with numbers.
+     */
+    private void fontCompare(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            setGuiScale(context, 2);
+            var hud = mod.hud().runtime();
+            var settings = mod.kernel().settings();
+            String item = "give @a minecraft:diamond_sword[custom_name={text:\"Aspect of the Dragons\",color:\"gold\",italic:false},"
+                    + "tooltip_display={hidden_components:[\"attribute_modifiers\"]},"
+                    + "lore=[" + String.join(",",
+                            lore("§7Damage: §c+225"), lore("§7Strength: §c+100"), lore(""),
+                            lore("§6Ability: Dragon Rage §e§lRIGHT CLICK"), lore("§7All Monsters in front of you"),
+                            lore("§7take §a12,000 §7damage. Hit"), lore("§7monsters take large knockback."),
+                            lore("§8Mana Cost: §3100"), lore(""), lore("§8This item can be reforged!"),
+                            lore("§6§lLEGENDARY SWORD"),
+                            tray("Lowest BIN: 1,249,000"), tray("NPC sell: 100,000"), tray("Sack: 12"),
+                            tray("Craft cost: 1,180,000"))
+                    + "]] 1";
+            world.getServer().runCommand("clear @a");
+            world.getServer().runCommand(item);
+            context.computeOnClient(client -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                return null;
+            });
+            context.waitTicks(5);
+            context.computeOnClient(client -> {
+                resetLayout(mod);
+                hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
+                return null;
+            });
+            context.waitTicks(10);
+            for (String family : FONT_FAMILIES) {
+                context.computeOnClient(client -> {
+                    UiFonts.setFamily(family);
+                    settings.set(Appearance.FONT, "game");
+                    settings.set(Appearance.FONT, "smooth");
+                    hud.wake();
+                    return null;
+                });
+                context.waitTicks(10);
+                report.add(family + ": " + context.computeOnClient(client -> UiFonts.status() + "; " + UiFonts.probe()));
+                check(family + " loaded", context.computeOnClient(client -> UiFonts.smooth()));
+                context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
+                context.waitTicks(6);
+                context.takeScreenshot("font-" + family + "-hud");
+                context.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
+                context.waitTicks(3);
+                context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                        mod.hud().kernel(), mod.hud(), "style"));
+                context.waitTicks(10);
+                context.getInput().setCursorPos(0, 0);
+                context.waitTicks(2);
+                context.takeScreenshot("font-" + family + "-settings");
+                context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(
+                        net.minecraft.client.Minecraft.getInstance().player));
+                context.waitTicks(5);
+                double[] slot = context.computeOnClient(client -> {
+                    if (!(client.gui.screen() instanceof net.minecraft.client.gui.screens.Screen screen)) {
+                        return null;
+                    }
+                    var w = findSword(screen.children());
+                    if (w == null) {
+                        return null;
+                    }
+                    double scale = client.getWindow().getGuiScale();
+                    return new double[] {(w.getX() + 9) * scale, (w.getY() + 9) * scale};
+                });
+                if (slot != null) {
+                    context.getInput().setCursorPos(slot[0], slot[1]);
+                    context.waitTicks(5);
+                    context.takeScreenshot("font-" + family + "-tooltip");
+                }
+                context.setScreen(() -> null);
+                context.waitTicks(5);
+            }
+            context.computeOnClient(client -> {
+                UiFonts.setFamily("inter");
+                settings.reset(Appearance.FONT);
+                return null;
+            });
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Font comparison failed: " + failures);
         }
     }
 

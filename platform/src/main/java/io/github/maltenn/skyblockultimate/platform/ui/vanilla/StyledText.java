@@ -25,6 +25,7 @@ public final class StyledText {
     private static final int CACHE_LIMIT = 2048;
     private static final Map<Key, Style> CACHE = new HashMap<>();
     private static int cachedTheme = -1;
+    private static int cachedGeneration;
 
     private StyledText() {
     }
@@ -104,9 +105,10 @@ public final class StyledText {
 
     static Style style(Style style, Look look, int oversample, boolean remap) {
         int revision = VanillaStyle.theme().revision();
-        if (revision != cachedTheme || CACHE.size() > CACHE_LIMIT) {
+        if (revision != cachedTheme || UiFonts.generation() != cachedGeneration || CACHE.size() > CACHE_LIMIT) {
             CACHE.clear();
             cachedTheme = revision;
+            cachedGeneration = UiFonts.generation();
         }
         Key key = new Key(style, look, oversample, remap);
         Style found = CACHE.get(key);

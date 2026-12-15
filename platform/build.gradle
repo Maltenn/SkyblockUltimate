@@ -72,7 +72,9 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8
     def out = fontDefinitionsDir
-    inputs.property('fonts', "${weights} ${sizes} ${oversamples}")
+    // Font candidates for round 3 (branch claude/font-candidates only): same weights and sizes, oversample 1 to 4.
+    def candidates = ['geist', 'manrope', 'sora', 'spacegrotesk', 'exo2']
+    inputs.property('fonts', "${weights} ${sizes} ${oversamples} ${candidates}")
     outputs.dir(out)
     doLast {
         def dir = out.get().dir('assets/skyblockultimate/font').asFile
@@ -80,13 +82,18 @@ def generateFontDefinitions = tasks.register('generateFontDefinitions') {
         weights.each { code, file ->
             sizes.each { size ->
                 oversamples.each { scale ->
-                    new File(dir, "inter_${code}${size}_x${scale}.json").setText("""{
+                    (['inter'] + candidates).each { family ->
+                        if (family != 'inter' && scale > 4) {
+                            return
+                        }
+                        new File(dir, "${family}_${code}${size}_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:inter/inter-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
     {"type": "reference", "id": "minecraft:default"}
   ]
 }
 """, 'UTF-8')
+                    }
                 }
             }
         }
@@ -127,6 +134,12 @@ loom {
             if (project.hasProperty('sbuSelfTest')) {
                 vmArg '-Dsbu.selftest=true'
             }
+        }
+    }
+    // `gradlew :platform:runClientGameTest -PsbuFontCompare` only renders the font candidates.
+    runs.configureEach {
+        if (name == 'clientGameTest' && project.hasProperty('sbuFontCompare')) {
+            vmArg '-Dsbu.fontCompare=true'
         }
     }
 }
