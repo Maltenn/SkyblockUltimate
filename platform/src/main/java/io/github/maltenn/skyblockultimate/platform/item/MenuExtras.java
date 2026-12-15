@@ -270,10 +270,19 @@ public final class MenuExtras {
                 }
             }
         }
-        // The box sits above the menu's frame, as wide as the slots.
-        boxWidth = Math.max(80, maxX - minX);
-        boxX = minX;
-        boxY = Math.max(2, minY - 18 - BOX_GAP - BOX_HEIGHT);
+        // The box sits above the menu's frame, as wide as the slots. A tall menu (six rows) leaves no
+        // room there, so the box moves beside the frame, level with the title, instead of covering it.
+        int above = minY - 18 - BOX_GAP - BOX_HEIGHT;
+        int besideWidth = Math.min(120, minX - 8 - BOX_GAP - 2);
+        if (above >= 2 || besideWidth < 80) {
+            boxWidth = Math.max(80, maxX - minX);
+            boxX = minX;
+            boxY = Math.max(2, above);
+        } else {
+            boxWidth = besideWidth;
+            boxX = minX - 8 - BOX_GAP - boxWidth;
+            boxY = Math.max(2, minY - 18);
+        }
         boxShown = true;
         int surface = theme.color(ThemeTokens.SURFACE);
         int border = search.focused() ? theme.color(ThemeTokens.ACCENT) : theme.color(ThemeTokens.BORDER);

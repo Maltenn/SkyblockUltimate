@@ -121,7 +121,8 @@ first and focus returns to the control that opened it.
 
 **Controls for list rows** (all row-tall, 16 gp, design-language.md 4.2 and 6.2):
 `Toggle(…, bare)` is the track only, its knob lit while the pointer is anywhere on its row;
-`Segmented` is a `segmented_width` (116 gp) sunken strip of up to four equal segments, the chosen
+`Segmented` is a `segmented_width` (116 gp; wider only when a label would not fit, as with the
+game font) sunken strip of up to four equal segments, the chosen
 one a lit `surface_selected` pill in Medium; `Dropdown` shows the value in Medium with a drawn
 chevron and opens a `Dropdown.Menu` popover (16-tall rows, a drawn check on the current value,
 arrow keys, Enter, Escape); `Slider.showValue()` puts the value at the right in a column sized for

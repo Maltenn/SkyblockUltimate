@@ -45,6 +45,8 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
     private final AnimationClock clock = new AnimationClock();
     private int drawFailures;
     private boolean blurBroken;
+    /** The text path the page was last measured with. */
+    private boolean measuredSmooth = UiFonts.smooth();
 
     public SettingsScreen(Kernel kernel, HudHost host, String query) {
         this(kernel, host, query, List.of());
@@ -169,8 +171,11 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         host.advanceClocks();
         clock.advanceTo(System.nanoTime());
         clock.setReducedMotion(host.clock().reducedMotion());
-        // Follow the live theme, so an Appearance change shows here at once.
-        if (root.context().theme() != host.runtime().theme()) {
+        // Follow the live theme and font, so an Appearance change shows here at once (the default
+        // theme is one shared instance, so a font switch alone must also re-measure the page).
+        boolean smooth = UiFonts.smooth();
+        if (root.context().theme() != host.runtime().theme() || smooth != measuredSmooth) {
+            measuredSmooth = smooth;
             UiContext old = root.context();
             root.setContext(new UiContext(old.measurer(), host.runtime().theme(), old.clock(), old.clipboard()));
         }
