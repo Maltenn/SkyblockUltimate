@@ -1,4 +1,4 @@
-"""Generates the two surface textures of the round 2 look (design-language.md section 4.5).
+"""Generates the three surface textures of the round 2 look (design-language.md section 4.5).
 
 - grain.png (128 x 128, tileable): two-sided high-passed noise. Each texel is white or black with
   alpha |n|, so the mean is zero and the grain neither brightens nor darkens a surface. Drawn at
@@ -6,6 +6,9 @@
 - shadow.png (48 x 48): a Gaussian-blurred box for the drop shadow nine-slice (border 23). The
   falloff runs over the 23 outer texels, centred on the box edge, so it spreads past the edge as
   far as it reaches inside it.
+- light.png (64 x 64): a soft white radial light for the key light (section 4.5.6), full at the
+  centre and exactly 0 at the inscribed circle's edge (a Gaussian bent down to meet zero). Drawn
+  stretched to the light's ellipse with the light colour as its tint.
 
 Pure Python 3, no packages. Deterministic (fixed seed), so the output only changes with this file:
 
@@ -22,6 +25,7 @@ import zlib
 GRAIN = 128
 SHADOW = 48
 SHADOW_BORDER = 23
+LIGHT = 64
 
 
 def write_png(path, width, height, rgba):
@@ -102,6 +106,21 @@ def shadow():
     return rgba
 
 
+def light():
+    rgba = bytearray()
+    c = LIGHT / 2.0
+    for y in range(LIGHT):
+        for x in range(LIGHT):
+            d = math.hypot(x + 0.5 - c, y + 0.5 - c) / c
+            if d >= 1:
+                a = 0.0
+            else:
+                edge = 1 - d * d
+                a = math.exp(-2.2 * d * d) * edge * edge
+            rgba.extend((255, 255, 255, round(a * 255)))
+    return rgba
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
@@ -109,6 +128,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     write_png(os.path.join(out, "grain.png"), GRAIN, GRAIN, grain())
     write_png(os.path.join(out, "shadow.png"), SHADOW, SHADOW, shadow())
+    write_png(os.path.join(out, "light.png"), LIGHT, LIGHT, light())
     with open(os.path.join(out, "grain.png.mcmeta"), "w", newline="\n") as f:
         f.write('{"gui": {"scaling": {"type": "tile", "width": %d, "height": %d}}}\n' % (GRAIN, GRAIN))
     with open(os.path.join(out, "shadow.png.mcmeta"), "w", newline="\n") as f:

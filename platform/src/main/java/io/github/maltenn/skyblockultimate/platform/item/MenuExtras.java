@@ -180,12 +180,7 @@ public final class MenuExtras {
             return;
         }
         try {
-            List<SlotWidget> slots = new ArrayList<>();
-            for (var child : screen.children()) {
-                if (child instanceof SlotWidget widget) {
-                    slots.add(widget);
-                }
-            }
+            List<SlotWidget> slots = SlotWidgets.of(screen);
             if (slots.isEmpty()) {
                 return;
             }
@@ -193,9 +188,10 @@ public final class MenuExtras {
             int minY = Integer.MAX_VALUE;
             int maxX = Integer.MIN_VALUE;
             for (SlotWidget slot : slots) {
-                minX = Math.min(minX, slot.getX());
-                minY = Math.min(minY, slot.getY());
-                maxX = Math.max(maxX, slot.getX() + SLOT);
+                // The item sits 1 px inside the 18 px slot widget; the layout below is in item corners.
+                minX = Math.min(minX, slot.getX() + 1);
+                minY = Math.min(minY, slot.getY() + 1);
+                maxX = Math.max(maxX, slot.getX() + 1 + SLOT);
             }
             Theme theme = hud.runtime().theme();
             MinecraftPainter painter = hud.painter().begin(graphics);
@@ -250,7 +246,12 @@ public final class MenuExtras {
             Prices priceService = prices.get().orElse(null);
             graphics.nextStratum(); // over the item icons
             for (SlotWidget slot : slots) {
+                if (io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.hidden(slot)) {
+                    continue; // a hidden filler pane stays hidden while searching
+                }
                 ItemStack stack = slot.slot().getItem();
+                int x = slot.getX() + 1;
+                int y = slot.getY() + 1;
                 boolean match;
                 if (stack.isEmpty()) {
                     match = false;
@@ -262,10 +263,10 @@ public final class MenuExtras {
                 }
                 if (match) {
                     matches++;
-                    painter.strokeRect(slot.getX() - 1, slot.getY() - 1, SLOT + 2, SLOT + 2, 1, 2,
+                    painter.strokeRect(x - 1, y - 1, SLOT + 2, SLOT + 2, 1, 2,
                             theme.color(ThemeTokens.ACCENT));
                 } else {
-                    graphics.fill(slot.getX(), slot.getY(), slot.getX() + SLOT, slot.getY() + SLOT, theme.color(ThemeTokens.DIM));
+                    graphics.fill(x, y, x + SLOT, y + SLOT, theme.color(ThemeTokens.DIM));
                 }
             }
         }

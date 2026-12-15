@@ -43,6 +43,8 @@ tools/keygen.mjs                   creates the signing key pair (once)
 | `killswitch` | Switch off a feature or a pattern (an id, or a prefix like `dungeons.*`) for a mod-version range, with a reason shown to players | empty |
 | `notices` | Short plain-text notice (info, warning, critical) per version range, with an optional expiry date. No links, no formatting | empty |
 
+| `menus` *(optional, read by the mod since the menu look, not in the repository yet)* | Confirmed SkyBlock menu layouts for design-language.md 9.5: `{"type": "skyblock_menu", "layout": "buttons" \| "storage", "filler": [0, 1, ...]}` (type as `Menu.type()`, slots 0 to 53). Only listed menus hide their filler panes (and only when the slot really holds a blank-named pane) or drop their button wells. A release without the data set is not a problem: no menu is confirmed and every slot is drawn as sent | none yet; to add: the 20 most-opened menus from recordings |
+
 Later candidates, each only when a feature needs it: menu layouts, item constants, waypoint sets,
 event calendar constants, packs (architecture §8.1).
 

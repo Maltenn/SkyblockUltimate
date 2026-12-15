@@ -131,6 +131,7 @@ screen size (design-language.md section 3):
 | Grain | `grain` | `skyblockultimate:grain` tile sprite (128 × 128 two-sided high-passed noise from `tools/ui/textures.py`) at one texel per screen pixel |
 | Drop shadow | `shadow` | `skyblockultimate:shadow` nine-slice (48 × 48, Gaussian), scaled so the falloff spreads past the edge; four rounded layers if the sprite fails |
 | Drifting signature gradient | `driftGradient` | Recorded once; its midpoint moves on replay with `ambientDrift()` |
+| Radial light | `radialLight` | `skyblockultimate:light` sprite (64 × 64 soft white disc from `tools/ui/textures.py`) stretched over the ellipse and tinted; nothing if the sprite fails |
 
 Recipes, all from tokens: `Surfaces.fill(kind, …)` (lighting gradient through the flat colour at
 45 %, grain, the 1 px top highlight inset by the radius with fading ends; sunken wells get the
@@ -139,8 +140,53 @@ without it), `hudEdge` (`hud_border` plus the glass tint), `sheet` (two-layer sh
 static signature-gradient highlight when frontmost, bottom shade, glass edge), `floating`,
 `floatShadow`, `dragShadow`, `signatureFill`. `ElementLayout` draws a `Box` by its background
 token (`hud_background` is a HUD card: lit, 10 % highlight, grain only from 24 px tall, glass tint
-over `hud_border`, never a shadow), and the default accent meter with `signatureFill`. Not built
-yet: the key light, the hover glow, the hero halo and the aurora (later steps).
+over `hud_border`, never a shadow), and the default accent meter with `signatureFill`. The key
+light is built for container panels (`ContainerLook.keyLight`, below). Not built yet: the hover
+glow, the hero halo and the aurora (later steps).
+
+### Containers and chest menus (sections 9.4 and 9.5)
+
+`core.ui.ContainerLook` draws the container recipes; `core.item.MenuLook` decides per slot;
+`platform/ui/ContainerStyle` gathers the slots and calls both from four optional mixins.
+
+![SkyBlock Menu with the menu look](images/design-menu-skyblock.png)
+
+- **Panel** where the vanilla texture was, at exactly the vanilla frame (so the area that counts as
+  "outside" for a click is unchanged). The chest is the frontmost sheet: `menu_background` lit from
+  above, two-layer shadow, grain, the signature top highlight, bottom shade, glass edge and the
+  **key light** (`key_light`, accent 10 %, centred 30 % across the top edge, clipped inside the
+  rounded corners). In a SkyBlock menu the player inventory under the chest is a **supporting panel** 4 px below it:
+  one step darker (`surface` to `surface_sunken`), 26 % / 36 % shadows, highlight at
+  `support_highlight` 60 %, and a centred white `sheen` 3 % instead of the key light. The player
+  vanilla chest stays one panel (9.4). The player inventory on its own is one frontmost panel with a sunken recess (`radius` 3) behind the player
+  model and a drawn arrow where the crafting arrow was.
+- **Wells** 17 × 17 centred in each 18 px cell (`radius_small`), so a hairline of panel separates
+  neighbours: filled slots get the deep sunken well (inverted gradient, inner shadow, lip, grain);
+  empty ones `slot_empty` with the gradient only, so items lead; Close, Go Back, the page arrows,
+  Confirm and Cancel a raised `surface_raised` well; buttons on a confirmed `buttons` menu no well.
+- **Hover** is the lit `slot_hover` well (11 % highlight, accent 14 % light inside its top
+  (`slot_hover_light`), 1 px `slot_hover_edge` inset) drawn behind the item in place of vanilla's
+  white squares. Instant, no glow.
+- **Rarity tint** for items with a known tier: the tier colour rising from 0 at 40 % of the well to
+  `rarity_floor` 16 % at its foot, plus a 1 px line at `rarity_floor_line` 45 %, inset 4 px with
+  fading ends. Setting **Rarity tint**, on by default.
+- **Titles**: a SkyBlock menu title in Title style `accent_text` (SemiBold 12, 14 on screens 640 px
+  wide and up; the game font at its own size when Inter is off), a trailing `(2/5)` becomes a
+  `text_muted` page indicator at the right, and a title too long for the row ends in "…"; a vanilla
+  container title in the label style (Regular 9, `text_secondary`); the "Inventory" label is
+  removed, and so is the player inventory's "Crafting" label (density first: the grid and its
+  arrow say it), so that screen has no text. Every title shares the vanilla title's baseline (7 px below y 6), so a larger size grows
+  up into the 17 px header strip and never crosses the panel edge or reaches the slots.
+- **Menu search** (`MenuExtras`) lines its outline and dim up with the item, 1 px inside each slot
+  widget, and skips hidden filler slots.
+- **Filler** is hidden only when the data repository's `menus` data set lists the menu type and the
+  slot, and the slot really holds a blank-named glass pane: no well, no item, no highlight, no
+  tooltip; the click still goes to the server. Without that data (today) filler stays visible.
+- Settings (Appearance): **Menu look** (off = "Use pack menus", the vanilla or resource-pack
+  textures), **Filler panes**, **Rarity tint**. The look is off with the `vanilla` theme.
+- Nothing in a container animates, and nothing moves: slot positions, clicks, keys, tooltips,
+  counts, durability, glint and the carried stack are vanilla's.
+
 
 ### Appearance settings
 
@@ -270,7 +316,8 @@ Checked in screenshots from the client game test (`gradlew :platform:runClientGa
 `sbu-gametest-round2-hud-scale2/3.png`, `sbu-gametest-round2-settings-scale2/3.png` and the game
 font fallback `sbu-gametest-round2-*-game-font.png`; for the HUD overhaul the editor with a real
 mouse selection, drag, drop, scale and widget list: `sbu-gametest-editor.png`,
-`-editor-drag.png`, `-editor-dropped.png`, `-editor-scaled.png`, `-editor-widgets.png`). The test also checks that Inter loads, the
+`-editor-drag.png`, `-editor-dropped.png`, `-editor-scaled.png`, `-editor-widgets.png`; for menus
+`sbu-gametest-menu-*.png`, `sbu-gametest-chest.png` and `sbu-gametest-inventory.png`). The test also checks that Inter loads, the
 ambient clock moves and stops with both switches, and that a real click on the Font choice
 switches the text path. Not yet seen on Hypixel itself.
 

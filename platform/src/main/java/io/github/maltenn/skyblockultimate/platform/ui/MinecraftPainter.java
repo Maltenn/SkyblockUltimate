@@ -48,7 +48,8 @@ import org.joml.Matrix3x2fStack;
  * screen size through {@link UiFonts} (the game font when chosen or unavailable); gradients are
  * the game's vertical gradient fill, turned a quarter for horizontal ones and split at their middle
  * stop, cut into rows for rounded corners like plain fills; grain is the {@code grain} tile sprite
- * at one texel per screen pixel; shadows are the {@code shadow} nine-slice sprite. If a sprite
+ * at one texel per screen pixel; shadows are the {@code shadow} nine-slice sprite; the key light
+ * is the {@code light} sprite stretched over its ellipse. If a sprite
  * fails to draw, that primitive switches itself off and the flat look stays.
  */
 public final class MinecraftPainter implements Painter {
@@ -57,6 +58,9 @@ public final class MinecraftPainter implements Painter {
 
     private static final Identifier GRAIN = Identifier.fromNamespaceAndPath("skyblockultimate", "grain");
     private static final Identifier SHADOW = Identifier.fromNamespaceAndPath("skyblockultimate", "shadow");
+    private static final Identifier LIGHT = Identifier.fromNamespaceAndPath("skyblockultimate", "light");
+    /** The light sprite's size in texels (tools/ui/textures.py). */
+    private static final int LIGHT_SIZE = 64;
     /** The shadow sprite's nine-slice border, in texels (tools/ui/textures.py). */
     private static final float SHADOW_BORDER = 23;
     /** Inter text over the world: a 1 device-pixel shadow in black 60 % (section 3.3). */
@@ -79,6 +83,7 @@ public final class MinecraftPainter implements Painter {
     private AmbientClock ambient;
     private boolean grainBroken;
     private boolean shadowBroken;
+    private boolean lightBroken;
     private ItemCatalogService catalog;
     private int catalogRevision = -1;
     private int sinkColor;
@@ -485,6 +490,25 @@ public final class MinecraftPainter implements Painter {
             graphics.blitSprite(GuiPipeline.TEXTURED, SHADOW, 0, 0, w, h, argb);
         } catch (RuntimeException e) {
             shadowBroken = true;
+        } finally {
+            pose.popMatrix();
+        }
+    }
+
+    @Override
+    public void radialLight(float centerX, float centerY, float radiusX, float radiusY, int argb) {
+        if (lightBroken || (argb >>> 24) == 0 || radiusX <= 0 || radiusY <= 0) {
+            return;
+        }
+        Matrix3x2fStack pose = graphics.pose();
+        pose.pushMatrix();
+        try {
+            // The sprite stretched over the light's bounding box: its inscribed circle is the ellipse.
+            pose.translate(centerX - radiusX, centerY - radiusY);
+            pose.scale(2 * radiusX / LIGHT_SIZE, 2 * radiusY / LIGHT_SIZE);
+            graphics.blitSprite(GuiPipeline.TEXTURED, LIGHT, 0, 0, LIGHT_SIZE, LIGHT_SIZE, argb);
+        } catch (RuntimeException e) {
+            lightBroken = true;
         } finally {
             pose.popMatrix();
         }

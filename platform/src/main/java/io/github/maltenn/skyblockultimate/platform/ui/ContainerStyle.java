@@ -1,0 +1,465 @@
+package io.github.maltenn.skyblockultimate.platform.ui;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.core.FeatureState;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.item.MenuLook;
+import io.github.maltenn.skyblockultimate.core.ui.ContainerLook;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
+import io.github.maltenn.skyblockultimate.platform.item.SlotWidgets;
+import java.util.ArrayList;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Our look on the player inventory, chests and SkyBlock chest menus (design-language.md sections
+ * 9.4 and 9.5; slot states from 6.2). It only draws: every slot keeps its position, every click,
+ * key and tooltip goes where vanilla sends it, and nothing is sent to the server.
+ *
+ * <p>The mixins call in at four places, each optional:
+ * <ul>
+ *   <li>the container texture's blit ({@link #background}): our panels, wells, rarity floors and
+ *       the player model recess are drawn instead; the vanilla texture is skipped only when ours
+ *       was drawn;</li>
+ *   <li>the labels ({@link #labels}): the title in Inter, the "Inventory" label removed;</li>
+ *   <li>the slot highlight ({@link #highlight}): the lit hover well behind the item instead of
+ *       vanilla's white squares;</li>
+ *   <li>a confirmed filler slot ({@link #hidden}): its item, highlight and tooltip are not drawn;
+ *       its click still goes to the server as normal.</li>
+ * </ul>
+ * The last three act only in a frame whose background we drew, so if the texture hook did not
+ * apply, the whole screen stays vanilla. Any failure is logged once and switches the look off for
+ * the rest of the session. Client thread only.
+ */
+public final class ContainerStyle {
+    private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+
+    /** Implemented by each mixin target, so {@code /sbu status} can tell which hooks applied. */
+    public interface Applied {
+    }
+
+    /** The vanilla frame of a container screen; added to {@link AbstractContainerScreen} by a mixin. */
+    public interface Frame {
+        int sbuLeft();
+
+        int sbuTop();
+
+        int sbuWidth();
+
+        int sbuHeight();
+    }
+
+    /** The space between the chest panel and the inventory panel under it, in GUI pixels. */
+    private static final int PANEL_GAP = 4;
+    /** Panel edge to the slot cells next to the gap; vanilla leaves 13 px there in all. */
+    private static final int GAP_PAD = 4;
+    private static final int CACHE_SIZE = 512;
+
+    private static ContainerStyle instance;
+    private static Optional<MenuLayout> forcedLayout = Optional.empty();
+    private static boolean forcedSkyblock;
+
+    private final HudHost hud;
+    private final Kernel kernel;
+    private final SkyblockState state;
+    private final BooleanSupplier onSkyblock;
+    private final Supplier<List<MenuLayout>> layouts;
+    private final ItemBridge bridge;
+
+    /** The screen whose background we drew this frame; the other hooks only act for it. */
+    private Screen drawn;
+    private final Map<SlotWidget, Entry> plan = new IdentityHashMap<>();
+    private final Map<ItemStack, Info> infos = new IdentityHashMap<>();
+    private final List<SlotWidget> widgets = new ArrayList<>();
+    private List<MenuLayout> layoutsSeen;
+    private Map<String, MenuLayout> byType = Map.of();
+    private long panels;
+    private boolean failed;
+
+    /** How one slot draws this frame. */
+    private record Entry(MenuLook.Treatment treatment, int rarityRgb) {
+    }
+
+    /** What a stack shows, read once per stack instance and checked against its name and count. */
+    private record Info(Object customName, int count, String name, String vanillaId, int rarityRgb) {
+    }
+
+    private ContainerStyle(HudHost hud, Kernel kernel, SkyblockState state, BooleanSupplier onSkyblock,
+            Supplier<List<MenuLayout>> layouts, ItemBridge bridge) {
+        this.hud = hud;
+        this.kernel = kernel;
+        this.state = state;
+        this.onSkyblock = onSkyblock;
+        this.layouts = layouts;
+        this.bridge = bridge;
+    }
+
+    /**
+     * Turns the look on. Until this runs (and after a failure) every hook leaves the screen vanilla.
+     *
+     * @param layouts the data repository's confirmed menu layouts, asked once per frame
+     */
+    public static void install(HudHost hud, Kernel kernel, SkyblockState state, BooleanSupplier onSkyblock,
+            Supplier<List<MenuLayout>> layouts, ItemBridge bridge) {
+        ContainerStyle style = new ContainerStyle(hud, kernel, state, onSkyblock, layouts, bridge);
+        ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
+            if (screen instanceof AbstractContainerScreen<?>) {
+                ScreenEvents.afterExtract(screen).register((s, graphics) -> style.endFrame());
+            }
+        });
+        instance = style;
+    }
+
+    /**
+     * For the game test: treat every chest screen as a SkyBlock menu with this layout (empty: a
+     * menu the data repository does not list), until {@link #clearForcedMenu}.
+     */
+    public static void forceSkyblockMenu(Optional<MenuLayout> layout) {
+        forcedLayout = layout;
+        forcedSkyblock = true;
+    }
+
+    /** Back to the real context: SkyBlock menus only on SkyBlock, layouts from the data repository. */
+    public static void clearForcedMenu() {
+        forcedSkyblock = false;
+        forcedLayout = Optional.empty();
+    }
+
+    /** Panels drawn since start, for the game test. */
+    public static long panelsDrawn() {
+        return instance == null ? 0 : instance.panels;
+    }
+
+    /** One line for {@code /sbu status}. */
+    public static String status() {
+        StringBuilder hooks = new StringBuilder();
+        hooks.append(Applied.class.isAssignableFrom(ContainerScreen.class) ? "chest" : "no chest hook");
+        hooks.append(", ").append(Applied.class.isAssignableFrom(InventoryScreen.class) ? "inventory" : "no inventory hook");
+        hooks.append(", ").append(Applied.class.isAssignableFrom(SlotWidget.class) ? "slots" : "no slot hook");
+        hooks.append(", ").append(Frame.class.isAssignableFrom(AbstractContainerScreen.class) ? "labels" : "no label hook");
+        if (instance == null) {
+            return "off (not started); hooks: " + hooks;
+        }
+        if (instance.failed) {
+            return "off (failed, see the log); hooks: " + hooks;
+        }
+        return (instance.enabled() ? "on" : "off (Menu look or theme)") + ", "
+                + instance.layouts.get().size() + " confirmed menu(s); hooks: " + hooks;
+    }
+
+    // ---- Hooks (called by the mixins) ------------------------------------------------------------
+
+    /** The container texture is about to draw: draws ours instead and returns {@code true}, or {@code false} for vanilla. */
+    public static boolean background(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        ContainerStyle style = instance;
+        if (style == null || style.failed) {
+            return false;
+        }
+        if (style.drawn == screen) {
+            return true; // the chest texture comes in two blits; the first one drew everything
+        }
+        // The plan of the last frame stays readable until now, so overlays drawn after the screen
+        // (the menu search) still know which slots are hidden.
+        style.plan.clear();
+        try {
+            return style.drawBackground(screen, graphics);
+        } catch (RuntimeException | LinkageError e) {
+            style.fail(e);
+            return false;
+        }
+    }
+
+    /** The labels are about to draw (pose at the frame's corner): draws ours and returns {@code true}. */
+    public static boolean labels(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        ContainerStyle style = instance;
+        if (style == null || style.failed || style.drawn != screen) {
+            return false;
+        }
+        try {
+            style.drawLabels(screen, graphics);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            style.fail(e);
+            return false;
+        }
+    }
+
+    /**
+     * A slot highlight sprite is about to draw: draws the hover well for the back sprite, nothing
+     * for the front one, and returns {@code true}; {@code false} keeps vanilla's sprite.
+     */
+    public static boolean highlight(SlotWidget widget, GuiGraphicsExtractor graphics, boolean back) {
+        ContainerStyle style = instance;
+        if (style == null || style.failed) {
+            return false;
+        }
+        Entry entry = style.plan.get(widget);
+        if (entry == null) {
+            return false;
+        }
+        if (!back) {
+            return true;
+        }
+        try {
+            Theme theme = style.hud.runtime().theme();
+            MinecraftPainter painter = style.hud.painter().begin(graphics);
+            try {
+                ContainerLook.hoverWell(painter, theme, widget.getX(), widget.getY());
+                if (entry.rarityRgb() != 0) {
+                    ContainerLook.rarityFloor(painter, theme, widget.getX(), widget.getY(), entry.rarityRgb());
+                }
+            } finally {
+                painter.end();
+            }
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            style.fail(e);
+            return false;
+        }
+    }
+
+    /** Whether this slot is a confirmed filler pane that draws nothing this frame (no item, no tooltip). */
+    public static boolean hidden(SlotWidget widget) {
+        ContainerStyle style = instance;
+        if (style == null || style.failed) {
+            return false;
+        }
+        Entry entry = style.plan.get(widget);
+        return entry != null && entry.treatment().hidden();
+    }
+
+    // ---- Drawing ---------------------------------------------------------------------------------
+
+    private boolean enabled() {
+        Settings settings = kernel.settings();
+        return kernel.features().state(Appearance.FEATURE) == FeatureState.ACTIVE && settings.get(Appearance.MENU_LOOK)
+                && "modern".equals(settings.get(Appearance.THEME));
+    }
+
+    private void endFrame() {
+        drawn = null;
+    }
+
+    private void fail(Throwable e) {
+        failed = true;
+        drawn = null;
+        plan.clear();
+        LOG.error("Skyblock Ultimate could not draw the menu look; menus are vanilla for this session", e);
+    }
+
+    private boolean drawBackground(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        boolean chest = screen instanceof ContainerScreen;
+        if (!(chest || screen instanceof InventoryScreen) || !(screen instanceof Frame frame) || !enabled()) {
+            return false;
+        }
+        widgets.clear();
+        widgets.addAll(SlotWidgets.of(screen));
+        boolean skyblock = chest && (forcedSkyblock || onSkyblock.getAsBoolean());
+        Optional<MenuLayout> layout = skyblock ? layout(screen) : Optional.empty();
+        boolean showFiller = kernel.settings().get(Appearance.FILLER_PANES);
+        boolean rarityTint = kernel.settings().get(Appearance.RARITY_TINT);
+        if (infos.size() > CACHE_SIZE) {
+            infos.clear();
+        }
+
+        int containerBottom = Integer.MIN_VALUE;
+        int inventoryTop = Integer.MAX_VALUE;
+        for (SlotWidget widget : widgets) {
+            Slot slot = widget.slot();
+            if (!slot.isActive()) {
+                continue;
+            }
+            boolean own = slot.container instanceof Inventory;
+            if (own) {
+                inventoryTop = Math.min(inventoryTop, widget.getY());
+            } else {
+                containerBottom = Math.max(containerBottom, widget.getY() + widget.getHeight());
+            }
+            ItemStack stack = slot.getItem();
+            Info info = info(stack);
+            MenuLook.SlotView view = new MenuLook.SlotView(slot.getContainerSlot(), own, stack.isEmpty(), info.name(),
+                    info.vanillaId());
+            MenuLook.Treatment treatment = MenuLook.treat(view, skyblock, layout, showFiller);
+            plan.put(widget, new Entry(treatment, rarityTint && !treatment.hidden() ? info.rarityRgb() : 0));
+        }
+
+        Theme theme = hud.runtime().theme();
+        MinecraftPainter painter = hud.painter().begin(graphics);
+        try {
+            int left = frame.sbuLeft();
+            int top = frame.sbuTop();
+            int width = frame.sbuWidth();
+            int height = frame.sbuHeight();
+            // SkyBlock menus get the chest sheet over a supporting inventory panel (9.5); a vanilla
+            // chest stays one panel, like every other vanilla container (9.4).
+            boolean split = skyblock && containerBottom != Integer.MIN_VALUE && inventoryTop != Integer.MAX_VALUE
+                    && inventoryTop - containerBottom >= 2 * GAP_PAD + PANEL_GAP;
+            if (split) {
+                int chestBottom = containerBottom + GAP_PAD;
+                int inventoryPanelTop = chestBottom + PANEL_GAP;
+                // The supporting panel first: the chest's shadow falls over it.
+                ContainerLook.panel(painter, theme, left, inventoryPanelTop, width, top + height - inventoryPanelTop, false);
+                ContainerLook.panel(painter, theme, left, top, width, chestBottom - top, true);
+            } else {
+                ContainerLook.panel(painter, theme, left, top, width, height, true);
+            }
+            if (screen instanceof InventoryScreen) {
+                // Where the vanilla texture framed the player model and the crafting arrow.
+                ContainerLook.recess(painter, theme, left + 26, top + 8, 49, 70);
+                ContainerLook.arrow(painter, theme, left + 135, top + 30, 14, 13);
+            }
+            for (Map.Entry<SlotWidget, Entry> e : plan.entrySet()) {
+                SlotWidget widget = e.getKey();
+                Entry entry = e.getValue();
+                ContainerLook.well(painter, theme, entry.treatment().well(), widget.getX(), widget.getY());
+                if (entry.rarityRgb() != 0) {
+                    ContainerLook.rarityFloor(painter, theme, widget.getX(), widget.getY(), entry.rarityRgb());
+                }
+            }
+        } finally {
+            painter.end();
+        }
+        drawn = screen;
+        panels++;
+        return true;
+    }
+
+    private Optional<MenuLayout> layout(AbstractContainerScreen<?> screen) {
+        if (forcedSkyblock) {
+            return forcedLayout;
+        }
+        List<MenuLayout> current = layouts.get();
+        if (current != layoutsSeen) {
+            layoutsSeen = current;
+            byType = MenuLook.byType(current);
+        }
+        if (byType.isEmpty()) {
+            return Optional.empty();
+        }
+        // The menu state is published from captured packets; trust it only for the screen it was
+        // read from (same title and slot count), never for the next menu while the state catches up.
+        String title = net.minecraft.ChatFormatting.stripFormatting(screen.getTitle().getString());
+        long slots = screen.getMenu().slots.stream().filter(slot -> !(slot.container instanceof Inventory)).count();
+        return state.menu()
+                .filter(menu -> menu.title().equals(title) && menu.slots() == slots)
+                .map(Menu::type)
+                .map(byType::get);
+    }
+
+    private Info info(ItemStack stack) {
+        Object customName = stack.get(DataComponents.CUSTOM_NAME);
+        Info cached = infos.get(stack);
+        if (cached != null && cached.customName() == customName && cached.count() == stack.getCount()) {
+            return cached;
+        }
+        Info info;
+        if (stack.isEmpty()) {
+            info = new Info(customName, 0, "", "", 0);
+        } else {
+            int rarity = bridge.read(stack).flatMap(SkyblockItem::rarity).map(this::rarityColor).orElse(0);
+            info = new Info(customName, stack.getCount(), stack.getHoverName().getString(),
+                    BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), rarity);
+        }
+        infos.put(stack, info);
+        return info;
+    }
+
+    private int rarityColor(Rarity rarity) {
+        return hud.runtime().theme().color(Id.of("rarity_" + rarity.name().toLowerCase(Locale.ROOT))) & 0x00FFFFFF
+                | 0xFF000000;
+    }
+
+    private void drawLabels(AbstractContainerScreen<?> screen, GuiGraphicsExtractor graphics) {
+        Theme theme = hud.runtime().theme();
+        MinecraftPainter painter = hud.painter().begin(graphics);
+        try {
+            if (screen instanceof InventoryScreen) {
+                // Density first: the 2 x 2 grid and its arrow already say "Crafting", and the
+                // "Inventory" label goes too (9.4), so the player inventory has no text at all.
+                return;
+            }
+            String title = screen.getTitle().getString();
+            boolean skyblock = forcedSkyblock || onSkyblock.getAsBoolean();
+            if (!skyblock) {
+                painter.text(title, LABEL_X, LABEL_Y, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY),
+                        TextShadow.NONE);
+                return;
+            }
+            // A SkyBlock menu: the title in the title style and accent text, a page indicator at the right.
+            // Every style shares the vanilla title's baseline, so a larger title grows upwards into the
+            // 17 px header strip and never reaches the first row of slots or crosses the panel edge.
+            MenuLook.Title parts = MenuLook.title(title);
+            int right = screen instanceof Frame frame ? frame.sbuWidth() - LABEL_X : Integer.MAX_VALUE;
+            String page = parts.page().orElse("");
+            MinecraftTextMeasurer measure = new MinecraftTextMeasurer();
+            float pageWidth = page.isEmpty() ? 0 : measure.width(page, TextStyle.MEDIUM);
+            TextStyle style = titleStyle(screen.width);
+            float room = right - LABEL_X - (page.isEmpty() ? 0 : pageWidth + 8);
+            String text = fit(measure, parts.text(), style, room);
+            painter.text(text, LABEL_X, LABEL_Y, style, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+            if (!page.isEmpty() && right != Integer.MAX_VALUE) {
+                painter.text(page, right - pageWidth, LABEL_Y, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
+                        TextShadow.NONE);
+            }
+        } finally {
+            painter.end();
+        }
+    }
+
+    /** Where vanilla puts a container's title, from the frame's corner; its baseline is 7 px lower. */
+    private static final int LABEL_X = 8;
+    private static final int LABEL_Y = 6;
+
+    /**
+     * Chest titles (sections 3.3 and 9.5): Title style, 14 on screens 640 GUI px wide and up, else 12.
+     * In the game font (chosen, or Inter missing) the title stays at the game's own size, since a
+     * scaled pixel font would grow downwards into the slots.
+     */
+    private static TextStyle titleStyle(int screenWidth) {
+        if (!UiFonts.smooth()) {
+            return TextStyle.MEDIUM;
+        }
+        return screenWidth >= 640 ? TextStyle.TITLE_LARGE : TextStyle.TITLE;
+    }
+
+    /** The text cut with an ellipsis to fit {@code room}, so a long title never runs under the page indicator. */
+    private static String fit(MinecraftTextMeasurer measure, String text, TextStyle style, float room) {
+        if (measure.width(text, style) <= room) {
+            return text;
+        }
+        String cut = text;
+        while (!cut.isEmpty() && measure.width(cut + "…", style) > room) {
+            cut = cut.substring(0, cut.length() - 1);
+        }
+        return cut.strip() + "…";
+    }
+}

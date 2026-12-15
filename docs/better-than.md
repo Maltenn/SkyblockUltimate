@@ -17,6 +17,8 @@ Verdicts: **ahead** (we already do something none of them do, or do it clearly b
 | Text that survives updates | **ahead** | Every pattern has a key, examples and a confidence label, fixable from the signed data repository without a release (SkyHanni has repo patterns; Skyblocker does not) | Keep |
 | Look | **ahead** | Design system (docs/design-system.md, 2026-12-14): one card anatomy for every widget with header, chips, right-aligned values and meters; tones that mean something; widgets fade, rise and glide; HUD editor with a control bar, contextual actions and a shortcuts card instead of help text. Skyblocker's tab HUD is still richer | A tab-list HUD built from typed values; status bars; check on Hypixel |
 
+| Menus and inventory look | **ahead** (on look), level (on filler) | Menu look (2026-12-15, design-language.md 9.4 and 9.5): lit indigo panels with a key light, chest and inventory as front and supporting sheets, 17 px wells that recede when empty, a lit hover well behind the item instead of the white square, a rarity tint on the well floor (never mistaken for durability), navigation as raised controls in their real slots, Inter titles with a page indicator. Skyblocker and SkyHanni only hide filler or tint slots over the vanilla texture | Fill the `menus` data set so confirmed filler hides; search field in the title row; storage, wardrobe and AH replacement screens |
+
 ## By milestone
 
 | Area (ours) | Verdict | Best rival today | What we lack | To get ahead |
