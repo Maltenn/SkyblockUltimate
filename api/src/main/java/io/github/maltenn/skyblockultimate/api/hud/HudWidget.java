@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -25,16 +26,40 @@ import java.util.function.Function;
  * @param defaultPlacement where the widget sits until the user moves it
  * @param content builds what to show; returning {@link Element#EMPTY} hides the widget
  * @param previewValues values used in the editor instead of live ones, by key
+ * @param show when the card is on screen until the player picks otherwise (density first:
+ *     {@link Show#WHEN_ACTIVE} for every card except the clock)
+ * @param shownByDefault false for a card the player adds in the editor (density first: at most
+ *     three cards on screen by default)
+ * @param activity ids of the values whose change wakes a {@link Show#WHEN_ACTIVE} card; empty
+ *     means any value the content reads. Leave out values that tick on their own (a countdown, a
+ *     rate that decays), or the card never goes idle
+ * @param rows how many lines the card shows on the HUD, 1 or 2 (density first); the rest show
+ *     while the HUD details key is held and in the editor
  */
 @Experimental
 public record HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
-                        Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues) {
+                        Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues,
+                        Show show, boolean shownByDefault, Set<Id> activity, int rows) {
+    /** Seconds without a change before a {@link Show#WHEN_ACTIVE} card fades out. */
+    public static final int IDLE_SECONDS = 10;
+
+    public HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
+                     Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues) {
+        this(id, name, settings, defaultPlacement, content, previewValues, Show.WHEN_ACTIVE, true, Set.of(),
+                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS);
+    }
+
     public HudWidget {
         Objects.requireNonNull(id);
         Objects.requireNonNull(name);
         Objects.requireNonNull(settings);
         Objects.requireNonNull(defaultPlacement);
         Objects.requireNonNull(content);
+        Objects.requireNonNull(show);
+        activity = Set.copyOf(activity);
+        if (rows < 1 || rows > io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS) {
+            throw new IllegalArgumentException("a card shows 1 or 2 rows by default, not " + rows);
+        }
         previewValues = Map.copyOf(previewValues);
         previewValues.forEach((key, value) -> {
             if (!key.type().isInstance(value)) {
@@ -77,6 +102,10 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
         private Placement placement = Placement.screen(io.github.maltenn.skyblockultimate.api.ui.Anchor.TOP_LEFT, 4, 4);
         private Function<ValueReader, Element> content;
         private final Map<ValueKey<?>, Object> preview = new HashMap<>();
+        private Show show = Show.WHEN_ACTIVE;
+        private boolean shownByDefault = true;
+        private final java.util.LinkedHashSet<Id> activity = new java.util.LinkedHashSet<>();
+        private int rows = io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS;
 
         private Builder(Id id) {
             this.id = id;
@@ -107,9 +136,38 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
             return this;
         }
 
+        /** When the card is on screen by default; {@link Show#WHEN_ACTIVE} unless set. */
+        public Builder show(Show value) {
+            this.show = Objects.requireNonNull(value);
+            return this;
+        }
+
+        /** Off the HUD until the player adds it in the editor (density first: at most 3 cards by default). */
+        public Builder hiddenByDefault() {
+            this.shownByDefault = false;
+            return this;
+        }
+
+        /**
+         * The values whose change wakes the card when it shows {@link Show#WHEN_ACTIVE}. Without
+         * this, a change of any value the content reads does.
+         */
+        public Builder activity(ValueKey<?>... keys) {
+            for (ValueKey<?> key : keys) {
+                activity.add(key.id());
+            }
+            return this;
+        }
+
+        /** Lines the card shows on the HUD: 1 or 2 (2 unless set); the rest wait for the details key. */
+        public Builder rows(int value) {
+            this.rows = value;
+            return this;
+        }
+
         public HudWidget build() {
             return new HudWidget(id, name != null ? name : "hud." + id, settings != null ? settings : id,
-                    placement, content, preview);
+                    placement, content, preview, show, shownByDefault, activity, rows);
         }
     }
 }

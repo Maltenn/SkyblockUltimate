@@ -18,9 +18,11 @@ import java.util.List;
  * }</pre>
  *
  * Writing rule: labels are one or two words ("Pests", not "Pests alive:"), no colons, units after
- * the number ("1.2k/h"). On the HUD a card shows at most {@link #MAX_ROWS} lines (the title
- * counts) and folds the rest into one "+2 more" line; the HUD editor shows every line. By default a
- * card has one or two rows and no title.
+ * the number ("1.2k/h"). Density first (design-language.md): on the HUD a card shows its first
+ * {@link #DEFAULT_ROWS} lines (meters do not count; a {@code warning} line is kept ahead of a
+ * quiet one); while the HUD details key is held it shows up to {@link #MAX_ROWS} and folds the
+ * rest into one "+2 more" line; the HUD editor shows every line. So put the one or two rows that
+ * matter most first, and give a card no title.
  */
 @Experimental
 public final class Ui {
@@ -34,8 +36,10 @@ public final class Ui {
     /** Space between the last row and the meter ({@code hud_meter_gap}). */
     public static final float METER_GAP = 4;
     public static final float ICON_SIZE = 12;
-    /** Most lines a card shows, its title included; more fold into one "+n more" line. */
+    /** Most lines a card shows while the HUD details key is held; more fold into one "+n more" line. */
     public static final int MAX_ROWS = 4;
+    /** Lines a card shows on the HUD by default (density first); the rest wait for the details key or the editor. */
+    public static final int DEFAULT_ROWS = 2;
 
     private Ui() {
     }

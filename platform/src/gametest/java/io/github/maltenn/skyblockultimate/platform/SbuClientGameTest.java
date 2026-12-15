@@ -1,16 +1,8 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.Id;
-import io.github.maltenn.skyblockultimate.api.event.Subscription;
-import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
-import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
-import io.github.maltenn.skyblockultimate.api.ui.Anchor;
-import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Tone;
-import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
-import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
@@ -64,7 +56,7 @@ import net.minecraft.world.item.component.ItemLore;
 /**
  * World-based client game test: {@code gradlew :platform:runClientGameTest} creates a singleplayer
  * world, sets up a boss bar, a sidebar, effects and an action bar with commands, and checks that
- * the HUD measures them, draws a widget with rounded corners and item icons, and that the HUD
+ * the HUD measures them, shows the real default HUD (density first), and that the HUD
  * editor opens in the world. Screenshots go to {@code platform/build/run/clientGameTest/screenshots}
  * (Fabric's test folder), the result to {@code sbu-gametest.txt} next to them. A failed check
  * fails the run.
@@ -111,28 +103,22 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("every vanilla element has a position", rects.size() == VanillaElement.values().length);
             report.add("rects: " + rects);
 
-            Subscription widget = context.computeOnClient(client -> mod.hud().runtime().add(
-                    HudWidget.builder("gametest.sample").name("Items")
-                            .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                                    Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, 0, -4, 1f))
-                            .content(values -> Ui.card(Ui.header("ASPECT_OF_THE_END", "Items", Ui.value("2")),
-                                    List.of(Element.row(4,
-                                    new Element.ItemIcon("diamond_sword", 16),
-                                    new Element.ItemIcon("ASPECT_OF_THE_END", 16),
-                                    Ui.flat(Span.of("Rounded ", ThemeTokens.HUD_LABEL), Span.of("corners"))))))
-                            .build()));
-            List<Subscription> showcase = context.computeOnClient(client -> showcase(mod));
-            context.waitTicks(5);
             long framesBefore = mod.hud().frames();
             context.waitTicks(10);
             check("HUD draws in the world", mod.hud().frames() > framesBefore);
             report.add("item list: " + mod.items().status());
             check("SkyBlock item read from a stack's custom data",
                     context.computeOnClient(client -> SelfTest.readsSkyblockItem(mod)));
-            context.takeScreenshot("sbu-gametest-hud");
-            context.waitTicks(10);
-            context.takeScreenshot("sbu-gametest-design");
+            realDefaults(context, world, mod);
+            context.computeOnClient(client -> {
+                mod.hud().runtime().wake();
+                return null;
+            });
             appearanceChoices(context, mod);
+            context.computeOnClient(client -> {
+                mod.hud().runtime().wake();
+                return null;
+            });
             roundTwo(context, mod);
             menus(context, world, mod);
             pauseMenu(context, mod);
@@ -172,12 +158,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.setScreen(() -> null);
             context.waitTicks(5);
             context.computeOnClient(client -> {
-                widget.close();
-                showcase.forEach(Subscription::close);
-                for (String id : List.of("gametest.sample", "gametest.clock", "gametest.events", "gametest.skill",
-                        "gametest.garden")) {
-                    mod.hud().layout().put(null, Id.of(id), null);
-                }
+                resetLayout(mod);
+                mod.hud().runtime().preview(java.util.Set.of());
                 return null;
             });
             gameUi(context, world);
@@ -188,42 +170,84 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    /** The real feature cards on a Garden visit (design-language.md, Density first). */
+    private static final Id CLOCK = Id.of("everyday.event_timers");
+    private static final Id SKILL = Id.of("everyday.skill_tracker");
+    private static final Id GARDEN = Id.of("garden.hud");
+
+    /** Drops every layout entry of the installed widgets, so they sit at their real defaults. */
+    private static void resetLayout(SkyblockUltimateClient mod) {
+        for (Id id : mod.hud().runtime().widgets()) {
+            mod.hud().layout().put(null, id, null);
+        }
+    }
+
     /**
-     * Realistic cards built only from the design system's components (docs/design-system.md), so
-     * the screenshots show what players will see.
+     * The real default HUD (design-language.md, Density first; 9.11): the game is told it is on
+     * the Garden, so the real features switch on and add their real cards at their real default
+     * places. Three of them draw from their editor preview values (a farming session); every
+     * other card shows only what it would live, which here is nothing, or is off by default.
+     * Checks the density budget (at most 3 cards, 1 or 2 rows each, under 8 % of the screen),
+     * the details key (all rows) and When active (an idle card fades; the clock and warnings stay).
      */
-    private static List<Subscription> showcase(SkyblockUltimateClient mod) {
+    private void realDefaults(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         var hud = mod.hud().runtime();
-        Id garden = Id.of("gametest.garden");
-        Id events = Id.of("gametest.events");
-        // design-language.md 9.11 and its hud mock: untitled cards whose rows name themselves, one
-        // titled skill card with a meter, values in Medium, one warning; two stacks 8 from the edges.
-        Id clock = Id.of("gametest.clock");
-        Id skill = Id.of("gametest.skill");
-        return List.of(
-                hud.add(HudWidget.builder(clock.value()).name("Clock")
-                        .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
-                        .content(v -> Ui.card(Ui.row("Spring 12th", "8:40 am")))
-                        .build()),
-                hud.add(HudWidget.builder(events.value()).name("Events")
-                        .placement(Placement.below(clock, 4))
-                        .content(v -> Ui.card(
-                                Ui.row("Jacob's contest", "4m 12s"),
-                                Ui.row("Star cult", "! 25s", Tone.WARNING)))
-                        .build()),
-                hud.add(HudWidget.builder(skill.value()).name("Skill")
-                        .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                                Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 6, 1f))
-                        .content(v -> Ui.card(Ui.header("Farming 42", Ui.value("61%")),
-                                List.of(Ui.row("XP/h", "412k"), Ui.meter(0.61f))))
-                        .build()),
-                hud.add(HudWidget.builder(garden.value()).name("Garden")
-                        .placement(Placement.below(skill, 4))
-                        .content(v -> Ui.card(
-                                Ui.row("Pests", "2"),
-                                Ui.row("Next visitor", "3m 05s"),
-                                Ui.row("Copper", Span.of("+1.2k", ThemeTokens.SUCCESS))))
-                        .build()));
+        world.getServer().runCommand("title @a clear"); // the measuring title is not part of the HUD
+        context.computeOnClient(client -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "garden", "Garden"));
+            return null;
+        });
+        context.waitTicks(5);
+        check("the Garden features add their cards", context.computeOnClient(client ->
+                hud.widgets().containsAll(List.of(CLOCK, SKILL, GARDEN))));
+        report.add("HUD widgets on the Garden: " + context.computeOnClient(client -> hud.widgets()));
+        context.computeOnClient(client -> {
+            resetLayout(mod);
+            hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
+            return null;
+        });
+        context.waitTicks(10);
+        Map<Id, Rect> cards = context.computeOnClient(client -> hud.drawnRects());
+        float coverage = context.computeOnClient(client -> hud.coverage());
+        report.add("default HUD cards: " + cards + ", coverage " + coverage);
+        check("the Garden default shows exactly 3 cards: clock, skill, Garden (" + cards.keySet() + ")",
+                cards.keySet().equals(java.util.Set.of(CLOCK, SKILL, GARDEN)));
+        // A card's height: 8 + 12 per row - 3, so two rows are 29 gp (design-language.md 9.11).
+        check("every default card has 1 or 2 rows", cards.values().stream().allMatch(r -> r.height() <= 29.5f));
+        check("the default HUD covers under 8 % of the screen (" + coverage + ")", coverage > 0 && coverage < 0.08f);
+        float area = cards.values().stream().map(r -> r.width() * r.height()).reduce(0f, Float::sum);
+        report.add("coverage at the 480 x 270 design size: " + area / (480f * 270f));
+        context.takeScreenshot("sbu-gametest-hud");
+
+        // Holding the details key shows every row (up to four per card).
+        context.getInput().holdKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
+        context.waitTicks(5);
+        check("holding the details key expands the cards", context.computeOnClient(client -> hud.expanded()));
+        float tallest = context.computeOnClient(client -> (float) hud.drawnRects().values().stream()
+                .mapToDouble(Rect::height).max().orElse(0));
+        check("details show more rows (" + tallest + ")", tallest > 29.5f);
+        context.takeScreenshot("sbu-gametest-hud-details");
+        context.getInput().releaseKey(com.mojang.blaze3d.platform.InputConstants.KEY_LALT);
+        context.waitTicks(5);
+        check("releasing the details key folds them again", !context.computeOnClient(client -> hud.expanded()));
+
+        // When active: with no change for 10 s, the skill card fades out. The clock always shows,
+        // and the Garden card stays because "Pests 4" is a warning.
+        java.util.Set<Id> idle = java.util.Set.of(CLOCK, GARDEN);
+        java.util.Set<Id> left = Map.<Id, Rect>of().keySet();
+        for (int i = 0; i < 40; i++) {
+            context.waitTicks(20);
+            left = context.computeOnClient(client -> java.util.Set.copyOf(hud.drawnRects().keySet()));
+            if (left.equals(idle)) {
+                break;
+            }
+        }
+        report.add("after 10 s idle: " + left);
+        check("When active: an idle card fades out; the clock and a warning stay", left.equals(idle));
+        context.takeScreenshot("sbu-gametest-hud-idle");
+        context.waitTicks(10);
+        context.takeScreenshot("sbu-gametest-design");
     }
 
     /**
@@ -394,7 +418,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * it; Widgets opens the list. Screenshots of each state.
      */
     private void hudEditor(ClientGameTestContext context, SkyblockUltimateClient mod) {
-        Id skill = Id.of("gametest.skill");
+        Id skill = SKILL;
         double[] center = editorPoint(context, skill, 0.5f, 0.5f);
         check("editor shows the skill card", center != null);
         if (center == null) {
@@ -453,6 +477,25 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     .map(e -> e.placement().scale()).orElse(1f));
             check("clicking + on the selection bar scales the card (" + scaled + ")", scaled > 1.05f);
             context.takeScreenshot("sbu-gametest-editor-scaled");
+        }
+
+        // The selection bar's Show button pins the card (Always) and back (When active).
+        context.waitTicks(10); // let the selection bar settle after the scale step
+        double[] show = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SHOW);
+        check("the selection bar has Show", show != null);
+        if (show != null) {
+            context.getInput().setCursorPos(show[0], show[1]);
+            context.waitTicks(5);
+            report.add("Show button at " + show[0] + "," + show[1] + " (window px)");
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            check("clicking Show makes the card always shown", context.computeOnClient(client -> editorScreen(client) != null
+                    && editorScreen(client).editor().show(skill) == io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
+            context.takeScreenshot("sbu-gametest-editor-show");
+            context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(5);
+            check("clicking Show again returns to When active", context.computeOnClient(client -> editorScreen(client) != null
+                    && editorScreen(client).editor().show(skill) == io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE));
         }
 
         // Widgets opens the list at the left; Escape closes it.

@@ -187,9 +187,17 @@ keys and in the shortcuts sheet. The client game test drives all of it with the 
 click to select, drag across the screen, + on the selection bar, Widgets (screenshots
 `sbu-gametest-editor*.png`).
 
-**Live HUD versus editor.** The live HUD lays cards out with `new ElementLayout(measurer,
-Ui.MAX_ROWS)`: a card with more than four lines shows three and a `+N more` hint (meters are kept).
-The editor uses a layout without that limit, so it shows every line. Cards placed straight above or
+**Live HUD versus editor.** Density first: the live HUD lays a card out with `new
+ElementLayout(measurer, widget.rows(), false)`, so it shows its first one or two lines and drops the
+rest without a hint (a `warning` line is kept ahead of a quiet one; a meter stays with its line).
+While the HUD details key is held (`HudRuntime.setExpanded`), it uses `new ElementLayout(measurer,
+Ui.MAX_ROWS)`: more than four lines show three and a `+N more` hint. The editor uses a layout
+without a limit, so it shows every line. **Show:** `HudWidget.show()` (`Show.ALWAYS` or
+`Show.WHEN_ACTIVE`, the default) and the player's pick in `WidgetLayout.show()`; a When-active card
+fades out 10 s after the last change of its `activity()` values (any value it reads when empty) and
+back in on the next; a card with a `warning` value always shows. `hiddenByDefault()` cards start
+with a hidden layout entry (`WidgetCatalog.defaultLayout`). `HudRuntime.coverage()` measures the
+density budget; `preview(ids)` draws real widgets from their preview values (the game test). Cards placed straight above or
 below each other (`Placement.below` at the same scale) take the widest card's width
 (`HudRuntime.stretchStacks`), so a stack has one straight edge.
 

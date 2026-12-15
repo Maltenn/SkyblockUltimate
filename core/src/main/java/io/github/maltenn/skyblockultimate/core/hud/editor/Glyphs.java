@@ -62,6 +62,22 @@ public final class Glyphs {
         }
     }
 
+    /**
+     * Show: a ring, filled at its centre when the card always shows; a dashed ring when it shows
+     * only while active (it fades out when idle).
+     */
+    public static void show(DrawList out, float x, float y, int argb, boolean always) {
+        Pen p = new Pen(out, x, y, argb, false);
+        if (always) {
+            p.arc(5, 5, 3.6f, 0, 360);
+            out.fillRect(x + 3.5f, y + 3.5f, 3, 3, 1.5f, argb);
+        } else {
+            for (int a = 0; a < 360; a += 60) {
+                p.arc(5, 5, 3.6f, a, a + 35);
+            }
+        }
+    }
+
     /** A minus sign. */
     public static void minus(DrawList out, float x, float y, int argb) {
         out.fillRect(x + 2, y + 4.5f, 6, 1, 0, argb);

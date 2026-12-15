@@ -1,6 +1,7 @@
 {
   "key.category.skyblockultimate.main": "Skyblock Ultimate",
   "key.skyblockultimate.hud_editor": "Open HUD editor",
+  "key.skyblockultimate.hud_details": "Show HUD details (hold)",
   "skyblockultimate.hud_editor.title": "HUD editor",
   "skyblockultimate.hud_editor.help": "Drag to move, corners to scale, Alt: no snapping. Arrows nudge, +/- scale, H hide, L lock, R reset, E island only, P preview screens, Ctrl+Z undo, Ctrl+C/V share",
   "skyblockultimate.hud_editor.scope.everywhere": "Editing: everywhere",

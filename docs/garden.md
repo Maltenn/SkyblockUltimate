@@ -6,7 +6,11 @@ alerts only, as Hypixel allows.
 
 ## For players (`features/garden`, only in the Garden)
 
-One HUD panel, **Garden** (`garden.hud`, move it with `/sbu hud`), with a line per part:
+One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. On the HUD it shows two
+lines: `Pests 4` (amber while any are alive) and the crop rate (`Wheat 77k/h`); a full visitor queue or a stopped composter is a
+warning and moves up. The rest (visitors, plots or next pest, coins/h, composter, contest) shows while the HUD details key (Left
+Alt) is held and in the editor. It fades after 10 s without farming, a pest, a visitor or a contest, and stays while it shows a
+warning (design-system.md, "When active"). The lines:
 
 | Feature | Line | Alerts (settings) |
 | --- | --- | --- |

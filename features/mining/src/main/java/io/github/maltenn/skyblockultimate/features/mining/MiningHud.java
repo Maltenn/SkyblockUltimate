@@ -35,8 +35,10 @@ public final class MiningHud implements Feature {
         HudWidget.Builder widget = HudWidget.builder("mining.hud")
                 .name("hud.mining.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
-                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
+                // Commission progress, a finished commission, an event coming, the ability coming back.
+                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT)
                 .preview(MiningEvents.EVENT, "2x Powder")
                 .preview(MiningEvents.ELAPSED, 260L)
                 .preview(Commissions.LIST, "Goblin Slayer: 64% ~2m 40s\nRoyal Mines Titanium: DONE")
@@ -51,7 +53,11 @@ public final class MiningHud implements Feature {
     }
 
     static Element content(ValueReader values) {
+        // No title and one meter-free row per commission (density first): an event about to start
+        // (a warning) leads, then the commissions; the ability, powder and the event already on
+        // the sidebar wait for the details key.
         List<Element> rows = new ArrayList<>();
+        values.get(MiningEvents.SOON).ifPresent(e -> rows.add(Ui.row(e, "Soon", Tone.WARNING)));
         values.get(Commissions.LIST).filter(t -> !t.isBlank()).ifPresent(list -> {
             for (String line : list.split("\n")) {
                 Matcher m = COMMISSION.matcher(line);
@@ -60,40 +66,32 @@ public final class MiningHud implements Feature {
                 }
                 if (m.group("done") != null) {
                     rows.add(Ui.row(m.group("name"), "Done", Tone.SUCCESS));
-                    rows.add(Ui.meter(1, Tone.SUCCESS));
                 } else {
-                    int pct = Integer.parseInt(m.group("pct"));
-                    rows.add(m.group("eta") == null ? Ui.row(m.group("name"), pct + "%")
-                            : Ui.row(m.group("name"), Span.of("~" + m.group("eta") + "  ", ThemeTokens.TEXT_MUTED),
-                                    Span.of(pct + "%", ThemeTokens.TEXT)));
-                    rows.add(Ui.meter(pct / 100f));
+                    rows.add(Ui.row(m.group("name"), m.group("pct") + "%"));
                 }
             }
         });
-        values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
-                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)
-                        + "/h", ThemeTokens.TEXT_MUTED))));
-        for (Powder.Type type : Powder.Type.values()) {
-            values.get(type.amount()).ifPresent(amount -> {
-                long rate = values.get(type.perHour()).orElse(0L);
-                rows.add(rate > 0
-                        ? Ui.row(type.label(), Span.of("+" + MiningTab.compact(rate) + "/h  ", ThemeTokens.TEXT_MUTED),
-                                Span.of(MiningTab.compact(amount), ThemeTokens.TEXT))
-                        : Ui.row(type.label(), MiningTab.compact(amount)));
-            });
-        }
         values.get(PickaxeAbility.ABILITY).ifPresent(ability -> {
             long left = values.get(PickaxeAbility.LEFT).orElse(0L);
             rows.add(left > 0 ? Ui.row(ability, left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS));
         });
-        Element chip = values.get(MiningEvents.EVENT)
-                .map(e -> Ui.chip(e + values.get(MiningEvents.ELAPSED).map(s -> " · " + s / 60 + "m").orElse(""),
-                        Tone.ACCENT))
-                .or(() -> values.get(MiningEvents.SOON).map(e -> Ui.chip(e + " soon", Tone.WARNING)))
-                .orElse(Element.EMPTY);
-        if (rows.isEmpty() && chip == Element.EMPTY) {
+        values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
+                Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)
+                        + "/h", ThemeTokens.HUD_LABEL))));
+        for (Powder.Type type : Powder.Type.values()) {
+            values.get(type.amount()).ifPresent(amount -> {
+                long rate = values.get(type.perHour()).orElse(0L);
+                rows.add(rate > 0
+                        ? Ui.row(type.label(), Span.of(MiningTab.compact(amount), ThemeTokens.TEXT),
+                                Span.of("  +" + MiningTab.compact(rate) + "/h", ThemeTokens.HUD_LABEL))
+                        : Ui.row(type.label(), MiningTab.compact(amount)));
+            });
+        }
+        values.get(MiningEvents.EVENT).ifPresent(e -> rows.add(Ui.row(e,
+                values.get(MiningEvents.ELAPSED).map(s -> s / 60 + "m").orElse("Now"))));
+        if (rows.isEmpty()) {
             return Element.EMPTY;
         }
-        return Ui.card(Ui.header("minecraft:iron_pickaxe", "Mining", chip), rows);
+        return Ui.card(Element.EMPTY, rows);
     }
 }

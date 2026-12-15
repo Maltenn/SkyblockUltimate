@@ -93,8 +93,7 @@ class GardenTest {
         assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
         assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.contains("Garden 8 pests\nPlots 3, 5, 6, 7, 13, 15, 16"), panel);
-        assertTrue(panel.contains("Visitors 5/5"), panel);
+        assertTrue(panel.startsWith("Pests 8\nVisitors 5/5\nPlots 3, 5, 6, 7, 13, 15, 16"), panel);
         assertTrue(panel.contains("Composter INACTIVE\nMatter 2k\nFuel 220k"), panel);
     }
 

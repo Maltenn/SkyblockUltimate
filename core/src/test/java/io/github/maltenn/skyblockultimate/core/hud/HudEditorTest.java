@@ -286,7 +286,7 @@ class HudEditorTest {
         List<EditorChrome.Action> actions = chrome.buttons().stream().map(EditorChrome.Button::action).toList();
         assertEquals(List.of(EditorChrome.Action.WIDGETS, EditorChrome.Action.UNDO, EditorChrome.Action.REDO,
                 EditorChrome.Action.SHORTCUTS, EditorChrome.Action.DONE, EditorChrome.Action.SCALE_DOWN,
-                EditorChrome.Action.SCALE_UP, EditorChrome.Action.LOCK, EditorChrome.Action.HIDE), actions);
+                EditorChrome.Action.SCALE_UP, EditorChrome.Action.SHOW, EditorChrome.Action.LOCK, EditorChrome.Action.HIDE), actions);
         EditorChrome.Button done = chrome.buttons().get(4);
         assertEquals(EditorChrome.Action.DONE, chrome.hit(done.rect().centerX(), done.rect().centerY()));
         assertTrue(chrome.covers(done.rect().centerX(), done.rect().centerY()));

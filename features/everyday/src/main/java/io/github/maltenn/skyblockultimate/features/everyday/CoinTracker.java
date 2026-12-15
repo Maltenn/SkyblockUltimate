@@ -75,6 +75,8 @@ public final class CoinTracker implements Feature {
                 .name("hud.everyday.coin_tracker")
                 .placement(Placement.below(Id.of("everyday.skill_tracker"), 4))
                 .content(CoinTracker::content)
+                .activity(SESSION) // purse changes; the rate decays on its own
+                .hiddenByDefault() // density first: the player adds it in the editor
                 .preview(SESSION, 3_400_000L)
                 .preview(PER_HOUR, 1_200_000L)
                 .build()));
@@ -86,10 +88,9 @@ public final class CoinTracker implements Feature {
         }
         long gained = reader.get(SESSION).orElse(0L);
         long rate = reader.get(PER_HOUR).orElse(0L);
-        Element net = Ui.chip(signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS);
-        return Ui.card(Ui.header("minecraft:gold_nugget", "Coins", net),
-                List.of(Ui.row("Rate", Span.of(Format.shortNumber(rate), ThemeTokens.TEXT),
-                        Span.of("/h", ThemeTokens.TEXT_MUTED))));
+        return Ui.card(Element.EMPTY, List.of(
+                Ui.row("Coins", Span.of(Format.shortNumber(rate), ThemeTokens.TEXT), Span.of("/h", ThemeTokens.HUD_LABEL)),
+                Ui.row("Session", signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS)));
     }
 
     static String signed(long value) {

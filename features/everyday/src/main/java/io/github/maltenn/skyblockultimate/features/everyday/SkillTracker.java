@@ -82,6 +82,8 @@ public final class SkillTracker implements Feature {
                 .name("hud.everyday.skill_tracker")
                 .placement(Placement.below(Id.of("everyday.event_timers"), 4))
                 .content(SkillTracker::content)
+                .activity(SESSION) // XP gained; the rate and the countdown tick on their own
+                .rows(1) // the rate; the next level and the session gain wait for the details key
                 .preview(LAST, "Farming")
                 .preview(PER_HOUR, 1_250_000L)
                 .preview(SESSION, 2_100_000L)
@@ -94,12 +96,14 @@ public final class SkillTracker implements Feature {
             return Element.EMPTY;
         }
         long rate = reader.get(PER_HOUR).orElse(0L);
-        Element gain = Ui.chip("+" + Format.shortNumber(reader.get(SESSION).orElse(0L)), Tone.SUCCESS);
+        // No title: the skill names the rate row (density first). The session gain waits for the details key.
         Element next = reader.get(NEXT_LEVEL)
                 .map(s -> Ui.row("Next level", SkyblockCalendar.countdown(Duration.ofSeconds(s))))
                 .orElse(Element.EMPTY);
-        return Ui.card(Ui.header("minecraft:experience_bottle", reader.get(LAST).get(), gain),
-                List.of(Ui.row("Rate", Span.of(Format.shortNumber(rate), ThemeTokens.TEXT),
-                        Span.of(" XP/h", ThemeTokens.TEXT_MUTED)), next));
+        return Ui.card(Element.EMPTY, List.of(
+                Ui.row(reader.get(LAST).get(), Span.of(Format.shortNumber(rate), ThemeTokens.TEXT),
+                        Span.of("/h", ThemeTokens.HUD_LABEL)),
+                next,
+                Ui.row("Session", "+" + Format.shortNumber(reader.get(SESSION).orElse(0L)), Tone.SUCCESS)));
     }
 }

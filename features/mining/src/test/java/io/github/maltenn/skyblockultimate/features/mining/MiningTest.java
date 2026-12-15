@@ -168,8 +168,8 @@ class MiningTest {
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         chat("2X POWDER STARTED!");
         String text = plain(MiningHud.content(values));
-        assertEquals("Mining 2x Powder · 0m\nGoblin Slayer 40%\nMithril Miner Done\nMithril 1.2M\nGemstone 3.4M"
-                + "\nMining Speed Boost 120s", text);
+        assertEquals("Goblin Slayer 40%\nMithril Miner Done\nMining Speed Boost 120s\nMithril 1.2M\nGemstone 3.4M"
+                + "\n2x Powder 0m", text);
         ValueReader none = new ValueReader() {
             @Override
             public <T> Optional<T> get(io.github.maltenn.skyblockultimate.api.value.ValueKey<T> key) {

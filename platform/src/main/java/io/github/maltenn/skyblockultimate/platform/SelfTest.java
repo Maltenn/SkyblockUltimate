@@ -197,6 +197,7 @@ final class SelfTest {
     private void openEditor(Minecraft client) {
         Hud hud = mod.kernel().services().get(Hud.class);
         sample = hud.add(HudWidget.builder("selftest.sample")
+                .show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS) // the self-test screenshot must show it
                 .placement(Placement.screen(Anchor.TOP_RIGHT, -8, 24))
                 .content(values -> values.get(SkyblockValues.PURSE)
                         // Rounded and outlined, so the screenshot shows the rounded-corner drawing.

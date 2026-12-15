@@ -47,6 +47,7 @@ public final class AlertCenter implements Alerts {
     /** Adds the title widget to the HUD; the returned handle removes it. */
     public Subscription register(Hud hud) {
         return hud.add(HudWidget.builder(WIDGET.value())
+                .show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS) // alerts have their own lifetime
                 .name("hud.sbu.alert")
                 .placement(Placement.screen(Anchor.CENTER, 0, -40))
                 .content(values -> values.get(TITLE)

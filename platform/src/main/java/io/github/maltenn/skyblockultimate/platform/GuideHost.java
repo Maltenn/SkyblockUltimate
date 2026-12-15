@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -80,6 +81,7 @@ final class GuideHost {
     /** Adds the panel to the HUD; it is empty (and takes no space) while hidden. */
     void register(Hud hud) {
         hud.add(HudWidget.builder("sbu.recording_guide")
+                .show(Show.ALWAYS) // the recording checklist is a tool: it stays while recording
                 .placement(Placement.screen(Anchor.CENTER_LEFT, 4, 0))
                 .content(values -> values.get(REVISION).map(r -> panel()).orElse(Element.EMPTY))
                 .preview(REVISION, 0)

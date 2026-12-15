@@ -23,7 +23,8 @@ class LayoutCodecTest {
         layout.setConstantPixelSize(true);
         layout.put(null, Id.of("a"), WidgetLayout.of(Placement.screen(Anchor.TOP_RIGHT, -4, 4).withScale(1.25f)));
         layout.put(null, Id.of("b"), WidgetLayout.of(Placement.below(Id.of("a"), 2)).withLocked(true)
-                .withStyle(new WidgetStyle(ColorRef.token("hud_background"), 3f, 2f, TextShadow.OUTLINE)));
+                .withStyle(new WidgetStyle(ColorRef.token("hud_background"), 3f, 2f, TextShadow.OUTLINE))
+                .withShow(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS));
         layout.put(Id.of("island.garden"), Id.of("a"), WidgetLayout.of(new Placement(
                 new Placement.Target.Vanilla(VanillaElement.HOTBAR), Anchor.TOP_CENTER, Anchor.BOTTOM_CENTER, 0, -2, 1))
                 .withHidden(true).withStyle(new WidgetStyle(ColorRef.argb(0x80112233), null, null, null)));

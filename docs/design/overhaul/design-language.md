@@ -1255,7 +1255,11 @@ Session             1h 12m
 
 **Rows:**
 - At most 4 rows (default 1 or 2, see Density first). Further rows become one `+2 more` row in `hud_label`. They expand in the
-  editor, or while the HUD cursor (the HUD hover key) is over the card.
+  editor, or while the HUD cursor (the HUD hover key) is over the card. *Built (density pass,
+  2026-12-15):* each card declares 1 or 2 HUD rows and drops the rest without a hint (a `warning`
+  row is kept ahead of a quiet one); holding the **HUD details key** (Left Alt, rebindable)
+  expands every card at once to 4 rows with `+n more` and shows idle cards. A per-card HUD
+  cursor is not built.
 - The title row is optional. Cards whose rows name themselves (the clock, an events list, the
   Garden context card) have no title. A title row always carries a value.
 - Every row says what its value is: `Next visitor 3m 05s`, not `Garden 3m 05s`.
@@ -1298,7 +1302,11 @@ Session             1h 12m
 - *Round 2, after Ghost of Tsushima and Returnal:* **Show** per card: *Always* (default only for
   the clock) or *When active* (the default for every other card, Marc 2026-12-15): the card fades to 0 over
   `duration_slow` after 10 s without a change and fades back in over `duration` when its value
-  changes. Alerts and `warning` values always show.
+  changes. Alerts and `warning` values always show. *Built:* the Show button on the editor's
+  selection bar; a card wakes only on its activity values (not on countdowns that tick on their
+  own). Default HUD: the clock card (the next two events; date and time only with the details
+  key, since the sidebar shows them), a one-row skill card and the island card; Coins, Cookie and
+  Forge are off until added. A Garden visit covers 6.1 % at 480 × 270.
 - A **hide-HUD key** hides all our cards at once. The vanilla F1 hides them too.
 
 **Opacity below 80 % is not offered.** The old slider went 30–100. A saved value under 80 is

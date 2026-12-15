@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.hud.editor;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -36,7 +37,7 @@ import java.util.function.Function;
  */
 public final class EditorChrome {
     /** What a click on the chrome asks for. The screen carries it out. */
-    public enum Action { WIDGETS, UNDO, REDO, SCOPE, SHORTCUTS, DONE, SCALE_DOWN, SCALE_UP, LOCK, HIDE, WIDGET }
+    public enum Action { WIDGETS, UNDO, REDO, SCOPE, SHORTCUTS, DONE, SCALE_DOWN, SCALE_UP, SHOW, LOCK, HIDE, WIDGET }
 
     /**
      * A clickable control and where it was drawn.
@@ -77,6 +78,8 @@ public final class EditorChrome {
             Map.entry("hide", "Hide"),
             Map.entry("show", "Show"),
             Map.entry("lock", "Lock"),
+            Map.entry("show_always", "Always shown"),
+            Map.entry("show_active", "Shown when active"),
             Map.entry("unlock", "Unlock"),
             Map.entry("everywhere", "Edit everywhere"),
             Map.entry("shortcuts.title", "Shortcuts"),
@@ -324,7 +327,8 @@ public final class EditorChrome {
                 ? Math.round(editor.entry(selected.getFirst()).placement().scale() * 100) + "%" : "";
         float pctW = Math.max(measurer.width("100%", TextStyle.MEDIUM), measurer.width(pct, TextStyle.MEDIUM)) + 2 * 4;
         float divider = 2 * DIVIDER_AIR + 1;
-        float w = CONTROL + pctW + CONTROL + divider + 2 * CONTROL;
+        boolean allAlways = selected.stream().allMatch(id -> editor.show(id) == Show.ALWAYS);
+        float w = CONTROL + pctW + CONTROL + divider + 3 * CONTROL;
         float h = CONTROL;
         float bx = Math.max(EDGE, Math.min(work.x(), width - w - EDGE));
         float below = work.bottom() + BAR_GAP;
@@ -356,6 +360,8 @@ public final class EditorChrome {
         x = control(out, theme, new Button(Action.SCALE_UP, new Rect(x, bar.y(), CONTROL, CONTROL),
                 t("scale_up"), false, !allLocked, false, null), px, py, Icon.PLUS);
         x = divider(out, theme, x, bar.y() - INSET);
+        x = control(out, theme, new Button(Action.SHOW, new Rect(x, bar.y(), CONTROL, CONTROL),
+                t(allAlways ? "show_always" : "show_active"), false, true, allAlways, null), px, py, Icon.SHOW);
         x = control(out, theme, new Button(Action.LOCK, new Rect(x, bar.y(), CONTROL, CONTROL),
                 t(allLocked ? "unlock" : "lock"), false, true, allLocked, null), px, py, Icon.LOCK);
         control(out, theme, new Button(Action.HIDE, new Rect(x, bar.y(), CONTROL, CONTROL),
@@ -437,7 +443,7 @@ public final class EditorChrome {
         }
     }
 
-    private enum Icon { NONE, UNDO, REDO, HELP, MINUS, PLUS, LOCK, EYE }
+    private enum Icon { NONE, UNDO, REDO, HELP, MINUS, PLUS, SHOW, LOCK, EYE }
 
     /** Draws one control (section 6.2 and the 7.1 hover) and returns the x after it. */
     private float control(DrawList out, Theme theme, Button b, float px, float py, Icon icon) {
@@ -476,6 +482,7 @@ public final class EditorChrome {
             case HELP -> Glyphs.help(out, gx, gy, fg, measurer);
             case MINUS -> Glyphs.minus(out, gx, gy, fg);
             case PLUS -> Glyphs.plus(out, gx, gy, fg);
+            case SHOW -> Glyphs.show(out, gx, gy, fg, b.active());
             case LOCK -> Glyphs.lock(out, gx, gy, fg, b.active());
             case EYE -> Glyphs.eye(out, gx, gy, fg, b.active());
             case NONE -> {

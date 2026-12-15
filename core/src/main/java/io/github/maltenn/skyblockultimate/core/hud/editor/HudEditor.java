@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.hud.editor;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -211,7 +212,7 @@ public final class HudEditor {
 
     /** The entry that applies to a widget in the edited scope, falling back to its default. */
     public WidgetLayout entry(Id widget) {
-        return layout.effective(widget, scope).orElseGet(() -> WidgetLayout.of(catalog.defaultPlacement(widget)));
+        return layout.effective(widget, scope).orElseGet(() -> catalog.defaultLayout(widget));
     }
 
     /** Every widget's rectangle in layout space, as placed (not clamped). */
@@ -729,6 +730,29 @@ public final class HudEditor {
             layout.put(scope, id, entry(id).withHidden(!allHidden));
         }
         commit(allHidden ? "Show" : "Hide");
+    }
+
+    /** When a widget shows: the player's pick in the edited scope, else the widget's default. */
+    public Show show(Id widget) {
+        Show picked = entry(widget).show();
+        return picked != null ? picked : catalog.defaultShow(widget);
+    }
+
+    /**
+     * Switches the selection between Always and When active (design-language.md 9.11, "Show"):
+     * to Always unless every selected widget already shows always.
+     */
+    public void toggleShow() {
+        if (selection.isEmpty()) {
+            return;
+        }
+        boolean allAlways = selection.stream().allMatch(id -> show(id) == Show.ALWAYS);
+        Show next = allAlways ? Show.WHEN_ACTIVE : Show.ALWAYS;
+        remember(selection);
+        for (Id id : selection) {
+            layout.put(scope, id, entry(id).withShow(next == catalog.defaultShow(id) ? null : next));
+        }
+        commit(next == Show.ALWAYS ? "Always show" : "Show when active");
     }
 
     /** Locks the selection against moves, or unlocks it when every selected widget is locked. */
