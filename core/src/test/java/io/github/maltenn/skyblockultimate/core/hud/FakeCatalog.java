@@ -14,6 +14,13 @@ final class FakeCatalog implements WidgetCatalog {
     private final List<Id> ids = new ArrayList<>();
     private final Map<Id, Size> sizes = new HashMap<>();
     private final Map<Id, Placement> defaults = new HashMap<>();
+    /** Widgets that show nothing on the HUD right now (the editor collapses them). */
+    final java.util.Set<Id> idle = new java.util.HashSet<>();
+
+    @Override
+    public boolean live(Id widget) {
+        return !idle.contains(widget);
+    }
 
     Id add(String id, float w, float h, Placement placement) {
         Id key = Id.of(id);

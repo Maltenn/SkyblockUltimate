@@ -1,0 +1,149 @@
+package io.github.maltenn.skyblockultimate.domain.chat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier.Classified;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Test;
+
+class ChatClassifierTest {
+    private final PatternCatalog catalog = new PatternCatalog();
+    private final ChatClassifier classifier = new ChatClassifier(catalog);
+
+    ChatClassifierTest() {
+        ChatPatterns.register(catalog);
+    }
+
+    @Test
+    void registersEveryKey() {
+        assertEquals(Set.of("chat.channel.party", "chat.channel.coop", "chat.channel.guild", "chat.channel.officer",
+                "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc",
+                "chat.keep.party_invite", "chat.keep.trade_request", "chat.keep.friend_request",
+                "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
+                "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall"),
+                catalog.entries().stream().map(entry -> entry.declared().key().value()).collect(Collectors.toSet()));
+    }
+
+    @Test
+    void channelsAndNamedGroups() {
+        channels(ChatChannel.PARTY, ChatPatterns.PARTY, ChatPatterns.COOP);
+        channels(ChatChannel.GUILD, ChatPatterns.GUILD, ChatPatterns.OFFICER);
+        channels(ChatChannel.PRIVATE, ChatPatterns.PRIVATE_FROM, ChatPatterns.PRIVATE_TO);
+        channels(ChatChannel.PUBLIC, ChatPatterns.PUBLIC);
+        check("§9Party > §b[MVP§c+§b] Name§f: hi", ChatChannel.PARTY, null, false);
+        check("A: hello", ChatChannel.PUBLIC, null, false);
+        check("Player_123456789: hello", ChatChannel.PUBLIC, null, false);
+    }
+
+    private void channels(ChatChannel channel, TextPattern... patterns) {
+        for (TextPattern pattern : patterns) {
+            for (String line : pattern.examples()) {
+                check(line, channel, null, channel == ChatChannel.PRIVATE);
+                var match = catalog.compiled(pattern).matcher(line);
+                assertTrue(match.matches());
+                assertEquals("Name", match.group("sender"));
+                assertEquals(line.substring(line.indexOf(": ") + 2), match.group("message"));
+            }
+        }
+    }
+
+    @Test
+    void npcLinesAreTheirOwnKind() {
+        for (String example : ChatPatterns.NPC.examples()) {
+            check(example, ChatChannel.NPC, null, false);
+        }
+        check("§e[NPC] §bJacob§f: Welcome to the Garden!", ChatChannel.NPC, null, false);
+        assertEquals(Optional.of(new ChatClassifier.NpcLine("Bazaar Agent", "Hello!")),
+                classifier.npc("§e[NPC] §6Bazaar Agent§f: Hello!"));
+        assertEquals(Optional.empty(), classifier.npc("[MVP+] Name: hi"));
+        check("[MVP+] Name: [NPC] Jacob: hi", ChatChannel.PUBLIC, null, false);
+    }
+
+    @Test
+    void systemFolds() {
+        for (ChatFold fold : ChatFold.values()) {
+            if (fold == ChatFold.ADS) {
+                continue;
+            }
+            TextPattern pattern = catalog.entries().stream().map(PatternCatalog.Entry::declared)
+                    .filter(p -> p.key().value().equals("chat.fold." + fold.key())).findFirst().orElseThrow();
+            for (String example : pattern.examples()) {
+                check(example, ChatChannel.SYSTEM, fold, false);
+            }
+        }
+        check(" >>> [MVP++] Name joined the lobby! <<<", ChatChannel.SYSTEM, ChatFold.LOBBY, false);
+        check("§9§m--------\n\n  ─━⎯▃ ▬=_- ", ChatChannel.SYSTEM, ChatFold.SEPARATORS, false);
+        assertTrue(ChatClassifier.isSeparator("  ─━⎯▃ ▬=_- "));
+        assertFalse(ChatClassifier.isSeparator("-------  "));
+        assertFalse(ChatClassifier.isSeparator("-------- text"));
+    }
+
+    @Test
+    void unrelatedOutputIsKept() {
+        for (String line : List.of("Bits: 500", "Purse: 1,000", "Player_1234567890: hello", "Bad-Name: hello",
+                "Your profile is a Co-op!", "Sending you to the lobby!", "Used Implosion! (2 enemies)", "RNG METER")) {
+            check(line, ChatChannel.SYSTEM, null, false);
+        }
+    }
+
+    @Test
+    void adsOnlyInPublicMessageBody() {
+        for (String ad : ChatPatterns.ADS.examples()) {
+            check("[123] Name: " + ad, ChatChannel.PUBLIC, ChatFold.ADS, false);
+            check("Party > Name: " + ad, ChatChannel.PARTY, null, false);
+            check("From Name: " + ad, ChatChannel.PRIVATE, null, true);
+        }
+        check("Selling: are you reselling?", ChatChannel.PUBLIC, null, false);
+        check("Name: Please /VISIT me!", ChatChannel.PUBLIC, ChatFold.ADS, false);
+    }
+
+    @Test
+    void protectedMessagesNeverFold() {
+        for (TextPattern pattern : List.of(ChatPatterns.PARTY_INVITE, ChatPatterns.TRADE_REQUEST,
+                ChatPatterns.FRIEND_REQUEST, ChatPatterns.GUILD_INVITE, ChatPatterns.RARE_DROP, ChatPatterns.WARNING)) {
+            for (String example : pattern.examples()) {
+                check(example, ChatChannel.SYSTEM, null, true);
+            }
+        }
+        String separator = "-".repeat(53);
+        check(separator + "\n[MVP+] Name has invited you to join their party!\n"
+                + "You have 60 seconds to accept. Click here to join!\n" + separator, ChatChannel.SYSTEM, null, true);
+        check("--------\nName: buying\nFrom Name: hello", ChatChannel.PUBLIC, null, true);
+        check("Warping...\nYour INVENTORY IS FULL!", ChatChannel.SYSTEM, null, true);
+        check("Warping...\nSomething else", ChatChannel.SYSTEM, null, false);
+        check("--------\nWarping...\n--------", ChatChannel.SYSTEM, ChatFold.LOBBY, false);
+    }
+
+    @Test
+    void playerChatWinsOverServerWarnings() {
+        check("[12] Name: warning, my inventory is full", ChatChannel.PUBLIC, null, false);
+        check("Party > Name: RARE DROP! lol", ChatChannel.PARTY, null, false);
+        check("RARE DROP! Summoning Eye", ChatChannel.SYSTEM, null, true);
+        check("WARNING: Your inventory is full!", ChatChannel.SYSTEM, null, true);
+        check("Lumen: my inventory is full", ChatChannel.PUBLIC, null, false);
+    }
+
+    @Test
+    void remoteReplacementAndCacheReset() {
+        String line = "Team > Name: hi";
+        check(line, ChatChannel.SYSTEM, null, false);
+        PatternOverride replacement = new PatternOverride("Team > (?<sender>\\w+): (?<message>.+)", List.of(line));
+        assertTrue(catalog.setRemote(Map.of(ChatPatterns.PARTY.key(), replacement), key -> false).isEmpty());
+        classifier.clearCache();
+        check(line, ChatChannel.PARTY, null, false);
+        check("Party > Name: hi", ChatChannel.SYSTEM, null, false);
+    }
+
+    private void check(String text, ChatChannel channel, ChatFold fold, boolean protect) {
+        assertEquals(new Classified(channel, Optional.ofNullable(fold), protect), classifier.classify(text), text);
+    }
+}

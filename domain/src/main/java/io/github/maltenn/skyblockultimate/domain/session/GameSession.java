@@ -16,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatPatterns;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
@@ -95,6 +96,7 @@ public final class GameSession {
         ProfileState.register(patterns);
         ActionBarState.register(patterns);
         MobReader.register(patterns);
+        ChatPatterns.register(patterns);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);

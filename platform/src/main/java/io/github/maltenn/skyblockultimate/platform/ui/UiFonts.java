@@ -129,13 +129,41 @@ public final class UiFonts {
 
     /** The index of the generated size nearest to the style's size. */
     static int sizeIndex(TextStyle style) {
+        return sizeIndex(style.size());
+    }
+
+    static int sizeIndex(float size) {
         int best = 0;
         for (int i = 1; i < SIZES.length; i++) {
-            if (Math.abs(SIZES[i] - style.size()) < Math.abs(SIZES[best] - style.size())) {
+            if (Math.abs(SIZES[i] - size) < Math.abs(SIZES[best] - size)) {
                 best = i;
             }
         }
         return best;
+    }
+
+    /**
+     * The generated size and oversample whose raster comes closest to {@code size} gp drawn at
+     * {@code device} device pixels per gp: {size, oversample}. At a whole device scale and a
+     * generated size that is the size itself; under a card scale of 110 % at GUI scale 2, Inter 9
+     * becomes the 10 gp font at oversample 2 (20 px for 19.8), not the 9 gp one stretched by 10 %.
+     */
+    static int[] closestRaster(float size, float device) {
+        float target = size * device;
+        int bestSize = SIZES[sizeIndex(size)];
+        int bestOver = Math.clamp(Math.round(device), 1, MAX_OVERSAMPLE);
+        float bestError = Math.abs(bestSize * bestOver - target);
+        for (int s : SIZES) {
+            int o = Math.clamp(Math.round(target / s), 1, MAX_OVERSAMPLE);
+            float error = Math.abs(s * o - target);
+            // A different size must win clearly: same-size text keeps its own metrics.
+            if (error + 0.25f < bestError) {
+                bestSize = s;
+                bestOver = o;
+                bestError = error;
+            }
+        }
+        return new int[] {bestSize, bestOver};
     }
 
     /** The Inter font for this style rasterised for {@code oversample} device pixels per GUI pixel. */

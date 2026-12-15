@@ -111,6 +111,10 @@ public final class Surfaces {
             line(out, theme, x, y + h - 1, w, radius, theme.color(ThemeTokens.LIP_SUNKEN));
         } else {
             line(out, theme, x, y, w, radius, theme.color(kind.light));
+            if (kind == Kind.HUD) {
+                // Round 3, more shading: HUD cards get the sheet's bottom shade too, so they read as lit objects.
+                bottomShade(out, theme, x, y, w, h, radius);
+            }
         }
     }
 

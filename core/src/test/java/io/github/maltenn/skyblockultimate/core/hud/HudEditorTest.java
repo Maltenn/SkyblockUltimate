@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.hud;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
@@ -321,17 +322,38 @@ class HudEditorTest {
         assertTrue(chrome.atBottom(), "the strip goes where it covers fewer cards");
         // The widget list scrolls with the wheel only while the pointer is over it.
         chrome.setWidgetListOpen(true);
-        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 90, 0, 0, false, "", 0);
-        int total = catalog.widgets().size();
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 120, 0, 0, false, "", 0);
+        int total = chrome.listRowCount(editor);
         EditorChrome.Button first = chrome.buttons().stream()
                 .filter(b -> b.action() == EditorChrome.Action.WIDGET).findFirst().orElseThrow();
         assertFalse(chrome.scrollList(300, 100, 1, total));
         assertTrue(chrome.scrollList(first.rect().centerX(), first.rect().centerY(), 1, total));
-        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 90, 0, 0, false, "", 0);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 400, 120, 0, 0, false, "", 0);
         EditorChrome.Button now = chrome.buttons().stream()
                 .filter(b -> b.action() == EditorChrome.Action.WIDGET).findFirst().orElseThrow();
-        assertEquals(catalog.widgets().get(1), now.target(), "the list moved one row");
+        assertEquals(first.target(), now.target(), "the header scrolled away");
+        assertEquals(first.rect().y() - 16, now.rect().y(), "the list moved one row");
         chrome.setWidgetListOpen(false);
         assertEquals("Garden", EditorChrome.shortContext(Id.of("island.garden")));
+    }
+    @Test
+    void theCanvasShowsWhatTheHudShows() {
+        // Round 3: a card with nothing on the HUD is collapsed to its name; a hidden one is off the canvas.
+        catalog.idle.add(bits);
+        editor.select(timer);
+        editor.toggleHidden();
+        editor.select();
+        assertFalse(editor.onCanvas(timer), "a hidden card lives in the widget list only");
+        Rect t = editor.rects().get(timer);
+        assertNull(editor.widgetAt(t.x() + 1, t.y() + 1), "a hidden card cannot be clicked on the canvas");
+        assertTrue(editor.collapsed(bits));
+        assertEquals(HudEditor.COLLAPSED_HEIGHT, editor.rects().get(bits).height());
+        assertFalse(editor.collapsed(purse), "a live card is drawn in full");
+        editor.select(bits);
+        assertFalse(editor.collapsed(bits), "selecting a collapsed card shows its preview");
+        assertEquals(10, editor.rects().get(bits).height());
+        editor.select(timer);
+        assertTrue(editor.onCanvas(timer), "a hidden card picked in the list shows so it can be placed");
+        assertEquals(20, editor.rects().get(timer).height());
     }
 }

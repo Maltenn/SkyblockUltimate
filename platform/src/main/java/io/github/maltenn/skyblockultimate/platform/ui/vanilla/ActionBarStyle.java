@@ -1,0 +1,160 @@
+package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
+
+import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
+import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
+
+/**
+ * The action bar on a small indigo backing in Inter (issue #174, design-language.md 9.10 as
+ * changed by Marc's round 3 notes): the message keeps its server colours through the colour table,
+ * Hypixel's wide five-space gaps between segments shrink to a calmer gap, and the backing fades
+ * with the message. Drawn at the game's own position (centred, 68 above the bottom). Any error
+ * hands the action bar back to the game for the session. Client thread only.
+ */
+public final class ActionBarStyle {
+    private static final int PAD_X = 6;
+    private static final int HEIGHT = 13;
+    /** Runs of at least this many spaces between segments become {@link #GAP}. */
+    private static final int WIDE = 3;
+    private static final String GAP = "   ";
+
+    private static Component lastIn;
+    private static FormattedCharSequence lastOut;
+    private static int lastRevision = -1;
+    private static int lastOversample;
+    private static long frames;
+    private static String lastText = "";
+
+    private ActionBarStyle() {
+    }
+
+    /**
+     * Draws the action bar centred on the current pose's origin (the game has translated there)
+     * and returns {@code true}, or {@code false} for the game to draw it.
+     */
+    public static boolean draw(GuiGraphicsExtractor graphics, Component message, int color) {
+        if (message == null || !ChatStyle.actionBarOn() || !UiFonts.smooth()) {
+            return false;
+        }
+        int alpha = color >>> 24;
+        if (alpha <= 4) {
+            return true; // faded out: nothing to draw, and nothing for the game either
+        }
+        MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
+        try {
+            Theme theme = VanillaStyle.theme();
+            FormattedCharSequence text = text(message, theme);
+            Font font = Minecraft.getInstance().font;
+            int width = font.width(text);
+            if (width <= 0) {
+                return true;
+            }
+            float x = -width / 2f - PAD_X;
+            float y = -HEIGHT / 2f - 0.5f;
+            float w = width + 2 * PAD_X;
+            float fade = alpha / 255f;
+            int background = theme.color(ThemeTokens.HUD_BACKGROUND);
+            background = Colors.withAlpha(background, Math.round((background >>> 24) * 0.9f * fade));
+            float radius = HEIGHT / 2f;
+            Surfaces.fill(painter, theme, Surfaces.Kind.HUD, x, y, w, HEIGHT, radius, background);
+            int edge = theme.color(ThemeTokens.HUD_BORDER);
+            Surfaces.hudEdge(painter, theme, x, y, w, HEIGHT, radius,
+                    Colors.withAlpha(edge, Math.round((edge >>> 24) * fade)));
+            graphics.text(font, text, Math.round(-width / 2f), Math.round(y + 2), (alpha << 24) | 0xFFFFFF, false);
+            frames++;
+            lastText = StyledText.plain(text);
+            VanillaStyle.drawn(VanillaStyle.Area.ACTION_BAR);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            VanillaStyle.fail(VanillaStyle.Area.ACTION_BAR, e);
+            return false;
+        } finally {
+            painter.end();
+        }
+    }
+
+    private static FormattedCharSequence text(Component message, Theme theme) {
+        int oversample = UiFonts.guiScale();
+        if (message == lastIn && theme.revision() == lastRevision && oversample == lastOversample) {
+            return lastOut;
+        }
+        StyledText.Look look = new StyledText.Look(ServerColors.Where.CHAT, TextStyle.MEDIUM,
+                theme.color(ThemeTokens.TEXT) & 0xFFFFFF, true);
+        lastOut = StyledText.restyle(calmGaps(message.getVisualOrderText()), look);
+        lastIn = message;
+        lastRevision = theme.revision();
+        lastOversample = oversample;
+        return lastOut;
+    }
+
+    /** {@code text} with runs of {@value #WIDE} or more spaces (Hypixel's segment gaps) shortened, trimmed. */
+    static FormattedCharSequence calmGaps(FormattedCharSequence text) {
+        StringBuilder chars = new StringBuilder();
+        java.util.List<Style> styles = new java.util.ArrayList<>();
+        text.accept((index, style, codepoint) -> {
+            chars.appendCodePoint(codepoint);
+            for (int i = 0; i < Character.charCount(codepoint); i++) {
+                styles.add(style);
+            }
+            return true;
+        });
+        String plain = chars.toString();
+        int start = 0;
+        int end = plain.length();
+        while (start < end && plain.charAt(start) == ' ') {
+            start++;
+        }
+        while (end > start && plain.charAt(end - 1) == ' ') {
+            end--;
+        }
+        StringBuilder outChars = new StringBuilder();
+        java.util.List<Style> outStyles = new java.util.ArrayList<>();
+        int i = start;
+        while (i < end) {
+            if (plain.charAt(i) == ' ') {
+                int j = i;
+                while (j < end && plain.charAt(j) == ' ') {
+                    j++;
+                }
+                String gap = j - i >= WIDE ? GAP : plain.substring(i, j);
+                for (int k = 0; k < gap.length(); k++) {
+                    outChars.append(' ');
+                    outStyles.add(styles.get(i));
+                }
+                i = j;
+            } else {
+                outChars.append(plain.charAt(i));
+                outStyles.add(styles.get(i));
+                i++;
+            }
+        }
+        String out = outChars.toString();
+        return sink -> {
+            int index = 0;
+            for (int k = 0; k < out.length(); ) {
+                int codepoint = out.codePointAt(k);
+                if (!sink.accept(index++, outStyles.get(k), codepoint)) {
+                    return false;
+                }
+                k += Character.charCount(codepoint);
+            }
+            return true;
+        };
+    }
+
+    /** Frames drawn and the last text, for the game test report. */
+    public static String report() {
+        return frames + " frames, last \"" + lastText + "\"";
+    }
+}

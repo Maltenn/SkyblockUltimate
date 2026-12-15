@@ -27,6 +27,9 @@ Nothing here is built yet, and the language still needs Marc's approval.
 - **Mocks:** [mocks/](mocks/) has one HTML mock per area. Each has a 1280 × 720 screenshot (GUI
   scale 2, 640 × 360 gp) and a `-notes.md` file with the critique and the proposed changes:
   - `settings`: `/sbu settings`
+  - `settings-presets` (round 3, #175): the Presets page, an area in Simple mode and a feature
+    tab in Advanced mode, three 1280 × 720 screens stacked; plan in
+    [settings-presets.md](../../settings-presets.md)
   - `hud`: HUD cards, scoreboard, hotbar and status bars
   - `hud-editor`: the HUD editor mid-drag
   - `title-pause`: the title screen and pause menu
@@ -36,6 +39,10 @@ Nothing here is built yet, and the language still needs Marc's approval.
   Each notes file has a "Round 2" section: what the round 2 rebuild changed, then the art pass
   (a harsh review, Codex's critique, the fixes and the proposed spec changes, most of them now in
   the language).
+- **Round 3 mocks** (for Marc's approval before building, from
+  [feedback-round3.md](feedback-round3.md)): `mocks/r3-title`, `r3-pause`, `r3-menu`,
+  `r3-tooltip` and `r3-settings`, each an HTML with its 1280 × 720 PNG. The comment at the top of
+  each file says what changed against round 2.
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why
