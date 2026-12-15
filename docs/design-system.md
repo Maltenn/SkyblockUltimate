@@ -1,9 +1,13 @@
 # Design system
 
-Written 2026-12-14. The in-game look of Skyblock Ultimate: tokens, components, motion, the HUD
-and the HUD editor. Code: `api.ui` (`ThemeTokens`, `Tone`, `Ui`, `BoxStyle`), `core.ui` (`Themes`,
-`ElementLayout`, `AlphaPainter`), `core.hud` (`HudRuntime` motion), `core.hud.editor`
-(`HudEditorView`, `EditorChrome`). How the toolkit works underneath: [ui-toolkit.md](ui-toolkit.md).
+Written 2026-12-14, updated 2026-12-15 for the visual overhaul round 2 (#160). The in-game look
+of Skyblock Ultimate: tokens, type, surfaces, components, motion, the HUD and the HUD editor. Code:
+`api.ui` (`ThemeTokens`, `Tone`, `Ui`, `BoxStyle`), `core.ui` (`Themes`, `TextStyle`, `Surfaces`,
+`ElementLayout`, `AlphaPainter`), `core.ui.anim` (`AmbientClock`), `core.hud` (`HudRuntime`
+motion), `core.hud.editor` (`HudEditorView`, `EditorChrome`), `platform/ui` (`MinecraftPainter`,
+`UiFonts`, `Appearance`). The target look is
+[design/overhaul/design-language.md](design/overhaul/design-language.md); this page says what is
+built. How the toolkit works underneath: [ui-toolkit.md](ui-toolkit.md).
 
 **Goal (Marc, 2026-12-14):** clearly beat SkyHanni, Skyblocker and SBO on looks. Really clean,
 smooth, minimal wording, responsive, blue. The bar is restraint: in play you see your numbers, in
@@ -20,20 +24,25 @@ the editor you see what you control, and nothing else.
    three greys of text. Features pick a `Tone`, never a colour.
 3. **Words are labels, not sentences.** "Pests", not "Pests alive:". No colons. Units after the
    number, in the muted tone ("38/h"). Commands and help live in the shortcuts card, not on screen.
-4. **Readable over anything.** Cards are 92 % opaque deep indigo with a hairline edge and no
+4. **Readable over anything.** Cards are 92 % opaque deep indigo with a lit glass edge and no
    shadow, so they read the same against a bright sky and a dark cave (a test proves it at the
-   80 % floor). Text on cards is flat (no Minecraft shadow); text straight over the world keeps the
-   shadow.
-5. **Nothing jumps.** Widgets fade in and out in place, and glide when a neighbour
+   80 % floor, at the card's lightest point). Text on cards is flat (no shadow); text straight over
+   the world keeps a shadow.
+5. **Sharp, smooth, lit.** Our text is Inter, rasterised at the exact screen size, never the pixel
+   font and never scaled. Surfaces are lit from above with a fine highlight, a glass edge and
+   grain too faint to point at. Only colour moves while idle, on one shared clock.
+6. **Nothing jumps.** Widgets fade in and out in place, and glide when a neighbour
    disappears. Values change instantly (numbers you read must be current).
-6. **Cheap.** Motion replays the cached draw lists through an `AlphaPainter`; shadows are two
-   fills; rounded corners are rectangles. A frame with nothing changing still allocates nothing.
+7. **Cheap.** Motion replays the cached draw lists through an `AlphaPainter`; a drifting gradient
+   is one recorded operation evaluated on replay; shadows and grain are one sprite each; rounded
+   corners are rectangles. A frame with nothing changing still allocates nothing.
 
 ## Tokens (theme `modern`, the default)
 
-Since the visual overhaul (#160, step 1) the `modern` theme is the token set of
-[design/overhaul/design-language.md](design/overhaul/design-language.md) section 2: deep indigo
-surfaces that separate by lightness, one indigo-violet accent, rarity and tuned server colours.
+Since the visual overhaul (#160, steps 1 and 1b) the `modern` theme is the token set of
+[design/overhaul/design-language.md](design/overhaul/design-language.md) section 2.8: deep indigo
+surfaces that separate by lightness and are lit from above, one indigo-violet accent, rarity and
+tuned server colours, and the numbers for type, light, grain, shadow and motion.
 That doc is the full reference; the names are constants in `api.ui.ThemeTokens` and the values in
 `core.ui.Themes`. The ones widgets use most:
 
@@ -46,37 +55,105 @@ That doc is the full reference; the names are constants in `api.ui.ThemeTokens` 
 | `accent` | `#7C74FF` (indigo) | Shapes only: toggle on, slider fill, primary button, caret, selection bar |
 | `accent_text` | `#B7B4FF` | Accent-coloured text: titles, chip text, the Choice value |
 | `accent_hover` / `accent_pressed` / `knob_on` | `#8E87FF` / `#7068FA` / white | Primary button states, the knob of a switch that is on |
-| `accent_start` → `accent_end` | `#5B8CFF` → `#A66BFF` | The one gradient: HUD meters, XP and boss bar only (painter support comes in step 9) |
+| `accent_start` → `accent_end` | `#5B8CFF` → `#A66BFF` | The signature gradient, drifting: HUD meters now; the XP bar, boss bar, tab underline and selection bar as those areas are built |
 | `focus_ring` / `focus_gap` | `#DEF5FF` / `#0A0B19` | Keyboard focus: a dark gap line, then the ice-white ring |
 | `success` `warning` `danger` `info` (+ `_soft`) | `#4FD6A8` `#FFC870` `#FF7A92` `#6CCBFF` | Status text, meters, chips (`Tone`) |
-| `hud_background` / `hud_border` / `bar_track` | `#111328` at 92 % / `#343A68` / `#22264A` | HUD cards |
+| `hud_background` / `hud_border` / `hud_label` / `bar_track` | `#111328` at 92 % / `#2C3260` / `#B8BDE6` / `#22264A` | HUD cards; `Ui.row` labels and `Ui.hint` use `hud_label` |
 | `scrim` / `scrim_opaque` / `scrim_rail` / `editor_scrim` | 55 / 78 / 85 / 40 % of `#0A0B1E` | Behind screens, without blur, behind the pause column, behind the HUD editor |
 | `tooltip_background`, `menu_background`, `divider`, `slot_*`, `dim` | see design-language.md 2.1 and 2.6 | For the tooltip, container and slot steps |
-| `rarity_*` (12), `mc_dark_blue` `mc_dark_green` `mc_dark_aqua` `mc_yellow` | see design-language.md 2.7 | Item names and edges; tuned `§` colours |
-| `shadow`, `glow` | transparent | Off: elevation is lightness, not shadow |
+| `rarity_*` (12), `mc_dark_blue` `mc_dark_green` `mc_dark_aqua` `mc_yellow` | see design-language.md 2.7 | Item names and edges; tuned `§` colours. `mc_dark_blue` is `#7787FF`, one step above the spec, because the 97 % tooltip over snow measured 4.49 : 1 |
+| `<level>_top` / `<level>_bottom` | `surface_sunken`, `surface`, `surface_raised`, `surface_hover`, `surface_selected`, `accent`, `slot_hover` | The lighting stops of each level (below) |
+| `highlight_*`, `shade_bottom`, `shade_sidebar`, `lip_sunken`, `inner_shadow` | white 4 to 26 %, black 18 to 40 % | Top highlights and shades |
+| `edge_top`/`edge_bottom`, `hud_edge_*`, `button_edge_*` | white 12 → 4 %, 12 → 2 %, 8 → 2 % | Glass edges |
+| `shadow` / `glow` / `key_light` | black / accent 22 % / accent 10 % | Drop shadows on screens (never the HUD); hover glow and key light (later steps) |
+| `guide`, `chip_quiet`, `strip_divider`, `contact_ring`, `aurora_a`/`aurora_b` | see design-language.md 2.8 | Editor guides and strip, the optional card outline, the aurora (later) |
 
-Numbers: `radius_small` 2, `radius` 3, `radius_large` 5; `gap_xs`…`gap_xl` 2/4/8/12/16;
-`pad_control` 6, `pad_panel` 8, `pad_sheet` 8; `row_height` 16, `control_height` 20, `hud_row` 9;
-`hud_padding` 4 × `hud_padding_v` 3; `hud_opacity_min` 80; `surface_text_shadow` 0; durations
+Numbers (all of section 2.8, names in `ThemeTokens`): `radius_small` 2, `radius` 3, `radius_hud` 4,
+`radius_large` 5, `radius_toggle` 5; `gap_xs`…`gap_xl` 2/4/8/12/16; `pad_control` 6, `pad_panel`
+8, `pad_sheet` 8; `row_height` 16, `control_height` 20, `hud_row` 9, `hud_row_gap` 3;
+`hud_padding` 6 × `hud_padding_v` 4, `hud_label_gap` 8, `hud_min_width` 96, `hud_meter` 3 (the
+HUD card anatomy that reads these lands with step 3); `hud_opacity_min` 80;
+`surface_text_shadow` 0; `light_mid_stop` 45; grain peaks `grain_*` (tenths of a percent);
+shadow alphas `shadow_*` (percent); text sizes `text_caption` 8 … `text_display` 20; durations
 `duration_fast` 80, `duration` 120, `duration_slow` 160, `duration_exit` 80 ms, `help_delay` 350,
-`notice_hold` 2600.
+`notice_hold` 2600; ambient `drift_period` 10000, `drift_amplitude` 10 and the shimmer, halo and
+aurora numbers for later steps.
 
 **Contrast test (fails the build).** `core/src/test/.../ThemeContrastTest` runs the table of
 design-language.md 2.9 for every built-in theme with every accent choice (WCAG 2.2 ratios through
 `core.ui.Contrast`): text on every surface, accent text, ink on the accent, the knob, every status,
 rarity and server colour, and HUD text on a card at the 80 % floor over snow, sky, lava and a
 cave. A translucent screen surface is measured over the theme's opaque scrim over snow, the
-hardest backdrop. A new token value that is hard to read cannot be merged.
+hardest backdrop. Round 2: every row is measured against the flat colour **and both lighting
+stops** of the surface (the top stop is the worst case for light text; the accent's top and
+bottom stops for the ink and the white knob, per accent choice), and HUD text also on the card's
+`surface_top` stop. A new token value that is hard to read cannot be merged.
+
+## Type (round 2)
+
+Our UI text is **Inter** (OFL), drawn through the game's own TrueType font loader at the exact
+screen size (design-language.md section 3):
+
+- **Files:** `platform/src/main/resources/assets/skyblockultimate/font/inter/` holds Regular,
+  Medium and SemiBold, baked by `tools/fonts/bake.py` (fontTools) from the official Inter 4.1
+  release: tabular figures (`tnum`), the tailed `l` (`cv05`) and serifed `I` (`cv08`) frozen into
+  the default glyphs, +0.016 em on every advance, subset to Latin plus our symbols (57 KB each
+  instead of 410 KB), hinting kept, `ofl.txt` beside them.
+- **Definitions:** the Gradle task `generateFontDefinitions` writes
+  `skyblockultimate:inter_<r|m|sb><size>_x<oversample>` for sizes 8, 9, 10, 12, 14, 18, 20 and
+  oversample 1 to 8: a `ttf` provider at that size followed by a `reference` to
+  `minecraft:default`, so characters Inter lacks (Hypixel's icons, `❤`) come from the game font in
+  the same line.
+- **`TextStyle`** (`core.ui`): weight and size in GUI pixels. `Painter.text(text, x, y, style, …)`
+  and `TextMeasurer.width(text, style)` take the same style, so drawing and measuring use the same
+  font id. The older `(scale, bold)` forms map to it (`TextStyle.of`): bold is Medium, scale is
+  size. Named styles: `BODY` (Regular 9), `MEDIUM` (Medium 9), `CAPTION`, `CHIP`, `CARD_TITLE`,
+  `TITLE`, `TITLE_LARGE`, `DISPLAY`.
+- **Drawing** (`MinecraftPainter`, `platform/ui/UiFonts`): the font rasterised for the current
+  device pixels per GUI pixel (GUI scale × any HUD scale), its origin snapped to a whole device
+  pixel, never under a pose scale. Text over the world gets a 1 device-pixel shadow at 60 %.
+  Widths differ by a pixel between scales, so the HUD re-measures every widget on a GUI scale
+  change.
+- **Appearance › Font:** *Smooth* (Inter, default) or *Game font* (the bitmap font at the round 1
+  metrics). The game font is also used automatically when the Inter definitions did not load
+  (checked every 2 s); `/sbu status` shows "UI text: …".
+
+## Surfaces (round 2)
+
+`core.ui.Surfaces` builds every surface from the `Painter` shading primitives (design-language.md
+4.5); painters without a primitive draw the flat round 1 look:
+
+| Primitive | `Painter` method | In the game (`MinecraftPainter`) |
+| --- | --- | --- |
+| Vertical gradient, three stops | `fillGradient` | The game's gradient fill per row of the rounded shape, split at the middle stop |
+| Horizontal gradient | `fillHorizontalGradient` | The same, turned a quarter |
+| Gradient outline | `strokeGradient` | Per piece of the rounded outline |
+| Grain | `grain` | `skyblockultimate:grain` tile sprite (128 × 128 two-sided high-passed noise from `tools/ui/textures.py`) at one texel per screen pixel |
+| Drop shadow | `shadow` | `skyblockultimate:shadow` nine-slice (48 × 48, Gaussian), scaled so the falloff spreads past the edge; four rounded layers if the sprite fails |
+| Drifting signature gradient | `driftGradient` | Recorded once; its midpoint moves on replay with `ambientDrift()` |
+
+Recipes, all from tokens: `Surfaces.fill(kind, …)` (lighting gradient through the flat colour at
+45 %, grain, the 1 px top highlight inset by the radius with fading ends; sunken wells get the
+bottom lip and, from 12 px tall, the inner shadow), `glassEdge` (the flat `border` in themes
+without it), `hudEdge` (`hud_border` plus the glass tint), `sheet` (two-layer shadow, fill, the
+static signature-gradient highlight when frontmost, bottom shade, glass edge), `floating`,
+`floatShadow`, `dragShadow`, `signatureFill`. `ElementLayout` draws a `Box` by its background
+token (`hud_background` is a HUD card: lit, 10 % highlight, grain only from 24 px tall, glass tint
+over `hud_border`, never a shadow), and the default accent meter with `signatureFill`. Not built
+yet: the key light, the hover glow, the hero halo and the aurora (later steps).
 
 ### Appearance settings
 
 `/sbu settings appearance` (module "Appearance", feature "Custom look", `platform/ui/Appearance.java`)
 changes the HUD live, without a restart: **Theme** (`modern` or `vanilla`), **Accent**
 (`indigo` `#7C74FF`, the default; `blue` `#6E8BFF`; `violet` `#9472FF`; each sets `accent`,
-`accent_hover` and `accent_pressed`, list in `Themes.ACCENTS`), **Card opacity %** (80 to 100,
-default 92; 80 is the floor the contrast test measures), **Text only** (no card or edge, HUD text
-straight over the world with the game's shadow; harder to read over snow) and **Reduce motion**
-(every duration 0; off by default). Switching "Custom look" off returns to the built-in `modern`.
+`accent_hover`, `accent_pressed`, its lighting stops `accent_top`/`accent_bottom` (tuned per choice
+so the white knob keeps 3 : 1 and the ink 4.5 : 1), `glow` and `key_light`; list in
+`Themes.ACCENTS`), **Card opacity %** (80 to 100, default 92; 80 is the floor the contrast test
+measures), **Text only** (no card or edge, HUD text straight over the world with a shadow; harder
+to read over snow), **Font** (*smooth* Inter or the *game* font), **Ambient motion** (the colour
+loops of section 7.1; on by default) and **Reduce motion** (every duration 0 and the loops frozen
+at phase 0; off by default). Switching "Custom look" off returns to the built-in `modern`.
 The settings screen follows a change at once.
 
 The `vanilla` theme defines every token with game-like values (square, no shadow, game text
@@ -87,25 +164,28 @@ contrast table.
 ### Widgets
 
 The interactive widgets in `core.ui.widget` paint with the state colours of design-language.md
-6.2: **Button** `surface_raised` with a `text_secondary` label, `surface_hover` and `text` under
-the pointer, `surface_selected` pressed, no border; **Toggle** off is a `surface_selected` track
-with a `text_muted` knob, on is the `accent` track with the `knob_on` knob; **Slider** a
-`surface_selected` track with a flat `accent` fill and a `text_secondary` thumb; **TextField** a
-`surface_sunken` well with an `accent` line along the bottom and an `accent` caret when focused;
-**Choice** its value in `accent_text`. Disabled controls use `text_disabled` and sunken tracks.
-Focus is a `focus_gap` line then a `focus_ring` line around the control. Geometry (row heights,
-the 18 × 10 track) changes with the settings rebuild (step 2).
+6.2 and the round 2 surfaces: **Button** a lit `surface_raised` with a `text_secondary` label,
+lit `surface_hover` and `text` under the pointer, `surface_selected` pressed, no border;
+**Toggle** an 18 × 10 pill (`radius_toggle`): off is a `surface_selected` track with a faint inner
+shade and a `text_muted` knob, on is the lit accent track with the round `knob_on` knob and its
+1 px soft drop; **Slider** a `surface_selected` track with a flat `accent` fill and a lit thumb with
+a 1 px shadow; **TextField** a deep `surface_sunken` well (inverted light, inner shadow, bottom
+lip) with an `accent` line along the bottom and an `accent` caret when focused; **Choice** its
+value in `accent_text`; **Panel** lit by its background token; the settings sheet
+(`FillColumn`) is a full `Surfaces.sheet`. Disabled controls use `text_disabled` and sunken
+tracks. Focus is a `focus_gap` line then a `focus_ring` line around the control. Row heights and
+the rest of the settings geometry change with the settings rebuild (step 2).
 ## Components (`api.ui.Ui`)
 
 | Component | Anatomy | Example |
 | --- | --- | --- |
-| `card(title, rows…)` / `card(header, rows)` | Theme panel (5 × 4 padding, adius, hairline); rows stacked 2 px apart and stretched to the widest; 5 px under the header | every widget |
-| `header(itemId, title, trailing)` | 12 px item icon, title in ccent_text, a chip pushed to the right | `Garden` + `4 pests` |
+| `card(title, rows…)` / `card(header, rows)` | Theme panel (5 × 4 padding, `radius`, hairline); rows stacked 2 px apart and stretched to the widest; 5 px under the header | every widget |
+| `header(itemId, title, trailing)` | 12 px item icon, title in `accent_text`, a chip pushed to the right | `Garden` + `4 pests` |
 | `row(label, value[, tone])` | Secondary label left, value right-aligned, at least 10 px apart | `Copper    12,480` |
 | `row(label, Span…)` | Value made of spans, for muted units | `38` + `/h` |
 | `itemRow(itemId, label, value)` | 9 px icon, label, right-aligned value | menu value lines |
 | `meter(progress[, tone])` | 3 px bar across the card, rounded ends | skill, RNG, contest |
-| `chip(text, tone)` | Soft tone fill, tone text (Tone.text(): ccent_text for the accent), radius 2, 3 × 1 padding | `Boss`, `+412k/h` |
+| `chip(text, tone)` | Soft tone fill, tone text (Tone.text(): `accent_text` for the accent), radius 2, 3 × 1 padding | `Boss`, `+412k/h` |
 | `line(text)` / `hint(text)` | A sentence in text / muted colour | notices, "+3 more" |
 
 A card whose rows are all empty and that has no header is `Element.EMPTY`, so the widget hides
@@ -124,7 +204,14 @@ and the stack under it closes the gap (with a glide).
 
 Time comes from `AnimationClock` (steps clamped to 100 ms). Reduced motion, or a theme with
 durations of 0, makes everything instant. Item icons cannot be faded, so they appear once a fade
-passes 60 %.
+passes 60 %. HUD cards only fade (no rise or sink), per design-language.md section 7.
+
+**Ambient colour (round 2, section 7.1).** One `AmbientClock` (owned by `HudHost`, on
+`AnimationClock` time, in 20 Hz steps) gives every loop the same phase; `MinecraftPainter`
+exposes it as `ambientDrift()`, a sine from -1 to 1. Built now: the signature gradient on HUD
+meters, whose midpoint drifts ±10 % over 10 s. It stops at phase 0 with Ambient motion off or
+Reduce motion on, and holds while the window is unfocused. Shimmer, the rise sweep, the hover
+glow, the hero halo, the aurora and the combat freeze come with step 9.
 
 ## HUD editor
 
@@ -163,8 +250,11 @@ settings.
 | SBO | level | ahead |
 
 Checked in screenshots from the client game test (`gradlew :platform:runClientGameTest`,
-`sbu-gametest-design.png`, `sbu-gametest-editor.png`, `sbu-gametest-settings.png`). Not yet seen
-on Hypixel itself.
+`sbu-gametest-design.png`, `sbu-gametest-editor.png`, `sbu-gametest-settings.png`, and for round 2
+`sbu-gametest-round2-hud-scale2/3.png`, `sbu-gametest-round2-settings-scale2/3.png` and the game
+font fallback `sbu-gametest-round2-*-game-font.png`). The test also checks that Inter loads, the
+ambient clock moves and stops with both switches, and that a real click on the Font choice
+switches the text path. Not yet seen on Hypixel itself.
 
 ## Rules for new widgets
 

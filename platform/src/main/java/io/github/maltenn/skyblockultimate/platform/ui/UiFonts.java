@@ -39,7 +39,7 @@ public final class UiFonts {
 
     private static boolean gameFontChosen;
     private static boolean available;
-    private static long checkedAt = Long.MIN_VALUE;
+    private static long checkedAt; // 0: never checked (MIN_VALUE would overflow the subtraction)
 
     private UiFonts() {
     }
@@ -81,6 +81,15 @@ public final class UiFonts {
             available = false;
         }
         return available;
+    }
+
+    /** Widths of the probe text in Inter, a missing font and the game font, for the game test report. */
+    public static String probe() {
+        Font font = Minecraft.getInstance().font;
+        return "inter " + font.width(Component.literal(PROBE).withStyle(Style.EMPTY.withFont(font(TextStyle.BODY, 1))))
+                + ", inter x" + guiScale() + " " + font.width(Component.literal(PROBE).withStyle(Style.EMPTY.withFont(font(TextStyle.BODY, guiScale()))))
+                + ", missing " + font.width(Component.literal(PROBE).withStyle(Style.EMPTY.withFont(MISSING)))
+                + ", game " + font.width(PROBE);
     }
 
     static int guiScale() {

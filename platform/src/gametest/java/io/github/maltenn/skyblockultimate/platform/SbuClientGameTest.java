@@ -294,6 +294,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);
         check("Inter is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
         report.add("text path: " + context.computeOnClient(client -> UiFonts.status()));
+        report.add("font probe: " + context.computeOnClient(client -> UiFonts.probe()));
         float first = context.computeOnClient(client -> mod.hud().ambient().drift());
         context.waitTicks(20);
         float later = context.computeOnClient(client -> mod.hud().ambient().drift());
