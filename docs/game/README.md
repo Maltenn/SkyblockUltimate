@@ -35,6 +35,13 @@ feature ideas for a mod, and open questions.
 | [economy-minions.md](economy-minions.md) | Purse, bank tiers and interest, Bazaar and AH rules, Booster Cookie, Bits, Fame, Dark Auction, sacks, minions, fuel, upgrades, slots | Per-minion speed table not in the text snapshot: read it from the game |
 | [items-gear.md](items-gear.md) | Rarities, item data, Recombobulator, books, reforges and stones, power stones, enchants, Experimentation Table, pets, accessories and Magical Power, sets, equipment, stars, gems | Pet XP table and pet chat lines not on wiki |
 
+## How-to guides
+
+Step-by-step guides (how to do things, in what order, and when each fact last changed) live in
+[guides/](guides/README.md), with a coverage list and a research log. First: [every Abiphone
+contact](guides/abiphone-contacts.md). Sources there include the second community wiki,
+<https://hypixelskyblock.minecraft.wiki/>.
+
 ## Cross-cutting findings for the mod
 
 1. **Most game state is computable or readable without guessing.** The SkyBlock calendar is
