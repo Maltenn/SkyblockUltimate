@@ -100,7 +100,15 @@ public final class Segmented extends Component {
 
     @Override
     public Size measure(UiContext ctx, Constraints c) {
-        return new Size(c.clampWidth(ctx.theme().number(ThemeTokens.SEGMENTED_WIDTH, 116)), c.clampHeight(16));
+        // The token width, or wider only when a label would not fit its segment (the game font's bold
+        // labels are wider than Inter's), so the strips in a column keep one edge in the usual case.
+        float widest = 0;
+        for (String option : options) {
+            widest = Math.max(widest, ctx.measurer().width(names.apply(option), TextStyle.MEDIUM));
+        }
+        float width = Math.max(ctx.theme().number(ThemeTokens.SEGMENTED_WIDTH, 116),
+                options.size() * (float) Math.ceil(widest + 2 * PILL_INSET + 2));
+        return new Size(c.clampWidth(width), c.clampHeight(16));
     }
 
     private int indexAt(float x) {
