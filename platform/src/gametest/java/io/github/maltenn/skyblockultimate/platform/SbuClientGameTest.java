@@ -86,6 +86,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
+        if (Boolean.getBoolean("sbu.gametest.small")) {
+            smallWindow(context, mod);
+            return;
+        }
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -184,6 +188,50 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             gameUi(context, world);
             chat(context, world);
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    /**
+     * {@code gradlew :platform:runClientGameTest -PsbuSmallWindow}: the Garden HUD alone in the old
+     * 854 x 480 window, next to the full run's 1920 x 1080 shots. (Resizing Fabric's test window
+     * during a run loses the GPU device, so the small window is its own run.)
+     */
+    private void smallWindow(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            for (String command : List.of(
+                    "scoreboard objectives add sbu dummy \"SKYBLOCK ULTIMATE\"",
+                    "scoreboard objectives setdisplay sidebar sbu",
+                    "scoreboard players set Purse_1,234 sbu 3",
+                    "scoreboard players set Bits_567 sbu 2")) {
+                world.getServer().runCommand(command);
+            }
+            context.computeOnClient(client -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                return null;
+            });
+            context.waitTicks(5);
+            context.computeOnClient(client -> {
+                resetLayout(mod);
+                mod.hud().runtime().preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
+                mod.hud().runtime().wake();
+                return null;
+            });
+            context.waitTicks(10);
+            clearToasts(context);
+            String size = context.computeOnClient(client -> client.getWindow().getWidth() + " x "
+                    + client.getWindow().getHeight() + " px, " + client.getWindow().getGuiScaledWidth() + " x "
+                    + client.getWindow().getGuiScaledHeight() + " gp");
+            report.add("small window: " + size);
+            check("the small window run is 854 x 480 (" + size + ")", size.startsWith("854 x 480"));
+            check("the Garden HUD draws in the small window", context.computeOnClient(client ->
+                    !mod.hud().runtime().drawnRects().isEmpty()));
+            context.takeScreenshot("sbu-gametest-hud-854x480");
         }
         write();
         if (!failures.isEmpty()) {
@@ -1450,7 +1498,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         int scaleBefore = context.computeOnClient(client -> client.options.guiScale().get());
-        setGuiScale(context, 1); // 854 x 480: the wide sheet
+        setGuiScale(context, 1); // 1920 x 1080 gp: the wide sheet
         context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "gametest", gameTestModule()));
         context.waitTicks(10);
         report.add("settings sheet " + context.computeOnClient(client -> screen(client).page().sheetBounds())
@@ -1649,21 +1697,24 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("Escape clears the search and keeps the screen", context.computeOnClient(client ->
                 screen(client) != null && screen(client).page().query().isEmpty()));
 
-        // 427 x 240 (GUI scale 2): the standard sheet without the preview, 16 gp from the edges.
+        // 480 x 270 (GUI scale 4 of the 1920 x 1080 window): the standard sheet without the
+        // preview, at least 16 gp from the edges.
         // (The window is not resized: resizing the window in the game test loses the GPU device.)
         context.setScreen(() -> null);
-        setGuiScale(context, 2);
+        setGuiScale(context, 4);
         context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "appearance", gameTestModule()));
         context.waitTicks(10);
-        check("at 427 x 240 the sheet keeps 16 gp margins and has no preview", context.computeOnClient(client -> {
+        check("at 480 x 270 the sheet keeps 16 gp margins and has no preview", context.computeOnClient(client -> {
             var page = screen(client).page();
-            return page.sheetBounds().width() == 427 - 32 && page.previewBounds().width() == 0 && !page.narrow();
+            int gw = client.getWindow().getGuiScaledWidth();
+            Rect sheet = page.sheetBounds();
+            return sheet.x() >= 16 && sheet.right() <= gw - 16 && page.previewBounds().width() == 0 && !page.narrow();
         }));
-        context.takeScreenshot("sbu-gametest-settings-scale2");
-        // Narrow: below 420 gp the sidebar becomes an area picker (284 x 160, GUI scale 3 forced
+        context.takeScreenshot("sbu-gametest-settings-scale4");
+        // Narrow: below 420 gp the sidebar becomes an area picker (384 x 216, GUI scale 5 forced
         // above the window's maximum, so the screen opens after the scale is set).
         context.setScreen(() -> null);
-        setGuiScale(context, 3);
+        setGuiScale(context, 5);
         context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "appearance", gameTestModule()));
         context.waitTicks(10);
         check("narrow screens get the area picker", context.computeOnClient(client -> screen(client).page().narrow()));

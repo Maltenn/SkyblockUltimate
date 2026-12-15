@@ -130,3 +130,15 @@ loom {
         }
     }
 }
+// The game test runs at 1920 x 1080 (Marc, round 4: judge screen usage at full screen). Fabric's
+// test window takes its size from these arguments; GUI scale auto gives 480 x 270 gp there.
+// `-PsbuSmallWindow` runs only the Garden HUD in the old 854 x 480 window, for comparison
+// (resizing the test window during a run loses the GPU device).
+loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
+    if (project.hasProperty('sbuSmallWindow')) {
+        programArgs '--width', '854', '--height', '480'
+        vmArg '-Dsbu.gametest.small=true'
+    } else {
+        programArgs '--width', '1920', '--height', '1080'
+    }
+}

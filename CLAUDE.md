@@ -227,7 +227,7 @@ key) and the narrator bridge; the self-test screenshots the editor
 shader), SkyBlock item icons (`core.item`: Hypixel's keyless item list, cached, refreshed daily)
 and all ten vanilla element positions (`core.hud.VanillaLayout`) are in. **World-based client game
 test:** `./gradlew :platform:runClientGameTest` (needs a display) creates a world, checks the HUD
-there and takes screenshots. **Settings screen:** `/sbu settings [search]` lists every feature switch and
+there and takes screenshots, in a 1920 x 1080 window (`-PsbuSmallWindow`: the HUD alone at 854 x 480). **Settings screen:** `/sbu settings [search]` lists every feature switch and
 setting, searchable, in the blue theme (docs/ui-toolkit.md). Still to do: an SDF corner shader.
 
 Next: per-area typed readers and items are being built in a parallel thread. The dev-client self-test passes (20 checks,

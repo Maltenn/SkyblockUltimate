@@ -375,7 +375,10 @@ are checked in the game by the client game test.
   the screenshots `sbu-gametest-hud` and `sbu-gametest-editor`. The result is written to
   `sbu-gametest.txt` in the test's run folder; a failed check fails the run. Needs a display, so it
   runs on a developer PC, not in CI (CI compiles it). The self-test's sample widget is now rounded
-  and outlined too.
+  and outlined too. The test window is **1920 x 1080** (round 4, so screenshots show real screen
+  usage; GUI scale auto is 4 there, 480 x 270 gp); `-PsbuSmallWindow` runs only the Garden HUD in
+  the old 854 x 480 window for comparison. Do not resize the window during a run: the second
+  resize loses the GPU device.
 
 Still to do on the platform side: an SDF pipeline for exact corners and the settings screen that right-click should open.
 
