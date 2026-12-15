@@ -20,6 +20,7 @@ import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -106,6 +107,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(10);
             context.takeScreenshot("sbu-gametest-design");
             appearanceChoices(context, mod);
+            roundTwo(context, mod);
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -273,6 +275,91 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.setScreen(() -> null);
         context.waitTicks(5);
+    }
+
+    /**
+     * The round 2 foundation (design-language.md 3.2, 4.5 and 7.1): Inter loads and is the text
+     * path; the ambient clock moves and stops with Ambient motion off and with Reduce motion; the
+     * HUD and the settings sheet at GUI scale 2 and 3 (lit surfaces, grain, shadows, Inter); the
+     * Game font fallback; and a real click on the Font choice switching the text path live.
+     */
+    private void roundTwo(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.FONT);
+            settings.reset(Appearance.AMBIENT_MOTION);
+            settings.reset(Appearance.REDUCE_MOTION);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Inter is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
+        report.add("text path: " + context.computeOnClient(client -> UiFonts.status()));
+        float first = context.computeOnClient(client -> mod.hud().ambient().drift());
+        context.waitTicks(20);
+        float later = context.computeOnClient(client -> mod.hud().ambient().drift());
+        report.add("ambient drift " + first + " -> " + later);
+        check("the ambient clock moves", first != later);
+        context.computeOnClient(client -> {
+            settings.set(Appearance.AMBIENT_MOTION, false);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Ambient motion off stops the loops", context.computeOnClient(client -> mod.hud().ambient().drift()) == 0);
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.AMBIENT_MOTION);
+            settings.set(Appearance.REDUCE_MOTION, true);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Reduce motion stops the loops", context.computeOnClient(client -> mod.hud().ambient().drift()) == 0);
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.REDUCE_MOTION);
+            return null;
+        });
+
+        int before = context.computeOnClient(client -> client.options.guiScale().get());
+        for (int scale : new int[] {2, 3}) {
+            context.runOnClient(client -> {
+                client.options.guiScale().set(scale);
+                client.resizeGui();
+                if (client.getWindow().getGuiScale() != scale) {
+                    client.getWindow().setGuiScale(scale); // above the window's normal maximum
+                }
+            });
+            context.waitTicks(5);
+            int actual = context.computeOnClient(client -> client.getWindow().getGuiScale());
+            context.takeScreenshot("sbu-gametest-round2-hud-scale" + actual);
+            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                    mod.hud().kernel(), mod.hud(), "appearance"));
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-gametest-round2-settings-scale" + actual);
+            context.setScreen(() -> null);
+            context.waitTicks(3);
+        }
+        context.runOnClient(client -> {
+            client.options.guiScale().set(before);
+            client.resizeGui();
+        });
+        context.waitTicks(5);
+
+        // The Font choice on the settings screen: a real click switches to the game font, live.
+        context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                mod.hud().kernel(), mod.hud(), "font"));
+        context.waitTicks(10);
+        clickCenter(context, io.github.maltenn.skyblockultimate.core.ui.widget.Choice.class, 0.9f);
+        context.waitTicks(3);
+        check("clicking the Font choice switches to the game font",
+                context.computeOnClient(client -> "game".equals(settings.get(Appearance.FONT)) && !UiFonts.smooth()));
+        context.takeScreenshot("sbu-gametest-round2-settings-game-font");
+        context.setScreen(() -> null);
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-gametest-round2-hud-game-font");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.FONT);
+            return null;
+        });
+        context.waitTicks(3);
+        check("Smooth font is back after reset", context.computeOnClient(client -> UiFonts.smooth()));
     }
 
     /** Clicks the first switch on the settings screen with the real mouse path and checks it flipped. */

@@ -133,7 +133,7 @@ public final class HudEditorView {
                         entry.hidden() ? ThemeTokens.TEXT_MUTED : ThemeTokens.ACCENT);
             }
         }
-        int guide = accent & 0x00FFFFFF | 0xCC000000;
+        int guide = theme.color(ThemeTokens.GUIDE);
         for (Snapper.Guide g : editor.guides()) {
             if (g.vertical()) {
                 out.fillRect(g.position() - px / 2, g.from(), px, g.to() - g.from(), 0, guide);

@@ -9,7 +9,10 @@ import java.util.Arrays;
  * and replays the same list until it changes again.
  *
  * <p>Commands live in flat, growing arrays that are reused after {@link #clear()}, so recording and
- * replaying allocate nothing once the arrays have reached their working size.
+ * replaying allocate nothing once the arrays have reached their working size. A
+ * {@link #driftGradient} is recorded as one operation and evaluated on replay with the painter's
+ * {@link Painter#ambientDrift()}, so the ambient colour moves without rebuilding the list
+ * (design-language.md section 7.1).
  */
 public final class DrawList implements Painter {
     private static final int FILL = 1;
@@ -20,6 +23,12 @@ public final class DrawList implements Painter {
     private static final int UNCLIP = 6;
     private static final int TRANSFORM = 7;
     private static final int UNTRANSFORM = 8;
+    private static final int GRADIENT = 9;
+    private static final int HGRADIENT = 10;
+    private static final int STROKE_GRADIENT = 11;
+    private static final int GRAIN = 12;
+    private static final int SHADOW = 13;
+    private static final int DRIFT = 14;
     private static final TextShadow[] SHADOWS = TextShadow.values();
 
     private int[] ops = new int[16];
@@ -48,6 +57,7 @@ public final class DrawList implements Painter {
         return opCount;
     }
 
+    @Override
     public void fillRect(float x, float y, float w, float h, float radius, int argb) {
         if ((argb >>> 24) == 0 || w <= 0 || h <= 0) {
             return;
@@ -58,6 +68,7 @@ public final class DrawList implements Painter {
         i(argb);
     }
 
+    @Override
     public void strokeRect(float x, float y, float w, float h, float lineWidth, float radius, int argb) {
         if ((argb >>> 24) == 0 || lineWidth <= 0 || w <= 0 || h <= 0) {
             return;
@@ -69,127 +80,209 @@ public final class DrawList implements Painter {
         i(argb);
     }
 
-    public void text(String text, float x, float y, float scale, int argb, boolean bold, TextShadow shadow) {
+    @Override
+    public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
         if (text.isEmpty() || (argb >>> 24) == 0) {
             return;
         }
         op(TEXT);
-        f(x, y, scale);
+        f(x, y);
         i(argb);
-        i((bold ? 1 : 0) | shadow.ordinal() << 1);
+        i(shadow.ordinal());
         o(text);
+        o(style);
     }
 
+    @Override
     public void item(String itemId, float x, float y, float size) {
         op(ITEM);
         f(x, y, size);
         o(itemId);
     }
 
+    @Override
     public void pushClip(float x, float y, float w, float h) {
         op(CLIP);
         f(x, y, w, h);
     }
 
+    @Override
     public void popClip() {
         op(UNCLIP);
     }
 
+    @Override
     public void pushTransform(float tx, float ty, float scale) {
         op(TRANSFORM);
         f(tx, ty, scale);
     }
 
+    @Override
     public void popTransform() {
         op(UNTRANSFORM);
     }
 
+    @Override
+    public void fillGradient(float x, float y, float w, float h, float radius, int top, int mid, float midStop,
+            int bottom) {
+        if (w <= 0 || h <= 0 || ((top | mid | bottom) >>> 24) == 0) {
+            return;
+        }
+        op(GRADIENT);
+        f(x, y, w, h);
+        f(radius, midStop);
+        i(top, mid, bottom);
+    }
+
+    @Override
+    public void fillHorizontalGradient(float x, float y, float w, float h, float radius, int left, int mid,
+            float midStop, int right) {
+        if (w <= 0 || h <= 0 || ((left | mid | right) >>> 24) == 0) {
+            return;
+        }
+        op(HGRADIENT);
+        f(x, y, w, h);
+        f(radius, midStop);
+        i(left, mid, right);
+    }
+
+    @Override
+    public void strokeGradient(float x, float y, float w, float h, float lineWidth, float radius, int top, int bottom,
+            float stop) {
+        if (w <= 0 || h <= 0 || lineWidth <= 0 || ((top | bottom) >>> 24) == 0) {
+            return;
+        }
+        op(STROKE_GRADIENT);
+        f(x, y, w, h);
+        f(lineWidth, radius, stop);
+        i(top);
+        i(bottom);
+    }
+
+    @Override
+    public void grain(float x, float y, float w, float h, float radius, float peakAlpha) {
+        if (w <= 0 || h <= 0 || peakAlpha <= 0) {
+            return;
+        }
+        op(GRAIN);
+        f(x, y, w, h);
+        f(radius, peakAlpha);
+    }
+
+    @Override
+    public void shadow(float x, float y, float w, float h, float radius, float spread, float offsetY, int argb) {
+        if (w <= 0 || h <= 0 || spread <= 0 || (argb >>> 24) == 0) {
+            return;
+        }
+        op(SHADOW);
+        f(x, y, w, h);
+        f(radius, spread, offsetY);
+        i(argb);
+    }
+
+    @Override
+    public void driftGradient(float x, float y, float w, float h, float radius, int start, int end, float amplitude) {
+        if (w <= 0 || h <= 0 || ((start | end) >>> 24) == 0) {
+            return;
+        }
+        op(DRIFT);
+        f(x, y, w, h);
+        f(radius, amplitude);
+        i(start);
+        i(end);
+    }
+
     /** Appends every command of another list. */
     public void append(DrawList other) {
-        other.replay(new Painter() {
-            @Override
-            public void fillRect(float x, float y, float w, float h, float r, int argb) {
-                DrawList.this.fillRect(x, y, w, h, r, argb);
-            }
-
-            @Override
-            public void strokeRect(float x, float y, float w, float h, float lw, float r, int argb) {
-                DrawList.this.strokeRect(x, y, w, h, lw, r, argb);
-            }
-
-            @Override
-            public void text(String t, float x, float y, float s, int argb, boolean bold, TextShadow sh) {
-                DrawList.this.text(t, x, y, s, argb, bold, sh);
-            }
-
-            @Override
-            public void item(String id, float x, float y, float size) {
-                DrawList.this.item(id, x, y, size);
-            }
-
-            @Override
-            public void pushClip(float x, float y, float w, float h) {
-                DrawList.this.pushClip(x, y, w, h);
-            }
-
-            @Override
-            public void popClip() {
-                DrawList.this.popClip();
-            }
-
-            @Override
-            public void pushTransform(float tx, float ty, float scale) {
-                DrawList.this.pushTransform(tx, ty, scale);
-            }
-
-            @Override
-            public void popTransform() {
-                DrawList.this.popTransform();
-            }
-        });
+        for (int n = 0; n < other.opCount; n++) {
+            op(other.ops[n]);
+        }
+        for (int n = 0; n < other.floatCount; n++) {
+            f(other.floats[n]);
+        }
+        for (int n = 0; n < other.intCount; n++) {
+            i(other.ints[n]);
+        }
+        for (int n = 0; n < other.objectCount; n++) {
+            o(other.objects[n]);
+        }
     }
 
     /** Sends every command to the painter, in order. */
     public void replay(Painter painter) {
+        float[] fl = floats;
+        int[] in = ints;
         int fi = 0;
         int ii = 0;
         int oi = 0;
         for (int n = 0; n < opCount; n++) {
             switch (ops[n]) {
                 case FILL -> {
-                    painter.fillRect(floats[fi], floats[fi + 1], floats[fi + 2], floats[fi + 3], floats[fi + 4], ints[ii]);
+                    painter.fillRect(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], in[ii]);
                     fi += 5;
                     ii += 1;
                 }
                 case STROKE -> {
-                    painter.strokeRect(floats[fi], floats[fi + 1], floats[fi + 2], floats[fi + 3], floats[fi + 4],
-                            floats[fi + 5], ints[ii]);
+                    painter.strokeRect(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], fl[fi + 5], in[ii]);
                     fi += 6;
                     ii += 1;
                 }
                 case TEXT -> {
-                    int flags = ints[ii + 1];
-                    painter.text((String) objects[oi], floats[fi], floats[fi + 1], floats[fi + 2], ints[ii],
-                            (flags & 1) != 0, SHADOWS[flags >> 1]);
-                    fi += 3;
+                    painter.text((String) objects[oi], fl[fi], fl[fi + 1], (TextStyle) objects[oi + 1], in[ii],
+                            SHADOWS[in[ii + 1]]);
+                    fi += 2;
                     ii += 2;
-                    oi += 1;
+                    oi += 2;
                 }
                 case ITEM -> {
-                    painter.item((String) objects[oi], floats[fi], floats[fi + 1], floats[fi + 2]);
+                    painter.item((String) objects[oi], fl[fi], fl[fi + 1], fl[fi + 2]);
                     fi += 3;
                     oi += 1;
                 }
                 case CLIP -> {
-                    painter.pushClip(floats[fi], floats[fi + 1], floats[fi + 2], floats[fi + 3]);
+                    painter.pushClip(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3]);
                     fi += 4;
                 }
                 case UNCLIP -> painter.popClip();
                 case TRANSFORM -> {
-                    painter.pushTransform(floats[fi], floats[fi + 1], floats[fi + 2]);
+                    painter.pushTransform(fl[fi], fl[fi + 1], fl[fi + 2]);
                     fi += 3;
                 }
                 case UNTRANSFORM -> painter.popTransform();
+                case GRADIENT -> {
+                    painter.fillGradient(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], in[ii], in[ii + 1],
+                            fl[fi + 5], in[ii + 2]);
+                    fi += 6;
+                    ii += 3;
+                }
+                case HGRADIENT -> {
+                    painter.fillHorizontalGradient(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], in[ii],
+                            in[ii + 1], fl[fi + 5], in[ii + 2]);
+                    fi += 6;
+                    ii += 3;
+                }
+                case STROKE_GRADIENT -> {
+                    painter.strokeGradient(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], fl[fi + 5], in[ii],
+                            in[ii + 1], fl[fi + 6]);
+                    fi += 7;
+                    ii += 2;
+                }
+                case GRAIN -> {
+                    painter.grain(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], fl[fi + 5]);
+                    fi += 6;
+                }
+                case SHADOW -> {
+                    painter.shadow(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], fl[fi + 5], fl[fi + 6],
+                            in[ii]);
+                    fi += 7;
+                    ii += 1;
+                }
+                case DRIFT -> {
+                    painter.driftGradient(fl[fi], fl[fi + 1], fl[fi + 2], fl[fi + 3], fl[fi + 4], in[ii], in[ii + 1],
+                            fl[fi + 5]);
+                    fi += 6;
+                    ii += 2;
+                }
                 default -> throw new IllegalStateException("corrupt draw list");
             }
         }
@@ -209,9 +302,13 @@ public final class DrawList implements Painter {
         floats[floatCount++] = a;
     }
 
-    private void f(float a, float b, float c) {
+    private void f(float a, float b) {
         f(a);
         f(b);
+    }
+
+    private void f(float a, float b, float c) {
+        f(a, b);
         f(c);
     }
 
@@ -225,6 +322,12 @@ public final class DrawList implements Painter {
             ints = Arrays.copyOf(ints, intCount * 2);
         }
         ints[intCount++] = a;
+    }
+
+    private void i(int a, int b, int c) {
+        i(a);
+        i(b);
+        i(c);
     }
 
     private void o(Object a) {

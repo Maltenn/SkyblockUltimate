@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -132,8 +133,10 @@ public final class TextField extends Component {
         var m = ctx.measurer();
         // design-language.md 6.2: a sunken well with no border; focus is an accent line along the
         // bottom inside the box and an accent caret.
-        out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(),
-                theme.color(isHovered() && !isFocused() ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_SUNKEN));
+        // Round 2: a deep well (inverted lighting, inner shadow, bottom lip); raised under the pointer.
+        boolean raised = isHovered() && !isFocused();
+        Surfaces.fill(out, theme, raised ? Surfaces.Kind.RAISED : Surfaces.Kind.SUNKEN, b.x(), b.y(), b.width(),
+                b.height(), ctx.radius(), theme.color(raised ? ThemeTokens.SURFACE_RAISED : ThemeTokens.SURFACE_SUNKEN));
         if (isFocused()) {
             out.fillRect(b.x() + ctx.radius(), b.y() + b.height() - 1, Math.max(0, b.width() - 2 * ctx.radius()), 1, 0,
                     theme.color(ThemeTokens.ACCENT));

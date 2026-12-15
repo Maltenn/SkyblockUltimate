@@ -28,7 +28,7 @@ public final class RecordingPainter implements Painter {
     }
 
     @Override
-    public void text(String text, float x, float y, float scale, int argb, boolean bold, TextShadow shadow) {
+    public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
         calls.add("text " + text + " " + n(x) + "," + n(y) + " " + c(argb));
     }
 

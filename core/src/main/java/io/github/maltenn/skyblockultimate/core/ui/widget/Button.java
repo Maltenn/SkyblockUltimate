@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.input.Key;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
@@ -82,10 +83,12 @@ public final class Button extends Component {
         var theme = ctx.theme();
         // design-language.md 6.2, secondary button: raised at rest, lighter under the pointer,
         // selected while pressed; no border inside a panel; a gap and ring when focused.
+        // Round 2 (section 4.5): each level is lit from above with its top highlight.
         if (enabled()) {
+            Surfaces.Kind kind = pressed ? Surfaces.Kind.SELECTED : isHovered() ? Surfaces.Kind.HOVER : Surfaces.Kind.RAISED;
             int fill = theme.color(pressed ? ThemeTokens.SURFACE_SELECTED
                     : isHovered() ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED);
-            out.fillRect(b.x(), b.y(), b.width(), b.height(), ctx.radius(), fill);
+            Surfaces.fill(out, theme, kind, b.x(), b.y(), b.width(), b.height(), ctx.radius(), fill);
         }
         if (isFocused()) {
             out.strokeRect(b.x() - 1, b.y() - 1, b.width() + 2, b.height() + 2, 1, ctx.radius() + 1,

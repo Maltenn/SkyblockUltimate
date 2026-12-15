@@ -18,9 +18,10 @@ import java.util.Set;
 
 /**
  * The look of the HUD, chosen by the player and applied live: theme, accent colour, how see-through
- * HUD cards are (or no card at all), and reduced motion (docs/design-system.md, "Appearance
- * settings"; design-language.md sections 2.3, 2.5 and 7). Listed in {@code /sbu settings} as the
- * module "Appearance"; switching the feature off returns to the built-in {@code modern} look.
+ * HUD cards are (or no card at all), the font (Inter or the game font), ambient colour motion and
+ * reduced motion (docs/design-system.md, "Appearance settings"; design-language.md sections 2.3,
+ * 2.5, 3.2, 7 and 7.1). Listed in {@code /sbu settings} as the module "Appearance"; switching the
+ * feature off returns to the built-in {@code modern} look.
  */
 public final class Appearance {
     private Appearance() {
@@ -37,10 +38,15 @@ public final class Appearance {
     public static final Setting<Long> CARD_OPACITY = Setting.wholeNumber("appearance.style.card_opacity", 92, 80, 100);
     /** HUD text straight over the world with the game's shadow and no card. Hard to read over snow. */
     public static final Setting<Boolean> TEXT_ONLY = Setting.toggle("appearance.style.text_only", false);
+    /** {@code smooth}: Inter at the exact screen size (the default); {@code game}: the game's pixel font. */
+    public static final Setting<String> FONT = Setting.choice("appearance.style.font", "smooth", "smooth", "game");
+    /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
+    public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);
     public static final Setting<Boolean> REDUCE_MOTION = Setting.toggle("appearance.style.reduce_motion", false);
 
     static final Id FEATURE = Id.of("appearance.style");
-    private static final List<Setting<?>> SETTINGS = List.of(THEME, ACCENT, CARD_OPACITY, TEXT_ONLY, REDUCE_MOTION);
+    private static final List<Setting<?>> SETTINGS = List.of(THEME, ACCENT, CARD_OPACITY, TEXT_ONLY, FONT,
+            AMBIENT_MOTION, REDUCE_MOTION);
 
     /** The built-in module that carries the appearance settings; the feature applies them to {@code host}. */
     public static ModuleDescriptor module(java.util.function.Supplier<HudHost> host) {
@@ -48,17 +54,22 @@ public final class Appearance {
             HudHost hud = host.get();
             Settings settings = context.service(Settings.class);
             Runnable apply = () -> {
+                UiFonts.setGameFont("game".equals(settings.get(FONT)));
+                hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
+                hud.ambient().setEnabled(settings.get(AMBIENT_MOTION));
+                // Also re-measures every widget, so a font change takes effect at once.
                 hud.runtime().setTheme(theme(settings.get(THEME), settings.get(ACCENT), settings.get(CARD_OPACITY),
                         settings.get(TEXT_ONLY)));
-                hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
             };
             apply.run();
             for (Setting<?> setting : SETTINGS) {
                 context.own(settings.onChange(setting, value -> apply.run()));
             }
             context.own(() -> {
-                hud.runtime().setTheme(Themes.MODERN);
+                UiFonts.setGameFont(false);
                 hud.clock().setReducedMotion(false);
+                hud.ambient().setEnabled(true);
+                hud.runtime().setTheme(Themes.MODERN);
             });
         };
         return new ModuleDescriptor(Id.of("appearance"), Set.of(), List.of(new FeatureDescriptor(FEATURE,

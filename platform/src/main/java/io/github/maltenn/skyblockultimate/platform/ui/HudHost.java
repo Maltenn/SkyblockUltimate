@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
 import io.github.maltenn.skyblockultimate.core.hud.LayoutCodec;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.ui.anim.AmbientClock;
 import io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -46,6 +47,10 @@ public final class HudHost {
     private int drawFailures;
     /** UI time for the HUD's motion; shared with the editor and settings screens. */
     private final AnimationClock clock = new AnimationClock();
+    /** The one clock of the ambient colour loops (design-language.md 7.1), on UI time. */
+    private final AmbientClock ambient = new AmbientClock(clock);
+    private int lastGuiScale;
+    private boolean lastSmooth;
 
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
         this.kernel = kernel;
@@ -57,6 +62,32 @@ public final class HudHost {
                 (owner, during, error) -> LOG.error("Skyblock Ultimate HUD widget {} failed while {}", owner, during, error),
                 kernel.clientThread(), clock);
         kernel.services().register(Hud.class, runtime);
+        painter.setAmbient(ambient);
+    }
+
+    /** The ambient colour clock, advanced every HUD frame; shared with our screens. */
+    public AmbientClock ambient() {
+        return ambient;
+    }
+
+    /**
+     * Advances UI time and the ambient clock. The loops hold while the window is unfocused
+     * (design-language.md 7.1). Call once per frame from whatever draws (the HUD, or a screen).
+     */
+    public void advanceClocks() {
+        clock.advanceTo(System.nanoTime());
+        Minecraft client = Minecraft.getInstance();
+        ambient.setPaused(!client.isWindowActive());
+        ambient.update();
+        // Inter is rasterised per GUI scale and its widths differ by a pixel or two between scales,
+        // so a scale change (or a font switch) re-measures every widget (section 3.2).
+        int scale = UiFonts.guiScale();
+        boolean smooth = UiFonts.smooth();
+        if (scale != lastGuiScale || smooth != lastSmooth) {
+            lastGuiScale = scale;
+            lastSmooth = smooth;
+            runtime.setTheme(runtime.theme());
+        }
     }
 
     /** UI time, advanced every HUD frame. */
@@ -95,7 +126,7 @@ public final class HudHost {
             return; // the editor draws every widget itself
         }
         try {
-            clock.advanceTo(System.nanoTime());
+            advanceClocks();
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
             runtime.frame(painter.begin(graphics), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
             frames++;

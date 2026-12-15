@@ -84,6 +84,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
+        host.advanceClocks();
         clock.advanceTo(System.nanoTime());
         clock.setReducedMotion(host.clock().reducedMotion());
         // Follow the live theme, so an Appearance change shows here at once.

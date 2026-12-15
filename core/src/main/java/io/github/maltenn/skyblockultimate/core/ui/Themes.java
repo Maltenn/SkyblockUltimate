@@ -7,25 +7,39 @@ import java.util.Map;
 
 /**
  * The built-in themes. {@code vanilla} looks like the game (square corners, dark translucent
- * panels); {@code modern} inherits from it and changes only what differs. {@code modern}, deep
- * indigo with one indigo-violet accent, is the default (Marc's overhaul brief, 2026-12-15:
- * clean, minimal, futuristic, purple-blue). Spec: docs/design/overhaul/design-language.md
- * section 2; every theme and accent choice must pass the contrast test in section 2.9
+ * panels, flat fills); {@code modern} inherits from it and changes only what differs. {@code
+ * modern}, deep indigo with one indigo-violet accent, lit from above with a glass edge and faint
+ * grain, is the default (Marc's overhaul brief, 2026-12-15: clean, minimal, futuristic,
+ * purple-blue; round 2: shading and texture). Spec: docs/design/overhaul/design-language.md
+ * sections 2 and 4.5; every theme and accent choice must pass the contrast test in section 2.9
  * ({@code ThemeContrastTest}).
  */
 public final class Themes {
     private Themes() {
     }
 
-    /** One choice of the "Accent" setting: the accent and its hover and pressed steps. */
-    public record Accent(String name, int accent, int hover, int pressed) {
+    /**
+     * One choice of the "Accent" setting: the accent, its hover and pressed steps, and the top and
+     * bottom stops of its lighting gradient (section 4.5.1). The stops are tuned per choice so the
+     * white knob keeps 3 : 1 at the top and the ink 4.5 : 1 at the bottom.
+     */
+    public record Accent(String name, int accent, int hover, int pressed, int top, int bottom) {
+        /** The hover glow: the accent at 22 % (section 7.1). */
+        public int glow() {
+            return 0x38000000 | accent & 0x00FFFFFF;
+        }
+
+        /** The key light on the frontmost sheet: the accent at 10 % (section 4.5.6). */
+        public int keyLight() {
+            return 0x1A000000 | accent & 0x00FFFFFF;
+        }
     }
 
     /** The accent choices, default first (design-language.md section 2.3). */
     public static final List<Accent> ACCENTS = List.of(
-            new Accent("indigo", 0xFF7C74FF, 0xFF8E87FF, 0xFF7068FA),
-            new Accent("blue", 0xFF6E8BFF, 0xFF829BFF, 0xFF637DFA),
-            new Accent("violet", 0xFF9472FF, 0xFFA285FF, 0xFF8567FA));
+            new Accent("indigo", 0xFF7C74FF, 0xFF8E87FF, 0xFF7068FA, 0xFF8B84FF, 0xFF7068F4),
+            new Accent("blue", 0xFF6E8BFF, 0xFF829BFF, 0xFF637DFA, 0xFF708DFF, 0xFF607DF4),
+            new Accent("violet", 0xFF9472FF, 0xFFA285FF, 0xFF8567FA, 0xFF9E7CFF, 0xFF8664F4));
 
     /** The default accent choice. */
     public static final Accent DEFAULT_ACCENT = ACCENTS.getFirst();
@@ -46,6 +60,10 @@ public final class Themes {
         colors.put(Id.of("accent"), accent.accent());
         colors.put(Id.of("accent_hover"), accent.hover());
         colors.put(Id.of("accent_pressed"), accent.pressed());
+        colors.put(Id.of("accent_top"), accent.top());
+        colors.put(Id.of("accent_bottom"), accent.bottom());
+        colors.put(Id.of("glow"), accent.glow());
+        colors.put(Id.of("key_light"), accent.keyLight());
         return colors;
     }
 
@@ -67,13 +85,48 @@ public final class Themes {
                 .color("rarity_ultimate", 0xFFF45F74)
                 .color("rarity_admin", 0xFFF45F74)
                 .color("rarity_unknown", 0xFFC3C7EE)
-                .color("mc_dark_blue", 0xFF6B7BFF)
+                // #7787FF, one step above the spec's #7686FF: the tooltip is 97 % opaque, and over snow its top stop
+                // measured 4.49 : 1 with #7686FF.
+                .color("mc_dark_blue", 0xFF7787FF)
                 .color("mc_dark_green", 0xFF3FBF6F)
                 .color("mc_dark_aqua", 0xFF3FC6C6)
                 .color("mc_yellow", 0xFFFFE07A);
     }
 
-    public static final Theme VANILLA = rarities(Theme.builder("vanilla"))
+    /** Every lighting stop set to its flat colour, and every light, edge, grain and glow off. */
+    private static Theme.Builder unlit(Theme.Builder b, int sunken, int surface, int raised, int hover, int selected,
+            int accent, int slotHover) {
+        return b
+                .color("surface_sunken_top", sunken).color("surface_sunken_bottom", sunken)
+                .color("surface_top", surface).color("surface_bottom", surface)
+                .color("surface_raised_top", raised).color("surface_raised_bottom", raised)
+                .color("surface_hover_top", hover).color("surface_hover_bottom", hover)
+                .color("surface_selected_top", selected).color("surface_selected_bottom", selected)
+                .color("accent_top", accent).color("accent_bottom", accent)
+                .color("slot_hover_top", slotHover).color("slot_hover_bottom", slotHover)
+                .color("highlight_surface", 0).color("highlight_hud", 0).color("highlight_raised", 0)
+                .color("highlight_tooltip", 0).color("highlight_hover", 0).color("highlight_row_hover", 0)
+                .color("highlight_slot", 0).color("highlight_accent", 0)
+                .color("shade_bottom", 0).color("shade_sidebar", 0).color("lip_sunken", 0).color("inner_shadow", 0)
+                .color("edge_top", 0).color("edge_bottom", 0)
+                .color("hud_edge_top", 0).color("hud_edge_bottom", 0)
+                .color("button_edge_top", 0).color("button_edge_bottom", 0)
+                .color("contact_ring", 0).color("key_light", 0).color("chip_quiet", 0).color("strip_divider", 0)
+                .color("aurora_a", 0).color("aurora_b", 0)
+                .number("light_mid_stop", 45)
+                .number("grain_backdrop", 0).number("grain_surface", 0).number("grain_raised", 0)
+                .number("grain_hud", 0).number("grain_accent", 0).number("grain_hud_min_height", 24)
+                .number("shadow_contact_sheet", 0).number("shadow_alpha_sheet", 0)
+                .number("shadow_contact_support", 0).number("shadow_alpha_support", 0)
+                .number("shadow_alpha_float", 0).number("shadow_alpha_drag", 0).number("shadow_alpha_button", 0)
+                .number("inner_shadow_depth", 0).number("highlight_fade", 15)
+                .number("sheet_highlight_accent", 0).number("sheet_highlight_accent_mid", 0)
+                .number("glow_falloff", 0).number("hero_halo_alpha", 0).number("hero_halo_spread", 0)
+                .number("shimmer_alpha", 0).number("drift_amplitude", 0);
+    }
+
+    public static final Theme VANILLA = unlit(rarities(Theme.builder("vanilla")),
+            0xC0000000, 0xC0101010, 0xE0202020, 0xE0303030, 0xE0404040, 0xFF55FFFF, 0x80FFFFFF)
             // surfaces and lines
             .color("surface_sunken", 0xC0000000)
             .color("surface", 0xC0101010)
@@ -90,6 +143,8 @@ public final class Themes {
             .color("editor_scrim", 0x40000000)
             .color("shadow", 0x00000000)
             .color("glow", 0x00000000)
+            .color("guide", 0xFF55FFFF)
+            .color("strip_divider", 0xFF373737)
             // text
             .color("text", 0xFFFFFFFF)
             .color("text_secondary", 0xFFCCCCCC)
@@ -115,31 +170,43 @@ public final class Themes {
             // HUD and slots
             .color("hud_background", 0xCC000000)
             .color("hud_border", 0x00000000)
+            .color("hud_label", 0xFFCCCCCC)
             .color("bar_track", 0x80000000)
             .color("slot_hover", 0x80FFFFFF)
             .color("slot_hover_edge", 0x00000000)
             .color("slot_empty", 0x00000000)
             .color("dim", 0xA0000000)
             // geometry
-            .number("radius", 0).number("radius_small", 0).number("radius_large", 0)
+            .number("radius", 0).number("radius_small", 0).number("radius_hud", 0).number("radius_large", 0)
+            .number("radius_toggle", 0)
             .number("spacing", 4)
             .number("gap_xs", 2).number("gap_s", 4).number("gap_m", 8).number("gap_l", 12).number("gap_xl", 16)
             .number("pad_control", 6).number("pad_panel", 8).number("pad_sheet", 8)
-            .number("row_height", 16).number("control_height", 20).number("hud_row", 9)
+            .number("row_height", 16).number("control_height", 20).number("hud_row", 9).number("hud_row_gap", 3)
+            .number("segmented_width", 116)
             .number("hud_margin", 8).number("hud_stack_gap", 4)
             .number("border_width", 1)
-            .number("hud_padding", 3).number("hud_padding_v", 3)
+            .number("hud_padding", 3).number("hud_padding_v", 3).number("hud_label_gap", 8)
+            .number("hud_min_width", 96).number("hud_meter", 3).number("hud_meter_gap", 4).number("xp_bar", 2)
             .number("hud_opacity_min", 80)
             .number("surface_text_shadow", 1)
+            // type: the game font is used at its own size
+            .number("text_caption", 8).number("text_body", 9).number("text_card_title", 10)
+            .number("text_title", 12).number("text_title_large", 14).number("text_display", 20)
+            .number("tracking_baked", 0).number("tracking_caps_extra", 0)
             // motion
             .number("duration_fast", 80).number("duration", 120).number("duration_slow", 160)
             .number("duration_exit", 80).number("help_delay", 350).number("notice_hold", 2600)
+            .number("glow_in", 120).number("glow_out", 200)
+            .number("drift_period", 10000)
+            .number("shimmer_sweep", 1600).number("shimmer_rest", 3400).number("rise_sweep", 600)
+            .number("aurora_period_a", 23000).number("aurora_period_b", 31000).number("aurora_travel", 0)
             .build();
 
     /**
-     * Deep indigo surfaces that separate by lightness, one indigo-violet accent, text that is flat
-     * on our surfaces (no game shadow). Cards are nearly opaque, so they read the same over a
-     * bright sky and a dark cave. Values: design-language.md section 2.8.
+     * Deep indigo surfaces that separate by lightness and are lit from above, one indigo-violet
+     * accent, text that is flat on our surfaces (no game shadow). Cards are nearly opaque, so they
+     * read the same over a bright sky and a dark cave. Values: design-language.md section 2.8.
      */
     public static final Theme MODERN = Theme.builder("modern")
             .parent(VANILLA)
@@ -157,8 +224,41 @@ public final class Themes {
             .color("scrim_opaque", 0xC70A0B1E)
             .color("scrim_rail", 0xD90A0B1E)
             .color("editor_scrim", 0x660A0B1E)
-            .color("shadow", 0x00000000)
-            .color("glow", 0x00000000)
+            .color("shadow", 0xFF000000)
+            .color("glow", 0x387C74FF)
+            // lighting (section 4.5): each level's top and bottom stop, about 6 % lightness from the flat colour
+            .color("surface_sunken_top", 0xFF080914).color("surface_sunken_bottom", 0xFF0E0F22)
+            .color("surface_top", 0xFF191C38).color("surface_bottom", 0xFF0D0F22)
+            .color("surface_raised_top", 0xFF232749).color("surface_raised_bottom", 0xFF151831)
+            .color("surface_hover_top", 0xFF2A2E57).color("surface_hover_bottom", 0xFF1F2345)
+            .color("surface_selected_top", 0xFF363B6D).color("surface_selected_bottom", 0xFF282D56)
+            .color("accent_top", 0xFF8B84FF).color("accent_bottom", 0xFF7068F4)
+            .color("slot_hover_top", 0xFF383F76).color("slot_hover_bottom", 0xFF292E55)
+            .color("highlight_surface", 0x12FFFFFF)
+            .color("highlight_hud", 0x1AFFFFFF)
+            .color("highlight_raised", 0x1FFFFFFF)
+            .color("highlight_tooltip", 0x17FFFFFF)
+            .color("highlight_hover", 0x24FFFFFF)
+            .color("highlight_row_hover", 0x12FFFFFF)
+            .color("highlight_slot", 0x1CFFFFFF)
+            .color("highlight_accent", 0x42FFFFFF)
+            .color("shade_bottom", 0x40000000)
+            .color("shade_sidebar", 0x2E000000)
+            .color("lip_sunken", 0x0AFFFFFF)
+            .color("inner_shadow", 0x66000000)
+            .color("edge_top", 0x1FFFFFFF)
+            .color("edge_bottom", 0x0AFFFFFF)
+            .color("hud_edge_top", 0x1FFFFFFF)
+            .color("hud_edge_bottom", 0x05FFFFFF)
+            .color("button_edge_top", 0x14FFFFFF)
+            .color("button_edge_bottom", 0x05FFFFFF)
+            .color("contact_ring", 0x4D000000)
+            .color("key_light", 0x1A7C74FF)
+            .color("chip_quiet", 0x0FFFFFFF)
+            .color("strip_divider", 0x12FFFFFF)
+            .color("guide", 0xD9A69BFF)
+            .color("aurora_a", 0x1F5B8CFF)
+            .color("aurora_b", 0x1AA66BFF)
             // text
             .color("text", 0xFFEDEEFF)
             .color("text_secondary", 0xFFC3C7EE)
@@ -183,26 +283,53 @@ public final class Themes {
             .color("info", 0xFF6CCBFF).color("info_soft", 0xFF162E45)
             // HUD and slots
             .color("hud_background", 0xEB111328)
-            .color("hud_border", 0xFF343A68)
+            .color("hud_border", 0xFF2C3260)
+            .color("hud_label", 0xFFB8BDE6)
             .color("bar_track", 0xFF22264A)
             .color("slot_hover", 0xFF2D325E)
-            .color("slot_hover_edge", 0xFF5A5FA0)
+            .color("slot_hover_edge", 0xFF7F86CC)
             .color("slot_empty", 0x990B0C1D)
             .color("dim", 0xA60B0C1D)
             // geometry (section 4)
-            .number("radius_small", 2).number("radius", 3).number("radius_large", 5)
+            .number("radius_small", 2).number("radius", 3).number("radius_hud", 4).number("radius_large", 5)
+            .number("radius_toggle", 5)
             .number("spacing", 4)
             .number("gap_xs", 2).number("gap_s", 4).number("gap_m", 8).number("gap_l", 12).number("gap_xl", 16)
             .number("pad_control", 6).number("pad_panel", 8).number("pad_sheet", 8)
-            .number("row_height", 16).number("control_height", 20).number("hud_row", 9)
+            .number("row_height", 16).number("control_height", 20).number("hud_row", 9).number("hud_row_gap", 3)
+            .number("segmented_width", 116)
             .number("hud_margin", 8).number("hud_stack_gap", 4)
             .number("border_width", 1)
-            .number("hud_padding", 4).number("hud_padding_v", 3)
+            .number("hud_padding", 6).number("hud_padding_v", 4).number("hud_label_gap", 8)
+            .number("hud_min_width", 96)
+            .number("hud_meter", 3).number("hud_meter_gap", 4).number("xp_bar", 2)
             .number("hud_opacity_min", 80)
             .number("surface_text_shadow", 0)
+            // lighting, texture, shadow (section 4.5)
+            .number("light_mid_stop", 45)
+            // grain: PEAK alpha of the two-sided noise, in tenths of a percent
+            .number("grain_backdrop", 40).number("grain_surface", 30).number("grain_raised", 25)
+            .number("grain_hud", 30).number("grain_accent", 20).number("grain_hud_min_height", 24)
+            // shadows: alphas in percent
+            .number("shadow_contact_sheet", 30).number("shadow_alpha_sheet", 50)
+            .number("shadow_contact_support", 26).number("shadow_alpha_support", 36)
+            .number("shadow_alpha_float", 32).number("shadow_alpha_drag", 40)
+            .number("shadow_alpha_button", 28)
+            .number("inner_shadow_depth", 2).number("highlight_fade", 15)
+            .number("sheet_highlight_accent", 65).number("sheet_highlight_accent_mid", 72)
+            // type (section 3): sizes in gp, tracking in thousandths of an em
+            .number("text_caption", 8).number("text_body", 9).number("text_card_title", 10)
+            .number("text_title", 12).number("text_title_large", 14).number("text_display", 20)
+            .number("tracking_baked", 16)
+            .number("tracking_caps_extra", 60)
             // motion (section 7)
             .number("duration_fast", 80).number("duration", 120).number("duration_slow", 160)
             .number("duration_exit", 80).number("help_delay", 350).number("notice_hold", 2600)
+            .number("glow_in", 120).number("glow_out", 200).number("glow_falloff", 3)
+            .number("drift_period", 10000).number("drift_amplitude", 10)
+            .number("shimmer_sweep", 1600).number("shimmer_rest", 3400).number("shimmer_alpha", 12)
+            .number("rise_sweep", 600).number("hero_halo_alpha", 55).number("hero_halo_spread", 5)
+            .number("aurora_period_a", 23000).number("aurora_period_b", 31000).number("aurora_travel", 8)
             .build();
 
     /** Every built-in theme. */

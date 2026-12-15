@@ -128,7 +128,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
-        host.clock().advanceTo(System.nanoTime());
+        host.advanceClocks();
         boolean animating = opening != null && !opening.isDone();
         float toast = toastOpacity();
         if (dirty || recordedRevision != host.layout().revision() || toast > 0

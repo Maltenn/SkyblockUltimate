@@ -110,7 +110,7 @@ public final class Ui {
     /** A label and a value made of several spans (for example "1.2k" plus a muted "/h"). */
     public static Element row(String label, Span... value) {
         return new Element.Flow(true, List.of(
-                flat(Span.of(label, ThemeTokens.TEXT_SECONDARY)),
+                flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
                 flat(value)), 0, Align.CENTER);
     }
@@ -120,7 +120,7 @@ public final class Ui {
         return new Element.Flow(true, List.of(
                 new Element.ItemIcon(itemId, 9),
                 new Element.Spacer(3, 0),
-                flat(Span.of(label, ThemeTokens.TEXT_SECONDARY)),
+                flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
                 flat(Span.of(value, ThemeTokens.TEXT))), 0, Align.CENTER);
     }
@@ -130,9 +130,9 @@ public final class Ui {
         return flat(Span.of(text, ThemeTokens.TEXT));
     }
 
-    /** One line of quiet text: a hint, a source, a "+3 more". */
+    /** One line of quiet text: a hint, a source, a "+3 more". In hud_label: text_muted never goes on the HUD. */
     public static Element hint(String text) {
-        return flat(Span.of(text, ThemeTokens.TEXT_MUTED));
+        return flat(Span.of(text, ThemeTokens.HUD_LABEL));
     }
 
     /** A thin progress meter across the card's width. {@code progress} is clamped to 0..1. */

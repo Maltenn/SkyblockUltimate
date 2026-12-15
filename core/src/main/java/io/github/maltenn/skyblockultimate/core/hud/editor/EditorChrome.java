@@ -5,7 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
-import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
@@ -204,7 +204,7 @@ public final class EditorChrome {
         for (int i = 0; i < top.size(); i++) {
             Button b = top.get(i);
             if (b.action() == Action.UNDO || b.action() == Action.SHORTCUTS) {
-                out.fillRect(x, barY + 4, 1, BAR_HEIGHT - 8, 0, theme.color(ThemeTokens.BORDER));
+                out.fillRect(x, barY + 4, 1, BAR_HEIGHT - 8, 0, theme.color(ThemeTokens.STRIP_DIVIDER));
                 x += 1 + GAP;
             }
             Button placed = place(b, x, by);
@@ -268,9 +268,7 @@ public final class EditorChrome {
         float y = Math.round(Math.max(EDGE + BAR_HEIGHT + 6, (height - h) / 2));
         Rect card = new Rect(x, y, w, h);
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
-        ElementLayout.shadow(x, y, w, h, radius, theme.color(ThemeTokens.SHADOW), out);
-        out.fillRect(x, y, w, h, radius, opaque(theme.color(ThemeTokens.SURFACE)));
-        out.strokeRect(x, y, w, h, 1, radius, theme.color(ThemeTokens.BORDER));
+        Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, x, y, w, h, radius, opaque(theme.color(ThemeTokens.SURFACE)));
         out.text(t("shortcuts.title"), x + pad, y + pad, 1, theme.color(ThemeTokens.ACCENT_TEXT), false, TextShadow.NONE);
         float ry = y + pad + measurer.lineHeight() + 8;
         for (String row : rows) {
@@ -303,7 +301,7 @@ public final class EditorChrome {
         float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0) + 1;
         int fg;
         if (b.primary()) {
-            out.fillRect(r.x(), r.y(), r.width(), r.height(), radius,
+            Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, r.x(), r.y(), r.width(), r.height(), radius,
                     hover ? theme.color(ThemeTokens.ACCENT_HOVER) : theme.color(ThemeTokens.ACCENT));
             fg = theme.color(ThemeTokens.TEXT_ON_ACCENT);
         } else {
@@ -312,7 +310,8 @@ public final class EditorChrome {
                 out.fillRect(r.x(), r.y(), r.width(), r.height(), radius,
                         theme.color(warn ? ThemeTokens.WARNING_SOFT : ThemeTokens.ACCENT_SOFT));
             } else if (hover) {
-                out.fillRect(r.x(), r.y(), r.width(), r.height(), radius, theme.color(ThemeTokens.SURFACE_HOVER));
+                Surfaces.fill(out, theme, Surfaces.Kind.HOVER, r.x(), r.y(), r.width(), r.height(), radius,
+                        theme.color(ThemeTokens.SURFACE_HOVER));
             }
             fg = !b.enabled() ? fade(theme.color(ThemeTokens.TEXT_MUTED), 0.5f)
                     : b.active() ? theme.color(warn ? ThemeTokens.WARNING : ThemeTokens.ACCENT_TEXT)
@@ -325,9 +324,8 @@ public final class EditorChrome {
 
     private static void panel(Rect r, Theme theme, DrawList out) {
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
-        ElementLayout.shadow(r.x(), r.y(), r.width(), r.height(), radius, theme.color(ThemeTokens.SHADOW), out);
-        out.fillRect(r.x(), r.y(), r.width(), r.height(), radius, opaque(theme.color(ThemeTokens.SURFACE)));
-        out.strokeRect(r.x(), r.y(), r.width(), r.height(), 1, radius, theme.color(ThemeTokens.BORDER));
+        Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, r.x(), r.y(), r.width(), r.height(), radius,
+                opaque(theme.color(ThemeTokens.SURFACE)));
     }
 
     /** Chrome never shows the world through it: controls must read the same everywhere. */

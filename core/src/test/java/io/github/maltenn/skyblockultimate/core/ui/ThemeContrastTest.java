@@ -18,6 +18,10 @@ import org.junit.jupiter.api.Test;
  * <p>A translucent screen surface is measured where it is hardest to read: over the theme's
  * opaque scrim over snow ({@code #FFFFFF}). HUD cards are measured at the lowest opacity a player
  * may pick ({@code hud_opacity_min}) over snow, sky, lava and a cave.
+ *
+ * <p>Round 2: surfaces are lit gradients (section 4.5.1), so every row is measured against the
+ * flat colour and both lighting stops of the surface (the lighter top stop is the worst case for
+ * light text, the lighter bottom stop of a sunken well and the top of the accent fill for dark ink).
  */
 class ThemeContrastTest {
     private static final int SNOW = 0xFFFFFFFF;
@@ -75,11 +79,18 @@ class ThemeContrastTest {
 
     private static void check(Theme t, String name, List<String> failures) {
         int backdrop = Contrast.over(t.color(ThemeTokens.SCRIM_OPAQUE), SNOW);
-        java.util.function.Function<ColorRef, Integer> bg = ref -> Contrast.over(t.color(ref), backdrop);
-        Checker c = (fg, bgColor, min, what) -> {
+        java.util.function.Function<ColorRef, List<Integer>> bg = ref -> stops(t, ref).stream()
+                .map(color -> Contrast.over(color, backdrop)).toList();
+        Checker one = (fg, bgColor, min, what) -> {
             double ratio = Contrast.ratio(fg, bgColor);
             if (ratio < min) {
                 failures.add(String.format("%s: %s is %.2f : 1, needs %.1f", name, what, ratio, min));
+            }
+        };
+        StopChecker c = (fg, backgrounds, min, what) -> {
+            String[] label = {"flat", "top stop", "bottom stop"};
+            for (int i = 0; i < backgrounds.size(); i++) {
+                one.check(fg, backgrounds.get(i), min, what + " (" + label[i] + ")");
             }
         };
         for (ColorRef s : List.of(ThemeTokens.SURFACE_SUNKEN, ThemeTokens.SURFACE, ThemeTokens.SURFACE_RAISED,
@@ -110,25 +121,68 @@ class ThemeContrastTest {
                 c.check(t.color(fg), bg.apply(s), 4.5, fg + " on " + s);
             }
         }
-        c.check(t.color(ThemeTokens.TEXT_MUTED), Contrast.over(t.color(ThemeTokens.SCRIM_RAIL), SNOW), 4.5,
+        one.check(t.color(ThemeTokens.TEXT_MUTED), Contrast.over(t.color(ThemeTokens.SCRIM_RAIL), SNOW), 4.5,
                 "text_muted on scrim_rail over snow");
         for (ColorRef[] status : STATUS) {
             c.check(t.color(status[0]), bg.apply(ThemeTokens.SURFACE), 4.5, status[0] + " on surface");
-            c.check(t.color(status[0]), Contrast.over(t.color(status[1]), bg.apply(ThemeTokens.SURFACE)), 4.5,
-                    status[0] + " on " + status[1]);
+            for (int surface : bg.apply(ThemeTokens.SURFACE)) {
+                one.check(t.color(status[0]), Contrast.over(t.color(status[1]), surface), 4.5,
+                        status[0] + " on " + status[1]);
+            }
         }
         double floor = t.number(ThemeTokens.HUD_OPACITY_MIN, 0) / 100.0;
-        int card = t.color(ThemeTokens.HUD_BACKGROUND);
-        for (int world : List.of(SNOW, SKY, LAVA, CAVE)) {
-            int behind = Contrast.over(card, floor, world);
-            String where = String.format("hud_background at %.0f %% over #%06X", floor * 100, world & 0xFFFFFF);
-            c.check(t.color(ThemeTokens.TEXT), behind, 4.5, "text on " + where);
-            c.check(t.color(ThemeTokens.TEXT_SECONDARY), behind, 4.5, "text_secondary on " + where);
+        // HUD cards use the surface lighting; measured at the card's lightest point too.
+        for (int card : List.of(t.color(ThemeTokens.HUD_BACKGROUND), t.color(ThemeTokens.SURFACE_TOP))) {
+            for (int world : List.of(SNOW, SKY, LAVA, CAVE)) {
+                int behind = Contrast.over(card, floor, world);
+                String where = String.format("card #%06X at %.0f %% over #%06X", card & 0xFFFFFF, floor * 100,
+                        world & 0xFFFFFF);
+                one.check(t.color(ThemeTokens.TEXT), behind, 4.5, "text on " + where);
+                one.check(t.color(ThemeTokens.HUD_LABEL), behind, 4.5, "hud_label on " + where);
+                one.check(t.color(ThemeTokens.TEXT_SECONDARY), behind, 4.5, "text_secondary on " + where);
+            }
+        }
+    }
+
+    /**
+     * A surface's flat colour and its two lighting stops (section 4.5.1), each with the surface's
+     * own alpha: only RGB moves in the gradient.
+     */
+    private static List<Integer> stops(Theme t, ColorRef surface) {
+        int flat = t.color(surface);
+        String base = switch (((ColorRef.Token) surface).token().value()) {
+            case "surface", "menu_background", "hud_background" -> "surface";
+            case "surface_raised", "tooltip_background" -> "surface_raised";
+            case "accent_hover", "accent_pressed" -> null;
+            default -> ((ColorRef.Token) surface).token().value();
+        };
+        if (base == null) {
+            return List.of(flat);
+        }
+        int top = t.color(ColorRef.token(base + "_top"));
+        int bottom = t.color(ColorRef.token(base + "_bottom"));
+        return List.of(flat, Colors.rgbWithAlphaOf(top, flat), Colors.rgbWithAlphaOf(bottom, flat));
+    }
+
+    @Test
+    void everySurfaceHasLightingStops() {
+        for (Theme theme : Themes.ALL) {
+            for (ColorRef s : SURFACES) {
+                assertEquals(3, stops(theme, s).size(), theme.id() + " " + s);
+            }
+            for (String token : List.of("accent_top", "accent_bottom", "slot_hover_top", "slot_hover_bottom")) {
+                assertTrue(theme.defines(Id.of(token)), theme.id() + " " + token);
+            }
         }
     }
 
     @FunctionalInterface
     private interface Checker {
         void check(int foreground, int background, double minimum, String what);
+    }
+
+    @FunctionalInterface
+    private interface StopChecker {
+        void check(int foreground, List<Integer> backgrounds, double minimum, String what);
     }
 }

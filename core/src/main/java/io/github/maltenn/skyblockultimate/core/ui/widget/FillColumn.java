@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import java.util.List;
 import java.util.Objects;
 
@@ -56,9 +57,9 @@ public final class FillColumn extends Component {
     @Override
     public void paint(DrawList out, UiContext ctx) {
         Rect card = card();
-        out.fillRect(card.x(), card.y(), card.width(), card.height(),
-                ctx.theme().number(ThemeTokens.RADIUS_LARGE, ctx.radius()),
-                ctx.theme().color(ThemeTokens.SURFACE));
+        // The frontmost sheet of the screen (section 6.3): shadow, light, grain, signature highlight, glass edge.
+        Surfaces.sheet(out, ctx.theme(), card.x(), card.y(), card.width(), card.height(),
+                ctx.theme().number(ThemeTokens.RADIUS_LARGE, ctx.radius()), ctx.theme().color(ThemeTokens.SURFACE), true);
         header.paint(out, ctx);
         body.paint(out, ctx);
     }

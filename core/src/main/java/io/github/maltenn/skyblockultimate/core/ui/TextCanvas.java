@@ -49,7 +49,7 @@ public final class TextCanvas implements Painter {
     }
 
     @Override
-    public void text(String text, float x, float y, float textScale, int argb, boolean bold, TextShadow shadow) {
+    public void text(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
         int col = col(x);
         int row = row(y);
         for (int i = 0; i < text.length(); i++) {
