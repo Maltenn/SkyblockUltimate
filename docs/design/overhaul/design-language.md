@@ -38,6 +38,11 @@ stress-tested at **320 × 240**. They are also checked at 640 × 360 and 960 × 
 
 ---
 
+> **Density first (Marc, 2026-12-15, after round 2): "don't overwhelm with information and keep spare text to a minimum. The biggest thing is trying to have the HUD be simple and as minimally crowded as possible."** This rule wins over every other section and over the mocks wherever they show more. Concretely:
+> - **Every screen:** no sentence where a word works, no word where an icon or the value alone works. No helper or description lines by default (show them on hover or focus only). No captions, subtitles, version strings or hints that repeat what is visible. Section labels only where a list has more than one group.
+> - **HUD defaults:** at most **3 cards** on screen at once by default (more only if the player adds them); each card **1 or 2 rows** by default (the rest on the HUD hover key or in the editor); **no title row** by default; units and labels shortened (`Pests 2`, `412k/h`); **Show: When active** is the default for every card except the clock (cards fade out after 10 s without change, back in on change or alert). The default layout covers under **8 %** of the screen. An icon (item texture) may replace a label word.
+> - Nothing on the HUD that the vanilla HUD or the sidebar already shows.
+
 ## 1. The idea in five lines
 
 1. **Quiet surfaces, one colour.** Deep indigo panels separate by lightness, not lines. One
@@ -1248,7 +1253,7 @@ Session             1h 12m
   `warning` or `danger` value never animate.
 
 **Rows:**
-- At most 4 rows. Further rows become one `+2 more` row in `hud_label`. They expand in the
+- At most 4 rows (default 1 or 2, see Density first). Further rows become one `+2 more` row in `hud_label`. They expand in the
   editor, or while the HUD cursor (the HUD hover key) is over the card.
 - The title row is optional. Cards whose rows name themselves (the clock, an events list, the
   Garden context card) have no title. A title row always carries a value.
@@ -1276,7 +1281,7 @@ Session             1h 12m
 - **Island cards** show only on their island, and **event cards** only during their event.
 
 **Layout:**
-- The default layout covers under **15 % of the screen**.
+- The default layout covers under **8 % of the screen** (Density first), at most 3 cards.
 - Cards stay out of the centre third, and clear of the hotbar, chat, boss bar and subtitle areas.
 - General cards stack at the top left. Context cards go below the sidebar, in a second stack on the
   right edge, vertically centred.
@@ -1289,8 +1294,8 @@ Session             1h 12m
 - **Compact:** no title, one line (`Pests 2 · 38/h`).
 - **Text only:** no background, the 1 device-pixel text shadow (3.3). The setting shows "Hard to
   read over snow" under it.
-- *Round 2, after Ghost of Tsushima and Returnal:* **Show** per card: *Always* (the default for
-  every card until Marc decides, section 16) or *When active*: the card fades to 0 over
+- *Round 2, after Ghost of Tsushima and Returnal:* **Show** per card: *Always* (default only for
+  the clock) or *When active* (the default for every other card, Marc 2026-12-15): the card fades to 0 over
   `duration_slow` after 10 s without a change and fades back in over `duration` when its value
   changes. Alerts and `warning` values always show.
 - A **hide-HUD key** hides all our cards at once. The vanilla F1 hides them too.
@@ -1709,8 +1714,8 @@ kerning or smooth text scaling turns out to matter.
 - *Round 2:* Inter everywhere (proposed), or Geist for titles only for a sharper "tech" look.
 - *Round 2:* the grain, highlight and shadow strengths, from the round 1 against round 2
   screenshots (proposed: the 4.5 values).
-- *Round 2:* whether HUD cards default to *When active* (fade out when idle, as in Ghost of
-  Tsushima) or *Always* (proposed until he answers).
+- ~~*Round 2:* whether HUD cards default to *When active* or *Always*~~ Answered 2026-12-15: *When active*
+  by default (Density first).
 - *Round 2:* whether item tooltips get a condensed Destiny 2 view (name, type, 3 to 5 key stats)
   with the full lore behind a key. Not in this doc yet; it changes how lore is shown.
 - *Round 2:* whether lore in our tooltips uses Inter (proposed) or keeps the game font.
