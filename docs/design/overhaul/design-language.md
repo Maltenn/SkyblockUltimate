@@ -1146,7 +1146,8 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
 **Round 3: the calm chat** (Marc's walkthrough, issue #174; *built 2026-12-15*, `ChatStyle`,
 `ChatSheet`, `ActionBarStyle` in `platform/ui/vanilla`, patterns in `domain/chat`). This replaces
 "chat text stays in the game font" above:
-- **Smooth font.** Chat lines are wrapped and drawn in Inter (Body 9) with no game shadow; the
+- **Smooth font.** Chat lines are wrapped and drawn in Inter **Medium 9** (round 4: Regular read
+  too thin; server bold steps up to SemiBold) with no game shadow; the
   backing carries the contrast, at least 62 % opaque while the font is smooth (the player's
   higher opacity is kept; lines still fade). Wrapping happens in Inter, so widths, the backing and
   click targets match what is drawn. Setting **Smooth font** (on).
@@ -1154,27 +1155,33 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   and scrolling all use it. Setting **Roomy lines** (on).
 - **Folds** (each a setting, all on): separator lines (removed even inside a message, such as the
   rules around a party invite), lobby chatter (joins, server transfers, profile lines, Watchdog),
-  ability spam (cooldowns, kill combo, heals, Autopet, teleport pads), ads in public chat only, and
-  Sky Mall notices. Folded lines stay in the game's history and in the **System** tab; switching a
+  ability spam (cooldowns, kill combo, heals, Autopet, teleport pads, ability damage summaries,
+  item cooldowns, no-mana), ads in public chat only, Sky Mall and Lottery notices, and since round 4
+  sack updates, warps and visits (warp, visit, spawn-point and menu-throttle notes) and joins and
+  leaves (friend and guild presence, GEXP notes). Folded lines stay in the game's history and in the **System** tab; switching a
   fold off shows them again at once.
 - **Never hidden** by a fold or a tab: private messages, party, trade, friend and guild invites,
-  rare drops and warnings. They show in every tab.
+  rare drops and warnings. They show in every tab except Chat, which keeps only those from people.
 - **Merge repeats:** the chip is `×N` in a `surface_raised` pill (radius 3) behind it, 2 gp after
   the text.
 - **Open chat:** one floating `surface` sheet (92 %, grain 3 %, the signature highlight) from the
   first visible line down to the tab row; below it a full-width sunken input well, 14 gp, with a
   1 gp accent line along its bottom that fades to the right. The game's text field, caret,
   suggestions and scroll bar draw over these unchanged.
-- **Channel tabs** along the sheet's bottom: **All, Party, Guild, Private, System**. Chip pills
-  (Medium 8, 11 gp tall, 6 gp padding, 2 gp gap); the selected one is the accent pill, which
-  slides to a newly chosen tab (frozen with Reduce motion); hover is `surface_hover`. A tab with
-  lines the player has not seen carries a 3 gp `accent_text` dot that breathes slowly. Tabs only
+- **Channel tabs** along the sheet's bottom: **All, Chat, Party, Guild, Private, System**. **Chat**
+  (round 4, Marc: "a decluttered tab") holds people only: public, party, guild and private chat,
+  invites and requests; drops, NPCs and server output stay out. The tabs sit in one sunken track
+  (a segmented control); chip pills (Medium 8, 11 gp tall, 6 gp padding, 2 gp gap); the selected
+  one is the lit accent pill with a soft accent glow, which slides to a newly chosen tab (frozen
+  with Reduce motion), and each label turns to `text_on_accent` as the pill covers it; hover fades
+  in `surface_hover`. A tab with lines the player has not seen carries a solid 3 gp `accent_text`
+  dot on whole pixels with a faint breathing halo. Tabs only
   filter what is laid out, client-side, by recognising Hypixel's formats through the keyed pattern
   catalogue (`chat.channel.*`, `chat.keep.*`, `chat.fold.*`, game-state.md). Party includes co-op
   chat, Guild includes officer chat; System holds server lines, NPC lines (`[NPC] Name: text`, their
   own kind for the dialogue box of #179) and every folded line. The closed chat shows the selected tab too. **Tab switches
-  channel** (off by default): a click on All, Party or Guild also sends `/chat a`, `/chat p` or
-  `/chat g`, only on that click.
+  channel** (**on** by default since round 4, Marc): on Hypixel, a click on All or Chat, Party or
+  Guild also sends `/chat a`, `/chat p` or `/chat g`, only on that click.
 
 ### 9.8 Tab list
 
@@ -1247,8 +1254,24 @@ backing** (on); off, or with the game font, the vanilla text below is used.
 - Features may take health, mana and defence into a HUD card. They then hide only those segments,
   and only while that card is on.
 
+**Health, mana and defence bars** (round 4, Marc: "remove the hunger bar, put a mana bar there;
+health becomes a real health bar with its numbers; armor bar replaced by the defense number";
+built 2026-12-15, setting **Stat bars**, on). In SkyBlock, while the action bar shows a stat
+(read through `actionbar.health`, `actionbar.mana`, `actionbar.defense`; fresh for 3 s):
+- the hearts become an 81 × 9 gp **health bar**: a sunken capsule, the fill `danger` lit from above
+  (lighter top, darker bottom, a 1 gp sheen, a slow light sweep every 6 s), a light trail that
+  lags behind a drop like a damage ghost, `warning` gold with a gold edge while health is over its
+  maximum, and a breathing `danger` glow under 30 %; `current/max` in Medium 8, outlined, centred;
+- the hunger row becomes the **mana bar** in `info`, the same build, with overflow mana as
+  `+N` in `accent_text`;
+- the armour row becomes the **defence** number on a small HUD pill with a 7 × 7 pixel shield in
+  `success`;
+- those segments leave the action bar text (what is left, such as a skill gain, stays on its
+  pill; nothing left, nothing drawn). A stat not read, outside SkyBlock, with the setting off or
+  after an error, keeps the game's own row. Hooks optional (`require = 0`).
+
 **Vanilla status bars on SkyBlock** (each with a setting):
-- The hunger row is hidden by default; hunger never changes there.
+- The hunger row becomes the mana bar (above); without mana it stays vanilla.
 - The XP bar becomes a 2 gp meter on `bar_track` with the accent gradient across its fill and the
   7.1 drift (frozen in combat), 3 gp above the hotbar. Hearts and the level number sit 3 gp above it; the
   level number stays in the game font with its outline.
@@ -1803,6 +1826,15 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-15, round 4: chat and action bar** ([feedback-round4.md](feedback-round4.md)).
+
+- **Chat (9.7):** lines in Inter Medium; more folds by default (sack updates, warps and visits,
+  joins and leaves, ability damage, co-op profile lines, Lottery); a **Chat** tab with people only;
+  tab click switches the typing channel by default (Hypixel only); tabs in a sunken track with a
+  glowing sliding pill, labels that change colour under it, hover fades and crisp unread dots.
+- **Action bar (9.10):** health, mana and defence become bars in place of hearts, hunger and
+  armour, and leave the action bar text.
 
 **2026-12-15, round 3: chat and action bar** (issue #174, Marc's walkthrough: "clean up chat a lot
 by default", next priority chat and action bar).

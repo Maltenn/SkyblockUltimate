@@ -29,7 +29,8 @@ class ChatClassifierTest {
                 "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc",
                 "chat.keep.party_invite", "chat.keep.trade_request", "chat.keep.friend_request",
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
-                "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall"),
+                "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall",
+                "chat.fold.sacks", "chat.fold.travel", "chat.fold.presence"),
                 catalog.entries().stream().map(entry -> entry.declared().key().value()).collect(Collectors.toSet()));
     }
 
@@ -143,7 +144,30 @@ class ChatClassifierTest {
         check("Party > Name: hi", ChatChannel.SYSTEM, null, false);
     }
 
+    @Test
+    void realNoiseFromLiveRecordingsFolds() {
+        check("You are playing on profile: Blueberry (Co-op)", ChatChannel.SYSTEM, ChatFold.LOBBY, false);
+        check("§e[Sacks] §6+1 item§e. (Last 20s.)", ChatChannel.SYSTEM, ChatFold.SACKS, false);
+        check("This menu has been throttled! Please slow down...", ChatChannel.SYSTEM, ChatFold.TRAVEL, false);
+        check("You earned 12 GEXP + 6 Event EXP from playing SkyBlock!", ChatChannel.SYSTEM, ChatFold.PRESENCE, false);
+        check("New day! Your Lottery buff changed!", ChatChannel.SYSTEM, ChatFold.SKY_MALL, false);
+        check("Guild > Name: left.", ChatChannel.GUILD, null, false);
+    }
+
+    @Test
+    void peopleLinesForTheChatTab() {
+        for (String line : List.of("Party > Name: hi", "Guild > Name [Em]: hi", "From Name: hi", "[12] Name: hello",
+                "[MVP+] Name has invited you to join their party!", "Friend request from [VIP] Name")) {
+            assertTrue(classifier.classify(line).people(), line);
+        }
+        for (String line : List.of("RARE DROP! Summoning Eye", "WARNING: Your inventory is full!", "[NPC] Jacob: hi",
+                "You sold Enchanted Bread for 5 coins!", "[Sacks] +1 item. (Last 20s.)")) {
+            assertFalse(classifier.classify(line).people(), line);
+        }
+    }
+
     private void check(String text, ChatChannel channel, ChatFold fold, boolean protect) {
-        assertEquals(new Classified(channel, Optional.ofNullable(fold), protect), classifier.classify(text), text);
+        Classified kind = classifier.classify(text);
+        assertEquals(new Classified(channel, Optional.ofNullable(fold), protect, kind.people()), kind, text);
     }
 }

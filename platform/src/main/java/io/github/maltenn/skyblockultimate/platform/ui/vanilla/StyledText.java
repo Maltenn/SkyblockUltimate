@@ -142,6 +142,9 @@ public final class StyledText {
             TextStyle.Weight weight = inter.weight();
             if (style.isBold() && weight == TextStyle.Weight.REGULAR) {
                 weight = TextStyle.Weight.MEDIUM;
+            } else if (style.isBold() && weight == TextStyle.Weight.MEDIUM && look.where() == ServerColors.Where.CHAT) {
+                // Chat lines are Medium (round 4), so server bold there steps up once more.
+                weight = TextStyle.Weight.SEMIBOLD;
             }
             out = out.withFont(UiFonts.font(inter.withWeight(weight), oversample)).withBold(false);
         }

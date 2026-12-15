@@ -58,6 +58,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatBacking;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatSheet;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
@@ -1127,7 +1128,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.computeOnClient(client -> {
             var settings = mod().kernel().settings();
             for (var setting : List.of(ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.TAB_SENDS,
-                    ChatStyle.MERGE, ChatStyle.ACTION_BAR)) {
+                    ChatStyle.MERGE, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS)) {
                 settings.reset(setting);
             }
             for (ChatFold fold : ChatFold.values()) {
@@ -1137,8 +1138,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             client.gui.hud.getChat().clearMessages(false);
             return null;
         });
-        check("tab click does not switch channel by default",
-                !context.computeOnClient(client -> mod().kernel().settings().get(ChatStyle.TAB_SENDS)));
+        check("tab click switches channel by default (round 4)",
+                context.computeOnClient(client -> mod().kernel().settings().get(ChatStyle.TAB_SENDS)));
+        // This test world is no Hypixel server: no /chat commands to the integrated server.
+        context.computeOnClient(client -> {
+            mod().kernel().settings().set(ChatStyle.TAB_SENDS, false);
+            return null;
+        });
         List<String> lines = List.of(
                 "§b[MVP§c+§b] Lumen§6 joined the lobby!",
                 "§aYou are playing on profile: §eApple",
@@ -1156,7 +1162,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 "§6§lRARE DROP! §9Summoning Eye §b(+246% ✯ Magic Find)",
                 "§aYou sold §fEnchanted Bread §afor §65 coins§a!",
                 "§aYou sold §fEnchanted Bread §afor §65 coins§a!",
-                "§aYou sold §fEnchanted Bread §afor §65 coins§a!");
+                "§aYou sold §fEnchanted Bread §afor §65 coins§a!",
+                "§aYou are playing on profile: §eBlueberry §7(Co-op)",
+                "§e[Sacks] §6+12 items§e. (Last 30s.)",
+                "§7Your Implosion hit §c3 §7enemies for §c1,234,567.8 §7damage.",
+                "§aFriend > §bLumen §ejoined.",
+                "§aAutopet §eequipped your §7[Lvl 100] §6Golden Dragon§e! §a§lVIEW RULE");
         world.getServer().runCommand("tellraw @a {\"text\":\"" + rule + "\\n§b[MVP§c+§b] BlueWisp §ehas invited you"
                 + " to join their party!\\n§eYou have §c60 §eseconds to accept. §6Click here to join!\\n" + rule + "\"}");
         for (String line : lines) {
@@ -1187,6 +1198,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 t.contains("joined the lobby") || t.contains("playing on profile") || t.contains("on cooldown")
                         || t.contains("Sky Mall")));
         check("an ad in public chat is folded", laid.stream().noneMatch(t -> t.contains("Peddler")));
+        check("round 4 folds: co-op profile, sacks, ability damage, friend joins and autopet",
+                laid.stream().noneMatch(t -> t.contains("Blueberry") || t.contains("[Sacks]")
+                        || t.contains("Implosion") || t.contains("Friend >") || t.contains("Autopet")));
         check("public, party, guild and private lines show", laid.stream().anyMatch(t -> t.contains("anyone up"))
                 && laid.stream().anyMatch(t -> t.contains("ready?")) && laid.stream().anyMatch(t -> t.contains("Corvid"))
                 && laid.stream().anyMatch(t -> t.contains("Sunfinch")));
@@ -1210,8 +1224,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         report.add("chat sheet: " + ChatSheet.report());
         context.takeScreenshot("sbu-chat-open-all");
-        for (ChatStyle.Tab tab : List.of(ChatStyle.Tab.PARTY, ChatStyle.Tab.GUILD, ChatStyle.Tab.PRIVATE,
-                ChatStyle.Tab.SYSTEM, ChatStyle.Tab.ALL)) {
+        for (ChatStyle.Tab tab : List.of(ChatStyle.Tab.CHAT, ChatStyle.Tab.PARTY, ChatStyle.Tab.GUILD,
+                ChatStyle.Tab.PRIVATE, ChatStyle.Tab.SYSTEM, ChatStyle.Tab.ALL)) {
             double[] at = context.computeOnClient(client -> {
                 double[] center = ChatSheet.tabCenter(tab);
                 double scale = client.getWindow().getGuiScale();
@@ -1237,6 +1251,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             report.add("chat tab " + tab.label() + ": " + shown);
             switch (tab) {
+                case CHAT -> check("Chat tab shows people only: public, party, guild, private and the invite",
+                        shown.stream().anyMatch(t -> t.contains("anyone up")) && shown.stream().anyMatch(t -> t.contains("ready?"))
+                                && shown.stream().anyMatch(t -> t.contains("Corvid"))
+                                && shown.stream().anyMatch(t -> t.contains("Sunfinch"))
+                                && shown.stream().anyMatch(t -> t.contains("invited you"))
+                                && shown.stream().noneMatch(t -> t.contains("RARE DROP") || t.contains("Jacob")
+                                        || t.contains("Enchanted Bread") || t.contains("Sacks")));
                 case PARTY -> {
                     check("Party tab shows party chat, not guild or public",
                             shown.stream().anyMatch(t -> t.contains("ready?"))
@@ -1256,6 +1277,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 case SYSTEM -> check("System tab shows folded server lines and NPC lines",
                         shown.stream().anyMatch(t -> t.contains("joined the lobby"))
                                 && shown.stream().anyMatch(t -> t.contains("Jacob"))
+                                && shown.stream().anyMatch(t -> t.contains("[Sacks]"))
                                 && shown.stream().noneMatch(t -> t.contains("ready?")));
                 case ALL -> check("All tab is back to the calm chat",
                         shown.stream().noneMatch(t -> t.contains("joined the lobby")));
@@ -1293,8 +1315,63 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the action bar draws on its backing", !ActionBarStyle.report().equals(before)
                 && ActionBarStyle.report().contains("Defense"));
         context.takeScreenshot("sbu-chat-actionbar");
+        statBars(context, world);
         check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
                 && !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
+    }
+
+    /**
+     * Round 4: in SkyBlock the action bar's health, mana and defence become bars in place of the
+     * hearts, hunger and armour rows, and leave the action bar text; anything unread keeps vanilla.
+     */
+    private void statBars(ClientGameTestContext context, TestSingleplayerContext world) {
+        context.computeOnClient(client -> {
+            mod().session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "hub", "Hub"));
+            StatBars.reset();
+            return null;
+        });
+        world.getServer().runCommand("gamemode survival @a");
+        world.getServer().runCommand("effect clear @a");
+        context.waitTicks(5);
+        long healthBefore = StatBars.healthFrames();
+        long manaBefore = StatBars.manaFrames();
+        long defenseBefore = StatBars.defenseFrames();
+        // The live shape (testkit recordings/live): Hypixel's stat glyphs after each number.
+        world.getServer().runCommand("title @a actionbar \"§67,440/7,065\ue010     §a1,092\ue008     "
+                + "§3+14.9 Combat (1,234/50,000)     §b858/858\ue003 §3780\ue017\"");
+        context.waitTicks(20);
+        report.add("stat bars full: " + StatBars.report() + "; action bar " + ActionBarStyle.report());
+        check("the health bar replaces the hearts", StatBars.healthFrames() > healthBefore);
+        check("the mana bar replaces the hunger row", StatBars.manaFrames() > manaBefore);
+        check("the defence number replaces the armour row", StatBars.defenseFrames() > defenseBefore);
+        check("the stats leave the action bar text and the rest stays",
+                ActionBarStyle.report().contains("Combat") && !ActionBarStyle.report().contains("858")
+                        && !ActionBarStyle.report().contains("7,440"));
+        context.takeScreenshot("sbu-bars-full");
+
+        world.getServer().runCommand("title @a actionbar \"§c1,240/7,065\ue010     §a1,092\ue008     "
+                + "§b96/858\ue003\"");
+        context.waitTicks(4);
+        context.takeScreenshot("sbu-bars-dropping");
+        context.waitTicks(30);
+        report.add("stat bars low: " + StatBars.report());
+        check("the bars follow a drop", StatBars.report().startsWith("health 1240/7065"));
+        context.takeScreenshot("sbu-bars-low");
+
+        // Text the patterns do not read keeps the game's hearts.
+        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §b1290/1290✎ Mana\"");
+        context.waitTicks(3);
+        context.computeOnClient(client -> {
+            StatBars.reset(); // the earlier bar's stats forgotten, as if they had gone stale
+            return null;
+        });
+        context.waitTicks(3);
+        long frames = StatBars.healthFrames();
+        context.waitTicks(5);
+        check("unread stats leave the vanilla hearts", StatBars.healthFrames() == frames);
+        world.getServer().runCommand("gamemode creative @a");
+        check("stat bars never failed", !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
     }
 
     /** The font of a laid-out line's first visible character, for the Inter check. */

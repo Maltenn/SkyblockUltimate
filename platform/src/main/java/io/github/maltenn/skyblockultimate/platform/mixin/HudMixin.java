@@ -4,11 +4,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.scores.Objective;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -37,8 +39,40 @@ abstract class HudMixin {
             require = 0)
     private void sbu$actionBar(GuiGraphicsExtractor graphics, Font font, Component message, int x, int y, int width,
             int color, Operation<Void> original) {
-        if (!ActionBarStyle.draw(graphics, message, color)) {
-            original.call(graphics, font, StyledText.actionBar(message), x, y, width, color);
+        // In SkyBlock the stats move to their bars and leave the text (round 4); nothing left, nothing drawn.
+        Component rest = StatBars.actionBar(message);
+        if (rest == null) {
+            return;
+        }
+        if (!ActionBarStyle.draw(graphics, rest, color)) {
+            int restWidth = rest == message ? width : font.width(rest);
+            original.call(graphics, font, StyledText.actionBar(rest), x + (width - restWidth) / 2, y, restWidth, color);
+        }
+    }
+
+    /** The hearts become a health bar in SkyBlock while the action bar shows health (round 4). */
+    @Inject(method = "extractHearts", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$hearts(GuiGraphicsExtractor graphics, Player player, int x, int y, int rowHeight, int regen,
+            float maxHealth, int health, int displayHealth, int absorption, boolean blink, CallbackInfo ci) {
+        if (StatBars.drawHealth(graphics)) {
+            ci.cancel();
+        }
+    }
+
+    /** The hunger row becomes the mana bar. */
+    @Inject(method = "extractFood", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$food(GuiGraphicsExtractor graphics, Player player, int y, int right, CallbackInfo ci) {
+        if (StatBars.drawMana(graphics)) {
+            ci.cancel();
+        }
+    }
+
+    /** The armour row becomes the defence number. */
+    @Inject(method = "extractArmor", at = @At("HEAD"), cancellable = true, require = 0)
+    private static void sbu$armor(GuiGraphicsExtractor graphics, Player player, int y, int rows, int rowHeight, int left,
+            CallbackInfo ci) {
+        if (StatBars.drawDefense(graphics)) {
+            ci.cancel();
         }
     }
 }

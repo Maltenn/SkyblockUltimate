@@ -73,14 +73,15 @@ public final class ChatPatterns {
                     + "|Welcome to Hypixel SkyBlock!|Latest update: SkyBlock v.+"
                     + "|Sending to server \\w+\\.\\.\\.|Warping(?: you to your SkyBlock island)?\\.\\.\\."
                     + "|Request join for .+ #\\d+ \\(\\w+\\)\\.\\.\\."
-                    + "|You are playing on profile: \\w+|Profile ID: [a-fA-F0-9.-]+"
+                    + "|You are playing on profile: [\\w ]+(?: \\((?:Co-op|Ironman|Stranded|Bingo)\\))?|Profile ID: [a-fA-F0-9.-]+"
                     + "|\\[WATCHDOG ANNOUNCEMENT\\]|Watchdog has banned [\\d,]+ players in the last 7 days\\."
                     + "|Staff have banned an additional [\\d,]+ in the last 7 days\\."
                     + "|Blacklisted modifications are a bannable offense!",
             "[MVP+] Name joined the lobby!", ">>> [MVP++] Name joined the lobby! <<<",
             "Welcome to Hypixel SkyBlock!", "Latest update: SkyBlock v0.20.3 - The Foraging Update",
             "Sending to server mini123A...", "Warping...", "Warping you to your SkyBlock island...",
-            "Request join for Hub #12 (mini55B)...", "You are playing on profile: Apple", "Profile ID: 1234-abcd",
+            "Request join for Hub #12 (mini55B)...", "You are playing on profile: Apple",
+            "You are playing on profile: Blueberry (Co-op)", "Profile ID: 1234-abcd",
             "[WATCHDOG ANNOUNCEMENT]", "Watchdog has banned 5,432 players in the last 7 days.",
             "Staff have banned an additional 1,234 in the last 7 days.", "Blacklisted modifications are a bannable offense!");
     public static final TextPattern ABILITY = TextPattern.of(
@@ -90,20 +91,48 @@ public final class ChatPatterns {
                     + "|Your Kill Combo has expired! You reached a \\d+ Kill Combo!"
                     + "|(?:You healed yourself|" + PLAYER + " healed you) for [\\d,]+ health!"
                     + "|Autopet equipped your \\[Lvl \\d+\\] .+! VIEW RULE"
-                    + "|Warped from the .+? Teleport Pad to the .+ Teleport Pad!|There are blocks in the way!",
+                    + "|Warped from the .+? Teleport Pad to the .+ Teleport Pad!|There are blocks in the way!"
+                    + "|Your .+? hit \\d+ enem(?:y|ies) for [\\d,.]+ damage\\."
+                    + "|This item is on cooldown(?: for \\d+(?:\\.\\d+)?s)?\\.?"
+                    + "|You do not have enough mana to do this!|Whoa! Slow down there!",
             "This ability is on cooldown for 3s.", "No more charges, next one in 12s!", "+5 Kill Combo +3% ✯ Magic Find",
             "Your Kill Combo has expired! You reached a 15 Kill Combo!", "You healed yourself for 1,234 health!",
             "Name healed you for 500 health!", "Autopet equipped your [Lvl 100] Golden Dragon! VIEW RULE",
-            "Warped from the Hub Teleport Pad to the Farm Teleport Pad!", "There are blocks in the way!");
+            "Warped from the Hub Teleport Pad to the Farm Teleport Pad!", "There are blocks in the way!",
+            "Your Implosion hit 3 enemies for 1,234,567.8 damage.", "Your Wither Impact hit 1 enemy for 52,000 damage.",
+            "This item is on cooldown.", "This item is on cooldown for 2s.", "You do not have enough mana to do this!",
+            "Whoa! Slow down there!");
     public static final TextPattern ADS = TextPattern.of(
             "chat.fold.ads", "(?i).*(?:/visit|\\b(?:visit (?:me|my island)|lowballing|buying|selling|check my ah|party finder))\\b.*",
             "visit me", "/visit Name", "visit my island", "LOWBALLING", "buying", "Selling items", "check my ah", "party finder");
     public static final TextPattern SKY_MALL = TextPattern.of(
             "chat.fold.sky_mall",
-            "New day! Your Sky Mall buff changed!|New buff: .+\\."
+            "New day! Your (?:Sky Mall|Lottery) buff changed!|New buff: .+\\."
                     + "|You can disable this messaging by toggling Sky Mall in your /hotm!",
             "New day! Your Sky Mall buff changed!", "New buff: Gain +100 ⸕ Mining Speed.",
+            "New day! Your Lottery buff changed!", "New buff: Gain +20 Helix Fortune.",
             "You can disable this messaging by toggling Sky Mall in your /hotm!");
+
+    public static final TextPattern SACKS = TextPattern.of(
+            "chat.fold.sacks", "\\[Sacks\\] [+-][\\d,]+ items?(?:, -[\\d,]+ items?)?\\. \\(Last \\d+s\\.\\)",
+            "[Sacks] +1 item. (Last 20s.)", "[Sacks] +1,204 items. (Last 30s.)", "[Sacks] +12 items, -3 items. (Last 30s.)",
+            "[Sacks] -5 items. (Last 30s.)");
+    public static final TextPattern TRAVEL = TextPattern.of(
+            "chat.fold.travel",
+            "Warping you to .+\\.\\.\\.|Sending a visit request\\.\\.\\.|Finding player\\.\\.\\."
+                    + "|You are already connected to this server!?|Evacuating to Hub\\.\\.\\."
+                    + "|Your spawn location was obstructed so you were spawned at the highest non-obstructed point!"
+                    + "|This menu has been throttled! Please slow down\\.\\.\\.",
+            "Warping you to the Garden...", "Sending a visit request...", "Finding player...",
+            "You are already connected to this server", "Evacuating to Hub...",
+            "Your spawn location was obstructed so you were spawned at the highest non-obstructed point!",
+            "This menu has been throttled! Please slow down...");
+    public static final TextPattern PRESENCE = TextPattern.of(
+            "chat.fold.presence",
+            "(?:Friend|Guild) > " + NAME + " (?:joined|left)\\."
+                    + "|You earned [\\d,]+ GEXP(?: \\+ [\\d,]+ Event EXP)? from playing SkyBlock!",
+            "Friend > Name joined.", "Guild > Name left.", "You earned 12 GEXP + 6 Event EXP from playing SkyBlock!",
+            "You earned 1,234 GEXP from playing SkyBlock!");
 
     private ChatPatterns() {
     }
@@ -112,7 +141,8 @@ public final class ChatPatterns {
         register(catalog, Confidence.OBSERVED, "reference-mod pattern tests",
                 PARTY, COOP, GUILD, OFFICER, PRIVATE_FROM, PRIVATE_TO, PUBLIC, SEPARATORS, LOBBY, ABILITY, ADS, SKY_MALL);
         register(catalog, Confidence.UNVERIFIED, "game knowledge (unverified)",
-                NPC, PARTY_INVITE, TRADE_REQUEST, FRIEND_REQUEST, GUILD_INVITE, RARE_DROP, WARNING);
+                NPC, PARTY_INVITE, TRADE_REQUEST, FRIEND_REQUEST, GUILD_INVITE, RARE_DROP, WARNING, TRAVEL, PRESENCE);
+        register(catalog, Confidence.VERIFIED, "live recording 2026-12-14 (testkit recordings/live)", SACKS);
     }
 
     private static void register(PatternCatalog catalog, Confidence confidence, String source, TextPattern... patterns) {

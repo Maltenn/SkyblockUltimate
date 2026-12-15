@@ -9,7 +9,16 @@ import java.util.regex.Matcher;
 
 /** Client-thread classifier for raw chat messages, including multi-line server announcements. */
 public final class ChatClassifier {
-    public record Classified(ChatChannel channel, Optional<ChatFold> fold, boolean protect) {
+    /**
+     * What a message is: its channel, the fold that hides it (if any), whether it is never hidden,
+     * and whether it comes from people (player chat, invites and requests), for the decluttered
+     * Chat tab that leaves drops and server output out.
+     */
+    public record Classified(ChatChannel channel, Optional<ChatFold> fold, boolean protect, boolean people) {
+        public Classified(ChatChannel channel, Optional<ChatFold> fold, boolean protect) {
+            this(channel, fold, protect, channel == ChatChannel.PARTY || channel == ChatChannel.GUILD
+                    || channel == ChatChannel.PRIVATE || channel == ChatChannel.PUBLIC);
+        }
     }
 
     /** One NPC line: who speaks and what they say (for an NPC dialogue box, issue #179). */
@@ -69,11 +78,11 @@ public final class ChatClassifier {
                 first = line;
             }
             if (line.protect()) {
-                return new Classified(first.channel(), Optional.empty(), true);
+                return new Classified(first.channel(), Optional.empty(), true, first.people() || line.people());
             }
             // Never hide unrelated content along with a foldable first line.
             if (!first.fold().equals(line.fold())) {
-                first = new Classified(first.channel(), Optional.empty(), false);
+                first = new Classified(first.channel(), Optional.empty(), false, first.people());
             }
         }
         return first == null ? folded(ChatFold.SEPARATORS) : first;
@@ -95,10 +104,12 @@ public final class ChatClassifier {
         if (matches(ChatPatterns.NPC, line)) {
             return new Classified(ChatChannel.NPC, Optional.empty(), false);
         }
-        boolean protect = matches(ChatPatterns.PARTY_INVITE, line) || matches(ChatPatterns.TRADE_REQUEST, line)
-                || matches(ChatPatterns.FRIEND_REQUEST, line) || matches(ChatPatterns.GUILD_INVITE, line)
-                || matches(ChatPatterns.RARE_DROP, line);
-        if (protect) {
+        boolean request = matches(ChatPatterns.PARTY_INVITE, line) || matches(ChatPatterns.TRADE_REQUEST, line)
+                || matches(ChatPatterns.FRIEND_REQUEST, line) || matches(ChatPatterns.GUILD_INVITE, line);
+        if (request) {
+            return new Classified(ChatChannel.SYSTEM, Optional.empty(), true, true);
+        }
+        if (matches(ChatPatterns.RARE_DROP, line)) {
             return new Classified(ChatChannel.SYSTEM, Optional.empty(), true);
         }
         Matcher player = catalog.compiled(ChatPatterns.PUBLIC).matcher(line);
@@ -125,6 +136,15 @@ public final class ChatClassifier {
         }
         if (matches(ChatPatterns.SKY_MALL, line)) {
             return folded(ChatFold.SKY_MALL);
+        }
+        if (matches(ChatPatterns.SACKS, line)) {
+            return folded(ChatFold.SACKS);
+        }
+        if (matches(ChatPatterns.TRAVEL, line)) {
+            return folded(ChatFold.TRAVEL);
+        }
+        if (matches(ChatPatterns.PRESENCE, line)) {
+            return folded(ChatFold.PRESENCE);
         }
         return new Classified(ChatChannel.SYSTEM, Optional.empty(), false);
     }

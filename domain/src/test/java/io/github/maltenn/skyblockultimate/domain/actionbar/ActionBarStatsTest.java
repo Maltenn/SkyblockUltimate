@@ -1,0 +1,57 @@
+package io.github.maltenn.skyblockultimate.domain.actionbar;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class ActionBarStatsTest {
+    private final PatternCatalog catalog = new PatternCatalog();
+
+    ActionBarStatsTest() {
+        ActionBarState.register(catalog);
+    }
+
+    @Test
+    void readsTheLiveBarAndItsSpans() {
+        // From testkit recordings/live/2026-12-14-guide-1.jsonl.
+        String plain = "7,440/7,065     1,092     858/858 780     124/124     ";
+        ActionBarState.Stats stats = ActionBarState.stats(catalog, plain);
+        assertEquals(7440, stats.health());
+        assertEquals(7065, stats.maxHealth());
+        assertEquals(1092, stats.defense());
+        assertEquals(858, stats.mana());
+        assertEquals(858, stats.maxMana());
+        assertEquals(780, stats.overflowMana());
+        assertEquals(3, stats.spans().size());
+        assertEquals("7,440/7,065", slice(plain, stats.spans().get(0)));
+        assertEquals("1,092", slice(plain, stats.spans().get(1)));
+        assertEquals("858/858 780", slice(plain, stats.spans().get(2)));
+    }
+
+    @Test
+    void skillGainInPlaceOfDefence() {
+        String plain = "8,540/7,140     +14.9 Combat (720,909,385/0)     707/1,438     ";
+        ActionBarState.Stats stats = ActionBarState.stats(catalog, plain);
+        assertTrue(stats.hasHealth() && stats.hasMana());
+        assertFalse(stats.hasDefense());
+        assertEquals(0, stats.overflowMana());
+        assertEquals(List.of("8,540/7,140", "707/1,438"),
+                stats.spans().stream().map(span -> slice(plain, span)).toList());
+    }
+
+    @Test
+    void nothingToReadIsNone() {
+        assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "Skyblock Ultimate game test"));
+        assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "1450/1450❤     612❈ Defense"));
+        assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "   "));
+    }
+
+    private static String slice(String plain, ActionBarState.Span span) {
+        return plain.substring(span.start(), span.end());
+    }
+}

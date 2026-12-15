@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
 import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
@@ -140,8 +141,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);
         ChatStyle.setCatalog(session.patterns());
+        ChatStyle.setContext(session::context);
+        StatBars.setSource(session.patterns(), session::context);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
-                (handler, client) -> client.execute(ChatStyle::sessionEnded));
+                (handler, client) -> client.execute(() -> {
+                    ChatStyle.sessionEnded();
+                    StatBars.reset();
+                }));
         // The HUD service must exist before features activate, since they add widgets to it.
         hud = new HudHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 session::context);

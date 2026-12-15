@@ -99,6 +99,93 @@ public final class ActionBarState {
         lastSkillSegment = "";
     }
 
+    /** Where one stat segment sits in the action bar text: characters {@code [start, end)}. */
+    public record Span(int start, int end) {
+    }
+
+    /**
+     * The stats one action bar text shows, each {@code -1} when it is not there, and the spans of
+     * the segments they were read from (so the platform can draw them as bars and leave them out
+     * of the text).
+     */
+    public record Stats(long health, long maxHealth, long mana, long maxMana, long overflowMana, long defense,
+                        List<Span> spans) {
+        public static final Stats NONE = new Stats(-1, -1, -1, -1, -1, -1, List.of());
+
+        public boolean hasHealth() {
+            return health >= 0 && maxHealth > 0;
+        }
+
+        public boolean hasMana() {
+            return mana >= 0 && maxMana > 0;
+        }
+
+        public boolean hasDefense() {
+            return defense >= 0;
+        }
+    }
+
+    /** Reads health, mana and defence from one action bar text without publishing anything. Any thread. */
+    public static Stats stats(PatternCatalog patterns, String plain) {
+        long health = -1;
+        long maxHealth = -1;
+        long mana = -1;
+        long maxMana = -1;
+        long overflow = -1;
+        long defense = -1;
+        List<Span> spans = new java.util.ArrayList<>();
+        int i = 0;
+        int n = plain.length();
+        while (i < n) {
+            while (i < n && plain.charAt(i) == ' ') {
+                i++;
+            }
+            if (i >= n) {
+                break;
+            }
+            int start = i;
+            int end = i;
+            while (i < n) {
+                if (plain.charAt(i) == ' ' && i + 1 < n && plain.charAt(i + 1) == ' ') {
+                    break;
+                }
+                i++;
+                if (plain.charAt(i - 1) != ' ') {
+                    end = i;
+                }
+            }
+            String segment = plain.substring(start, end);
+            Matcher m;
+            if ((m = matchIn(patterns, HEALTH, segment)) != null) {
+                health = numberOr(m.group("current"));
+                maxHealth = numberOr(m.group("max"));
+            } else if ((m = matchIn(patterns, MANA, segment)) != null) {
+                mana = numberOr(m.group("current"));
+                maxMana = numberOr(m.group("max"));
+                overflow = m.group("overflow") == null ? 0 : numberOr(m.group("overflow"));
+            } else if ((m = matchIn(patterns, DEFENSE, segment)) != null) {
+                defense = numberOr(m.group("defense"));
+            } else {
+                continue;
+            }
+            spans.add(new Span(start, end));
+        }
+        if (spans.isEmpty()) {
+            return Stats.NONE;
+        }
+        return new Stats(health, maxHealth, mana, maxMana, overflow, defense, List.copyOf(spans));
+    }
+
+    private static Matcher matchIn(PatternCatalog patterns, TextPattern pattern, String text) {
+        Matcher m = patterns.compiled(pattern).matcher(text);
+        return m.matches() ? m : null;
+    }
+
+    private static long numberOr(String digits) {
+        Long number = CleanText.number(digits);
+        return number == null ? -1 : number;
+    }
+
     /** The segments of an action bar text, for readers and for coverage reports. */
     public static List<String> segments(String plain) {
         return SEGMENTS.splitAsStream(plain.strip()).map(String::strip).filter(s -> !s.isEmpty()).toList();

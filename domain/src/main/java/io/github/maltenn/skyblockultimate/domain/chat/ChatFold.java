@@ -10,8 +10,14 @@ public enum ChatFold {
     ABILITY("ability", "Ability spam"),
     /** Public player advertisements. */
     ADS("ads", "Ads"),
-    /** Daily Sky Mall buff notices. */
-    SKY_MALL("sky_mall", "Sky Mall");
+    /** Daily Sky Mall and Lottery buff notices. */
+    SKY_MALL("sky_mall", "Sky Mall"),
+    /** Sack pickup summaries ({@code [Sacks] +12 items. (Last 30s.)}). */
+    SACKS("sacks", "Sack updates"),
+    /** Warps, visits, spawn-point notes and menu throttling. */
+    TRAVEL("travel", "Warps and visits"),
+    /** Friends and guild members joining or leaving, and guild XP notes. */
+    PRESENCE("presence", "Joins and leaves");
 
     private final String key;
     private final String label;

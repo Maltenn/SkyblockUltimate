@@ -34,6 +34,7 @@ public final class ChatSheet {
 
     private static final float[] TAB_X = new float[ChatStyle.Tab.values().length];
     private static final float[] TAB_W = new float[ChatStyle.Tab.values().length];
+    private static final float[] HOVER = new float[ChatStyle.Tab.values().length];
     private static float tabsLeft;
     private static float tabsTop;
     private static boolean tabsShown;
@@ -121,11 +122,13 @@ public final class ChatSheet {
         long now = System.nanoTime();
         float dt = lastNanos == 0 ? 1 : Math.min(0.1f, (now - lastNanos) / 1e9f);
         lastNanos = now;
-        if (Float.isNaN(pillX) || VanillaStyle.host() == null || VanillaStyle.host().clock().reducedMotion()) {
+        boolean motion = VanillaStyle.host() != null && !VanillaStyle.host().clock().reducedMotion();
+        if (Float.isNaN(pillX) || !motion) {
             pillX = targetX;
             pillW = targetW;
         } else {
-            float k = 1 - (float) Math.exp(-dt * 18);
+            // A critically damped slide: quick to leave, soft to land.
+            float k = 1 - (float) Math.exp(-dt * 16);
             pillX += (targetX - pillX) * k;
             pillW += (targetW - pillW) * k;
             if (Math.abs(targetX - pillX) < 0.05f && Math.abs(targetW - pillW) < 0.05f) {
@@ -134,31 +137,44 @@ public final class ChatSheet {
             }
         }
         float pillRadius = TAB_HEIGHT / 2f;
+        // The track: one sunken capsule holding every tab, like a segmented control.
+        float trackW = TAB_X[TAB_X.length - 1] + TAB_W[TAB_W.length - 1] + 2;
+        int well = Colors.withAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), Math.round(255 * 0.9f));
+        Surfaces.fill(painter, theme, Surfaces.Kind.SUNKEN, tabsLeft - 1, tabsTop - 1, trackW, TAB_HEIGHT + 2,
+                pillRadius + 1, well);
         for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
-            float x = tabsLeft + TAB_X[tab.ordinal()];
-            float w = TAB_W[tab.ordinal()];
-            if (tab != selected && hit(mouseX, mouseY, x, tabsTop, w, TAB_HEIGHT)) {
-                Surfaces.fill(painter, theme, Surfaces.Kind.ROW_HOVER, x, tabsTop, w, TAB_HEIGHT, pillRadius,
-                        theme.color(ThemeTokens.SURFACE_HOVER));
+            int i = tab.ordinal();
+            float x = tabsLeft + TAB_X[i];
+            boolean hover = tab != selected && hit(mouseX, mouseY, x, tabsTop, TAB_W[i], TAB_HEIGHT);
+            HOVER[i] = motion ? HOVER[i] + ((hover ? 1 : 0) - HOVER[i]) * (1 - (float) Math.exp(-dt * 20))
+                    : (hover ? 1 : 0);
+            if (HOVER[i] > 0.02f) {
+                int fill = theme.color(ThemeTokens.SURFACE_HOVER);
+                Surfaces.fill(painter, theme, Surfaces.Kind.ROW_HOVER, x, tabsTop, TAB_W[i], TAB_HEIGHT, pillRadius,
+                        Colors.withAlpha(fill, Math.round((fill >>> 24) * HOVER[i])));
             }
         }
-        // The selected pill: the accent, sliding between tabs.
-        Surfaces.fill(painter, theme, Surfaces.Kind.ACCENT, pillX, tabsTop, pillW, TAB_HEIGHT, pillRadius,
-                theme.color(ThemeTokens.ACCENT));
-        float breathe = 0.65f + 0.35f * (float) Math.sin(now / 1e9 * 2.4);
+        // The selected pill: a soft accent glow under it, the lit accent fill, sliding between tabs.
+        int accent = theme.color(ThemeTokens.ACCENT);
+        painter.shadow(pillX, tabsTop, pillW, TAB_HEIGHT, pillRadius, 3, 0.5f, Colors.withAlpha(accent, 0x50));
+        Surfaces.fill(painter, theme, Surfaces.Kind.ACCENT, pillX, tabsTop, pillW, TAB_HEIGHT, pillRadius, accent);
         for (ChatStyle.Tab tab : ChatStyle.Tab.values()) {
-            float x = tabsLeft + TAB_X[tab.ordinal()];
-            float w = TAB_W[tab.ordinal()];
-            boolean on = tab == selected;
-            boolean hover = hit(mouseX, mouseY, x, tabsTop, w, TAB_HEIGHT);
-            int color = theme.color(on ? ThemeTokens.TEXT_ON_ACCENT
-                    : hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
+            int i = tab.ordinal();
+            float x = tabsLeft + TAB_X[i];
+            float w = TAB_W[i];
+            // The label turns to the on-accent colour as the pill covers it, so the slide reads as one motion.
+            float cover = Math.max(0, Math.min(pillX + pillW, x + w) - Math.max(pillX, x)) / w;
+            int rest = Colors.mix(theme.color(ThemeTokens.TEXT_SECONDARY), theme.color(ThemeTokens.TEXT), HOVER[i]);
+            int color = Colors.mix(rest, theme.color(ThemeTokens.TEXT_ON_ACCENT), cover);
             painter.text(tab.label(), x + TAB_PAD, tabsTop + 2, TextStyle.CHIP, color, TextShadow.NONE);
-            if (!on && ChatStyle.unread(tab)) {
+            if (tab != selected && ChatStyle.unread(tab)) {
+                // A crisp dot on whole pixels with a faint halo that breathes; the dot itself stays solid.
                 int dot = theme.color(ThemeTokens.ACCENT_TEXT);
-                // Inside the pill, in the right padding, centred on the label's height.
-                painter.fillRect(x + w - TAB_PAD + 1.5f, tabsTop + (TAB_HEIGHT - 3) / 2f, 3, 3, 1.5f,
-                        Colors.withAlpha(dot, Math.round((dot >>> 24) * breathe)));
+                float dx = Math.round(x + w - TAB_PAD + 1);
+                float dy = Math.round(tabsTop + (TAB_HEIGHT - 3) / 2f);
+                float breathe = motion ? 0.5f + 0.5f * (float) Math.sin(now / 1e9 * 2.4) : 0.5f;
+                painter.radialLight(dx + 1.5f, dy + 1.5f, 4, 4, Colors.withAlpha(dot, Math.round(70 * breathe)));
+                painter.fillRect(dx, dy, 3, 3, 1.5f, Colors.withAlpha(dot, 0xFF));
             }
         }
     }
