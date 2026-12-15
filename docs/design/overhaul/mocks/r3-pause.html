@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Pause menu (round 3)</title>
+<!--
+  Round 3 mock: the pause menu on Hypixel (Garden). GUI scale 2 (1 gp = 2 CSS px), 1280 x 720.
+  What changed vs round 2 (feedback-round3.md, "Pause menu": keep the More column; clean up and
+  balance it; combine Report bugs and Give feedback; World options belongs in Options):
+  - Two balanced columns under one context line: the four main actions, and the More column
+    beside them at the same height (no longer a collapsed "More" link that grows the column).
+  - More is quiet rows (icon + one word or two), not buttons, so the main column stays the focus.
+  - "Feedback" is one row: it opens a two-choice flyout (Suggest / Report a bug), shown hovered.
+    Same two vanilla links, one entry.
+  - World options (singleplayer: difficulty, cheats, open to LAN) leave the pause menu and become
+    a tab inside Options; on a server the row does not exist, so nothing moves on Hypixel.
+  - Disconnect sits apart at the bottom of the main column, in the danger tone on hover only.
+  - Ambient: the world stays blurred behind the rail, the aurora drifts, the hero halo breathes.
+-->
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  @property --mid { syntax:"<percentage>"; inherits:false; initial-value:50% }
+  :root {
+    --raised-top:#262a4d; --raised:#1c1f3d; --raised-bottom:#15182f;
+    --hover-top:#31365f; --hover:#272b51; --hover-bottom:#1f2345;
+    --accent-top:#958fff; --accent:#7c74ff; --accent-bottom:#7068f4;
+    --accent-start:#5b8cff; --accent-end:#a66bff; --accent-text:#b7b4ff;
+    --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --text-on-accent:#0b0a1e; --danger:#ff7a92;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    font:400 18px/22px "Inter SBU", sans-serif; font-feature-settings:"tnum","cv05","cv08"; letter-spacing:.016em;
+    -webkit-font-smoothing:antialiased; color:var(--text-secondary); background:#0b0c1d }
+  canvas.scene { position:absolute; inset:-24px; width:1328px; height:768px; z-index:-6; image-rendering:pixelated; filter:blur(9px) saturate(.9) }
+  /* section 8: scrim_rail 85 % behind the menu, easing to 55 % across the world */
+  .scrim { position:absolute; inset:0; z-index:-5;
+    background:linear-gradient(90deg, #0a0b1ee0 0, #0a0b1ed9 640px, #0a0b1eb0 760px, #0a0b1e8c 900px, #0a0b1e7a 100%) }
+  .aurora { position:absolute; z-index:-4; border-radius:50%; pointer-events:none; mix-blend-mode:screen; filter:blur(20px) }
+  .aurora.a { left:-120px; top:60px; width:640px; height:520px;
+    background:radial-gradient(closest-side, rgb(91 140 255 / 15%), rgb(91 140 255 / 5%) 55%, transparent);
+    animation:ax 19s ease-in-out infinite alternate }
+  .aurora.b { left:380px; top:260px; width:520px; height:460px;
+    background:radial-gradient(closest-side, rgb(166 107 255 / 13%), rgb(124 116 255 / 4%) 55%, transparent);
+    animation:ax 24s ease-in-out infinite alternate-reverse }
+  @keyframes ax { from { transform:translate(-30px,-10px) } to { transform:translate(30px,14px) } }
+  .grain { position:absolute; inset:0; z-index:-3; background:var(--grain4) }
+
+  .menu { position:absolute; left:72px; top:50%; transform:translateY(-50%) }
+  .top { display:flex; align-items:flex-end; margin:0 0 14px }
+  .context { width:377px; display:flex; align-items:center; gap:10px; margin:0 0 0 2px; color:var(--text-muted);
+    text-shadow:1px 1px 0 rgb(0 0 0 / 60%) }
+  .context b { color:var(--text); font-weight:600; font-size:22px; letter-spacing:.005em }
+  .context .dot { width:4px; height:4px; border-radius:2px; background:var(--text-muted); opacity:.7 }
+  .context .live { display:flex; align-items:center; gap:6px; margin-left:8px; font-size:14px }
+  .context .live i { width:6px; height:6px; border-radius:3px; background:#4fd6a8; box-shadow:0 0 6px #4fd6a8 }
+  .cols { display:flex; gap:28px; align-items:stretch }
+  .main { width:320px; display:flex; flex-direction:column; gap:8px }
+  .rule { width:1px; background:linear-gradient(transparent, rgb(255 255 255 / 10%) 15%, rgb(255 255 255 / 10%) 85%, transparent) }
+  .more { width:248px; display:flex; flex-direction:column; gap:4px }
+  .more .row { height:36.4px }
+  .head { height:20px; margin:0 0 0 10px; font:600 11px/20px "Inter SBU"; letter-spacing:.22em; text-transform:uppercase; color:var(--text-muted) }
+
+  button {
+    --hl-c:rgb(255 255 255 / 12%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 2%));
+    --fill:linear-gradient(var(--raised-top), var(--raised) 40%, var(--raised) 70%, var(--raised-bottom));
+    position:relative; display:flex; align-items:center; gap:12px; height:40px; padding:0 14px;
+    font:inherit; color:var(--text-secondary); border:0; border-radius:6px; cursor:pointer; text-align:left;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain4), var(--fill);
+    box-shadow:0 2px 6px rgb(0 0 0 / 30%); transition:box-shadow 200ms linear, color 80ms linear, transform 90ms ease-out }
+  button::after { content:""; position:absolute; inset:0; padding:2px; border-radius:inherit; pointer-events:none; background:var(--edge);
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+  button:hover, button.is-hover {
+    --edge:linear-gradient(rgb(160 154 255 / 45%), rgb(124 116 255 / 30%));
+    --fill:linear-gradient(var(--hover-top), var(--hover) 40%, var(--hover) 70%, var(--hover-bottom));
+    color:var(--text); box-shadow:0 2px 6px rgb(0 0 0 / 30%), 0 0 8px rgb(124 116 255 / 24%) }
+  button:active { transform:scale(.985) }
+  button svg { width:18px; height:18px; flex:none; stroke:currentColor; stroke-width:1.4; fill:none; opacity:.8 }
+  button .label { flex:1 }
+  button .k { font:600 11px/18px "Inter SBU"; letter-spacing:.06em; padding:0 6px; border-radius:4px; color:var(--text-muted);
+    background:rgb(11 12 29 / 55%); box-shadow:inset 0 1px 0 rgb(255 255 255 / 6%) }
+  button.primary {
+    --hl-c:rgb(255 255 255 / 28%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 60%);
+    --fill:linear-gradient(var(--accent-top), var(--accent) 40%, var(--accent) 70%, var(--accent-bottom));
+    color:var(--text-on-accent); font-weight:600;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain2), var(--fill) }
+  button.primary .k { color:rgb(11 10 30 / 70%); background:rgb(255 255 255 / 18%) }
+  button.primary svg { opacity:1 }
+  button.hero::before { content:""; position:absolute; inset:-6px -10px; border-radius:16px; z-index:-1; pointer-events:none;
+    background:linear-gradient(90deg, var(--accent-start), var(--accent) var(--mid), var(--accent-end));
+    filter:blur(12px); opacity:.5; animation:drift 5s ease-in-out infinite alternate }
+  @keyframes drift { from { --mid:35% } to { --mid:65% } }
+  .spacer { flex:none; height:14px }
+  button.danger:hover { color:var(--danger); --edge:linear-gradient(rgb(255 122 146 / 45%), rgb(255 122 146 / 25%)) }
+
+  /* More: quiet rows. Hover = raised fill fades in; no edge at rest. */
+  .row { all:unset; box-sizing:border-box; position:relative; display:flex; align-items:center; gap:12px; height:38px; padding:0 12px;
+    border-radius:6px; color:var(--text-secondary); cursor:pointer; transition:background 120ms ease-out, color 80ms linear }
+  .row svg { width:17px; height:17px; flex:none; stroke:currentColor; stroke-width:1.4; fill:none; opacity:.75 }
+  .row .chev { margin-left:auto; width:10px; height:10px; opacity:.6 }
+  .row:hover, .row.is-hover { background:linear-gradient(#262a4dcc, #1c1f3dcc); color:var(--text);
+    box-shadow:inset 0 1px 0 rgb(255 255 255 / 6%) }
+  .row.is-hover::before { content:""; position:absolute; left:0; top:9px; bottom:9px; width:2px; border-radius:1px;
+    background:linear-gradient(var(--accent-start), var(--accent-end)) }
+
+  /* Feedback flyout: a small floating sheet beside the row. */
+  .fly { position:absolute; left:calc(100% + 10px); top:-6px; width:208px; padding:6px; border-radius:8px;
+    background:linear-gradient(#20244a, #171a36); box-shadow:0 2px 3px rgb(0 0 0 / 35%), 0 12px 28px rgb(3 4 16 / 60%);
+    animation:pop 160ms cubic-bezier(.2,.8,.2,1) both }
+  .fly::before { content:""; position:absolute; inset:0; padding:1px; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(rgb(166 107 255 / 55%), rgb(91 140 255 / 30%) 30%, rgb(255 255 255 / 4%));
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+  .fly .row { height:36px }
+  .fly .row.is-hover::before { content:none }
+  .fly .ext { margin-left:auto; width:11px; height:11px; opacity:.55 }
+  @keyframes pop { from { opacity:0; transform:translateX(-4px) } to { opacity:1; transform:none } }
+  .cursor { position:absolute; left:812px; top:388px; width:22px; height:22px; z-index:5 }
+  @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important } }
+</style>
+<body>
+<canvas class="scene" width="332" height="192" aria-hidden="true"></canvas>
+<div class="scrim"></div><div class="aurora a"></div><div class="aurora b"></div><div class="grain"></div>
+
+<div class="menu">
+  <div class="top"><div class="context">Hypixel<span class="dot"></span><b>Garden</b></div><div class="head">More</div></div>
+  <div class="cols">
+    <div class="main">
+      <button class="primary hero"><svg viewBox="0 0 18 18"><path d="M6 3.5v11l8-5.5z" fill="currentColor" stroke="none"/></svg><span class="label">Back to game</span><span class="k">ESC</span></button>
+      <button><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.6"/><path d="M9 1.5v2.2M9 14.3v2.2M1.5 9h2.2M14.3 9h2.2M3.7 3.7l1.6 1.6M12.7 12.7l1.6 1.6M3.7 14.3l1.6-1.6M12.7 5.3l1.6-1.6"/></svg><span class="label">Options</span></button>
+      <button><svg viewBox="0 0 18 18"><path d="M9 1.8 15.5 5.5 9 9.2 2.5 5.5Z"/><path d="M2.5 5.5v6L9 15.5v-6.3M15.5 5.5v6L9 15.5"/></svg><span class="label">Mod settings</span></button>
+      <div class="spacer"></div>
+      <button class="danger"><svg viewBox="0 0 18 18"><path d="M7 3H3.5v12H7M11 5.5 14.5 9 11 12.5M14.5 9H6.5"/></svg><span class="label">Disconnect</span></button>
+    </div>
+    <div class="rule"></div>
+    <div class="more">
+      <div class="row"><svg viewBox="0 0 18 18"><path d="M5 2.5h8v4a4 4 0 0 1-8 0zM9 10.5V13M6 15.5h6M5 4H2.5a2.5 2.5 0 0 0 2.6 3M13 4h2.5a2.5 2.5 0 0 1-2.6 3"/></svg>Advancements</div>
+      <div class="row"><svg viewBox="0 0 18 18"><path d="M3 15.5V9M7 15.5V4M11 15.5V7M15 15.5V2.5"/></svg>Statistics</div>
+      <div class="row is-hover"><svg viewBox="0 0 18 18"><path d="M2.5 4.5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H8l-3.5 3v-3a2 2 0 0 1-2-2z"/></svg>Feedback<svg class="chev" viewBox="0 0 10 10"><path d="M3.5 2 6.5 5 3.5 8"/></svg>
+        <div class="fly">
+          <div class="row is-hover"><svg viewBox="0 0 18 18"><path d="M9 2.5a4.5 4.5 0 0 0-2.5 8.2V13h5v-2.3A4.5 4.5 0 0 0 9 2.5zM7 15.5h4"/></svg>Suggest<svg class="ext" viewBox="0 0 12 12"><path d="M5 2H2v8h8V7M7 2h3v3M10 2 5.5 6.5" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></div>
+          <div class="row"><svg viewBox="0 0 18 18"><path d="M6 6.5a3 3 0 0 1 6 0v4a3 3 0 0 1-6 0zM9 7.5v5M3 9h3M12 9h3M3.5 4.5 6 6M14.5 4.5 12 6M3.5 14l2.5-1.5M14.5 14 12 12.5"/></svg>Report a bug<svg class="ext" viewBox="0 0 12 12"><path d="M5 2H2v8h8V7M7 2h3v3M10 2 5.5 6.5" stroke="currentColor" fill="none" stroke-width="1.2"/></svg></div>
+        </div>
+      </div>
+      <div class="row"><svg viewBox="0 0 18 18"><path d="M9 2 15 4.5v4c0 3.6-2.6 6-6 7.5-3.4-1.5-6-3.9-6-7.5v-4z"/><path d="M9 6v3.5M9 12v.01"/></svg>Player reporting</div>
+      <div class="row"><svg viewBox="0 0 18 18"><path d="M7.5 10.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-1 1M10.5 7.5a3 3 0 0 0-4.2 0L3.7 10.1a3 3 0 0 0 4.2 4.2l1-1"/></svg>Server links</div>
+    </div>
+  </div>
+</div>
+<svg class="cursor" viewBox="0 0 11 11"><path d="M0 0v9l2.4-2.2L4 10l1.6-.7L4 6.2h3.2Z" fill="#fff" stroke="#000" stroke-width=".7"/></svg>
+
+<script>
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [2, 4]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+// The paused world: a pixel stand-in for the Garden at dusk (barn, crop rows, trees), blurred.
+(() => {
+  const g = document.querySelector('.scene').getContext('2d');
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  ['#3b5aa8','#4a68b4','#6380c4','#8a9bd0','#c3a9cf','#f0b8a8'].forEach((c, i) => R(0, i * 16, 332, 192, c));
+  R(250, 52, 18, 18, '#fff1d6');
+  for (let x = 0; x < 332; x += 6) R(x, 92 + Math.round(Math.sin(x / 23) * 4), 6, 100, '#41608a');
+  R(0, 104, 332, 88, '#3f7a3c');
+  for (let y = 112; y < 192; y += 6) R(0, y, 332, 3, y % 12 ? '#5a9a3e' : '#c8a64a');
+  R(200, 64, 56, 44, '#b0443a'); R(196, 56, 64, 10, '#6e2a2a'); R(220, 86, 14, 22, '#5a2620'); R(206, 70, 8, 8, '#ffd27a');
+  R(276, 74, 30, 34, '#8a6a4a'); R(272, 68, 38, 8, '#4a3a5a'); R(286, 90, 8, 18, '#3a2a24');
+  for (const [x, y] of [[40,60],[70,70],[150,66],[320,72]]) { R(x + 6, y + 20, 4, 24, '#4a3424'); R(x - 4, y, 24, 24, '#2f6a32'); R(x, y - 6, 16, 8, '#3c8040'); }
+})();
+</script>
+</body>
+</html>

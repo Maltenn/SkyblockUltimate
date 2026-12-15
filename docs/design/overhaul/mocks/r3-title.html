@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Title screen (round 3)</title>
+<!--
+  Round 3 mock: the title screen. GUI scale 2 (1 gp = 2 CSS px), 1280 x 720.
+  What changed vs round 2 (feedback-round3.md, "Title screen"):
+  - Our own mark: an original floating-block glyph and a SKYBLOCK / ULTIMATE wordmark replace the
+    vanilla logo. Drawn here in SVG; no Hypixel or Mojang art.
+  - A Hypixel quick-join button is the primary (hero) action, with its ping.
+  - The background is an original pixel illustration of a floating SkyBlock hub island at night
+    (tower, hall, houses, windmill, waterfall, crystals under the rock), drawn in a canvas at
+    320 x 180 and scaled x4. Three layers drift on their own slow loops (sky, island bob, cloud sea);
+    the windmill turns, stars twinkle, the waterfall shimmers. Text and buttons never move.
+  - The column moves to the left third (as Destiny 2 and Diablo IV do) so the art reads; a left
+    scrim keeps the text at contrast. Version line removed (Density first); the copyright stays.
+-->
+<style>
+  @font-face { font-family:"Inter SBU"; font-weight:400; src:url(fonts/inter-regular.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:500; src:url(fonts/inter-medium.ttf) format("truetype") }
+  @font-face { font-family:"Inter SBU"; font-weight:600; src:url(fonts/inter-semibold.ttf) format("truetype") }
+  @property --mid { syntax:"<percentage>"; inherits:false; initial-value:50% }
+  :root {
+    --raised-top:#262a4d; --raised:#1c1f3d; --raised-bottom:#15182f;
+    --hover-top:#31365f; --hover:#272b51; --hover-bottom:#1f2345;
+    --accent-top:#958fff; --accent:#7c74ff; --accent-bottom:#7068f4;
+    --accent-start:#5b8cff; --accent-end:#a66bff; --accent-text:#b7b4ff;
+    --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --text-on-accent:#0b0a1e;
+  }
+  * { box-sizing:border-box }
+  body {
+    margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    font:400 18px/22px "Inter SBU", sans-serif; font-feature-settings:"tnum","cv05","cv08";
+    letter-spacing:.016em; -webkit-font-smoothing:antialiased; color:var(--text-secondary); background:#0a0b1e;
+  }
+  canvas.layer { position:absolute; left:0; top:0; width:1280px; height:720px; image-rendering:pixelated; pointer-events:none }
+  /* Ambient motion: each layer on its own period, a few CSS px at most. */
+  #sky    { z-index:-9; animation:skyDrift 40s ease-in-out infinite alternate }
+  #island { z-index:-7; left:48px; animation:bob 9s ease-in-out infinite alternate }
+  #clouds { z-index:-6; animation:cloudDrift 26s ease-in-out infinite alternate }
+  @keyframes skyDrift  { from { transform:translateX(-6px) } to { transform:translateX(6px) } }
+  @keyframes bob       { from { transform:translateY(-5px) } to { transform:translateY(5px) } }
+  @keyframes cloudDrift{ from { transform:translateX(10px) } to { transform:translateX(-10px) } }
+
+  /* Moon halo and aurora: smooth light over the pixels, additive. */
+  .glow { position:absolute; border-radius:50%; pointer-events:none; mix-blend-mode:screen }
+  .moon-halo { z-index:-8; left:880px; top:30px; width:240px; height:240px;
+    background:radial-gradient(closest-side, rgb(214 206 255 / 30%), rgb(160 150 255 / 10%) 45%, transparent) }
+  .aurora { z-index:-5; width:760px; height:300px; left:420px; top:-80px; filter:blur(18px);
+    background:radial-gradient(closest-side, rgb(91 140 255 / 18%), rgb(166 107 255 / 8%) 55%, transparent);
+    animation:aur 18s ease-in-out infinite alternate }
+  .aurora.b { left:700px; top:-40px; width:600px; height:260px;
+    background:radial-gradient(closest-side, rgb(166 107 255 / 16%), rgb(124 116 255 / 6%) 55%, transparent);
+    animation-duration:23s; animation-direction:alternate-reverse }
+  @keyframes aur { from { transform:translate(-40px,0) scale(1) } to { transform:translate(40px,14px) scale(1.08) } }
+  /* Left scrim behind the column (scrim_rail 85 % easing to clear), plus a soft vignette. */
+  .scrim { position:absolute; inset:0; z-index:-4;
+    background:
+      linear-gradient(90deg, #0a0b1ee0 0, #0a0b1ed0 300px, #0a0b1e90 470px, #0a0b1e30 640px, transparent 780px),
+      radial-gradient(120% 90% at 65% 45%, transparent 55%, #05061299 100%) }
+  .grain { position:absolute; inset:0; z-index:-3; background:var(--grain4); pointer-events:none }
+  .fade { position:absolute; inset:auto 0 0; height:56px; z-index:-2; background:linear-gradient(#0a0b1e00, #0a0b1ec0) }
+
+  /* ---------- mark and wordmark ---------- */
+  .brand { position:absolute; left:96px; top:132px; display:flex; align-items:center; gap:20px }
+  .brand svg { width:76px; height:86px; overflow:visible; filter:drop-shadow(0 6px 14px rgb(40 30 140 / 55%)) }
+  .word { display:flex; flex-direction:column; gap:6px }
+  .word .sky { font:600 46px/46px "Inter SBU"; letter-spacing:.14em; color:var(--text);
+    background:linear-gradient(#ffffff, #d9d7ff 55%, #b7b4ff); -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 2px 0 rgb(10 11 30 / 70%)) }
+  .word .ult { display:flex; align-items:center; gap:12px; font:500 15px/16px "Inter SBU"; letter-spacing:.62em;
+    color:var(--accent-text); padding-left:2px }
+  .word .ult::after { content:""; flex:1; height:2px; border-radius:1px; max-width:96px;
+    background:linear-gradient(90deg, rgb(183 180 255 / 70%), transparent) }
+
+  /* ---------- buttons (round 2 style kept: lit raised fill, glass edge, contact shadow) ---------- */
+  nav { position:absolute; left:96px; top:316px; width:400px; display:flex; flex-direction:column; gap:8px }
+  .row { display:flex; gap:8px }
+  .row > button:first-child { flex:1 }
+  button {
+    --hl-c:rgb(255 255 255 / 12%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 9%), rgb(255 255 255 / 2%));
+    --fill:linear-gradient(var(--raised-top), var(--raised) 40%, var(--raised) 70%, var(--raised-bottom));
+    position:relative; display:flex; align-items:center; gap:12px; height:40px; padding:0 14px; flex:none;
+    font:inherit; color:var(--text-secondary); border:0; border-radius:6px; cursor:pointer;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain4), var(--fill);
+    box-shadow:0 2px 6px rgb(0 0 0 / 30%);
+    transition:box-shadow 200ms linear, color 80ms linear, transform 90ms ease-out;
+  }
+  button::after { content:""; position:absolute; inset:0; padding:2px; border-radius:inherit; pointer-events:none;
+    background:var(--edge);
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+  button:hover, button.is-hover {
+    --edge:linear-gradient(rgb(160 154 255 / 45%), rgb(124 116 255 / 30%));
+    --fill:linear-gradient(var(--hover-top), var(--hover) 40%, var(--hover) 70%, var(--hover-bottom));
+    color:var(--text); box-shadow:0 2px 6px rgb(0 0 0 / 30%), 0 0 8px rgb(124 116 255 / 24%);
+  }
+  button:active { transform:scale(.985) }
+  button svg { width:18px; height:18px; flex:none; stroke:currentColor; stroke-width:1.4; fill:none; opacity:.85 }
+  button .label { flex:1; text-align:left }
+  .icon { flex:none; width:40px; padding:0; justify-content:center }
+
+  /* Quick join: the primary (accent lighting gradient, ink text) and the screen's one hero halo. */
+  button.primary {
+    --hl-c:rgb(255 255 255 / 28%);
+    --hl:linear-gradient(90deg, transparent, var(--hl-c) 15%, var(--hl-c) 85%, transparent);
+    --edge:linear-gradient(rgb(255 255 255 / 22%), rgb(255 255 255 / 0%) 60%);
+    --fill:linear-gradient(var(--accent-top), var(--accent) 40%, var(--accent) 70%, var(--accent-bottom));
+    height:52px; color:var(--text-on-accent); font-weight:600; font-size:19px;
+    background:var(--hl) center top / calc(100% - 12px) 2px no-repeat, var(--grain2), var(--fill);
+  }
+  button.primary svg { stroke:none; fill:var(--text-on-accent); opacity:1; width:16px; height:16px }
+  button.primary .ping { display:flex; align-items:center; gap:7px; font:500 15px/16px "Inter SBU"; color:rgb(11 10 30 / 72%) }
+  button.primary .ping i { width:7px; height:7px; border-radius:50%; background:#1f8c68; box-shadow:0 0 0 2px rgb(255 255 255 / 25%) }
+  button.hero::before { content:""; position:absolute; inset:-6px -10px; border-radius:16px; z-index:-1; pointer-events:none;
+    background:linear-gradient(90deg, var(--accent-start), var(--accent) var(--mid), var(--accent-end));
+    filter:blur(12px); opacity:.55; animation:drift 5s ease-in-out infinite alternate }
+  @keyframes drift { from { --mid:35% } to { --mid:65% } }
+  .gap { height:6px }
+
+  footer { position:absolute; right:12px; bottom:8px; font:500 14px/18px "Inter SBU"; color:var(--text-muted);
+    text-shadow:1px 1px 0 rgb(0 0 0 / 60%) }
+  /* Cursor stand-in for the static capture. */
+  .cursor { position:absolute; left:404px; top:394px; width:22px; height:22px; z-index:5 }
+  @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important } }
+</style>
+<body>
+<canvas id="sky" class="layer" width="320" height="180"></canvas>
+<div class="glow moon-halo"></div>
+<canvas id="island" class="layer" width="320" height="180"></canvas>
+<canvas id="clouds" class="layer" width="320" height="180"></canvas>
+<div class="glow aurora"></div><div class="glow aurora b"></div>
+<div class="scrim"></div><div class="grain"></div><div class="fade"></div>
+
+<div class="brand" aria-label="Skyblock Ultimate">
+  <!-- The mark: one block, floating, its underside a shard (an island). Top face lit, sides in two indigo steps. -->
+  <svg viewBox="0 0 64 72" aria-hidden="true">
+    <defs>
+      <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8d6ff"/><stop offset=".55" stop-color="#a49eff"/><stop offset="1" stop-color="#8b84ff"/></linearGradient>
+      <linearGradient id="left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d66f0"/><stop offset="1" stop-color="#4d47c4"/></linearGradient>
+      <linearGradient id="right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4740b0"/><stop offset="1" stop-color="#332e86"/></linearGradient>
+      <linearGradient id="shard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2670"/><stop offset="1" stop-color="#5b8cff" stop-opacity=".9"/></linearGradient>
+    </defs>
+    <path d="M32 3 60 19 32 35 4 19Z" fill="url(#top)"/>
+    <path d="M4 19 32 35V49L4 33Z" fill="url(#left)"/>
+    <path d="M60 19 32 35V49L60 33Z" fill="url(#right)"/>
+    <path d="M4 33 32 49 32 70Z" fill="#2b2774"/>
+    <path d="M60 33 32 49 32 70Z" fill="url(#shard)"/>
+    <path d="M32 3 60 19 32 35 4 19Z" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>
+    <path d="M32 35V70" stroke="#fff" stroke-opacity=".18" stroke-width="1"/>
+    <!-- a small sky notch cut into the top face: the "sky" in SkyBlock -->
+    <path d="M32 12 44 19 32 26 20 19Z" fill="#0f1030" fill-opacity=".22"/>
+  </svg>
+  <div class="word">
+    <div class="sky">SKYBLOCK</div>
+    <div class="ult">ULTIMATE</div>
+  </div>
+</div>
+
+<nav>
+  <button class="primary hero">
+    <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>
+    <span class="label">Hypixel</span>
+    <span class="ping"><i></i>28 ms</span>
+  </button>
+  <div class="gap"></div>
+  <button class="is-hover"><svg viewBox="0 0 18 18"><circle cx="9" cy="6" r="3"/><path d="M3 16c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/></svg><span class="label">Singleplayer</span></button>
+  <button><svg viewBox="0 0 18 18"><circle cx="6" cy="7" r="2.5"/><circle cx="12.5" cy="7" r="2.5"/><path d="M1.5 15c.6-2.6 2.3-3.8 4.5-3.8s3.9 1.2 4.5 3.8M10 11.4c.8-.4 1.6-.6 2.5-.6 2.2 0 3.9 1.2 4.5 3.8"/></svg><span class="label">Multiplayer</span></button>
+  <div class="row">
+    <button><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.6"/><path d="M9 1.5v2.2M9 14.3v2.2M1.5 9h2.2M14.3 9h2.2M3.7 3.7l1.6 1.6M12.7 12.7l1.6 1.6M3.7 14.3l1.6-1.6M12.7 5.3l1.6-1.6"/></svg><span class="label">Options</span></button>
+    <button class="icon" aria-label="Language"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7"/><ellipse cx="9" cy="9" rx="3" ry="7"/><path d="M2 9h14"/></svg></button>
+    <button class="icon" aria-label="Accessibility"><svg viewBox="0 0 18 18"><circle cx="9" cy="3.5" r="1.6"/><path d="M2.5 6.5h13M9 6.5v4L5.5 16M9 10.5l3.5 5.5"/></svg></button>
+    <button class="icon" aria-label="Quit"><svg viewBox="0 0 18 18"><path d="M9 2v6M5 4.6a6 6 0 1 0 8 0"/></svg></button>
+  </div>
+</nav>
+<footer>Copyright Mojang AB. Do not distribute!</footer>
+<svg class="cursor" viewBox="0 0 11 11"><path d="M0 0v9l2.4-2.2L4 10l1.6-.7L4 6.2h3.2Z" fill="#fff" stroke="#000" stroke-width=".7"/></svg>
+
+<script>
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [2, 4]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+</script>
+<script>
+// ---------------------------------------------------------------------------------------------
+// The illustration: an original floating hub island at night, 320 x 180 pixels, scaled x4.
+// Everything is drawn here; seeded so every capture is identical.
+// ---------------------------------------------------------------------------------------------
+const W = 320, H = 180;
+let seed = 4021;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const ri = n => Math.floor(rnd() * n);
+function ctxOf(id) { const c = document.getElementById(id).getContext('2d'); c.imageSmoothingEnabled = false; return c; }
+const SKY = ctxOf('sky'), ISL = ctxOf('island'), CLD = ctxOf('clouds');
+let g = SKY;
+const px = (x, y, c) => { g.fillStyle = c; g.fillRect(x|0, y|0, 1, 1); };
+const rect = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x|0, y|0, w|0, h|0); };
+// 4 x 4 Bayer matrix for dithered gradients (pixel-art banding).
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v + .5) / 16);
+const dith = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
+
+// ---------- sky (static except the stars) ----------
+const SKYC = ['#090a1c','#0d0f27','#121535','#181b45','#201f56','#2b2766','#3a2f78','#4b3888','#5e4296','#764ea3','#8e5aac'];
+const STARS = Array.from({length:120}, () => ({ x:ri(W), y:ri(118), b:rnd(), p:rnd()*6.28 }));
+const FAR = []; // distant island silhouettes
+for (const [cx, cy, hw, d] of [[30,96,22,12],[300,118,18,9],[58,128,12,7]]) FAR.push({cx, cy, hw, d});
+function drawSky(t) {
+  g = SKY;
+  for (let y = 0; y < H; y++) {
+    const f = Math.min(1, Math.max(0, (y - 4) / 150)) * (SKYC.length - 1);
+    for (let x = 0; x < W; x++) {
+      const i = Math.min(SKYC.length - 1, Math.floor(f + dith(x, y) - .5 + .5));
+      px(x, y, SKYC[Math.max(0, i)]);
+    }
+  }
+  for (const s of STARS) {
+    const tw = .5 + .5 * Math.sin(t / 900 + s.p);
+    if (s.b > .93) { const c = tw > .5 ? '#ffffff' : '#c9c6ff'; px(s.x, s.y, c); if (tw > .7) { px(s.x-1, s.y, '#6e6aa8'); px(s.x+1, s.y, '#6e6aa8'); px(s.x, s.y-1, '#6e6aa8'); px(s.x, s.y+1, '#6e6aa8'); } }
+    else if (s.b > .55) px(s.x, s.y, tw > .35 ? '#a9a6e6' : '#5d5a9a');
+    else if (tw > .6) px(s.x, s.y, '#4f4c8a');
+  }
+  // moon with craters and a lit rim
+  const mx = 252, my = 34, mr = 11;
+  for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) {
+    const d = x*x + y*y; if (d > mr*mr) continue;
+    let c = '#e2deff';
+    if (x + y < -8 && d > (mr-3)*(mr-3)) c = '#f6f4ff';
+    if (x - y > 7) c = dith(x+40, y+40) < .5 ? '#c4bdec' : '#d2ccf4';
+    if (x - y > 12) c = '#b3abe2';
+    px(mx + x, my + y, c);
+  }
+  for (const [x, y, r] of [[-3,-2,2.3],[4,3,1.6],[-1,6,1.2]]) for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++)
+    if (xx*xx + yy*yy <= r*r) px(mx + x + xx, my + y + yy, (xx + yy > 0) ? '#d4cef5' : '#bdb5e6');
+  // far islands, flat silhouettes in the haze
+  for (const f of FAR) {
+    for (let x = -f.hw; x <= f.hw; x++) {
+      const u = x / f.hw, depth = Math.round(f.d * Math.pow(1 - u*u, 1.2) + (x % 3 === 0 ? 1 : 0));
+      for (let y = 0; y <= depth; y++) px(f.cx + x, f.cy + y, y === 0 ? '#4a4290' : '#2f2a6c');
+    }
+    px(f.cx - 3, f.cy - 1, '#2f2a6c'); px(f.cx - 3, f.cy - 2, '#2f2a6c'); px(f.cx - 4, f.cy - 2, '#2f2a6c'); px(f.cx - 2, f.cy - 2, '#2f2a6c');
+  }
+}
+
+// ---------- the island ----------
+const CX = 206, TOP = 106, HW = 84;
+const topY = x => TOP + ((x * 7 + 3) % 11 === 0 ? -1 : 0);
+const jag = Array.from({length:W}, () => ri(5) - 2);
+for (let i = 1; i < W - 1; i++) jag[i] = Math.round((jag[i-1] + jag[i] * 2 + jag[i+1]) / 3);
+const spikes = {}; for (let i = 0; i < 9; i++) spikes[CX - 60 + ri(120)] = 3 + ri(7);
+function bottomY(x) {
+  const u = (x - (CX - 6)) / HW; if (Math.abs(u) > 1) return TOP + 3;
+  return Math.round(TOP + 5 + 52 * Math.pow(1 - u*u, 1.5) + jag[x] * (1 - Math.abs(u)) + (spikes[x] || 0));
+}
+const ROCK = ['#2a2560','#241f55','#302a6a','#26215a'];
+function drawIslandBody(cx0, top, hw, depth, seedShift) {
+  const mask = new Map(); const key = (x, y) => x * 1000 + y;
+  for (let x = cx0 - hw; x <= cx0 + hw; x++) {
+    const u = (x - cx0) / hw; if (Math.abs(u) > 1) continue;
+    const t = top + (Math.abs(u) > .92 ? 1 : 0);
+    const b = Math.round(top + 3 + depth * Math.pow(1 - u*u, 1.5) + ((x * 13 + seedShift) % 5 === 0 ? 2 : 0));
+    for (let y = t; y <= b; y++) mask.set(key(x, y), true);
+  }
+  return mask;
+}
+function paintMask(mask, top, opts) {
+  const has = (x, y) => mask.has(x * 1000 + y);
+  for (const k of mask.keys()) {
+    const x = Math.floor(k / 1000), y = k % 1000, d = y - top;
+    let c;
+    if (d <= 0) c = (x % 4 === 0) ? '#5fa2a0' : '#468a8c';           // moonlit grass
+    else if (d === 1) c = '#2f6474';
+    else if (d <= 4) c = (x + y) % 5 === 0 ? '#5a4776' : '#46365f';   // soil
+    else {
+      const band = Math.floor((d + ((x * 7) % 3)) / 5);
+      c = ROCK[band % ROCK.length];
+      if (d > 24) c = (x + y) % 2 ? '#1d1947' : '#201c4e';
+      if (d > 38) c = '#171439';
+    }
+    // rim light from the moon (upper right): right-facing edges and the right flank
+    if (!has(x + 1, y) && d > 0) c = d > 4 ? '#6b5cc4' : '#8a74c0';
+    else if (!has(x + 1, y - 1) && !has(x + 2, y) && d > 4) c = '#4d43a0';
+    if (!has(x - 1, y) && d > 1) c = '#141232';
+    if (!has(x, y + 1)) c = '#120f2e';
+    px(x, y, c);
+  }
+}
+function tree(x, y, r, dark) {
+  rect(x, y - 3, 1, 3, '#2a2050');
+  for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) {
+    if (xx*xx + yy*yy > r*r + 1) continue;
+    let c = dark ? '#1a3546' : '#1f4052';
+    if (xx + (-yy) > r * .6) c = '#3f7a80';
+    else if (xx - yy > 0) c = dark ? '#22495a' : '#2a5868';
+    px(x + xx, y - 3 - r + yy, c);
+  }
+}
+function house(x, w, h, roofH, opts = {}) {
+  const base = TOP; const y0 = base - h;
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    let c = xx >= Math.floor(w * .45) ? '#cfc6ee' : '#8f87c0';
+    if (yy % 4 === 3 && xx % 3 !== 1) c = xx >= w * .45 ? '#bdb3e2' : '#7e76b1'; // stone courses
+    px(x + xx, y0 + yy, c);
+  }
+  // gable roof, lit on the right
+  for (let i = 0; i <= roofH; i++) {
+    const ww = w + 2 - 2 * i; if (ww <= 0) break;
+    for (let xx = 0; xx < ww; xx++) {
+      const xr = x - 1 + i + xx;
+      let c = xx >= ww / 2 ? (opts.roof2 || '#5a50b4') : (opts.roof || '#352f7c');
+      if (i === 0) c = '#221d58';
+      px(xr, y0 - 1 - i, c);
+    }
+  }
+  // windows (warm) and a door
+  const win = opts.lit ?? true;
+  for (let wx = 2; wx < w - 2; wx += 4) if (win) { px(x + wx, y0 + 3, '#ffd27a'); px(x + wx, y0 + 4, '#ffb547'); }
+  if (opts.door) { rect(x + Math.floor(w / 2) - 1, base - 3, 2, 3, '#2a1f4a'); px(x + Math.floor(w / 2), base - 3, '#3b2d62'); }
+}
+function tower(x, t) {
+  const w = 10, h = 48, y0 = TOP - h;
+  for (let yy = 0; yy < h; yy++) for (let xx = 0; xx < w; xx++) {
+    let c = xx >= 5 ? '#c6bdec' : '#8a82bf';
+    if (yy % 5 === 4) c = xx >= 5 ? '#b3a9de' : '#7a72b0';
+    px(x + xx, y0 + yy, c);
+  }
+  // crenellated ledge
+  for (let xx = -1; xx <= w; xx++) px(x + xx, y0, xx >= 5 ? '#e6e0ff' : '#a39bd2');
+  for (let xx = -1; xx <= w; xx += 2) px(x + xx, y0 - 1, '#8a82c0');
+  // slit windows
+  for (let yy = 8; yy < h - 6; yy += 9) { rect(x + 2, y0 + yy, 1, 3, '#ffc870'); rect(x + 7, y0 + yy, 1, 3, '#ffe07a'); }
+  // clock face
+  for (let yy = -2; yy <= 2; yy++) for (let xx = -2; xx <= 2; xx++) if (xx*xx + yy*yy <= 5) px(x + 5 + xx, y0 + 5 + yy, '#f3f0ff');
+  px(x + 5, y0 + 4, '#2a2560'); px(x + 5, y0 + 5, '#2a2560'); px(x + 6, y0 + 5, '#2a2560');
+  // spire
+  for (let i = 0; i < 16; i++) {
+    const ww = 12 - Math.floor(i * 12 / 16); if (ww <= 0) break;
+    for (let xx = 0; xx < ww; xx++) px(x - 1 + Math.floor((12 - ww) / 2) + xx, y0 - 2 - i, xx >= ww / 2 ? '#6a60cc' : '#3a3388');
+  }
+  // the beacon at the top pulses (accent)
+  const p = .5 + .5 * Math.sin(t / 700);
+  px(x + 5, y0 - 19, p > .5 ? '#ffffff' : '#b7b4ff'); px(x + 5, y0 - 20, '#b7b4ff');
+  if (p > .3) { px(x + 4, y0 - 19, '#7c74ff'); px(x + 6, y0 - 19, '#7c74ff'); }
+}
+function windmill(x, t) {
+  const base = TOP, h = 22;
+  for (let yy = 0; yy < h; yy++) {
+    const w = 7 - Math.floor(yy / 7) * 1; const off = Math.floor((7 - w) / 2);
+    for (let xx = 0; xx < w; xx++) px(x - 3 + off + xx, base - yy - 1, xx >= w / 2 ? '#cfc6ee' : '#8f87c0');
+  }
+  px(x, base - 6, '#ffc870'); px(x, base - 12, '#ffd27a');
+  for (let i = 0; i < 3; i++) px(x - 2 + i * 2, base - h - 1 - (i === 1 ? 1 : 0), '#352f7c');
+  const hx = x, hy = base - h + 1, a0 = t / 2600;
+  for (let k = 0; k < 4; k++) {
+    const a = a0 + k * Math.PI / 2;
+    for (let r = 1; r <= 11; r++) {
+      const sx = Math.round(hx + Math.cos(a) * r), sy = Math.round(hy + Math.sin(a) * r);
+      px(sx, sy, '#3a3388');
+      if (r > 3) { const ox = Math.round(-Math.sin(a) * 1.6), oy = Math.round(Math.cos(a) * 1.6); px(sx + ox, sy + oy, r % 2 ? '#e3ddff' : '#c9c1f0'); }
+    }
+  }
+  px(hx, hy, '#ffe07a');
+}
+const VINES = Array.from({length:16}, () => ({ x:CX - 70 + ri(140), l:3 + ri(9) }));
+const CRYST = [[176,128,'#5ee3ff'],[214,141,'#bc85ff'],[236,124,'#5ee3ff'],[195,150,'#bc85ff'],[160,118,'#bc85ff']];
+const BODY = (() => { const m = new Map(); for (let x = CX - HW - 6; x <= CX + HW + 6; x++) { const b = bottomY(x); const t = topY(x); if (Math.abs((x - (CX - 6)) / HW) > 1) continue; for (let y = t; y <= b; y++) m.set(x * 1000 + y, true); } return m; })();
+const ISLET1 = drawIslandBody(140, 30, 13, 12, 3), ISLET2 = drawIslandBody(294, 66, 11, 10, 7), ISLET3 = drawIslandBody(84, 150, 7, 6, 1);
+function drawIsland(t) {
+  g = ISL; g.clearRect(0, 0, W, H);
+  // small islets
+  paintMask(ISLET1, 30); tree(136, 30, 4); tree(145, 30, 3, true); px(141, 28, '#ffc870');
+  paintMask(ISLET2, 66); tree(292, 66, 3, true);
+  paintMask(ISLET3, 150);
+  // the hub
+  paintMask(BODY, TOP);
+  // hanging vines and roots
+  for (const v of VINES) { const b = bottomY(v.x); for (let i = 1; i <= v.l; i++) px(v.x, b + i - 2, i === v.l ? '#4a8a86' : '#2c5a64'); }
+  // crystals with a soft pixel halo
+  for (const [x, y, c] of CRYST) {
+    const glow = (.6 + .4 * Math.sin(t / 1100 + x)) ;
+    g.globalAlpha = .22 * glow; for (let yy = -3; yy <= 3; yy++) for (let xx = -3; xx <= 3; xx++) if (xx*xx + yy*yy <= 9) px(x + xx, y + yy, c);
+    g.globalAlpha = 1; px(x, y, '#ffffff'); px(x, y + 1, c); px(x - 1, y + 1, c); px(x, y + 2, c); px(x + 1, y, c);
+  }
+  // waterfall off the left lip, into the cloud sea
+  const wx = 123, wtop = TOP + 1;
+  for (let y = wtop; y < 176; y++) for (let k = 0; k < 3; k++) {
+    const ph = (y * 3 + k * 5 - Math.floor(t / 60)) % 9;
+    let c = ph < 2 ? '#e4f2ff' : ph < 5 ? '#a9d0ff' : '#7aa8f0';
+    if (y > 150) { g.globalAlpha = Math.max(0, 1 - (y - 150) / 26); }
+    px(wx + k - (y > 124 ? 1 : 0) - (y > 140 ? 1 : 0), y, c); g.globalAlpha = 1;
+  }
+  // a stream on top feeding it
+  for (let x = wx; x < 142; x++) px(x, TOP, (x + Math.floor(t / 120)) % 4 ? '#7aa8f0' : '#cfe6ff');
+  // buildings, back to front
+  tree(144, TOP, 4, true); tree(152, TOP, 5);
+  house(160, 22, 13, 8, { door:true });          // the hall
+  house(186, 9, 8, 5);
+  tower(200, t);
+  house(214, 12, 9, 6, { door:true, roof:'#3f3290', roof2:'#6a58c4' });
+  house(230, 10, 7, 5, { roof:'#2f3a86', roof2:'#5068c0' });
+  tree(244, TOP, 4); tree(251, TOP, 3, true);
+  windmill(266, t);
+  tree(279, TOP, 4, true);
+  // lanterns along the path, flickering slightly
+  for (const lx of [158, 184, 212, 228, 258, 274]) { const f = .5 + .5 * Math.sin(t / 300 + lx); px(lx, TOP - 2, f > .25 ? '#ffe07a' : '#ffb547'); px(lx, TOP - 1, '#3a2f60'); }
+  // the path
+  for (let x = 156; x < 284; x++) if (x % 3) px(x, TOP, '#7fb3ac');
+}
+
+// ---------- cloud sea (front layer) ----------
+const CLOUDS = Array.from({length:22}, (_, i) => ({ x: i * 17 - 20 + ri(8), y: 156 + ri(16), r: 8 + ri(9), s: .4 + rnd() * .5 }));
+function drawClouds(t) {
+  g = CLD; g.clearRect(0, 0, W, H);
+  for (const layer of [0, 1]) for (const c of CLOUDS) {
+    if ((c.r > 12) !== (layer === 0)) continue;
+    const ox = Math.round(((c.x + t / 1000 * c.s * 3) % (W + 40)) - 20);
+    for (let yy = -c.r; yy <= 4; yy++) for (let xx = -c.r * 2; xx <= c.r * 2; xx++) {
+      if ((xx * xx) / 4 + yy * yy > c.r * c.r) continue;
+      const yA = c.y + yy, xA = ox + xx; if (yA >= H) continue;
+      let col = layer === 0 ? '#3a3477' : '#4b4290';
+      if (yy < -c.r * .55) col = layer === 0 ? '#5a4f9c' : '#7262b4';
+      if (yy < -c.r * .8 && xx > -c.r) col = '#9886cf';
+      px(xA, yA, col);
+    }
+  }
+  // haze line where the clouds meet the sky
+  
+}
+
+function frame(t) { drawSky(t); drawIsland(t); drawClouds(t); }
+frame(0);
+// Ambient: redraw at 12 fps (pixel art does not need more), paused when motion is reduced.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let last = 0; const loop = t => { if (t - last > 83) { frame(t); last = t; } requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
