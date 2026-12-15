@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea 04 · Focus lens and tactile press</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .stack { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; }
+  .slab {
+    position: relative; isolation: isolate; width: 356px; padding: 16px; border-radius: 12px;
+    background:
+      radial-gradient(ellipse 80% 70% at 92% -12%, #938aff44, transparent),
+      linear-gradient(154deg, #393d70ee, #1c1e40f7 46%, #101128fa 92%);
+    box-shadow: inset 0 2px #e6e4ff42, inset 0 -4px #03041088, inset 2px 0 #ffffff10,
+      inset -2px 0 #0003, inset 0 0 0 1px #ffffff16, 0 0 0 1px #030410cc,
+      0 4px 0 #050612aa, 0 16px 40px #020310bb, 0 4px 10px #0008;
+  }
+  .slab::before { content: ""; position: absolute; inset: 0 20px auto; height: 2px;
+    background: linear-gradient(90deg, transparent, #dddfff99 32%, #b7b4ff44, transparent); }
+  .grain { opacity: .045; }
+  .title-row { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; margin: -6px 0 6px; }
+  .title-row img { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #b7b4ff88); }
+  .title { text-shadow: 0 2px #03041080, 0 0 18px #7c74ff55; }
+  #inv { background: linear-gradient(165deg, #292c51f5, #11132cf7 78%);
+    filter: brightness(.9); box-shadow: inset 0 2px #dddfff30, inset 0 -2px #0006, 0 0 0 1px #0008, 0 10px 28px #030410bb; }
+  .hotbar { margin-top: 8px; }
+  .item { filter: drop-shadow(0 2px 1px #03041099); }
+  #inv .slot::before { content: ""; position: absolute; inset: 2px; border-radius: 6px;
+    background: linear-gradient(#07081b88, #10132c66); box-shadow: inset 0 2px 4px #0005, 0 1px #dddfff14; }
+  #inv .slot.full::before { background: radial-gradient(ellipse at bottom,
+    color-mix(in srgb, var(--rc, var(--text-3)) 16%, transparent), transparent 80%), #080a1f99; }
+
+  #chest { padding-bottom: 0; overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 50% at 14% 32%, #5546c466, transparent),
+      radial-gradient(ellipse 60% 90% at 95% 12%, #7966f155, transparent),
+      linear-gradient(165deg, #383866, #191939 58%, var(--sunken)); }
+  #chest::after { content: ""; position: absolute; inset: 0; z-index: -1;
+    background: radial-gradient(circle at 1px 1px, #d7d4ff26 1px, transparent 1.4px) 0 0 / 12px 12px;
+    mask-image: linear-gradient(130deg, #0002, black 60%, transparent); }
+  #menu .full:not(.hover, .pressed) .item { filter: brightness(.68) saturate(.85) drop-shadow(0 2px 2px #030410aa); }
+  .hover::before { content: ""; position: absolute; inset: -14px; z-index: 0;
+    background: radial-gradient(circle 32px, #8f88ffaa, #7c74ff44 55%, transparent); }
+  .hover::after { content: ""; position: absolute; inset: 0; border-radius: 8px; z-index: 1;
+    background: linear-gradient(#dddfff30, #7c74ff14); box-shadow: inset 0 2px 0 #ffffff55, inset 0 0 0 1px #b7b4ffaa, 0 6px 12px #03041099; }
+  .hover .item { transform: translateY(-2px) scale(1.25); z-index: 5;
+    filter: drop-shadow(0 4px 2px #070815bb) drop-shadow(0 0 5px #b7b4ff88); }
+  .pressed .item { transform: scale(.9); }
+  .pressed::before { content: ""; position: absolute; inset: -11px; border-radius: 50%;
+    border: 2px solid var(--accent); opacity: .65;
+    box-shadow: inset 0 0 8px #7c74ff88, 0 0 6px #7c74ff88;
+    mask-image: linear-gradient(140deg, #0005, black 50%, #0007); }
+  .pressed::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: 8px;
+    background: linear-gradient(120deg, transparent 30%, #dddfff38 45%, #dddfff12 48%, transparent 62%), #7c74ff18;
+    box-shadow: inset 0 2px 4px #07081588, inset 0 -1px #dddfff40; }
+  .caption { position: relative; height: 24px; margin: 12px -16px 4px; padding: 0 16px;
+    display: flex; align-items: center; gap: 12px; font-size: 16px; color: var(--text-2);
+    background: linear-gradient(90deg, #7c74ff24, transparent 70%), var(--ink);
+    box-shadow: 0 -1px #b7b4ff40; }
+  .caption strong { font-weight: 600; color: var(--accent-text); }
+  .caption kbd { margin-left: auto; padding: 0 6px; font: 500 13px/18px "Inter SBU", sans-serif;
+    background: linear-gradient(var(--raised-top), var(--raised)); border-radius: 4px;
+    box-shadow: inset 0 1px #dddfff55, 0 2px #030410; }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+  <div class="vignette"></div>
+  <div class="idea-tag"><b>04</b> &nbsp;Focus lens and tactile press</div>
+  <div class="stack">
+    <div class="slab" id="chest">
+      <div class="grain"></div>
+      <div class="title-row"><img id="star" alt=""><span class="title">SkyBlock Menu</span></div>
+      <div class="grid" id="menu"></div>
+      <div class="caption"><strong></strong><span></span><kbd>Shift</kbd></div>
+    </div>
+    <div class="slab" id="inv">
+      <div class="grain"></div>
+      <div class="grid" id="inv-grid"></div>
+      <div class="grid hotbar" id="hot-grid"></div>
+    </div>
+  </div>
+<script src="base.js"></script>
+<script>
+SBU.grain();
+document.getElementById('star').src = SBU.VAN + 'item/nether_star.png';
+function decorate(slot, entry, i) {
+  if (i === 19) {
+    slot.classList.add('hover');
+    document.querySelector('.caption strong').textContent = entry.name;
+    document.querySelector('.caption span').textContent = entry.glance.text;
+  }
+  if (i === 30) slot.classList.add('pressed');
+}
+const slots = SBU.grid(document.getElementById('menu'), SBU.MENU, 54, decorate);
+SBU.grid(document.getElementById('inv-grid'), SBU.INV, 27);
+SBU.grid(document.getElementById('hot-grid'), SBU.HOT, 9);
+SBU.ready(() => SBU.cursorAt(slots[19], 15/18, 15/18));
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea 05 · Cursor light on brushed glass</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .pool { position: absolute; inset: 0; background: radial-gradient(ellipse 380px 350px, #05061488, transparent); }
+  .stack { position: absolute; left: 462px; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; }
+  .slab {
+    position: relative; width: 356px; padding: 16px; border-radius: 14px; isolation: isolate; overflow: hidden;
+    background: radial-gradient(ellipse at 90% 0, #625bd628, transparent 62%), linear-gradient(var(--raised), var(--base));
+    box-shadow: inset 0 2px #e1dfff42, inset 0 -2px #020312cc, inset 0 0 0 2px #b7b4ff14,
+                0 2px 0 #050613, 0 12px 32px #020318aa, 0 4px 8px #0007;
+  }
+  .grain { opacity: .04; }
+  .title { position: relative; display: flex; align-items: center; gap: 10px; height: 32px; margin-bottom: 8px;
+    text-shadow: 0 2px 0 #03041088, 0 0 18px #7c74ff55; }
+  #star { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #b7b4ff88); }
+  #menu .item { filter: drop-shadow(0 2px 2px #020314aa); }
+  #inv { filter: brightness(.84) saturate(.9); }
+  #inv .slot::before { content: ""; position: absolute; inset: 2px; border-radius: 6px;
+    background: radial-gradient(ellipse at 50% 90%, color-mix(in srgb, var(--rc, transparent) 18%, transparent), transparent 75%), #07081a99;
+    box-shadow: inset 0 2px 4px #0009, 0 1px #ffffff18; }
+  .hotbar { margin-top: 8px; }
+  .slab { background: linear-gradient(160deg, #2b2e54, var(--raised) 46%, var(--sunken)); }
+  .slab canvas.brush, .slab::after, .slab::before { position: absolute; inset: 0; pointer-events: none; }
+  .slab canvas.brush { z-index: -2; }
+  .slab::before, .slab::after { content: ""; border-radius: inherit; mix-blend-mode: plus-lighter; }
+  .slab::before { z-index: -1; background: radial-gradient(circle 190px at var(--lamp), #d4d2ff4a, #9d97ff26 42%, #7c74ff0c 70%, transparent); }
+  .slab::after { box-shadow: inset 0 0 0 2px #e3e2ffcc, inset 0 2px 0 3px #ffffff30;
+    mask-image: radial-gradient(circle 180px at var(--lamp), black 24%, transparent); }
+  #menu .full::before { content: ""; position: absolute; inset: 1px; border-radius: 8px;
+    background: linear-gradient(#ffffff08, #08091d40);
+    box-shadow: inset 0 0 0 2px rgb(213 211 255 / var(--rim)), inset 0 3px 5px #0406194d, 0 2px 3px #06071a55; }
+  #menu .hover::before { background: radial-gradient(circle 24px at 74% 74%, #e8ebff77, #918aff33 72%, transparent);
+    outline: 2px solid #cac8ff99; outline-offset: -2px; box-shadow: 0 0 18px #8179ff77; }
+  #menu .hover .item { transform: translateY(-2px); }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+  <div class="vignette"></div>
+  <div class="pool"></div>
+  <div class="idea-tag"><b>05</b> &nbsp;Cursor light on brushed glass</div>
+  <div class="stack">
+    <div class="slab" id="chest">
+      <div class="grain"></div>
+      <div class="title"><img id="star" alt="">SkyBlock Menu</div>
+      <div class="grid" id="menu"></div>
+    </div>
+    <div class="slab" id="inv">
+      <div class="grain"></div>
+      <div class="grid" id="inv-grid"></div>
+      <div class="grid hotbar" id="hot-grid"></div>
+    </div>
+  </div>
+<script src="base.js"></script>
+<script>
+SBU.grain();
+const byId = id => document.getElementById(id);
+byId('star').src = SBU.VAN + 'item/nether_star.png';
+SBU.grid(byId('inv-grid'), SBU.INV, 27);
+SBU.grid(byId('hot-grid'), SBU.HOT, 9);
+const slots = SBU.grid(byId('menu'), SBU.MENU, 54, (slot, entry, i) => {
+  if (i === 24) slot.classList.add('hover');
+});
+
+// Each scanline drifts between short strokes. Subtract its one-pixel-offset
+// copy to catch the opposite side of each groove under the cursor light.
+function brush(panel, cx, cy) {
+  const {left, top, width, height} = panel.getBoundingClientRect();
+  const x0 = cx - left, y0 = cy - top;
+  panel.style.setProperty('--lamp', x0 + 'px ' + y0 + 'px');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'brush';
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const pixels = ctx.createImageData(width, height);
+  let seed = 481;
+  const random = () => (seed = Math.imul(seed, 16807) >>> 0) / 4294967296 - .5;
+  const relief = new Float32Array(width);
+  for (let y = 0; y < height; y++) {
+    let stroke = random(), next = random();
+    const span = 12 + Math.floor((random() + .5) * 48);
+    for (let x = 0; x < width; x++) {
+      if (x && x % span === 0) { stroke = next; next = random(); }
+      const line = stroke + (next - stroke) * (x % span) / span + random() * .45;
+      const light = Math.max(0, 1 - Math.hypot(x - x0, y - y0) / 180);
+      const value = (line - relief[x] * .8) * (1 + 2.3 * light);
+      relief[x] = line;
+      const i = (y * width + x) * 4;
+      pixels.data.fill(value > 0 ? 255 : 0, i, i + 3);
+      pixels.data[i + 3] = Math.abs(value) * (value > 0 ? 16 : 44);
+    }
+  }
+  ctx.putImageData(pixels, 0, 0);
+  panel.prepend(canvas);
+}
+
+SBU.ready(() => {
+  const {left, top} = SBU.cursorAt(slots[24], 26/36, 26/36).getBoundingClientRect();
+  for (const panel of document.querySelectorAll('.slab')) brush(panel, left, top);
+  for (const slot of slots) {
+    const r = slot.getBoundingClientRect();
+    const distance = Math.hypot(r.left + 18 - left, r.top + 18 - top);
+    slot.style.setProperty('--rim', .05 + .5 * Math.pow(Math.max(0, 1 - distance / 190), 1.5));
+  }
+});
+</script>
+</body>
+</html>

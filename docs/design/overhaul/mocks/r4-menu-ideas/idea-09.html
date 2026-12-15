@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea 09 · Living backdrop</title>
+
+<link rel="stylesheet" href="base.css">
+<style>
+  .stack { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .slab {
+    position: relative; width: 356px; padding: 16px; border-radius: 12px; overflow: hidden; isolation: isolate;
+    box-shadow: 0 0 0 1px #00000080, 0 3px 0 #05061299, 0 16px 40px #020310cc, 0 4px 10px #0008;
+  }
+  .slab .glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background:
+      linear-gradient(180deg, #ffffff1c 0, #ffffff08 22%, transparent 45%),
+      radial-gradient(ellipse 60% 50% at 85% 0, #8f88ff22, transparent),
+      linear-gradient(180deg, #14163180, #0b0c20b8);
+    box-shadow:
+      inset 0 2px 0 #e6e4ff38,           /* 1 gp light top edge */
+      inset 0 -4px 0 #02030c88,          /* 2 gp dark bottom edge */
+      inset 2px 0 0 #ffffff0d, inset -2px 0 0 #00000040, /* bevel */
+      inset 0 0 0 1px #ffffff12; }
+  .slab .grain { opacity: .045; z-index: 0; }
+  .slab .rim { position: absolute; left: 18px; right: 18px; top: 0; height: 1px; z-index: 1;
+    background: linear-gradient(90deg, transparent, #fff 30%, #b7b4ff 70%, transparent); opacity: .55; }
+  .content { position: relative; z-index: 2; }
+  .title-row { height: 40px; margin: -6px -4px 6px; padding: 0 4px; display: flex; align-items: center; gap: 10px; }
+  .title-row img { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #b7b4ff88); }
+  .title { text-shadow: 0 2px 0 #03041080, 0 0 18px #7c74ff55; }
+
+  /* buttons sit bare on the glass with a soft contact shadow under each */
+  #menu .slot.full::before { content: ""; position: absolute; left: 7px; right: 7px; bottom: 3px; height: 5px; border-radius: 50%;
+    background: #02030c; filter: blur(3px); opacity: .7; z-index: 1; }
+  #menu .slot.full .item { filter: drop-shadow(0 1px 0 #0006); }
+  #menu .slot.hover::after { content: ""; position: absolute; inset: 1px; border-radius: 7px; z-index: 0;
+    background: linear-gradient(#8f88ff55, #7c74ff22); box-shadow: inset 0 2px 0 #ffffff55, inset 0 0 0 1px #b7b4ff99, 0 0 22px 4px #7c74ff80; }
+  #menu .slot.hover .item { transform: translateY(-2px); }
+
+  /* the inventory slab: one gp further back, dimmer, smaller shadow */
+  #inv { filter: brightness(.85) saturate(.9); box-shadow: 0 0 0 1px #00000080, 0 2px 0 #05061299, 0 8px 20px #020310aa; }
+  #inv .slot .well { position: absolute; inset: 2px; border-radius: 5px; background: linear-gradient(#05061399, #0b0c1f88);
+    box-shadow: inset 0 2px 3px #000a, inset 0 -1px 0 #ffffff12; }
+  #inv .slot.full[style*="--rc"] .well { background: radial-gradient(closest-side at 50% 60%, color-mix(in srgb, var(--rc) 22%, transparent), transparent), linear-gradient(#05061399, #0b0c1f88); }
+  .hotbar { margin-top: 8px; }
+
+  /* world: radial vignette and blur behind, a darker centre pool where the slab floats */
+  .pool { position: absolute; left: 50%; top: 50%; width: 760px; height: 700px; transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, #05061488, transparent); }
+  .slab { background: var(--base); }
+  .vista { position: absolute; inset: 0; z-index: -2; image-rendering: pixelated; width: 356px; height: 288px;
+    mask-image: linear-gradient(black 30%, #0005 52%, transparent 76%); }
+  #chest .glass { background: linear-gradient(#11143399, #14163888 30%, #0c0d24bb 54%, #171931dd),
+    radial-gradient(ellipse at top left, #7771ff44, transparent 56%); }
+  #chest .rim { left: 146px; width: 154px; height: 2px; opacity: 1;
+    background: linear-gradient(90deg, transparent, var(--accent-text) 46%, white 64%, transparent);
+    box-shadow: 0 0 12px #a393ff99; }
+  #inv { background: linear-gradient(#242743db, #0e1024ee); backdrop-filter: blur(18px); }
+  #menu .filler::before { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, #b7b4ff14 0 2px, transparent 2px 12.73px),
+      repeating-linear-gradient(-45deg, #b7b4ff14 0 2px, transparent 2px 12.73px);
+    mask-image: radial-gradient(ellipse, black 16%, transparent 72%); }
+  #menu .filler:nth-child(-n+18)::before { opacity: .36; }
+  .title { text-shadow: 0 2px 2px var(--ink), 0 0 12px var(--base); }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+  <div class="vignette"></div>
+  <div class="pool"></div>
+  <div class="idea-tag"><b>09</b> &nbsp;Living backdrop</div>
+
+  <div class="stack">
+    <div class="slab" id="chest">
+      <canvas id="sky" class="vista" width="178" height="144"></canvas>
+      <canvas id="village" class="vista" width="178" height="144"></canvas>
+      <div class="glass"></div><div class="grain"></div><div class="rim"></div>
+      <div class="content">
+        <div class="title-row"><img id="star" alt=""><span class="title">SkyBlock Menu</span></div>
+        <div class="grid" id="menu"></div>
+      </div>
+    </div>
+    <div class="slab" id="inv">
+      <div class="glass"></div><div class="grain"></div>
+      <div class="content">
+        <div class="grid" id="inv-grid"></div>
+        <div class="grid hotbar" id="hot-grid"></div>
+      </div>
+    </div>
+  </div>
+
+<script src="base.js"></script>
+<script>
+SBU.grain();
+document.getElementById('star').src = SBU.VAN + 'item/nether_star.png';
+
+// Two depth planes paused at different points in their drift.
+const sky = document.getElementById('sky').getContext('2d');
+const town = document.getElementById('village').getContext('2d');
+let seed = 941;
+const random = n => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296 * n) | 0;
+function rect(ctx, color, x, y, w = 1, h = 1) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+const night = sky.createLinearGradient(0, 0, 0, 64);
+['#1a205a','#5351ca','#b679de','#422791'].forEach((c,i) => night.addColorStop(i/3,c));
+rect(sky, night, 0, 0, 178, 144);
+sky.translate(-2, 0);
+for (let x = 0; x < 182; x++) {
+  const y = Math.round(20 + 8*Math.sin(x/28) + 4*Math.cos(x/12));
+  const light = sky.createLinearGradient(0,y-18,0,y+5);
+  light.addColorStop(0,'#62ffed00');
+  light.addColorStop(.76,'#5bf5ffb0');
+  light.addColorStop(1,'#80dfff00');
+  sky.globalAlpha = .54 + random(32)/100 + .14*Math.sin(x/3);
+  rect(sky,light,x,y-18,1,24);
+}
+sky.globalAlpha = 1;
+for (let i=0; i<86; i++) {
+  const x = random(182), y = random(43);
+  if (i%14 === 0) {
+    rect(sky,'#b0faffaa',x-1,y,3,1);
+    rect(sky,'#b0faffaa',x,y-2,1,5);
+  }
+  rect(sky,i%3 ? '#d9dfffaa' : '#ffffff',x,y);
+}
+for (let x=0; x<182; x+=2) {
+  const y = 44 + Math.round(5*Math.sin(x/9) + 4*Math.cos(x/5)) + random(3);
+  rect(sky,'#6254b2',x,y,2,30);
+  rect(sky,'#323476',x,51+random(4),2,22);
+}
+function island(ctx,x,y,r,depth) {
+  for (let i=-r; i<r; i+=2) {
+    const h = Math.round(depth*(1-Math.abs(i)/r)) + random(5);
+    rect(ctx,['#181534','#292053','#221949'][random(3)],x+i,y,2,h);
+    rect(ctx,'#5867a0',x+i,y-1,2,2);
+    if (random(4) === 0) rect(ctx,'#55778d',x+i,y,1,random(8));
+  }
+}
+island(sky,26,37,18,12);
+island(sky,106,34,10,6);
+for (const [x,y] of [[102,28],[106,24],[111,29]]) {
+  rect(sky,'#292250',x,y,1,34-y);
+  for (let i=0; i<3; i++) rect(sky,'#24204c',x-i,y+2*i,1+2*i,2);
+}
+town.translate(4,0);
+const paint = (...args) => rect(town,...args);
+function roof(x,y,r,h) {
+  for (let i=0; i<h; i++) {
+    const w = Math.floor(r*i/h);
+    paint('#151333',x-w,y-h+i,2*w+1);
+    paint('#724c99',x-w,y-h+i,w+1);
+    paint('#dfa1fa',x-w,y-h+i,1);
+  }
+  paint('#101027',x-r,y,2*r+1,2);
+}
+function house(x,y,r) {
+  paint('#33224e',x-r+1,y,2*r-1,10);
+  paint('#835481',x-r+1,y,r,9);
+  paint('#211636',x+2,y-8,2,7);
+  roof(x,y,r,r-1);
+  for (const dx of [-3,2]) paint('#ffcc75',x+dx,y+3,2,3);
+}
+island(town,132,52,38,28);
+island(town,24,57,36,22);
+// Belfry with a pennant and two lit lancets
+paint('#211941',132,26,10,24);
+paint('#916598',132,26,4,18);
+paint('#251b50',136,9,1,10);
+paint('#ff80bd',137,9,6,3);
+paint('#ff80bd',142,10,3,2);
+roof(136,26,8,12);
+for (const x of [134,138]) paint('#ffdf85',x,29,2,5);
+paint('#15132f',130,35,14,2);
+for (const args of [[112,44,6],[124,42,9],[148,43,8],[157,47,5],[133,48,6],
+                    [2,48,9],[15,46,8],[28,49,6],[41,47,8],[52,51,5]]) house(...args);
+for (let i=0; i<24; i++) {
+  const x=random(176), y=30+random(54);
+  paint('#ffbb6533',x-1,y-1,3,3);
+  paint('#ffe4af',x,y);
+}
+
+SBU.grid(document.getElementById('menu'), SBU.MENU, 54, (s, e, i) => { if (i === 22) s.classList.add('hover'); });
+const deco = (s, e) => { const w = document.createElement('div'); w.className = 'well'; s.appendChild(w); };
+SBU.grid(document.getElementById('inv-grid'), SBU.INV, 27, deco);
+SBU.grid(document.getElementById('hot-grid'), SBU.HOT, 9, deco);
+SBU.ready(() => SBU.cursorAt(document.querySelector('#menu .slot.hover')));
+</script>
+</body>
+</html>

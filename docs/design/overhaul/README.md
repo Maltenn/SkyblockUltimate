@@ -43,6 +43,9 @@ Nothing here is built yet, and the language still needs Marc's approval.
   [feedback-round3.md](feedback-round3.md)): `mocks/r3-title`, `r3-pause`, `r3-menu`,
   `r3-tooltip` and `r3-settings`, each an HTML with its 1280 × 720 PNG. The comment at the top of
   each file says what changed against round 2.
+- **Round 4 SkyBlock menu ideas** (for Marc to pick from, per
+  [feedback-round4.md](feedback-round4.md)): [mocks/r4-menu-ideas/](mocks/r4-menu-ideas/README.md),
+  ten ideas from safe to bold, each with a mock and PNG, plus a recommended mix.
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why

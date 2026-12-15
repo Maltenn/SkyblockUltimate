@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Idea 02 · Carved slot wells, rarity under-glow</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .stack { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; }
+  .slab {
+    position: relative; isolation: isolate; width: 356px; padding: 16px; border-radius: 12px;
+    background:
+      radial-gradient(ellipse 80% 70% at 92% -12%, #938aff44, transparent),
+      linear-gradient(154deg, #393d70ee, #1c1e40f7 46%, #101128fa 92%);
+    box-shadow: inset 0 2px #e6e4ff42, inset 0 -4px #03041088, inset 2px 0 #ffffff10,
+      inset -2px 0 #0003, inset 0 0 0 1px #ffffff16, 0 0 0 1px #030410cc,
+      0 4px 0 #050612aa, 0 16px 40px #020310bb, 0 4px 10px #0008;
+  }
+  .slab::before { content: ""; position: absolute; inset: 0 20px auto; height: 2px;
+    background: linear-gradient(90deg, transparent, #dddfff99 32%, #b7b4ff44, transparent); }
+  .grain { opacity: .045; }
+  .title-row { position: relative; display: flex; align-items: center; gap: 10px; height: 40px; margin: -6px 0 6px; }
+  .title-row img { width: 24px; height: 24px; image-rendering: pixelated; filter: drop-shadow(0 0 6px #b7b4ff88); }
+  .title { text-shadow: 0 2px #03041080, 0 0 18px #7c74ff55; }
+  #inv { background: linear-gradient(165deg, #292c51f5, #11132cf7 78%);
+    filter: brightness(.9); box-shadow: inset 0 2px #dddfff30, inset 0 -2px #0006, 0 0 0 1px #0008, 0 10px 28px #030410bb; }
+  .hotbar { margin-top: 8px; }
+  .item { filter: drop-shadow(0 2px 1px #03041099); }
+
+  .full { --light: var(--rc, var(--rarity-common)); --power: 60%; }
+  .full::before, #inv .filler::before {
+    content: ""; position: absolute; inset: 1px; border-radius: 8px;
+    background: linear-gradient(#07091b, #171930);
+    box-shadow: inset 2px 2px 2px #020310df, inset -2px -2px color-mix(in srgb, var(--light, var(--text-3)) 32%, transparent),
+      inset 0 -6px 10px color-mix(in srgb, var(--light, var(--text-3)) 22%, transparent), 0 0 0 1px #07081599,
+      0 5px 14px -4px color-mix(in srgb, var(--light, var(--text-3)) 38%, transparent);
+  }
+  .full::after { content: ""; position: absolute; inset: 0; border-radius: 8px;
+    background: radial-gradient(ellipse 30px 18px at 50% 82%, color-mix(in srgb, var(--light) 70%, transparent), transparent);
+    opacity: var(--power); }
+  #inv .filler::before { opacity: .23; inset: 2px; box-shadow: inset 2px 2px 2px #020310df; }
+  .full .item { transform: translateY(-2px) scale(.875); }
+  .floor { position: absolute; left: 2px; bottom: 2px; width: 32px; height: 6px;
+    overflow: hidden; opacity: .24; mask-image: linear-gradient(black, transparent); z-index: 1; }
+  .floor > * { left: 0; top: -2px; transform-origin: top; transform: scale(.875, -.5) translateY(-32px); }
+  .full.hover { --power: 100%; }
+  .hover::before { background: linear-gradient(#28244c, #403465);
+    box-shadow: inset 2px 2px 2px #090923aa, inset -2px -2px #dddfff66, 0 0 0 1px var(--light), 0 0 18px #bc85ff66; }
+  .hover .item { transform: translateY(-4px) scale(.875); filter: drop-shadow(0 6px 3px #020310cc); }
+  .glint { position: absolute; z-index: 3; left: 4px; top: 0; width: 26px; height: 2px;
+    background: linear-gradient(90deg, transparent, white 36%, transparent); filter: drop-shadow(0 0 3px var(--accent-hi)); }
+</style>
+</head>
+<body>
+  <div class="world"></div>
+  <div class="scrim"></div>
+  <div class="vignette"></div>
+  <div class="idea-tag"><b>02</b> &nbsp;Carved slot wells, rarity under-glow</div>
+  <div class="stack">
+    <div class="slab" id="chest">
+      <div class="grain"></div>
+      <div class="title-row"><img id="star" alt=""><span class="title">SkyBlock Menu</span></div>
+      <div class="grid" id="menu"></div>
+    </div>
+    <div class="slab" id="inv">
+      <div class="grain"></div>
+      <div class="grid" id="inv-grid"></div>
+      <div class="grid hotbar" id="hot-grid"></div>
+    </div>
+  </div>
+<script src="base.js"></script>
+<script>
+SBU.grain();
+document.getElementById('star').src = SBU.VAN + 'item/nether_star.png';
+const categories = { you: '--accent', progress: '--rarity-rare', gear: '--rarity-epic',
+  travel: '--rarity-legendary', system: '--text-2' };
+function decorate(slot, entry, i) {
+  if (!entry) return;
+  if (entry.group) {
+    const tint = entry.danger ? '--danger' : categories[entry.key === 'travel' ? 'travel' : entry.group];
+    slot.style.setProperty('--light', 'var(' + tint + ')');
+  }
+  // Re-render through the helper so canvas faces and dyed armour reflect too.
+  const floor = document.createElement('div');
+  floor.className = 'floor';
+  floor.append(entry.item());
+  slot.append(floor);
+  if (i === 25 && entry.key === 'storage') {
+    slot.classList.add('hover');
+    const glint = document.createElement('div');
+    glint.className = 'glint';
+    slot.append(glint);
+  }
+}
+const slots = SBU.grid(document.getElementById('menu'), SBU.MENU, 54, decorate);
+SBU.grid(document.getElementById('inv-grid'), SBU.INV, 27, decorate);
+SBU.grid(document.getElementById('hot-grid'), SBU.HOT, 9, decorate);
+SBU.ready(() => SBU.cursorAt(slots[25], 13/18, 11/18));
+</script>
+</body>
+</html>
