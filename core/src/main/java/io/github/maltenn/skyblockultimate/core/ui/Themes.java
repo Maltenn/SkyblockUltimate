@@ -238,7 +238,7 @@ public final class Themes {
             .color("accent_top", 0xFF8B84FF).color("accent_bottom", 0xFF7068F4)
             .color("slot_hover_top", 0xFF383F76).color("slot_hover_bottom", 0xFF292E55)
             .color("highlight_surface", 0x12FFFFFF)
-            .color("highlight_hud", 0x1AFFFFFF)
+            .color("highlight_hud", 0x24FFFFFF)
             .color("highlight_raised", 0x1FFFFFFF)
             .color("highlight_tooltip", 0x17FFFFFF)
             .color("highlight_hover", 0x24FFFFFF)
@@ -251,7 +251,7 @@ public final class Themes {
             .color("inner_shadow", 0x66000000)
             .color("edge_top", 0x1FFFFFFF)
             .color("edge_bottom", 0x0AFFFFFF)
-            .color("hud_edge_top", 0x1FFFFFFF)
+            .color("hud_edge_top", 0x29FFFFFF)
             .color("hud_edge_bottom", 0x05FFFFFF)
             .color("button_edge_top", 0x14FFFFFF)
             .color("button_edge_bottom", 0x05FFFFFF)
@@ -288,7 +288,7 @@ public final class Themes {
             // HUD and slots
             .color("hud_background", 0xEB111328)
             .color("hud_border", 0xFF2C3260)
-            .color("hud_label", 0xFFB8BDE6)
+            .color("hud_label", 0xFFC6CAF0)
             .color("bar_track", 0xFF22264A)
             .color("slot_hover", 0xFF2D325E)
             .color("slot_hover_edge", 0xFF7F86CC)
@@ -313,7 +313,7 @@ public final class Themes {
             .number("light_mid_stop", 45)
             // grain: PEAK alpha of the two-sided noise, in tenths of a percent
             .number("grain_backdrop", 40).number("grain_surface", 30).number("grain_raised", 25)
-            .number("grain_hud", 30).number("grain_accent", 20).number("grain_hud_min_height", 24)
+            .number("grain_hud", 40).number("grain_accent", 20).number("grain_hud_min_height", 0)
             // shadows: alphas in percent
             .number("shadow_contact_sheet", 30).number("shadow_alpha_sheet", 50)
             .number("shadow_contact_support", 26).number("shadow_alpha_support", 36)

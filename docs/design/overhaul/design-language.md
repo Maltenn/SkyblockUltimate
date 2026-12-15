@@ -1242,6 +1242,15 @@ Session             1h 12m
   target width (Inter 9 needs about 104 gp of text for "Jacob's contest  38m 05s", so the old 112
   did not fit). Cards in one stack take the widest card's width, so stacks have one straight edge.
 - There is no header bar, no rail, no shadow and no icon unless an icon replaces a word.
+- *Round 3, joined stacks ("merge related cards"):* plain cards stacked straight on each other
+  (one placed below another, same horizontal anchor, no sideways offset, same scale, no player
+  style) draw as **one card**: one panel around the stack and a 1 gp `hud_border` hairline, inset by
+  the card padding, centred in the gap between two members. When a member fades (When active),
+  the panel's foot glides up with it. The default clock and skill cards are such a stack, so a
+  Garden visit shows **2 cards**. The editor still moves each member on its own.
+- *Round 3 surface:* grain on every HUD card (`grain_hud` 4 %, no minimum height), a 14 % top
+  highlight, a 16 % top edge tint and the 1 gp bottom shade (black 25 %) that sheets have, so a
+  card reads as a lit object. `hud_label` is `#C6CAF0` (was `#B8BDE6`; Marc found the text muted).
 - *Round 2 surface:* the surface lighting gradient (alpha unchanged), the 10 % top highlight inset
   by the radius, the glass tint (12 % → 2 %) over `hud_border`, and 3 % grain on cards 24 gp tall or
   more. The optional contact ring is the "Card outline" setting (4.5.3). Still no drop shadow.
@@ -1304,8 +1313,9 @@ Session             1h 12m
   `duration_slow` after 10 s without a change and fades back in over `duration` when its value
   changes. Alerts and `warning` values always show. *Built:* the Show button on the editor's
   selection bar; a card wakes only on its activity values (not on countdowns that tick on their
-  own). Default HUD: the clock card (the next two events; date and time only with the details
-  key, since the sidebar shows them), a one-row skill card and the island card; Coins, Cookie and
+  own). Default HUD: the clock card (the next event, round 3; more events, the date and time only
+  with the details key, since the sidebar shows them) with a one-row skill card joined under it,
+  and the island card; Coins, Cookie and
   Forge are off until added. A Garden visit covers 6.1 % at 480 × 270.
 - A **hide-HUD key** hides all our cards at once. The vanilla F1 hides them too.
 
@@ -1391,10 +1401,20 @@ rows), all of the chrome is these four elements:
 
 **Opening:**
 - The editor shows `editor_scrim` over the live world, with no blur.
-- Cards show live values. Inactive cards show realistic preview values, labelled by a
-  **Preview** pill 3 gp under the card: 10 gp tall, padding 4, `surface` at 88 %, a 1 gp white 4 %
-  edge, Caption style in `text_muted`. Never shadowed text over the world (it looked dirty over
-  the sky).
+- *Round 3, organised canvas (Marc: "with everything expanded it should be far more organized"):*
+  - The canvas shows a card exactly as the HUD does (its 1 or 2 rows), not every row.
+  - Cards that show something on the HUD now are drawn in full with live values.
+  - A card that is on but shows nothing right now (another island, no data yet) is **collapsed**
+    to its name: a 15 gp HUD card with one Body line in `text_secondary`. Selecting it shows its
+    preview at full size. A collapsed card that would sit on another card (island cards share a
+    place) is left off the canvas; it stays in the widget list.
+  - **Hidden cards are not on the canvas** (they were 35 % ghosts piled on top of each other). They
+    live in the widget list; picking one there selects it and shows it, with a dashed edge, so it
+    can be placed.
+  - No text in the editor is faded or in `text_muted`.
+- A selected card that shows preview values gets the **Preview** pill 3 gp under it: 10 gp tall,
+  padding 4, `surface` at 88 %, a 1 gp white 4 % edge, Caption style in `text_secondary`. Never
+  shadowed text over the world (it looked dirty over the sky).
 - *Round 2:* no aurora and no backdrop grain here (the player places cards over the real scene).
   The strip gets the raised lighting, glass edge and 32 % shadow; its buttons get the hover
   treatment of 7.1.
@@ -1424,16 +1444,22 @@ rows), all of the chrome is these four elements:
 - When a drag would cover the strip, the strip moves to the bottom edge before the drag starts,
   then stays put during the drag.
 
-**Widget list.** **Widgets** opens a 120 gp list docked to the left edge, on `surface`. It has a
-search field and a toggle per card, and you drag a card out to place it. It closes when placement
-starts.
+**Widget list.** **Widgets** opens a 120 gp list docked to the left edge, on `surface`, with the
+frontmost panel's signature highlight and a title row ("Widgets", `accent_text`, and the shown /
+total count). *Round 3:* the cards are **grouped by area** (Everyday, Garden, Mining, ...): a
+header row per area in Medium `text_secondary` with a chevron, groups with a card on the HUD
+now (or the selected card) first and open, the others collapsed with their shown / total count.
+A row is the card's name (a `success` dot when it is on the HUD now) and its toggle at the right:
+the toggle shows or hides the card, the name selects it. The selected card's row has the
+`surface_selected` fill and a 2 gp accent bar. A click outside the list closes it. *Not built
+yet:* the search field and dragging a card out of the list.
 
 **Cards:**
 
 | State | Look |
 | --- | --- |
 | Hover | 1 gp `text_secondary` outline at 50 % |
-| Selected | 1 gp `focus_gap` + 1 gp `accent_text` outline (`focus_ring` is for keyboard focus only; ice white made the selection louder than Done). Four 4 × 4 handles, white with a 1 gp `accent_text` border and radius 1 (16 × 16 hit targets), shown only when not dragging. A name tag above in Body style (`text`) on `surface_raised` only when the card has no title row |
+| Selected | *Round 3:* a 10 % `accent` wash over the card and the soft `glow` (6 gp falloff) around it, in the purple-blue family. 1 gp `focus_gap` + 1 gp `accent_text` outline (`focus_ring` is for keyboard focus only; ice white made the selection louder than Done). Four 4 × 4 handles, white with a 1 gp `accent_text` border and radius 1 (16 × 16 hit targets), shown only when not dragging. A name tag above in Body style (`text`) on `surface_raised` only when the card has no title row |
 | Selection bar | After a drop (never while dragging): a 20 gp `surface_raised` strip 4 gp under the selected card (above it when there is no room) with scale `−` 100% `+`, a lock glyph and a hide glyph, each a 20 × 20 icon button. There is no inspector panel; card opacity stays a global setting in `/sbu settings` |
 | Small card | When the handles would overlap, scale only through the selection bar |
 | Locked | A lock glyph shows; the card is still selectable |
@@ -1741,6 +1767,20 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-15, round 3: HUD and HUD editor** (Marc's walkthrough, [feedback-round3.md](feedback-round3.md):
+HUD "too much", editor "confusing", text "muted and pixelated").
+
+- **HUD (9.11):** the clock shows one row by default; plain stacked cards join into one card with
+  a hairline between members, so the Garden default is 2 cards; more shading and texture on
+  every HUD card (grain on all, stronger highlight and edge, bottom shade); `hud_label` lifted to
+  `#C6CAF0`.
+- **Editor (9.13):** the canvas shows cards as the HUD does; cards with nothing to show are
+  collapsed to their name; hidden cards are only in the widget list, which is grouped by area
+  with collapsible groups; the selected card gets an accent wash and glow; no faded or muted text.
+- **Text (3.2):** under a card or HUD scale that is not a whole multiple, text uses the generated
+  size and raster whose pixels land closest to device pixels (Inter 9 at 110 % and GUI scale 2 is
+  the 10 gp font at oversample 2), instead of stretching the 9 gp raster, which looked pixelated.
 
 **2026-12-15, round 2 art pass** (six mock reviews, each with an independent Codex critique, 6.5 to
 7.5 / 10; details in [mocks/](mocks/)`*-notes.md` under "Round 2"). Every reviewer agreed that

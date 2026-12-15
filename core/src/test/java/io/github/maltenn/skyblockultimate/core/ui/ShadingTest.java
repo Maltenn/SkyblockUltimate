@@ -138,10 +138,10 @@ class ShadingTest {
         Shading p = new Shading();
         Surfaces.fill(p, Themes.MODERN, Surfaces.Kind.HUD, 0, 0, 100, 30, 4, Themes.MODERN.color(ThemeTokens.HUD_BACKGROUND));
         assertEquals("gradient eb191c38 eb111328@0.45 eb0d0f22", p.calls.get(0));
-        // A short HUD card gets no grain (grain_hud_min_height).
+        // Round 3, more texture: a one-row HUD card gets grain too (grain_hud_min_height 0).
         Shading small = new Shading();
         Surfaces.fill(small, Themes.MODERN, Surfaces.Kind.HUD, 0, 0, 100, 17, 4, 0xEB111328);
-        assertTrue(small.calls.stream().noneMatch(c -> c.startsWith("grain")), small.calls.toString());
+        assertTrue(small.calls.stream().anyMatch(c -> c.startsWith("grain")), small.calls.toString());
     }
 
     @Test

@@ -226,8 +226,14 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         Map<Id, Rect> cards = context.computeOnClient(client -> hud.drawnRects());
         float coverage = context.computeOnClient(client -> hud.coverage());
         report.add("default HUD cards: " + cards + ", coverage " + coverage);
-        check("the Garden default shows exactly 3 cards: clock, skill, Garden (" + cards.keySet() + ")",
+        check("the Garden default shows the clock, skill and Garden cards (" + cards.keySet() + ")",
                 cards.keySet().equals(java.util.Set.of(CLOCK, SKILL, GARDEN)));
+        // Round 3: the clock and the skill card are one stack, drawn as one card.
+        int panels = context.computeOnClient(client -> hud.panels());
+        report.add("default HUD panels on screen: " + panels);
+        check("the Garden default draws 2 cards (the clock and skill stack joined) (" + panels + ")", panels == 2);
+        check("the clock shows one row by default (" + cards.get(CLOCK) + ")",
+                cards.get(CLOCK) != null && cards.get(CLOCK).height() <= 17.5f);
         // A card's height: 8 + 12 per row - 3, so two rows are 29 gp (design-language.md 9.11).
         check("every default card has 1 or 2 rows", cards.values().stream().allMatch(r -> r.height() <= 29.5f));
         check("the default HUD covers under 8 % of the screen (" + coverage + ")", coverage > 0 && coverage < 0.08f);
@@ -523,7 +529,65 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             check("clicking Widgets opens the list", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).chrome().widgetListOpen()));
+            check("the selection stays while the list opens", context.computeOnClient(client -> editorScreen(client) != null
+                    && editorScreen(client).editor().selection().equals(java.util.Set.of(skill))));
+            report.add("editor canvas: " + context.computeOnClient(client -> {
+                var e = editorScreen(client).editor();
+                StringBuilder sb = new StringBuilder();
+                for (Id id : e.catalog().widgets()) {
+                    sb.append(id.value()).append(e.onCanvas(id) ? (e.collapsed(id) ? "=collapsed " : "=card ") : "=list ");
+                }
+                return sb.toString();
+            }));
+            check("hidden cards are not on the canvas", context.computeOnClient(client -> {
+                var e = editorScreen(client).editor();
+                return e.catalog().widgets().stream().noneMatch(id -> e.entry(id).hidden() && e.onCanvas(id)
+                        && !e.selection().contains(id));
+            }));
             context.takeScreenshot("sbu-gametest-editor-widgets");
+            // Expand a collapsed group through its header, with the real mouse.
+            double[] header = context.computeOnClient(client -> {
+                HudEditorScreen s = editorScreen(client);
+                double sc = client.getWindow().getGuiScale();
+                return s.chrome().buttons().stream()
+                        .filter(b -> b.action() == io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.GROUP
+                                && s.chrome().groupCollapsed(b.label()))
+                        .findFirst().map(b -> new double[] {b.rect().centerX() * sc, b.rect().centerY() * sc}).orElse(null);
+            });
+            report.add("collapsed group header: " + (header == null ? "none" : header[0] + "," + header[1]));
+            if (header != null) {
+                context.getInput().setCursorPos(header[0], header[1]);
+                context.waitTicks(2);
+                context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitTicks(3);
+                context.takeScreenshot("sbu-gametest-editor-widgets-group");
+            }
+            // Picking a row's name selects that card (and shows it on the canvas), without hiding it.
+            double[] pick = context.computeOnClient(client -> {
+                HudEditorScreen s = editorScreen(client);
+                double sc = client.getWindow().getGuiScale();
+                return s.chrome().buttons().stream()
+                        .filter(b -> b.action() == io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.SELECT_WIDGET
+                                && !b.target().equals(skill))
+                        .reduce((a, b) -> b)
+                        .map(b -> new double[] {b.rect().x() * sc + 12, b.rect().centerY() * sc}).orElse(null);
+            });
+            check("the widget list has rows to pick", pick != null);
+            if (pick != null) {
+                context.getInput().setCursorPos(pick[0], pick[1]);
+                context.waitTicks(2);
+                context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitTicks(3);
+                check("picking a row selects its card", context.computeOnClient(client -> editorScreen(client) != null
+                        && editorScreen(client).editor().selection().size() == 1
+                        && !editorScreen(client).editor().selection().contains(skill)
+                        && editorScreen(client).editor().onCanvas(editorScreen(client).editor().selection().iterator().next())));
+                context.takeScreenshot("sbu-gametest-editor-widgets-picked");
+                context.computeOnClient(client -> {
+                    editorScreen(client).editor().select(skill);
+                    return null;
+                });
+            }
             // The wheel over the list scrolls the list; it never rescales the selected card.
             float before = context.computeOnClient(client -> mod.hud().layout().effective(skill, null)
                     .map(e -> e.placement().scale()).orElse(1f));

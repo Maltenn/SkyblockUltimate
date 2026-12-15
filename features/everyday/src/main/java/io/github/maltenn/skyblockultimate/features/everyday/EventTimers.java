@@ -121,6 +121,7 @@ public final class EventTimers implements Feature {
                 .name("hud.everyday.event_timers")
                 .placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
                 .show(Show.ALWAYS) // the clock: the one card that always shows (density first)
+                .rows(1) // the next event; the rest wait for the details key (round 3)
                 .content(reader -> content(reader, (int) (long) settings.get(SHOWN)))
                 .preview(DATE, "Late Winter 14th, Year 531")
                 .preview(TIME, "8:50am")

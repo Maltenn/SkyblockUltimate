@@ -215,8 +215,16 @@ public final class MinecraftPainter implements Painter {
      */
     private void smoothText(String text, float x, float y, TextStyle style, int argb, TextShadow shadow) {
         float device = deviceScale();
-        int oversample = Math.max(1, Math.round(device));
-        Component component = UiFonts.component(text, UiFonts.font(style, oversample));
+        // Under a card's own scale (or a HUD scale) the device size of the text is not a whole
+        // multiple of a generated font: pick the generated size and raster whose pixels land
+        // closest to one device pixel each, and scale by the small rest, so scaled cards stay
+        // sharp instead of stretching glyph pixels unevenly (round 3: "text looks pixelated").
+        // Measuring uses the generated size nearest the style's, so drawing aims at that size too.
+        float size = UiFonts.SIZES[UiFonts.sizeIndex(style)];
+        int[] pick = UiFonts.closestRaster(size, device);
+        float rest = size / pick[0];
+        int oversample = pick[1];
+        Component component = UiFonts.component(text, UiFonts.font(style.withSize(pick[0]), oversample));
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
@@ -228,6 +236,10 @@ public final class MinecraftPainter implements Painter {
         float sy = pose.m11() * gui;
         if (sx > 0 && sy > 0) {
             pose.translate((Math.round(ax) - ax) / sx, (Math.round(ay) - ay) / sy);
+        }
+        if (Math.abs(rest - 1) > 1e-3f) {
+            pose.scale(rest);
+            device *= rest;
         }
         float px = 1 / device;
         if (shadow == TextShadow.SHADOW) {
