@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.item;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
+import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
@@ -10,27 +11,32 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/**
- * The {@link ItemGuard} service. The platform asks {@link #check} before sending a drop; a blocked
- * action is remembered, and the same action on the same item within the confirm window passes.
- * A guard that throws is reported and treated as "allow", so a bug can never lock an item.
- */
+/** One pending confirmation per action. A bulk button must repeat the whole batch unchanged. */
 public final class ItemGuardRegistry implements ItemGuard {
     private record Entry(Id owner, Guard guard) {
     }
 
-    private record Blocked(String key, Action action, Instant at) {
+    private record StackKey(String key, String name, int count) {
+    }
+
+    private record Pending(boolean bulk, List<StackKey> keys, Instant at, List<Runnable> confirmations) {
+    }
+
+    public record Warning(SkyblockItem item, String reason, int protectedStacks) {
     }
 
     private final ClientThread thread;
     private final ErrorSink errors;
     private final InstantSource clock;
     private final List<Entry> guards = new ArrayList<>();
-    private Blocked last;
+    private final Map<Action, Pending> pending = new EnumMap<>(Action.class);
 
     public ItemGuardRegistry(ClientThread thread, ErrorSink errors, InstantSource clock) {
         this.thread = Objects.requireNonNull(thread);
@@ -43,34 +49,82 @@ public final class ItemGuardRegistry implements ItemGuard {
         thread.check("ItemGuard.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(guard));
         guards.add(entry);
-        return () -> guards.remove(entry);
+        pending.clear();
+        return () -> {
+            guards.remove(entry);
+            pending.clear();
+        };
     }
 
-    /**
-     * @return the reason to show when the action must be stopped now; empty to let it through
-     */
+    public boolean isEmpty() {
+        return guards.isEmpty();
+    }
+
     public Optional<String> check(SkyblockItem item, Action action) {
-        if (guards.isEmpty()) {
+        return evaluate(List.of(item), action, false).map(Warning::reason);
+    }
+
+    public Optional<Warning> checkAll(List<SkyblockItem> items, Action action) {
+        return evaluate(items, action, true);
+    }
+
+    private Optional<Warning> evaluate(List<SkyblockItem> items, Action action, boolean bulk) {
+        if (guards.isEmpty() || items.isEmpty()) {
             return Optional.empty();
         }
-        String key = item.uuid().orElse(item.id());
+        List<StackKey> keys = items.stream()
+                .map(i -> new StackKey(ItemLocks.key(i), i.name(), i.count())).toList();
         Instant now = clock.instant();
-        if (last != null && last.key().equals(key) && last.action() == action
+        Pending last = pending.get(action);
+        if (last != null && last.bulk() == bulk && last.keys().equals(keys)
                 && Duration.between(last.at(), now).compareTo(Duration.ofSeconds(CONFIRM_SECONDS)) <= 0) {
-            last = null;
+            pending.remove(action);
+            last.confirmations().forEach(Runnable::run);
             return Optional.empty();
         }
-        for (Entry entry : List.copyOf(guards)) {
-            try {
-                Optional<String> reason = entry.guard().reason(item, action);
-                if (reason != null && reason.isPresent()) {
-                    last = new Blocked(key, action, now);
-                    return reason;
+
+        Map<Entry, List<SkyblockItem>> stopped = new LinkedHashMap<>();
+        List<Entry> snapshot = List.copyOf(guards);
+        String first = null;
+        int count = 0;
+        for (SkyblockItem item : items) {
+            for (Entry entry : snapshot) {
+                try {
+                    Optional<String> reason = entry.guard().reason(item, action);
+                    if (reason != null && reason.isPresent()) {
+                        if (first == null) {
+                            first = reason.get();
+                        }
+                        stopped.computeIfAbsent(entry, ignored -> new ArrayList<>()).add(item);
+                        count++;
+                        break;
+                    }
+                } catch (RuntimeException | LinkageError | AssertionError e) {
+                    errors.report(entry.owner(), "item guard for " + item.id(), e);
                 }
-            } catch (RuntimeException | LinkageError | AssertionError e) {
-                errors.report(entry.owner(), "item guard for " + item.id(), e);
             }
         }
-        return Optional.empty();
+        if (first == null) {
+            return Optional.empty();
+        }
+        List<Runnable> confirmations = new ArrayList<>();
+        for (var group : stopped.entrySet()) {
+            Entry entry = group.getKey();
+            try {
+                Runnable confirm = entry.guard().blocked(List.copyOf(group.getValue()), action);
+                confirmations.add(() -> {
+                    try {
+                        confirm.run();
+                    } catch (RuntimeException | LinkageError | AssertionError e) {
+                        errors.report(entry.owner(), "item confirmation", e);
+                    }
+                });
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "item block", e);
+                return Optional.empty();
+            }
+        }
+        pending.put(action, new Pending(bulk, keys, now, confirmations));
+        return Optional.of(new Warning(stopped.values().iterator().next().getFirst(), first, count));
     }
 }

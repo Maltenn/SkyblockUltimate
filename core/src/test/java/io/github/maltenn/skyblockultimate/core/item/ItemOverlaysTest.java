@@ -97,6 +97,19 @@ class ItemOverlaysTest {
     }
 
     @Test
+    void brokenGuardCannotTrapASale() {
+        ItemGuardRegistry guard = new ItemGuardRegistry(thread, (owner, during, e) -> errors.add(during),
+                java.time.InstantSource.system());
+        guard.add(Id.of("broken"), (item, action) -> {
+            throw new IllegalStateException("broken");
+        });
+        var sell = io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action.SELL;
+        assertTrue(guard.check(item("GEM"), sell).isEmpty());
+        assertTrue(guard.checkAll(List.of(item("GEM"), item("DIRT")), sell).isEmpty());
+        assertEquals(3, errors.size());
+    }
+
+    @Test
     void guardStopsOnceThenLetsTheSameActionThrough() {
         java.time.Instant[] now = {java.time.Instant.parse("2026-12-14T00:00:00Z")};
         ItemGuardRegistry guard = new ItemGuardRegistry(thread, (owner, during, e) -> errors.add(during), () -> now[0]);

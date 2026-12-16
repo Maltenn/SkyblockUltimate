@@ -17,6 +17,11 @@ import java.util.Optional;
 public interface SlotOverlays {
     Subscription add(Id owner, Provider provider);
 
+    /** Safety indicators take precedence over ordinary slot text. */
+    default Subscription addFirst(Id owner, Provider provider) {
+        return add(owner, provider);
+    }
+
     /** Replaces vanilla durability wherever the stack is drawn, including the hotbar. First answer wins. */
     Subscription addBar(Id owner, BarProvider provider);
 

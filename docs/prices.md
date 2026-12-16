@@ -59,7 +59,7 @@ and refreshed once a second. A provider that throws is reported against its feat
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
-| `items.protection` | Stops dropping an item worth at least `min_value` coins (default 1M, whole stack counted) or of at least `min_rarity` (default legendary); dropping again within 3 s goes through | `protection.min_value`, `.min_rarity` |
+| `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
 | `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator). Only on items whose upgrades add something; not pets; dungeon stars not counted yet. The menu value panel uses the same estimate | feature switch |
@@ -117,12 +117,27 @@ the keyboard only while focused, so typing "e" never closes the menu; the query 
 
 ## Item protection (`ItemGuard` service)
 
-`ItemGuard.add(owner, (item, action) -> reason)`; the platform asks it (mixin on
-`MultiPlayerGameMode.dropItem` and `handleContainerInput`: throw key, or clicking outside the
-window with an item) before the player's own drop is sent. A stopped drop is just not sent, with a
-chat line; the same drop again within `ItemGuard.CONFIRM_SECONDS` passes, and any error allows the
-drop, so an item can never be trapped. `/sbu status` shows whether the hook applied. Selling to an
-NPC is not guarded yet (the shop menus' wording is unverified).
+All four actions use whole-stack value (`min_value` defaults to 1M, 0 disables it), rarity
+(`min_rarity` defaults to legendary, including pet tiers) and the same lock list. Hold an item and
+run `/sbu protect` to toggle its slot lock. The comma-separated `items.protection.locked` setting
+stores a UUID when present and otherwise the item ID, covering every stack of that ID.
+
+The `sell`, `salvage` and `trade` switches default on. NPC sales also warn when the NPC pays
+strictly less than `sell_ratio` (default 0.5) of the estimated value and the stack loses at least
+`sell_min_loss` (default 100,000 coins). Both quotes must be known for this check. For example,
+selling 25 gems worth 5,000 each at 1,000 each loses exactly 100,000 coins and triggers a warning.
+
+The optional input hook checks drops, shift-clicks from inventory and cursor placements in
+recognised menus. Sell Inventory scans player stacks. The salvage button checks staged items.
+A bulk warning names the first protected item and counts the rest. Repeat the same action within
+3 seconds to proceed. Bulk confirmation requires the same ordered stack identities and counts.
+Rift and visitor menus are excluded. Errors allow input. Check hook availability with `/sbu status`.
+The [menu patterns](game-state.md) and salvage layout still need live recordings.
+
+`item_protection.blocked` counts stopped inputs this session. `item_protection.coins_saved` adds
+positive known losses on guarded sales and reverses the estimate on confirmation. This measures
+prevented attempts, not wallet changes. `item_protection.sale_blocked` fires for each protected
+stack with `item` (display name), `npc_price` and `value` (stack totals, zero for missing quotes).
 
 Bazaar prices use the best current order: `buy_summary[0]` (lowest sell offer, instant buy) and
 `sell_summary[0]` (highest buy order, instant sell), falling back to `quick_status`.

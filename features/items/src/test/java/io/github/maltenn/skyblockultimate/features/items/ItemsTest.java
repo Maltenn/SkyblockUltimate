@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -221,6 +223,89 @@ class ItemsTest {
         harness.prices().bazaar("GOD_POTION_2", 0, 3_000_000);
         assertTrue(tooltip(shopItem).contains("Coins per Bit: 2k"));
         assertTrue(harness.hud().widgets().contains(io.github.maltenn.skyblockultimate.api.Id.of("items.cookie_bits")));
+    }
+
+    @Test
+    void saleChecksBothStackThresholdsAndReversesOnlyConfirmedSavings() {
+        var guard = harness.services().itemGuard();
+        var values = harness.session().values();
+        var settings = harness.kernel().services().get(Settings.class);
+        List<Map<String, Object>> events = new ArrayList<>();
+        harness.kernel().services().get(Triggers.class).listen(ItemProtection.SALE_BLOCKED, events::add);
+        harness.prices().bazaar("GEM", 6_000, 5_000).npc("GEM", 1_000);
+        var stack = item("{\"id\":\"GEM\"}", "Gem", 25);
+        assertTrue(guard.check(item("{\"id\":\"GEM\"}", "Gem", 24), Action.SELL).isEmpty());
+        settings.set(ItemProtection.SELL_RATIO, 0.2);
+        assertTrue(guard.check(stack, Action.SELL).isEmpty());
+        settings.reset(ItemProtection.SELL_RATIO);
+        assertEquals("NPC pays 25k, worth ~125k", guard.check(stack, Action.SELL).orElseThrow());
+        assertEquals(100_000.0, values.get(ItemProtection.SAVED).orElseThrow());
+        assertEquals(List.of(Map.of("item", "Gem", "npc_price", 25_000.0, "value", 125_000.0)), events);
+        assertTrue(guard.check(stack, Action.TRADE).isEmpty());
+        assertTrue(guard.check(stack, Action.SALVAGE).isEmpty());
+        assertTrue(guard.check(stack, Action.SELL).isEmpty());
+        assertEquals(0.0, values.get(ItemProtection.SAVED).orElseThrow());
+        assertEquals(1L, values.get(ItemProtection.BLOCKED).orElseThrow());
+        settings.set(ItemProtection.SELL, false);
+        assertTrue(guard.check(stack, Action.SELL).isEmpty());
+    }
+
+    @Test
+    void sharedLocksAndIndependentConfirmations() {
+        var guard = harness.services().itemGuard();
+        var settings = harness.kernel().settings();
+        var stack = item("{\"id\":\"GEM\"}", "Gem", 2);
+        ItemLocks.toggle(settings, stack);
+        assertEquals("GEM", settings.get(ItemProtection.LOCKED));
+        assertEquals("🔒", harness.services().slotOverlays().decoration(stack, Optional.empty())
+                .orElseThrow().text().orElseThrow());
+        for (Action action : Action.values()) {
+            assertEquals("locked", guard.check(stack, action).orElseThrow());
+        }
+        for (Action action : Action.values()) {
+            assertTrue(guard.check(stack, action).isEmpty());
+        }
+        ItemLocks.toggle(settings, stack);
+        assertTrue(guard.check(stack, Action.DROP).isEmpty());
+        var unique = item("{\"id\":\"TOOL\",\"uuid\":\"one\"}", "Tool", 1);
+        ItemLocks.toggle(settings, unique);
+        assertTrue(guard.check(item("{\"id\":\"TOOL\",\"uuid\":\"two\"}", "Tool", 1), Action.DROP).isEmpty());
+        assertTrue(guard.check(unique, Action.TRADE).isPresent());
+    }
+
+    @Test
+    void salvageAndTradeUseRarityAndValueEvenWithoutNpcQuotes() {
+        var guard = harness.services().itemGuard();
+        var rare = item("{\"id\":\"TOOL\"}", "Tool", 1, "LEGENDARY SWORD");
+        var costly = item("{\"id\":\"HYPERION\"}", "Hyperion", 1);
+        for (Action action : List.of(Action.SALVAGE, Action.TRADE)) {
+            assertEquals("legendary item", guard.check(rare, action).orElseThrow());
+            assertEquals("worth about 950M coins", guard.check(costly, action).orElseThrow());
+        }
+        harness.kernel().settings().set(ItemProtection.SALVAGE, false);
+        harness.kernel().settings().set(ItemProtection.TRADE, false);
+        assertTrue(guard.check(rare, Action.SALVAGE).isEmpty());
+        assertTrue(guard.check(rare, Action.TRADE).isEmpty());
+    }
+
+    @Test
+    void sellAllWarnsAboutFirstRiskAndConfirmsOnlyTheSameBatch() {
+        var guard = harness.services().itemGuard();
+        var values = harness.session().values();
+        harness.prices().npc("HYPERION", 100_000).bazaar("GEM", 150_000, 110_000).npc("GEM", 10_000);
+        var cheap = item("{\"id\":\"DIRT\"}", "Dirt", 1);
+        var gem = item("{\"id\":\"GEM\"}", "Gem", 1);
+        var sword = item("{\"id\":\"HYPERION\"}", "Hyperion", 1);
+        assertTrue(guard.check(gem, Action.SELL).isPresent());
+        assertTrue(guard.checkAll(List.of(gem), Action.SELL).isPresent());
+        var batch = List.of(cheap, gem, sword);
+        var warning = guard.checkAll(batch, Action.SELL).orElseThrow();
+        assertEquals(gem, warning.item());
+        assertEquals(2, warning.protectedStacks());
+        assertEquals(950_200_000.0, values.get(ItemProtection.SAVED).orElseThrow());
+        assertTrue(guard.checkAll(batch, Action.SELL).isEmpty());
+        assertEquals(200_000.0, values.get(ItemProtection.SAVED).orElseThrow());
+        assertEquals(3L, values.get(ItemProtection.BLOCKED).orElseThrow());
     }
 
     @Test

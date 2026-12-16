@@ -22,12 +22,27 @@ public interface ItemGuard {
     @Experimental
     enum Action {
         /** Drop the item: the drop key, or throwing it out of a menu. */
-        DROP
+        DROP,
+        /** Sell one stack or an inventory to an NPC. */
+        SELL,
+        /** Put into salvage or confirm salvage. */
+        SALVAGE,
+        /** Offer to another player. */
+        TRADE
     }
 
     @FunctionalInterface
     interface Guard {
         /** Why this action should be stopped, shown to the player; empty to allow it. */
         Optional<String> reason(SkyblockItem item, Action action);
+
+        /**
+         * Called once per stopped input with the stacks this guard protected, in slot order.
+         * Return a callback to reverse provisional savings if the player confirms that exact
+         * input within the window. Never retain game objects here.
+         */
+        default Runnable blocked(java.util.List<SkyblockItem> items, Action action) {
+            return () -> { };
+        }
     }
 }

@@ -67,6 +67,8 @@ public final class MenuTypes {
             wiki("fairy_souls", "Fairy Souls Guide", "Fairy Souls Guide"),
             wiki("enchant_item", "Enchant Item", "Enchant Item"),
             wiki("anvil", "Anvil", "Anvil"),
+            new Type("salvage", GuardMenus.SALVAGE, Confidence.UNVERIFIED, GuardMenus.SOURCE),
+            new Type("player_trade", GuardMenus.TRADE, Confidence.UNVERIFIED, GuardMenus.SOURCE),
             wiki("croesus", "(?:\\((?<page>[1-3]/[1-3])\\) )?Croesus", "Croesus", "(1/3) Croesus"),
             wiki("vesuvius", "(?:\\((?<page>[1-3]/[1-3])\\) )?Vesuvius", "Vesuvius", "(2/2) Vesuvius"),
             wiki("dungeon_rewards", "(?:Master )?Catacombs - Floor (?<detail>[IV]+)",
@@ -93,6 +95,7 @@ public final class MenuTypes {
     }
 
     public static void register(PatternCatalog catalog) {
+        GuardMenus.registerButtons(catalog);
         for (Type type : ALL) {
             String key = type.pattern().key().value();
             catalog.add(type.pattern(), LiveEvidence.confidence(key, type.confidence()), LiveEvidence.source(key, type.source()));
