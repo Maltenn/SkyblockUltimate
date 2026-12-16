@@ -1,0 +1,624 @@
+# Feature parity: SkyHanni, Skyblocker and SBO, done better
+
+The backlog for the always-on manager runs ([how they work](guides/manager.md)). Every useful
+feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row; a row
+is finished only when ours beats theirs (CLAUDE.md rule 11), and docs/better-than.md says how.
+
+**Manager settings:** slots = 4 (Codex workers running at once, max 6).
+
+States: `todo` (not started), `next` (in the queue below), `codex` (a worker is on it),
+`review` (finished, manager reviewing or PR open), `done` (merged; PR linked in Notes),
+`blocked` (reason in Notes), `lucas` / `marc` (a person took it by hand: the manager skips it),
+`skip` (not worth doing or against Hypixel rules). **Ours** is the state the first audit found
+(2026-12-16, Codex reading our code and theirs): done, partial or missing.
+Value is for an everyday player (high, med, low); effort S, M, L.
+
+Only the manager edits this file on main. A person who wants a row sets it to their name first.
+
+## Queue
+
+Taken from the top by each manager run; refilled with the best `todo` rows when short.
+
+| # | ID | Feature | Issue | Started |
+|---|---|---|---|---|
+| 1 | hud-pet | Active pet, level and XP | #202 | 2026-12-16 12:55 |
+| 2 | hud-mayor | Mayor perks and election progress | | |
+| 3 | hud-effects | Active potion effects and expiry warnings | | |
+| 4 | hud-quiver | Arrow quantity and low-quiver warnings | | |
+| 5 | fish-profit | Fishing loot value and hourly profit | #203 | 2026-12-16 12:55 |
+| 6 | slayer-rng | RNG Meter progress and selected reward | #204 | 2026-12-16 12:55 |
+| 7 | slayer-spawn-soon | Warn shortly before spawning | | |
+| 8 | farm-milestones | Crop milestone progress and ETA | #205 | 2026-12-16 12:55 |
+| 9 | farm-visitor-value | Visitor offer cost and profitability | | |
+| 10 | mine-hotm | Heart of the Mountain perk levels and state | | |
+| 11 | mine-cold | Glacite cold and freezing warning | | |
+| 12 | item-pet-xp | Pet XP and level progress tooltip | | |
+| 13 | item-fuel | Drill fuel and Pickonimbus durability | | |
+| 14 | ah-outbid | Auction outbid notifications | | |
+| 15 | dungeon-splits | Blood, clear, boss and phase splits | | |
+| 16 | dungeon-croesus | Croesus unopened chests and capacity | | |
+| 17 | combat-zealots | Zealot kills and special Zealot counter | | |
+| 18 | item-protect-sell | Prevent accidental NPC sales | | |
+
+## Milestones
+
+(none yet)
+
+## Log
+
+One line per manager run: date and time (Marc's time), what landed, what started.
+
+- 2026-12-16 12:55: started Codex on hud-pet (#202), fish-profit (#203), slayer-rng (#204), farm-milestones (#205).
+- 2026-12-16: backlog written from the first audit: 67 done, 63 partial, 354 missing.
+
+## Backlog by area
+
+
+### Everyday/HUD
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| hud-clock | SkyBlock date and time | SH/SB | done | high | S | done | Calculated locally without relying on scoreboard updates. |
+| hud-event-timers | Upcoming event countdowns | SH/SB | done | high | S | done | Configurable reminders and event triggers. |
+| hud-coin-rate | Session coins and coins per hour | SH | done | high | S | done | Tracks purse changes separately per profile. |
+| hud-skill-xp | Skill XP rates and level ETA | SH/SB | done | high | S | done | Tracks individual skills from action-bar gains. |
+| hud-stat-bars | Health, mana and defence bars | SB | done | high | S | done | Falls back to vanilla when readings expire. |
+| hud-extra-stats | Speed, oxygen, vitality and absorption bars | SB | missing | med | M | todo | SB provides independently configurable additional status bars. |
+| hud-scoreboard | Fully customizable scoreboard | SH | partial | high | M | todo | Existing sidebar styling lacks complete content selection and reordering. |
+| hud-tab-widgets | Turn tab sections into HUD widgets | SH/SB | partial | high | L | todo | Several dedicated readers exist. Arbitrary tab sections remain unsupported. |
+| hud-tab-layout | Compact customizable player list | SH/SB | partial | high | M | todo | Styled tab list lacks SB's configurable widget layout. |
+| hud-tab-secondary | Secondary HUD layer on key hold | SB | partial | med | M | todo | Existing expanded HUD reveals details without a separate configurable layout. |
+| hud-island-layout | Different HUD layouts per island | SB | done | high | S | done | Existing layout system supports island-specific arrangements. |
+| hud-vanilla-position | Reposition vanilla HUD elements | SH/SB | partial | med | M | todo | Custom widget placement exceeds current vanilla element controls. |
+| hud-pet | Active pet, level and XP | SH/SB | missing | high | M | codex | Include held item, progress and estimated level time. |
+| hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | next | SH isolates useful effects from permanent God Potion effects. |
+| hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | Existing Cookie and Bits panel reads tab information. |
+| hud-bits | Available Bits and earning status | SH/SB | partial | high | S | todo | Balance exists. Missing exhausted-Bits warnings and earning projections. |
+| hud-quiver | Arrow quantity and low-quiver warnings | SH/SB | missing | high | M | next | Track selected ammunition and warn before running out. |
+| hud-legion | Nearby Legion and Bobbin' Time bonuses | SH/SBO | missing | med | M | todo | Show active nearby-player bonuses. |
+| hud-pickup-log | Recent item pickups and quantities | SB/SBO | missing | high | M | todo | Requires reliable inventory-difference tracking. |
+| hud-cooldowns | Item ability cooldown panel | SH/SB | partial | high | M | todo | Pickaxe cooldown exists. General item cooldown tracking is missing. |
+| hud-mayor | Mayor perks and election progress | SH/SB | missing | high | M | next | Include active perks, candidates and election deadline. |
+| hud-fire-sale | Upcoming Fire Sale information | SB | missing | low | S | todo | Dedicated tab widget. |
+| hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | todo | Warn before island beacon expires. |
+| hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | todo | Distinguish network delay from server slowdown. |
+| hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
+| hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | todo | Combine with accessory and tuning information. |
+
+### Chat
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| chat-rules | Custom message matching and conditions | SB | done | high | S | done | Existing rules can use additional tracked values as conditions. |
+| chat-hide | Hide matching messages | SH/SB/SBO | done | high | S | done | Hidden messages still reach other feature readers. |
+| chat-replace | Replace matching chat messages | SB | done | high | S | done | User-defined replacement rules exist. |
+| chat-categories | Preset spam filter categories | SH/SB/SBO | partial | high | M | todo | Seven categories implemented. Rivals cover substantially more message types. |
+| chat-routing | Redirect messages to action bar or toast | SB | partial | high | M | todo | Existing announcements and sounds lack all SB output destinations. |
+| chat-format | Customize rank, emblem and name formatting | SH | missing | med | M | todo | Reorder or hide individual player-message components. |
+| chat-copy | Copy messages with right-click | SH | missing | high | S | todo | Preserve selectable plain text and formatted variants. |
+| chat-channel | Show current chat channel | SH | missing | high | S | todo | Reduce accidental messages in the wrong channel. |
+| chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | todo | Replacement rules exist without dedicated formatting presets. |
+| chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | todo | Aggregate additions and removals with market prices. |
+| chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | todo | Include progress toward the next SkyBlock level. |
+| chat-bits | Report Bits gained | SH | missing | low | S | todo | Existing balance reader could supply changes. |
+| chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
+| chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | todo | Rules exist. Missing dedicated drop placeholders and historical statistics. |
+| chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
+| chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | todo | Suggest warps, sack items, Bazaar products and contacts. |
+| chat-confirm | Highlight confirmation prompts | SB | missing | med | S | todo | Make consequential server prompts easier to recognize. |
+| chat-todos | Personal SkyBlock task list | SH | missing | med | M | todo | Persistent checklists with reusable task templates. |
+
+### Items & inventory
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| item-search | Search inventory and open menus | SB | done | high | S | done | Supports exclusions, item IDs, reforges and price comparisons. |
+| item-slot-basic | Stars, pets, books, potions and minion labels | SH/SB | done | high | S | done | Existing slot overlay covers common item types. |
+| item-slot-advanced | Specialized slot labels | SH/SB | partial | high | M | todo | Missing many perk, upgrade, equipment and progression labels. |
+| item-rarity | Rarity-colored item backgrounds | SB | missing | high | S | todo | Circle and square background options. |
+| item-protect-drop | Protect valuable items from dropping | SH/SB | done | high | S | done | Value and rarity thresholds with deliberate second-drop confirmation. |
+| item-protect-sell | Prevent accidental NPC sales | SH/SB | missing | high | M | next | Existing protection covers dropping only. |
+| item-protect-use | Protect valuable consumables | SB | missing | high | M | todo | Separate safeguards for expensive single-use items. |
+| item-slot-lock | Lock inventory and hotbar slots | SB | missing | high | M | todo | Requires reliable handling across inventory interaction types. |
+| item-enchant | Colored and compact enchantment lore | SH/SB | missing | high | M | todo | Distinguish ultimate, maximum and underleveled enchants. |
+| item-anvil | Anvil combining assistant | SH/SB | missing | med | M | todo | Show compatible books and resulting enchantment levels. |
+| item-reforge | Reforge recommendations and requirements | SH | partial | med | M | todo | Upgrade audit detects missing reforges without comparing alternatives. |
+| item-power-stones | Power Stone guide and favorites | SH/SB | missing | med | M | todo | Compare unlocked powers and stat distributions. |
+| item-tuning | Accessory tuning point overview | SH/SB | missing | med | M | todo | Show assigned and unspent tuning points. |
+| item-accessories | Missing accessory and upgrade helper | SB | missing | high | L | todo | Prioritize affordable Magical Power improvements. |
+| item-pet-xp | Pet XP and level progress tooltip | SH | missing | high | S | next | Include remaining XP and progress beyond displayed levels. |
+| item-dungeon-quality | Dungeon item quality percentage | SH/SB | missing | med | S | todo | Distinguish item quality from dungeon stars. |
+| item-obtained | Obtained date and item age | SB | missing | low | S | todo | Convert item timestamps into readable dates. |
+| item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | todo | Detect unusual colors and display exact hex values. |
+| item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | todo | Show remaining actions and expected completion. |
+| item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | todo | Uses item-specific ability timings. |
+| item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | next | Display remaining uses in the durability bar. |
+| item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. |
+| item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | todo | Requires persistent container-content cache. |
+| item-compactor | Compactor and deletor content previews | SB | missing | med | M | todo | Inspect configured contents without opening each device. |
+| item-equipment | Equipment slots alongside inventory | SB | missing | high | M | todo | Show current equipment alongside regular armor. |
+| item-wardrobe | Improved wardrobe interface | SH/SB | missing | high | L | todo | Clear set previews, active state and page navigation. |
+| item-loadouts | Wardrobe and loadout shortcuts | SH/SB/SBO | missing | high | S | todo | User-initiated shortcuts to relevant menus. |
+| item-crafting | Improved crafting interface | SB | missing | med | L | todo | Clear ingredient requirements and recipe selection. |
+| item-recipes | Searchable SkyBlock recipe book | SB | missing | high | L | todo | Includes forging, NPC purchases and Kat upgrades. |
+| item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | todo | Depends on normalized recipe data. |
+| item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | todo | Show intended placement area before use. |
+| item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | todo | Menu valuation and fill labels exist. Persistent contents are missing. |
+| item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | todo | Show saved recipes, missing materials and prerequisites. |
+| item-quick-craft | Quick Craft confirmation | SH | missing | high | S | todo | Prevent expensive accidental crafting selections. |
+| item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
+| item-museum | Museum donation status and missing items | SH/SB | missing | high | L | todo | Cache donated items and identify eligible inventory contents. |
+| item-experiment-pairs | Superpairs memory display | SH/SB | missing | med | M | todo | Remember previously revealed cards. |
+| item-experiment-chrono | Chronomatron sequence display | SH/SB | missing | med | M | todo | Display observed sequence without performing inputs. |
+| item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | todo | Preserve observed number positions for manual play. |
+| item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | todo | Track books, rare rewards and attempts between drops. |
+| item-custom-look | Local item names, models and glint | SB | missing | low | L | todo | Per-item cosmetic overrides. |
+| item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | todo | Includes animated cosmetic options. |
+| item-wiki | Open hovered item on a wiki | SB | missing | high | S | todo | Support official and community wiki destinations. |
+
+### Prices & bazaar/AH
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| price-npc | NPC sell price | SH/SB/SBO | done | high | S | done | Includes individual and full-stack values. |
+| price-bazaar | Bazaar instant-buy and instant-sell values | SH/SB/SBO | done | high | S | done | Existing market tooltips support stack totals. |
+| price-bin | Lowest auction BIN | SH/SB/SBO | done | high | S | done | Available in item tooltips and valuation services. |
+| price-history | One-day and three-day BIN reference | SB | done | high | S | done | Uses historical medians to reduce manipulation impact. |
+| price-estimate | Estimated upgraded item value | SH/SB | partial | high | M | todo | Component breakdown exists. Missing star and essence contributions. |
+| price-craft | Recipe-based crafting cost | SH/SB | missing | high | L | todo | Requires complete recipe graph and reliable ingredient pricing. |
+| price-essence | Essence costs and upgrade valuation | SH/SB | missing | high | M | todo | Include dungeon stars and relevant essence shop purchases. |
+| price-george | George pet sale price | SB | missing | med | S | todo | Compare guaranteed pet sale against auction value. |
+| price-chest | Chest and storage value totals | SH/SB | done | high | S | done | Combines duplicate items and lists largest contributors. |
+| price-sack | Sack contents value | SH | done | high | S | done | Supported through menu valuation. |
+| price-trade | Compare both sides of a player trade | SH | missing | high | M | todo | Include unknown-price warnings and upgraded item valuation. |
+| price-bits | Coins earned per Bit | SH/SB | done | high | S | done | Existing Bits shop tooltips compare market values. |
+| price-ironman | NPC-only valuation mode | SBO | partial | med | S | todo | NPC prices exist without a unified Ironman valuation preference. |
+| bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
+| bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | todo | Current implementation evaluates the open order menu. |
+| bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | todo | Farming compares NPC and Bazaar. Missing universal recommendation. |
+| bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | todo | Calculate valid amounts using available purse and inventory space. |
+| bz-reorder | Recover canceled order details | SH/SB | missing | med | M | todo | Preserve previous quantity and price for manual re-entry. |
+| bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | todo | Track observed spending and reset time. |
+| bz-materials | Shopping list for crafting materials | SH | missing | high | L | todo | Expand recipes into purchasable ingredients and quantities. |
+| bz-refresh | Bazaar price refresh countdown | SH | missing | low | S | todo | Show age and expected next refresh. |
+| ah-browser | Improved auction browser and filters | SB | missing | high | L | todo | Rich listing cards with sorting and market comparisons. |
+| ah-search | Search overlay and saved searches | SB | partial | high | M | todo | Existing search covers visible slots without dedicated auction queries. |
+| ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | todo | Price tooltips exist. Missing listing-specific comparison and warnings. |
+| ah-outbid | Auction outbid notifications | SH | missing | high | S | next | Detect relevant chat and auction status changes. |
+| ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | todo | Show reference undercut price for manual entry. |
+| ah-history-link | Open external auction history | SH | missing | med | S | todo | Direct Coflnet lookup for selected item. |
+| ah-dark | Dark Auction results and winning bids | SH | missing | low | S | todo | Record winning items and prices. |
+
+### Slayers
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| slayer-quest | Current boss, tier and spawn progress | SH/SB | done | high | S | done | Sidebar-based quest tracking needs live confirmation. |
+| slayer-level | XP remaining to next Slayer level | SB | missing | high | M | todo | Requires cumulative XP and boss reward tables. |
+| slayer-kills-left | Kills remaining before boss spawn | SH | partial | high | S | todo | Spawn XP exists without mob-specific kill estimates. |
+| slayer-spawn-soon | Warn shortly before spawning | SH | missing | high | S | next | Use remaining XP and configurable thresholds. |
+| slayer-spawn | Boss spawn title and sound | SH/SB | done | high | S | done | Dedicated alert and trigger. |
+| slayer-boss | Highlight own active boss | SH/SB | done | high | S | done | Visible-only outline avoids confusing nearby bosses. |
+| slayer-health | Boss HP and remaining fight time | SH/SB | done | high | S | done | Reads visible boss information. |
+| slayer-dps | Boss DPS and estimated kill time | SH | done | high | S | done | Resets damage estimates after healing or phase changes. |
+| slayer-miniboss | Named miniboss spawn alerts | SH/SB | done | high | S | done | Dedicated title and sound per detected miniboss. |
+| slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | todo | Generic mob boxes exist without automatic quest-specific selection. |
+| slayer-kill-rate | Completed bosses and average quest time | SH/SB | done | high | S | done | Per-profile totals, bosses per hour and average duration. |
+| slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | todo | Quest averages exist. Fight-specific records remain missing. |
+| slayer-profit | Net profit and profit per hour | SH | partial | high | M | todo | Priced chat drops minus quest fees. Sack tokens remain uncounted. |
+| slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
+| slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | codex | Show expected remaining bosses and selected drop. |
+| slayer-rewards | Unclaimed rewards and Maddox reminders | SB | missing | med | S | todo | Prompt after kills, failures and level milestones. |
+| slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | todo | Compare selected quest with location and nearby targets. |
+| slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | todo | Requires reliable T5 attack timing. |
+| slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | todo | Needs Spider Slayer encounter recordings. |
+| slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
+| slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | todo | Identify placed beacon and remaining response time. |
+| slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | todo | Requires reliable encounter entity identification. |
+| slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | todo | Needs verified phase start and end signals. |
+| slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | todo | Attunement exists. Matching dagger recommendation remains missing. |
+| slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | todo | Include countdown and urgent audio cue. |
+| slayer-vampire | Riftstalker mania, stake and Twinclaws | SH/SB | missing | high | L | todo | Requires separate Rift encounter state tracking. |
+| slayer-cleanup | Boss-specific sound and visual cleanup | SH/SB | missing | med | M | todo | Suppress irrelevant particles, sounds and distracting labels. |
+
+### Combat & mobs
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| combat-highlight | Highlight selected visible mobs | SH/SB | done | high | S | done | Configurable name matching and visible-only boxes. |
+| combat-health | General mob health bars | SH/SB | partial | high | M | todo | Dedicated damage display currently focuses on Slayer bosses. |
+| combat-boss-timers | Area boss spawn and respawn timers | SH | missing | high | M | todo | Build encounter-specific timers and location rules. |
+| combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | todo | Performance limits cap numbers without compacting individual values. |
+| combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | todo | Track temporary combat bonuses. |
+| combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | todo | Include flares, orbs and overlapping effects. |
+| combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | todo | Display observed freeze duration and expiry. |
+| combat-area-effects | Fire Veil and Gyro ability area previews | SH/SB | missing | med | M | todo | Show effective radius in the visible world. |
+| combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | todo | Track family kills, remaining tiers and rewards. |
+| combat-summons | Summoned mob health and soul details | SH | missing | med | M | todo | Warn before valuable summons die. |
+| combat-zealots | Zealot kills and special Zealot counter | SH/SB | missing | high | M | next | Track kills since last summoning eye. |
+| combat-protector | Endstone Protector stage and location | SH/SB | missing | med | M | todo | Show spawn progress and contribution information. |
+| combat-nodes | Ender Node indicators | SB | missing | med | M | todo | Recognize visible node effects. |
+| combat-dragon | Dragon contribution and profit tracker | SH | missing | med | L | todo | Include eye costs, placement and priced rewards. |
+| combat-superior | Superior Dragon notification | SH | missing | med | S | todo | Distinct title and sound. |
+| combat-ghost | Ghost kills and loot tracker | SH | missing | med | M | todo | Track kills, drops and hourly returns. |
+| combat-arachne | Arachne and Keeper encounter helper | SH | missing | med | M | todo | Spawn countdown, visible targets and fight duration. |
+| combat-broodmother | Broodmother stages and alerts | SH | missing | med | M | todo | Notify when the spawn window approaches. |
+| combat-special | Runic and corrupted mob identification | SH | partial | med | S | todo | Generic name matching exists without dedicated classification. |
+| combat-cocoon | Cocoon warnings | SH/SBO | missing | med | M | todo | Detect encounter-specific cocoon signals. |
+| combat-carry | Carry completion tracker | SH | missing | low | M | todo | Track completed runs or bosses per participant. |
+| combat-sacrifice | Draconic sacrifice reward history | SH | missing | low | M | todo | Summarize sacrificed items and rewards. |
+
+### Fishing
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| fish-bobber | Time since casting into water or lava | SH/SB/SBO | done | high | S | done | Reads the player's own fishing bobber. |
+| fish-bite | Bite indicator | SH/SB | done | high | S | done | Detects Hypixel's visible bite marker. |
+| fish-bite-sound | Custom bite sound and notification | SB | partial | high | S | todo | Bite state exists. Dedicated sound customization remains limited. |
+| fish-catches | Sea creatures caught and catches per hour | SH/SB | done | high | S | done | Persistent per-profile fishing statistics. |
+| fish-species | Per-species and category catch breakdown | SH/SB | partial | high | M | todo | Rare creature counts exist without complete species coverage. |
+| fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. |
+| fish-rare-streak | Catches since last rare creature | SH | done | high | S | done | Displays the most recent rare catch. |
+| fish-highlight | Highlight rare sea creatures | SH | partial | high | M | todo | Generic mob selection lacks automatic fishing-specific classification. |
+| fish-health | Sea creature health and kill times | SH | missing | med | M | todo | Extend encounter tracking beyond Slayer bosses. |
+| fish-lootshare | Lootshare radius indicator | SH | missing | med | S | todo | Show distance to an eligible encounter. |
+| fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
+| fish-trophy-collection | Complete trophy fish collection and Odger helper | SH | partial | high | M | todo | Missing collection grid, duplicate handling and reward guidance. |
+| fish-profit | Fishing loot value and hourly profit | SH | missing | high | M | codex | Requires catch-to-loot attribution and sack changes. |
+| fish-bait | Active bait, quantity and low-bait warning | SH | missing | high | M | todo | Include selected bait and remaining casts estimate. |
+| fish-barn | Barn fishing creature timer | SH | missing | med | S | todo | Show time since the last clearing cycle. |
+| fish-sharks | Fishing Festival shark counter | SH | missing | med | S | todo | Separate shark species and event totals. |
+| fish-golden | Golden Fish timer | SH | missing | med | M | todo | Track relevant fishing activity and eligibility. |
+| fish-hotspots | Fishing hotspot location guidance | SH | missing | med | L | todo | Interpret radar hints and visible hotspot effects. |
+| fish-wormholes | Wormhole location helper | SH | missing | low | M | todo | Requires verified environmental signals. |
+| fish-totem | Fishing totem duration | SH | missing | med | S | todo | Warn before active totem expires. |
+| fish-thunder | Thunder Sparks identification | SH | missing | med | M | todo | Highlight visible collectible sparks. |
+| fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | todo | Include chum buckets, repetitive sounds and excess particles. |
+
+### Mining
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| mine-commissions | Commission progress and completion ETA | SH/SB | done | high | S | done | Uses personal progress rate to estimate completion. |
+| mine-commission-target | Commission mob and block identification | SH/SB | partial | high | M | todo | Generic mob selection exists without commission-aware targeting. |
+| mine-commission-route | Commission location labels and waypoints | SB | missing | high | M | todo | Requires commission-to-location data. |
+| mine-powder | Powder balances, gains and hourly rates | SH/SB | done | high | S | done | Spending does not reduce earned powder totals. |
+| mine-forge | Persistent Forge timers and completion alerts | SB | done | high | S | done | Continues counting across islands and restarts. |
+| mine-ability | Pickaxe ability cooldown | SB | done | high | S | done | Learns cooldown from observed usage cycles. |
+| mine-pickobulus | Pickobulus affected-block preview | SB | missing | med | M | todo | Show expected ability coverage. |
+| mine-events | Mining event tracking and early alerts | SH | done | high | S | done | Handles active and upcoming local events. |
+| mine-event-network | Shared mining event reports | SH | missing | med | L | todo | Requires external event reporting infrastructure. |
+| mine-hotm | Heart of the Mountain perk levels and state | SH/SB | missing | high | M | next | Show disabled perks and current levels. |
+| mine-hotm-cost | Powder invested and upgrade cost per perk | SH | missing | high | M | todo | Requires accurate perk cost tables. |
+| mine-sky-mall | Current Sky Mall buff | SH | missing | med | S | todo | Show active benefit and next rotation. |
+| mine-hollows-map | Crystal Hollows map and region boundaries | SH/SB | missing | high | L | todo | Requires instance-specific map state and location detection. |
+| mine-hollows-locations | Discover and share Crystal Hollows locations | SB | missing | high | L | todo | Preserve locations separately for each server instance. |
+| mine-compass | Wishing Compass triangulation | SB | missing | high | M | todo | Calculate destination from observed compass directions. |
+| mine-metal | Metal Detector distance solver | SH/SB | missing | high | M | todo | Narrow candidate positions using displayed distance changes. |
+| mine-treasure | Treasure and powder chest timers | SH/SB | missing | med | M | todo | Mark observed chests and remaining availability. |
+| mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | todo | Track crystals and known structure locations. |
+| mine-nucleus-profit | Crystal Nucleus run profit | SH | missing | med | M | todo | Include acquisition costs and bundle rewards. |
+| mine-gem-profit | Gemstone mining money per hour | SH | missing | high | M | todo | Requires sack-aware gemstone acquisition tracking. |
+| mine-fossil | Fossil Excavator probability solver | SH/SB | missing | high | L | todo | Infer valid fossil positions from revealed tiles. |
+| mine-fossil-profit | Fossil excavation costs and returns | SH | missing | med | M | todo | Track attempts, consumables and fossil values. |
+| mine-muncher | Fossil Muncher helper | SB | missing | low | M | todo | Dedicated fossil interaction guidance. |
+| mine-cold | Glacite cold and freezing warning | SH/SB | missing | high | S | next | Parse cold level and escalating danger thresholds. |
+| mine-glacite-map | Glacite Tunnels map | SH | missing | high | L | todo | Requires region data and custom map rendering. |
+| mine-mineshaft | Mineshaft entrance and discovered corpse markers | SH/SB | missing | high | L | todo | Track observed locations within temporary instances. |
+| mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | todo | Include key costs and reward breakdowns. |
+| mine-pity | Mineshaft pity and cave-in timer | SH | missing | high | M | todo | Requires verified mining and instance signals. |
+| mine-precision | Precision Mining target indicator | SH | missing | med | M | todo | Enhance visible server-provided target effects. |
+| mine-flowstate | Flowstate progress and personal best | SH | missing | med | M | todo | Track uninterrupted mining streaks. |
+| mine-fetchur | Fetchur daily requested item | SB | missing | med | S | todo | Match daily clues to known items. |
+| mine-puzzler | Puzzler directional clue helper | SB | missing | med | S | todo | Translate displayed directions into a destination. |
+| mine-goblin | Golden Goblin and Goblin Raid information | SH | partial | med | M | todo | Generic highlighting exists. Missing raid-specific state and alerts. |
+| mine-monolith | Dark Monolith location checklist | SH | missing | low | M | todo | Track checked candidate locations. |
+| mine-dailies | King, Don Expresso and Fallen Star reminders | SH | missing | med | M | todo | Combine recurring mining tasks and timers. |
+
+### Foraging & hunting
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| forage-quests | Foraging quest guidance | SH | missing | med | L | todo | Requires quest stages, item requirements and locations. |
+| forage-rate | Wood collection and foraging rates | SH | partial | high | M | todo | General skill XP exists without wood-specific tracking. |
+| forage-tree | Tree breaking progress and completion alert | SH/SB | missing | high | M | todo | Track remaining tree progress and successful felling. |
+| forage-sweep | Sweep area and detailed statistics | SB | missing | high | M | todo | Show expected coverage and sweep results. |
+| forage-clean | Reduce tree visual obstruction | SH | missing | med | M | todo | Improve visibility during active foraging. |
+| forage-beacon | Moonglade beacon tuning solver | SH/SB | missing | high | M | todo | Interpret observed tuning clues. |
+| forage-hotf | Heart of the Forest perk information | SH/SB | missing | high | M | todo | Include perk levels, active state and upgrade costs. |
+| forage-lottery | Forest lottery information | SH | missing | low | S | todo | Track eligibility and relevant timing. |
+| forage-terracotta | Terracotta puzzle guidance | SB | missing | med | M | todo | Requires puzzle recordings and solution logic. |
+| forage-temple | Desert Temple puzzle guidance | SB | missing | med | M | todo | Dedicated Torrhus Canyon puzzle support. |
+| forage-plants | Lushlilac, Sea Lumies and Veilshroom identification | SB | missing | med | M | todo | Identify visible collectible plants and creatures. |
+| forage-honey | Honeyhive indicators and reminders | SH/SB | missing | med | M | todo | Track harvest opportunities and relevant locations. |
+| hunt-lasso | Lasso progress HUD | SH/SB | missing | high | M | todo | Show current capture progress and target. |
+| hunt-critters | Birries, Invisibug and Hideonleaf assistance | SH/SB | missing | high | M | todo | Recognize visible creature-specific indicators. |
+| hunt-capsule | Critter capsule helper | SB | missing | med | M | todo | Show capsule requirements and current progress. |
+| hunt-attributes | Attribute levels and shard collection overview | SH/SB | missing | high | L | todo | Track owned shards, missing levels and upgrade requirements. |
+| hunt-shards | Shard drops and acquisition tracker | SH/SB | missing | high | M | todo | Track observed drops and acquisition rates. |
+| hunt-fusion | Attribute fusion preview and requirements | SH | missing | med | M | todo | Show potential results and required ingredients. |
+| hunt-box | Hunting box contents and value | SH/SB | missing | high | M | todo | Requires shard-specific pricing and box parsing. |
+| hunt-trap | Huntrap misclick protection | SH | missing | med | S | todo | Warn before unintended interactions. |
+| hunt-safari | Safari creature and Hideyho helper | SH/SB | missing | med | M | todo | Track event targets and visible creature indicators. |
+| hunt-phantom | Mute repetitive phantom sounds | SH/SB | missing | med | S | todo | Context-specific sound filtering. |
+| hunt-coupon | Agatha coupon profit comparison | SH | missing | low | S | todo | Compare available rewards using market prices. |
+
+### Garden & farming
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| farm-rate | Crop collection per second and hour | SH/SB | done | high | S | done | Uses held farming tool counters. |
+| farm-profit | Farming coins per hour | SH/SB | done | high | S | done | Chooses the better NPC or Bazaar value. |
+| farm-bps | Actual blocks broken per second | SH/SB | partial | high | M | todo | Crop counter rates do not establish physical blocks broken. |
+| farm-skill | Farming XP and leveling speed | SH/SB | done | high | S | done | Covered by general skill tracking. |
+| farm-milestones | Crop milestone progress and ETA | SH/SB | missing | high | M | codex | Requires crop-specific milestone thresholds and current progress. |
+| farm-best-crop | Recommend next milestone crop | SH | missing | high | M | todo | Compare remaining milestones against personal farming rates. |
+| farm-fortune | True Farming Fortune and per-crop breakdown | SH | missing | high | L | todo | Requires detailed equipment, pet, tool and upgrade calculations. |
+| farm-speed | Recommended farming speed and angles | SH/SB | missing | high | M | todo | Crop-specific speed, yaw and pitch guidance. |
+| farm-direction | Live yaw and pitch display | SH/SB | missing | med | S | todo | Expose player rotation as reusable HUD values. |
+| farm-lane | Lane-end and direction reminders | SH | missing | med | M | todo | Use movement observations for informational alerts only. |
+| farm-tool | Wrong farming tool warning | SH | missing | high | M | todo | Compare targeted crop with equipped tool. |
+| farm-plot | Plot borders, numbers and locations | SH/SB | missing | high | M | todo | Requires Garden coordinate mapping. |
+| farm-plot-cost | Plot prices and unlock status | SH | missing | med | S | todo | Include compost requirements and estimated cost. |
+| farm-start | Last farming position and crop start markers | SH | partial | med | M | todo | Manual waypoints exist without automatic activity history. |
+| farm-visitors | Visitor queue and next arrival | SH/SB | done | high | S | done | Shows waiting visitors and arrival time. |
+| farm-visitor-alert | New visitor and full queue alerts | SH | done | high | S | done | Configurable arrival notifications and queue warnings. |
+| farm-visitor-value | Visitor offer cost and profitability | SH/SB | missing | high | M | next | Include copper value, rare rewards and requested materials. |
+| farm-visitor-stock | Visitor sack counts and shopping list | SH/SB | missing | high | L | todo | Requires persistent inventory and sack knowledge. |
+| farm-visitor-craft | Visitor craftability and ingredient hints | SH | missing | high | L | todo | Depends on recipe graph and available materials. |
+| farm-visitor-world | Visitor markers and rare reward warnings | SH | missing | med | M | todo | Identify waiting visitors and valuable offers. |
+| farm-visitor-log | Visitor history and logbook statistics | SH | missing | med | M | todo | Track accepted offers, rejections and rewards. |
+| farm-contest | Upcoming Jacob contest crops and reminders | SH/SB | done | high | S | done | Includes configurable preferred crops and warning time. |
+| farm-medal | Medal thresholds and required farming pace | SH | missing | high | L | todo | Needs trustworthy historical contest results and current rates. |
+| farm-contest-rewards | Unclaimed contest rewards and history | SH | missing | med | M | todo | Track personal performance and available medals. |
+| farm-pests | Pest count, affected plots and cooldown | SH/SB | done | high | S | done | Existing panel shows plot numbers and remaining cooldown. |
+| farm-pest-alert | Pest threshold notification | SH | done | high | S | done | Configurable count-based title. |
+| farm-pest-waypoints | Infested plot and pest location markers | SH/SB | partial | high | M | todo | Plot numbers exist without dedicated world markers. |
+| farm-pest-profit | Pest drops and profit | SH | missing | med | M | todo | Track vacuum loot and hourly returns. |
+| farm-pest-traps | Full and empty pest trap warnings | SH | done | high | S | done | Existing trap status reader and alerts. |
+| farm-spray | Spray, repellent and attractant details | SH | partial | high | S | todo | Current status exists. Missing detailed attraction recommendations. |
+| farm-vacuum | Vacuum contents and capacity | SH/SB | missing | med | M | todo | Display captured pests and remaining storage. |
+| farm-composter | Composter fuel, organic matter and time | SH/SB | done | high | S | done | Includes inactive warning and stored compost. |
+| farm-composter-cost | Cheapest composter inputs and profit | SH | missing | high | M | todo | Compare material costs per unit and output value. |
+| farm-composter-upgrade | Composter upgrade cost and payback | SH | missing | med | M | todo | Compare increased output against upgrade expense. |
+| farm-greenhouse | Greenhouse growth and harvest indicators | SH/SB | missing | high | L | todo | Include watering, harvest readiness and paste previews. |
+| farm-dna | DNA Analyzer and Phantomleaf puzzle guidance | SH | missing | med | L | todo | Requires dedicated puzzle state and recordings. |
+| farm-events | Crop Fever and Harvest Feast tracking | SH | missing | med | M | todo | Show current requirements, progress and rewards. |
+| farm-dicer | Dicer RNG and farming armor drop statistics | SH | missing | med | M | todo | Track rare drops and time between successes. |
+| farm-shops | Anita, SkyMart and Pesthunter reward values | SH | missing | med | M | todo | Compare medal, copper and pest reward efficiency. |
+| farm-weight | Farming weight and collection rankings | SH | missing | med | L | todo | Requires external ranking data and weight calculations. |
+
+### Dungeons
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| dungeon-score | Live dungeon score and projected rank | SB | done | high | S | done | Existing calculation needs validation against recorded runs. |
+| dungeon-threshold | S and S+ score alerts | SB | done | high | S | done | Dedicated 270 and 300 score triggers. |
+| dungeon-secrets | Secrets needed, crypts and death counts | SH/SB | done | high | S | done | Includes projected remaining secret requirements. |
+| dungeon-time | Run duration and speed score estimate | SB | done | high | S | done | Shows remaining full-speed scoring time. |
+| dungeon-splits | Blood, clear, boss and phase splits | SB | partial | high | M | next | Run timing exists without dedicated milestone split history. |
+| dungeon-records | Floor statistics and personal bests | SB | done | high | S | done | Existing end-of-run statistics track floor records. |
+| dungeon-milestone | Class milestone and contribution display | SH | missing | med | M | todo | Show class-specific eligibility and progress. |
+| dungeon-callouts | Death, key, puzzle and blood alerts | SH/SB | done | high | S | done | Existing chat-driven callouts require real-run confirmation. |
+| dungeon-special | Mimic, Prince and Bat notifications | SB | missing | high | M | todo | Detect verified bonus and secret events. |
+| dungeon-map | Custom dungeon map | SB | missing | high | L | todo | Needs map decoding, room geometry and live state. |
+| dungeon-rooms | Automatic room identification | SB | missing | high | L | todo | Requires independently sourced room templates and rotation matching. |
+| dungeon-secret-waypoints | Room-specific secret waypoints | SB | missing | high | L | todo | Depends on accurate room identification and secret data. |
+| dungeon-secret-sync | Party room and secret synchronization | SB | missing | high | L | todo | Requires optional network service and validated shared state. |
+| dungeon-secret-personal | Per-player secrets found | SB | missing | high | M | todo | Track individual discoveries separately from team totals. |
+| dungeon-secret-chime | Secret discovery sound | SH | missing | med | S | todo | Needs reliable secret collection signals. |
+| dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | todo | Depends on reusable room model and secret data. |
+| dungeon-rare-room | Rare room alerts | SB | missing | med | S | todo | Depends on room recognition. |
+| dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | todo | Combine room, objective and encounter state. |
+| dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | todo | Infer correct chest from NPC statements. |
+| dungeon-blaze | Blaze puzzle order | SB | missing | high | M | todo | Sort observed health values by required order. |
+| dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | todo | Identify matching beam endpoints geometrically. |
+| dungeon-trivia | Quiz answers | SB | missing | high | M | todo | Maintain answer data and dynamic calendar questions. |
+| dungeon-tictactoe | Tic-Tac-Toe next move | SB | missing | high | M | todo | Evaluate board and suggest optimal move. |
+| dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. |
+| dungeon-silverfish | Silverfish movement solution | SB | missing | high | M | todo | Derive path from observed board layout. |
+| dungeon-ice | Ice Fill route | SB | missing | high | M | todo | Display valid path through all required tiles. |
+| dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | todo | Show valid push order and directions. |
+| dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | todo | Remember visited pads and observed destinations. |
+| dungeon-terminal-order | Terminal number order display | SB | missing | high | M | todo | Informational ordering only. |
+| dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | todo | Highlight matching items without controlling clicks. |
+| dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | todo | Match displayed prefix against item names. |
+| dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | todo | Calculate required tile changes. |
+| dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | todo | Track phases, devices and remaining terminals. |
+| dungeon-simon | Simon Says sequence display | SB | missing | high | M | todo | Preserve observed sequence for manual completion. |
+| dungeon-arrow | Arrow Align device guidance | SB | missing | high | M | todo | Determine desired arrow orientation. |
+| dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | todo | Requires device-specific world observations. |
+| dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | todo | Show class, name and useful status prominently. |
+| dungeon-party | Improved dungeon party finder | SH/SB | missing | high | L | todo | Compare classes, levels and party requirements. |
+| dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | todo | Use available party information and visible player indicators. |
+| dungeon-starred | Starred mob and dangerous enemy identification | SH/SB | partial | high | M | todo | Generic mob highlighting lacks dedicated dungeon classification. |
+| dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | todo | Key pickup alerts exist without location guidance. |
+| dungeon-blood | Blood room spawn and camp timers | SH/SB | partial | high | M | todo | Blood completion callouts exist without predictive timings. |
+| dungeon-guardian | F3 Guardian health display | SB | missing | med | M | todo | Combine individual Guardian health into one panel. |
+| dungeon-livid | Correct Livid identification | SH/SB | missing | high | M | todo | Match encounter color signals with visible boss variants. |
+| dungeon-terracotta | F6 Terracotta phase timer | SH | missing | med | S | todo | Requires reliable phase boundaries. |
+| dungeon-shadow | Shadow Assassin jump warning | SH | missing | med | M | todo | Detect attack cues and notify immediately. |
+| dungeon-boots | Spring Boots charge and F7 timing | SH | missing | med | M | todo | Track charge and encounter-specific timing. |
+| dungeon-croesus | Croesus unopened chests and capacity | SH/SB | missing | high | M | next | Highlight unclaimed rewards and approaching storage limit. |
+| dungeon-profit | Chest profit and best reward selection | SH/SB | missing | high | L | todo | Include opening cost, item pricing and Kismet usage. |
+| dungeon-salvage | Salvage and sellable item identification | SB | missing | high | M | todo | Protect valuable drops and identify disposable dungeon loot. |
+| dungeon-cleanup | Reduce dungeon clutter and ending effects | SH | partial | med | M | todo | General render limits exist without encounter-specific cleanup. |
+| dungeon-rare-drop | Special dungeon reward notifications | SB | partial | med | M | todo | General rare-drop alerts lack chest-specific reward detection. |
+
+### Kuudra & Crimson Isle
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| kuudra-phase | Kuudra phase and objective HUD | SB | missing | high | L | todo | Requires tier-specific encounter state. |
+| kuudra-supplies | Supply and fuel cell location guidance | SB | missing | high | M | todo | Include supply piles and delivery locations. |
+| kuudra-safe | Safe position and pearl destination markers | SB | missing | high | M | todo | Requires verified arena coordinates. |
+| kuudra-poison | Low or missing arrow poison warnings | SB | missing | high | S | todo | Track relevant ammunition and poison quantities. |
+| kuudra-danger | Kuudra danger and attack warnings | SB | missing | high | M | todo | Requires encounter recordings and attack signals. |
+| kuudra-health | Kuudra health and visible boss identification | SH/SB | partial | high | M | todo | Generic mob boxes exist without Kuudra-specific state. |
+| kuudra-profit | Vesuvius chest profit and key costs | SH/SB | missing | high | L | todo | Share reward valuation architecture with dungeon chests. |
+| kuudra-records | Per-profile Kuudra run history | SB | missing | med | M | todo | Track tier, duration and rewards. |
+| crimson-reputation | Faction reputation and daily quests | SH/SB | missing | high | L | todo | Include quest requirements and remaining reputation. |
+| crimson-keys | Kuudra key and material requirements | SH | missing | med | M | todo | Show missing resources and faction prerequisites. |
+| crimson-npcs | Pablo, Sirih and Avorius quest guidance | SH | missing | med | M | todo | Track requested items and quest phases. |
+| crimson-dojo | Dojo rank and test-specific guidance | SH/SB | missing | med | L | todo | SB supports all seven tests. Keep assistance informational. |
+| crimson-volcano | Volcano explosivity and eruption information | SH | missing | med | S | todo | Show current state and approaching eruption. |
+| crimson-sulphur | Sulphur Skitter and geyser indicators | SH | missing | low | M | todo | Recognize visible environmental effects. |
+| crimson-matriarch | Matriarch encounter helper | SH | missing | med | M | todo | Track relevant encounter timing and objectives. |
+| crimson-miniboss | Crimson miniboss respawn timers | SH | missing | high | M | todo | Per-boss timers and availability notifications. |
+| crimson-rescue | Rescue mission waypoints | SH | missing | med | M | todo | Requires mission-specific location data. |
+| crimson-vanquisher | Vanquisher alerts and coordinate sharing | SH | missing | high | M | todo | Offer user-initiated sharing of observed spawns. |
+| crimson-ashfang | Ashfang orbs, souls and underling timers | SH | missing | high | L | todo | Distinguish blaze types and active mechanics. |
+| crimson-hitboxes | Exe, Wai and Zee target indicators | SH | missing | low | M | todo | Improve identification of visible targets. |
+
+### Rift
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| rift-time | Remaining Rift time and warnings | SH | missing | high | S | todo | Prioritize low-time alerts and readable real-time conversion. |
+| rift-motes | Motes item prices and earning rate | SH/SB | missing | high | M | todo | Requires separate Rift currency valuation. |
+| rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | todo | Needs location data and completion tracking. |
+| rift-guide | Rift Guide objective highlights | SH | missing | high | M | todo | Surface remaining objectives and relevant locations. |
+| rift-shy | Shy encounter warning | SH | missing | med | M | todo | Detect relevant encounter cues. |
+| rift-creatures | Larva, Odonata and Blobbercyst identification | SH | partial | med | M | todo | Generic mob selection lacks Rift-specific recognition. |
+| rift-crux | Crux Talisman progress and Volt warnings | SH | missing | high | M | todo | Track required kills and dangerous states. |
+| rift-kloon | Kloon hacking puzzle guidance | SH | missing | med | M | todo | Interpret visible puzzle information. |
+| rift-mirror | Mirrorverse and laser parkour routes | SH/SB | missing | high | M | todo | Use known route markers and checkpoint guidance. |
+| rift-dance | Dance Room timing and action prompts | SH | missing | high | M | todo | Display server-provided sequence with timing cues. |
+| rift-maze | Upside-down and lava maze routes | SH | missing | med | M | todo | Requires verified route coordinates. |
+| rift-metal | Living Metal and defense-block guidance | SH | missing | med | M | todo | Identify visible targets and relevant directions. |
+| rift-orbs | Flying Motes orb indicators | SH | missing | low | M | todo | Track visible collectible effects. |
+| rift-effigy | Blood Effigy locations and status | SH/SB | missing | high | M | todo | Show known locations and recently observed state. |
+| rift-melon | Healing melon indicator | SB | missing | med | S | todo | Provide contextual healing availability. |
+| rift-berberis | Wilted Berberis gathering helper | SH | missing | med | M | todo | Track relevant gathering signals. |
+| rift-vermin | Vermin and McGrubber progression | SH/SB | missing | med | M | todo | Display remaining requirements and recent progress. |
+| rift-crafting | Punchcard and crafting room helper | SH | missing | med | M | todo | Show recipe steps and current ingredient needs. |
+| rift-bacte | Bacte phases, tentacles and danger zones | SH | missing | high | L | todo | Requires verified phase transitions and arena geometry. |
+| rift-snake | Rift Snake puzzle guidance | SH | missing | med | M | todo | Track puzzle state and suggested route. |
+| rift-gecko | Sun Gecko encounter guidance | SH | missing | low | M | todo | Dedicated encounter signals required. |
+| rift-timite | Timite collection and activity tracker | SH | missing | med | M | todo | Track progress and relevant environmental cues. |
+| rift-race | Gunther race route | SH | missing | low | S | todo | Ordered checkpoint data. |
+| rift-ubik | Ubik cube timer | SH | missing | low | S | todo | Parse activation and remaining duration. |
+
+### Events (Diana/mythological, Jerry, Spooky, etc.)
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| diana-burrow | Detect nearby Griffin Burrows | SH/SB/SBO | missing | high | L | todo | Classify observed particles into start, creature and treasure burrows. |
+| diana-arrow | Predict next burrow from arrow direction | SH/SB/SBO | missing | high | L | todo | SBO validates candidate grass blocks against Hub geometry. |
+| diana-spade | Predict burrow from spade particle trail | SH/SB/SBO | missing | high | L | todo | SBO fits particle curves and rejects disproven guesses. |
+| diana-chains | Track concurrent burrow chains and steps | SBO | missing | high | L | todo | Associate detected burrows with active chain progress. |
+| diana-routing | Recommend efficient burrow order | SH/SBO | missing | high | L | todo | SBO groups nearby burrows and stabilizes route changes. |
+| diana-travel | Recommend nearest useful warp | SH/SBO | missing | high | L | todo | SBO learns travel costs from previous trips. |
+| diana-markers | Distinct burrow markers, beams and direction lines | SH/SB/SBO | partial | high | M | todo | General waypoint rendering exists without burrow-specific behavior. |
+| diana-faces | Identify unobstructed burrow surfaces | SBO | missing | med | L | todo | Show accessible visible surfaces around dying mobs. |
+| diana-spade-sound | Suppress bugged spade sounds | SH/SBO | missing | low | S | todo | Filter specific repetitive sound events. |
+| diana-rare | Inquisitor and rare mythological mob alerts | SH/SBO | partial | high | M | todo | Generic highlighting lacks spawn ownership and encounter detection. |
+| diana-share | Share rare mythological mob coordinates | SH/SBO | missing | high | M | todo | Support manual sharing and received coordinate markers. |
+| diana-lootshare | Personal lootshare damage progress | SBO | missing | high | L | todo | Estimate contribution from observed personal damage. |
+| diana-mob-info | Mythological boss health and phase details | SBO | missing | high | M | todo | Include King hit phases and relevant status warnings. |
+| diana-kill-time | Rare mob fight timers | SBO | missing | med | M | todo | Track encounter durations by mob type. |
+| diana-sphinx | Sphinx question answer suggestions | SBO | missing | med | M | todo | Display answers for manual selection. |
+| diana-griffin | Incorrect Griffin pet warning | SH | missing | high | S | todo | Requires active pet detection. |
+| diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | todo | Combine sack, chat and pickup data with prices. |
+| diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | todo | Track mobs since Inquisitor and Inquisitors since Chimera. |
+| diana-magic-find | Magic Find history on drops | SBO | missing | med | M | todo | Show best observed Magic Find per reward. |
+| diana-crown | Crown of Avarice event statistics | SBO | missing | med | M | todo | Track session and mayor-wide progress. |
+| diana-history | Archived Diana events and profit charts | SBO | missing | med | L | todo | Compare previous mayor periods and earnings. |
+| diana-rates | Drop and spawn chance calculators | SBO | missing | med | M | todo | Estimate rates using supplied player statistics. |
+| diana-gear | Personalized Diana gear and upgrade guide | SBO | missing | high | L | todo | Compare equipment, shards, pets and upgrade prices. |
+| diana-achievements | Diana-specific achievement collection | SBO | missing | low | L | todo | Progression design belongs to Lucas. |
+| hoppity-eggs | Hoppity egg locations and timers | SH/SB | missing | high | L | todo | Combine known locations, event state and collection status. |
+| hoppity-collection | Rabbit collection and event statistics | SH | missing | med | L | todo | Track duplicate rabbits, rarity and collection progress. |
+| hoppity-factory | Chocolate Factory upgrade efficiency | SH/SB | missing | high | L | todo | Compare upgrade price against production gain. |
+| hoppity-tower | Time Tower availability reminders | SH/SB | missing | high | S | todo | Track charges and potential wasted production. |
+| hoppity-rabbits | Stray rabbit and Hitman progress | SH | missing | med | M | todo | Track available catches and collection milestones. |
+| hoppity-shop | Chocolate shop value and purchase safeguards | SH | missing | med | M | todo | Compare rewards and flag expensive mistakes. |
+| event-carnival | Carnival game and ticket helpers | SH/SB | missing | med | L | todo | Include fruit, fishing, zombie games and objectives. |
+| event-spook | Great Spook Primal Fear guidance | SH/SB | missing | med | L | todo | Include Math Teacher questions and encounter timers. |
+| event-spooky | Spooky chest and trick-or-treat alerts | SH | missing | med | S | todo | Identify time-sensitive Halloween rewards. |
+| event-jerry | Hidden Jerry spawn cooldown | SB | missing | high | S | todo | Track Jerrypocalypse spawn messages and next eligibility. |
+| event-jerry-marker | Visible Jerry identification and direction | SH | partial | med | M | todo | Generic mob boxes exist without dedicated Jerry tracking. |
+| event-winter | Jerry's Workshop and Reindrake reminders | SH | partial | med | M | todo | Calendar timers exist without encounter-specific assistance. |
+| event-frozen | Frozen Treasure identification and statistics | SH | missing | med | M | todo | Track discovered treasures and rewards. |
+| event-raffle | Raffle task and unclaimed reward highlights | SB | missing | med | M | todo | Surface incomplete tasks and pending rewards. |
+| event-anniversary | Anniversary tasks and cake tracking | SH | missing | med | M | todo | Include annual objectives and collected cakes. |
+| event-gifts | Gift profit and unique gifting opportunities | SH | missing | med | M | todo | Track gifts exchanged, rewards and net value. |
+| event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | todo | Baskets, presents and event eggs require seasonal data. |
+| event-stocks | Stock exchange and Stonks information | SH | missing | low | M | todo | Dedicated exchange prices and progression information. |
+| event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
+
+### Waypoints & navigation
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| nav-waypoints | Personal island-specific waypoints | SH/SB/SBO | done | high | S | done | Existing markers show beam, block outline, label and distance. |
+| nav-style | Advanced waypoint appearance controls | SH/SB/SBO | partial | med | M | todo | Missing several distance, opacity and category-specific controls. |
+| nav-ordered | Ordered route waypoints | SH/SB | partial | high | M | todo | Existing guide infrastructure needs full ordered route management. |
+| nav-import | Import and export waypoint formats | SH/SB | missing | high | M | todo | Support Skytils and Coleweight route formats. |
+| nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | todo | Provide explicit share action and incoming marker preview. |
+| nav-chat | Convert chat coordinates into temporary markers | SH/SB/SBO | missing | high | M | todo | Recognize common coordinate formats and expire old markers. |
+| nav-fairy | Fairy Soul locations and completion tracking | SH/SB | missing | high | L | todo | Needs location dataset and reliable collection-state detection. |
+| nav-relics | Spider's Den relic checklist | SB | missing | med | M | todo | Known locations plus collected-state tracking. |
+| nav-area | Island and area navigation guide | SH | missing | high | L | todo | Build destination directory and connections between areas. |
+| nav-warp | Suggest closest unlocked warp | SH/SBO | missing | high | M | todo | Compare target distance against known unlocked destinations. |
+| nav-telepad | Named teleport pad destinations | SH | missing | med | S | todo | Show destination information before stepping onto a pad. |
+| nav-races | Race and parkour waypoint routes | SH | missing | med | M | todo | Include Dungeon Hub races and Deep Caverns routes. |
+| nav-tia | Tia relay waypoint guidance | SH | missing | low | S | todo | Display known relay positions and completion order. |
+| nav-trevor | Trevor hunt and pelt animal guidance | SH/SB | partial | med | M | todo | Generic mob selection exists without active hunt state. |
+| nav-barn | Treasure Hunter and Hungry Hiker clues | SB | missing | med | M | todo | Map daily hints to destinations or requested items. |
+| nav-mushrooms | Glowing Mushroom identification | SB | missing | low | M | todo | Highlight visible collectible mushrooms. |
+
+### Misc QoL
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| qol-settings | Searchable feature configuration | SH/SB/SBO | done | high | S | done | Existing searchable settings apply changes immediately. |
+| qol-themes | Configurable visual themes | SH/SB/SBO | done | high | S | done | Shared styling across HUD and menus. |
+| qol-hud-editor | Drag-and-drop HUD positioning | SH/SB/SBO | done | high | S | done | Existing editor supports contextual actions and stacked widgets. |
+| qol-sounds | Custom event sound library | SH/SB/SBO | partial | high | M | todo | Existing sound actions lack SBO's user-provided audio files. |
+| qol-disable | Temporarily disable all features | SBO | partial | med | S | todo | Individual feature switches exist. Dedicated global control needs verification. |
+| qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | todo | Support arithmetic and SkyBlock quantity suffixes. |
+| qol-radial | Radial menu for common destinations | SB | missing | high | M | todo | User-selected menu and command shortcuts. |
+| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | todo | Configurable buttons for common SkyBlock menus. |
+| qol-profile | Player profile viewer | SB/SBO | missing | high | L | todo | Include skills, equipment, inventory and profile selection. |
+| qol-networth | Profile net worth breakdown | SB/SBO | missing | high | L | todo | Requires profile data and comprehensive item valuation. |
+| qol-party-finder | Activity-specific party discovery | SBO | missing | high | L | todo | Requires backend, listing requirements and manual party joining. |
+| qol-party-check | Party requirement comparison | SBO | missing | med | L | todo | Compare available profile statistics against listed requirements. |
+| qol-player-tags | Personal player markers and name tags | SH/SBO | missing | med | M | todo | Local identification preferences and optional cosmetic tags. |
+| qol-discord | Discord Rich Presence | SH/SB | missing | med | M | todo | Configurable activity, island and privacy settings. |
+| qol-cloud | Cloud settings and profile-data sync | SBO | missing | med | L | todo | SBO includes conflict review and three-way merging. |
+| qol-alpha | Separate Alpha network data | SBO | missing | med | M | todo | Prevent test-server progress contaminating normal profile statistics. |
+| qol-clips | Rare-drop video clip integration | SBO | missing | low | M | todo | Optional local Medal.tv integration. |
+| qol-update | New mod version notification | SH/SB/SBO | missing | high | M | todo | Check signed release metadata and show available versions. |
+| qol-diagnostics | User-facing status and diagnostics report | SH/SBO | partial | high | M | todo | Existing status and recording tools lack complete shareable diagnostics. |
+| qol-minion | Minion status and upgrade requirements | SH/SB | partial | high | M | todo | Tier labels and value exist without upgrade recommendations. |
+| qol-minion-storage | Minion storage XP and production estimates | SH | partial | high | M | todo | Menu value exists without XP or production calculations. |
+| qol-inferno | Inferno minion profit and fuel safeguards | SH | missing | med | L | todo | Requires specialized fuel costs and expected output data. |
+| qol-fann | Fann pet training cost | SH | missing | low | S | todo | Compare training cost and expected XP. |
+| qol-fame | Fame rank progression | SH | missing | med | M | todo | Show next rank requirements and relevant benefits. |
+| qol-server-history | Recent servers and lobby history | SH | missing | med | S | todo | Track server changes and recent instance identifiers. |
+| qol-limbo | Limbo and disconnect duration | SH | missing | low | S | todo | Record elapsed time and occurrence counts. |
+| qol-menu-switch | Close stale menus after switching islands | SB | missing | med | S | todo | Prevent outdated screens lingering after transfer. |
+| qol-fire | Adjustable fire overlay height | SB | missing | med | S | todo | Improve visibility while burning. |
+| qol-night-vision | Adjustable night vision strength | SB | missing | med | M | todo | Configurable brightness effect. |
+| qol-status-icons | Hide redundant status-effect icons | SB | missing | med | S | todo | Keep important temporary effects visible. |
+| qol-teleport | Smooth teleport camera movement | SB | missing | med | L | todo | Visual smoothing requires careful position reconciliation. |
+| qol-animations | Configurable item swing animations | SB | missing | low | M | todo | Local visual preference only. |
+| qol-social | Hide fake players from social screens | SB | missing | low | S | todo | Filter NPC entries from player lists. |
+
+### Performance
+
+| ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
+|---|---|---|---|---|---|---|---|
+| perf-particles | Reduce excessive particle rendering | SH/SBO | partial | high | M | todo | General thinning exists. Missing extensive effect-specific filtering and benchmarks. |
+| perf-distance | Limit distant entity rendering | SH | partial | high | M | todo | Existing limits target selected categories and name tags. |
+| perf-dead | Suppress dead entity rendering | SH | missing | med | S | todo | Avoid rendering entities during unnecessary death frames. |
+| perf-damage | Limit damage-number clutter | SH/SB | done | high | S | done | Existing render budget caps visible damage numbers. |
+| perf-stands | Reduce unnecessary armor stand rendering | SH | done | high | S | done | Decorative stand suppression exists. Performance impact remains unmeasured. |
+| perf-players | Reduce crowd rendering in busy areas | SH | done | high | S | done | Strong preset supports busy-island player suppression. |
+| perf-armor | Hide unnecessary player armor layers | SH | missing | med | M | todo | Reduce equipment rendering while preserving player visibility. |
+| perf-ghost | Clean up stale visual entities | SH | missing | med | M | todo | Requires safe identification of obsolete client-side entities. |
+| perf-fishing | Reduce other players' fishing effects | SH/SB | missing | high | M | todo | Context-aware rod, bobber and particle suppression. |
+| perf-dungeon | Suppress excess post-boss dungeon effects | SH | partial | med | M | todo | General limits exist without dungeon completion detection for rendering. |
+| perf-chunks | Cache previously observed Hub terrain | SBO | missing | med | L | todo | SBO maintains terrain data for distant burrow calculations. |
+| perf-shaders | Explicit Iris shader compatibility | SB | missing | med | L | todo | Requires shader-specific testing of custom HUD and world rendering. |
