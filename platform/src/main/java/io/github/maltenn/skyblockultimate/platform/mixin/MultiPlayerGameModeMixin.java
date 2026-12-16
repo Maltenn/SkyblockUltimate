@@ -11,9 +11,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Item protection: asks {@link ItemGuardHook} before the player's own drop is sent, from the hotbar
- * (drop key) or out of a menu (throw key, or clicking outside the window with an item on the
- * cursor). A stopped drop is simply not sent. If this mixin does not apply, protection is off and
+ * Asks {@link ItemGuardHook} before drops and risky menu inputs (NPC sales, salvage and trades).
+ * A stopped action is simply not sent. If this mixin does not apply, protection is off and
  * {@code /sbu status} says so; nothing else changes.
  */
 @Mixin(MultiPlayerGameMode.class)

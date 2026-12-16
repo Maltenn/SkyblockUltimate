@@ -299,7 +299,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
         menuExtras.register();
-        ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), () -> session.context().onSkyblock(),
+        ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
         RenderLimitHook.install(services.renderLimits(),
                 () -> session.context().onSkyblock());

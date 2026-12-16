@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
@@ -40,6 +42,24 @@ class MenuTypesTest {
         assertEquals(Optional.empty(), recognise("Croesus").orElseThrow().detail());
         assertEquals(Optional.of("2/3"), recognise("(2/3) Croesus").orElseThrow().detail());
         assertTrue(recognise("Croesus (2/3)").isEmpty());
+    }
+
+    @Test
+    void protectionUsesShopContentsAndExcludesVisitorsAndRift() {
+        var sell = new GuardMenus.Icon("Sell Inventory", List.of());
+        var visitor = new GuardMenus.Icon("Accept Offer", List.of());
+        var buyback = new GuardMenus.Icon("Dirt", List.of("Click to buyback!", "Cost: 1 coin"));
+        assertEquals(Optional.of(Action.SELL), GuardMenus.classify(catalog, "hub", "Farm Merchant", List.of(sell)));
+        assertEquals(Optional.of(Action.SELL), GuardMenus.classify(catalog, "hub", "Shop", List.of(buyback)));
+        assertTrue(GuardMenus.classify(catalog, "hub", "Shop", List.of()).isEmpty());
+        assertTrue(GuardMenus.classify(catalog, "the_rift", "Shop", List.of(sell)).isEmpty());
+        assertTrue(GuardMenus.classify(catalog, "garden", "Sam", List.of(sell, visitor)).isEmpty());
+        assertEquals(Optional.of(Action.TRADE), GuardMenus.classify(catalog, "hub", "You   Player", List.of()));
+        assertEquals(Optional.of(Action.SALVAGE), GuardMenus.classify(catalog, "hub", "Salvage Items", List.of()));
+        assertTrue(GuardMenus.bulk(catalog, Action.SELL, "Sell All"));
+        assertTrue(GuardMenus.bulk(catalog, Action.SELL, sell.name()));
+        assertTrue(!GuardMenus.bulk(catalog, Action.SELL, "Sell Item"));
+        assertTrue(GuardMenus.bulk(catalog, Action.SALVAGE, "Salvage Items"));
     }
 
     @Test

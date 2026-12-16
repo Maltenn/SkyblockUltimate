@@ -65,9 +65,18 @@ public final class SlotOverlayRegistry implements SlotOverlays {
 
     @Override
     public Subscription add(Id owner, Provider provider) {
+        return register(owner, provider, providers.size());
+    }
+
+    @Override
+    public Subscription addFirst(Id owner, Provider provider) {
+        return register(owner, provider, 0);
+    }
+
+    private Subscription register(Id owner, Provider provider, int index) {
         thread.check("SlotOverlays.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
-        providers.add(entry);
+        providers.add(index, entry);
         cache.clear();
         return () -> {
             providers.remove(entry);

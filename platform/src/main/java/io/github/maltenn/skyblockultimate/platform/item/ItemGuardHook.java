@@ -1,45 +1,47 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
+import io.github.maltenn.skyblockultimate.domain.menu.GuardMenus;
+import io.github.maltenn.skyblockultimate.domain.session.GameSession;
+import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * The bridge between the drop mixin and the {@link ItemGuardRegistry}. Until {@link #install} runs,
- * and whenever anything here fails, every action is allowed: protection must never lock an item.
- */
+/** Optional local input veto. Until installed, and on failure, input passes through. */
 public final class ItemGuardHook {
-    /** Implemented by the mixin target, so {@code /sbu status} can tell whether the hook applied. */
     public interface Applied {
     }
 
-    /** Slot number the game uses for "outside the window". */
     private static final int OUTSIDE = -999;
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
-
     private static ItemGuardRegistry guard;
     private static ItemBridge bridge;
-    private static BooleanSupplier onSkyblock = () -> false;
-    private static Consumer<String> tell = text -> { };
+    private static GameSession session;
+    private static Consumer<String> tell;
     private static boolean failed;
 
     private ItemGuardHook() {
     }
 
-    public static void install(ItemGuardRegistry registry, ItemBridge items, BooleanSupplier skyblock,
+    public static void install(ItemGuardRegistry registry, ItemBridge items, GameSession game,
                                Consumer<String> chat) {
         guard = registry;
         bridge = items;
-        onSkyblock = skyblock;
+        session = game;
         tell = chat;
     }
 
@@ -47,49 +49,99 @@ public final class ItemGuardHook {
         return Applied.class.isAssignableFrom(net.minecraft.client.multiplayer.MultiPlayerGameMode.class);
     }
 
+    private static boolean active() {
+        return guard != null && Minecraft.getInstance().isSameThread() && !guard.isEmpty()
+                && session.context().onSkyblock();
+    }
+
     public static boolean mayDrop(ItemStack stack) {
-        return allowed(stack);
+        try {
+            return !active() || allowed(stack, Action.DROP);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            return failOpen(e);
+        }
     }
 
     public static boolean mayContainerInput(Player player, int slot, ContainerInput input) {
         try {
-            if (input == ContainerInput.THROW && slot >= 0 && slot < player.containerMenu.slots.size()) {
-                return allowed(player.containerMenu.getSlot(slot).getItem());
+            if (!active()) {
+                return true;
             }
+            var menu = player.containerMenu;
             if (input == ContainerInput.PICKUP && slot == OUTSIDE) {
-                return allowed(player.containerMenu.getCarried());
+                return allowed(menu.getCarried(), Action.DROP);
             }
-            return true;
-        } catch (RuntimeException | LinkageError e) {
+            if (slot < 0 || slot >= menu.slots.size()) {
+                return true;
+            }
+            Slot target = menu.getSlot(slot);
+            if (input == ContainerInput.THROW) {
+                return allowed(target.getItem(), Action.DROP);
+            }
+            if ((input != ContainerInput.PICKUP && input != ContainerInput.QUICK_MOVE)
+                    || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)
+                    || screen.getMenu() != menu || menu == player.inventoryMenu) {
+                return true;
+            }
+            boolean inventory = target.container == player.getInventory();
+            List<GuardMenus.Icon> icons = new ArrayList<>();
+            for (Slot cell : menu.slots) {
+                if (cell.container != player.getInventory() && cell.hasItem()) {
+                    var plain = ItemBridge.plain(cell.getItem());
+                    icons.add(new GuardMenus.Icon(plain.name(), plain.lore()));
+                }
+            }
+            var patterns = session.patterns();
+            var kind = GuardMenus.classify(patterns, session.context().island().orElse(""),
+                    GameTexts.of(screen.getTitle()).plain(), icons);
+            if (kind.isEmpty()) {
+                return true;
+            }
+            Action action = kind.get();
+            if (inventory) {
+                return input != ContainerInput.QUICK_MOVE || allowed(target.getItem(), action);
+            }
+            boolean placing = input == ContainerInput.PICKUP && !menu.getCarried().isEmpty();
+            if (!target.hasItem() || !GuardMenus.bulk(patterns, action, ItemBridge.plain(target.getItem()).name())) {
+                return !placing || allowed(menu.getCarried(), action);
+            }
+            List<SkyblockItem> items = new ArrayList<>();
+            for (Slot cell : menu.slots) {
+                boolean playerSlot = cell.container == player.getInventory();
+                if (cell != target && playerSlot == (action == Action.SELL) && cell.hasItem()) {
+                    bridge.read(cell.getItem()).ifPresent(items::add);
+                }
+            }
+            if (placing) {
+                bridge.read(menu.getCarried()).ifPresent(items::add);
+            }
+            return show(guard.checkAll(items, action), action);
+        } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
     }
 
-    private static boolean allowed(ItemStack stack) {
-        try {
-            if (guard == null || bridge == null || !onSkyblock.getAsBoolean() || !Minecraft.getInstance().isSameThread()) {
-                return true;
-            }
-            Optional<SkyblockItem> item = bridge.read(stack);
-            if (item.isEmpty()) {
-                return true;
-            }
-            Optional<String> reason = guard.check(item.get(), ItemGuard.Action.DROP);
-            if (reason.isEmpty()) {
-                return true;
-            }
-            tell.accept("Kept " + item.get().name() + " (" + reason.get() + "). Drop it again within "
-                    + ItemGuard.CONFIRM_SECONDS + " seconds to drop it anyway.");
-            return false;
-        } catch (RuntimeException | LinkageError e) {
-            return failOpen(e);
+    private static boolean allowed(ItemStack stack, Action action) {
+        return show(bridge.read(stack).flatMap(item -> guard.check(item, action)
+                .map(reason -> new ItemGuardRegistry.Warning(item, reason, 1))), action);
+    }
+
+    private static boolean show(Optional<ItemGuardRegistry.Warning> result, Action action) {
+        if (result.isEmpty()) {
+            return true;
         }
+        var warning = result.get();
+        String others = warning.protectedStacks() > 1 ? " and " + (warning.protectedStacks() - 1) + " more" : "";
+        String repeat = action == Action.DROP ? "Drop" : "Click";
+        tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
+                + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + action.name().toLowerCase(Locale.ROOT) + ".");
+        return false;
     }
 
     private static boolean failOpen(Throwable e) {
         if (!failed) {
             failed = true;
-            LOG.error("Skyblock Ultimate item protection failed; drops are allowed", e);
+            LOG.error("Skyblock Ultimate item protection failed; input is allowed", e);
         }
         return true;
     }

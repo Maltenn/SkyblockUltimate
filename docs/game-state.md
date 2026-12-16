@@ -219,6 +219,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.fairy_souls` | verified | `Fairy Souls Guide` |
 | `menu.enchant_item` | verified | `Enchant Item` |
 | `menu.anvil` | verified | `Anvil` |
+| `menu.npc_shop` | unverified | Container button or lore, e.g. `Sell Item`, `Sell Inventory`, `Click to buyback!` |
+| `menu.sell_all` | unverified | `Sell Inventory`, `Sell All` |
+| `menu.salvage` | unverified | `Salvage Items` |
+| `menu.salvage_button` | unverified | `Salvage Items`, `Salvage Item!` |
+| `menu.player_trade` | unverified | `You       Player` (multiple spaces), `Trading with Player` |
+| `menu.protection_excluded` | unverified | `Rift Shop`, `Garden Visitor`. The Rift island is also excluded. |
+| `menu.visitor_offer_button` | unverified | `Accept Offer`, `Refuse Offer` |
 | `menu.croesus` | verified | `Croesus` (plain title only). The prefix in `(1/3) Croesus` is unverified. |
 | `menu.vesuvius` | unverified | `Vesuvius`, `(2/2) Vesuvius` |
 | `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |

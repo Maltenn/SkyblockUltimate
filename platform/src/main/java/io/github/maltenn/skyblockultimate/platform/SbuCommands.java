@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
@@ -35,6 +36,18 @@ final class SbuCommands {
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
+                .then(ClientCommands.literal("protect").executes(ctx -> {
+                    var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
+                    if (held.isEmpty()) {
+                        say(ctx, "Hold a SkyBlock item to toggle protection.");
+                        return 0;
+                    }
+                    var item = held.get();
+                    boolean locked = ItemLocks.toggle(mod.kernel().settings(), item);
+                    say(ctx, (locked ? "Locked " : "Unlocked ") + item.name()
+                            + (item.uuid().isEmpty() ? " (all stacks)" : ""));
+                    return 1;
+                }))
                 .then(ClientCommands.literal("hud").executes(ctx -> {
                     mod.requestHudEditor();
                     return 1;
