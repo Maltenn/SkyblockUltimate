@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Shape;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -52,6 +53,94 @@ class CombatTest {
 
     private static Facts.Chat chat(String text) {
         return new Facts.Chat(GameText.of(text), false);
+    }
+
+    @Test
+    void meterLearnsPositiveGainsAndRoundsUpOnlyTheLastBoss() {
+        RngMeter meter = RngMeter.EMPTY.select("Blade", "", 0, 1_001);
+        assertEquals(-1, meter.bossesLeft());
+        meter = meter.afterBoss(100, true).afterBoss(300, true).afterBoss(300, true);
+        assertEquals(5, meter.bossesLeft());
+        assertEquals("~5 bosses · ~1h 15m", SlayerRng.estimate(5, 4));
+        assertEquals("~1 boss", SlayerRng.estimate(1, 0));
+        assertEquals(0, meter.afterBoss(1_100, true).bossesLeft());
+        assertEquals(100, meter.afterBoss(1_100, true).percent());
+        assertEquals(7, meter.afterBoss(0, true).bossesLeft());
+    }
+
+    private void meterMenu(String title, String progress) {
+        harness.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        harness.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(10, "minecraft:stone", null, 1, GameText.of("Other"),
+                        List.of(GameText.of("Slayer XP: 1/2"))),
+                new SlotItem(11, "minecraft:stone", "SCYTHE_BLADE", 1, GameText.of("Scythe Blade"),
+                        List.of(GameText.of(progress), GameText.of("SELECTED"))))));
+        harness.accept(new Facts.MenuClosed(1));
+    }
+
+    @Test
+    void rngReadsSelectedDropAndWarnsOncePerCrossingEvenAfterSidebarClears() {
+        List<Map<String, Object>> near = new ArrayList<>();
+        List<Map<String, Object>> full = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("slayer.rng.near"), near::add);
+        harness.services().triggers().listen(Id.of("slayer.rng.full"), full::add);
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        meterMenu("Catacombs RNG Meter", "Slayer XP: 9,000/10,000");
+        meterMenu("Revenant Horror RNG Meter", "Slayer XP: 100/0");
+        assertEquals(Optional.empty(), values.get(SlayerRng.PERCENT));
+        meterMenu("Revenant Horror RNG Meter", "Slayer XP: 8,500/10,000");
+        assertEquals(Optional.of("Scythe Blade 18.2M"), values.get(SlayerRng.DROP));
+        assertEquals(Optional.of(85.0), values.get(SlayerRng.PERCENT));
+        harness.accept(sidebar());
+        harness.accept(chat("Player: RNG Meter - 9,500 Stored XP"));
+        harness.accept(chat("   RNG Meter - 9,000 Stored XP"));
+        harness.accept(chat("   RNG Meter - 9,000 Stored XP"));
+        assertEquals(Optional.of(2L), values.get(Id.of("slayer.rng.bossesLeft")));
+        assertEquals(1, near.size());
+        harness.accept(chat("   RNG Meter - 10,000 Stored XP"));
+        harness.accept(chat("   RNG Meter - 10,000 Stored XP"));
+        assertEquals(1, full.size());
+        assertEquals(4, harness.alerts().size());
+        assertEquals(Optional.of(0L), values.get(SlayerRng.LEFT));
+        now = now.plusSeconds(16);
+        harness.accept(chat("   RNG Meter - 0 Stored XP"));
+        assertEquals(Optional.of(100.0), values.get(SlayerRng.PERCENT));
+    }
+
+    @Test
+    void lateProfileIdKeepsTheMenuAndRestoredXpIsNotASingleKill() {
+        String profile = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        meterMenu("Zombie RNG Meter", "Slayer XP: 0/10,000");
+        harness.accept(chat(profile));
+        harness.accept(chat("   RNG Meter - 500 Stored XP"));
+        assertEquals(Optional.of(19L), values.get(SlayerRng.LEFT));
+        harness.ticks(201);
+        start();
+        harness.accept(chat(profile));
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        harness.accept(chat("   RNG Meter - 5,000 Stored XP"));
+        assertEquals(Optional.of(10L), values.get(SlayerRng.LEFT));
+    }
+
+    @Test
+    void rngRestoresTheProfileAndBossWithoutReopeningTheMenu() {
+        String first = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+        harness.accept(chat(first));
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        meterMenu("Zombie RNG Meter", "Slayer XP: 8,500/10,000");
+        harness.accept(chat("   RNG Meter - 9,000 Stored XP"));
+        harness.accept(sidebar("Slayer Quest", "Sven Packmaster IV"));
+        assertEquals(Optional.empty(), values.get(SlayerRng.PERCENT));
+        harness.accept(chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b17"));
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV"));
+        assertEquals(Optional.empty(), values.get(SlayerRng.PERCENT));
+        harness.accept(chat(first));
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror V"));
+        assertEquals(Optional.of(90.0), values.get(SlayerRng.PERCENT));
+        assertEquals(Optional.of(2L), values.get(SlayerRng.LEFT));
+        assertEquals(Optional.of("Scythe Blade 18.2M"), values.get(SlayerRng.DROP));
+        assertEquals(2, harness.alerts().size());
     }
 
     @Test
