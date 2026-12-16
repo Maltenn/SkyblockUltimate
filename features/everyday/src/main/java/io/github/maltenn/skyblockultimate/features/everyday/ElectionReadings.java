@@ -1,0 +1,91 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.Election.Candidate;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.TreeMap;
+
+/** Unverified until we have an Election tab and a Jerry Calendar recording. */
+final class ElectionReadings {
+    private static final TextPattern VOTE = TextPattern.anchored("tab.election.vote", "%",
+            "(?<name>[A-Za-z]+):?\\s+(?:\\|+\\s*)?\\(?(?<percent>\\d{1,3}(?:\\.\\d+)?)%\\)?",
+            "Cole: ||||| (52%)", "Marina: 32.5%", "Paul 10%");
+    private static final TextPattern HEAD = TextPattern.of("menu.calendar.jerry_head",
+            "(?:Mayor )?Jerry", "Mayor Jerry", "Jerry");
+    private static final TextPattern ROTATION = TextPattern.of("menu.calendar.jerry_mayor",
+            "(?:Perkpocalypse|Current Mayor|Active Mayor|Current Perks): (?:Mayor )?(?<name>[A-Za-z]+)",
+            "Perkpocalypse: Marina", "Current Mayor: Paul");
+    private static final TextPattern SECTION = TextPattern.of("menu.calendar.jerry_perks",
+            "Perkpocalypse Perks:", "Perkpocalypse Perks:");
+    // Calendar lore can identify the borrowed mayor by a perk instead of naming them.
+    static final Map<String, List<String>> BORROWED = Map.of(
+            "Aatrox", List.of("SLASHED Pricing", "Slayer XP Buff", "Pathfinder"),
+            "Cole", List.of("Prospection", "Mining XP Buff", "Mining Fiesta", "Molten Forge"),
+            "Diana", List.of("Huntress' Intuition", "Mythological Ritual", "Pet XP Buff", "Sharing is Caring"),
+            "Finnegan", List.of("Grand Feast", "GOATed", "Blooming Business", "Pest Eradicator"),
+            "Marina", List.of("Fishing XP Buff", "Luck of the Sea 2.0", "Fishing Festival", "Double Trouble"),
+            "Paul", List.of("Marauder", "EZPZ", "Benediction"));
+
+    private ElectionReadings() {}
+
+    record Share(String name, double percent) {
+        String display() {
+            return String.format(Locale.ROOT, "%s %.1f%%", name, percent);
+        }
+    }
+
+    static List<Share> leaders(List<Candidate> candidates, Optional<TabWidget> tab) {
+        Map<String, Double> shares = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        double total = candidates.stream().mapToDouble(Candidate::votes).sum();
+        if (total > 0) {
+            for (Candidate candidate : candidates) {
+                shares.put(candidate.name(), candidate.votes() * 100.0 / total);
+            }
+        }
+        for (String line : tab.map(TabWidget::lines).orElse(List.of())) {
+            var match = VOTE.compiled().matcher(line.strip());
+            if (match.matches()) {
+                double percent = Double.parseDouble(match.group("percent"));
+                if (percent <= 100) {
+                    shares.put(match.group("name"), percent);
+                }
+            }
+        }
+        return shares.entrySet().stream().map(e -> new Share(e.getKey(), e.getValue()))
+                .sorted(Comparator.comparingDouble(Share::percent).reversed()).limit(2).toList();
+    }
+
+    static Optional<String> borrowed(Menu menu) {
+        if (!menu.type().equals("calendar")) {
+            return Optional.empty();
+        }
+        for (var item : menu.items()) {
+            if (!HEAD.compiled().matcher(item.name().strip()).matches()) {
+                continue;
+            }
+            boolean section = false;
+            for (String raw : item.lore()) {
+                String line = raw.strip();
+                var match = ROTATION.compiled().matcher(line);
+                if (match.matches() && BORROWED.containsKey(match.group("name"))) {
+                    return Optional.of(match.group("name"));
+                }
+                if (section) {
+                    for (var entry : BORROWED.entrySet()) {
+                        if (entry.getValue().stream().anyMatch(line::equalsIgnoreCase)) {
+                            return Optional.of(entry.getKey());
+                        }
+                    }
+                }
+                section |= SECTION.compiled().matcher(line).matches();
+            }
+        }
+        return Optional.empty();
+    }
+}

@@ -20,6 +20,8 @@ import io.github.maltenn.skyblockultimate.core.data.DataRepoClient;
 import io.github.maltenn.skyblockultimate.core.data.DataService;
 import io.github.maltenn.skyblockultimate.core.data.GameData;
 import io.github.maltenn.skyblockultimate.core.data.HttpDataFetcher;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.core.election.ElectionService;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -125,6 +127,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private DataService data;
     private ItemCatalogService items;
     private PriceService prices;
+    private ElectionService election;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
     private FishingWatch fishingWatch;
@@ -265,6 +268,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), io, Clock.systemUTC(),
                 items::catalog, kernel.events()::post);
         kernel.services().register(Prices.class, prices);
+        election = new ElectionService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
+                FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("election.json"),
+                io, Clock.systemUTC(), kernel.events()::post);
+        kernel.services().register(Election.class, election);
         itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(),
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
         itemHooks.register();
@@ -355,6 +362,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         items.tick();
         prices.tick(session.context().onSkyblock());
+        election.tick(session.context().onSkyblock());
         hud.tick(client);
         kernel.tick();
         settingsFile.tick();

@@ -5,6 +5,8 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election;
+import io.github.maltenn.skyblockultimate.api.skyblock.ElectionUpdated;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.core.FeatureToggles;
 import io.github.maltenn.skyblockultimate.core.Kernel;
@@ -24,6 +26,7 @@ import java.time.InstantSource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Runs modules against recorded facts without Minecraft, wired the same way as in the game:
@@ -37,6 +40,7 @@ public final class ReplayHarness {
     private final List<String> errors = new ArrayList<>();
     private final List<String> alerts = new ArrayList<>();
     private final FixedPrices prices = new FixedPrices();
+    private Optional<Election.Snapshot> election = Optional.empty();
     private final HudRuntime hud;
     private final StandardServices standard;
     private final Kernel kernel;
@@ -88,11 +92,17 @@ public final class ReplayHarness {
             });
             session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
             kernel.services().register(Prices.class, prices);
+            kernel.services().register(Election.class, () -> election);
         } else {
             hud = null;
             standard = null;
         }
         kernel.features().refresh();
+    }
+
+    public void election(Optional<Election.Snapshot> next) {
+        election = next;
+        kernel.events().post(new ElectionUpdated(next));
     }
 
     private void recordError(Id owner, String during, Throwable error) {

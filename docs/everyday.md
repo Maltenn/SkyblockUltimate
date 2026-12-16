@@ -1,11 +1,55 @@
-# Active pet in the Everyday HUD
+# Everyday HUD
+
+## Mayor and election
+
+Pin the Mayor and election card in `/sbu hud` to keep it visible. By default it appears for
+five minutes after voting opens, during the final five minutes, for five minutes after the
+result and within five minutes of Jerry's perk changes. Hold Left Alt for details, including
+perk names, the minister's perk and the predicted special candidate and election year.
+The switch is `everyday.mayor.enabled`.
+
+The card ranks the top two by votes from Hypixel's public election data. Enable the Election
+tab widget for more recent percentages. Each visible percentage replaces that candidate's
+API estimate. Missing vote totals leave the lead unknown. Voting in year Y opens on Late
+Summer 27 and ends on Late Spring 27 of Y+1. The special every eight years is a prediction
+from the [calendar cycle](game/islands-events-mayors.md#4-mayors-ministers-elections).
+
+Jerry's timer runs without a Calendar visit. His borrowed perks change every six hours,
+with four hours in the last step. Opening Calendar and Events can identify the borrowed
+mayor for that step. The order is random, so the name clears at each rotation.
+
+The core service checks the keyless v2 election endpoint every 20 minutes on SkyBlock
+and at booth transitions. It keeps a disk copy and backs off on failure. At handover,
+the outgoing mayor expires even offline. A stale response is checked again after one
+minute until `lastUpdated` passes the boundary.
+
+| Values | Meaning |
+| --- | --- |
+| `mayor.known`, `mayor.name`, `mayor.perks` | Confirmed officeholder and comma-separated perk names |
+| `minister.name`, `minister.perk` | Empty when no minister is known |
+| `mayor.jerry_mayor`, `mayor.jerry_seconds` | Borrowed mayor if seen and seconds to rotation or term end |
+| `mayor.perk.<perk_id>.active` | Includes minister and identified Jerry perks. For example, `mayor.perk.mining_fiesta.active`. Check `mayor.known` before treating false as confirmed |
+| `election.open`, `election.seconds` | Voting status and seconds until the booth closes or reopens |
+| `election.leader`, `election.leader_percent` | Leading candidate and percentage from 0 to 100 while known |
+| `election.year`, `election.special_candidate` | Current or upcoming ballot year and predicted name, empty in regular years |
+
+Rules can listen for `mayor.changed` and `minister.changed` (fields `previous`, `name`),
+`election.opened` and `election.closed` (`year`), `election.closing_soon` (`seconds`, five
+minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings are silent.
+
+```
+/sbu widget add Mayor {mayor.name} | {mayor.perks}
+/sbu rule add vote trigger election.closing_soon do sound ping
+```
+
+## Active pet
 
 Enable the Pet widget in SkyBlock's tab settings for regular XP updates. Open `/pets` on the
 page containing your active pet to fill in the held item. The card shows name, level, rarity,
 progress, XP/h and time to the next level. Hold Left Alt for the item. Pin the card in
 `/sbu hud` to keep it visible between changes.
 
-## Widgets and rules
+### Widgets and rules
 
 ```
 /sbu widget add {pet.name} {pet.level} | {pet.xp_percent}% | {pet.xp_per_hour:short} XP/h
@@ -19,7 +63,7 @@ names in `previous` and `name`. Dismissal gives an empty name. A level increase 
 pet fires `pet.level_up` with `name`, `previous` and `level`. Reaching the cap also fires
 `pet.max_level` and prints one local warning. Restoring or equipping a maxed pet stays quiet.
 
-## Where the numbers come from
+### Where the numbers come from
 
 The newest changed Pet widget, summon, Autopet or despawn message, or active Pets menu slot
 wins. Partial readings keep details for the same name. A different name clears the old
