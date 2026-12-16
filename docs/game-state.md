@@ -236,6 +236,21 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.dungeon.bat_killed` | unverified | `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
 | `chat.dungeon.mimic_hypixel` | unverified | `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
 | `chat.dungeon.party_bonus` | unverified | `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
+| `chat.dungeon.weirdos.npc` | unverified | Capture all three speakers and complete sentences, including punctuation. |
+| `chat.dungeon.weirdos.solved` | unverified | Confirm player and NPC in the “wasn't fooled” message. |
+| `chat.dungeon.weirdos.failed` | unverified | Confirm “was fooled” and whether the NPC identifies the opened chest. |
+| `chat.dungeon.weirdos.clause.self_holds` | unverified | `My chest has it` |
+| `chat.dungeon.weirdos.clause.self_not` | unverified | `It isn't in my chest` |
+| `chat.dungeon.weirdos.clause.other_holds` | unverified | `Mira has it in her chest` |
+| `chat.dungeon.weirdos.clause.other_not` | unverified | `It is not in Mira's chest` |
+| `chat.dungeon.weirdos.clause.none_hold` | unverified | `None of our chests have it` |
+| `chat.dungeon.weirdos.clause.other_truthful` | unverified | `Mira is truthful` |
+| `chat.dungeon.weirdos.clause.other_lying` | unverified | `Mira lies` |
+| `chat.dungeon.weirdos.clause.both_truthful` | unverified | `Both of them tell the truth` |
+| `chat.dungeon.weirdos.clause.all_truthful` | unverified | `All of us are truthful` |
+| `chat.dungeon.weirdos.clause.some_liar` | unverified | `At least one of them lies` |
+| `chat.dungeon.weirdos.clause.one_truthful` | unverified | `One of us is truthful` |
+| `chat.dungeon.weirdos.clause.self_truthful` | unverified | `I am truthful` |
 | `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
 | `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
 | `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |

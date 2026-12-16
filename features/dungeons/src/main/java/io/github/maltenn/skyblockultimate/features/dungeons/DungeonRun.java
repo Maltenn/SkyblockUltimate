@@ -137,7 +137,11 @@ public final class DungeonRun implements Feature {
                 .content(DungeonRun::content)
                 .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED,
                         DungeonSpecial.MIMIC_STATE, DungeonSpecial.PRINCE_KILLED, DungeonSpecial.BAT_KILLED,
-                        DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING)
+                        DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING, ThreeWeirdos.STATE, ThreeWeirdos.CHEST,
+                        ThreeWeirdos.CANDIDATES, ThreeWeirdos.SHOW)
+                .preview(ThreeWeirdos.STATE, "solved")
+                .preview(ThreeWeirdos.CHEST, "Baxter")
+                .preview(ThreeWeirdos.SHOW, true)
                 .preview(DungeonSpecial.MIMIC_STATE, "killed")
                 .preview(DungeonSpecial.PRINCE_KILLED, true)
                 .preview(DungeonSpecial.BAT_KILLED, false)
@@ -217,6 +221,16 @@ public final class DungeonRun implements Feature {
         }
         values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Deaths", n.toString(), Tone.DANGER)));
         values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
+        if (values.get(ThreeWeirdos.SHOW).orElse(true)) {
+            values.get(ThreeWeirdos.STATE).ifPresent(state -> rows.add(switch (state) {
+                case "solved" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CHEST).orElse("?"), Tone.SUCCESS);
+                case "solved_loose" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CHEST).orElse("") + "?", Tone.WARNING);
+                case "narrowed" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CANDIDATES).orElse("?"), Tone.WARNING);
+                case "conflict" -> Ui.row("Weirdos", "Conflict", Tone.DANGER);
+                case "unknown_line" -> Ui.row("Weirdos", "Unknown clue", Tone.WARNING);
+                default -> Ui.row("Weirdos", "Talk to them", Tone.NEUTRAL);
+            }));
+        }
         values.get(Croesus.UNCLAIMED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Unclaimed", n.toString())));
         values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> rows.add(Ui.row("Full speed", clock(s))));
         values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> rows.add(Ui.row("PB", clock(b))));

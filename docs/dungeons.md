@@ -154,7 +154,35 @@ are outside this estimate. Kismet needs styled lore.
 Record paged menus, all three states, expiry, Master floors, Kuudra tiers, free and paid
 rewards to verify the new patterns. Tests currently use synthetic examples.
 
+## Three Weirdos (`dungeons.weirdos`, #263)
+
+Talk to the NPCs. The dungeon panel shows possible names, then the agreed holder. World labels
+show **Maybe**, **Not here** and **Reward**. A question mark on the answer means the assumed liar
+count failed but every remaining interpretation agreed. Check the clues before opening a chest.
+The solver never opens anything, changes an entity or sends a message. DungeonCallouts still owns
+the failure title. The feature switch and `mark_world`, `mark_chest`, `mark_wrong`, `chat` and
+`hud` all default on. Turn off `mark_chest` to keep just the NPC marks.
+
+The solver checks three possible reward locations against eight combinations of honest speakers.
+It assumes one liar, then tries every liar count if no combination fits. A holder needs unanimous
+agreement, including alternatives involving unseen NPCs. A denial alone can be true or false.
+The latest statement replaces the speaker's previous one. An unknown clause invalidates the whole
+statement. New combinations of known clauses work automatically. Wording for an existing logical
+form can be corrected in the data repo. A new logical operation would need code.
+
+While active, `dungeon.weirdos_state` is `open`, `narrowed`, `solved`, `solved_loose`, `conflict` or
+`unknown_line`. Read `dungeon.weirdos_candidates`, `dungeon.weirdos_heard` (0–3 parsed statements)
+and `dungeon.weirdos_chest` (only when solved). Once per puzzle, `dungeon.weirdos_solved` reports
+`npc`, `heard` and `loose` (text `true` or `false`), and `dungeon.weirdos_conflict` reports `heard`.
+
+**Unverified.** Record all three clicks in several runs, the actual reward, the solved and failed
+chat messages and tab changes. Add every new wording as a pattern example and check the one-liar
+assumption. Confirm player bodies and name tags versus lone armor stands. With a tab entry the
+HUD and chat work without bodies. Before tab, a matching nearby row is required. Without a clean
+row only recognized bodies get marks. Confirm the chest side in each rotation. For a middle NPC
+one block south of the outer pair the guess is one block east of each NPC, rotated with the row.
+No world block reading or room recognition is required.
+
 ## Next (part 2)
 
-Puzzle solvers (show only), F7 terminal highlights, room
-detection and the map. Solvers need world block reading, which the API does not offer yet.
+Other puzzle solvers (some need block reading), F7 terminal highlights, room detection and the map.

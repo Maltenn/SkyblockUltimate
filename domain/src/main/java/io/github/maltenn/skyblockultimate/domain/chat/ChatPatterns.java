@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.chat;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.WeirdoPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
@@ -139,6 +140,11 @@ public final class ChatPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
+        register(catalog, Confidence.UNVERIFIED, "Three Weirdos (synthetic)",
+                WeirdoPatterns.NPC, WeirdoPatterns.SOLVED, WeirdoPatterns.FAILED);
+        for (WeirdoPatterns clause : WeirdoPatterns.values()) {
+            register(catalog, Confidence.UNVERIFIED, "Three Weirdos (synthetic)", clause.pattern());
+        }
         register(catalog, Confidence.OBSERVED, "reference-mod pattern tests",
                 PARTY, COOP, GUILD, OFFICER, PRIVATE_FROM, PRIVATE_TO, PUBLIC, SEPARATORS, LOBBY, ABILITY, ADS, SKY_MALL);
         register(catalog, Confidence.UNVERIFIED, "game knowledge (unverified)",
