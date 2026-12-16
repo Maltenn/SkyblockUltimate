@@ -22,20 +22,20 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
 | 1 | hud-effects | Active potion effects and expiry warnings | #283 | 2026-12-16 18:34 |
-| 2 | bz-sell-method | Compare instant sale, offer and NPC sale | #284 | 2026-12-16 18:31 |
-| 3 | mine-commission-target | Commission mob and block identification | #285 | 2026-12-16 18:31 |
-| 4 | chat-copy | Copy messages with right-click | #286 | 2026-12-16 18:31 |
-| 5 | combat-boss-timers | Area boss spawn and respawn timers | #287 | 2026-12-16 18:31 |
-| 6 | item-rarity | Rarity-colored item backgrounds |  |  |
+| 2 | item-rarity | Rarity-colored item backgrounds | #292 | 2026-12-16 18:55 |
+| 3 | slayer-mini-highlight | Highlight active minibosses | #293 | 2026-12-16 18:50 |
+| 4 | fish-highlight | Highlight rare sea creatures | #294 | 2026-12-16 18:53 |
+| 5 | mine-corpse-profit | Corpse loot and profit tracker | #295 | 2026-12-16 18:53 |
+| 6 | hoppity-tower | Time Tower availability reminders |  |  |
 | 7 | ah-undercut | Suggested listing price and copy button |  |  |
-| 8 | hoppity-tower | Time Tower availability reminders |  |  |
-| 9 | item-wiki | Open hovered item on a wiki |  |  |
-| 10 | bz-quantity | Quick quantities and affordable maximum |  |  |
-| 11 | item-loadouts | Wardrobe and loadout shortcuts |  |  |
-| 12 | hud-cooldowns | Item ability cooldown panel |  |  |
-| 13 | fish-highlight | Highlight rare sea creatures |  |  |
-| 14 | slayer-mini-highlight | Highlight active minibosses |  |  |
-| 15 | forage-rate | Wood collection and foraging rates |  |  |
+| 8 | item-wiki | Open hovered item on a wiki |  |  |
+| 9 | bz-quantity | Quick quantities and affordable maximum |  |  |
+| 10 | item-loadouts | Wardrobe and loadout shortcuts |  |  |
+| 11 | hud-cooldowns | Item ability cooldown panel |  |  |
+| 12 | forage-rate | Wood collection and foraging rates |  |  |
+| 13 | forage-tree | Tree breaking progress and completion alert |  |  |
+| 14 | item-enchant | Colored and compact enchantment lore |  |  |
+| 15 | chat-autocomplete | SkyBlock command autocomplete |  |  |
 
 ## Milestones
 
@@ -102,7 +102,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-categories | Preset spam filter categories | SH/SB/SBO | partial | high | M | todo | Seven categories implemented. Rivals cover substantially more message types. |
 | chat-routing | Redirect messages to action bar or toast | SB | partial | high | M | todo | Existing announcements and sounds lack all SB output destinations. |
 | chat-format | Customize rank, emblem and name formatting | SH | missing | med | M | todo | Reorder or hide individual player-message components. |
-| chat-copy | Copy messages with right-click | SH | missing | high | S | codex | #286. Preserve selectable plain text and formatted variants. |
+| chat-copy | Copy messages with right-click | SH | missing | high | S | done | PR #290. Right-click copy with Shift/Ctrl/Alt variants (platform/chat, optional mixin); needs live check. |
 | chat-channel | Show current chat channel | SH | missing | high | S | done | PR #266 (#259); needs recording. Reduce accidental messages in the wrong channel. |
 | chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | todo | Replacement rules exist without dedicated formatting presets. |
 | chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | done | PR #268 (#260); needs recording. Aggregate additions and removals with market prices. |
@@ -111,7 +111,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
 | chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | todo | Rules exist. Missing dedicated drop placeholders and historical statistics. |
 | chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
-| chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | todo | Suggest warps, sack items, Bazaar products and contacts. |
+| chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | next | Suggest warps, sack items, Bazaar products and contacts. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | todo | Make consequential server prompts easier to recognize. |
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | todo | Persistent checklists with reusable task templates. |
 
@@ -122,12 +122,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-search | Search inventory and open menus | SB | done | high | S | done | Supports exclusions, item IDs, reforges and price comparisons. |
 | item-slot-basic | Stars, pets, books, potions and minion labels | SH/SB | done | high | S | done | Existing slot overlay covers common item types. |
 | item-slot-advanced | Specialized slot labels | SH/SB | partial | high | M | todo | Missing many perk, upgrade, equipment and progression labels. |
-| item-rarity | Rarity-colored item backgrounds | SB | missing | high | S | next | Circle and square background options. |
+| item-rarity | Rarity-colored item backgrounds | SB | missing | high | S | codex | #292. Slot background layer with optional platform hooks. |
 | item-protect-drop | Protect valuable items from dropping | SH/SB | done | high | S | done | Value and rarity thresholds with deliberate second-drop confirmation. |
 | item-protect-sell | Prevent accidental NPC sales | SH/SB | missing | high | M | done | PR #243. Value and rarity auto-protection, slot locks, sell-all and salvage, priced confirm. Needs recording. |
 | item-protect-use | Protect valuable consumables | SB | missing | high | M | todo | Separate safeguards for expensive single-use items. |
 | item-slot-lock | Lock inventory and hotbar slots | SB | missing | high | M | todo | Requires reliable handling across inventory interaction types. |
-| item-enchant | Colored and compact enchantment lore | SH/SB | missing | high | M | todo | Distinguish ultimate, maximum and underleveled enchants. |
+| item-enchant | Colored and compact enchantment lore | SH/SB | missing | high | M | next | Distinguish ultimate, maximum and underleveled enchants. |
 | item-anvil | Anvil combining assistant | SH/SB | missing | med | M | todo | Show compatible books and resulting enchantment levels. |
 | item-reforge | Reforge recommendations and requirements | SH | partial | med | M | todo | Upgrade audit detects missing reforges without comparing alternatives. |
 | item-power-stones | Power Stone guide and favorites | SH/SB | missing | med | M | todo | Compare unlocked powers and stat distributions. |
@@ -182,7 +182,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-ironman | NPC-only valuation mode | SBO | partial | med | S | todo | NPC prices exist without a unified Ironman valuation preference. |
 | bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
 | bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | todo | Current implementation evaluates the open order menu. |
-| bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | codex | #284. Farming compares NPC and Bazaar. Missing universal recommendation. |
+| bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | done | PR #288. Tooltip and Bazaar panel recommend instant sale, offer or NPC after tax; needs recording. |
 | bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | next | Calculate valid amounts using available purse and inventory space. |
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | todo | Preserve previous quantity and price for manual re-entry. |
 | bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | todo | Track observed spending and reset time. |
@@ -209,7 +209,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-health | Boss HP and remaining fight time | SH/SB | done | high | S | done | Reads visible boss information. |
 | slayer-dps | Boss DPS and estimated kill time | SH | done | high | S | done | Resets damage estimates after healing or phase changes. |
 | slayer-miniboss | Named miniboss spawn alerts | SH/SB | done | high | S | done | Dedicated title and sound per detected miniboss. |
-| slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | next | Generic mob boxes exist without automatic quest-specific selection. |
+| slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | codex | #293. Rewrites combat.slayer_minibosses with type/tier-aware boxes. |
 | slayer-kill-rate | Completed bosses and average quest time | SH/SB | done | high | S | done | Per-profile totals, bosses per hour and average duration. |
 | slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | todo | Quest averages exist. Fight-specific records remain missing. |
 | slayer-profit | Net profit and profit per hour | SH | partial | high | M | todo | Priced chat drops minus quest fees. Sack tokens remain uncounted. |
@@ -234,7 +234,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | combat-highlight | Highlight selected visible mobs | SH/SB | done | high | S | done | Configurable name matching and visible-only boxes. |
 | combat-health | General mob health bars | SH/SB | partial | high | M | todo | Dedicated damage display currently focuses on Slayer bosses. |
-| combat-boss-timers | Area boss spawn and respawn timers | SH | missing | high | M | codex | #287. Build encounter-specific timers and location rules. |
+| combat-boss-timers | Area boss spawn and respawn timers | SH | missing | high | M | done | PR #291. One card for Broodmother, Protector, Dragon, Arachne with spawn windows; needs recording. |
 | combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | todo | Performance limits cap numbers without compacting individual values. |
 | combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | todo | Track temporary combat bonuses. |
 | combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
@@ -266,7 +266,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-species | Per-species and category catch breakdown | SH/SB | partial | high | M | done | #276, PR #277. Needs recording. Rare creature counts exist without complete species coverage. |
 | fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. |
 | fish-rare-streak | Catches since last rare creature | SH | done | high | S | done | Displays the most recent rare catch. |
-| fish-highlight | Highlight rare sea creatures | SH | partial | high | M | next | Generic mob selection lacks automatic fishing-specific classification. |
+| fish-highlight | Highlight rare sea creatures | SH | partial | high | M | codex | #294. fishing.rare_highlight on the species table. |
 | fish-health | Sea creature health and kill times | SH | missing | med | M | todo | Extend encounter tracking beyond Slayer bosses. |
 | fish-lootshare | Lootshare radius indicator | SH | missing | med | S | todo | Show distance to an eligible encounter. |
 | fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
@@ -287,7 +287,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
 | mine-commissions | Commission progress and completion ETA | SH/SB | done | high | S | done | Uses personal progress rate to estimate completion. |
-| mine-commission-target | Commission mob and block identification | SH/SB | partial | high | M | codex | #285. Generic mob selection exists without commission-aware targeting. |
+| mine-commission-target | Commission mob and block identification | SH/SB | partial | high | M | done | PR #289. Commission-aware mob outlines and block names; needs recording. |
 | mine-commission-route | Commission location labels and waypoints | SB | missing | high | M | todo | Requires commission-to-location data. |
 | mine-powder | Powder balances, gains and hourly rates | SH/SB | done | high | S | done | Spending does not reduce earned powder totals. |
 | mine-forge | Persistent Forge timers and completion alerts | SB | done | high | S | done | Continues counting across islands and restarts. |
@@ -312,7 +312,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-cold | Glacite cold and freezing warning | SH/SB | missing | high | S | done | PR #222 (#214). Escalating re-arming warnings, measured time to freeze. Needs recording. |
 | mine-glacite-map | Glacite Tunnels map | SH | missing | high | L | todo | Requires region data and custom map rendering. |
 | mine-mineshaft | Mineshaft entrance and discovered corpse markers | SH/SB | missing | high | L | todo | Track observed locations within temporary instances. |
-| mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | todo | Include key costs and reward breakdowns. |
+| mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | codex | #295. mining.corpse_profit tracker. |
 | mine-pity | Mineshaft pity and cave-in timer | SH | missing | high | M | todo | Requires verified mining and instance signals. |
 | mine-precision | Precision Mining target indicator | SH | missing | med | M | todo | Enhance visible server-provided target effects. |
 | mine-flowstate | Flowstate progress and personal best | SH | missing | med | M | todo | Track uninterrupted mining streaks. |
@@ -328,7 +328,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | forage-quests | Foraging quest guidance | SH | missing | med | L | todo | Requires quest stages, item requirements and locations. |
 | forage-rate | Wood collection and foraging rates | SH | partial | high | M | next | General skill XP exists without wood-specific tracking. |
-| forage-tree | Tree breaking progress and completion alert | SH/SB | missing | high | M | todo | Track remaining tree progress and successful felling. |
+| forage-tree | Tree breaking progress and completion alert | SH/SB | missing | high | M | next | Track remaining tree progress and successful felling. |
 | forage-sweep | Sweep area and detailed statistics | SB | missing | high | M | todo | Show expected coverage and sweep results. |
 | forage-clean | Reduce tree visual obstruction | SH | missing | med | M | todo | Improve visibility during active foraging. |
 | forage-beacon | Moonglade beacon tuning solver | SH/SB | missing | high | M | todo | Interpret observed tuning clues. |

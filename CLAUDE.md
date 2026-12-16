@@ -93,7 +93,7 @@ Read the last one before picking up anything the other side started.
   cold (#222), crop milestones (#223), drill fuel bars (#224), Croesus chests (#225), slayer spawn-soon (#230), HotM perks (#231), visitor
   offer value (#232), mayor and election (#233), quiver (#238), pet XP tooltip (#239), dungeon splits (#240), Zealots (#241), auction outbid (#242), NPC sale protection (#243), HotM costs (#245), fishing bait (#252), slayer kills
   left (#253), dungeon Mimic/Prince/Bat (#254), Bits (#255), composter inputs (#256), essence and stars
-  (#257), Wishing Compass (#258), Three Weirdos (#265), chat channel (#266), bite alerts (#267), sack changes (#268), deployables (#269), Metal Detector (#270), sea creature species (#277), Quick Craft guard (#278), Blaze daggers (#279), Rift time (#280), Magical Power (#281), wrong farming tool (#282); all need a
+  (#257), Wishing Compass (#258), Three Weirdos (#265), chat channel (#266), bite alerts (#267), sack changes (#268), deployables (#269), Metal Detector (#270), sea creature species (#277), Quick Craft guard (#278), Blaze daggers (#279), Rift time (#280), Magical Power (#281), wrong farming tool (#282), sell method (#288), commission targets (#289), chat copy (#290), area boss timers (#291); all need a
   live recording to verify their text patterns.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
