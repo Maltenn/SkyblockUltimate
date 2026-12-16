@@ -46,7 +46,7 @@ class DungeonsTest {
         return new Facts.Scoreboard(GameText.of("SKYBLOCK"), lines);
     }
 
-    private static Facts.TabList tab(String secretsPct, int secrets, int crypts, int deaths, String... puzzles) {
+    static Facts.TabList tab(String secretsPct, int secrets, int crypts, int deaths, String... puzzles) {
         List<String> entries = new ArrayList<>(List.of("         Party (2)", "[MVP+] Player1 (Mage L)",
                 "[VIP] Player2 (Tank XL)", "", "Dungeon: Catacombs", "Opened Rooms: 20", "Completed Rooms: 18",
                 "Secrets Found: " + secrets, "Time: 05m 12s", "", "Puzzles: (" + puzzles.length + ")"));
@@ -56,25 +56,25 @@ class DungeonsTest {
         return new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList());
     }
 
-    private static Facts.Chat chat(String text) {
+    static Facts.Chat chat(String text) {
         return new Facts.Chat(GameText.of(text), false);
     }
 
     @Test
     void scoreFormula() {
-        // Full rooms and secrets on F7, 5 crypts, nothing failed, fast: the maximum.
-        var run = new DungeonScore.Run("F7", 600, 100, 30, 100, 60, 5, 0, 0, 0, false);
+        // Full rooms and secrets on F7, 5 crypts, nothing failed, fast, before special bonuses.
+        var run = new DungeonScore.Run("F7", 600, 100, 30, 100, 60, 5, 0, 0, 0, 0);
         assertEquals(new DungeonScore(100, 100, 100, 5), DungeonScore.of(run));
         assertEquals("S+", DungeonScore.rank(305));
         // F5 needs 70 % of the secrets: 35 % gives half the secret points.
-        var f5 = new DungeonScore.Run("F5", 300, 50, 10, 35, 14, 1, 2, 1, 0, false);
+        var f5 = new DungeonScore.Run("F5", 300, 50, 10, 35, 14, 1, 2, 1, 0, 0);
         assertEquals(new DungeonScore(100 - 4 - 14, 30 + 20, 100, 1), DungeonScore.of(f5));
         // Speed drops after the allowance plus 8 minutes.
         assertEquals(100, DungeonScore.speed("F7", 360 + 479));
         assertEquals(90, DungeonScore.speed("F7", 360 + 600));
         assertEquals(0, DungeonScore.speed("F1", 120 + 4000));
         // 40 secrets are 50 %, so there are 80; F7 needs all of them.
-        assertEquals(40, DungeonScore.secretsNeeded(new DungeonScore.Run("F7", 0, 0, 0, 50, 40, 0, 0, 0, 0, false)));
+        assertEquals(40, DungeonScore.secretsNeeded(new DungeonScore.Run("F7", 0, 0, 0, 50, 40, 0, 0, 0, 0, 0)));
         assertEquals(480 + 360 - 300, DungeonScore.fullSpeedLeft("F7", 300));
     }
 
@@ -96,10 +96,10 @@ class DungeonsTest {
         harness.accept(sidebar("09m 40s", "100% (300)"));
         harness.accept(tab("100", 60, 5, 0, "Water Board: [✔]", "Three Weirdos: [✔]"));
         harness.ticks(10);
-        assertEquals(Optional.of(305L), values.get(DungeonRun.SCORE));
-        assertEquals(List.of("title 300 score", "chat [SBU] Score 300: S+ reached", "sound PING"), harness.alerts());
+        assertEquals(Optional.of(307L), values.get(DungeonRun.SCORE));
+        assertEquals(List.of("title Mimic ?", "sound PING", "title 300 score", "chat [SBU] Score 300: S+ reached", "sound PING"), harness.alerts());
         harness.ticks(30);
-        assertEquals(3, harness.alerts().size(), "the S+ alert comes once");
+        assertEquals(5, harness.alerts().size(), "the S+ alert comes once");
     }
 
     @Test

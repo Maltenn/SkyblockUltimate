@@ -1,0 +1,199 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.BonusEvent.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.BonusEvent;
+import io.github.maltenn.skyblockultimate.features.dungeons.BonusEvents.Source;
+import java.util.Locale;
+import java.util.Map;
+
+/** Local bonus notifications only. All wording and the mob name need live recordings. */
+@RegisterFeature(id = "dungeons.special", islands = {"dungeon"})
+public final class DungeonSpecial implements Feature {
+    public static final Setting<Boolean> MIMIC_ALERT = Setting.toggle("dungeons.special.mimic_alert", true);
+    public static final Setting<Boolean> PRINCE_ALERT = Setting.toggle("dungeons.special.prince_alert", true);
+    public static final Setting<Boolean> BAT_ALERT = Setting.toggle("dungeons.special.bat_alert", true);
+    public static final Setting<Boolean> MIMIC_HINT = Setting.toggle("dungeons.special.mimic_hint", true);
+    public static final Setting<Long> HINT_CLEARED = Setting.wholeNumber("dungeons.special.mimic_hint_cleared", 80, 0, 100);
+
+    public static final ValueKey<String> MIMIC_STATE = ValueKey.of("dungeon.mimic", String.class);
+    public static final ValueKey<Boolean> PRINCE_KILLED = ValueKey.of("dungeon.prince_killed", Boolean.class);
+    public static final ValueKey<Boolean> BAT_KILLED = ValueKey.of("dungeon.bat_killed", Boolean.class);
+    public static final ValueKey<Long> BONUS_POINTS = ValueKey.of("dungeon.bonus_points", Long.class);
+    static final ValueKey<Boolean> MISSING = ValueKey.of("dungeon.mimic_missing", Boolean.class);
+
+    static final TextPattern PRINCE_LINE = TextPattern.anchored("chat.dungeon.prince_killed", "Prince",
+            "^A Prince falls\\. \\+1 Bonus Score$", "A Prince falls. +1 Bonus Score");
+    static final TextPattern BAT_LINE = TextPattern.anchored("chat.dungeon.bat_killed", "Bat",
+            "^A Bat has been slain\\. \\+1 Bonus Score$", "A Bat has been slain. +1 Bonus Score");
+    static final TextPattern MIMIC_LINE = TextPattern.anchored("chat.dungeon.mimic_hypixel", "Mimic",
+            "^Mimic Killed!$", "Mimic Killed!");
+    static final TextPattern PARTY = TextPattern.anchored("chat.dungeon.party_bonus", "Party > ",
+            "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16}): (?i:(?<what>Mimic|Prince|Bat) (?:dead|killed)!?)$",
+            "Party > [MVP+] Player1: Mimic dead!", "Party > Player2: Prince Killed!", "Party > Player3: Bat dead");
+    static final TextPattern NAME = TextPattern.of("mob.dungeon.mimic", "^Mimic$", "Mimic");
+
+    private final RunClock clock = new RunClock();
+    private final BonusEvents events = new BonusEvents(clock);
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private SkyblockState state;
+    private Mobs mobs;
+    private Subscription watching;
+    private ValuePublisher<String> mimic;
+    private ValuePublisher<Boolean> prince;
+    private ValuePublisher<Boolean> bat;
+    private ValuePublisher<Long> points;
+    private ValuePublisher<Boolean> missing;
+    private double cleared;
+    private TabList lastTab;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        state = context.service(SkyblockState.class);
+        mobs = context.service(Mobs.class);
+        Values values = context.service(Values.class);
+        mimic = context.own(values.publish(MIMIC_STATE));
+        prince = context.own(values.publish(PRINCE_KILLED));
+        bat = context.own(values.publish(BAT_KILLED));
+        points = context.own(values.publish(BONUS_POINTS));
+        missing = context.own(values.publish(MISSING));
+
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        Id me = context.featureId();
+        context.own(chat.on(me, PRINCE_LINE, m -> report(PRINCE, Source.HYPIXEL, "")));
+        context.own(chat.on(me, BAT_LINE, m -> report(BAT, Source.HYPIXEL, "")));
+        context.own(chat.on(me, MIMIC_LINE, m -> report(MIMIC, Source.HYPIXEL, "")));
+        context.own(chat.on(me, PARTY, m -> report(BonusEvent.valueOf(m.group("what").toUpperCase(Locale.ROOT)),
+                Source.PARTY, m.group("player"))));
+        context.own(this::stopWatching);
+        context.on(MobDied.class, death -> {
+            if (watching != null && NAME.compiled().matcher(death.name()).matches()) {
+                report(MIMIC, Source.SEEN, "");
+            }
+        });
+        context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
+        sidebar(state.sidebar());
+        context.scheduler().every(5, this::checkProgress);
+    }
+
+    private void stopWatching() {
+        if (watching != null) {
+            watching.close();
+            watching = null;
+        }
+    }
+
+    private void sidebar(Sidebar sidebar) {
+        var lines = DungeonText.lines(sidebar);
+        boolean previousRun = clock.floor() != null;
+        if (events.update(lines) && previousRun) {
+            // The tab may still show 100% from the previous run.
+            lastTab = state.tabList();
+        }
+        cleared = DungeonText.percent(lines, DungeonText.CLEARED).orElse(-1);
+        if (!MIMIC.available(clock.floor())) {
+            stopWatching();
+        } else if (watching == null) {
+            watching = mobs.need();
+        }
+        publish();
+    }
+
+    private void checkProgress() {
+        if (!clock.started() || watching == null || events.source(MIMIC) != null) {
+            return;
+        }
+        TabList tab = state.tabList();
+        if (tab != lastTab) {
+            lastTab = tab;
+            if (DungeonText.percent(DungeonText.lines(tab), DungeonText.SECRETS_PCT).orElse(0) == 100) {
+                report(MIMIC, Source.INFERRED, "");
+                return;
+            }
+        }
+        long threshold = settings.get(HINT_CLEARED);
+        missing.set(events.missing(cleared, threshold));
+        if (events.firstHint(cleared, threshold)) {
+            triggers.fire(MISSING.id(), Map.of("seconds", clock.seconds()));
+            if (settings.get(MIMIC_HINT)) {
+                alerts.chat("Mimic not found yet");
+            }
+        }
+    }
+
+    private void publish() {
+        if (MIMIC.available(clock.floor())) {
+            mimic.set(switch (events.source(MIMIC)) {
+                case null -> "open";
+                case INFERRED -> "guess";
+                default -> "killed";
+            });
+        } else {
+            mimic.clear();
+        }
+        missing.set(events.missing(cleared, settings.get(HINT_CLEARED)));
+        prince.set(events.source(PRINCE) != null);
+        bat.set(events.source(BAT) != null);
+        points.set((long) events.points());
+    }
+
+    private void report(BonusEvent event, Source source, String player) {
+        boolean first = events.report(event, source);
+        publish();
+        if (!first) {
+            return;
+        }
+        Id trigger = switch (event) {
+            case MIMIC -> Id.of("dungeon.mimic_killed");
+            case PRINCE -> PRINCE_KILLED.id();
+            case BAT -> BAT_KILLED.id();
+        };
+        triggers.fire(trigger, Map.of("source", source.name().toLowerCase(Locale.ROOT), "player", player));
+        switch (event) {
+            case MIMIC -> {
+                if (settings.get(MIMIC_ALERT)) {
+                    alerts.title(source == Source.INFERRED ? "Mimic ?" : "Mimic killed", 2);
+                    alerts.sound(Alerts.Sound.PING);
+                    if (source == Source.SEEN || source == Source.HYPIXEL) {
+                        alerts.chat("Mimic killed: tell your party");
+                    }
+                }
+            }
+            case PRINCE -> {
+                if (settings.get(PRINCE_ALERT)) {
+                    alerts.chat("Prince +1");
+                }
+            }
+            case BAT -> {
+                if (settings.get(BAT_ALERT)) {
+                    alerts.chat("Bat +1");
+                }
+            }
+        }
+    }
+}

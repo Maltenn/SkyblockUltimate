@@ -27,7 +27,7 @@ there), assuming the boss dies and open puzzles count as failed:
 - skill = 100 − 2 per death − 14 per failed or open puzzle (min 20)
 - exploration = 60 × rooms cleared + 40 × secrets found / the floor's secret requirement
 - speed = 100 until the floor's allowance + 8 minutes, then the wiki's steps
-- bonus = crypts (max 5) + 2 for a mimic on F6/F7 (seen from a "Mimic killed!" party message)
+- bonus = crypts (max 5) + Mimic (2 on F6/F7/M6/M7) + Prince (1) + Bat (1)
 
 HUD widget `dungeons.score`, no title (the sidebar shows the floor and the run time): `Score 287 S`
 and `Secrets +6` (amber while secrets are missing) on the HUD; crypts, deaths, puzzles, full speed,
@@ -38,6 +38,35 @@ sound); settings `dungeons.score.s_alert`, `dungeons.score.s_plus_alert`. Values
 `dungeon.floor`, `dungeon.seconds`, `dungeon.score`, `dungeon.rank`, `dungeon.secrets_needed`,
 `dungeon.crypts`, `dungeon.deaths`, `dungeon.puzzles`, `dungeon.full_speed_left`. Trigger
 `dungeon.score_reached` (`score` 270 or 300).
+
+## Bonus events (`dungeons.special`, #250)
+
+Hold Left Alt for the score card's Bonus row. A check means killed, a dash means open and
+`Mimic ?` means 100% secrets suggested a kill. That guess counts for two points until confirmed.
+The row turns green at full bonus points and amber when the Mimic is still open at 80% cleared.
+Only F6, F7, M6 and M7 show the Mimic or request mob tracking. Prince and Bat availability
+on every floor is unverified.
+
+Tracking starts with a sidebar floor and positive elapsed time. A new floor, a clock rollback
+or leaving the dungeon resets the run. Strongest evidence wins, in descending order:
+
+1. An exact server line (`hypixel`). The Mimic announcement may not exist.
+2. A mob named Mimic dying nearby (`seen`).
+3. An exact Party channel call such as `Party > [MVP+] Alex: Mimic dead!` (`party`).
+   The channel identifies party messages. A false call during a run can still count.
+4. All secrets found on a Mimic floor (`inferred`).
+
+Only the first report fires `dungeon.mimic_killed`, `dungeon.prince_killed` or
+`dungeon.bat_killed` with `source` and `player` (party sender or empty). A stronger report
+updates the display silently. A local Mimic sighting or server announcement prompts the
+player to tell the party. Nothing is sent automatically.
+
+Values are `dungeon.mimic` (`open`, `guess`, `killed`, absent on other floors),
+`dungeon.prince_killed`, `dungeon.bat_killed` and `dungeon.bonus_points` (0–4).
+`dungeon.mimic_missing` tracks the warning and fires once per run with elapsed `seconds`.
+The `dungeons.special` settings `enabled`, `mimic_alert`, `prince_alert`, `bat_alert` and
+`mimic_hint` default on. Set `mimic_hint_cleared` to change the threshold (0–100).
+Disabling the feature removes the row and special points. Muting alerts keeps tracking active.
 
 ## Callouts (`dungeons.callouts`)
 
