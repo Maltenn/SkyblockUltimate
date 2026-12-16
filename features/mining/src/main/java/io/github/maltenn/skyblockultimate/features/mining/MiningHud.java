@@ -38,7 +38,10 @@ public final class MiningHud implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
-                        WishingCompass.STATE, MetalDetector.STATE)
+                        WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET)
+                .preview(CommissionTarget.TARGET, "Goblin")
+                .preview(CommissionTarget.KIND, "mob")
+                .preview(CommissionTarget.NEAR, 3L)
                 .preview(MetalDetector.STATE, "narrowing")
                 .preview(MetalDetector.SPOTS, 4L)
                 .preview(MetalDetector.READINGS, 2L)
@@ -111,6 +114,12 @@ public final class MiningHud implements Feature {
                     rows.add(Ui.row(m.group("name"), m.group("pct") + "%"));
                 }
             }
+        });
+        values.get(CommissionTarget.TARGET).ifPresent(target -> {
+            long near = values.get(CommissionTarget.NEAR).orElse(0L);
+            boolean nearby = near > 0 && values.get(CommissionTarget.KIND).filter("mob"::equals).isPresent();
+            rows.add(nearby ? Ui.row("Target", target + " · " + near + " near", Tone.SUCCESS)
+                    : Ui.row("Target", target, Tone.INFO));
         });
         values.get(PickaxeAbility.ABILITY).ifPresent(ability -> {
             rows.add(values.get(PickaxeAbility.LEFT).map(left -> left > 0

@@ -16,6 +16,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
+| `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
 | `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved (`mining.forge.saved`), so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
@@ -26,15 +27,44 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 
 Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commissions`,
 `mining.commissions_done`, `mining.commissions_session`, `mining.commissions_per_hour`,
+`mining.commission_target`, `mining.commission_target_kind`, `mining.commission_targets`,
+`mining.commission_target_near`, `mining.commission_target_unknown`,
 `mining.powder_<mithril|gemstone|glacite>[_session|_per_hour]`, `mining.forge`, `mining.forge_ready`,
 `mining.forge_next`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`,
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
-`mining.event` (`name`, `state`), `mining.rare` (`what`).
+`mining.commission_target_changed` (`target`, `kind`, `commission`),
+`mining.commission_target_near` (`target`, `count`), `mining.event` (`name`, `state`), `mining.rare` (`what`).
 
 Metal Detector values under `mining.metal_` include `state`, `distance` (metres), `readings`, `candidates`,
 `x`, `y`, `z` (chest block), `error`, `hint`, `found_session` and `last_seconds`. Triggers with the same
 prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
 (reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
+
+## Commission targets
+
+Enable the Commissions widget in `/tab`. The Mining card shows the first recognized open
+target in tab order, such as **Goblin · 3 near** or **Titanium (Royal Mines)**. Its kind is
+`mob` or `block`. The list value keeps one line per open commission, including entries like
+`Mystery: unknown`. The unknown count helps identify gaps in the name table. Progress alone
+does not fire the changed trigger. DONE and 100% remove targets immediately, even between
+mob reads. Island, server and profile switches discard the old widget until a fresh reading.
+
+Settings under `mining.commission_target` apply to all open kill commissions. With `highlight`
+on (default), the feature requests mob reads only while a kill is open. It matches name parts
+without case or health requirements. The nearest 30 matching bodies get outlines and the
+nearest 10 get progress labels like `Goblin Slayer 64%`. Neither shows through walls.
+`labels` defaults on and `color` defaults to ARGB `FFFFD54F`, also used for invalid input.
+
+The near count covers all outlined mobs. When it rises from zero, the near trigger names
+the nearest match and reports the total. `near_sound` adds a ping (off by default).
+Both share `repeat_seconds`, default 30, range 5–600.
+
+**Not done yet.** Block outlines need a new optional read-only platform signal, such as
+a nearby block ID query in `api.world`. Blocks are named on the card only. All commission
+names and tags are unverified. Record the Glacite Tunnels and mineshaft commissions, Goblin
+and Weakling, Golden Goblin, Goblin Raid, Ice Walker versus Glacite Walker, the Treasure
+Hoarder spelling, Star and Crystal Sentry, Automaton, Yog, Thyst, Sludge, Team Treasurite
+and Corleone. Check that each tag gives `MobReader` a mob with a body box.
 
 ## Metal Detector (#264)
 
@@ -171,7 +201,7 @@ Mole, Mining Master, Core currency changes and the Reset item to verify these as
   Skyblocker shows an overlay and SBO has no equivalent. HotM reads caps and next
   prices directly and preserves unknown states. SkyHanni has fixed caps, Skyblocker
   shows levels without profile memory and SBO has no HotM equivalent.
-- **Behind** (next parts): commission mob highlight and per-area commission waypoints (SkyHanni,
+- **Behind** (next parts): commission block highlighting and per-area commission waypoints (SkyHanni,
   Skyblocker), Sky Mall, Crystal Hollows waypoints and crystal status,
   Glacite corpse finder, fossil excavator solver, powder chest tracker, event times
   from a shared source (SkyHanni's mining event API).

@@ -73,6 +73,16 @@ public final class TabState {
         return tabList;
     }
 
+    /** Drop a stale widget so even identical lines on the next server are published again. */
+    public void forgetWidget(String name) {
+        tabList.widget(name).ifPresent(widget -> {
+            widgets.remove(widget.name());
+            tabList = new TabList(tabList.players(), tabList.widgets().stream()
+                    .filter(w -> !w.name().equalsIgnoreCase(name)).toList(), tabList.footer());
+            events.post(new TabWidgetChanged(widget.name(), Optional.empty()));
+        });
+    }
+
     /** The player left SkyBlock: forget the list and withdraw the values. */
     public void leaveSkyblock() {
         values.withdrawAll();
