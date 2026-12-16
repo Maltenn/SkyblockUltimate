@@ -15,6 +15,8 @@ import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
+import io.github.maltenn.skyblockultimate.core.storage.PetStore;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -48,6 +50,7 @@ public final class StandardServices {
     private final TriggerRegistry triggers;
     private final AlertCenter alerts;
     private final TrackerStore trackers;
+    private final PetStore pets;
     private final CustomContent custom;
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
@@ -75,6 +78,8 @@ public final class StandardServices {
         services.register(Alerts.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
+        pets = new PetStore(configDir.resolve("pets.json"), io, problems);
+        services.register(PetHistory.class, pets);
         // Trackers are per profile: follow the profile id from the tab list and chat.
         values.observe(SkyblockValues.PROFILE_ID, id -> {
             if (id.isPresent()) {
@@ -112,6 +117,7 @@ public final class StandardServices {
     /** Call once per client tick. */
     public void tick() {
         trackers.tick();
+        pets.tick();
         waypoints.tick();
         custom.tick();
         slotOverlays.tick();
@@ -121,6 +127,7 @@ public final class StandardServices {
     /** Saves everything pending, on the calling thread. For shutdown. */
     public void flush() {
         trackers.flush();
+        pets.flush();
         waypoints.flush();
         custom.flush();
     }

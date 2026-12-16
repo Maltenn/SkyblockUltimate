@@ -22,6 +22,7 @@ import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuState;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
+import io.github.maltenn.skyblockultimate.domain.pet.PetReader;
 import io.github.maltenn.skyblockultimate.domain.profile.ProfileState;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarParser;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
@@ -108,6 +109,7 @@ public final class GameSession {
         this.mobs = new MobState(new MobReader(patterns), kernel.events());
         kernel.services().register(Mobs.class, mobs);
         profile.listen(chat);
+        new PetReader(patterns, kernel.events(), chat, () -> tabList);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
             @Override
             public Sidebar sidebar() {
@@ -134,6 +136,8 @@ public final class GameSession {
             case Facts.Connection connection -> {
                 onHypixel = false;
                 location = null;
+                // Entering SkyBlock replays the latest tab. Never replay a previous connection's pet.
+                tabList = new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of());
                 menu = null;
                 menuContents = null;
                 guard(MENU, "menu", menus::close);
