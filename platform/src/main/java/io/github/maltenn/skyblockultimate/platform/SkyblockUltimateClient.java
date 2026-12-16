@@ -134,6 +134,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
     private SkyblockItem lastHeld;
+    private ValuePublisher<SkyblockItem> quiverItem;
+    private SkyblockItem lastQuiver;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -275,6 +277,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(),
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
         itemHooks.register();
+        services.setInventory(match -> {
+            var player = Minecraft.getInstance().player;
+            if (player == null) return false;
+            try {
+                for (int i = 0; i < 36; i++) {
+                    if (itemHooks.bridge().read(player.getInventory().getItem(i)).filter(match).isPresent()) return true;
+                }
+            } catch (RuntimeException | LinkageError e) {
+                if (captureFailures++ < 3) LOG.warn("Inventory query unavailable", e);
+            }
+            return false;
+        });
         // Our look on the inventory, chests and SkyBlock menus (design-language.md 9.4 and 9.5).
         ContainerStyle.install(hud, kernel,
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
@@ -324,6 +338,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         try {
             if (heldItem == null) {
+                quiverItem = session.values().publish(SkyblockValues.QUIVER_ITEM);
                 heldItem = session.values().publish(SkyblockValues.HELD_ITEM);
             }
             ItemStack stack = client.player == null ? ItemStack.EMPTY : client.player.getMainHandItem();
@@ -336,9 +351,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     heldItem.set(item);
                 }
             }
+            SkyblockItem ninth = client.player == null ? null
+                    : itemHooks.bridge().read(client.player.getInventory().getItem(8)).orElse(null);
+            if (!java.util.Objects.equals(ninth, lastQuiver)) {
+                lastQuiver = ninth;
+                if (ninth == null) quiverItem.clear();
+                else quiverItem.set(ninth);
+            }
         } catch (RuntimeException | LinkageError e) {
             if (captureFailures++ < 3) {
-                LOG.error("Skyblock Ultimate could not read the held item", e);
+                LOG.error("Skyblock Ultimate could not read the held or quiver item", e);
             }
         }
     }

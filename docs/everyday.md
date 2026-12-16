@@ -86,3 +86,23 @@ cost up to 200. Other pets cap at 100. Rounded tab numbers can affect estimates.
 The December 14 menu replay covers a maxed Ghoul on tab and in the Pets menu. Keep the
 [reader keys](game-state.md) unverified pending a recording with XP gains, a level crossing,
 an equipped item, Autopet, summon and despawn.
+
+## Quiver
+
+Enable `everyday.quiver.enabled` and hold a bow to see a line like **1,234 Flint Arrow**,
+a meter out of 2,880 and, during shooting, **~6 min**. Set `everyday.quiver.show` to
+`always`, `bow_in_inventory` or `bow_held` (default). Spirit and Crypt dungeon bows
+do not qualify. Visibility only affects the card.
+
+Slot 9 lore corrects estimates from chat. An unnamed refill goes to the selected type only
+when known. Opening Quiver replaces counts for types visible on that page, preserving other
+types. Selection and counts survive restarts per profile in `quivers.json`. Rates use
+falling lore samples from the past minute and reset on refills and switches.
+
+Rules can read `quiver.arrow_type`, `quiver.arrows`, `quiver.percent`, `quiver.arrows_per_minute`
+and `quiver.minutes_left`. The last two are absent without a measured rate.
+`everyday.quiver.warn_at` defaults to 200 arrows and `everyday.quiver.warn_minutes` to 5 minutes.
+Set either to zero to disable it. Reaching either limit warns once until a refill clears the
+limit. A `dungeon.run_finished` event repeats the reminder if still low. The `quiver.low` trigger
+provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
+the rule once without a second title, even with both local limits off.
