@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.chat;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
@@ -141,6 +142,7 @@ public final class ChatPatterns {
         register(catalog, Confidence.OBSERVED, "reference-mod pattern tests",
                 PARTY, COOP, GUILD, OFFICER, PRIVATE_FROM, PRIVATE_TO, PUBLIC, SEPARATORS, LOBBY, ABILITY, ADS, SKY_MALL);
         register(catalog, Confidence.UNVERIFIED, "game knowledge (unverified)",
+                AuctionPatterns.OUTBID, AuctionPatterns.BID_PLACED, AuctionPatterns.SOLD, AuctionPatterns.COLLECTED,
                 io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CATCH,
                 NPC, PARTY_INVITE, TRADE_REQUEST, FRIEND_REQUEST, GUILD_INVITE, RARE_DROP, WARNING, TRAVEL, PRESENCE);
         register(catalog, Confidence.VERIFIED, "live recording 2026-12-14 (testkit recordings/live)", SACKS);

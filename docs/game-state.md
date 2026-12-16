@@ -342,6 +342,29 @@ Unverified Zealot patterns include `mob.combat.zealot`, `chat.combat.special_zea
 `chat.combat.summoning_eye`, `menu.combat.zealots` and `menu.combat.zealot_kills`.
 The End mode `combat_3` also needs a live recording.
 
+## Auctions
+
+These patterns need a live recording. The four chat keys and three menu titles are in the
+domain catalogue. The lore keys are local to `everyday.auctions`.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.auction.bid_placed` | unverified | `Bid of 1,000,000 coins placed for Hyperion!` |
+| `chat.auction.outbid` | unverified | `[Auction] [MVP++] Alex outbid you by 59,083 coins for Firedust Dagger CLICK` |
+| `chat.auction.sold` | unverified | `[Auction] Alex bought Atmospheric Filter for 2,650,000 coins CLICK` |
+| `chat.auction.collected` | unverified | `You collected 1,732,500 coins from selling [Lvl 18] Griffin to [VIP+] Alex in an auction!` |
+| `menu.your_bids` | unverified | `Your Bids`, `(1/2) Your Bids` |
+| `menu.manage_auctions` | unverified | `Manage Auctions` |
+| `menu.auction_view` | unverified | `Auction View`, `BIN Auction View` |
+| `menu.auction.price` | unverified | `Top bid: 1,000 coins`, `Your bid: 500 coins` |
+| `menu.auction.bidder` | unverified | `Bidder: [VIP+] Alex`, `Top bidder: You` |
+| `menu.auction.ends` | unverified | `Ends in: 1m 10s` |
+| `menu.auction.status` | unverified | `Status: Leading`, `You have been outbid!`, `Status: Expired!` |
+
+Record a bid, a counterbid, a sale and collection, plus both sides of a live and expired
+auction. Check rank prefixes, how the game marks your own bid, countdown rounding and any
+extensions after a late bid. [Bids](everyday.md#auctions) uses the latest visible countdown.
+
 ## Not done yet
 
 - Typed readers per widget and per area (commissions, slayer quest, dungeon run, garden): they

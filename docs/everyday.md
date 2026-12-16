@@ -106,3 +106,23 @@ Set either to zero to disable it. Reaching either limit warns once until a refil
 limit. A `dungeon.run_finished` event repeats the reminder if still low. The `quiver.low` trigger
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
+
+## Auctions
+
+**Bids** shows up to four bids with their top price and time left. It appears within ten
+minutes of an end or for one minute after an outbid. Pin it to see longer bids. Green means
+leading, red means outbid and a dash means unknown. Open Your Bids to refresh deadlines.
+Placing a bid, a leading status, a bidder marked You or a matching top and personal bid
+establishes the lead. A named bidder alone leaves it uncertain.
+
+Outbid notices show the bidder and increase in local chat. When your bid is known, the
+line adds the estimated top bid and compares it with the cached lowest BIN when available.
+The sound changes to a warning under two minutes. Repeated messages for one item and bidder
+within five seconds count once. Further changes during the title cooldown still update
+the card and [rules](customization.md). Use Hypixel's original CLICK to return to the auction.
+
+The `auctions` tracker saves bids by display name on each profile. Identically named auctions
+can overlap. Entries leave the card at the estimated end and are removed ten minutes later.
+Without a known end they age out after fourteen days. The leading reminder is saved with
+the bid so reopening a menu won't repeat it. [Text patterns](game-state.md#auctions)
+await live verification.
