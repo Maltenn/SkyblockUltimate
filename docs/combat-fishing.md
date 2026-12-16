@@ -50,6 +50,35 @@ repository without a mod update.
   `fishing.tracker.bite_title`). The platform reads your own bobber (`platform/world/FishingWatch`)
   and publishes `fishing.bobber_tenths` and `fishing.bite`; casting shows the panel.
 
+#### Fishing profit (#203)
+
+After the first priced catch, the compact panel leads with **Profit** (session coins and coins/h)
+and **Top** (up to three earners ranked by their combined session value). Hold the details key
+for the catch counts, rare drought and trophies. Before any priced loot the counts lead as usual.
+
+- Profit estimates gross loot value at catch time, before tax and bait costs. We take the
+  better of NPC and Bazaar **instant sell**, as in the Garden. Without a Bazaar quote we
+  compare NPC with median lowest BIN over one day, falling back to the three-day median.
+  Missing prices contribute nothing. Direct coin catches count at face value.
+- The `fishing_profit` tracker keeps lifetime totals per profile and session amounts until
+  restart, profile switch or `/sbu tracker reset fishing_profit`. Reset preserves lifetime
+  totals. Rates start after one active minute and exclude gaps over three minutes. The panel
+  refreshes every five seconds and on rewards.
+- Widgets can use `fishing.profit`, `fishing.profitPerHour`, `fishing.top` and
+  `fishing.profit_total`. The `fishing.valuable_catch` trigger carries `item`, `count` and
+  `value` when one reward exceeds `fishing.tracker.catch_value` (default 100,000 coins).
+- `chat.fishing.loot` (**unverified**) recognizes You caught, GOOD CATCH and GREAT CATCH
+  rewards, including items sent directly to sacks when the chat names them. The platform
+  reports net inventory gains outside menus. The panel accepts known fishing items within
+  two seconds of your bobber disappearing, a catch line or a sea creature death signal.
+  It matches chat and inventory quantities in either order to avoid counting the same loot twice.
+- Death detection tracks your announced creatures for up to two minutes. It looks for a
+  matching zero-health name or a Fishing XP gain outside an existing pickup window.
+  These signals cannot prove ownership in a crowd. A simultaneous pickup of another fishing
+  item can slip through. Unlisted drops, delayed pickups and silent sack changes can be missed.
+  Record ordinary fishing, treasure, creature kills and fast recasts to verify the wording
+  and timing. Current coverage uses synthetic events in `FishingProfitTest`.
+
 ### Command keys (platform, `/sbu key`)
 
 Ten keys, unbound at first, each sending one command per press.
