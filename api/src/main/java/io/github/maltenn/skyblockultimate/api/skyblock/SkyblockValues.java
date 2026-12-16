@@ -79,6 +79,8 @@ public final class SkyblockValues {
      * absent while no bobber is out.
      */
     public static final ValueKey<Long> BOBBER_TENTHS = ValueKey.of("fishing.bobber_tenths", Long.class);
+    /** Liquid at first contact, absent in flight or without platform support. */
+    public static final ValueKey<String> BOBBER_LIQUID = ValueKey.of("fishing.bobber_liquid", String.class);
     /** True while the {@code !!!} bite marker shows over your bobber. */
     public static final ValueKey<Boolean> BITE = ValueKey.of("fishing.bite", Boolean.class);
 

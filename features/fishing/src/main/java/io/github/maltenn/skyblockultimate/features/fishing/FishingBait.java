@@ -1,0 +1,274 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockEvent;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+
+@RegisterFeature(id = "fishing.bait")
+public final class FishingBait implements Feature {
+    public static final Setting<Long> WARN_AT = Setting.wholeNumber("fishing.bait.warn_at", 64, 0, 1000000);
+    public static final Setting<Long> WARN_MINUTES = Setting.wholeNumber("fishing.bait.warn_minutes", 5, 0, 1440);
+    public static final Setting<Boolean> CHANGE = Setting.toggle("fishing.bait.change_alert", true);
+    public static final Setting<Boolean> MISMATCH = Setting.toggle("fishing.bait.mismatch_alert", true);
+    public static final Setting<Boolean> EMPTY = Setting.toggle("fishing.bait.no_bait_alert", true);
+    public static final ValueKey<String> TYPE = ValueKey.of("fishing.bait_type", String.class);
+    public static final ValueKey<Long> LEFT = ValueKey.of("fishing.bait_left", Long.class);
+    public static final ValueKey<Long> BAG = ValueKey.of("fishing.bait_bag_left", Long.class);
+    public static final ValueKey<Double> RATE = ValueKey.of("fishing.bait_casts_per_minute", Double.class);
+    public static final ValueKey<Double> MINUTES = ValueKey.of("fishing.bait_minutes_left", Double.class);
+    static final ValueKey<Boolean> LOW = ValueKey.of("fishing.bait_is_low", Boolean.class);
+
+    private static final class Stock {
+        long observed;
+        long pending;
+        long lastLeft;
+        boolean warned;
+    }
+
+    private static final class Profile {
+        final Map<String, Long> bag = new HashMap<>();
+        final Map<String, Long> sack = new HashMap<>();
+        final Map<String, Stock> stocks = new HashMap<>();
+        final ArrayDeque<Long> intervals = new ArrayDeque<>();
+        long previous = -1;
+        boolean empty;
+        String mismatch = "";
+
+        void cast(long now) {
+            long gap = now - previous;
+            if (previous >= 0 && gap > 0 && gap <= FishingTracker.IDLE.toMillis()) {
+                intervals.addLast(gap);
+                if (intervals.size() > 20) intervals.removeFirst();
+            }
+            previous = now;
+        }
+
+        double rate() {
+            if (intervals.isEmpty()) return 0;
+            long total = 0;
+            for (long interval : intervals) total += interval;
+            return 60000.0 * intervals.size() / total;
+        }
+    }
+
+    private final Map<String, Profile> profiles = new HashMap<>();
+    private Profile profile;
+    private Map<Integer, SkyblockItem> slots = Map.of();
+    private final Map<String, Long> gains = new HashMap<>();
+    private boolean snapshot;
+    private boolean out;
+    private String selected;
+    private Values values;
+    private Settings settings;
+    private Triggers triggers;
+    private Alerts alerts;
+    private SkyblockState state;
+    private InstantSource clock;
+    private ValuePublisher<String> type;
+    private ValuePublisher<Long> left;
+    private ValuePublisher<Long> bag;
+    private ValuePublisher<Double> rate;
+    private ValuePublisher<Double> minutes;
+    private ValuePublisher<Boolean> low;
+
+    @Override
+    public void activate(FeatureContext context) {
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        alerts = context.service(Alerts.class);
+        state = context.service(SkyblockState.class);
+        clock = context.service(InstantSource.class);
+        type = context.own(values.publish(TYPE));
+        left = context.own(values.publish(LEFT));
+        bag = context.own(values.publish(BAG));
+        rate = context.own(values.publish(RATE));
+        minutes = context.own(values.publish(MINUTES));
+        low = context.own(values.publish(LOW));
+        switchProfile();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> switchProfile()));
+        context.own(values.observe(SkyblockValues.PROFILE, ignored -> {
+            if (values.get(SkyblockValues.PROFILE_ID).isEmpty()) switchProfile();
+        }));
+        context.on(InventorySnapshot.class, inventory -> {
+            if (busy()) return;
+            slots = inventory.slots();
+            snapshot = true;
+            gains.clear();
+            update(false);
+        });
+        context.on(ItemGained.class, item -> {
+            if (!snapshot && !busy() && BaitReadings.bait(item.id())) {
+                gains.merge(item.id(), (long) item.count(), Long::sum);
+                update(false);
+            }
+        });
+        context.on(MenuChanged.class, event -> {
+            event.menu().ifPresent(menu -> BaitReadings.read(menu, profile.bag, profile.sack));
+            if (event.menu().isEmpty()) update(false);
+        });
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> update(false)));
+        context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
+            boolean cast = !out && tenths.isPresent();
+            out = tenths.isPresent();
+            if (cast) update(true);
+            if (tenths.orElse(0L) > 0 && (cast || tenths.orElseThrow() == 1)
+                    && values.get(SkyblockValues.BOBBER_LIQUID).isEmpty()) checkPlace();
+        }));
+        context.own(values.observe(SkyblockValues.BOBBER_LIQUID, liquid -> {
+            if (liquid.isPresent()) checkPlace();
+        }));
+        context.own(settings.onChange(WARN_AT, ignored -> update(false)));
+        context.own(settings.onChange(WARN_MINUTES, ignored -> update(false)));
+        update(false);
+    }
+
+    private boolean busy() {
+        return state.menu().isPresent() || values.get(SkyblockValues.MENU).isPresent();
+    }
+
+    private void switchProfile() {
+        String key = values.get(SkyblockValues.PROFILE_ID).or(() -> values.get(SkyblockValues.PROFILE)).orElse("");
+        profile = profiles.computeIfAbsent(key, ignored -> new Profile());
+        slots = Map.of();
+        gains.clear();
+        snapshot = false;
+        selected = null;
+        out = values.get(SkyblockValues.BOBBER_TENTHS).isPresent();
+        type.clear();
+        left.clear();
+        bag.clear();
+        minutes.clear();
+        rate.clear();
+        low.clear();
+    }
+
+    private void update(boolean cast) {
+        if (busy()) return;
+        SkyblockItem held = values.get(SkyblockValues.HELD_ITEM).orElse(null);
+        if (!snapshot && held != null && BaitReadings.bait(held.id())) {
+            slots = Map.of(0, held);
+            gains.remove(held.id());
+        }
+        if (!cast && !out && !BaitReadings.rod(held)) return;
+        String id = BaitReadings.selected(held, slots);
+        if (!snapshot && slots.isEmpty() && id.isEmpty() && (!cast || !BaitReadings.rod(held))) return;
+        String name = BaitReadings.name(id);
+        boolean changed = selected != null && !selected.isEmpty() && !id.isEmpty() && !selected.equals(id);
+        if (!id.equals(selected)) profile.mismatch = "";
+        if (snapshot && selected != null && !selected.isEmpty() && !selected.equals(id)
+                && slots.values().stream().noneMatch(item -> item.id().equals(selected))
+                && !profile.bag.containsKey(selected) && !profile.sack.containsKey(selected)) {
+            Stock old = profile.stocks.get(selected);
+            old.pending = 0;
+            old.observed = 0;
+        }
+        if (changed) {
+            triggers.fire(Id.of("fishing.bait_changed"), Map.of("from", BaitReadings.name(selected), "to", name));
+            if (settings.get(CHANGE)) alerts.title(name, 1);
+        }
+        selected = id;
+        type.set(name);
+        Long cached = profile.bag.get(id);
+        if (cached == null) bag.clear();
+        else bag.set(cached);
+        long total = gains.getOrDefault(id, 0L);
+        long reserve = BaitReadings.rod(held) && !id.isEmpty() ? BaitReadings.remaining(held) : -1;
+        for (var item : slots.values()) {
+            if (!item.id().equals(id)) continue;
+            total += item.count();
+            reserve = Math.max(reserve, BaitReadings.remaining(item));
+        }
+        total += reserve >= 0 ? reserve : profile.bag.getOrDefault(id, 0L) + profile.sack.getOrDefault(id, 0L);
+        Stock stock = profile.stocks.computeIfAbsent(id, ignored -> new Stock());
+        // Match delayed inventory decreases against casts already charged to the estimate.
+        stock.pending = Math.max(0, stock.pending - Math.max(0, stock.observed - total));
+        stock.observed = total;
+        if (cast && total > stock.pending) {
+            stock.pending++;
+            profile.cast(clock.millis());
+        }
+        long count = total - stock.pending;
+        left.set(count);
+        double pace = profile.rate();
+        double eta = pace > 0 ? count / pace : -1;
+        if (pace > 0) {
+            rate.set(pace);
+            minutes.set(eta);
+        } else {
+            rate.clear();
+            minutes.clear();
+        }
+        warn(stock, name, count, eta);
+        if (cast && values.get(SkyblockValues.BOBBER_LIQUID).isPresent()) checkPlace();
+    }
+
+    private void warn(Stock stock, String name, long count, double eta) {
+        long threshold = settings.get(WARN_AT);
+        long time = settings.get(WARN_MINUTES);
+        if (count > stock.lastLeft && count > threshold * 1.5 && (eta < 0 || eta > time * 1.5)) {
+            stock.warned = false;
+        }
+        stock.lastLeft = count;
+        boolean shortSupply = count <= threshold || (eta >= 0 && eta <= time);
+        low.set(shortSupply);
+        if (count == 0 && !profile.empty) {
+            triggers.fire(Id.of("fishing.bait_empty"), Map.of());
+            if (settings.get(EMPTY)) alerts.title("No Bait", 2);
+        } else if (count > 0 && shortSupply && !stock.warned) {
+            stock.warned = true;
+            triggers.fire(Id.of("fishing.bait_low"), Map.of("type", name, "left", count, "minutes", eta));
+            alerts.title(name + " " + count, 2);
+        }
+        profile.empty = count == 0;
+    }
+
+    // Unverified suitability rules. Unknown baits and mixed islands stay silent.
+    private static final Map<String, String> LIQUID = Map.of(
+            "LAVA_BAIT", "lava", "HOT_BAIT", "lava", "MAGMA_BAIT", "lava",
+            "WATER_BAIT", "water", "FISH_BAIT", "water", "ICE_BAIT", "water", "SHARK_BAIT", "water");
+
+    private void checkPlace() {
+        if (busy() || selected == null || selected.isEmpty()) return;
+        String place = values.get(SkyblockValues.BOBBER_LIQUID).orElseGet(() ->
+                switch (values.get(SkyblockValues.ISLAND).orElse("")) {
+                    case "crimson_isle" -> "lava";
+                    case "hub", "park", "winter" -> "water";
+                    default -> "";
+                });
+        String expected = LIQUID.get(selected);
+        if (expected == null || expected.equals(place)) place = "";
+        if (selected.equals("SHARK_BAIT") && state.sidebar().lines().stream()
+                .noneMatch(line -> BaitReadings.FESTIVAL.compiled().matcher(line).matches())) {
+            place = "Outside Fishing Festival";
+        }
+        if (selected.equals("SPOOKY_BAIT") && !SkyblockEvent.SPOOKY_FESTIVAL.current(clock.instant())
+                .isActive(clock.instant())) place = "Outside Spooky Festival";
+        String key = place.isEmpty() ? "" : selected + place;
+        if (!key.equals(profile.mismatch) && !place.isEmpty()) {
+            String name = BaitReadings.name(selected);
+            triggers.fire(Id.of("fishing.bait_mismatch"), Map.of("type", name, "place", place));
+            if (settings.get(MISMATCH)) alerts.title(name + " · " + place, 2);
+        }
+        profile.mismatch = key;
+    }
+}
