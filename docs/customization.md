@@ -59,6 +59,12 @@ only during a DM and stops at zero. `chat_channel.party_size` requires a readabl
 `private`, `expired` or `remembered`). `chat_channel.private_expiring` sends `player` and
 `seconds` once per conversation at 30 seconds remaining.
 
+[Magical Power](everyday.md#magical-power) publishes `accessory.magical_power`, `accessory.power`,
+`accessory.power_multiplier`, `accessory.mp_to_next_point`, `accessory.read_age_hours`,
+`accessory.tuning_points`, `accessory.tuning`, `accessory.tuning_unassigned`, `accessory.tuning_exact`
+and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `accessory.power_changed`,
+`accessory.tuning_point_gained` and `accessory.tuning_unassigned`.
+
 Auction values include `auctions.leading` (count), `auctions.next_end_seconds` (nearest known
 active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin increase).
 `auctions.outbid` counts distinct outbid notices this session and `auctions.sold_coins` adds
