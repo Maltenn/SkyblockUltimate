@@ -60,7 +60,7 @@ quests need first.
 | --- | --- | --- | --- | --- |
 | Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft (0.27.3 and 0.28 changes added; Fandom and in-game checks still open) | 2026-12-16 |
 | Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | draft (0.28 re-read: wiki task page not yet updated, 0.28 maximums worked out from patch notes) | 2026-12-16 |
-| First day: from new profile to first minion upgrades | | high | todo | |
+| First day: from new profile to first minion upgrades | [first-day.md](first-day.md) | high | draft (0.28 rules; no video or Fandom read) | 2026-12-16 |
 | Fairy souls: all 267, by island and route | | high | todo | |
 | Unlocking every island and Fast Travel scroll (0.28: Dwarven Mines open after Deep Caverns Chapter IV; new Park and Moonglade scrolls) | | high | todo | |
 | Skills 0 to 50 the cheapest way, each skill | | high | todo | |
