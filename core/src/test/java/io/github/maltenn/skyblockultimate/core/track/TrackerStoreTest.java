@@ -32,6 +32,22 @@ class TrackerStoreTest {
     }
 
     @Test
+    void labelsFollowProfilesWithoutStartingTheClock() {
+        TrackerStore store = store();
+        Tracker meter = store.tracker(Id.of("rng.slayer"));
+        store.setProfile(Optional.of("apple"));
+        meter.setLabel("wolf", "Overflux Capacitor");
+        now = now.plusSeconds(90);
+        assertEquals(Duration.ZERO, meter.activeTime());
+        store.setProfile(Optional.of("pear"));
+        assertTrue(meter.label("wolf").isEmpty());
+        TrackerStore reopened = store();
+        reopened.setProfile(Optional.of("apple"));
+        assertEquals(Optional.of("Overflux Capacitor"), reopened.tracker(Id.of("rng.slayer")).label("wolf"));
+        assertTrue(reopened.tracker(Id.of("rng.dungeon")).label("wolf").isEmpty());
+    }
+
+    @Test
     void ratesUseActiveTimeOnly() {
         Tracker coins = store().tracker(Id.of("coins"));
         coins.add("net", 1_000);

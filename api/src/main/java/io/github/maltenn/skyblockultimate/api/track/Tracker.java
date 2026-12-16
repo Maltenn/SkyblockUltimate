@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.api.track;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.time.Duration;
+import java.util.Optional;
 
 /**
  * Named counters for one tracker (coins, skill XP, drops), kept per SkyBlock profile.
@@ -13,6 +14,11 @@ import java.time.Duration;
  */
 @Experimental
 public interface Tracker {
+    /** Persistent per-profile text, independent of session counters and activity time. */
+    Optional<String> label(String key);
+
+    void setLabel(String key, String value);
+
     /** Adds to a counter's session and total amount and marks the tracker active now. */
     void add(String counter, double amount);
 
