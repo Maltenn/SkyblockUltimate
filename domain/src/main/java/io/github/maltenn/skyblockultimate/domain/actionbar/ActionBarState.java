@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.actionbar;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TreasureDistance;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
@@ -28,6 +29,9 @@ public final class ActionBarState {
     private static final String LIVE = "live recording 2026-12-14 (testkit recordings/live)";
     private static final Pattern SEGMENTS = Pattern.compile(" {2,}");
 
+    public static final TextPattern TREASURE = TextPattern.of(
+            "actionbar.treasure_distance", "TREASURE: (?<distance>\\d+(?:\\.\\d)?)m",
+            "TREASURE: 79.2m", "TREASURE: 5m");
     public static final TextPattern HEALTH = TextPattern.of(
             "actionbar.health",
             "(?<current>[\\d,]+)/(?<max>[\\d,]+)\\x{e010}",
@@ -59,6 +63,7 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.add(TREASURE, Confidence.UNVERIFIED, "Reference mod examples, pending recording");
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
@@ -79,6 +84,8 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.MAX_MANA, m.group("max"));
                 String overflow = m.group("overflow");
                 setNumber(SkyblockValues.OVERFLOW_MANA, overflow == null ? "0" : overflow);
+            } else if ((m = match(TREASURE, segment)) != null) {
+                events.post(new TreasureDistance(decimal(m.group("distance"))));
             } else if ((m = match(SKILL_XP, segment)) != null) {
                 sawSkill = true;
                 if (!segment.equals(lastSkillSegment)) {

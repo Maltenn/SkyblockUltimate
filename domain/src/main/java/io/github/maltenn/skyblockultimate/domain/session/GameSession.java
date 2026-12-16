@@ -108,6 +108,9 @@ public final class GameSession {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
                     "Sack change summaries and hover details (unverified)");
         }
+        patterns.add(io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns.FOUND,
+                io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+                "Metal Detector reference examples, pending recording");
         for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.item.EssencePatterns.ALL) {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
                     "Essence shop and widget (unverified)");

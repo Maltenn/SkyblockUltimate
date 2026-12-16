@@ -13,6 +13,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | Feature | Where | What |
 | --- | --- | --- |
 | `mining.hud` | Dwarven Mines, Crystal Hollows, mineshafts | One card under the sidebar, cold meter when cold is above zero, then an event about to start (`Goblin Raid Soon`, amber), then each commission (`Goblin Slayer 64%`, `Done` in green); on the HUD the first two lines. With the details key (Left Alt) and in the editor: the pickaxe ability (`Ready` in green or seconds left), commissions done this session and per hour, each powder with `+46k/h`, the running event (on the sidebar too). Fades 10 s after the last commission, event or cold activity |
+| `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
@@ -29,6 +30,38 @@ Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commi
 `mining.forge_next`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`,
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
 `mining.event` (`name`, `state`), `mining.rare` (`what`).
+
+Metal Detector values under `mining.metal_` include `state`, `distance` (metres), `readings`, `candidates`,
+`x`, `y`, `z` (chest block), `error`, `hint`, `found_session` and `last_seconds`. Triggers with the same
+prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
+(reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
+
+## Metal Detector (#264)
+
+Stand still with the detector for ten ticks. The mining card counts matching spots and reads.
+Follow the suggested eight-block step and pause again. The solver compares six directions,
+including up and down, choosing the one that produces the most distinct predicted tenths of
+a metre. A missing position hook shows “Position unavailable”.
+
+The first reading within 150 m seeds a hollow sphere of integer corners at Y 31–188.
+Each additional reading narrows it with 0.3 m slack. From four readings, one miss up to
+1.5 m is allowed, including an earlier miss. Lowest RMS distance error wins when the whole
+group is within 1.5 blocks of that point. The displayed radius is the farthest remaining
+alternative. A distant contradiction (all misses over 3 m) starts a fresh search.
+
+All six settings under `mining.metal` default on. `candidates` outlines 2–12 alternatives,
+`waypoint` marks the answer temporarily, `beam` adds a distance label and beam, and `chat`
+announces the solve. `all_tools_alert` announces the complete set of four Dwarven tools,
+rearming when a reading sees one missing. With `learn`, opening a solved chest within eight
+blocks saves its offset from the nearest seen Keeper in the profile's `mining_metal` tracker
+(up to 200 spots). A unique remembered match can solve in one read. No spots ship with the mod.
+Finding treasure clears markers and keeps session statistics. Changing servers, leaving the
+island or changing to a known non-Divan area clears the session.
+
+**Unverified.** Record the action bar (`TREASURE: 79.2m`, including glyphs and spacing), the
+`You found … with your Metal Detector!` line, the exact area and Keeper of Diamond, Lapis,
+Emerald and Gold names in `Mobs`. Check feet versus eyes, corner versus centre, the assumed
+one-block offset above the chest and whether 0.2 blocks over ten ticks covers server lag.
 
 ## Wishing Compass (#251)
 

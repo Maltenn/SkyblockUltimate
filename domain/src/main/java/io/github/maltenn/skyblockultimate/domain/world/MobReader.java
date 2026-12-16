@@ -31,6 +31,9 @@ import java.util.regex.Matcher;
  * <p>Unverified wording (wiki and the reference mods' public patterns) until a live recording.
  */
 public final class MobReader {
+    // Divan keepers can be standalone tags without a level or health.
+    private static final List<String> KEEPERS = List.of("Keeper of Diamond", "Keeper of Lapis",
+            "Keeper of Emerald", "Keeper of Gold");
     private static final String SOURCE = "game knowledge (wiki, reference mods); not yet in a live recording";
 
     /** A mob's name tag: level, icons, name, then health with a heart (or Hypixel's heart glyph). */
@@ -110,7 +113,8 @@ public final class MobReader {
             SeenEntity lowest = stack.getLast();
             Vec3 feet = new Vec3(lowest.x(), lowest.y(), lowest.z());
             mob(top.id(), stack, feet, Optional.empty(), seen.self())
-                    .filter(m -> m.health().isPresent() || m.level().isPresent() || m.boss())
+                    .filter(m -> m.health().isPresent() || m.level().isPresent() || m.boss()
+                            || KEEPERS.contains(m.name()))
                     .ifPresent(mobs::add);
         }
         Vec3 player = new Vec3(seen.x(), seen.y(), seen.z());
