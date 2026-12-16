@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<!--
+  Round 5 · SkyBlock Menu · 1280 × 720 CSS at GUI scale 2 (captured at 1920 × 1080).
+  Marc's round 5 answer (feedback-round5.md): favourites 09 (living backdrop) and 06 (profile hero
+  band); "build more of a grid system"; no "SkyBlock Menu" title text or symbol at the top; pixel
+  art in the background is good; the high-contrast inventory of idea 01.
+  Three grid systems with those ingredients, by query string:
+    ?v=a  Board: hero band across the top, the twelve main buttons as a 6 × 2 board of big tiles,
+          the system buttons in a dock.
+    ?v=b  Bento (the pick): the hero is a tall tile on the left of a 4 × 3 board; one 8 gp
+          module grid for everything, so tiles, hero and dock all line up.
+    ?v=c  Lattice: Hypixel's own 9 × 6 slot grid kept cell for cell, drawn as a carved lattice;
+          the two top rows become the hero band.
+  Shared rules: the pixel-art island (our own, drawn here) lives behind the hero and drifts
+  (clouds, waterfall, smoke, stars, window flicker); no title row; the button names show only in
+  the caption strip while hovered; each tile can carry one glance (a progress line or a pip) read
+  from its own lore. A tile is the server's slot drawn somewhere else: clicking it sends exactly the
+  vanilla click on that slot, nothing more. Unknown menus fall back to the plain styled grid.
+  Inventory: idea 01's high-contrast slab (lighter frame, near-black wells, rarity under-glow).
+  Item textures load from the git-ignored sources/ folder by relative path; nothing is committed.
+  ?still freezes the animation for captures.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skyblock Ultimate · SkyBlock Menu (round 5)</title>
+<style>
+  @font-face { font-family:"SG"; font-weight:300 700; src:url(fonts/space-grotesk-var.ttf) format("truetype") }
+  :root {
+    --ink:#070815; --base:#0E1024; --text:#EDEEFF; --text-2:#C3C7EE; --text-3:#9196C8;
+    --accent:#7C74FF; --accent-text:#B7B4FF; --gold:#FFD27A;
+    --rarity-common:#E8EAF6; --rarity-uncommon:#5EE08A; --rarity-rare:#7A9BFF;
+    --rarity-epic:#BC85FF; --rarity-legendary:#FFB547; --rarity-mythic:#FF73D9;
+  }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  html, body { width:1280px; height:720px; overflow:hidden; background:#000; color:var(--text);
+    font:500 16px/20px "SG", sans-serif; letter-spacing:.01em; font-feature-settings:"tnum";
+    -webkit-font-smoothing:antialiased; text-shadow:0 1px 2px rgb(4 5 16 / 70%) }
+
+  /* the Hub behind the menu, blurred, with a scrim */
+  .world { position:absolute; inset:-40px; filter:blur(12px) saturate(.9);
+    background:
+      linear-gradient(#73974a,#446441) 0 68% / 37% 94px no-repeat,
+      linear-gradient(#608747,#395736) 100% 71% / 38% 118px no-repeat,
+      linear-gradient(#704835,#422b25) 12% 54% / 68px 260px no-repeat,
+      linear-gradient(#634632,#382726) 92% 54% / 80px 270px no-repeat,
+      linear-gradient(#3a7049,#254940) 0 23% / 21% 170px no-repeat,
+      linear-gradient(#466f42,#20423e) 100% 25% / 19% 202px no-repeat,
+      linear-gradient(#ffd080,#f69743) 29% 49% / 36px 54px no-repeat,
+      linear-gradient(#ffd080,#f69743) 73% 47% / 42px 60px no-repeat,
+      linear-gradient(#b9a27a,#b9a27a) 30% 52% / 160px 150px no-repeat,
+      linear-gradient(#cfc6b4,#cfc6b4) 72% 50% / 220px 170px no-repeat,
+      linear-gradient(180deg, transparent 0 49%, #77ad41 49%, #488040 68%, #69503d 75%, #443333 79%),
+      linear-gradient(180deg, #78A7FF 0%, #a9c8ff 55%, #dbe8ff 66%) }
+  .scrim { position:absolute; inset:0; background:rgba(8, 9, 26, .64) }
+  .vignette { position:absolute; inset:0; background:radial-gradient(ellipse 70% 75% at 50% 50%, transparent 40%, #030410aa 100%) }
+  .pool { position:absolute; left:50%; top:50%; width:900px; height:760px; transform:translate(-50%,-50%);
+    background:radial-gradient(closest-side, #05061499, transparent) }
+  .grain { position:absolute; inset:0; border-radius:inherit; background-image:var(--grain);
+    background-size:128px 128px; pointer-events:none; opacity:.04 }
+
+  .stack { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    display:flex; flex-direction:column; align-items:center; gap:12px }
+
+  /* ---------- the menu slab: thick indigo glass ---------- */
+  .slab { position:relative; padding:16px; border-radius:14px; isolation:isolate;
+    background:linear-gradient(#171a37f2,#0f1128f5 40%,#0c0e22f7);
+    box-shadow:0 0 0 1px #00000099, 0 3px 0 #05061299, 0 18px 44px #020310dd, 0 4px 10px #0008 }
+  .slab::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:3;
+    box-shadow:inset 0 2px 0 #e6e4ff2e, inset 0 -3px 0 #02030c99, inset 2px 0 0 #ffffff0a, inset -2px 0 0 #00000040, inset 0 0 0 1px #ffffff10 }
+  .slab .rim { position:absolute; left:22%; right:22%; top:0; height:2px; z-index:4;
+    background:linear-gradient(90deg, transparent, #b7b4ff 40%, #fff 60%, transparent); opacity:.6;
+    box-shadow:0 0 12px #a393ff88 }
+
+  /* ---------- the hero: pixel-art island + you ---------- */
+  .hero { position:relative; overflow:hidden; border-radius:10px; isolation:isolate;
+    box-shadow:0 0 0 1px #00000080, inset 0 0 0 1px #ffffff14 }
+  .hero canvas.vista { position:absolute; left:0; top:0; image-rendering:pixelated; z-index:-2 }
+  .hero canvas.glow { position:absolute; left:0; top:0; z-index:-1; mix-blend-mode:screen; pointer-events:none }
+  .hero::after { content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:linear-gradient(180deg, transparent 72%, #0b0d22aa 100%),
+      linear-gradient(90deg, #0b0d2299, transparent 40%) }
+  .me { position:absolute; z-index:2 }
+  .me canvas.skin { position:absolute; image-rendering:pixelated; filter:drop-shadow(0 2px 0 #05061280) drop-shadow(3px 0 0 #00000030) }
+  .me .pedestal { position:absolute; border-radius:50%;
+    background:radial-gradient(closest-side, #b7b4ff66, #7c74ff33 55%, transparent);
+    box-shadow:inset 0 0 0 2px #b7b4ff55 }
+  .me .beam { position:absolute; bottom:12px; background:linear-gradient(transparent, #8f88ff30); filter:blur(4px) }
+  .facts { position:absolute; z-index:2; display:flex; align-items:center; gap:16px }
+  .crest { position:relative; width:56px; height:56px; flex:none }
+  .crest svg { position:absolute; inset:0; width:100%; height:100% }
+  .crest .n { position:absolute; inset:0; display:grid; place-items:center; padding-top:1px;
+    font:700 15px/1 "SG"; letter-spacing:-.02em; color:#f2ffff; text-shadow:0 1px 0 #032326, 0 0 6px #0b4a4f }
+  .purse { display:flex; align-items:center; gap:8px; font-size:20px; line-height:24px; font-weight:600; color:var(--gold) }
+  .purse .sym { width:28px; height:28px }
+  .purse .sym svg { width:100%; height:100% }
+
+  /* ---------- tiles: one module grid ---------- */
+  .board { display:grid; gap:8px }
+  .tile { position:relative; width:72px; height:72px; border-radius:10px;
+    background:var(--grain) 0 0 / 128px, linear-gradient(#22264a,#191c3a 45%,#13152f);
+    box-shadow:inset 0 1px 0 #ffffff24, inset 0 -2px 0 #02030ca0, inset 0 0 0 1px #ffffff0c, 0 0 0 1px #00000080, 0 3px 6px #02030c80 }
+  .tile::before { content:""; position:absolute; left:16px; right:16px; bottom:9px; height:6px; border-radius:50%;
+    background:#02030c; filter:blur(3px); opacity:.75 }
+  .tile .item { position:absolute; left:12px; top:10px; width:48px; height:48px; image-rendering:pixelated; z-index:2;
+    filter:drop-shadow(0 2px 0 #02030c80) }
+  .tile .glance { position:absolute; left:10px; right:10px; bottom:6px; height:3px; border-radius:2px; background:#0a0b1c; z-index:3; overflow:hidden }
+  .tile .glance i { display:block; height:100%; border-radius:2px; background:linear-gradient(90deg,#5b8cff,#a66bff) }
+  .tile .pip { position:absolute; right:7px; top:7px; width:8px; height:8px; border-radius:50%; z-index:3;
+    background:#ffc870; box-shadow:0 0 0 2px #13152f, 0 0 8px #ffc870aa }
+  .tile.hover { background:var(--grain) 0 0 / 128px, linear-gradient(#3a4078,#2a2f5c 45%,#1f2346);
+    box-shadow:inset 0 1px 0 #ffffff55, inset 0 -2px 0 #02030ca0, inset 0 0 0 1px #b7b4ffaa, 0 0 0 1px #00000080, 0 0 22px 2px #7c74ff70 }
+  .tile.hover::after { content:""; position:absolute; inset:0; border-radius:inherit; z-index:1;
+    background:radial-gradient(ellipse 70% 55% at 50% 30%, #b7b4ff33, transparent) }
+  .tile.danger .item { filter:drop-shadow(0 0 6px #ff7a9266) }
+  .tile.small { width:52px; height:52px; border-radius:9px }
+  .tile.small .item { left:10px; top:8px; width:32px; height:32px }
+  .tile.small::before { left:12px; right:12px; bottom:6px; height:4px }
+  .tile .iso { position:absolute; left:12px; top:10px; width:48px; height:48px; z-index:2; filter:drop-shadow(0 2px 0 #02030c80) }
+  .tile.small .iso { left:10px; top:8px; width:32px; height:32px }
+  .iso .cube { position:absolute; left:50%; top:50%; transform-style:preserve-3d }
+  .iso .face { position:absolute; image-rendering:pixelated; backface-visibility:hidden }
+
+  .dock { display:flex; justify-content:center; gap:8px; padding-top:20px; margin-top:20px; position:relative }
+  .dock::before { content:""; position:absolute; top:0; left:8%; right:8%; height:1px;
+    background:linear-gradient(90deg, transparent, #bbc1ff30 20% 80%, transparent) }
+  .caption { position:absolute; display:flex; align-items:center; gap:10px; height:28px; padding:0 12px; border-radius:8px; z-index:6;
+    font-size:15px; line-height:20px; color:var(--text); white-space:nowrap;
+    background:var(--grain) 0 0 / 128px, linear-gradient(#2a2f5a,#191c3a); box-shadow:inset 0 1px 0 #ffffff24, 0 0 0 1px #00000080, 0 6px 16px #02030ca0 }
+  .caption em { font-style:normal; color:var(--accent-text) }
+  .dock .caption { left:50%; top:0; transform:translate(-50%,-50%) }
+
+  /* ---------- the inventory: idea 01's high-contrast slab ---------- */
+  .inv { position:relative; padding:14px 16px 16px; border-radius:12px;
+    background:linear-gradient(#2a2e55f0,#1a1d3cf2 50%,#151834f5);
+    box-shadow:0 0 0 1px #000000a0, 0 3px 0 #05061299, 0 12px 28px #020310cc }
+  .inv::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+    box-shadow:inset 0 2px 0 #e6e4ff38, inset 0 -3px 0 #02030c88, inset 0 0 0 1px #ffffff14 }
+  .inv .grid { display:grid; grid-template-columns:repeat(9,36px); grid-auto-rows:36px; position:relative }
+  .inv .hot { margin-top:8px }
+  .inv .slot { position:relative }
+  .inv .well { position:absolute; inset:2px; border-radius:6px; background:linear-gradient(#04050f,#080917);
+    box-shadow:inset 0 2px 3px #000, inset 0 -1px 0 #ffffff1a, 0 0 0 1px #00000066 }
+  .inv .slot[style*="--rc"] .well { background:radial-gradient(closest-side at 50% 65%, color-mix(in srgb, var(--rc) 30%, transparent), transparent), linear-gradient(#04050f,#080917);
+    box-shadow:inset 0 2px 3px #000, inset 0 -1px 0 color-mix(in srgb, var(--rc) 45%, transparent), 0 0 0 1px #00000066 }
+  .inv .item { position:absolute; left:2px; top:2px; width:32px; height:32px; image-rendering:pixelated; z-index:2 }
+  canvas.count { position:absolute; left:0; top:0; z-index:4; image-rendering:pixelated }
+  .cursor { position:absolute; width:24px; height:32px; image-rendering:pixelated; z-index:50 }
+
+  /* ---------- variant A: Board ---------- */
+  .va .hero { width:504px; height:160px; margin-bottom:12px }
+  .va .board { grid-template-columns:repeat(6,72px); justify-content:center }
+  /* ---------- variant B: Bento ---------- */
+  .vb .bento { display:grid; grid-template-columns:200px repeat(4,72px); grid-template-rows:repeat(3,72px); gap:8px }
+  .vb .hero { grid-row:1 / 4; width:200px; height:232px }
+  /* ---------- variant C: Lattice ---------- */
+  .vc .lattice { position:relative; display:grid; grid-template-columns:repeat(9,44px); grid-auto-rows:44px; gap:0 }
+  .vc .hero { position:absolute; left:0; top:0; width:396px; height:88px; border-radius:8px }
+  .vc .cell { position:relative }
+  .vc .cell.filler::before { content:""; position:absolute; inset:3px; border-radius:6px;
+    background:repeating-linear-gradient(45deg, #b7b4ff0d 0 1px, transparent 1px 7px); box-shadow:inset 0 0 0 1px #b7b4ff0f }
+  .vc .cell.hidden::before { display:none }
+  .vc .cell .tile { position:absolute; inset:2px; width:auto; height:auto; border-radius:8px }
+  .vc .cell .tile .item, .vc .cell .tile .iso { left:4px; top:4px; width:32px; height:32px }
+  .vc .cell .tile::before { left:10px; right:10px; bottom:5px; height:4px }
+  .vc .cell .tile .glance { left:6px; right:6px; bottom:3px; height:2px }
+  .vc .grp { position:absolute; border-radius:10px; pointer-events:none }
+
+  .tag { position:absolute; left:24px; top:20px; font-size:14px; line-height:18px; color:var(--text-3); letter-spacing:.06em; z-index:60 }
+  .tag b { color:var(--accent-text); font-weight:600 }
+</style>
+</head>
+<body>
+<div class="world"></div><div class="scrim"></div><div class="vignette"></div><div class="pool"></div>
+<div class="tag" id="tag"></div>
+<div class="stack" id="stack"></div>
+
+<script src="r5-symbols.js"></script>
+<script>
+const ROOT = '../../../../sources/';
+const PACK = ROOT + 'hypixel-pack/assets/hypixel_skyblock/textures/item/';
+const VAN = ROOT + 'vanilla-26.4/assets/minecraft/textures/';
+const STILL = location.search.includes('still');
+const V = new URLSearchParams(location.search).get('v') || 'b';
+
+/* ---------- grain: 128 x 128 two-sided high-passed noise ---------- */
+(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d'); const img = ctx.createImageData(128, 128);
+  let s = 1234567; const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const noise = Float32Array.from({ length: 128 * 128 }, rnd);
+  for (let i = 0; i < noise.length; i++) {
+    let sum = 0;
+    for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) sum += noise[(((i >> 7) + y) & 127) * 128 + ((i + x) & 127)];
+    const n = noise[i] - sum / 9, v = n >= 0 ? 255 : 0;
+    img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+    img.data[i * 4 + 3] = Math.round(Math.min(1, Math.abs(n) * 1.6) * 40);
+  }
+  ctx.putImageData(img, 0, 0);
+  document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`);
+})();
+
+const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+const flat = src => { const im = document.createElement('img'); im.className = 'item'; im.src = src; return im; };
+function tinted(base, overlay, tint) {
+  const c = document.createElement('canvas'); c.width = c.height = 16; c.className = 'item';
+  Promise.all([loadImg(base), overlay ? loadImg(overlay) : null]).then(([b, o]) => {
+    if (!b) return; const x = c.getContext('2d');
+    x.drawImage(b, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = tint; x.fillRect(0, 0, 16, 16);
+    x.globalCompositeOperation = 'destination-in'; x.drawImage(b, 0, 0);
+    x.globalCompositeOperation = 'source-over'; if (o) x.drawImage(o, 0, 0);
+  });
+  return c;
+}
+function face(parts, w, h, shade) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.className = 'face';
+  const list = Array.isArray(parts[0]) ? parts : [parts];
+  Promise.all(list.map(p => loadImg(p[0]))).then(imgs => {
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; let y = 0;
+    list.forEach((p, i) => { if (!imgs[i]) return; const [, sx, sy, sw, sh] = p; const dh = sh * (w / sw);
+      x.drawImage(imgs[i], sx, sy, sw, sh, 0, y, w, dh); y += dh; });
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(0,0,0,${shade})`; x.fillRect(0, 0, w, h);
+  });
+  return c;
+}
+/* an isometric block; edge is the cube edge as a fraction of the icon box */
+function cube({ top, front, side, k = .69, hk = k, texel }) {
+  const wrap = document.createElement('div'); wrap.className = 'iso';
+  const cb = document.createElement('div'); cb.className = 'cube'; wrap.appendChild(cb);
+  requestAnimationFrame(() => {
+    const box = wrap.getBoundingClientRect().width || 32, edge = Math.round(box * k), height = Math.round(box * hk);
+    const mk = (cnv, w, h, t) => { cnv.style.width = w + 'px'; cnv.style.height = h + 'px';
+      cnv.style.left = (-w / 2) + 'px'; cnv.style.top = (-h / 2) + 'px'; cnv.style.transform = t; cb.appendChild(cnv); };
+    mk(face(top, texel.w, texel.d, 0), edge, edge, `rotateX(90deg) translateZ(${height / 2}px)`);
+    mk(face(front, texel.w, texel.h, .20), edge, height, `translateZ(${edge / 2}px)`);
+    mk(face(side, texel.d, texel.h, .42), edge, height, `rotateY(90deg) translateZ(${edge / 2}px)`);
+    cb.style.transform = `translateY(${box / 16}px) rotateX(-30deg) rotateY(-45deg)`;
+  });
+  return wrap;
+}
+const STEVE = VAN + 'entity/player/wide/steve.png';
+const CH = VAN + 'entity/chest/normal.png';
+const I = {
+  head: () => cube({ texel: { w: 8, h: 8, d: 8 }, top: [STEVE, 8, 0, 8, 8], front: [STEVE, 8, 8, 8, 8], side: [STEVE, 0, 8, 8, 8] }),
+  craft: () => cube({ texel: { w: 16, h: 16, d: 16 }, top: [VAN + 'block/crafting_table_top.png', 0, 0, 16, 16],
+    front: [VAN + 'block/crafting_table_front.png', 0, 0, 16, 16], side: [VAN + 'block/crafting_table_side.png', 0, 0, 16, 16] }),
+  chest: () => cube({ k: .62, hk: .66, texel: { w: 14, h: 15, d: 14 }, top: [CH, 14, 0, 14, 14],
+    front: [[CH, 14, 14, 14, 5], [CH, 14, 33, 14, 10]], side: [[CH, 0, 14, 14, 5], [CH, 0, 33, 14, 10]] }),
+  wardrobe: () => tinted(VAN + 'item/leather_chestplate.png', VAN + 'item/leather_chestplate_overlay.png', '#A06540'),
+};
+const v = p => () => flat(VAN + 'item/' + p);
+const p = p => () => flat(PACK + p);
+
+/* The SkyBlock Menu's buttons, keyed by their server slot. glance: progress (0..1) or a pip. */
+const MENU = [
+  { slot: 19, item: v('diamond_sword.png'), name: 'Skills', val: 'avg 42.6', prog: .76 },
+  { slot: 20, item: v('painting.png'), name: 'Collections', val: '62 / 78 maxed', prog: .79 },
+  { slot: 21, item: v('book.png'), name: 'Recipe Book', val: '77 %', prog: .77 },
+  { slot: 22, item: v('experience_bottle.png'), name: 'SkyBlock Leveling', val: '64 / 100 XP', prog: .64 },
+  { slot: 23, item: v('writable_book.png'), name: 'Quest Log', val: '2 new', pip: true },
+  { slot: 24, item: v('clock_00.png'), name: 'Calendar', val: 'Spooky in 1h 12m' },
+  { slot: 25, item: I.chest, name: 'Storage', val: '9 of 18 pages' },
+  { slot: 29, item: v('bundle.png'), name: 'Bags', val: 'Sacks 71 %', prog: .71 },
+  { slot: 30, item: v('bone.png'), name: 'Pets', val: 'Golden Dragon' },
+  { slot: 31, item: I.craft, name: 'Crafting' },
+  { slot: 32, item: I.wardrobe, name: 'Wardrobe', val: 'Set 3' },
+  { slot: 33, item: p('uncategorized/1000000_coin.png'), name: 'Bank', val: '32.0M' },
+];
+const SYS = [
+  { slot: 47, item: v('map.png'), name: 'Fast Travel' },
+  { slot: 48, item: v('name_tag.png'), name: 'Profiles' },
+  { slot: 49, item: v('barrier.png'), name: 'Close', danger: true },
+  { slot: 50, item: () => flat(VAN + 'block/redstone_torch.png'), name: 'Settings' },
+  { slot: 51, item: v('cookie.png'), name: 'Booster Cookie', val: '3d 4h' },
+];
+const INV = {
+  1: { item: p('island_relevant/dungeons/spirit_leap.png'), rarity: 'rare', count: '16' },
+  2: { item: p('uncategorized/mithril.png'), count: '64' },
+  3: { item: p('uncategorized/refined_mithril.png'), rarity: 'rare', count: '3' },
+  5: { item: p('uncategorized/titanium.png'), rarity: 'rare', count: '12' },
+  8: { item: p('uncategorized/aspect_of_the_dragon.png'), rarity: 'legendary' },
+  10: { item: p('collections/gemstone/ruby/fine_ruby_gem.png'), rarity: 'uncommon', count: '6' },
+  13: { item: p('uncategorized/stonk.png'), rarity: 'epic' },
+  16: { item: p('uncategorized/emerald_ring.png'), rarity: 'uncommon' },
+  19: { item: v('carrot.png'), count: '64' },
+  22: { item: p('uncategorized/summoning_eye.png'), rarity: 'epic', count: '2' },
+  24: { item: p('slayer/wolf/wolf_talisman.png'), rarity: 'common' },
+};
+const HOT = {
+  0: { item: p('uncategorized/aspect_of_the_end.png'), rarity: 'rare' },
+  1: { item: p('slayer/enderman/weapons/juju_shortbow.png'), rarity: 'epic' },
+  2: { item: p('fishing/rod/rod_of_the_sea.png'), rarity: 'legendary' },
+  3: { item: p('island_relevant/garden/tools/basic_gardening_hoe.png'), rarity: 'uncommon' },
+  4: { item: v('ender_pearl.png'), count: '9' },
+  5: { item: p('uncategorized/titanium_pickaxe.png'), rarity: 'rare' },
+  8: { item: v('nether_star.png') },
+};
+
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+function tile(b, small) {
+  const t = el('div', 'tile' + (small ? ' small' : '') + (b.danger ? ' danger' : ''));
+  t.dataset.slot = b.slot; t.setAttribute('aria-label', b.name);
+  t.appendChild(b.item());
+  if (b.prog != null) { const g = el('div', 'glance'); const i = el('i'); i.style.width = (b.prog * 100) + '%'; g.appendChild(i); t.appendChild(g); }
+  if (b.pip) t.appendChild(el('div', 'pip'));
+  t._b = b; return t;
+}
+function invSlab() {
+  const s = el('div', 'inv');
+  const g = el('div', 'grid'), h = el('div', 'grid hot');
+  const fill = (grid, map, n) => { for (let i = 0; i < n; i++) { const e = map[i]; const c = el('div', 'slot');
+    if (e && e.rarity) c.style.setProperty('--rc', `var(--rarity-${e.rarity})`);
+    c.appendChild(el('div', 'well')); if (e) { c.appendChild(e.item()); if (e.count) c.dataset.count = e.count; } grid.appendChild(c); } };
+  fill(g, INV, 27); fill(h, HOT, 9); s.append(g, h); return s;
+}
+
+/* ================================================================================================
+   The living island: our own pixel art, 1 art px = 2 CSS px (3 screen px at 1080p). Painted per
+   frame (the canvases are small). Moon top right, so right faces and roof ridges catch the light.
+   ================================================================================================ */
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+const dith = (x, y) => BAYER[((y & 3) << 2) + (x & 3)];
+function Vista(cssW, cssH, cfg) {
+  const W = cssW / 2, H = cssH / 2;
+  const c = el('canvas', 'vista'); c.width = W; c.height = H; c.style.width = cssW + 'px'; c.style.height = cssH + 'px';
+  const gl = el('canvas', 'glow'); gl.width = cssW; gl.height = cssH; gl.style.width = cssW + 'px'; gl.style.height = cssH + 'px';
+  const g = c.getContext('2d'), L = gl.getContext('2d');
+  let seed = cfg.seed || 77; const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
+  const P = (x, y, col) => R(x, y, 1, 1, col);
+  const SKY = ['#090a22', '#0c0e2b', '#101234', '#15163f', '#1b1a4a', '#231f56', '#2c2562', '#372c6e', '#44337a', '#533b85', '#64448f'];
+  const hz = Math.round(H * cfg.horizon);
+  const stars = Array.from({ length: Math.round(W * H / 120) }, () => ({ x: rnd() * W | 0, y: rnd() * hz * .9 | 0, b: rnd(), ph: rnd() * 6.3 }));
+  const ix = Math.round(W * cfg.island[0]), iy = Math.round(H * cfg.island[1]), ir = Math.round(W * cfg.island[2]);
+  // island silhouette: top line and underside depth per column
+  const under = []; for (let x = -ir; x <= ir; x++) { const f = 1 - Math.abs(x) / ir; under.push(Math.round((cfg.depth * H) * Math.pow(f, .7) + (rnd() * 3 | 0))); }
+  const farIs = cfg.far.map(([fx, fy, fr]) => ({ x: Math.round(W * fx), y: Math.round(H * fy), r: Math.round(W * fr), d: [] }));
+  farIs.forEach(f => { for (let x = -f.r; x <= f.r; x++) f.d.push(Math.round(f.r * .55 * Math.pow(1 - Math.abs(x) / f.r, .8) + rnd() * 2)); });
+  const houses = cfg.houses.map(([dx, w, h, roofH, tone]) => ({ x: ix + Math.round(ir * dx), w, h, roofH, tone, lit: [rnd() > .2, rnd() > .35, rnd() > .5] }));
+  const trees = cfg.trees.map(dx => ({ x: ix + Math.round(ir * dx), s: 3 + (rnd() * 3 | 0) }));
+  const clouds = Array.from({ length: Math.ceil(W / 14) + 4 }, (_, i) => ({ x: i * 14 - 20 + rnd() * 6, r: 7 + rnd() * 6, row: i % 2 }));
+
+  function draw(t) {
+    // sky
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const f = Math.min(1, y / (hz + 8)) * (SKY.length - 1);
+      P(x, y, SKY[Math.min(SKY.length - 1, Math.floor(f + dith(x, y)))]);
+    }
+    // a faint nebula band, dithered, drifting very slowly
+    for (let y = 0; y < hz; y++) for (let x = 0; x < W; x++) {
+      const d = Math.abs((y - hz * .3) - (x - W * .3) * .35) / (H * .16);
+      const n = Math.sin(x * .11 + y * .07 + t / 9000) * .3 + Math.sin(x * .035 - y * .13) * .3;
+      const a = 1 - d + n * .45;
+      if (a > .5 && dith(x, y) < (a - .5) * 1.1) P(x, y, a > .82 ? '#3b3384' : '#2b276a');
+    }    // stars
+    for (const s of stars) {
+      const tw = .5 + .5 * Math.sin(t / 600 + s.ph);
+      if (s.b > .93) { const col = tw > .5 ? '#ffffff' : '#bfc6ff'; P(s.x, s.y, col); if (tw > .7) { P(s.x - 1, s.y, '#8f96e0'); P(s.x + 1, s.y, '#8f96e0'); P(s.x, s.y - 1, '#8f96e0'); P(s.x, s.y + 1, '#8f96e0'); } }
+      else P(s.x, s.y, s.b > .6 ? '#7f86cc' : '#4c4f99');
+    }
+    // moon
+    const mx = Math.round(W * cfg.moon[0]), my = Math.round(H * cfg.moon[1]), mr = cfg.moon[2];
+    for (let y = -mr - 3; y <= mr + 3; y++) for (let x = -mr - 3; x <= mr + 3; x++) {
+      const d = Math.hypot(x, y);
+      if (d <= mr) P(mx + x, my + y, (x - y) > mr * .9 ? '#d9d4ff' : d > mr - 1 ? '#c8c2f5' : '#f4f0ff');
+      else if (d < mr + 3 && dith(x + 8, y + 8) < (1 - (d - mr) / 3) * .35) P(mx + x, my + y, '#4a4290');
+    }
+    for (const [cx, cy] of [[-2, -1], [1, 2], [2, -2], [-1, 3]]) if (Math.hypot(cx, cy) < mr - 1) P(mx + cx, my + cy, '#cfc8f2');
+    // far islands with tiny lights
+    for (const f of farIs) f.d.forEach((d, i) => { const x = f.x - f.r + i;
+      R(x, f.y, 1, d, i % 3 ? '#1c1a48' : '#211e52'); P(x, f.y - 1, '#2f3a6e');
+      if (i % 7 === 3) { R(x, f.y - 4, 2, 3, '#1c1a48'); P(x, f.y - 3, (Math.sin(t / 900 + i) > -.6) ? '#ffcf7a' : '#7a5a3a'); } });
+    // back cloud bank
+    for (const cl of clouds) { const x = ((cl.x + t / 260 * (cl.row ? .6 : 1)) % (W + 40)) - 20, y = H - 6 - cl.row * 5;
+      for (let yy = -cl.r; yy <= cl.r; yy++) for (let xx = -cl.r * 1.6; xx <= cl.r * 1.6; xx++) {
+        if (xx * xx / 2.56 + yy * yy <= cl.r * cl.r && y + yy < H) P(x + xx, y + yy, yy < -cl.r * .45 ? (cl.row ? '#4c4594' : '#5a52a6') : (cl.row ? '#383173' : '#433b86'));
+      } }
+    // island underside: strata, dithered, roots, crystals
+    under.forEach((d, i) => { const x = ix - ir + i;
+      for (let y = 0; y < d; y++) { const f = y / d; const yy = iy + 3 + y;
+        P(x, yy, f < .18 ? (dith(x, yy) < .5 ? '#4a3758' : '#3c2c4c') : f < .55 ? (dith(x, yy) < .3 ? '#3a2a4e' : '#2d2242') : (dith(x, yy) < .5 ? '#221a37' : '#1b152e'));
+        if (i > ir && f < .7 && dith(x, yy) < .12) P(x, yy, '#5a4570'); }
+      if (i % 9 === 4) for (let k = 0; k < (d * .45 | 0); k++) P(x, iy + d + k - 2, '#2c4a3a');
+      if (i % 13 === 6) { const cy = iy + d - 3; P(x, cy, '#7ff0ea'); P(x, cy + 1, '#5fd8e0'); P(x, cy + 2, '#3aa8c0'); }
+    });
+    // grass cap with moonlit lip and overhang
+    for (let x = ix - ir; x <= ix + ir; x++) { R(x, iy, 1, 3, '#2f6b55'); P(x, iy, '#5fb889'); if ((x * 7) % 5 === 0) P(x, iy + 3, '#2f6b55'); if (x > ix && (x % 2)) P(x, iy, '#8fe0a8'); }
+    // path
+    for (let x = ix - ir + 6; x < ix + ir - 6; x++) if ((x % 5) < 3) P(x, iy + 1, '#7a6a8f');
+    // trees
+    for (const tr of trees) { R(tr.x, iy - tr.s, 1, tr.s, '#2b1e2e');
+      for (let y = -tr.s * 2; y <= 0; y++) for (let x = -tr.s; x <= tr.s; x++) if (x * x + (y + tr.s) * (y + tr.s) * 1.3 <= tr.s * tr.s + 1)
+        P(tr.x + x, iy - tr.s - 1 + y, x - y > tr.s * .6 ? '#3e7a5e' : (dith(tr.x + x, y) < .35 ? '#1f4a3c' : '#25563f')); }
+    // houses: walls lit on the right, roofs with a moonlit ridge, lit windows, chimneys with smoke
+    const lights = [];
+    for (const h of houses) {
+      const x0 = h.x - (h.w >> 1), wallTop = iy - h.h;
+      R(x0, wallTop, h.w, h.h, h.tone ? '#3a3166' : '#2e2856');
+      R(x0 + (h.w >> 1), wallTop, h.w - (h.w >> 1), h.h, h.tone ? '#4a3f7c' : '#3b336c');
+      R(x0, wallTop, 1, h.h, '#1e1a3c');
+      for (let k = 0; k < h.roofH; k++) { const w = h.w + 2 - Math.round(k * (h.w + 2) / h.roofH); const rx = h.x - (w >> 1);
+        R(rx, wallTop - 1 - k, w, 1, h.tone ? '#5b3a7a' : '#6b3d5e'); P(rx + w - 1, wallTop - 1 - k, h.tone ? '#b088e0' : '#d08ab0'); P(rx, wallTop - 1 - k, '#2a1a3a'); }
+      R(x0 - 1, wallTop, h.w + 2, 1, '#1a1430');
+      const cxh = x0 + h.w - 2; R(cxh, wallTop - h.roofH + 1, 1, h.roofH - 1, '#2a2048');
+      const wins = Math.max(1, (h.w - 2) / 3 | 0);
+      for (let k = 0; k < wins; k++) { const wx = x0 + 1 + k * 3, wy = wallTop + 2; const on = h.lit[k % 3] && Math.sin(t / 1300 + wx) > -.85;
+        R(wx, wy, 2, 2, on ? '#ffcf7a' : '#1a1636'); if (on) { P(wx, wy, '#fff0c0'); lights.push([wx + 1, wy + 1, 1]); } }
+      R(h.x, iy - 3, 2, 3, '#1a1430');
+      // smoke
+      for (let k = 0; k < 6; k++) { const ph = ((t / 700 + k * .6 + h.x) % 4); const sy = wallTop - h.roofH - 1 - ph * 3; const sx = cxh + Math.round(Math.sin(ph * 1.6) * 1.5 + ph);
+        if (ph < 3.6 && dith(sx, sy | 0) < .6 - ph * .14) P(sx, sy, '#6a64a8'); }
+    }
+    // the tower with a beacon
+    if (cfg.tower != null) { const tx = ix + Math.round(ir * cfg.tower), th = Math.round(H * .30);
+      R(tx - 2, iy - th, 5, th, '#2f2858'); R(tx + 1, iy - th, 2, th, '#433a78'); R(tx - 2, iy - th, 1, th, '#1d1838');
+      for (let k = 0; k < 6; k++) R(tx - 3 + (k >> 1), iy - th - 1 - k, 7 - (k & ~1), 1, k % 2 ? '#6e4a9e' : '#5d3e8c');
+      P(tx + 3, iy - th - 2, '#c9a0ff'); R(tx, iy - th - 8, 1, 2, '#2a2048');
+      const on = .5 + .5 * Math.sin(t / 500); P(tx, iy - th - 9, on > .4 ? '#7ff0ea' : '#3aa8c0'); lights.push([tx, iy - th - 9, 2.2 * on + .6, '#7ff0ea']);
+      R(tx, iy - th + 4, 1, 2, '#ffcf7a'); lights.push([tx, iy - th + 5, 1]);
+      // banner
+      for (let k = 0; k < 4; k++) P(tx + 1 + k, iy - th - 7 + Math.round(Math.sin(t / 300 + k) * .6), '#ff80bd'); }
+    // lanterns
+    for (const dx of cfg.lanterns) { const lx = ix + Math.round(ir * dx); R(lx, iy - 5, 1, 5, '#1a1430'); P(lx, iy - 6, '#ffd890'); lights.push([lx, iy - 6, 1.6]); }
+    // waterfall
+    if (cfg.fall != null) { const fx = ix + Math.round(ir * cfg.fall); for (let y = iy + 2; y < H; y++) for (let k = 0; k < 3; k++) {
+      const ph = ((y * 3 - t / 60 + k * 5) % 9 + 9) % 9; P(fx + k, y, ph < 2 ? '#d6f4ff' : ph < 5 ? '#7cc8f0' : '#4c8fd0'); }
+      for (let k = -2; k < 5; k++) if (dith(fx + k, H - 2) < .5) P(fx + k, H - 2 - (Math.sin(t / 200 + k) > 0 ? 1 : 0), '#d6f4ff'); }
+    // front cloud wisps
+    for (let x = 0; x < W; x++) { const y = H - 2 + Math.round(Math.sin(x / 6 + t / 1500) * 1.2); if (dith(x, y) < .55) R(x, y, 1, H - y, '#6a62b8'); }
+    // the ledge you stand on (foreground), lit from the top right
+    if (cfg.ledge != null) { const ly = Math.round(H * cfg.ledge);
+      for (let y = ly; y < H; y++) for (let x = 0; x < W; x++) { const f = (y - ly) / Math.max(1, H - ly);
+        P(x, y, y === ly ? ((x % 3) ? '#5fb889' : '#8fe0a8') : y < ly + 2 ? '#3a7d5f' : y < ly + 3 ? '#2a5a48' : (((x >> 2) + (y >> 1)) % 5 === 0 ? '#3e3260' : dith(x, y) < .55 - f * .35 ? '#2e2650' : '#211b3c')); }
+      for (let x = 2; x < W; x += 5 + (x * 7 % 4)) { P(x, ly - 1, '#4a9a72'); if (x % 3 === 0) P(x + 1, ly - 2, '#3f8a66'); }
+      for (const [fx, col] of cfg.flowers || []) { const x = Math.round(W * fx); P(x, ly - 2, col); P(x, ly - 1, '#3f8a66'); }
+      if (cfg.post != null) { const px = Math.round(W * cfg.post); R(px, ly - 12, 1, 12, '#1a1430'); R(px - 1, ly - 14, 3, 2, '#2a2048'); P(px, ly - 13, '#ffe0a0'); lights.push([px, ly - 13, 2.4]); }
+    }
+    // smooth light over the pixels
+    L.clearRect(0, 0, cssW, cssH);
+    for (const [x, y, s, col] of lights) { const gr = L.createRadialGradient(x * 2 + 1, y * 2 + 1, 0, x * 2 + 1, y * 2 + 1, 14 * s);
+      gr.addColorStop(0, (col || '#ffbf66') + '66'); gr.addColorStop(1, (col || '#ffbf66') + '00'); L.fillStyle = gr; L.fillRect(x * 2 - 30, y * 2 - 30, 60, 60); }
+    const mg = L.createRadialGradient(mx * 2, my * 2, 0, mx * 2, my * 2, mr * 2 * 5); mg.addColorStop(0, '#b7b4ff30'); mg.addColorStop(1, '#b7b4ff00');
+    L.fillStyle = mg; L.fillRect(0, 0, cssW, cssH);
+  }
+  return { canvas: c, glow: gl, draw };
+}
+
+/* the player, front view from the skin (16 x 32 skin px), scale = CSS px per skin px */
+function player(scale) {
+  const c = el('canvas', 'skin'); c.width = 16; c.height = 32; c.style.width = 16 * scale + 'px'; c.style.height = 32 * scale + 'px';
+  loadImg(STEVE).then(img => { if (!img) return; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    const d = (sx, sy, w, h, dx, dy) => x.drawImage(img, sx, sy, w, h, dx, dy, w, h);
+    d(8, 8, 8, 8, 4, 0); d(40, 8, 8, 8, 4, 0);            // head + hat
+    d(20, 20, 8, 12, 4, 8); d(20, 36, 8, 12, 4, 8);       // body + jacket
+    d(44, 20, 4, 12, 0, 8); d(44, 36, 4, 12, 0, 8);       // right arm
+    d(36, 52, 4, 12, 12, 8); d(52, 52, 4, 12, 12, 8);     // left arm
+    d(4, 20, 4, 12, 4, 20); d(4, 36, 4, 12, 4, 20);       // right leg
+    d(20, 52, 4, 12, 8, 20); d(4, 52, 4, 12, 8, 20);      // left leg
+    // light from the top right: shade the left side a step
+    x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(10,8,40,.28)'; x.fillRect(0, 0, 4, 32); x.fillRect(4, 8, 2, 24);
+    x.fillStyle = 'rgba(190,180,255,.12)'; x.fillRect(12, 8, 4, 12); x.fillRect(10, 0, 2, 8);
+  });
+  return c;
+}
+function me(scale, ped) {
+  const m = el('div', 'me'); const w = 16 * scale, h = 32 * scale;
+  m.style.width = w + 'px'; m.style.height = h + 14 + 'px';
+  const pd = el('div', 'pedestal'); Object.assign(pd.style, { left: (w / 2 - ped / 2) + 'px', width: ped + 'px', height: ped * .26 + 'px', bottom: '0px' });
+  const bm = el('div', 'beam'); Object.assign(bm.style, { left: (w / 2 - ped * .3) + 'px', width: ped * .6 + 'px', height: h * .9 + 'px' });
+  const sk = player(scale); Object.assign(sk.style, { left: '0px', bottom: ped * .1 + 'px' });
+  m.append(bm, pd, sk); return m;
+}
+const crest = () => el('div', 'crest', crestSVG(.64) + '<span class="n">246</span>');
+const purse = () => el('div', 'purse', '<span class="sym">' + coinSVG() + '</span>2,481,630');
+
+/* ================================================================================================ */
+const stack = document.getElementById('stack');
+const slab = el('div', 'slab v' + V); slab.appendChild(el('div', 'rim'));
+let vista;
+const TAGS = { a: ['A', 'Board'], b: ['B', 'Bento'], c: ['C', 'Lattice'] };
+document.getElementById('tag').innerHTML = `<b>${TAGS[V][0]}</b> &nbsp;${TAGS[V][1]}`;
+const hoverSlot = 19;
+
+if (V === 'a') {
+  const hero = el('div', 'hero');
+  vista = Vista(504, 160, { seed: 31, horizon: .62, island: [.7, .5, .27], depth: .34, ledge: .86, post: .5, flowers: [[.05, '#ff9ad0'], [.21, '#ffe07a'], [.33, '#b7b4ff']], moon: [.9, .2, 6],
+    far: [[.14, .62, .1], [.33, .58, .06], [.97, .66, .05]],
+    houses: [[-.78, 9, 7, 5, 0], [-.55, 11, 9, 6, 1], [-.3, 8, 6, 4, 0], [.06, 10, 8, 6, 1], [.3, 12, 10, 6, 0], [.55, 8, 7, 5, 1], [.78, 7, 5, 4, 0]],
+    trees: [-.92, -.66, -.42, .19, .44, .68, .9], tower: -.12, lanterns: [-.36, .14, .64], fall: .58 });
+  hero.append(vista.canvas, vista.glow);
+  const m = me(3, 70); Object.assign(m.style, { left: '276px', bottom: '15px' }); hero.appendChild(m);
+  const f = el('div', 'facts'); f.append(crest(), purse()); Object.assign(f.style, { left: '20px', top: '16px' }); hero.appendChild(f);
+  const board = el('div', 'board'); MENU.forEach(b => board.appendChild(tile(b)));
+  const dock = el('div', 'dock'); SYS.forEach(b => dock.appendChild(tile(b, true)));
+  slab.append(hero, board, dock);
+} else if (V === 'b') {
+  const bento = el('div', 'bento');
+  const hero = el('div', 'hero');
+  vista = Vista(200, 232, { seed: 12, horizon: .5, island: [.56, .42, .4], depth: .22, ledge: .84, post: .88, flowers: [[.12, '#ff9ad0'], [.3, '#ffe07a']], moon: [.8, .1, 5],
+    far: [[.1, .5, .12], [.95, .54, .08]],
+    houses: [[-.74, 8, 7, 5, 0], [-.42, 10, 9, 6, 1], [-.06, 9, 7, 5, 0], [.56, 11, 9, 6, 1], [.84, 6, 5, 4, 0]],
+    trees: [-.94, -.58, -.22, .34, .68, .96], tower: .3, lanterns: [-.26, .4], fall: .7 });
+  hero.append(vista.canvas, vista.glow);
+  const m = me(3, 76); Object.assign(m.style, { left: '76px', bottom: '30px' }); hero.appendChild(m);
+  const c = crest(); Object.assign(c.style, { position: 'absolute', left: '12px', top: '12px', zIndex: 3 }); hero.appendChild(c);
+  const pu = purse(); Object.assign(pu.style, { position: 'absolute', left: '14px', bottom: '10px', zIndex: 3, fontSize: '17px', gap: '6px' });
+  pu.querySelector('.sym').style.cssText = 'width:24px;height:24px'; hero.appendChild(pu);
+  bento.appendChild(hero);
+  MENU.forEach(b => bento.appendChild(tile(b)));
+  const dock = el('div', 'dock'); SYS.forEach(b => dock.appendChild(tile(b, true)));
+  slab.append(bento, dock);
+} else {
+  const lat = el('div', 'lattice');
+  const hero = el('div', 'hero');
+  vista = Vista(396, 88, { seed: 5, horizon: .66, island: [.6, .64, .26], depth: .3, ledge: .92, moon: [.9, .22, 5],
+    far: [[.12, .66, .08], [.3, .7, .05]],
+    houses: [[-.8, 8, 6, 4, 0], [-.5, 10, 8, 5, 1], [-.2, 7, 5, 4, 0], [.2, 9, 7, 5, 1], [.5, 11, 8, 5, 0], [.8, 7, 5, 4, 1]],
+    trees: [-.94, -.64, -.34, .06, .36, .66, .94], tower: 0, lanterns: [-.3, .32], fall: .64 });
+  hero.append(vista.canvas, vista.glow);
+  const m = me(1.5, 40); Object.assign(m.style, { left: '296px', bottom: '2px' }); hero.appendChild(m);
+  const f = el('div', 'facts'); const cr = crest(); cr.style.cssText = 'width:44px;height:44px'; cr.querySelector('.n').style.fontSize = '12px';
+  const pu = purse(); pu.style.fontSize = '16px'; pu.querySelector('.sym').style.cssText = 'width:22px;height:22px';
+  f.append(cr, pu); Object.assign(f.style, { left: '16px', top: '22px', gap: '12px' }); hero.appendChild(f);
+  lat.appendChild(hero);
+  const all = Object.fromEntries([...MENU, ...SYS].map(b => [b.slot, b]));
+  for (let i = 0; i < 54; i++) {
+    const cell = el('div', 'cell');
+    if (i < 18 || (i >= 36 && i < 45)) cell.classList.add('hidden');
+    if (all[i]) cell.appendChild(tile(all[i])); else cell.classList.add('filler');
+    lat.appendChild(cell);
+  }
+  slab.appendChild(lat);
+}
+stack.appendChild(slab);
+stack.appendChild(invSlab());
+
+/* caption strip for the hovered tile */
+const hovered = slab.querySelector(`.tile[data-slot="${hoverSlot}"]`);
+hovered.classList.add('hover');
+function placeCaption() {
+  const b = hovered._b; const cap = el('div', 'caption', `${b.name}${b.val ? ` <em>${b.val}</em>` : ''}`);
+  const dock = slab.querySelector('.dock');
+  if (dock) { dock.appendChild(cap); return; }
+  slab.appendChild(cap);   // Lattice: the empty fifth row is the caption strip
+  const lat = slab.querySelector('.lattice');
+  cap.style.left = Math.round(16 + lat.offsetWidth / 2 - cap.offsetWidth / 2) + 'px';
+  cap.style.top = Math.round(16 + 4 * 44 + 22 - cap.offsetHeight / 2) + 'px';
+}/* stack counts in the game font, with the vanilla shadow */
+function drawCount(slotEl, text, ASCII) {
+  const c = el('canvas', 'count'); c.width = 18; c.height = 18; c.style.width = '36px'; c.style.height = '36px'; slotEl.appendChild(c);
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const width = text.length * 6 - 1, px0 = 18 - width, py0 = 10;
+  const tint = col => { const t = document.createElement('canvas'); t.width = t.height = 128; const tx = t.getContext('2d');
+    tx.drawImage(ASCII, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = col; tx.fillRect(0, 0, 128, 128); return t; };
+  [[tint('#3F3F3F'), 1], [tint('#FFFFFF'), 0]].forEach(([atlas, off]) => { let cx = px0;
+    for (const ch of text) { const code = ch.charCodeAt(0); x.drawImage(atlas, (code % 16) * 8, Math.floor(code / 16) * 8, 8, 8, cx + off, py0 + off, 8, 8); cx += 6; } });
+}
+function cursorAt(target, fx, fy) {
+  const cur = el('canvas', 'cursor'); cur.width = 12; cur.height = 16; const cx = cur.getContext('2d');
+  ['X...........','XX..........','XWX.........','XWWX........','XWWWX.......','XWWWWX......','XWWWWWX.....','XWWWWWWX....',
+   'XWWWWWWWX...','XWWWWWXXXX..','XWWXWWX.....','XWX.XWWX....','XX..XWWX....','X....XWWX...','.....XWWX...','......XX....']
+    .forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') { cx.fillStyle = ch === 'X' ? '#0B0C1D' : '#FFFFFF'; cx.fillRect(x, y, 1, 1); } }));
+  const r = target.getBoundingClientRect();
+  cur.style.left = Math.round(r.left + r.width * fx) + 'px'; cur.style.top = Math.round(r.top + r.height * fy) + 'px';
+  document.body.appendChild(cur);
+}
+
+const T0 = 5200;
+if (STILL) vista.draw(T0);
+else { const start = performance.now(); const loop = now => { vista.draw(T0 + now - start); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+Promise.all([document.fonts.ready, loadImg(VAN + 'font/ascii.png')]).then(([, a]) => {
+  if (a) document.querySelectorAll('.slot[data-count]').forEach(s => drawCount(s, s.dataset.count, a));
+  requestAnimationFrame(() => { placeCaption(); cursorAt(hovered, .7, .66); document.body.dataset.ready = '1'; });
+});
+</script>
+</body>
+</html>
