@@ -1,13 +1,21 @@
 package io.github.maltenn.skyblockultimate.features.garden;
 
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -20,9 +28,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.function.Consumer;
 
 /**
- * Farming rate (#120): from the held farming tool's crop counter ({@code mined_crops}), crops per
+ * Farming rate (#120): from the held farming tool's counter
+ * ({@code farmed_cultivating} or {@code mined_crops}), crops per
  * second and per hour over the last {@link #WINDOW}, and the profit per hour at the price the
  * player picked ({@link #PRICE_SOURCE}: Bazaar insta-sell, Bazaar sell order or NPC; round 5, a
  * click on the Garden card in the open chat cycles it). Shown as a line in the Garden panel while you farm; it goes
@@ -49,6 +59,12 @@ public final class FarmingRate implements Feature {
     public static final Setting<String> PRICE_SOURCE = Setting.choice("garden.farming.price_source",
             SOURCES.getFirst(), SOURCES.toArray(String[]::new));
 
+    static final ValueKey<Long> TIER = ValueKey.of("garden.milestone.tier", Long.class);
+    static final ValueKey<Double> PERCENT = ValueKey.of("garden.milestone.percent", Double.class);
+    static final ValueKey<Long> ETA = ValueKey.of("garden.milestone.eta", Long.class);
+    static final ValueKey<Long> LEFT = ValueKey.of("garden.milestone.remaining", Long.class);
+    static final ValueKey<String> BEST = ValueKey.of("garden.milestone.best", String.class);
+
     static final Duration WINDOW = Duration.ofSeconds(30);
     static final Duration IDLE = Duration.ofSeconds(20);
     static final String COUNTER = "mined_crops";
@@ -68,6 +84,8 @@ public final class FarmingRate implements Feature {
             Map.entry("PUMPKIN_DICER", new Crop("Pumpkin", "PUMPKIN", "pumpkin")),
             Map.entry("CACTUS_KNIFE", new Crop("Cactus", "CACTUS", "cactus")),
             Map.entry("COCO_CHOPPER", new Crop("Cocoa Beans", "INK_SACK:3", "cocoa_beans")),
+            Map.entry("THEORETICAL_HOE_SUNFLOWER", new Crop("Sunflower", "DOUBLE_PLANT", "sunflower")),
+            Map.entry("THEORETICAL_HOE_WILD_ROSE", new Crop("Wild Rose", "WILD_ROSE", "rose_bush")),
             Map.entry("FUNGI_CUTTER", new Crop("Mushroom", "RED_MUSHROOM", "red_mushroom")));
 
     private record Sample(Instant at, long counter) {
@@ -76,6 +94,14 @@ public final class FarmingRate implements Feature {
     private final Deque<Sample> samples = new ArrayDeque<>();
     private Optional<Crop> crop = Optional.empty();
     private Instant lastChange;
+    private String tool;
+
+    private void reset() {
+        samples.clear();
+        crop = Optional.empty();
+        lastChange = null;
+        tool = null;
+    }
 
     @Override
     public void activate(FeatureContext context) {
@@ -89,13 +115,43 @@ public final class FarmingRate implements Feature {
         ValuePublisher<String> icon = context.own(values.publish(CROP_ICON));
         ValuePublisher<String> source = context.own(values.publish(SOURCE));
         Settings settings = context.service(Settings.class);
-        samples.clear();
-        crop = Optional.empty();
-        lastChange = null;
+        reset();
+        var milestones = new CropMilestones(context.service(Trackers.class).tracker(Id.of("garden.milestones")),
+                context.service(Triggers.class));
+        var tier = context.own(values.publish(TIER));
+        var percent = context.own(values.publish(PERCENT));
+        var eta = context.own(values.publish(ETA));
+        var left = context.own(values.publish(LEFT));
+        var best = context.own(values.publish(BEST));
+        milestones.profile(values.get(SkyblockValues.PROFILE_ID).isPresent());
 
         Runnable publish = () -> {
             Instant now = clock.instant();
-            if (crop.isEmpty() || lastChange == null || Duration.between(lastChange, now).compareTo(IDLE) > 0) {
+            String hint = milestones.best();
+            if (hint.isEmpty()) {
+                best.clear();
+            } else {
+                best.set(hint);
+            }
+            boolean active = lastChange != null && Duration.between(lastChange, now).compareTo(IDLE) <= 0;
+            double rate = active ? rate(now) : 0;
+            long hourly = Math.round(rate * 3600);
+            crop.filter(c -> active).flatMap(c -> milestones.progress(c.name())).ifPresentOrElse(p -> {
+                tier.set((long) p.tier());
+                percent.set(p.percent());
+                left.set(p.remaining());
+                if (hourly > 0 && p.remaining() > 0) {
+                    eta.set(p.seconds(hourly));
+                } else {
+                    eta.clear();
+                }
+            }, () -> {
+                tier.clear();
+                percent.clear();
+                eta.clear();
+                left.clear();
+            });
+            if (crop.isEmpty() || !active) {
                 cropValue.clear();
                 icon.clear();
                 perSecond.clear();
@@ -103,12 +159,11 @@ public final class FarmingRate implements Feature {
                 coins.clear();
                 return;
             }
-            double rate = rate(now);
             String chosen = settings.get(PRICE_SOURCE);
             cropValue.set(crop.get().name());
             icon.set(crop.get().icon());
             perSecond.set(Math.round(rate * 10));
-            perHour.set(Math.round(rate * 3600));
+            perHour.set(hourly);
             OptionalDouble price = price(prices, crop.get().itemId(), chosen);
             if (price.isPresent()) {
                 coins.set(Math.round(rate * 3600 * price.getAsDouble()));
@@ -116,8 +171,34 @@ public final class FarmingRate implements Feature {
                 coins.clear();
             }
         };
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            reset();
+            milestones.profile(id.isPresent());
+            publish.run();
+        }));
+        GardenTab.watch(context, "Crop Milestones", widget -> {
+            widget.ifPresent(w -> w.lines().forEach(milestones::tab));
+            publish.run();
+        });
+        Consumer<Menu> readMenu = menu -> {
+            if (menu.type().equals("crop_milestones")) {
+                menu.items().forEach(item -> milestones.menu(item.name(), item.lore()));
+                publish.run();
+            }
+        };
+        context.service(SkyblockState.class).menu().ifPresent(readMenu);
+        context.on(MenuChanged.class, e -> e.menu().ifPresent(readMenu));
+        SlotOverlays overlays = context.service(SlotOverlays.class);
+        context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> CropMilestones.icon(name, menu)));
+        context.own(overlays.add(context.featureId(), (item, menu) ->
+                menu.flatMap(m -> CropMilestones.icon(item.name(), m))));
+        onHeld(values.get(SkyblockValues.HELD_ITEM), clock.instant());
         context.own(values.observe(SkyblockValues.HELD_ITEM, held -> {
-            onHeld(held, clock.instant());
+            Instant now = clock.instant();
+            long delta = onHeld(held, now);
+            if (delta > 0) {
+                milestones.harvest(crop.orElseThrow().name(), delta, Math.round(rate(now) * 3600));
+            }
             publish.run();
         }));
         context.scheduler().every(20, publish);
@@ -129,27 +210,41 @@ public final class FarmingRate implements Feature {
         }));
     }
 
-    void onHeld(Optional<SkyblockItem> held, Instant now) {
+    long onHeld(Optional<SkyblockItem> held, Instant now) {
         Optional<Crop> next = held.flatMap(FarmingRate::crop);
-        Optional<Number> counter = held.flatMap(i -> i.number(COUNTER));
-        if (next.isEmpty() || counter.isEmpty()) {
-            return; // switching away keeps the rate until it goes idle
+        if (next.isPresent() && next.get().name().equals("Sunflower")) {
+            int hour = SkyblockCalendar.at(now).hour();
+            if (hour >= 18 || hour < 6) {
+                next = Optional.of(new Crop("Moonflower", "MOONFLOWER", "blue_orchid"));
+            }
         }
-        if (!next.equals(crop)) {
-            samples.clear();
+        String key = held.flatMap(i -> i.number("farmed_cultivating")).isPresent() ? "farmed_cultivating" : COUNTER;
+        Optional<Number> counter = held.flatMap(i -> i.number(key));
+        if (next.isEmpty() || counter.isEmpty()) {
+            tool = null;
+            return 0; // switching away keeps the rate until it goes idle
+        }
+        SkyblockItem item = held.orElseThrow();
+        String identity = item.uuid().orElse(item.id()) + ":" + key;
+        if (!next.equals(crop) || !identity.equals(tool)) {
+            reset();
+            tool = identity;
             crop = next;
         }
         long value = counter.get().longValue();
         if (!samples.isEmpty() && samples.peekLast().counter() == value) {
-            return;
+            return 0;
         }
         if (!samples.isEmpty() && value < samples.peekLast().counter()) {
+            lastChange = null;
             samples.clear(); // another tool of the same crop
         }
         if (!samples.isEmpty()) {
             lastChange = now;
         }
+        long delta = samples.isEmpty() ? 0 : value - samples.peekLast().counter();
         samples.addLast(new Sample(now, value));
+        return delta;
     }
 
     /** Crops per second over the window, counted from the first sample in it. */
