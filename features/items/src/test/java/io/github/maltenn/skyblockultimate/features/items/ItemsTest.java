@@ -3,18 +3,23 @@ package io.github.maltenn.skyblockultimate.features.items;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,6 +58,48 @@ class ItemsTest {
 
     private Optional<String> slotText(SkyblockItem item) {
         return harness.services().slotOverlays().decoration(item, Optional.empty()).flatMap(SlotDecoration::text);
+    }
+
+    @Test
+    void heldFuelAndWarningsFollowTheToolAcrossSwitches() {
+        var values = harness.session().values();
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        var overlays = harness.services().slotOverlays();
+        List<Map<String, Object>> events = new ArrayList<>();
+        harness.kernel().services().get(Triggers.class).listen(FuelBar.LOW, events::add);
+        SkyblockItem low = item("{\"id\":\"DRILL\",\"drill_fuel\":90}", "Drill", 1, "Fuel: 950/1k");
+        held.set(low);
+        assertEquals(90L, values.get(FuelBar.HELD).orElseThrow());
+        assertEquals(9.0, values.get(FuelBar.PERCENT).orElseThrow());
+        assertEquals(0.09f, overlays.bar(low).orElseThrow().fill());
+        assertEquals(Optional.of("9%"), slotText(low));
+        assertEquals(List.of(Map.of("item", "DRILL", "remaining", 90L, "percent", 9.0)), events);
+        assertTrue(harness.alerts().contains("sound WARNING"));
+        assertTrue(harness.alerts().contains("title Drill fuel low (90 left)"));
+        held.clear();
+        assertTrue(values.get(FuelBar.HELD).isEmpty());
+        assertTrue(values.get(FuelBar.PERCENT).isEmpty());
+        SkyblockItem pick = item("{\"id\":\"PICKONIMBUS\",\"pickonimbus_durability\":2000}", "Pick", 1);
+        held.set(pick);
+        held.set(low);
+        held.set(item("{\"id\":\"DRILL\"}", "Drill", 1, "Fuel: 100/1000"));
+        held.set(low);
+        assertEquals(1, events.size());
+        held.set(item("{\"id\":\"DRILL\"}", "Drill", 1, "Fuel: 101/1000"));
+        held.set(low);
+        assertEquals(2, events.size());
+        held.set(item("{\"id\":\"DRILL\",\"drill_fuel\":123}", "Drill", 1));
+        assertEquals(123L, values.get(FuelBar.HELD).orElseThrow());
+        assertTrue(values.get(FuelBar.PERCENT).isEmpty());
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(FuelBar.DRILLS, false);
+        assertTrue(values.get(FuelBar.HELD).isEmpty());
+        harness.ticks(20);
+        assertTrue(overlays.bar(low).isEmpty());
+        assertEquals(new ItemBar(1, 0x00FF00), overlays.bar(pick).orElseThrow());
+        settings.set(FuelBar.PICKONIMBUS, false);
+        held.set(pick);
+        assertTrue(values.get(FuelBar.HELD).isEmpty());
     }
 
     @Test

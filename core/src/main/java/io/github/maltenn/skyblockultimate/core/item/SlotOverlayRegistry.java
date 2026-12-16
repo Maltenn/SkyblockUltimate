@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.core.item;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -9,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +31,13 @@ public final class SlotOverlayRegistry implements SlotOverlays {
 
     private record IconEntry(Id owner, IconProvider provider) {
     }
+
+    private record BarEntry(Id owner, BarProvider provider) {
+    }
+
+    private final List<BarEntry> bars = new ArrayList<>();
+    // ItemBridge reuses the same snapshot per stack. Avoid hashing its lore and attributes each frame.
+    private final Map<SkyblockItem, Optional<ItemBar>> barCache = new IdentityHashMap<>();
 
     private final ClientThread thread;
     private final ErrorSink errors;
@@ -78,9 +87,54 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         };
     }
 
+    @Override
+    public Subscription addBar(Id owner, BarProvider provider) {
+        thread.check("SlotOverlays.addBar");
+        BarEntry entry = new BarEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        bars.add(entry);
+        barCache.clear();
+        return () -> {
+            bars.remove(entry);
+            barCache.clear();
+        };
+    }
+
+    public boolean hasBarProviders() {
+        return !bars.isEmpty();
+    }
+
+    /** Independent of menu overlays. Cache misses too, including for ordinary undamaged items. */
+    public Optional<ItemBar> bar(SkyblockItem item) {
+        if (bars.isEmpty()) {
+            return Optional.empty();
+        }
+        Optional<ItemBar> cached = barCache.get(item);
+        if (cached != null) {
+            return cached;
+        }
+        Optional<ItemBar> result = Optional.empty();
+        for (BarEntry entry : List.copyOf(bars)) {
+            try {
+                Optional<ItemBar> answer = entry.provider().bar(item);
+                if (answer.isPresent()) {
+                    result = answer;
+                    break;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "item bar for " + item.id(), e);
+            }
+        }
+        if (barCache.size() >= CACHE_SIZE) {
+            barCache.clear();
+        }
+        barCache.put(item, result);
+        return result;
+    }
+
     /** Call once per client tick. */
     public void tick() {
         if (++ticks % CLEAR_EVERY_TICKS == 0) {
+            barCache.clear();
             cache.clear();
             iconCache.clear();
         }

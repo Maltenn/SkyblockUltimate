@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -67,6 +68,32 @@ class ItemOverlaysTest {
         overlays.decoration(item("A"), Optional.empty());
         assertEquals(3, calls[0]);
         assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void barsCachePerSnapshotAndRecoverFromFailureAndRemoval() {
+        SlotOverlayRegistry overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner.toString()));
+        SkyblockItem stack = item("A");
+        assertTrue(overlays.bar(stack).isEmpty());
+        Subscription bad = overlays.addBar(Id.of("bad"), ignored -> {
+            throw new IllegalStateException();
+        });
+        assertTrue(overlays.bar(stack).isEmpty());
+        assertTrue(overlays.bar(stack).isEmpty());
+        assertEquals(List.of("bad"), errors);
+        ItemBar first = new ItemBar(0.5f, 0xFFAA00);
+        ItemBar second = new ItemBar(1, 0x00FF00);
+        Subscription a = overlays.addBar(Id.of("a"), ignored -> Optional.of(first));
+        Subscription b = overlays.addBar(Id.of("b"), ignored -> Optional.of(second));
+        assertEquals(first, overlays.bar(stack).orElseThrow());
+        assertEquals(first, overlays.bar(stack).orElseThrow());
+        assertEquals(2, errors.size());
+        a.close();
+        assertEquals(second, overlays.bar(stack).orElseThrow());
+        bad.close();
+        b.close();
+        assertTrue(!overlays.hasBarProviders());
+        assertTrue(overlays.bar(stack).isEmpty());
     }
 
     @Test

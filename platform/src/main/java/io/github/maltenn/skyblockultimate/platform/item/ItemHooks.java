@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -31,6 +32,7 @@ import org.slf4j.LoggerFactory;
  */
 public final class ItemHooks {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
+    private static ItemHooks installed;
 
     private final ItemBridge bridge = new ItemBridge();
     private final TooltipRegistry tooltips;
@@ -39,6 +41,7 @@ public final class ItemHooks {
     private final BooleanSupplier onSkyblock;
     private boolean tooltipFailed;
     private boolean overlayFailed;
+    private boolean barFailed;
 
     public ItemHooks(TooltipRegistry tooltips, SlotOverlayRegistry overlays, SkyblockState state,
                      BooleanSupplier onSkyblock) {
@@ -49,12 +52,33 @@ public final class ItemHooks {
     }
 
     public void register() {
+        installed = this;
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> addTooltip(stack, lines));
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof AbstractContainerScreen<?>) {
                 ScreenEvents.afterExtract(screen).register(this::drawSlots);
             }
         });
+    }
+
+    /** Called by the optional stack hooks. No snapshot work until an active feature needs bars. */
+    public static Optional<ItemBar> bar(ItemStack stack) {
+        ItemHooks hooks = installed;
+        try {
+            if (hooks != null && Minecraft.getInstance().isSameThread() && hooks.overlays.hasBarProviders()
+                    && hooks.onSkyblock.getAsBoolean()) {
+                Optional<SkyblockItem> item = hooks.bridge.read(stack);
+                if (item.isPresent()) {
+                    return hooks.overlays.bar(item.get());
+                }
+            }
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            if (hooks != null && !hooks.barFailed) {
+                hooks.barFailed = true;
+                LOG.error("Skyblock Ultimate could not read item bars", e);
+            }
+        }
+        return Optional.empty();
     }
 
     public ItemBridge bridge() {
