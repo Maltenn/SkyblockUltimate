@@ -64,6 +64,38 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
   Each row is a crop followed by tiers 1–46. Keep this module resource separate from the
   signed release snapshot. MilestoneTableTest checks boundaries and selected final totals.
 
+## Visitor offers (#220, part of #107)
+
+`garden.visitor_value` adds a panel beside the offer. Read the requested quantities, their
+cost, reward values and signed profit before deciding. The optional Accept tint is green
+at break-even or better and red for a loss. Clicks are always yours.
+
+- `garden.visitor_value.price_source` defaults to `insta` (instant buy). `order` estimates
+  a patient purchase at the highest bid. Rewards use instant sell, then lowest BIN or NPC
+  value where available, before fees. XP, Bits, powder and Pelts don't earn coins here.
+- Brass (also Copper) uses the best available sale value per unit among the
+  [SkyMart purchases](../features/garden/src/main/resources/data/garden/skymart.csv)
+  from [Copper and SkyMart](game/farming-garden.md#copper-and-skymart). The panel names
+  the winner. This estimate assumes fractional purchases and ignores unlocks.
+- A missing item price or no quote for awarded Brass shows `?`, leaves the affected
+  totals unknown and suppresses the tint. Only explicit missing markers count as missing
+  materials. Inventory and sacks aren't checked.
+- `garden.visitor_value.highlight_accept` defaults on. Each reward line worth at least
+  `garden.visitor_value.rare_min` (default 1,000,000 coins) gets a Rare label.
+
+While open, the offer publishes `garden.visitor_cost`, `garden.visitor_reward_value`,
+`garden.visitor_profit`, `garden.visitor_brass` and `garden.coins_per_brass`.
+`garden.visitors_total_profit` reprices the latest offer per visitor seen during this Garden
+session, including closed menus. It measures offers seen, not coins earned. A single
+incomplete offer leaves the sum unknown. Leaving the Garden or disabling clears the cache.
+The first complete quote fires `garden.visitor_offer` (`name`, `cost`, `profit`, `brass`).
+Known rare lines fire `garden.visitor_rare_reward` (`name`, `item`, `value`) even if another
+price is missing.
+
+Record ordinary and charmed offers with and without enough materials. Check the visitor
+head and title against the tab names, Accept label, section headings, quantities, bonus
+and rare reward lines, Brass suffix, missing markers and footer. Tests use synthetic lore.
+
 ## For developers
 
 - Each feature reads one tab widget through `GardenTab.watch` (the widget now, then
@@ -73,7 +105,6 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
 
 ## Not done yet
 
-- Visitor offers: requirement cost against copper. This needs the visitor menu recorded.
 - Pest plot highlight: plot borders need the plot grid (24 plots of 96x96 around the barn) and the
   plot numbering.
 - The contest widget during a contest, the Greenhouse and the fortune calculator.

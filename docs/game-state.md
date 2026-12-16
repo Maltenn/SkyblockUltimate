@@ -265,6 +265,19 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
 
+### Garden visitor menu (all unverified)
+
+The Garden reader scans plain menu lore regardless of title or slot. Keys below use
+the `garden.visitor.` prefix. The recorded Brass sidebar doesn't verify offer lore.
+
+| Key | Synthetic example |
+| --- | --- |
+| `required`, `rewards` | `Items Required:` then `REWARDS` (case insensitive) |
+| `amount`, `prefix` | `Enchanted Hay Bale x2,240`, `2x Gold Essence` |
+| `brass`, `charmed` | `+20 Brass`, `+150 Copper ❤`, `Sam (Charmed)` |
+| `missing` | `Wheat x2 (Missing)`, `Carrot ✖` |
+| `bonus`, `footer` | `+15 Garden Experience`, `Click to accept!` |
+
 ## Mobs (name tags)
 
 While a feature needs them (`Mobs.need()`), `platform` reads the entities near the player every 4

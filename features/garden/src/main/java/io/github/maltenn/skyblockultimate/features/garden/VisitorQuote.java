@@ -1,0 +1,143 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+record VisitorQuote(List<Line> requests, List<Line> rewards, OptionalDouble cost, OptionalDouble rewardValue,
+        OptionalDouble profit) {
+    record Line(VisitorOffer.Item item, OptionalDouble value) {
+        boolean rare(long minimum) {
+            return value.isPresent() && value.getAsDouble() >= minimum;
+        }
+    }
+
+    private record Purchase(String name, String key, int cost) {
+    }
+
+    record Exchange(String item, double rate) {
+    }
+
+    private static final List<Purchase> SHOP = loadShop();
+
+    private static List<Purchase> loadShop() {
+        try (var reader = new BufferedReader(new InputStreamReader(
+                VisitorQuote.class.getResourceAsStream("/data/garden/skymart.csv"), StandardCharsets.UTF_8))) {
+            return reader.lines().map(line -> {
+                String[] fields = line.split(",");
+                int cost = Integer.parseInt(fields[2]);
+                if (cost <= 0) {
+                    throw new IllegalArgumentException(line);
+                }
+                return new Purchase(fields[0], fields[1], cost);
+            }).toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    static Optional<Exchange> best(Prices prices) {
+        Exchange best = null;
+        for (Purchase purchase : SHOP) {
+            var value = prices.valueOf(purchase.key());
+            if (value.isEmpty()) {
+                var id = prices.idForName(purchase.name());
+                if (id.isEmpty()) {
+                    continue;
+                }
+                value = prices.valueOf(id.get());
+            }
+            double rate = value.orElse(0) / purchase.cost();
+            if (rate > 0 && (best == null || rate > best.rate())) {
+                best = new Exchange(purchase.name(), rate);
+            }
+        }
+        return Optional.ofNullable(best);
+    }
+
+    static VisitorQuote price(VisitorOffer offer, Prices prices, boolean order, Optional<Exchange> exchange) {
+        var requests = offer.requests().stream().map(item -> line(item, prices, true, order)).toList();
+        var rewards = new ArrayList<Line>();
+        for (var item : offer.rewards()) {
+            rewards.add(line(item, prices, false, order));
+        }
+        if (offer.brass() > 0) {
+            var value = exchange.isEmpty() ? OptionalDouble.empty()
+                    : OptionalDouble.of(offer.brass() * exchange.get().rate());
+            rewards.add(new Line(new VisitorOffer.Item("Brass", offer.brass(), false), value));
+        }
+        var cost = sum(requests);
+        var income = sum(rewards);
+        var net = income.isPresent() && cost.isPresent()
+                ? OptionalDouble.of(income.getAsDouble() - cost.getAsDouble()) : OptionalDouble.empty();
+        return new VisitorQuote(requests, List.copyOf(rewards), cost, income, net);
+    }
+
+    private static Line line(VisitorOffer.Item item, Prices prices, boolean request, boolean order) {
+        var id = prices.idForName(item.name());
+        OptionalDouble price = OptionalDouble.empty();
+        if (id.isPresent()) {
+            String key = id.get();
+            price = !request ? prices.valueOf(key) : order ? prices.bazaarSell(key) : prices.bazaarBuy(key);
+        }
+        return new Line(item, price.orElse(0) > 0
+                ? OptionalDouble.of(price.getAsDouble() * item.count()) : OptionalDouble.empty());
+    }
+
+    private static OptionalDouble sum(List<Line> lines) {
+        double total = 0;
+        for (Line line : lines) {
+            if (line.value().isEmpty()) {
+                return OptionalDouble.empty();
+            }
+            total += line.value().getAsDouble();
+        }
+        return OptionalDouble.of(total);
+    }
+
+    Element panel(VisitorOffer offer, Optional<Exchange> exchange, boolean order, long minimum) {
+        List<Element> rows = new ArrayList<>();
+        rows.add(Ui.row(order ? "Cost · order" : "Cost · instant", coins(cost), Tone.ACCENT));
+        for (Line line : requests) {
+            rows.add(row(line, false));
+        }
+        rows.add(Ui.row("Rewards", coins(rewardValue), Tone.ACCENT));
+        for (Line line : rewards) {
+            rows.add(row(line, line.rare(minimum)));
+        }
+        if (offer.brass() > 0) {
+            exchange.ifPresent(best -> rows.add(Ui.row(best.item(),
+                    String.format(Locale.US, "%,.2f / Brass", best.rate()))));
+        }
+        if (profit.isEmpty()) {
+            rows.add(Ui.row("Profit", "? · incomplete", Tone.WARNING));
+        } else {
+            double net = profit.getAsDouble();
+            rows.add(Ui.row("Profit", String.format(Locale.US, "%+,.0f", net),
+                    net < 0 ? Tone.DANGER : Tone.SUCCESS));
+        }
+        return Ui.card(Ui.header(offer.name()), rows);
+    }
+
+    private static Element row(Line line, boolean rare) {
+        var item = line.item();
+        String label = item.name() + (item.count() > 1 ? String.format(Locale.US, " ×%,d", item.count()) : "");
+        String marker = rare ? "Rare · " : item.missing() ? "Missing · " : "";
+        return Ui.row(marker + label, coins(line.value()), marker.isEmpty() ? Tone.NEUTRAL : Tone.WARNING);
+    }
+
+    private static String coins(OptionalDouble value) {
+        return value.isEmpty() ? "?" : String.format(Locale.US, "%,.0f", value.getAsDouble());
+    }
+}
