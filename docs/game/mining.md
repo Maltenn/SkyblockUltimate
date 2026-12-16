@@ -63,7 +63,13 @@ HotM XP sources: commissions (Dwarven Mines 100 at tier 1, 200 at tier 2, 400 fr
 
 Tier rewards seen in the menu: T4 grants 2 tokens, +1 forge slot, access to Crystal Hollows; T5 2 tokens + forge slot (Core of the Mountain is available from tier 5); T7 3 tokens + forge slot. Total maximum build costs per wiki: 12,808,220 Mithril, 32,550,666 Gemstone, 37,479,533 Glacite Powder and 45 tokens, but not everything can be unlocked. Powder cap per type: 2 billion. Reset: no cost, returns spent powder and tokens, keeps tier and Core levels (powder put into Core is not refunded); not possible if the only unlocked perk is Mining Speed. Perk levels get +1 from a Blue Cheese Goblin Omelette drill part (shown as the "max with Blue Cheese" row).
 
-Perk formulas (cost to go from level n-1 to n; powder type in brackets):
+Perk formulas use **destination level n**. Level 1 costs one token and no powder for ordinary perks.
+From paid level L ≥ 1 the next standard step costs `floor((L+2)^e)`. Sum individually rounded
+steps from n = 2 through L for spent powder. Ignore the Blue Cheese bonus.
+Core follows its separate schedule below. With Efficient Miner at 100, the table plus Core
+reproduces all three wiki totals above exactly. This checks the indexing but individual prices
+and caps still need a menu capture. The displayed cap and next price take priority.
+
 | Tier | Perk (max lvl) | Effect | Cost formula |
 | --- | --- | --- | --- |
 | 1 | Mining Speed (50) | +20 Mining Speed per level | (n+1)^3 [Mithril] |
@@ -72,12 +78,12 @@ Perk formulas (cost to go from level n-1 to n; powder type in brackets):
 | 2 | Mining Fortune (50) | +2 MF per level | floor((n+1)^3.05) [Mithril] |
 | 2 | Titanium Insanium (50) | 2.1% to 7.1% chance Mithril turns to Titanium | floor((n+1)^3.1) [Mithril] |
 | 3 | Luck of the Cave (45) | rare-occurrence chance (golden goblin, powder ghast, fallen star) +15% to +51% in Dwarven Mines; needs Mining Speed Boost | floor((n+1)^3.07) [Mithril] |
-| 3 | Efficient Miner (90) | Mining Spread +3 to +303 | floor((n+1)^2.6) [Mithril] |
+| 3 | Efficient Miner (100) | Mining Spread +3 to +303 | floor((n+1)^2.6) [Mithril] |
 | 3 | Quick Forge (20) | forge time -10.5% to -30% (30% at 20; formula min(30, 10 + 0.5 lvl + 10*floor(lvl/20))) | floor((n+1)^3.2) [Mithril] |
 | 4 | Sky Mall | random buff each SkyBlock day (weights below) | token |
 | 4 | Old School (20) | Ore Fortune +5 per level (max 105 with Blue Cheese) | floor((n+1)^4) [Gemstone] |
 | 4 | Professional (140) | +55 to +755 Mining Speed on gemstones (50 + 5/level) | floor((n+1)^2.3) [Gemstone] |
-| 4 | Mole (200) | +50 to +401.76 Mining Spread on Hard Stone | not on wiki |
+| 4 | Mole (200) | +50 to +401.76 Mining Spread on Hard Stone | floor((n+1)^2.17883) [Gemstone], unverified |
 | 4 | Gem Lover (20) | Gemstone Fortune 20 + 4/level (24-104) | floor((n+1)^4) [Gemstone] |
 | 4 | Seasoned Mineman (100) | Mining Wisdom +5.1 to +15.1 | floor((n+1)^2.3) [Gemstone] |
 | 5 | Daily Grind | first daily commission per island: +500 powder x HotM level | token |
@@ -105,7 +111,7 @@ Perk formulas (cost to go from level n-1 to n; powder type in brackets):
 | 10 | Gemstone Infusion, Sheer Force | pickaxe abilities | tokens |
 | 10 | Crystalline (50) | chance mineshaft contains a Crystal +0.5% per level | floor((n+1)^3.3) [Glacite] |
 | 10 | Gifts from the Departed (100) | +0.2% per level chance of an extra item when looting a corpse | floor((n+1)^2.45) [Glacite] |
-| 10 | Mining Master | Pristine +0.1 to +1.1 | not on wiki |
+| 10 | Mining Master (10) | Pristine +0.1 to +1.1 | (n+7)^5 [Glacite], unverified |
 | 10 | Dead Man's Chest (50) | +1% per level chance to spawn 1 extra Frozen Corpse | floor((n+1)^3.2) [Glacite] |
 | 10 | Vanguard Seeker (50) | +1% per level on Fairy (Vanguard) mineshaft weight | floor((n+1)^3.1) [Glacite] |
 

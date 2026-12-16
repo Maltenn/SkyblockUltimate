@@ -81,14 +81,16 @@ class MiningTest {
         assertEquals("Mining Speed: 2/4 enabled\nMole: 8/25 disabled\nProfessional: 0/140 locked\n"
                 + "New Perk: 9/9 unknown\nPickobulus: disabled", values.get(Hotm.PERKS).orElseThrow());
         assertEquals(Optional.of(2L), values.get(Hotm.DISABLED));
-        String panel = plain(Hotm.panel(menu, values));
+        var plans = values.get(Hotm.TREE).orElseThrow().perks().values().stream()
+                .collect(Collectors.toMap(HotmPerk::name, HotmCosts::plan));
+        String panel = plain(HotmCost.panel(menu, values, plans, 10, true));
         var layout = new ElementLayout(new FixedWidthMeasurer());
         assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
                 Themes.MODERN, layout).height() > 0);
         assertTrue(panel.contains("Mithril Powder Have 1,500"), panel);
-        assertTrue(panel.contains("Mining Speed 1,234 / 91"), panel); // 3 cubed + 4 cubed
-        assertTrue(panel.contains("Mole 50 / ?"), panel);
-        assertEquals(23, HotmPerk.read("Efficient Miner", List.of("Level 1/3")).total().orElseThrow()); // 6 + 17
+        assertTrue(panel.contains("Mining Speed 1,234 / 1,359"), panel); // lore + 5 cubed
+        assertTrue(panel.contains("Mole 50 / 10,005"), panel);
+        assertEquals(53, HotmCosts.plan(HotmPerk.read("Efficient Miner", List.of("Level 1/3"))).toMax()); // 17 + 36
     }
 
     @Test
