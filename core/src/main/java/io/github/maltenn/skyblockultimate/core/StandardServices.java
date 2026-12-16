@@ -33,6 +33,9 @@ import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
 import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
+import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.Set;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Objects;
@@ -53,6 +56,7 @@ public final class StandardServices {
     private final TriggerRegistry triggers;
     private final AlertCenter alerts;
     private final TrackerStore trackers;
+    private Particles particles;
     private InventoryQuery inventory = match -> false;
     private final QuiverStore quivers;
 
@@ -84,6 +88,17 @@ public final class StandardServices {
         services.register(Alerts.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
+        services.register(Particles.class, new Particles() {
+            @Override
+            public boolean available() {
+                return particles != null && particles.available();
+            }
+
+            @Override
+            public Subscription watch(Set<String> types) {
+                return particles == null ? () -> {} : particles.watch(types);
+            }
+        });
         services.register(InventoryQuery.class, match -> inventory.contains(match));
         quivers = new QuiverStore(configDir.resolve("quivers.json"), io, problems);
         services.register(QuiverHistory.class, quivers);
@@ -121,6 +136,10 @@ public final class StandardServices {
     /** Where alert chat lines and sounds go; set by the platform. */
     public void setOutput(ClientOutput output) {
         alerts.setOutput(output);
+    }
+
+    public void setParticles(Particles source) {
+        particles = Objects.requireNonNull(source);
     }
 
     public void setInventory(InventoryQuery query) {

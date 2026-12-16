@@ -37,7 +37,11 @@ public final class MiningHud implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
-                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL)
+                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL, WishingCompass.STATE)
+                .preview(WishingCompass.STATE, "solved")
+                .preview(WishingCompass.TARGET, "Mines of Divan")
+                .preview(WishingCompass.DISTANCE, 142L)
+                .preview(WishingCompass.ERROR, 4.0)
                 .preview(Cold.LEVEL, 80L)
                 .preview(Cold.LEFT, 100L)
                 .preview(MiningEvents.EVENT, "2x Powder")
@@ -58,6 +62,15 @@ public final class MiningHud implements Feature {
         // (a warning) leads, then the commissions; the ability, powder and the event already on
         // the sidebar wait for the details key.
         List<Element> rows = new ArrayList<>();
+        values.get(WishingCompass.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
+            if ("solved".equals(state)) {
+                rows.add(Ui.row("Compass", values.get(WishingCompass.TARGET).orElse("") + "  "
+                        + values.get(WishingCompass.DISTANCE).orElse(0L) + "m ±"
+                        + Math.round(values.get(WishingCompass.ERROR).orElse(0.0)), Tone.SUCCESS));
+            } else {
+                rows.add(Ui.row("Compass", values.get(WishingCompass.HINT).orElse("Tracing…"), Tone.WARNING));
+            }
+        });
         values.get(Cold.LEVEL).filter(level -> level > 0).ifPresent(level -> {
             String eta = values.get(Cold.LEFT).map(s -> "  ~" + MiningTab.duration(s) + " to freeze").orElse("");
             rows.add(Ui.row("Cold", level + "/100" + eta, Tone.WARNING));

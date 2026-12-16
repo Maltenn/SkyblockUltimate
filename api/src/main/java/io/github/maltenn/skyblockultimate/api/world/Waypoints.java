@@ -14,6 +14,12 @@ public interface Waypoints {
     /** The waypoints on an island, in the order they were added. */
     List<Waypoint> on(String island);
 
+    /** Persistent markers for the standard renderer. Temporary markers supply their own shapes. */
+    List<Waypoint> savedOn(String island);
+
+    /** Include a feature-owned, unsaved marker in on(island) until closed. */
+    Subscription temporary(String island, Waypoint waypoint);
+
     /** Adds a waypoint, or replaces the one with the same name (case ignored) on that island. */
     void put(String island, Waypoint waypoint);
 

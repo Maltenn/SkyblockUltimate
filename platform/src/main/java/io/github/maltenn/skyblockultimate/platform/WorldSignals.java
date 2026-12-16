@@ -1,0 +1,113 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
+import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import org.slf4j.LoggerFactory;
+
+/** Optional, read-only client hooks. Particle and use failures are independent. */
+public final class WorldSignals implements Particles {
+    private static WorldSignals current;
+    private final Map<String, Integer> watched = new HashMap<>();
+    private final Kernel kernel;
+    private final ItemBridge items;
+    private final BooleanSupplier active;
+    private boolean particleFailed;
+    private boolean useFailed;
+    private int blockTick = -1;
+    private InteractionHand blockHand;
+
+    WorldSignals(Kernel kernel, ItemBridge items, BooleanSupplier active) {
+        this.kernel = kernel;
+        this.items = items;
+        this.active = active;
+        current = this;
+        try {
+            UseItemCallback.EVENT.register((player, level, hand) -> use(player, hand, false));
+            UseBlockCallback.EVENT.register((player, level, hand, hit) -> use(player, hand, true));
+        } catch (RuntimeException | LinkageError e) {
+            disableUse(e);
+        }
+    }
+
+    private InteractionResult use(Player player, InteractionHand hand, boolean block) {
+        try {
+            if (!useFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
+                    && kernel.events().hasSubscribers(ItemUsed.class)) {
+                // A block that passes through to item use produces two callbacks for one click.
+                if (!block && blockTick == player.tickCount && blockHand == hand) return InteractionResult.PASS;
+                if (block) {
+                    blockTick = player.tickCount;
+                    blockHand = hand;
+                }
+                items.read(player.getItemInHand(hand)).ifPresent(item -> {
+                    var eye = player.getEyePosition();
+                    var look = player.getLookAngle();
+                    kernel.events().post(new ItemUsed(item, new Vec3(eye.x, eye.y, eye.z),
+                            new Vec3(look.x, look.y, look.z), System.currentTimeMillis()));
+                });
+            }
+        } catch (RuntimeException | LinkageError e) {
+            disableUse(e);
+        }
+        return InteractionResult.PASS;
+    }
+
+    private void disableUse(Throwable error) {
+        useFailed = true;
+        LoggerFactory.getLogger("skyblockultimate").warn("Item observations disabled", error);
+    }
+
+    @Override
+    public boolean available() {
+        return !particleFailed && RenderLimitHook.particleHookApplied();
+    }
+
+    @Override
+    public Subscription watch(Set<String> types) {
+        Set<String> keys = Set.copyOf(types);
+        keys.forEach(key -> watched.merge(key, 1, Integer::sum));
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                keys.forEach(key -> watched.computeIfPresent(key, (k, n) -> n == 1 ? null : n - 1));
+            }
+        };
+    }
+
+    public static void particle(ParticleOptions options, double x, double y, double z) {
+        WorldSignals hook = current;
+        if (hook == null || hook.particleFailed || hook.watched.isEmpty()) return;
+        try {
+            if (!Minecraft.getInstance().isSameThread() || !hook.active.getAsBoolean()) return;
+            String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()));
+            if (hook.watched.containsKey(type)) {
+                hook.kernel.events().post(new ParticleSeen(type, new Vec3(x, y, z), System.currentTimeMillis()));
+            }
+        } catch (RuntimeException | LinkageError e) {
+            hook.particleFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Particle observations disabled", e);
+        }
+    }
+}
