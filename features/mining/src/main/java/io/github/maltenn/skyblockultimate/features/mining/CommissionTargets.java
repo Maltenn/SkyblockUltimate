@@ -1,0 +1,136 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/** Commission names are data. The widget syntax belongs to Commissions. */
+final class CommissionTargets {
+    private CommissionTargets() {}
+
+    private record Rule(String label, List<String> parts, String exclude) {
+        boolean mob() {
+            return !parts.isEmpty();
+        }
+
+        boolean matches(String name) {
+            if (!exclude.isEmpty() && name.contains(exclude)) {
+                return false;
+            }
+            for (String part : parts) {
+                if (name.contains(part)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    private static Rule mob(String label, String exclude, String... aliases) {
+        List<String> parts = new ArrayList<>();
+        parts.add(label.toLowerCase(Locale.ROOT));
+        Collections.addAll(parts, aliases);
+        return new Rule(label, List.copyOf(parts), exclude);
+    }
+
+    private static final Map<String, Rule> TABLE = rules();
+    private static final Rule UNKNOWN = new Rule("unknown", List.of(), "");
+
+    private static Map<String, Rule> rules() {
+        Map<String, Rule> rules = new LinkedHashMap<>();
+        // Every commission, name part and exclusion below is unverified pending live recordings.
+        rules.put("goblin slayer", mob("Goblin", "golden goblin", "weakling"));
+        rules.put("golden goblin slayer", mob("Golden Goblin", ""));
+        rules.put("glacite walker slayer", mob("Glacite Walker", "", "ice walker"));
+        rules.put("ice walker slayer", mob("Ice Walker", "", "glacite walker"));
+        rules.put("star sentry puncher", mob("Star Sentry", "", "crystal sentry"));
+        // Reported tag typo, unverified.
+        rules.put("treasure hoarder puncher", mob("Treasure Hoarder", "", "treasuer hunter"));
+        rules.put("automaton slayer", mob("Automaton", ""));
+        rules.put("team treasurite member slayer", mob("Team Treasurite", "corleone"));
+        rules.put("corleone slayer", mob("Corleone", ""));
+        rules.put("yog slayer", mob("Yog", ""));
+        rules.put("thyst slayer", mob("Thyst", ""));
+        rules.put("sludge slayer", mob("Sludge", ""));
+        rules.put("raid", mob("Goblin", ""));
+        // All block words unverified. Prefer a named gem to generic Gemstone.
+        for (String block : List.of("Ruby", "Amber", "Sapphire", "Jade", "Amethyst", "Topaz", "Jasper",
+                "Opal", "Aquamarine", "Citrine", "Onyx", "Peridot", "Gemstone", "Mithril", "Titanium",
+                "Glacite", "Umber", "Tungsten")) {
+            rules.put(block.toLowerCase(Locale.ROOT), new Rule(block, List.of(), ""));
+        }
+        return Collections.unmodifiableMap(rules);
+    }
+
+    record Target(String commission, String progress, Rule rule, String area) {
+        String label() {
+            return area.isEmpty() ? rule.label() : rule.label() + " (" + area + ")";
+        }
+
+        boolean unknown() {
+            return rule == UNKNOWN;
+        }
+
+        String kind() {
+            return unknown() ? "unknown" : rule.mob() ? "mob" : "block";
+        }
+    }
+
+    static List<Target> open(List<String> lines) {
+        List<Target> targets = new ArrayList<>();
+        for (String line : lines) {
+            var match = Commissions.LINE.matcher(line.strip());
+            if (!match.matches()) {
+                continue;
+            }
+            String state = match.group("state");
+            if (state.equals("DONE")) {
+                continue;
+            }
+            try {
+                if (Double.parseDouble(state.substring(0, state.length() - 1)) < 100) {
+                    targets.add(resolve(match.group("name").strip(), state));
+                }
+            } catch (NumberFormatException ignored) {
+                // A malformed percentage is not evidence of an open commission.
+            }
+        }
+        return List.copyOf(targets);
+    }
+
+    private static Target resolve(String name, String progress) {
+        String key = name.toLowerCase(Locale.ROOT);
+        Rule exact = TABLE.get(key);
+        if (exact != null || key.contains("raid")) {
+            return new Target(name, progress, exact != null ? exact : TABLE.get("raid"), "");
+        }
+        for (var entry : TABLE.entrySet()) {
+            if (entry.getValue().mob() || entry.getKey().equals("glacite") && key.contains("walker")) {
+                continue;
+            }
+            int index = key.indexOf(entry.getKey());
+            if (index >= 0) {
+                return new Target(name, progress, entry.getValue(), name.substring(0, index).strip());
+            }
+        }
+        return new Target(name, progress, UNKNOWN, "");
+    }
+
+    static Optional<Target> match(List<Target> targets, Mob mob) {
+        if (mob.ownedByPlayer()) {
+            return Optional.empty();
+        }
+        String name = mob.name().toLowerCase(Locale.ROOT);
+        for (Target target : targets) {
+            if (target.rule().matches(name)) {
+                return Optional.of(target);
+            }
+        }
+        return Optional.empty();
+    }
+}

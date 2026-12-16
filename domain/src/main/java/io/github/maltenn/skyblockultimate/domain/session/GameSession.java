@@ -83,6 +83,8 @@ public final class GameSession {
     private GameContext context = GameContext.NOWHERE;
     private Facts.Scoreboard scoreboard = new Facts.Scoreboard(GameText.EMPTY, List.of());
     private Facts.TabList tabList = new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of());
+    private Optional<String> profileName = Optional.empty();
+    private Optional<String> profileId = Optional.empty();
     private GameText actionBar = GameText.EMPTY;
     private Facts.MenuOpened menu;
     private Facts.MenuContents menuContents;
@@ -126,6 +128,18 @@ public final class GameSession {
         this.mobs = new MobState(new MobReader(patterns), kernel.events());
         kernel.services().register(Mobs.class, mobs);
         profile.listen(chat);
+        values.observe(SkyblockValues.PROFILE, next -> {
+            if (profileName.isPresent()) {
+                tab.forgetWidget("Commissions");
+            }
+            profileName = next;
+        });
+        values.observe(SkyblockValues.PROFILE_ID, next -> {
+            if (profileId.isPresent()) {
+                tab.forgetWidget("Commissions");
+            }
+            profileId = next;
+        });
         new PetReader(patterns, kernel.events(), chat, () -> tabList);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
             @Override
@@ -174,6 +188,7 @@ public final class GameSession {
                 onHypixel = true;
                 if (location != null && !Objects.equals(location.serverName(), newLocation.serverName())) {
                     guard(MOBS, "mobs", mobs::clear);
+                    guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
                 }
                 location = newLocation;
                 updateContext();
@@ -264,6 +279,7 @@ public final class GameSession {
             guard(MOBS, "mobs", mobs::clear);
             guard(SIDEBAR, "sidebar", sidebar::changeIsland);
             guard(TAB, "tab list", tab::changeIsland);
+            guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
         } else {
             profile.enterSkyblock();
         }

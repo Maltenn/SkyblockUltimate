@@ -413,7 +413,7 @@ class MiningTest {
         chat("You used your Mining Speed Boost Pickaxe Ability!");
         chat("2X POWDER STARTED!");
         String text = plain(MiningHud.content(values));
-        assertEquals("Goblin Slayer 40%\nMithril Miner Done\nMining Speed Boost 120s\nMithril 1.2M\nGemstone 3.4M"
+        assertEquals("Goblin Slayer 40%\nMithril Miner Done\nTarget Goblin\nMining Speed Boost 120s\nMithril 1.2M\nGemstone 3.4M"
                 + "\n2x Powder 0m", text);
         ValueReader none = new ValueReader() {
             @Override
