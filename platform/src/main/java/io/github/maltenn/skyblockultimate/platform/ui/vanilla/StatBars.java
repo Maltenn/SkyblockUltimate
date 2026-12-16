@@ -14,19 +14,24 @@ import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
 
 /**
- * Health, mana and defence as bars (Marc, round 4): in SkyBlock the hearts become one health bar
- * with its numbers on it, the hunger row a mana bar, and the armour row the defence number with a
- * shield. The values come from the action bar (the {@code actionbar.*} patterns); while a stat was
- * read in the last {@link #FRESH_MS} its segment leaves the action bar text and our bar takes the
- * vanilla row's place. A stat that was not read, anywhere outside SkyBlock, with the setting off or
- * after an error, leaves the game's own row. Client thread only.
+ * Health and mana in SkyBlock (Marc, rounds 4 and 5): the hearts become the health orb at the
+ * hotbar's left end and the hunger row the mana orb at its right end ({@link StatOrbs}), or, with
+ * Stat style set to bars, a numbered bar each in the vanilla rows. Defence is gone entirely (round
+ * 5): its action bar segment is taken out and the armour row is hidden. The values come from the
+ * action bar (the {@code actionbar.*} patterns); while a stat was read in the last
+ * {@link #FRESH_MS} its segment leaves the action bar text and our orb or bar takes the vanilla
+ * row's place. A stat that was not read, anywhere outside SkyBlock, with the setting off (the Lite
+ * and Classic looks) or after an error, leaves the game's own row. Client thread only.
  */
 public final class StatBars {
     /** A stat older than this is not drawn, and the vanilla row comes back. */
@@ -49,16 +54,18 @@ public final class StatBars {
     private static long overflow;
     private static long manaAt;
     private static long defense = -1;
-    private static long defenseAt;
 
     /** Shown fill, eased toward the value; the trail lags behind a drop like a damage ghost. */
     private static float healthShown = Float.NaN;
     private static float healthTrail = Float.NaN;
     private static float manaShown = Float.NaN;
-    private static long lastNanos;
     private static long healthFrames;
     private static long manaFrames;
-    private static long defenseFrames;
+    private static long armorHidden;
+    private static long healthNanos;
+    private static long manaNanos;
+    private static final StatOrbs.Orb HEALTH_ORB = new StatOrbs.Orb(0f);
+    private static final StatOrbs.Orb MANA_ORB = new StatOrbs.Orb(2.3f);
 
     private static String lastPlainIn;
     private static ActionBarState.Stats lastStats = ActionBarState.Stats.NONE;
@@ -118,7 +125,6 @@ public final class StatBars {
             }
             if (stats.hasDefense()) {
                 defense = stats.defense();
-                defenseAt = now;
             }
             return without(text, plain, stats);
         } catch (RuntimeException e) {
@@ -175,8 +181,20 @@ public final class StatBars {
         return on() && fresh(manaAt, mana);
     }
 
-    public static boolean defenseOn() {
-        return on() && fresh(defenseAt, defense);
+    /** Where an orb goes: {@code left} the health orb, else the mana orb; clear of an offhand slot. */
+    private static float orbX(GuiGraphicsExtractor graphics, boolean left) {
+        float centre = graphics.guiWidth() / 2f;
+        float offhand = 0;
+        Player player = Minecraft.getInstance().player;
+        if (player != null && !player.getOffhandItem().isEmpty()) {
+            boolean offhandLeft = player.getMainArm() == HumanoidArm.RIGHT;
+            offhand = offhandLeft == left ? 29 : 0;
+        }
+        return left ? centre - 91 - offhand - StatOrbs.GAP - StatOrbs.SIZE : centre + 91 + offhand + StatOrbs.GAP;
+    }
+
+    private static float orbY(GuiGraphicsExtractor graphics) {
+        return graphics.guiHeight() - StatOrbs.LIFT - StatOrbs.SIZE;
     }
 
     /** Draws the health bar where the hearts are; {@code false} for the game's hearts. */
@@ -187,7 +205,13 @@ public final class StatBars {
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
             Theme theme = VanillaStyle.theme();
-            float dt = tick();
+            if (ChatStyle.orbs()) {
+                StatOrbs.draw(painter, theme, HEALTH_ORB, new StatOrbs.Reading(health, maxHealth, 0, true),
+                        orbX(graphics, true), orbY(graphics), motion());
+                healthFrames++;
+                return true;
+            }
+            float dt = tick(true);
             float ratio = Math.min(1f, health / (float) maxHealth);
             boolean motion = motion();
             healthShown = ease(healthShown, ratio, dt, 14, motion);
@@ -226,7 +250,13 @@ public final class StatBars {
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
             Theme theme = VanillaStyle.theme();
-            float dt = tick();
+            if (ChatStyle.orbs()) {
+                StatOrbs.draw(painter, theme, MANA_ORB, new StatOrbs.Reading(mana, maxMana, overflow, false),
+                        orbX(graphics, false), orbY(graphics), motion());
+                manaFrames++;
+                return true;
+            }
+            float dt = tick(false);
             float ratio = maxMana <= 0 ? 0 : Math.min(1f, mana / (float) maxMana);
             manaShown = ease(manaShown, ratio, dt, 14, motion());
             int x = graphics.guiWidth() / 2 + 10;
@@ -245,34 +275,16 @@ public final class StatBars {
         }
     }
 
-    /** Draws the defence number with a shield where the armour row is; {@code false} for the game's. */
-    public static boolean drawDefense(GuiGraphicsExtractor graphics) {
-        if (!defenseOn()) {
+    /**
+     * Hides the armour row in SkyBlock (round 5, Marc: no armour or defence at all); {@code false}
+     * leaves the game's row (outside SkyBlock, the Lite and Classic looks, setting off).
+     */
+    public static boolean hideArmor() {
+        if (!on()) {
             return false;
         }
-        MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
-        try {
-            Theme theme = VanillaStyle.theme();
-            int x = graphics.guiWidth() / 2 - 91;
-            int y = graphics.guiHeight() - 50;
-            String text = NUMBERS.format(defense);
-            float textW = MEASURE.width(text, TextStyle.CHIP);
-            float w = 3 + 7 + 3 + textW + 5;
-            float h = 10;
-            int background = theme.color(ThemeTokens.HUD_BACKGROUND);
-            Surfaces.fill(painter, theme, Surfaces.Kind.HUD, x, y, w, h, h / 2f,
-                    Colors.withAlpha(background, Math.round((background >>> 24) * 0.85f)));
-            Surfaces.hudEdge(painter, theme, x, y, w, h, h / 2f, theme.color(ThemeTokens.HUD_BORDER));
-            shield(painter, x + 3, y + 1.5f, theme.color(ThemeTokens.SUCCESS));
-            painter.text(text, x + 13, y + 1, TextStyle.CHIP, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-            defenseFrames++;
-            return true;
-        } catch (RuntimeException | LinkageError e) {
-            VanillaStyle.fail(VanillaStyle.Area.ACTION_BAR, e);
-            return false;
-        } finally {
-            painter.end();
-        }
+        armorHidden++;
+        return true;
     }
 
     /**
@@ -329,20 +341,6 @@ public final class StatBars {
         }
     }
 
-    /** A 7 x 7 pixel shield, lit on its left half. */
-    private static void shield(MinecraftPainter painter, float x, float y, int color) {
-        int[] widths = {7, 7, 7, 7, 5, 3, 1};
-        int light = mix(color, 0xFFFFFF, 0.3f);
-        int dark = mix(color, 0x000000, 0.2f);
-        for (int row = 0; row < widths.length; row++) {
-            float rw = widths[row];
-            float rx = x + (7 - rw) / 2f;
-            float half = (float) Math.ceil(rw / 2f);
-            painter.fillRect(rx, y + row, half, 1, 0, light);
-            painter.fillRect(rx + half, y + row, rw - half, 1, 0, dark);
-        }
-    }
-
     private static int mix(int argb, int rgb, float k) {
         int a = argb >>> 24;
         int r = Math.round(((argb >> 16) & 0xFF) * (1 - k) + ((rgb >> 16) & 0xFF) * k);
@@ -355,10 +353,16 @@ public final class StatBars {
         return VanillaStyle.host() != null && !VanillaStyle.host().clock().reducedMotion();
     }
 
-    private static float tick() {
+    /** Seconds since this bar's last frame (each bar keeps its own, so the second one drawn still moves). */
+    private static float tick(boolean healthBar) {
         long now = System.nanoTime();
-        float dt = lastNanos == 0 ? 1 : Math.min(0.1f, (now - lastNanos) / 1e9f);
-        lastNanos = now;
+        long last = healthBar ? healthNanos : manaNanos;
+        float dt = last == 0 ? 1 : Math.min(0.1f, (now - last) / 1e9f);
+        if (healthBar) {
+            healthNanos = now;
+        } else {
+            manaNanos = now;
+        }
         return dt;
     }
 
@@ -378,6 +382,8 @@ public final class StatBars {
         healthShown = Float.NaN;
         healthTrail = Float.NaN;
         manaShown = Float.NaN;
+        HEALTH_ORB.reset();
+        MANA_ORB.reset();
         lastPlainIn = null;
         lastStats = ActionBarState.Stats.NONE;
     }
@@ -385,7 +391,8 @@ public final class StatBars {
     /** Frames drawn per bar and the last values, for the game test report. */
     public static String report() {
         return "health " + health + "/" + maxHealth + " (" + healthFrames + " frames), mana " + mana + "/" + maxMana
-                + " +" + overflow + " (" + manaFrames + " frames), defense " + defense + " (" + defenseFrames + " frames)";
+                + " +" + overflow + " (" + manaFrames + " frames), " + (ChatStyle.orbs() ? "orbs" : "bars")
+                + ", defense " + defense + " read and hidden, armour row hidden " + armorHidden + " frames";
     }
 
     public static long healthFrames() {
@@ -396,7 +403,7 @@ public final class StatBars {
         return manaFrames;
     }
 
-    public static long defenseFrames() {
-        return defenseFrames;
+    public static long armorHidden() {
+        return armorHidden;
     }
 }

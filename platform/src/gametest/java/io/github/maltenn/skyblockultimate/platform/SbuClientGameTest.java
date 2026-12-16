@@ -1169,7 +1169,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.computeOnClient(client -> {
             var settings = mod().kernel().settings();
             for (var setting : List.of(ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.TAB_SENDS,
-                    ChatStyle.MERGE, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS)) {
+                    ChatStyle.MERGE, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS, ChatStyle.STAT_STYLE)) {
                 settings.reset(setting);
             }
             for (ChatFold fold : ChatFold.values()) {
@@ -1265,8 +1265,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         report.add("chat sheet: " + ChatSheet.report());
         context.takeScreenshot("sbu-chat-open-all");
-        for (ChatStyle.Tab tab : List.of(ChatStyle.Tab.CHAT, ChatStyle.Tab.PARTY, ChatStyle.Tab.GUILD,
-                ChatStyle.Tab.PRIVATE, ChatStyle.Tab.SYSTEM, ChatStyle.Tab.ALL)) {
+        check("four tabs: All, Chat, Guild, System", java.util.Arrays.stream(ChatStyle.Tab.values())
+                .map(ChatStyle.Tab::label).toList().equals(List.of("All", "Chat", "Guild", "System")));
+        for (ChatStyle.Tab tab : List.of(ChatStyle.Tab.CHAT, ChatStyle.Tab.SYSTEM, ChatStyle.Tab.GUILD,
+                ChatStyle.Tab.ALL)) {
             double[] at = context.computeOnClient(client -> {
                 double[] center = ChatSheet.tabCenter(tab);
                 double scale = client.getWindow().getGuiScale();
@@ -1296,30 +1298,23 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         shown.stream().anyMatch(t -> t.contains("anyone up")) && shown.stream().anyMatch(t -> t.contains("ready?"))
                                 && shown.stream().anyMatch(t -> t.contains("Corvid"))
                                 && shown.stream().anyMatch(t -> t.contains("Sunfinch"))
+                                && shown.stream().anyMatch(t -> t.contains("omw"))
                                 && shown.stream().anyMatch(t -> t.contains("invited you"))
                                 && shown.stream().noneMatch(t -> t.contains("RARE DROP") || t.contains("Jacob")
                                         || t.contains("Enchanted Bread") || t.contains("Sacks")));
-                case PARTY -> {
-                    check("Party tab shows party chat, not guild or public",
-                            shown.stream().anyMatch(t -> t.contains("ready?"))
-                                    && shown.stream().noneMatch(t -> t.contains("Corvid") || t.contains("anyone up")));
-                    check("Party tab still shows a private message and the rare drop",
-                            shown.stream().anyMatch(t -> t.contains("Sunfinch"))
-                                    && shown.stream().anyMatch(t -> t.contains("RARE DROP")));
+                case GUILD -> check("Guild tab shows guild chat only (plus kept lines)",
+                        shown.stream().anyMatch(t -> t.contains("Wren")) && shown.stream().noneMatch(t -> t.contains("ready?")));
+                case SYSTEM -> {
+                    check("System tab shows folded server lines and NPC lines",
+                            shown.stream().anyMatch(t -> t.contains("joined the lobby"))
+                                    && shown.stream().anyMatch(t -> t.contains("Jacob"))
+                                    && shown.stream().anyMatch(t -> t.contains("[Sacks]"))
+                                    && shown.stream().noneMatch(t -> t.contains("ready?")));
                     world.getServer().runCommand(
                             "tellraw @a \"§2Guild > §a[VIP] Wren§f: anyone have a spare Hyperion?\"");
                     context.waitTicks(5);
                     check("a guild line marks the Guild tab unread", ChatStyle.unread(ChatStyle.Tab.GUILD));
                 }
-                case GUILD -> check("Guild tab shows guild chat only (plus kept lines)",
-                        shown.stream().anyMatch(t -> t.contains("Wren")) && shown.stream().noneMatch(t -> t.contains("ready?")));
-                case PRIVATE -> check("Private tab shows both directions",
-                        shown.stream().anyMatch(t -> t.contains("Sunfinch")) && shown.stream().anyMatch(t -> t.contains("omw")));
-                case SYSTEM -> check("System tab shows folded server lines and NPC lines",
-                        shown.stream().anyMatch(t -> t.contains("joined the lobby"))
-                                && shown.stream().anyMatch(t -> t.contains("Jacob"))
-                                && shown.stream().anyMatch(t -> t.contains("[Sacks]"))
-                                && shown.stream().noneMatch(t -> t.contains("ready?")));
                 case ALL -> check("All tab is back to the calm chat",
                         shown.stream().noneMatch(t -> t.contains("joined the lobby")));
             }
@@ -1362,8 +1357,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * Round 4: in SkyBlock the action bar's health, mana and defence become bars in place of the
-     * hearts, hunger and armour rows, and leave the action bar text; anything unread keeps vanilla.
+     * Rounds 4 and 5: in SkyBlock the action bar's health and mana become the orbs at the hotbar's
+     * ends in place of the hearts and hunger rows, defence leaves the action bar and the armour row
+     * is hidden; Stat style bars draws thin bars instead; with the setting off (the Lite look) the
+     * vanilla hearts, hunger and armour rows stay; anything unread keeps vanilla.
      */
     private void statBars(ClientGameTestContext context, TestSingleplayerContext world) {
         context.computeOnClient(client -> {
@@ -1374,31 +1371,74 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         world.getServer().runCommand("gamemode survival @a");
         world.getServer().runCommand("effect clear @a");
+        world.getServer().runCommand("item replace entity @a armor.chest with minecraft:diamond_chestplate");
+        world.getServer().runCommand("item replace entity @a hotbar.0 with minecraft:diamond_sword");
+        world.getServer().runCommand("item replace entity @a hotbar.1 with minecraft:bow");
+        world.getServer().runCommand("item replace entity @a hotbar.2 with minecraft:golden_carrot 12");
         context.waitTicks(5);
         long healthBefore = StatBars.healthFrames();
         long manaBefore = StatBars.manaFrames();
-        long defenseBefore = StatBars.defenseFrames();
+        long armorBefore = StatBars.armorHidden();
         // The live shape (testkit recordings/live): Hypixel's stat glyphs after each number.
-        world.getServer().runCommand("title @a actionbar \"§67,440/7,065\ue010     §a1,092\ue008     "
+        world.getServer().runCommand("title @a actionbar \"§c7,065/7,065\ue010     §a1,092\ue008     "
                 + "§3+14.9 Combat (1,234/50,000)     §b858/858\ue003 §3780\ue017\"");
         context.waitTicks(20);
-        report.add("stat bars full: " + StatBars.report() + "; action bar " + ActionBarStyle.report());
-        check("the health bar replaces the hearts", StatBars.healthFrames() > healthBefore);
-        check("the mana bar replaces the hunger row", StatBars.manaFrames() > manaBefore);
-        check("the defence number replaces the armour row", StatBars.defenseFrames() > defenseBefore);
-        check("the stats leave the action bar text and the rest stays",
+        report.add("stat orbs full: " + StatBars.report() + "; action bar " + ActionBarStyle.report());
+        check("the health orb replaces the hearts", StatBars.healthFrames() > healthBefore);
+        check("the mana orb replaces the hunger row", StatBars.manaFrames() > manaBefore);
+        check("the armour row is hidden in SkyBlock", StatBars.armorHidden() > armorBefore);
+        check("orbs are the default style", StatBars.report().contains("orbs"));
+        check("the stats and defence leave the action bar text and the rest stays",
                 ActionBarStyle.report().contains("Combat") && !ActionBarStyle.report().contains("858")
-                        && !ActionBarStyle.report().contains("7,440"));
-        context.takeScreenshot("sbu-bars-full");
+                        && !ActionBarStyle.report().contains("7,065") && !ActionBarStyle.report().contains("1,092"));
+        context.takeScreenshot("sbu-orbs-full");
 
-        world.getServer().runCommand("title @a actionbar \"§c1,240/7,065\ue010     §a1,092\ue008     "
-                + "§b96/858\ue003\"");
+        world.getServer().runCommand("title @a actionbar \"§67,440/7,065\ue010     §b858/858\ue003\"");
+        context.waitTicks(20);
+        context.takeScreenshot("sbu-orbs-absorption");
+
+        world.getServer().runCommand("title @a actionbar \"§c4,120/7,065\ue010     §b540/858\ue003\"");
         context.waitTicks(4);
-        context.takeScreenshot("sbu-bars-dropping");
+        context.takeScreenshot("sbu-orbs-damage");
+        world.getServer().runCommand("title @a actionbar \"§c1,240/7,065\ue010     §b96/858\ue003\"");
         context.waitTicks(30);
-        report.add("stat bars low: " + StatBars.report());
-        check("the bars follow a drop", StatBars.report().startsWith("health 1240/7065"));
+        report.add("stat orbs low: " + StatBars.report());
+        check("the orbs follow a drop", StatBars.report().startsWith("health 1240/7065"));
+        context.takeScreenshot("sbu-orbs-low");
+        world.getServer().runCommand("title @a actionbar \"§c3,050/7,065\ue010     §b410/858\ue003\"");
+        context.waitTicks(6);
+        context.takeScreenshot("sbu-orbs-heal");
+
+        // Stat style bars: the thin numbered bars of round 4, still without defence.
+        context.computeOnClient(client -> {
+            mod().kernel().settings().set(ChatStyle.STAT_STYLE, "bars");
+            return null;
+        });
+        context.waitTicks(20);
+        long barFrames = StatBars.healthFrames();
+        context.waitTicks(3);
+        check("Stat style bars draws the bars", StatBars.healthFrames() > barFrames
+                && StatBars.report().contains("bars"));
         context.takeScreenshot("sbu-bars-low");
+
+        // The Lite look keeps vanilla hearts, hunger and armour (Marc, round 5).
+        context.computeOnClient(client -> {
+            var settings = mod().kernel().settings();
+            settings.reset(ChatStyle.STAT_STYLE);
+            settings.set(ChatStyle.STAT_BARS, false);
+            return null;
+        });
+        context.waitTicks(5);
+        long liteHealth = StatBars.healthFrames();
+        long liteArmor = StatBars.armorHidden();
+        context.waitTicks(5);
+        check("with stat bars off the vanilla hearts and armour come back",
+                StatBars.healthFrames() == liteHealth && StatBars.armorHidden() == liteArmor);
+        context.takeScreenshot("sbu-orbs-lite");
+        context.computeOnClient(client -> {
+            mod().kernel().settings().reset(ChatStyle.STAT_BARS);
+            return null;
+        });
 
         // Text the patterns do not read keeps the game's hearts.
         world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §b1290/1290✎ Mana\"");
@@ -1411,6 +1451,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         long frames = StatBars.healthFrames();
         context.waitTicks(5);
         check("unread stats leave the vanilla hearts", StatBars.healthFrames() == frames);
+        for (String slot : List.of("armor.chest", "hotbar.0", "hotbar.1", "hotbar.2")) {
+            world.getServer().runCommand("item replace entity @a " + slot + " with minecraft:air");
+        }
         world.getServer().runCommand("gamemode creative @a");
         check("stat bars never failed", !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
     }

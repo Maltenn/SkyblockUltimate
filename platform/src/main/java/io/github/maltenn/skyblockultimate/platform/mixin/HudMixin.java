@@ -50,7 +50,7 @@ abstract class HudMixin {
         }
     }
 
-    /** The hearts become a health bar in SkyBlock while the action bar shows health (round 4). */
+    /** The hearts become the health orb (or bar) in SkyBlock while the action bar shows health. */
     @Inject(method = "extractHearts", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$hearts(GuiGraphicsExtractor graphics, Player player, int x, int y, int rowHeight, int regen,
             float maxHealth, int health, int displayHealth, int absorption, boolean blink, CallbackInfo ci) {
@@ -59,7 +59,7 @@ abstract class HudMixin {
         }
     }
 
-    /** The hunger row becomes the mana bar. */
+    /** The hunger row becomes the mana orb (or bar). */
     @Inject(method = "extractFood", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$food(GuiGraphicsExtractor graphics, Player player, int y, int right, CallbackInfo ci) {
         if (StatBars.drawMana(graphics)) {
@@ -67,11 +67,11 @@ abstract class HudMixin {
         }
     }
 
-    /** The armour row becomes the defence number. */
+    /** The armour row is hidden in SkyBlock (round 5: no armour or defence at all). */
     @Inject(method = "extractArmor", at = @At("HEAD"), cancellable = true, require = 0)
     private static void sbu$armor(GuiGraphicsExtractor graphics, Player player, int y, int rows, int rowHeight, int left,
             CallbackInfo ci) {
-        if (StatBars.drawDefense(graphics)) {
+        if (StatBars.hideArmor()) {
             ci.cancel();
         }
     }

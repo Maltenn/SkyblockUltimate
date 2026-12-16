@@ -46,14 +46,19 @@ public final class ChatStyle {
     public static final Setting<Boolean> ROOMY = Setting.toggle("appearance.chat.roomy", true);
     public static final Setting<Boolean> TABS = Setting.toggle("appearance.chat.tabs", true);
     /**
-     * A tab click also switches where the player talks ({@code /chat p} and so on), on Hypixel only.
+     * A tab click also switches where the player talks ({@code /chat g} and so on), on Hypixel only.
      * On by default since round 4 (Marc, 2026-12-15); the command goes out only on the player's own click.
      */
     public static final Setting<Boolean> TAB_SENDS = Setting.toggle("appearance.chat.tab_sends", true);
     public static final Setting<Boolean> MERGE = Setting.toggle("appearance.chat.merge_repeats", true);
     public static final Setting<Boolean> ACTION_BAR = Setting.toggle("appearance.chat.action_bar", true);
-    /** In SkyBlock, health, mana and defence from the action bar replace the hearts, hunger and armour rows. */
+    /**
+     * In SkyBlock, health and mana from the action bar replace the hearts and hunger rows, defence
+     * leaves the action bar and the armour row is hidden (round 5: no armour or defence at all).
+     */
     public static final Setting<Boolean> STAT_BARS = Setting.toggle("appearance.chat.stat_bars", true);
+    /** How health and mana are drawn: glass orbs at the hotbar's ends (round 5, Marc) or thin bars over it. */
+    public static final Setting<String> STAT_STYLE = Setting.choice("appearance.chat.stat_style", "orbs", "orbs", "bars");
     private static final Map<ChatFold, Setting<Boolean>> FOLDS = new EnumMap<>(ChatFold.class);
 
     static {
@@ -70,12 +75,12 @@ public final class ChatStyle {
     /** The colour that marks a merge chip's characters, so the draw hook can find the chip. */
     static final int CHIP_RGB = 0x9C9FD0;
 
-    /** The channel tabs, left to right. */
+    /** The channel tabs, left to right: All, Chat, Guild, System (round 5, Marc). */
     public enum Tab {
         ALL("All"),
         /** People only: public, party, guild and private chat, invites and requests; no drops or server output. */
         CHAT("Chat"),
-        PARTY("Party"), GUILD("Guild"), PRIVATE("Private"), SYSTEM("System");
+        GUILD("Guild"), SYSTEM("System");
 
         private final String label;
 
@@ -91,19 +96,18 @@ public final class ChatStyle {
         String command() {
             return switch (this) {
                 case ALL, CHAT -> "chat a";
-                case PARTY -> "chat p";
                 case GUILD -> "chat g";
-                case PRIVATE, SYSTEM -> null;
+                case SYSTEM -> null;
             };
         }
 
         static Tab of(ChatChannel channel) {
+            // Party and private lines have no tab of their own since round 5 (Marc): they show in
+            // All and Chat.
             return switch (channel) {
-                case PARTY -> PARTY;
                 case GUILD -> GUILD;
-                case PRIVATE -> PRIVATE;
                 case SYSTEM, NPC -> SYSTEM;
-                case PUBLIC -> ALL;
+                case PUBLIC, PARTY, PRIVATE -> ALL;
             };
         }
     }
@@ -154,14 +158,15 @@ public final class ChatStyle {
     /** The feature that carries the chat settings. */
     public static FeatureDescriptor feature() {
         List<Setting<?>> list = new ArrayList<>(List.of(SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
-                STAT_BARS));
+                STAT_BARS, STAT_STYLE));
         list.addAll(FOLDS.values());
         List<Setting<?>> all = List.copyOf(list);
         Feature feature = context -> {
             settings = context.service(Settings.class);
             active = true;
             for (Setting<?> setting : all) {
-                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS) {
+                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS
+                        && setting != STAT_STYLE) {
                     context.own(settings.onChange(setting, value -> relayout()));
                 }
             }
@@ -214,6 +219,11 @@ public final class ChatStyle {
     /** Whether the stat bars setting is on (the rest of the conditions are in {@link StatBars}). */
     static boolean barsSetting() {
         return setting(STAT_BARS);
+    }
+
+    /** Whether health and mana are orbs (the default) rather than thin bars. */
+    static boolean orbs() {
+        return settings == null || !"bars".equals(settings.get(STAT_STYLE));
     }
 
     public static Tab selected() {
