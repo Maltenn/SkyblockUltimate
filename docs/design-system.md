@@ -91,10 +91,15 @@ stops** of the surface (the top stop is the worst case for light text; the accen
 bottom stops for the ink and the white knob, per accent choice), and HUD text also on the card's
 `surface_top` stop. A new token value that is hard to read cannot be merged.
 
-## Type (round 2)
+## Type (round 2; font since round 5)
 
-Our UI text is **Inter** (OFL), drawn through the game's own TrueType font loader at the exact
-screen size (design-language.md section 3):
+Our UI text is **Space Grotesk** (OFL; Marc's round 5 pick, option A of
+[font-candidates.md](design/overhaul/font-candidates.md)), drawn through the game's own TrueType
+font loader at the exact screen size (design-language.md section 3). *Round 5:* the files are
+`font/spacegrotesk/` Medium and SemiBold (`tools/fonts/bake.py spacegrotesk`: tabular figures,
+subset); the font ids are `skyblockultimate:ui_<r|m|sb><size>_x<oversample>` and each weight draws
+one cut heavier (Regular text in Medium); text on our surfaces gets a soft indigo edge one device
+pixel down-right (`UiFonts.edge`). The Inter notes below are history:
 
 - **Files:** `platform/src/main/resources/assets/skyblockultimate/font/inter/` holds Regular,
   Medium and SemiBold, baked by `tools/fonts/bake.py` (fontTools) from the official Inter 4.1
@@ -279,7 +284,17 @@ own drawing for the session and `/sbu status` and the game test report it.
   the website and the date and lobby id line are dropped (**Server lines** shows them again;
   Density first: the real date is nothing a player reads there), the SkyBlock date and time lines
   are dropped while our clock card is live on the HUD, the title only with **Scoreboard title**,
-  `Label: value` lines and the location become rows.
+  `Label: value` lines and the location become rows. *Round 5 (Marc: "clean up a lot, far
+  fancier"):* in Overhaul the card is lit with its float shadow and the signature highlight along
+  the top; a header carries the location after a map symbol in `accent_text` Medium, the SkyBlock
+  time on the right and the date under it in `hud_label`, then a hairline; Purse (or Piggy) after a
+  coin in the server's gold, Bits after a diamond in aqua, and the objective (the line after
+  "Objective") after a target, symbols instead of words; other `Label: value` lines stay label and
+  value. Lite keeps the plain label and value card; Classic draws the game's scoreboard.
+- **Potion effects** (off, round 5: "never displayed"): the effect icons at the top right and the
+  effect boxes beside the inventory are not drawn, in every look, and take no room in the HUD
+  placement. **Potion effects** under Game UI brings them back (`HudMixin.extractEffects`,
+  `EffectsInInventoryMixin`, both optional).
 - **Boss bar** (on): a `bar_track` with a fill in our palette (pink, purple and blue use the
   signature gradient; red, green, yellow and white use danger, success, warning and
   `text_secondary`), 1 gp notches, the name in Inter Medium with a shadow. The action bar keeps
@@ -303,6 +318,9 @@ the keycap letter spacing. HUD widgets anchored to the sidebar still measure the
 | `value(text[, tone])` | A Medium value, for a header's right side | `61%` |
 | `row(label, Span…)` | Value made of spans, for muted units | `38` + `/h` |
 | `itemRow(itemId, label, value)` | 9 px icon, label, right-aligned value | menu value lines |
+| `itemRow(itemId, label, Span…)` | The same with a value of spans | coin + `Profit/h` + `462k` |
+| `symbolRow(itemId, Span…)` / `symbolRow(itemId, value, tone)` | Round 5, symbols over words: a 9 px item icon where the label would be, the value right-aligned. Use it where the icon alone says what the number is | pests `4`, wheat `77k/h`, coin `1.2M/h`, cookie, Bits |
+| `choices(options, chosen)` | Round 5: a strip of short options, the chosen one on `accent_soft` in `accent_text` Medium, the rest quiet labels | `Insta · Order · NPC` |
 | `meter(progress[, tone])` | 3 px pill across the card, 4 px under the last row, the signature gradient (drifting) for the accent, a 0.5 px top shade | skill, RNG, contest |
 | `chip(text, tone)` | Soft tone fill, tone text (Tone.text(): `accent_text` for the accent), radius 2, 3 × 1 padding | `Boss`, `+412k/h` |
 | `line(text)` / `hint(text)` | A sentence in text / muted colour | notices, "+3 more" |
@@ -316,6 +334,17 @@ four lines and folds the rest into `+N more`. The editor shows every line. A one
 17 px high, two lines 29, three 41. Cards stacked with
 `Placement.below` share the widest card's width. Opacity (80 to 100 %) and Text only come from the
 Appearance settings (above).
+
+**Hover in the open chat (round 5).** While the chat is open the pointer can rest on a card: the
+card opens like the details key (up to four lines), gets a hairline in the accent, and its content reads
+`HudWidget.HOVERED` as true, so it can show a control (the Garden card's price source strip). A
+widget built with `.onClick(…)` also shows a small tab with a chevron under its foot ("it opens
+further") and a left click runs the action: client-side only, never a message to the server. The
+Garden card's click cycles the price its `Profit/h` counts at: Bazaar insta-sell (default),
+Bazaar sell order, NPC (`garden.farming.price_source`).
+
+![Round 5: the Garden card hovered in the open chat, Sell order chosen](design/overhaul/round5/hud-hover.png)
+![Round 5: the Overhaul scoreboard card](design/overhaul/round5/sidebar-overhaul.png)
 
 ## When active
 

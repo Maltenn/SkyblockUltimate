@@ -31,7 +31,7 @@ player's changes layer), [design-system.md](design-system.md) (what is built), a
 | --- | --- | --- | --- |
 | Who it is for | Players who want SkyBlock to feel like a modern MMO | Players who like our cards and tooltips but want Minecraft to still look like Minecraft | Players who want SkyBlock as it looks today plus our QoL |
 | Theme (`core` `Themes`) | `MODERN` | `LITE` (new, derived from `MODERN`) | `VANILLA` |
-| Our UI font | Inter (smooth) | Inter (smooth) | Game font |
+| Our UI font | Space Grotesk (smooth; round 5) | Space Grotesk (smooth) | Game font |
 | Vanilla screens restyled | All | None | None |
 | Motion | Full (7.1 ambient, transitions) | Transitions only, no ambient colour | None beyond fades the game itself does |
 | One line | Everything restyled: the full purple-blue MMO look | Our own UI in a calm version of the look; vanilla Minecraft kept | The SkyBlock look plus every QoL feature; our widgets dressed like vanilla |
@@ -62,11 +62,12 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **Boss bar** | Our palette, Inter name (9.10) | Vanilla | Vanilla | `appearance.game_ui.boss_bar` |
 | **HUD cards** | `MODERN` cards: lit, grain, drifting meters | `LITE` cards: flat, no grain, flat accent meters | `VANILLA` cards: square, game font, game text shadow, translucent black like the vanilla chat backing | `appearance.style.theme`, `card_opacity`, `text_only` |
 | **Tab list** | Parsed and restyled (9.8) | Parsed and restyled with `LITE` (it is our widget there) | Vanilla | `appearance.game_ui.tab_list`, `tab_header` |
-| **Scoreboard** | Parsed and restyled (9.9) | Parsed and restyled with `LITE` | Vanilla | `appearance.game_ui.scoreboard`, `scoreboard_title`, `scoreboard_server` |
+| **Scoreboard** | Round 5: a lit card with a header (location after a map, time on the right, date under it), a hairline, then symbols: purse in gold after a coin, Bits in aqua after a diamond, the objective after a target; server line, date and lobby id, website and blank lines dropped | Lighter cleanup with `LITE`: label and value rows on a flat card, clutter lines dropped, no header or symbols | Vanilla | `appearance.game_ui.scoreboard`, `scoreboard_title`, `scoreboard_server` |
+| **Potion effects** | Hidden (round 5: "never displayed"): no icons at the top right, no boxes beside the inventory | Hidden | Hidden | `appearance.game_ui.potion_effects` (off; on brings the game's icons and boxes back in every look) |
 | **Our settings screen** | Full sheet, sounds, transitions (9.12, settings-feel.md) | Same layout in `LITE`, no ambient, quieter sounds | Same layout in `VANILLA`: square, game font, vanilla button sounds | follows `theme` and `font` |
 | **HUD editor** | Full (9.13) | `LITE` | `VANILLA` | follows `theme` |
 | **NPC dialogue box** | Full (r5-npc-dialogue, at the bottom over the hotbar) | `LITE` box | Off (vanilla chat lines); the Enter / Escape keys still work | *new* `appearance.surface.npc_dialogue` |
-| **Fonts** | Inter for everything we draw, plus smooth chat | Inter on our cards, tooltip names, settings and editor; game font in chat, action bar and vanilla screens | Game font everywhere | `appearance.style.font`, `appearance.chat.smooth_font` |
+| **Fonts** | Space Grotesk for everything we draw, plus smooth chat | Space Grotesk on our cards, tooltip names, settings and editor; game font in chat, action bar and vanilla screens | Game font everywhere | `appearance.style.font`, `appearance.chat.smooth_font` |
 | **Ambient motion** | On | Off | Off | `appearance.style.ambient_motion` |
 
 Rules behind the table:

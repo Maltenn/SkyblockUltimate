@@ -18,7 +18,7 @@ import java.util.Set;
 
 /**
  * The look of the HUD, chosen by the player and applied live: theme, accent colour, how see-through
- * HUD cards are (or no card at all), the font (Inter or the game font), ambient colour motion and
+ * HUD cards are (or no card at all), the font (Space Grotesk or the game font), ambient colour motion and
  * reduced motion (docs/design-system.md, "Appearance settings"; design-language.md sections 2.3,
  * 2.5, 3.2, 7 and 7.1). Listed in {@code /sbu settings} as the module "Appearance"; switching the
  * feature off returns to the built-in {@code modern} look.
@@ -45,7 +45,7 @@ public final class Appearance {
     public static final Setting<Long> CARD_OPACITY = Setting.wholeNumber("appearance.style.card_opacity", 92, 80, 100);
     /** HUD text straight over the world with the game's shadow and no card. Hard to read over snow. */
     public static final Setting<Boolean> TEXT_ONLY = Setting.toggle("appearance.style.text_only", false);
-    /** {@code smooth}: Inter at the exact screen size (the default); {@code game}: the game's pixel font. */
+    /** {@code smooth}: Space Grotesk at the exact screen size (the default); {@code game}: the game's pixel font. */
     public static final Setting<String> FONT = Setting.choice("appearance.style.font", "smooth", "smooth", "game");
     /** The slow colour loops of section 7.1 (the drifting signature gradient). Reduce motion stops them too. */
     public static final Setting<Boolean> AMBIENT_MOTION = Setting.toggle("appearance.style.ambient_motion", true);

@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,6 +53,9 @@ public final class HudHost {
     private final AmbientClock ambient = new AmbientClock(clock);
     private int lastGuiScale;
     private boolean lastSmooth;
+    /** The space of the last HUD frame, for pointer hits in the open chat. */
+    private HudSpace lastSpace;
+    private static HudHost current;
 
     public HudHost(Kernel kernel, Values values, Path configDir, Executor io, Supplier<GameContext> context) {
         this.kernel = kernel;
@@ -80,7 +84,7 @@ public final class HudHost {
         Minecraft client = Minecraft.getInstance();
         ambient.setPaused(!client.isWindowActive());
         ambient.update();
-        // Inter is rasterised per GUI scale and its widths differ by a pixel or two between scales,
+        // The UI font is rasterised per GUI scale and its widths differ by a pixel or two between scales,
         // so a scale change (or a font switch) re-measures every widget (section 3.2).
         int scale = UiFonts.guiScale();
         boolean smooth = UiFonts.smooth();
@@ -115,6 +119,7 @@ public final class HudHost {
      * which the player holds a key to read and which cards must not cover (design-language.md 9.8).
      */
     public void register() {
+        current = this;
         HudElementRegistry.attachElementBefore(VanillaHudElements.PLAYER_LIST,
                 Identifier.fromNamespaceAndPath("skyblockultimate", "hud"), this::draw);
         vanilla.register();
@@ -133,6 +138,8 @@ public final class HudHost {
         try {
             advanceClocks();
             HudSpace space = HudSpace.of(graphics.guiWidth(), graphics.guiHeight(), client.getWindow().getGuiScale(), layout);
+            lastSpace = space;
+            hover(client, space);
             runtime.frame(painter.begin(graphics), space, vanilla.at(graphics.guiWidth(), graphics.guiHeight()), contextId());
             frames++;
         } catch (RuntimeException e) {
@@ -142,6 +149,34 @@ public final class HudHost {
         } finally {
             painter.end();
         }
+    }
+
+    /**
+     * The card under the pointer while the chat is open (round 5): it expands and shows its handle.
+     * Anywhere else (no screen, another screen) nothing is hovered.
+     */
+    private void hover(Minecraft client, HudSpace space) {
+        Id card = null;
+        if (client.gui.screen() instanceof ChatScreen) {
+            double x = client.mouseHandler.getScaledXPos(client.getWindow());
+            double y = client.mouseHandler.getScaledYPos(client.getWindow());
+            card = runtime.cardAt(space.toLayout((float) x), space.toLayout((float) y)).orElse(null);
+        }
+        runtime.setHovered(card);
+    }
+
+    /**
+     * A left click in the open chat at a GUI point: runs the click action of the card there (round
+     * 5: cycles its choice, client-side only) and returns {@code true}, or {@code false} when no
+     * card with an action is there and the chat handles the click.
+     */
+    public static boolean click(double x, double y) {
+        HudHost host = current;
+        if (host == null || host.lastSpace == null) {
+            return false;
+        }
+        Optional<Id> card = host.runtime.cardAt(host.lastSpace.toLayout((float) x), host.lastSpace.toLayout((float) y));
+        return card.isPresent() && host.runtime.click(card.get());
     }
 
     /** The layout context for the current island ({@code island.<id>}), or {@code null} off SkyBlock. */

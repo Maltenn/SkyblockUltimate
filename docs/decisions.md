@@ -329,3 +329,19 @@ replaces the 2026-12-14 blue style and decisions-for-marc-2 items 5.1 to 5.3:
   sets every duration to 0.
 - Open points (section 16: blur or opaque scrim, Hypixel quick-join, pause "More" default) use the
   doc's recommended option until Marc answers from the in-game screenshots. Tracked in #160.
+
+## 2026-12-16: round 5, font, HUD symbols and the scoreboard (#160)
+
+Marc's walkthrough 3 answers (design/overhaul/feedback-round5.md), built:
+
+- **Font:** Space Grotesk, option A (Medium body, soft indigo edge), is the UI font of every look
+  that draws our smooth text; Inter is removed. Digits frozen tabular. See
+  [font-candidates.md](design/overhaul/font-candidates.md), "Round 5".
+- **Potion effects:** never displayed, in every look; `appearance.game_ui.potion_effects` (off)
+  brings the game's icons and inventory boxes back.
+- **HUD cards:** symbols instead of words where the icon is clear (pests, crops, coins, Bits,
+  cookie); the Garden profit says `Profit/h`. Hovering a card in the open chat expands it with an
+  accent outline and a chevron tab; a click on the Garden card cycles the price source (Bazaar
+  insta-sell by default, sell order, NPC), client-side only.
+- **Scoreboard:** Overhaul gets a header and symbol rows, Lite the lighter label and value card,
+  Classic the game's scoreboard.

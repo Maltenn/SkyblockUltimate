@@ -177,7 +177,9 @@ public final class VanillaHudRects {
         boolean armor = false;
         LocalPlayer player = client.player;
         if (player != null) {
-            for (MobEffectInstance effect : player.getActiveEffects()) {
+            // Hidden effect icons take no room (round 5: never displayed unless the player asks).
+            for (MobEffectInstance effect : io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle
+                    .effectsHidden() ? java.util.List.<MobEffectInstance>of() : player.getActiveEffects()) {
                 if (!effect.showIcon()) {
                     continue;
                 }

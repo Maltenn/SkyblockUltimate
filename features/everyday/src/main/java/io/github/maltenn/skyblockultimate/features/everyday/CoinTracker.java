@@ -82,6 +82,9 @@ public final class CoinTracker implements Feature {
                 .build()));
     }
 
+    /** The coin symbol (the game's coin icons are gold up to 10M). */
+    static final String COIN_ICON = "gold_ingot";
+
     static Element content(ValueReader reader) {
         if (reader.get(SESSION).isEmpty() && reader.get(PER_HOUR).isEmpty()) {
             return Element.EMPTY;
@@ -89,7 +92,9 @@ public final class CoinTracker implements Feature {
         long gained = reader.get(SESSION).orElse(0L);
         long rate = reader.get(PER_HOUR).orElse(0L);
         return Ui.card(Element.EMPTY, List.of(
-                Ui.row("Coins", Span.of(Format.shortNumber(rate), ThemeTokens.TEXT), Span.of("/h", ThemeTokens.HUD_LABEL)),
+                // Round 5: the coin symbol instead of the word.
+                Ui.symbolRow(COIN_ICON, new Span(Format.shortNumber(rate), ThemeTokens.TEXT, true),
+                        Span.of("/h", ThemeTokens.HUD_LABEL)),
                 Ui.row("Session", signed(gained), gained < 0 ? Tone.DANGER : Tone.SUCCESS)));
     }
 

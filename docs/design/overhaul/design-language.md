@@ -399,6 +399,13 @@ font. I want something looking very clean and professional." Research:
 
 ### 3.1 The font
 
+> **Round 5 (Marc, 2026-12-16): the UI font is Space Grotesk, option A** (Medium body plus a soft
+> edge; [font-candidates.md](font-candidates.md), "Round 5"). Inter is gone. Read "Inter" below
+> as "the UI font": the rules (exact-size raster, no scaling, per-character fallback, escape
+> hatch) are unchanged; the font ids are `ui_<r|m|sb><size>_x<scale>`, each weight draws one cut
+> heavier (Regular uses Medium, Medium and SemiBold use SemiBold), digits are tabular through
+> `tools/fonts/bake.py spacegrotesk`, and text on our surfaces gets the soft edge (3.3).
+
 - **Family: Inter** (SIL Open Font License, no Reserved Font Name), for every piece of text we
   draw, numbers included. It was the clearest of eleven candidates at 8 to 10 px on our indigo
   surfaces, and its open spacing loses the least when the game drops kerning. Geist is the
@@ -460,7 +467,9 @@ font. I want something looking very clean and professional." Research:
 
 ### 3.3 Roles
 
-- **Shadow:** text on our surfaces has no shadow (`surface_text_shadow` 0). Inter text straight
+- **Shadow:** text on our surfaces has no shadow (`surface_text_shadow` 0). *Round 5:* it has the
+  option A soft edge instead, `#07061A` one device pixel down-right at 55 % and straight down at
+  30 % (`UiFonts.edge`), which gives depth without blur. Inter text straight
   over the world (boss bar name, Text only HUD mode) gets a 1 **device**-pixel shadow in black
   60 %, drawn as a second pass; the game's 1 gp offset reads as a double image at scale 3 and up.
   Game-font text over the world keeps the game's shadow.

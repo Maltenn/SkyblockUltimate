@@ -5,14 +5,15 @@ import java.util.Objects;
 /**
  * How a run of text is set: its weight and its size in GUI pixels. Drawing and measuring both take
  * the same style, so the platform draws and measures with the same font (design-language.md
- * section 3.2): Inter at that weight and size, rasterised at the screen's exact pixel size, or the
- * game font at {@link #scale()} when the player chose it or Inter is unavailable.
+ * section 3.2): the UI font (Space Grotesk) at that weight and size, rasterised at the screen's
+ * exact pixel size, or the game font at {@link #scale()} when the player chose it or the UI font
+ * is unavailable.
  *
  * @param weight Regular, Medium or SemiBold; the game font draws Medium and SemiBold bold
  * @param size the em size in GUI pixels; 9 is body text, the game font's own size
  */
 public record TextStyle(Weight weight, float size) {
-    /** The three Inter weights we ship (section 3.1). */
+    /** The three UI font weights (section 3.1; Space Grotesk draws each one step heavier, round 5). */
     public enum Weight {
         REGULAR("r"), MEDIUM("m"), SEMIBOLD("sb");
 
@@ -22,7 +23,7 @@ public record TextStyle(Weight weight, float size) {
             this.code = code;
         }
 
-        /** The short code in the generated font ids ({@code inter_<code><size>_x<scale>}). */
+        /** The short code in the generated font ids ({@code ui_<code><size>_x<scale>}). */
         public String code() {
             return code;
         }

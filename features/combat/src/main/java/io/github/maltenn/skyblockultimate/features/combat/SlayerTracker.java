@@ -61,6 +61,8 @@ public final class SlayerTracker implements Feature {
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("slayer.bosses_per_hour", Long.class);
     public static final ValueKey<Long> AVERAGE = ValueKey.of("slayer.average_seconds", Long.class);
     public static final Id TRACKER = Id.of("slayer");
+    /** The coin symbol before a profit (round 5). */
+    static final String COIN_ICON = "gold_ingot";
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
 
     public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
@@ -225,14 +227,15 @@ public final class SlayerTracker implements Feature {
                 Span.of("  " + rate + "/h", ThemeTokens.HUD_LABEL)));
         profit.ifPresent(p -> {
             Tone tone = p >= 0 ? Tone.SUCCESS : Tone.DANGER;
-            rows.add(Ui.row("Profit", (p >= 0 ? "+" : "-") + shortNumber(Math.abs(p)), tone));
+            rows.add(Ui.itemRow(COIN_ICON, "Profit", new Span((p >= 0 ? "+" : "-") + shortNumber(Math.abs(p)),
+                    tone.text(), true)));
         });
         average.ifPresent(a -> rows.add(Ui.row("Average", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
                 Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
                 Span.of("s", ThemeTokens.HUD_LABEL))));
-        profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).ifPresent(h -> rows.add(Ui.row("Profit",
-                Span.of((h >= 0 ? "+" : "-") + shortNumber(Math.abs(h)), h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER),
-                Span.of("/h", ThemeTokens.HUD_LABEL))));
+        profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
+                "Profit/h", new Span((h >= 0 ? "+" : "-") + shortNumber(Math.abs(h)),
+                        h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));
         values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
         return Ui.card(Element.EMPTY, rows);
     }

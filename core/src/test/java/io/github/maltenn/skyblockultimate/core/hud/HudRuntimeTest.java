@@ -86,6 +86,35 @@ class HudRuntimeTest {
         assertEquals(2, hud.panels());
     }
     @Test
+    void aHoveredCardExpandsReadsHoveredAndRunsItsClick() {
+        int[] clicks = {0};
+        Id id = Id.of("test.hover");
+        hud.add(HudWidget.builder(id.value()).placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("a", "1"),
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("b", "2"),
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("c", "3"),
+                        v.get(HudWidget.HOVERED).orElse(false)
+                                ? io.github.maltenn.skyblockultimate.api.ui.Ui.row("hover", "yes") : Element.EMPTY))
+                .onClick(() -> clicks[0]++)
+                .build());
+        String compact = String.join("\n", frame(null));
+        assertFalse(compact.contains("text c"), "two rows by default: " + compact);
+        assertEquals(java.util.Optional.of(id), hud.cardAt(10, 10));
+        assertEquals(java.util.Optional.empty(), hud.cardAt(300, 250));
+        hud.setHovered(id);
+        String hovered = String.join("\n", frame(null));
+        assertTrue(hovered.contains("text c") && hovered.contains("text hover"), "four rows, the hover row too: " + hovered);
+        assertTrue(hovered.contains("stroke "), "the accent outline: " + hovered);
+        assertTrue(hud.click(id));
+        assertEquals(1, clicks[0]);
+        hud.setHovered(null);
+        assertFalse(String.join("\n", frame(null)).contains("text hover"));
+        hud.add(purseWidget());
+        assertFalse(hud.click(Id.of("test.purse")), "a card without an action ignores the click");
+    }
+
+    @Test
     void contentIsRebuiltOnlyWhenAValueItReadChanges() {
         ValuePublisher<Long> purse = values.publish(PURSE);
         ValuePublisher<Long> bits = values.publish(BITS);

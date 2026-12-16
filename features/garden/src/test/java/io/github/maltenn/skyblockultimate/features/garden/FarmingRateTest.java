@@ -31,11 +31,21 @@ class FarmingRateTest {
     }
 
     @Test
-    void theBetterOfNpcAndBazaar() {
+    void theProfitCountsAtThePickedPriceSource() {
         FixedPrices prices = new FixedPrices().npc("WHEAT", 6).bazaar("WHEAT", 7, 5.5);
-        assertEquals(6, FarmingRate.bestPrice(prices, "WHEAT").getAsDouble());
-        prices.bazaar("WHEAT", 9, 8);
-        assertEquals(8, FarmingRate.bestPrice(prices, "WHEAT").getAsDouble());
-        assertTrue(FarmingRate.bestPrice(prices, "NOTHING").isEmpty());
+        assertEquals(5.5, FarmingRate.price(prices, "WHEAT", "insta_sell").getAsDouble());
+        assertEquals(7, FarmingRate.price(prices, "WHEAT", "sell_order").getAsDouble());
+        assertEquals(6, FarmingRate.price(prices, "WHEAT", "npc").getAsDouble());
+        // Not on the Bazaar: the NPC price; nowhere: nothing.
+        assertEquals(6, FarmingRate.price(new FixedPrices().npc("WHEAT", 6), "WHEAT", "sell_order").getAsDouble());
+        assertTrue(FarmingRate.price(prices, "NOTHING", "insta_sell").isEmpty());
+    }
+
+    @Test
+    void aClickCyclesThePriceSource() {
+        assertEquals("sell_order", FarmingRate.next("insta_sell"));
+        assertEquals("npc", FarmingRate.next("sell_order"));
+        assertEquals("insta_sell", FarmingRate.next("npc"));
+        assertEquals(Optional.of("wheat"), hoe(0).flatMap(FarmingRate::crop).map(FarmingRate.Crop::icon));
     }
 }
