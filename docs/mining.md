@@ -16,6 +16,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
 | `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved (`mining.forge.saved`), so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
+| `mining.hotm` | every island | Perk levels, states, available tokens and upgrade costs in `/hotm` |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
@@ -45,14 +46,39 @@ between the two islands clears cold. Returning from positive cold to zero fires
 `mining.cold_reset`. For one second after a reset the tracker ignores old sidebar readings.
 The [three patterns](game-state.md) need a live Tunnels and mineshaft recording.
 
+## Heart of the Mountain (#221)
+
+Open `/hotm` on any island. Yellow numbers show levels between zero and the cap.
+Green marks maxed perks, red takes priority for disabled perks (toggle
+`mining.hotm.disabled_highlight`). The Heart shows available tokens in aqua.
+Only explicit lore marks a perk enabled, disabled (including `Click to select!`) or
+locked. A missing status stays unknown. A bare `Level N` means maxed.
+
+The side panel groups visible upgrades by currency. **Next** comes from the Cost
+line or the line immediately below it. **To max** sums `floor((n+1)^e)` from the
+displayed level through one below the displayed cap, using the [perk exponents](game/mining.md).
+An unknown formula or unavailable balance shows `?`. Powder comes from
+`mining.powder_<type>`, so balances require the Powders widget on a mining island.
+
+The `mining.hotm` tracker remembers pages per profile, including readings before
+the profile ID arrives. Values are `mining.hotm_perks` (one line per perk),
+`mining.hotm_disabled` (count), `mining.hotm_tier`, `mining.hotm_tokens`,
+`mining.hotm_tokens_spent` and `mining.hotm_ability`. A new SELECTED reading
+fires `mining.hotm_ability_changed` with `ability`. The ability panel uses it
+until tab or chat supplies a reading. Reset chat clears memory and fires
+`mining.hotm_reset`. Record the Heart and Reset items, a perk with Blue Cheese,
+an ability switch and reset chat to verify the patterns. No bonus is inferred from colour.
+
 ## Against the other mods
 
 - **Ahead:** time left per commission from your pace (nobody shows it); Forge timers that survive
   islands and restarts with one alert per process; ability cooldown learned from your own cycle
   instead of a fixed table; powder rate that ignores spending; one card instead of four text
   blocks. Cold warnings escalate and re-arm after cooling. SkyHanni warns once per world,
-  Skyblocker shows an overlay and SBO has no equivalent.
+  Skyblocker shows an overlay and SBO has no equivalent. HotM reads caps and next
+  prices directly and preserves unknown states. SkyHanni has fixed caps, Skyblocker
+  shows levels without profile memory and SBO has no HotM equivalent.
 - **Behind** (next parts): commission mob highlight and per-area commission waypoints (SkyHanni,
-  Skyblocker), HotM perk display and Sky Mall, Crystal Hollows waypoints and crystal status,
+  Skyblocker), Sky Mall, Crystal Hollows waypoints and crystal status,
   Glacite corpse finder, fossil excavator solver, powder chest tracker, event times
   from a shared source (SkyHanni's mining event API).

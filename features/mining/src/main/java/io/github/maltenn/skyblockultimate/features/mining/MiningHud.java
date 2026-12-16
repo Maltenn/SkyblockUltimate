@@ -78,8 +78,9 @@ public final class MiningHud implements Feature {
             }
         });
         values.get(PickaxeAbility.ABILITY).ifPresent(ability -> {
-            long left = values.get(PickaxeAbility.LEFT).orElse(0L);
-            rows.add(left > 0 ? Ui.row(ability, left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS));
+            rows.add(values.get(PickaxeAbility.LEFT).map(left -> left > 0
+                    ? Ui.row(ability, left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS))
+                    .orElseGet(() -> Ui.row(ability, "Selected")));
         });
         values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
                 Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)

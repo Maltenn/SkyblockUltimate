@@ -228,6 +228,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.garden_upgrades` | verified | `Garden Upgrades` |
 | `menu.crop_milestones` | unverified | `Crop Milestones` |
 | `menu.heart_of_the_forest` | verified | `Heart of the Forest` |
+| `menu.heart_of_the_mountain` | unverified | `Heart of the Mountain` |
 | `menu.melody` | verified | `Melody ♫` |
 | `menu.harp` | verified | `Harp - Hymn to the Joy` |
 | `menu.loadouts` | verified | `(1/3) Loadouts` |

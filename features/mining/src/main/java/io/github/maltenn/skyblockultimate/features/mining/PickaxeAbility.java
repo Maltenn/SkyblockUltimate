@@ -70,6 +70,7 @@ public final class PickaxeAbility implements Feature {
 
         Runnable publish = () -> {
             if (ability == null) {
+                values.get(Hotm.ABILITY).ifPresentOrElse(name::set, name::clear);
                 return;
             }
             name.set(ability);
@@ -109,6 +110,8 @@ public final class PickaxeAbility implements Feature {
             }
             publish.run();
         }));
+        context.own(values.observe(Hotm.ABILITY, ignored -> publish.run()));
+        publish.run();
         context.scheduler().every(10, publish);
     }
 

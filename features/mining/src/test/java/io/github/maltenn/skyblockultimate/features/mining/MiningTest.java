@@ -4,14 +4,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
 import java.nio.file.Path;
 import java.time.Instant;
@@ -43,6 +50,140 @@ class MiningTest {
         values = harness.kernel().services().get(Values.class);
         harness.accept(new Facts.HypixelHello("PRODUCTION"));
         harness.accept(new Facts.Location("mini12B", "SKYBLOCK", null, MiningTab.DWARVEN_MINES, null));
+    }
+
+    private static final String HEART = "Heart of the Mountain";
+    private static final String FIRST = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+    private static final String SECOND = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b17";
+    private static final String RESET = "Reset your Heart of the Mountain! Your Perks and Abilities have been reset.";
+
+    private static SlotItem icon(int index, String name, String... lore) {
+        return new SlotItem(index, "minecraft:stone", null, 1, GameText.of(name),
+                java.util.Arrays.stream(lore).map(GameText::of).toList());
+    }
+
+    private Menu open(String title, SlotItem... icons) {
+        harness.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        harness.accept(new Facts.MenuContents(1, List.of(icons)));
+        return harness.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+    }
+
+    @Test
+    void hotmUsesLoreCapsExplicitStatesAndActualNextCost() {
+        tab("Powders:\n Mithril: 1,500");
+        Menu menu = open(HEART,
+                icon(1, "Mining Speed", "Level 2/4", "ENABLED", "Cost", "  1,234 Mithril Powder"),
+                icon(2, "Mole", "Level 8/25", "DISABLED", "Cost: 50 Gemstone Powder"),
+                icon(3, "Professional", "Level 0/140", "Requires Tier 4"),
+                icon(4, "New Perk", "Level 9"),
+                icon(5, "Pickobulus", "Click to select!"),
+                icon(6, "Tier 9", "Requires Tier 8"));
+        assertEquals("Mining Speed: 2/4 enabled\nMole: 8/25 disabled\nProfessional: 0/140 locked\n"
+                + "New Perk: 9/9 unknown\nPickobulus: disabled", values.get(Hotm.PERKS).orElseThrow());
+        assertEquals(Optional.of(2L), values.get(Hotm.DISABLED));
+        String panel = plain(Hotm.panel(menu, values));
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        assertTrue(harness.services().menuPanels().update(new MenuContents(Optional.of(menu), List.of()),
+                Themes.MODERN, layout).height() > 0);
+        assertTrue(panel.contains("Mithril Powder Have 1,500"), panel);
+        assertTrue(panel.contains("Mining Speed 1,234 / 91"), panel); // 3 cubed + 4 cubed
+        assertTrue(panel.contains("Mole 50 / ?"), panel);
+        assertEquals(23, HotmPerk.read("Efficient Miner", List.of("Level 1/3")).total().orElseThrow()); // 6 + 17
+    }
+
+    @Test
+    void hotmDecoratesOnlyTheTreeOnAnyIsland() {
+        harness.accept(new Facts.Location("mini12B", "SKYBLOCK", null, "hub", null));
+        var overlays = harness.services().slotOverlays();
+        var menu = Optional.of(open(HEART, icon(1, HEART, "Token of the Mountain: 4")));
+        var heart = overlays.iconDecoration(HEART, List.of("Token of the Mountain: 4"), menu).orElseThrow();
+        assertEquals(Optional.of("4"), heart.text());
+        assertEquals(0x55FFFF, heart.textRgb());
+        var red = overlays.iconDecoration("Mole", List.of("Level 4/10", "DISABLED"), menu).orElseThrow();
+        assertEquals(Optional.of("4"), red.text());
+        assertEquals(0xFFFF55, red.textRgb());
+        assertEquals(0x66FF5555, red.highlight().orElseThrow());
+        for (String rank : List.of("Level 7", "Level 7/7")) {
+            var green = overlays.iconDecoration("New", List.of(rank), menu).orElseThrow();
+            assertTrue(green.text().isEmpty());
+            assertEquals(0x6655FF55, green.highlight().orElseThrow());
+        }
+        assertTrue(overlays.iconDecoration("New", List.of("Level 0/30"), menu).isEmpty());
+        harness.kernel().services().get(Settings.class).set(Hotm.DISABLED_HIGHLIGHT, false);
+        assertTrue(overlays.iconDecoration("New", List.of("DISABLED"), menu).isEmpty());
+        Menu other = open("Heart of the Forest", icon(1, HEART, "Token of the Mountain: 8"));
+        assertTrue(overlays.iconDecoration("Mole", List.of("Level 4/10"), Optional.of(other)).isEmpty());
+        assertEquals(Optional.of(4L), values.get(Hotm.TOKENS));
+    }
+
+    @Test
+    void hotmLateIdCannotOverrideAnExplicitlyUnselectedAbility() {
+        chat(FIRST);
+        open(HEART, icon(1, "Pickobulus", "SELECTED"), icon(2, HEART, "Tier 6"));
+        harness.services().flush();
+        start();
+        open(HEART, icon(1, "Pickobulus", "Click to select!"));
+        chat(FIRST);
+        assertTrue(values.get(Hotm.ABILITY).isEmpty());
+        assertEquals(Optional.of(6L), values.get(Hotm.TIER));
+        assertEquals(Optional.of(1L), values.get(Hotm.DISABLED));
+    }
+
+    @Test
+    void hotmDoesNotResurrectASaveAfterResetBeforeIdentification() {
+        chat(FIRST);
+        open(HEART, icon(1, "Pickobulus", "SELECTED"));
+        harness.services().flush();
+        start();
+        chat(RESET);
+        open(HEART, icon(1, HEART, "Token of the Mountain: 7"));
+        chat(FIRST);
+        assertTrue(values.get(Hotm.ABILITY).isEmpty());
+        assertTrue(values.get(Hotm.PERKS).isEmpty());
+        assertEquals(Optional.of(7L), values.get(Hotm.TOKENS));
+        chat(SECOND);
+        chat(FIRST);
+        assertTrue(values.get(Hotm.ABILITY).isEmpty());
+    }
+
+    @Test
+    void hotmAttachesLateSwitchesProfilesAndPersistsReset() {
+        List<Map<String, Object>> changes = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("mining.hotm_ability_changed"), changes::add);
+        open(HEART, icon(1, HEART, "Tier 7", "Token of the Mountain: 3", "Tokens Spent: 12"),
+                icon(2, "Pickobulus", "SELECTED"), icon(3, "Mole", "Level 4/20", "DISABLED"));
+        assertEquals(Optional.of("Pickobulus"), values.get(PickaxeAbility.ABILITY));
+        assertTrue(values.get(PickaxeAbility.LEFT).isEmpty());
+        chat(FIRST);
+        open(HEART, icon(2, "Pickobulus", "SELECTED"));
+        assertEquals(List.of(Map.of("ability", "Pickobulus")), changes);
+        open(HEART, icon(2, "Pickobulus", "Click to select!"), icon(3, "Sheer Force", "SELECTED"));
+        assertEquals(Map.of("ability", "Sheer Force"), changes.getLast());
+        assertEquals(Optional.of("Sheer Force"), values.get(PickaxeAbility.ABILITY));
+        tab("Pickaxe Ability:\n Mining Speed Boost: 34s");
+        assertEquals(Optional.of("Mining Speed Boost"), values.get(PickaxeAbility.ABILITY));
+        chat(SECOND);
+        assertTrue(values.get(Hotm.ABILITY).isEmpty());
+        assertTrue(values.get(Hotm.PERKS).isEmpty());
+        open(HEART, icon(4, "Reset " + HEART, "  - 6 Token of the Mountain"));
+        assertEquals(Optional.of(6L), values.get(Hotm.SPENT));
+        chat(FIRST);
+        assertEquals(Optional.of("Sheer Force"), values.get(Hotm.ABILITY));
+        assertEquals(Optional.of(7L), values.get(Hotm.TIER));
+        assertEquals(Optional.of(3L), values.get(Hotm.TOKENS));
+        assertEquals(Optional.of(12L), values.get(Hotm.SPENT));
+        assertEquals(Optional.of(2L), values.get(Hotm.DISABLED));
+        assertEquals(2, changes.size());
+        List<Map<String, Object>> resets = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("mining.hotm_reset"), resets::add);
+        chat(RESET);
+        assertEquals(1, resets.size());
+        chat(SECOND);
+        assertEquals(Optional.of(6L), values.get(Hotm.SPENT));
+        chat(FIRST);
+        assertTrue(values.get(Hotm.TOKENS).isEmpty());
+        assertTrue(values.get(Hotm.PERKS).isEmpty());
+        assertTrue(values.get(Hotm.ABILITY).isEmpty());
     }
 
     private void sidebar(String... lines) {

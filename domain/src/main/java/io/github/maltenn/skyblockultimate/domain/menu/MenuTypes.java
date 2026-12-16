@@ -77,6 +77,7 @@ public final class MenuTypes {
             wiki("garden_upgrades", "Garden Upgrades", "Garden Upgrades"),
             wiki("crop_milestones", paged("Crop Milestones"), "Crop Milestones"),
             wiki("heart_of_the_forest", "Heart of the Forest", "Heart of the Forest"),
+            wiki("heart_of_the_mountain", "Heart of the Mountain", "Heart of the Mountain"),
             wiki("melody", "Melody(?: ♫)?", "Melody", "Melody ♫"),
             observed("harp", "Harp - (?<detail>.+)", "Harp - Hymn to the Joy"),
             observed("loadouts", paged("Loadouts"), "(1/3) Loadouts"),
