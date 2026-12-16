@@ -217,7 +217,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.fairy_souls` | verified | `Fairy Souls Guide` |
 | `menu.enchant_item` | verified | `Enchant Item` |
 | `menu.anvil` | verified | `Anvil` |
-| `menu.croesus` | verified | `Croesus` |
+| `menu.croesus` | verified | `Croesus` (plain title only). The prefix in `(1/3) Croesus` is unverified. |
+| `menu.vesuvius` | unverified | `Vesuvius`, `(2/2) Vesuvius` |
+| `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
+| `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
+| `menu.croesus.*` (feature lore) | unverified | `No chests opened yet!`, `Infernal Tier`, `Chests expire in 1d 4h`, `Wither Essence x20`. See [Dungeons](dungeons.md#croesus-dungeonscroesus-216) |
 | `menu.party_finder` | verified | `Party Finder` |
 | `menu.contacts` | verified | `(1/4) Abiphone Flip+: Clockwork` |
 | `menu.composter_upgrades` | verified | `Composter Upgrades` |

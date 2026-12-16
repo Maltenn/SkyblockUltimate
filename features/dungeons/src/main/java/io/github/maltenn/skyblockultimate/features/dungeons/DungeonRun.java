@@ -156,7 +156,7 @@ public final class DungeonRun implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(DungeonRun::content)
-                .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES) // the run clock ticks on its own
+                .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED)
                 .preview(FLOOR, "F7")
                 .preview(SECONDS, 312L)
                 .preview(SCORE, 287L)
@@ -206,6 +206,7 @@ public final class DungeonRun implements Feature {
                 n >= 5 ? Tone.SUCCESS : Tone.NEUTRAL)));
         values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Deaths", n.toString(), Tone.DANGER)));
         values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
+        values.get(Croesus.UNCLAIMED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Unclaimed", n.toString())));
         values.get(FULL_SPEED_LEFT).filter(s -> s > 0).ifPresent(s -> rows.add(Ui.row("Full speed", clock(s))));
         values.get(DungeonStats.BEST).filter(b -> b > 0).ifPresent(b -> rows.add(Ui.row("PB", clock(b))));
         if (rows.isEmpty()) {

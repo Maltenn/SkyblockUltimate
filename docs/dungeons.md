@@ -1,6 +1,6 @@
 # Dungeons (milestone 5)
 
-Module `features/dungeons`, active only in a dungeon (Hypixel Mod API mode `dungeon`). Roadmap
+Module `features/dungeons`. Run features activate in mode `dungeon`. Croesus runs across SkyBlock. Roadmap
 area 10. Game knowledge: [game/dungeons.md](game/dungeons.md).
 
 **Nothing here is checked in game yet.** No dungeon run has been recorded, so every sidebar, tab
@@ -59,7 +59,39 @@ On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeon
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
 `dungeon.last_score`; trigger `dungeon.run_finished`.
 
+## Croesus (`dungeons.croesus`, #216)
+
+Open every page of Croesus to refresh the count. The tracker stores the latest observation of
+each page per profile, using the title prefix for page numbers. A plain title means page 1 of 1.
+Vesuvius currently shares the same storage estimate. Confirm that assumption in a Kuudra recording.
+Loading screens leave counts alone. A shorter page count removes old pages and `No Treasures!`
+clears an empty menu. Unvisited pages can be missing or stale when runs move.
+
+The 28 inner slots count toward the 60-run limit when their lore identifies a run.
+`No chests opened yet!` gets a light tint and counts as unclaimed. `Opened Chest: Wood` and
+`No more chests to open!` count only toward capacity. Short labels show the floor or Kuudra tier.
+Each `dungeon.run_finished` adds one estimated unopened run until the next populated or confirmed
+empty storage menu. Expiry uses the displayed duration when available. Otherwise it is estimated
+at 72 hours from first sight of that slot and floor/tier, or completion for provisional runs.
+Reordering can change this estimate. Expired entries leave both counts.
+
+- `dungeon.croesus_unclaimed` appears on the dungeon panel when positive.
+- `dungeon.croesus_capacity_left` gives free spaces. Both counts reflect seen pages and estimates.
+- `dungeon.croesus_next_expiry_seconds` counts down to the earliest unopened expiry when known.
+- At run completion or Dungeon Hub entry, `dungeon.croesus_near_full` fires with `stored` and
+  `unclaimed` and posts a chat warning once at or above `dungeons.croesus.threshold`
+  (default 50). Falling below the threshold re-arms it.
+
+Catacombs and Kuudra reward icons show estimated net coins. The reader looks up names between
+`Contents` and the next blank line through the live item index, includes priced essence and
+quantities, and subtracts the coin cost. A missing price or unknown cost shows `?` and excludes
+the chest from ranking. The highest complete profits share a tint. Key costs and Kismet detection
+are outside this estimate. Kismet needs styled lore.
+
+Record paged menus, all three states, expiry, Master floors, Kuudra tiers, free and paid
+rewards to verify the new patterns. Tests currently use synthetic examples.
+
 ## Next (part 2)
 
-Puzzle solvers (show only), Croesus and chest profit with prices, F7 terminal highlights, room
+Puzzle solvers (show only), F7 terminal highlights, room
 detection and the map. Solvers need world block reading, which the API does not offer yet.
