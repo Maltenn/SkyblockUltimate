@@ -164,6 +164,138 @@ class CombatTest {
     }
 
     @Test
+    void warningSurvivesFlickerAndRearmsOnQuestBoundaries() {
+        List<Map<String, Object>> warnings = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("slayer.spawn_soon"), warnings::add);
+        progress("84/100 Combat XP");
+        progress("85/100 Combat XP");
+        progress("90/100 Combat XP");
+        harness.accept(sidebar());
+        assertSpawnValuesHidden();
+        progress("90/100 Combat XP");
+        progress("95/100 Combat XP");
+        assertEquals(1, warnings.size());
+        assertEquals(List.of("title Boss in ~15 kills", "sound WARNING"), harness.alerts());
+        progress("86/100 Combat XP");
+        assertEquals(2, warnings.size());
+        for (String message : List.of("SLAYER QUEST STARTED!", "SLAYER QUEST FAILED!", "NICE! SLAYER BOSS SLAIN!")) {
+            int before = warnings.size();
+            harness.accept(chat(message));
+            assertSpawnValuesHidden();
+            progress((87 + before) + "/100 Combat XP");
+            assertEquals(before + 1, warnings.size(), message);
+        }
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror V", "95/100 Combat XP"));
+        assertEquals(6, warnings.size());
+        assertEquals(Optional.empty(), values.get(SlayerTracker.XP_PER_KILL));
+        harness.accept(sidebar("Slayer Quest", "Sven Packmaster V", "95/100 Combat XP"));
+        assertEquals(7, warnings.size());
+    }
+
+    private void progress(String line) {
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV", line));
+    }
+
+    private void assertSpawnValuesHidden() {
+        for (String key : List.of("xp_current", "xp_needed", "xp_left", "spawn_percent", "xp_per_kill",
+                "kills_left", "spawn_eta_seconds")) {
+            assertEquals(Optional.empty(), values.get(Id.of("slayer." + key)), key);
+        }
+    }
+
+    @Test
+    void jumpingToBossOnlyFiresSpawnAlert() {
+        progress("(1,200/2,400) Combat XP");
+        assertEquals(Optional.of(1200L), values.get(SlayerTracker.XP_CURRENT));
+        progress("Slay the boss!");
+        assertSpawnValuesHidden();
+        assertEquals(List.of("title Boss spawned!", "sound WARNING"), harness.alerts());
+    }
+
+    @Test
+    void parsesCompactProgressAndRiftKillsWithoutLearningRiftStepSizes() {
+        progress("(4.2k/4.8k) Combat XP");
+        assertEquals(Optional.of("4.2k/4.8k Combat XP"), values.get(SlayerTracker.PROGRESS));
+        assertEquals(Optional.of(4200L), values.get(SlayerTracker.XP_CURRENT));
+        assertEquals(Optional.of(4800L), values.get(SlayerTracker.XP_NEEDED));
+        assertEquals(Optional.of(600L), values.get(SlayerTracker.XP_LEFT));
+        assertEquals(Optional.of(87.5), values.get(SlayerTracker.SPAWN_PERCENT));
+        progress("0.001234M/1M Combat XP");
+        assertEquals(Optional.of(1234L), values.get(SlayerTracker.XP_CURRENT));
+        assertEquals(Optional.of(1000000L), values.get(SlayerTracker.XP_NEEDED));
+        progress("1/0 Combat XP");
+        assertSpawnValuesHidden();
+        harness.accept(sidebar("Slayer Quest", "Riftstalker Bloodfiend IV", "(30/40) Kills"));
+        harness.accept(sidebar("Slayer Quest", "Riftstalker Bloodfiend IV", "38/40 Kills"));
+        assertEquals(Optional.of(2L), values.get(SlayerTracker.KILLS_LEFT));
+        assertEquals(Optional.of(1.0), values.get(SlayerTracker.XP_PER_KILL));
+        assertEquals(Optional.of(95.0), values.get(SlayerTracker.SPAWN_PERCENT));
+    }
+
+    @Test
+    void learnsPositiveStepsAcrossQuestsAndRoundsKillsUp() {
+        progress("0/100 Combat XP");
+        progress("20/100 Combat XP");
+        harness.accept(sidebar("Slayer Quest", "Revenant Horror IV", "20/100 Combat XP", "Extra"));
+        progress("50/100 Combat XP");
+        assertEquals(Optional.of(25.0), values.get(SlayerTracker.XP_PER_KILL));
+        assertEquals(List.of("title Boss in ~2 kills", "sound WARNING"), harness.alerts());
+        harness.accept(chat("SLAYER QUEST STARTED!"));
+        progress("49/100 Combat XP");
+        assertEquals(Optional.of(3L), values.get(SlayerTracker.KILLS_LEFT));
+        assertEquals(Optional.empty(), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
+        assertEquals(2, harness.alerts().size());
+        harness.accept(chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16"));
+        assertEquals(Optional.of(25.0), values.get(SlayerTracker.XP_PER_KILL));
+        harness.accept(chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b17"));
+        progress("50/100 Combat XP");
+        assertEquals(Optional.empty(), values.get(SlayerTracker.XP_PER_KILL));
+    }
+
+    @Test
+    void etaThresholdUsesRecentPaceAndExpiresWhileIdle() {
+        harness.kernel().services().get(Settings.class).set(SlayerTracker.SPAWN_SOON_KILLS, 0L);
+        List<Map<String, Object>> warnings = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("slayer.spawn_soon"), warnings::add);
+        progress("0/100 Combat XP");
+        now = now.plusSeconds(60);
+        progress("40/100 Combat XP");
+        now = now.plusSeconds(61);
+        progress("50/100 Combat XP");
+        assertEquals(Optional.of(300L), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
+        assertEquals(0, warnings.size());
+        harness.accept(chat("SLAYER QUEST STARTED!"));
+        progress("10/100 Combat XP");
+        now = now.plusSeconds(8);
+        progress("55/100 Combat XP");
+        assertEquals(Optional.of(8L), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
+        assertEquals(List.of(Map.of("boss", "Revenant Horror IV", "percent", 55.0, "xp_left", 45L,
+                "kills_left", 2L, "eta_seconds", 8L)), warnings);
+        assertEquals(List.of("title Boss in ~8s", "sound WARNING"), harness.alerts());
+        now = now.plusSeconds(61);
+        harness.ticks(21);
+        assertEquals(Optional.empty(), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
+    }
+
+    @Test
+    void zeroDisablesKillsAndSecondsAndToggleMutesPercent() {
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(SlayerTracker.SPAWN_SOON_KILLS, 0L);
+        settings.set(SlayerTracker.SPAWN_SOON_SECONDS, 0L);
+        settings.set(SlayerTracker.SPAWN_SOON_PERCENT, 95L);
+        progress("0/100 Combat XP");
+        now = now.plusSeconds(8);
+        progress("50/100 Combat XP");
+        assertEquals(Optional.of(1L), values.get(SlayerTracker.KILLS_LEFT));
+        assertEquals(Optional.of(8L), values.get(SlayerTracker.SPAWN_ETA_SECONDS));
+        progress("90/100 Combat XP");
+        assertEquals(List.of(), harness.alerts());
+        settings.set(SlayerTracker.SPAWN_SOON, false);
+        progress("96/100 Combat XP");
+        assertEquals(List.of(), harness.alerts());
+    }
+
+    @Test
     void alertsOnceWhenTheBossSpawnsAndCountsKills() {
         List<Map<String, Object>> slain = new ArrayList<>();
         harness.services().triggers().listen(Id.of("slayer.boss_slain"), slain::add);

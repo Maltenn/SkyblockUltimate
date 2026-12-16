@@ -29,6 +29,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -57,6 +58,13 @@ import java.util.regex.Pattern;
 public final class SlayerTracker implements Feature {
     public static final ValueKey<String> BOSS = ValueKey.of("slayer.boss", String.class);
     public static final ValueKey<String> PROGRESS = ValueKey.of("slayer.progress", String.class);
+    public static final ValueKey<Long> XP_CURRENT = ValueKey.of("slayer.xp_current", Long.class);
+    public static final ValueKey<Long> XP_NEEDED = ValueKey.of("slayer.xp_needed", Long.class);
+    public static final ValueKey<Long> XP_LEFT = ValueKey.of("slayer.xp_left", Long.class);
+    public static final ValueKey<Double> SPAWN_PERCENT = ValueKey.of("slayer.spawn_percent", Double.class);
+    public static final ValueKey<Double> XP_PER_KILL = ValueKey.of("slayer.xp_per_kill", Double.class);
+    public static final ValueKey<Long> KILLS_LEFT = ValueKey.of("slayer.kills_left", Long.class);
+    public static final ValueKey<Long> SPAWN_ETA_SECONDS = ValueKey.of("slayer.spawn_eta_seconds", Long.class);
     public static final ValueKey<Long> SESSION = ValueKey.of("slayer.bosses_session", Long.class);
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("slayer.bosses_per_hour", Long.class);
     public static final ValueKey<Long> AVERAGE = ValueKey.of("slayer.average_seconds", Long.class);
@@ -64,6 +72,13 @@ public final class SlayerTracker implements Feature {
     /** The coin symbol before a profit (round 5). */
     static final String COIN_ICON = "gold_ingot";
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
+    public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", true);
+    public static final Setting<Long> SPAWN_SOON_PERCENT =
+            Setting.wholeNumber("combat.slayer.spawn_soon_percent", 85, 50, 99);
+    public static final Setting<Long> SPAWN_SOON_SECONDS =
+            Setting.wholeNumber("combat.slayer.spawn_soon_seconds", 10, 0, 300);
+    public static final Setting<Long> SPAWN_SOON_KILLS =
+            Setting.wholeNumber("combat.slayer.spawn_soon_kills", 2, 0, 100);
 
     public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
             "SLAYER QUEST STARTED!", "\\s*SLAYER QUEST STARTED!\\s*", "  SLAYER QUEST STARTED!");
@@ -73,6 +88,10 @@ public final class SlayerTracker implements Feature {
             "SLAYER QUEST FAILED!", "\\s*SLAYER QUEST FAILED!\\s*", "  SLAYER QUEST FAILED!");
 
     static final String QUEST_LINE = "Slayer Quest";
+    private static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})(?:\\.\\d{1,6})?[kKmM]?";
+    static final TextPattern SLAYER_PROGRESS = TextPattern.of("sidebar.combat.slayer_progress",
+            "\\(?(?<current>" + NUMBER + ")\\s*/\\s*(?<total>" + NUMBER + ")\\)?\\s+(?<unit>Combat XP|Kills)",
+            "(1,200/2,400) Combat XP", "(4.2k/4.8k) Combat XP", "38/40 Kills");
     private static final Pattern BOSS_LINE = Pattern.compile("^(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)$");
     static final String SLAY = "Slay the boss!";
     static final String KILLS = "kills";
@@ -84,7 +103,20 @@ public final class SlayerTracker implements Feature {
     private boolean bossUp;
 
     /** The quest as the sidebar shows it: boss with tier, and the line under it. */
-    record Quest(String boss, String progress) {
+    record Quest(String boss, String progress, Optional<Progress> amount) {
+    }
+
+    record Progress(long current, long total, boolean kills) {
+    }
+
+    private static long amount(String text) {
+        int places = switch (text.charAt(text.length() - 1)) {
+            case 'k', 'K' -> 3;
+            case 'm', 'M' -> 6;
+            default -> 0;
+        };
+        String digits = places == 0 ? text : text.substring(0, text.length() - 1);
+        return new BigDecimal(digits.replace(",", "")).movePointRight(places).longValue();
     }
 
     @Override
@@ -104,6 +136,7 @@ public final class SlayerTracker implements Feature {
         questStart = null;
         bossUp = false;
         SlayerRng rng = new SlayerRng(context);
+        SlayerSpawn spawn = new SlayerSpawn(context);
 
         Runnable publishRates = () -> {
             double kills = tracker.session(KILLS);
@@ -119,6 +152,7 @@ public final class SlayerTracker implements Feature {
         context.on(SidebarChanged.class, e -> {
             Optional<Quest> quest = quest(e.sidebar());
             rng.sidebar(quest);
+            spawn.sidebar(quest);
             if (quest.isEmpty()) {
                 boss.clear();
                 progress.clear();
@@ -140,9 +174,16 @@ public final class SlayerTracker implements Feature {
             }
             bossUp = up;
         });
-        context.own(chat.on(context.featureId(), STARTED, m -> questStart = clock.instant()));
-        context.own(chat.on(context.featureId(), FAILED, m -> questStart = null));
+        context.own(chat.on(context.featureId(), STARTED, m -> {
+            spawn.reset();
+            questStart = clock.instant();
+        }));
+        context.own(chat.on(context.featureId(), FAILED, m -> {
+            spawn.reset();
+            questStart = null;
+        }));
         context.own(chat.on(context.featureId(), SLAIN, m -> {
+            spawn.reset();
             long seconds = questStart == null ? 0 : Duration.between(questStart, clock.instant()).toSeconds();
             tracker.add(KILLS, 1);
             if (seconds > 0) {
@@ -163,13 +204,15 @@ public final class SlayerTracker implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(SlayerTracker::content)
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
-                .activity(SESSION, BOSS, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION, SlayerRng.PERCENT)
+                .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION, SlayerRng.PERCENT)
                 .preview(SlayerRng.PERCENT, 92.0)
                 .preview(SlayerRng.XP, "92,000/100,000 XP")
                 .preview(SlayerRng.DROP, "Scythe Blade 18.2M")
                 .preview(SlayerRng.LEFT, 16L)
                 .preview(BOSS, "Revenant Horror IV")
                 .preview(PROGRESS, "1,234/2,400 Combat XP")
+                .preview(KILLS_LEFT, 6L)
+                .preview(SPAWN_ETA_SECONDS, 24L)
                 .preview(SESSION, 12L)
                 .preview(PER_HOUR, 18L)
                 .preview(AVERAGE, 145L)
@@ -195,11 +238,19 @@ public final class SlayerTracker implements Feature {
                 return Optional.empty();
             }
             String progress = i + 2 < lines.size() ? lines.get(i + 2).strip() : "";
-            if (progress.startsWith("(") && progress.contains(")")) {
-                // "(1,234/2,400) Combat XP" reads better without the brackets.
-                progress = progress.substring(1).replaceFirst("\\)", "");
+            Matcher match = SLAYER_PROGRESS.compiled().matcher(progress);
+            Optional<Progress> parsed = Optional.empty();
+            if (match.matches() && progress.startsWith("(") == progress.contains(")")) {
+                long current = amount(match.group("current"));
+                long total = amount(match.group("total"));
+                if (total > 0 && current <= total) {
+                    parsed = Optional.of(new Progress(current, total, match.group("unit").equals("Kills")));
+                }
             }
-            return Optional.of(new Quest(boss.group("boss") + " " + boss.group("tier"), progress));
+            if (progress.startsWith("(") && progress.contains(")")) {
+                progress = progress.substring(1).replace(")", "");
+            }
+            return Optional.of(new Quest(boss.group("boss") + " " + boss.group("tier"), progress, parsed));
         }
         return Optional.empty();
     }
@@ -224,6 +275,10 @@ public final class SlayerTracker implements Feature {
         // fight the HUD shows health and the timer (a phase warning first); else kills and profit.
         // The rest waits for the details key.
         List<Element> rows = new ArrayList<>();
+        values.get(KILLS_LEFT).filter(k -> k > 0).ifPresent(k -> {
+            String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
+            rows.add(Ui.row("Spawn in", SlayerSpawn.killsLabel(k) + eta));
+        });
         if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
             rows.add(Ui.row("Health", shortNumber(health.get()), Tone.DANGER));
