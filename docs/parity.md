@@ -21,24 +21,21 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | hud-pet | Active pet, level and XP | #202 | 2026-12-16 12:55 |
-| 2 | hud-mayor | Mayor perks and election progress | | |
-| 3 | hud-effects | Active potion effects and expiry warnings | | |
-| 4 | hud-quiver | Arrow quantity and low-quiver warnings | | |
-| 5 | fish-profit | Fishing loot value and hourly profit | #203 | 2026-12-16 12:55 |
-| 6 | slayer-rng | RNG Meter progress and selected reward | #204 | 2026-12-16 12:55 |
+| 1 | farm-milestones | Crop milestone progress and ETA | #205 | 2026-12-16 13:14 (fix run) |
+| 2 | mine-cold | Glacite cold and freezing warning | #214 | 2026-12-16 13:17 |
+| 3 | item-fuel | Drill fuel and Pickonimbus durability | #215 | 2026-12-16 13:17 |
+| 4 | dungeon-croesus | Croesus unopened chests and capacity | #216 | 2026-12-16 13:17 |
+| 5 | hud-mayor | Mayor perks and election progress | | |
+| 6 | hud-quiver | Arrow quantity and low-quiver warnings | | |
 | 7 | slayer-spawn-soon | Warn shortly before spawning | | |
-| 8 | farm-milestones | Crop milestone progress and ETA | #205 | 2026-12-16 12:55 |
-| 9 | farm-visitor-value | Visitor offer cost and profitability | | |
-| 10 | mine-hotm | Heart of the Mountain perk levels and state | | |
-| 11 | mine-cold | Glacite cold and freezing warning | | |
-| 12 | item-pet-xp | Pet XP and level progress tooltip | | |
-| 13 | item-fuel | Drill fuel and Pickonimbus durability | | |
-| 14 | ah-outbid | Auction outbid notifications | | |
-| 15 | dungeon-splits | Blood, clear, boss and phase splits | | |
-| 16 | dungeon-croesus | Croesus unopened chests and capacity | | |
-| 17 | combat-zealots | Zealot kills and special Zealot counter | | |
-| 18 | item-protect-sell | Prevent accidental NPC sales | | |
+| 8 | farm-visitor-value | Visitor offer cost and profitability | | |
+| 9 | mine-hotm | Heart of the Mountain perk levels and state | | |
+| 10 | item-pet-xp | Pet XP and level progress tooltip | | |
+| 11 | ah-outbid | Auction outbid notifications | | |
+| 12 | dungeon-splits | Blood, clear, boss and phase splits | | |
+| 13 | combat-zealots | Zealot kills and special Zealot counter | | |
+| 14 | item-protect-sell | Prevent accidental NPC sales | | |
+| 15 | hud-effects | Active potion effects and expiry warnings | | |
 
 ## Milestones
 
@@ -48,6 +45,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 One line per manager run: date and time (Marc's time), what landed, what started.
 
+- 2026-12-16 13:10: landed slayer-rng (#211), hud-pet (#213), fish-profit (#212); value ids renamed to snake_case on review. farm-milestones conflicted with round 5 Garden changes: fix run started. Started mine-cold (#214), item-fuel (#215), dungeon-croesus (#216). hud-effects moved to the end of the queue (round 5 overhaul just touched potion effects).
 - 2026-12-16 12:55: started Codex on hud-pet (#202), fish-profit (#203), slayer-rng (#204), farm-milestones (#205).
 - 2026-12-16: backlog written from the first audit: 67 done, 63 partial, 354 missing.
 
@@ -70,7 +68,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-tab-secondary | Secondary HUD layer on key hold | SB | partial | med | M | todo | Existing expanded HUD reveals details without a separate configurable layout. |
 | hud-island-layout | Different HUD layouts per island | SB | done | high | S | done | Existing layout system supports island-specific arrangements. |
 | hud-vanilla-position | Reposition vanilla HUD elements | SH/SB | partial | med | M | todo | Custom widget placement exceeds current vanilla element controls. |
-| hud-pet | Active pet, level and XP | SH/SB | missing | high | M | codex | Include held item, progress and estimated level time. |
+| hud-pet | Active pet, level and XP | SH/SB | missing | high | M | done | PR #213 (#202). Needs a levelling and Autopet recording. |
 | hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | next | SH isolates useful effects from permanent God Potion effects. |
 | hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | Existing Cookie and Bits panel reads tab information. |
 | hud-bits | Available Bits and earning status | SH/SB | partial | high | S | todo | Balance exists. Missing exhausted-Bits warnings and earning projections. |
@@ -132,7 +130,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | todo | Detect unusual colors and display exact hex values. |
 | item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | todo | Show remaining actions and expected completion. |
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | todo | Uses item-specific ability timings. |
-| item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | next | Display remaining uses in the durability bar. |
+| item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | codex | #215. Display remaining uses in the durability bar. |
 | item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. |
 | item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | todo | Requires persistent container-content cache. |
 | item-compactor | Compactor and deletor content previews | SB | missing | med | M | todo | Inspect configured contents without opening each device. |
@@ -207,7 +205,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | todo | Quest averages exist. Fight-specific records remain missing. |
 | slayer-profit | Net profit and profit per hour | SH | partial | high | M | todo | Priced chat drops minus quest fees. Sack tokens remain uncounted. |
 | slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
-| slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | codex | Show expected remaining bosses and selected drop. |
+| slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | done | PR #211 (#204). Menu and chat wording need a recording. |
 | slayer-rewards | Unclaimed rewards and Maddox reminders | SB | missing | med | S | todo | Prompt after kills, failures and level milestones. |
 | slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | todo | Compare selected quest with location and nearby targets. |
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | todo | Requires reliable T5 attack timing. |
@@ -264,7 +262,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-lootshare | Lootshare radius indicator | SH | missing | med | S | todo | Show distance to an eligible encounter. |
 | fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
 | fish-trophy-collection | Complete trophy fish collection and Odger helper | SH | partial | high | M | todo | Missing collection grid, duplicate handling and reward guidance. |
-| fish-profit | Fishing loot value and hourly profit | SH | missing | high | M | codex | Requires catch-to-loot attribution and sack changes. |
+| fish-profit | Fishing loot value and hourly profit | SH | missing | high | M | done | PR #212 (#203). Catch wording and pickup timing need a recording. |
 | fish-bait | Active bait, quantity and low-bait warning | SH | missing | high | M | todo | Include selected bait and remaining casts estimate. |
 | fish-barn | Barn fishing creature timer | SH | missing | med | S | todo | Show time since the last clearing cycle. |
 | fish-sharks | Fishing Festival shark counter | SH | missing | med | S | todo | Separate shark species and event totals. |
@@ -302,7 +300,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-fossil | Fossil Excavator probability solver | SH/SB | missing | high | L | todo | Infer valid fossil positions from revealed tiles. |
 | mine-fossil-profit | Fossil excavation costs and returns | SH | missing | med | M | todo | Track attempts, consumables and fossil values. |
 | mine-muncher | Fossil Muncher helper | SB | missing | low | M | todo | Dedicated fossil interaction guidance. |
-| mine-cold | Glacite cold and freezing warning | SH/SB | missing | high | S | next | Parse cold level and escalating danger thresholds. |
+| mine-cold | Glacite cold and freezing warning | SH/SB | missing | high | S | codex | #214. Parse cold level and escalating danger thresholds. |
 | mine-glacite-map | Glacite Tunnels map | SH | missing | high | L | todo | Requires region data and custom map rendering. |
 | mine-mineshaft | Mineshaft entrance and discovered corpse markers | SH/SB | missing | high | L | todo | Track observed locations within temporary instances. |
 | mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | todo | Include key costs and reward breakdowns. |
@@ -351,7 +349,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-profit | Farming coins per hour | SH/SB | done | high | S | done | Chooses the better NPC or Bazaar value. |
 | farm-bps | Actual blocks broken per second | SH/SB | partial | high | M | todo | Crop counter rates do not establish physical blocks broken. |
 | farm-skill | Farming XP and leveling speed | SH/SB | done | high | S | done | Covered by general skill tracking. |
-| farm-milestones | Crop milestone progress and ETA | SH/SB | missing | high | M | codex | Requires crop-specific milestone thresholds and current progress. |
+| farm-milestones | Crop milestone progress and ETA | SH/SB | missing | high | M | codex | #205: first run done; fix run merging it onto the round 5 Garden changes. |
 | farm-best-crop | Recommend next milestone crop | SH | missing | high | M | todo | Compare remaining milestones against personal farming rates. |
 | farm-fortune | True Farming Fortune and per-crop breakdown | SH | missing | high | L | todo | Requires detailed equipment, pet, tool and upgrade calculations. |
 | farm-speed | Recommended farming speed and angles | SH/SB | missing | high | M | todo | Crop-specific speed, yaw and pitch guidance. |
@@ -439,7 +437,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-terracotta | F6 Terracotta phase timer | SH | missing | med | S | todo | Requires reliable phase boundaries. |
 | dungeon-shadow | Shadow Assassin jump warning | SH | missing | med | M | todo | Detect attack cues and notify immediately. |
 | dungeon-boots | Spring Boots charge and F7 timing | SH | missing | med | M | todo | Track charge and encounter-specific timing. |
-| dungeon-croesus | Croesus unopened chests and capacity | SH/SB | missing | high | M | next | Highlight unclaimed rewards and approaching storage limit. |
+| dungeon-croesus | Croesus unopened chests and capacity | SH/SB | missing | high | M | codex | #216. Highlight unclaimed rewards and approaching storage limit. |
 | dungeon-profit | Chest profit and best reward selection | SH/SB | missing | high | L | todo | Include opening cost, item pricing and Kismet usage. |
 | dungeon-salvage | Salvage and sellable item identification | SB | missing | high | M | todo | Protect valuable drops and identify disposable dungeon loot. |
 | dungeon-cleanup | Reduce dungeon clutter and ending effects | SH | partial | med | M | todo | General render limits exist without encounter-specific cleanup. |
