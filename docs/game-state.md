@@ -288,6 +288,20 @@ visible body still makes a mob, without a box. Invisible bodies are never read (
 Features get `Mob` records (name, level, health, boss, "Spawned by", your own boss) and the
 `MobsUpdated` event. Details: [combat-fishing.md](combat-fishing.md).
 
+## Mayor and election (#218)
+
+The [Everyday card](everyday.md#mayor-and-election) uses these **unverified** feature-local
+patterns on plain text. Record the Election tab during voting and Calendar and Events
+during Jerry's term, ideally on both sides of a rotation. Capture the head name and full
+lore, including blank lines. The Calendar title alone does not verify the lore.
+
+| Key | Example and scope |
+| --- | --- |
+| `tab.election.vote` | `Cole: 52.5%` or a bar followed by `(52%)` under Election |
+| `menu.calendar.jerry_head` | `Mayor Jerry` or `Jerry` in the calendar menu |
+| `menu.calendar.jerry_mayor` | `Current Mayor: Paul` on that head |
+| `menu.calendar.jerry_perks` | `Perkpocalypse Perks:` followed by a recognizable perk such as `Mining Fiesta` |
+
 ## Not done yet
 
 - Typed readers per widget and per area (commissions, slayer quest, dungeon run, garden): they

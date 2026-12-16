@@ -1,0 +1,159 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election.Candidate;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election.Minister;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election.Perk;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election.Snapshot;
+import io.github.maltenn.skyblockultimate.api.skyblock.Election.Term;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class MayorPanelTest {
+    @TempDir Path folder;
+    private final Term term = Term.at(SkyblockCalendar.startOfDay(255L * 372 + 88));
+    private final List<String> fired = new ArrayList<>();
+    private Instant now;
+    private ReplayHarness game;
+
+    private void start(Instant when) {
+        now = when;
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.services().triggers().listenAll((id, fields) -> {
+            if (!id.value().startsWith("event.")) {
+                fired.add(id.value());
+            }
+        });
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+    }
+
+    private void move(Instant instant) {
+        now = instant;
+        game.ticks(20);
+    }
+
+    private Object value(String id) {
+        return game.session().values().get(Id.of(id)).orElseThrow();
+    }
+
+    private void incumbent(String name) {
+        Term current = Term.at(now);
+        game.election(Optional.of(new Snapshot(name, "key", List.of(new Perk("New Perk!!", "")),
+                name.equals("Jerry") ? Optional.empty() : Optional.of(new Minister("Paul", new Perk("EZPZ", ""))),
+                current.year(), now, List.of(new Candidate("Marina", "", List.of(), 3),
+                new Candidate("Jerry", "", List.of(), 1)), current.open(now))));
+    }
+
+    @AfterEach
+    void noErrors() {
+        if (game != null) {
+            assertEquals(List.of(), game.errors());
+        }
+    }
+
+    @Test
+    void predictsSpecialElectionYears() {
+        assertEquals("Scorpius", MayorPanel.special(240));
+        assertEquals("Derpy", MayorPanel.special(248));
+        assertEquals("Jerry", MayorPanel.special(256));
+        assertEquals("", MayorPanel.special(257));
+    }
+
+    @Test
+    void tabOverridesVotesAndDisappearingWidgetRestoresThem() {
+        start(term.end().minusSeconds(60));
+        incumbent("Cole");
+        assertEquals("Jerry", value("election.special_candidate"));
+        assertEquals("Marina", value("election.leader"));
+        assertEquals(75.0, value("election.leader_percent"));
+        assertEquals(true, value("mayor.perk.ezpz.active"));
+        assertEquals(true, value("mayor.perk.new_perk.active"));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"),
+                GameText.of("Election:"), GameText.of(" Jerry: ||||| (65%)"),
+                GameText.of(" Marina: 35.0%"), GameText.of(" Invalid: 120%"))));
+        assertEquals("Jerry", value("election.leader"));
+        assertEquals(65.0, value("election.leader_percent"));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(GameText.of("Info"))));
+        assertEquals("Marina", value("election.leader"));
+        assertTrue(fired.isEmpty());
+    }
+
+    @Test
+    void triggersOnceAndComparesAcrossUnknownHandover() {
+        start(term.opens().minusSeconds(1));
+        incumbent("Cole");
+        assertTrue(fired.isEmpty());
+        move(term.opens());
+        assertEquals(true, value("election.happening"));
+        move(term.end().minusSeconds(300));
+        move(term.end().minusSeconds(1));
+        move(term.end());
+        assertEquals(false, value("mayor.known"));
+        assertEquals(false, value("mayor.perk.ezpz.active"));
+        assertEquals(257L, value("election.year"));
+        assertTrue(game.session().values().get(Id.of("election.leader")).isEmpty());
+        game.election(Optional.empty());
+        incumbent("Jerry");
+        incumbent("Jerry");
+        assertEquals(List.of("election.opened", "election.closing_soon", "election.closed",
+                "mayor.changed", "minister.changed"), fired);
+    }
+
+    private void calendar(String... lines) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Calendar and Events"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(12, "minecraft:player_head", null, 1,
+                GameText.of("Mayor Jerry"), List.of(lines).stream().map(GameText::of).toList()))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    @Test
+    void lateResponseUsesOnlyThisStepsLoreAndDoesNotWakeAnIdleCard() {
+        start(term.start().plusSeconds(1000));
+        calendar("Perkpocalypse: Marina");
+        assertEquals("", value("mayor.jerry_mayor"));
+        incumbent("Jerry");
+        assertEquals("Marina", value("mayor.jerry_mayor"));
+        assertEquals(false, value("election.happening"));
+        assertTrue(game.hud().previewSize(Id.of("everyday.mayor")).width() > 0);
+        assertTrue(fired.isEmpty());
+    }
+
+    @Test
+    void jerryStepsForgetLoreAndFinalStepIsOnlyFourHours() {
+        start(term.start().plusSeconds(21599));
+        incumbent("Jerry");
+        assertEquals(1L, value("mayor.jerry_seconds"));
+        calendar("Perkpocalypse Perks:", "", "Mining Fiesta");
+        assertEquals("Cole", value("mayor.jerry_mayor"));
+        assertEquals(true, value("mayor.perk.mining_fiesta.active"));
+        move(term.start().plusSeconds(21600));
+        assertEquals(List.of("mayor.jerry_rotated"), fired);
+        assertEquals(21600L, value("mayor.jerry_seconds"));
+        assertEquals("", value("mayor.jerry_mayor"));
+        assertEquals(false, value("mayor.perk.mining_fiesta.active"));
+        calendar("Current Mayor: Paul");
+        assertEquals("Paul", value("mayor.jerry_mayor"));
+        move(term.start().plusSeconds(20 * 21600));
+        assertEquals(14400L, value("mayor.jerry_seconds"));
+        move(term.end().minusSeconds(1));
+        assertEquals(1L, value("mayor.jerry_seconds"));
+        move(term.end());
+        assertEquals(2, fired.stream().filter("mayor.jerry_rotated"::equals).count());
+    }
+}
