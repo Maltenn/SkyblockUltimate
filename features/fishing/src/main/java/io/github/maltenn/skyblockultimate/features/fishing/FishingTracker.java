@@ -49,6 +49,12 @@ import java.util.Map;
  */
 @RegisterFeature(id = "fishing.tracker")
 public final class FishingTracker implements Feature {
+    public static final ValueKey<Long> PROFIT = ValueKey.of("fishing.profit", Long.class);
+    public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("fishing.profit_per_hour", Long.class);
+    public static final ValueKey<Long> LIFETIME = ValueKey.of("fishing.profit_total", Long.class);
+    public static final ValueKey<String> TOP = ValueKey.of("fishing.top", String.class);
+    public static final Setting<Long> CATCH_VALUE = Setting.wholeNumber("fishing.tracker.catch_value",
+            100_000, 0, 10_000_000_000L);
     public static final ValueKey<Long> CAUGHT_SESSION = ValueKey.of("fishing.caught_session", Long.class);
     public static final ValueKey<Long> CAUGHT_PER_HOUR = ValueKey.of("fishing.caught_per_hour", Long.class);
     public static final ValueKey<Long> SINCE_RARE = ValueKey.of("fishing.since_rare", Long.class);
@@ -146,8 +152,13 @@ public final class FishingTracker implements Feature {
         ValuePublisher<String> trophyLast = context.own(values.publish(TROPHY_LAST));
         ValuePublisher<Boolean> active = context.own(values.publish(ACTIVE));
         lastCatch = null;
+        FishingProfit loot = new FishingProfit(context, () -> {
+            lastCatch = clock.instant();
+            active.set(true);
+        });
 
         Runnable publish = () -> {
+            loot.publish();
             session.set(Math.round(creatures.session(CAUGHT)));
             perHour.set(Math.round(creatures.perHour(CAUGHT)));
             since.set(Math.round(creatures.total(SINCE)));
@@ -156,6 +167,7 @@ public final class FishingTracker implements Feature {
         };
         java.util.function.Consumer<TextMatch> common = m -> {
             int n = m.group("double") != null ? 2 : 1;
+            loot.creature(m.text(), n);
             creatures.add(CAUGHT, n);
             creatures.add(SINCE, n);
             lastCatch = clock.instant();
@@ -167,6 +179,7 @@ public final class FishingTracker implements Feature {
         for (SeaCreatureAlerts.Creature creature : SeaCreatureAlerts.CREATURES) {
             context.own(chat.on(context.featureId(), creature.pattern(), m -> {
                 int n = m.text().startsWith("Double Hook!") ? 2 : 1;
+                loot.creature(creature.name(), n);
                 creatures.add(CAUGHT, n);
                 creatures.add(SINCE, -creatures.total(SINCE));
                 lastRare.set(creature.name());
@@ -175,6 +188,7 @@ public final class FishingTracker implements Feature {
             }));
         }
         context.own(chat.on(context.featureId(), TROPHY, m -> {
+            loot.window();
             String fish = m.group("fish");
             String tier = m.group("tier");
             String key = fish.toLowerCase(Locale.ROOT).replace(' ', '_') + "." + tier.toLowerCase(Locale.ROOT);
@@ -196,6 +210,7 @@ public final class FishingTracker implements Feature {
             }
         }));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
+            loot.bobber(tenths.isPresent());
             if (tenths.isPresent() && !values.get(ACTIVE).orElse(false)) {
                 lastCatch = clock.instant(); // casting counts as fishing, so the panel shows
                 publish.run();
@@ -209,7 +224,10 @@ public final class FishingTracker implements Feature {
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.slayer")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(FishingTracker::content)
-                .activity(ACTIVE, CAUGHT_SESSION, SINCE_RARE, TROPHY_TOTAL) // catches; rates decay on their own
+                .activity(ACTIVE, CAUGHT_SESSION, SINCE_RARE, TROPHY_TOTAL, PROFIT)
+                .preview(PROFIT, 230000L)
+                .preview(PROFIT_PER_HOUR, 460000L)
+                .preview(TOP, "Coins 130k · Ink 60k · Sponge 40k")
                 .preview(ACTIVE, true)
                 .preview(SkyblockValues.BOBBER_TENTHS, 123L)
                 .preview(CAUGHT_SESSION, 148L)
@@ -233,9 +251,13 @@ public final class FishingTracker implements Feature {
         if (!values.get(ACTIVE).orElse(false)) {
             return Element.EMPTY;
         }
-        // No title and no bobber timer (the game shows it over the bobber): catches and the rare
-        // drought lead (density first); trophy fish wait for the details key.
+        // The compact card shows two rows. Keep catches first until there's priced loot.
         List<Element> rows = new ArrayList<>();
+        values.get(TOP).ifPresent(t -> {
+            rows.add(Ui.row("Profit", FishingProfit.compact(values.get(PROFIT).orElse(0L))
+                    + "  " + FishingProfit.compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h"));
+            rows.add(Ui.row("Top", t));
+        });
         rows.add(Ui.row("Caught", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),
                 Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.HUD_LABEL)));
         rows.add(Ui.row("Since rare", Long.toString(values.get(SINCE_RARE).orElse(0L))));

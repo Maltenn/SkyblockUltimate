@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.api.track;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import java.time.Duration;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Named counters for one tracker (coins, skill XP, drops), kept per SkyBlock profile.
@@ -24,6 +25,9 @@ public interface Tracker {
 
     /** Amount this session. */
     double session(String counter);
+
+    /** Snapshot of the counters used this session, for ranked breakdowns. */
+    Set<String> sessionCounters();
 
     /** Amount ever recorded on this profile. */
     double total(String counter);

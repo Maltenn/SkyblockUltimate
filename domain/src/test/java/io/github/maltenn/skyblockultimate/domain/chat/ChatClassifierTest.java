@@ -30,7 +30,7 @@ class ChatClassifierTest {
                 "chat.keep.party_invite", "chat.keep.trade_request", "chat.keep.friend_request",
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
                 "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall",
-                "chat.fold.sacks", "chat.fold.travel", "chat.fold.presence"),
+                "chat.fold.sacks", "chat.fold.travel", "chat.fold.presence", "chat.fishing.loot"),
                 catalog.entries().stream().map(entry -> entry.declared().key().value()).collect(Collectors.toSet()));
     }
 

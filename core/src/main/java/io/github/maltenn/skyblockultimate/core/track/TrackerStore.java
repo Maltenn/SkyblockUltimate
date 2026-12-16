@@ -22,6 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -242,6 +243,12 @@ public final class TrackerStore implements Trackers {
         public double session(String counter) {
             Session session = sessions.get(id);
             return session == null ? 0 : session.amounts.getOrDefault(counter, 0.0);
+        }
+
+        @Override
+        public Set<String> sessionCounters() {
+            Session session = sessions.get(id);
+            return session == null ? Set.of() : Set.copyOf(session.amounts.keySet());
         }
 
         @Override
