@@ -43,12 +43,17 @@ public final class VanillaStyle {
     /** The server's website line and the lobby id on the scoreboard: hidden by default. */
     public static final Setting<Boolean> SCOREBOARD_SERVER = Setting.toggle("appearance.game_ui.scoreboard_server", false);
     public static final Setting<Boolean> BOSS_BAR = Setting.toggle("appearance.game_ui.boss_bar", true);
+    /**
+     * The potion effect icons on the HUD and the effect boxes beside the inventory (round 5, Marc:
+     * "potion effects never displayed"): off by default in every look, Classic included.
+     */
+    public static final Setting<Boolean> POTION_EFFECTS = Setting.toggle("appearance.game_ui.potion_effects", false);
     /** Skips the server colour table everywhere (2.7). */
     public static final Setting<Boolean> ORIGINAL_COLORS = Setting.toggle("appearance.game_ui.original_colors", false);
 
     static final Id FEATURE = Id.of("appearance.game_ui");
     private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, SCOREBOARD,
-            SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, ORIGINAL_COLORS);
+            SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
     public enum Area {
@@ -94,10 +99,27 @@ public final class VanillaStyle {
         };
     }
 
+    /**
+     * Whether the game's potion effect icons and boxes are hidden now: unless the player turned
+     * Potion effects on. Independent of the look and the theme. Before the settings load, the game
+     * draws them as always.
+     */
+    public static boolean effectsHidden() {
+        return settings != null && !settings.get(POTION_EFFECTS);
+    }
+
     /** Whether the server colour table applies (our look is on and Original server colours is off). */
     public static boolean remapColors() {
         return active && settings != null && !settings.get(ORIGINAL_COLORS)
                 && !"vanilla".equals(settings.get(Appearance.THEME));
+    }
+
+    /**
+     * Whether the Lite look is on (docs/themes.md: the theme {@code lite}): our surfaces take the
+     * lighter recipe (the scoreboard keeps its label and value rows, no header or symbols).
+     */
+    static boolean lite() {
+        return settings != null && "lite".equals(settings.get(Appearance.THEME));
     }
 
     static boolean setting(Setting<Boolean> setting) {

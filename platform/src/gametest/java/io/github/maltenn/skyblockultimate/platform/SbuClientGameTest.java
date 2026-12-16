@@ -117,7 +117,23 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("boss bar counted", state.bossBars() == 1);
             check("sidebar lines counted", state.sidebarLines() == 3);
             check("sidebar width measured", state.sidebarWidth() > 0);
-            check("good and bad effects counted", state.beneficialEffects() == 1 && state.harmfulEffects() == 1);
+            // Round 5: potion effects are never displayed by default, so they take no room either.
+            check("hidden effects take no room", state.beneficialEffects() == 0 && state.harmfulEffects() == 0);
+            check("potion effects are hidden by default", VanillaStyle.effectsHidden());
+            context.computeOnClient(client -> {
+                mod.kernel().settings().set(VanillaStyle.POTION_EFFECTS, true);
+                return null;
+            });
+            context.waitTicks(3);
+            VanillaLayout.State shown = context.computeOnClient(client -> mod.hud().vanilla().state());
+            check("good and bad effects counted when shown", shown.beneficialEffects() == 1 && shown.harmfulEffects() == 1);
+            context.takeScreenshot("sbu-r5-effects-shown");
+            context.computeOnClient(client -> {
+                mod.kernel().settings().reset(VanillaStyle.POTION_EFFECTS);
+                return null;
+            });
+            context.waitTicks(3);
+            context.takeScreenshot("sbu-r5-effects-hidden");
             check("action bar measured", state.actionBarWidth() > 0);
             check("title and subtitle measured", state.titleWidth() > 0 && state.subtitleWidth() > 0);
             check("vanilla measurement never failed", mod.hud().vanilla().failures() == 0);
@@ -319,6 +335,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 farming.keySet().equals(java.util.Set.of(SKILL, GARDEN)));
         check("the Garden card is happening while farming", context.computeOnClient(client -> hud.happening(GARDEN)));
         context.takeScreenshot("sbu-gametest-hud-farming");
+        hoverGardenCard(context, mod);
 
         // The clock pinned (Always) joins the skill card's stack: 3 cards, 2 panels.
         context.computeOnClient(client -> {
@@ -1121,6 +1138,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 "scoreboard players display name place sbu \" §7⏣ §bVillage\"",
                 "scoreboard players set blank2 sbu 5",
                 "scoreboard players display name blank2 sbu \"  \"",
+                "scoreboard players set time sbu 10",
+                "scoreboard players display name time sbu \" §710:40pm §e☀\"",
+                "scoreboard players set www.example.test sbu 11",
+                "scoreboard players set objective sbu 1",
+                "scoreboard players display name objective sbu \"Objective\"",
+                "scoreboard players set objective_text sbu 0",
+                "scoreboard players display name objective_text sbu \"§eTalk to the Elder\"",
                 "bossbar set sbu:test color purple",
                 "bossbar set sbu:test style notched_10",
                 "bossbar set sbu:test value 70",
@@ -1145,6 +1169,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("scoreboard draws as a card", VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) > sidebarBefore);
         check("boss bars draw in our palette", VanillaStyle.frames(VanillaStyle.Area.BOSS_BAR) > bossBefore);
         context.takeScreenshot("sbu-gametest-ui-hud");
+        sidebarLooks(context);
 
         // The tooltip: open the inventory and put the real pointer on the sword's slot.
         context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(
@@ -1291,7 +1316,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                         && laid.stream().anyMatch(t -> t.contains("Enchanted Bread") && t.endsWith("×3")));
         check("chat lines are laid out in Inter", context.computeOnClient(client ->
                 client.gui.hud.getChat() instanceof ChatStyle.View view && !view.sbu$lines().isEmpty()
-                        && firstFont(view.sbu$lines().getFirst().content()).contains("inter")));
+                        && firstFont(view.sbu$lines().getFirst().content()).contains("ui_")));
         long chipsBefore = ChatBacking.chips();
         context.waitTicks(5);
         check("the merge chip draws", ChatBacking.chips() > chipsBefore);
@@ -1797,6 +1822,101 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         return List.of(new float[] {b.centerX(), b.centerY()}, new float[] {b.x() + 2, b.centerY()},
                 new float[] {b.right() - 2, b.centerY()}, new float[] {b.centerX(), b.y() + 2},
                 new float[] {b.centerX(), b.bottom() - 2});
+    }
+
+    /**
+     * Round 5: in the open chat the pointer over the Garden card expands it, shows its handle and
+     * the price source strip; a real click cycles the source (client-side only).
+     */
+    private void hoverGardenCard(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var hud = mod.hud().runtime();
+        var settings = mod.kernel().settings();
+        var source = io.github.maltenn.skyblockultimate.features.garden.FarmingRate.PRICE_SOURCE;
+        context.computeOnClient(client -> {
+            settings.reset(source);
+            return null;
+        });
+        context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+        context.waitTicks(5);
+        float[] at = context.computeOnClient(client -> {
+            Rect card = hud.drawnRects().get(GARDEN);
+            if (card == null) {
+                return null;
+            }
+            var space = io.github.maltenn.skyblockultimate.core.hud.HudSpace.of(client.getWindow().getGuiScaledWidth(),
+                    client.getWindow().getGuiScaledHeight(), client.getWindow().getGuiScale(), mod.hud().layout());
+            return new float[] {space.toGui(card.x() + card.width() / 2), space.toGui(card.y() + card.height() / 3)};
+        });
+        check("the Garden card is on screen with the chat open", at != null);
+        if (at == null) {
+            context.setScreen(() -> null);
+            return;
+        }
+        double scale = context.computeOnClient(client -> client.getWindow().getGuiScale());
+        context.getInput().setCursorPos(at[0] * scale, at[1] * scale);
+        context.waitTicks(10);
+        check("the pointer hovers the Garden card", GARDEN.equals(context.computeOnClient(client -> hud.hovered())));
+        Rect open = context.computeOnClient(client -> hud.drawnRects().get(GARDEN));
+        report.add("hovered Garden card: " + open);
+        check("a hovered card shows more rows (" + open + ")", open != null && open.height() > 29.5f);
+        context.takeScreenshot("sbu-r5-hud-hover");
+        clickGui(context, at[0], at[1]);
+        context.waitTicks(5);
+        check("a click on the card cycles its price source",
+                "sell_order".equals(context.computeOnClient(client -> settings.get(source))));
+        context.takeScreenshot("sbu-r5-hud-hover-clicked");
+        clickGui(context, at[0], at[1]);
+        context.waitTicks(5);
+        check("and again", "npc".equals(context.computeOnClient(client -> settings.get(source))));
+        context.setScreen(() -> null);
+        context.waitTicks(5);
+        check("closing the chat ends the hover", context.computeOnClient(client -> hud.hovered()) == null);
+        context.computeOnClient(client -> {
+            settings.reset(source);
+            return null;
+        });
+    }
+
+    /**
+     * Round 5: the scoreboard in each look, at 1920 x 1080 (Overhaul is the default above): Lite
+     * when the theme exists, Classic (the vanilla theme: the game's own scoreboard).
+     */
+    private void sidebarLooks(ClientGameTestContext context) {
+        var settings = mod().kernel().settings();
+        // Without our clock card the SkyBlock time and date move into the card's header.
+        context.computeOnClient(client -> {
+            var hud = mod().hud();
+            if (hud.runtime().widgets().contains(CLOCK)) {
+                hud.layout().put(null, CLOCK, hud.runtime().defaultLayout(CLOCK).withHidden(true));
+            }
+            return null;
+        });
+        context.waitTicks(10);
+        context.takeScreenshot("sbu-r5-sidebar-overhaul");
+        context.computeOnClient(client -> {
+            mod().hud().layout().put(null, CLOCK, null);
+            return null;
+        });
+        if (Appearance.THEME.choices().contains("lite")) {
+            context.computeOnClient(client -> {
+                settings.set(Appearance.THEME, "lite");
+                return null;
+            });
+            context.waitTicks(5);
+            context.takeScreenshot("sbu-r5-sidebar-lite");
+        }
+        long before = context.computeOnClient(client -> {
+            settings.set(Appearance.THEME, "vanilla");
+            return VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD);
+        });
+        context.waitTicks(5);
+        check("Classic draws the game's own scoreboard", VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) == before);
+        context.takeScreenshot("sbu-r5-sidebar-classic");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.THEME);
+            return null;
+        });
+        context.waitTicks(5);
     }
 
     /** Moves the real cursor to a GUI point and clicks the left button. */

@@ -70,6 +70,7 @@ class GardenTest {
         return switch (element) {
             case Element.Text text -> text.spans().stream().map(Span::text).collect(Collectors.joining());
             case Element.Box box -> plain(box.child());
+            case Element.ItemIcon icon -> "[" + icon.itemId() + "]";
             case Element.Flow flow -> flow.children().stream().map(GardenTest::plain)
                     .filter(part -> !part.isEmpty()).collect(Collectors.joining(flow.horizontal() ? " " : "\n"));
             default -> "";
@@ -94,7 +95,7 @@ class GardenTest {
         assertEquals(Optional.of("Mushroom, Carrot, Pumpkin"), values.get(ContestWatch.CROPS));
         assertEquals(Optional.of(540L), values.get(ContestWatch.STARTS_IN));
         String panel = plain(GardenHud.content(values));
-        assertTrue(panel.startsWith("Pests 8\nVisitors 5/5\nPlots 3, 5, 6, 7, 13, 15, 16"), panel);
+        assertTrue(panel.startsWith("[" + GardenHud.PEST_ICON + "] 8\nVisitors 5/5\nPlots 3, 5, 6, 7, 13, 15, 16"), panel);
         assertTrue(panel.contains("Composter INACTIVE\nMatter 2k\nFuel 220k"), panel);
         assertTrue(GardenHud.happening(values), "pests alive: the card is happening");
     }
@@ -116,13 +117,24 @@ class GardenTest {
         map.put(Pests.ALIVE, 0L);
         map.put(Visitors.COUNT, 2L);
         assertFalse(GardenHud.happening(reader), "idle on the Garden");
-        assertFalse(plain(GardenHud.content(reader)).contains("Pests"), "no Pests 0 row");
+        assertFalse(plain(GardenHud.content(reader)).contains(GardenHud.PEST_ICON), "no Pests 0 row");
         map.put(FarmingRate.CROP, "Wheat");
         map.put(FarmingRate.PER_HOUR, 77_000L);
         assertTrue(GardenHud.happening(reader), "breaking crops");
         map.put(ContestWatch.RUNNING, true);
         assertTrue(plain(GardenHud.content(reader)).startsWith("Wheat 77k/h\nContest Now"),
                 plain(GardenHud.content(reader)));
+        // Round 5: the crop as its symbol, the profit named per hour, its price source on hover.
+        map.put(FarmingRate.CROP_ICON, "wheat");
+        map.put(FarmingRate.COINS_PER_HOUR, 462_000L);
+        map.put(FarmingRate.SOURCE, "sell_order");
+        assertTrue(plain(GardenHud.content(reader)).startsWith("[wheat] 77k/h\n[gold_ingot] Profit/h 462k\nContest Now"),
+                plain(GardenHud.content(reader)));
+        map.put(io.github.maltenn.skyblockultimate.api.hud.HudWidget.HOVERED, true);
+        assertTrue(plain(GardenHud.content(reader)).contains("Profit/h 462k\nInsta Order NPC\n"),
+                plain(GardenHud.content(reader)));
+        map.remove(io.github.maltenn.skyblockultimate.api.hud.HudWidget.HOVERED);
+        map.remove(FarmingRate.CROP_ICON);
         map.remove(FarmingRate.CROP);
         assertFalse(plain(GardenHud.content(reader)).contains("Contest"), "a contest the player is not farming in");
         map.put(Pests.ALIVE, 1L);

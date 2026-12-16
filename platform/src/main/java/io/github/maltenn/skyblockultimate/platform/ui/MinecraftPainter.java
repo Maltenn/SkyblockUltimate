@@ -44,7 +44,7 @@ import org.joml.Matrix3x2fStack;
  * through the {@link ItemCatalogService} and vanilla ids through the item registry. One painter is
  * reused frame after frame; {@link #begin} points it at the frame's graphics.
  *
- * <p>Round 2 (design-language.md sections 3.2, 4.5 and 11): text is drawn in Inter at the exact
+ * <p>Round 2 (design-language.md sections 3.2, 4.5 and 11): text is drawn in the UI font at the exact
  * screen size through {@link UiFonts} (the game font when chosen or unavailable); gradients are
  * the game's vertical gradient fill, turned a quarter for horizontal ones and split at their middle
  * stop, cut into rows for rounded corners like plain fills; grain is the {@code grain} tile sprite
@@ -63,8 +63,8 @@ public final class MinecraftPainter implements Painter {
     private static final int LIGHT_SIZE = 64;
     /** The shadow sprite's nine-slice border, in texels (tools/ui/textures.py). */
     private static final float SHADOW_BORDER = 23;
-    /** Inter text over the world: a 1 device-pixel shadow in black 60 % (section 3.3). */
-    private static final int INTER_SHADOW_ALPHA = 153;
+    /** UI font text over the world: a 1 device-pixel shadow in black 60 % (section 3.3). */
+    private static final int SMOOTH_SHADOW_ALPHA = 153;
 
     private final Map<String, ItemStack> items = new HashMap<>();
     /** Reused for every rounded shape, so drawing one allocates nothing. */
@@ -209,7 +209,7 @@ public final class MinecraftPainter implements Painter {
     }
 
     /**
-     * Inter at the exact device size: the font rasterised for this many device pixels per GUI
+     * The UI font at the exact device size: the font rasterised for this many device pixels per GUI
      * pixel, the origin snapped to a whole device pixel, never scaled (section 3.2). Its shadow is
      * one device pixel, not the game's one GUI pixel, which reads as a double image at scale 3.
      */
@@ -242,8 +242,11 @@ public final class MinecraftPainter implements Painter {
             device *= rest;
         }
         float px = 1 / device;
-        if (shadow == TextShadow.SHADOW) {
-            int a = Math.round((argb >>> 24) * INTER_SHADOW_ALPHA / 255f);
+        if (shadow == TextShadow.NONE) {
+            // Option A's soft edge on our surfaces (round 5): depth without blur.
+            UiFonts.edge(graphics, px, argb >>> 24, color -> graphics.text(font, component, 0, 0, color, false));
+        } else if (shadow == TextShadow.SHADOW) {
+            int a = Math.round((argb >>> 24) * SMOOTH_SHADOW_ALPHA / 255f);
             // The game draws text with a very low alpha as opaque, so a faded shadow is left out.
             if (a >= 8) {
                 pose.pushMatrix();

@@ -74,6 +74,11 @@ public final class CookieAndBits implements Feature {
                 .build()));
     }
 
+    /** The Booster Cookie's symbol: the catalog's cookie, else the vanilla one. */
+    static final String COOKIE_ICON = "cookie";
+    /** Bits' symbol: the diamond the Booster Cookie menu shows them with. */
+    static final String BITS_ICON = "diamond";
+
     static Element content(ValueReader values) {
         Optional<Long> bits = values.get(SkyblockValues.BITS);
         Optional<Long> cookie = values.get(COOKIE_SECONDS);
@@ -81,9 +86,11 @@ public final class CookieAndBits implements Feature {
             return Element.EMPTY;
         }
         // One row; Bits are on the sidebar already, so they wait for the details key (density first).
-        Element buff = cookie.map(s -> s <= 0 ? Ui.row("Cookie", "Off", Tone.WARNING)
-                : Ui.row("Cookie", duration(s))).orElse(Element.EMPTY);
-        return Ui.card(Element.EMPTY, List.of(buff, Ui.row("Bits", bits.map(Format::shortNumber).orElse("-"))));
+        // Round 5: symbols instead of words, the cookie and the diamond the Booster Cookie menu shows Bits with.
+        Element buff = cookie.map(s -> s <= 0 ? Ui.symbolRow(COOKIE_ICON, "Off", Tone.WARNING)
+                : Ui.symbolRow(COOKIE_ICON, duration(s), Tone.NEUTRAL)).orElse(Element.EMPTY);
+        return Ui.card(Element.EMPTY, List.of(buff,
+                Ui.symbolRow(BITS_ICON, bits.map(Format::shortNumber).orElse("-"), Tone.NEUTRAL)));
     }
 
     /**

@@ -7,6 +7,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
@@ -25,8 +27,16 @@ import java.util.Optional;
  */
 @RegisterFeature(id = "garden.hud", islands = {"garden"})
 public final class GardenHud implements Feature {
+    /** The pests' symbol (round 5: symbols over words); SkyBlock's pests are small vermin. */
+    static final String PEST_ICON = "silverfish_spawn_egg";
+    /** The coin symbol before a profit. */
+    static final String COIN_ICON = "gold_ingot";
+    /** The price sources' short names on the card, in {@link FarmingRate#SOURCES} order. */
+    static final List<String> SOURCE_NAMES = List.of("Insta", "Order", "NPC");
+
     @Override
     public void activate(FeatureContext context) {
+        Settings settings = context.service(Settings.class);
         context.own(context.service(Hud.class).add(HudWidget.builder("garden.hud")
                 .name("hud.garden.panel")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
@@ -37,6 +47,7 @@ public final class GardenHud implements Feature {
                 .happening(GardenHud::happening)
                 .activity(Pests.ALIVE, Visitors.COUNT)
                 .preview(FarmingRate.CROP, "Wheat")
+                .preview(FarmingRate.CROP_ICON, "wheat")
                 .preview(FarmingRate.PER_HOUR, 77_000L)
                 .preview(FarmingRate.PER_SECOND_TENTHS, 214L)
                 .preview(FarmingRate.COINS_PER_HOUR, 462_000L)
@@ -51,6 +62,9 @@ public final class GardenHud implements Feature {
                 .preview(ContestWatch.CROPS, "Mushroom, Carrot, Pumpkin")
                 .preview(ContestWatch.STARTS_IN, 540L)
                 .preview(ContestWatch.RUNNING, false)
+                // Round 5: a click in the open chat cycles the price the profit counts at.
+                .onClick(() -> settings.set(FarmingRate.PRICE_SOURCE,
+                        FarmingRate.next(settings.get(FarmingRate.PRICE_SOURCE))))
                 .build()));
     }
 
@@ -73,11 +87,29 @@ public final class GardenHud implements Feature {
         // key (density first).
         List<Element> lines = new ArrayList<>();
         Optional<Long> pests = values.get(Pests.ALIVE);
-        // "Pests 0" is not news (round 4): the row shows only while pests are alive.
-        pests.filter(n -> n > 0).ifPresent(n -> lines.add(Ui.row("Pests", Long.toString(n), Tone.WARNING)));
-        values.get(FarmingRate.CROP).ifPresent(crop -> lines.add(Ui.row(crop,
-                Span.of(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT),
-                Span.of("/h", ThemeTokens.HUD_LABEL))));
+        // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 5:
+        // symbols instead of words where the icon says it (pests, the crop, coins).
+        pests.filter(n -> n > 0).ifPresent(n -> lines.add(Ui.symbolRow(PEST_ICON, Long.toString(n), Tone.WARNING)));
+        Optional<String> crop = values.get(FarmingRate.CROP);
+        crop.ifPresent(name -> {
+            Span rate = new Span(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT, true);
+            Span unit = Span.of("/h", ThemeTokens.HUD_LABEL);
+            lines.add(values.get(FarmingRate.CROP_ICON).map(icon -> Ui.symbolRow(icon, rate, unit))
+                    .orElseGet(() -> Ui.row(name, rate, unit)));
+        });
+        // The profit says what it is per hour (round 5); hovered in the open chat it shows which
+        // price it counts at, and a click switches it.
+        crop.flatMap(c -> values.get(FarmingRate.COINS_PER_HOUR)).ifPresent(c -> {
+            Element profit = Ui.itemRow(COIN_ICON, "Profit/h", new Span(compact(c), ThemeTokens.TEXT, true));
+            if (values.get(HudWidget.HOVERED).orElse(false)) {
+                // One line with its strip under it, so the open card never folds the strip away.
+                int chosen = Math.max(0, FarmingRate.SOURCES.indexOf(values.get(FarmingRate.SOURCE).orElse("")));
+                profit = new Element.Flow(false, List.of(profit, new Element.Flow(true, List.of(
+                        new Element.Flex(new Element.Spacer(0, 0), 1), Ui.choices(SOURCE_NAMES, chosen)), 0,
+                        Align.CENTER)), Ui.ROW_GAP, Align.STRETCH);
+            }
+            lines.add(profit);
+        });
         if (inContest(values)) {
             lines.add(Ui.row("Contest", "Now", Tone.SUCCESS));
         }
@@ -88,8 +120,6 @@ public final class GardenHud implements Feature {
         pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Plots", p)),
                         () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest", t)))));
-        values.get(FarmingRate.CROP).flatMap(crop -> values.get(FarmingRate.COINS_PER_HOUR)).ifPresent(c ->
-                lines.add(Ui.row("Coins", Span.of(compact(c), ThemeTokens.TEXT), Span.of("/h", ThemeTokens.HUD_LABEL))));
         values.get(Composter.TIME_LEFT).ifPresent(t -> {
             lines.add(Ui.row("Composter", t, "INACTIVE".equals(t) ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Matter", compact(m))));

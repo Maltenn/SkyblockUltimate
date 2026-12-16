@@ -277,8 +277,11 @@ public final class TooltipStyle {
             for (int i = 0; i < rows.size(); i++) {
                 Row row = rows.get(i);
                 switch (row.kind()) {
-                    case NAME -> graphics.text(font, row.text(), textX, cy + (smooth ? 1 : 0), -1, !smooth);
-                    case LORE -> graphics.text(font, row.text(), textX, cy + (smooth ? 1 : 0), -1, false);
+                    case NAME, LORE -> {
+                        UiFonts.edge(graphics, font, row.text(), textX, cy + (smooth ? 1 : 0));
+                        graphics.text(font, row.text(), textX, cy + (smooth ? 1 : 0), -1,
+                                row.kind() == Kind.NAME && !smooth);
+                    }
                     case IMAGE -> {
                         row.image().extractText(graphics, font, textX, cy);
                         row.image().extractImage(font, textX, cy, contentWidth, boxHeight, graphics);
@@ -305,9 +308,11 @@ public final class TooltipStyle {
                         painter.text(moreText, textX + keycapWidth + 4, ty + 1, TextStyle.BODY,
                                 theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
                     } else {
+                        UiFonts.edge(graphics, font, row.text(), textX, ty + (smooth ? 1 : 0));
                         graphics.text(font, row.text(), textX, ty + (smooth ? 1 : 0), -1, false);
                         if (row.value() != null) {
                             int vw = font.width(row.value());
+                            UiFonts.edge(graphics, font, row.value(), x + boxWidth - padX - vw, ty + (smooth ? 1 : 0));
                             graphics.text(font, row.value(), x + boxWidth - padX - vw, ty + (smooth ? 1 : 0), -1, false);
                         }
                     }

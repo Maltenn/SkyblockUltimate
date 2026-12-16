@@ -77,6 +77,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** While the details key is held: up to four lines and "+n more". */
     private final ElementLayout detailLayout;
     private boolean expanded;
+    /** The card under the pointer in the open chat (round 5), or {@code null}. */
+    private Id hovered;
     /** Widgets drawn from their preview values over the live ones (game-test showcase). */
     private Set<Id> previewing = Set.of();
     /** The editor's layout: every card line shown, none folded (design-language.md 9.11). */
@@ -190,6 +192,66 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return expanded;
     }
 
+    /**
+     * The card under the pointer while the chat is open (round 5), or {@code null}: it opens like
+     * the details key (up to four lines), its content reads {@link HudWidget#HOVERED} as true, and a handle
+     * under it says it opens further (a click cycles its choice).
+     */
+    public void setHovered(Id widget) {
+        if (Objects.equals(widget, hovered)) {
+            return;
+        }
+        Slot before = hovered == null ? null : slots.get(hovered);
+        hovered = widget;
+        Slot after = widget == null ? null : slots.get(widget);
+        for (Slot slot : new Slot[] {before, after}) {
+            if (slot != null) {
+                slot.dirty = true;
+                slot.activeAt = now(); // leaving the pointer keeps it a moment, like any change
+            }
+        }
+        placementsDirty = true;
+    }
+
+    public Id hovered() {
+        return hovered;
+    }
+
+    /**
+     * The card at a point in layout units, the last drawn on top; empty where there is none (or a
+     * card is fading out).
+     */
+    public Optional<Id> cardAt(float x, float y) {
+        Id found = null;
+        for (Slot slot : order) {
+            if (presence(slot) < 1 || !slot.visible || slot.drawList.isEmpty()) {
+                continue;
+            }
+            float w = slot.size.width() * slot.scale;
+            float h = slot.size.height() * slot.scale;
+            if (x >= slot.drawX && x < slot.drawX + w && y >= slot.drawY && y < slot.drawY + h) {
+                found = slot.widget.id();
+            }
+        }
+        return Optional.ofNullable(found);
+    }
+
+    /** Runs the card's click action (round 5); false when it has none. Client thread. */
+    public boolean click(Id widget) {
+        Slot slot = slots.get(widget);
+        if (slot == null || slot.widget.click() == null) {
+            return false;
+        }
+        try {
+            slot.widget.click().run();
+        } catch (RuntimeException e) {
+            errors.report(widget, "handling a click on a HUD widget", e);
+        }
+        slot.dirty = true;
+        slot.activeAt = now();
+        return true;
+    }
+
     /** Wakes every When-active card as if its values had just changed. */
     public void wake() {
         double now = now();
@@ -286,6 +348,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** True while a When-active card has had a change within the idle time, or must show anyway. */
     private boolean awake(Slot slot) {
         return slot.show == Show.ALWAYS || expanded || slot.alert || slot.happening || clock == null
+                || slot.widget.id().equals(hovered)
                 || now() - slot.activeAt < HudWidget.IDLE_SECONDS * 1000.0;
     }
 
@@ -329,6 +392,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 }
                 painter.pushTransform(space.toGui(slot.drawX), space.toGui(slot.drawY), space.factor() * slot.scale);
                 slot.drawList.replay(painter);
+                handle(slot, painter);
                 painter.popTransform();
             } else {
                 animated(slot, painter, space);
@@ -374,7 +438,42 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         target.pushTransform(space.toGui(slot.glideX.value()), space.toGui(slot.glideY.value()),
                 space.factor() * slot.scale);
         list.replay(target);
+        handle(slot, target);
         target.popTransform();
+    }
+
+    /**
+     * The hover handle (round 5, "some UI showing it is expandable"): a hairline in the accent
+     * around the hovered card and a small tab under its foot with a chevron, drawn in the card's
+     * own units. Cards with a click action only show the tab; every hovered card gets the outline.
+     */
+    private void handle(Slot slot, Painter painter) {
+        if (!slot.widget.id().equals(hovered) || slot.size.width() <= 0) {
+            return;
+        }
+        float w = slot.size.width();
+        float h = slot.size.height();
+        float radius = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+        int accent = theme.color(ThemeTokens.ACCENT);
+        painter.strokeRect(0, 0, w, h, 1, radius, (accent & 0xFFFFFF) | 0x99 << 24);
+        if (slot.widget.click() == null) {
+            return;
+        }
+        float tabW = 16;
+        float tabH = 6;
+        float tx = Math.round((w - tabW) / 2);
+        float ty = h - 1;
+        int fill = theme.color(ThemeTokens.HUD_BACKGROUND) | 0xFF000000;
+        painter.fillRect(tx, ty, tabW, tabH, Math.min(3, radius), fill);
+        painter.strokeRect(tx, ty, tabW, tabH, 1, Math.min(3, radius), (accent & 0xFFFFFF) | 0x99 << 24);
+        // A chevron pointing down: two strokes of small squares, 6 wide and 3 tall.
+        int ink = theme.color(ThemeTokens.ACCENT_TEXT);
+        float cx = tx + tabW / 2;
+        float cy = ty + 1.5f;
+        for (float d = 0; d <= 2.5f; d += 0.5f) {
+            painter.fillRect(cx - 3 + d, cy + d * 0.8f, 1, 1, 0, ink);
+            painter.fillRect(cx + 2 - d, cy + d * 0.8f, 1, 1, 0, ink);
+        }
     }
 
     /** How much of a card shows this frame: its fade, or 1 or 0 without motion. */
@@ -761,6 +860,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             ValueReader tracking = new ValueReader() {
                 @Override
                 public <T> Optional<T> get(ValueKey<T> key) {
+                    if (key.id().equals(HudWidget.HOVERED.id())) {
+                        return Optional.of(key.type().cast(widget.id().equals(hovered)));
+                    }
                     read.add(key.id());
                     Optional<T> shown = preview != null ? preview.get(key) : Optional.empty();
                     return shown.isPresent() ? shown : values.get(key);
@@ -768,6 +870,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
                 @Override
                 public Optional<Object> get(Id id) {
+                    if (id.equals(HudWidget.HOVERED.id())) {
+                        return Optional.of(widget.id().equals(hovered));
+                    }
                     read.add(id);
                     Optional<Object> shown = preview != null ? preview.get(id) : Optional.empty();
                     return shown.isPresent() ? shown : values.get(id);
@@ -843,7 +948,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         /** Lays out the content, at least {@link #stretch} wide, into a draw list; sets natural and size. */
         private void record(DrawList out) {
             out.clear();
-            ElementLayout cards = expanded ? detailLayout : compactLayouts[widget.rows()];
+            // Hovered in the open chat (round 5): open like the details key, up to four lines.
+            ElementLayout cards = expanded || widget.id().equals(hovered) ? detailLayout
+                    : compactLayouts[widget.rows()];
             LayoutNode node = cards.layout(content, Constraints.UNBOUNDED);
             Size before = natural;
             natural = new Size(node.width(), node.height());

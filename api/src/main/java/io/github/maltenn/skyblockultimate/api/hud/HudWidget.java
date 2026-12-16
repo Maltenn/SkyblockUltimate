@@ -45,19 +45,31 @@ import java.util.function.Function;
  * @param system true for a panel the mod itself owns (data notices, the recording guide): drawn
  *     on the HUD when it has something to say, never listed or placed in the HUD editor (round 5,
  *     Marc: the editor "definitely shouldn't say Mod notices")
+ * @param click what a left click on the card does while the chat is open (round 5: cycle the
+ *     card's choice, for example the price a profit counts at); client-side only, never a message
+ *     to the server. {@code null} when a click does nothing. While the pointer is over a card, its
+ *     content reads {@link #HOVERED} as {@code true} and the card opens like the details key
  */
 @Experimental
 public record HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                         Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues,
                         Show show, boolean shownByDefault, Set<Id> activity, int rows,
-                        Predicate<ValueReader> happening, boolean system) {
+                        Predicate<ValueReader> happening, boolean system,
+                        Runnable click) {
+    /**
+     * {@code true} while the pointer is over this card in the open chat (round 5): the card is
+     * drawn expanded, with a handle, and its content may show its controls (a price source strip).
+     * Never published: the HUD answers it for the card it builds.
+     */
+    public static final ValueKey<Boolean> HOVERED = ValueKey.of("hud.hovered", Boolean.class);
+
     /** Seconds without a change before a {@link Show#WHEN_ACTIVE} card fades out. */
     public static final int IDLE_SECONDS = 10;
 
     public HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                      Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues) {
         this(id, name, settings, defaultPlacement, content, previewValues, Show.WHEN_ACTIVE, true, Set.of(),
-                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS, null, false);
+                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS, null, false, null);
     }
 
     public HudWidget {
@@ -119,6 +131,7 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
         private int rows = io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS;
         private Predicate<ValueReader> happening;
         private boolean system;
+        private Runnable click;
 
         private Builder(Id id) {
             this.id = id;
@@ -196,9 +209,19 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
             return this;
         }
 
+        /**
+         * What a left click on the card does while the chat is open (round 5): client-side only,
+         * for example cycling a display choice. The card shows a handle on hover.
+         */
+        public Builder onClick(Runnable value) {
+            this.click = Objects.requireNonNull(value);
+            return this;
+        }
+
         public HudWidget build() {
             return new HudWidget(id, name != null ? name : "hud." + id, settings != null ? settings : id,
-                    placement, content, preview, show, shownByDefault, activity, rows, happening, system);
+                    placement, content, preview, show, shownByDefault, activity, rows, happening, system,
+                    click);
         }
     }
 }

@@ -15,6 +15,7 @@
     "ClientPacketListenerMixin",
     "ClientTextTooltipAccessor",
     "ContainerScreenMixin",
+    "EffectsInInventoryMixin",
     "EntityRenderDispatcherMixin",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",

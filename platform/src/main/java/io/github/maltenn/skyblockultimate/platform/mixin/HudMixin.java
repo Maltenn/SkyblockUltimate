@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StyledText;
+import io.github.maltenn.skyblockultimate.platform.ui.vanilla.VanillaStyle;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -47,6 +48,14 @@ abstract class HudMixin {
         if (!ActionBarStyle.draw(graphics, rest, color)) {
             int restWidth = rest == message ? width : font.width(rest);
             original.call(graphics, font, StyledText.actionBar(rest), x + (width - restWidth) / 2, y, restWidth, color);
+        }
+    }
+
+    /** The potion effect icons at the top right: hidden unless the player turned them on (round 5). */
+    @Inject(method = "extractEffects", at = @At("HEAD"), cancellable = true, require = 0)
+    private void sbu$effects(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        if (VanillaStyle.effectsHidden()) {
+            ci.cancel();
         }
     }
 

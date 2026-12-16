@@ -36,6 +36,8 @@ public final class Ui {
     /** Space between the last row and the meter ({@code hud_meter_gap}). */
     public static final float METER_GAP = 4;
     public static final float ICON_SIZE = 12;
+    /** A row's symbol: one text line tall, so a symbol row is as tall as a label row. */
+    public static final float SYMBOL_SIZE = 9;
     /** Most lines a card shows while the HUD details key is held; more fold into one "+n more" line. */
     public static final int MAX_ROWS = 4;
     /** Lines a card shows on the HUD by default (density first); the rest wait for the details key or the editor. */
@@ -150,11 +152,58 @@ public final class Ui {
     /** A row led by a small item icon: an item and what it is worth, how many, and so on. */
     public static Element itemRow(String itemId, String label, String value) {
         return new Element.Flow(true, List.of(
-                new Element.ItemIcon(itemId, 9),
+                new Element.ItemIcon(itemId, SYMBOL_SIZE),
                 new Element.Spacer(3, 0),
                 flat(Span.of(label, ThemeTokens.HUD_LABEL)),
                 new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
                 flat(valueSpan(value, ThemeTokens.TEXT))), 0, Align.CENTER);
+    }
+
+    /**
+     * A row led by an item icon and a label, with a value of several spans ("Profit/h" with a coin
+     * before it and "462k" on the right).
+     */
+    public static Element itemRow(String itemId, String label, Span... value) {
+        return new Element.Flow(true, List.of(
+                new Element.ItemIcon(itemId, SYMBOL_SIZE),
+                new Element.Spacer(3, 0),
+                flat(Span.of(label, ThemeTokens.HUD_LABEL)),
+                new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
+                flat(value)), 0, Align.CENTER);
+    }
+
+    /**
+     * A symbol instead of a word (round 5, Marc: "pests, wheat etc. as symbols, not words"): the
+     * item's icon where the label would be, the value on the right. Use it where the icon alone
+     * says what the number is (a crop, coins, bits, pests); keep a word where it would not.
+     */
+    public static Element symbolRow(String itemId, Span... value) {
+        return new Element.Flow(true, List.of(
+                new Element.ItemIcon(itemId, SYMBOL_SIZE),
+                new Element.Flex(new Element.Spacer(LABEL_GAP, 0), 1),
+                flat(value)), 0, Align.CENTER);
+    }
+
+    /** {@link #symbolRow(String, Span...)} with one value in a tone's colour. */
+    public static Element symbolRow(String itemId, String value, Tone tone) {
+        return symbolRow(itemId, valueSpan(value, tone.text()));
+    }
+
+    /**
+     * A small segmented strip of two to four short options with one chosen (round 5: the price a
+     * profit counts at, shown while the pointer is over the card). The chosen one sits on the
+     * accent's soft fill in the accent text colour, the others are quiet labels.
+     */
+    public static Element choices(List<String> options, int chosen) {
+        List<Element> parts = new ArrayList<>(options.size() * 2);
+        for (int i = 0; i < options.size(); i++) {
+            boolean on = i == chosen;
+            Element label = flat(on ? new Span(options.get(i), ThemeTokens.ACCENT_TEXT, true)
+                    : Span.of(options.get(i), ThemeTokens.HUD_LABEL));
+            parts.add(new Element.Box(label, new BoxStyle(on ? Tone.ACCENT.soft() : null, null, 0,
+                    BoxStyle.RADIUS_THEME_SMALL, new Insets(3, 1, 3, 1), 0, 0, 0)));
+        }
+        return new Element.Flow(true, parts, 1, Align.CENTER);
     }
 
     /** One line of plain text inside a card, for a sentence that is not a label and value. */

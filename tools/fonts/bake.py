@@ -1,21 +1,29 @@
-"""Prepares Inter for the game's TrueType font loader (design-language.md section 3.1).
+"""Prepares a UI font for the game's TrueType font loader (design-language.md section 3.1).
 
 The loader ignores OpenType features and kerning, so everything we want from them has to be in
 the default glyphs. For each input TTF this script:
 
-- freezes the single substitutions of `tnum` (tabular figures), `cv05` (tailed l) and `cv08`
-  (serifed I) into the character map, so numbers do not jitter and `Il1` cannot be misread;
-- adds +0.016 em to every advance (Inter's own tracking for 9 px text);
+- freezes the single substitutions of the family's features (always `tnum`, tabular figures, so
+  numbers do not jitter) into the character map;
+- adds the family's tracking to every advance;
 - subsets to Latin plus the symbols we draw, keeps the hinting, and drops the layout tables the
   game never reads.
 
+Families:
+
+- `spacegrotesk` (the UI font since round 5, feedback-round5.md): Medium and SemiBold, cut at
+  wght 500 and 600 from the variable font of the Google Fonts repository (`ofl/spacegrotesk`,
+  `tools/fonts` on branch claude/font-variants has the instancer); `tnum` frozen, no tracking
+  (option A of font-candidates.md).
+- `inter` (rounds 2 to 4): Regular, Medium, SemiBold from the official Inter 4.1 release, with
+  `cv05` (tailed l) and `cv08` (serifed I) frozen too and +0.016 em tracking.
+
 Usage (needs Python 3 and fontTools: `python -m pip install fonttools`):
 
-    python tools/fonts/bake.py <folder with inter-regular.ttf, inter-medium.ttf, inter-semibold.ttf> \
-        platform/src/main/resources/assets/skyblockultimate/font/inter
+    python tools/fonts/bake.py <family> <folder with <family>-<weight>.ttf> \
+        platform/src/main/resources/assets/skyblockultimate/font/<family>
 
-Inputs are the static TTFs of the official Inter release (github.com/rsms/inter, v4.1), renamed
-to lower case. Commit the outputs and OFL.txt (as ofl.txt), not the inputs.
+Commit the outputs and OFL.txt (as ofl.txt), not the inputs.
 """
 
 import os
@@ -24,9 +32,10 @@ import sys
 from fontTools import subset
 from fontTools.ttLib import TTFont
 
-WEIGHTS = ("regular", "medium", "semibold")
-FEATURES = ("tnum", "cv05", "cv08")
-TRACKING_EM = 0.016
+FAMILIES = {
+    "spacegrotesk": {"weights": ("medium", "semibold"), "features": ("tnum",), "tracking": 0.0},
+    "inter": {"weights": ("regular", "medium", "semibold"), "features": ("tnum", "cv05", "cv08"), "tracking": 0.016},
+}
 
 # Latin, Latin-1, Latin Extended-A, general punctuation, currency, arrows, a few math and
 # geometric symbols, check and cross marks. Anything else falls back to the game font.
@@ -60,29 +69,31 @@ def single_substitutions(font, tag):
     return mapping
 
 
-def freeze(font):
-    for tag in FEATURES:
+def freeze(font, features):
+    for tag in features:
         mapping = single_substitutions(font, tag)
         if not mapping:
-            raise SystemExit(f"feature {tag} has no single substitutions; is this Inter 4?")
+            raise SystemExit(f"feature {tag} has no single substitutions")
         for table in font["cmap"].tables:
             for code, glyph in list(table.cmap.items()):
                 if glyph in mapping:
                     table.cmap[code] = mapping[glyph]
 
 
-def track(font):
-    extra = round(TRACKING_EM * font["head"].unitsPerEm)
+def track(font, tracking):
+    extra = round(tracking * font["head"].unitsPerEm)
+    if extra == 0:
+        return
     hmtx = font["hmtx"]
     for name, (advance, lsb) in list(hmtx.metrics.items()):
         if advance > 0:
             hmtx.metrics[name] = (advance + extra, lsb)
 
 
-def bake(source, target):
+def bake(source, target, family):
     font = TTFont(source)
-    freeze(font)
-    track(font)
+    freeze(font, family["features"])
+    track(font, family["tracking"])
     options = subset.Options()
     options.layout_features = []
     options.hinting = True
@@ -98,12 +109,13 @@ def bake(source, target):
 
 
 def main():
-    if len(sys.argv) != 3:
+    if len(sys.argv) != 4 or sys.argv[1] not in FAMILIES:
         raise SystemExit(__doc__)
-    source_dir, target_dir = sys.argv[1], sys.argv[2]
+    name, source_dir, target_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+    family = FAMILIES[name]
     os.makedirs(target_dir, exist_ok=True)
-    for weight in WEIGHTS:
-        bake(os.path.join(source_dir, f"inter-{weight}.ttf"), os.path.join(target_dir, f"inter-{weight}.ttf"))
+    for weight in family["weights"]:
+        bake(os.path.join(source_dir, f"{name}-{weight}.ttf"), os.path.join(target_dir, f"{name}-{weight}.ttf"), family)
 
 
 if __name__ == "__main__":

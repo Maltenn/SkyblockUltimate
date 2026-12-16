@@ -62,27 +62,32 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xlint:-classfile']
 }
 
-// Inter font definitions (docs/design/overhaul/design-language.md section 3.2): one per weight,
-// size and oversample (= device pixels per GUI pixel), each a `ttf` provider at that exact size
-// followed by a reference to the game font for characters Inter lacks. Generated, never written by
-// hand; the sizes and oversample range must match platform/ui/UiFonts.java.
+// UI font definitions (docs/design/overhaul/design-language.md section 3.2): Space Grotesk, the
+// round 5 pick (feedback-round5.md, "option A" of docs/design/overhaul/font-candidates.md). One per
+// weight, size and oversample (= device pixels per GUI pixel), each a `ttf` provider at that exact
+// size followed by a reference to the game font for characters the font lacks. Option A draws the
+// body one step heavier than its name: Regular text uses the Medium cut, Medium and SemiBold text
+// the SemiBold cut (stems fill whole device pixels at 9 gp; Bold reads too heavy). Generated, never
+// written by hand; the sizes and oversample range must match platform/ui/UiFonts.java.
 def fontDefinitionsDir = layout.buildDirectory.dir('generated/fontDefinitions')
 def generateFontDefinitions = tasks.register('generateFontDefinitions') {
-    def weights = [r: 'regular', m: 'medium', sb: 'semibold']
+    def family = 'spacegrotesk'
+    def weights = [r: 'medium', m: 'semibold', sb: 'semibold']
     def sizes = [8, 9, 10, 12, 14, 18, 20]
     def oversamples = 1..8
     def out = fontDefinitionsDir
-    inputs.property('fonts', "${weights} ${sizes} ${oversamples}")
+    inputs.property('fonts', "${family} ${weights} ${sizes} ${oversamples}")
     outputs.dir(out)
     doLast {
         def dir = out.get().dir('assets/skyblockultimate/font').asFile
+        dir.deleteDir()
         dir.mkdirs()
         weights.each { code, file ->
             sizes.each { size ->
                 oversamples.each { scale ->
-                    new File(dir, "inter_${code}${size}_x${scale}.json").setText("""{
+                    new File(dir, "ui_${code}${size}_x${scale}.json").setText("""{
   "providers": [
-    {"type": "ttf", "file": "skyblockultimate:inter/inter-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
+    {"type": "ttf", "file": "skyblockultimate:${family}/${family}-${file}.ttf", "size": ${size}, "oversample": ${scale}, "shift": [0, 0]},
     {"type": "reference", "id": "minecraft:default"}
   ]
 }
