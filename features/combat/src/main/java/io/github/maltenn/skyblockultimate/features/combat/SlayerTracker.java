@@ -103,6 +103,7 @@ public final class SlayerTracker implements Feature {
         ValuePublisher<Long> average = context.own(values.publish(AVERAGE));
         questStart = null;
         bossUp = false;
+        SlayerRng rng = new SlayerRng(context);
 
         Runnable publishRates = () -> {
             double kills = tracker.session(KILLS);
@@ -117,6 +118,7 @@ public final class SlayerTracker implements Feature {
         };
         context.on(SidebarChanged.class, e -> {
             Optional<Quest> quest = quest(e.sidebar());
+            rng.sidebar(quest);
             if (quest.isEmpty()) {
                 boss.clear();
                 progress.clear();
@@ -161,7 +163,11 @@ public final class SlayerTracker implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(SlayerTracker::content)
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
-                .activity(SESSION, BOSS, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION)
+                .activity(SESSION, BOSS, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION, SlayerRng.PERCENT)
+                .preview(SlayerRng.PERCENT, 92.0)
+                .preview(SlayerRng.XP, "92,000/100,000 XP")
+                .preview(SlayerRng.DROP, "Scythe Blade 18.2M")
+                .preview(SlayerRng.LEFT, 16L)
                 .preview(BOSS, "Revenant Horror IV")
                 .preview(PROGRESS, "1,234/2,400 Combat XP")
                 .preview(SESSION, 12L)
@@ -210,7 +216,8 @@ public final class SlayerTracker implements Feature {
         long rate = values.get(PER_HOUR).orElse(0L);
         Optional<Long> average = values.get(AVERAGE);
         Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION).filter(p -> p != 0);
-        if (boss.isEmpty() && health.isEmpty() && session == 0 && rate == 0 && average.isEmpty() && profit.isEmpty()) {
+        if (boss.isEmpty() && health.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
+                && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()) {
             return Element.EMPTY;
         }
         // No title: the sidebar already names the quest and its progress (density first). In a
@@ -237,6 +244,7 @@ public final class SlayerTracker implements Feature {
                 "Profit/h", new Span((h >= 0 ? "+" : "-") + shortNumber(Math.abs(h)),
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));
         values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
+        SlayerRng.rows(rows, values, rate);
         return Ui.card(Element.EMPTY, rows);
     }
 

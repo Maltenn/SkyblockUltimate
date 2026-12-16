@@ -49,6 +49,7 @@ public final class TrackerStore implements Trackers {
     private final Map<Id, Handle> handles = new LinkedHashMap<>();
     private String profile = UNKNOWN;
     private Map<String, Map<String, Double>> totals = new TreeMap<>();
+    private JsonObject labels = new JsonObject();
     private final Map<Id, Session> sessions = new HashMap<>();
     private boolean dirty;
     private int quietTicks;
@@ -115,6 +116,7 @@ public final class TrackerStore implements Trackers {
         JsonObject root = new JsonObject();
         root.addProperty("version", 1);
         root.add("totals", GSON.toJsonTree(totals));
+        root.add("labels", labels);
         return GSON.toJson(root);
     }
 
@@ -127,6 +129,7 @@ public final class TrackerStore implements Trackers {
     }
 
     private Map<String, Map<String, Double>> load(String name) {
+        labels = new JsonObject();
         Map<String, Map<String, Double>> result = new TreeMap<>();
         Path file = fileOf(name);
         try {
@@ -139,6 +142,9 @@ public final class TrackerStore implements Trackers {
             }
             JsonObject root = JsonParser.parseString(new String(bytes.get(), UTF_8)).getAsJsonObject();
             JsonObject all = root.getAsJsonObject("totals");
+            if (root.has("labels") && root.get("labels").isJsonObject()) {
+                labels = root.getAsJsonObject("labels");
+            }
             for (var tracker : all.entrySet()) {
                 Map<String, Double> counters = new TreeMap<>();
                 for (var counter : tracker.getValue().getAsJsonObject().entrySet()) {
@@ -180,6 +186,30 @@ public final class TrackerStore implements Trackers {
 
         Handle(Id id) {
             this.id = id;
+        }
+
+        @Override
+        public Optional<String> label(String key) {
+            var group = labels.get(id.value());
+            if (group == null || !group.isJsonObject()) {
+                return Optional.empty();
+            }
+            var entry = group.getAsJsonObject().get(key);
+            return entry != null && entry.isJsonPrimitive() ? Optional.of(entry.getAsString()) : Optional.empty();
+        }
+
+        @Override
+        public void setLabel(String key, String value) {
+            thread.check("Tracker.setLabel");
+            if (label(key).equals(Optional.of(value))) {
+                return;
+            }
+            if (!labels.has(id.value()) || !labels.get(id.value()).isJsonObject()) {
+                labels.add(id.value(), new JsonObject());
+            }
+            labels.getAsJsonObject(id.value()).addProperty(key, value);
+            dirty = true;
+            quietTicks = 0;
         }
 
         private Session session() {

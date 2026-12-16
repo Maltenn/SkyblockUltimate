@@ -71,6 +71,21 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
   the price and a bell. Values `slayer.profit_session`, `slayer.profit_per_hour`,
   `slayer.last_drop`; trigger `slayer.drop` (`item`, `count`, `value`). Kept per profile in the
   `slayer` tracker. Not counted yet: token drops that go straight to sacks.
+- **RNG meter** (#204, part of `combat.slayer`). Open the boss's RNG Meter menu once with a drop
+  selected. The panel shows the drop, its price when known (Bazaar sell, lowest BIN or NPC),
+  stored and required XP, a percentage bar and estimated bosses to fill. The time estimate uses
+  the panel's current session bosses/hour and appears once that rate is available. This estimates
+  time to fill the meter. The drop can arrive earlier.
+  - Each positive, uncapped change in stored XP after a baseline counts as one boss. Divide
+    remaining XP by the average gain and round up. Duplicate lines, resets and the first total
+    after a restart without a fresh menu reading don't teach the average.
+  - The profile tracker `rng.slayer.<type>` keeps the selection, XP and samples across sessions
+    and tiers. A future dungeon meter can use its own namespace. Until the profile UUID arrives
+    readings stay in memory. Switching boss types restores the corresponding meter.
+  - Widget values include `slayer.rng.percent` (0 to 100), `slayer.rng.bosses_left`,
+    `slayer.rng.drop` and `slayer.rng.xp`. A title, sound and trigger fire once on reaching
+    90% (`slayer.rng.near`) and full (`slayer.rng.full`), with fields `type`, `drop`, `percent`.
+    Jumping straight to full gives only the full alert.
 - **Miniboss alert** (`combat.slayer_minibosses`): a title with the miniboss's name and a ping,
   once per miniboss, only during your quest. Trigger `slayer.miniboss` (`name`).
 - **Boss phase**: the slayer HUD shows what the boss needs now, read from its name tags:
@@ -119,6 +134,11 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 - Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
 - Boss helpers (Voidgloom hits, Inferno attunement) and a damage indicator.
-- The RNG meter needs the slayer menus recorded first. Drop lines, quest costs, miniboss names and
+- **Unverified RNG patterns.** Record a boss menu with and without a selected drop, then a kill
+  and a reset. Check `menu.combat.slayer_rng` (boss title), its `_selected`, `_progress` and
+  `_none` lore keys (`SELECTED`, `Slayer XP: 0/7,977`, explicit no-selection message) and
+  `chat.combat.slayer_rng` (`RNG Meter - 500 Stored XP`). Chat uses the sidebar boss, including
+  the 15 seconds after the quest disappears. Refresh the menu after a selection change.
+- Drop lines, quest costs, miniboss names and
   boss phase tags are from the wiki and other mods' tests, unverified.
 - Name tag and "Spawned by" wording is unverified until a live recording with a slayer boss.
