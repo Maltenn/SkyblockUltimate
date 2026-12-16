@@ -23,6 +23,7 @@ public final class FishingWatch {
     private static final double BITE_RANGE_SQR = 4;
 
     private final ValuePublisher<Long> bobber;
+    private final ValuePublisher<String> liquid;
     private final ValuePublisher<Boolean> bite;
     private final BooleanSupplier onSkyblock;
     private FishingHook hook;
@@ -33,6 +34,7 @@ public final class FishingWatch {
 
     public FishingWatch(Values values, BooleanSupplier onSkyblock) {
         this.bobber = values.publish(SkyblockValues.BOBBER_TENTHS);
+        this.liquid = values.publish(SkyblockValues.BOBBER_LIQUID);
         this.bite = values.publish(SkyblockValues.BITE);
         this.onSkyblock = onSkyblock;
     }
@@ -48,11 +50,13 @@ public final class FishingWatch {
                 return;
             }
             if (current != hook) {
+                reset();
                 hook = current;
                 settledAtMillis = -1;
             }
             if (settledAtMillis < 0 && (current.isInWater() || current.isInLava())) {
                 settledAtMillis = System.currentTimeMillis();
+                liquid.set(current.isInLava() ? "lava" : "water");
             }
             long tenths = settledAtMillis < 0 ? 0 : (System.currentTimeMillis() - settledAtMillis) / 100;
             if (tenths != lastTenths) {
@@ -89,6 +93,7 @@ public final class FishingWatch {
     private void reset() {
         if (hook != null || lastTenths >= 0 || lastBite) {
             bobber.clear();
+            liquid.clear();
             bite.clear();
         }
         hook = null;

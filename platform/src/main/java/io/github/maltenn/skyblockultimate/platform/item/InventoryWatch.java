@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import java.util.Arrays;
@@ -17,8 +18,15 @@ public final class InventoryWatch {
     private final Map<String, SkyblockItem> added = new HashMap<>();
     private Object player;
     private boolean failed;
+    private boolean watching;
 
-    public void tick(Minecraft client, boolean needed, ItemBridge bridge, Prices prices, Consumer<ItemGained> post) {
+    /** Re-send even unchanged stacks after profile identification or a profile switch. */
+    public void refreshSnapshot() {
+        watching = false;
+    }
+
+    public void tick(Minecraft client, boolean needed, ItemBridge bridge, Prices prices,
+                     Consumer<ItemGained> post, boolean snapshots, Consumer<InventorySnapshot> publish) {
         if (failed) return;
         if (!needed || client.player == null || client.player.containerMenu != client.player.inventoryMenu
                 || client.gui.screen() != null) {
@@ -28,10 +36,13 @@ public final class InventoryWatch {
         }
         try {
             var inventory = client.player.getInventory();
+            boolean changed = !watching || player != client.player;
+            watching = snapshots;
             for (int i = 0; i < slots.length; i++) {
                 SkyblockItem item = bridge.read(inventory.getItem(i)).orElse(null);
                 SkyblockItem old = slots[i];
                 if (item == old) continue;
+                changed = true;
                 slots[i] = item;
                 if (player != client.player) continue;
                 if (old != null) changes.merge(prices.priceKey(old), -old.count(), Integer::sum);
@@ -42,6 +53,13 @@ public final class InventoryWatch {
                 }
             }
             player = client.player;
+            if (snapshots && changed) {
+                Map<Integer, SkyblockItem> items = new HashMap<>();
+                for (int i = 0; i < slots.length; i++) {
+                    if (slots[i] != null) items.put(i, slots[i]);
+                }
+                publish.accept(new InventorySnapshot(items));
+            }
             if (!changes.isEmpty()) {
                 changes.forEach((key, count) -> {
                     if (count > 0) {

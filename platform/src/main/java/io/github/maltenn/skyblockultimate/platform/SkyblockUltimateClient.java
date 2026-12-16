@@ -5,6 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -193,6 +194,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs());
         fishingWatch = new FishingWatch(session.values(), () -> session.context().onSkyblock());
+        session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
+        session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
         new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
         startData();
         startItems();
@@ -394,8 +397,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         fishingWatch.tick(client);
         if (itemHooks != null) {
-            inventoryWatch.tick(client, session.context().onSkyblock() && kernel.events().hasSubscribers(ItemGained.class),
-                    itemHooks.bridge(), prices, kernel.events()::post);
+            boolean snapshots = kernel.events().hasSubscribers(InventorySnapshot.class);
+            inventoryWatch.tick(client, session.context().onSkyblock()
+                            && (snapshots || kernel.events().hasSubscribers(ItemGained.class)),
+                    itemHooks.bridge(), prices, kernel.events()::post, snapshots, kernel.events()::post);
         }
         publishHeldItem(client);
         guide.tick(recorder.isRecording());

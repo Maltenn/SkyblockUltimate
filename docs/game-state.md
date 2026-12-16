@@ -335,6 +335,25 @@ Unverified Zealot patterns include `mob.combat.zealot`, `chat.combat.special_zea
 `chat.combat.summoning_eye`, `menu.combat.zealots` and `menu.combat.zealot_kills`.
 The End mode `combat_3` also needs a live recording.
 
+## Fishing bait (#236)
+
+All five feature patterns in `BaitReadings` are **unverified**. Record rod and bait lore,
+bag and sack menus, festival sidebar and casts in both liquids to confirm the following examples.
+
+| Key | Example |
+| --- | --- |
+| `item.fishing.selected_bait` | `Selected Bait: Fish Bait` or `Bait: None` |
+| `item.fishing.bait_remaining` | `Bait Remaining: 1,024` |
+| `menu.fishing.bait_storage` | `Bait Bag`, `Fishing Bag`, `Large Fishing Sack` |
+| `menu.fishing.bait_stored` | `Stored: 200/20,160` or `Amount: 45` |
+| `sidebar.fishing.festival` | `Event: Fishing Festival 12m` |
+
+`InventoryWatch` sends an optional `InventorySnapshot` of occupied SkyBlock slots on changes
+outside screens (hotbar 0–8, storage 9–35). Without snapshots, held stacks, pickup deltas and
+observed storage give partial counts. `FishingWatch` publishes `fishing.bobber_liquid` as
+`water` or `lava` at first contact and clears it on removal. These platform signals are synthetic
+in `FishingBaitTest`. Check them in the client as well as replaying menu facts.
+
 ## Not done yet
 
 - Typed readers per widget and per area (commissions, slayer quest, dungeon run, garden): they

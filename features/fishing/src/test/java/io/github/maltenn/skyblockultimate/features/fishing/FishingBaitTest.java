@@ -1,0 +1,216 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class FishingBaitTest {
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness replay;
+    private Values values;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        replay = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        replay.accept(new Facts.HypixelHello("PRODUCTION"));
+        replay.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        values = replay.kernel().services().get(Values.class);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertEquals(List.of(), replay.errors());
+    }
+
+    private static SkyblockItem stack(String id, int count, String... lore) {
+        return new SkyblockItem(id, Optional.empty(), BaitReadings.name(id), List.of(lore), count,
+                Optional.empty(), "", false, Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(),
+                Optional.empty(), Map.of());
+    }
+
+    private void inventory(int count) {
+        replay.kernel().events().post(new InventorySnapshot(count == 0 ? Map.of() : Map.of(8, stack("FISH_BAIT", count))));
+    }
+
+    private List<Map<String, Object>> listen(String event) {
+        var fired = new ArrayList<Map<String, Object>>();
+        replay.services().triggers().listen(Id.of("fishing.bait_" + event), fired::add);
+        return fired;
+    }
+
+    private void rod(String... lore) {
+        values.publish(SkyblockValues.HELD_ITEM).set(stack("FISHING_ROD", 1, lore));
+    }
+
+    @Test
+    void selectionAndStacks() {
+        var slots = Map.of(0, stack("PEST_BAIT", 1), 1, stack("FISH_BAIT", 24),
+                8, stack("HOT_BAIT", 12), 22, stack("FISH_BAIT", 40));
+        assertEquals("FISH_BAIT", BaitReadings.selected(null, Map.of(0, slots.get(0), 1, slots.get(1))));
+        replay.kernel().events().post(new InventorySnapshot(slots));
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(stack("FISHING_ROD", 1));
+        assertEquals("Hot Bait", values.get(FishingBait.TYPE).orElseThrow());
+        var changed = listen("changed");
+        held.set(stack("FISHING_ROD", 1, "Selected Bait: Fish Bait", "Bait Remaining: 1,000"));
+        assertEquals(1064L, values.get(FishingBait.LEFT).orElseThrow());
+        assertEquals(List.of(Map.of("from", "Hot Bait", "to", "Fish Bait")), changed);
+    }
+
+    @Test
+    void rateExcludesBreakAndDecreasesDoNotChargeTwice() {
+        inventory(60);
+        rod();
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(0L);
+        hook.set(5L);
+        hook.clear();
+        inventory(59);
+        assertEquals(59L, values.get(FishingBait.LEFT).orElseThrow());
+        now = now.plusSeconds(10);
+        hook.set(0L);
+        hook.clear();
+        now = now.plusSeconds(181);
+        hook.set(0L);
+        assertEquals(6.0, values.get(FishingBait.RATE).orElseThrow());
+        assertEquals(9.5, values.get(FishingBait.MINUTES).orElseThrow());
+        assertTrue(FishingTracker.content(values::get).toString().contains("Fish Bait 57"));
+    }
+
+    @Test
+    void lowRearmsOnlyAboveHysteresisAndEmptyWaitsForReturn() {
+        var low = listen("low");
+        var empty = listen("empty");
+        inventory(64);
+        rod();
+        inventory(96);
+        inventory(63);
+        assertEquals(1, low.size());
+        inventory(97);
+        inventory(64);
+        assertEquals(2, low.size());
+        inventory(0);
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(0L);
+        hook.clear();
+        hook.set(0L);
+        assertEquals(1, empty.size());
+        inventory(1);
+        inventory(0);
+        assertEquals(2, empty.size());
+    }
+
+    @Test
+    void minutesCanWarnBeforeCount() {
+        var low = listen("low");
+        inventory(102);
+        rod();
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(0L);
+        hook.clear();
+        now = now.plusSeconds(3);
+        hook.set(0L);
+        assertEquals(List.of(Map.of("type", "Fish Bait", "minutes", 5.0, "left", 100L)), low);
+    }
+
+    @Test
+    void liquidOverridesIslandBothWays() {
+        var fired = listen("mismatch");
+        inventory(20);
+        rod();
+        var liquid = values.publish(SkyblockValues.BOBBER_LIQUID);
+        liquid.set("lava");
+        liquid.clear();
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("HOT_BAIT", 21))));
+        liquid.set("water");
+        assertEquals(List.of(Map.of("type", "Fish Bait", "place", "lava"),
+                Map.of("type", "Hot Bait", "place", "water")), fired);
+    }
+
+    @Test
+    void festivalAndIslandFallbackOnlyWarnOnce() {
+        var fired = listen("mismatch");
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("SHARK_BAIT", 21))));
+        rod();
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(0L);
+        hook.set(1L);
+        hook.clear();
+        hook.set(1L);
+        hook.clear();
+        replay.kernel().events().post(new InventorySnapshot(Map.of(8, stack("HOT_BAIT", 21))));
+        hook.set(1L);
+        assertEquals(List.of(Map.of("type", "Shark Bait", "place", "Outside Fishing Festival"),
+                Map.of("type", "Hot Bait", "place", "water")), fired);
+    }
+
+    @Test
+    void sackUsesStoredCountAndLiveReserveSupersedesIt() {
+        inventory(15);
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(stack("FISHING_ROD", 1));
+        replay.accept(new Facts.MenuOpened(1, GameText.of("Bait Sack"), 54));
+        replay.accept(new Facts.MenuContents(1, List.of(new SlotItem(0, "minecraft:cod", "FISH_BAIT", 1,
+                GameText.of("Fish Bait"), List.of(GameText.of("Stored: 1,200/20,160"))))));
+        replay.accept(new Facts.MenuClosed(1));
+        assertEquals(1215L, values.get(FishingBait.LEFT).orElseThrow());
+        held.set(stack("FISHING_ROD", 1, "Bait: Fish Bait", "Bait Remaining: 1,199"));
+        assertEquals(1214L, values.get(FishingBait.LEFT).orElseThrow());
+    }
+
+    private void profile(int n) {
+        replay.accept(new Facts.Chat(GameText.of("Profile ID: " + n + "91d6a3b-23ea-4541-80b5-771facc73b16"), false));
+    }
+
+    @Test
+    void bagFrozenUntilCloseAndScopedToProfile() {
+        profile(6);
+        inventory(22);
+        rod();
+        replay.accept(new Facts.MenuOpened(1, GameText.of("Bait Bag"), 54));
+        replay.accept(new Facts.MenuContents(1, List.of(new SlotItem(0, "minecraft:cod", "FISH_BAIT", 12,
+                GameText.of("Fish Bait"), List.of()))));
+        inventory(99);
+        assertEquals(22L, values.get(FishingBait.LEFT).orElseThrow());
+        assertTrue(values.get(FishingBait.BAG).isEmpty());
+        replay.accept(new Facts.MenuClosed(1));
+        assertEquals(34L, values.get(FishingBait.LEFT).orElseThrow());
+        profile(8);
+        inventory(22);
+        assertTrue(values.get(FishingBait.BAG).isEmpty());
+        profile(6);
+        inventory(22);
+        assertEquals(12L, values.get(FishingBait.BAG).orElseThrow());
+    }
+
+    @Test
+    void fallbackWithoutSnapshotUsesHeldStackAndGains() {
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(stack("FISH_BAIT", 3));
+        held.set(stack("FISHING_ROD", 1));
+        replay.kernel().events().post(new ItemGained("FISH_BAIT", "FISH_BAIT", "Fish Bait", 7));
+        assertEquals(10L, values.get(FishingBait.LEFT).orElseThrow());
+    }
+}

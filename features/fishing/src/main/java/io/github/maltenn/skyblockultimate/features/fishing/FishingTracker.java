@@ -229,6 +229,9 @@ public final class FishingTracker implements Feature {
                 .preview(PROFIT_PER_HOUR, 460000L)
                 .preview(TOP, "Coins 130k · Ink 60k · Sponge 40k")
                 .preview(ACTIVE, true)
+                .preview(FishingBait.TYPE, "Fish Bait")
+                .preview(FishingBait.LEFT, 212L)
+                .preview(FishingBait.MINUTES, 14.0)
                 .preview(SkyblockValues.BOBBER_TENTHS, 123L)
                 .preview(CAUGHT_SESSION, 148L)
                 .preview(CAUGHT_PER_HOUR, 412L)
@@ -251,8 +254,13 @@ public final class FishingTracker implements Feature {
         if (!values.get(ACTIVE).orElse(false)) {
             return Element.EMPTY;
         }
-        // The compact card shows two rows. Keep catches first until there's priced loot.
+        // Keep bait visible in the compact card.
         List<Element> rows = new ArrayList<>();
+        values.get(FishingBait.LEFT).ifPresent(count -> {
+            String label = count == 0 ? "No Bait" : values.get(FishingBait.TYPE).orElse("") + " " + count
+                    + values.get(FishingBait.MINUTES).map(m -> " · " + (long) Math.ceil(m) + "m").orElse("");
+            rows.add(Ui.row("Bait", label, values.get(FishingBait.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL));
+        });
         values.get(TOP).ifPresent(t -> {
             rows.add(Ui.row("Profit", FishingProfit.compact(values.get(PROFIT).orElse(0L))
                     + "  " + FishingProfit.compact(values.get(PROFIT_PER_HOUR).orElse(0L)) + "/h"));
