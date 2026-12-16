@@ -40,7 +40,9 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `blocked` with the reason and move on.
    - Good: rebase on origin/main, push the branch, open the PR with the repo template (attribution
      lines, `Closes #<n>`, and "Better than theirs: ..."), wait for CI, **merge when green**
-     (squash, delete branch), `node tools/todo.mjs done <n> "PR #<pr>"`, set the row to `done`
+     (squash; delete the branch and worktree only after `gh pr view` says MERGED: a squash can fail
+     on a doc conflict right after another merge, and deleting the head branch closes the PR for good),
+     `node tools/todo.mjs done <n> "PR #<pr>"`, set the row to `done`
      with the PR, remove the worktree (`git worktree remove G:\sbu-manager\wt\<id>`). Red CI: fix or relaunch, never skip
      tests.
 3. **Fill the slots.** Up to 4 workers running at once (the number in parity.md's header wins).
