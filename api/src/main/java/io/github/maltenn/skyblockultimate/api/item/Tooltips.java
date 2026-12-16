@@ -15,6 +15,17 @@ import java.util.List;
 public interface Tooltips {
     Subscription add(Id owner, Provider provider);
 
+    /** Platforms without modifier information report Shift as released. */
+    default Subscription addWithShift(Id owner, ShiftProvider provider) {
+        return add(owner, item -> provider.lines(item, false));
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface ShiftProvider {
+        List<TooltipLine> lines(SkyblockItem item, boolean shiftDown);
+    }
+
     @FunctionalInterface
     interface Provider {
         /** Lines to add for this item; an empty list adds nothing. */

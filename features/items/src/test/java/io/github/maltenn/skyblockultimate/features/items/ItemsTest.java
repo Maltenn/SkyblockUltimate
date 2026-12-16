@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
 import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
@@ -54,6 +55,56 @@ class ItemsTest {
 
     private List<String> tooltip(SkyblockItem item) {
         return harness.services().tooltips().lines(item).stream().map(TooltipLine::text).toList();
+    }
+
+    private static SkyblockItem pet(String type, String tier, double exp) {
+        return item("""
+                {"id":"PET","petInfo":{"type":"%s","tier":"%s","exp":%s}}
+                """.formatted(type, tier, exp), "[Lvl 99] Unrelated Name", 1, "LEGENDARY PET");
+    }
+
+    @Test
+    void petProgressUsesStoredDataAndRespondsToShift() {
+        SkyblockItem pet = pet("RABBIT", "COMMON", 62);
+        var registry = harness.services().tooltips();
+        var expected = List.of(new TooltipLine("Level 1 → 2  62%  62/100 XP", TooltipLine.AQUA),
+                new TooltipLine("To next: 38 XP", TooltipLine.GRAY),
+                new TooltipLine("To max: 5.6M XP", TooltipLine.GRAY));
+        assertEquals(expected, registry.lines(pet));
+        assertEquals(expected, registry.lines(pet("BINGO", "EPIC", 62)));
+        Settings settings = harness.kernel().services().get(Settings.class);
+        settings.set(PetXp.SHIFT_ONLY, true);
+        assertTrue(registry.lines(pet).isEmpty());
+        assertEquals(expected, registry.lines(pet, true));
+        settings.reset(PetXp.SHIFT_ONLY);
+        assertEquals(expected, registry.lines(pet));
+        assertTrue(tooltip(pet("RABBIT", "COMMON", -1)).isEmpty());
+    }
+
+    @Test
+    void dragonMilestonesAndOverflow() {
+        assertEquals("To 100: 25.4M · To 200: 214M XP", tooltip(pet("GOLDEN_DRAGON", "LEGENDARY", 0)).getLast());
+        var hatched = tooltip(pet("GOLDEN_DRAGON", "LEGENDARY", 25_353_230));
+        assertEquals("Level 100 → 101  0%  0/1.9M XP", hatched.getFirst());
+        assertEquals("To 200: 188.7M XP", hatched.getLast());
+        assertEquals(List.of("Max level 200"), tooltip(pet("ROSE_DRAGON", "LEGENDARY", 214_023_230)));
+        SkyblockItem maxed = pet("RABBIT", "COMMON", 9_024_785);
+        assertEquals(List.of("Max +3.4M XP"), tooltip(maxed));
+        harness.kernel().services().get(Settings.class).set(PetXp.SHOW_OVERFLOW, false);
+        assertEquals(List.of("Max level 100"), tooltip(maxed));
+    }
+
+    @Test
+    void onlyMatchingActivePetGetsRateAndTimeToNext() {
+        var values = harness.session().values();
+        values.publish(ValueKey.of("pet.xp_per_hour", Long.class)).set(3600L);
+        values.publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
+        values.publish(ValueKey.of("pet.level", Long.class)).set(1L);
+        values.publish(ValueKey.of("pet.rarity", String.class)).set("COMMON");
+        assertEquals("To next: 38 XP · 3.6k XP/h · 38s", tooltip(pet("BLUE_WHALE", "COMMON", 62)).get(1));
+        assertEquals("To next: 38 XP", tooltip(pet("RABBIT", "COMMON", 62)).get(1));
+        assertEquals("To next: 113 XP", tooltip(pet("BLUE_WHALE", "UNCOMMON", 62)).get(1));
+        assertEquals("To next: 110 XP", tooltip(pet("BLUE_WHALE", "COMMON", 100)).get(1));
     }
 
     private Optional<String> slotText(SkyblockItem item) {

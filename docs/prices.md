@@ -55,6 +55,7 @@ and refreshed once a second. A provider that throws is reported against its feat
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
+| `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
@@ -69,6 +70,24 @@ Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, t
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Pet XP tooltips (#227)
+
+The tooltip appends progress from `petInfo.exp`, stored tier and type ID. It ignores the
+level in the display name and needs no lore text. Holding Shift is optional through
+`Tooltips.addWithShift`. Callers without modifier information report Shift released.
+
+`api.item.PetLeveling` uses a copy of Everyday's [pet XP table](everyday.md) in
+`api/src/main/resources/skyblockultimate/item/pet-xp.txt`. Common through Legendary
+start at offsets 0, 6, 11, 16 and 20. Mythic uses 20 and `BINGO` always uses 0.
+Golden, Jade and Rose Dragons show both remaining targets below 100, then the target
+of 200. They repeat the last cost after 100. Verify the hatch transition and level 200
+total against live pet data. Other pets cap at 100.
+
+When the active pet panel publishes a positive `pet.xp_per_hour`, the tooltip estimates
+time to next level for a matching type, level and known rarity. Identical pets cannot
+be distinguished by these values. At cap the tooltip shows the max level or, with
+overflow enabled, the excess XP.
 
 ## Drill fuel and Pickonimbus (#215)
 

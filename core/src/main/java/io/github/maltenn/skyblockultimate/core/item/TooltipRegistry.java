@@ -16,7 +16,7 @@ public final class TooltipRegistry implements Tooltips {
     /** More than this many lines from one provider are cut, so one feature cannot flood the screen. */
     public static final int MAX_LINES_PER_PROVIDER = 12;
 
-    private record Entry(Id owner, Provider provider) {
+    private record Entry(Id owner, ShiftProvider provider) {
     }
 
     private final ClientThread thread;
@@ -30,6 +30,12 @@ public final class TooltipRegistry implements Tooltips {
 
     @Override
     public Subscription add(Id owner, Provider provider) {
+        Objects.requireNonNull(provider);
+        return addWithShift(owner, (item, shiftDown) -> provider.lines(item));
+    }
+
+    @Override
+    public Subscription addWithShift(Id owner, ShiftProvider provider) {
         thread.check("Tooltips.add");
         Entry entry = new Entry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
         providers.add(entry);
@@ -38,13 +44,17 @@ public final class TooltipRegistry implements Tooltips {
 
     /** Every provider's lines for this item, in order. Call on the client thread. */
     public List<TooltipLine> lines(SkyblockItem item) {
+        return lines(item, false);
+    }
+
+    public List<TooltipLine> lines(SkyblockItem item, boolean shiftDown) {
         if (providers.isEmpty()) {
             return List.of();
         }
         List<TooltipLine> lines = new ArrayList<>();
         for (Entry entry : List.copyOf(providers)) {
             try {
-                List<TooltipLine> added = entry.provider().lines(item);
+                List<TooltipLine> added = entry.provider().lines(item, shiftDown);
                 if (added != null) {
                     lines.addAll(added.size() > MAX_LINES_PER_PROVIDER ? added.subList(0, MAX_LINES_PER_PROVIDER) : added);
                 }
