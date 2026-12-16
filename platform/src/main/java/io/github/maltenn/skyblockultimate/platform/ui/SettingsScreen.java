@@ -66,6 +66,7 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
         this.page = new SettingsPage(catalog, kernel.settings(), () -> kernel.features().refresh(), query, memory);
         page.setPreviews(host.runtime());
         page.onClose(this::onClose);
+        page.setTour(() -> Minecraft.getInstance().gui.setScreen(new WelcomeScreen(host, this)));
         Clipboard clipboard = new Clipboard() {
             @Override
             public String get() {

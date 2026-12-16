@@ -39,6 +39,10 @@ final class SbuCommands {
                     mod.requestHudEditor();
                     return 1;
                 }))
+                .then(ClientCommands.literal("tour").executes(ctx -> {
+                    mod.requestTour();
+                    return 1;
+                }))
                 .then(ClientCommands.literal("settings").executes(ctx -> {
                     mod.requestSettings("");
                     return 1;

@@ -50,7 +50,7 @@ class ThemeContrastTest {
         for (Theme base : Themes.ALL) {
             for (Themes.Accent accent : Themes.ACCENTS) {
                 Theme theme = base.derive(Id.of(base.id().value() + "_" + accent.name()),
-                        Themes.accentColors(accent), Map.of());
+                        base == Themes.LITE ? Themes.flatAccentColors(accent) : Themes.accentColors(accent), Map.of());
                 check(theme, base.id().value() + "/" + accent.name(), failures);
             }
         }

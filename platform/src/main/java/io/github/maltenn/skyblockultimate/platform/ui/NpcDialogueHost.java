@@ -232,6 +232,9 @@ public final class NpcDialogueHost {
         if (!active || classifier == null || !onSkyblock.getAsBoolean()) {
             return false;
         }
+        if (settings != null && !settings.get(Appearance.SURFACE_NPC_DIALOGUE)) {
+            return false; // Classic: the NPC's lines stay in chat
+        }
         try {
             Optional<ChatClassifier.NpcLine> npc = classifier.npc(text);
             return npc.isPresent() && model.offer(npc.get().name(), npc.get().text(), clock);

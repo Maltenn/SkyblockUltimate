@@ -42,6 +42,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
@@ -115,6 +116,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private CommandKeys commandKeys;
     private EntityCapture entities;
     private boolean openHudEditor;
+    private boolean openTour;
+    private int worldTicks;
     private String settingsQuery;
     private ChatDispatcher chat;
     private DataService data;
@@ -370,6 +373,15 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             openHudEditor = false;
             client.gui.setScreen(new HudEditorScreen(hud));
         }
+        // The first-launch tour: once, a moment after the player first stands in a world.
+        worldTicks = client.level == null ? 0 : worldTicks + 1;
+        if (worldTicks >= 40 && WelcomeScreen.due(client, kernel.settings())) {
+            openTour = true;
+        }
+        if (openTour && !(client.gui.screen() instanceof ChatScreen)) {
+            openTour = false;
+            client.gui.setScreen(new WelcomeScreen(hud, client.gui.screen()));
+        }
         if (settingsQuery != null && !(client.gui.screen() instanceof ChatScreen)) {
             String query = settingsQuery;
             settingsQuery = null;
@@ -380,6 +392,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Opens the settings screen on the next tick, searching for {@code query} (may be empty). */
     void requestSettings(String query) {
         settingsQuery = query;
+    }
+
+    /** Opens the first-launch tour on the next tick. */
+    void requestTour() {
+        openTour = true;
     }
 
     /** Opens the HUD editor on the next tick. */

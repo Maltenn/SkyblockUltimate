@@ -172,7 +172,7 @@ public final class ContainerStyle {
         if (instance.failed) {
             return "off (failed, see the log); hooks: " + hooks;
         }
-        return (instance.enabled() ? "on" : "off (Menu look or theme)") + ", "
+        return (instance.enabled() ? "on" : "off (Menu look or look)") + ", "
                 + instance.layouts.get().size() + " confirmed menu(s); hooks: " + hooks;
     }
 
@@ -261,8 +261,9 @@ public final class ContainerStyle {
 
     private boolean enabled() {
         Settings settings = kernel.settings();
+        String theme = settings.get(Appearance.THEME);
         return kernel.features().state(Appearance.FEATURE) == FeatureState.ACTIVE && settings.get(Appearance.MENU_LOOK)
-                && "modern".equals(settings.get(Appearance.THEME));
+                && ("modern".equals(theme) || "lite".equals(theme));
     }
 
     private void endFrame() {
@@ -284,6 +285,9 @@ public final class ContainerStyle {
         widgets.clear();
         widgets.addAll(SlotWidgets.of(screen));
         boolean skyblock = chest && (forcedSkyblock || onSkyblock.getAsBoolean());
+        if (!skyblock && !kernel.settings().get(Appearance.SURFACE_CONTAINERS)) {
+            return false; // Lite: the inventory and vanilla containers keep their textures
+        }
         Optional<MenuLayout> layout = skyblock ? layout(screen) : Optional.empty();
         boolean showFiller = kernel.settings().get(Appearance.FILLER_PANES);
         boolean rarityTint = kernel.settings().get(Appearance.RARITY_TINT);

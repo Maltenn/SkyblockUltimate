@@ -1,6 +1,8 @@
 # Themes: Overhaul, Lite, Classic
 
-**Status:** proposal, 2026-12-15, awaiting Marc's OK (decisions.md). Part of the visual overhaul
+**Status:** approved by Marc on 2026-12-16 (round 5: "ask on first launch; Lite keeps vanilla
+hearts and hunger"); built in issue [#191](https://github.com/Maltenn/SkyblockUltimate/issues/191),
+see section 9 for what was built and how it differs from this plan. Part of the visual overhaul
 [#160](https://github.com/Maltenn/SkyblockUltimate/issues/160). Brief (Marc, round 4): "turn this
 MMO in Minecraft into looking more like an actual MMO, just with the option to change the visuals
 back if the user wants. We can do this with themes ... a toned down version of the full out UI
@@ -51,7 +53,7 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **Options and other vanilla screens** | Restyled through the built-in pack and text hook (9.3) | Vanilla | Vanilla | `appearance.style.vanilla_menus` |
 | **Inventory and vanilla containers** | Lit panel, wells, hover well (9.4) | Vanilla textures | Vanilla textures | `appearance.style.menu_look` (split *new*: `appearance.surface.containers`) |
 | **SkyBlock chest menus** | Full menu look: key light, wells, title row, rarity tint, filler hidden (9.5) | Light: flat `surface` panel, wells, our title row, rarity tint, filler hidden; no key light, shadow or grain | Vanilla textures (or the player's pack); filler shown; menu search still works with a vanilla-style outline | `menu_look`, `filler_panes`, `rarity_tint`, *new* `appearance.surface.chest_menus` (`full`, `light`, `off`) |
-| **Tooltips** | Full: lit box, rarity edge, foil on Mythic, sectioned lore, our footer tray (9.6, r4-tooltip) | Light: our dark box with the rarity edge, lore in the game font, filler lines hidden, our footer tray; no foil, no lit field | Vanilla tooltip box; our additions (prices, upgrades) appended as plain lines in vanilla colours | `appearance.game_ui.tooltips` (becomes a choice *new*: `full`, `light`, `off`) |
+| **Tooltips** | Full: lit box, rarity edge, foil on Mythic, sectioned lore, our footer tray (9.6, r4-tooltip) | Light: our flat dark box with the rarity edge, one font (Inter, see section 9), filler lines hidden, our footer tray; no foil, no lit field | Vanilla tooltip box; our additions (prices, upgrades) appended as plain lines in vanilla colours | `appearance.game_ui.tooltips` (becomes a choice *new*: `full`, `light`, `off`) |
 | **Server colours** (`§` table) | Tuned | Tuned | Original | `appearance.game_ui.original_colors` |
 | **Chat** | Smooth font, roomy backing, tabs, folds (9.7) | Game font, vanilla backing; tabs and folds kept, tabs drawn as a flat strip | Game font, vanilla backing; tabs drawn as vanilla buttons; folds kept | `appearance.chat.smooth_font`, `appearance.chat.roomy`, `appearance.game_ui.chat`; `tabs`, `merge_repeats`, `fold_*` are features and stay on in every look |
 | **Action bar** | Pill backing, Inter, stat segments taken into the bars | Vanilla text (tuned colours) | Vanilla text, original colours | `appearance.chat.action_bar` |
@@ -222,3 +224,39 @@ can mix per surface. That is the answer to "people shouldn't feel forced into th
    Option: a vanilla-pixel-art mana bar in the hunger row for Lite and Classic, so mana is visible
    without the overhaul. A follow-up if wanted.
 4. **Lite chat:** keep the game font (recommended, per the brief), or Inter in chat too?
+
+## 9. What is built (issue #191, round 5)
+
+- **`Themes.LITE`** in `core`, derived from `MODERN` as section 2 says, plus one quiet hairline
+  (`hud_edge_top`, `edge_top`) so flat cards still read as objects over a busy world, and the
+  rarity floor kept in chest menus. `ThemeContrastTest` covers it with every accent drawn flat
+  (`Themes.flatAccentColors`).
+- **`appearance.look`** (Settings › Appearance › Look) and the preset file
+  `assets/skyblockultimate/presets/appearance.json`, read by `core.setting.LookPreset` (tested:
+  applying a level sets its values and resets every other value any level names; the look is read
+  back from the values; bad entries, feature switches and keys are refused). `platform/ui/Looks`
+  applies it as one batch.
+- **Per-surface settings built:** `appearance.surface.containers` (Lite: the inventory and plain
+  chests vanilla, SkyBlock menus ours and flat) and `appearance.surface.npc_dialogue` (Classic: the
+  NPC's lines stay in chat). The others in section 4.1 are not split yet: title, pause and options
+  still follow `vanilla_menus` together (Lite and Classic turn it off), there is no restyled hotbar
+  yet to switch, and the tooltip and chest menu "light" levels follow the theme instead of a third
+  setting value (the `lite` theme *is* the light recipe). The tooltip keeps one font in Lite: the
+  game-font lore under an Inter name (the table above) looked mixed in the game test, so the whole
+  box is Inter on the flat Lite box. Changing a setting's type would have dropped saved values.
+- **First-launch tour** (`platform/ui/WelcomeScreen`, Marc's round 5 ask): welcome; the look, with
+  tabs and arrow keys, a live HUD card, a chest menu and the item tooltip drawn by the real
+  painters, while the world's HUD, chat, scoreboard and hotbar behind a light veil change with each
+  click; how much to show (a placeholder until the presets of #175: Balanced chosen, the other two
+  marked Soon); done, with `/sbu settings`, `/sbu hud` and `/sbu tour`. It opens by itself once, a
+  moment after the player first stands in a world (the live preview needs one, so not on the title
+  screen), and again from Settings › Appearance › **Tour** or `/sbu tour`. The screen is drawn in
+  the look being shown.
+- **Not built yet:** the player-change layer of settings-presets.md 4.1 (today switching looks
+  resets the surfaces a look controls, including ones the player set by hand), Advanced mode's
+  per-surface rows, and mapping updating players to a look (the tour shows a player with the
+  vanilla theme as Classic).
+- **Game test:** the tour opens by itself once, a real click on its Lite tab and the arrow keys
+  apply Lite and Classic, and for each look the HUD, tooltip, chest menu, open chat and the tour
+  are screenshot (`sbu-looks-*.png`) with checks that Classic restyles no vanilla surface, Lite
+  restyles only ours, and the running features never change.

@@ -1,0 +1,41 @@
+{
+  "area": "appearance",
+  "levels": {
+    "overhaul": {},
+    "lite": {
+      "settings": {
+        "appearance.style.theme": "lite",
+        "appearance.style.ambient_motion": false,
+        "appearance.style.vanilla_menus": false,
+        "appearance.surface.containers": false,
+        "appearance.chat.smooth_font": false,
+        "appearance.chat.roomy": false,
+        "appearance.chat.action_bar": false,
+        "appearance.chat.stat_bars": false,
+        "appearance.game_ui.boss_bar": false
+      }
+    },
+    "classic": {
+      "settings": {
+        "appearance.style.theme": "vanilla",
+        "appearance.style.font": "game",
+        "appearance.style.ambient_motion": false,
+        "appearance.style.vanilla_menus": false,
+        "appearance.style.menu_look": false,
+        "appearance.style.filler_panes": true,
+        "appearance.surface.containers": false,
+        "appearance.surface.npc_dialogue": false,
+        "appearance.game_ui.tooltips": false,
+        "appearance.game_ui.chat": false,
+        "appearance.game_ui.tab_list": false,
+        "appearance.game_ui.scoreboard": false,
+        "appearance.game_ui.boss_bar": false,
+        "appearance.game_ui.original_colors": true,
+        "appearance.chat.smooth_font": false,
+        "appearance.chat.roomy": false,
+        "appearance.chat.action_bar": false,
+        "appearance.chat.stat_bars": false
+      }
+    }
+  }
+}

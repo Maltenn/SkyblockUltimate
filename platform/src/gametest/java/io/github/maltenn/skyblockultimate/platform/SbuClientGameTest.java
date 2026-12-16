@@ -16,6 +16,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
+import io.github.maltenn.skyblockultimate.platform.ui.Looks;
+import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.feature.RulesRating;
@@ -87,6 +89,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         SkyblockUltimateClient mod = mod();
+        // The first-launch tour would open over the first world; its own section below opens it.
+        context.runOnClient(client -> mod.kernel().settings().set(Looks.WELCOME_SEEN, true));
         if (Boolean.getBoolean("sbu.gametest.small")) {
             smallWindow(context, mod);
             return;
@@ -208,6 +212,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             gameUi(context, world);
             chat(context, world);
             npcDialogue(context, world);
+            looks(context, world, mod);
         }
         write();
         if (!failures.isEmpty()) {
@@ -1094,17 +1099,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(3);
         check("game UI style is on", context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.TOOLTIPS)));
-        String item = "give @a minecraft:diamond_sword[custom_name={text:\"Aspect of the Dragons\",color:\"gold\",italic:false},"
-                + "tooltip_display={hidden_components:[\"attribute_modifiers\"]},"
-                + "lore=[" + String.join(",",
-                        lore("§7Damage: §c+225"), lore("§7Strength: §c+100"), lore(""),
-                        lore("§6Ability: Dragon Rage §e§lRIGHT CLICK"), lore("§7All Monsters in front of you"),
-                        lore("§7take §a12,000 §7damage. Hit"), lore("§7monsters take large knockback."),
-                        lore("§8Mana Cost: §3100"), lore(""), lore("§8This item can be reforged!"),
-                        lore("§6§lLEGENDARY SWORD"),
-                        tray("Lowest BIN: 1,249,000"), tray("NPC sell: 100,000"), tray("Sack: 12"),
-                        tray("Craft cost: 1,180,000"))
-                + "]] 1";
+        String item = swordCommand();
         for (String command : List.of(
                 "clear @a",
                 item,
@@ -1193,6 +1188,227 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("game UI " + area + " never failed", !VanillaStyle.broken(area));
         }
         world.getServer().runCommand("bossbar remove sbu:test2");
+    }
+
+    /**
+     * The three looks (docs/themes.md, issue #191) and the first-launch tour. The tour opens by
+     * itself in a world once; its look tabs are clicked with the real mouse and flip the world
+     * behind it. Then, for each look, the same scene: the HUD with chat, scoreboard and boss bar,
+     * the item tooltip in the inventory, a SkyBlock chest menu and the open chat, each checked
+     * against what the look restyles (Classic: no vanilla surface; Lite: only ours, chest menus
+     * and tooltips light) and the set of running features, which a look never changes.
+     */
+    private void looks(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
+        var settings = mod.kernel().settings();
+        // Survival: the inventory screen (not the creative one), and the hearts and hunger Lite keeps.
+        world.getServer().runCommand("gamemode survival @a");
+        context.computeOnClient(client -> {
+            for (var setting : List.of(Appearance.THEME, Appearance.ACCENT, Appearance.FONT, Appearance.CARD_OPACITY,
+                    Appearance.TEXT_ONLY, Appearance.MENU_LOOK, Appearance.FILLER_PANES, VanillaStyle.TOOLTIPS,
+                    VanillaStyle.CHAT, VanillaStyle.TAB_LIST, VanillaStyle.SCOREBOARD, VanillaStyle.BOSS_BAR,
+                    VanillaStyle.ORIGINAL_COLORS, ChatStyle.TABS)) {
+                settings.reset(setting);
+            }
+            settings.reset(Appearance.LOOK);
+            client.gui.setScreen(null);
+            return null;
+        });
+        context.waitTicks(3);
+        String features = context.computeOnClient(client -> activeFeatures(mod));
+
+        // The tour opens by itself, once, when the player stands in a world.
+        context.computeOnClient(client -> {
+            settings.set(Looks.WELCOME_SEEN, false);
+            return null;
+        });
+        context.waitTicks(5);
+        check("the tour opens by itself on the first world", context.computeOnClient(client ->
+                client.gui.screen() instanceof WelcomeScreen));
+        check("and only once", context.computeOnClient(client -> settings.get(Looks.WELCOME_SEEN)));
+        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §b1290/1290✎ Mana\"");
+        context.waitTicks(8);
+        context.takeScreenshot("sbu-looks-tour-welcome");
+        context.computeOnClient(client -> {
+            ((WelcomeScreen) client.gui.screen()).go(1);
+            return null;
+        });
+        context.getInput().setCursorPos(0, 0);
+        context.waitTicks(10);
+        context.takeScreenshot("sbu-looks-tour-overhaul");
+        // The real mouse on the Lite tab, then Classic with the arrow key.
+        double[] liteTab = context.computeOnClient(client -> tabCentre(client, 1));
+        if (liteTab != null) {
+            context.getInput().setCursorPos(liteTab[0], liteTab[1]);
+            context.waitTicks(1);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(10);
+        }
+        check("clicking the Lite tab applies Lite", context.computeOnClient(client ->
+                "lite".equals(settings.get(Appearance.LOOK)) && "lite".equals(settings.get(Appearance.THEME))));
+        context.takeScreenshot("sbu-looks-tour-lite");
+        context.getInput().pressKey(InputConstants.KEY_RIGHT);
+        context.waitTicks(10);
+        check("the right arrow goes on to Classic", context.computeOnClient(client ->
+                "classic".equals(settings.get(Appearance.LOOK)) && "vanilla".equals(settings.get(Appearance.THEME))));
+        context.takeScreenshot("sbu-looks-tour-classic");
+        context.getInput().pressKey(InputConstants.KEY_RIGHT);
+        context.waitTicks(4);
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(10);
+        check("Enter goes to the next step", context.computeOnClient(client ->
+                client.gui.screen() instanceof WelcomeScreen w && w.step() == 2 && "overhaul".equals(w.look())));
+        context.takeScreenshot("sbu-looks-tour-presets");
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(10);
+        context.takeScreenshot("sbu-looks-tour-done");
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(3);
+        check("Play closes the tour", context.computeOnClient(client -> client.gui.screen() == null));
+
+        for (String look : Looks.LEVELS) {
+            context.computeOnClient(client -> {
+                Looks.choose(settings, look);
+                ChatStyle.reset();
+                client.gui.hud.getChat().clearMessages(false);
+                return null;
+            });
+            context.waitTicks(5);
+            check(look + ": the stored look reads back", context.computeOnClient(client ->
+                    look.equals(Looks.current(settings))));
+            check(look + ": the running features are unchanged", features.equals(context.computeOnClient(client ->
+                    activeFeatures(mod))));
+            boolean classic = "classic".equals(look);
+            for (VanillaStyle.Area area : List.of(VanillaStyle.Area.TOOLTIPS, VanillaStyle.Area.CHAT,
+                    VanillaStyle.Area.TAB_LIST, VanillaStyle.Area.SCOREBOARD)) {
+                check(look + ": " + area + (classic ? " is vanilla" : " is ours"),
+                        context.computeOnClient(client -> VanillaStyle.on(area)) != classic);
+            }
+            check(look + ": boss bar " + ("overhaul".equals(look) ? "ours" : "vanilla"),
+                    context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) == "overhaul".equals(look));
+
+            // The HUD: chat lines, the action bar, scoreboard and boss bar, in this look.
+            for (String command : List.of(
+                    "bossbar add sbu:looks \"Voidgloom Seraph IV\"", "bossbar set sbu:looks color purple",
+                    "bossbar set sbu:looks value 60", "bossbar set sbu:looks players @a",
+                    "tellraw @a \"§8[§a264§8] §b[MVP§c+§b] Lumen§f: anyone up for dungeons?\"",
+                    "tellraw @a \"§2Guild > §b[MVP§d+§b] Corvid §e[Em]§f: guild meeting at 8\"",
+                    "tellraw @a \"§6§lRARE DROP! §9Summoning Eye §b(+246% ✯ Magic Find)\"",
+                    "tellraw @a \"§aYou sold §fEnchanted Bread §afor §65 coins§a!\"")) {
+                world.getServer().runCommand(command);
+            }
+            world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-looks-" + look + "-hud");
+
+            // The tooltip over the sword in the inventory.
+            world.getServer().runCommand("clear @a");
+            world.getServer().runCommand(swordCommand());
+            context.waitTicks(3);
+            long containerPanels = ContainerStyle.panelsDrawn();
+            context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+            context.waitTicks(5);
+            double[] sword = slotCentre(context, 0, true);
+            if (sword != null) {
+                context.getInput().setCursorPos(sword[0], sword[1]);
+                context.waitTicks(5);
+            }
+            check(look + ": the inventory is " + ("overhaul".equals(look) ? "ours" : "vanilla"),
+                    (ContainerStyle.panelsDrawn() > containerPanels) == "overhaul".equals(look));
+            context.takeScreenshot("sbu-looks-" + look + "-tooltip");
+            context.setScreen(() -> null);
+            context.waitTicks(3);
+
+            // A SkyBlock chest menu: ours (Overhaul lit, Lite flat) or the pack's (Classic).
+            java.util.Set<Integer> filler = new java.util.HashSet<>();
+            for (int i = 0; i < 54; i++) {
+                if (!BUTTONS.containsKey(i)) {
+                    filler.add(i);
+                }
+            }
+            ContainerStyle.forceSkyblockMenu(Optional.of(new MenuLayout("skyblock_menu", MenuLayout.Kind.BUTTONS, filler)));
+            long panels = ContainerStyle.panelsDrawn();
+            open(context, world, skyblockMenu(), 6, "SkyBlock Menu");
+            clearToasts(context);
+            double[] skills = slotCentre(context, 19, false);
+            if (skills != null) {
+                context.getInput().setCursorPos(skills[0], skills[1]);
+            }
+            context.waitTicks(4);
+            check(look + ": the chest menu is " + (classic ? "vanilla" : "ours"),
+                    (ContainerStyle.panelsDrawn() > panels) != classic);
+            context.takeScreenshot("sbu-looks-" + look + "-chest");
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            ContainerStyle.clearForcedMenu();
+            context.waitTicks(5);
+
+            // The open chat.
+            context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+            context.waitTicks(5);
+            context.takeScreenshot("sbu-looks-" + look + "-chat");
+            context.setScreen(() -> null);
+            world.getServer().runCommand("bossbar remove sbu:looks");
+            context.waitTicks(3);
+
+            // The tour's look step in this look.
+            context.setScreen(() -> {
+                WelcomeScreen tour = new WelcomeScreen(mod.hud(), null);
+                tour.go(1);
+                return tour;
+            });
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-looks-" + look + "-tour");
+            context.setScreen(() -> null);
+            context.waitTicks(3);
+        }
+        context.computeOnClient(client -> {
+            Looks.choose(settings, "overhaul");
+            return null;
+        });
+        context.waitTicks(3);
+        check("back on Overhaul every look setting is at its default", context.computeOnClient(client ->
+                "modern".equals(settings.get(Appearance.THEME)) && settings.get(VanillaStyle.TOOLTIPS)
+                        && settings.get(Appearance.VANILLA_MENUS) && settings.get(ChatStyle.SMOOTH)));
+    }
+
+    /** The window position of a look tab on the open tour, or null. */
+    private static double[] tabCentre(net.minecraft.client.Minecraft client, int index) {
+        if (!(client.gui.screen() instanceof WelcomeScreen tour)) {
+            return null;
+        }
+        Rect tab = tour.tabRect(index);
+        double scale = client.getWindow().getGuiScale();
+        return new double[] {tab.centerX() * scale, tab.centerY() * scale};
+    }
+
+    /** The ids of the features running now, sorted, as one line. */
+    private static String activeFeatures(SkyblockUltimateClient mod) {
+        List<String> on = new ArrayList<>();
+        for (var module : mod.kernel().modules()) {
+            for (FeatureDescriptor feature : module.features()) {
+                if (mod.kernel().features().state(feature.id())
+                        == io.github.maltenn.skyblockultimate.core.FeatureState.ACTIVE) {
+                    on.add(feature.id().value());
+                }
+            }
+        }
+        java.util.Collections.sort(on);
+        return String.join(",", on);
+    }
+
+    /** The give command for a SkyBlock-like sword with lore, a rarity line and our tray lines. */
+    private static String swordCommand() {
+        return "give @a minecraft:diamond_sword[custom_name={text:\"Aspect of the Dragons\",color:\"gold\",italic:false},"
+                + "tooltip_display={hidden_components:[\"attribute_modifiers\"]},"
+                + "lore=[" + String.join(",",
+                        lore("§7Damage: §c+225"), lore("§7Strength: §c+100"), lore(""),
+                        lore("§6Ability: Dragon Rage §e§lRIGHT CLICK"), lore("§7All Monsters in front of you"),
+                        lore("§7take §a12,000 §7damage. Hit"), lore("§7monsters take large knockback."),
+                        lore("§8Mana Cost: §3100"), lore(""), lore("§8This item can be reforged!"),
+                        lore("§6§lLEGENDARY SWORD"),
+                        tray("Lowest BIN: 1,249,000"), tray("NPC sell: 100,000"), tray("Sack: 12"),
+                        tray("Craft cost: 1,180,000"))
+                + "]] 1";
     }
 
     /**

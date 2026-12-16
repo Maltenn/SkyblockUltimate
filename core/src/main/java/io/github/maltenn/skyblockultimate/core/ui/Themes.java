@@ -93,6 +93,19 @@ public final class Themes {
                 .color("mc_yellow", 0xFFFFE07A);
     }
 
+    /**
+     * The colour changes that apply an accent choice to the Lite theme: as {@link #accentColors},
+     * with the lighting stops and the signature gradient's two ends all the flat accent.
+     */
+    public static Map<Id, Integer> flatAccentColors(Accent accent) {
+        Map<Id, Integer> colors = accentColors(accent);
+        for (String token : List.of("accent_top", "accent_bottom", "accent_start", "accent_end")) {
+            colors.put(Id.of(token), accent.accent());
+        }
+        colors.put(Id.of("key_light"), 0);
+        return colors;
+    }
+
     /** Every lighting stop set to its flat colour, and every light, edge, grain and glow off. */
     private static Theme.Builder unlit(Theme.Builder b, int sunken, int surface, int raised, int hover, int selected,
             int accent, int slotHover) {
@@ -339,6 +352,33 @@ public final class Themes {
             .number("aurora_period_a", 23000).number("aurora_period_b", 31000).number("aurora_travel", 8)
             .build();
 
+    /**
+     * The Lite look (docs/themes.md section 2): {@code modern}'s palette, drawn calm. Every surface
+     * is its flat colour (no lighting gradient, glass edge, key light or grain), the signature
+     * gradient is the flat accent, shadows are at half strength and HUD cards at 85 %. The rarity
+     * floor in chest menus stays: it carries information, not decoration.
+     */
+    public static final Theme LITE = unlit(Theme.builder("lite").parent(MODERN),
+            0xFF090A18, 0xFF111328, 0xFF1A1D3A, 0xFF23274C, 0xFF2D325E, 0xFF7C74FF, 0xFF2D325E)
+            // Flat wells need more depth than lit ones to read as slots: a darker sunken and an
+            // opaque empty well.
+            .color("surface_sunken", 0xFF090A18)
+            .color("slot_empty", 0xE6090A18)
+            .color("accent_start", 0xFF7C74FF)
+            .color("accent_end", 0xFF7C74FF)
+            .color("hud_background", 0xD9111328)
+            .color("tooltip_background", 0xF5111328)
+            // One quiet hairline where the lit themes have their glass edge, so flat cards still read
+            // as objects over a busy world.
+            .color("hud_edge_top", 0x14FFFFFF)
+            .color("edge_top", 0x0FFFFFFF)
+            .color("strip_divider", 0x12FFFFFF)
+            .number("rarity_floor", 16).number("rarity_floor_line", 45).number("support_highlight", 60)
+            .number("shadow_contact_sheet", 15).number("shadow_alpha_sheet", 25)
+            .number("shadow_contact_support", 13).number("shadow_alpha_support", 18)
+            .number("shadow_alpha_float", 16).number("shadow_alpha_drag", 20).number("shadow_alpha_button", 14)
+            .build();
+
     /** Every built-in theme. */
-    public static final List<Theme> ALL = List.of(VANILLA, MODERN);
+    public static final List<Theme> ALL = List.of(VANILLA, MODERN, LITE);
 }
