@@ -1,4 +1,4 @@
-# Feature parity: SkyHanni, Skyblocker and SBO, done better
+﻿# Feature parity: SkyHanni, Skyblocker and SBO, done better
 
 The backlog for the always-on manager runs ([how they work](guides/manager.md)). Every useful
 feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row; a row
@@ -21,10 +21,10 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | hud-mayor | Mayor perks and election progress | #218 | 2026-12-16 14:40 |
-| 2 | slayer-spawn-soon | Warn shortly before spawning | #219 | 2026-12-16 14:40 |
-| 3 | mine-hotm | Heart of the Mountain perk levels and state | #221 | 2026-12-16 14:40 |
-| 4 | farm-visitor-value | Visitor offer cost and profitability | #220 | 2026-12-16 14:45 |
+| 1 | hud-mayor | Mayor perks and election progress | #218 | 2026-12-16 14:15 |
+| 2 | slayer-spawn-soon | Warn shortly before spawning | #219 | 2026-12-16 14:15 |
+| 3 | mine-hotm | Heart of the Mountain perk levels and state | #221 | 2026-12-16 14:15 |
+| 4 | farm-visitor-value | Visitor offer cost and profitability | #220 | 2026-12-16 14:17 |
 | 5 | hud-quiver | Arrow quantity and low-quiver warnings | | |
 | 6 | item-pet-xp | Pet XP and level progress tooltip | | |
 | 7 | ah-outbid | Auction outbid notifications | | |
