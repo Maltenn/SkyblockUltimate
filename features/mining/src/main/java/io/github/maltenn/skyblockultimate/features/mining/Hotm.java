@@ -4,7 +4,6 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
-import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
@@ -19,16 +18,11 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
-import io.github.maltenn.skyblockultimate.api.ui.Element;
-import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
-import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -73,7 +67,15 @@ public final class Hotm implements Feature {
     private boolean identified;
     private boolean pendingReset;
     private final Map<String, String> fields = new LinkedHashMap<>();
-    private final Map<String, String> ranks = new LinkedHashMap<>();
+    record Tree(Map<String, HotmPerk> perks) {
+        Tree {
+            perks = Map.copyOf(perks);
+        }
+    }
+
+    static final ValueKey<Tree> TREE = ValueKey.of("mining.hotm_tree", Tree.class);
+    private ValuePublisher<Tree> tree;
+    private final Map<String, HotmPerk> ranks = new LinkedHashMap<>();
 
     @Override
     public void activate(FeatureContext context) {
@@ -86,6 +88,7 @@ public final class Hotm implements Feature {
         spent = context.own(values.publish(SPENT));
         tier = context.own(values.publish(TIER));
         disabled = context.own(values.publish(DISABLED));
+        tree = context.own(values.publish(TREE));
         perks = context.own(values.publish(PERKS));
         detach();
         values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> attachProfile());
@@ -106,8 +109,6 @@ public final class Hotm implements Feature {
         }));
         context.own(context.service(SlotOverlays.class).addIcons(context.featureId(), (name, lore, menu) ->
                 TYPE.equals(menu.type()) ? decorate(name, lore, settings.get(DISABLED_HIGHLIGHT)) : Optional.empty()));
-        context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
-                contents.menu().filter(m -> TYPE.equals(m.type())).map(m -> panel(m, values)).orElse(Element.EMPTY)));
     }
 
     private void detach() {
@@ -126,14 +127,15 @@ public final class Hotm implements Feature {
                 tracker.label(key).filter(s -> !s.isEmpty()).ifPresent(s -> fields.putIfAbsent(key, s));
             }
             // A previously selected ability may already have appeared as unselected on this page.
-            String current = ranks.getOrDefault(fields.get("ability"), "");
-            if (current.endsWith("disabled") || current.endsWith("locked")) {
+            HotmPerk current = ranks.get(fields.get("ability"));
+            if (current != null && (current.state() == HotmPerk.State.DISABLED || current.state() == HotmPerk.State.LOCKED)) {
                 fields.remove("ability");
             }
             tracker.label("perks").orElse("").lines().forEach(line -> {
                 int split = line.lastIndexOf(": ");
                 if (split > 0) {
-                    ranks.putIfAbsent(line.substring(0, split), line.substring(split + 2));
+                    String name = line.substring(0, split);
+                    ranks.putIfAbsent(HotmCosts.key(name), HotmPerk.restore(name, line.substring(split + 2)));
                 }
             });
         }
@@ -142,24 +144,26 @@ public final class Hotm implements Feature {
     }
 
     private void publish() {
-        String text = ranks.entrySet().stream().map(e -> e.getKey() + ": " + e.getValue())
+        String text = ranks.values().stream().map(p -> p.name() + ": " + p.summary())
                 .collect(Collectors.joining("\n"));
         if (identified) {
             for (String key : LABELS) {
                 tracker.setLabel(key, fields.getOrDefault(key, ""));
             }
-            tracker.setLabel("perks", text);
+            tracker.setLabel("perks", ranks.values().stream().map(p -> p.name() + ": " + p.saved())
+                    .collect(Collectors.joining("\n")));
         }
         Optional.ofNullable(fields.get("ability")).ifPresentOrElse(ability::set, ability::clear);
         number("tokens", tokens);
         number("spent", spent);
         number("tier", tier);
+        tree.set(new Tree(ranks));
         if (text.isEmpty()) {
             perks.clear();
             disabled.clear();
         } else {
             perks.set(text);
-            disabled.set(ranks.values().stream().filter(s -> s.endsWith("disabled")).count());
+            disabled.set(ranks.values().stream().filter(s -> s.state() == HotmPerk.State.DISABLED).count());
         }
     }
 
@@ -190,8 +194,9 @@ public final class Hotm implements Feature {
                 find(item.lore(), RANK).ifPresent(n -> fields.put("tier", n));
             } else if (isCandidate(name)) {
                 HotmPerk perk = HotmPerk.read(name, item.lore());
-                if (perk.level() >= 0 || perk.state() != HotmPerk.State.UNKNOWN) {
-                    ranks.put(name, perk.summary());
+                if (perk.cost() != null || perk.level() >= 0 || perk.state() != HotmPerk.State.UNKNOWN
+                        || HotmCosts.RULES.containsKey(HotmCosts.key(name))) {
+                    ranks.put(HotmCosts.key(name), perk);
                 }
                 if (perk.selected()) {
                     fields.put("ability", name);
@@ -229,39 +234,5 @@ public final class Hotm implements Feature {
         }
         return text.isEmpty() && tint.isEmpty() ? Optional.empty()
                 : Optional.of(new SlotDecoration(text, 0xFFFF55, tint));
-    }
-
-    static Element panel(Menu menu, ValueReader values) {
-        Map<String, List<Element>> groups = new LinkedHashMap<>();
-        for (MenuItem item : menu.items()) {
-            if (!isCandidate(item.name())) {
-                continue;
-            }
-            HotmPerk perk = HotmPerk.read(item.name(), item.lore());
-            if (perk.cost() == null || perk.maxed()) {
-                continue;
-            }
-            String currency = perk.cost().currency();
-            String next = format(perk.cost().amount());
-            var total = perk.total();
-            String max = currency.endsWith(" Powder") && total.isPresent() ? format(total.getAsLong()) : "?";
-            groups.computeIfAbsent(currency, key -> new ArrayList<>()).add(Ui.row(perk.name(), next + " / " + max));
-        }
-        List<Element> rows = new ArrayList<>();
-        groups.forEach((currency, costs) -> {
-            Optional<Long> have = values.get(TOKENS);
-            for (Powder.Type type : Powder.Type.values()) {
-                if (currency.equals(type.label() + " Powder")) {
-                    have = values.get(type.amount());
-                }
-            }
-            rows.add(Ui.row(currency, "Have " + have.map(Hotm::format).orElse("?")));
-            rows.addAll(costs);
-        });
-        return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Next / To max"), rows);
-    }
-
-    private static String format(long amount) {
-        return String.format(Locale.ROOT, "%,d", amount);
     }
 }

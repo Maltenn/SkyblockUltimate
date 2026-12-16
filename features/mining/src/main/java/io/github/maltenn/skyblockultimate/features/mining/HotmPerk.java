@@ -3,8 +3,6 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.OptionalLong;
 
 /** Plain menu text only. All patterns await a live recording, including bonus levels. */
 record HotmPerk(String name, int level, int max, State state, boolean selected, Cost cost) {
@@ -14,7 +12,7 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
     }
 
     private static final TextPattern LEVEL = TextPattern.of("menu.mining.hotm_level",
-            "Level (?<level>\\d{1,3})(?:/(?<max>\\d{1,3}))?(?: \\(\\+\\d+\\))?", "Level 3/50", "Level 50");
+            "Level (?<level>\\d{1,3})(?:/(?<max>\\d{1,3}))?(?: \\(\\+\\d+\\))?", "Level 3/50", "Level 50", "Level 3/50 (+1)");
     private static final TextPattern ENABLED = TextPattern.of("menu.mining.hotm_enabled", "ENABLED", "ENABLED");
     private static final TextPattern SELECTED = TextPattern.of("menu.mining.hotm_selected", "SELECTED!?", "SELECTED");
     private static final TextPattern DISABLED = TextPattern.of("menu.mining.hotm_disabled",
@@ -26,24 +24,6 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
     private static final TextPattern PRICE = TextPattern.of("menu.mining.hotm_price",
             "(?<amount>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}) (?<currency>(?:Mithril|Gemstone|Glacite) Powder|Tokens? of the Mountain)",
             "1,234 Mithril Powder", "1 Token of the Mountain");
-
-    // docs/game/mining.md. No inferred caps or estimates for perks without a documented exponent.
-    private static final Map<String, Double> EXPONENT = Map.ofEntries(
-            Map.entry("Mining Speed", 3.0), Map.entry("Mining Fortune", 3.05),
-            Map.entry("Titanium Insanium", 3.1), Map.entry("Luck of the Cave", 3.07),
-            Map.entry("Efficient Miner", 2.6), Map.entry("Quick Forge", 3.2),
-            Map.entry("Old School", 4.0), Map.entry("Professional", 2.3),
-            Map.entry("Gem Lover", 4.0), Map.entry("Seasoned Mineman", 2.3),
-            Map.entry("Blockhead", 4.0), Map.entry("Subterranean Fisher", 3.07),
-            Map.entry("Keep It Cool", 3.07), Map.entry("Lonesome Miner", 3.07),
-            Map.entry("Great Explorer", 4.0), Map.entry("Speedy Mineman", 3.2),
-            Map.entry("Powder Buff", 3.2), Map.entry("Fortunate Mineman", 3.2),
-            Map.entry("No Stone Unturned", 3.05), Map.entry("Strong Arm", 2.3),
-            Map.entry("Steady Hand", 2.6), Map.entry("Warm Hearted", 3.1),
-            Map.entry("Surveyor", 4.0), Map.entry("Metal Head", 4.0),
-            Map.entry("Rags to Riches", 3.05), Map.entry("Eager Adventurer", 2.3),
-            Map.entry("Crystalline", 3.3), Map.entry("Gifts from the Departed", 2.45),
-            Map.entry("Dead Man's Chest", 3.2), Map.entry("Vanguard Seeker", 3.1));
 
     static HotmPerk read(String name, List<String> lore) {
         int level = -1;
@@ -81,7 +61,7 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
             if (awaitingPrice && !line.isEmpty()) {
                 var price = PRICE.compiled().matcher(line);
                 if (price.matches()) {
-                    cost = new Cost(Long.parseLong(price.group("amount").replace(",", "")), price.group("currency"));
+                    cost = new Cost(Long.parseLong(price.group("amount").replace(",", "")), price.group("currency").replace("Tokens of", "Token of"));
                 }
                 awaitingPrice = false;
             }
@@ -93,16 +73,23 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
         return level > 0 && level >= max && state != State.LOCKED;
     }
 
-    OptionalLong total() {
-        Double exponent = EXPONENT.get(name);
-        if (exponent == null || level < 0 || max < level) {
-            return OptionalLong.empty();
+    // Save the observed price with the rank. Older profile labels contain only the summary.
+    String saved() {
+        return summary() + (cost == null ? "" : " " + cost.amount() + " " + cost.currency());
+    }
+
+    static HotmPerk restore(String name, String saved) {
+        String[] parts = saved.split(" ", saved.contains("/") ? 4 : 3);
+        try {
+            int i = parts[0].contains("/") ? 1 : 0;
+            String[] rank = parts[0].split("/");
+            State state = State.valueOf(parts[i].toUpperCase(Locale.ROOT));
+            Cost cost = parts.length == i + 3 ? new Cost(Long.parseLong(parts[i + 1]), parts[i + 2]) : null;
+            return new HotmPerk(name, i == 0 ? -1 : Integer.parseInt(rank[0]),
+                    i == 0 ? -1 : Integer.parseInt(rank[1]), state, false, cost);
+        } catch (IllegalArgumentException | IndexOutOfBoundsException ignored) {
+            return new HotmPerk(name, -1, -1, State.UNKNOWN, false, null);
         }
-        long sum = 0;
-        for (int n = level; n < max; n++) {
-            sum += (long) Math.floor(Math.pow(n + 1, exponent));
-        }
-        return OptionalLong.of(sum);
     }
 
     String summary() {

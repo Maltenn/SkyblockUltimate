@@ -16,7 +16,8 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
 | `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved (`mining.forge.saved`), so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
-| `mining.hotm` | every island | Perk levels, states, available tokens and upgrade costs in `/hotm` |
+| `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
+| `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
@@ -55,8 +56,8 @@ Only explicit lore marks a perk enabled, disabled (including `Click to select!`)
 locked. A missing status stays unknown. A bare `Level N` means maxed.
 
 The side panel groups visible upgrades by currency. **Next** comes from the Cost
-line or the line immediately below it. **To max** sums `floor((n+1)^e)` from the
-displayed level through one below the displayed cap, using the [perk exponents](game/mining.md).
+line or the line immediately below it. **To max** includes that price once
+and estimates later steps through the displayed cap.
 An unknown formula or unavailable balance shows `?`. Powder comes from
 `mining.powder_<type>`, so balances require the Powders widget on a mining island.
 
@@ -68,6 +69,32 @@ fires `mining.hotm_ability_changed` with `ability`. The ability panel uses it
 until tab or chat supplies a reading. Reset chat clears memory and fires
 `mining.hotm_reset`. Record the Heart and Reset items, a perk with Blue Cheese,
 an ability switch and reset chat to verify the patterns. No bonus is inferred from colour.
+
+## Powder planner (#237)
+
+`mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from
+`mining.hotm`. Ordinary menu icons can lack the SkyBlock ID required for item
+tooltips, so the details appear beside the menu. Turn off `mining.hotm_cost.tooltip`
+(default on) to keep only Next / To max. Set `mining.hotm_cost.levels`
+(default 10, range 1–200) to plan a different number of upgrades.
+
+Spent shows the unlock token separately. The percentage measures powder invested
+against estimated total powder. Next N stops at the cap. Afford spends the current
+balances on that perk alone, including currency changes for Core. It measures
+funds only and does not check prerequisites. The Reset preview lists refundable
+powder and the observed spent token count. Core stays invested.
+
+- `mining.hotm_spent_<type>` and `mining.hotm_to_max_<type>` include Core for
+  `mithril`, `gemstone` and `glacite`. Visit every page. Numeric totals stay unset
+  until every contributing rank is known. Refund can be known without seeing Core.
+- `mining.hotm_refund` shows unknown components as `?`. `mining.hotm_cheapest`
+  ranks observed powder upgrades by next cost, then name, across pages.
+- `mining.hotm_cost_mismatch` lists conflicting next prices by perk and rank.
+  The displayed price replaces that single step in all projections. Other steps
+  use the [formula table](game/mining.md). Mole and Mining Master are unverified.
+
+Record locked and unlocked ranks, the same perk with and without Blue Cheese,
+Mole, Mining Master, Core currency changes and the Reset item to verify these assumptions.
 
 ## Against the other mods
 
