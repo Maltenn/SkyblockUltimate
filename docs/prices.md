@@ -56,6 +56,7 @@ and refreshed once a second. A provider that throws is reported against its feat
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
+| `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
@@ -73,6 +74,39 @@ Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, t
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Best way to sell (284)
+
+Enable `items.sell_method` on any island. The main switch starts off to preserve existing
+price tooltips. Both `tooltip` and `panel` start on. The extra line follows the raw prices
+and uses the whole stack unless `items.price_tooltips.stack` is off. A comparison needs two
+known prices. Turn on `npc_only` to also show an NPC payout alone, without a comparison.
+
+- **Instant** sells into the highest buy order.
+- **Offer** estimates proceeds if you list at the lowest sell offer and it fills. A fill
+  is uncertain. A flat or crossed book gives the same estimate as instant selling.
+- **NPC** pays the item list price without Bazaar tax.
+
+Both Bazaar estimates deduct `tax_percent` in hundredths of a percent (0–300, default 125
+for 1.25%). If the highest offer proceeds beat instant selling by less than
+`min_gain_percent` (0–50, default 2%), the recommendation switches to Instant.
+The gain shows the advantage over the next highest payout, zero for ties or when skipping
+a small offer premium.
+
+The Bazaar product card highlights the recommendation for all matching stacks in the last
+inventory snapshot. Snapshots pause while menus are open, so the count can lag a sale until
+you return to gameplay and reopen the Bazaar.
+It uses the product matching the title detail, with the item list as a name lookup fallback.
+With none carried it shows prices for one, labelled “each”. Missing prices show a dash.
+Even with the panel hidden, rules can read `items.sell_method_best` (`insta_sell`,
+`sell_order` or `npc`), `items.sell_method_gain` (rounded coins) and `items.sell_method_amount`
+(actual count, including zero). They clear when the comparison disappears or the menu closes.
+
+### Not done yet
+
+Live recordings still need to confirm the tax rate and how the Community Shop Bazaar Flipper
+upgrade appears, the `bazaar_item` title, the product slot and whether it has a SkyBlock ID.
+Check actual NPC payouts against the item list. The tax setting is manual for now.
 
 ## Essence and stars
 
