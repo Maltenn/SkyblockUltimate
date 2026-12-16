@@ -98,6 +98,13 @@ public final class SettingsPage {
     private String query = "";
     private WidgetCatalog previews;
     private Runnable onClose = () -> { };
+    /** Opens the first-launch tour; shown as a quiet button on the Appearance area when set. */
+    private Runnable tour;
+    private final QuietButton tourButton = new QuietButton("Tour", () -> {
+        if (tour != null) {
+            tour.run();
+        }
+    });
     private boolean focusSearchFirst;
 
     public SettingsPage(SettingsCatalog catalog, Settings settings, Runnable featuresChanged, String query) {
@@ -199,6 +206,17 @@ public final class SettingsPage {
     /** What closes the screen (the close button). */
     public void onClose(Runnable value) {
         onClose = Objects.requireNonNull(value);
+    }
+
+    /** What the Appearance area's Tour button opens (the first-launch tour); without it there is no button. */
+    public void setTour(Runnable value) {
+        tour = value;
+        sheet.relayout();
+    }
+
+    /** The Tour button (on the Appearance area). */
+    public Component tourButton() {
+        return tourButton;
     }
 
     /** Where HUD card previews come from (the HUD runtime); without a card there is no preview window. */
@@ -705,6 +723,7 @@ public final class SettingsPage {
             kids.add(adoptChild(list));
             kids.add(adoptChild(undoButton));
             kids.add(adoptChild(close));
+            kids.add(adoptChild(tourButton));
         }
 
         private Component adoptChild(Component c) {
@@ -731,6 +750,9 @@ public final class SettingsPage {
             }
             if (c == undoButton) {
                 return canUndo();
+            }
+            if (c == tourButton) {
+                return showsTour();
             }
             return true;
         }
@@ -789,9 +811,16 @@ public final class SettingsPage {
             }
             float contentW = Math.max(0, contentRight - contentX);
             close.setBounds(new Rect(x + w - 6 - 20, y + 4, 20, 20), ctx);
+            float tourW = 0;
+            if (showsTour()) {
+                tourW = tourButton.measure(ctx, Constraints.UNBOUNDED).width();
+                tourButton.setBounds(new Rect(x + w - 6 - 20 - 4 - tourW, y + 6, tourW, 16), ctx);
+                tourW += 4;
+            }
             // Narrow, on an area: the picker already names it, so there is no title line.
             float titleH = narrow && feature == null && query.isEmpty() ? 0 : TITLE_H;
-            path.setBounds(new Rect(contentX, top, Math.max(0, (previewRect == null ? contentW - 24 : contentW)), titleH), ctx);
+            path.setBounds(new Rect(contentX, top,
+                    Math.max(0, (previewRect == null ? contentW - 24 - tourW : contentW)), titleH), ctx);
             float listTop = top + titleH;
             descRect = new Rect(contentX, y + h - PAD - DESC_H, contentW, DESC_H);
             float listBottom = descRect.y() - 4;
@@ -805,6 +834,10 @@ public final class SettingsPage {
             contentRect = new Rect(contentX, top, contentW, h - (top - y) - PAD);
             Size u = undoButton.measure(ctx, Constraints.UNBOUNDED);
             undoButton.setBounds(new Rect(descRect.right() - u.width(), descRect.y() - 2, u.width(), 16), ctx);
+        }
+
+        private boolean showsTour() {
+            return tour != null && "appearance".equals(area) && feature == null && query.isEmpty();
         }
 
         /** The hovered row's description, else the focused one's, else nothing. */

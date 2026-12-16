@@ -193,7 +193,8 @@ glow, the hero halo and the aurora (later steps).
 ### Appearance settings
 
 `/sbu settings appearance` (module "Appearance", feature "Custom look", `platform/ui/Appearance.java`)
-changes the HUD live, without a restart: **Theme** (`modern` or `vanilla`), **Accent**
+changes the HUD live, without a restart: **Look** (Overhaul, Lite or Classic, below), **Theme**
+(`modern`, `lite` or `vanilla`), **Accent**
 (`indigo` `#7C74FF`, the default; `blue` `#6E8BFF`; `violet` `#9472FF`; each sets `accent`,
 `accent_hover`, `accent_pressed`, its lighting stops `accent_top`/`accent_bottom` (tuned per choice
 so the white knob keeps 3 : 1 and the ink 4.5 : 1), `glow` and `key_light`; list in
@@ -204,13 +205,23 @@ loops of section 7.1; on by default) and **Reduce motion** (every duration 0 and
 at phase 0; off by default). Switching "Custom look" off returns to the built-in `modern`.
 The settings screen follows a change at once.
 
-Proposed (awaiting Marc): one **Look** choice over these settings, Overhaul, Lite or Classic,
-with a new derived `lite` theme ([themes.md](themes.md)).
+**Looks** (issue #191, [themes.md](themes.md)): one choice over these settings. Choosing a look
+applies its preset from `assets/skyblockultimate/presets/appearance.json` (`platform/ui/Looks`,
+`core.setting.LookPreset`) as one change, so the HUD re-themes once. Overhaul is the defaults;
+**Lite** is the `lite` theme (`Themes.LITE`: `modern`'s palette with every surface flat, no
+grain, key light or glow, a flat accent, half-strength shadows, 85 % cards, one quiet hairline
+for the edge) with Minecraft's own screens, inventory, hearts and hunger, action bar and boss bar
+left vanilla, and darker flat slot wells so empty slots still read; **Classic** is the `vanilla` theme, the
+game font and every vanilla surface. Two new per-surface switches: **Inventory look**
+(`appearance.surface.containers`: off keeps the inventory and plain chests vanilla while SkyBlock
+menus stay ours) and **NPC dialogue box** (`appearance.surface.npc_dialogue`). The first-launch
+tour (`platform/ui/WelcomeScreen`) asks for the look with a live preview; Settings ›
+Appearance › **Tour** and `/sbu tour` open it again.
 
 The `vanilla` theme defines every token with game-like values (square, no shadow, game text
 shadow, the game's aqua accent), for players who want the HUD to look like Minecraft. It shares
 the tuned rarity and server colours. Tests check that both themes define every token and pass the
-contrast table.
+contrast table; `lite` is tested the same way, with each accent drawn flat.
 
 ### Widgets
 
@@ -457,7 +468,9 @@ ambient clock moves and stops with both switches, and that a real click on the F
 switches the text path. The Game UI parts are in `sbu-gametest-ui-hud.png` (chat, scoreboard,
 boss bars), `sbu-gametest-ui-tooltip.png` and `-tooltip-shift.png` (a SkyBlock-like sword hovered
 with the real cursor, with and without Shift) and `sbu-gametest-ui-tablist.png` (80 tab entries in
-Hypixel's four columns). Not yet seen on Hypixel itself.
+Hypixel's four columns). The three looks are in `sbu-looks-<look>-hud.png`, `-tooltip.png`,
+`-chest.png`, `-chat.png` and `-tour.png`, the tour's steps in `sbu-looks-tour-*.png`. Not yet seen
+on Hypixel itself.
 
 ## Rules for new widgets
 

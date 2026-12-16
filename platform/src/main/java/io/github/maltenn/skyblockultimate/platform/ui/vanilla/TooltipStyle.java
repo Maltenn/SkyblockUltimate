@@ -57,6 +57,13 @@ public final class TooltipStyle {
             int width, int height) {
     }
 
+    /**
+     * A screen that shows an item tooltip outside a container (the first-launch tour's preview):
+     * its tooltips are read as item tooltips (rarity edge, tray), as over a filled slot.
+     */
+    public interface ItemPreview {
+    }
+
     private enum Kind {
         NAME, LORE, GAP, IMAGE, TRAY, MORE
     }
@@ -86,7 +93,7 @@ public final class TooltipStyle {
         // positioned tooltip keeps its positioner.
         boolean pointer = positioner == null || positioner instanceof DefaultTooltipPositioner;
         SlotWidget slot = pointer ? hoveredItemSlot() : null;
-        boolean item = slot != null;
+        boolean item = slot != null || Minecraft.getInstance().gui.screen() instanceof ItemPreview;
 
         // The tier word, from the last lines up (Hypixel's rarity line is the last lore line).
         String rarity = null;
@@ -228,7 +235,7 @@ public final class TooltipStyle {
         // Where: attached to the slot, or beside the pointer, clamped inside the screen.
         int x;
         int y;
-        if (item) {
+        if (slot != null) {
             x = slot.getX() + slot.getWidth() + 12;
             if (x + boxWidth > screenW - SCREEN_MARGIN) {
                 x = slot.getX() - 12 - boxWidth;

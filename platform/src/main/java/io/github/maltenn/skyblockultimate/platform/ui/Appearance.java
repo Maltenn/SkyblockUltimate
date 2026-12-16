@@ -27,7 +27,14 @@ public final class Appearance {
     private Appearance() {
     }
 
-    public static final Setting<String> THEME = Setting.choice("appearance.style.theme", "modern", "modern", "vanilla");
+    /**
+     * The look (docs/themes.md): {@code overhaul}, {@code lite} or {@code classic}. Choosing one
+     * applies its Appearance preset ({@link Looks}); the code keeps reading the settings below.
+     */
+    public static final Setting<String> LOOK = Setting.choice("appearance.look", "overhaul", Looks.LEVELS.toArray(String[]::new));
+    /** {@code modern} (Overhaul), {@code lite} (the calm, flat version) or {@code vanilla} (Classic). */
+    public static final Setting<String> THEME = Setting.choice("appearance.style.theme", "modern", "modern", "lite",
+            "vanilla");
     /** {@code indigo} {@code #7C74FF} (the default), {@code blue} {@code #6E8BFF}, {@code violet} {@code #9472FF}. */
     public static final Setting<String> ACCENT = Setting.choice("appearance.style.accent", Themes.DEFAULT_ACCENT.name(),
             Themes.ACCENTS.stream().map(Themes.Accent::name).toArray(String[]::new));
@@ -63,10 +70,23 @@ public final class Appearance {
     /** The title screen's Realms button (hidden by default, section 9.1). */
     public static final Setting<Boolean> TITLE_REALMS = Setting.toggle("appearance.style.title_realms", false);
 
+    /**
+     * Our look on the player inventory and vanilla containers (9.4). Off keeps their vanilla
+     * textures while SkyBlock chest menus keep ours (Lite).
+     */
+    public static final Setting<Boolean> SURFACE_CONTAINERS = Setting.toggle("appearance.surface.containers", true);
+    /** The NPC dialogue box (r3-npc-dialogue); off leaves the NPC's lines in chat (Classic). */
+    public static final Setting<Boolean> SURFACE_NPC_DIALOGUE = Setting.toggle("appearance.surface.npc_dialogue", true);
+
     static final Id FEATURE = Id.of("appearance.style");
-    private static final List<Setting<?>> SETTINGS = List.of(THEME, ACCENT, CARD_OPACITY, TEXT_ONLY, FONT,
+    private static final List<Setting<?>> SETTINGS = List.of(LOOK, THEME, ACCENT, CARD_OPACITY, TEXT_ONLY, FONT,
             AMBIENT_MOTION, REDUCE_MOTION, MENU_LOOK, FILLER_PANES, RARITY_TINT, VANILLA_MENUS, TITLE_SPLASH,
-            TITLE_REALMS);
+            TITLE_REALMS, SURFACE_CONTAINERS, SURFACE_NPC_DIALOGUE);
+
+    /** Nesting depth of {@link #batch}; while above 0 a change only marks the look as dirty. */
+    private static int batchDepth;
+    private static boolean dirty;
+    private static Runnable applyNow;
 
     /** The built-in module that carries the appearance settings; the feature applies them to {@code host}. */
     public static ModuleDescriptor module(java.util.function.Supplier<HudHost> host, FeatureDescriptor dialogue) {
@@ -74,6 +94,10 @@ public final class Appearance {
             HudHost hud = host.get();
             Settings settings = context.service(Settings.class);
             Runnable apply = () -> {
+                if (batchDepth > 0) {
+                    dirty = true;
+                    return;
+                }
                 UiFonts.setGameFont("game".equals(settings.get(FONT)));
                 hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
                 hud.ambient().setEnabled(settings.get(AMBIENT_MOTION));
@@ -82,10 +106,16 @@ public final class Appearance {
                         settings.get(TEXT_ONLY)));
             };
             apply.run();
+            applyNow = apply;
             for (Setting<?> setting : SETTINGS) {
-                context.own(settings.onChange(setting, value -> apply.run()));
+                if (setting != LOOK) {
+                    context.own(settings.onChange(setting, value -> apply.run()));
+                }
             }
+            // Choosing a look applies its preset as one change, so the HUD re-themes once.
+            context.own(settings.onChange(LOOK, look -> Looks.apply(settings, look)));
             context.own(() -> {
+                applyNow = null;
                 UiFonts.setGameFont(false);
                 hud.clock().setReducedMotion(false);
                 hud.ambient().setEnabled(true);
@@ -99,24 +129,52 @@ public final class Appearance {
     }
 
     /**
-     * The theme for these choices; the defaults give {@link Themes#MODERN} itself. The accent
-     * applies to {@code modern} only ({@code vanilla} keeps the game's aqua).
+     * Runs {@code changes} (several appearance settings at once) and applies the result once at
+     * the end, instead of once per setting.
+     */
+    static void batch(Runnable changes) {
+        batchDepth++;
+        try {
+            changes.run();
+        } finally {
+            if (--batchDepth == 0 && dirty) {
+                dirty = false;
+                if (applyNow != null) {
+                    applyNow.run();
+                }
+            }
+        }
+    }
+
+    /**
+     * The theme for these choices; the defaults give {@link Themes#MODERN} (or {@link Themes#LITE})
+     * itself. The accent applies to {@code modern} and {@code lite} ({@code vanilla} keeps the
+     * game's aqua); Lite draws it flat.
      */
     static Theme theme(String base, String accent, long opacityPercent, boolean textOnly) {
-        Theme parent = "vanilla".equals(base) ? Themes.VANILLA : Themes.MODERN;
+        Theme parent = switch (base) {
+            case "vanilla" -> Themes.VANILLA;
+            case "lite" -> Themes.LITE;
+            default -> Themes.MODERN;
+        };
         Themes.Accent choice = Themes.accent(accent);
-        if (parent == Themes.MODERN && choice == Themes.DEFAULT_ACCENT && opacityPercent == 92 && !textOnly) {
-            return Themes.MODERN;
+        // Lite's cards are 85 % by design; the default 92 there means "the theme's own".
+        boolean ownOpacity = parent == Themes.LITE && opacityPercent == 92;
+        if (parent != Themes.VANILLA && choice == Themes.DEFAULT_ACCENT && !textOnly
+                && opacityPercent == 92) {
+            return parent;
         }
         Map<Id, Integer> colors = new HashMap<>();
         if (parent == Themes.MODERN) {
             colors.putAll(Themes.accentColors(choice));
+        } else if (parent == Themes.LITE) {
+            colors.putAll(Themes.flatAccentColors(choice));
         }
         int background = parent.color(ThemeTokens.HUD_BACKGROUND);
         if (textOnly) {
             colors.put(Id.of("hud_background"), 0);
             colors.put(Id.of("hud_border"), 0);
-        } else {
+        } else if (!ownOpacity) {
             long floor = Math.round(parent.number(ThemeTokens.HUD_OPACITY_MIN, 0));
             long percent = Math.clamp(opacityPercent, floor, 100);
             int alpha = (int) Math.round(percent * 255 / 100.0);
