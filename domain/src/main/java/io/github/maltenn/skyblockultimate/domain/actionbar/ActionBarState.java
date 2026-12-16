@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.actionbar;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.RiftTimeRepeated;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TreasureDistance;
@@ -51,7 +52,13 @@ public final class ActionBarState {
                     + "|(?<percent>[\\d.]+)%)\\)",
             "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)");
 
+    public static final TextPattern RIFT_TIME = TextPattern.of("actionbar.rift_time",
+            "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d{1,2})s[ф\\x{e020}](?: Left)?",
+            "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф");
+
     private final PublishedValues values;
+    private long lastRift = -1;
+    private int missingRift;
     private final SimpleEventBus events;
     private final PatternCatalog patterns;
     private String lastSkillSegment = "";
@@ -67,11 +74,13 @@ public final class ActionBarState {
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
+        catalog.add(RIFT_TIME, Confidence.UNVERIFIED, "Reference mod formats, pending Rift recording");
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
     public void accept(String plain) {
         boolean sawSkill = false;
+        long rift = -1;
         for (String segment : segments(plain)) {
             Matcher m;
             if ((m = match(HEALTH, segment)) != null) {
@@ -86,6 +95,12 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.OVERFLOW_MANA, overflow == null ? "0" : overflow);
             } else if ((m = match(TREASURE, segment)) != null) {
                 events.post(new TreasureDistance(decimal(m.group("distance"))));
+            } else if ((m = match(RIFT_TIME, segment)) != null) {
+                long minutes = m.group("minutes") == null ? 0 : numberOr(m.group("minutes"));
+                long seconds = numberOr(m.group("seconds"));
+                if (minutes >= 0 && seconds >= 0 && minutes <= (Long.MAX_VALUE - seconds) / 60) {
+                    rift = minutes * 60 + seconds;
+                }
             } else if ((m = match(SKILL_XP, segment)) != null) {
                 sawSkill = true;
                 if (!segment.equals(lastSkillSegment)) {
@@ -95,6 +110,17 @@ public final class ActionBarState {
                 }
             }
         }
+        if (rift >= 0) {
+            missingRift = 0;
+            values.set(SkyblockValues.RIFT_SECONDS, rift);
+            if (rift == lastRift) {
+                events.post(new RiftTimeRepeated(rift));
+            }
+            lastRift = rift;
+        } else if (lastRift >= 0 && ++missingRift == 3) {
+            lastRift = -1;
+            values.withdraw(SkyblockValues.RIFT_SECONDS);
+        }
         if (!sawSkill) {
             lastSkillSegment = "";
         }
@@ -103,6 +129,8 @@ public final class ActionBarState {
     /** Called when the player leaves SkyBlock. */
     public void leaveSkyblock() {
         values.withdrawAll();
+        lastRift = -1;
+        missingRift = 0;
         lastSkillSegment = "";
     }
 

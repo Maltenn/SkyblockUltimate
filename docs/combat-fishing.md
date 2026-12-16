@@ -357,6 +357,35 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 - **Waypoints** (`api.world.Waypoints`): stored per island by `core/world/WaypointStore`.
 - The client game test draws a test waypoint and takes `sbu-gametest-world-shapes.png`.
 
+## Rift time (#274)
+
+`world.rift_time` adds a Rift card on island `rift`. Time is compared with the highest reading
+this visit or the saved profile maximum, whichever is larger. Fire `world.rift_reset` after
+changing gear to clear the `world_rift` tracker label `max` and start again from the current reading.
+
+Under `world.rift_time`, `thresholds` accepts comma-separated positive seconds (default and
+fallback `300, 120, 60, 20`). Each downward crossing fires a rule trigger, including on low
+entry. Only the lowest crossed threshold alerts. The lowest two use a warning sound, the rest
+ping. Recover 10 seconds above a threshold to arm it again. The card turns warning at the
+highest threshold and danger at the second lowest. All four switches default on. `title` and
+`sound` control alerts independently, `changes` shows jumps for four seconds and `real_time`
+shows real time during slow drain when the difference reaches ten seconds.
+
+- Values under `world.rift_` include `seconds`, `max_seconds`, `percent` (0–100), `rate`
+  (Rift seconds per real second), `state`, `real_seconds`, signed `last_change`,
+  `gained_session` and `lost_session` (positive totals). Drain starts at 1 until four seconds
+  of readings, then uses up to twelve seconds, correcting for jumps of at least two seconds
+  beyond expected drain. Rates below 0.25 mean `paused`, below 0.75 otherwise mean `slow`,
+  and higher rates mean `draining`. Five seconds of silence means `stale`. Both paused and
+  stale keep the last time and omit the real estimate.
+- Triggers under `world.rift_` are `warning` (seconds, threshold, real_seconds when known),
+  `change` (signed seconds, left), `paused`, `resumed` and `collapsing` (final chat warning
+  once per visit).
+
+**Unverified.** Record feature activation on `rift`, the exact glyph (U+E020 or ф), spacing,
+`Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
+and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
+
 ## Not done yet
 
 - Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.

@@ -38,6 +38,14 @@ public final class PublishedValues {
         }
     }
 
+    /** Stops publishing one reading until it is seen again. */
+    public void withdraw(ValueKey<?> key) {
+        ValuePublisher<?> publisher = publishers.remove(key);
+        if (publisher != null) {
+            publisher.close();
+        }
+    }
+
     /** Withdraws every value this reader published. */
     public void withdrawAll() {
         publishers.values().forEach(ValuePublisher::close);
