@@ -107,6 +107,34 @@ limit. A `dungeon.run_finished` event repeats the reminder if still low. The `qu
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
 
+## Bits
+
+With `everyday.bits.enabled`, open the SkyBlock Menu, Community Shop or Booster Cookie menu
+to check Bits Available. This is the pool you can still earn. The existing Cookie Buff
+widget shows your spendable purse and buff timer. The diamond row below it reads **~4.8k left · 12h**.
+The tilde marks an estimate, including a restored balance. Opening a menu refreshes the exact
+count. **12k waiting** means the buff is off. **No Bits left** means the pool is empty.
+
+Hours are play time at your measured pace. The rate uses complete intervals between gains
+in the last three hours, ignoring gaps over 40 minutes. It needs two gains and elapsed time.
+Spending and jumps over 5,000 never count. The first sidebar reading sets a baseline.
+The `everyday.bits` tracker saves balances, earnings, rank, cookie yield, reading time and buff
+expiry by profile ID. A single cookie between menu readings teaches its yield after adding back
+earnings. Compounded bonuses, multiple cookies and results outside 0.5–3 times the rank
+estimate are excluded from learning.
+
+Under `everyday.bits`, set `warn_at` from 0 to 20,000 (default 500, zero disables the low
+warning). It resets above 150% of the limit. Empty resets on refill. The switches
+`empty_alert`, `drain_alert`, `no_cookie_alert` and `cookie_tooltip` default on. The tooltip
+projects the whole stack's pool change and extra buff days. Simultaneous warnings share one
+title and one sound. Drain and waiting warn once per profile per session.
+
+Rules can read `bits.available`, `bits.available_exact`, `bits.per_hour`, `bits.hours_left`,
+`bits.per_cookie`, `bits.fame_rank` and `bits.earning`. Triggers include `bits.low` (available,
+hours_left or −1), `bits.empty` (exact), `bits.drain_before_cookie` (hours_left, cookie_hours,
+more than 24 hours of buff remaining at projected depletion), `bits.waiting_no_cookie`
+(available) and `bits.pool_gained` (amount, source of cookie, fame_rank or menu).
+
 ## Auctions
 
 **Bids** shows up to four bids with their top price and time left. It appears within ten

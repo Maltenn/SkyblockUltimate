@@ -1,0 +1,290 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class BitsStatusTest {
+    private static final String EAT = "You consumed a Booster Cookie! +4d";
+    @TempDir Path folder;
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Values values;
+    private int window;
+    private final List<String> events = new ArrayList<>();
+    private final List<Map<String, Object>> gains = new ArrayList<>();
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listenAll((id, fields) -> {
+            if (id.value().startsWith("bits.")) events.add(id.value());
+            if (id.equals(Id.of("bits.pool_gained"))) gains.add(fields);
+        });
+        profile("Apple", 1);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void sidebar(long amount) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Bits: " + amount))));
+    }
+
+    private SlotItem button(int slot, String name, String... lines) {
+        return new SlotItem(slot, "minecraft:diamond", null, 1, GameText.of(name),
+                List.of(lines).stream().map(GameText::of).toList());
+    }
+
+    private void menu(String title, SlotItem... items) {
+        game.accept(new Facts.MenuOpened(++window, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(window, List.of(items)));
+    }
+
+    private void pool(long amount) {
+        menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: " + amount, "Duration: 4d"));
+    }
+
+    private long count() {
+        return values.get(BitsStatus.AVAILABLE).orElseThrow();
+    }
+
+    private long fired(String name) {
+        return events.stream().filter(("bits." + name)::equals).count();
+    }
+
+    private void row(String text, Tone tone) {
+        assertEquals(Ui.symbolRow("diamond", text, tone), BitsStatus.content(values));
+    }
+
+    @Test
+    void patternsAndMenus() {
+        for (var pattern : BitsPatterns.ALL) {
+            for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches());
+        }
+        assertEquals(Element.EMPTY, BitsStatus.content(values));
+        menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 19,176", "Duration: 140d 8h 35m 36s"));
+        assertEquals(19176, count());
+        assertTrue(values.get(BitsStatus.EARNING).orElseThrow());
+        menu("Community Shop", button(1, "Bits", "Bits Available: 20,000", "Bits Purse: 283,149"),
+                button(2, "Fame Rank", "Your rank: Attaché"));
+        assertEquals(20000, count());
+        assertEquals("Attaché", values.get(BitsStatus.RANK).orElseThrow());
+        assertEquals(9120, values.get(BitsStatus.PER_COOKIE).orElseThrow());
+        assertEquals(List.of(Map.of("source", "menu", "amount", 824L)), gains);
+        menu("Booster Cookie", button(2, "Bits", "Bits Available: 12,000"), button(3, "Fame Rank", "Fame Rank: Citizen"));
+        assertEquals(12000, count());
+        assertEquals("Citizen", values.get(BitsStatus.RANK).orElseThrow());
+        assertTrue(values.get(BitsStatus.EXACT).orElseThrow());
+        menu("Unknown", button(1, "Other"));
+        assertEquals(12000, count());
+        assertEquals(0, fired("empty"));
+        menu("SkyBlock Menu", button(1, "Other"));
+        assertEquals(0, count());
+        assertEquals(false, values.get(BitsStatus.EARNING).orElseThrow());
+    }
+
+    @Test
+    void sidebarUsesBuffAndFiltersSpendingAndResyncs() {
+        menu("Community Shop", button(1, "Bits", "Bits Available: 5,000"));
+        sidebar(500);
+        sidebar(700);
+        assertEquals(5000, count());
+        values.publish(ValueKey.of("cookie.seconds_left", Long.class)).set(86400L);
+        sidebar(600);
+        sidebar(5601);
+        assertEquals(5000, count());
+        sidebar(5801);
+        row("~4.8k left", Tone.NEUTRAL);
+        pool(4800);
+        row("4.8k left", Tone.NEUTRAL);
+        assertEquals(200, game.services().trackers().tracker(Id.of("everyday.bits")).total("earned"));
+    }
+
+    @Test
+    void cookieAndFameAndCalibration() {
+        pool(1000);
+        chat(EAT);
+        assertEquals(5800, count());
+        sidebar(50);
+        sidebar(150);
+        pool(6200);
+        assertEquals(5300, values.get(BitsStatus.PER_COOKIE).orElseThrow());
+        chat(EAT);
+        assertEquals(11500, count());
+        pool(25000);
+        assertEquals(5300, values.get(BitsStatus.PER_COOKIE).orElseThrow());
+        chat("  FAME RANK UP Settler");
+        chat("You gained 17,664 Bits Available compounded from all your previously eaten cookies!");
+        assertEquals(42664, count());
+        assertEquals(5280, values.get(BitsStatus.PER_COOKIE).orElseThrow());
+        assertEquals(false, values.get(BitsStatus.EXACT).orElseThrow());
+        assertTrue(gains.contains(Map.of("amount", 17664L, "source", "fame_rank")));
+        assertTrue(gains.contains(Map.of("amount", 5300L, "source", "cookie")));
+    }
+
+    @Test
+    void onlineRateExpiresAndDrainIsOnce() {
+        pool(2600);
+        sidebar(0);
+        sidebar(100);
+        assertTrue(values.get(BitsStatus.RATE).isEmpty());
+        assertTrue(values.get(BitsStatus.HOURS).isEmpty());
+        now = now.plusSeconds(1800);
+        sidebar(200);
+        assertEquals(200.0, values.get(BitsStatus.RATE).orElseThrow());
+        assertEquals(12.0, values.get(BitsStatus.HOURS).orElseThrow());
+        row("~2.4k left · 12h", Tone.NEUTRAL);
+        now = now.plusSeconds(3600);
+        sidebar(700);
+        now = now.plusSeconds(1800);
+        sidebar(900);
+        assertEquals(300.0, values.get(BitsStatus.RATE).orElseThrow());
+        assertEquals(1, fired("drain_before_cookie"));
+        now = now.plusSeconds(10801);
+        game.ticks(20);
+        assertTrue(values.get(BitsStatus.HOURS).isEmpty());
+    }
+
+    @Test
+    void lowAndEmptyRearmSeparately() {
+        pool(500);
+        row("500 left", Tone.WARNING);
+        pool(750);
+        pool(300);
+        assertEquals(1, fired("low"));
+        pool(751);
+        pool(100);
+        assertEquals(2, fired("low"));
+        sidebar(300);
+        sidebar(501);
+        row("No Bits left", Tone.DANGER);
+        assertEquals(1, fired("empty"));
+        pool(0);
+        game.ticks(60);
+        assertEquals(1, fired("empty"));
+        assertEquals(6, game.alerts().size());
+        pool(50);
+        pool(0);
+        assertEquals(2, fired("empty"));
+    }
+
+    @Test
+    void waitingOncePerProfileAndExpiry() {
+        menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 12,000", "Status: Not active!"));
+        row("12k waiting", Tone.WARNING);
+        pool(12000);
+        now = now.plusSeconds(4 * 86400);
+        game.ticks(20);
+        profile("Banana", 2);
+        menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 2,000", "Status: Not active!"));
+        profile("Apple", 1);
+        assertEquals(2, fired("waiting_no_cookie"));
+        row("~12k waiting", Tone.WARNING);
+    }
+
+    @Test
+    void switchingAndRestartRestoreProfileAndResetBaseline() {
+        pool(1000);
+        chat(EAT);
+        pool(6400);
+        sidebar(100);
+        profile("Banana", 2);
+        assertTrue(values.get(BitsStatus.AVAILABLE).isEmpty());
+        pool(3333);
+        sidebar(150);
+        assertEquals(3333, count());
+        profile("Apple", 1);
+        sidebar(200);
+        assertEquals(6400, count());
+        game.services().flush();
+        healthy();
+        start();
+        assertEquals(6400, count());
+        assertEquals(5400, values.get(BitsStatus.PER_COOKIE).orElseThrow());
+        profile("Banana", 2);
+        assertEquals(3333, count());
+    }
+
+    @Test
+    void delayedProfileIdBuffersMenuWithoutWritingPreviousTracker() {
+        pool(4200);
+        var tracker = game.services().trackers().tracker(Id.of("everyday.bits"));
+        chat("You are playing on profile: Banana");
+        pool(2100);
+        assertEquals(4200, tracker.total("available"));
+        chat("Profile ID: 00000000-0000-0000-0000-000000000002");
+        assertEquals(2100, tracker.total("available"));
+        assertTrue(values.get(BitsStatus.EXACT).orElseThrow());
+        profile("Apple", 1);
+        assertEquals(4200, count());
+    }
+
+    @Test
+    void switchesMuteLocalAlertsAndKeepTriggers() {
+        var settings = game.kernel().settings();
+        settings.set(BitsStatus.WARN, 0L);
+        settings.set(BitsStatus.EMPTY_ALERT, false);
+        settings.set(BitsStatus.DRAIN_ALERT, false);
+        settings.set(BitsStatus.NO_COOKIE_ALERT, false);
+        pool(300);
+        sidebar(100);
+        sidebar(150);
+        now = now.plusSeconds(600);
+        sidebar(200);
+        pool(0);
+        menu("SkyBlock Menu", button(1, "Booster Cookie", "Bits Available: 100", "Status: Not active!"));
+        assertEquals(1, fired("empty"));
+        assertEquals(1, fired("drain_before_cookie"));
+        assertEquals(1, fired("waiting_no_cookie"));
+        assertEquals(0, fired("low"));
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void stackTooltipAndSetting() {
+        pool(1000);
+        for (String lore : List.of("", "Amount: 3x", "Booster Cookie x3")) {
+            var cookie = ItemReader.read(Map.of("id", "BOOSTER_COOKIE"), "Cookie", List.of(lore),
+                    lore.isEmpty() ? 3 : 1).orElseThrow();
+            assertEquals("+14,400 Bits Available (pool 1,000 to 15,400), +12d buff",
+                    game.services().tooltips().lines(cookie).getFirst().text());
+        }
+        game.kernel().settings().set(BitsStatus.TOOLTIP, false);
+        assertTrue(game.services().tooltips().lines(ItemReader.read(Map.of("id", "BOOSTER_COOKIE"),
+                "Cookie", List.of(), 3).orElseThrow()).isEmpty());
+    }
+}

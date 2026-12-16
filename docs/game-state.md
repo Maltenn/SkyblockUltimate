@@ -297,6 +297,24 @@ Record purchases, selection, firing, emptying and each menu page. Check whether 
 can span pages. Capture both ninth-slot tooltips separately since `skyblock.quiver_item` comes
 from the cached stack reader outside the chat and menu replay stream.
 
+### Bits (all unverified)
+
+| Key | Input |
+| --- | --- |
+| `bits.pool` | `Bits Available: 19,176` on Booster Cookie in SkyBlock Menu or Bits in Community Shop and Booster Cookie |
+| `bits.duration`, `bits.inactive` | `Duration: 140d 8h 35m 36s` or `Status: Not active!` |
+| `bits.purse`, `bits.rank` | `Bits Purse: 283,149` on Bits and `Your rank: Attaché` or `Fame Rank: Citizen` on Fame Rank |
+| `bits.consumed` | `You consumed a Booster Cookie!` with optional trailing text |
+| `bits.compounded`, `bits.rank_up` | `You gained 17,664 Bits Available compounded from all your previously eaten cookies!` and `FAME RANK UP Settler` |
+| `bits.amount`, `bits.stack` | `Amount: 3x` or `Booster Cookie x3` on a Booster Cookie stack |
+
+Only a populated `skyblock_menu` missing its Booster Cookie button implies zero and no buff.
+The sidebar's `skyblock.bits` is the purse. Buff updates also come from `cookie.seconds_left`.
+Record all three menus including Bits and Fame Rank lore, inactive and active cookie lore,
+consumption and rank-up chat, and timed purse gains with the buff active. Check stack lore,
+rank names and multipliers against live readings. The [wiki table](https://hypixelskyblock.minecraft.wiki/w/Booster_Cookie)
+provides provisional defaults until a profile's cookie yield can be measured.
+
 ### Garden visitor menu (all unverified)
 
 The Garden reader scans plain menu lore regardless of title or slot. Keys below use
