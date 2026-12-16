@@ -1,0 +1,40 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+/** Unverified ranges (blocks) and seconds. Zero duration means learn the largest timer seen. */
+enum DeployableKind {
+    // Power orb ranges and lifetimes need a live placement at each tier.
+    RADIANT("Radiant", "orb", 1, 18, 30, "RADIANT_POWER_ORB"),
+    MANA("Mana Flux", "orb", 2, 18, 30, "MANA_FLUX_POWER_ORB"),
+    OVERFLUX("Overflux", "orb", 3, 18, 60, "OVERFLUX_POWER_ORB"),
+    PLASMA("Plasmaflux", "orb", 4, 20, 60, "PLASMAFLUX_POWER_ORB"),
+    // Flares assume three minutes from client spawn.
+    WARNING("Warning Flare", "flare", 1, 40, 180, "WARNING_FLARE"),
+    ALERT("Alert Flare", "flare", 2, 40, 180, "ALERT_FLARE"),
+    SOS("SOS Flare", "flare", 3, 40, 180, "SOS_FLARE"),
+    // Check the Umberella radius separately from the lanterns.
+    UMBERELLA("Umberella", "umberella", 1, 30, 0, "UMBERELLA"),
+    // Check all five in a Mineshaft. The catalogue currently calls LANTERN Golemheart.
+    DWARVEN("Dwarven Lantern", "lantern", 1, 30, 0, "LANTERN"),
+    MITHRIL("Mithril Lantern", "lantern", 2, 30, 0, "MITHRIL_LANTERN"),
+    TITANIUM("Titanium Lantern", "lantern", 3, 30, 0, "TITANIUM_LANTERN"),
+    GLACITE("Glacite Lantern", "lantern", 4, 30, 0, "GLACITE_LANTERN"),
+    WISP("Will-o'-wisp", "lantern", 5, 30, 0, "WILL_O_WISP"),
+    // Provisional radius and representative icon until a recording identifies the variant.
+    BLACK_HOLE("Black Hole", "black_hole", 1, 20, 0, "SMALL_POCKET_BLACK_HOLE");
+
+    final String label;
+    final String category;
+    final int tier;
+    final int range;
+    final int duration;
+    final String item;
+
+    DeployableKind(String label, String category, int tier, int range, int duration, String item) {
+        this.label = label;
+        this.category = category;
+        this.tier = tier;
+        this.range = range;
+        this.duration = duration;
+        this.item = item;
+    }
+}

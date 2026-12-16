@@ -47,6 +47,7 @@
   "key.skyblockultimate.command_9": "Command key 9",
   "key.skyblockultimate.command_10": "Command key 10",
   "hud.combat.slayer": "Slayer quest and tracker",
+  "hud.combat.deployables": "Deployables",
   "hud.combat.zealots": "Zealots",
   "skyblockultimate.feature.combat.zealots": "Zealot tracker",
   "skyblockultimate.feature.combat.zealots.desc": "Nearby kills, special spawns and Summoning Eye drops in The End.",

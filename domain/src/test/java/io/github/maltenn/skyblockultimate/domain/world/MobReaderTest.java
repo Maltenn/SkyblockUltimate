@@ -35,6 +35,40 @@ class MobReaderTest {
     }
 
     @Test
+    void headDoesNotBecomeTheBodyOfALooseTag() {
+        var head = new SeenEntity(5, SeenEntity.HEAD, "SOS_FLARE", 0, 64, 0, 1, 2);
+        var mob = read(head, tag(6, "[Lv55] Zealot 13,000❤", 0, 66, 0)).getFirst();
+        assertEquals(6, mob.id());
+        assertTrue(mob.box().isEmpty());
+    }
+
+    @Test
+    void standReadIsDemandScoped() {
+        var kernel = new io.github.maltenn.skyblockultimate.core.Kernel(List.of(),
+                (owner, during, error) -> { throw new AssertionError(error); });
+        var state = new MobState(reader, kernel.events());
+        var read = new Facts.Entities("Me", 2, 64, 0, List.of(tag(1, "Radiant 29s", 1, 65, 0),
+                tag(2, " ", 1, 65, 0), new SeenEntity(3, "head", "texture:abc", 1, 64, 0, 1, 2),
+                new SeenEntity(4, "head", "SOS_FLARE", 1, 64, 0, 1, 2, "def", 20L)));
+        state.accept(read);
+        assertTrue(state.player().isEmpty());
+        var demand = state.need();
+        state.accept(read);
+        assertEquals(2, state.player().orElseThrow().x());
+        assertEquals(1, state.nameTags().size());
+        assertEquals("abc", state.heads().getFirst().texture());
+        assertTrue(state.heads().getFirst().item().isEmpty());
+        assertEquals("SOS_FLARE", state.heads().getLast().item().orElseThrow());
+        assertEquals("def", state.heads().getLast().texture());
+        assertEquals(20, state.heads().getLast().ageTicks().orElseThrow());
+        state.clear();
+        assertTrue(state.heads().isEmpty() && state.player().isEmpty() && state.nameTags().isEmpty());
+        state.accept(read);
+        demand.close();
+        assertTrue(state.heads().isEmpty() && state.player().isEmpty() && state.nameTags().isEmpty());
+    }
+
+    @Test
     void groupsANameTagWithTheBodyUnderIt() {
         List<Mob> mobs = read(
                 body(10, 5, 64, 5, 0.6, 1.95),

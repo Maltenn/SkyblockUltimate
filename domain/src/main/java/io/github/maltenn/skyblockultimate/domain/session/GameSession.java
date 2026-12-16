@@ -169,6 +169,9 @@ public final class GameSession {
             }
             case Facts.Location newLocation -> {
                 onHypixel = true;
+                if (location != null && !Objects.equals(location.serverName(), newLocation.serverName())) {
+                    guard(MOBS, "mobs", mobs::clear);
+                }
                 location = newLocation;
                 updateContext();
             }

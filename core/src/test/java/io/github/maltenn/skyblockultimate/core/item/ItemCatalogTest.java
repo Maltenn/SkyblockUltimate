@@ -32,6 +32,24 @@ class ItemCatalogTest {
     }
 
     @Test
+    void indexesSkinHashesAndIgnoresMalformedProperties() throws Exception {
+        String payload = """
+                {"textures":{"SKIN":{"url":"https://textures.minecraft.net/texture/abc123"}}}
+                """;
+        String skin = java.util.Base64.getEncoder().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
+        String json = """
+                {"items":[{"id":"DUNGEON_BOSS_KEY","material":"SKULL_ITEM","skin":"%1$s"},
+                          {"id":"OVERFLUX_POWER_ORB","material":"SKULL_ITEM","category":"DEPLOYABLE",
+                           "skin":{"value":"%1$s"}},
+                          {"id":"BAD","material":"SKULL_ITEM","skin":"!!"},
+                          {"id":"EMPTY","material":"SKULL_ITEM","skin":"e30="}]}
+                """.formatted(skin);
+        var catalogue = ItemCatalog.parse(json.getBytes(StandardCharsets.UTF_8));
+        assertEquals(Optional.of("OVERFLUX_POWER_ORB"), catalogue.itemForTexture("abc123"));
+        assertTrue(catalogue.itemForTexture("unknown").isEmpty());
+    }
+
+    @Test
     void readsEveryKindOfEntry() throws DataFormatException {
         ItemCatalog catalog = sample();
         assertEquals(5, catalog.size());

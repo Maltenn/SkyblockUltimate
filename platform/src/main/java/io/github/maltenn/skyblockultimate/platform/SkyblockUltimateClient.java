@@ -25,6 +25,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.core.election.ElectionService;
 import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -194,7 +195,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         commandKeys = new CommandKeys(kernel.settings(), keyCategory);
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
-        entities = new EntityCapture(queue, session.mobs());
+        entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash));
         fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
@@ -494,6 +495,17 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     /** Null if the data could not be loaded at startup. */
     DataService data() {
         return data;
+    }
+
+    String flareStatus() {
+        if (!entities.headsAvailable()) {
+            return "unavailable (head reader)";
+        }
+        var catalog = items.catalog();
+        long skins = java.util.stream.Stream.of("WARNING_FLARE", "ALERT_FLARE", "SOS_FLARE")
+                .filter(id -> catalog.appearance(id).flatMap(a -> a.skin()).flatMap(ItemCatalog::textureHash)
+                        .flatMap(catalog::itemForTexture).filter(id::equals).isPresent()).count();
+        return skins == 0 ? "unavailable (no catalogue skins)" : skins + "/3 catalogue skins";
     }
 
     ItemCatalogService items() {

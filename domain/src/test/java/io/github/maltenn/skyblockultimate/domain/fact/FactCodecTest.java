@@ -18,6 +18,15 @@ class FactCodecTest {
     }
 
     @Test
+    void oldEntitiesHaveNoAge() {
+        var line = """
+                {"tick":2,"type":"entities","fact":{"self":"Me","entities":[{"id":1,"kind":"name_tag"}]}}
+                """;
+        var seen = (Facts.Entities) FactCodec.decode(line).fact();
+        org.junit.jupiter.api.Assertions.assertNull(seen.entities().getFirst().age());
+    }
+
+    @Test
     void everyFactTypeSurvivesARoundTrip() {
         GameText title = new GameText("Bazaar ➜ Farming", "§8Bazaar ➜ Farming");
         List<Fact> facts = List.of(

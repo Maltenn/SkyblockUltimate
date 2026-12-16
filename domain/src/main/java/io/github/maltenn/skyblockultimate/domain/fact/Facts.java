@@ -96,10 +96,21 @@ public final class Facts {
 
     /**
      * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
-     * a name), {@code player} or {@code mob}; {@code name} is the shown name in plain text, or null.
+     * a name), player, mob, dead or head. Head names are item ids or {@code texture:<hash>}.
+     * Keep the hash even for resolved items. Age counts client ticks, null in older recordings.
      */
     public record SeenEntity(int id, String kind, String name, double x, double y, double z, double width,
-            double height) {
+            double height, String texture, Long age) {
+        public SeenEntity(int id, String kind, String name, double x, double y, double z, double width, double height) {
+            this(id, kind, name, x, y, z, width, height, null);
+        }
+
+        public SeenEntity(int id, String kind, String name, double x, double y, double z, double width, double height,
+                          Long age) {
+            this(id, kind, name, x, y, z, width, height, null, age);
+        }
+
+        public static final String HEAD = "head";
         public static final String NAME_TAG = "name_tag";
         public static final String PLAYER = "player";
         public static final String MOB = "mob";

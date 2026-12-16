@@ -321,6 +321,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
 | `world.fishing.bite_marker` | unverified | `!!!`, `1.2`, `0.5` |
+| `world.deployable.timer` | unverified | `Radiant 29s`, `Plasmaflux 1m 5s`, `Umberella 298s` |
+| `world.deployable.owner` | unverified | `Alex's` (guess) |
 
 ### Essence (all unverified)
 
@@ -445,6 +447,35 @@ Loose tags, a lost tag on a still-visible body and clearing the world don't coun
 Unverified Zealot patterns include `mob.combat.zealot`, `chat.combat.special_zealot`,
 `chat.combat.summoning_eye`, `menu.combat.zealots` and `menu.combat.zealot_kills`.
 The End mode `combat_3` also needs a live recording.
+
+## Deployables (#261)
+
+Both keyed patterns are **unverified**. `world.deployable.timer` matches the whole visible
+name and seconds, optionally with minutes, e.g. `Radiant 29s`, `Plasmaflux 1m 5s` or
+`Umberella 298s`. `world.deployable.owner` guesses a separate line like `Alex's` within
+half a block horizontally and three vertically. Compare it with the read's player name.
+
+The `entities` recording includes `head` for a stand with a player head and no visible name.
+Its name is the catalogue item ID or `texture:<hash>`. The optional texture field retains the
+hash for resolved heads. Both head and name-tag facts can include `age` in client ticks.
+Old lines have unknown age. A failed head hook disables that reader until restart.
+Visible timers continue working. The reverse lookup uses the last path segment of the
+base64 skin's `textures.SKIN.url`. For shared skins it prefers the DEPLOYABLE category
+(Overflux shares a texture with the Master Key). The local Hypixel catalogue lists `WARNING_FLARE`,
+`ALERT_FLARE` and `SOS_FLARE` as FIREWORK without skins. Synthetic resolved heads exercise
+the timers, but recognising these in game needs a verified source of placed textures.
+
+Record each placement, walk away and back, and let overlapping tiers expire.
+
+- Check exact spelling, minutes, owner lines and whether orb tags remain visible past 18 blocks.
+  Check 18 blocks and 30 s for Radiant and Mana Flux, 18 and 60 s for Overflux, 20 and 60 s
+  for Plasmaflux. Orbs and flares currently count independently. Verify stacking.
+- Compare each flare's placed skin with the item list. Check 40 blocks and 180 seconds,
+  including a mid-life join where client age may understate elapsed time.
+- Measure Umberella, all lanterns and Black Hole from full duration. Meters currently use
+  the largest observed timer per kind. Check 30 blocks for Umberella and Mineshaft lanterns
+  and the provisional 20 for Black Hole. Confirm Dwarven Lantern (catalogue icon `LANTERN`
+  is named Golemheart) and the representative Small Pocket Black Hole icon.
 
 ## Auctions
 

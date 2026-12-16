@@ -21,6 +21,21 @@ public interface Mobs {
     /** The mobs from the latest read, nearest first. Empty while nothing needs them or outside SkyBlock. */
     List<Mob> nearby();
 
+    /** All names including non-mobs. Filled only while someone holds {@link #need()}. */
+    default List<NameTag> nameTags() {
+        return List.of();
+    }
+
+    /** Unnamed head stands. Filled only while someone holds {@link #need()}. */
+    default List<HeadStand> heads() {
+        return List.of();
+    }
+
+    /** Position at the same read. Filled only while someone holds {@link #need()}. */
+    default Optional<Vec3> player() {
+        return Optional.empty();
+    }
+
     /** Your own slayer boss, if one is near. */
     default Optional<Mob> ownBoss() {
         return nearby().stream().filter(m -> m.boss() && m.ownedByPlayer()).findFirst();

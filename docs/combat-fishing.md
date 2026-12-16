@@ -32,6 +32,37 @@ also count, and a mob that dies between reads can be missed. Record a crowded En
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
 
+<a id="deployables"></a>
+### Deployables (#261, `combat.deployables`)
+
+One card below the sidebar shows nearby power orbs, flares, Umberella, lanterns and Black Hole.
+Each timed row has an icon and a meter. The strongest in-range tier wins within each category.
+“Radiant covered by Plasmaflux” means Radiant takes over immediately if Plasmaflux ends or
+leaves range. An orb head alone shows a name. A flare without a known age shows ≥ beside
+a countdown estimated from first sight. Check `/sbu status` for flare availability.
+The current cached Hypixel item list lacks all three flare skins, so live detection needs more data.
+
+The card uses an owner line when available. Otherwise it guesses a placement is yours if first
+seen within four blocks and within two seconds of full time. For durations learned from tags,
+a partly used first sighting can look full. A nearby stranger's placement can also fool the guess.
+
+Under `combat.deployables` in `/sbu settings`, adjust the following options.
+
+- `warn_seconds` defaults to 10 (0–60). The title and sound fire once. Set it to 0 to silence
+  expiry alerts. `warn_title` and `warn_sound` default on, `warn_others` off.
+- `range_warning` defaults on. Leaving your active deployable for two seconds gives one title.
+  `show_covered` defaults on and controls overlap hints.
+- `remind` defaults on. After your slayer boss appears, you enter a Mineshaft or your trophy
+  total rises on Crimson Isle, the mod waits `remind_delay_seconds` (5 by default, 0–30).
+  It suggests the last kind used in the most recently used missing category on this profile,
+  only for placements in the past seven days. Each reason has a one-minute cooldown.
+
+Widgets can use `deployable.active`, `orb`, `orb_seconds`, `flare`, `flare_seconds`,
+`umberella_seconds`, `lantern`, `lantern_seconds`, `soonest_seconds` (your active timers)
+and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `expiring`,
+`expired`, `left_range` and `missing` under the same prefix. See the
+[recording checklist](game-state.md#deployables-261) for unverified assumptions.
+
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
@@ -256,6 +287,9 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 - New value for everyone: `skyblock.island` (the Mod API's island id, such as `hub`).
 
 ## For developers
+
+- While a feature holds `Mobs.need()`, read `nameTags()`, `heads()` and `player()` together on
+  `MobsUpdated`. The event carries `self()` for matching ownership.
 
 - Both modules use `api` only and are tested through `ReplayHarness` (`CombatTest`, `FishingTest`).
 - The slayer quest is read from the sidebar: the line `Slayer Quest`, then `<Boss> <tier>`, then the

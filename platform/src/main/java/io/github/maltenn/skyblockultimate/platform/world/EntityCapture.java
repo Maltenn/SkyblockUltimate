@@ -1,25 +1,33 @@
 package io.github.maltenn.skyblockultimate.platform.world;
 
+import io.github.maltenn.skyblockultimate.core.item.ItemCatalog;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
 
 /**
  * Reads the entities near the player into {@link Facts.Entities}, every few ticks and only while a
  * feature needs mobs ({@link MobState#wanted()}). Only what the vanilla client draws is read:
- * invisible bodies are skipped, and an invisible armor stand counts only for the name it shows.
+ * invisible bodies are skipped, and an invisible armor stand counts only for its displayed name or head.
  */
 public final class EntityCapture {
     /** Ticks between reads: five times a second is enough for highlights and boss health. */
@@ -32,11 +40,18 @@ public final class EntityCapture {
     private int ticks;
     private final List<Facts.SeenEntity> unloaded = new ArrayList<>();
 
-    public EntityCapture(FactQueue queue, MobState mobs) {
+    private final Function<String, Optional<String>> resolver;
+    private final Map<Integer, Optional<String>> hashes = new HashMap<>();
+    private ClientLevel world;
+    private boolean readHeads = true;
+
+    public EntityCapture(FactQueue queue, MobState mobs, Function<String, Optional<String>> resolver) {
+        this.resolver = resolver;
         this.queue = queue;
         this.mobs = mobs;
         try {
             ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+                hashes.remove(entity.getId());
                 if (mobs.wanted() && level == Minecraft.getInstance().level
                         && deadBody(entity)) {
                     unloaded.add(death(entity));
@@ -44,6 +59,34 @@ public final class EntityCapture {
             });
         } catch (LinkageError | RuntimeException unavailable) {
             // The regular scan still captures death animations and low-health disappearances.
+        }
+    }
+
+    public boolean headsAvailable() {
+        return readHeads;
+    }
+
+    private void captureHead(ArmorStand stand, List<Facts.SeenEntity> seen) {
+        try {
+            var stack = stand.getItemBySlot(EquipmentSlot.HEAD);
+            if (!stack.is(Items.PLAYER_HEAD)) {
+                return;
+            }
+            var profile = stack.get(DataComponents.PROFILE);
+            if (profile == null) {
+                return;
+            }
+            var hash = hashes.computeIfAbsent(stand.getId(), ignored ->
+                    profile.partialProfile().properties().get("textures").stream()
+                            .findFirst().flatMap(property -> ItemCatalog.textureHash(property.value())));
+            hash.ifPresent(texture -> seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.HEAD,
+                    resolver.apply(texture).orElse("texture:" + texture), stand.getX(), stand.getY(), stand.getZ(),
+                    stand.getBbWidth(), stand.getBbHeight(), texture, (long) stand.tickCount)));
+        } catch (LinkageError | RuntimeException unavailable) {
+            readHeads = false;
+            hashes.clear();
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Flare detection unavailable this session. Deployable timers still use visible tags.", unavailable);
         }
     }
 
@@ -59,6 +102,12 @@ public final class EntityCapture {
 
     /** Called once per client tick, before the queue is drained. */
     public void tick(Minecraft client) {
+        if (world != client.level) {
+            world = client.level;
+            hashes.clear();
+            unloaded.clear();
+            mobs.clear();
+        }
         if (!mobs.wanted() || client.level == null || client.player == null) {
             unloaded.clear();
             return;
@@ -85,7 +134,9 @@ public final class EntityCapture {
                 Component name = stand.getCustomName();
                 if (name != null && stand.isCustomNameVisible()) {
                     seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, GameTexts.of(name).plain(),
-                            stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight()));
+                            stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(), (long) stand.tickCount));
+                } else if (readHeads) {
+                    captureHead(stand, seen);
                 }
             } else if (entity instanceof LivingEntity living && !living.isInvisible()) {
                 Component name = living.hasCustomName() && living.isCustomNameVisible() ? living.getCustomName() : null;

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.world;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -52,6 +53,8 @@ public final class MobReader {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.add(DeployablePatterns.TIMER, Confidence.UNVERIFIED, SOURCE);
+        catalog.add(DeployablePatterns.OWNER, Confidence.UNVERIFIED, "guess until an owner line is recorded");
         catalog.add(NAME, Confidence.UNVERIFIED, SOURCE);
         catalog.add(SPAWNED_BY, Confidence.UNVERIFIED, SOURCE);
     }
@@ -65,7 +68,7 @@ public final class MobReader {
                 if (e.name() != null && !e.name().isBlank()) {
                     tags.add(e);
                 }
-            } else if (!SeenEntity.DEAD.equals(e.kind())) {
+            } else if (!SeenEntity.DEAD.equals(e.kind()) && !SeenEntity.HEAD.equals(e.kind())) {
                 bodies.add(e);
             }
         }
