@@ -37,8 +37,9 @@ public final class MiningHud implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
-                // Commission progress, a finished commission, an event coming, the ability coming back.
-                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT)
+                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL)
+                .preview(Cold.LEVEL, 80L)
+                .preview(Cold.LEFT, 100L)
                 .preview(MiningEvents.EVENT, "2x Powder")
                 .preview(MiningEvents.ELAPSED, 260L)
                 .preview(Commissions.LIST, "Goblin Slayer: 64% ~2m 40s\nRoyal Mines Titanium: DONE")
@@ -57,6 +58,11 @@ public final class MiningHud implements Feature {
         // (a warning) leads, then the commissions; the ability, powder and the event already on
         // the sidebar wait for the details key.
         List<Element> rows = new ArrayList<>();
+        values.get(Cold.LEVEL).filter(level -> level > 0).ifPresent(level -> {
+            String eta = values.get(Cold.LEFT).map(s -> "  ~" + MiningTab.duration(s) + " to freeze").orElse("");
+            rows.add(Ui.row("Cold", level + "/100" + eta, Tone.WARNING));
+            rows.add(Ui.meter(level / 100f, Tone.WARNING));
+        });
         values.get(MiningEvents.SOON).ifPresent(e -> rows.add(Ui.row(e, "Soon", Tone.WARNING)));
         values.get(Commissions.LIST).filter(t -> !t.isBlank()).ifPresent(list -> {
             for (String line : list.split("\n")) {

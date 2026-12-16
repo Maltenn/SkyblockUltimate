@@ -45,6 +45,108 @@ class MiningTest {
         harness.accept(new Facts.Location("mini12B", "SKYBLOCK", null, MiningTab.DWARVEN_MINES, null));
     }
 
+    private void sidebar(String... lines) {
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                java.util.Arrays.stream(lines).map(GameText::of).toList()));
+    }
+
+    @Test
+    void coldReadsBothGlyphsAndForgetsMissingLines() {
+        sidebar("Cold: -15❄");
+        assertEquals(Optional.of(15L), values.get(Cold.LEVEL));
+        sidebar("Cold: -3 ❅");
+        assertEquals(Optional.of(3L), values.get(Cold.LEVEL));
+        sidebar(" Cold : 12 ❄ ");
+        assertEquals(Optional.of(12L), values.get(Cold.LEVEL));
+        sidebar("Purse: 10");
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        sidebar("Cold: -12❄");
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        later(1);
+        sidebar("Cold: 101❄", "Cold: --3❅", "Cold: 34", "Not Cold: 88❄");
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        sidebar("Cold:100❄");
+        assertEquals(Optional.of(100L), values.get(Cold.LEVEL));
+    }
+
+    @Test
+    void baseCampClearsColdEvenIfTheOldLineIsStillPresent() {
+        sidebar("Cold: -60❄");
+        sidebar("⏣ Dwarven Base Camp", "Cold: -60❄");
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+    }
+
+    @Test
+    void chatResetsIgnoreTheOldSidebarForOneSecond() {
+        List<Map<String, Object>> resets = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("mining.cold_reset"), resets::add);
+        sidebar("Cold: -40❄");
+        chat("The warmth of the campfire reduced your ❄ Cold to 0!");
+        now = now.plusMillis(999);
+        sidebar("Cold: -41❄");
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        now = now.plusMillis(1);
+        sidebar("Cold: -1❄");
+        assertEquals(Optional.of(1L), values.get(Cold.LEVEL));
+        chat(" ☠ You froze to death.");
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        assertEquals(2, resets.size());
+    }
+
+    @Test
+    void coldRearmsOnlyCrossingsAboveTheDrop() {
+        List<Map<String, Object>> warnings = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("mining.cold_warning"), warnings::add);
+        sidebar("Cold: -50❄");
+        sidebar("Cold: -76❄");
+        sidebar("Cold: -77❄");
+        sidebar("Cold: -74❄");
+        sidebar("Cold: -75❄");
+        sidebar("Cold: -90❄");
+        assertEquals(List.of(50L, 75L, 75L, 90L), warnings.stream().map(w -> w.get("threshold")).toList());
+        assertEquals(76L, warnings.get(1).get("level"));
+        assertEquals("sound PING", harness.alerts().get(1));
+        assertEquals("title Cold 90/100", harness.alerts().get(6));
+        assertEquals("sound WARNING", harness.alerts().getLast());
+    }
+
+    @Test
+    void mineshaftResetsAndUsesTheHighestConfiguredWarning() {
+        sidebar("Cold: -42❄");
+        harness.accept(new Facts.Location("mini13B", "SKYBLOCK", null, MiningTab.MINESHAFT, null));
+        assertEquals(Optional.of(0L), values.get(Cold.LEVEL));
+        harness.kernel().services().get(Settings.class).set(Cold.THRESHOLDS, "30, 10, bad, 10");
+        List<Map<String, Object>> warnings = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("mining.cold_warning"), warnings::add);
+        later(1);
+        sidebar("Cold: -31❅");
+        assertEquals(List.of(10L, 30L), warnings.stream().map(w -> w.get("threshold")).toList());
+        assertEquals(List.of("title Cold 31/100 · Leave the mineshaft!", "sound WARNING"), harness.alerts());
+    }
+
+    @Test
+    void freezeEstimateUsesRecentRisesAndStopsOnCoolingOrStalling() {
+        sidebar("Cold: -60❄");
+        later(10);
+        sidebar("Cold: -76❄");
+        later(15);
+        sidebar("Cold: -79❄");
+        later(5);
+        sidebar("Cold: -79❄", "Purse: 1");
+        later(1);
+        sidebar("Cold: -80❄");
+        assertEquals(Optional.of(105L), values.get(Cold.LEFT));
+        later(5);
+        assertEquals("Cold 80/100  ~1m 40s to freeze", plain(MiningHud.content(values)));
+        sidebar("Cold: -60❄");
+        assertTrue(values.get(Cold.LEFT).isEmpty());
+        later(4);
+        sidebar("Cold: -61❄");
+        assertEquals(Optional.of(156L), values.get(Cold.LEFT));
+        later(15);
+        assertTrue(values.get(Cold.LEFT).isEmpty());
+    }
+
     private void tab(String... widgets) {
         List<String> entries = new ArrayList<>(List.of("               Info", "Area: Dwarven Mines", " Server: mini12B"));
         for (String w : widgets) {
