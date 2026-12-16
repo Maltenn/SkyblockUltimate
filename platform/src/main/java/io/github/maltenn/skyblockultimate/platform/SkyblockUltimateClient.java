@@ -49,6 +49,7 @@ import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
+import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
@@ -163,6 +164,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         session = new GameSession(kernel, chat);
         ChatStyle.setCatalog(session.patterns());
         ChatStyle.setContext(session::context);
+        ChatCopy.watchHook();
         StatBars.setSource(session.patterns(), session::context);
         dialogue.setCatalog(session.patterns());
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
@@ -333,6 +335,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private List<ModuleDescriptor> loadModules() {
         List<ModuleDescriptor> modules = new ArrayList<>();
         modules.add(Appearance.module(() -> hud, dialogue.feature()));
+        modules.add(ChatCopy.module());
         for (ModuleProvider provider : FabricLoader.getInstance()
                 .getEntrypoints(MODULES_ENTRYPOINT, ModuleProvider.class)) {
             modules.addAll(provider.modules());

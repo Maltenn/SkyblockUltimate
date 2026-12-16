@@ -214,3 +214,31 @@ can overlap. Entries leave the card at the estimated end and are removed ten min
 Without a known end they age out after fourteen days. The leading reminder is saved with
 the bid so reopening a menu won't repeat it. [Text patterns](game-state.md#auctions)
 await live verification.
+
+## Copy chat (286)
+
+Open chat and right-click visible message text to copy it locally, even outside SkyBlock.
+Nothing goes to the server. Empty space and empty results leave the clipboard and click alone.
+
+| Right-click with | Clipboard |
+| --- | --- |
+| No modifier | Whole plain message across all wraps |
+| Shift | Whole message with legacy `§` formatting codes |
+| Ctrl | Just the clicked wrapped line, plain |
+| Alt | Plain message followed by distinct plain hover texts in order, separated by blank lines |
+
+Shift takes priority over Ctrl, then Alt. Whole messages drop the trailing `  ×N` repeat count.
+Plain messages and hover text skip separator lines of ten or more `-`, `▬` or `=` characters.
+Alt includes text tooltips such as invites, click hints and stats sent as text. It uses the existing
+capture limit of eight text entries of up to 4,000 characters each and skips native item and entity hovers.
+
+In `/sbu settings`, `chat.copy.enabled` and `chat.copy.modifiers` default on. Turn modifiers off
+to always copy the plain message. `chat.copy.confirm` defaults to `hint` (a ping). Choose `chat`
+for a ping and a local label with the first 200 copied characters on hover, or `off` for silence.
+
+**Live check pending.** The mapped 26.4 jar exposes `ChatComponent.captureClickableText` and
+`GuiMessage.Line.parent()`. Verify that the captured line resolves to the right parent while
+scrolling, with roomy spacing, Space Grotesk, chat scaling and merged repeats. Check Hypixel's
+separator characters and Windows/macOS modifier delivery, especially layouts where the OS takes Alt.
+The optional hook logs once if the first chat screen closes without an observed right click.
+If hit testing fails, the client logs it once and leaves the click alone.
