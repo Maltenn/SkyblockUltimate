@@ -269,6 +269,8 @@ density budget; `preview(ids)` draws real widgets from their preview values (the
 below each other (`Placement.below` at the same scale) take the widest card's width
 (`HudRuntime.stretchStacks`), so a stack has one straight edge.
 
+The HUD supplies `HudWidget.CHAT_OPEN` to content and `happening` readers (false without a host signal). Cards using this signal with a predicate follow their normal idle timeout even for warnings.
+
 ## Platform work
 
 Done 2026-12-14 on Minecraft 26.4, in `platform/src/main/java/.../platform/ui/`:

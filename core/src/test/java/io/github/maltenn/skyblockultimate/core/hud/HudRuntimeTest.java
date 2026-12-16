@@ -115,6 +115,58 @@ class HudRuntimeTest {
     }
 
     @Test
+    void chatOpenRebuildsOnlyContentAndActivityReadersOnTransitions() {
+        Id signal = Id.of("test.signal");
+        hud.add(purseWidget());
+        hud.add(HudWidget.builder("test.screen").placement(Placement.screen(Anchor.TOP_LEFT, 2, 2))
+                .content(v -> Element.text(v.get(HudWidget.CHAT_OPEN).orElseThrow() ? "typing" : "closed"))
+                .build());
+        hud.add(HudWidget.builder(signal.value()).placement(Placement.screen(Anchor.TOP_LEFT, 2, 30))
+                .content(v -> Element.text("signal"))
+                .happening(v -> Boolean.TRUE.equals(v.get(HudWidget.CHAT_OPEN.id()).orElseThrow())).build());
+        assertTrue(String.join(" ", frame(null)).contains("closed"));
+        assertFalse(hud.happening(signal));
+        long before = hud.builds();
+        hud.setChatOpen(true);
+        assertTrue(String.join(" ", frame(null)).contains("typing"));
+        assertTrue(hud.happening(signal));
+        hud.setChatOpen(true);
+        frame(null);
+        assertEquals(before + 2, hud.builds());
+        hud.setChatOpen(false);
+        assertTrue(String.join(" ", frame(null)).contains("closed"));
+        assertFalse(hud.happening(signal));
+        assertTrue(values.get(HudWidget.CHAT_OPEN).isEmpty());
+        assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void chatDependentWarningsRespectTypingAndTheActivityWindow() {
+        var clock = new io.github.maltenn.skyblockultimate.core.ui.anim.AnimationClock();
+        HudRuntime moving = withClock(clock);
+        ValuePublisher<Long> purse = values.publish(PURSE);
+        purse.set(1L);
+        moving.add(HudWidget.builder("test.typing")
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                        io.github.maltenn.skyblockultimate.api.ui.Ui.row("Value", v.get(PURSE).orElseThrow().toString(),
+                                io.github.maltenn.skyblockultimate.api.ui.Tone.WARNING)))
+                .activity(PURSE).happening(v -> v.get(HudWidget.CHAT_OPEN).orElse(false)).build());
+        run(moving, clock, space, 500);
+        assertTrue(moving.drawnRects().isEmpty());
+        purse.set(2L);
+        run(moving, clock, space, 500);
+        assertEquals(1, moving.drawnRects().size());
+        run(moving, clock, space, HudWidget.IDLE_SECONDS * 1000);
+        assertTrue(moving.drawnRects().isEmpty());
+        moving.setChatOpen(true);
+        run(moving, clock, space, 500);
+        assertEquals(1, moving.drawnRects().size());
+        moving.setChatOpen(false);
+        run(moving, clock, space, 500);
+        assertTrue(moving.drawnRects().isEmpty());
+    }
+
+    @Test
     void contentIsRebuiltOnlyWhenAValueItReadChanges() {
         ValuePublisher<Long> purse = values.publish(PURSE);
         ValuePublisher<Long> bits = values.publish(BITS);

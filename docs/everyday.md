@@ -87,6 +87,30 @@ The December 14 menu replay covers a maxed Ghoul on tab and in the Pets menu. Ke
 [reader keys](game-state.md) unverified pending a recording with XP gains, a level crossing,
 an equipped item, Autopet, summon and despawn.
 
+## Chat channel
+
+**Chat** shows where your next message will go. A server reply updates it after a command
+or a calm chat tab click with `appearance.chat.tab_sends` enabled. Incoming party or guild
+messages alone never change it. Hover or hold the HUD details key for the party count or
+`/chat a to leave`.
+
+Under `everyday.chat_channel`, `show` defaults to `typing`. The card appears while chat is open
+and for 10 seconds after a destination, label or risk change. With no chat screen signal the
+change reminder still works. Choose `not_all` to keep non-All destinations visible or
+`always` to include All and an unknown-channel hint. A remembered destination like **Guild?**
+needs confirmation. Only the channel is saved per profile. Private conversations never resume
+from disk.
+
+**Party · no party** means a departure notice or a zero count. **DM Alex · 0:30** turns into
+a warning at 30 seconds and shows **expired** at zero until the server moves you or a matching
+DM refreshes the estimate. Both directions restart the five minutes. Officer warnings default
+on (`warn_officer`). Enable `title_on_risky` for one title per risk episode.
+
+**Unverified on Hypixel.** Record switches including the co-op name, both forced returns to
+All, ranked and unranked conversation openings and DMs, the already-selected reply, all party
+departures and joins, and the Party tab header. Check whether sending a DM extends the timer
+and whether relogging keeps the destination. See [patterns](game-state.md) and [rules](customization.md).
+
 ## Quiver
 
 Enable `everyday.quiver.enabled` and hold a bow to see a line like **1,234 Flint Arrow**,

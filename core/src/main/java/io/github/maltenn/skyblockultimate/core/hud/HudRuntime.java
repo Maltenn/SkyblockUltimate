@@ -79,6 +79,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     private boolean expanded;
     /** The card under the pointer in the open chat (round 5), or {@code null}. */
     private Id hovered;
+    private boolean chatOpen;
     /** Widgets drawn from their preview values over the live ones (game-test showcase). */
     private Set<Id> previewing = Set.of();
     /** The editor's layout: every card line shown, none folded (design-language.md 9.11). */
@@ -215,6 +216,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     public Id hovered() {
         return hovered;
+    }
+
+    /** Refresh only cards that consulted the optional screen signal, without waking idle cards. */
+    public void setChatOpen(boolean open) {
+        if (chatOpen == open) return;
+        chatOpen = open;
+        for (Slot slot : order) {
+            if (slot.readsChatOpen) slot.dirty = true;
+        }
     }
 
     /**
@@ -843,6 +853,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         boolean alert;
         /** The widget's happening signal was true at the last rebuild. */
         boolean happening;
+        boolean readsChatOpen;
         /** Whether it was awake when places were last resolved: an idle card takes no space. */
         boolean placedAwake = true;
         /** Drawn without its own panel: it is part of a joined stack. */
@@ -854,6 +865,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
         void rebuild(Id context) {
             dirty = false;
+            readsChatOpen = false;
             builds++;
             Set<Id> read = new HashSet<>();
             ValueReader preview = previewing.contains(widget.id()) ? widget.previewReader() : null;
@@ -862,6 +874,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 public <T> Optional<T> get(ValueKey<T> key) {
                     if (key.id().equals(HudWidget.HOVERED.id())) {
                         return Optional.of(key.type().cast(widget.id().equals(hovered)));
+                    }
+                    if (key.id().equals(HudWidget.CHAT_OPEN.id())) {
+                        readsChatOpen = true;
+                        return Optional.of(key.type().cast(chatOpen));
                     }
                     read.add(key.id());
                     Optional<T> shown = preview != null ? preview.get(key) : Optional.empty();
@@ -872,6 +888,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 public Optional<Object> get(Id id) {
                     if (id.equals(HudWidget.HOVERED.id())) {
                         return Optional.of(widget.id().equals(hovered));
+                    }
+                    if (id.equals(HudWidget.CHAT_OPEN.id())) {
+                        readsChatOpen = true;
+                        return Optional.of(chatOpen);
                     }
                     read.add(id);
                     Optional<Object> shown = preview != null ? preview.get(id) : Optional.empty();
@@ -899,7 +919,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             happening = now;
             updateDependencies(read);
             boolean wasEmpty = content instanceof Element.Empty;
-            alert = ElementLayout.warns(element);
+            // A screen-dependent warning (e.g. typing in Officer) must still respect the
+            // card's chat visibility predicate and normal post-change idle timeout.
+            alert = !(readsChatOpen && widget.happening() != null) && ElementLayout.warns(element);
             // A card without a happening signal treats appearing as its first change (a tracker's
             // first gain); one with a signal shows only while it is true (round 4: an idle player
             // sees an empty HUD even as island cards fill in).

@@ -63,6 +63,13 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
      */
     public static final ValueKey<Boolean> HOVERED = ValueKey.of("hud.hovered", Boolean.class);
 
+    /**
+     * True while the chat screen is open. The HUD supplies this to content and happening
+     * readers without publishing it. Defaults to false when the host supplies no signal.
+     */
+    @Experimental
+    public static final ValueKey<Boolean> CHAT_OPEN = ValueKey.of("hud.chat_open", Boolean.class);
+
     /** Seconds without a change before a {@link Show#WHEN_ACTIVE} card fades out. */
     public static final int IDLE_SECONDS = 10;
 

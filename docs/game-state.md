@@ -253,6 +253,14 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.loadouts` | verified | `(1/3) Loadouts` |
 | `menu.confirm` | verified | `Confirm` |
 | `chat.profile.joined` | verified | `You are playing on profile: Banana` |
+| `chat.current_channel.switched` | unverified | `You are now in the SKYBLOCK CO-OP channel`. Capture All, Party, Guild, Officer and co-op, including after tab clicks. Check persistence across relogs. |
+| `chat.current_channel.moved_all` | unverified | `You are not in a party and were moved to the ALL channel.` or `The conversation you were in expired and you have been moved back to the ALL channel.` |
+| `chat.current_channel.private_open` | unverified | `Opened a chat conversation with [VIP] Alex for the next 5 minutes. Use /chat a to leave` with and without rank |
+| `chat.current_channel.already` | unverified | `You're already in this channel!` |
+| `chat.current_channel.dm` | unverified | `From [VIP] Alex: hello`, `To Alex: hi`. Time expiry after an outgoing message to check the assumed refresh. |
+| `chat.current_channel.party_gone` | unverified | `You left the party.`, `The party was disbanded by Alex.`, `You have been kicked from the party by Alex.`, `You are not currently in a party.` |
+| `chat.current_channel.party_joined` | unverified | `You have joined [VIP] Alex's party!`, `Alex joined the party.` |
+| `tab.current_channel.party_size` | unverified | `Party (3)`, `Party: (0)`. Check whether zero is displayed or the widget disappears. |
 | `chat.profile.id` | verified | `Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16` |
 | `chat.channel.party` | observed | `Party > [MVP+] Name: hi` (also `Party > Name ✦: text`) |
 | `chat.channel.coop` | observed | `Co-op > [VIP] Name: hallo` |
