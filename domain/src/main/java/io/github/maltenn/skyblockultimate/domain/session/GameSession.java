@@ -136,6 +136,8 @@ public final class GameSession {
             case Facts.Connection connection -> {
                 onHypixel = false;
                 location = null;
+                // Entering SkyBlock replays the latest tab. Never replay a previous connection's pet.
+                tabList = new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of());
                 menu = null;
                 menuContents = null;
                 guard(MENU, "menu", menus::close);
