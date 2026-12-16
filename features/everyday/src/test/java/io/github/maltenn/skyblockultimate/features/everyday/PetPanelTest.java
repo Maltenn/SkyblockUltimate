@@ -120,9 +120,9 @@ class PetPanelTest {
     @Test
     void warnsAndFiresRulesOnlyOnTheTransitionToMax() {
         game.services().custom().putRule(RuleSpec.parse("cap",
-                "trigger pet.maxLevel if pet.xpPercent == 100 do sound ping"));
+                "trigger pet.max_level if pet.xp_percent == 100 do sound ping"));
         List<Object> levels = new ArrayList<>();
-        game.services().triggers().listen(Id.of("pet.levelUp"), f -> levels.add(f.get("level")));
+        game.services().triggers().listen(Id.of("pet.level_up"), f -> levels.add(f.get("level")));
         tab(99, "Rabbit", "1,600,000/1.9M XP (84.8%)");
         tab(100, "Rabbit", "MAX LEVEL");
         chat("Autopet equipped your [Lvl 100] Rabbit! VIEW RULE");

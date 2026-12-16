@@ -32,13 +32,13 @@ public final class PetPanel implements Feature {
     public static final ValueKey<Long> LEVEL = ValueKey.of("pet.level", Long.class);
     public static final ValueKey<String> RARITY = ValueKey.of("pet.rarity", String.class);
     public static final ValueKey<String> ITEM = ValueKey.of("pet.item", String.class);
-    public static final ValueKey<Double> PERCENT = ValueKey.of("pet.xpPercent", Double.class);
-    public static final ValueKey<Long> RATE = ValueKey.of("pet.xpPerHour", Long.class);
-    public static final ValueKey<Long> ETA = ValueKey.of("pet.nextLevelSeconds", Long.class);
+    public static final ValueKey<Double> PERCENT = ValueKey.of("pet.xp_percent", Double.class);
+    public static final ValueKey<Long> RATE = ValueKey.of("pet.xp_per_hour", Long.class);
+    public static final ValueKey<Long> ETA = ValueKey.of("pet.next_level_seconds", Long.class);
     static final ValueKey<Boolean> MAX = ValueKey.of("pet.max", Boolean.class);
     private static final Id CHANGE = Id.of("pet.changed");
-    private static final Id UP = Id.of("pet.levelUp");
-    private static final Id CAPPED = Id.of("pet.maxLevel");
+    private static final Id UP = Id.of("pet.level_up");
+    private static final Id CAPPED = Id.of("pet.max_level");
 
     private final PetProgress progress = new PetProgress();
     private InstantSource clock;

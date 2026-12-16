@@ -8,16 +8,16 @@ progress, XP/h and time to the next level. Hold Left Alt for the item. Pin the c
 ## Widgets and rules
 
 ```
-/sbu widget add {pet.name} {pet.level} | {pet.xpPercent}% | {pet.xpPerHour:short} XP/h
-/sbu rule add cap trigger pet.maxLevel do sound ping
+/sbu widget add {pet.name} {pet.level} | {pet.xp_percent}% | {pet.xp_per_hour:short} XP/h
+/sbu rule add cap trigger pet.max_level do sound ping
 ```
 
 The other values are `pet.item` (display name, empty for no item), `pet.rarity`, `pet.max` and
-`pet.nextLevelSeconds`. Unknown fields stay absent. Percent runs from 0 to 100.
+`pet.next_level_seconds`. Unknown fields stay absent. Percent runs from 0 to 100.
 The first sighting, switches and dismissals fire `pet.changed` with the previous and current
 names in `previous` and `name`. Dismissal gives an empty name. A level increase on the same
-pet fires `pet.levelUp` with `name`, `previous` and `level`. Reaching the cap also fires
-`pet.maxLevel` and prints one local warning. Restoring or equipping a maxed pet stays quiet.
+pet fires `pet.level_up` with `name`, `previous` and `level`. Reaching the cap also fires
+`pet.max_level` and prints one local warning. Restoring or equipping a maxed pet stays quiet.
 
 ## Where the numbers come from
 

@@ -75,8 +75,8 @@ shows how many lines were hidden. Features can add their own with the `ChatFilte
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),
-`server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.levelUp` and
-`pet.maxLevel` (`name`, `level`, `previous`).
+`server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.level_up` and
+`pet.max_level` (`name`, `level`, `previous`).
 
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
