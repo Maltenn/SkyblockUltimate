@@ -200,6 +200,16 @@ public final class TrackerStore implements Trackers {
         }
 
         @Override
+        public void removeLabel(String key) {
+            thread.check("Tracker.removeLabel");
+            if (label(key).isPresent()) {
+                labels.getAsJsonObject(id.value()).remove(key);
+                dirty = true;
+                quietTicks = 0;
+            }
+        }
+
+        @Override
         public void setLabel(String key, String value) {
             thread.check("Tracker.setLabel");
             if (label(key).equals(Optional.of(value))) {

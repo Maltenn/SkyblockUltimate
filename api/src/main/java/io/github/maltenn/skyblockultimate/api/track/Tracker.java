@@ -20,6 +20,9 @@ public interface Tracker {
 
     void setLabel(String key, String value);
 
+    /** Deletes a saved label on this profile, if present. */
+    void removeLabel(String key);
+
     /** Adds to a counter's session and total amount and marks the tracker active now. */
     void add(String counter, double amount);
 
