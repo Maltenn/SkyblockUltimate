@@ -34,7 +34,7 @@ import org.joml.Vector2ic;
  * Tooltips in our style (design-language.md 9.6): one lit {@code tooltip_background} box with the
  * 9 % highlight, glass edge, 32 % shadow and grain; for items a 2 gp top edge and a static header
  * band in the rarity colour (read from the tier word in the lore, never guessed from the name), the
- * name in Inter SemiBold 10 and the lore in Inter 9 on an 11 gp line with server colours through
+ * name in Space Grotesk SemiBold 10 and the lore in Space Grotesk 9 on an 11 gp line with server colours through
  * the table; our own lines (prices) in a footer tray. Item tooltips attach to the hovered slot so
  * they never jitter. Tooltips with a custom style (another mod's or a data pack's) are left alone.
  */
@@ -354,7 +354,7 @@ public final class TooltipStyle {
     }
 
     /**
-     * The game-font width item tooltips are split at, or 0 for the game's own 170: Inter 9 runs
+     * The game-font width item tooltips are split at, or 0 for the game's own 170: Space Grotesk 9 runs
      * about a fifth narrower than the game font, so 240 game-font gp come to our 200 gp maximum.
      */
     public static int splitWidth() {

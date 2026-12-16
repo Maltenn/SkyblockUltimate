@@ -14,7 +14,7 @@ import net.minecraft.util.FormattedCharSequence;
  * {@code radius} 3, with the surface lighting only (no highlight, edge or grain), at the player's
  * chat background opacity and fading with the lines. The game's per-line fills come before any
  * text, so they are collected (and not drawn) and our rect is drawn just before the first line of
- * text. Lines are laid out in Inter by {@link ChatStyle} when Smooth font is on (then the backing
+ * text. Lines are laid out in Space Grotesk by {@link ChatStyle} when Smooth font is on (then the backing
  * keeps at least 62 % opacity, since the text has no shadow); named colours go through the server
  * colour table ({@code §8} as {@code text_secondary}). In the open chat {@link ChatSheet} draws the
  * sheet instead, and merge chips get their pill here.
@@ -47,7 +47,7 @@ public final class ChatBacking {
     /** The open chat's sheet was drawn this frame by {@link ChatSheet}: no backing of our own then. */
     private static boolean sheetDrawn;
     private static float backgroundOpacity = 0.5f;
-    /** With Inter and no shadow the backing must carry the contrast: at least this opacity. */
+    /** With Space Grotesk and no shadow the backing must carry the contrast: at least this opacity. */
     private static final float SMOOTH_MIN_OPACITY = 0.62f;
     private static long chips;
 

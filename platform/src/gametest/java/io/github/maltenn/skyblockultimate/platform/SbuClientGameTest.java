@@ -483,9 +483,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * The round 2 foundation (design-language.md 3.2, 4.5 and 7.1): Inter loads and is the text
+     * The round 2 foundation (design-language.md 3.2, 4.5 and 7.1): Space Grotesk loads and is the text
      * path; the ambient clock moves and stops with Ambient motion off and with Reduce motion; the
-     * HUD and the settings sheet at GUI scale 2 and 3 (lit surfaces, grain, shadows, Inter); the
+     * HUD and the settings sheet at GUI scale 2 and 3 (lit surfaces, grain, shadows, Space Grotesk); the
      * Game font fallback; and a real click on the Font choice switching the text path live.
      */
     private void roundTwo(ClientGameTestContext context, SkyblockUltimateClient mod) {
@@ -497,7 +497,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(3);
-        check("Inter is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
+        check("Space Grotesk is the UI text path", context.computeOnClient(client -> UiFonts.smooth()));
         report.add("text path: " + context.computeOnClient(client -> UiFonts.status()));
         report.add("font probe: " + context.computeOnClient(client -> UiFonts.probe()));
         float first = context.computeOnClient(client -> mod.hud().ambient().drift());
@@ -1164,6 +1164,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("scoreboard draws as a card", VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) > sidebarBefore);
         check("boss bars draw in our palette", VanillaStyle.frames(VanillaStyle.Area.BOSS_BAR) > bossBefore);
         context.takeScreenshot("sbu-gametest-ui-hud");
+        world.getServer().runCommand("effect clear @a"); // the effects' swirl particles off the scoreboard shots
         sidebarLooks(context);
 
         // The tooltip: open the inventory and put the real pointer on the sword's slot.
@@ -1438,7 +1439,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
     /**
      * The calm chat (issue #174): Hypixel-shaped lines of each kind arrive through the real chat
-     * path; folds, the merge chip, Inter lines and separators are checked on the laid-out lines;
+     * path; folds, the merge chip, Space Grotesk lines and separators are checked on the laid-out lines;
      * the open chat's tabs are clicked with the real mouse; the action bar draws on its backing.
      */
     private void chat(ClientGameTestContext context, TestSingleplayerContext world) {
@@ -1447,7 +1448,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.computeOnClient(client -> {
             var settings = mod().kernel().settings();
             for (var setting : List.of(ChatStyle.SMOOTH, ChatStyle.ROOMY, ChatStyle.TABS, ChatStyle.TAB_SENDS,
-                    ChatStyle.MERGE, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS, ChatStyle.STAT_STYLE)) {
+                    ChatStyle.MERGE, ChatStyle.ACTION_BAR, ChatStyle.STAT_BARS)) {
                 settings.reset(setting);
             }
             for (ChatFold fold : ChatFold.values()) {
@@ -1530,7 +1531,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("three repeats merge into one line with a ×3 chip",
                 laid.stream().filter(t -> t.contains("Enchanted Bread")).count() == 1
                         && laid.stream().anyMatch(t -> t.contains("Enchanted Bread") && t.endsWith("×3")));
-        check("chat lines are laid out in Inter", context.computeOnClient(client ->
+        check("chat lines are laid out in Space Grotesk", context.computeOnClient(client ->
                 client.gui.hud.getChat() instanceof ChatStyle.View view && !view.sbu$lines().isEmpty()
                         && firstFont(view.sbu$lines().getFirst().content()).contains("ui_")));
         long chipsBefore = ChatBacking.chips();
@@ -1617,7 +1618,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
 
-        // The action bar on its backing, in Inter (chat cleared so the shot shows the bar alone).
+        // The action bar on its backing, in Space Grotesk (chat cleared so the shot shows the bar alone).
         context.computeOnClient(client -> {
             client.gui.hud.getChat().clearMessages(false);
             return null;
@@ -1644,10 +1645,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
-     * Rounds 4 and 5: in SkyBlock the action bar's health and mana become the orbs at the hotbar's
-     * ends in place of the hearts and hunger rows, defence leaves the action bar and the armour row
-     * is hidden; Stat style bars draws thin bars instead; with the setting off (the Lite look) the
-     * vanilla hearts, hunger and armour rows stay; anything unread keeps vanilla.
+     * Rounds 4 and 5: in SkyBlock the action bar's health and mana become the Sleek bars in place
+     * of the hearts and hunger rows (Marc: bars, not orbs), defence leaves the action bar and the
+     * armour row is hidden; a second hit restarts the damage trail's hold; with the setting off (the
+     * Lite look) the vanilla hearts, hunger and armour rows stay; anything unread keeps vanilla.
      */
     private void statBars(ClientGameTestContext context, TestSingleplayerContext world) {
         context.computeOnClient(client -> {
@@ -1663,6 +1664,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("item replace entity @a hotbar.1 with minecraft:bow");
         world.getServer().runCommand("item replace entity @a hotbar.2 with minecraft:golden_carrot 12");
         context.waitTicks(5);
+        context.computeOnClient(client -> {
+            client.gui.hud.getChat().clearMessages(false); // the advancement line off the bars' shots
+            return null;
+        });
         long healthBefore = StatBars.healthFrames();
         long manaBefore = StatBars.manaFrames();
         long armorBefore = StatBars.armorHidden();
@@ -1670,48 +1675,43 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("title @a actionbar \"§c7,065/7,065\ue010     §a1,092\ue008     "
                 + "§3+14.9 Combat (1,234/50,000)     §b858/858\ue003 §3780\ue017\"");
         context.waitTicks(20);
-        report.add("stat orbs full: " + StatBars.report() + "; action bar " + ActionBarStyle.report());
-        check("the health orb replaces the hearts", StatBars.healthFrames() > healthBefore);
-        check("the mana orb replaces the hunger row", StatBars.manaFrames() > manaBefore);
+        report.add("stat bars full: " + StatBars.report() + "; action bar " + ActionBarStyle.report());
+        check("the health bar replaces the hearts", StatBars.healthFrames() > healthBefore);
+        check("the mana bar replaces the hunger row", StatBars.manaFrames() > manaBefore);
         check("the armour row is hidden in SkyBlock", StatBars.armorHidden() > armorBefore);
-        check("orbs are the default style", StatBars.report().contains("orbs"));
+        check("bars are the only style", StatBars.report().contains("bars"));
         check("the stats and defence leave the action bar text and the rest stays",
                 ActionBarStyle.report().contains("Combat") && !ActionBarStyle.report().contains("858")
                         && !ActionBarStyle.report().contains("7,065") && !ActionBarStyle.report().contains("1,092"));
-        context.takeScreenshot("sbu-orbs-full");
+        context.takeScreenshot("sbu-bars-full");
 
         world.getServer().runCommand("title @a actionbar \"§67,440/7,065\ue010     §b858/858\ue003\"");
         context.waitTicks(20);
-        context.takeScreenshot("sbu-orbs-absorption");
+        context.takeScreenshot("sbu-bars-absorption");
 
+        // Two hits close together: the second restarts the trail's hold, so the trail still shows
+        // everything lost since full health.
+        int hitsBefore = StatBars.healthHits();
+        world.getServer().runCommand("title @a actionbar \"§c5,600/7,065\ue010     §b540/858\ue003\"");
+        context.waitTicks(3);
         world.getServer().runCommand("title @a actionbar \"§c4,120/7,065\ue010     §b540/858\ue003\"");
-        context.waitTicks(4);
-        context.takeScreenshot("sbu-orbs-damage");
+        context.waitTicks(3);
+        report.add("stat bars hit: " + (StatBars.healthHits() - hitsBefore) + " hits, trail showing "
+                + StatBars.healthTrailShowing());
+        check("each hit restarts the damage trail", StatBars.healthHits() - hitsBefore >= 2);
+        context.takeScreenshot("sbu-bars-damage");
         world.getServer().runCommand("title @a actionbar \"§c1,240/7,065\ue010     §b96/858\ue003\"");
         context.waitTicks(30);
-        report.add("stat orbs low: " + StatBars.report());
-        check("the orbs follow a drop", StatBars.report().startsWith("health 1240/7065"));
-        context.takeScreenshot("sbu-orbs-low");
+        report.add("stat bars low: " + StatBars.report());
+        check("the bars follow a drop", StatBars.report().startsWith("health 1240/7065"));
+        context.takeScreenshot("sbu-bars-low");
         world.getServer().runCommand("title @a actionbar \"§c3,050/7,065\ue010     §b410/858\ue003\"");
         context.waitTicks(6);
-        context.takeScreenshot("sbu-orbs-heal");
-
-        // Stat style bars: the thin numbered bars of round 4, still without defence.
-        context.computeOnClient(client -> {
-            mod().kernel().settings().set(ChatStyle.STAT_STYLE, "bars");
-            return null;
-        });
-        context.waitTicks(20);
-        long barFrames = StatBars.healthFrames();
-        context.waitTicks(3);
-        check("Stat style bars draws the bars", StatBars.healthFrames() > barFrames
-                && StatBars.report().contains("bars"));
-        context.takeScreenshot("sbu-bars-low");
+        context.takeScreenshot("sbu-bars-heal");
 
         // The Lite look keeps vanilla hearts, hunger and armour (Marc, round 5).
         context.computeOnClient(client -> {
             var settings = mod().kernel().settings();
-            settings.reset(ChatStyle.STAT_STYLE);
             settings.set(ChatStyle.STAT_BARS, false);
             return null;
         });
@@ -1721,7 +1721,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         check("with stat bars off the vanilla hearts and armour come back",
                 StatBars.healthFrames() == liteHealth && StatBars.armorHidden() == liteArmor);
-        context.takeScreenshot("sbu-orbs-lite");
+        context.takeScreenshot("sbu-bars-lite");
         context.computeOnClient(client -> {
             mod().kernel().settings().reset(ChatStyle.STAT_BARS);
             return null;
@@ -1873,7 +1873,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
     }
 
-    /** The font of a laid-out line's first visible character, for the Inter check. */
+    /** The font of a laid-out line's first visible character, for the Space Grotesk check. */
     private static String firstFont(net.minecraft.util.FormattedCharSequence line) {
         String[] found = {""};
         line.accept((index, style, codepoint) -> {
@@ -2109,18 +2109,19 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         });
         context.waitTicks(10);
         context.takeScreenshot("sbu-r5-sidebar-overhaul");
+        // The whole Lite look (not only its theme): the same header on the flat card, words for symbols.
         context.computeOnClient(client -> {
+            Looks.choose(settings, "lite");
+            return null;
+        });
+        context.waitTicks(40); // the look's built-in pack reloads (its spinner off the shot)
+        context.takeScreenshot("sbu-r5-sidebar-lite");
+        context.computeOnClient(client -> {
+            Looks.choose(settings, "overhaul");
             mod().hud().layout().put(null, CLOCK, null);
             return null;
         });
-        if (Appearance.THEME.choices().contains("lite")) {
-            context.computeOnClient(client -> {
-                settings.set(Appearance.THEME, "lite");
-                return null;
-            });
-            context.waitTicks(5);
-            context.takeScreenshot("sbu-r5-sidebar-lite");
-        }
+        context.waitTicks(40);
         long before = context.computeOnClient(client -> {
             settings.set(Appearance.THEME, "vanilla");
             return VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD);
@@ -2567,7 +2568,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 net.minecraft.client.Minecraft.getInstance().options));
         context.waitTicks(5);
         context.takeScreenshot("sbu-menus-keybinds");
-        check("list headers and key names drew in Inter", VanillaSkin.fired(VanillaSkin.Hook.LIST_TEXT));
+        check("list headers and key names drew in Space Grotesk", VanillaSkin.fired(VanillaSkin.Hook.LIST_TEXT));
 
         context.setScreen(() -> new net.minecraft.client.gui.screens.PauseScreen(true));
         context.waitTicks(5);

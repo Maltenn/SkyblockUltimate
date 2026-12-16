@@ -36,8 +36,9 @@ import net.minecraft.world.scores.Scoreboard;
  *   hairline, then symbols instead of words: the purse in gold after a coin, Bits in aqua after a
  *   diamond, the objective after a target; other {@code Label: value} rows as label and value, the
  *   rest as restyled text. Lit card with its shadow.</li>
- *   <li><b>Lite</b> (theme {@code lite}): the lighter cleanup, label and value rows on a flat
- *   card, as before round 5.</li>
+ *   <li><b>Lite</b> (theme {@code lite}): the same header and hairline on the flat Lite card
+ *   (no shadow, wash or highlight), words instead of symbols: {@code Purse} and {@code Bits} as
+ *   label and value rows with the values in gold and aqua, the objective under its label.</li>
  * </ul>
  * Classic (the vanilla theme) never reaches this class: the game draws its scoreboard.
  */
@@ -109,12 +110,7 @@ public final class SidebarStyle {
         try {
             Theme theme = VanillaStyle.theme();
             boolean lite = VanillaStyle.lite();
-            Board board = read(objective, theme, !lite);
-            if (lite) {
-                drawLite(graphics, board, theme);
-            } else {
-                drawOverhaul(graphics, board, theme);
-            }
+            draw(graphics, read(objective, theme, !lite), theme, lite);
             VanillaStyle.drawn(VanillaStyle.Area.SCOREBOARD);
             return true;
         } catch (RuntimeException | LinkageError e) {
@@ -123,7 +119,7 @@ public final class SidebarStyle {
         }
     }
 
-    /** Reads the lines; {@code symbols} turns purse, Bits, objective, location and time into the Overhaul's parts. */
+    /** Reads the lines; {@code symbols} turns purse, Bits and the objective into the Overhaul's symbols. */
     private static Board read(Objective objective, Theme theme, boolean symbols) {
         Scoreboard scoreboard = objective.getScoreboard();
         boolean server = VanillaStyle.setting(VanillaStyle.SCOREBOARD_SERVER);
@@ -166,43 +162,50 @@ public final class SidebarStyle {
             if (clock && (isDate || isTime)) {
                 continue; // our clock card shows the SkyBlock date and time
             }
-            if (symbols && isDate) {
+            if (isDate) {
                 date = stripped;
                 continue;
             }
-            if (symbols && isTime) {
+            if (isTime) {
                 time = stripped;
                 continue;
             }
             if (stripped.startsWith("⏣") || stripped.startsWith("ф")) {
                 String place = stripped.substring(1).strip();
-                if (symbols && location == null) {
+                if (location == null) {
                     location = place;
                 } else {
                     rows.add(Row.labelled("Location", place));
                 }
                 continue;
             }
-            if (symbols && stripped.equalsIgnoreCase("Objective")) {
+            if (stripped.equalsIgnoreCase("Objective")) {
                 objectiveNext = true; // the next line says what it is
+                if (!symbols) {
+                    rows.add(Row.labelled("Objective", "")); // Lite: the word as a quiet label
+                }
                 continue;
             }
             if (objectiveNext) {
                 objectiveNext = false;
-                // The objective keeps the server's colours, after its symbol.
-                rows.add(new Row(OBJECTIVE_ICON, null, null, -1, StyledText.restyle(StyledText.stripLeading(text), look),
-                        null));
+                // The objective keeps the server's colours, after its symbol in Overhaul.
+                rows.add(new Row(symbols ? OBJECTIVE_ICON : null, null, null, -1,
+                        StyledText.restyle(StyledText.stripLeading(text), look), null));
                 continue;
             }
             Matcher labelled = LABELLED.matcher(plain);
             if (labelled.matches()) {
                 String label = labelled.group(1).strip();
                 String value = labelled.group(2).strip();
-                if (symbols && (label.equals("Purse") || label.equals("Piggy"))) {
-                    rows.addFirst(Row.symbol(PURSE_ICON, value, VanillaStyle.color(GOLD, ServerColors.Where.HUD)));
-                } else if (symbols && label.equals("Bits")) {
-                    int at = !rows.isEmpty() && PURSE_ICON.equals(rows.getFirst().icon()) ? 1 : 0;
-                    rows.add(at, Row.symbol(BITS_ICON, value, VanillaStyle.color(AQUA, ServerColors.Where.HUD)));
+                if (label.equals("Purse") || label.equals("Piggy")) {
+                    int gold = VanillaStyle.color(GOLD, ServerColors.Where.HUD);
+                    rows.addFirst(symbols ? Row.symbol(PURSE_ICON, value, gold) : new Row(null, label, value, gold, null, null));
+                } else if (label.equals("Bits")) {
+                    int aqua = VanillaStyle.color(AQUA, ServerColors.Where.HUD);
+                    boolean afterPurse = !rows.isEmpty() && (PURSE_ICON.equals(rows.getFirst().icon())
+                            || "Purse".equals(rows.getFirst().label()) || "Piggy".equals(rows.getFirst().label()));
+                    rows.add(afterPurse ? 1 : 0, symbols ? Row.symbol(BITS_ICON, value, aqua)
+                            : new Row(null, label, value, aqua, null, null));
                 } else {
                     rows.add(Row.labelled(label, value));
                 }
@@ -223,68 +226,12 @@ public final class SidebarStyle {
         return new Board(location, date, time, rows, title);
     }
 
-    /** Lite: label and value rows on a flat card, the title on top if shown. */
-    private static void drawLite(GuiGraphicsExtractor graphics, Board board, Theme theme) {
-        List<Row> rows = board.rows();
-        String title = board.title();
-        if (rows.isEmpty() && title == null) {
-            return;
-        }
-        Font font = Minecraft.getInstance().font;
-        float padX = theme.number(ThemeTokens.HUD_PADDING, 6);
-        float padY = theme.number(ThemeTokens.HUD_PADDING_V, 4);
-        float labelGap = theme.number(ThemeTokens.HUD_LABEL_GAP, 8);
-        float rowGap = theme.number(ThemeTokens.HUD_ROW_GAP, 3);
-        float lineHeight = 9;
-        float labelColumn = 0;
-        float valueColumn = 0;
-        float textWidth = title == null ? 0 : MEASURE.width(title, TextStyle.BODY);
-        for (Row row : rows) {
-            if (row.text() != null) {
-                textWidth = Math.max(textWidth, font.width(row.text())
-                        + (row.score() == null ? 0 : labelGap + MEASURE.width(row.score(), TextStyle.MEDIUM)));
-            } else {
-                labelColumn = Math.max(labelColumn, MEASURE.width(row.label(), TextStyle.BODY));
-                valueColumn = Math.max(valueColumn, MEASURE.width(row.value(), TextStyle.MEDIUM));
-            }
-        }
-        float content = Math.max(textWidth, labelColumn > 0 ? labelColumn + labelGap + valueColumn : 0);
-        int count = rows.size() + (title == null ? 0 : 1);
-        float width = (float) Math.ceil(content + 2 * padX);
-        float height = (float) Math.ceil(2 * padY + count * lineHeight + (count - 1) * rowGap);
-        float margin = theme.number(ThemeTokens.HUD_MARGIN, 4);
-        float x = graphics.guiWidth() - margin - width;
-        float bottom = graphics.guiHeight() / 2f + height / 3f;
-        float y = Math.round(bottom - height);
-
-        MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
-        try {
-            float radius = theme.number(ThemeTokens.RADIUS_HUD, 4);
-            Surfaces.fill(painter, theme, Surfaces.Kind.HUD, x, y, width, height, radius,
-                    theme.color(ThemeTokens.HUD_BACKGROUND));
-            Surfaces.hudEdge(painter, theme, x, y, width, height, radius, theme.color(ThemeTokens.HUD_BORDER));
-            float cy = y + padY;
-            float left = x + padX;
-            float right = x + width - padX;
-            if (title != null) {
-                painter.text(title, left, cy, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-                cy += lineHeight + rowGap;
-            }
-            for (Row row : rows) {
-                drawRow(graphics, painter, font, theme, row, left, right, cy);
-                cy += lineHeight + rowGap;
-            }
-        } finally {
-            painter.end();
-        }
-    }
-
     /**
-     * Overhaul: a header (location after a map symbol, the time on the right, the SkyBlock date
-     * under it in the quiet colour), a hairline, then the rows with symbols. Lit card, its shadow,
-     * the signature highlight along the top.
+     * A header (location, after a map symbol in Overhaul, the time on the right, the SkyBlock date
+     * under it in the quiet colour), a hairline, then the rows. Overhaul: lit card, its shadow, the
+     * signature highlight and an accent wash behind the header. Lite: the flat card alone.
      */
-    private static void drawOverhaul(GuiGraphicsExtractor graphics, Board board, Theme theme) {
+    private static void draw(GuiGraphicsExtractor graphics, Board board, Theme theme, boolean lite) {
         List<Row> rows = board.rows();
         String heading = board.location() != null ? board.location() : board.title();
         if (rows.isEmpty() && heading == null) {
@@ -302,7 +249,7 @@ public final class SidebarStyle {
         int headerLines = 0;
         if (heading != null) {
             headerLines = 1;
-            headerWidth = (board.location() != null ? ICON + ICON_GAP : 0) + MEASURE.width(heading, TextStyle.MEDIUM)
+            headerWidth = (board.location() != null && !lite ? ICON + ICON_GAP : 0) + MEASURE.width(heading, TextStyle.MEDIUM)
                     + (board.time() == null ? 0 : labelGap + MEASURE.width(board.time(), TextStyle.BODY));
             if (board.date() != null) {
                 headerLines = 2;
@@ -337,12 +284,16 @@ public final class SidebarStyle {
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
             float radius = theme.number(ThemeTokens.RADIUS_HUD, 4);
-            Surfaces.floatShadow(painter, theme, x, y, width, height, radius);
+            if (!lite) {
+                Surfaces.floatShadow(painter, theme, x, y, width, height, radius);
+            }
             Surfaces.fill(painter, theme, Surfaces.Kind.HUD, x, y, width, height, radius,
                     theme.color(ThemeTokens.HUD_BACKGROUND));
             Surfaces.hudEdge(painter, theme, x, y, width, height, radius, theme.color(ThemeTokens.HUD_BORDER));
-            Surfaces.signatureHighlight(painter, theme, x, y, width, radius);
-            if (heading != null && !rows.isEmpty()) {
+            if (!lite) {
+                Surfaces.signatureHighlight(painter, theme, x, y, width, radius);
+            }
+            if (!lite && heading != null && !rows.isEmpty()) {
                 // A soft accent wash behind the header, fading out before the hairline.
                 int wash = theme.color(ThemeTokens.ACCENT_SOFT);
                 int clear = wash & 0x00FFFFFF;
@@ -355,7 +306,7 @@ public final class SidebarStyle {
             float right = x + width - padX;
             if (heading != null) {
                 float tx = left;
-                if (board.location() != null) {
+                if (board.location() != null && !lite) {
                     painter.item(LOCATION_ICON, left, cy, ICON);
                     tx += ICON + ICON_GAP;
                 }
@@ -412,6 +363,7 @@ public final class SidebarStyle {
         String label = row.label() != null ? row.label() : "";
         painter.text(label, left, cy, TextStyle.BODY, theme.color(ThemeTokens.HUD_LABEL), TextShadow.NONE);
         float vw = MEASURE.width(row.value(), TextStyle.MEDIUM);
-        painter.text(row.value(), right - vw, cy, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        int color = row.valueRgb() >= 0 ? 0xFF000000 | row.valueRgb() : theme.color(ThemeTokens.TEXT);
+        painter.text(row.value(), right - vw, cy, TextStyle.MEDIUM, color, TextShadow.NONE);
     }
 }

@@ -1280,33 +1280,39 @@ built 2026-12-15, setting **Stat bars**, on). In SkyBlock, while the action bar 
   pill; nothing left, nothing drawn). A stat not read, outside SkyBlock, with the setting off or
   after an error, keeps the game's own row. Hooks optional (`require = 0`).
 
-*Round 5 (Marc: "Remove armor/defense entirely. Mock direction 2 (Orbs) is the closest; add a
-little animation and make the numbers more visible"; built 2026-12-16).* **Defence is gone:** its
-action bar segment is still taken out, nothing draws it, and the armour row is hidden in SkyBlock.
-**Health and mana are orbs** by default (setting **Health and mana style**: Orbs, or Bars for the
-round 4 bars above):
-- **Place:** two 40 gp glass orbs, health 5 gp left of the hotbar, mana 5 gp right of it, 1 gp
-  above the screen's bottom; an offhand slot pushes its side's orb 29 gp further out.
-- **Build:** a dark glass well (`#181B40` tinted 10 % toward the accent, down to `#06071A`, with
-  grain) in a near-black bezel and an indigo rim lit from above (gold while health is over its
-  maximum). The liquid is `danger` for health and `info` for mana: a vertical gradient (42 % white
-  at the top, 58 % black at the bottom) lit from the upper left and darker toward both sides,
-  drawn one device pixel per column so the edge is smooth at every GUI scale. Glass on top: an
-  inner rim shade, a window highlight upper left, a faint lower reflection.
-- **Motion** (all frozen by Reduce motion): the surface wobbles on two slow waves (calm near empty
-  and full, livelier just after a hit), two faint light pools swirl in the liquid, a hit flashes
-  the liquid for 110 ms and leaves a pale trail (warm on health, cool on mana) that holds 400 ms,
-  restarting on each new hit, then drains; a heal lights the surface and sends three motes rising
-  (regen ticks softly); under 30 % health the orb breathes a `danger` glow once every 1.2 s and its
-  number turns pale red. Mana shows the trail and shimmer only for real spends and refills (over
-  8 % and 5 % of its maximum), so regen does not flicker.
-- **Numbers:** the value in Semibold 12, white, with a two-device-pixel dark outline, a drop shadow
-  and a soft dark pool behind; the maximum under it in Medium 8. `2,450`, then `12.4k`, `124k`,
-  `1.2M`.
-- **Absorption** (health over its maximum): the orb is full, the part above the maximum is a gold
-  layer, the rim turns gold and the number `warning` light.
-- **Overflow mana:** a violet arc (`accent_start` to `accent_end`) around the mana orb from its
-  lower left, clockwise, as long as overflow over maximum, with `+N` in `accent_text` above it.
+*Round 5 (Marc: "Remove armor/defense entirely ... add a little animation and make the numbers
+more visible"; first built as orbs, then corrected: "No not orb sorry i wanted a bar"; built
+2026-12-16).* **Defence is gone:** its action bar segment is still taken out, nothing draws it, and
+the armour row is hidden in SkyBlock. **Health and mana are bars**, the Sleek direction of
+`mocks/r4-bars.html` (research/ui-overhaul/round4-mmo-bars.md). The orbs of the first round 5 build
+and the **Health and mana style** setting are removed: one style, no choice to maintain.
+- **Place:** where the hearts and hunger rows were, 81 x 11 gp each (2 gp taller than the vanilla
+  rows, grown upward; bottom on the rows' bottom, 30 gp above the screen's bottom), health on the
+  left, mana on the right.
+- **Build:** a near-black bezel, a sunken well (`#07081A` to `#10122A`), a faint indigo inner rim.
+  The fill is `danger` for health and `info` for mana, lit from above (38 % white at the top, 25 %
+  black at the bottom) with a 1 gp sheen along its top, and a soft ground shadow under the capsule.
+- **Motion** (all frozen by Reduce motion):
+  - **damage trail:** a hit flashes the fill for 110 ms and leaves a warm trail (`#FFF6E8`, pale
+    blue on mana) that holds 400 ms and then drains; **every new hit restarts the hold**
+    (fighting-game rule), so a combo shows everything lost since the first hit;
+  - **low health:** under 30 % the bar breathes a `danger` glow and a brighter fill once every
+    1.2 s, its rim turns red and the number pale red;
+  - **regen shimmer:** a rise sends one bright band across the fill (700 ms, stronger for a bigger
+    heal);
+  - **sheen:** a slow light sweep across the fill every 6 s.
+  - Mana shows the trail and shimmer only for real spends and refills (over 8 % and 5 % of its
+    maximum), so regen does not flicker.
+- **Numbers:** `current/max` centred in Semibold 10 (Space Grotesk's heaviest cut), white, the
+  `/max` at 85 %, with a **two-device-pixel dark outline and a drop shadow**, so they read on red,
+  blue, gold, the trail and the empty well. Full numbers while they fit (`7,065/7,065`), else
+  `12.4k`, `124k`, `1.2M`, else Semibold 9. In the game font: the game's outline.
+- **Absorption** (health over its maximum): the bar's scale becomes the current value; red up to
+  the maximum, a **gold band** past it with a light seam at the maximum, a gold rim, and the
+  numbers in light gold (`8,000/7,065`).
+- **Overflow mana:** a 2 gp line in the signature gradient (`accent_start` to `accent_end`) with a
+  soft glow on top of the mana bar, as long as overflow over maximum, and `+N` in `accent_text`
+  after the bar's right end, outlined like the numbers.
 - **Lite and Classic** keep the vanilla hearts, hunger and armour rows (the Stat bars setting is
   off in both looks).
 

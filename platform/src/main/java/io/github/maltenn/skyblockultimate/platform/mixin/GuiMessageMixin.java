@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * A chat message's wrapped lines (issue #174): wrapped in Inter, so the stored lines, their
+ * A chat message's wrapped lines (issue #174): wrapped in Space Grotesk, so the stored lines, their
  * widths and the click targets all use the font they are drawn in, and without separator lines.
  * Optional: without it the game's lines are used as they are.
  */

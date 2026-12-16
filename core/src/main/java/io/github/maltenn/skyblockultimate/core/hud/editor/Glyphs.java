@@ -7,7 +7,7 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 
 /**
  * The HUD editor's icon glyphs (design-language.md 9.13): drawn shapes in a 10 x 10 box with a
- * 1 px stroke, so they need no font glyph the bundled Inter subset may lack and stay sharp at every
+ * 1 px stroke, so they need no font glyph the bundled Space Grotesk subset may lack and stay sharp at every
  * GUI scale. Curves are plotted as small overlapping squares half a pixel apart, which the painter
  * rasterises at the screen's own pixel size.
  */

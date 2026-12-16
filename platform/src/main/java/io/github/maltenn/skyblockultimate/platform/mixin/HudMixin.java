@@ -32,7 +32,7 @@ abstract class HudMixin {
     }
 
     /**
-     * The action bar: on our backing in Inter (issue #174), else the game's drawing with its
+     * The action bar: on our backing in Space Grotesk (issue #174), else the game's drawing with its
      * colours through the server colour table.
      */
     @WrapOperation(method = "extractOverlayMessage", at = @At(value = "INVOKE",
@@ -59,7 +59,7 @@ abstract class HudMixin {
         }
     }
 
-    /** The hearts become the health orb (or bar) in SkyBlock while the action bar shows health. */
+    /** The hearts become the health bar in SkyBlock while the action bar shows health. */
     @Inject(method = "extractHearts", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$hearts(GuiGraphicsExtractor graphics, Player player, int x, int y, int rowHeight, int regen,
             float maxHealth, int health, int displayHealth, int absorption, boolean blink, CallbackInfo ci) {
@@ -68,7 +68,7 @@ abstract class HudMixin {
         }
     }
 
-    /** The hunger row becomes the mana orb (or bar). */
+    /** The hunger row becomes the mana bar. */
     @Inject(method = "extractFood", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$food(GuiGraphicsExtractor graphics, Player player, int y, int right, CallbackInfo ci) {
         if (StatBars.drawMana(graphics)) {
