@@ -74,6 +74,17 @@ class PetPanelTest {
     }
 
     @Test
+    void unrelatedMenuRefreshCannotReequipAPreviousPet() {
+        game.accept(new Facts.MenuOpened(3, GameText.of("Pets"), 54));
+        SlotItem rabbit = slot(10, "[Lvl 20] Rabbit", "Held Item: Green Bandana", "Click to despawn!", "EPIC PET");
+        game.accept(new Facts.MenuContents(3, List.of(rabbit)));
+        chat("Autopet equipped your [Lvl 10] Bee! VIEW RULE");
+        game.accept(new Facts.MenuContents(3, List.of(rabbit, slot(12, "[Lvl 1] Pig"))));
+        assertEquals("Bee", values.get(PetPanel.NAME).orElseThrow());
+        assertTrue(values.get(PetPanel.ITEM).isEmpty());
+    }
+
+    @Test
     void chatSwitchesImmediatelyAndAnUnchangedTabDoesNotUndoIt() {
         List<Object> changes = new ArrayList<>();
         game.services().triggers().listen(Id.of("pet.changed"), fields -> changes.add(fields.get("name")));

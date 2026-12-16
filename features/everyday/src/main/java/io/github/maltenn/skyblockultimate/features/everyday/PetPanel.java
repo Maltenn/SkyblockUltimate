@@ -167,17 +167,21 @@ public final class PetPanel implements Feature {
             max.clear();
         } else {
             name.set(active.name());
-            if (active.level() > 0) level.set((long) active.level());
-            else level.clear();
-            if (active.rarity() != null) rarity.set(active.rarity().name());
-            else rarity.clear();
-            if (active.item() != null) item.set(active.item());
-            else item.clear();
-            if (active.percent() >= 0) percent.set(active.percent());
-            else percent.clear();
+            publishIfKnown(level, active.level() > 0 ? (long) active.level() : null);
+            publishIfKnown(rarity, active.rarity() == null ? null : active.rarity().name());
+            publishIfKnown(item, active.item());
+            publishIfKnown(percent, active.percent() >= 0 ? active.percent() : null);
             max.set(active.max());
         }
         updateRate();
+    }
+
+    private static <T> void publishIfKnown(ValuePublisher<T> target, T value) {
+        if (value == null) {
+            target.clear();
+        } else {
+            target.set(value);
+        }
     }
 
     private void updateRate() {

@@ -70,15 +70,20 @@ public final class PetReader {
             }
         });
         events.subscribe(OWNER, MenuChanged.class, EventPriority.NORMAL, change ->
-                change.menu().filter(menu -> "pets".equals(menu.type())).ifPresent(this::readMenu));
+                change.menu().filter(menu -> "pets".equals(menu.type())).ifPresent(menu ->
+                        readMenu(menu, change.previous().orElse(null))));
     }
 
     private Matcher match(TextPattern pattern, String line) {
         return patterns.compiled(pattern).matcher(line);
     }
 
-    private void readMenu(Menu menu) {
+    private void readMenu(Menu menu, Menu previous) {
         for (var slot : menu.items()) {
+            // A refresh of another slot must not undo a more recent Autopet message.
+            if (previous != null && previous.item(slot.slot()).filter(slot::equals).isPresent()) {
+                continue;
+            }
             Matcher label = match(LABEL, slot.name());
             if (label.matches() && slot.lore().stream().anyMatch(line -> match(ACTIVE, line.strip()).matches())) {
                 publish(label, slot.lore(), null, "");
