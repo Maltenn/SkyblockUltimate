@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.render;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
+import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -81,7 +82,9 @@ public final class RenderLimitHook {
             limits = now;
             ClientLevel level = client.level;
             LocalPlayer player = client.player;
-            if (now.none() || level == null || player == null) {
+            if (level == null || player == null || (!now.hideDecorativeStands() && !now.hideOtherPlayers()
+                    && now.nameTagDistance() == 0 && now.maxNameTags() == 0 && now.maxDamageNumbers() == 0
+                    && now.maxItems() == 0)) {
                 hidden = Set.of();
                 return;
             }
@@ -131,6 +134,13 @@ public final class RenderLimitHook {
 
     /** False when the entity should not be drawn this frame. */
     public static boolean mayRender(Entity entity) {
+        // Read the live selection each frame, even between five-tick render plans.
+        if (!failed && registry != null && entity instanceof ArmorStand && registry.current().hideBiteMarker()) {
+            int marker = FishingWatch.markerId();
+            if (marker != -1 && entity.getId() == marker) {
+                return false;
+            }
+        }
         Set<Integer> now = hidden;
         return now.isEmpty() || !now.contains(entity.getId());
     }

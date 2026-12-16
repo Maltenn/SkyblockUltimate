@@ -117,10 +117,30 @@ deaths arriving after that match can skew a sample.
 - Values `fishing.caught_session`, `fishing.caught_per_hour`, `fishing.since_rare`,
   `fishing.last_rare`, `fishing.trophy_total`, `fishing.trophy_last`, `fishing.active`; trigger
   `fishing.trophy` (`fish`, `tier`, `first`).
-- **Bobber timer and bite**: the first line ends with how long your bobber has been in water or
-  lava (`12.3s`), or `!!!` in blue on a bite, with a big `!!!` title (setting
-  `fishing.tracker.bite_title`). The platform reads your own bobber (`platform/world/FishingWatch`)
-  and publishes `fishing.bobber_tenths` and `fishing.bite`; casting shows the panel.
+- Casting shows the panel. The Caught row shows `!!!` during a bite.
+
+#### Bite alert (#262)
+
+`fishing.bite` alerts once per cast. The old tracker title preference is ignored.
+Under `fishing.bite.` the settings are
+
+- `title` (on) shows `title_text` for one second. Text is trimmed to 24 characters and
+  blank text uses the default `!!!`.
+- `sound` defaults to `ping`. Choices also include `level_up`, `bell`, `rare`, `warning`
+  and `none`. Set `lava_sound` separately or leave it on `same`.
+- `early_tenths` (0–10, default 0) can warn up to a second early from Hypixel's countdown.
+  Without a countdown the alert waits for `!!!`.
+- `hide_marker` (off) hides the selected stand each frame while a title or base sound
+  is enabled. If the optional entity hook is unavailable the marker stays visible.
+- `stats` (on) adds a Reaction row after Caught, for example `312ms  avg 340  · 2 missed`.
+  Switching it off keeps [values and rule triggers](customization.md) available.
+
+Wait is the time from settling to the actual bite. Hook removal during a bite counts as
+a reel. Reactions over 3,000 ms still count but are excluded from the average and the
+profile best (`fishing_bites` tracker, label `best`). A bite ending with the hook still
+out for another half second counts as missed unless a new bite arrives in that window.
+These are client-side estimates. [Marker text, ownership and tick timing](game-state.md#fishing-marker-262)
+need live verification.
 
 #### Bait
 

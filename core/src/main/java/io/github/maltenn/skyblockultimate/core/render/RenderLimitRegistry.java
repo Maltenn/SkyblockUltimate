@@ -63,7 +63,7 @@ public final class RenderLimitRegistry implements RenderLimits {
                 min(a.nameTagDistance(), b.nameTagDistance()), min(a.maxNameTags(), b.maxNameTags()), keep,
                 min(a.maxDamageNumbers(), b.maxDamageNumbers()), min(a.maxItems(), b.maxItems()),
                 a.hideOtherPlayers() || b.hideOtherPlayers(), particles,
-                Math.min(a.particlePercent(), b.particlePercent()));
+                Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker());
     }
 
     /** The smaller limit, where 0 means none. */

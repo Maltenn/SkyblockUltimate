@@ -306,6 +306,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
+| `world.fishing.bite_marker` | unverified | `!!!`, `1.2`, `0.5` |
 
 ### Essence (all unverified)
 
@@ -384,6 +385,24 @@ name-tag armor stand belongs to the visible body right under it; a stack of tags
 visible body still makes a mob, without a box. Invisible bodies are never read (Hypixel rules).
 Features get `Mob` records (name, level, health, boss, "Spawned by", your own boss) and the
 `MobsUpdated` event. Details: [combat-fishing.md](combat-fishing.md).
+
+## Fishing marker (#262)
+
+`world.fishing.bite_marker` is **unverified**. On a colour-stripped armor stand name, the
+whole text must be `!!!` (group `alert`) or one or two digits and a single decimal place
+(group `seconds`, for example `1.2` or `0.5`). Each tick after settling, `FishingWatch`
+picks the nearest match within 1.5 blocks horizontally and 0–3 blocks above your hook.
+A stand as close or closer to any other loaded hook is excluded. This estimates ownership.
+
+`fishing.bite_countdown_tenths` is a positive Long only during the selected countdown.
+Zero means a bite, including `!!!`. On removal, `fishing.bobber_tenths` clears first,
+then `fishing.bobber_liquid`, `fishing.bite` and the countdown. A reader failure logs once
+and clears the selection and values.
+
+**Unverified in game** — record exact text, colours and decimal format, stand height,
+whether the countdown and `!!!` share an entity ID or a stand respawns, and separation
+from neighbouring markers on crowded Crimson Isle and Backwater Bayou casts. Compare
+bite disappearance and hook removal tick by tick (roughly 50 ms resolution).
 
 ## Mayor and election (#218)
 

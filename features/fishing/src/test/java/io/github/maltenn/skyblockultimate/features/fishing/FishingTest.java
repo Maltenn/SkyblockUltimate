@@ -117,7 +117,7 @@ class FishingTest {
         assertEquals(Optional.of(true), values.get(FishingTracker.ACTIVE), "casting shows the panel");
         assertEquals("  12.3s", FishingTracker.bobber(values::get));
         bite.set(true);
-        assertEquals(List.of("title !!!"), harness.alerts());
+        assertEquals(List.of("title !!!", "sound PING"), harness.alerts());
         assertEquals("  !!!", FishingTracker.bobber(values::get));
     }
 }

@@ -195,7 +195,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs());
-        fishingWatch = new FishingWatch(session.values(), () -> session.context().onSkyblock());
+        fishingWatch = new FishingWatch(session.values(), session.patterns(), () -> session.context().onSkyblock());
         session.values().observe(SkyblockValues.PROFILE_ID, ignored -> inventoryWatch.refreshSnapshot());
         session.values().observe(SkyblockValues.PROFILE, ignored -> inventoryWatch.refreshSnapshot());
         new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
