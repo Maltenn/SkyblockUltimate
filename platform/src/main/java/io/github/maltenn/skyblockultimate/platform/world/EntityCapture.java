@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import java.util.ArrayList;
 import java.util.List;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -29,26 +30,55 @@ public final class EntityCapture {
     private final FactQueue queue;
     private final MobState mobs;
     private int ticks;
+    private final List<Facts.SeenEntity> unloaded = new ArrayList<>();
 
     public EntityCapture(FactQueue queue, MobState mobs) {
         this.queue = queue;
         this.mobs = mobs;
+        try {
+            ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+                if (mobs.wanted() && level == Minecraft.getInstance().level
+                        && deadBody(entity)) {
+                    unloaded.add(death(entity));
+                }
+            });
+        } catch (LinkageError | RuntimeException unavailable) {
+            // The regular scan still captures death animations and low-health disappearances.
+        }
+    }
+
+    private static boolean deadBody(Entity entity) {
+        return entity instanceof LivingEntity living && !(entity instanceof ArmorStand)
+                && !(entity instanceof Player) && !entity.isInvisible() && living.getHealth() <= 0;
+    }
+
+    private static Facts.SeenEntity death(Entity entity) {
+        return new Facts.SeenEntity(entity.getId(), Facts.SeenEntity.DEAD, null,
+                entity.getX(), entity.getY(), entity.getZ(), 0, 0);
     }
 
     /** Called once per client tick, before the queue is drained. */
     public void tick(Minecraft client) {
-        if (++ticks % EVERY != 0 || !mobs.wanted()) {
+        if (!mobs.wanted() || client.level == null || client.player == null) {
+            unloaded.clear();
+            return;
+        }
+        if (++ticks % EVERY != 0) {
             return;
         }
         ClientLevel level = client.level;
         LocalPlayer player = client.player;
-        if (level == null || player == null) {
-            return;
-        }
         double range = RANGE * RANGE;
-        List<Facts.SeenEntity> seen = new ArrayList<>();
+        List<Facts.SeenEntity> seen = new ArrayList<>(unloaded);
+        unloaded.clear();
         for (Entity entity : level.entitiesForRendering()) {
-            if (entity == player || !entity.isAlive() || entity.distanceToSqr(player) > range) {
+            if (entity == player || entity.distanceToSqr(player) > range) {
+                continue;
+            }
+            if (!entity.isAlive()) {
+                if (deadBody(entity)) {
+                    seen.add(death(entity));
+                }
                 continue;
             }
             if (entity instanceof ArmorStand stand) {

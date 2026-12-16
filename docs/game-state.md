@@ -321,6 +321,20 @@ lore, including blank lines. The Calendar title alone does not verify the lore.
 | `menu.calendar.jerry_mayor` | `Current Mayor: Paul` on that head |
 | `menu.calendar.jerry_perks` | `Perkpocalypse Perks:` followed by a recognizable perk such as `Mining Fiesta` |
 
+## Mob deaths and Zealots (#229)
+
+Before each update, `MobState` compares the previous visible bodies with the new read.
+The optional Fabric unload callback and regular entity scan supply `dead` markers in the
+same replayable fact for zero-health bodies. A missing body with a matching marker emits
+one `api.world.MobDied` with the last id, name, max health and tag lines. Without a marker,
+the last tag must show zero health or at most 5% of a known maximum within 16 blocks.
+Loose tags, a lost tag on a still-visible body and clearing the world don't count.
+`hitByPlayerRecently` is false when attribution is unavailable, as it is today.
+
+Unverified Zealot patterns include `mob.combat.zealot`, `chat.combat.special_zealot`,
+`chat.combat.summoning_eye`, `menu.combat.zealots` and `menu.combat.zealot_kills`.
+The End mode `combat_3` also needs a live recording.
+
 ## Not done yet
 
 - Typed readers per widget and per area (commissions, slayer quest, dungeon run, garden): they

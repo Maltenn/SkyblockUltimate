@@ -1,0 +1,161 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import java.util.Locale;
+import java.util.Map;
+
+/** Nearby deaths are estimates. Only the player's own rare drop line ends a streak. */
+@RegisterFeature(id = "combat.zealots", islands = {"combat_3"})
+public final class Zealots implements Feature {
+    static final Id TRACKER = Id.of("zealots");
+    public static final Setting<Boolean> COUNT_BRUISERS = Setting.toggle("combat.zealots.count_bruisers", false);
+    public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.zealots.spawn_alert", true);
+    public static final ValueKey<Long> KILLS = ValueKey.of("zealots.kills", Long.class);
+    public static final ValueKey<Long> SINCE = ValueKey.of("zealots.since_eye", Long.class);
+    public static final ValueKey<Long> EYES = ValueKey.of("zealots.eyes", Long.class);
+    public static final ValueKey<Double> KPH = ValueKey.of("zealots.kills_per_hour", Double.class);
+    public static final ValueKey<Double> EPH = ValueKey.of("zealots.eyes_per_hour", Double.class);
+    public static final ValueKey<Double> AVERAGE = ValueKey.of("zealots.kills_per_eye", Double.class);
+
+    // Unverified until a live End recording.
+    static final TextPattern SPAWN = TextPattern.anchored("chat.combat.special_zealot", "spawned nearby",
+            "\\s*A special Zealot has spawned nearby!\\s*", "A special Zealot has spawned nearby!");
+    static final TextPattern DROP = TextPattern.anchored("chat.combat.summoning_eye", "Summoning Eye",
+            "\\s*RARE DROP! (?:Summoning Eye|\\(Summoning Eye\\))(?: \\(\\+[\\d,]+% (?:✯ )?Magic Find\\))?\\s*",
+            "RARE DROP! Summoning Eye", "RARE DROP! (Summoning Eye) (+120% ✯ Magic Find)");
+    static final TextPattern TITLE = TextPattern.of("menu.combat.zealots", "The End ➜ Zealots?", "The End ➜ Zealot");
+    static final TextPattern COUNT = TextPattern.of("menu.combat.zealot_kills",
+            "Kills: (?<kills>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})", "Kills: 12,345");
+    static final TextPattern NAME = TextPattern.of("mob.combat.zealot", "(?i).*\\bZealot\\b.*",
+            "[Lv55] Zealot 13,000❤", "Special Zealot", "Zealot Bruiser");
+
+    @Override
+    public void activate(FeatureContext context) {
+        Tracker tracker = context.service(Trackers.class).tracker(TRACKER);
+        Values values = context.service(Values.class);
+        Settings settings = context.service(Settings.class);
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        Triggers triggers = context.service(Triggers.class);
+        Alerts alerts = context.service(Alerts.class);
+        var kills = context.own(values.publish(KILLS));
+        var eyes = context.own(values.publish(EYES));
+        var since = context.own(values.publish(SINCE));
+        var kph = context.own(values.publish(KPH));
+        var eph = context.own(values.publish(EPH));
+        var average = context.own(values.publish(AVERAGE));
+        Runnable refresh = () -> {
+            double count = tracker.total("kills");
+            double drops = tracker.total("eyes");
+            kills.set(Math.round(count));
+            eyes.set(Math.round(drops));
+            since.set(Math.round(tracker.total("since_eye")));
+            kph.set(tracker.perHour("kills"));
+            eph.set(tracker.perHour("eyes"));
+            if (drops > 0) {
+                average.set(count / drops);
+            } else {
+                average.clear();
+            }
+        };
+        refresh.run();
+        context.scheduler().every(20, refresh);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> refresh.run()));
+        context.own(context.service(Mobs.class).need());
+        context.on(MobDied.class, death -> {
+            if (!NAME.compiled().matcher(death.name()).matches()
+                    && death.lines().stream().noneMatch(NAME.compiled().asMatchPredicate())) {
+                return;
+            }
+            if (!settings.get(COUNT_BRUISERS) && (bruiser(death.name())
+                    || death.lines().stream().anyMatch(Zealots::bruiser))) {
+                return;
+            }
+            tracker.add("kills", 1);
+            tracker.add("since_eye", 1);
+            refresh.run();
+        });
+        context.own(chat.on(context.featureId(), SPAWN, match -> {
+            tracker.add("specials_spawned", 1);
+            triggers.fire(Id.of("zealots.special_spawned"), Map.of());
+            if (settings.get(SPAWN_ALERT)) {
+                alerts.title("Special Zealot!", 3);
+                alerts.sound(Alerts.Sound.RARE);
+            }
+        }));
+        context.own(chat.on(context.featureId(), DROP, match -> {
+            long streak = Math.round(tracker.total("since_eye"));
+            tracker.add("eyes", 1);
+            tracker.replace("since_eye", 0);
+            refresh.run();
+            triggers.fire(Id.of("zealots.eye_dropped"), Map.of("kills_since_previous", streak));
+        }));
+        context.on(MenuChanged.class, e -> e.menu().ifPresent(menu -> bestiary(menu, tracker)));
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.zealots")
+                .name("hud.combat.zealots")
+                .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                        Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))
+                .content(Zealots::content).activity(KILLS, EYES)
+                .preview(SINCE, 315L).preview(KILLS, 1260L).preview(EYES, 3L)
+                .preview(KPH, 840.0).preview(EPH, 2.0).preview(AVERAGE, 420.0).build()));
+    }
+
+    private static boolean bruiser(String line) {
+        return line.toLowerCase(Locale.ROOT).contains("bruiser");
+    }
+
+    private static void bestiary(Menu menu, Tracker tracker) {
+        if (!TITLE.compiled().matcher(menu.title()).matches()) {
+            return;
+        }
+        for (MenuItem item : menu.items()) {
+            // Only the summary. Other icons include separate Special Zealot kills.
+            if (item.slot() == 4) {
+                for (String line : item.lore()) {
+                    var match = COUNT.compiled().matcher(line.strip());
+                    if (match.matches()) {
+                        tracker.replace("bestiary_kills", Long.parseLong(match.group("kills").replace(",", "")));
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    static Element content(ValueReader values) {
+        long streak = values.get(SINCE).orElse(0L);
+        return Ui.card(
+                Ui.row("Since eye", String.format(Locale.ROOT, "%d · %.2f expected", streak, streak / 420.0), Tone.ACCENT),
+                Ui.row("Zealots/h", Long.toString(Math.round(values.get(KPH).orElse(0.0)))),
+                Ui.row("Eyes", String.format(Locale.ROOT, "%d · %.1f/h", values.get(EYES).orElse(0L),
+                        values.get(EPH).orElse(0.0))),
+                Ui.row("Kills/eye", values.get(AVERAGE).map(n -> String.format(Locale.ROOT, "%.1f", n)).orElse("—")));
+    }
+}

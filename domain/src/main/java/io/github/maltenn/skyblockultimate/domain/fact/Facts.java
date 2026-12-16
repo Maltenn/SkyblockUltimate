@@ -98,6 +98,8 @@ public final class Facts {
         public static final String NAME_TAG = "name_tag";
         public static final String PLAYER = "player";
         public static final String MOB = "mob";
+        /** A body seen dead or unloaded at zero health since the preceding read. */
+        public static final String DEAD = "dead";
 
         public SeenEntity {
             Objects.requireNonNull(kind, "kind");

@@ -65,7 +65,7 @@ public final class MobReader {
                 if (e.name() != null && !e.name().isBlank()) {
                     tags.add(e);
                 }
-            } else {
+            } else if (!SeenEntity.DEAD.equals(e.kind())) {
                 bodies.add(e);
             }
         }

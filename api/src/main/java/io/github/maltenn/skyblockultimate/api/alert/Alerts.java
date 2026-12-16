@@ -27,6 +27,8 @@ public interface Alerts {
         LEVEL_UP,
         /** An attention-grabbing bell, for rare events. */
         BELL,
+        /** A higher bell for rare spawns and drops. */
+        RARE,
         /** A low warning tone. */
         WARNING
     }

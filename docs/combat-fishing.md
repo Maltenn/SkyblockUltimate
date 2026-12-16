@@ -8,6 +8,30 @@ repository without a mod update.
 
 ## For players
 
+### Zealots (#229, `combat.zealots`)
+
+In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
+nearby Zealot kills since the last Summoning Eye, expected eyes at 1 per 420 kills, kills and
+eyes per active hour, profile eyes and average kills per eye. The expectation is a baseline,
+not a prediction of the next drop. The average stays blank until the first eye.
+
+- Turn on `combat.zealots.count_bruisers` to include Zealot Bruisers. Special Zealots count as kills.
+- A special spawn gets a title and rare bell by default (`combat.zealots.spawn_alert`).
+  Only a Summoning Eye rare drop in chat increments eyes and resets the streak.
+- The `zealots` tracker keeps session and profile counts for `kills`, `eyes`, `since_eye` and
+  `specials_spawned`. Rates need a minute of activity and exclude gaps over three minutes.
+  `/sbu tracker reset zealots` clears the session and rates. Profile totals and streak survive.
+  Opening the Zealot Bestiary in The End saves its summary as `bestiary_kills` without
+  changing live counts or active time.
+- Widgets can read profile `zealots.kills`, `zealots.since_eye`, `zealots.eyes`,
+  `zealots.kills_per_eye` and session `zealots.kills_per_hour`, `zealots.eyes_per_hour`.
+  Rules can use `zealots.special_spawned` and `zealots.eye_dropped` (field `kills_since_previous`).
+
+Deaths need no melee hit, so bow and ability kills can register. Other players' kills can
+also count, and a mob that dies between reads can be missed. Record a crowded End run with
+normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
+to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
+
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
