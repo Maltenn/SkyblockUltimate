@@ -1,4 +1,4 @@
-﻿# Feature parity: SkyHanni, Skyblocker and SBO, done better
+# Feature parity: SkyHanni, Skyblocker and SBO, done better
 
 The backlog for the always-on manager runs ([how they work](guides/manager.md)). Every useful
 feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row; a row
