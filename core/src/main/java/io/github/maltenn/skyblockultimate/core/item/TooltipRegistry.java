@@ -48,18 +48,26 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public List<TooltipLine> lines(SkyblockItem item, boolean shiftDown) {
+        return collect(item.id(), provider -> provider.lines(item, shiftDown));
+    }
+
+    public List<TooltipLine> iconLines(List<String> lore, boolean shiftDown) {
+        return collect("menu icon", provider -> provider.iconLines(lore, shiftDown));
+    }
+
+    private List<TooltipLine> collect(String label, java.util.function.Function<ShiftProvider, List<TooltipLine>> read) {
         if (providers.isEmpty()) {
             return List.of();
         }
         List<TooltipLine> lines = new ArrayList<>();
         for (Entry entry : List.copyOf(providers)) {
             try {
-                List<TooltipLine> added = entry.provider().lines(item, shiftDown);
+                List<TooltipLine> added = read.apply(entry.provider());
                 if (added != null) {
                     lines.addAll(added.size() > MAX_LINES_PER_PROVIDER ? added.subList(0, MAX_LINES_PER_PROVIDER) : added);
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
-                errors.report(entry.owner(), "tooltip for " + item.id(), e);
+                errors.report(entry.owner(), "tooltip for " + label, e);
             }
         }
         return lines;

@@ -62,7 +62,8 @@ and refreshed once a second. A provider that throws is reported against its feat
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
-| `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator). Only on items whose upgrades add something; not pets; dungeon stars not counted yet. The menu value panel uses the same estimate | feature switch |
+| `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator, stars and prestige). Pets excluded. The menu value panel uses the same estimate | `items.value.stars` (on) |
+| `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount (unverified wording) | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 
@@ -70,6 +71,37 @@ Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, t
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Essence and stars
+
+The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel
+item catalog. No separate cost table or extra network request is needed. A missing service leaves
+the essence feature idle and keeps existing item estimates available.
+
+The **stars** part uses the worth of each ingredient (Bazaar instant sell, lowest BIN or NPC).
+It includes the current tier's applied stars and walks back through previous tiers, counting their
+full star lists and prestige ingredients once each. For example, Hot Crimson Chestplate includes
+555 Crimson Essence and nine Heavy Pearls for the original stars, then 150 essence and ten Kuudra
+Teeth for prestige, plus the Hot stars. This assumes the star count resets on prestige.
+
+Hovering a three-star Hyperion shows the next 900 Wither and the remaining 2,400 Wither for
+five stars. Dungeon items with five catalog entries then switch to the five master star items.
+At the current tier's cap the tooltip shows the next prestige when available. Purchase estimates
+use Bazaar instant buy or lowest BIN for auction materials. A trailing `+` marks a known subtotal
+and `?` flags missing prices. A known balance comes from the Essence tab widget first, then the
+last shop header on this profile. Switching profiles clears the cache.
+
+The shop panel totals one next tier per visible perk, skips unlocked and maxed perks and lists
+the cheapest first. It compares instant buy with the current top buy order for the shortfall.
+It leaves every slot intact. The panel does not project future perk tiers or open Bazaar searches.
+Lore costs work for any named essence, including menu icons without a SkyBlock id.
+
+Under `items.essence`, `next_star`, `to_max`, `owned`, `shop_panel` and `lore_cost` default on.
+`shop_rows` defaults to six. `shift_only` defaults off and applies to essence tooltips.
+`items.essence_owned` maps uppercase types to counts. While a shop has priced tiers and a known
+balance, `items.essence_shop_short` gives the shortage and `items.essence_shop_cost` its instant-buy
+cost when known. `items.essence_shop_enough` fires once per opening when all visible next tiers
+are covered, with `type`, `owned` and `needed`.
 
 ## Pet XP tooltips (#227)
 

@@ -2,11 +2,12 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
-import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
@@ -45,22 +46,23 @@ public final class MenuValue implements Feature {
     static final int NAME_LIMIT = 22;
 
     /** One line of the panel: an item with its merged count and total value. */
-    record Line(String id, String name, long count, double value) {
+    record Line(String id, String name, long count, double value, boolean unknown) {
     }
 
     @Override
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
         Prices prices = context.service(Prices.class);
+        ItemUpgrades upgrades = ItemValue.upgrades(context);
         context.own(context.service(MenuPanels.class).add(context.featureId(),
-                contents -> panel(contents, prices, settings)));
+                contents -> panel(contents, prices, settings, settings.get(ItemValue.STARS) ? upgrades : null)));
     }
 
-    static Element panel(MenuContents contents, Prices prices, Settings settings) {
+    static Element panel(MenuContents contents, Prices prices, Settings settings, ItemUpgrades upgrades) {
         if (!settings.get(EVERY_MENU) && !isStorage(contents.menu())) {
             return Element.EMPTY;
         }
-        List<Line> lines = lines(contents.items(), prices);
+        List<Line> lines = lines(contents.items(), prices, upgrades);
         double total = lines.stream().mapToDouble(Line::value).sum();
         if (lines.isEmpty() || total <= 0 || total < settings.get(MIN_TOTAL)) {
             return Element.EMPTY;
@@ -70,13 +72,16 @@ public final class MenuValue implements Feature {
         for (Line line : lines.subList(0, shown)) {
             String name = line.name().length() > NAME_LIMIT ? line.name().substring(0, NAME_LIMIT - 1) + "\u2026" : line.name();
             String label = line.count() > 1 ? name + " \u00D7" + Format.shortNumber(line.count()) : name;
-            rows.add(Ui.itemRow(line.id(), label, Format.coins(line.value())));
+            rows.add(Ui.itemRow(line.id(), label, Format.coins(line.value()) + (line.unknown() ? "+" : "")));
         }
         if (lines.size() > shown && shown > 0) {
-            double rest = lines.subList(shown, lines.size()).stream().mapToDouble(Line::value).sum();
-            rows.add(Ui.row("+" + (lines.size() - shown) + " more", Span.of(Format.coins(rest), ThemeTokens.TEXT_MUTED)));
+            var hidden = lines.subList(shown, lines.size());
+            double rest = hidden.stream().mapToDouble(Line::value).sum();
+            rows.add(Ui.row("+" + (lines.size() - shown) + " more", Span.of(Format.coins(rest)
+                    + (hidden.stream().anyMatch(Line::unknown) ? "+" : ""), ThemeTokens.TEXT_MUTED)));
         }
-        return Ui.card(Ui.header(null, "Value", Ui.flat(Span.of(Format.coins(total), ThemeTokens.TEXT))), rows);
+        String label = Format.coins(total) + (lines.stream().anyMatch(Line::unknown) ? "+" : "");
+        return Ui.card(Ui.header(null, "Value", Ui.flat(Span.of(label, ThemeTokens.TEXT))), rows);
     }
 
     static boolean isStorage(Optional<Menu> menu) {
@@ -88,9 +93,14 @@ public final class MenuValue implements Feature {
 
     /** Priced items merged by price key, most valuable first. */
     static List<Line> lines(List<SkyblockItem> items, Prices prices) {
+        return lines(items, prices, null);
+    }
+
+    static List<Line> lines(List<SkyblockItem> items, Prices prices, ItemUpgrades upgrades) {
         Map<String, Line> merged = new LinkedHashMap<>();
         for (SkyblockItem item : items) {
-            OptionalDouble each = ItemValue.estimate(item, prices);
+            var stars = EssenceCosts.invested(item, upgrades, prices);
+            OptionalDouble each = ItemValue.estimate(item, prices, stars);
             if (each.isEmpty() || each.getAsDouble() <= 0) {
                 continue;
             }
@@ -98,8 +108,8 @@ public final class MenuValue implements Feature {
             String key = prices.priceKey(item);
             Line before = merged.get(key);
             double value = each.getAsDouble() * count;
-            merged.put(key, before == null ? new Line(item.id(), item.name(), count, value)
-                    : new Line(before.id(), before.name(), before.count() + count, before.value() + value));
+            merged.put(key, before == null ? new Line(item.id(), item.name(), count, value, stars.unknown())
+                    : new Line(before.id(), before.name(), before.count() + count, before.value() + value, before.unknown() || stars.unknown()));
         }
         List<Line> lines = new ArrayList<>(merged.values());
         lines.sort(Comparator.comparingDouble(Line::value).reversed());

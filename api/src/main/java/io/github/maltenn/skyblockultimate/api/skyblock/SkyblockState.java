@@ -1,7 +1,9 @@
 package io.github.maltenn.skyblockultimate.api.skyblock;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * What the game currently shows, read into typed form: the store side of the game state (the event
@@ -12,6 +14,11 @@ import java.util.Optional;
  */
 @Experimental
 public interface SkyblockState {
+    /** Current expression including remote corrections and disabled patterns. */
+    default Pattern compiled(TextPattern pattern) {
+        return pattern.compiled();
+    }
+
     Sidebar sidebar();
 
     TabList tabList();

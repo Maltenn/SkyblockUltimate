@@ -282,6 +282,20 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
 
+### Essence (all unverified)
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `items.essence_shop_title` | unverified | Wither Essence Shop, Crimson Essence Shop |
+| `items.essence_shop_owned` | unverified | Your Wither Essence: 2,275 |
+| `items.essence_cost_label` | unverified | Cost or Cost: |
+| `items.essence_cost` | unverified | 1,500 Wither Essence after the label, or Cost: 100 Forest Essence |
+| `items.essence_perk_done` | unverified | UNLOCKED, Maxed out! |
+| `items.essence_tab` | unverified | Wither: 1,234 under Essence |
+
+Record a shop opening with the header, available and completed perks, and the Essence widget.
+Capture a Kuudra item before and after prestige to check whether `upgrade_level` returns to zero.
+
 ### Quiver (all unverified)
 
 | Pattern keys | Example or input |
