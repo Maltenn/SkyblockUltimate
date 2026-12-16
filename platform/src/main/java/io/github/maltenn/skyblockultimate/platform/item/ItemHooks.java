@@ -94,7 +94,7 @@ public final class ItemHooks {
             if (item.isEmpty()) {
                 return;
             }
-            for (TooltipLine line : tooltips.lines(item.get())) {
+            for (TooltipLine line : tooltips.lines(item.get(), Minecraft.getInstance().hasShiftDown())) {
                 // Marked, so our tooltip draws them in its footer tray (design-language.md 9.6).
                 lines.add(Component.literal(line.text()).withStyle(style -> style.withColor(line.rgb())
                         .withInsertion(io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle.TRAY)));
