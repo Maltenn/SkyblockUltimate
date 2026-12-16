@@ -39,6 +39,7 @@ import java.util.Optional;
 public final class ReplayHarness {
     private final List<String> errors = new ArrayList<>();
     private final List<String> alerts = new ArrayList<>();
+    private final List<String> hovers = new ArrayList<>();
     private final FixedPrices prices = new FixedPrices();
     private Optional<Election.Snapshot> election = Optional.empty();
     private final HudRuntime hud;
@@ -83,6 +84,12 @@ public final class ReplayHarness {
                 @Override
                 public void chat(String text) {
                     alerts.add("chat " + text);
+                }
+
+                @Override
+                public void chat(String text, String hover) {
+                    chat(text);
+                    hovers.add(hover);
                 }
 
                 @Override
@@ -161,6 +168,10 @@ public final class ReplayHarness {
     /** Alerts shown so far, as {@code title ...}, {@code chat ...} and {@code sound ...}. */
     public List<String> alerts() {
         return List.copyOf(alerts);
+    }
+
+    public List<String> hovers() {
+        return List.copyOf(hovers);
     }
 
     public Kernel kernel() {

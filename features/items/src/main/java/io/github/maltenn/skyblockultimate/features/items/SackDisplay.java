@@ -1,0 +1,93 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
+final class SackDisplay {
+    private static final List<String> UNITS = List.of("", "k", "m", "b", "t");
+
+    private SackDisplay() {}
+
+    record Panel(long minutes, List<SackLedger.Item> items, boolean incomplete) {}
+
+    static Element content(ValueReader values) {
+        var panel = values.get(SackChanges.PANEL);
+        if (panel.isEmpty()) return Element.EMPTY;
+        var rows = new ArrayList<Element>();
+        double net = values.get(SackChanges.WINDOW_NET).orElse(0.0);
+        rows.add(Ui.row("Last " + panel.get().minutes() + "m", signed(net),
+                net > 0 ? Tone.SUCCESS : net < 0 ? Tone.WARNING : Tone.NEUTRAL));
+        rows.add(Ui.row("/h", signed(values.get(SackChanges.RATE).orElse(0.0))));
+        for (var item : panel.get().items()) {
+            rows.add(Ui.row(item.name() + " " + count(item.delta()), value(item)));
+        }
+        if (panel.get().incomplete()) rows.add(Ui.hint("~ some items unpriced"));
+        return Ui.card(Ui.header("Sacks"), rows);
+    }
+
+    private static String count(long delta) {
+        return (delta < 0 ? "−" : "+") + String.format(Locale.ROOT, "%,d", Math.abs(delta));
+    }
+
+    private static String amount(double magnitude) {
+        double scaled = magnitude;
+        int unit = 0;
+        while (scaled >= 1000 && unit < 4) {
+            scaled /= 1000;
+            unit++;
+        }
+        return new DecimalFormat("0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(scaled)
+                + UNITS.get(unit);
+    }
+
+    private static String signed(double value) {
+        return (value < 0 ? "−" : value > 0 ? "+" : "") + amount(Math.abs(value));
+    }
+
+    private static String value(SackLedger.Item item) {
+        return item.priced() ? signed(item.value()) : "?";
+    }
+
+    static String top(List<SackLedger.Item> items) {
+        return items.stream().map(item -> item.name() + " " + value(item)).collect(Collectors.joining(" · "));
+    }
+
+    static String changes(SackLedger.Batch batch) {
+        return batch.top(3).stream().map(item -> count(item.delta()) + " " + item.name())
+                .collect(Collectors.joining(" · "));
+    }
+
+    static String line(SackLedger.Batch batch) {
+        String counts = (batch.added > 0 ? " " + count(batch.added) : "")
+                + (batch.removed > 0 ? " " + count(-batch.removed) : "");
+        return "Sacks" + counts + (batch.priced ? " · " + (batch.incomplete ? "~" : "") + signed(batch.net()) : "");
+    }
+
+    static String hover(SackLedger.Batch batch, long seconds, String mode) {
+        List<String> lines = new ArrayList<>();
+        if (seconds > 0) lines.add("Last " + (seconds % 60 == 0 ? seconds / 60 + "m" : seconds + "s"));
+        for (var item : batch.top(12)) {
+            lines.add(count(item.delta()) + " " + item.name() + "  "
+                    + (item.priced() ? amount(Math.abs(item.value())) : "unpriced"));
+        }
+        if (batch.size() > 12) lines.add("+" + (batch.size() - 12) + " more");
+        if (batch.omitted > 0) {
+            lines.add(batch.omitted + (batch.omitted == 1 ? " other item" : " other items") + " not listed by Hypixel");
+        }
+        if (batch.incomplete) lines.add("~ some items unpriced or missing");
+        if (batch.priced) {
+            lines.add("Added " + amount(batch.addedValue) + " · Removed " + amount(batch.removedValue)
+                    + " · Net " + signed(batch.net()));
+        }
+        lines.add(mode.equals("npc") ? "NPC" : "Market");
+        return String.join("\n", lines);
+    }
+}

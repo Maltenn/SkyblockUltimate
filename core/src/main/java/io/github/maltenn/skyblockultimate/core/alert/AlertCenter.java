@@ -93,6 +93,12 @@ public final class AlertCenter implements Alerts {
     }
 
     @Override
+    public void chat(String text, String hover) {
+        thread.check("Alerts.chat");
+        output.chat(CHAT_PREFIX + text, hover);
+    }
+
+    @Override
     public void sound(Sound sound) {
         thread.check("Alerts.sound");
         output.sound(Objects.requireNonNull(sound));

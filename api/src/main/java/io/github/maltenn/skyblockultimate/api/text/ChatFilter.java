@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.api.text;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -21,6 +22,11 @@ public interface ChatFilter {
     interface Filter {
         /** @param line the line without colour codes */
         Decision decide(String line);
+
+        /** Allows a replacement to fail open when this particular line lacks detail. */
+        default Decision decide(String line, List<String> hover) {
+            return decide(line);
+        }
     }
 
     /** What to do with a line: keep it, hide it, or show {@code text} instead. */

@@ -23,7 +23,10 @@ public final class ChatFilterHook {
     private ChatFilter.Decision lastDecision = ChatFilter.Decision.KEEP;
     private boolean failed;
 
-    public ChatFilterHook(ChatFilterRegistry filter, BooleanSupplier onSkyblock) {
+    private final GameCapture capture;
+
+    public ChatFilterHook(ChatFilterRegistry filter, BooleanSupplier onSkyblock, GameCapture capture) {
+        this.capture = capture;
         this.filter = filter;
         this.onSkyblock = onSkyblock;
     }
@@ -50,7 +53,7 @@ public final class ChatFilterHook {
             return lastDecision;
         }
         try {
-            lastDecision = filter.decide(GameTexts.of(message).plain());
+            lastDecision = filter.decide(GameTexts.of(message).plain(), capture.gameHover());
         } catch (RuntimeException | LinkageError e) {
             if (!failed) {
                 failed = true;

@@ -20,6 +20,16 @@ All through `api`, never by reading Minecraft or raw text:
   something listens), `MenuChanged` (opened, contents arrived, closed), `ProfileChanged`, plus the
   existing `PurseChanged` and `AreaChanged`.
 
+Game chat facts (`chat`) now carry `hover`, passed through to `ChatReceived`. This is an ordered
+list of plain ShowText strings with legacy codes and adjacent repeats removed, capped at eight
+entries of 4,000 characters each. Old recordings, signed player chat, action bars and failed reads
+have an empty list. Scrub hover details as carefully as visible chat before sharing a recording.
+
+Sack detail (#260) is **unverified**. Record a minute of farming or mining with `/sbu record`
+to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, truncation and
+the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
+runes, trophy fish and enchanted books.
+
 ## How the readers work
 
 | Reader | Input fact | What it does |
@@ -297,6 +307,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.fold.ads` | observed | in public chat only: `visit me`, `/visit Name`, `lowballing`, `selling` |
 | `chat.fold.sky_mall` | observed | `New day! Your Sky Mall buff changed!`, `New day! Your Lottery buff changed!` (live) |
 | `chat.fold.sacks` | verified | `[Sacks] +1 item. (Last 20s.)` (live), `[Sacks] +12 items, -3 items. (Last 30s.)` |
+| `chat.sacks.summary` | unverified | `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
+| `chat.sacks.hover_header` | unverified | `Added items:`, `Removed items:` |
+| `chat.sacks.hover_row` | unverified | ` +1,200 Enchanted Diamond (Mining Sack)` |
+| `chat.sacks.hover_more` | unverified | `and 2 other items` |
 | `chat.fold.travel` | unverified | `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | unverified | `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
 | `chat.fishing.loot` | unverified | `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |

@@ -15,6 +15,11 @@ public interface Alerts {
     /** A line in the player's own chat, marked as coming from the mod. */
     void chat(String text);
 
+    /** A local line with optional plain-text detail on hover. */
+    default void chat(String text, String hover) {
+        chat(text);
+    }
+
     /** Plays a sound to the player only. */
     void sound(Sound sound);
 

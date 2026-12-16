@@ -42,12 +42,16 @@ public final class ChatFilterRegistry implements ChatFilter {
 
     /** What to do with one line. Call on the client thread. */
     public Decision decide(String line) {
+        return decide(line, null);
+    }
+
+    public Decision decide(String line, List<String> hover) {
         if (filters.isEmpty() || line.length() > MAX_LINE) {
             return Decision.KEEP;
         }
         for (Entry entry : List.copyOf(filters)) {
             try {
-                Decision decision = entry.filter().decide(line);
+                Decision decision = hover == null ? entry.filter().decide(line) : entry.filter().decide(line, hover);
                 if (decision != null && !decision.keeps()) {
                     if (decision.hide()) {
                         hidden++;

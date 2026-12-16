@@ -210,7 +210,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             LOG.error("Skyblock Ultimate: packet hooks did not apply; sidebar, tab list and menus are polled instead");
         }
         capture.register();
-        new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock()).register();
+        new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
             HypixelModApiCapture.register(queue);
         } else {

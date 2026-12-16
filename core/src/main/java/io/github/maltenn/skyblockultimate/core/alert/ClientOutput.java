@@ -6,6 +6,11 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 public interface ClientOutput {
     void chat(String text);
 
+    /** A local line with optional plain-text detail on hover. */
+    default void chat(String text, String hover) {
+        chat(text);
+    }
+
     void sound(Alerts.Sound sound);
 
     /** Output that goes nowhere, for tests and before the game is ready. */
