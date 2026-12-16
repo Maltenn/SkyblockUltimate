@@ -21,6 +21,7 @@ default, Bazaar sell order, NPC; a crop not on the Bazaar falls back to NPC). Cl
 | Feature | Line | Alerts (settings) |
 | --- | --- | --- |
 | `garden.farming` | `Wheat 77k/h  Profit/h 462k` while you farm (from the held tool's crop counter over the last 30 s; profit at the chosen price source; gone 20 s after you stop) | none |
+| `garden.tool` | Crop icon and suggested tool after pests, or `Tool  Wrong crop` for a stalled counter | Title and ping, optional chat and generic tool hints |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
@@ -36,6 +37,32 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 and the milestone values below. The platform also publishes
 `skyblock.held_item`, the SkyBlock item in your main hand. Triggers: `garden.pests` (`alive`, `plots`),
 `garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
+
+## Wrong tool (#273)
+
+Break melons with a Wheat hoe and the Garden card shows the melon icon and **Melon Dicer**.
+Switch to the Dicer and the warning clears immediately. The check only observes play.
+
+- `block` uses local client-predicted breaks from an optional Fabric callback. A click alone
+  does not count. Without the hook, `drop` uses inventory gains within 1.5 seconds after
+  Farming XP, including compacted crops. Sacks may leave this signal silent.
+- `garden.tool.breaks` requires 3 observations of one crop within 3 seconds (1–10).
+  Block and drop counts stay separate. One stray mushroom in a cane row won't change the
+  confirmed crop. Sunflower and Moonflower share a hoe.
+- With no crop evidence for 3 seconds, four Farming XP gains in that window with an unchanged
+  `mined_crops` (or `farmed_cultivating` if absent) give the `counter` hint **Not counting**.
+  The crop and icon stay unknown. Turn off `counter_check` to disable this estimate.
+
+Under `garden.tool`, `title`, `sound` and `no_tool_warn` default on. `chat` and `generic_warn`
+default off. The latter adds a suggestion for general-purpose Garden tools. Warnings repeat
+after `repeat_seconds` (30 by default, 5–600).
+
+Rules can read `garden.tool_state` (`ok`, `wrong`, `generic`, `no_tool`), `garden.tool_crop`,
+`garden.tool_crop_icon`, `garden.tool_held_crop`, `garden.tool_needed`, `garden.tool_source`
+and `garden.tool_wrong_session` (warning count). Values clear after 20 seconds without
+Farming XP or crop observations. Island, server and profile changes reset the session.
+`garden.tool_wrong` carries `crop`, `held`, `needed` and `source`. Going from a wrong or missing
+tool to the matching one fires `garden.tool_fixed` with `crop` and `seconds` spent wrong.
 
 ## Composter cost (#249)
 
@@ -134,12 +161,18 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
 
 ## For developers
 
-- Each feature reads one tab widget through `GardenTab.watch` (the widget now, then
+- Tab-based features read a widget through `GardenTab.watch` (the widget now, then
   `TabWidgetChanged`) and its `Key: value` lines. Widget names are in the `tab.known_widget` pattern.
 - Hypixel puts private-use glyphs in front of some lines (`\ue051 Pumpkin` in the contest widget);
   `GardenTab.name` drops leading symbols.
 
 ## Not done yet
+
+- **Wrong tool (#273), unverified.** Record live farming to check whether
+  `ClientPlayerBlockBreakEvents.AFTER` fires for predicted crop breaks, the block IDs
+  (especially pumpkin vs carved pumpkin, Wild Rose and Moonflower), generic tool and compacted
+  drop IDs, whether `ItemGained` sees drops with sacks enabled, the Farming XP action bar line,
+  whether `mined_crops` counts only the tool's own crop and how often the held counter updates.
 
 - Pest plot highlight: plot borders need the plot grid (24 plots of 96x96 around the barn) and the
   plot numbering.

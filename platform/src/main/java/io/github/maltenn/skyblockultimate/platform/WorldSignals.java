@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
@@ -12,6 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
@@ -22,7 +24,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.LoggerFactory;
 
-/** Optional, read-only client hooks. Particle and use failures are independent. */
+/** Optional, read-only client hooks. Each fails independently. */
 public final class WorldSignals implements Particles {
     private static WorldSignals current;
     private final Map<String, Integer> watched = new HashMap<>();
@@ -31,6 +33,7 @@ public final class WorldSignals implements Particles {
     private final BooleanSupplier active;
     private boolean particleFailed;
     private boolean useFailed;
+    private boolean breakFailed;
     private int blockTick = -1;
     private InteractionHand blockHand;
 
@@ -45,6 +48,27 @@ public final class WorldSignals implements Particles {
         } catch (RuntimeException | LinkageError e) {
             disableUse(e);
         }
+        try {
+            ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> {
+                try {
+                    if (!breakFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
+                            && kernel.events().hasSubscribers(BlockBroken.class)) {
+                        String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+                        kernel.events().post(new BlockBroken(id, new Vec3(pos.getX(), pos.getY(), pos.getZ()),
+                                System.currentTimeMillis()));
+                    }
+                } catch (RuntimeException | LinkageError e) {
+                    disableBreak(e);
+                }
+            });
+        } catch (RuntimeException | LinkageError e) {
+            disableBreak(e);
+        }
+    }
+
+    private void disableBreak(Throwable error) {
+        breakFailed = true;
+        LoggerFactory.getLogger("skyblockultimate").warn("Block break observations disabled", error);
     }
 
     private InteractionResult use(Player player, InteractionHand hand, boolean block) {

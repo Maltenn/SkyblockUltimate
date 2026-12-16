@@ -47,7 +47,10 @@ public final class GardenHud implements Feature {
                 // Round 4: on screen while farming, while pests are alive and during a contest
                 // the player farms in; a new pest or visitor shows it for a moment.
                 .happening(GardenHud::happening)
-                .activity(Pests.ALIVE, Visitors.COUNT)
+                .activity(Pests.ALIVE, Visitors.COUNT, FarmingTool.STATE)
+                .preview(FarmingTool.STATE, "ok")
+                .preview(FarmingTool.NEEDED, "Melon Dicer")
+                .preview(FarmingTool.CROP_ICON, "melon_slice")
                 .preview(FarmingRate.CROP, "Wheat")
                 .preview(FarmingRate.CROP_ICON, "wheat")
                 .preview(FarmingRate.PER_HOUR, 77_000L)
@@ -85,7 +88,12 @@ public final class GardenHud implements Feature {
      */
     static boolean happening(ValueReader values) {
         return values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0
-                || values.get(ComposterCost.LOW).orElse(false);
+                || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values);
+    }
+
+    private static boolean toolWarning(ValueReader values) {
+        String state = values.get(FarmingTool.STATE).orElse("");
+        return state.equals("wrong") || state.equals("no_tool");
     }
 
     /** A Jacob's contest is running and the player is farming in it. */
@@ -102,6 +110,14 @@ public final class GardenHud implements Feature {
         // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 5:
         // symbols instead of words where the icon says it (pests, the crop, coins).
         pests.filter(n -> n > 0).ifPresent(n -> lines.add(Ui.symbolRow(PEST_ICON, Long.toString(n), Tone.WARNING)));
+        if (toolWarning(values)) {
+            lines.add(values.get(FarmingTool.CROP_ICON)
+                    .map(icon -> Ui.symbolRow(icon, values.get(FarmingTool.NEEDED).orElse("Wrong crop"), Tone.WARNING))
+                    .orElseGet(() -> Ui.row("Tool", "Wrong crop", Tone.WARNING)));
+        } else if (values.get(FarmingTool.STATE).orElse("").equals("generic")
+                && values.get(FarmingTool.GENERIC_HINT).orElse(false)) {
+            values.get(FarmingTool.NEEDED).ifPresent(tool -> lines.add(Ui.row("Tool", tool, Tone.INFO)));
+        }
         Optional<String> crop = values.get(FarmingRate.CROP);
         crop.ifPresent(name -> {
             Span rate = new Span(compact(values.get(FarmingRate.PER_HOUR).orElse(0L)), ThemeTokens.TEXT, true);
