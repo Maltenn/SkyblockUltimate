@@ -1,0 +1,170 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalDouble;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class FishingProfitTest {
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness replay;
+    private Values values;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        replay = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        replay.accept(new Facts.HypixelHello("PRODUCTION"));
+        replay.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        values = replay.kernel().services().get(Values.class);
+        replay.prices().name("RAW_FISH", "Raw Fish").npc("RAW_FISH", 10).npc("DIRT", 9999);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertEquals(List.of(), replay.errors());
+    }
+
+    private void chat(String line) {
+        replay.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void pickup(String id, String name, int count) {
+        replay.kernel().events().post(new ItemGained(id, id, name, count));
+    }
+
+    private void profit(long expected) {
+        assertEquals(expected, values.get(FishingTracker.PROFIT).orElseThrow());
+    }
+
+    @Test
+    void usesBestLiquidPriceThenMedianNeverSingleListing() {
+        FixedPrices prices = replay.prices().bazaar("RAW_FISH", 100, 8).averageBin("RAW_FISH", 500, 500);
+        assertEquals(10, FishingProfit.price(prices, "RAW_FISH"));
+        prices.bazaar("RAW_FISH", 100, 12);
+        assertEquals(12, FishingProfit.price(prices, "RAW_FISH"));
+        prices.lowestBin("BABY_YETI;4", 1);
+        assertEquals(0, FishingProfit.price(prices, "BABY_YETI;4"));
+        prices.averageBin("BABY_YETI;4", 900, 800);
+        assertEquals(900, FishingProfit.price(prices, "BABY_YETI;4"));
+    }
+
+    @Test
+    void onlyFishingItemsInsideReelWindowAndNoDuplicateFromLateChat() {
+        var hook = values.publish(SkyblockValues.BOBBER_TENTHS);
+        hook.set(8L);
+        pickup("RAW_FISH", "Raw Fish", 3);
+        profit(0);
+        hook.clear();
+        hook.set(0L); // recast before the item arrives
+        pickup("DIRT", "Dirt", 1);
+        pickup("RAW_FISH", "Raw Fish", 2);
+        chat("You caught 2x Raw Fish!");
+        profit(20);
+        now = now.plusSeconds(2);
+        pickup("RAW_FISH", "Raw Fish", 1);
+        profit(20);
+    }
+
+    @Test
+    void visibleDeathMustMatchAnOutstandingCatch() {
+        chat("You hear a massive rumble as Thunder emerges.");
+        now = now.plusSeconds(20);
+        death(12, "Zombie");
+        pickup("RAW_FISH", "Raw Fish", 1);
+        profit(0);
+        death(13, "Thunder");
+        replay.prices().averageBin("THUNDER_SHARDS", 45, 40);
+        pickup("THUNDER_SHARDS", "Thunder Shards", 2);
+        profit(90);
+        now = now.plusSeconds(3);
+        death(13, "Thunder");
+        pickup("RAW_FISH", "Raw Fish", 1);
+        profit(90);
+    }
+
+    private void death(int id, String name) {
+        replay.accept(new Facts.Entities("Me", 0, 64, 0, List.of(new Facts.SeenEntity(id,
+                Facts.SeenEntity.NAME_TAG, "[Lv90] " + name + " 0/2,000\u2764", 1, 65, 1, 0.5, 1.975))));
+    }
+
+    @Test
+    void xpRequiresRecentCreatureAndIsConsumed() {
+        var empty = OptionalDouble.empty();
+        var xp = new SkillXpGained("Fishing", 12, empty, empty, empty);
+        replay.kernel().events().post(xp);
+        pickup("RAW_FISH", "Raw Fish", 1);
+        chat("You caught a Sea Walker.");
+        pickup("RAW_FISH", "Raw Fish", 1);
+        profit(0);
+        now = now.plusSeconds(8);
+        replay.kernel().events().post(xp);
+        pickup("RAW_FISH", "Raw Fish", 1);
+        now = now.plusSeconds(4);
+        replay.kernel().events().post(xp);
+        pickup("RAW_FISH", "Raw Fish", 1);
+        profit(10);
+    }
+
+    @Test
+    void namedLootPartialStacksThresholdAndRanking() {
+        var fired = new ArrayList<Map<String, Object>>();
+        replay.services().triggers().listen(Id.of("fishing.valuable_catch"), fired::add);
+        replay.kernel().settings().set(FishingTracker.CATCH_VALUE, 40L);
+        chat("Player: You caught 500 Coins!");
+        chat("GOOD CATCH! You caught 4x Raw Fish!");
+        pickup("RAW_FISH", "Raw Fish", 1);
+        pickup("RAW_FISH", "Raw Fish", 3);
+        chat("\uE025 GREAT CATCH! You caught 1,003 Coins!");
+        replay.prices().npc("SPONGE", 20).npc("INK_SACK", 9);
+        pickup("SPONGE", "Sponge", 1);
+        pickup("INK_SACK", "Ink", 1);
+        pickup("SPONGE", "Sponge", 2);
+        profit(1112);
+        assertEquals(List.of(Map.of("item", "Coins", "count", 1003, "value", 1003L)), fired);
+        assertEquals("Coins 1.0k \u00B7 Sponge 60 \u00B7 Raw Fish 40", values.get(FishingTracker.TOP).orElseThrow());
+        String panel = FishingTracker.content(values::get).toString();
+        assertTrue(panel.contains("Profit") && panel.contains("1.1k"));
+        assertTrue(panel.indexOf("Top") < panel.indexOf("Caught"));
+    }
+
+    @Test
+    void activeHourResetAndProfileStorage() {
+        String first = "Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16";
+        chat(first);
+        chat("You caught a Raw Fish!");
+        now = now.plusSeconds(60);
+        chat("You caught a Raw Fish!");
+        assertEquals(1200L, values.get(Id.of("fishing.profitPerHour")).orElseThrow());
+        replay.services().trackers().tracker(Id.of("fishing_profit")).resetSession();
+        replay.ticks(100);
+        profit(0);
+        assertTrue(values.get(FishingTracker.TOP).isEmpty());
+        assertEquals(20L, values.get(FishingTracker.LIFETIME).orElseThrow());
+        chat("Profile ID: 891d6a3b-23ea-4541-80b5-771facc73b17");
+        pickup("RAW_FISH", "Raw Fish", 1);
+        profit(0);
+        assertEquals(0L, values.get(FishingTracker.LIFETIME).orElseThrow());
+        chat(first);
+        assertEquals(20L, values.get(FishingTracker.LIFETIME).orElseThrow());
+    }
+}
