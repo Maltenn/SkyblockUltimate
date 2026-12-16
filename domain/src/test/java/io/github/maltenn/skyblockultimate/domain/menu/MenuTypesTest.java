@@ -1,8 +1,11 @@
 package io.github.maltenn.skyblockultimate.domain.menu;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import java.util.HashSet;
@@ -60,6 +63,34 @@ class MenuTypesTest {
         assertTrue(GuardMenus.bulk(catalog, Action.SELL, sell.name()));
         assertTrue(!GuardMenus.bulk(catalog, Action.SELL, "Sell Item"));
         assertTrue(GuardMenus.bulk(catalog, Action.SALVAGE, "Salvage Items"));
+    }
+
+    @Test
+    void quickCraftOnlyGuardsClickableSuggestions() {
+        var icon = new GuardMenus.Icon("Gem", List.of("LEGENDARY", "Click to craft!"));
+        for (String title : List.of("Craft Item", "Quick Crafting")) {
+            assertEquals(Optional.of(Action.CRAFT), GuardMenus.classify(catalog, "hub", title,
+                    List.of(icon, new GuardMenus.Icon("Sell Item", List.of()))));
+            assertTrue(GuardMenus.classify(catalog, "the_rift", title, List.of(icon)).isEmpty());
+        }
+        for (int slot : List.of(16, 25, 34)) {
+            assertTrue(GuardMenus.quickCraft(catalog, "Craft Item", slot, icon));
+        }
+        assertFalse(GuardMenus.quickCraft(catalog, "Craft Item", 23, icon));
+        assertFalse(GuardMenus.quickCraft(catalog, "Craft Item", 11, icon));
+        assertFalse(GuardMenus.quickCraft(catalog, "Shop", 16, icon));
+        assertFalse(GuardMenus.quickCraft(catalog, "Craft Item", 16,
+                new GuardMenus.Icon("Quick Crafting Slot", icon.lore())));
+        assertFalse(GuardMenus.quickCraft(catalog, "Quick Crafting", 11,
+                new GuardMenus.Icon("Gem", List.of("LEGENDARY"))));
+        for (String line : List.of("Ctrl + Click to craft!", "Cmd+Click to craft")) {
+            assertTrue(GuardMenus.quickCraft(catalog, "Quick Crafting", 11,
+                    new GuardMenus.Icon("Gem", List.of(line))));
+        }
+        var item = GuardMenus.iconItem(icon, 2);
+        assertEquals(ItemGuard.MENU_ICON_ID, item.id());
+        assertEquals(Optional.of(Rarity.LEGENDARY), item.rarity());
+        assertEquals(2, item.count());
     }
 
     @Test

@@ -8,7 +8,8 @@ How the mod reads SkyBlock items and prices them (milestone 2). Code: `api.item`
 
 Hypixel keeps an item's identity in its custom data (`minecraft:custom_data`, the old
 `ExtraAttributes`). The platform converts that NBT to plain values and `ItemReader` builds a
-`SkyblockItem`: id, uuid, rarity and type (from the last lore line, also when recombobulated),
+`SkyblockItem`: id, uuid, rarity and type (from the last nonblank lore line after skipping
+any trailing quick-craft prompt, also when recombobulated),
 reforge (`modifier`), stars (`upgrade_level`, older `dungeon_item_level`), Hot Potato Books,
 Art of War, enchantments, gems and unlocked gem slots, pet data (`petInfo`, a JSON string) and
 every other field as `attributes`. Results are cached per stack, so a slot drawn every frame is
@@ -60,6 +61,7 @@ and refreshed once a second. A provider that throws is reported against its feat
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
+| `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. | `quick_craft.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
 | `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator, stars and prestige). Pets excluded. The menu value panel uses the same estimate | `items.value.stars` (on) |
@@ -149,7 +151,7 @@ the keyboard only while focused, so typing "e" never closes the menu; the query 
 
 ## Item protection (`ItemGuard` service)
 
-All four actions use whole-stack value (`min_value` defaults to 1M, 0 disables it), rarity
+Drops, NPC sales, salvage and trades use whole-stack value (`min_value` defaults to 1M, 0 disables it), rarity
 (`min_rarity` defaults to legendary, including pet tiers) and the same lock list. Hold an item and
 run `/sbu protect` to toggle its slot lock. The comma-separated `items.protection.locked` setting
 stores a UUID when present and otherwise the item ID, covering every stack of that ID.
@@ -202,3 +204,24 @@ The per-profile tracker counts messages and saves added, removed and net values 
 separate hover siblings, added/removed headers, row wording, “other items” and the trailing
 “This message can be disabled” note. Check gemstone, rune, trophy fish and enchanted book names
 against `idForName`. Scrub all chat and hover text before sharing.
+
+## Quick craft (#272)
+
+`items.quick_craft.enabled` controls suggestions independently of item locks. The guard checks
+the output stack at or above `min_value` (100,000 coins by default). It uses the item ID or,
+for icons without one, a price lookup by plain name. Ingredient costs are outside this estimate.
+With `unknown` on (default), missing prices prompt at `min_rarity` (default rare) or when rarity
+is missing. Choose `off` to prompt for every unknown price. Use `allow` for case-insensitive IDs
+or names separated by spaces or commas. Comma-delimited phrases also match as full names.
+Each word still counts separately, so use an ID for a precise exception.
+
+Click the same suggestion again within 3 seconds to confirm. `items.quick_craft_blocked` counts
+stopped clicks this session and `items.quick_craft_last` gives the last name. Confirmation reverses
+the known output value in `items.quick_craft_kept_value`. Each stop fires `items.quick_craft_stopped`
+with `item`, `value` (−1 if unknown) and `reason`. Hook failures let the click through.
+
+**Unverified.** Record `Craft Item` (suggestions 16, 25, 34) and `Quick Crafting` to check
+`Click to craft!`, the `Quick Crafting Slot` placeholder, whether icons have SkyBlock IDs and
+whether their counts equal the output quantity. Grid and result clicks stay untouched.
+
+TODO: Add slot dimming and tooltip hints when menu-aware icon overlays are available.

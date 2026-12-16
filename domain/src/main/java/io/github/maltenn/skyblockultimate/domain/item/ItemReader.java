@@ -6,6 +6,7 @@ import com.google.gson.reflect.TypeToken;
 import io.github.maltenn.skyblockultimate.api.item.PetInfo;
 import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +31,9 @@ import java.util.regex.Pattern;
  * {@link SkyblockItem#attributes()}.
  */
 public final class ItemReader {
+    /** A quick-craft prompt can follow the rarity line on both real and id-less menu stacks. */
+    public static final TextPattern CRAFT_CLICK = TextPattern.of("menu.quick_craft_click",
+            "(?i)(?:(?:Ctrl|Cmd) ?\\+ ?)?Click to craft!?", "Click to craft!");
     private static final Gson GSON = new Gson();
     private static final Set<String> KNOWN = Set.of("id", "uuid", "modifier", "rarity_upgrades", "upgrade_level",
             "dungeon_item_level", "hot_potato_count", "art_of_war_count", "enchantments", "gems", "petInfo");
@@ -72,6 +76,8 @@ public final class ItemReader {
             if (matcher.matches()) {
                 rarity = Rarity.parse(matcher.group(1));
                 type = matcher.group(2) == null ? "" : matcher.group(2).strip();
+            } else if (CRAFT_CLICK.compiled().matcher(line).matches()) {
+                continue;
             }
             break;
         }
