@@ -300,9 +300,21 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
     Jumping straight to full gives only the full alert.
 - **Miniboss alert** (`combat.slayer_minibosses`): a title with the miniboss's name and a ping,
   once per miniboss, only during your quest. Trigger `slayer.miniboss` (`name`).
-- **Boss phase**: the slayer HUD shows what the boss needs now, read from its name tags:
-  Voidgloom's hit shield (`12 hits`) or Inferno Demonlord's attunement (`ASHEN`). Value
-  `slayer.boss_phase`.
+- **Boss phase** shows Voidgloom's hit shield (`12 hits`) from its name tags using `slayer.boss_phase`.
+- **Blaze daggers (#275, `combat.blaze_daggers`)** adds Shield and Dagger rows to the slayer
+  card on the Crimson Isle. Your tagged Inferno Demonlord takes priority, then the nearest
+  shielded mob without a different owner. A strike prompt fills gaps for up to three seconds.
+  The card reads the held item's lore and tells you to hit, right-click, swap to the highest
+  matching tier (and flip it if needed), or wait through immunity. It flags missing daggers
+  and shows `next soon` with two hits or fewer when ready. Unknown held mode shows just
+  the family name under `switch`, without prompting a click.
+  Values are `slayer.blaze_attunement`, `slayer.blaze_hits_left`, `slayer.blaze_dagger`,
+  `slayer.blaze_dagger_mode`, `slayer.blaze_action`, `slayer.blaze_advice` and
+  `slayer.blaze_wrong_hits`. They clear with the shield. The wrong-hit count resumes until
+  you leave the island. Rules can use `slayer.blaze_attunement` (`attunement`, `previous`,
+  `action`) and `slayer.blaze_wrong_hit` (`attunement`, `dagger`). A change that needs
+  attention pings once (`sound` on, `title` off). Optional `hide_chat` hides both warnings
+  without losing events. All readings await a live capture.
 - **Time to kill**: your damage per second on the boss over the last 5 s (from its shown health;
   healing or a new phase starts over) and the seconds left at that rate, shown as `~8s` after the
   health. Values `slayer.boss_dps`, `slayer.boss_time_to_kill`.
@@ -348,7 +360,11 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 ## Not done yet
 
 - Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
-- Boss helpers (Voidgloom hits, Inferno attunement) and a damage indicator.
+- Boss helpers (Voidgloom hits) and a damage indicator.
+- Record the shield and hit glyph, immunity, demon ownership tags (`Spawned by`), both chat
+  warnings and `Attuned:` lore before and after a flip. Check when `HELD_ITEM` refreshes.
+  Verify the Firedust line (`FIREDUST_DAGGER`, `BURSTFIRE_DAGGER`, `HEARTFIRE_DAGGER`)
+  and Twilight line (`MAWDUST_DAGGER`, `BURSTMAW_DAGGER`, `HEARTMAW_DAGGER`) IDs.
 - **Unverified RNG patterns.** Record a boss menu with and without a selected drop, then a kill
   and a reset. Check `menu.combat.slayer_rng` (boss title), its `_selected`, `_progress` and
   `_none` lore keys (`SELECTED`, `Slayer XP: 0/7,977`, explicit no-selection message) and
