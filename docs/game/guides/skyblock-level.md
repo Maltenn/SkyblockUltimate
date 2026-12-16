@@ -1,12 +1,13 @@
 # How to raise your SkyBlock Level fast (every XP source)
 
 > **Topic:** SkyBlock Level and SkyBlock XP · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (SkyBlock Level section and its task table)
-> **Checked:** 2026-12-16 · **Current as of:** patch 0.27.2 (2026-10-06), the version the Minecraft Wiki's task page names for its maximums; no later change to level tasks found
-> **Stale since 0.28 (2026-12-08):** the organizer pass of 2026-12-16 found patches 0.27.3 and 0.28 that change the Collections, Fast Travel, Slayer boss and Accessory rows (see "What changed when"). The maximums below are the 0.27.2 ones until a researcher re-reads the task page.
+> **Checked:** 2026-12-16 (second pass, after the organizer marked it stale) · **Current as of:** patch 0.28 (2026-12-08) for what the patch notes say; the Minecraft Wiki's task page still names 0.27.2 for its maximums
+> **0.28 re-read (2026-12-16):** the task page was read again and has **not** been updated for 0.27.3 or 0.28 (it still says 0.27.2 and still gives 621.43 as the top level). The "0.28 maximums" table below works out what 0.28 changes from its patch notes and the boss page; those figures are ours until the wiki or the game confirms them.
 > **Sources:**
 > - Minecraft Wiki: [SkyBlock Levels](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels) (rewards, prefix colours, emblems, Book of Progression), [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (every task with its XP; the page says it is current as of 0.27.2), [SkyBlock Levels/UI](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/UI) (oldid 586243, edited 2025-06-27), [Event](https://hypixelskyblock.minecraft.wiki/w/Event) (Year of the Witch dates). The site's revision ids for the first two could not be read: the pages are over the fetch tool's size limit, and the raw view is closed to robots.
 > - Fandom wiki: [SkyBlock Levels/Tasks](https://hypixel-skyblock.fandom.com/wiki/SkyBlock_Levels/Tasks) as captured in our area file (full-text snapshot of 2026-12-14, table dated 2026-04 there). **Not re-read in this run** (Fandom blocks cloud fetches).
-> - Patch notes (wiki mirrors): [0.27.2, 2026-10-06](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (oldid 864524; no direct level-task changes, but it reworks mob Skill XP); [2026-05-11](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/May_11) (nothing on levels); 0.24.2, 2026-02-24 (Year of the Witch, which added the Brew task); 0.15, 2022-09-02 (SkyBlock Levels introduced).
+> - Minecraft Wiki, second pass: [Sven Packmaster](https://hypixelskyblock.minecraft.wiki/w/Sven_Packmaster) (Tier V requirements and rewards), [Slayer](https://hypixelskyblock.minecraft.wiki/w/Slayer) and [Collections](https://hypixelskyblock.minecraft.wiki/w/Collections) (neither updated for 0.28 in the part the fetch tool could read). Revision ids again unreadable (the API is closed to robots).
+- Patch notes (wiki mirrors): [0.28, 2026-12-08](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8) (oldid 897066; re-read for collections, scrolls, fairy souls and Wolf Tier V); [0.27.2, 2026-10-06](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_6) (oldid 864524; no direct level-task changes, but it reworks mob Skill XP); [2026-05-11](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/May_11) (nothing on levels); 0.24.2, 2026-02-24 (Year of the Witch, which added the Brew task); 0.15, 2022-09-02 (SkyBlock Levels introduced).
 > - Videos found but **not watched** (YouTube blocks cloud fetches and the built-in browser on Marc's PC was not connected to this run): ["The FASTEST Ways To Gain Skyblock Levels!"](https://www.youtube.com/watch?v=hIHAO3RsrHI), ["How To Gain Skyblock Levels FAST! Full Guide!"](https://www.youtube.com/watch?v=3Wbp8t_M58k), ["Get Hypixel SkyBlock Levels FAST"](https://www.youtube.com/watch?v=MT9R4QhxjBo). Upload dates unknown. The route below is therefore our own reading of the task table, not a video's; a later run should check it against one of these.
 
 ## The short version
@@ -70,7 +71,7 @@ snapshot (wiki table of 2026-04). Where only Fandom has a row, MCW's page was cu
 | Skill Level Up | 5 per level 1-10, 10 per 11-25, 20 per 26-50, 30 per 51-60 | 8,710 | 8,120 |
 | Museum Progression | by Museum milestone | 3,650 | 3,522 |
 | Fairy Souls | 10 per 5 souls exchanged | 570 | 530 |
-| Accessory Bag | 1 per Magical Power | 2,184 | 2,007 |
+| Accessory Bag | 1 per Accessory Power (MCW's wording; Fandom: Magical Power) | 2,184 | 2,007 |
 | Pet Score | 3 per Pet Score point | 1,554 | 1,518 |
 | Collections | 4 per collection tier | 3,172 | 3,024 |
 | Craft Minions | tiers I-VI 1 each, VII 2, VIII 3, IX 4, X 6, XI 12, XII 24 | 3,164 | 2,963 |
@@ -79,6 +80,20 @@ snapshot (wiki table of 2026-04). Where only Fandom has a row, MCW's page was cu
 
 The rising maximums (fairy souls 530 → 570 means 4 more groups of 5, scrolls 20 → 24, more minions,
 pets, accessories and collections) come from content added between April and October 2026.
+
+### 0.28 maximums (worked out, not yet on either wiki)
+
+| Task | 0.27.2 max (MCW) | After 0.28 | How we got it |
+| --- | --- | --- | --- |
+| Fast Travels Unlocked | 360 | about 405 | 3 new scrolls (two Park caves, one Moonglade Marsh cave) at 15 each |
+| Fairy Souls | 570 | 580 or 590 | 7 new souls (3 Golemforge, 4 Deep Caverns); +10 per full group of 5, so it depends on how many souls were left over before |
+| Slayer bosses: Sven Packmaster | 150 (tiers I-IV) | likely 225 | Tier V added; first-kill XP for a fifth tier is 75 for the other slayers that have one (Fandom), not confirmed for Sven |
+| Collections | 3,172 | unknown, probably lower | Iron Ingot, Gold Ingot, Lapis Lazuli, Cobblestone and Coal cut to 9 tiers (-4 per tier removed); Sand raised to 9; new Copper Ingot collection with at least 9 tiers (+36). The old tier counts and whether players keep XP for removed tiers are not in the notes |
+| Accessory Bag | 2,184 | unchanged rule | 0.27.3 stopped giving XP for Jacobus slot purchases; 1 XP per Accessory Power still stands on the task page |
+
+**Wolf Slayer Tier V (Packmaster Soul)**, from the boss page: needs a Tier IV kill, **Combat 25** and
+**Wolf Slayer 7**; costs 100,000 coins to summon and 20,000 Combat XP of kills to spawn; gives 1,500 Slayer
+XP. Mob level 512. So in the route it belongs to the mid-to-late stage, after Wolf Slayer 7.
 
 ### Event
 
@@ -203,7 +218,7 @@ Our reading of the table: cost is a rough guess of effort, not measured.
   (Uncommon), 200 (Rare), 300 (Epic), 400 (Legendary), 500 (Mythic). Our area file, from Fandom, has
   25, 50, 75 (Uncommon), 150 (Rare), 225 (Epic), 300 (Legendary), 400 (Mythic). One of them is out of
   date; check in game or on Fandom with a browser.
-- **Level 5 slayer XP:** 75 (Fandom, and our combat-slayers.md) or 70 (MCW as our fetch read it).
+- **Level 5 slayer XP:** 75 (Fandom, and our combat-slayers.md) or 70 (MCW; the second read on 2026-12-16 again shows +70).
   75 fits the shared 3,825 maximum exactly: 725 for each of the five slayers to level 9, plus 200 for
   the Vampire slayer's five levels. So 75 is likely right; confirm on the MCW page itself.
 - **Max level 621.43 vs cap 500:** our area file says the level has a hard cap of 500. MCW says 621.43
@@ -213,6 +228,11 @@ Our reading of the table: cost is a rough guess of effort, not measured.
   needs a pass over the 2026 changelogs (organizer job).
 - **Rows not reconfirmed for 0.27.2:** everything marked Fandom above (Slaying after Slayer Level,
   Skill related, Miscellaneous, Story). Read the Fandom task page through the built-in browser.
-- **0.28 maximums:** re-read the task page for Collections, Fast Travel, Slayer bosses and Accessory
-  Bag after 0.27.3 and 0.28 (see "What changed when").
+- **0.28 maximums:** the task page was re-read on 2026-12-16 and still shows 0.27.2 figures. Check the
+  "0.28 maximums" table against the wiki once it is updated, or in game (Ways to Level Up shows each
+  task's max). Open there: the old tier counts of the five cut mining collections, whether XP for removed
+  tiers is kept, Copper Ingot's tier count, Sven Tier V first-kill XP, and the new fairy soul total.
+- **Accessory Power vs Magical Power:** the MCW task page now says "Accessory Power" while still
+  labelled 0.27.2; the 0.27.3 alpha notes speak of enrichments giving Accessory Power. Likely a rename
+  in 0.27.3; confirm in game.
 - **Videos:** none watched (see sources). Check the route's order and any trap they name.

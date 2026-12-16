@@ -59,7 +59,7 @@ quests need first.
 | Topic | File | Priority | Status | Checked |
 | --- | --- | --- | --- | --- |
 | Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft (0.27.3 and 0.28 changes added; Fandom and in-game checks still open) | 2026-12-16 |
-| Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | stale: 0.27.3 removed Jacobus slot XP; 0.28 changed mining collections, added Wolf Slayer T5 and 3 Travel Scrolls | 2026-12-16 |
+| Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | draft (0.28 re-read: wiki task page not yet updated, 0.28 maximums worked out from patch notes) | 2026-12-16 |
 | First day: from new profile to first minion upgrades | | high | todo | |
 | Fairy souls: all 267, by island and route | | high | todo | |
 | Unlocking every island and Fast Travel scroll (0.28: Dwarven Mines open after Deep Caverns Chapter IV; new Park and Moonglade scrolls) | | high | todo | |
