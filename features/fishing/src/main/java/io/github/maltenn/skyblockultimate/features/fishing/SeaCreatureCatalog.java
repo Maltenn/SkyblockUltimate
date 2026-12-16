@@ -1,0 +1,79 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** Stable profile keys, independent of display names and chat wording. */
+final class SeaCreatureCatalog {
+    record Species(String key, String name, String category, String rarity, boolean rare, List<String> messages) {
+        Species {
+            messages = List.copyOf(messages);
+        }
+
+        String counter() {
+            return "species." + key;
+        }
+    }
+
+    private static final List<String> CATEGORIES = List.of("water", "crimson", "hollows", "bayou", "oasis",
+            "galatea", "winter", "spooky", "festival", "hotspot", "other");
+    private static final Set<String> RARITIES = Set.of("common", "uncommon", "rare", "epic", "legendary", "mythic");
+    private static final Map<String, Species> INDEX = load();
+    private static final List<Species> ALL = List.copyOf(INDEX.values());
+
+    private SeaCreatureCatalog() {
+    }
+
+    static Optional<Species> byKey(String key) {
+        return Optional.ofNullable(INDEX.get(key));
+    }
+
+    static List<Species> all() {
+        return ALL;
+    }
+
+    static List<String> categories() {
+        return CATEGORIES;
+    }
+
+    private static Map<String, Species> load() {
+        String path = "/data/fishing/sea_creatures.csv";
+        var stream = SeaCreatureCatalog.class.getResourceAsStream(path);
+        if (stream == null) throw new IllegalStateException("Missing " + path);
+        Map<String, Species> index = new LinkedHashMap<>();
+        Set<String> messages = new HashSet<>();
+        try (var reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+            if (!"key,name,category,rarity,rare,message".equals(reader.readLine())) {
+                throw new IllegalStateException("Bad header in " + path);
+            }
+            for (String line; (line = reader.readLine()) != null;) {
+                String[] fields = line.split(",", 6);
+                if (fields.length != 6 || !fields[0].matches("[a-z][a-z0-9]*(_[a-z0-9]+)*")
+                        || index.containsKey(fields[0]) || fields[1].isBlank() || !CATEGORIES.contains(fields[2])
+                        || !RARITIES.contains(fields[3]) || !fields[4].matches("true|false")) {
+                    throw new IllegalStateException("Bad or duplicate species in " + path + ": " + line);
+                }
+                var species = new Species(fields[0], fields[1], fields[2], fields[3],
+                        Boolean.parseBoolean(fields[4]), List.of(fields[5].split("\\|", -1)));
+                for (String message : species.messages()) {
+                    if (message.isBlank() || !messages.add(message)) {
+                        throw new IllegalStateException("Blank or duplicate catch in " + path + ": " + line);
+                    }
+                }
+                index.put(species.key(), species);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot load " + path, e);
+        }
+        if (index.isEmpty()) throw new IllegalStateException("Empty " + path);
+        return index;
+    }
+}
