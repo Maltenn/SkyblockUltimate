@@ -4,7 +4,7 @@ The backlog for the always-on manager runs ([how they work](guides/manager.md)).
 feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row; a row
 is finished only when ours beats theirs (CLAUDE.md rule 11), and docs/better-than.md says how.
 
-**Manager settings:** slots = 4 (Codex workers running at once, max 6).
+**Manager settings:** slots = 6 (Codex workers running at once, max 6).
 
 States: `todo` (not started), `next` (in the queue below), `codex` (a worker is on it),
 `review` (finished, manager reviewing or PR open), `done` (merged; PR linked in Notes),

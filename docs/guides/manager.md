@@ -4,7 +4,7 @@ Marc (2026-12-16): use Codex and Claude around the clock to bring over every use
 SkyHanni, Skyblocker and SkyblockOverhaul (SBO), studied first and built better than theirs.
 
 A **manager run** is a Claude Code session started by the scheduled task `sbu-feature-manager` on
-Marc's PC (every hour while the desktop app is open). It does not write features itself: it keeps
+Marc's PC (every 20 minutes while the desktop app is open; Codex workers finish in about 10 minutes, so an hourly run left them idle most of the hour). It does not write features itself: it keeps
 up to **4 Codex workers** busy, reviews what they finish, and lands it. The backlog and the current
 state live in **[docs/parity.md](../parity.md)**, so every run continues where the last stopped.
 
