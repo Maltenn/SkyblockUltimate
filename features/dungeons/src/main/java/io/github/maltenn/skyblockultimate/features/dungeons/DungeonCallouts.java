@@ -42,7 +42,7 @@ public final class DungeonCallouts implements Feature {
     public static final TextPattern PUZZLE_FAIL = TextPattern.anchored("chat.dungeon.puzzle_fail",
             "PUZZLE FAIL!", "^PUZZLE FAIL! (?<rest>.+)", "PUZZLE FAIL! Player1 killed a Blaze in the wrong order! Yikes!");
     public static final TextPattern DEATH = TextPattern.anchored("chat.dungeon.death", "☠",
-            "^\\s*☠ (?<text>.+)", " ☠ You were killed by Zombie Grunt and became a ghost.",
+            "^\\s*☠ (?!Defeated )(?<text>.+)", " ☠ You were killed by Zombie Grunt and became a ghost.",
             " ☠ Player1 was killed by Crypt Lurker and became a ghost.");
 
     @Override

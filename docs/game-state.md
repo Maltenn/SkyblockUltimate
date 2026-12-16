@@ -222,6 +222,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.croesus` | verified | `Croesus` (plain title only). The prefix in `(1/3) Croesus` is unverified. |
 | `menu.vesuvius` | unverified | `Vesuvius`, `(2/2) Vesuvius` |
 | `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
+| `chat.dungeon.start`, `blood_open`, `blood_done` | unverified | Mort's map or Orb instructions, `The BLOOD DOOR has been opened!` or Watcher greeting, then `You have proven yourself. You may pass.` |
+| `chat.dungeon.boss_entry`, `chat.dungeon.phase.*` | unverified | First boss dialogue on floors 1–7. Phase keys cover bonzo, scarf, guardians, professor, terracottas, giants, maxor, storm, terminals, goldor and necron. Examples include `[BOSS] Sadan: ENOUGH!` and `The Core entrance is opening!` |
+| `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
 | `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
 | `menu.croesus.*` (feature lore) | unverified | `No chests opened yet!`, `Infernal Tier`, `Chests expire in 1d 4h`, `Wither Essence x20`. See [Dungeons](dungeons.md#croesus-dungeonscroesus-216) |
 | `menu.party_finder` | verified | `Party Finder` |

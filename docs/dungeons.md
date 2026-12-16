@@ -59,6 +59,40 @@ On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeon
 (`dungeons.stats.pb_alert`). Values `dungeon.best_seconds`, `dungeon.runs_session`,
 `dungeon.last_score`; trigger `dungeon.run_finished`.
 
+## Run splits (`dungeons.splits`, #228)
+
+Mort starts the clock once. The card compares the current segment against its fastest
+successful time, shows completed deltas (green ahead, red behind) and previews the next best.
+Hold HUD details for segment and cumulative times alongside their separate PBs. Sum of best
+adds the fastest individual segments, even across runs. It appears once every segment has a time.
+
+Blood opening or a Watcher greeting ends the rush. On Entrance the Watcher is the boss.
+On other floors, Watcher clearance and the first floor boss line mark two more boundaries.
+Master floors share the following routes but keep their own records.
+
+| Floor | Boss segments |
+| --- | --- |
+| 1, 2 | Bonzo or Scarf, phases I and II |
+| 3 | Guardians, Professor, Ultimate |
+| 4, 5 | Thorn or Livid |
+| 6 | Terracottas, Giants, Sadan |
+| 7 | Maxor, Storm, Terminals, Goldor, Necron, then Dragons on M7 only |
+
+The injected clock measures milliseconds between cues. A discrepancy over two seconds
+resets elapsed time to the sidebar. The defeat line commits the sidebar total. Leaving,
+changing profile or reaching Team Score without victory discards provisional times.
+Missing boundaries leave gaps in segment records. Per-profile tracker `dungeons.splits`
+keeps `<floor>.segments`, `<floor>.cumulative` (last entry is the run PB) and
+`<floor>.history` (ten most recent wins, newest first). Each line holds comma-separated
+cumulative milliseconds in route order for history, with zero for missing marks.
+
+Values are `dungeon.split`, `dungeon.split_seconds`, `dungeon.split_delta`,
+`dungeon.boss_seconds` and `dungeon.sum_of_best`. Times are seconds. The `dungeon.split`
+trigger reports `name`, `segment`, `cumulative`, `best_segment` and `delta` (current minus
+previous best, zero if unavailable). After a win, `dungeon.split_pb` repeats those fields
+for each first or improved segment. Record victory and failure chat with the sidebar to
+verify the cue order, especially Entrance, Master phases and the last timer update.
+
 ## Croesus (`dungeons.croesus`, #216)
 
 Open every page of Croesus to refresh the count. The tracker stores the latest observation of
