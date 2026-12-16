@@ -31,6 +31,13 @@ class ChatClassifierTest {
                 "chat.keep.guild_invite", "chat.keep.rare_drop", "chat.keep.warning",
                 "chat.fold.separators", "chat.fold.lobby", "chat.fold.ability", "chat.fold.ads", "chat.fold.sky_mall",
                 "chat.fold.sacks", "chat.fold.travel", "chat.fold.presence", "chat.fishing.loot",
+                "chat.dungeon.weirdos.npc", "chat.dungeon.weirdos.solved", "chat.dungeon.weirdos.failed",
+                "chat.dungeon.weirdos.clause.self_holds", "chat.dungeon.weirdos.clause.self_not",
+                "chat.dungeon.weirdos.clause.other_holds", "chat.dungeon.weirdos.clause.other_not",
+                "chat.dungeon.weirdos.clause.none_hold", "chat.dungeon.weirdos.clause.other_truthful",
+                "chat.dungeon.weirdos.clause.other_lying", "chat.dungeon.weirdos.clause.both_truthful",
+                "chat.dungeon.weirdos.clause.all_truthful", "chat.dungeon.weirdos.clause.some_liar",
+                "chat.dungeon.weirdos.clause.one_truthful", "chat.dungeon.weirdos.clause.self_truthful",
                 "chat.auction.outbid", "chat.auction.bid_placed", "chat.auction.sold", "chat.auction.collected"),
                 catalog.entries().stream().map(entry -> entry.declared().key().value()).collect(Collectors.toSet()));
     }
