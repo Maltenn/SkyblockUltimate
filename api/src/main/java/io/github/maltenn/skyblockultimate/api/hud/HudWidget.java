@@ -42,19 +42,22 @@ import java.util.function.Function;
  *     {@link #IDLE_SECONDS} after a change of an activity value. Read on every rebuild of the
  *     content, with the same values; {@code null} when the card has no such signal. A card with a
  *     signal and no {@link #activity} values wakes on the signal alone
+ * @param system true for a panel the mod itself owns (data notices, the recording guide): drawn
+ *     on the HUD when it has something to say, never listed or placed in the HUD editor (round 5,
+ *     Marc: the editor "definitely shouldn't say Mod notices")
  */
 @Experimental
 public record HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                         Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues,
                         Show show, boolean shownByDefault, Set<Id> activity, int rows,
-                        Predicate<ValueReader> happening) {
+                        Predicate<ValueReader> happening, boolean system) {
     /** Seconds without a change before a {@link Show#WHEN_ACTIVE} card fades out. */
     public static final int IDLE_SECONDS = 10;
 
     public HudWidget(Id id, String name, Id settings, Placement defaultPlacement,
                      Function<ValueReader, Element> content, Map<ValueKey<?>, Object> previewValues) {
         this(id, name, settings, defaultPlacement, content, previewValues, Show.WHEN_ACTIVE, true, Set.of(),
-                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS, null);
+                io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS, null, false);
     }
 
     public HudWidget {
@@ -115,6 +118,7 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
         private final java.util.LinkedHashSet<Id> activity = new java.util.LinkedHashSet<>();
         private int rows = io.github.maltenn.skyblockultimate.api.ui.Ui.DEFAULT_ROWS;
         private Predicate<ValueReader> happening;
+        private boolean system;
 
         private Builder(Id id) {
             this.id = id;
@@ -183,9 +187,18 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
             return this;
         }
 
+        /**
+         * A panel the mod itself owns (data notices, the recording guide): on the HUD when it has
+         * something to say, never in the HUD editor's list or canvas.
+         */
+        public Builder system() {
+            this.system = true;
+            return this;
+        }
+
         public HudWidget build() {
             return new HudWidget(id, name != null ? name : "hud." + id, settings != null ? settings : id,
-                    placement, content, preview, show, shownByDefault, activity, rows, happening);
+                    placement, content, preview, show, shownByDefault, activity, rows, happening, system);
         }
     }
 }

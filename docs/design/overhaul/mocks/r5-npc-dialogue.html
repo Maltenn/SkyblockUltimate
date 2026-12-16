@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · NPC dialogue · Round 5</title>
+<style>
+/* Coordinates are GUI pixels. Embedded Inter and its licence follow the scene. */
+* { box-sizing:border-box }
+body { margin:0; width:1920px; height:1080px; overflow:hidden; background:#141428 }
+#frame {
+  width:480px; height:270px; transform-origin:0 0; transform:scale(4); position:relative; overflow:hidden;
+  --accent:#7c74ff; --light:#b7b4ff; --muted:#9a98c8;
+  --grain:repeating-linear-gradient(116deg,#ffffff05 0 .25px,#00000004 .25px .5px,transparent .5px 1.25px);
+  --depth:0 3px 6px #07061a70,0 8px 18px #08081c55;
+  font:500 9px/13px Inter,sans-serif; color:#ecebff; font-kerning:none;
+  background:radial-gradient(ellipse 145px 100px at 66% 38%,#ffdc9b,transparent),
+             linear-gradient(#5066ab,#ad9ccf 23%,#ffc6ab 40%,#ffdfb4 53%,#918bba 70%);
+}
+#world, #world i, main, h1, p, footer, .pips, .portrait, .shine { position:absolute }
+#world { inset:0 }
+#world::after { content:""; position:absolute; inset:155px 0 0;
+  background:linear-gradient(transparent,#0a09233d 31%,#0c0a29aa 77%,#0a0923df) }
+main {
+  border-radius:5px;
+  background:var(--grain),radial-gradient(ellipse 110px 76px at 8% 0,#7c74ff38,transparent),
+             linear-gradient(#282749,#1c1b36 30%,#141428);
+  box-shadow:inset 0 1px #ffffff30,inset 0 0 0 1px #b7b4ff24,var(--depth);
+}
+.shine { left:0; top:0; width:100%; height:1px; overflow:hidden; border-radius:2px }
+.shine::before { content:""; display:block; width:100%; height:100%;
+  background:linear-gradient(90deg,transparent,#aaa4ff99,transparent); animation:drift 10s ease-in-out infinite alternate }
+@keyframes drift { from { transform:translateX(-38%) } to { transform:translateX(38%) } }
+.portrait {
+  display:grid; place-items:center; border-radius:5px; background:linear-gradient(145deg,#dad8ff,#706aca 42%,#35345e 71%,#a09bea);
+  box-shadow:0 0 0 1px #100f29,0 2px 5px #09082199,0 0 9px #7c74ff33;
+}
+.portrait::before { content:""; position:absolute; inset:1px; border-radius:4px;
+  background:linear-gradient(#0b0c1d,#28244c); box-shadow:inset 0 -1px #ffffff1f }
+canvas { position:relative; image-rendering:pixelated; width:var(--face); height:var(--face); border-radius:2px }
+h1,p { margin:0; white-space:nowrap }
+h1 { font-size:10px; line-height:16px; font-weight:600; text-align:center }
+p::after { content:""; display:inline-block; vertical-align:-1px; margin-left:1px; width:1px; height:9px;
+  background:var(--accent); box-shadow:0 0 2px #7c74ff88; animation:pulse 1.3s ease-in-out infinite }
+@keyframes pulse { 50% { opacity:.28 } }
+.pips { display:flex; align-items:center; gap:3px; height:4px }
+.pips i { width:3px; height:3px; border-radius:2px; background:#59587e }
+.pips i:first-child { background:var(--muted) }
+.pips i:nth-child(2) { width:9px; background:linear-gradient(90deg,#5b8cff,#a66bff); box-shadow:0 0 4px #7c74ff88 }
+footer { display:flex; align-items:center; gap:4px; height:14px }
+kbd { width:29px; text-align:center; font:500 8px/13px Inter,sans-serif; height:14px; border-radius:3px;
+  background:linear-gradient(#36355c,#222241); box-shadow:inset 0 0 0 1px #8581c2,inset 0 -2px #555285,0 1px 2px #08081d77 }
+kbd:last-of-type { width:22px; color:#c3c7ee; background:linear-gradient(#282846,#1c1b36);
+  box-shadow:inset 0 0 0 1px #53527a,inset 0 -2px #373657,0 1px 2px #08081d77 }
+footer i { display:block; position:relative; width:7px; height:7px; color:var(--muted) }
+footer i:first-of-type { margin-right:5px; color:var(--light) }
+footer b { position:absolute; width:1px; height:1px; background:currentColor }
+/* 1 · Raised speaker tab */
+.v1 main { left:80px; top:202px; width:320px; height:62px }
+.v1 .portrait { left:8px; top:8px; width:46px; height:46px; --face:40px }
+.v1 h1 { left:59px; top:-9px; width:78px; height:18px; line-height:18px; border-radius:4px;
+  background:var(--grain),linear-gradient(#48447e,#2a2853); box-shadow:inset 0 1px #aaa5ff,inset 0 -1px #7c74ff,0 2px 4px #09082188 }
+.v1 p { left:64px; top:13px }
+.v1 .pips { left:64px; bottom:11px }
+.v1 footer { right:10px; bottom:6px }
+/* 2 · Horizon */
+.v2 main { left:0; top:200px; width:480px; height:70px; border-radius:0; box-shadow:none;
+  background:linear-gradient(transparent,#141428bb 19%,#141428eb 62%,#101026),
+             radial-gradient(ellipse 165px 35px at 50% 28%,#191839,transparent); text-shadow:0 1px 2px #08061d }
+.v2 .shine { display:none }
+.v2 .portrait { left:65px; top:-3px; width:56px; height:56px; --face:48px }
+.v2 h1 { left:200px; top:4px; width:80px; color:var(--light) }
+.v2 h1::before,.v2 h1::after { content:""; position:absolute; top:8px; width:74px; height:1px;
+  background:linear-gradient(90deg,transparent,#9691f3) }
+.v2 h1::before { right:100% }
+.v2 h1::after { left:100%; transform:scaleX(-1) }
+.v2 p { left:125px; width:230px; top:22px; text-align:center }
+.v2 .pips { left:227px; bottom:10px }
+.v2 footer { right:14px; bottom:7px }
+/* 3 · Each row of the sloping tab is a one-pixel fill. */
+.v3 main { left:78px; top:206px; width:324px; height:58px; border-radius:3px;
+  box-shadow:inset 0 2px var(--accent),inset 0 0 0 1px #7c74ff66,var(--depth) }
+.v3 .portrait { left:6px; top:-13px; width:64px; height:64px; --face:56px;
+  box-shadow:0 0 0 2px #15142c,0 2px 0 2px var(--accent),var(--depth) }
+.v3 h1 { left:76px; top:-11px; width:94px; height:20px; line-height:20px; isolation:isolate; letter-spacing:.4px; text-transform:uppercase }
+.v3 h1 i { position:absolute; z-index:-1; height:1px; width:86px; background:#403b8a;
+  box-shadow:4px 0 var(--accent),7px 0 #15142c,9px 0 #aea9ff }
+.v3 h1 i:first-child { background:#a39fff }
+.v3 p { left:80px; top:12px }
+.v3 .pips { left:80px; bottom:9px }
+.v3 footer { right:9px; bottom:4px }
+/* 4 · Inset header, portrait anchored across the upper edge, controls on the baseline */
+.v4 main { left:92px; top:200px; width:296px; height:64px; border-radius:6px }
+.v4 .portrait { left:9px; top:-5px; width:56px; height:56px; --face:48px }
+.v4 h1 { left:74px; top:4px; width:212px; text-align:left; color:var(--light);
+  background:linear-gradient(90deg,#827dc68c,transparent) 69px 8px / 143px 1px no-repeat }
+.v4 p { left:74px; top:19px }
+.v4 .pips { left:24px; top:55px }
+.v4 footer { right:10px; bottom:5px }
+@media (prefers-reduced-motion:reduce) { p::after,.shine::before { animation:none } }
+</style>
+<body>
+<div id="frame">
+  <div id="world" aria-hidden="true"></div>
+  <main aria-labelledby="speaker">
+    <div class="shine"></div>
+    <div class="portrait"><canvas width="8" height="8" aria-hidden="true"></canvas></div>
+    <h1 id="speaker">Farmer Jon</h1>
+    <p>See that island beyond the wheat fields?<br>Meet me there when the sun goes down.</p>
+    <div class="pips" role="img" aria-label="Line 2 of 4"><i></i><i></i><i></i><i></i></div>
+    <footer><kbd>Enter</kbd><i role="img" aria-label="Next"></i><kbd>Esc</kbd><i role="img" aria-label="Close"></i></footer>
+  </main>
+</div>
+<script>
+const variant = new URLSearchParams(location.search).get('v');
+document.querySelector('#frame').className = 'v' + (/^[1-4]$/.test(variant) ? variant : 1);
+function fill(parent, tag, x, y, w, h, paint) {
+  const el = document.createElement(tag);
+  el.style.cssText = 'left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
+  if (paint) el.style.background = paint;
+  parent.append(el);
+  return el;
+}
+if (variant === '3') {
+  for (let y=0;y<20;y++) fill(document.querySelector('h1'),'i',8-Math.round(y*8/19),y,86,1);
+}
+const [next,close] = document.querySelectorAll('footer i');
+for (let y=0;y<7;y++) {
+  fill(next,'b',4-Math.abs(3-y),y,2,1);
+  fill(close,'b',y,y,1,1);
+  fill(close,'b',6-y,y,1,1);
+}
+const face = document.querySelector('canvas').getContext('2d');
+const palette = ['#713c31','#a45432','#e59138','#ffcb59','#ffe192','#e49a69','#ffbf89','#fff4df','#21505a','#472635','#be6654'];
+['33433432','11100110','43343332','01566510','07866870','15655651','01699610','00111100'].forEach((row,y) => {
+  [...row].forEach((c,x) => { face.fillStyle=palette[c]; face.fillRect(x,y,1,1) });
+});
+// Sunset over the farm. All scenery uses integer rectangles on the same grid as the HUD.
+const world = document.querySelector('#world');
+const rect = (x,y,w,h,paint) => fill(world,'i',x,y,w,h,paint);
+let seed=179;
+const rand = n => Math.floor((seed=seed*16807%2147483647)*n/2147483647);
+rect(306,89,23,23,'#fff3ce').style.boxShadow='0 0 22px #ffdc8f';
+for (const [x,y,w] of [[-8,35,92],[95,69,64],[211,29,80],[274,107,65],[373,58,112],[44,99,45]]) {
+  rect(x,y,w,5,'#ffe1d879'); rect(x+12,y-5,w-28,5,'#ffe1d879');
+  rect(x+22,y+5,w,2,'#fff1d693');
+}
+function tree(x,y,s) {
+  rect(x-s,y-7*s,2*s,7*s,'linear-gradient(90deg,#493344 60%,#85503f 60%)');
+  for(let j=0;j<3;j++) {
+    const r=(5-j)*s, t=y-(8+j*2)*s;
+    rect(x-r,t,2*r,3*s,'linear-gradient(#668557,#395e51 50%,#25464b)');
+    for(let k=0;k<22;k++) rect(x-r+rand(2*r-s),t+rand(3*s),s,1+rand(s),'#16283c32');
+    rect(x-r,t,2*r,s,'linear-gradient(90deg,#719355,#b1af58)');
+  }
+}
+function island(x,y,s) {
+  for(let j=-6;j<=6;j++) {
+    const h=(9-Math.abs(j)+rand(3))*s;
+    rect(x+j*s,y,s,h,'linear-gradient(#956249,#55435b 40%,#393853)');
+    rect(x+j*s,y,s,s+rand(s),'#517055');
+  }
+  rect(x-6*s,y,13*s,1,'#b7c56f');
+  rect(x+3*s,y+s,s,15*s,'linear-gradient(#83d8e6,#588ec280,transparent)');
+  tree(x-s,y,s-1);
+}
+island(177,87,4); island(375,118,3);
+for(let x=0;x<480;x+=8) rect(x,149-rand(8),8,18,'#615d7777');
+rect(0,155,480,115,'linear-gradient(#b8b75e,#78934c 24%,#355b48)');
+for(let i=0;i<800;i++) rect(rand(480),156+rand(104),2+rand(11),1+rand(3),i%2?'#f6cf6329':'#1d49322e');
+for(const [x,y,w] of [[0,137,128],[352,141,128],[0,159,71],[410,169,70]]) {
+  rect(x,y,w,24,'linear-gradient(#5b443e,#805641 62%,#48333c)');
+  for(let j=0;j<w;j+=4) {
+    rect(x+j,y,4,7+rand(5),'#557843');
+    rect(x+j,y+12+rand(10),4,2,'#35253844');
+  }
+  rect(x,y,w,5,'linear-gradient(#bdc664,#81a14f)');
+}
+tree(48,137,10); tree(107,137,4); tree(445,141,9);
+for(let i=0;i<240;i++) {
+  const x=rand(185)+(i%2?303:0), y=173+rand(46), h=6+rand(12);
+  rect(x,y-h,2,h,'#827639'); rect(x,y-h,2,6,i%3?'#e6ad49':'#ffd571');
+  rect(x,y-h,2,2,'#ffe193');
+}
+rect(236,134,8,2,'#15153288'); rect(239,131,2,8,'#15153288');
+rect(236,135,8,1,'white'); rect(240,131,1,8,'white');
+</script>
+<!--
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+-->
+<style>
+@font-face{font-family:Inter;font-weight:500;src:url(fonts/inter-medium.ttf) format("truetype")}
+@font-face{font-family:Inter;font-weight:600;src:url(fonts/inter-semibold.ttf) format("truetype")}
+</style>
+</body>
+</html>

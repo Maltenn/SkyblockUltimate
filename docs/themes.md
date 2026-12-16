@@ -63,7 +63,7 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **Scoreboard** | Parsed and restyled (9.9) | Parsed and restyled with `LITE` | Vanilla | `appearance.game_ui.scoreboard`, `scoreboard_title`, `scoreboard_server` |
 | **Our settings screen** | Full sheet, sounds, transitions (9.12, settings-feel.md) | Same layout in `LITE`, no ambient, quieter sounds | Same layout in `VANILLA`: square, game font, vanilla button sounds | follows `theme` and `font` |
 | **HUD editor** | Full (9.13) | `LITE` | `VANILLA` | follows `theme` |
-| **NPC dialogue box** | Full (r3-npc-dialogue) | `LITE` box | Off (vanilla chat lines); the Enter / Escape keys still work | *new* `appearance.surface.npc_dialogue` |
+| **NPC dialogue box** | Full (r5-npc-dialogue, at the bottom over the hotbar) | `LITE` box | Off (vanilla chat lines); the Enter / Escape keys still work | *new* `appearance.surface.npc_dialogue` |
 | **Fonts** | Inter for everything we draw, plus smooth chat | Inter on our cards, tooltip names, settings and editor; game font in chat, action bar and vanilla screens | Game font everywhere | `appearance.style.font`, `appearance.chat.smooth_font` |
 | **Ambient motion** | On | Off | Off | `appearance.style.ambient_motion` |
 

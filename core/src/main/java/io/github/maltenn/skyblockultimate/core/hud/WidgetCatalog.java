@@ -52,6 +52,14 @@ public interface WidgetCatalog {
         return live(widget);
     }
 
+    /**
+     * Whether the HUD editor lists and places the widget. False for a panel the mod itself owns
+     * (data notices, the recording guide; round 5: the editor never shows "Mod notices").
+     */
+    default boolean listed(Id widget) {
+        return true;
+    }
+
     /** What right-clicking the widget opens. */
     Id settingsLink(Id widget);
 }

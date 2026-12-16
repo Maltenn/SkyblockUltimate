@@ -16,6 +16,13 @@ final class FakeCatalog implements WidgetCatalog {
     private final Map<Id, Placement> defaults = new HashMap<>();
     /** Widgets that show nothing on the HUD right now (the editor collapses them). */
     final java.util.Set<Id> idle = new java.util.HashSet<>();
+    /** The mod's own panels: drawn on the HUD, never in the editor. */
+    final java.util.Set<Id> system = new java.util.HashSet<>();
+
+    @Override
+    public boolean listed(Id widget) {
+        return !system.contains(widget);
+    }
 
     @Override
     public boolean live(Id widget) {

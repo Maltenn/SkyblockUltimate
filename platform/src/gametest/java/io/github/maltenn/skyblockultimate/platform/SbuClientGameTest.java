@@ -168,10 +168,28 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             WorldShapeRenderer.drawAnywhere = false;
 
+            context.computeOnClient(client -> {
+                // As a new player: the first open shows the hint, the drawer starts away.
+                mod.kernel().settings().reset(HudEditorScreen.HINT_SEEN);
+                mod.kernel().settings().reset(HudEditorScreen.DRAWER_OPEN);
+                return null;
+            });
             context.setScreen(() -> new HudEditorScreen(mod.hud()));
             context.waitTicks(10);
             boolean editorOpen = context.computeOnClient(client -> client.gui.screen() instanceof HudEditorScreen);
             check("HUD editor opens in a world", editorOpen);
+            check("the first open leaves the drawer away, so no card is covered", context.computeOnClient(client ->
+                    editorScreen(client) != null && !editorScreen(client).chrome().widgetListOpen()));
+            check("the first open marks the hint as seen", context.computeOnClient(client ->
+                    mod.kernel().settings().get(HudEditorScreen.HINT_SEEN)));
+            check("the editor never lists the mod's own panels", context.computeOnClient(client -> {
+                var e = editorScreen(client).editor();
+                return !e.widgets().contains(Id.of("sbu.data_notices")) && !e.widgets().contains(Id.of("sbu.recording_guide"))
+                        && editorScreen(client).chrome().buttons().stream()
+                                .noneMatch(b -> b.target() != null && b.target().value().startsWith("sbu."));
+            }));
+            context.getInput().setCursorPos(0, 0);
+            context.takeScreenshot("sbu-gametest-editor-first-open");
             hudEditor(context, mod);
             context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
                     mod.hud().kernel(), mod.hud(), ""));
@@ -615,23 +633,27 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     && editorScreen(client).editor().show(skill) == io.github.maltenn.skyblockultimate.api.hud.Show.WHEN_ACTIVE));
         }
 
-        // Widgets opens the list at the left; Escape closes it.
+        // The drawer's tab at the left edge slides the widget drawer in; Escape slides it out.
         double[] widgets = chromeButton(context, io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.WIDGETS);
-        check("the strip has Widgets", widgets != null);
+        check("the drawer's tab waits at the left edge", widgets != null && widgets[0] < 40);
         if (widgets != null) {
             context.getInput().setCursorPos(widgets[0], widgets[1]);
             context.waitTicks(2);
             context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
-            context.waitTicks(3);
-            check("clicking Widgets opens the list", context.computeOnClient(client -> editorScreen(client) != null
-                    && editorScreen(client).chrome().widgetListOpen()));
+            context.waitTicks(1);
+            context.takeScreenshot("sbu-gametest-editor-drawer-sliding");
+            report.add("drawer slide one tick after the click: " + context.computeOnClient(client ->
+                    editorScreen(client) == null ? -1f : editorScreen(client).chrome().slide()));
+            context.waitTicks(8);
+            check("clicking the tab slides the drawer in", context.computeOnClient(client -> editorScreen(client) != null
+                    && editorScreen(client).chrome().widgetListOpen() && editorScreen(client).chrome().slide() == 1f));
             check("the selection stays while the list opens", context.computeOnClient(client -> editorScreen(client) != null
                     && editorScreen(client).editor().selection().equals(java.util.Set.of(skill))));
             report.add("editor canvas: " + context.computeOnClient(client -> {
                 var e = editorScreen(client).editor();
                 StringBuilder sb = new StringBuilder();
                 for (Id id : e.catalog().widgets()) {
-                    sb.append(id.value()).append(e.onCanvas(id) ? (e.collapsed(id) ? "=collapsed " : "=card ") : "=list ");
+                    sb.append(id.value()).append(e.onCanvas(id) ? "=card " : e.widgets().contains(id) ? "=list " : "=system ");
                 }
                 return sb.toString();
             }));
@@ -711,6 +733,21 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.waitTicks(3);
             check("Escape closes the list first", context.computeOnClient(client -> editorScreen(client) != null
                     && !editorScreen(client).chrome().widgetListOpen()));
+            context.waitTicks(8);
+            check("the drawer slid out", context.computeOnClient(client -> editorScreen(client) != null
+                    && editorScreen(client).chrome().slide() == 0f));
+            check("the drawer remembers it was closed", !context.computeOnClient(client ->
+                    mod.kernel().settings().get(HudEditorScreen.DRAWER_OPEN)));
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            context.waitTicks(8);
+            check("Tab slides the drawer in", context.computeOnClient(client -> editorScreen(client) != null
+                    && editorScreen(client).chrome().widgetListOpen()));
+            context.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+            context.waitTicks(8);
+            check("Tab slides it out again", context.computeOnClient(client -> editorScreen(client) != null
+                    && !editorScreen(client).chrome().widgetListOpen()));
+            context.getInput().setCursorPos(0, 0);
+            context.takeScreenshot("sbu-gametest-editor-drawer-closed");
         }
     }
 
@@ -1344,6 +1381,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             client.gui.hud.getChat().clearMessages(false);
             return null;
         });
+        // Jacob's line above opened the NPC dialogue box, which covers the hotbar area (round 5);
+        // it waits while the chat screen is open. Close it so the bars below are on screen.
+        context.computeOnClient(client -> {
+            var dialogue = io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.instance();
+            if (dialogue != null) {
+                dialogue.model().reset();
+            }
+            return null;
+        });
         String before = ActionBarStyle.report();
         world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
         context.waitTicks(5);
@@ -1505,7 +1551,24 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         long frames = host.frames();
         context.waitTicks(12); // part of line 2 typed
         check("the box draws", host.frames() > frames);
+        check("the box covers the hotbar while it shows",
+                context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));
         context.takeScreenshot("sbu-dialogue-line2");
+        context.getInput().pressKey(InputConstants.KEY_RETURN); // finish typing line 2
+        context.waitTicks(2);
+        context.takeScreenshot("sbu-dialogue-line2-typed");
+        // The same box in the Classic look.
+        context.computeOnClient(client -> {
+            mod().kernel().settings().set(Appearance.THEME, "vanilla");
+            return null;
+        });
+        context.waitTicks(3);
+        context.takeScreenshot("sbu-dialogue-classic");
+        context.computeOnClient(client -> {
+            mod().kernel().settings().reset(Appearance.THEME);
+            return null;
+        });
+        context.waitTicks(3);
 
         // A screen in front: Escape is the screen's (it closes), the dialogue waits behind it.
         context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
@@ -1523,6 +1586,8 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("Escape closes the whole dialogue without pausing", context.computeOnClient(client ->
                 !host.model().open() && client.gui.screen() == null));
         context.waitTicks(5);
+        check("the hotbar comes back when the box closes",
+                !context.computeOnClient(client -> io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost.coversHotbar()));
         context.takeScreenshot("sbu-dialogue-closed");
         world.getServer().runCommand("tellraw @a \"§e[NPC] §bFarmer Jon§f: Oh, and one more thing!\"");
         context.waitTicks(3);

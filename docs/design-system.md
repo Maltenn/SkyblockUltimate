@@ -353,7 +353,7 @@ glow, the hero halo, the aurora and the combat freeze come with step 9.
 Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-editor.png`):
 
 - **Strip** (top centre, opaque `surface_raised`, `radius_hud`, 24 high, controls 20 × 20):
-  `Widgets` | undo, redo (drawn glyphs, `text_disabled` when there is nothing to undo) | scope chip
+  undo, redo (drawn glyphs, `text_disabled` when there is nothing to undo) | scope chip
   (only when scoped) and the selection's X, Y | `?` and the accent `Done`, flush right. Hover is a
   soft glow with an accent edge. It never covers the selection, and otherwise sits where it covers
   fewer cards (top, or bottom above the hotbar); decided before a drag and kept during it.
@@ -362,16 +362,21 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
   dot: Always; a dashed ring: When active), lock and show/hide. Cards that are off by default
   show dashed and dimmed until the player turns them on.
   Hidden while dragging.
-- **Widgets list**: docked at the left under the strip, a name and a switch per widget; it scrolls
-  with the wheel (a 2 px thumb) when taller than the screen. The wheel over any control never
+- **Widget drawer** (round 5): slides in from the left edge (full height, eased), a name and a
+  switch per widget, grouped by area; its tab rides on its right edge and waits at the screen's
+  left edge, mid-height, while it is away. Tab or a click on the tab toggles it; it stays open while
+  the player works and remembers its state. It scrolls with the wheel (a 2 px thumb) when taller
+  than the screen. Never lists the mod's own panels (`HudWidget.Builder.system()`: data notices,
+  recording guide). At the first open only: a one-line hint and a breathing tab. The wheel over any control never
   rescales the selected card, and only the frontmost surface under the pointer takes a click.
 - **Canvas order:** the selected card is drawn last, so it is never under another card; cards are
   hit-tested and checked for overlap where they are drawn (held on screen at the edge).
 - **Shortcuts sheet** (`?` or F1): keycaps and every key, the only place long help text appears.
 - **Canvas:** no edge at rest, a 50 % hairline on hover, the selection a `focus_gap` ring then an
   accent ring 2 px outside with four white handles and a name tag. A dragged card lifts with a
-  drag shadow. A widget not showing in the game right now gets a small `Preview` pill. Hidden
-  widgets are ghosts at 35 % with a dashed edge. Snap guides are the `guide` colour over a dark
+  drag shadow. Only cards on the HUD now are drawn (round 5);
+  an idle or hidden card shows only while picked in the drawer, idle ones with a small `Preview`
+  pill, hidden ones with a dashed edge. Snap guides are the `guide` colour over a dark
   underlay so they read on sky and on grass.
 
 ## Settings screen

@@ -103,7 +103,7 @@ class NpcDialogueTest {
     }
 
     @Test
-    void theViewDrawsTheNameCounterTextAndHint() {
+    void theViewDrawsTheNamePlateTextAndKeyCaps() {
         d.offer("Farmer Jon", "Welcome to the Hub!", 0);
         d.offer("Farmer Jon", "Bring me 64 wheat.", 10);
         d.advance(20);
@@ -146,8 +146,22 @@ class NpcDialogueTest {
         };
         DialogueView.Layout layout = DialogueView.paint(painter, Themes.MODERN, new FixedWidthMeasurer(), d, 480, 270,
                 "Enter", 10_000, true);
-        assertTrue(texts.containsAll(List.of("Farmer Jon", "2/2", "Enter", "Close")), texts.toString());
-        assertTrue(layout.box().bottom() <= 270 - DialogueView.BOTTOM, "clear of the hotbar and action bar");
+        // Round 5: symbols over words. The name in caps, pips instead of 2/2, the key as a cap.
+        assertTrue(texts.containsAll(List.of("FARMER JON", "Enter")), texts.toString());
+        assertTrue(texts.stream().noneMatch(t -> t.equals("Close") || t.equals("Next") || t.equals("2/2")), texts.toString());
+        assertTrue(texts.stream().noneMatch(t -> t.equals("Esc")), "on the last line only Enter shows: it closes");
+        // At the bottom, over the hotbar (22 tall) and the hearts above it.
+        assertEquals(270 - DialogueView.BOTTOM, layout.box().bottom(), 0.5f);
+        assertTrue(layout.box().y() < 270 - 22 - 17, "covers the hotbar and the hearts");
+        assertTrue(layout.box().width() >= 182, "as wide as the hotbar at least");
+        assertTrue(layout.frame().y() < layout.box().y(), "the portrait breaks out above the box");
+        assertTrue(layout.portrait().width() >= 48, "a large portrait");
         assertEquals(240, layout.box().centerX(), 0.5f);
+
+        // Before the last line: Enter and Esc as caps.
+        texts.clear();
+        d.offer("Farmer Jon", "One more thing.", 40);
+        DialogueView.paint(painter, Themes.MODERN, new FixedWidthMeasurer(), d, 480, 270, "Enter", 10_000, true);
+        assertTrue(texts.containsAll(List.of("Enter", "Esc")), texts.toString());
     }
 }

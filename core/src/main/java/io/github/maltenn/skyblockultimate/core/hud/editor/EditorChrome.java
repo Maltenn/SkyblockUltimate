@@ -26,11 +26,13 @@ import java.util.function.Function;
  * The HUD editor's controls, drawn over the canvas (design-language.md section 9.13, the
  * hud-editor mock):
  * <ul>
- *   <li>one compact <b>strip</b>, 24 tall with a 2 px inset, centred at the top, in four groups
- *       split by hairlines: Widgets | Undo, Redo | the scope chip and the coordinates | ?, Done;</li>
+ *   <li>one compact <b>strip</b>, 24 tall with a 2 px inset, centred at the top, in three groups
+ *       split by hairlines: Undo, Redo | the scope chip and the coordinates | ?, Done;</li>
  *   <li>a <b>selection bar</b> 4 px under the selected card after a drop (never while dragging):
  *       scale {@code - 100% +}, lock and hide;</li>
- *   <li>the <b>widget list</b> docked at the left (Widgets), a toggle per card;</li>
+ *   <li>the <b>widget drawer</b> (round 5): a full-height panel that slides in from the left edge,
+ *       a toggle per card. Its tab stays on its right edge, so when the drawer is away the tab
+ *       waits at the screen's left edge; a click on the tab (or Tab) slides it in or out;</li>
  *   <li>the shortcut sheet on demand ({@code ?} or F1) and a one-line notice.</li>
  * </ul>
  * No permanent legend and no hint line: every action is one click away and the words appear only
@@ -67,6 +69,9 @@ public final class EditorChrome {
     static final float BAR_GAP = 4;
     static final float RING = 2;
     static final float LIST_WIDTH = 144;
+    /** The drawer's tab: on the drawer's right edge, at the screen's left edge while it is away. */
+    static final float TAB_WIDTH = 14;
+    static final float TAB_HEIGHT = 40;
     private static final float TITLE_HEIGHT = 12;
     private static final float INDENT = 6;
     private static final float TOGGLE_ZONE = 24;
@@ -90,7 +95,7 @@ public final class EditorChrome {
             Map.entry("area.fishing", "Fishing"),
             Map.entry("area.dungeons", "Dungeons"),
             Map.entry("area.items", "Items"),
-            Map.entry("area.sbu", "Skyblock Ultimate"),
+            Map.entry("area.sbu", "Alerts"),
             Map.entry("undo", "Undo"),
             Map.entry("redo", "Redo"),
             Map.entry("shortcuts", "Shortcuts"),
@@ -120,6 +125,7 @@ public final class EditorChrome {
                     "Ctrl+A|Select all",
                     "Ctrl+C / V|Copy / paste layout",
                     "Right-click|Settings",
+                    "Tab|Widgets",
                     "F1|This sheet"))
     );
 
@@ -138,6 +144,10 @@ public final class EditorChrome {
     private int listFirst;
     private Rect list = Rect.EMPTY;
     private int listRows;
+    /** How far the drawer is in, 0 (away) to 1 (in), eased by the screen. */
+    private float slide;
+    /** 0..1: the tab's breathing glow while the first-open hint shows. */
+    private float pulse;
 
     public EditorChrome(TextMeasurer measurer) {
         this.measurer = Objects.requireNonNull(measurer);
@@ -173,11 +183,27 @@ public final class EditorChrome {
         return widgetList;
     }
 
+    /** Opens or closes the drawer; the screen animates {@link #setSlide} towards it. */
     public void setWidgetListOpen(boolean value) {
         widgetList = value;
-        if (!value) {
-            listFirst = 0;
-        }
+        slide = value ? 1 : 0;
+    }
+
+    /**
+     * How far the drawer has slid in: 0 away, 1 in (already eased). {@link #setWidgetListOpen}
+     * jumps it to its end; a screen that animates sets it before each paint.
+     */
+    public void setSlide(float value) {
+        slide = Math.max(0, Math.min(1, value));
+    }
+
+    public float slide() {
+        return slide;
+    }
+
+    /** Makes the drawer's tab glow, 0 (still) to 1 (brightest), to point a new player at it. */
+    public void setTabPulse(float value) {
+        pulse = Math.max(0, Math.min(1, value));
     }
 
     /**
@@ -187,7 +213,7 @@ public final class EditorChrome {
      * @return true when the list took the scroll (also at its ends), so nothing else does
      */
     public boolean scrollList(float x, float y, int rows, int total) {
-        if (!widgetList || !list.contains(x, y)) {
+        if (!widgetList || slide <= 0 || !list.contains(x, y)) {
             return false;
         }
         listFirst = Math.max(0, Math.min(total - listRows, listFirst + rows));
@@ -248,11 +274,9 @@ public final class EditorChrome {
         selectionBar = Rect.EMPTY;
         Rect work = selectionBounds(editor);
 
-        // ---- The strip: measure the four groups first, so it hugs its content.
-        String widgetsLabel = t("widgets");
+        // ---- The strip: measure the three groups first, so it hugs its content.
         String doneLabel = t("done");
         String scope = editor.scope() == null ? "" : shortContext(editor.scope());
-        float widgetsW = measurer.width(widgetsLabel, TextStyle.MEDIUM) + 2 * PAD;
         float doneW = measurer.width(doneLabel, TextStyle.MEDIUM) + 2 * PAD;
         float chipW = scope.isEmpty() ? 0 : measurer.width(scope, TextStyle.CHIP) + 2 * PAD;
         // The coordinates get a slot of fixed width whenever a card is selected, so the strip never
@@ -260,8 +284,7 @@ public final class EditorChrome {
         float coordW = work != null ? measurer.width("8888, 8888", TextStyle.BODY) + 2 * PAD : 0;
         boolean third = chipW > 0 || coordW > 0;
         float divider = 2 * DIVIDER_AIR + 1;
-        float stripW = 2 * INSET + widgetsW + divider + 2 * CONTROL + (third ? divider + chipW + coordW : 0) + divider
-                + CONTROL + doneW;
+        float stripW = 2 * INSET + 2 * CONTROL + (third ? divider + chipW + coordW : 0) + divider + CONTROL + doneW;
         float stripX = Math.round((width - stripW) / 2);
         Rect topZone = new Rect(stripX, EDGE, stripW, STRIP_HEIGHT + 2 * RING);
         float bottomY = height - BOTTOM_RESERVE - STRIP_HEIGHT - EDGE;
@@ -283,9 +306,6 @@ public final class EditorChrome {
 
         float x = stripX + INSET;
         float cy = stripY + INSET;
-        x = control(out, theme, new Button(Action.WIDGETS, new Rect(x, cy, widgetsW, CONTROL), widgetsLabel, false,
-                true, widgetList, null), pointerX, pointerY, Icon.NONE);
-        x = divider(out, theme, x, stripY);
         x = control(out, theme, new Button(Action.UNDO, new Rect(x, cy, CONTROL, CONTROL), t("undo"), false,
                 editor.history().canUndo(), false, null), pointerX, pointerY, Icon.UNDO);
         x = control(out, theme, new Button(Action.REDO, new Rect(x, cy, CONTROL, CONTROL), t("redo"), false,
@@ -317,10 +337,8 @@ public final class EditorChrome {
             selectionBar(editor, theme, out, work, width, height, pointerX, pointerY);
         }
 
-        // ---- The widget list, docked at the left.
-        if (widgetList) {
-            widgetList(editor, theme, out, height, pointerX, pointerY);
-        }
+        // ---- The widget drawer and its tab, at the left edge.
+        drawer(editor, theme, out, height, pointerX, pointerY);
 
         // ---- A one-line notice under the strip (over it when the strip is at the bottom).
         if (!notice.isEmpty() && noticeOpacity > 0) {
@@ -407,7 +425,7 @@ public final class EditorChrome {
 
     private List<Group> groups(HudEditor editor) {
         Map<String, List<Id>> areas = new LinkedHashMap<>();
-        for (Id id : editor.catalog().widgets()) {
+        for (Id id : editor.widgets()) {
             String value = id.value();
             int dot = value.indexOf('.');
             String area = dot < 0 ? value : value.substring(0, dot);
@@ -436,29 +454,53 @@ public final class EditorChrome {
         return groups(editor).stream().mapToInt(Group::rows).sum();
     }
 
-    private void widgetList(HudEditor editor, Theme theme, DrawList out, float height, float px, float py) {
+    /**
+     * The drawer (round 5, Marc: "the bar on the left slides onto the screen"): full height at the
+     * left edge, slid in by {@link #slide}, with its tab on its right edge. While it is away only
+     * the tab shows, at the screen's left edge, vertically centred so it clears the top-left cards.
+     */
+    private void drawer(HudEditor editor, Theme theme, DrawList out, float height, float px, float py) {
         List<Group> groups = groups(editor);
-        List<Id> ids = editor.catalog().widgets();
-        int total = groups.stream().mapToInt(Group::rows).sum();
-        int shown = groups.stream().mapToInt(Group::shown).sum();
+        List<Id> ids = editor.widgets();
         boolean wide = ids.stream().anyMatch(id ->
                 measurer.width(editor.catalog().name(id), TextStyle.BODY) > LIST_WIDTH - NAME_SPACE);
+        float w = wide ? 160 : LIST_WIDTH;
+        // Under the strip only where the strip would overlap it.
+        boolean meetsStrip = strip.x() < EDGE + w + TAB_WIDTH + 4;
+        float top = meetsStrip && !atBottom ? strip.bottom() + 4 : EDGE;
+        float bottom = meetsStrip && atBottom ? strip.y() - 4 : height - EDGE;
+        float eased = slide;
+        float x = Math.round(EDGE - (w + EDGE) * (1 - eased));
+        list = new Rect(x, top, w, Math.max(40, bottom - top));
+
+        // The tab first: the drawer's own shadow falls over its root.
+        float tabX = eased <= 0 ? 0 : list.right();
+        float tabY = Math.round(list.centerY() - TAB_HEIGHT / 2);
+        tab(out, theme, tabX, tabY, px, py);
+
+        if (eased <= 0) {
+            return;
+        }
         float pad = 4;
-        float top = atBottom ? EDGE : strip.bottom() + 4;
         float start = top + pad + TITLE_HEIGHT + 4;
-        listRows = Math.min(total, Math.max(1, (int) Math.floor((height - EDGE - start - pad) / ROW)));
+        int total = groups.stream().mapToInt(Group::rows).sum();
+        int shown = groups.stream().mapToInt(Group::shown).sum();
+        listRows = Math.min(total, Math.max(1, (int) Math.floor((list.bottom() - start - pad) / ROW)));
         listFirst = Math.max(0, Math.min(total - listRows, listFirst));
-        list = new Rect(EDGE, top, wide ? 160 : LIST_WIDTH, start - top + listRows * ROW + pad);
         surfaces.add(list);
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 0);
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), top, list.width(), list.height(),
                 radius, opaque(theme.color(ThemeTokens.SURFACE)));
         Surfaces.signatureHighlight(out, theme, list.x(), top, list.width(), radius);
+        // A soft accent light pooled under the title: the drawer reads as lit from above.
+        out.radialLight(list.x() + list.width() * 0.3f, top, list.width() * 0.8f, 46,
+                withAlpha(theme.color(ThemeTokens.ACCENT), 0.10f));
         Rect title = new Rect(list.x(), top + pad, list.width(), TITLE_HEIGHT);
         float right = count(out, theme, title, shown, ids.size());
         out.text(fit(t("widgets"), right - title.x() - 2 * PAD, TextStyle.MEDIUM), title.x() + PAD,
                 textY(title.y(), TITLE_HEIGHT, TextStyle.MEDIUM), TextStyle.MEDIUM,
                 theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        boolean live = widgetList && eased >= 1;
 
         int index = -listFirst;
         for (Group group : groups) {
@@ -467,14 +509,14 @@ public final class EditorChrome {
             }
             if (index >= 0) {
                 Rect row = new Rect(list.x(), start + index * ROW, list.width(), ROW);
-                groupHeader(out, theme, row, group, row.contains(px, py));
+                groupHeader(out, theme, row, group, live && row.contains(px, py), live);
             }
             index++;
             if (!group.folded()) {
                 for (Id id : group.ids()) {
                     if (index >= 0 && index < listRows) {
                         Rect row = new Rect(list.x(), start + index * ROW, list.width(), ROW);
-                        widgetRow(out, theme, row, editor, id, row.contains(px, py));
+                        widgetRow(out, theme, row, editor, id, live && row.contains(px, py), live);
                     }
                     index++;
                 }
@@ -488,6 +530,44 @@ public final class EditorChrome {
         }
     }
 
+    /**
+     * The drawer's tab: a raised lip 14 x 40 with rounded outer corners, a list glyph and a chevron
+     * that points where the drawer will go. Hover lights it like any control.
+     */
+    private void tab(DrawList out, Theme theme, float x, float y, float px, float py) {
+        Rect hit = new Rect(x, y, TAB_WIDTH, TAB_HEIGHT);
+        boolean hover = hit.contains(px, py);
+        float radius = theme.number(ThemeTokens.RADIUS_LARGE, theme.number(ThemeTokens.RADIUS, 0));
+        // Drawn from under the drawer (or past the screen edge), so only the outer corners round.
+        Rect lip = new Rect(x - radius - 2, y, TAB_WIDTH + radius + 2, TAB_HEIGHT);
+        if (hover) {
+            glow(out, theme, lip, radius);
+        }
+        if (pulse > 0) {
+            out.shadow(lip.x(), lip.y(), lip.width(), lip.height(), radius, 8,
+                    0, withAlpha(theme.color(ThemeTokens.ACCENT), 0.2f + 0.5f * pulse));
+        }
+        Surfaces.floating(out, theme, Surfaces.Kind.RAISED, lip.x(), lip.y(), lip.width(), lip.height(), radius,
+                opaque(theme.color(hover ? ThemeTokens.SURFACE_HOVER : ThemeTokens.SURFACE_RAISED)));
+        int accent = theme.color(ThemeTokens.ACCENT);
+        // The accent edge on the outer side: the tab belongs to the drawer's family.
+        out.fillRect(x + TAB_WIDTH - 2, y + 6, 1, TAB_HEIGHT - 12, 0, withAlpha(accent, hover ? 0.9f : 0.55f));
+        int fg = theme.color(widgetList || hover ? ThemeTokens.ACCENT_TEXT : ThemeTokens.TEXT_SECONDARY);
+        float cx = x + (TAB_WIDTH - 2) / 2f;
+        // Three stacked cards (the widgets), 7 wide.
+        for (int i = 0; i < 3; i++) {
+            out.fillRect(Math.round(cx - 3.5f), y + 9 + i * 3, 7, 2, 0.5f, i == 0 ? fg : withAlpha(fg, 0.6f));
+        }
+        // The chevron: right while away (slide in), left while in.
+        float cy = y + TAB_HEIGHT - 13;
+        for (int i = -3; i <= 3; i++) {
+            float dx = widgetList ? Math.abs(i) - 1.5f : 1.5f - Math.abs(i);
+            out.fillRect(Math.round(cx + dx - 0.5f), cy + i, 1, 1, 0, fg);
+        }
+        surfaces.add(hit);
+        add(new Button(Action.WIDGETS, hit, t("widgets"), false, true, widgetList, null));
+    }
+
     private float count(DrawList out, Theme theme, Rect row, int shown, int total) {
         String value = shown + "/" + total;
         float x = row.right() - PAD - measurer.width(value, TextStyle.BODY);
@@ -496,7 +576,7 @@ public final class EditorChrome {
         return x;
     }
 
-    private void groupHeader(DrawList out, Theme theme, Rect row, Group group, boolean hover) {
+    private void groupHeader(DrawList out, Theme theme, Rect row, Group group, boolean hover, boolean clickable) {
         rowFill(out, theme, row, hover, false);
         int color = theme.color(ThemeTokens.TEXT_SECONDARY);
         float right = group.folded() ? count(out, theme, row, group.shown(), group.ids().size()) - 4
@@ -514,10 +594,13 @@ public final class EditorChrome {
         }
         out.text(fit(label, right - 9 - row.x() - PAD, TextStyle.MEDIUM), row.x() + PAD,
                 textY(row.y(), ROW, TextStyle.MEDIUM), TextStyle.MEDIUM, color, TextShadow.NONE);
-        add(new Button(Action.GROUP, row, group.area(), false, true, !group.folded(), null));
+        if (clickable) {
+            add(new Button(Action.GROUP, row, group.area(), false, true, !group.folded(), null));
+        }
     }
 
-    private void widgetRow(DrawList out, Theme theme, Rect row, HudEditor editor, Id id, boolean hover) {
+    private void widgetRow(DrawList out, Theme theme, Rect row, HudEditor editor, Id id, boolean hover,
+                           boolean clickable) {
         boolean selected = editor.selection().contains(id);
         boolean shown = !editor.entry(id).hidden();
         rowFill(out, theme, row, hover, selected);
@@ -542,8 +625,10 @@ public final class EditorChrome {
         toggle(out, theme, row.right() - PAD - 18, row.centerY() - 5, shown);
         Rect label = new Rect(row.x(), row.y(), row.width() - TOGGLE_ZONE, ROW);
         Rect toggle = new Rect(label.right(), row.y(), TOGGLE_ZONE, ROW);
-        add(new Button(Action.SELECT_WIDGET, label, name, false, true, selected, id));
-        add(new Button(Action.WIDGET, toggle, name, false, true, shown, id));
+        if (clickable) {
+            add(new Button(Action.SELECT_WIDGET, label, name, false, true, selected, id));
+            add(new Button(Action.WIDGET, toggle, name, false, true, shown, id));
+        }
     }
 
     private static void rowFill(DrawList out, Theme theme, Rect row, boolean hover, boolean selected) {
@@ -569,7 +654,7 @@ public final class EditorChrome {
         float view = editor.viewScale() * editor.space().factor();
         float sum = 0;
         for (Map.Entry<Id, Rect> e : editor.rects().entrySet()) {
-            if (editor.entry(e.getKey()).hidden()) {
+            if (!editor.onCanvas(e.getKey())) {
                 continue;
             }
             Rect c = PlacementResolver.clamp(e.getValue(), editor.screen());

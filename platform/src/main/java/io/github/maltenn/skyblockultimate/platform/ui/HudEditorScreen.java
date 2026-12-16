@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.core.hud.EditHistory;
 import io.github.maltenn.skyblockultimate.core.hud.HudLayout;
@@ -52,6 +53,12 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     /** How long a status message stays, and how long it takes to fade, in milliseconds. */
     private static final double TOAST_MS = 2600;
     private static final double TOAST_FADE_MS = 400;
+    /** The first-open hint stays this long, or until the first drag (milliseconds). */
+    private static final double HINT_MS = 9000;
+    /** Whether the one-line hint has been shown once (round 5: at first open only). */
+    public static final Setting<Boolean> HINT_SEEN = Setting.toggle("hud_editor.hint_seen", false);
+    /** Whether the widget drawer was in when the editor last closed; it opens the same way. */
+    public static final Setting<Boolean> DRAWER_OPEN = Setting.toggle("hud_editor.drawer_open", false);
 
     private final HudHost host;
     private final HudEditor editor;
@@ -67,6 +74,10 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private final MinecraftTextMeasurer measurer = new MinecraftTextMeasurer();
     private final AlphaPainter fader = new AlphaPainter();
     private Tween opening;
+    private Tween drawer;
+    private double statusMs = TOAST_MS;
+    private boolean hinting;
+    private float recordedSlide = -1;
     private boolean showShortcuts;
     private Set<Id> recordedSelection = Set.of();
     private double statusAt;
@@ -77,7 +88,6 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         super(Component.translatable("skyblockultimate.hud_editor.title"));
         this.host = host;
         this.editor = new HudEditor(host.layout(), new TranslatingCatalog(host.runtime()), this::openSettings);
-        editor.setMeasurer(measurer);
         chrome.setText(key -> {
             String full = "skyblockultimate.hud_editor.chrome." + key;
             String value = I18n.get(full);
@@ -108,6 +118,19 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             opening = new Tween(host.clock(), 0);
             opening.animateTo(1, host.runtime().theme().number(ThemeTokens.DURATION, 0),
                     io.github.maltenn.skyblockultimate.core.hud.HudRuntime.ENTER);
+            // Round 5: the widget drawer slides in from the left, the way it was left. At the very
+            // first open it stays away (it would cover the top-left cards) and its tab breathes
+            // under a one-line hint, so a new player sees where the widgets are.
+            var settings = host.kernel().settings();
+            boolean first = !settings.get(HINT_SEEN);
+            drawer = new Tween(host.clock(), 0);
+            setDrawer(!first && settings.get(DRAWER_OPEN));
+            if (first) {
+                settings.set(HINT_SEEN, true);
+                statusMs = HINT_MS;
+                hinting = true;
+                say(I18n.get("skyblockultimate.hud_editor.hint"));
+            }
         }
     }
 
@@ -136,8 +159,19 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         host.advanceClocks();
         boolean animating = opening != null && !opening.isDone();
+        // Recorded again until the drawer has been drawn at its end, so its rows become clickable.
+        boolean sliding = drawer != null && drawer.value() != recordedSlide;
         float toast = toastOpacity();
-        if (dirty || recordedRevision != host.layout().revision() || toast > 0
+        if (hinting && editor.dragging()) {
+            statusAt = Math.min(statusAt, host.clock().now() - statusMs + TOAST_FADE_MS); // fades once used
+            hinting = false;
+        }
+        if (drawer != null) {
+            chrome.setSlide(drawer.value());
+        }
+        chrome.setTabPulse(hinting && !chrome.widgetListOpen() && !host.clock().reducedMotion()
+                ? (float) (0.5 - 0.5 * Math.cos(host.clock().now() / 1400.0 * 2 * Math.PI)) * toast : 0);
+        if (dirty || sliding || recordedRevision != host.layout().revision() || toast > 0
                 || !editor.selection().equals(recordedSelection)) {
             recordedSelection = Set.copyOf(editor.selection());
             Theme theme = host.runtime().theme();
@@ -145,6 +179,7 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             HudEditorView.paint(editor, theme, view, measurer);
             chrome.paint(editor, theme, view, width, height, mouseX, mouseY, showShortcuts, status, toast);
             recordedRevision = host.layout().revision();
+            recordedSlide = chrome.slide();
             dirty = false;
         }
         frames++;
@@ -167,12 +202,14 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             return 0;
         }
         double age = host.clock().now() - statusAt;
-        if (age >= TOAST_MS) {
+        if (age >= statusMs) {
             status = "";
+            statusMs = TOAST_MS;
+            hinting = false;
             dirty = true;
             return 0;
         }
-        return (float) Math.min(1, (TOAST_MS - age) / TOAST_FADE_MS);
+        return (float) Math.min(1, (statusMs - age) / TOAST_FADE_MS);
     }
 
     // ---- Input ----------------------------------------------------------------------------------
@@ -189,10 +226,10 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             changed();
             return true;
         }
-        if (showShortcuts || chrome.widgetListOpen()) {
-            // A click outside an open sheet or list closes it and goes no further.
+        if (showShortcuts) {
+            // A click outside the open sheet closes it and goes no further. The drawer stays: it
+            // is a toolbox to work beside, closed with its tab or Tab.
             showShortcuts = false;
-            chrome.setWidgetListOpen(false);
             changed();
             return true;
         }
@@ -217,16 +254,13 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
     private void perform(EditorChrome.Button button) {
         switch (button.action()) {
             case WIDGETS -> {
-                chrome.setWidgetListOpen(!chrome.widgetListOpen());
+                setDrawer(!chrome.widgetListOpen());
                 showShortcuts = false;
             }
             case SCOPE -> editor.setScope(editor.scope() == null ? host.contextId() : null);
             case UNDO -> editor.undo();
             case REDO -> editor.redo();
-            case SHORTCUTS -> {
-                showShortcuts = !showShortcuts;
-                chrome.setWidgetListOpen(false);
-            }
+            case SHORTCUTS -> showShortcuts = !showShortcuts;
             case DONE -> onClose();
             case SCALE_DOWN -> editor.scaleSelected(1 / (1 + HudEditor.SCALE_STEP));
             case SCALE_UP -> editor.scaleSelected(1 + HudEditor.SCALE_STEP);
@@ -240,6 +274,20 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
                 editor.toggleHidden();
             }
         }
+    }
+
+    /** Slides the widget drawer in or out (round 5) and remembers it for the next open. */
+    private void setDrawer(boolean open) {
+        chrome.setWidgetListOpen(open);
+        drawer.animateTo(open ? 1 : 0, host.runtime().theme().number(ThemeTokens.DURATION_SLOW, 240),
+                open ? io.github.maltenn.skyblockultimate.core.hud.HudRuntime.ENTER
+                        : io.github.maltenn.skyblockultimate.core.hud.HudRuntime.EXIT);
+        chrome.setSlide(drawer.value());
+        var settings = host.kernel().settings();
+        if (settings.get(DRAWER_OPEN) != open) {
+            settings.set(DRAWER_OPEN, open);
+        }
+        dirty = true;
     }
 
     private void cyclePreview() {
@@ -291,8 +339,13 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
             changed();
             return true;
         }
+        if (key == Key.TAB) {
+            setDrawer(!chrome.widgetListOpen());
+            changed();
+            return true;
+        }
         if (key == Key.ESCAPE && chrome.widgetListOpen()) {
-            chrome.setWidgetListOpen(false); // Escape closes the innermost layer first
+            setDrawer(false); // Escape closes the innermost layer first
             changed();
             return true;
         }
@@ -517,6 +570,16 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         @Override
         public boolean live(Id widget) {
             return delegate.live(widget);
+        }
+
+        @Override
+        public boolean onScreen(Id widget) {
+            return delegate.onScreen(widget);
+        }
+
+        @Override
+        public boolean listed(Id widget) {
+            return delegate.listed(widget);
         }
 
         @Override

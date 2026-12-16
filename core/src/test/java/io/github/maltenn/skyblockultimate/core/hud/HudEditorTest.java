@@ -279,35 +279,50 @@ class HudEditorTest {
             chrome.paint(editor, Themes.MODERN, out, 400, 300, 0, 0, round == 2, round == 0 ? "Copied" : "", 1);
             assertTrue(out.size() > 10);
         }
-        // The strip: Widgets | Undo, Redo | (scope, coordinates) | ?, Done; then the selection bar
-        // under the selected card: scale, lock, hide (design-language.md 9.13).
+        // The strip: Undo, Redo | (scope, coordinates) | ?, Done; then the selection bar under the
+        // selected card: scale, lock, hide (design-language.md 9.13); then the drawer's tab.
         editor.select(purse);
         DrawList out = new DrawList();
         chrome.paint(editor, Themes.MODERN, out, 800, 300, 0, 0, false, "", 0);
         List<EditorChrome.Action> actions = chrome.buttons().stream().map(EditorChrome.Button::action).toList();
-        assertEquals(List.of(EditorChrome.Action.WIDGETS, EditorChrome.Action.UNDO, EditorChrome.Action.REDO,
+        assertEquals(List.of(EditorChrome.Action.UNDO, EditorChrome.Action.REDO,
                 EditorChrome.Action.SHORTCUTS, EditorChrome.Action.DONE, EditorChrome.Action.SCALE_DOWN,
-                EditorChrome.Action.SCALE_UP, EditorChrome.Action.SHOW, EditorChrome.Action.LOCK, EditorChrome.Action.HIDE), actions);
-        EditorChrome.Button done = chrome.buttons().get(4);
+                EditorChrome.Action.SCALE_UP, EditorChrome.Action.SHOW, EditorChrome.Action.LOCK, EditorChrome.Action.HIDE,
+                EditorChrome.Action.WIDGETS), actions);
+        EditorChrome.Button done = chrome.buttons().get(3);
         assertEquals(EditorChrome.Action.DONE, chrome.hit(done.rect().centerX(), done.rect().centerY()));
         assertTrue(chrome.covers(done.rect().centerX(), done.rect().centerY()));
         assertEquals(24, chrome.bar().height());
         assertEquals(chrome.bar().right() - 2, done.rect().right(), "Done sits flush at the strip's right end");
         for (EditorChrome.Button b : chrome.buttons()) {
-            assertTrue(b.rect().height() >= 20 && b.rect().width() >= 20, b + " keeps a 20 x 20 target");
+            if (b.action() != EditorChrome.Action.WIDGETS) {
+                assertTrue(b.rect().height() >= 20 && b.rect().width() >= 20, b + " keeps a 20 x 20 target");
+            }
         }
+        // The drawer's tab waits at the left edge while the drawer is away, clear of the top-left cards.
+        EditorChrome.Button tab = chrome.buttons().getLast();
+        assertEquals(0, tab.rect().x());
+        assertTrue(tab.rect().y() > 100, "the tab sits mid-height, under the top-left cards");
         // Purse is locked: it cannot be scaled, and the lock shows as on.
-        assertFalse(chrome.buttons().get(5).enabled());
-        assertTrue(chrome.buttons().get(7).active());
+        assertFalse(chrome.buttons().get(4).enabled());
+        assertTrue(chrome.buttons().get(6).active());
         Rect purseRect = editor.rects().get(purse);
         assertTrue(chrome.selectionBar().y() >= purseRect.bottom() + 4, "the selection bar sits under the card");
         assertEquals(null, chrome.hit(200, 200));
         assertFalse(chrome.atBottom(), "purse is at the left, clear of the centred bar");
-        // The widget list docks at the left with one row per card.
+        // The drawer slides in at the left with one row per card; its tab rides on its right edge.
         chrome.setWidgetListOpen(true);
         chrome.paint(editor, Themes.MODERN, new DrawList(), 800, 300, 0, 0, false, "", 0);
         long rows = chrome.buttons().stream().filter(b -> b.action() == EditorChrome.Action.WIDGET).count();
         assertEquals(catalog.widgets().size(), rows);
+        EditorChrome.Button riding = chrome.buttons().stream()
+                .filter(b -> b.action() == EditorChrome.Action.WIDGETS).findFirst().orElseThrow();
+        assertTrue(riding.rect().x() > 100, "the tab moved out with the drawer");
+        // Half-way in, the drawer is drawn and blocks the canvas, but its rows are not clickable yet.
+        chrome.setSlide(0.5f);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 800, 300, 0, 0, false, "", 0);
+        assertEquals(0, chrome.buttons().stream().filter(b -> b.action() == EditorChrome.Action.WIDGET).count());
+        assertTrue(chrome.covers(20, 150));
         chrome.setWidgetListOpen(false);
         // A widget under the bar sends the bar to the bottom.
         Id top = catalog.add("top", 120, 20, Placement.screen(Anchor.TOP_CENTER, 0, 4));
@@ -338,7 +353,8 @@ class HudEditorTest {
     }
     @Test
     void theCanvasShowsWhatTheHudShows() {
-        // Round 3: a card with nothing on the HUD is collapsed to its name; a hidden one is off the canvas.
+        // Round 5: the canvas shows only real cards: the ones on the HUD now. A hidden card and an
+        // idle one (nothing to show here) are in the widget list only, until picked there.
         catalog.idle.add(bits);
         editor.select(timer);
         editor.toggleHidden();
@@ -346,14 +362,35 @@ class HudEditorTest {
         assertFalse(editor.onCanvas(timer), "a hidden card lives in the widget list only");
         Rect t = editor.rects().get(timer);
         assertNull(editor.widgetAt(t.x() + 1, t.y() + 1), "a hidden card cannot be clicked on the canvas");
-        assertTrue(editor.collapsed(bits));
-        assertEquals(HudEditor.COLLAPSED_HEIGHT, editor.rects().get(bits).height());
-        assertFalse(editor.collapsed(purse), "a live card is drawn in full");
+        assertFalse(editor.onCanvas(bits), "an idle card is not drawn as a stub");
+        assertNull(editor.widgetAt(11, 101));
+        assertTrue(editor.onCanvas(purse), "a live card is drawn in full");
+        editor.key(new KeyEvent(Key.A, Modifiers.CTRL));
+        assertEquals(Set.of(purse), editor.selection(), "Ctrl+A takes only the cards on the canvas");
         editor.select(bits);
-        assertFalse(editor.collapsed(bits), "selecting a collapsed card shows its preview");
+        assertTrue(editor.onCanvas(bits), "picking an idle card in the list shows its preview to place");
         assertEquals(10, editor.rects().get(bits).height());
         editor.select(timer);
         assertTrue(editor.onCanvas(timer), "a hidden card picked in the list shows so it can be placed");
         assertEquals(20, editor.rects().get(timer).height());
+    }
+
+    @Test
+    void theModsOwnPanelsAreNeverInTheEditor() {
+        // Round 5, Marc: the editor "definitely shouldn't say Mod notices".
+        Id notices = catalog.add("sbu.data_notices", 120, 14, Placement.screen(Anchor.TOP_CENTER, 0, 4));
+        catalog.system.add(notices);
+        editor = new HudEditor(layout, catalog, opened::add);
+        editor.setScreen(400, 300, 2, Map.of());
+        assertFalse(editor.widgets().contains(notices));
+        assertFalse(editor.rects().containsKey(notices));
+        assertNull(editor.widgetAt(200, 8), "nothing to click where the panel sits");
+        EditorChrome chrome = new EditorChrome(new io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer());
+        chrome.setWidgetListOpen(true);
+        chrome.paint(editor, Themes.MODERN, new DrawList(), 800, 300, 0, 0, false, "", 0);
+        assertTrue(chrome.buttons().stream().noneMatch(b -> notices.equals(b.target())));
+        editor.key(new KeyEvent(Key.A, Modifiers.CTRL));
+        assertFalse(editor.selection().contains(notices));
+        editor.resetAll();
     }
 }

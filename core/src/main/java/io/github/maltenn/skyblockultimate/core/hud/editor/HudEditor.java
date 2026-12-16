@@ -16,8 +16,6 @@ import io.github.maltenn.skyblockultimate.core.hud.ScreenProfile;
 import io.github.maltenn.skyblockultimate.core.hud.Snapper;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetCatalog;
 import io.github.maltenn.skyblockultimate.core.hud.WidgetLayout;
-import io.github.maltenn.skyblockultimate.core.ui.TextMeasurer;
-import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
 import io.github.maltenn.skyblockultimate.core.ui.input.PointerEvent;
 import java.util.ArrayList;
@@ -64,7 +62,6 @@ public final class HudEditor {
 
     private Id scope;
     private Id currentContext;
-    private TextMeasurer measurer;
     private float guiWidth = 1;
     private float guiHeight = 1;
     private float guiScale = 1;
@@ -75,7 +72,6 @@ public final class HudEditor {
 
     private Map<Id, Rect> rects = Map.of();
     private Set<Id> offCanvas = Set.of();
-    private Set<Id> collapsedNow = Set.of();
     private int resolvedRevision = -1;
     private boolean screenChanged = true;
 
@@ -150,12 +146,6 @@ public final class HudEditor {
         return scope != null && !scope.equals(currentContext);
     }
 
-    /** Measures widget names for the collapsed cards; without one, names are estimated. */
-    public void setMeasurer(TextMeasurer value) {
-        measurer = value;
-        screenChanged = true;
-    }
-
     public void setSnapping(boolean value) {
         snapping = value;
     }
@@ -227,94 +217,52 @@ public final class HudEditor {
     }
 
     /**
-     * Every widget's rectangle in layout space, as placed (not clamped). A widget that is not on
-     * the canvas has a zero-size rectangle at its anchor; a collapsed one is its name's size.
+     * The widgets the editor lists and places, in drawing order: every installed widget except the
+     * mod's own panels (round 5: the editor never shows "Mod notices").
      */
-    public Map<Id, Rect> rects() {
-        Set<Id> off = new HashSet<>();
-        Set<Id> folded = new HashSet<>();
+    public List<Id> widgets() {
+        List<Id> out = new ArrayList<>();
         for (Id id : catalog.widgets()) {
-            if (!onCanvas(id)) {
-                off.add(id);
-            } else if (collapsed(id)) {
-                folded.add(id);
-            }
-        }
-        if (resolvedRevision != layout.revision() || screenChanged || !off.equals(offCanvas)
-                || !folded.equals(collapsedNow)) {
-            Map<Id, Size> sizes = new LinkedHashMap<>();
-            for (Id id : catalog.widgets()) {
-                sizes.put(id, folded.contains(id) ? collapsedSize(id) : catalog.previewSize(id));
-            }
-            rects = PlacementResolver.resolve(id -> entry(id).placement(), sizes, off, screen(), vanillaLayout());
-            resolvedRevision = layout.revision();
-            screenChanged = false;
-            offCanvas = off;
-            collapsedNow = folded;
-        }
-        return rects;
-    }
-
-    /**
-     * Whether a widget is drawn on the canvas (round 3: an organised editor). Every card the
-     * player has not hidden is, and a hidden one while it is selected (picked in the widget list),
-     * so it can be placed. The other hidden cards live in the widget list only.
-     */
-    public boolean onCanvas(Id widget) {
-        return !entry(widget).hidden() || selection.contains(widget);
-    }
-
-    /**
-     * Whether a card on the canvas is drawn collapsed to its name: it shows nothing on the HUD
-     * right now (another island, no data yet) and is not selected. Selecting it shows its preview
-     * at full size.
-     */
-    public boolean collapsed(Id widget) {
-        return !catalog.live(widget) && !selection.contains(widget);
-    }
-
-    /**
-     * Collapsed cards left off the canvas because they would sit on another card (several island
-     * cards share one place): the canvas never shows overlapping cards that are not on the HUD.
-     * They stay in the widget list.
-     */
-    public Set<Id> crowded() {
-        Map<Id, Rect> r = rects();
-        Rect screen = screen();
-        List<Rect> taken = new ArrayList<>();
-        List<Id> folded = new ArrayList<>();
-        for (Id id : catalog.widgets()) {
-            if (!onCanvas(id) || r.get(id) == null) {
-                continue;
-            }
-            if (collapsed(id)) {
-                folded.add(id);
-            } else {
-                taken.add(PlacementResolver.clamp(r.get(id), screen));
-            }
-        }
-        Set<Id> out = new HashSet<>();
-        for (Id id : folded) {
-            Rect c = PlacementResolver.clamp(r.get(id), screen);
-            if (taken.stream().anyMatch(c::intersects)) {
+            if (catalog.listed(id)) {
                 out.add(id);
-            } else {
-                taken.add(c);
             }
         }
         return out;
     }
 
-    /** Padding, line and minimum width of a collapsed card, in layout pixels. */
-    public static final float COLLAPSED_PAD_X = 6;
-    public static final float COLLAPSED_HEIGHT = 15;
-    static final float COLLAPSED_MIN_WIDTH = 40;
+    /**
+     * Every widget's rectangle in layout space, as placed (not clamped). A widget that is not on
+     * the canvas has a zero-size rectangle at its anchor.
+     */
+    public Map<Id, Rect> rects() {
+        Set<Id> off = new HashSet<>();
+        List<Id> ids = widgets();
+        for (Id id : ids) {
+            if (!onCanvas(id)) {
+                off.add(id);
+            }
+        }
+        if (resolvedRevision != layout.revision() || screenChanged || !off.equals(offCanvas)) {
+            Map<Id, Size> sizes = new LinkedHashMap<>();
+            for (Id id : ids) {
+                sizes.put(id, catalog.previewSize(id));
+            }
+            rects = PlacementResolver.resolve(id -> entry(id).placement(), sizes, off, screen(), vanillaLayout());
+            resolvedRevision = layout.revision();
+            screenChanged = false;
+            offCanvas = off;
+        }
+        return rects;
+    }
 
-    /** The size of a collapsed card: one line with the widget's name. */
-    public Size collapsedSize(Id widget) {
-        String name = catalog.name(widget);
-        float text = measurer != null ? measurer.width(name, TextStyle.BODY) : name.length() * 5f;
-        return new Size(Math.max(COLLAPSED_MIN_WIDTH, (float) Math.ceil(text) + 2 * COLLAPSED_PAD_X), COLLAPSED_HEIGHT);
+    /**
+     * Whether a widget is drawn on the canvas (round 5: the canvas shows only real cards). A card
+     * is when it is on the HUD now (shown and with something to show here), and any card while it
+     * is selected (picked in the widget list), so it can be placed. The rest live in the widget
+     * list only: no name stubs, no cards of other islands.
+     */
+    public boolean onCanvas(Id widget) {
+        return selection.contains(widget) || !entry(widget).hidden() && catalog.live(widget);
     }
 
     /** Vanilla HUD elements in edited layout space. Not available during resolution preview. */
@@ -344,9 +292,8 @@ public final class HudEditor {
     /** Pairs of visible widgets that overlap, for the overlap highlight. */
     public List<List<Id>> overlaps() {
         List<Id> visible = new ArrayList<>();
-        Set<Id> crowded = crowded();
-        for (Id id : catalog.widgets()) {
-            if (onCanvas(id) && !crowded.contains(id)) {
+        for (Id id : widgets()) {
+            if (onCanvas(id)) {
                 visible.add(id);
             }
         }
@@ -368,7 +315,7 @@ public final class HudEditor {
 
     /** Topmost widget at a layout-space point, preferring selected ones. */
     public Id widgetAt(float x, float y) {
-        List<Id> order = catalog.widgets();
+        List<Id> order = widgets();
         for (int i = order.size() - 1; i >= 0; i--) {
             Id id = order.get(i);
             if (selection.contains(id) && contains(id, x, y)) {
@@ -386,7 +333,7 @@ public final class HudEditor {
     /** Hit-tested where the card is drawn: a card pushed past the edge is held on screen. */
     private boolean contains(Id id, float x, float y) {
         Rect r = rects().get(id);
-        return r != null && onCanvas(id) && !(collapsed(id) && crowded().contains(id)) && PlacementResolver.clamp(r, screen()).contains(x, y);
+        return r != null && onCanvas(id) && PlacementResolver.clamp(r, screen()).contains(x, y);
     }
 
     // ---- Pointer --------------------------------------------------------------------------------
@@ -467,9 +414,9 @@ public final class HudEditor {
                 marquee = Rect.between(startX, startY, x, y);
                 selection.clear();
                 selection.addAll(marqueeBase);
-                for (Id id : catalog.widgets()) {
+                for (Id id : widgets()) {
                     Rect r = rects().get(id);
-                    if (r != null && r.intersects(marquee)) {
+                    if (r != null && onCanvas(id) && r.intersects(marquee)) {
                         selection.add(id);
                     }
                 }
@@ -608,9 +555,9 @@ public final class HudEditor {
         out.add(new Snapper.Candidate(Placement.Target.SCREEN, screen()));
         Set<Id> moving = startRects.keySet();
         Map<Id, Rect> r = rects();
-        for (Id id : catalog.widgets()) {
+        for (Id id : widgets()) {
             // Only visible widgets that are not moving and do not follow a moving one.
-            if (moving.contains(id) || entry(id).hidden() || dependsOnAny(id, moving)) {
+            if (moving.contains(id) || !onCanvas(id) || dependsOnAny(id, moving)) {
                 continue;
             }
             Rect rect = r.get(id);
@@ -667,8 +614,8 @@ public final class HudEditor {
                     return false;
                 }
                 selection.clear();
-                for (Id id : catalog.widgets()) {
-                    if (!entry(id).hidden()) {
+                for (Id id : widgets()) {
+                    if (onCanvas(id)) {
                         selection.add(id);
                     }
                 }
@@ -872,7 +819,7 @@ public final class HudEditor {
     /** Removes every installed widget's entry at the edited scope. Entries of absent add-ons stay. */
     public void resetAll() {
         List<Id> ids = new ArrayList<>();
-        for (Id id : catalog.widgets()) {
+        for (Id id : widgets()) {
             if (layout.at(scope, id).isPresent()) {
                 ids.add(id);
             }

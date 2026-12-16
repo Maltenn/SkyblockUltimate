@@ -22,7 +22,10 @@ import java.util.UUID;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -39,7 +42,9 @@ import org.slf4j.LoggerFactory;
 
 /**
  * The NPC dialogue box (issue #179) in the game: {@code [NPC] Name: text} chat lines on SkyBlock
- * become a box above the hotbar with the NPC's head, the typed line and {@code n/m}. The
+ * become a box at the bottom of the screen with the NPC's head, the typed line and progress pips.
+ * While it shows it covers the hotbar (round 5, Marc): the hotbar, hearts, armour, hunger, air,
+ * XP bar, held-item name and action bar are hidden and come back when it closes. The
  * rebindable "Next line" key (default Enter) advances, Escape closes the whole dialogue, lines
  * also advance on their own, and with "Space advances dialogue" (off) a guarded Space does too.
  *
@@ -57,7 +62,20 @@ public final class NpcDialogueHost {
     private static final List<Setting<?>> SETTINGS = List.of(SPACE);
     /** Islands where Space must stay a jump: fights happen there. */
     private static final Set<String> FIGHT_ISLANDS = Set.of("dungeon", "kuudra", "instanced");
-    private static final double FADE_MS = 120;
+    private static final double FADE_MS = 160;
+    /**
+     * How far the chat moves up while the box shows: from its bottom (40 gp above the screen's
+     * bottom) to 4 gp over the portrait frame's top.
+     */
+    private static final float CHAT_LIFT = DialogueView.TOP - 40 + 4;
+    /** How far the box rises into place as it opens, in GUI pixels. */
+    private static final float RISE = 10;
+    /** The vanilla HUD parts the box covers: hidden while it shows (round 5). */
+    private static final List<Identifier> COVERED = List.of(VanillaHudElements.HOTBAR, VanillaHudElements.HEALTH_BAR,
+            VanillaHudElements.ARMOR_BAR, VanillaHudElements.FOOD_BAR, VanillaHudElements.AIR_BAR,
+            VanillaHudElements.MOUNT_HEALTH, VanillaHudElements.INFO_BAR, VanillaHudElements.EXPERIENCE_LEVEL,
+            VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.HELD_ITEM_TOOLTIP,
+            VanillaHudElements.OVERLAY_MESSAGE);
     private static final int DAMAGE_TICKS = 100;
 
     private static NpcDialogueHost instance;
@@ -125,6 +143,88 @@ public final class NpcDialogueHost {
         });
         // Last: the box is the one thing in front while an NPC talks (over chat and the sidebar).
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("skyblockultimate", "npc_dialogue"), this::draw);
+        // The box covers the hotbar area: those parts step aside while it shows. A wrapper, so
+        // another mod's replacement of the same part keeps working; if it fails, they just draw.
+        for (Identifier part : COVERED) {
+            try {
+                HudElementRegistry.replaceElement(part, vanilla -> new HudElement() {
+                    @Override
+                    public void update(DeltaTracker delta) {
+                        vanilla.update(delta);
+                    }
+
+                    @Override
+                    public void extractRenderState(GuiGraphicsExtractor graphics) {
+                        if (!coversHotbar()) {
+                            vanilla.extractRenderState(graphics);
+                        }
+                    }
+                });
+            } catch (RuntimeException e) {
+                LOG.warn("Skyblock Ultimate: the NPC dialogue cannot hide {}; it stays under the box", part, e);
+            }
+        }
+        // The chat lifts above the box while it shows, so its newest lines are never cut by it.
+        try {
+            HudElementRegistry.replaceElement(VanillaHudElements.CHAT, vanilla -> new HudElement() {
+                @Override
+                public void update(DeltaTracker delta) {
+                    vanilla.update(delta);
+                }
+
+                @Override
+                public void extractRenderState(GuiGraphicsExtractor graphics) {
+                    float lift = chatLift();
+                    if (lift <= 0) {
+                        vanilla.extractRenderState(graphics);
+                        return;
+                    }
+                    var pose = graphics.pose();
+                    pose.pushMatrix();
+                    pose.translate(0, -lift);
+                    try {
+                        vanilla.extractRenderState(graphics);
+                    } finally {
+                        pose.popMatrix();
+                    }
+                }
+            });
+        } catch (RuntimeException e) {
+            LOG.warn("Skyblock Ultimate: the NPC dialogue cannot lift the chat; the box covers its last lines", e);
+        }
+    }
+
+    /** How far the chat moves up while the box shows (eased with the box's fade), in GUI pixels. */
+    static float chatLift() {
+        if (!coversHotbar()) {
+            return 0;
+        }
+        float f = instance.fade();
+        float eased = 1 - (1 - f) * (1 - f);
+        return CHAT_LIFT * eased;
+    }
+
+    /**
+     * Whether the dialogue box is on screen now, so the hotbar area under it is hidden. Our own
+     * bars and hotbar skins check this too, so they step aside the same way.
+     */
+    public static boolean coversHotbar() {
+        NpcDialogueHost host = instance;
+        if (host == null || !host.active || Minecraft.getInstance().gui.screen() != null) {
+            return false;
+        }
+        return host.model.open() || host.fade() > 0;
+    }
+
+    /** 0..1: how far the box has faded in (or is left while it fades out). */
+    private float fade() {
+        if (model.open()) {
+            return (float) Math.min(1, (clock - model.openedAt()) / FADE_MS);
+        }
+        if (model.line().isEmpty()) {
+            return 0;
+        }
+        return (float) Math.max(0, 1 - (clock - model.closedAt()) / FADE_MS);
     }
 
     /** One chat line as it arrives; NPC lines open or continue the box. Returns whether it showed. */
@@ -236,25 +336,22 @@ public final class NpcDialogueHost {
         if (!active || host == null || client.gui.screen() != null) {
             return;
         }
-        float fade;
-        if (model.open()) {
-            fade = (float) Math.min(1, (clock - model.openedAt()) / FADE_MS);
-        } else {
-            fade = (float) (1 - (clock - model.closedAt()) / FADE_MS);
-            if (model.line().isEmpty()) {
-                fade = 0;
-            }
-        }
+        float fade = fade();
         if (fade <= 0) {
             return;
         }
+        boolean motion = !host.clock().reducedMotion();
+        // The box rises into place as it opens (ease out), and sinks a little as it leaves.
+        float rise = motion ? RISE * (1 - fade) * (1 - fade) : 0;
         DialogueView.Layout layout;
         try {
             var painter = host.painter().begin(graphics);
             String key = nextKey == null ? "Enter" : nextKey.getTranslatedKeyMessage().getString();
-            boolean motion = !host.clock().reducedMotion();
-            layout = DialogueView.paint(alpha.wrap(painter, fade), host.runtime().theme(), measurer, model,
+            var faded = alpha.wrap(painter, fade);
+            faded.pushTransform(0, rise, 1);
+            layout = DialogueView.paint(faded, host.runtime().theme(), measurer, model,
                     graphics.guiWidth(), graphics.guiHeight(), key, clock, motion);
+            faded.popTransform();
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return;
@@ -264,9 +361,9 @@ public final class NpcDialogueHost {
         try {
             if (fade > AlphaPainter.ITEM_THRESHOLD) {
                 var p = layout.portrait();
-                int size = 40;
+                int size = Math.round(DialogueView.FACE);
                 PlayerFaceExtractor.extractRenderState(graphics, portrait(client), Math.round(p.centerX() - size / 2f),
-                        Math.round(p.centerY() - size / 2f), size);
+                        Math.round(p.centerY() + rise - size / 2f), size);
             }
             frames++;
         } catch (RuntimeException | LinkageError e) {

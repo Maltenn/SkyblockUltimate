@@ -79,6 +79,7 @@ final class NoticeHost {
     /** Adds the panel to the HUD, top centre; it takes no space while nothing is pinned. */
     void register(Hud hud) {
         hud.add(HudWidget.builder("sbu.data_notices")
+                .system() // the mod's own panel: never in the HUD editor
                 .show(Show.ALWAYS) // a warning notice stays until dismissed
                 .placement(Placement.screen(Anchor.TOP_CENTER, 0, 4))
                 .content(values -> values.get(REVISION).map(r -> panel()).orElse(Element.EMPTY))

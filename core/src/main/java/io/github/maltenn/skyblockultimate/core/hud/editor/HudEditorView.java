@@ -26,8 +26,8 @@ import java.util.Set;
  *
  * <p>States (docs/design-system.md, "Editor"): an idle widget has only a faint edge, the one under
  * the pointer a clear one, the selection a focus ring two pixels outside with corner handles and a
- * name tag and a soft accent wash and glow; a card with nothing on the HUD right now is collapsed to its name;
- * hidden widgets are only in the widget list (a selected one shows with a dashed edge); overlaps get a
+ * name tag and a soft accent wash and glow; only cards on the HUD now are drawn (round 5), hidden
+ * and idle ones are only in the widget list (a selected one shows, a hidden one with a dashed edge); overlaps get a
  * warning tint where they meet, never a red frame; snap guides are thin accent lines.
  */
 public final class HudEditorView {
@@ -62,14 +62,13 @@ public final class HudEditorView {
         DrawList preview = new DrawList();
         // The selected cards are drawn last, so the card being worked on is never under another
         // (the same order widgetAt picks in).
-        List<Id> order = new java.util.ArrayList<>(editor.catalog().widgets());
+        List<Id> order = new java.util.ArrayList<>(editor.widgets());
         order.sort(java.util.Comparator.comparing(selection::contains));
         int glow = theme.color(ThemeTokens.GLOW);
-        Set<Id> crowded = editor.crowded();
         for (Id id : order) {
             Rect placed = rects.get(id);
-            if (placed == null || !editor.onCanvas(id) || crowded.contains(id)) {
-                continue; // hidden cards live in the widget list (round 3)
+            if (placed == null || !editor.onCanvas(id)) {
+                continue; // hidden and idle cards live in the widget list (round 5)
             }
             WidgetLayout entry = editor.entry(id);
             Rect drawn = PlacementResolver.clamp(placed, screen);
@@ -82,15 +81,11 @@ public final class HudEditorView {
                 // The selected card sits in a soft indigo glow (round 3: the selection in the purple-blue family).
                 out.shadow(drawn.x(), drawn.y(), drawn.width(), drawn.height(), r, 6 * px, 0, glow);
             }
-            if (editor.collapsed(id)) {
-                collapsed(editor.catalog().name(id), measurer, drawn, px, id.equals(hovered), theme, out);
-            } else {
-                preview.clear();
-                editor.catalog().paintPreview(id, preview);
-                out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
-                preview.replay(out);
-                out.popTransform();
-            }
+            preview.clear();
+            editor.catalog().paintPreview(id, preview);
+            out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
+            preview.replay(out);
+            out.popTransform();
             if (selected) {
                 // An accent wash over the selected card, under its ring.
                 out.fillRect(drawn.x(), drawn.y(), drawn.width(), drawn.height(), r, accent & 0x00FFFFFF | 0x1A000000);
@@ -187,23 +182,6 @@ public final class HudEditorView {
     }
 
     /**
-     * A card that shows nothing on the HUD right now, folded to its name (round 3): the HUD card
-     * surface, one line of Body text in text_secondary (text when hovered), never faded.
-     */
-    private static void collapsed(String name, TextMeasurer measurer, Rect drawn, float px, boolean hover, Theme theme,
-                                  DrawList out) {
-        float r = Math.min(theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0)), drawn.height() / 2);
-        Surfaces.fill(out, theme, Surfaces.Kind.HUD, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r,
-                theme.color(ThemeTokens.HUD_BACKGROUND));
-        Surfaces.hudEdge(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r,
-                theme.color(ThemeTokens.HUD_BORDER));
-        float line = measurer != null ? measurer.lineHeight(TextStyle.BODY) : 9;
-        float y = drawn.y() + Math.round((drawn.height() - line) / 2);
-        out.text(name, drawn.x() + HudEditor.COLLAPSED_PAD_X, y, TextStyle.BODY,
-                theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-    }
-
-    /**
      * The selected card's name in a small tag above it (below it at the top of the screen): Body
      * text in {@code text} on {@code surface_raised}, so an untitled card (the default) still says
      * what it is.
@@ -221,9 +199,8 @@ public final class HudEditorView {
         float x = Math.max(0, Math.min(drawn.x() - RING_GAP * px, screen.width() - w));
         // Never over another card (round 3: the tag hid the clock above the skill card).
         Rect at = new Rect(x, y, w, h);
-        Set<Id> crowded = editor.crowded();
         for (Map.Entry<Id, Rect> e : editor.rects().entrySet()) {
-            if (!e.getKey().equals(only) && editor.onCanvas(e.getKey()) && !crowded.contains(e.getKey())
+            if (!e.getKey().equals(only) && editor.onCanvas(e.getKey())
                     && PlacementResolver.clamp(e.getValue(), screen).intersects(at)) {
                 return;
             }
