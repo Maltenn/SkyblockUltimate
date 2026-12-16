@@ -53,16 +53,16 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **Options and other vanilla screens** | Restyled through the built-in pack and text hook (9.3) | Vanilla | Vanilla | `appearance.style.vanilla_menus` |
 | **Inventory and vanilla containers** | Lit panel, wells, hover well (9.4) | Vanilla textures | Vanilla textures | `appearance.style.menu_look` (split *new*: `appearance.surface.containers`) |
 | **SkyBlock chest menus** | Full menu look: key light, wells, title row, rarity tint, filler hidden (9.5) | Light: flat `surface` panel, wells, our title row, rarity tint, filler hidden; no key light, shadow or grain | Vanilla textures (or the player's pack); filler shown; menu search still works with a vanilla-style outline | `menu_look`, `filler_panes`, `rarity_tint`, *new* `appearance.surface.chest_menus` (`full`, `light`, `off`) |
-| **Tooltips** | Full: lit box, rarity edge, foil on Mythic, sectioned lore, our footer tray (9.6, r4-tooltip) | Light: our flat dark box with the rarity edge, one font (Inter, see section 9), filler lines hidden, our footer tray; no foil, no lit field | Vanilla tooltip box; our additions (prices, upgrades) appended as plain lines in vanilla colours | `appearance.game_ui.tooltips` (becomes a choice *new*: `full`, `light`, `off`) |
+| **Tooltips** | Full: lit box, rarity edge, foil on Mythic, sectioned lore, our footer tray (9.6, r4-tooltip) | Light: our flat dark box with the rarity edge, one font (Space Grotesk, see section 9), filler lines hidden, our footer tray; no foil, no lit field | Vanilla tooltip box; our additions (prices, upgrades) appended as plain lines in vanilla colours | `appearance.game_ui.tooltips` (becomes a choice *new*: `full`, `light`, `off`) |
 | **Server colours** (`§` table) | Tuned | Tuned | Original | `appearance.game_ui.original_colors` |
 | **Chat** | Smooth font, roomy backing, tabs, folds (9.7) | Game font, vanilla backing; tabs and folds kept, tabs drawn as a flat strip | Game font, vanilla backing; tabs drawn as vanilla buttons; folds kept | `appearance.chat.smooth_font`, `appearance.chat.roomy`, `appearance.game_ui.chat`; `tabs`, `merge_repeats`, `fold_*` are features and stay on in every look |
-| **Action bar** | Pill backing, Inter, stat segments taken into the bars | Vanilla text (tuned colours) | Vanilla text, original colours | `appearance.chat.action_bar` |
-| **Health and mana** | Orbs at the hotbar's ends, no defence, armour row hidden (built, 9.10 round 5; Bars as a choice) | Vanilla hearts, hunger and armour rows | Vanilla rows | `appearance.chat.stat_bars`, `appearance.chat.stat_style` |
+| **Action bar** | Pill backing, Space Grotesk, stat segments taken into the bars | Vanilla text (tuned colours) | Vanilla text, original colours | `appearance.chat.action_bar` |
+| **Health and mana** | Sleek bars in the hearts and hunger rows with large outlined numbers, damage trail, low-health pulse and regen shimmer; no defence, armour row hidden (built, 9.10 round 5; Marc: bars, not orbs) | Vanilla hearts, hunger and armour rows | Vanilla rows | `appearance.chat.stat_bars` |
 | **Hotbar and XP bar** | HUD-card hotbar, accent XP meter (9.10) | Vanilla | Vanilla | *new* `appearance.surface.hotbar` |
-| **Boss bar** | Our palette, Inter name (9.10) | Vanilla | Vanilla | `appearance.game_ui.boss_bar` |
+| **Boss bar** | Our palette, Space Grotesk name (9.10) | Vanilla | Vanilla | `appearance.game_ui.boss_bar` |
 | **HUD cards** | `MODERN` cards: lit, grain, drifting meters | `LITE` cards: flat, no grain, flat accent meters | `VANILLA` cards: square, game font, game text shadow, translucent black like the vanilla chat backing | `appearance.style.theme`, `card_opacity`, `text_only` |
 | **Tab list** | Parsed and restyled (9.8) | Parsed and restyled with `LITE` (it is our widget there) | Vanilla | `appearance.game_ui.tab_list`, `tab_header` |
-| **Scoreboard** | Round 5: a lit card with a header (location after a map, time on the right, date under it), a hairline, then symbols: purse in gold after a coin, Bits in aqua after a diamond, the objective after a target; server line, date and lobby id, website and blank lines dropped | Lighter cleanup with `LITE`: label and value rows on a flat card, clutter lines dropped, no header or symbols | Vanilla | `appearance.game_ui.scoreboard`, `scoreboard_title`, `scoreboard_server` |
+| **Scoreboard** | Round 5: a lit card with a header (location after a map, time on the right, date under it), a hairline, then symbols: purse in gold after a coin, Bits in aqua after a diamond, the objective after a target; server line, date and lobby id, website and blank lines dropped | The same header and hairline on the flat `LITE` card (no shadow, wash, highlight or map symbol), then words for symbols: Purse in gold and Bits in aqua as label and value rows, the objective under a quiet label; the same clutter dropped | Vanilla | `appearance.game_ui.scoreboard`, `scoreboard_title`, `scoreboard_server` |
 | **Potion effects** | Hidden (round 5: "never displayed"): no icons at the top right, no boxes beside the inventory | Hidden | Hidden | `appearance.game_ui.potion_effects` (off; on brings the game's icons and boxes back in every look) |
 | **Our settings screen** | Full sheet, sounds, transitions (9.12, settings-feel.md) | Same layout in `LITE`, no ambient, quieter sounds | Same layout in `VANILLA`: square, game font, vanilla button sounds | follows `theme` and `font` |
 | **HUD editor** | Full (9.13) | `LITE` | `VANILLA` | follows `theme` |
@@ -224,7 +224,7 @@ can mix per surface. That is the answer to "people shouldn't feel forced into th
 3. **Lite and the stat bars:** Lite keeps vanilla hearts and hunger (Marc confirmed, round 5).
    Option: a vanilla-pixel-art mana bar in the hunger row for Lite and Classic, so mana is visible
    without the overhaul. A follow-up if wanted.
-4. **Lite chat:** keep the game font (recommended, per the brief), or Inter in chat too?
+4. **Lite chat:** keep the game font (recommended, per the brief), or Space Grotesk in chat too?
 
 ## 9. What is built (issue #191, round 5)
 
@@ -243,8 +243,9 @@ can mix per surface. That is the answer to "people shouldn't feel forced into th
   still follow `vanilla_menus` together (Lite and Classic turn it off), there is no restyled hotbar
   yet to switch, and the tooltip and chest menu "light" levels follow the theme instead of a third
   setting value (the `lite` theme *is* the light recipe). The tooltip keeps one font in Lite: the
-  game-font lore under an Inter name (the table above) looked mixed in the game test, so the whole
-  box is Inter on the flat Lite box. Changing a setting's type would have dropped saved values.
+  game-font lore under a smooth name (the table above) looked mixed in the game test, so the whole
+  box is Space Grotesk on the flat Lite box (round 5 replaced Inter with Space Grotesk everywhere;
+  one font family in Overhaul and Lite, the game font in Classic). Changing a setting's type would have dropped saved values.
 - **First-launch tour** (`platform/ui/WelcomeScreen`, Marc's round 5 ask): welcome; the look, with
   tabs and arrow keys, a live HUD card, a chest menu and the item tooltip drawn by the real
   painters, while the world's HUD, chat, scoreboard and hotbar behind a light veil change with each

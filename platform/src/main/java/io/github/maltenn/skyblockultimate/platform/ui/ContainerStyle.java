@@ -50,7 +50,7 @@ import org.slf4j.LoggerFactory;
  *   <li>the container texture's blit ({@link #background}): our panels, wells, rarity floors and
  *       the player model recess are drawn instead; the vanilla texture is skipped only when ours
  *       was drawn;</li>
- *   <li>the labels ({@link #labels}): the title in Inter, the "Inventory" label removed;</li>
+ *   <li>the labels ({@link #labels}): the title in Space Grotesk, the "Inventory" label removed;</li>
  *   <li>the slot highlight ({@link #highlight}): the lit hover well behind the item instead of
  *       vanilla's white squares;</li>
  *   <li>a confirmed filler slot ({@link #hidden}): its item, highlight and tooltip are not drawn;
@@ -445,7 +445,7 @@ public final class ContainerStyle {
 
     /**
      * Chest titles (sections 3.3 and 9.5): Title style, 14 on screens 640 GUI px wide and up, else 12.
-     * In the game font (chosen, or Inter missing) the title stays at the game's own size, since a
+     * In the game font (chosen, or Space Grotesk missing) the title stays at the game's own size, since a
      * scaled pixel font would grow downwards into the slots.
      */
     private static TextStyle titleStyle(int screenWidth) {

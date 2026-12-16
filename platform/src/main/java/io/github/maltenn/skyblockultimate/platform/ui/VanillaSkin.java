@@ -355,7 +355,7 @@ public final class VanillaSkin {
     }
 
     /**
-     * A button's label in Inter, centred (left-aligned 6 px in on the pause column), in the state's
+     * A button's label in Space Grotesk, centred (left-aligned 6 px in on the pause column), in the state's
      * colour. Returns {@code false} (the game draws its own, scrolling label) when the label does not
      * fit, carries its own colours, or the background was not ours.
      */
@@ -450,7 +450,7 @@ public final class VanillaSkin {
     }
 
     /**
-     * A plain text label ({@code StringWidget}) in Inter: the screen's title in Title style and
+     * A plain text label ({@code StringWidget}) in Space Grotesk: the screen's title in Title style and
      * {@code accent_text}, left-aligned to the list's rows when the screen has a list (section
      * 9.3); any other label in Body, centred where the game font put it. Labels with their own
      * colours or links, and any that would not fit, stay the game's.
@@ -488,7 +488,7 @@ public final class VanillaSkin {
     }
 
     /**
-     * A group header inside an option list ("Display", "Movement"): Inter Medium in
+     * A group header inside an option list ("Display", "Movement"): Space Grotesk Medium in
      * {@code text_secondary}, centred where the game put it, without the game's bold underline.
      * Headers with their own colours, links or more than one line stay the game's.
      */
@@ -516,7 +516,7 @@ public final class VanillaSkin {
         });
     }
 
-    /** A list row's own label (a key bind's action name) in Inter Body, {@code text}. */
+    /** A list row's own label (a key bind's action name) in Space Grotesk Body, {@code text}. */
     public static boolean listLabel(Component message, int x, int y, GuiGraphicsExtractor graphics) {
         if (!active(Hook.LIST_TEXT) || hasOwnColour(message) || hasLink(message)) {
             return false;
@@ -545,7 +545,7 @@ public final class VanillaSkin {
 
     /**
      * A slider (section 6.2): a sunken well, the flat accent filling it to the value, a lit 4 px
-     * thumb, and the label in Inter over it.
+     * thumb, and the label in Space Grotesk over it.
      */
     public static boolean slider(AbstractWidget slider, double value, GuiGraphicsExtractor graphics) {
         if (!active(Hook.SLIDER)) {

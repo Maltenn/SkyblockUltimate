@@ -28,7 +28,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The calm chat (issue #174, design-language.md 9.7): lines in Inter with roomier spacing, noise
+ * The calm chat (issue #174, design-language.md 9.7): lines in Space Grotesk with roomier spacing, noise
  * folded away (each kind reversible in settings, and always visible in the System tab), repeated
  * lines merged into one with a {@code ×N} chip, and channel tabs that filter what is shown.
  *
@@ -57,8 +57,6 @@ public final class ChatStyle {
      * leaves the action bar and the armour row is hidden (round 5: no armour or defence at all).
      */
     public static final Setting<Boolean> STAT_BARS = Setting.toggle("appearance.chat.stat_bars", true);
-    /** How health and mana are drawn: glass orbs at the hotbar's ends (round 5, Marc) or thin bars over it. */
-    public static final Setting<String> STAT_STYLE = Setting.choice("appearance.chat.stat_style", "orbs", "orbs", "bars");
     private static final Map<ChatFold, Setting<Boolean>> FOLDS = new EnumMap<>(ChatFold.class);
 
     static {
@@ -158,20 +156,19 @@ public final class ChatStyle {
     /** The feature that carries the chat settings. */
     public static FeatureDescriptor feature() {
         List<Setting<?>> list = new ArrayList<>(List.of(SMOOTH, ROOMY, TABS, TAB_SENDS, MERGE, ACTION_BAR,
-                STAT_BARS, STAT_STYLE));
+                STAT_BARS));
         list.addAll(FOLDS.values());
         List<Setting<?>> all = List.copyOf(list);
         Feature feature = context -> {
             settings = context.service(Settings.class);
             active = true;
             for (Setting<?> setting : all) {
-                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS
-                        && setting != STAT_STYLE) {
+                if (setting != TAB_SENDS && setting != MERGE && setting != ACTION_BAR && setting != STAT_BARS) {
                     context.own(settings.onChange(setting, value -> relayout()));
                 }
             }
             context.own(settings.onChange(VanillaStyle.CHAT, value -> relayout()));
-            // The theme and font decide whether the calm chat and Inter apply at all.
+            // The theme and font decide whether the calm chat and Space Grotesk apply at all.
             context.own(settings.onChange(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME,
                     value -> relayout()));
             context.own(settings.onChange(io.github.maltenn.skyblockultimate.platform.ui.Appearance.FONT,
@@ -205,12 +202,12 @@ public final class ChatStyle {
         return on() && setting(TABS);
     }
 
-    /** Whether chat lines are laid out in Inter now. */
+    /** Whether chat lines are laid out in Space Grotesk now. */
     public static boolean smooth() {
         return on() && setting(SMOOTH) && UiFonts.smooth();
     }
 
-    /** Whether the action bar gets its backing and Inter. */
+    /** Whether the action bar gets its backing and Space Grotesk. */
     public static boolean actionBarOn() {
         return active && settings != null && setting(ACTION_BAR) && VanillaStyle.on(VanillaStyle.Area.ACTION_BAR)
                 && !"vanilla".equals(settings.get(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME));
@@ -219,11 +216,6 @@ public final class ChatStyle {
     /** Whether the stat bars setting is on (the rest of the conditions are in {@link StatBars}). */
     static boolean barsSetting() {
         return setting(STAT_BARS);
-    }
-
-    /** Whether health and mana are orbs (the default) rather than thin bars. */
-    static boolean orbs() {
-        return settings == null || !"bars".equals(settings.get(STAT_STYLE));
     }
 
     public static Tab selected() {
@@ -405,7 +397,7 @@ public final class ChatStyle {
         }
     }
 
-    /** A message's text as it is laid out: in Inter without the game's shadow when smooth. */
+    /** A message's text as it is laid out: in Space Grotesk without the game's shadow when smooth. */
     public static Component lineText(Component content) {
         if (!smooth()) {
             return content;

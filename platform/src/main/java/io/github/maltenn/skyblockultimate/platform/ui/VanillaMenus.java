@@ -460,7 +460,7 @@ public final class VanillaMenus {
     }
 
     /**
-     * The title screen's copyright link in Inter Caption, {@code text_muted}, {@code text} with an
+     * The title screen's copyright link in Space Grotesk Caption, {@code text_muted}, {@code text} with an
      * underline on hover. Returns {@code false} to let the game draw it.
      */
     public static boolean copyright(AbstractWidget link, GuiGraphicsExtractor graphics) {

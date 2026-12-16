@@ -16,9 +16,9 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Server text in our style without touching the game's font code: each character keeps its text,
  * click and hover data and gets a new {@link Style}. Named colours go through the server colour
- * table (2.7); when an Inter style is given, characters in the default font move to Inter at the
+ * table (2.7); when an Space Grotesk style is given, characters in the default font move to Space Grotesk at the
  * exact screen size, server bold becoming the next weight (Medium, so in a tooltip the name stays
- * the only SemiBold line, 3.1), and characters Inter lacks fall back to the game font through the
+ * the only SemiBold line, 3.1), and characters Space Grotesk lacks fall back to the game font through the
  * font definition's reference. Styles are cached, so restyling a line every frame allocates little.
  */
 public final class StyledText {
@@ -30,7 +30,7 @@ public final class StyledText {
     }
 
     /**
-     * How a line is restyled: where it sits, the Inter style (or none), the default colour and
+     * How a line is restyled: where it sits, the Space Grotesk style (or none), the default colour and
      * whether the game's one-GUI-pixel shadow is dropped (text on our own backing needs none).
      */
     record Look(ServerColors.Where where, TextStyle inter, int defaultRgb, boolean noShadow) {

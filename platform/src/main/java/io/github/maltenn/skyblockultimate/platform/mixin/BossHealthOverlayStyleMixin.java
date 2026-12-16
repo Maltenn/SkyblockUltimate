@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The boss bar in our palette and its name in Inter (design-language.md 9.10); optional, the game's look otherwise. */
+/** The boss bar in our palette and its name in Space Grotesk (design-language.md 9.10); optional, the game's look otherwise. */
 @Mixin(BossHealthOverlay.class)
 abstract class BossHealthOverlayStyleMixin {
     @Inject(method = "extractBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/BossEvent;)V",

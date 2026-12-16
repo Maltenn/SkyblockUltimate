@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Item tooltips are split at 170 gp of the game font before they are drawn; Inter is narrower, so
+ * Item tooltips are split at 170 gp of the game font before they are drawn; Space Grotesk is narrower, so
  * our tooltip asks for the width that comes to its 200 gp maximum (design-language.md 9.6).
  * Optional: without it lines wrap a little early.
  */

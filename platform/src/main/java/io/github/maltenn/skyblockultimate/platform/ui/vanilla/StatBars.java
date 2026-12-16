@@ -4,43 +4,55 @@ import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
-import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.domain.actionbar.ActionBarState;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
-import java.text.NumberFormat;
+import io.github.maltenn.skyblockultimate.platform.ui.UiFonts;
 import java.util.Locale;
 import java.util.function.Supplier;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.player.Player;
 
 /**
- * Health and mana in SkyBlock (Marc, rounds 4 and 5): the hearts become the health orb at the
- * hotbar's left end and the hunger row the mana orb at its right end ({@link StatOrbs}), or, with
- * Stat style set to bars, a numbered bar each in the vanilla rows. Defence is gone entirely (round
- * 5): its action bar segment is taken out and the armour row is hidden. The values come from the
- * action bar (the {@code actionbar.*} patterns); while a stat was read in the last
- * {@link #FRESH_MS} its segment leaves the action bar text and our orb or bar takes the vanilla
- * row's place. A stat that was not read, anywhere outside SkyBlock, with the setting off (the Lite
- * and Classic looks) or after an error, leaves the game's own row. Client thread only.
+ * Health and mana in SkyBlock (Marc, rounds 4 and 5: "No not orb sorry i wanted a bar"): the hearts
+ * become the health bar and the hunger row the mana bar, in the Sleek direction of
+ * mocks/r4-bars.html (research/ui-overhaul/round4-mmo-bars.md). Defence is gone entirely: its action
+ * bar segment is taken out and the armour row is hidden. The values come from the action bar (the
+ * {@code actionbar.*} patterns); while a stat was read in the last {@link #FRESH_MS} its segment
+ * leaves the action bar text and our bar takes the vanilla row's place. A stat that was not read,
+ * anywhere outside SkyBlock, with the setting off (the Lite and Classic looks) or after an error,
+ * leaves the game's own row.
+ *
+ * <p>Each bar is a sunken capsule with the fill lit from above, a top sheen and a slow light sweep;
+ * a hit flashes the fill and leaves a warm trail that holds {@link #HOLD_NANOS} (restarting on
+ * every new hit) and then drains; a rise sends a bright shimmer across the fill; under 30 % health
+ * the bar breathes a red glow on a 1.2 s cycle and its number turns pale red. Health over its
+ * maximum (absorption) is a gold band at the end of the same bar with a gold edge; overflow mana is
+ * an accent line on top of the mana bar with {@code +N} after it. Reduce motion freezes every
+ * effect. The numbers are Semibold 10, white, with a dark two-pixel outline and a drop shadow.
+ * Client thread only.
  */
 public final class StatBars {
     /** A stat older than this is not drawn, and the vanilla row comes back. */
     static final long FRESH_MS = 3000;
-    /** The vanilla rows: 81 wide (ten 8 px icons plus one), 9 high. */
+    /** The bars: as wide as the vanilla rows (ten 8 px icons plus one), 11 high, bottom on the rows' bottom. */
     static final int ROW_W = 81;
-    static final int ROW_H = 9;
+    static final int ROW_H = 11;
+    /** Distance from the screen's bottom to the bars' top (the vanilla rows' bottom is 30 up). */
+    static final int ROW_Y = 41;
+    /** A hit's trail holds this long before it drains; every new hit restarts the hold. */
+    static final long HOLD_NANOS = 400_000_000L;
+    private static final long FLASH_NANOS = 110_000_000L;
+    private static final long SHIMMER_NANOS = 700_000_000L;
+    private static final TextStyle VALUE = new TextStyle(TextStyle.Weight.SEMIBOLD, 10);
+    private static final TextStyle SMALL = new TextStyle(TextStyle.Weight.SEMIBOLD, 9);
     private static final MinecraftTextMeasurer MEASURE = new MinecraftTextMeasurer();
-    private static final NumberFormat NUMBERS = NumberFormat.getIntegerInstance(Locale.ROOT);
 
     private static PatternCatalog patterns;
     private static Supplier<GameContext> context = () -> null;
@@ -55,17 +67,11 @@ public final class StatBars {
     private static long manaAt;
     private static long defense = -1;
 
-    /** Shown fill, eased toward the value; the trail lags behind a drop like a damage ghost. */
-    private static float healthShown = Float.NaN;
-    private static float healthTrail = Float.NaN;
-    private static float manaShown = Float.NaN;
     private static long healthFrames;
     private static long manaFrames;
     private static long armorHidden;
-    private static long healthNanos;
-    private static long manaNanos;
-    private static final StatOrbs.Orb HEALTH_ORB = new StatOrbs.Orb(0f);
-    private static final StatOrbs.Orb MANA_ORB = new StatOrbs.Orb(2.3f);
+    private static final Bar HEALTH = new Bar(true);
+    private static final Bar MANA = new Bar(false);
 
     private static String lastPlainIn;
     private static ActionBarState.Stats lastStats = ActionBarState.Stats.NONE;
@@ -73,6 +79,34 @@ public final class StatBars {
     /** Milliseconds now; the game test can hold time still. */
     interface Clock {
         long now();
+    }
+
+    /** One bar's animation state. */
+    static final class Bar {
+        final boolean health;
+        float shown = Float.NaN;
+        float trail = Float.NaN;
+        long last = -1;
+        long holdUntil;
+        long flashUntil;
+        long shimmerUntil;
+        float shimmerStrength;
+        long lastNanos;
+        int hits;
+
+        Bar(boolean health) {
+            this.health = health;
+        }
+
+        void reset() {
+            shown = Float.NaN;
+            trail = Float.NaN;
+            last = -1;
+            holdUntil = 0;
+            flashUntil = 0;
+            shimmerUntil = 0;
+            lastNanos = 0;
+        }
     }
 
     private StatBars() {
@@ -181,22 +215,6 @@ public final class StatBars {
         return on() && fresh(manaAt, mana);
     }
 
-    /** Where an orb goes: {@code left} the health orb, else the mana orb; clear of an offhand slot. */
-    private static float orbX(GuiGraphicsExtractor graphics, boolean left) {
-        float centre = graphics.guiWidth() / 2f;
-        float offhand = 0;
-        Player player = Minecraft.getInstance().player;
-        if (player != null && !player.getOffhandItem().isEmpty()) {
-            boolean offhandLeft = player.getMainArm() == HumanoidArm.RIGHT;
-            offhand = offhandLeft == left ? 29 : 0;
-        }
-        return left ? centre - 91 - offhand - StatOrbs.GAP - StatOrbs.SIZE : centre + 91 + offhand + StatOrbs.GAP;
-    }
-
-    private static float orbY(GuiGraphicsExtractor graphics) {
-        return graphics.guiHeight() - StatOrbs.LIFT - StatOrbs.SIZE;
-    }
-
     /** Draws the health bar where the hearts are; {@code false} for the game's hearts. */
     public static boolean drawHealth(GuiGraphicsExtractor graphics) {
         if (!healthOn()) {
@@ -204,34 +222,8 @@ public final class StatBars {
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            Theme theme = VanillaStyle.theme();
-            if (ChatStyle.orbs()) {
-                StatOrbs.draw(painter, theme, HEALTH_ORB, new StatOrbs.Reading(health, maxHealth, 0, true),
-                        orbX(graphics, true), orbY(graphics), motion());
-                healthFrames++;
-                return true;
-            }
-            float dt = tick(true);
-            float ratio = Math.min(1f, health / (float) maxHealth);
-            boolean motion = motion();
-            healthShown = ease(healthShown, ratio, dt, 14, motion);
-            // The trail holds briefly, then follows: a lighter band shows what was just lost.
-            healthTrail = Float.isNaN(healthTrail) || healthTrail < healthShown || !motion ? healthShown
-                    : healthTrail + (healthShown - healthTrail) * (1 - (float) Math.exp(-dt * 3));
-            int x = graphics.guiWidth() / 2 - 91;
-            int y = graphics.guiHeight() - 39;
-            boolean over = health > maxHealth;
-            int color = theme.color(over ? ThemeTokens.WARNING : ThemeTokens.DANGER);
-            boolean low = ratio < 0.3f;
-            if (low) {
-                // A slow warning glow under the bar, stronger the lower the health.
-                float pulse = motion ? 0.5f + 0.5f * (float) Math.sin(System.nanoTime() / 1e9 * 4.0) : 0.6f;
-                int glow = Colors.withAlpha(theme.color(ThemeTokens.DANGER), Math.round(90 * pulse * (1.3f - ratio)));
-                painter.shadow(x, y, ROW_W, ROW_H, ROW_H / 2f, 4, 0, glow);
-            }
-            bar(painter, theme, x, y, healthShown, healthTrail, color, over);
-            String label = NUMBERS.format(health) + "/" + NUMBERS.format(maxHealth);
-            label(painter, theme, label, null, x, y, 0);
+            draw(painter, VanillaStyle.theme(), HEALTH, health, maxHealth, 0,
+                    graphics.guiWidth() / 2f - 91, graphics.guiHeight() - ROW_Y, motion());
             healthFrames++;
             return true;
         } catch (RuntimeException | LinkageError e) {
@@ -249,22 +241,8 @@ public final class StatBars {
         }
         MinecraftPainter painter = VanillaStyle.painter().begin(graphics);
         try {
-            Theme theme = VanillaStyle.theme();
-            if (ChatStyle.orbs()) {
-                StatOrbs.draw(painter, theme, MANA_ORB, new StatOrbs.Reading(mana, maxMana, overflow, false),
-                        orbX(graphics, false), orbY(graphics), motion());
-                manaFrames++;
-                return true;
-            }
-            float dt = tick(false);
-            float ratio = maxMana <= 0 ? 0 : Math.min(1f, mana / (float) maxMana);
-            manaShown = ease(manaShown, ratio, dt, 14, motion());
-            int x = graphics.guiWidth() / 2 + 10;
-            int y = graphics.guiHeight() - 39;
-            bar(painter, theme, x, y, manaShown, manaShown, theme.color(ThemeTokens.INFO), false);
-            String label = NUMBERS.format(mana) + "/" + NUMBERS.format(maxMana);
-            String extra = overflow > 0 ? "+" + NUMBERS.format(overflow) : null;
-            label(painter, theme, label, extra, x, y, theme.color(ThemeTokens.ACCENT_TEXT));
+            draw(painter, VanillaStyle.theme(), MANA, mana, maxMana, overflow,
+                    graphics.guiWidth() / 2f + 10, graphics.guiHeight() - ROW_Y, motion());
             manaFrames++;
             return true;
         } catch (RuntimeException | LinkageError e) {
@@ -287,83 +265,218 @@ public final class StatBars {
         return true;
     }
 
-    /**
-     * One bar: a sunken capsule, the fill lit from above with a top sheen, the trail (a lighter
-     * band of what was just lost) and, past the maximum, a gold edge.
-     */
-    private static void bar(MinecraftPainter painter, Theme theme, float x, float y, float shown, float trail,
-            int color, boolean over) {
-        float radius = ROW_H / 2f;
-        int well = theme.color(ThemeTokens.SURFACE_SUNKEN);
-        Surfaces.fill(painter, theme, Surfaces.Kind.SUNKEN, x, y, ROW_W, ROW_H, radius,
-                Colors.withAlpha(well, Math.round(255 * 0.88f)));
-        float inner = ROW_W - 2;
-        float min = ROW_H - 2;
-        if (trail > shown + 0.002f) {
-            float tw = Math.max(min, inner * trail);
-            painter.fillRect(x + 1, y + 1, tw, ROW_H - 2, (ROW_H - 2) / 2f, Colors.withAlpha(0xFFFFFF, 0x70));
-        }
-        if (shown > 0.001f) {
-            float fw = Math.max(min, inner * shown);
-            int top = mix(color, 0xFFFFFF, 0.35f);
-            int bottom = mix(color, 0x000000, 0.28f);
-            painter.fillGradient(x + 1, y + 1, fw, ROW_H - 2, (ROW_H - 2) / 2f, top, color, 0.45f, bottom);
-            // The sheen: a thin light line along the top of the fill.
-            painter.fillRect(x + 1 + radius - 1, y + 1.5f, Math.max(0, fw - 2 * (radius - 1)), 1, 0,
-                    Colors.withAlpha(0xFFFFFF, 0x55));
-            if (motion()) {
-                // A slow light sweep across the fill every few seconds: ambient, not busy.
-                double t = (System.nanoTime() / 1e9) % 6.0;
-                if (t < 1.2) {
-                    float sx = (float) (t / 1.2) * (fw + 16) - 8;
-                    painter.pushClip(x + 1, y + 1, fw, ROW_H - 2);
-                    painter.fillHorizontalGradient(x + 1 + sx - 6, y + 1, 12, ROW_H - 2, 0, 0x00FFFFFF,
-                            0x30FFFFFF, 0.5f, 0x00FFFFFF);
-                    painter.popClip();
-                }
+    /** One bar with its top left at ({@code x}, {@code y}): state, capsule, fills, effects, numbers. */
+    static void draw(MinecraftPainter painter, Theme theme, Bar bar, long rawValue, long rawMax, long extra,
+            float x, float y, boolean motion) {
+        long now = System.nanoTime();
+        float dt = bar.lastNanos == 0 ? 1 : Math.min(0.1f, (now - bar.lastNanos) / 1e9f);
+        bar.lastNanos = now;
+        double time = now / 1e9;
+
+        long max = Math.max(1, rawMax);
+        long value = Math.max(0, rawValue);
+        long capacity = bar.health ? Math.max(value, max) : max;
+        float level = Math.min(1f, value / (float) capacity);
+        float ratio = value / (float) max;
+        boolean over = bar.health && value > max;
+
+        // A change: a drop holds a trail (health always, mana only for a real spend) and every new
+        // hit restarts the hold; a rise shimmers (health always, mana only for a real refill).
+        if (bar.last >= 0 && value != bar.last) {
+            float change = (value - bar.last) / (float) max;
+            if (change < 0 && (bar.health || change < -0.08f)) {
+                bar.holdUntil = now + HOLD_NANOS;
+                bar.flashUntil = bar.health ? now + FLASH_NANOS : bar.flashUntil;
+                bar.hits++;
+            } else if (change > 0 && (bar.health || change > 0.05f)) {
+                bar.shimmerUntil = now + SHIMMER_NANOS;
+                bar.shimmerStrength = Math.min(1f, 0.45f + change * 4);
             }
         }
-        if (over) {
-            painter.strokeRect(x, y, ROW_W, ROW_H, 1, radius, Colors.withAlpha(theme.color(ThemeTokens.WARNING), 0xB0));
+        bar.last = value;
+        bar.shown = ease(bar.shown, level, dt, 12, motion);
+        if (Float.isNaN(bar.trail) || bar.trail < bar.shown || !motion) {
+            bar.trail = bar.shown;
+        } else if (now >= bar.holdUntil) {
+            bar.trail += (bar.shown - bar.trail) * (1 - (float) Math.exp(-dt * 3.5));
+            if (bar.trail - bar.shown < 0.002f) {
+                bar.trail = bar.shown;
+            }
+        }
+        float flash = motion && now < bar.flashUntil ? (bar.flashUntil - now) / (float) FLASH_NANOS : 0;
+        float shimmer = motion && now < bar.shimmerUntil
+                ? 1 - (bar.shimmerUntil - now) / (float) SHIMMER_NANOS : -1;
+        boolean low = bar.health && ratio < 0.3f;
+        float pulse = !low ? 0 : motion ? 0.5f + 0.5f * (float) Math.sin(time * 2 * Math.PI / 1.2) : 0.6f;
+
+        int base = theme.color(bar.health ? ThemeTokens.DANGER : ThemeTokens.INFO);
+        int gold = theme.color(ThemeTokens.WARNING);
+        float r = ROW_H / 2f;
+
+        // Ground shadow, and the low-health glow breathing around the capsule.
+        painter.shadow(x, y + 1, ROW_W, ROW_H, r, 3, 1, 0x70000000);
+        if (low) {
+            int glow = Colors.withAlpha(base, Math.round(255 * (0.30f + 0.60f * pulse) * Math.min(1, 1.3f - ratio)));
+            painter.shadow(x - 1, y - 1, ROW_W + 2, ROW_H + 2, r + 1, 6, 0, glow);
+        }
+        // The capsule: a near-black bezel, then the sunken well, darker at the top (inner shadow).
+        painter.fillRect(x - 1, y - 1, ROW_W + 2, ROW_H + 2, r + 1, 0xE8070814);
+        painter.fillGradient(x, y, ROW_W, ROW_H, r, 0xFF07081A, 0xFF0B0C1D, 0.5f, 0xFF10122A);
+
+        float ix = x + 1;
+        float iy = y + 1;
+        float iw = ROW_W - 2;
+        float ih = ROW_H - 2;
+        float ir = ih / 2f;
+        float minW = ih;
+        if (bar.trail > bar.shown + 0.002f) {
+            float tw = Math.max(minW, iw * bar.trail);
+            int warm = bar.health ? 0xFFFFF6E8 : 0xFFEAF7FF;
+            int warmLow = bar.health ? 0xFFFFE2C2 : 0xFFCDEAFF;
+            painter.fillGradient(ix, iy, tw, ih, ir, warm, warm, 0.5f, warmLow);
+        }
+        if (bar.shown > 0.001f) {
+            float fw = Math.max(minW, iw * bar.shown);
+            float brighten = 0.45f * flash + 0.22f * pulse;
+            float maxLine = over ? iw * (max / (float) capacity) : fw;
+            if (over) {
+                fill(painter, ix, iy, fw, ih, ir, gold, brighten);
+                painter.pushClip(ix, iy, maxLine, ih);
+                fill(painter, ix, iy, fw, ih, ir, base, brighten);
+                painter.popClip();
+                // A light seam where the maximum is.
+                painter.fillRect(ix + maxLine, iy, 1, ih, 0, 0x90FFFFFF);
+            } else {
+                fill(painter, ix, iy, fw, ih, ir, base, brighten);
+            }
+            // The sheen: a thin light line along the top of the fill.
+            painter.fillRect(ix + ir - 1, iy + 0.5f, Math.max(0, fw - 2 * (ir - 1)), 1, 0.5f, 0x70FFFFFF);
+            if (motion) {
+                painter.pushClip(ix, iy, fw, ih);
+                // A slow light sweep every six seconds: ambient, not busy.
+                double t = time % 6.0;
+                if (t < 1.2) {
+                    float sx = (float) (t / 1.2) * (fw + 20) - 10;
+                    painter.fillHorizontalGradient(ix + sx - 8, iy, 16, ih, 0, 0x00FFFFFF, 0x38FFFFFF, 0.5f,
+                            0x00FFFFFF);
+                }
+                // Regen: a bright shimmer runs across the fill once.
+                if (shimmer >= 0) {
+                    float sx = shimmer * (fw + 24) - 12;
+                    int peak = Colors.withAlpha(0xFFFFFF, Math.round(0xA0 * bar.shimmerStrength * (1 - shimmer * 0.5f)));
+                    painter.fillHorizontalGradient(ix + sx - 12, iy, 24, ih, 0, 0x00FFFFFF, peak, 0.5f, 0x00FFFFFF);
+                }
+                painter.popClip();
+            }
+        }
+        // Inner rim: a faint light line round the well, gold past the maximum, red when low.
+        int rim = over ? Colors.withAlpha(gold, 0xD0) : 0x50363C78;
+        if (low) {
+            rim = Colors.withAlpha(Colors.mix(0xFF363C78, base | 0xFF000000, 0.5f + 0.5f * pulse),
+                    Math.round(0x90 + 0x60 * pulse));
+        }
+        painter.strokeRect(x, y, ROW_W, ROW_H, 1, r, rim);
+
+        // Overflow mana: an accent line on top of the bar as long as overflow over maximum.
+        if (!bar.health && extra > 0) {
+            float ow = Math.max(3, ROW_W * Math.min(1f, extra / (float) max));
+            int start = theme.color(ThemeTokens.ACCENT_START);
+            int end = theme.color(ThemeTokens.ACCENT_END);
+            painter.shadow(x, y - 3, ow, 2, 1, 3, 0, Colors.withAlpha(end, 0x90));
+            painter.fillHorizontalGradient(x, y - 3, ow, 2, 1, start, Colors.mix(start, end, 0.5f), 0.5f, end);
+        }
+        numbers(painter, theme, bar, value, max, extra, x, y, low, over);
+    }
+
+    /** One fill: the colour lit from above (lighter top, darker bottom), brightened for a hit or a pulse. */
+    private static void fill(MinecraftPainter painter, float x, float y, float w, float h, float radius, int color,
+            float brighten) {
+        int c = brighten > 0 ? Colors.mix(color | 0xFF000000, 0xFFFFFFFF, Math.min(0.6f, brighten)) : color | 0xFF000000;
+        int top = Colors.mix(c, 0xFFFFFFFF, 0.38f);
+        int bottom = Colors.mix(c, 0xFF000000, 0.25f);
+        painter.fillGradient(x, y, w, h, radius, top, c, 0.45f, bottom);
+    }
+
+    /**
+     * The numbers, centred: the value in white, {@code /max} a little dimmer; overflow mana as
+     * {@code +N} after the bar in the accent text colour. Full numbers when they fit, else
+     * {@code 12.4k}.
+     */
+    private static void numbers(MinecraftPainter painter, Theme theme, Bar bar, long value, long max, long extra,
+            float x, float y, boolean low, boolean over) {
+        String v = String.format(Locale.ROOT, "%,d", value);
+        String m = "/" + String.format(Locale.ROOT, "%,d", max);
+        TextStyle style = VALUE;
+        float vw = MEASURE.width(v, style);
+        float mw = MEASURE.width(m, style);
+        if (vw + mw > ROW_W - 8) {
+            v = compact(value);
+            m = "/" + compact(max);
+            vw = MEASURE.width(v, style);
+            mw = MEASURE.width(m, style);
+        }
+        if (vw + mw > ROW_W - 8) {
+            style = SMALL;
+            vw = MEASURE.width(v, style);
+            mw = MEASURE.width(m, style);
+        }
+        float tx = Math.round(x + (ROW_W - vw - mw) / 2f);
+        float ty = textTop(y, style);
+        int color = over ? 0xFFFFE6B0 : low ? 0xFFFFD0D9 : 0xFFFFFFFF;
+        strong(painter, v, tx, ty, style, color);
+        strong(painter, m, tx + vw, ty, style, Colors.withAlpha(color, 0xD8));
+        if (!bar.health && extra > 0) {
+            strong(painter, "+" + compact(extra), x + ROW_W + 4, ty, style, theme.color(ThemeTokens.ACCENT_TEXT));
         }
     }
 
-    /** The numbers on a bar, centred, outlined so they read on any fill. */
-    private static void label(MinecraftPainter painter, Theme theme, String text, String extra, float x, float y,
-            int extraColor) {
-        float w = MEASURE.width(text, TextStyle.CHIP);
-        float ew = extra == null ? 0 : MEASURE.width(extra, TextStyle.CHIP) + 3;
-        float tx = Math.round(x + (ROW_W - w - ew) / 2f);
-        int color = theme.color(ThemeTokens.TEXT);
-        painter.text(text, tx, y + 0.5f, TextStyle.CHIP, color, TextShadow.OUTLINE);
-        if (extra != null) {
-            painter.text(extra, tx + w + 3, y + 0.5f, TextStyle.CHIP, extraColor, TextShadow.OUTLINE);
+    /**
+     * The text's top so its digits sit in the middle of the bar: Space Grotesk's digits are about
+     * 0.7 of the size tall and start 0.025 of it below the line's top (measured in the game test).
+     */
+    private static float textTop(float y, TextStyle style) {
+        if (!UiFonts.smooth()) {
+            return y + 2;
         }
+        float top = y + (ROW_H - 0.7f * style.size()) / 2f - 0.025f * style.size();
+        return Math.round(top * UiFonts.guiScale()) / (float) UiFonts.guiScale();
     }
 
-    private static int mix(int argb, int rgb, float k) {
-        int a = argb >>> 24;
-        int r = Math.round(((argb >> 16) & 0xFF) * (1 - k) + ((rgb >> 16) & 0xFF) * k);
-        int g = Math.round(((argb >> 8) & 0xFF) * (1 - k) + ((rgb >> 8) & 0xFF) * k);
-        int b = Math.round((argb & 0xFF) * (1 - k) + (rgb & 0xFF) * k);
-        return a << 24 | r << 16 | g << 8 | b;
+    /** Text with a two-pixel dark outline and a drop shadow: readable over red, blue, gold, the trail or empty well. */
+    private static void strong(MinecraftPainter painter, String text, float x, float y, TextStyle style, int color) {
+        if (!UiFonts.smooth()) {
+            painter.text(text, x, y, style, color, TextShadow.OUTLINE);
+            return;
+        }
+        float px = 1f / UiFonts.guiScale();
+        int alpha = color >>> 24;
+        int dark = Colors.withAlpha(0xFF070814, Math.round(alpha * 0.95f));
+        painter.text(text, x + px, y + 2 * px, style, Colors.withAlpha(0xFF000000, Math.round(alpha * 0.7f)),
+                TextShadow.NONE);
+        float[][] ring = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1},
+                {-2, 0}, {2, 0}, {0, -2}, {0, 2}};
+        for (float[] step : ring) {
+            painter.text(text, x + step[0] * px, y + step[1] * px, style, dark, TextShadow.NONE);
+        }
+        painter.text(text, x, y, style, color, TextShadow.NONE);
+    }
+
+    /** {@code 2,450}, {@code 12.4k}, {@code 124k}, {@code 1.2M}. */
+    static String compact(long value) {
+        if (value < 10_000) {
+            return String.format(Locale.ROOT, "%,d", value);
+        }
+        if (value < 100_000) {
+            return String.format(Locale.ROOT, "%.1fk", Math.floor(value / 100.0) / 10);
+        }
+        if (value < 1_000_000) {
+            return (value / 1000) + "k";
+        }
+        return String.format(Locale.ROOT, "%.1fM", Math.floor(value / 100_000.0) / 10);
     }
 
     private static boolean motion() {
         return VanillaStyle.host() != null && !VanillaStyle.host().clock().reducedMotion();
-    }
-
-    /** Seconds since this bar's last frame (each bar keeps its own, so the second one drawn still moves). */
-    private static float tick(boolean healthBar) {
-        long now = System.nanoTime();
-        long last = healthBar ? healthNanos : manaNanos;
-        float dt = last == 0 ? 1 : Math.min(0.1f, (now - last) / 1e9f);
-        if (healthBar) {
-            healthNanos = now;
-        } else {
-            manaNanos = now;
-        }
-        return dt;
     }
 
     private static float ease(float shown, float target, float dt, float speed, boolean motion) {
@@ -379,20 +492,27 @@ public final class StatBars {
         health = -1;
         mana = -1;
         defense = -1;
-        healthShown = Float.NaN;
-        healthTrail = Float.NaN;
-        manaShown = Float.NaN;
-        HEALTH_ORB.reset();
-        MANA_ORB.reset();
+        HEALTH.reset();
+        MANA.reset();
         lastPlainIn = null;
         lastStats = ActionBarState.Stats.NONE;
+    }
+
+    /** Whether the health trail is holding or draining behind the fill now, for the game test. */
+    public static boolean healthTrailShowing() {
+        return HEALTH.trail > HEALTH.shown + 0.002f;
+    }
+
+    /** Hits the health bar has counted (each restarts the trail's hold), for the game test. */
+    public static int healthHits() {
+        return HEALTH.hits;
     }
 
     /** Frames drawn per bar and the last values, for the game test report. */
     public static String report() {
         return "health " + health + "/" + maxHealth + " (" + healthFrames + " frames), mana " + mana + "/" + maxMana
-                + " +" + overflow + " (" + manaFrames + " frames), " + (ChatStyle.orbs() ? "orbs" : "bars")
-                + ", defense " + defense + " read and hidden, armour row hidden " + armorHidden + " frames";
+                + " +" + overflow + " (" + manaFrames + " frames), bars, defense " + defense
+                + " read and hidden, armour row hidden " + armorHidden + " frames";
     }
 
     public static long healthFrames() {
