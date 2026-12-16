@@ -8,6 +8,16 @@ import org.junit.jupiter.api.Test;
 
 class FactCodecTest {
     @Test
+    void chatHoverIsOptionalInOldRecordings() {
+        TimedFact old = FactCodec.decode("""
+                {"tick":1,"type":"chat","fact":{"text":{"plain":"Hi","formatted":"Hi"},"actionBar":false}}
+                """);
+        assertEquals(List.of(), ((Facts.Chat) old.fact()).hover());
+        TimedFact current = new TimedFact(2, new Facts.Chat(GameText.of("Hi"), false, List.of("a", "b")));
+        assertEquals(current, FactCodec.decode(FactCodec.encode(current)));
+    }
+
+    @Test
     void everyFactTypeSurvivesARoundTrip() {
         GameText title = new GameText("Bazaar ➜ Farming", "§8Bazaar ➜ Farming");
         List<Fact> facts = List.of(

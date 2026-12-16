@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.Holder;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.sounds.SoundEvents;
 
 /**
@@ -18,6 +19,15 @@ final class PlayerOutput implements ClientOutput {
         var player = Minecraft.getInstance().player;
         if (player != null) {
             player.sendSystemMessage(Component.literal(text));
+        }
+    }
+
+    @Override
+    public void chat(String text, String hover) {
+        var player = Minecraft.getInstance().player;
+        if (player != null) {
+            player.sendSystemMessage(Component.literal(text).withStyle(style ->
+                    style.withHoverEvent(new HoverEvent.ShowText(Component.literal(hover)))));
         }
     }
 

@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -102,6 +103,11 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        for (TextPattern pattern : java.util.List.of(SackPatterns.SUMMARY, SackPatterns.ROW,
+                SackPatterns.MORE, SackPatterns.HEADER)) {
+            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+                    "Sack change summaries and hover details (unverified)");
+        }
         for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.item.EssencePatterns.ALL) {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
                     "Essence shop and widget (unverified)");
@@ -175,7 +181,7 @@ public final class GameSession {
                 } else {
                     chat.dispatch(line.text().plain());
                     if (onHypixel) {
-                        kernel.events().post(new ChatReceived(line.text().plain()));
+                        kernel.events().post(new ChatReceived(line.text().plain(), line.hover()));
                     }
                 }
             }

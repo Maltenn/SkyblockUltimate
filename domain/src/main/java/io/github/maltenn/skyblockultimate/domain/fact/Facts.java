@@ -36,8 +36,13 @@ public final class Facts {
     }
 
     /** A chat line, or an action bar message when {@code actionBar} is true. */
-    public record Chat(GameText text, boolean actionBar) implements Fact {
+    public record Chat(GameText text, boolean actionBar, List<String> hover) implements Fact {
+        public Chat(GameText text, boolean actionBar) {
+            this(text, actionBar, List.of());
+        }
+
         public Chat {
+            hover = hover == null ? List.of() : List.copyOf(hover);
             Objects.requireNonNull(text, "text");
         }
     }

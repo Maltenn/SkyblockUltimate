@@ -47,6 +47,13 @@ public final class GameCapture {
                     .thenComparing(PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER);
 
     private final FactQueue queue;
+    private List<String> gameHover = List.of();
+
+    /** Shared with the immediately following ALLOW_GAME filter, before the fact queue drains. */
+    List<String> gameHover() {
+        return gameHover;
+    }
+
     private Facts.Scoreboard lastScoreboard;
     private Facts.TabList lastTabList;
     private Facts.MenuContents lastMenuContents;
@@ -63,7 +70,8 @@ public final class GameCapture {
         // The allow event, not GAME: lines the chat filter hides must still be recorded, and this
         // listener is registered before the filter's.
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
-            queue.offer(new Facts.Chat(GameTexts.of(message), overlay));
+            gameHover = overlay ? List.of() : GameTexts.hovers(message);
+            queue.offer(new Facts.Chat(GameTexts.of(message), overlay, gameHover));
             return true;
         });
         ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) ->

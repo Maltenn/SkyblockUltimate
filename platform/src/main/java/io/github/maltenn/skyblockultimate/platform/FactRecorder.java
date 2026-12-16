@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
  * Writes every fact to a file while recording is on ({@code /sbu record}), in the format the test
  * kit replays. Encoding happens on the client thread; disk writes on a background thread.
  *
- * <p>Recordings contain whatever the game showed, including player names in chat and the tab
+ * <p>Recordings contain whatever the game showed, including player names in chat, hover text and the tab
  * list. They stay on the player's computer; scrub names before committing one as a test fixture.
  */
 final class FactRecorder {

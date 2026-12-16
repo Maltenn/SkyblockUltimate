@@ -109,6 +109,13 @@ Auction triggers work even with individual notices muted. They are `auction.outb
 `seconds`, `leading`), `auction.sold` (`item`, `buyer`, `coins`) and `auction.collected`
 (`item`, `coins`). Names omit ranks.
 
+Sack triggers (#260) work in all chat modes and below the chat threshold.
+- `sacks.changed` fires once per summary or merged batch with whole counts `added`, `removed`,
+  `unpriced` (rows), decimal `added_value`, `removed_value`, `net_value` and `items` (top three changes).
+- `sacks.item_changed` fires immediately per hover row with `item_id` (empty if unknown), `item`,
+  signed whole `delta`, signed decimal `value` and `sacks`. Unpriced rows contribute zero.
+  Slayer tokens (#118), mining and Diana profit trackers can reuse these events without parsing chat.
+
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
 

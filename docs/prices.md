@@ -173,3 +173,32 @@ stack with `item` (display name), `npc_price` and `value` (stack totals, zero fo
 
 Bazaar prices use the best current order: `buy_summary[0]` (lowest sell offer, instant buy) and
 `sell_summary[0]` (highest buy order, instant sell), falling back to `quick_status`.
+
+## Sack changes (#260)
+
+`items.sack_changes` reads the counts in each SkyBlock sack summary and prices the listed items
+at arrival. `price` defaults to `market` (Bazaar sell, lowest BIN, then NPC). Choose `npc` for
+NPC sales only. Net is additions minus removals, so equal-value compaction and round trips
+cancel out. A one-way withdrawal is negative. These are sack flows, not wallet profit or stored contents.
+
+- `chat` defaults to `compact`. After the first readable message it replaces the raw line with
+  e.g. `[SBU] Sacks +1,204 −3 · +2.31m`. Calm chat folds raw summaries into System but leaves
+  the priced line visible. With missing or unreadable hover, only counts are tracked and the
+  original line stays subject to normal chat folds.
+- `value` keeps the original and adds a priced line. `hide` suppresses readable summaries after
+  the same warm-up. `off` leaves chat alone. Tracking and [rules](customization.md) continue.
+- `min_value` filters output by absolute net (0–1 billion, default 0). `merge_seconds` combines
+  messages by item for up to 300 seconds (default 0). Hover for the top 12 by absolute net,
+  added and removed totals, source and omitted counts. A tilde marks partial estimates.
+- The Sacks card below Bits shows rolling net over `window_minutes` (1–60, default 10),
+  session rate and up to `hud_rows` items (0–8, default 4). Normal HUD row limits apply.
+  The details key expands the card and the editor shows all rows.
+
+Values are `sacks.last_net`, `sacks.last_change`, `sacks.window_net`, `sacks.session_net`,
+`sacks.net_per_hour` and `sacks.top_items`. Profile changes clear the window and pending batch.
+The per-profile tracker counts messages and saves added, removed and net values from priced rows.
+
+**Unverified** until a minute of farming or mining with `/sbu record` confirms 26.4 ShowText,
+separate hover siblings, added/removed headers, row wording, “other items” and the trailing
+“This message can be disabled” note. Check gemstone, rune, trophy fish and enchanted book names
+against `idForName`. Scrub all chat and hover text before sharing.
