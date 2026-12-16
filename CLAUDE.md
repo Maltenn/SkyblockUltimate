@@ -91,7 +91,7 @@ Read the last one before picking up anything the other side started.
   it to `lucas` or `marc` first so the manager skips it.
   Landed so far: slayer RNG meter (#211), fishing profit (#212), active pet panel (#213), Glacite
   cold (#222), crop milestones (#223), drill fuel bars (#224), Croesus chests (#225), slayer spawn-soon (#230), HotM perks (#231), visitor
-  offer value (#232), mayor and election (#233); all need a
+  offer value (#232), mayor and election (#233), quiver (#238), pet XP tooltip (#239), dungeon splits (#240), Zealots (#241); all need a
   live recording to verify their text patterns.
 
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
