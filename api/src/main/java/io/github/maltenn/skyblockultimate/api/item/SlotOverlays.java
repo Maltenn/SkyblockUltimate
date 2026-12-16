@@ -17,6 +17,15 @@ import java.util.Optional;
 public interface SlotOverlays {
     Subscription add(Id owner, Provider provider);
 
+    /** Replaces vanilla durability wherever the stack is drawn, including the hotbar. First answer wins. */
+    Subscription addBar(Id owner, BarProvider provider);
+
+    @Experimental
+    @FunctionalInterface
+    interface BarProvider {
+        Optional<ItemBar> bar(SkyblockItem item);
+    }
+
     /**
      * Decorates menu icons that are not SkyBlock items (skills in Your Skills, collections, buttons),
      * by their name and lore without colour codes. Only asked while a known menu is open.

@@ -17,13 +17,13 @@ import net.minecraft.world.item.component.ItemLore;
 /**
  * Turns an {@link ItemStack} into a {@link SkyblockItem}. The custom data is converted to plain
  * values (through JSON) and read by the domain's {@link ItemReader}. Results are cached per stack
- * instance and checked against the stack's current custom data, name and count, so a slot drawn
+ * instance and checked against the stack's current custom data, name, lore and count, so a slot drawn
  * every frame is read once. Client thread only.
  */
 public final class ItemBridge {
     private static final int CACHE_SIZE = 512;
 
-    private record Cached(CustomData data, Object name, int count, Optional<SkyblockItem> item) {
+    private record Cached(CustomData data, Object name, ItemLore lore, int count, Optional<SkyblockItem> item) {
     }
 
     /** Keyed by stack instance: ItemStack does not override equals. */
@@ -44,12 +44,14 @@ public final class ItemBridge {
             return Optional.empty();
         }
         Object name = stack.get(DataComponents.CUSTOM_NAME);
+        ItemLore lore = stack.get(DataComponents.LORE);
         Cached cached = cache.get(stack);
-        if (cached != null && cached.data == data && cached.name == name && cached.count == stack.getCount()) {
+        if (cached != null && cached.data == data && cached.name == name && cached.lore == lore
+                && cached.count == stack.getCount()) {
             return cached.item;
         }
         Optional<SkyblockItem> item = parse(stack, data);
-        cache.put(stack, new Cached(data, name, stack.getCount(), item));
+        cache.put(stack, new Cached(data, name, lore, stack.getCount(), item));
         return item;
     }
 

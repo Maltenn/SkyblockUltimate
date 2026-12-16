@@ -21,6 +21,7 @@
     "GuiMessageMixin",
     "HudMixin",
     "InventoryScreenMixin",
+    "ItemStackMixin",
     "KeyboardHandlerMixin",
     "MultiPlayerGameModeMixin",
     "ParticleEngineMixin",

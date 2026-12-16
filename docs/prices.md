@@ -55,6 +55,7 @@ and refreshed once a second. A provider that throws is reported against its feat
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
+| `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
 | `items.protection` | Stops dropping an item worth at least `min_value` coins (default 1M, whole stack counted) or of at least `min_rarity` (default legendary); dropping again within 3 s goes through | `protection.min_value`, `.min_rarity` |
@@ -68,6 +69,21 @@ Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, t
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Drill fuel and Pickonimbus (#215)
+
+`SlotOverlays.addBar` supplies a fraction and RGB for vanilla to draw in inventories, menus and
+the hotbar. The first provider to answer wins. Bars run from red at empty to green at full.
+Drills use `drill_fuel` first and read capacity and fallback fuel from `Fuel: 1,234/3k`, including
+plain numbers and decimal k/M amounts. Without capacity only the raw held count is available.
+Pickonimbus requires `pickonimbus_durability` and takes its maximum from `Durability: 500/2,000`
+or `Uses Remaining: 500/2k`, defaulting to 2,000. **Lore wording is unverified** pending a
+recording. No other item had a reliable remaining uses or charges ratio.
+
+`items.held_fuel` (Long) and `items.held_fuel_percent` (Double, 0–100) clear when unknown.
+Below `items.fuel_bar.warn_percent` (default 10, zero disables), the first low reading per tool
+shows a title, plays a warning and fires `items.low_fuel` with `item`, `remaining` and `percent`.
+Holding the tool above the threshold re-arms it. Tools without UUIDs share warning state by item ID.
 
 ## Menu panels (`MenuPanels` service)
 
