@@ -8,6 +8,31 @@ repository without a mod update.
 
 ## For players
 
+### Area boss timers (#287, `combat.area_bosses`)
+
+The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
+clear the readings. Enable the relevant tab widgets for stage and eye updates.
+
+- In the Spider's Den, Broodmother shows the estimated earliest and latest spawn times left
+  in the current stage. The window starts when you first see that stage, so joining midway can
+  overestimate the wait. Arachne appears on the final Calling or Crystal message, counts down
+  about 20 or 40 seconds and stays until one minute after defeat. At zero the card assumes
+  she's alive. Only her first boss message confirms the spawn for alerts.
+- In The End, the Protector shows progress out of five stages. Zealot kills set the pace.
+  The Dragon appears in the Dragon's Nest or once eyes are placed. Check the count out of
+  eight, then the kind of dragon when it spawns.
+- Each boss has a switch (`broodmother`, `protector`, `dragon`, `arachne`) for its row and alerts.
+  Titles and sounds default on. Enable `chat` for a local warning. Broodmother warns at
+  `remind_seconds` (default 30, range 0–300) or Imminent, whichever comes first. Protector
+  warns at Imminent, Dragon at eight eyes and Arachne at summoning.
+- Rules keep working with rows off. Under `area_boss.`, read `broodmother_stage`,
+  `broodmother_earliest_seconds`, `broodmother_seconds` (latest), `protector_stage`,
+  `dragon_eyes`, `dragon_kind`, `dragon_state`, `arachne_seconds` and `arachne_state`.
+  `area_boss.next` compares the latest estimates in the Den. In The End it prioritizes
+  eight eyes, then an imminent Protector, then the larger fraction completed.
+  Triggers are `area_boss.spawning` (boss, seconds), `area_boss.spawned` (boss, Dragon kind)
+  and `area_boss.killed` (boss, seconds_alive). Unknown durations use zero.
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
@@ -335,6 +360,8 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 ## For developers
 
+- #287 · `AreaBosses` feeds keyed tab and chat matches and a 20-tick clock into the per-server `BossClock`. No particles, coordinates, mob tracking or warp commands.
+
 - While a feature holds `Mobs.need()`, read `nameTags()`, `heads()` and `player()` together on
   `MobsUpdated`. The event carries `self()` for matching ownership.
 
@@ -387,6 +414,13 @@ shows real time during slow drain when the difference reaches ten seconds.
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
 ## Not done yet
+
+- #287 (unverified) · Record Broodmother's tab line, every stage and actual durations, plus
+  the Protector widget through a stage reset. Capture Eyes placed and Dragon widgets and
+  Dragon eye, egg, spawn and down chat.
+- #287 (unverified) · Record both Arachne summon messages, first boss line and down line.
+  Time Calling and Crystal separately. Magma Boss is excluded because the old Blazing
+  Fortress signal is gone.
 
 - Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
 - Boss helpers (Voidgloom hits) and a damage indicator.

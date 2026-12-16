@@ -1,0 +1,216 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AreaBossesTest {
+    private final List<Map<String, Object>> soon = new ArrayList<>();
+    private final List<Map<String, Object>> spawned = new ArrayList<>();
+    private final List<Map<String, Object>> killed = new ArrayList<>();
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("combat_1");
+        game.services().triggers().listen(Id.of("area_boss.spawning"), soon::add);
+        game.services().triggers().listen(Id.of("area_boss.spawned"), spawned::add);
+        game.services().triggers().listen(Id.of("area_boss.killed"), killed::add);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
+    }
+
+    private void tab(String... lines) {
+        List<GameText> entries = new ArrayList<>();
+        entries.add(GameText.of("Info"));
+        for (String line : lines) entries.add(GameText.of(line));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries));
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void board(String server, String area) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/14/26 " + server), GameText.of("⏣ " + area))));
+    }
+
+    private void advance(int seconds) {
+        now = now.plusSeconds(seconds);
+        game.ticks(21);
+    }
+
+    @Test
+    void broodCycle() {
+        tab("Broodmother: Dormant");
+        assertTrue(game.alerts().isEmpty());
+        assertTrue(soon.isEmpty());
+        assertEquals("dormant", values.get(AreaBosses.BROOD_STAGE).orElseThrow());
+        assertEquals(120L, values.get(AreaBosses.LATEST).orElseThrow());
+        assertEquals(90L, values.get(AreaBosses.EARLIEST).orElseThrow());
+        tab("Broodmother: Awakening");
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:30–1:00", Tone.NEUTRAL)),
+                AreaBosses.content(values));
+        tab("Broodmother: Imminent");
+        assertEquals(List.of(Map.of("boss", "Broodmother", "seconds", 30L)), soon);
+        assertEquals(List.of("title Broodmother soon", "sound WARNING"), game.alerts());
+        tab("Broodmother: Alive!");
+        assertEquals(List.of(Map.of("boss", "Broodmother")), spawned);
+        assertTrue(values.get(AreaBosses.LATEST).isEmpty());
+        assertTrue(values.get(AreaBosses.EARLIEST).isEmpty());
+        assertEquals(List.of("title Broodmother soon", "sound WARNING", "title Broodmother!", "sound RARE"),
+                game.alerts());
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.DANGER)), AreaBosses.content(values));
+        advance(7);
+        tab("Broodmother: Slain");
+        assertEquals(List.of(Map.of("boss", "Broodmother", "seconds_alive", 7L)), killed);
+    }
+
+    @Test
+    void switchesKeepRulesAndSilenceTheRow() {
+        settings.set(AreaBosses.BROODMOTHER, false);
+        tab("Broodmother: Imminent");
+        assertEquals(1, soon.size());
+        assertEquals(Element.EMPTY, AreaBosses.content(values));
+        tab("Broodmother: Alive!");
+        assertTrue(game.alerts().isEmpty());
+        settings.set(AreaBosses.BROODMOTHER, true);
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive", Tone.DANGER)), AreaBosses.content(values));
+    }
+
+    @Test
+    void customThresholdAlertsOnlyOnce() {
+        settings.set(AreaBosses.REMIND, 45L);
+        settings.set(AreaBosses.CHAT, true);
+        settings.set(AreaBosses.TITLE, false);
+        settings.set(AreaBosses.SOUND, false);
+        tab("Broodmother: Awakening");
+        advance(15);
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:15–0:45", Tone.WARNING)), AreaBosses.content(values));
+        tab("Broodmother: Imminent");
+        assertEquals(List.of("chat [SBU] Broodmother spawns within 0:45"), game.alerts());
+        assertEquals(1, soon.size());
+    }
+
+    @Test
+    void endSignalsShareTheCard() {
+        tab("Broodmother: Soon");
+        location("combat_3");
+        tab("Broodmother: Imminent", "Protector:", " Stage: 3", "Eyes placed: 0/8");
+        chat("Alex placed an Arachne Crystal! Something is awakening!");
+        assertEquals(Ui.card("Bosses", Ui.row("Protector", "Stage 3/5", Tone.NEUTRAL)), AreaBosses.content(values));
+        tab("Eyes placed: 6/8");
+        assertEquals(6, values.get(AreaBosses.EYES).orElseThrow());
+        assertEquals(Ui.card("Bosses", Ui.row("Protector", "Stage 3/5", Tone.NEUTRAL),
+                Ui.row("Dragon", "6/8 eyes", Tone.NEUTRAL)), AreaBosses.content(values));
+        chat("☬ Alex placed a Summoning Eye! (7/8)");
+        assertEquals(7, values.get(AreaBosses.EYES).orElseThrow());
+        chat("☬ [MVP+] Alex placed a Summoning Eye! (8/8)");
+        assertEquals("spawning", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
+        chat("☬ The Dragon Egg has spawned!");
+        tab("Eyes placed: 8/8");
+        assertEquals(List.of(Map.of("boss", "Dragon", "seconds", 0L)), soon);
+        chat("☬ The Strong Dragon has spawned!");
+        tab("Dragon: Alive!");
+        assertEquals(List.of(Map.of("boss", "Dragon", "kind", "Strong")), spawned);
+        assertEquals("Strong", values.get(AreaBosses.KIND).orElseThrow());
+        advance(12);
+        chat("STRONG DRAGON DOWN!");
+        assertEquals(List.of(Map.of("boss", "Dragon", "seconds_alive", 12L)), killed);
+        assertEquals("down", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
+    }
+
+    @Test
+    void dragonTabBeforeChatKeepsKindOnTheSpawnEvent() {
+        location("combat_3");
+        chat("☬ The Dragon Egg has spawned!");
+        tab("Dragon: Alive!");
+        assertEquals("alive", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
+        assertTrue(spawned.isEmpty());
+        chat("☬ The Wise Dragon has spawned!");
+        chat("☬ The Wise Dragon has spawned!");
+        assertEquals(List.of(Map.of("boss", "Dragon", "kind", "Wise")), spawned);
+    }
+
+    @Test
+    void nestAndServerChanges() {
+        location("combat_3");
+        board("m1A", "Dragon's Nest");
+        tab("Eyes placed: 0/8");
+        assertEquals(Ui.card("Bosses", Ui.row("Dragon", "0/8 eyes", Tone.NEUTRAL)), AreaBosses.content(values));
+        board("m1A", "The End");
+        assertEquals(Element.EMPTY, AreaBosses.content(values));
+        tab("Protector: Awakening", "Dragon: Wise Dragon");
+        assertEquals("imminent", values.get(AreaBosses.PROTECTOR_STAGE).orElseThrow());
+        assertEquals("Wise", values.get(AreaBosses.KIND).orElseThrow());
+        board("m2B", "The End");
+        advance(4);
+        assertCleared();
+    }
+
+    private void assertCleared() {
+        assertEquals(Element.EMPTY, AreaBosses.content(values));
+        for (Id id : values.published()) {
+            if (id.value().startsWith("area_boss.")) assertTrue(values.get(id).isEmpty(), id.toString());
+        }
+    }
+
+    @Test
+    void summonIsLocalToIslandAndProfile() {
+        chat("☬ The Dragon Egg has spawned!");
+        chat("Player: Alex placed an Arachne's Calling! Something is awakening!");
+        assertCleared();
+        chat("Alex placed an Arachne's Calling! (4/4) Something is awakening!");
+        assertEquals(20, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
+        advance(8);
+        assertEquals(Ui.card("Bosses", Ui.row("Arachne", "~0:12", Tone.WARNING)), AreaBosses.content(values));
+        assertEquals("Arachne", values.get(AreaBosses.NEXT).orElseThrow());
+        chat("[BOSS] Arachne: Welcome!");
+        chat("[BOSS] Arachne: Another line");
+        assertEquals(1, spawned.size());
+        chat("ARACHNE DOWN!");
+        assertEquals(1, killed.size());
+        advance(60);
+        assertCleared();
+        chat("Alex placed an Arachne Crystal! Something is awakening!");
+        assertEquals(40, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
+        tab("Broodmother: Soon");
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertCleared();
+    }
+}
