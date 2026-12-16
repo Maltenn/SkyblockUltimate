@@ -65,7 +65,7 @@ You are in a git worktree on branch $branch. Rules for this run:
 - Features use `api` only and never import Minecraft (net.minecraft) or Fabric. If you need
   something from the game that api does not offer, add it to api/platform following the
   existing patterns, or stop and say so in your final message.
-- sources/ holds other mods' code for study only. Never copy their code into ours; SkyHanni is
+- Other mods' code for study (read only, not in this worktree): G:\SkyblockUltimate\sources\ (SkyHanni-9.8.0, Skyblocker-main, SBO-dev, vanilla-26.4). Study only. Never copy their code into ours; SkyHanni is
   ideas only. Re-implement in our own design, and make it better than theirs.
 - Do not change UI styling/themes (another team owns the visual overhaul) or progression
   (quests, achievements, mod levels).
@@ -87,10 +87,14 @@ You are in a git worktree on branch $branch. Rules for this run:
     "--add-dir", "F:\Android\gradle", "--add-dir", $javaHome,
     "-C", $wt, "-o", (Join-Path $dir "result.md"))
   if ($Model) { $args_ += @("-m", $Model) }
-  $args_ += $full
+  # The prompt goes in through stdin ("-"): PowerShell 5.1 mangles quotes in native arguments.
+  $args_ += "-"
+  $promptPath = Join-Path $dir "full-prompt.md"
+  [System.IO.File]::WriteAllText($promptPath, $full, (New-Object System.Text.UTF8Encoding $false))
+  $OutputEncoding = New-Object System.Text.UTF8Encoding $false
   # Native stderr under "Stop" would abort in PowerShell 5.1, so relax it for this call.
   $ErrorActionPreference = "Continue"
-  $null | & $codex @args_ 1> (Join-Path $dir "log.txt") 2> (Join-Path $dir "err.txt")
+  Get-Content -Raw -Encoding UTF8 $promptPath | & $codex @args_ 1> (Join-Path $dir "log.txt") 2> (Join-Path $dir "err.txt")
   $code = $LASTEXITCODE
   $ErrorActionPreference = "Stop"
   $commits = (git -C $wt log --oneline "origin/main..HEAD" | Measure-Object).Count

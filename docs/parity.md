@@ -21,14 +21,14 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | hud-pet | Active pet, level and XP | | |
+| 1 | hud-pet | Active pet, level and XP | #202 | 2026-12-16 12:55 |
 | 2 | hud-mayor | Mayor perks and election progress | | |
 | 3 | hud-effects | Active potion effects and expiry warnings | | |
 | 4 | hud-quiver | Arrow quantity and low-quiver warnings | | |
-| 5 | fish-profit | Fishing loot value and hourly profit | | |
-| 6 | slayer-rng | RNG Meter progress and selected reward | | |
+| 5 | fish-profit | Fishing loot value and hourly profit | #203 | 2026-12-16 12:55 |
+| 6 | slayer-rng | RNG Meter progress and selected reward | #204 | 2026-12-16 12:55 |
 | 7 | slayer-spawn-soon | Warn shortly before spawning | | |
-| 8 | farm-milestones | Crop milestone progress and ETA | | |
+| 8 | farm-milestones | Crop milestone progress and ETA | #205 | 2026-12-16 12:55 |
 | 9 | farm-visitor-value | Visitor offer cost and profitability | | |
 | 10 | mine-hotm | Heart of the Mountain perk levels and state | | |
 | 11 | mine-cold | Glacite cold and freezing warning | | |
@@ -48,6 +48,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 One line per manager run: date and time (Marc's time), what landed, what started.
 
+- 2026-12-16 12:55: started Codex on hud-pet (#202), fish-profit (#203), slayer-rng (#204), farm-milestones (#205).
 - 2026-12-16: backlog written from the first audit: 67 done, 63 partial, 354 missing.
 
 ## Backlog by area
@@ -69,7 +70,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-tab-secondary | Secondary HUD layer on key hold | SB | partial | med | M | todo | Existing expanded HUD reveals details without a separate configurable layout. |
 | hud-island-layout | Different HUD layouts per island | SB | done | high | S | done | Existing layout system supports island-specific arrangements. |
 | hud-vanilla-position | Reposition vanilla HUD elements | SH/SB | partial | med | M | todo | Custom widget placement exceeds current vanilla element controls. |
-| hud-pet | Active pet, level and XP | SH/SB | missing | high | M | next | Include held item, progress and estimated level time. |
+| hud-pet | Active pet, level and XP | SH/SB | missing | high | M | codex | Include held item, progress and estimated level time. |
 | hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | next | SH isolates useful effects from permanent God Potion effects. |
 | hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | Existing Cookie and Bits panel reads tab information. |
 | hud-bits | Available Bits and earning status | SH/SB | partial | high | S | todo | Balance exists. Missing exhausted-Bits warnings and earning projections. |
@@ -206,7 +207,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | todo | Quest averages exist. Fight-specific records remain missing. |
 | slayer-profit | Net profit and profit per hour | SH | partial | high | M | todo | Priced chat drops minus quest fees. Sack tokens remain uncounted. |
 | slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
-| slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | next | Show expected remaining bosses and selected drop. |
+| slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | codex | Show expected remaining bosses and selected drop. |
 | slayer-rewards | Unclaimed rewards and Maddox reminders | SB | missing | med | S | todo | Prompt after kills, failures and level milestones. |
 | slayer-wrong | Wrong quest and missing requirement warnings | SH | missing | med | M | todo | Compare selected quest with location and nearby targets. |
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | todo | Requires reliable T5 attack timing. |
@@ -263,7 +264,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-lootshare | Lootshare radius indicator | SH | missing | med | S | todo | Show distance to an eligible encounter. |
 | fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
 | fish-trophy-collection | Complete trophy fish collection and Odger helper | SH | partial | high | M | todo | Missing collection grid, duplicate handling and reward guidance. |
-| fish-profit | Fishing loot value and hourly profit | SH | missing | high | M | next | Requires catch-to-loot attribution and sack changes. |
+| fish-profit | Fishing loot value and hourly profit | SH | missing | high | M | codex | Requires catch-to-loot attribution and sack changes. |
 | fish-bait | Active bait, quantity and low-bait warning | SH | missing | high | M | todo | Include selected bait and remaining casts estimate. |
 | fish-barn | Barn fishing creature timer | SH | missing | med | S | todo | Show time since the last clearing cycle. |
 | fish-sharks | Fishing Festival shark counter | SH | missing | med | S | todo | Separate shark species and event totals. |
@@ -350,7 +351,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-profit | Farming coins per hour | SH/SB | done | high | S | done | Chooses the better NPC or Bazaar value. |
 | farm-bps | Actual blocks broken per second | SH/SB | partial | high | M | todo | Crop counter rates do not establish physical blocks broken. |
 | farm-skill | Farming XP and leveling speed | SH/SB | done | high | S | done | Covered by general skill tracking. |
-| farm-milestones | Crop milestone progress and ETA | SH/SB | missing | high | M | next | Requires crop-specific milestone thresholds and current progress. |
+| farm-milestones | Crop milestone progress and ETA | SH/SB | missing | high | M | codex | Requires crop-specific milestone thresholds and current progress. |
 | farm-best-crop | Recommend next milestone crop | SH | missing | high | M | todo | Compare remaining milestones against personal farming rates. |
 | farm-fortune | True Farming Fortune and per-crop breakdown | SH | missing | high | L | todo | Requires detailed equipment, pet, tool and upgrade calculations. |
 | farm-speed | Recommended farming speed and angles | SH/SB | missing | high | M | todo | Crop-specific speed, yaw and pitch guidance. |
