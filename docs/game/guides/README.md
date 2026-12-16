@@ -58,15 +58,16 @@ quests need first.
 
 | Topic | File | Priority | Status | Checked |
 | --- | --- | --- | --- | --- |
-| Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft | 2026-12-15 |
-| Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | draft | 2026-12-16 |
+| Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft (0.27.3 and 0.28 changes added; Fandom and in-game checks still open) | 2026-12-16 |
+| Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | stale: 0.27.3 removed Jacobus slot XP; 0.28 changed mining collections, added Wolf Slayer T5 and 3 Travel Scrolls | 2026-12-16 |
 | First day: from new profile to first minion upgrades | | high | todo | |
 | Fairy souls: all 267, by island and route | | high | todo | |
-| Unlocking every island and Fast Travel scroll | | high | todo | |
+| Unlocking every island and Fast Travel scroll (0.28: Dwarven Mines open after Deep Caverns Chapter IV; new Park and Moonglade scrolls) | | high | todo | |
 | Skills 0 to 50 the cheapest way, each skill | | high | todo | |
 | Collections that unlock key recipes | | medium | todo | |
-| Slayers: first boss of each, gear and order | | high | todo | |
+| Slayers: first boss of each, gear and order (0.28: Wolf Slayer Tier V) | | high | todo | |
 | Dungeons: entry to F7, class picks, gear by floor | | high | todo | |
+| Mining Remastered: Golemforge and Deep Caverns chapters (0.28) | | high | todo | |
 | Heart of the Mountain and powder, best path | | medium | todo | |
 | Commissions and Dwarven Mines progression | | medium | todo | |
 | Crystal Hollows: Nucleus run and gemstones | | medium | todo | |
@@ -74,11 +75,13 @@ quests need first.
 | Garden: levels, visitors, milestones, pests | | high | todo | |
 | Jacob's contests: medals and brackets | | medium | todo | |
 | Fishing: rods, sea creatures and trophy fish | | medium | todo | |
+| Fishing Outpost chapters for new players (0.28) | | medium | todo | |
 | Crimson Isle: factions, reputation and Kuudra | | medium | todo | |
 | The Rift: every Enigma Soul and Timecharm | | medium | todo | |
 | Museum: donations and milestones | | medium | todo | |
 | Pets: leveling, Kat upgrades, best pets per area | | medium | todo | |
-| Accessories and Magical Power, cheapest path | | high | todo | |
+| Accessories and Magical Power, cheapest path (0.27.3 bag revamp) | | high | todo | |
+| Magic Find and Pet Growth after the 0.27.3 and 0.28 reworks | | low | todo | |
 | Minions: best setups and upgrades | | medium | todo | |
 | Bestiary milestones | | low | todo | |
 | Hoppity's Hunt and the Chocolate Factory | | medium | todo | |

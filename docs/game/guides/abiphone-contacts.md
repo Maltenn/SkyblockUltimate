@@ -1,7 +1,7 @@
 # How to get every Abiphone contact
 
 > **Topic:** Abiphone contacts · **Area file:** [islands-events-mayors.md](../islands-events-mayors.md) (Abiphone section)
-> **Checked:** 2026-12-15 · **Current as of:** patch 0.24.3 (2026-03-31) plus the 2026-02-24 Mort change; no later contact changes found
+> **Checked:** 2026-12-15, organizer pass 2026-12-16 · **Current as of:** patch 0.24.3 (2026-03-31) plus the 2026-02-24 Mort change for the contact list; 0.28 (2026-12-08) for NPC places and names. No contact added or removed through 0.28.
 > **Sources:**
 > - Fandom wiki: [Abiphones](https://hypixel-skyblock.fandom.com/wiki/Abiphones) (rev 623700) and [Abiphones/ContactsTable](https://hypixel-skyblock.fandom.com/wiki/Abiphones/ContactsTable) (rev 624771), [Abiphone Contacts Trio](https://hypixel-skyblock.fandom.com/wiki/Abiphone_Contacts_Trio)
 > - Patch notes (via wiki changelogs): [0.24.3, 2026-03-31](https://hypixel-skyblock.fandom.com/wiki/Changelog/2026/March_31) "Abiphone Contact Bonanza" (25 new contacts); [2026-03-23 alpha](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/March_23); [2026-02-24](https://hypixel-skyblock.fandom.com/wiki/Changelog/2026/February_24) (Mort); [0.23.4, 2025-09-02](https://hypixel-skyblock.fandom.com/wiki/Changelog/2025/September_2) (Abiphone Basic, Alda); older: 0.18.5 (2023-05-31), 2023-04-18, 2022-10-13/19
@@ -45,7 +45,7 @@ them. Aliases are every `/call` name.
 | Pablo | Crimson Isle | None | Calls when he needs a new flower | pablo |
 | Plumber Joe | Hub | None | His interface | joe, plumber, plumberjoe |
 | Rollim | Crimson Isle | None (video: just one right-click) `[v 21:39]` | Calls when ready to train; keeps calling | rollim |
-| Rusty | Gold Mine | None | Janitor interface (lost items) | rusty, janitor |
+| Rusty | Golemforge (the old Gold Mine, rebuilt in 0.28) | None | Janitor interface (lost items); since 0.28 he also hands out Rusty's Minecart | rusty, janitor |
 | Taylor | Hub, Taylor's Shop | None | Taylor's Shop | taylor |
 | Duncan | Inside a Dungeon run (random) | None, but you must **find him** in a run. The video took about half an hour of runs `[v 11:41-13:46]` | His shop | duncan |
 | Tony | Farming Islands | Guess his favourite animal in chat: **Horse** | Tier XII farming minion shop | tony |
@@ -103,7 +103,7 @@ them. Aliases are every `/call` name.
 | Malik | Dungeon Hub | 5,000 Undead Essence `[v 4:38]` | Essence shops and stars | malik |
 | Shifty | Hub | 1 Red Thornleaf Tea and 1 Scarleton Premium (you collect the ingredients yourself) `[v 22:45-23:30]` | His interface | shifty, shady_bartender |
 | Jax | Hub | 10,000,000 coins, or Target Practice IV in under 11 s | Arrow shop | jax, arrow, arrow_forger |
-| Blacksmith | Hub | 32,000,000 coins (it used to be about 13M) `[v 25:51]` | Reforging | blacksmith |
+| Blacksmith (Blacksmith Bill since 0.28) | Hub | 32,000,000 coins (it used to be about 13M) `[v 25:51]` | Reforging | blacksmith |
 
 ### Skill, progress or rare drops
 
@@ -148,7 +148,7 @@ The hardest three for the video (all others done in one sitting): **Oringo** and
 | AⒷiphone (Bingo profile) | given | 20 | |
 
 Extra slots: Contacts Trio +3 each (up to 25, +75; stays when you change model), Sumsung G3
-Abicase +1, GG Abicase +2, 9f Network relays up to +2. Maximum 92 slots, so every contact fits.
+Abicase +1 (5,000 Bits since 0.27.3), GG Abicase +2 (upgraded straight from the G3 since 0.27.3), 9f Network relays up to +2. Maximum 92 slots, so every contact fits.
 Abicases also give Magical Power for the number of contacts.
 
 Tips from the wiki: call Queen Mismyla while switching to a Mining Wisdom tool to claim
@@ -164,6 +164,8 @@ commissions with more XP; Maddox is fastest with `/call maddox` or Speed Dial.
 | 2025-09-02 | 0.23.4 | Abiphones & Co. and Alda (Abiphone Basic); trade-in discount removed; Flip+ keynote |
 | 2026-02-24 | | Mort asks for a Spirit Bone instead of a Spirit Mask |
 | 2026-03-31 | 0.24.3 | 25 new contacts (Agatha, Bartender, Bulvar, Carrolyn, Clerk Seraphine, Dalir, Elizabeth, Frozen Alex, Gemma, Junker Joel, Kysha, Mad Redstone Engineer, Malik, Marigold, Moby, Phillip, Rosemary, Shaggy, Spider Tamer, Talbot, Taylor, Terry, Tony, Tyzzo, Vulcan); Trio cap 15 to 25; `/call` TAB completion; difficulties changed |
+| 2026-11-17 | 0.27.3 | Sumsung GG Abicase now upgrades directly from the G3; G3 costs 5,000 Bits ([alpha notes, oldid 865688](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_29)) |
+| 2026-12-08 | 0.28 | Gold Mine rebuilt as the Golemforge (Rusty's spot) and Deep Caverns rebuilt in four layers (Walter's island); Blacksmith renamed Blacksmith Bill; Odger also appears as a rare Garden visitor; no contact changes ([notes, oldid 897066](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8)) |
 
 Older guides (before 2026-03-31) miss a third of the contacts; before 2026-02-24 they give Mort
 the wrong item.
@@ -182,8 +184,9 @@ the wrong item.
 
 ## Open questions
 
-- Sirih: the wiki says human form; the video looked for a pig and oinked first. Check in game.
-- Elizabeth: the table says "no requirement", the Trio page says a Trio unlocks her. Check which.
+- Sirih: both wikis say human form (MCW Abiphone page re-read 2026-12-16 agrees); the video looked for a pig and oinked first. Check in game.
+- Walter: 0.28 rebuilt the Deep Caverns; check where he stands now and whether the Sulphur requirement still holds. The MCW Abiphone page still lists Rusty in the Gold Mine (not yet updated for 0.28).
+- Elizabeth: the table and the MCW Abiphone page (2026-12-16) say "no requirement", the Fandom Trio page says a Trio unlocks her. Check which.
 - Exact Cult of the Fallen Star meeting schedule (video only shows the 21st). See mining.md.
 - Whether the in-game "SkyBlock XP guide" groups contacts as Early/Late/Very Late/End game (the
   video reads categories like that `[v 10:44, 19:57, 23:37]`); record the menu to confirm.
