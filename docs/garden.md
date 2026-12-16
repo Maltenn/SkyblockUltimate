@@ -7,9 +7,10 @@ alerts only, as Hypixel allows.
 ## For players (`features/garden`, only in the Garden)
 
 One HUD card, **Garden** (`garden.hud`, move it with `/sbu hud`), with no title and a line per part. On the HUD it shows two
-lines: `Pests 4` (amber, only while any are alive) and the crop rate (`Wheat 77k/h`), then `Contest Now` while a Jacob's
-contest runs and you farm; a full visitor queue or a stopped composter is a warning and moves up. The rest (visitors, plots or
-next pest, coins/h, composter, next contest) shows while the HUD details key (Left Alt) is held and in the editor. Round 4: it is
+lines by default, led by `Pests 4` (amber, only while any are alive), the crop rate (`Wheat 77k/h`),
+`Profit/h`, then `Contest Now` while a Jacob's
+contest runs and you farm; a full visitor queue or a stopped composter is a warning and moves up. The rest (milestones when known, visitors,
+plots or next pest, composter, next contest) shows while the HUD details key (Left Alt) is held and in the editor. Round 4: it is
 on screen only while something happens (crops broken in the last 20 s, pests alive) and for 10 s after a new pest or visitor,
 and stays while it shows a warning; joining the Garden does not show it (design-language.md 9.11, "Show"). Round 5:
 symbols instead of words (a pest symbol before the count, the crop's own item before its rate, a coin before `Profit/h`).
@@ -19,7 +20,7 @@ default, Bazaar sell order, NPC; a crop not on the Bazaar falls back to NPC). Cl
 
 | Feature | Line | Alerts (settings) |
 | --- | --- | --- |
-| `garden.farming` | `Wheat 77k/h  21.4/s  462k coins/h` while you farm (from the held tool's crop counter over the last 30 s; profit at the chosen price source; gone 20 s after you stop) | none |
+| `garden.farming` | `Wheat 77k/h  Profit/h 462k` while you farm (from the held tool's crop counter over the last 30 s; profit at the chosen price source; gone 20 s after you stop) | none |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
@@ -30,9 +31,38 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 `garden.visitor_names`, `garden.next_visitor`, `garden.organic_matter`, `garden.composter_fuel`,
 `garden.composter_time_left`, `garden.stored_compost`, `garden.contest_crops`,
 `garden.contest_starts_in` (seconds), `garden.crop`, `garden.crops_per_second` (tenths),
-`garden.crops_per_hour`, `garden.coins_per_hour`, `garden.crop_icon`, `garden.price_source`. The platform also publishes
+`garden.crops_per_hour`, `garden.coins_per_hour`, `garden.crop_icon`, `garden.price_source`
+and the milestone values below. The platform also publishes
 `skyblock.held_item`, the SkyBlock item in your main hand. Triggers: `garden.pests` (`alive`, `plots`),
 `garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
+
+## Crop milestones (#205, part of garden.farming)
+
+Open **Crop Milestones** once for the full comparison. Each crop icon shows its tier.
+While farming, look for a meter and a line like **Tier 10 · 3,250 left · 2m 32s**.
+Hold Left Alt for folded lines and **Fastest**, the shortest time to another tier among
+known, unfinished crops, including the current one. A **(default)** label means the
+suggested crop has no measured rate yet. No ETA appears at MAX or without a positive rate.
+
+Widgets can use `garden.milestone.tier` (completed tiers), `garden.milestone.percent`
+(0–100), `garden.milestone.remaining` (crops), `garden.milestone.eta` (seconds, rounded up)
+and `garden.milestone.best` (the Fastest text). The trigger `garden.milestone.tier_up`
+provides `crop` and `tier` on an increase from known progress. Learning the first count is silent.
+
+- The Crop Milestones tab widget supplies approximate totals from tier and percentage.
+  A repeated or lagging percentage cannot rewind live counts. The menu's **Total** line
+  corrects in either direction, including gains from sources the held tool misses.
+- The rate and progress share positive deltas from `farmed_cultivating`, falling back to
+  `mined_crops`. Changing tool UUID, counter source or crop starts a fresh baseline.
+  The shared flower hoe uses SkyBlock time to select Moonflower from 18:00 to 06:00.
+- The tracker saves known totals and the last measured 30-second-window rate by profile ID.
+  Before identification they stay in memory. Fastest compares remaining crops divided by
+  each crop's own rate. The default is 72,000/h for Wheat scaled by the crop's tier-one
+  requirement divided by 30. It is a rough estimate and does not model fortune.
+- [Cumulative thresholds](../features/garden/src/main/resources/data/garden/milestones.csv)
+  come from the [community wiki](https://hypixelskyblock.minecraft.wiki/w/The_Garden/Crop_Milestones).
+  Each row is a crop followed by tiers 1–46. Keep this module resource separate from the
+  signed release snapshot. MilestoneTableTest checks boundaries and selected final totals.
 
 ## For developers
 
@@ -46,5 +76,6 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 - Visitor offers: requirement cost against copper. This needs the visitor menu recorded.
 - Pest plot highlight: plot borders need the plot grid (24 plots of 96x96 around the barn) and the
   plot numbering.
-- The contest widget during a contest, crop milestones (and a milestone ETA from the rate), the
-  Greenhouse, and the fortune calculator. Tool ids and the `mined_crops` counter are unverified.
+- The contest widget during a contest, the Greenhouse and the fortune calculator.
+- Record the milestone tab, menu names and lore, tool IDs, counter units and the day/night
+  flower switch on Hypixel. Milestone tests use synthetic inputs.

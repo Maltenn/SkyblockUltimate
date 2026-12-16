@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Align;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -16,6 +17,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -51,6 +53,11 @@ public final class GardenHud implements Feature {
                 .preview(FarmingRate.PER_HOUR, 77_000L)
                 .preview(FarmingRate.PER_SECOND_TENTHS, 214L)
                 .preview(FarmingRate.COINS_PER_HOUR, 462_000L)
+                .preview(FarmingRate.TIER, 10L)
+                .preview(FarmingRate.PERCENT, 50.0)
+                .preview(FarmingRate.LEFT, 3250L)
+                .preview(FarmingRate.ETA, 152L)
+                .preview(FarmingRate.BEST, "Carrot 1m 30s")
                 .preview(Pests.ALIVE, 4L)
                 .preview(Pests.PLOTS, "3, 5, 13")
                 .preview(Pests.COOLDOWN, "1m 30s")
@@ -113,6 +120,14 @@ public final class GardenHud implements Feature {
         if (inContest(values)) {
             lines.add(Ui.row("Contest", "Now", Tone.SUCCESS));
         }
+        values.get(FarmingRate.TIER).ifPresent(tier -> {
+            long left = values.get(FarmingRate.LEFT).orElse(0L);
+            String eta = values.get(FarmingRate.ETA)
+                    .map(s -> "  " + SkyblockCalendar.countdown(Duration.ofSeconds(s))).orElse("");
+            lines.add(Ui.row("Tier " + tier, left == 0 ? "MAX" : String.format(Locale.ROOT, "%,d left", left) + eta));
+            values.get(FarmingRate.PERCENT).ifPresent(p -> lines.add(Ui.meter(p.floatValue() / 100)));
+        });
+        values.get(FarmingRate.BEST).ifPresent(hint -> lines.add(Ui.row("Fastest", hint)));
         values.get(Visitors.COUNT).ifPresent(n -> {
             lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Visitors.NEXT).filter(t -> n < Visitors.MAX).ifPresent(t -> lines.add(Ui.row("Next visitor", t)));

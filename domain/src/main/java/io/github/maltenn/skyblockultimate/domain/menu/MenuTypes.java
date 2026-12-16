@@ -71,6 +71,7 @@ public final class MenuTypes {
             wiki("contacts", paged("(?:Contacts Directory|Abiphone(?: Flip[+])?(?:: [A-Za-z0-9 -]+)?)"), "Contacts Directory"),
             wiki("composter_upgrades", "Composter Upgrades", "Composter Upgrades"),
             wiki("garden_upgrades", "Garden Upgrades", "Garden Upgrades"),
+            wiki("crop_milestones", paged("Crop Milestones"), "Crop Milestones"),
             wiki("heart_of_the_forest", "Heart of the Forest", "Heart of the Forest"),
             wiki("melody", "Melody(?: ♫)?", "Melody", "Melody ♫"),
             observed("harp", "Harp - (?<detail>.+)", "Harp - Hymn to the Joy"),

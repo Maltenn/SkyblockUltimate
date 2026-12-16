@@ -222,6 +222,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.contacts` | verified | `(1/4) Abiphone Flip+: Clockwork` |
 | `menu.composter_upgrades` | verified | `Composter Upgrades` |
 | `menu.garden_upgrades` | verified | `Garden Upgrades` |
+| `menu.crop_milestones` | unverified | `Crop Milestones` |
 | `menu.heart_of_the_forest` | verified | `Heart of the Forest` |
 | `menu.melody` | verified | `Melody ♫` |
 | `menu.harp` | verified | `Harp - Hymn to the Joy` |
