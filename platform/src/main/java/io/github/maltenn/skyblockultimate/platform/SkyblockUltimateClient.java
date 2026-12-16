@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import net.minecraft.world.item.ItemStack;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
@@ -126,6 +128,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
     private FishingWatch fishingWatch;
+    private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
     private SkyblockItem lastHeld;
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
@@ -360,6 +363,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             menuExtras.tick(client);
         }
         fishingWatch.tick(client);
+        if (itemHooks != null) {
+            inventoryWatch.tick(client, session.context().onSkyblock() && kernel.events().hasSubscribers(ItemGained.class),
+                    itemHooks.bridge(), prices, kernel.events()::post);
+        }
         publishHeldItem(client);
         guide.tick(recorder.isRecording());
         notices.tick();
