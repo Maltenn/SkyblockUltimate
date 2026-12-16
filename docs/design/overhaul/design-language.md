@@ -1310,17 +1310,37 @@ round 4 bars above):
   wells. Slots get no rarity marks; the selected-slot frame is the only mark there, and it is
   drawn **inside** the slot, never touching the strip's edge (outside, it made a double outline).
 
-### 9.10a NPC dialogue box (#179, built in round 4)
+### 9.10a NPC dialogue box (#179, built in round 4, redesigned in round 5)
 
-Mock: `mocks/r3-npc-dialogue.html`. A `[NPC] Name: text` chat line on SkyBlock opens a box centred
-above the action bar (380 x 70 gp at most, 80 gp above the bottom), opaque `surface` with the
-float shadow, grain, a soft accent light and the signature highlight; drawn in front of chat and
-the sidebar while an NPC talks.
-- **Parts:** the portrait well at the left (the NPC's head from the nearest loaded player model of
-  that name, or the one standing at its name hologram; a default skin chosen by the name until it
-  loads), the name plate standing on the top edge with the drifting signature underline, the line
-  typed at 45 characters a second with a blinking caret, `n/m` at the top right, and the key hint
-  (`Enter  Next` with a bobbing chevron, `Close` on the last line).
+Mock: `mocks/r5-npc-dialogue.html` (four variants drafted, `?v=3` picked: the strongest portrait
+and the most energy while staying quiet). *Round 5, Marc: "looks pretty ugly, getting closer; it
+should cover your hotbar at the bottom while it happens."* A `[NPC] Name: text` chat line on
+SkyBlock opens a box **at the bottom of the screen, over the hotbar**: 332 x 62 gp at most,
+6 gp above the bottom, centred. While it shows, the hotbar, hearts, armour, hunger, air, XP bar,
+held-item name and action bar are hidden (Fabric HUD element wrappers; they come back when it
+closes, and our own bars check `NpcDialogueHost.coversHotbar()`). Drawn in front of chat and the
+sidebar.
+- **Backdrop:** a 100 gp gradient across the whole bottom of the screen, `surface_sunken` from 0 to
+  44 % at 55 % to 82 % at the edge, so the world darkens towards the box (FFXIV, Genshin) instead
+  of the box floating like a sticker.
+- **Sheet:** opaque `surface` with the float shadow, grain and the signature highlight, a soft
+  accent light from the portrait's side, and a 1 gp **accent edge along the top** that fades out
+  to the right (Hades).
+- **Portrait:** a 64 gp raised frame that **breaks out 8 gp above the sheet** at the left, a lit
+  accent rim, a sunken well and a radial light; the NPC's head 56 gp inside (from the nearest
+  loaded player model of that name, or the one standing at its name hologram; a default skin
+  chosen by the name until it loads).
+- **Name plate:** on the top edge over the text column, 15 gp tall, filled with the drifting
+  signature gradient, a lit top lip and a soft shadow; the name in caps, Card title weight, in
+  `text_on_accent` (Persona's energy, kept to one element).
+- **Text:** Body, 12 gp rhythm, up to 3 rows, typed at 45 characters a second with a blinking
+  caret; it never moves.
+- **Progress and keys (symbols, not words):** pips at the bottom left of the text column (a 3 gp
+  dot per line, the current one a 9 gp signature bar; `n/m` only past 8 lines). At the bottom right
+  **key caps** with a depth line: `[Enter] ›` (the chevron bobs) and `[Esc] ×`; on the last line
+  only `[Enter] ×`, since Enter closes.
+- **Motion:** fades in over 160 ms while rising 10 gp into place (ease out), and sinks as it fades
+  out; reduced motion: no rise, no caret blink, no bob.
 - **Keys (the key-safety rules on #179):** the rebindable *Next dialogue line* key (default Enter)
   first finishes the typing, then moves on, and on the last line closes. **Escape closes the whole
   dialogue** (Marc, round 4) and does not pause; that NPC's further lines stay in chat only until
@@ -1526,10 +1546,12 @@ rows), all of the chrome is these four elements:
 - *Round 3, organised canvas (Marc: "with everything expanded it should be far more organized"):*
   - The canvas shows a card exactly as the HUD does (its 1 or 2 rows), not every row.
   - Cards that show something on the HUD now are drawn in full with live values.
-  - A card that is on but shows nothing right now (another island, no data yet) is **collapsed**
-    to its name: a 15 gp HUD card with one Body line in `text_secondary`. Selecting it shows its
-    preview at full size. A collapsed card that would sit on another card (island cards share a
-    place) is left off the canvas; it stays in the widget list.
+  - *Round 5 (Marc: "still confusing"):* **the canvas shows only real cards**: the ones on the
+    HUD now. A card that is on but shows nothing right now (another island, no data yet) is no
+    longer a collapsed name stub; it lives in the widget drawer, and picking it there shows its
+    real preview on the canvas so it can be placed. The mod's own panels (data notices, the
+    recording guide) are never listed or drawn: the editor never says "Mod notices".
+  - *Round 3 (replaced):* idle cards were collapsed to their name.
   - **Hidden cards are not on the canvas** (they were 35 % ghosts piled on top of each other). They
     live in the widget list; picking one there selects it and shows it, with a dashed edge, so it
     can be placed.
@@ -1547,7 +1569,18 @@ rows), all of the chrome is these four elements:
   and Done no longer touches the strip's edge. Centred at the top, on `surface_raised`,
   `radius_hud` 4, its buttons `radius_small` 2 (outer radius = inner radius + inset). It hugs its
   content: buttons have padding 6 and no minimum width.
-- The controls form four groups (Widgets | Undo, Redo | scope chip, coordinates | ?, Done),
+- *Round 5:* the widgets moved off the strip into a **drawer that slides in from the left edge**
+  (Marc: "maybe the bar on the left slides onto the screen, or a collapsible menu"). It is full
+  height, 144 gp wide (160 for long names), with its **tab** (14 x 40, a stacked-cards glyph and a
+  chevron that points where the drawer will go) riding on its right edge; while the drawer is away
+  the tab waits at the screen's left edge, vertically centred so it clears the top-left cards. A
+  click on the tab, or **Tab**, slides it in or out over `duration_slow` (enter and exit curves);
+  Escape closes it first. It stays open while the player works (a click on the canvas no longer
+  closes it) and opens the next time the way it was left. At the very first open it stays away
+  and its tab breathes in the accent under a one-line hint, `Drag a card to move it · Tab:
+  widgets`, which fades after 9 s or at the first drag and never shows again.
+- The controls form three groups (Undo, Redo | scope chip, coordinates | ?, Done; round 3 had
+  Widgets first),
   separated by 1 gp `strip_divider` lines (white 7 %, 10 gp tall, 2 gp of air each side), after
   Figma's and Linear's toolbars.
 - In order:

@@ -695,6 +695,12 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         return slot(widget).widget.settings();
     }
 
+    /** A mod-owned panel ({@link HudWidget#system()}) is never listed in the editor. */
+    @Override
+    public boolean listed(Id widget) {
+        return !slot(widget).widget.system();
+    }
+
     private Slot slot(Id widget) {
         Slot slot = slots.get(widget);
         if (slot == null) {

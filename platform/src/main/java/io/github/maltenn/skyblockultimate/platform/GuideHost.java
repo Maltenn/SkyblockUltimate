@@ -81,6 +81,7 @@ final class GuideHost {
     /** Adds the panel to the HUD; it is empty (and takes no space) while hidden. */
     void register(Hud hud) {
         hud.add(HudWidget.builder("sbu.recording_guide")
+                .system() // the mod's own panel: never in the HUD editor
                 .show(Show.ALWAYS) // the recording checklist is a tool: it stays while recording
                 .placement(Placement.screen(Anchor.CENTER_LEFT, 4, 0))
                 .content(values -> values.get(REVISION).map(r -> panel()).orElse(Element.EMPTY))

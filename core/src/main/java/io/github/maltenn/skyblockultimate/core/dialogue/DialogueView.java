@@ -11,38 +11,60 @@ import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Draws the NPC dialogue box (issue #179; mock {@code docs/design/overhaul/mocks/r3-npc-dialogue.html})
- * in GUI pixels: a lit sheet above the hotbar and action bar, the portrait well at the left, the
- * name plate standing on the top edge with the signature gradient under it, the typed text with a
- * caret, the {@code n/m} counter, and the key hint ("Enter  Next", or "Close" on the last line)
- * with a chevron that bobs. Only the caret, the chevron and the drift move; text never moves.
- * The portrait itself (the NPC's head) is drawn by the platform into {@link Layout#portrait()}.
+ * Draws the NPC dialogue box (issue #179, round 5; mock
+ * {@code docs/design/overhaul/mocks/r5-npc-dialogue.html}, variant 3) in GUI pixels. Marc: "it
+ * should cover your hotbar at the bottom while it happens", so the box sits at the bottom of the
+ * screen over the hotbar, the hearts and the XP bar (the platform hides those while it is open).
+ *
+ * <p>Parts, back to front: a backdrop gradient across the whole bottom of the screen (the world
+ * darkens towards the box, as in FFXIV and Genshin); the lit sheet with an accent edge along its top;
+ * a large portrait frame that breaks out above the sheet at the left (Hades); the name plate on
+ * the top edge in the signature gradient (Persona's energy, kept quiet); the typed line with a
+ * caret; progress pips instead of {@code 2/4}; and the keys as key caps, {@code Enter ›} and
+ * {@code Esc ×}, instead of words. Only the caret, the chevron, the plate's drift and the opening
+ * rise move; text never moves. The NPC's head is drawn by the platform into {@link Layout#portrait()}.
  */
 public final class DialogueView {
-    public static final float MAX_WIDTH = 380;
-    public static final float HEIGHT = 70;
-    /** Clear of the hotbar, hearts and the action bar (68 gp above the bottom, 13 tall). */
-    public static final float BOTTOM = 80;
+    public static final float MAX_WIDTH = 332;
+    public static final float HEIGHT = 62;
+    /** Gap under the box: it covers the hotbar (22 tall) and the hearts above it. */
+    public static final float BOTTOM = 6;
+    /** Height of the backdrop gradient across the bottom of the screen. */
+    public static final float BACKDROP = 100;
+    /** The portrait frame, and the head inside it. */
+    public static final float FRAME = 64;
+    public static final float FACE = 56;
+    /** Height of everything the box covers, from the screen's bottom to the portrait frame's top. */
+    public static final float TOP = BOTTOM + 6 + FRAME;
     static final float PAD = 10;
-    static final float WELL = 50;
-    static final float LINE = 11;
+    static final float LINE = 12;
+    /** More lines than this show as {@code n/m} instead of pips. */
+    static final int MAX_PIPS = 8;
 
     private DialogueView() {
     }
 
-    /** Where the parts go on a screen of this size, in GUI pixels. */
-    public record Layout(Rect box, Rect portrait, Rect text) {
+    /**
+     * Where the parts go on a screen of this size, in GUI pixels.
+     *
+     * @param frame the portrait frame, breaking out above the box
+     * @param portrait where the head goes, inside the frame
+     */
+    public record Layout(Rect box, Rect frame, Rect portrait, Rect text) {
         public static Layout of(float screenWidth, float screenHeight) {
-            float w = Math.min(MAX_WIDTH, Math.max(160, screenWidth - 32));
+            float w = Math.min(MAX_WIDTH, Math.max(200, screenWidth - 24));
             float x = Math.round((screenWidth - w) / 2);
-            float y = Math.round(Math.max(14, screenHeight - BOTTOM - HEIGHT));
+            float y = Math.round(Math.max(FRAME - HEIGHT + 14, screenHeight - BOTTOM - HEIGHT));
             Rect box = new Rect(x, y, w, HEIGHT);
-            Rect well = new Rect(x + PAD, y + PAD, WELL, WELL);
-            float tx = well.right() + 12;
-            Rect text = new Rect(tx, y + 18, x + w - PAD - 4 - tx, 3 * LINE);
-            return new Layout(box, well, text);
+            Rect frame = new Rect(x + 8, box.bottom() - 6 - FRAME, FRAME, FRAME);
+            float inset = (FRAME - FACE) / 2;
+            Rect face = new Rect(frame.x() + inset, frame.y() + inset, FACE, FACE);
+            float tx = frame.right() + 11;
+            Rect text = new Rect(tx, y + 15, x + w - PAD - tx, 3 * LINE);
+            return new Layout(box, frame, face, text);
         }
     }
 
@@ -58,38 +80,50 @@ public final class DialogueView {
         Layout l = Layout.of(screenWidth, screenHeight);
         Rect b = l.box();
         float radius = theme.number(ThemeTokens.RADIUS_LARGE, 6);
+        int accent = theme.color(ThemeTokens.ACCENT);
+        int sunken = theme.color(ThemeTokens.SURFACE_SUNKEN);
+
+        // The backdrop: the bottom of the world darkens towards the box, so the box reads as part
+        // of the scene and not a sticker on it.
+        float by = screenHeight - BACKDROP;
+        out.fillGradient(0, by, screenWidth, BACKDROP, 0, Colors.withAlpha(sunken, 0),
+                Colors.withAlpha(sunken, 0x70), 0.55f, Colors.withAlpha(sunken, 0xD0));
 
         // The sheet: float shadow, lit fill with grain, a soft accent light from the portrait's
-        // corner, the signature highlight on the top edge, the glass edge.
+        // side, the signature highlight, then a bright accent edge along the top that fades right.
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, b.x(), b.y(), b.width(), b.height(), radius,
-                Colors.withAlpha(theme.color(ThemeTokens.SURFACE), 0xFF)); // opaque: chat and the world stay out of the text
-        out.radialLight(b.x() + b.width() * 0.12f, b.y(), 160, 90, Colors.withAlpha(theme.color(ThemeTokens.ACCENT), 0x1A));
+                Colors.withAlpha(theme.color(ThemeTokens.SURFACE), 0xFF)); // opaque: the world stays out of the text
+        out.radialLight(l.frame().centerX(), b.y() + 8, 150, 70, Colors.withAlpha(accent, 0x24));
         Surfaces.signatureHighlight(out, theme, b.x(), b.y(), b.width(), radius);
+        float edgeX = b.x() + radius;
+        out.fillHorizontalGradient(edgeX, b.y(), b.width() - 2 * radius, 1, 0, accent, Colors.withAlpha(accent, 0x90),
+                0.35f, Colors.withAlpha(accent, 0));
 
-        // The portrait well: sunken, a lit accent rim, an inner glow for the head to sit in.
+        // The portrait frame: lifted above the sheet, a lit accent rim, a sunken well for the head.
+        Rect f = l.frame();
+        float fr = Math.min(radius, 6);
+        Surfaces.floating(out, theme, Surfaces.Kind.RAISED, f.x(), f.y(), f.width(), f.height(), fr,
+                Colors.withAlpha(theme.color(ThemeTokens.SURFACE_RAISED), 0xFF));
+        out.strokeGradient(f.x(), f.y(), f.width(), f.height(), 1, fr, theme.color(ThemeTokens.ACCENT_TEXT),
+                Colors.withAlpha(accent, 0xB0), 0.7f);
         Rect p = l.portrait();
-        out.strokeGradient(p.x() - 1, p.y() - 1, p.width() + 2, p.height() + 2, 1, radius,
-                theme.color(ThemeTokens.ACCENT_TEXT), Colors.withAlpha(theme.color(ThemeTokens.ACCENT), 0x99), 0.6f);
-        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, p.x(), p.y(), p.width(), p.height(), radius - 1,
-                theme.color(ThemeTokens.SURFACE_SUNKEN));
-        out.radialLight(p.centerX(), p.bottom() - 6, 30, 22, Colors.withAlpha(theme.color(ThemeTokens.ACCENT), 0x40));
+        Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, p.x() - 1, p.y() - 1, p.width() + 2, p.height() + 2,
+                Math.max(0, fr - 2), sunken);
+        out.radialLight(p.centerX(), p.bottom() - 8, 40, 30, Colors.withAlpha(accent, 0x48));
 
-        // The name plate, standing on the top edge.
-        String name = dialogue.speaker();
+        // The name plate on the top edge: the signature gradient, the name in caps on it.
+        String name = dialogue.speaker().toUpperCase(Locale.ROOT);
         float nameW = measure.width(name, TextStyle.CARD_TITLE);
-        float plateX = l.text().x() - 6;
+        float plateX = l.text().x() - 3;
         float plateW = nameW + 16;
-        float plateY = b.y() - 10;
-        Surfaces.floating(out, theme, Surfaces.Kind.RAISED, plateX, plateY, plateW, 19, theme.number(ThemeTokens.RADIUS, 4),
-                theme.color(ThemeTokens.SURFACE_RAISED));
-        Surfaces.signatureFill(out, theme, plateX + 3, plateY + 17, plateW - 6, 1.5f, 0);
-        out.text(name, plateX + 8, plateY + 5, TextStyle.CARD_TITLE, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
-
-        // The counter.
-        String count = dialogue.number() + "/" + dialogue.count();
-        float countW = measure.width(count, TextStyle.CAPTION);
-        out.text(count, b.right() - PAD - countW, b.y() + 6, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED),
-                TextShadow.NONE);
+        float plateH = 15;
+        float plateY = b.y() - 8;
+        float pr = Math.min(theme.number(ThemeTokens.RADIUS, 4), 3);
+        out.shadow(plateX, plateY, plateW, plateH, pr, 4, 1, Colors.withAlpha(theme.color(ThemeTokens.SHADOW), 0x60));
+        Surfaces.signatureFill(out, theme, plateX, plateY, plateW, plateH, pr);
+        out.fillRect(plateX + pr, plateY, plateW - 2 * pr, 1, 0, 0x38FFFFFF); // lit top lip
+        out.text(name, plateX + 8, plateY + Math.round((plateH - measure.lineHeight(TextStyle.CARD_TITLE)) / 2),
+                TextStyle.CARD_TITLE, theme.color(ThemeTokens.TEXT_ON_ACCENT), TextShadow.NONE);
 
         // The text, typed. Wrapped on the whole line so words never jump to the next row mid-typing.
         String line = dialogue.line();
@@ -119,28 +153,80 @@ public final class DialogueView {
             out.fillRect(caretX + 1, caretY - 1, 1, 10, 0, theme.color(ThemeTokens.ACCENT_TEXT));
         }
 
-        // The key hint: a keycap, the word, and a chevron that bobs while there is more.
-        String word = dialogue.last() && !typing ? "Close" : "Next";
-        float wordW = measure.width(word, TextStyle.MEDIUM);
-        float capW = measure.width(keyLabel, TextStyle.CHIP) + 10;
-        float hintY = b.bottom() - PAD - 10;
-        float wordX = b.right() - PAD - (dialogue.last() && !typing ? 0 : 9) - wordW;
-        float capX = wordX - 6 - capW;
-        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, capX, hintY, capW, 11, 3, theme.color(ThemeTokens.SURFACE_RAISED));
-        out.strokeRect(capX, hintY, capW, 11, 1, 3, Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x80));
-        out.fillRect(capX + 1, hintY + 10, capW - 2, 1, 0, Colors.withAlpha(0x000000, 0x40));
-        out.text(keyLabel, capX + 5, hintY + 2, TextStyle.CHIP, theme.color(ThemeTokens.TEXT), TextShadow.NONE);
-        out.text(word, wordX, hintY + 1, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-        if (!(dialogue.last() && !typing)) {
+        // Progress: a pip per line, the current one a lit bar; n/m past eight lines.
+        float rowY = b.bottom() - 12;
+        progress(out, theme, measure, dialogue, l.text().x(), rowY + 4);
+
+        // The keys, as key caps with a glyph: Enter ›, Esc ×; on the last line only Enter ×.
+        boolean closing = dialogue.last() && !typing;
+        float x = b.right() - PAD;
+        int glyph = theme.color(ThemeTokens.ACCENT_TEXT);
+        if (!closing) {
+            x = cross(out, x - 5, rowY + 3, theme.color(ThemeTokens.TEXT_MUTED)) - 4;
+            x = keyCap(out, theme, measure, "Esc", x, rowY) - 8;
             float bob = motion ? (float) (Math.sin(now / 1800.0 * 2 * Math.PI) * 1.2) : 0;
-            float cx = b.right() - PAD - 3;
-            float cy = hintY + 4 + bob;
-            int c = theme.color(ThemeTokens.ACCENT_TEXT);
-            for (int i = -2; i <= 2; i++) {
-                out.fillRect(cx + i, cy + 2 - Math.abs(i), 1, 1, 0, c);
+            x = chevron(out, x - 3 + bob, rowY + 3, glyph) - 4;
+        } else {
+            x = cross(out, x - 5, rowY + 3, glyph) - 4;
+        }
+        keyCap(out, theme, measure, keyLabel, x, rowY);
+        return l;
+    }
+
+    private static void progress(Painter out, Theme theme, TextMeasurer measure, NpcDialogue dialogue, float x, float cy) {
+        int count = dialogue.count();
+        int current = dialogue.number();
+        if (count <= 1) {
+            return;
+        }
+        if (count > MAX_PIPS) {
+            String text = current + "/" + count;
+            out.text(text, x, cy - 4, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
+            return;
+        }
+        int done = theme.color(ThemeTokens.TEXT_SECONDARY);
+        int ahead = Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x80);
+        for (int i = 1; i <= count; i++) {
+            if (i == current) {
+                Surfaces.signatureFill(out, theme, x, cy - 1.5f, 9, 3, 1.5f);
+                x += 9 + 3;
+            } else {
+                out.fillRect(x, cy - 1.5f, 3, 3, 1.5f, i < current ? done : ahead);
+                x += 3 + 3;
             }
         }
-        return l;
+    }
+
+    /** A key cap 12 tall ending at {@code right}: raised fill, lit top, a darker base. Returns its left edge. */
+    private static float keyCap(Painter out, Theme theme, TextMeasurer measure, String label, float right, float y) {
+        float w = Math.max(14, measure.width(label, TextStyle.CHIP) + 10);
+        float x = right - w;
+        float r = Math.min(theme.number(ThemeTokens.RADIUS_SMALL, 3), 3);
+        out.fillRect(x, y + 1, w, 12, r, Colors.withAlpha(0x000000, 0x70)); // the key's depth
+        Surfaces.fill(out, theme, Surfaces.Kind.RAISED, x, y, w, 12, r, theme.color(ThemeTokens.SURFACE_RAISED));
+        out.strokeRect(x, y, w, 12, 1, r, Colors.withAlpha(theme.color(ThemeTokens.TEXT_MUTED), 0x90));
+        out.fillRect(x + r, y + 1, w - 2 * r, 1, 0, 0x22FFFFFF);
+        out.text(label, x + Math.round((w - measure.width(label, TextStyle.CHIP)) / 2),
+                y + Math.round((12 - measure.lineHeight(TextStyle.CHIP)) / 2), TextStyle.CHIP,
+                theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+        return x;
+    }
+
+    /** A 4 x 7 chevron pointing right, its right edge at {@code right}. Returns its left edge. */
+    private static float chevron(Painter out, float right, float y, int argb) {
+        for (int i = -3; i <= 3; i++) {
+            out.fillRect(right - 1 - Math.abs(i), y + 3 + i, 1, 1, 0, argb);
+        }
+        return right - 4;
+    }
+
+    /** A 5 x 5 cross centred at {@code cx}. Returns its left edge. */
+    private static float cross(Painter out, float cx, float y, int argb) {
+        for (int i = -2; i <= 2; i++) {
+            out.fillRect(cx + i, y + 3 + i, 1, 1, 0, argb);
+            out.fillRect(cx + i, y + 3 - i, 1, 1, 0, argb);
+        }
+        return cx - 3;
     }
 
     /** Splits a line into rows no wider than {@code width}, at spaces (a word longer than a row stays whole). */
