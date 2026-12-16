@@ -1168,7 +1168,8 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   first visible line down to the tab row; below it a full-width sunken input well, 14 gp, with a
   1 gp accent line along its bottom that fades to the right. The game's text field, caret,
   suggestions and scroll bar draw over these unchanged.
-- **Channel tabs** along the sheet's bottom: **All, Chat, Party, Guild, Private, System**. **Chat**
+- **Channel tabs** along the sheet's bottom: **All, Chat, Guild, System** (round 5, Marc removed
+  the Party and Private tabs; party and private lines show in All and Chat). **Chat**
   (round 4, Marc: "a decluttered tab") holds people only: public, party, guild and private chat,
   invites and requests; drops, NPCs and server output stay out. The tabs sit in one sunken track
   (a segmented control); chip pills (Medium 8, 11 gp tall, 6 gp padding, 2 gp gap); the selected
@@ -1177,11 +1178,11 @@ line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the l
   in `surface_hover`. A tab with lines the player has not seen carries a solid 3 gp `accent_text`
   dot on whole pixels with a faint breathing halo. Tabs only
   filter what is laid out, client-side, by recognising Hypixel's formats through the keyed pattern
-  catalogue (`chat.channel.*`, `chat.keep.*`, `chat.fold.*`, game-state.md). Party includes co-op
-  chat, Guild includes officer chat; System holds server lines, NPC lines (`[NPC] Name: text`, their
+  catalogue (`chat.channel.*`, `chat.keep.*`, `chat.fold.*`, game-state.md). Guild includes
+  officer chat; System holds server lines, NPC lines (`[NPC] Name: text`, their
   own kind for the dialogue box of #179) and every folded line. The closed chat shows the selected tab too. **Tab switches
-  channel** (**on** by default since round 4, Marc): on Hypixel, a click on All or Chat, Party or
-  Guild also sends `/chat a`, `/chat p` or `/chat g`, only on that click.
+  channel** (**on** by default since round 4, Marc): on Hypixel, a click on All or Chat, or
+  Guild also sends `/chat a` or `/chat g`, only on that click.
 
 ### 9.8 Tab list
 
@@ -1269,6 +1270,36 @@ built 2026-12-15, setting **Stat bars**, on). In SkyBlock, while the action bar 
 - those segments leave the action bar text (what is left, such as a skill gain, stays on its
   pill; nothing left, nothing drawn). A stat not read, outside SkyBlock, with the setting off or
   after an error, keeps the game's own row. Hooks optional (`require = 0`).
+
+*Round 5 (Marc: "Remove armor/defense entirely. Mock direction 2 (Orbs) is the closest; add a
+little animation and make the numbers more visible"; built 2026-12-16).* **Defence is gone:** its
+action bar segment is still taken out, nothing draws it, and the armour row is hidden in SkyBlock.
+**Health and mana are orbs** by default (setting **Health and mana style**: Orbs, or Bars for the
+round 4 bars above):
+- **Place:** two 40 gp glass orbs, health 5 gp left of the hotbar, mana 5 gp right of it, 1 gp
+  above the screen's bottom; an offhand slot pushes its side's orb 29 gp further out.
+- **Build:** a dark glass well (`#181B40` tinted 10 % toward the accent, down to `#06071A`, with
+  grain) in a near-black bezel and an indigo rim lit from above (gold while health is over its
+  maximum). The liquid is `danger` for health and `info` for mana: a vertical gradient (42 % white
+  at the top, 58 % black at the bottom) lit from the upper left and darker toward both sides,
+  drawn one device pixel per column so the edge is smooth at every GUI scale. Glass on top: an
+  inner rim shade, a window highlight upper left, a faint lower reflection.
+- **Motion** (all frozen by Reduce motion): the surface wobbles on two slow waves (calm near empty
+  and full, livelier just after a hit), two faint light pools swirl in the liquid, a hit flashes
+  the liquid for 110 ms and leaves a pale trail (warm on health, cool on mana) that holds 400 ms,
+  restarting on each new hit, then drains; a heal lights the surface and sends three motes rising
+  (regen ticks softly); under 30 % health the orb breathes a `danger` glow once every 1.2 s and its
+  number turns pale red. Mana shows the trail and shimmer only for real spends and refills (over
+  8 % and 5 % of its maximum), so regen does not flicker.
+- **Numbers:** the value in Semibold 12, white, with a two-device-pixel dark outline, a drop shadow
+  and a soft dark pool behind; the maximum under it in Medium 8. `2,450`, then `12.4k`, `124k`,
+  `1.2M`.
+- **Absorption** (health over its maximum): the orb is full, the part above the maximum is a gold
+  layer, the rim turns gold and the number `warning` light.
+- **Overflow mana:** a violet arc (`accent_start` to `accent_end`) around the mana orb from its
+  lower left, clockwise, as long as overflow over maximum, with `+N` in `accent_text` above it.
+- **Lite and Classic** keep the vanilla hearts, hunger and armour rows (the Stat bars setting is
+  off in both looks).
 
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row becomes the mana bar (above); without mana it stays vanilla.
@@ -1874,7 +1905,7 @@ by default", next priority chat and action bar).
 - **Chat (9.7):** lines wrapped and drawn in Inter on the indigo backing, 11 gp per line; folds for
   separators (also inside a message), lobby chatter, ability spam, public ads and Sky Mall, each a
   setting and all still listed in the System tab; repeats within 10 s merge into one line with a
-  `×N` chip; channel tabs All, Party, Guild, Private, System with unread dots and a sliding accent
+  `×N` chip; channel tabs All, Chat, Guild, System (round 5) with unread dots and a sliding accent
   pill; the open chat is one sheet with a sunken input well. NPC lines (`[NPC] Name: text`) are
   their own kind, shown under System, ready for the dialogue box (#179). Never hidden: DMs, invites,
   trade requests, rare drops, warnings.

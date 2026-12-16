@@ -55,7 +55,7 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **Server colours** (`§` table) | Tuned | Tuned | Original | `appearance.game_ui.original_colors` |
 | **Chat** | Smooth font, roomy backing, tabs, folds (9.7) | Game font, vanilla backing; tabs and folds kept, tabs drawn as a flat strip | Game font, vanilla backing; tabs drawn as vanilla buttons; folds kept | `appearance.chat.smooth_font`, `appearance.chat.roomy`, `appearance.game_ui.chat`; `tabs`, `merge_repeats`, `fold_*` are features and stay on in every look |
 | **Action bar** | Pill backing, Inter, stat segments taken into the bars | Vanilla text (tuned colours) | Vanilla text, original colours | `appearance.chat.action_bar` |
-| **Health, mana, defence bars** | Stat bars (built, 9.10; direction Sleek, round4-mmo-bars.md) | Vanilla hearts, hunger and armour rows | Vanilla rows | `appearance.chat.stat_bars` |
+| **Health and mana** | Orbs at the hotbar's ends, no defence, armour row hidden (built, 9.10 round 5; Bars as a choice) | Vanilla hearts, hunger and armour rows | Vanilla rows | `appearance.chat.stat_bars`, `appearance.chat.stat_style` |
 | **Hotbar and XP bar** | HUD-card hotbar, accent XP meter (9.10) | Vanilla | Vanilla | *new* `appearance.surface.hotbar` |
 | **Boss bar** | Our palette, Inter name (9.10) | Vanilla | Vanilla | `appearance.game_ui.boss_bar` |
 | **HUD cards** | `MODERN` cards: lit, grain, drifting meters | `LITE` cards: flat, no grain, flat accent meters | `VANILLA` cards: square, game font, game text shadow, translucent black like the vanilla chat backing | `appearance.style.theme`, `card_opacity`, `text_only` |
@@ -218,7 +218,7 @@ can mix per surface. That is the answer to "people shouldn't feel forced into th
 1. **Names:** Overhaul, Lite, Classic? (Alternatives: Ultimate / Light / Vanilla.)
 2. **Default for new players:** Overhaul preselected on the first-launch picker (recommended), or
    no preselection?
-3. **Lite and the stat bars:** Lite keeps vanilla hearts and hunger (recommended, per the brief).
+3. **Lite and the stat bars:** Lite keeps vanilla hearts and hunger (Marc confirmed, round 5).
    Option: a vanilla-pixel-art mana bar in the hunger row for Lite and Classic, so mana is visible
    without the overhaul. A follow-up if wanted.
 4. **Lite chat:** keep the game font (recommended, per the brief), or Inter in chat too?
