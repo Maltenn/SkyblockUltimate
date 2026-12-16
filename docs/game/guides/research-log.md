@@ -5,5 +5,6 @@ that could not be reached.
 
 | Date | Role | Topic | Result | Not reached |
 | --- | --- | --- | --- | --- |
+| 2026-12-16 | organizer | Patches after 0.27.2 (0.27.3, 0.27.4 RC, 0.28) | skyblock-level set stale (Jacobus slot XP removed, mining collections, Wolf T5, new scrolls); abiphone-contacts got 0.27.3 and 0.28 changes (Golemforge, Blacksmith Bill, Abicases), stays draft; 3 topics added | Fandom (cloud blocked, no browser); 0.27.3 notes cut off before the Accessory section (used the alpha notes) |
 | 2026-12-16 | researcher | SkyBlock Level (every XP source) | New guide: rewards, every task with MCW (0.27.2) and Fandom (2026-04) maximums side by side, a stage route; 5 open questions (Book of Progression levels, 621.43 vs cap 500) | Fandom and YouTube (cloud blocked, Marc's browser not connected); MCW task page cut off after Slayer Level, so later rows are Fandom-only |
 | 2026-12-15 | researcher | Abiphone contacts | New guide (80 contacts, phones, change history); both wikis' changelogs read for 2022-2026 | Hypixel forum threads directly (used wiki mirrors) |

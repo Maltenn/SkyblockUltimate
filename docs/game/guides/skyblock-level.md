@@ -2,6 +2,7 @@
 
 > **Topic:** SkyBlock Level and SkyBlock XP · **Area file:** [skills-collections-progression.md](../skills-collections-progression.md) (SkyBlock Level section and its task table)
 > **Checked:** 2026-12-16 · **Current as of:** patch 0.27.2 (2026-10-06), the version the Minecraft Wiki's task page names for its maximums; no later change to level tasks found
+> **Stale since 0.28 (2026-12-08):** the organizer pass of 2026-12-16 found patches 0.27.3 and 0.28 that change the Collections, Fast Travel, Slayer boss and Accessory rows (see "What changed when"). The maximums below are the 0.27.2 ones until a researcher re-reads the task page.
 > **Sources:**
 > - Minecraft Wiki: [SkyBlock Levels](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels) (rewards, prefix colours, emblems, Book of Progression), [SkyBlock Levels/Tasks](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/Tasks) (every task with its XP; the page says it is current as of 0.27.2), [SkyBlock Levels/UI](https://hypixelskyblock.minecraft.wiki/w/SkyBlock_Levels/UI) (oldid 586243, edited 2025-06-27), [Event](https://hypixelskyblock.minecraft.wiki/w/Event) (Year of the Witch dates). The site's revision ids for the first two could not be read: the pages are over the fetch tool's size limit, and the raw view is closed to robots.
 > - Fandom wiki: [SkyBlock Levels/Tasks](https://hypixel-skyblock.fandom.com/wiki/SkyBlock_Levels/Tasks) as captured in our area file (full-text snapshot of 2026-12-14, table dated 2026-04 there). **Not re-read in this run** (Fandom blocks cloud fetches).
@@ -168,6 +169,22 @@ Our reading of the table: cost is a rough guess of effort, not measured.
   traced (open questions).
 - **0.27.2, 2026-10-06:** no level-task change in its notes; it reworks Skill XP from mob kills (by mob
   level), which changes how fast combat skills level, not the SkyBlock XP per skill level.
+- **0.27.3, 2026-11-17** (alpha [2026-10-29](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/October_29), oldid 865688):
+  Accessory Bag revamp. Buying Accessory Bag slots from Jacobus **no longer gives SkyBlock XP**
+  (Hypixel: slot unlocks are not content); slot costs capped at 10M each (about 870M for all);
+  9 more free slots; enrichments now each give +1 Accessory Power. Whether "Accessory Power" is a
+  rename of Magical Power, and whether the 1 XP per Magical Power rule still holds, is not yet
+  confirmed. Magic Find rework in the same patch (cap 900 to 500), no level effect.
+- **0.28, 2026-12-08** ([notes](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_8), oldid 897066):
+  - Mining Remastered: Gold Mine rebuilt as the **Golemforge** and Deep Caverns rebuilt in four
+    layers; many mining collections cut to 9 tiers and a new **Copper Ingot** collection added, so
+    the Collections maximum (4 XP per tier) changes. Fairy souls in the Golemforge (12) and Deep
+    Caverns (21) were moved, so old routes there are wrong. The Dwarven Mines now open after Deep
+    Caverns Chapter IV, with no Mining skill gate.
+  - Wolf Slayer **Tier V** (Packmaster Soul) added: one more first-kill boss task for Sven.
+  - Travel Scrolls: two Park caves that had none now drop one, and a new Moonglade Marsh cave has its
+    own, so the Fast Travel maximum rises (likely by 3 scrolls, +45).
+  - Pet Luck replaced by Pet Growth (+1% Pet XP per point); Pet Score is not mentioned.
 
 ## For the mod
 
@@ -196,4 +213,6 @@ Our reading of the table: cost is a rough guess of effort, not measured.
   needs a pass over the 2026 changelogs (organizer job).
 - **Rows not reconfirmed for 0.27.2:** everything marked Fandom above (Slaying after Slayer Level,
   Skill related, Miscellaneous, Story). Read the Fandom task page through the built-in browser.
+- **0.28 maximums:** re-read the task page for Collections, Fast Travel, Slayer bosses and Accessory
+  Bag after 0.27.3 and 0.28 (see "What changed when").
 - **Videos:** none watched (see sources). Check the route's order and any trap they name.
