@@ -59,7 +59,7 @@ quests need first.
 | Topic | File | Priority | Status | Checked |
 | --- | --- | --- | --- | --- |
 | Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft | 2026-12-15 |
-| Raising SkyBlock Level fast (every XP source) | | high | todo | |
+| Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | draft | 2026-12-16 |
 | First day: from new profile to first minion upgrades | | high | todo | |
 | Fairy souls: all 267, by island and route | | high | todo | |
 | Unlocking every island and Fast Travel scroll | | high | todo | |
