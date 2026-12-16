@@ -85,6 +85,8 @@ You are in a git worktree on branch $branch. Rules for this run:
     "-c", 'approval_policy="never"',
     "-c", "sandbox_workspace_write.network_access=true",
     "--add-dir", "F:\Android\gradle", "--add-dir", $javaHome,
+    # The worktree's git data lives in the main repo's .git: without this Codex cannot commit.
+    "--add-dir", (Join-Path $Repo ".git"),
     "-C", $wt, "-o", (Join-Path $dir "result.md"))
   if ($Model) { $args_ += @("-m", $Model) }
   # The prompt goes in through stdin ("-"): PowerShell 5.1 mangles quotes in native arguments.
