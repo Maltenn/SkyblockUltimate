@@ -218,6 +218,24 @@ public final class TrackerStore implements Trackers {
         }
 
         @Override
+        public void replace(String counter, double total) {
+            thread.check("Tracker.replace");
+            Objects.requireNonNull(counter);
+            if (!Double.isFinite(total)) {
+                return;
+            }
+            Session current = sessions.get(id);
+            if (current != null) {
+                current.amounts.remove(counter);
+            }
+            if (total(counter) != total) {
+                totals.computeIfAbsent(id.value(), k -> new TreeMap<>()).put(counter, total);
+                dirty = true;
+                quietTicks = 0;
+            }
+        }
+
+        @Override
         public void add(String counter, double amount) {
             thread.check("Tracker.add");
             Objects.requireNonNull(counter);

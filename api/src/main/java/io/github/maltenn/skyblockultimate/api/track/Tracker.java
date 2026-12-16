@@ -23,6 +23,9 @@ public interface Tracker {
     /** Adds to a counter's session and total amount and marks the tracker active now. */
     void add(String counter, double amount);
 
+    /** Replaces one total and clears its session delta, without marking the tracker active. */
+    void replace(String counter, double total);
+
     /** Amount this session. */
     double session(String counter);
 

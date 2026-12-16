@@ -29,6 +29,7 @@ final class PlayerOutput implements ClientOutput {
             case PING -> manager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING, 2.0f, 1.0f));
             case LEVEL_UP -> manager.play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.PLAYER_LEVELUP), 1.0f, 1.0f));
             case BELL -> manager.play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BELL_BLOCK), 1.0f, 1.0f));
+            case RARE -> manager.play(SimpleSoundInstance.forUI(Holder.direct(SoundEvents.BELL_BLOCK), 1.5f, 1.0f));
             case WARNING -> manager.play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS, 0.6f, 1.0f));
         }
     }
