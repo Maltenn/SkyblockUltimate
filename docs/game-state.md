@@ -172,6 +172,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.objective` | verified | `Objective` |
 | `sidebar.footer` | verified | `www.hypixel.net` |
 | `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
+| `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
+| `mob.combat.hellion_immune` | unverified | `IMMUNE` |
+| `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
+| `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
+| `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
 | `chat.mining.metal_found` | unverified | `You found Gemstone Powder with your Metal Detector!` |
 | `chat.mining.compass_nothing` | unverified | `The Wishing Compass can't seem to locate anything!` |

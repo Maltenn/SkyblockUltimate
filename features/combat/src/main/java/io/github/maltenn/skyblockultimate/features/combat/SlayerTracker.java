@@ -212,7 +212,8 @@ public final class SlayerTracker implements Feature {
                 .content(reader -> content(reader, settings.get(SPAWN_SOON_KILLS),
                         settings.get(KILLS_BY_MOB_ROWS)))
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
-                .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION, SlayerRng.PERCENT)
+                .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
+                        SlayerRng.PERCENT, BlazeDaggers.ATTUNEMENT)
                 .preview(SlayerRng.PERCENT, 92.0)
                 .preview(SlayerRng.XP, "92,000/100,000 XP")
                 .preview(SlayerRng.DROP, "Scythe Blade 18.2M")
@@ -230,7 +231,10 @@ public final class SlayerTracker implements Feature {
                 .preview(AVERAGE, 145L)
                 .preview(BossHighlight.HEALTH, 2_400_000L)
                 .preview(BossHighlight.TIMER, "02:41")
-                .preview(BossHighlight.PHASE, "12 hits")
+                .preview(BlazeDaggers.ATTUNEMENT, "spirit")
+                .preview(BlazeDaggers.HITS_LEFT, 6L)
+                .preview(BlazeDaggers.ADVICE, "Right-click: Spirit")
+                .preview(BlazeDaggers.ACTION, "switch")
                 .preview(BossHighlight.TIME_TO_KILL, 8L)
                 .preview(SlayerProfit.PROFIT_SESSION, 41_200_000L)
                 .preview(SlayerProfit.PROFIT_PER_HOUR, 18_600_000L)
@@ -279,11 +283,12 @@ public final class SlayerTracker implements Feature {
         }
         Optional<String> boss = values.get(BOSS);
         Optional<Long> health = values.get(BossHighlight.HEALTH);
+        Optional<String> shield = values.get(BlazeDaggers.ATTUNEMENT);
         long session = values.get(SESSION).orElse(0L);
         long rate = values.get(PER_HOUR).orElse(0L);
         Optional<Long> average = values.get(AVERAGE);
         Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION).filter(p -> p != 0);
-        if (boss.isEmpty() && health.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
+        if (boss.isEmpty() && health.isEmpty() && shield.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
                 && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()) {
             return Element.EMPTY;
         }
@@ -307,8 +312,16 @@ public final class SlayerTracker implements Feature {
                 });
             }
         });
-        if (health.isPresent()) {
+        if (shield.isPresent()) {
+            String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n).orElse("");
+            rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,
+                    shield.get().equals("immune") ? Tone.DANGER : Tone.INFO));
+            values.get(BlazeDaggers.ADVICE).ifPresent(text -> rows.add(Ui.row("Dagger", text,
+                    DaggerAdvice.Advice.tone(values.get(BlazeDaggers.ACTION).orElse("")))));
+        } else if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));
+        }
+        if (health.isPresent()) {
             rows.add(Ui.row("Health", shortNumber(health.get()), Tone.DANGER));
             values.get(BossHighlight.TIMER).ifPresent(t -> rows.add(Ui.row("Time left", t)));
             values.get(BossHighlight.TIME_TO_KILL).ifPresent(t -> rows.add(Ui.row("Kill in", "~" + t + "s")));

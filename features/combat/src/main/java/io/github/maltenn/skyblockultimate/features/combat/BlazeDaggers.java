@@ -1,0 +1,238 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Advice;
+import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Attunement;
+import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Dagger;
+import io.github.maltenn.skyblockultimate.features.combat.DaggerAdvice.Tier;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+
+/** Hellion Shield guidance on the slayer card. All readings await a live recording. */
+@RegisterFeature(id = "combat.blaze_daggers", islands = {"crimson_isle"})
+public final class BlazeDaggers implements Feature {
+    public static final Setting<Boolean> SOUND = Setting.toggle("combat.blaze_daggers.sound", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle("combat.blaze_daggers.title", false);
+    public static final Setting<Boolean> HIDE_CHAT = Setting.toggle("combat.blaze_daggers.hide_chat", false);
+
+    public static final ValueKey<String> ATTUNEMENT = ValueKey.of("slayer.blaze_attunement", String.class);
+    public static final ValueKey<Long> HITS_LEFT = ValueKey.of("slayer.blaze_hits_left", Long.class);
+    public static final ValueKey<String> DAGGER = ValueKey.of("slayer.blaze_dagger", String.class);
+    public static final ValueKey<String> DAGGER_MODE = ValueKey.of("slayer.blaze_dagger_mode", String.class);
+    public static final ValueKey<String> ACTION = ValueKey.of("slayer.blaze_action", String.class);
+    public static final ValueKey<String> ADVICE = ValueKey.of("slayer.blaze_advice", String.class);
+    public static final ValueKey<Long> WRONG_HITS = ValueKey.of("slayer.blaze_wrong_hits", Long.class);
+
+    private static final String MODE = "(?<attunement>ASHEN|AURIC|SPIRIT|CRYSTAL)";
+    static final TextPattern SHIELD = TextPattern.of("mob.combat.hellion_shield",
+            "\\b" + MODE + "\\b(?: ♨(?<hits>\\d+))?", "ASHEN ♨8", "SPIRIT ♨3", "CRYSTAL");
+    static final TextPattern IMMUNE = TextPattern.of("mob.combat.hellion_immune", "\\bIMMUNE\\b", "IMMUNE");
+    static final TextPattern STRIKE = TextPattern.anchored("chat.combat.hellion_strike_with", "Strike using",
+            "Strike using the " + MODE + " attunement on your dagger!",
+            "Strike using the ASHEN attunement on your dagger!");
+    static final TextPattern REDUCED = TextPattern.anchored("chat.combat.hellion_reduced", "Hellion Shield",
+            "Your hit was reduced by Hellion Shield!", "Your hit was reduced by Hellion Shield!");
+
+    private record Shield(Attunement need, Long hits) {
+        String key() {
+            return need == null ? "immune" : need.key();
+        }
+    }
+
+    private InstantSource clock;
+    private InventoryQuery inventory;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private ValuePublisher<String> attunement, dagger, mode, action, advice;
+    private ValuePublisher<Long> hits, wrongHits;
+    private Shield visible, fallback;
+    private Instant expires;
+    private Dagger held;
+    private String previous;
+    private long mistakes;
+
+    @Override
+    public void activate(FeatureContext context) {
+        clock = context.service(InstantSource.class);
+        inventory = context.service(InventoryQuery.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        Values values = context.service(Values.class);
+        attunement = context.own(values.publish(ATTUNEMENT));
+        hits = context.own(values.publish(HITS_LEFT));
+        dagger = context.own(values.publish(DAGGER));
+        mode = context.own(values.publish(DAGGER_MODE));
+        action = context.own(values.publish(ACTION));
+        advice = context.own(values.publish(ADVICE));
+        wrongHits = context.own(values.publish(WRONG_HITS));
+        previous = "";
+        mistakes = 0;
+        visible = fallback = null;
+        held = DaggerAdvice.held(values.get(SkyblockValues.HELD_ITEM).orElse(null));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, item -> {
+            held = DaggerAdvice.held(item.orElse(null));
+            update();
+        }));
+        context.own(context.service(Mobs.class).need());
+        context.on(MobsUpdated.class, event -> {
+            visible = select(event.mobs());
+            update();
+        });
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), STRIKE, match -> {
+            fallback = new Shield(Attunement.valueOf(match.group("attunement")), null);
+            expires = clock.instant().plusSeconds(3);
+            update();
+        }));
+        // Chat can be the only signal. Expire it even without another mob snapshot.
+        context.scheduler().every(2, () -> {
+            if (fallback != null && !clock.instant().isBefore(expires)) {
+                fallback = null;
+                if (visible == null) {
+                    update();
+                }
+            }
+        });
+        context.own(chat.on(context.featureId(), REDUCED, match -> {
+            mistakes++;
+            update();
+            triggers.fire(Id.of("slayer.blaze_wrong_hit"), Map.of("attunement", previous,
+                    "dagger", held == null ? "" : held.name()));
+        }));
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line ->
+                settings.get(HIDE_CHAT) && (STRIKE.compiled().matcher(line).matches()
+                        || REDUCED.compiled().matcher(line).matches())
+                        ? ChatFilter.Decision.HIDE : ChatFilter.Decision.KEEP));
+    }
+
+    private static Shield select(List<Mob> mobs) {
+        Shield nearest = null;
+        for (Mob mob : mobs) {
+            if (mob.spawnedBy().isPresent() && !mob.ownedByPlayer()) {
+                continue;
+            }
+            boolean ownBoss = mob.boss() && mob.ownedByPlayer();
+            if (nearest == null || ownBoss) {
+                Shield shield = read(mob.lines());
+                if (ownBoss && shield != null) {
+                    return shield;
+                }
+                if (nearest == null) {
+                    nearest = shield;
+                }
+            }
+        }
+        return nearest;
+    }
+
+    private static Shield read(List<String> lines) {
+        Shield result = null;
+        for (String line : lines) {
+            if (IMMUNE.compiled().matcher(line).find()) {
+                return new Shield(null, null);
+            }
+            Matcher match = SHIELD.compiled().matcher(line);
+            if (result == null && match.find()) {
+                String digits = match.group("hits");
+                Long count = digits == null || digits.length() > 18 ? null : Long.valueOf(digits);
+                result = new Shield(Attunement.valueOf(match.group("attunement")), count);
+            }
+        }
+        return result;
+    }
+
+    /** Check modes only on the tier we will name. Prefer an already matching copy on ties. */
+    static Dagger best(InventoryQuery inventory, Attunement need) {
+        for (Tier tier : need.line.tiers.reversed()) {
+            if (inventory.contains(item -> tier.id().equals(item.id()))) {
+                if (inventory.contains(item -> tier.id().equals(item.id()) && DaggerAdvice.mode(item) == need)) {
+                    return new Dagger(need.line, tier.name(), need);
+                }
+                boolean flip = inventory.contains(item -> tier.id().equals(item.id())
+                        && DaggerAdvice.mode(item) == need.other());
+                return new Dagger(need.line, tier.name(), flip ? need.other() : null);
+            }
+        }
+        return null;
+    }
+
+    private void update() {
+        Shield shield = visible;
+        if (shield == null && fallback != null && clock.instant().isBefore(expires)) {
+            shield = fallback;
+        }
+        if (shield == null) {
+            if (!previous.isEmpty()) {
+                previous = "";
+                attunement.clear();
+                hits.clear();
+                dagger.clear();
+                mode.clear();
+                action.clear();
+                advice.clear();
+                wrongHits.clear();
+            }
+            return;
+        }
+        Attunement need = shield.need();
+        Dagger other = need != null && (held == null || held.line() != need.line) ? best(inventory, need) : null;
+        Advice result = DaggerAdvice.advise(need, shield.hits(), held, other);
+        if (shield.hits() == null) {
+            hits.clear();
+        } else {
+            hits.set(shield.hits());
+        }
+        if (held == null) {
+            dagger.clear();
+        } else {
+            dagger.set(held.name());
+        }
+        if (held == null || held.mode() == null) {
+            mode.clear();
+        } else {
+            mode.set(held.mode().key());
+        }
+        wrongHits.set(mistakes);
+        action.set(result.action());
+        advice.set(result.text());
+        String current = shield.key();
+        if (!current.equals(previous)) {
+            String before = previous;
+            previous = current;
+            attunement.set(current);
+            triggers.fire(Id.of("slayer.blaze_attunement"), Map.of("attunement", current,
+                    "previous", before, "action", result.action()));
+            if (!result.action().equals("hit")) {
+                if (settings.get(SOUND)) {
+                    alerts.sound(Alerts.Sound.PING);
+                }
+                if (settings.get(TITLE)) {
+                    alerts.title(result.text(), 1.0);
+                }
+            }
+        }
+    }
+}
