@@ -173,6 +173,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.footer` | verified | `www.hypixel.net` |
 | `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
+| `chat.mining.metal_found` | unverified | `You found Gemstone Powder with your Metal Detector!` |
 | `chat.mining.compass_nothing` | unverified | `The Wishing Compass can't seem to locate anything!` |
 | `chat.mining.campfire` | unverified | `The warmth of the campfire reduced your ❄ Cold to 0!` |
 | `chat.mining.frozen` | unverified | ` ☠ You froze to death.` |
@@ -317,12 +318,18 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | `924\ue008` |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
+| `actionbar.treasure_distance` | unverified | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
 | `world.fishing.bite_marker` | unverified | `!!!`, `1.2`, `0.5` |
 | `world.deployable.timer` | unverified | `Radiant 29s`, `Plasmaflux 1m 5s`, `Umberella 298s` |
 | `world.deployable.owner` | unverified | `Alex's` (guess) |
+
+Metal Detector (#264) needs a live recording to verify both lines including glyphs and spacing,
+the Mines of Divan area text, Keeper names and positions from `Mobs`, and distance geometry
+(feet or eyes, corner or centre, one block above the chest). Check server lag against the
+0.2-block stillness window over ten ticks.
 
 ### Essence (all unverified)
 

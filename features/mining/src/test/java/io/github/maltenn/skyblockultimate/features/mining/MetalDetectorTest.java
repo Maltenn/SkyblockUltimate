@@ -1,0 +1,190 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class MetalDetectorTest {
+    private static final Vec3 TARGET = new Vec3(500, 31, 450);
+    private static final String ISLAND = MiningTab.CRYSTAL_HOLLOWS;
+    @TempDir Path folder;
+    private long now;
+    private ReplayHarness harness;
+    private Values values;
+    private Vec3 feet = TARGET;
+    private final List<Map<String, Object>> solved = new ArrayList<>();
+    private final List<Map<String, Object>> found = new ArrayList<>();
+
+    private void start(boolean available) {
+        harness = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = harness.kernel().services().get(Values.class);
+        if (available) harness.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
+        });
+        harness.services().triggers().listen(Id.of("mining.metal_solved"), solved::add);
+        harness.services().triggers().listen(Id.of("mining.metal_found"), found::add);
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini12B", "SKYBLOCK", null, ISLAND, null));
+        server("m1A");
+    }
+
+    private void server(String id) {
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 " + id))));
+    }
+
+    private void bar(double meters) {
+        harness.accept(new Facts.Chat(GameText.of("395/3,143     TREASURE: " + meters + "m"), true));
+        assertTrue(harness.errors().isEmpty(), harness.errors().toString());
+    }
+
+    private void stand(Vec3 p, double meters) {
+        feet = p;
+        harness.ticks(10);
+        bar(meters);
+    }
+
+    private void solve() {
+        stand(TARGET.add(42.3, 0, 0), 42.3);
+        bar(42.3);
+        assertEquals(1L, values.get(MetalDetector.READINGS).orElseThrow());
+        stand(TARGET.add(0, 0, 30), 30);
+        stand(TARGET.add(0, 5, 0), 5);
+        assertEquals("solved", values.get(MetalDetector.STATE).orElseThrow());
+        assertEquals(30L, values.get(MetalDetector.Y).orElseThrow());
+        assertEquals(3L, solved.getFirst().get("readings"));
+        assertEquals(false, solved.getFirst().get("learned"));
+    }
+
+    @Test
+    void learnsFromStandaloneKeeperAndReusesOnlyFittingSpot() {
+        start(true);
+        solve();
+        harness.accept(new Facts.Entities("self", 500, 36, 450, List.of(
+                new Facts.SeenEntity(1, Facts.SeenEntity.NAME_TAG, "Keeper of Gold", 510.5, 32, 456, 0, 0))));
+        now = 7500;
+        harness.accept(new Facts.Chat(GameText.of("You found Gemstone Powder with your Metal Detector!"), false));
+        assertEquals(Map.of("seconds", 7L, "readings", 3L), found.getFirst());
+        assertEquals(1L, values.get(MetalDetector.FOUND_SESSION).orElseThrow());
+        assertEquals(7L, values.get(MetalDetector.LAST_SECONDS).orElseThrow());
+        assertTrue(harness.services().worldShapes().shapes().isEmpty());
+        assertTrue(harness.services().waypoints().on(ISLAND).isEmpty());
+        var tracker = harness.services().trackers().tracker(Id.of("mining_metal"));
+        assertEquals("1", tracker.label("Gold|-10,-2,-6").orElseThrow());
+        stand(TARGET.add(42.3, 0, 0), 42.3);
+        assertEquals(2, solved.size());
+        assertEquals(true, solved.getLast().get("learned"));
+        assertEquals(1L, solved.getLast().get("readings"));
+        assertEquals(30L, solved.getLast().get("y"));
+    }
+
+    @Test
+    void settingsAndLobbyResetCleanUpMarkers() {
+        start(true);
+        solve();
+        assertEquals(3, harness.services().worldShapes().shapes().size());
+        assertEquals(1, harness.services().waypoints().on(ISLAND).size());
+        harness.kernel().settings().set(MetalDetector.WAYPOINT, false);
+        harness.kernel().settings().set(MetalDetector.BEAM, false);
+        assertTrue(harness.services().worldShapes().shapes().isEmpty());
+        assertTrue(harness.services().waypoints().on(ISLAND).isEmpty());
+        harness.kernel().settings().set(MetalDetector.WAYPOINT, true);
+        server("m2B");
+        assertEquals("idle", values.get(MetalDetector.STATE).orElseThrow());
+        assertTrue(values.get(MetalDetector.X).isEmpty());
+        assertTrue(harness.services().waypoints().on(ISLAND).isEmpty());
+        assertTrue(harness.services().worldShapes().shapes().isEmpty());
+    }
+
+    @Test
+    void movingAndWrongItemAreIgnored() {
+        start(true);
+        for (int i = 0; i < 10; i++) {
+            feet = feet.add(1, 0, 0);
+            harness.ticks(1);
+        }
+        bar(10);
+        assertEquals("Stand still", values.get(MetalDetector.HINT).orElseThrow());
+        assertTrue(values.get(MetalDetector.READINGS).isEmpty());
+        try (var held = values.publish(SkyblockValues.HELD_ITEM)) {
+            held.set(item("OTHER"));
+            stand(feet, 10);
+            assertTrue(values.get(MetalDetector.READINGS).isEmpty());
+            held.set(item("DWARVEN_METAL_DETECTOR"));
+            stand(TARGET, 1);
+            assertEquals(5, harness.services().worldShapes().shapes().size());
+            harness.kernel().settings().set(MetalDetector.CANDIDATES, false);
+            assertTrue(harness.services().worldShapes().shapes().isEmpty());
+        }
+    }
+
+    private static SkyblockItem item(String id) {
+        return new SkyblockItem(id, Optional.empty(), "", List.of(), 1, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test
+    void toolsRearmOnlyAfterLosingOne() {
+        start(true);
+        List<String> inventory = new ArrayList<>(List.of("DWARVEN_LAPIS_SWORD", "DWARVEN_GOLD_HAMMER",
+                "DWARVEN_DIAMOND_AXE", "DWARVEN_EMERALD_HAMMER"));
+        harness.services().setInventory(match -> inventory.stream().map(MetalDetectorTest::item).anyMatch(match));
+        List<Map<String, Object>> tools = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("mining.metal_all_tools"), tools::add);
+        stand(TARGET, 1);
+        bar(1);
+        assertEquals(1, tools.size());
+        String removed = inventory.removeLast();
+        bar(1);
+        inventory.add(removed);
+        bar(1);
+        assertEquals(2, tools.size());
+    }
+
+    @Test
+    void contradictionsAndExplicitResetsStartFresh() {
+        start(true);
+        List<Map<String, Object>> failures = new ArrayList<>();
+        harness.services().triggers().listen(Id.of("mining.metal_failed"), failures::add);
+        stand(TARGET, 1);
+        bar(42);
+        assertEquals(List.of(Map.of("reason", "restarted")), failures);
+        assertEquals(1L, values.get(MetalDetector.READINGS).orElseThrow());
+        harness.services().triggers().fire(Id.of("mining.metal_reset"), Map.of());
+        assertEquals("idle", values.get(MetalDetector.STATE).orElseThrow());
+        stand(TARGET, 1);
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/14/26 m1A"), GameText.of("⏣ Jungle"))));
+        assertEquals("idle", values.get(MetalDetector.STATE).orElseThrow());
+        assertTrue(harness.services().worldShapes().shapes().isEmpty());
+        harness.accept(new Facts.Location("mini13A", "SKYBLOCK", null, "hub", null));
+        assertTrue(values.get(MetalDetector.STATE).isEmpty());
+    }
+
+    @Test
+    void missingPositionIsSafe() {
+        start(false);
+        stand(TARGET, 1);
+        assertEquals("unavailable", values.get(MetalDetector.STATE).orElseThrow());
+        assertEquals("Position unavailable", values.get(MetalDetector.HINT).orElseThrow());
+    }
+}

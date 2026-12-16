@@ -37,7 +37,12 @@ public final class MiningHud implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
-                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL, WishingCompass.STATE)
+                .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
+                        WishingCompass.STATE, MetalDetector.STATE)
+                .preview(MetalDetector.STATE, "narrowing")
+                .preview(MetalDetector.SPOTS, 4L)
+                .preview(MetalDetector.READINGS, 2L)
+                .preview(MetalDetector.HINT, "Move 8 east")
                 .preview(WishingCompass.STATE, "solved")
                 .preview(WishingCompass.TARGET, "Mines of Divan")
                 .preview(WishingCompass.DISTANCE, 142L)
@@ -62,6 +67,23 @@ public final class MiningHud implements Feature {
         // (a warning) leads, then the commissions; the ability, powder and the event already on
         // the sidebar wait for the details key.
         List<Element> rows = new ArrayList<>();
+        values.get(MetalDetector.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
+            var hint = values.get(MetalDetector.HINT);
+            if ("solved".equals(state)) {
+                double radius = values.get(MetalDetector.ERROR).orElse(0.0);
+                rows.add(Ui.row("Treasure", Math.round(values.get(MetalDetector.DISTANCE).orElse(0.0))
+                        + " m" + (radius > 0 ? "  ±" + Math.round(radius) : ""), Tone.SUCCESS));
+            } else if ("narrowing".equals(state)) {
+                long reads = values.get(MetalDetector.READINGS).orElse(0L);
+                rows.add(Ui.row("Treasure", values.get(MetalDetector.SPOTS).orElse(0L) + " spots · "
+                        + reads + (reads == 1 ? " read" : " reads")));
+            } else {
+                rows.add(Ui.row("Treasure", hint.orElse("Stand still"),
+                        "unavailable".equals(state) ? Tone.WARNING : Tone.INFO));
+                return;
+            }
+            hint.ifPresent(text -> rows.add(Ui.hint(text)));
+        });
         values.get(WishingCompass.STATE).filter(s -> !"idle".equals(s)).ifPresent(state -> {
             if ("solved".equals(state)) {
                 rows.add(Ui.row("Compass", values.get(WishingCompass.TARGET).orElse("") + "  "

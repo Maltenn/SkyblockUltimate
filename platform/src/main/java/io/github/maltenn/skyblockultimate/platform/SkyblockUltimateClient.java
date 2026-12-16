@@ -202,6 +202,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
         startData();
         startItems();
+        services.setPlayerPosition(new ClientPosition());
         services.setParticles(new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock()));
         kernel.features().refresh();
 

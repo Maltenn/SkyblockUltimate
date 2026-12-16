@@ -36,6 +36,9 @@ import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.Set;
+import java.util.Optional;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Objects;
@@ -57,6 +60,7 @@ public final class StandardServices {
     private final AlertCenter alerts;
     private final TrackerStore trackers;
     private Particles particles;
+    private PlayerPosition position;
     private InventoryQuery inventory = match -> false;
     private final QuiverStore quivers;
 
@@ -88,6 +92,17 @@ public final class StandardServices {
         services.register(Alerts.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
+        services.register(PlayerPosition.class, new PlayerPosition() {
+            @Override
+            public boolean available() {
+                return position != null && position.available();
+            }
+
+            @Override
+            public Optional<Vec3> feet() {
+                return available() ? position.feet() : Optional.empty();
+            }
+        });
         services.register(Particles.class, new Particles() {
             @Override
             public boolean available() {
@@ -136,6 +151,10 @@ public final class StandardServices {
     /** Where alert chat lines and sounds go; set by the platform. */
     public void setOutput(ClientOutput output) {
         alerts.setOutput(output);
+    }
+
+    public void setPlayerPosition(PlayerPosition source) {
+        position = Objects.requireNonNull(source);
     }
 
     public void setParticles(Particles source) {
