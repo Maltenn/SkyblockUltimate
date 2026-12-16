@@ -34,6 +34,9 @@ class MenuTypesTest {
         assertEquals("collection", recognise("Chili Pepper Collection IX").orElseThrow().type());
         assertEquals("slayer_rng", recognise("Revenant Horror RNG Meter").orElseThrow().type());
         assertTrue(recognise("Large Chest").isEmpty());
+        assertEquals(Optional.empty(), recognise("Croesus").orElseThrow().detail());
+        assertEquals(Optional.of("2/3"), recognise("(2/3) Croesus").orElseThrow().detail());
+        assertTrue(recognise("Croesus (2/3)").isEmpty());
     }
 
     @Test

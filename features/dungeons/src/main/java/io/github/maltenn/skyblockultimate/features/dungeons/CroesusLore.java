@@ -1,0 +1,135 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalInt;
+
+/** Unverified plain-text menu patterns. A live recording is still needed for both NPCs. */
+final class CroesusLore {
+    private static final TextPattern UNOPENED = pattern("unopened", "No chests opened yet!", "No chests opened yet!");
+    private static final TextPattern OPENED = pattern("opened", "Opened Chest: .+", "Opened Chest: Wood");
+    private static final TextPattern DONE = pattern("done", "No more chests to open!", "No more chests to open!");
+    private static final TextPattern FLOOR = pattern("floor", "(?:Master )?(?:Catacombs - )?Floor ([IV]+)", "Floor VII");
+    private static final TextPattern TIER = pattern("tier", "(Basic|Hot|Burning|Fiery|Infernal) Tier", "Hot Tier");
+    private static final TextPattern EXPIRY = pattern("expiry",
+            "Chests? expire(?:s)? in:? ((?:\\d{1,4}[dhms] *)+)!?", "Chests expire in 1d 4h");
+    private static final TextPattern UNIT = pattern("unit", "(\\d{1,4})([dhms])", "10m");
+    private static final TextPattern CONTENTS = pattern("contents", ".*\\bContents\\b.*", "Contents:");
+    private static final TextPattern COST = pattern("cost", "[^\\d]*([\\d,]+) Coins?", "100,000 Coins");
+    private static final TextPattern FREE = pattern("free", "(?i)(?:Cost: )?FREE!?", "FREE");
+    private static final TextPattern DROP = pattern("drop", "(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?", "Wither Essence x20");
+    private static final TextPattern ESSENCE = pattern("essence", "([A-Za-z]+) Essence", "Wither Essence");
+    private static final List<String> FLOORS = List.of("", "I", "II", "III", "IV", "V", "VI", "VII");
+    private static final List<String> TIERS = List.of("", "Basic", "Hot", "Burning", "Fiery", "Infernal");
+
+    private CroesusLore() {}
+
+    private static TextPattern pattern(String key, String regex, String example) {
+        return TextPattern.of("menu.croesus." + key, regex, example);
+    }
+
+    enum Status { UNOPENED, OPENED, DONE }
+
+    record Run(Status status, String label, long seconds) {
+        SlotDecoration decoration() {
+            return new SlotDecoration(Optional.of(label).filter(s -> !s.isEmpty()), 0xffffff,
+                    status == Status.UNOPENED ? OptionalInt.of(0x403adf86) : OptionalInt.empty());
+        }
+    }
+
+    static Optional<Run> run(String name, List<String> lore) {
+        Status status = null;
+        boolean master = name.contains("Master");
+        int floor = 0;
+        int tier = 0;
+        long seconds = -1;
+        for (String raw : lore) {
+            String line = raw.strip();
+            if (DONE.compiled().matcher(line).matches()) status = Status.DONE;
+            if (status != Status.DONE && OPENED.compiled().matcher(line).matches()) status = Status.OPENED;
+            if (status == null && UNOPENED.compiled().matcher(line).matches()) status = Status.UNOPENED;
+            master |= line.contains("Master");
+            var level = FLOOR.compiled().matcher(line);
+            if (level.matches()) floor = FLOORS.indexOf(level.group(1));
+            var difficulty = TIER.compiled().matcher(line);
+            if (difficulty.matches()) tier = TIERS.indexOf(difficulty.group(1));
+            var expiry = EXPIRY.compiled().matcher(line);
+            if (expiry.matches()) {
+                seconds = 0;
+                var unit = UNIT.compiled().matcher(expiry.group(1));
+                while (unit.find()) {
+                    seconds += Long.parseLong(unit.group(1)) * switch (unit.group(2)) {
+                        case "d" -> 86400;
+                        case "h" -> 3600;
+                        case "m" -> 60;
+                        default -> 1;
+                    };
+                }
+            }
+        }
+        String label = tier > 0 ? "T" + tier : floor > 0 ? (master ? "M" : "F") + floor : "";
+        return status == null ? Optional.empty() : Optional.of(new Run(status, label, seconds));
+    }
+
+    record Profit(long coins, boolean complete) {
+        SlotDecoration decoration(boolean best) {
+            long amount = Math.abs(coins);
+            long scale = amount >= 1_000_000 ? 1_000_000 : amount >= 1000 ? 1000 : 1;
+            String text = coins / scale + (scale == 1 ? "" : scale == 1000 ? "k" : "m");
+            return new SlotDecoration(Optional.of(complete ? text : "?"), 0xffffff,
+                    best && complete ? OptionalInt.of(0x403adf86) : OptionalInt.empty());
+        }
+    }
+
+    static Optional<Profit> profit(List<String> lore, Prices prices) {
+        boolean reading = false;
+        boolean contents = false;
+        boolean hasDrop = false;
+        boolean complete = true;
+        double total = 0;
+        long cost = -1;
+        for (String raw : lore) {
+            String line = raw.strip();
+            var coins = COST.compiled().matcher(line);
+            if (CONTENTS.compiled().matcher(line).matches()) {
+                contents = true;
+                reading = true;
+            } else if (line.isEmpty()) {
+                reading = false;
+            } else if (coins.matches() || FREE.compiled().matcher(line).matches()) {
+                cost = coins.matches() ? number(coins.group(1)) : 0;
+                reading = false;
+            } else if (reading) {
+                hasDrop = true;
+                var drop = DROP.compiled().matcher(line);
+                if (!drop.matches()) {
+                    complete = false;
+                    continue;
+                }
+                String name = drop.group(2);
+                long count = number(drop.group(1) != null ? drop.group(1) : drop.group(3));
+                var essence = ESSENCE.compiled().matcher(name);
+                String id = essence.matches() ? "ESSENCE_" + essence.group(1).toUpperCase(Locale.ROOT)
+                        : prices.idForName(name).orElse(null);
+                var price = id == null ? java.util.OptionalDouble.empty() : prices.valueOf(id);
+                if (price.isEmpty() || count <= 0) complete = false;
+                else total += count * price.getAsDouble();
+            }
+        }
+        return contents ? Optional.of(new Profit(Math.round(total - Math.max(cost, 0)), hasDrop && complete && cost >= 0))
+                : Optional.empty();
+    }
+
+    private static long number(String text) {
+        if (text == null) return 1;
+        try {
+            return Long.parseLong(text.replace(",", ""));
+        } catch (NumberFormatException ignored) {
+            return -1;
+        }
+    }
+}
