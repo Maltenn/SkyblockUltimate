@@ -1,0 +1,443 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.features.combat.DeployableScan.Seen;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.StringJoiner;
+
+@RegisterFeature(id = "combat.deployables")
+public final class Deployables implements Feature {
+    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("combat.deployables.warn_seconds", 10, 0, 60);
+    public static final Setting<Boolean> WARN_TITLE = Setting.toggle("combat.deployables.warn_title", true);
+    public static final Setting<Boolean> WARN_SOUND = Setting.toggle("combat.deployables.warn_sound", true);
+    public static final Setting<Boolean> WARN_OTHERS = Setting.toggle("combat.deployables.warn_others", false);
+    public static final Setting<Boolean> RANGE_WARNING = Setting.toggle("combat.deployables.range_warning", true);
+    public static final Setting<Boolean> REMIND = Setting.toggle("combat.deployables.remind", true);
+    public static final Setting<Long> REMIND_DELAY_SECONDS = Setting.wholeNumber("combat.deployables.remind_delay_seconds", 5, 0, 30);
+    public static final Setting<Boolean> SHOW_COVERED = Setting.toggle("combat.deployables.show_covered", true);
+
+    public static final ValueKey<String> ACTIVE = ValueKey.of("deployable.active", String.class);
+    public static final ValueKey<String> ORB = ValueKey.of("deployable.orb", String.class);
+    public static final ValueKey<Long> ORB_SECONDS = ValueKey.of("deployable.orb_seconds", Long.class);
+    public static final ValueKey<String> FLARE = ValueKey.of("deployable.flare", String.class);
+    public static final ValueKey<Long> FLARE_SECONDS = ValueKey.of("deployable.flare_seconds", Long.class);
+    public static final ValueKey<Long> UMBERELLA_SECONDS = ValueKey.of("deployable.umberella_seconds", Long.class);
+    public static final ValueKey<String> LANTERN = ValueKey.of("deployable.lantern", String.class);
+    public static final ValueKey<Long> LANTERN_SECONDS = ValueKey.of("deployable.lantern_seconds", Long.class);
+    public static final ValueKey<Long> SOONEST_SECONDS = ValueKey.of("deployable.soonest_seconds", Long.class);
+    public static final ValueKey<String> OUT_OF_RANGE = ValueKey.of("deployable.out_of_range", String.class);
+
+    static final Id TRACKER = Id.of("deployables");
+    private static final Id TROPHY = Id.of("fishing.trophy_total");
+    private static final ValueKey<Card> CARD = ValueKey.of("deployable.card", Card.class);
+    private static final List<String> CATEGORIES = List.of("orb", "flare", "umberella", "lantern", "black_hole");
+
+    private final Map<Integer, Instance> instances = new LinkedHashMap<>();
+    private final Map<DeployableKind, Long> durations = new EnumMap<>(DeployableKind.class);
+    private final Map<String, Instant> pending = new LinkedHashMap<>();
+    private final Map<String, Instant> reminded = new HashMap<>();
+    private Mobs mobs;
+    private SkyblockState state;
+    private InstantSource clock;
+    private Tracker tracker;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private Values values;
+    private boolean boss;
+    private long trophies;
+    private ValuePublisher<Card> card;
+    private ValuePublisher<String> active;
+    private ValuePublisher<String> orb;
+    private ValuePublisher<Long> orbSeconds;
+    private ValuePublisher<String> flare;
+    private ValuePublisher<Long> flareSeconds;
+    private ValuePublisher<Long> umberellaSeconds;
+    private ValuePublisher<String> lantern;
+    private ValuePublisher<Long> lanternSeconds;
+    private ValuePublisher<Long> soonestSeconds;
+    private ValuePublisher<String> outOfRange;
+
+    @Override
+    public void activate(FeatureContext context) {
+        mobs = context.service(Mobs.class);
+        context.own(mobs.need());
+        state = context.service(SkyblockState.class);
+        clock = context.service(InstantSource.class);
+        tracker = context.service(Trackers.class).tracker(TRACKER);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        values = context.service(Values.class);
+        card = context.own(values.publish(CARD));
+        active = context.own(values.publish(ACTIVE));
+        orb = context.own(values.publish(ORB));
+        orbSeconds = context.own(values.publish(ORB_SECONDS));
+        flare = context.own(values.publish(FLARE));
+        flareSeconds = context.own(values.publish(FLARE_SECONDS));
+        umberellaSeconds = context.own(values.publish(UMBERELLA_SECONDS));
+        lantern = context.own(values.publish(LANTERN));
+        lanternSeconds = context.own(values.publish(LANTERN_SECONDS));
+        soonestSeconds = context.own(values.publish(SOONEST_SECONDS));
+        outOfRange = context.own(values.publish(OUT_OF_RANGE));
+        context.on(MobsUpdated.class, this::read);
+        context.on(GameContextChanged.class, event -> {
+            reset();
+            if (event.current().island().orElse("").equals("mineshaft")) {
+                schedule("mineshaft");
+            }
+        });
+        trophies = values.get(TROPHY).map(v -> ((Number) v).longValue()).orElse(-1L);
+        context.own(values.observe(TROPHY, value -> {
+            long total = value.map(v -> ((Number) v).longValue()).orElse(-1L);
+            if (trophies >= 0 && total > trophies && values.get(SkyblockValues.ISLAND).orElse("").equals("crimson_isle")) {
+                schedule("trophy_fishing");
+            }
+            trophies = total;
+        }));
+        context.scheduler().every(4, () -> {
+            if (!instances.isEmpty() || !pending.isEmpty()) {
+                refresh(clock.instant());
+            }
+        });
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.deployables")
+                .name("hud.combat.deployables")
+                .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                        Anchor.TOP_RIGHT, Anchor.BOTTOM_RIGHT, -8, -8, 1f))
+                .show(Show.WHEN_ACTIVE).activity(ACTIVE).happening(v -> v.get(CARD).isPresent())
+                .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .preview(ACTIVE, "Plasmaflux 42s · SOS Flare 2m 10s")
+                .preview(CARD, new Card(List.of(new Row(DeployableKind.PLASMA, "42s", .7f, Tone.ACCENT),
+                        new Row(DeployableKind.SOS, "2m 10s", 130f / 180, Tone.NEUTRAL)),
+                        List.of("Radiant covered by Plasmaflux"))).build()));
+    }
+
+    private void reset() {
+        instances.clear();
+        pending.clear();
+        boss = false;
+        refresh(clock.instant());
+    }
+
+    private void read(MobsUpdated event) {
+        if (mobs.player().isEmpty()) {
+            reset();
+            return;
+        }
+        Instant now = clock.instant();
+        var scan = new DeployableScan(state.compiled(DeployablePatterns.TIMER), state.compiled(DeployablePatterns.OWNER));
+        boolean hadInstances = !instances.isEmpty();
+        var present = new HashSet<Integer>();
+        for (Seen seen : scan.read(mobs.nameTags(), mobs.heads(), mobs.player().get(), now)) {
+            present.add(seen.id());
+            var kind = seen.kind();
+            if (kind.duration == 0) {
+                durations.merge(kind, Duration.between(now, seen.end()).getSeconds(), Math::max);
+            }
+            var instance = instances.get(seen.id());
+            if (instance == null || instance.kind != kind) {
+                instance = new Instance(seen, now, event.self());
+                instances.put(seen.id(), instance);
+                if (instance.seconds(now) != 0) {
+                    instance.announce("placed", instance.seconds(now));
+                }
+            } else {
+                instance.observe(seen, now, event.self());
+            }
+            if (instance.own && !instance.learned && !instance.expired) {
+                instance.learned = true;
+                tracker.add(kind.category, 1);
+                tracker.replace(kind.category + "_last", now.getEpochSecond());
+                tracker.setLabel(kind.category, kind.label);
+            }
+        }
+        instances.values().removeIf(instance -> {
+            if (present.contains(instance.seen.id())) {
+                return false;
+            }
+            // Walking beyond capture distance can hide the tag before the two-second warning.
+            var last = instance.seen;
+            double distance = last.position().distanceTo(mobs.player().orElseThrow());
+            if (distance > instance.kind.range && instance.end != null && !instance.expired) {
+                instance.update(new Seen(last.id(), instance.kind, last.position(), distance,
+                        last.owner(), null, last.estimated()), now);
+                return false;
+            }
+            instance.expire();
+            return true;
+        });
+        boolean up = mobs.ownBoss().isPresent();
+        if (up && !boss) {
+            schedule("slayer_boss");
+        } else if (!up) {
+            pending.remove("slayer_boss");
+        }
+        boss = up;
+        if (hadInstances || !instances.isEmpty() || !pending.isEmpty()) {
+            refresh(now);
+        }
+    }
+
+    private final class Instance {
+        final DeployableKind kind;
+        final boolean appearedNear;
+        boolean learned;
+        boolean identified;
+        boolean own;
+        Seen seen;
+        Instant end;
+        long lastRead = -1;
+        Instant outside;
+        boolean selected;
+        boolean warned;
+        boolean left;
+        boolean expired;
+
+        Instance(Seen first, Instant now, String self) {
+            kind = first.kind();
+            appearedNear = first.distance() <= 4;
+            observe(first, now, self);
+            expired = seconds(now) == 0;
+        }
+
+        void observe(Seen next, Instant now, String self) {
+            update(next, now);
+            // The head can arrive before its timer. Only the first timed read can infer ownership.
+            if (!next.owner().isEmpty()) {
+                own = next.owner().equalsIgnoreCase(self);
+                identified = true;
+            } else if (!identified && end != null) {
+                own = appearedNear && seconds(now) >= duration() - 2;
+                identified = true;
+            }
+        }
+
+        long duration() {
+            return durations.getOrDefault(kind, (long) kind.duration);
+        }
+
+        void update(Seen next, Instant now) {
+            seen = next;
+            // Repeated snapshots of the same whole second must not keep pushing expiry back.
+            if (next.end() != null) {
+                long reported = Duration.between(now, next.end()).getSeconds();
+                if (lastRead != reported && (!next.estimated() || end == null)) {
+                    end = next.end();
+                }
+                lastRead = reported;
+            }
+            if (next.inRange()) {
+                outside = null;
+            } else if (selected && own && outside == null) {
+                outside = now;
+            }
+        }
+
+        long seconds(Instant now) {
+            if (end == null) {
+                return -1;
+            }
+            Duration remaining = Duration.between(now, end);
+            return Math.max(0, remaining.getSeconds() + (remaining.getNano() == 0 ? 0 : 1));
+        }
+
+        void announce(String event, long seconds) {
+            triggers.fire(Id.of("deployable." + event), Map.of("kind", kind.label, "category", kind.category,
+                    "seconds", seconds, "own", own));
+        }
+
+        void expire() {
+            if (!expired) {
+                expired = true;
+                triggers.fire(Id.of("deployable.expired"), Map.of("kind", kind.label,
+                        "category", kind.category, "own", own));
+            }
+        }
+
+        void check(Instant now, long seconds, long threshold) {
+            if (!warned && seconds > 0 && seconds <= threshold && (own || settings.get(WARN_OTHERS))) {
+                warned = true;
+                announce("expiring", seconds);
+                if (settings.get(WARN_TITLE)) {
+                    alerts.title(kind.label + " ends in " + seconds + "s", 2);
+                }
+                if (settings.get(WARN_SOUND)) {
+                    alerts.sound(Alerts.Sound.WARNING);
+                }
+            }
+            if (own && !left && outside != null && !now.isBefore(outside.plusSeconds(2))) {
+                left = true;
+                triggers.fire(Id.of("deployable.left_range"), Map.of("kind", kind.label,
+                        "category", kind.category, "distance", seen.distance()));
+                if (settings.get(RANGE_WARNING)) {
+                    alerts.title("Out of " + kind.label + " range", 2);
+                }
+            }
+        }
+    }
+
+    private void refresh(Instant now) {
+        Map<String, Instance> winners = new HashMap<>();
+        for (Instance instance : instances.values()) {
+            instance.selected = false;
+            if (instance.seconds(now) == 0) {
+                instance.expire();
+            }
+            if (!instance.expired && instance.seen.inRange()) {
+                winners.merge(instance.kind.category, instance, (a, b) -> a.kind.tier >= b.kind.tier ? a : b);
+            }
+        }
+        var rows = new ArrayList<Row>();
+        var hints = new ArrayList<String>();
+        var summary = new StringJoiner(" · ");
+        long threshold = settings.get(WARN_SECONDS);
+        long soonest = Long.MAX_VALUE;
+        String outside = null;
+        for (String category : CATEGORIES) {
+            var winner = winners.get(category);
+            if (winner != null) {
+                winner.selected = true;
+                long seconds = winner.seconds(now);
+                if (winner.own && seconds >= 0) {
+                    soonest = Math.min(soonest, seconds);
+                }
+                String time = time(seconds, winner.seen.estimated());
+                summary.add(winner.kind.label + (time.isEmpty() ? "" : " " + time));
+                Tone tone = seconds >= 0 && seconds <= threshold ? Tone.WARNING : winner.own ? Tone.ACCENT : Tone.NEUTRAL;
+                rows.add(new Row(winner.kind, time, fraction(winner, seconds), tone));
+            }
+        }
+        for (Instance instance : instances.values()) {
+            if (instance.expired) {
+                continue;
+            }
+            long seconds = instance.seconds(now);
+            instance.check(now, seconds, threshold);
+            if (!instance.seen.inRange()) {
+                if (instance.own && instance.outside != null) {
+                    outside = instance.kind.label;
+                }
+                rows.add(new Row(instance.kind, "out of range", fraction(instance, seconds), Tone.DANGER));
+            } else if (!instance.selected && settings.get(SHOW_COVERED)) {
+                hints.add(instance.kind.label + " covered by " + winners.get(instance.kind.category).kind.label);
+            }
+        }
+        publish(orb, orbSeconds, winners.get("orb"), now);
+        publish(flare, flareSeconds, winners.get("flare"), now);
+        publish(lantern, lanternSeconds, winners.get("lantern"), now);
+        publish(null, umberellaSeconds, winners.get("umberella"), now);
+        set(soonestSeconds, soonest == Long.MAX_VALUE ? null : soonest);
+        set(outOfRange, outside);
+        set(active, winners.isEmpty() ? null : summary.toString());
+        set(card, rows.isEmpty() ? null : new Card(List.copyOf(rows), List.copyOf(hints)));
+        pending.entrySet().removeIf(entry -> {
+            if (now.isBefore(entry.getValue())) {
+                return false;
+            }
+            remind(entry.getKey(), winners, now);
+            return true;
+        });
+    }
+
+    private static void publish(ValuePublisher<String> name, ValuePublisher<Long> time, Instance winner, Instant now) {
+        if (name != null) {
+            set(name, winner == null ? null : winner.kind.label);
+        }
+        set(time, winner == null || winner.seconds(now) < 0 ? null : winner.seconds(now));
+    }
+
+    private static <T> void set(ValuePublisher<T> publisher, T value) {
+        if (value == null) {
+            publisher.clear();
+        } else {
+            publisher.set(value);
+        }
+    }
+
+    private void schedule(String reason) {
+        if (settings.get(REMIND)) {
+            pending.putIfAbsent(reason, clock.instant().plusSeconds(settings.get(REMIND_DELAY_SECONDS)));
+        }
+    }
+
+    private void remind(String reason, Map<String, Instance> winners, Instant now) {
+        var previous = reminded.get(reason);
+        if (!settings.get(REMIND) || previous != null && now.isBefore(previous.plusSeconds(60))) {
+            return;
+        }
+        // Only one title per reason. Prefer the most recently placed missing category.
+        CATEGORIES.stream().filter(c -> !winners.containsKey(c) && tracker.total(c) > 0)
+                .filter(c -> tracker.total(c + "_last") >= now.minus(Duration.ofDays(7)).getEpochSecond())
+                .max(Comparator.comparingDouble(c -> tracker.total(c + "_last")))
+                .ifPresent(category -> tracker.label(category).ifPresent(label -> {
+                    reminded.put(reason, now);
+                    triggers.fire(Id.of("deployable.missing"), Map.of("category", category, "reason", reason));
+                    alerts.title("Place your " + label, 2);
+                }));
+    }
+
+    private static float fraction(Instance instance, long seconds) {
+        return seconds < 0 ? -1 : Math.min(1f, (float) seconds / instance.duration());
+    }
+
+    private static String time(long seconds, boolean estimated) {
+        if (seconds < 0) {
+            return "";
+        }
+        return (estimated ? "≥" : "") + (seconds >= 60 ? seconds / 60 + "m " : "") + seconds % 60 + "s";
+    }
+
+    private record Row(DeployableKind kind, String time, float fraction, Tone tone) {}
+
+    private record Card(List<Row> rows, List<String> hints) {
+        Element render() {
+            List<Element> elements = new ArrayList<>();
+            for (var row : rows) {
+                elements.add(Ui.itemRow(row.kind.item, row.kind.label, Span.of(row.time, row.tone.text())));
+                if (row.fraction >= 0) {
+                    elements.add(Ui.meter(row.fraction, row.tone));
+                }
+            }
+            hints.forEach(hint -> elements.add(Ui.hint(hint)));
+            return Ui.card("Deployables", elements.toArray(Element[]::new));
+        }
+    }
+}

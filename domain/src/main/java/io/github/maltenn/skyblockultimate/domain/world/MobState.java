@@ -1,16 +1,21 @@
 package io.github.maltenn.skyblockultimate.domain.world;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
-import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.NameTag;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * The {@link Mobs} service: counts the features that need mobs (so {@code platform} reads entities
@@ -21,6 +26,32 @@ public final class MobState implements Mobs {
     private final SimpleEventBus events;
     private int needed;
     private List<Mob> nearby = List.of();
+
+    private List<NameTag> tags = List.of();
+    private List<HeadStand> heads = List.of();
+    private Optional<Vec3> player = Optional.empty();
+
+    @Override
+    public List<NameTag> nameTags() {
+        return tags;
+    }
+
+    @Override
+    public List<HeadStand> heads() {
+        return heads;
+    }
+
+    @Override
+    public Optional<Vec3> player() {
+        return player;
+    }
+
+    private void reset() {
+        nearby = List.of();
+        tags = List.of();
+        heads = List.of();
+        player = Optional.empty();
+    }
 
     public MobState(MobReader reader, SimpleEventBus events) {
         this.reader = Objects.requireNonNull(reader);
@@ -36,7 +67,7 @@ public final class MobState implements Mobs {
                 closed[0] = true;
                 needed--;
                 if (needed == 0) {
-                    nearby = List.of();
+                    reset();
                 }
             }
         };
@@ -56,12 +87,30 @@ public final class MobState implements Mobs {
         if (!wanted()) {
             return;
         }
+        var names = new ArrayList<NameTag>();
+        var skulls = new ArrayList<HeadStand>();
+        for (var e : seen.entities()) {
+            if (e.name() == null || e.name().isBlank()) {
+                continue;
+            }
+            if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
+                names.add(new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+            } else if (Facts.SeenEntity.HEAD.equals(e.kind())) {
+                boolean unknown = e.name().startsWith("texture:");
+                String hash = unknown ? e.name().substring(8) : Objects.requireNonNullElse(e.texture(), "");
+                skulls.add(new HeadStand(e.id(), unknown ? Optional.empty() : Optional.of(e.name()), hash,
+                        new Vec3(e.x(), e.y(), e.z()), e.age() == null ? OptionalLong.empty() : OptionalLong.of(e.age())));
+            }
+        }
+        tags = List.copyOf(names);
+        heads = List.copyOf(skulls);
+        player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
         List<Mob> previous = nearby;
         nearby = List.copyOf(reader.read(seen));
         if (!previous.isEmpty()) {
             deaths(previous, seen);
         }
-        events.post(new MobsUpdated(nearby));
+        events.post(new MobsUpdated(nearby, seen.self()));
     }
 
     private void deaths(List<Mob> previous, Facts.Entities seen) {
@@ -87,8 +136,8 @@ public final class MobState implements Mobs {
 
     /** Leaving SkyBlock or the server forgets every mob. */
     public void clear() {
-        if (!nearby.isEmpty()) {
-            nearby = List.of();
+        if (player.isPresent()) {
+            reset();
             events.post(new MobsUpdated(nearby));
         }
     }

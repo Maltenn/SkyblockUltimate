@@ -29,9 +29,10 @@ import java.util.OptionalInt;
  * parser is lenient: an entry it cannot read is skipped and counted, never fatal.
  */
 public final class ItemCatalog {
-    public static final ItemCatalog EMPTY = new ItemCatalog(Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
+    public static final ItemCatalog EMPTY = new ItemCatalog(Map.of(), Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
 
     private final Map<String, ItemAppearance> items;
+    private final Map<String, String> byTexture;
     private final Map<String, Double> npcPrices;
     private final Map<String, String> names;
     final Map<String, List<List<UpgradeCost>>> stars;
@@ -42,8 +43,9 @@ public final class ItemCatalog {
     private volatile Map<String, String> byName;
 
     private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices, Map<String, String> names,
-                        Upgrades upgrades, long lastUpdated, int skipped) {
+                        Map<String, String> textures, Upgrades upgrades, long lastUpdated, int skipped) {
         this.items = items;
+        byTexture = Map.copyOf(textures);
         this.npcPrices = npcPrices;
         this.names = names;
         this.lastUpdated = lastUpdated;
@@ -74,6 +76,7 @@ public final class ItemCatalog {
         Map<String, ItemAppearance> items = new HashMap<>(array.size() * 2);
         Map<String, Double> npcPrices = new HashMap<>();
         Map<String, String> names = new HashMap<>(array.size() * 2);
+        Map<String, String> textures = new HashMap<>();
         Upgrades upgrades = new Upgrades();
         int skipped = 0;
         for (JsonElement entry : array) {
@@ -99,6 +102,15 @@ public final class ItemCatalog {
                 }
                 String key = id.toUpperCase(Locale.ROOT);
                 items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                // Some head skins are shared (Overflux and the Dungeon Master Key). For a
+                // stand, prefer a deployable to a generic item regardless of catalogue order.
+                skin.flatMap(ItemCatalog::textureHash).ifPresent(hash -> {
+                    if ("DEPLOYABLE".equals(string(item, "category"))) {
+                        textures.put(hash, key);
+                    } else {
+                        textures.putIfAbsent(hash, key);
+                    }
+                });
                 upgrades.read(key, item);
                 JsonElement npc = item.get("npc_sell_price");
                 if (npc != null && npc.isJsonPrimitive() && npc.getAsJsonPrimitive().isNumber() && npc.getAsDouble() > 0) {
@@ -114,7 +126,8 @@ public final class ItemCatalog {
         }
         long lastUpdated = root.has("lastUpdated") && root.get("lastUpdated").isJsonPrimitive()
                 ? root.get("lastUpdated").getAsLong() : 0;
-        return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), Map.copyOf(names), upgrades, lastUpdated, skipped);
+        return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), Map.copyOf(names), textures,
+                upgrades, lastUpdated, skipped);
     }
 
     private static final class Upgrades {
@@ -210,6 +223,25 @@ public final class ItemCatalog {
         }
         String key = displayName.replaceAll("§.", "").strip().toLowerCase(Locale.ROOT);
         return Optional.ofNullable(index.get(key));
+    }
+
+    /** Stand skin to item id. Prefer a deployable when the catalogue reuses a skin. */
+    public Optional<String> itemForTexture(String hash) {
+        return Optional.ofNullable(byTexture.get(hash));
+    }
+
+    /** Both catalogue skins and head profile properties use the same base64 payload. */
+    public static Optional<String> textureHash(String encoded) {
+        try {
+            byte[] bytes = java.util.Base64.getDecoder().decode(encoded);
+            var root = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+            var url = root.getAsJsonObject("textures").getAsJsonObject("SKIN").getAsJsonPrimitive("url");
+            String path = java.net.URI.create(url.getAsString()).getPath();
+            int slash = path.lastIndexOf('/');
+            return slash < 0 || slash == path.length() - 1 ? Optional.empty() : Optional.of(path.substring(slash + 1));
+        } catch (RuntimeException malformed) {
+            return Optional.empty();
+        }
     }
 
     public int size() {
