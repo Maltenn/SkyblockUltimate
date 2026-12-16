@@ -95,7 +95,7 @@ class CombatTest {
         harness.accept(chat("Player: RNG Meter - 9,500 Stored XP"));
         harness.accept(chat("   RNG Meter - 9,000 Stored XP"));
         harness.accept(chat("   RNG Meter - 9,000 Stored XP"));
-        assertEquals(Optional.of(2L), values.get(Id.of("slayer.rng.bossesLeft")));
+        assertEquals(Optional.of(2L), values.get(Id.of("slayer.rng.bosses_left")));
         assertEquals(1, near.size());
         harness.accept(chat("   RNG Meter - 10,000 Stored XP"));
         harness.accept(chat("   RNG Meter - 10,000 Stored XP"));

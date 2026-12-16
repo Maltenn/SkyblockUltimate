@@ -82,7 +82,7 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
   - The profile tracker `rng.slayer.<type>` keeps the selection, XP and samples across sessions
     and tiers. A future dungeon meter can use its own namespace. Until the profile UUID arrives
     readings stay in memory. Switching boss types restores the corresponding meter.
-  - Widget values include `slayer.rng.percent` (0 to 100), `slayer.rng.bossesLeft`,
+  - Widget values include `slayer.rng.percent` (0 to 100), `slayer.rng.bosses_left`,
     `slayer.rng.drop` and `slayer.rng.xp`. A title, sound and trigger fire once on reaching
     90% (`slayer.rng.near`) and full (`slayer.rng.full`), with fields `type`, `drop`, `percent`.
     Jumping straight to full gives only the full alert.

@@ -33,7 +33,7 @@ import java.util.Set;
 /** Owned by combat.slayer. Menu lore and chat wording are unverified until a live capture. */
 final class SlayerRng {
     static final ValueKey<Double> PERCENT = ValueKey.of("slayer.rng.percent", Double.class);
-    static final ValueKey<Long> LEFT = ValueKey.of("slayer.rng.bossesLeft", Long.class);
+    static final ValueKey<Long> LEFT = ValueKey.of("slayer.rng.bosses_left", Long.class);
     static final ValueKey<String> DROP = ValueKey.of("slayer.rng.drop", String.class);
     static final ValueKey<String> XP = ValueKey.of("slayer.rng.xp", String.class);
 
