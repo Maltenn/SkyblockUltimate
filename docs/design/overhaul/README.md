@@ -58,7 +58,16 @@ Nothing here is built yet, and the language still needs Marc's approval.
   full, hit and low states, plus absorption, overflow mana, spend preview and Rift time; pick
   Sleek. Research: [round4-mmo-bars.md](../../research/ui-overhaul/round4-mmo-bars.md). The
   switch between the full look and a toned-down one: [themes.md](../../themes.md).
-- **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
+- **Round 5 mocks** (from [feedback-round5.md](feedback-round5.md); Space Grotesk Medium with a soft
+  shadow, Marc's font pick; PNGs at 1920 × 1080): `mocks/r5-menu` (three grid systems with the
+  living pixel-art island, the profile hero band and idea 01's high-contrast inventory, no title
+  row: `?v=a` Board, `?v=b` Bento, the pick, `?v=c` Lattice, the faithful 9 × 6 slot grid; PNGs
+  `-a` to `-c`), `r5-pause` (layout D, coins per hour removed, new coin, bank and SkyBlock level
+  symbols; `?symbols` for the symbol sheet, PNG `-symbols`), `r5-tooltips` (the r4 tooltip tightened,
+  stat glyphs as one drawn set, on twelve items across `?page=1` to `3`, and `?page=4` the same item
+  in Overhaul, Lite and Classic) and `r5-title` (denser town, harbour and lighthouse, mines, at 3
+  screen px per art px; PNGs `-1` to `-3`; `?demo` runs the live pass, recorded as a WebM for Marc but not committed). The
+  symbols are our own vector art in `mocks/r5-symbols.js`, shared by the three screens.- **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why
   the language uses Inter at oversample = GUI scale (section 3.2). The research behind round 2 is
@@ -66,8 +75,9 @@ Nothing here is built yet, and the language still needs Marc's approval.
 
 ## Mock conventions
 
-- **Our text is Inter**, from [mocks/fonts/](mocks/fonts/) (Regular, Medium, SemiBold, with
-  `OFL.txt`), with `tnum`, `cv05`, `cv08`, +0.016 em and kerning off, which is what the
+- **Our text is Space Grotesk from round 5** (Marc's pick: Medium with a soft shadow;
+  `mocks/fonts/space-grotesk-var.ttf` with `OFL-space-grotesk.txt`). Up to round 4 it was **Inter**,
+  from [mocks/fonts/](mocks/fonts/) (Regular, Medium, SemiBold, with `OFL.txt`), with `tnum`, `cv05`, `cv08`, +0.016 em and kerning off, which is what the
   `tools/fonts/` bake will do in the game. 1 gp = 2 CSS px.
 - **Game-font text** (chat, the action bar, item counts, the XP level) uses a bitmap stand-in:
   VT323 at 20 px with a 22 px line and ligatures off, or the game's own `font/ascii.png` where a
@@ -87,5 +97,6 @@ Nothing here is built yet, and the language still needs Marc's approval.
 - Grain in the mocks is generated in the page as seeded two-sided noise at one texel per screen
   pixel, with each value as its peak alpha (section 4.5.4). High-pass it (noise minus its 3 × 3
   mean, as `title-pause` does); plain noise reads as dirt.
-- Re-shoot at 1280 × 720 (Playwright or headless Chrome) after the fonts have loaded, and read the
+- Re-shoot at 1280 × 720 CSS (Playwright or headless Chrome; from round 5 at device scale 1.5, so
+  the PNG is 1920 × 1080 and 1 gp is 3 screen px) after the fonts have loaded, and read the
   PNG before calling a pass done.
