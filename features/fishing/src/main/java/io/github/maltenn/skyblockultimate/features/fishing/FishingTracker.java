@@ -50,7 +50,7 @@ import java.util.Map;
 @RegisterFeature(id = "fishing.tracker")
 public final class FishingTracker implements Feature {
     public static final ValueKey<Long> PROFIT = ValueKey.of("fishing.profit", Long.class);
-    public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("fishing.profitPerHour", Long.class);
+    public static final ValueKey<Long> PROFIT_PER_HOUR = ValueKey.of("fishing.profit_per_hour", Long.class);
     public static final ValueKey<Long> LIFETIME = ValueKey.of("fishing.profit_total", Long.class);
     public static final ValueKey<String> TOP = ValueKey.of("fishing.top", String.class);
     public static final Setting<Long> CATCH_VALUE = Setting.wholeNumber("fishing.tracker.catch_value",

@@ -64,7 +64,7 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   restart, profile switch or `/sbu tracker reset fishing_profit`. Reset preserves lifetime
   totals. Rates start after one active minute and exclude gaps over three minutes. The panel
   refreshes every five seconds and on rewards.
-- Widgets can use `fishing.profit`, `fishing.profitPerHour`, `fishing.top` and
+- Widgets can use `fishing.profit`, `fishing.profit_per_hour`, `fishing.top` and
   `fishing.profit_total`. The `fishing.valuable_catch` trigger carries `item`, `count` and
   `value` when one reward exceeds `fishing.tracker.catch_value` (default 100,000 coins).
 - `chat.fishing.loot` (**unverified**) recognizes You caught, GOOD CATCH and GREAT CATCH

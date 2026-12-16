@@ -7,12 +7,12 @@ import java.util.regex.Pattern;
  * A stable, explicit identifier such as {@code garden.visitor_timer}.
  *
  * <p>Ids are written by hand and never derived from class or field names, so renaming code never
- * breaks saved settings, packs or data files. Use lower-case segments separated by dots.
- * Nested names also accept lower camel case for published values.
+ * breaks saved settings, packs or data files. Format: lower-case segments of {@code a-z 0-9 _}
+ * separated by dots.
  */
 @Experimental
 public record Id(String value) implements Comparable<Id> {
-    private static final Pattern FORMAT = Pattern.compile("[a-z][a-z0-9_]*(\\.[a-z][a-zA-Z0-9_]*)*");
+    private static final Pattern FORMAT = Pattern.compile("[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*");
 
     public Id {
         if (value == null || !FORMAT.matcher(value).matches()) {

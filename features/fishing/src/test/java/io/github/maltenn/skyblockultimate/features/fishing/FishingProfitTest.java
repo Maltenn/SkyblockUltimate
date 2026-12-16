@@ -154,7 +154,7 @@ class FishingProfitTest {
         chat("You caught a Raw Fish!");
         now = now.plusSeconds(60);
         chat("You caught a Raw Fish!");
-        assertEquals(1200L, values.get(Id.of("fishing.profitPerHour")).orElseThrow());
+        assertEquals(1200L, values.get(Id.of("fishing.profit_per_hour")).orElseThrow());
         replay.services().trackers().tracker(Id.of("fishing_profit")).resetSession();
         replay.ticks(100);
         profit(0);
