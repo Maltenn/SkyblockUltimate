@@ -66,6 +66,10 @@ public final class GardenHud implements Feature {
                 .preview(Composter.TIME_LEFT, "2h 5m")
                 .preview(Composter.ORGANIC_MATTER, 12_000L)
                 .preview(Composter.FUEL, 220_000L)
+                .preview(ComposterCost.PROFIT_PER_HOUR, 212_000.0)
+                .preview(ComposterCost.EMPTY_IN, 11_400L)
+                .preview(ComposterCost.LOW, false)
+                .preview(ComposterCost.LEVELS_KNOWN, true)
                 .preview(ContestWatch.CROPS, "Mushroom, Carrot, Pumpkin")
                 .preview(ContestWatch.STARTS_IN, 540L)
                 .preview(ContestWatch.RUNNING, false)
@@ -80,7 +84,8 @@ public final class GardenHud implements Feature {
      * {@link FarmingRate#IDLE} (the rate clears after that), or pests alive.
      */
     static boolean happening(ValueReader values) {
-        return values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0;
+        return values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0
+                || values.get(ComposterCost.LOW).orElse(false);
     }
 
     /** A Jacob's contest is running and the player is farming in it. */
@@ -140,6 +145,12 @@ public final class GardenHud implements Feature {
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Matter", compact(m))));
             values.get(Composter.FUEL).ifPresent(f -> lines.add(Ui.row("Fuel", compact(f))));
         });
+        String base = values.get(ComposterCost.LEVELS_KNOWN).orElse(true) ? "" : " base";
+        values.get(ComposterCost.PROFIT_PER_HOUR).ifPresent(p -> lines.add(Ui.itemRow(COIN_ICON, "Compost/h",
+                Span.of(ComposterQuote.signed(p) + base, (p < 0 ? Tone.DANGER : Tone.SUCCESS).text()))));
+        values.get(ComposterCost.EMPTY_IN).ifPresent(s -> lines.add(Ui.row("Empty in",
+                SkyblockCalendar.countdown(Duration.ofSeconds(s)) + base,
+                values.get(ComposterCost.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL)));
         values.get(ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
             lines.add(Ui.row("Contest", c));
             values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Starts in",

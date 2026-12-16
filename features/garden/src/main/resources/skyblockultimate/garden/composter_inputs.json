@@ -1,0 +1,18 @@
+{
+  "organic_matter": {
+    "ENCHANTED_SEEDS": 160,
+    "FINE_FLOUR": 150,
+    "FLOWERING_BOUQUET": 6000,
+    "CROPIE": 2500,
+    "SQUASH": 10000,
+    "FERMENTO": 20000,
+    "CONDENSED_FERMENTO": 180000
+  },
+  "fuel": {
+    "BIOFUEL": 3000,
+    "OIL_BARREL": 10000,
+    "VOLTA": 10000
+  },
+  "npc_buy": {"BIOFUEL": 20000},
+  "confidence": "unverified"
+}

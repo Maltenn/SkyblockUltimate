@@ -1,6 +1,8 @@
 // Milestone 4 (docs/roadmap.md): the Garden HUD and alerts. Features use `api` only.
 dependencies {
     implementation project(':api')
+    // Same JSON reader supplied by the game and by the replay runtime.
+    compileOnly "com.google.code.gson:gson:${gson_version}"
     annotationProcessor project(':processor')
     testImplementation project(':testkit')
 }

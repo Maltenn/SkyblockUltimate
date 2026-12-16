@@ -6,6 +6,7 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -37,6 +38,13 @@ public final class Composter implements Feature {
         ValuePublisher<String> time = context.own(values.publish(TIME_LEFT));
         ValuePublisher<Long> stored = context.own(values.publish(STORED));
         lastTime = null;
+        context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> {
+            lastTime = null;
+            time.clear();
+            matter.clear();
+            fuel.clear();
+            stored.clear();
+        }));
 
         GardenTab.watch(context, "Composter", widget -> {
             if (widget.isEmpty()) {

@@ -24,6 +24,7 @@ default, Bazaar sell order, NPC; a crop not on the Bazaar falls back to NPC). Cl
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
+| `garden.composter_cost` | `Compost/h +212k` (profit), `Empty in 3h 10m` | Loss and low supply by default, cheapest change optional |
 | `garden.contest` | `Contest Mushroom, Carrot, Pumpkin  in 9m` | Title and chat `garden.contest.warn_minutes` (default 2) before a contest with one of your crops (`garden.contest.crops`, such as `Wheat, Carrot`; empty for any) |
 
 Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.pest_plots`,
@@ -35,6 +36,41 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 and the milestone values below. The platform also publishes
 `skyblock.held_item`, the SkyBlock item in your main hand. Triggers: `garden.pests` (`alive`, `plots`),
 `garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
+
+## Composter cost (#249)
+
+Open **Composter** or **Composter Upgrades** for a read-only ranking by coins per 1,000
+matter or fuel. The highlighted item in each list drives profit. Each count rounds down to
+avoid waste. The total buys that many items, and the gap shows how much one more would waste.
+Without tab readings the panel still ranks items. Missing prices drop out. Biofuel uses the
+cheaper of the Bazaar quote and the bundled shop price, including the shop alone when available.
+
+**base** means unseen upgrades count as level zero. Open **Composter Upgrades** to save
+levels per profile. Cost divides the two inputs consumed in a cycle by expected Compost
+including Multi Drop. Hourly profit assumes continuous production and excludes taxes.
+The Garden HUD keeps the estimate after closing the menu. A low supply moves up as a warning.
+The timer counts whole cycles from the tab balances, including the current cycle. Its first
+cycle uses Time Left up to one cycle, or a full cycle if unknown. INACTIVE shows zero and
+leaves the stopped alert to `garden.composter`. Matter wins ties.
+
+Settings under `garden.composter_cost` include `enabled`, `top` (5 per list, 1–10),
+`input_price` (default `buy` for instant buy, `order` uses instant sell as a bid proxy)
+and `output_price` (default `insta` for instant sell, `order` uses instant buy as an offer proxy).
+
+Widgets read `garden.composter_` followed by `cheapest_matter`, `cheapest_fuel`,
+`cost_per_compost`, `profit_per_compost`, `profit_per_hour`, `composts_per_hour`, `fill_cost`,
+`empty_in` (seconds), `limit` (matter or fuel), `low` or `levels_known`. Rules use
+the same prefix with these triggers.
+
+- `cheapest_changed` (kind, item, per_thousand) compares successive picks. `cheapest_alert` defaults off.
+- `unprofitable` (profit_per_hour, matter, fuel) fires once below zero and rearms above 5% of cost.
+  `unprofitable_alert` defaults on.
+- `running_low` (minutes, limit) warns below `warn_minutes` (30, zero disables).
+  A refill above twice the threshold rearms it.
+
+**Needs recording.** The 2026-12-14 captures verify both titles only. Record menu contents,
+high-tier names, cycle timing and every factor and shop price in `composter_inputs.json`.
+All table entries are unverified. Upgrade payback and plot costs are separate work.
 
 ## Crop milestones (#205, part of garden.farming)
 
