@@ -15,6 +15,8 @@ import java.util.Optional;
 @Experimental
 public interface ItemGuard {
     int CONFIRM_SECONDS = 3;
+    /** Id for a menu icon without a SkyBlock id. Guards should look up its price by name. */
+    String MENU_ICON_ID = "SBU_MENU_ICON";
 
     Subscription add(Id owner, Guard guard);
 
@@ -28,7 +30,9 @@ public interface ItemGuard {
         /** Put into salvage or confirm salvage. */
         SALVAGE,
         /** Offer to another player. */
-        TRADE
+        TRADE,
+        /** Craft from a quick-craft suggestion. */
+        CRAFT
     }
 
     @FunctionalInterface

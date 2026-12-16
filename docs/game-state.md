@@ -234,6 +234,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.npc_shop` | unverified | Container button or lore, e.g. `Sell Item`, `Sell Inventory`, `Click to buyback!` |
 | `menu.sell_all` | unverified | `Sell Inventory`, `Sell All` |
 | `menu.salvage` | unverified | `Salvage Items` |
+| `menu.craft_item` | unverified | `Craft Item`. Record suggestion slots 16, 25 and 34. |
+| `menu.quick_crafting` | unverified | `Quick Crafting`. In both menus verify SkyBlock IDs (otherwise price by name only) and whether icon counts equal output quantities. |
+| `menu.quick_craft_click` | unverified | `Click to craft!` in lore, also accepts Ctrl or Cmd prefixes. |
+| `menu.quick_craft_empty` | unverified | `Quick Crafting Slot` placeholder name. |
 | `menu.salvage_button` | unverified | `Salvage Items`, `Salvage Item!` |
 | `menu.player_trade` | unverified | `You       Player` (multiple spaces), `Trading with Player` |
 | `menu.protection_excluded` | unverified | `Rift Shop`, `Garden Visitor`. The Rift island is also excluded. |

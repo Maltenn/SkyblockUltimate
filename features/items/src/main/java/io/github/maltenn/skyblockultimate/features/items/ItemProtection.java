@@ -75,6 +75,7 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
             case SELL -> settings.get(SELL);
             case SALVAGE -> settings.get(SALVAGE);
             case TRADE -> settings.get(TRADE);
+            case CRAFT -> false;
         };
         if (!enabled) {
             return Optional.empty();

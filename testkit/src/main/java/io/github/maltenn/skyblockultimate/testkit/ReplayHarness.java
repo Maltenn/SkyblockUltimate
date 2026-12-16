@@ -63,14 +63,15 @@ public final class ReplayHarness {
      * {@code folder} and time from {@code clock}. Alerts are collected in {@link #alerts()}.
      */
     public static ReplayHarness withServices(Path folder, InstantSource clock, ModuleDescriptor... modules) {
-        return new ReplayHarness(FeatureToggles.defaults(), new Services(folder, clock), modules);
+        return new ReplayHarness(null, new Services(folder, clock), modules);
     }
 
     private record Services(Path folder, InstantSource clock) {
     }
 
     private ReplayHarness(FeatureToggles toggles, Services services, ModuleDescriptor... modules) {
-        kernel = new Kernel(List.of(modules), toggles, this::recordError);
+        kernel = toggles == null ? new Kernel(List.of(modules), this::recordError)
+                : new Kernel(List.of(modules), toggles, this::recordError);
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
         session = new GameSession(kernel, chat);

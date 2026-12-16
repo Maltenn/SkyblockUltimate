@@ -92,16 +92,30 @@ public final class ItemGuardHook {
                 }
             }
             var patterns = session.patterns();
-            var kind = GuardMenus.classify(patterns, session.context().island().orElse(""),
-                    GameTexts.of(screen.getTitle()).plain(), icons);
+            String title = GameTexts.of(screen.getTitle()).plain();
+            var kind = GuardMenus.classify(patterns, session.context().island().orElse(""), title, icons);
             if (kind.isEmpty()) {
                 return true;
             }
             Action action = kind.get();
+            boolean placing = input == ContainerInput.PICKUP && !menu.getCarried().isEmpty();
+            if (action == Action.CRAFT) {
+                if (inventory || placing || !target.hasItem()) {
+                    return true;
+                }
+                ItemStack stack = target.getItem();
+                var plain = ItemBridge.plain(stack);
+                var icon = new GuardMenus.Icon(plain.name(), plain.lore());
+                if (!GuardMenus.quickCraft(patterns, title, slot, icon)) {
+                    return true;
+                }
+                SkyblockItem item = bridge.read(stack).orElseGet(() -> GuardMenus.iconItem(icon, stack.getCount()));
+                return show(guard.check(item, action).map(reason -> new ItemGuardRegistry.Warning(item, reason, 1)),
+                        action);
+            }
             if (inventory) {
                 return input != ContainerInput.QUICK_MOVE || allowed(target.getItem(), action);
             }
-            boolean placing = input == ContainerInput.PICKUP && !menu.getCarried().isEmpty();
             if (!target.hasItem() || !GuardMenus.bulk(patterns, action, ItemBridge.plain(target.getItem()).name())) {
                 return !placing || allowed(menu.getCarried(), action);
             }

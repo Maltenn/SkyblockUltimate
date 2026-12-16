@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -259,10 +260,12 @@ class ItemsTest {
         assertEquals("GEM", settings.get(ItemProtection.LOCKED));
         assertEquals("🔒", harness.services().slotOverlays().decoration(stack, Optional.empty())
                 .orElseThrow().text().orElseThrow());
-        for (Action action : Action.values()) {
+        var protectionActions = EnumSet.complementOf(EnumSet.of(Action.CRAFT));
+        assertEquals(Optional.of("price unknown"), guard.check(stack, Action.CRAFT));
+        for (Action action : protectionActions) {
             assertEquals("locked", guard.check(stack, action).orElseThrow());
         }
-        for (Action action : Action.values()) {
+        for (Action action : protectionActions) {
             assertTrue(guard.check(stack, action).isEmpty());
         }
         ItemLocks.toggle(settings, stack);

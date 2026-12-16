@@ -72,6 +72,8 @@ public final class MenuTypes {
             wiki("anvil", "Anvil", "Anvil"),
             new Type("salvage", GuardMenus.SALVAGE, Confidence.UNVERIFIED, GuardMenus.SOURCE),
             new Type("player_trade", GuardMenus.TRADE, Confidence.UNVERIFIED, GuardMenus.SOURCE),
+            new Type("craft_item", GuardMenus.CRAFT_ITEM, Confidence.UNVERIFIED, GuardMenus.SOURCE),
+            new Type("quick_crafting", GuardMenus.QUICK_CRAFTING, Confidence.UNVERIFIED, GuardMenus.SOURCE),
             wiki("croesus", "(?:\\((?<page>[1-3]/[1-3])\\) )?Croesus", "Croesus", "(1/3) Croesus"),
             wiki("vesuvius", "(?:\\((?<page>[1-3]/[1-3])\\) )?Vesuvius", "Vesuvius", "(2/2) Vesuvius"),
             wiki("dungeon_rewards", "(?:Master )?Catacombs - Floor (?<detail>[IV]+)",
