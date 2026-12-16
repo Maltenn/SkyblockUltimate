@@ -12,8 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
-import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
-import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -28,7 +27,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.OptionalLong;
 
 /**
  * Live dungeon score (roadmap area 10, feature 1): floor, time, score estimate and rank, secrets
@@ -55,13 +53,7 @@ public final class DungeonRun implements Feature {
     public static final Setting<Boolean> S_ALERT = Setting.toggle("dungeons.score.s_alert", true);
     public static final Setting<Boolean> S_PLUS_ALERT = Setting.toggle("dungeons.score.s_plus_alert", true);
 
-    /** A party member's or our own "mimic killed" note; Hypixel itself does not say it (unverified). */
-    public static final TextPattern MIMIC = TextPattern.of("chat.dungeon.mimic_killed",
-            "(?i).*\\bmimic (?:dead|killed)!?.*", "Party > [MVP+] Player1: Mimic Killed!", "Mimic dead!");
-
-    private String floor;
-    private long lastSeconds;
-    private boolean mimic;
+    private final RunClock clock = new RunClock();
     private boolean sAlerted;
     private boolean sPlusAlerted;
 
@@ -81,31 +73,18 @@ public final class DungeonRun implements Feature {
         ValuePublisher<Long> deaths = context.own(values.publish(DEATHS));
         ValuePublisher<String> puzzles = context.own(values.publish(PUZZLES));
         ValuePublisher<Long> fullSpeed = context.own(values.publish(FULL_SPEED_LEFT));
-        floor = null;
-        lastSeconds = 0;
-        mimic = false;
-        sAlerted = false;
-        sPlusAlerted = false;
-
-        context.own(context.service(ChatPatterns.class).on(context.featureId(), MIMIC, m -> mimic = true));
+        context.on(SidebarChanged.class, change -> updateClock(DungeonText.lines(change.sidebar())));
+        updateClock(DungeonText.lines(state.sidebar()));
         Runnable read = () -> {
             List<String> side = DungeonText.lines(state.sidebar());
             List<String> tab = DungeonText.lines(state.tabList());
-            Optional<String> f = DungeonText.floor(side);
-            OptionalLong time = DungeonText.seconds(side);
-            if (f.isEmpty()) {
+            String floor = clock.floor();
+            if (floor == null || DungeonText.floor(side).isEmpty()) {
                 return;
             }
-            long now = time.orElse(0);
-            if (!f.get().equals(floor) || now < lastSeconds) {
-                // A new run: the floor changed or the clock went back.
-                mimic = false;
-                sAlerted = false;
-                sPlusAlerted = false;
-            }
-            floor = f.get();
-            lastSeconds = now;
-            Optional<DungeonScore.Run> run = run(floor, now, side, tab, mimic);
+            long now = clock.seconds();
+            int specialBonus = values.get(DungeonSpecial.BONUS_POINTS).orElse(0L).intValue();
+            Optional<DungeonScore.Run> run = run(floor, now, side, tab, specialBonus);
             floorValue.set(floor);
             seconds.set(now);
             fullSpeed.set(DungeonScore.fullSpeedLeft(floor, now));
@@ -156,7 +135,13 @@ public final class DungeonRun implements Feature {
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(DungeonRun::content)
-                .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED)
+                .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED,
+                        DungeonSpecial.MIMIC_STATE, DungeonSpecial.PRINCE_KILLED, DungeonSpecial.BAT_KILLED,
+                        DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING)
+                .preview(DungeonSpecial.MIMIC_STATE, "killed")
+                .preview(DungeonSpecial.PRINCE_KILLED, true)
+                .preview(DungeonSpecial.BAT_KILLED, false)
+                .preview(DungeonSpecial.BONUS_POINTS, 3L)
                 .preview(FLOOR, "F7")
                 .preview(SECONDS, 312L)
                 .preview(SCORE, 287L)
@@ -170,9 +155,16 @@ public final class DungeonRun implements Feature {
                 .build()));
     }
 
+    private void updateClock(List<String> side) {
+        if (clock.update(side)) {
+            sAlerted = false;
+            sPlusAlerted = false;
+        }
+    }
+
     /** The run's numbers, or empty before the tab list shows the dungeon lines. */
     static Optional<DungeonScore.Run> run(String floor, long seconds, List<String> side, List<String> tab,
-            boolean mimic) {
+            int specialBonus) {
         var cleared = DungeonText.percent(side, DungeonText.CLEARED);
         var secretsPct = DungeonText.percent(tab, DungeonText.SECRETS_PCT);
         if (cleared.isEmpty() && secretsPct.isEmpty()) {
@@ -181,7 +173,7 @@ public final class DungeonRun implements Feature {
         DungeonText.Puzzles p = DungeonText.puzzles(tab);
         return Optional.of(new DungeonScore.Run(floor, seconds, cleared.orElse(0), or(tab, DungeonText.ROOMS),
                 secretsPct.orElse(0), or(tab, DungeonText.SECRETS), or(tab, DungeonText.CRYPTS),
-                or(tab, DungeonText.DEATHS), p.failed(), p.open(), mimic));
+                or(tab, DungeonText.DEATHS), p.failed(), p.open(), specialBonus));
     }
 
     private static int or(List<String> lines, java.util.regex.Pattern pattern) {
@@ -191,6 +183,22 @@ public final class DungeonRun implements Feature {
 
     static String clock(long seconds) {
         return seconds / 60 + ":" + String.format("%02d", seconds % 60);
+    }
+
+    private static Element bonusRow(ValueReader values) {
+        String mimic = values.get(DungeonSpecial.MIMIC_STATE).orElse("");
+        boolean prince = values.get(DungeonSpecial.PRINCE_KILLED).orElse(false);
+        boolean bat = values.get(DungeonSpecial.BAT_KILLED).orElse(false);
+        String label = switch (mimic) {
+            case "open" -> "Mimic – ";
+            case "guess" -> "Mimic ? ";
+            case "killed" -> "Mimic ✓ ";
+            default -> "";
+        };
+        boolean complete = prince && bat && !"open".equals(mimic);
+        boolean warning = "open".equals(mimic) && values.get(DungeonSpecial.MISSING).orElse(false);
+        return Ui.row("Bonus", label + "Prince " + (prince ? "✓" : "–") + " Bat " + (bat ? "✓" : "–"),
+                complete ? Tone.SUCCESS : warning ? Tone.WARNING : Tone.NEUTRAL);
     }
 
     static Element content(ValueReader values) {
@@ -204,6 +212,9 @@ public final class DungeonRun implements Feature {
                 : Ui.row("Secrets", "+" + n, Tone.WARNING)));
         values.get(CRYPTS).ifPresent(n -> rows.add(Ui.row("Crypts", Math.min(n, 5) + "/5",
                 n >= 5 ? Tone.SUCCESS : Tone.NEUTRAL)));
+        if (floor.isPresent() && values.get(DungeonSpecial.BONUS_POINTS).isPresent()) {
+            rows.add(bonusRow(values));
+        }
         values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Deaths", n.toString(), Tone.DANGER)));
         values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
         values.get(Croesus.UNCLAIMED).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Unclaimed", n.toString())));

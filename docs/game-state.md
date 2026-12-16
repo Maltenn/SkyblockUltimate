@@ -231,6 +231,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
 | `chat.dungeon.start`, `blood_open`, `blood_done` | unverified | Mort's map or Orb instructions, `The BLOOD DOOR has been opened!` or Watcher greeting, then `You have proven yourself. You may pass.` |
 | `chat.dungeon.boss_entry`, `chat.dungeon.phase.*` | unverified | First boss dialogue on floors 1–7. Phase keys cover bonzo, scarf, guardians, professor, terracottas, giants, maxor, storm, terminals, goldor and necron. Examples include `[BOSS] Sadan: ENOUGH!` and `The Core entrance is opening!` |
+| `chat.dungeon.prince_killed` | unverified | `A Prince falls. +1 Bonus Score`. Record floor availability. |
+| `chat.dungeon.bat_killed` | unverified | `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
+| `chat.dungeon.mimic_hypixel` | unverified | `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
+| `chat.dungeon.party_bonus` | unverified | `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
+| `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
 | `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
 | `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
 | `menu.croesus.*` (feature lore) | unverified | `No chests opened yet!`, `Infernal Tier`, `Chests expire in 1d 4h`, `Wither Essence x20`. See [Dungeons](dungeons.md#croesus-dungeonscroesus-216) |

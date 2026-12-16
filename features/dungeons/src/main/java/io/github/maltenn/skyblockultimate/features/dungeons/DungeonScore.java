@@ -9,7 +9,7 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
 
     /** What the run looks like now. Percentages are 0 to 100. */
     record Run(String floor, long seconds, double clearedPercent, int completedRooms, double secretsPercent,
-            int secretsFound, int crypts, int deaths, int failedPuzzles, int openPuzzles, boolean mimic) {
+            int secretsFound, int crypts, int deaths, int failedPuzzles, int openPuzzles, int specialBonus) {
     }
 
     int total() {
@@ -22,8 +22,7 @@ record DungeonScore(int skill, int exploration, int speed, int bonus) {
         int rooms = (int) Math.floor(60 * Math.min(1, run.clearedPercent() / 100));
         int secrets = (int) Math.floor(40 * Math.min(1, run.secretsPercent() / 100 / required));
         int speed = speed(run.floor(), run.seconds());
-        boolean mimicFloor = run.floor().endsWith("6") || run.floor().endsWith("7");
-        int bonus = Math.min(run.crypts(), 5) + (run.mimic() && mimicFloor ? 2 : 0);
+        int bonus = Math.min(run.crypts(), 5) + run.specialBonus();
         return new DungeonScore(skill, rooms + secrets, speed, bonus);
     }
 
