@@ -94,6 +94,31 @@ a jump straight to “Slay the boss!” leaves the alert to `spawn_alert`.
   `fishing.tracker.bite_title`). The platform reads your own bobber (`platform/world/FishingWatch`)
   and publishes `fishing.bobber_tenths` and `fishing.bite`; casting shows the panel.
 
+#### Bait
+
+`fishing.bait.enabled` adds a row to the Fishing card, for example **Bait  Fish Bait 212 · 14m**.
+The row uses the warning tone when low. The rod's selected bait wins, followed by hotbar slot 9
+and then the first hotbar bait. A small exclusion list filters garden and pest IDs ending in
+`_BAIT`. Inventory counts include every matching stack. Add the live remaining reserve once,
+or use the last Bait Bag and sack readings for that profile when reserve lore is missing.
+Menu readings take effect on close. Reopen storage after moving bait to refresh estimates.
+
+Each baited cast deducts one until observed decreases account for it. The last 20 intervals
+between baited casts give casts/min, ignoring gaps over three minutes. Time left appears after
+the first usable interval and rounds up on the card. Cancelled casts and refunds need live checks.
+
+- Values under `fishing.` are `bait_type` (display name), `bait_left`, `bait_is_low`,
+  `bait_casts_per_minute`, `bait_minutes_left` and `bait_bag_left` (last known bag count).
+- `fishing.bait_low` carries type, left and minutes (-1 before pace is known). It fires once per
+  type at 64 remaining or five minutes by default. A refill must exceed 1.5 times both applicable
+  thresholds to rearm. Adjust `fishing.bait.warn_at` and `fishing.bait.warn_minutes`.
+- `fishing.bait_empty` fires once until bait returns. `fishing.bait_changed` carries from and to.
+  `fishing.bait_mismatch` carries type and place. Title switches under `fishing.bait.` are
+  `no_bait_alert`, `change_alert` and `mismatch_alert`, all on by default. Rules still receive events.
+- Suitability is **unverified**. Liquid comes from the bobber, with island estimates for Crimson
+  Isle, Hub, Park and Winter. Shark Bait uses the Fishing Festival sidebar line and Spooky Bait
+  uses the scheduled festival. Missing sidebar data can cause a false warning.
+
 #### Fishing profit (#203)
 
 After the first priced catch, the compact panel leads with **Profit** (session coins and coins/h)
