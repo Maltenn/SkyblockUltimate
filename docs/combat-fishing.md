@@ -15,12 +15,32 @@ repository without a mod update.
   and the time left (a phase warning first); otherwise `Bosses 12  18/h` and the session profit.
   The rest (kill time estimate, average time from quest start to kill, profit per hour, last drop)
   shows while the HUD details key (Left Alt) is held and in the editor. It fades after 10 s
-  without a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
+  without quest progress, a kill, a new quest, a boss hit or a drop (design-system.md, "When active").
 - A title and a warning sound when the boss spawns (setting `combat.slayer.spawn_alert`).
 - Values for your own widgets and rules: `slayer.boss`, `slayer.progress`, `slayer.bosses_session`,
   `slayer.bosses_per_hour`, `slayer.average_seconds`. Triggers: `slayer.boss_spawned` (field `boss`)
   and `slayer.boss_slain` (fields `boss`, `seconds`). Kill counts are kept per profile (tracker
   `slayer`).
+
+#### Boss spawn warning (#219)
+
+Before the fight, **Spawn in** shows estimated kills and time left as they become available.
+The first threshold reached gives one title and warning sound per quest. Under `combat.slayer`,
+`spawn_soon` defaults to on, `spawn_soon_percent` to 85 (50–99), `spawn_soon_seconds` to 10
+and `spawn_soon_kills` to 2. Set seconds or kills to 0 to disable that threshold. A full bar or
+a jump straight to “Slay the boss!” leaves the alert to `spawn_alert`.
+
+- `slayer.progress` keeps the sidebar wording without parentheses. `slayer.xp_current`,
+  `slayer.xp_needed` (total), `slayer.xp_left` and `slayer.spawn_percent` use the displayed
+  amounts. In the Rift the units are kills.
+- `slayer.xp_per_kill` averages positive sidebar steps for the same boss and tier across
+  quests while the tracker is active. `slayer.kills_left` rounds up. Rounded sidebar numbers
+  and multiple kills in one update can skew this estimate. Rift kills count directly.
+  `slayer.spawn_eta_seconds` uses the last minute of this quest, including idle time.
+- `slayer.spawn_soon` sends `boss`, `percent`, `xp_left`, `kills_left` and `eta_seconds`
+  (−1 for unavailable estimates). The warning resets on quest start, failure, kill, a change
+  of boss or tier, or falling progress. Losing the sidebar hides the values without resetting
+  the warning. The values also clear when the boss spawns.
 
 ### Rare sea creatures (`features/fishing`, feature `fishing.sea_creatures`)
 
