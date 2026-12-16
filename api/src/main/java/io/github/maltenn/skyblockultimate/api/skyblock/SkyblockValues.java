@@ -63,6 +63,8 @@ public final class SkyblockValues {
     public static final ValueKey<String> BANK = ValueKey.of("skyblock.bank", String.class);
 
     // From the action bar.
+    /** Rift seconds remaining on the latest readable bar. */
+    public static final ValueKey<Long> RIFT_SECONDS = ValueKey.of("skyblock.rift_seconds", Long.class);
     public static final ValueKey<Long> HEALTH = ValueKey.of("skyblock.health", Long.class);
     public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("skyblock.max_health", Long.class);
     public static final ValueKey<Long> DEFENSE = ValueKey.of("skyblock.defense", Long.class);

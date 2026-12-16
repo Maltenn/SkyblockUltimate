@@ -51,6 +51,8 @@ Rules they follow:
 
 ## The action bar
 
+The unverified Rift segment supplies `skyblock.rift_seconds` until three consecutive bars omit it, with `RiftTimeRepeated` marking unchanged readings so a pause can be distinguished from silence.
+
 `actionbar/ActionBarState` splits the action bar at runs of two or more spaces and matches each
 segment. Since late 2026 the stat icons are private-use glyphs from Hypixel's resource pack
 (`\ue010` health, `\ue008` defence, `\ue003` mana, `\ue017` overflow mana); the patterns match
@@ -326,6 +328,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.fishing.loot` | unverified | `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
 | `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | `924\ue008` |
+| `actionbar.rift_time` | unverified | `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
+| `chat.rift.collapsing` | unverified | `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.treasure_distance` | unverified | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
