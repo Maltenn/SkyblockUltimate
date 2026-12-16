@@ -19,6 +19,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
+| [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -47,6 +48,11 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
 `clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
+
+Auction values include `auctions.leading` (count), `auctions.next_end_seconds` (nearest known
+active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin increase).
+`auctions.outbid` counts distinct outbid notices this session and `auctions.sold_coins` adds
+gross sales once, even if you collect the coins later.
 
 ### Rules
 
@@ -79,6 +85,11 @@ Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `se
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),
 `server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.level_up` and
 `pet.max_level` (`name`, `level`, `previous`).
+
+Auction triggers work even with individual notices muted. They are `auction.outbid`
+(`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,
+`seconds`, `leading`), `auction.sold` (`item`, `buyer`, `coins`) and `auction.collected`
+(`item`, `coins`). Names omit ranks.
 
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.

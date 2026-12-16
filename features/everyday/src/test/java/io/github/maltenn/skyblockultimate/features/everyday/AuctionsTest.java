@@ -1,0 +1,227 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AuctionsTest {
+    private static final String BID = "Bid of 1,000,000 coins placed for Hyperion!";
+    private static final String OUT = "[Auction] [MVP++] Alex outbid you by 100,000 coins for Hyperion CLICK";
+    private static final String FIRST = "Profile ID: aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+    private static final String SECOND = "Profile ID: bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
+    private record Event(String id, Map<String, Object> fields) {}
+
+    @TempDir Path folder;
+    private Instant now = Instant.parse("2026-12-14T16:20:00Z");
+    private final List<Event> events = new ArrayList<>();
+    private ReplayHarness game;
+    private Settings settings;
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().services().get(Settings.class);
+        settings.set(EventTimers.REMIND, false);
+        game.services().triggers().listenAll((id, fields) -> {
+            if (id.value().startsWith("auction.")) events.add(new Event(id.value(), fields));
+        });
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+    }
+
+    @AfterEach
+    void noErrors() {
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void menu(String title, String... lore) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(13, "minecraft:iron_sword", "HYPERION", 1,
+                GameText.of("Hyperion"), List.of(lore).stream().map(GameText::of).toList()))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private Object value(String key) {
+        return game.session().values().get(Id.of("auctions." + key)).orElse(null);
+    }
+
+    private String stored() {
+        return game.services().trackers().tracker(Id.of("auctions")).label("bids").orElse("");
+    }
+
+    private void advance(int seconds) {
+        now = now.plusSeconds(seconds);
+        game.ticks(20);
+    }
+
+    @Test
+    void rankIsSeparateFromNamesAndPetLevelsStayOnItems() {
+        for (String rank : List.of("", "[VIP+] ")) {
+            var out = AuctionPatterns.OUTBID.compiled().matcher(OUT.replace("[MVP++] ", rank));
+            assertTrue(out.matches());
+            assertEquals("Alex", out.group("bidder"));
+            assertEquals("Hyperion", out.group("item"));
+            var sold = AuctionPatterns.SOLD.compiled().matcher("[Auction] " + rank + "Sky bought Book for 50 coins CLICK");
+            assertTrue(sold.matches());
+            assertEquals("Sky", sold.group("buyer"));
+            var collected = AuctionPatterns.COLLECTED.compiled().matcher(
+                    "You collected 1,732,500 coins from selling [Lvl 18] Griffin to " + rank + "Sky in an auction!");
+            assertTrue(collected.matches());
+            assertEquals("Sky", collected.group("buyer"));
+            assertEquals("[Lvl 18] Griffin", collected.group("item"));
+        }
+        assertTrue(AuctionPatterns.BID_PLACED.compiled().matcher(BID).matches());
+        assertFalse(AuctionPatterns.OUTBID.compiled().matcher("Sky: " + OUT).matches());
+    }
+
+    @Test
+    void knownBidUsesMenuIdAndWarnsNearEnd() {
+        game.prices().lowestBin("HYPERION", 1000000);
+        menu("Auction View", "Top bid: 900,000 coins", "Bidder: [VIP] Sky", "Ends in: 1m 59s");
+        assertEquals(false, value("happening"));
+        chat(BID);
+        assertEquals(1L, value("leading"));
+        assertEquals(119L, value("next_end_seconds"));
+        chat(OUT);
+        assertEquals(0L, value("leading"));
+        assertEquals("Hyperion", value("last_outbid_item"));
+        assertEquals(100000L, value("last_outbid_by"));
+        assertEquals(List.of(new Event("auction.outbid", Map.of("item", "Hyperion", "bidder", "Alex",
+                "by", 100000L, "top_bid", 1100000L))), events);
+        assertEquals(List.of("title Outbid on Hyperion", "chat [SBU] Alex +100,000 · top 1,100,000 · 10% over lowest BIN",
+                "sound WARNING"), game.alerts());
+        assertTrue(game.hud().previewSize(Id.of("everyday.auctions")).width() > 0);
+    }
+
+    @Test
+    void unknownBidDoesNotInventAPriceAndCardSleepsAfterOneMinute() {
+        chat(OUT);
+        assertEquals(0L, events.getFirst().fields.get("top_bid"));
+        assertEquals(List.of("title Outbid on Hyperion", "chat [SBU] Alex +100,000", "sound PING"), game.alerts());
+        assertEquals(true, value("happening"));
+        advance(60);
+        assertEquals(false, value("happening"));
+    }
+
+    @Test
+    void quickRebidUpdatesTheCardEvenWhenTheSecondNoticeIsSuppressed() {
+        chat(OUT);
+        chat(BID);
+        chat(OUT);
+        assertEquals(0L, value("leading"));
+        assertEquals(1L, value("outbid"));
+        assertEquals(1, events.size());
+        assertTrue(stored().contains("1100000"));
+    }
+
+    @Test
+    void duplicateWindowIsPerBidderAndTitleCooldownPerItem() {
+        chat(OUT);
+        advance(4);
+        chat(OUT.replace("[MVP++] ", ""));
+        assertEquals(1L, value("outbid"));
+        chat(OUT.replace("Alex", "Sky"));
+        advance(1);
+        chat(OUT);
+        assertEquals(3, events.size());
+        assertEquals(3, game.alerts().size());
+        chat(OUT.replace("Hyperion", "Book"));
+        assertEquals(6, game.alerts().size());
+        advance(25);
+        chat(OUT);
+        assertEquals(5L, value("outbid"));
+        assertEquals(9, game.alerts().size());
+    }
+
+    @Test
+    void labelsAndWarningFollowProfileAndExpireTenMinutesAfterEnd() {
+        chat(FIRST);
+        menu("(1/2) Your Bids", "Top bid: 1,000,000 coins", "Bidder: You", "Ends in: 11m");
+        assertTrue(stored().contains("HYPERION"));
+        assertEquals(false, value("happening"));
+        advance(60);
+        assertEquals(true, value("happening"));
+        chat(SECOND);
+        assertEquals("", stored());
+        assertEquals(0L, value("leading"));
+        chat(OUT);
+        assertEquals(0L, events.removeFirst().fields.get("top_bid"));
+        chat(FIRST);
+        assertEquals(0L, value("outbid"));
+        advance(540);
+        assertEquals(List.of(new Event("auction.ending_soon",
+                Map.of("item", "Hyperion", "seconds", 60L, "leading", true))), events);
+        menu("Your Bids", "Status: Leading", "Ends in: 60s");
+        chat(SECOND);
+        chat(FIRST);
+        advance(1);
+        assertEquals(1, events.size());
+        advance(59);
+        assertEquals(0L, value("leading"));
+        assertTrue(stored().contains("Hyperion"));
+        advance(600);
+        assertEquals("", stored());
+    }
+
+    @Test
+    void menuReconcilesOutbidAndNotesExpiryOnlyOnce() {
+        chat(BID);
+        menu("Your Bids", "Top bid: 1,200,000 coins", "Bidder: [VIP] Sky", "Ends in: 45s");
+        assertEquals(0L, value("leading"));
+        assertEquals(45L, value("next_end_seconds"));
+        assertTrue(events.isEmpty());
+        menu("Manage Auctions", "Status: Expired!");
+        menu("BIN Auction View", "Status: Expired!");
+        assertEquals(List.of("chat [SBU] Auction expired: Hyperion"), game.alerts());
+        assertEquals(false, value("happening"));
+    }
+
+    @Test
+    void saleAndCollectionHaveIndependentFieldsAndOnlySaleCounts() {
+        chat("[Auction] [VIP] Sky bought Atmospheric Filter for 2,650,000 coins CLICK");
+        chat("You collected 2,500,000 coins from selling Atmospheric Filter to Sky in an auction!");
+        assertEquals(List.of(new Event("auction.sold", Map.of("item", "Atmospheric Filter",
+                        "buyer", "Sky", "coins", 2650000L)),
+                new Event("auction.collected", Map.of("item", "Atmospheric Filter", "coins", 2500000L))), events);
+        assertEquals(2650000L, value("sold_coins"));
+        assertEquals(List.of("title Sold Atmospheric Filter · 2,650,000"), game.alerts());
+    }
+
+    @Test
+    void quietSettingsKeepTriggersAndRespectCustomThreshold() {
+        settings.set(Auctions.ENDING_SOON, false);
+        settings.set(Auctions.WARN, 10L);
+        settings.set(Auctions.OUTBID, false);
+        settings.set(Auctions.SOLD, false);
+        menu("Your Bids", "Your bid: 500 coins", "Top bid: 500 coins by [VIP] Sky", "Ends in: 11s");
+        assertTrue(events.isEmpty());
+        advance(1);
+        chat(OUT);
+        chat("[Auction] Sky bought Book for 1 coin CLICK");
+        assertEquals(List.of("auction.ending_soon", "auction.outbid", "auction.sold"),
+                events.stream().map(Event::id).toList());
+        assertTrue(game.alerts().isEmpty());
+    }
+}

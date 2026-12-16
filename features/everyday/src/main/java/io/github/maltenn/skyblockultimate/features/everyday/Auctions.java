@@ -1,0 +1,276 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AuctionPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.everyday.AuctionBid.State;
+import java.time.Duration;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/** Local auction notices. The server's clickable message stays intact. */
+@RegisterFeature(id = "everyday.auctions")
+public final class Auctions implements Feature {
+    public static final Setting<Boolean> OUTBID = Setting.toggle("everyday.auctions.outbid", true);
+    public static final Setting<Boolean> SOLD = Setting.toggle("everyday.auctions.sold", true);
+    public static final Setting<Boolean> ENDING_SOON = Setting.toggle("everyday.auctions.ending_soon", true);
+    public static final Setting<Long> COOLDOWN = Setting.wholeNumber("everyday.auctions.outbid_cooldown", 30, 0, 3600);
+    public static final Setting<Long> WARN = Setting.wholeNumber("everyday.auctions.ending_warn", 60, 1, 3600);
+
+    private static final ValueKey<Card> CARD = ValueKey.of("auctions.card", Card.class);
+    private static final ValueKey<Boolean> SHOW = ValueKey.of("auctions.happening", Boolean.class);
+
+    private record Row(String item, long top, long seconds, State state) {
+        Element draw() {
+            Tone tone = switch (state) {
+                case LEADING -> Tone.SUCCESS;
+                case OUTBID -> Tone.DANGER;
+                default -> Tone.NEUTRAL;
+            };
+            String left = seconds > 0 ? SkyblockCalendar.countdown(Duration.ofSeconds(seconds)) : "—";
+            return Ui.row(item, (top > 0 ? Format.shortNumber(top) : "—") + " · " + left, tone);
+        }
+    }
+
+    private record Card(List<Row> rows) {
+        Element draw() {
+            return rows.isEmpty() ? Element.EMPTY : Ui.card(Ui.header("Bids"), rows.stream().map(Row::draw).toList());
+        }
+    }
+
+    private record Rival(String item, String bidder) {}
+
+    private final Map<String, AuctionBid> bids = new LinkedHashMap<>();
+    private final Map<Rival, Long> duplicates = new HashMap<>();
+    private final Map<String, Long> titles = new HashMap<>();
+    private InstantSource clock;
+    private Alerts alerts;
+    private Prices prices;
+    private Settings settings;
+    private Triggers triggers;
+    private Tracker tracker;
+    private ValuePublisher<Long> leading, count, next, lastBy, sold;
+    private ValuePublisher<String> lastItem;
+    private ValuePublisher<Boolean> happening;
+    private ValuePublisher<Card> card;
+    private long recentUntil;
+    private String recentItem = "";
+
+    @Override
+    public void activate(FeatureContext context) {
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        prices = context.service(Prices.class);
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("auctions"));
+        Values values = context.service(Values.class);
+        leading = context.own(values.publish(ValueKey.of("auctions.leading", Long.class)));
+        count = context.own(values.publish(ValueKey.of("auctions.outbid", Long.class)));
+        next = context.own(values.publish(ValueKey.of("auctions.next_end_seconds", Long.class)));
+        lastItem = context.own(values.publish(ValueKey.of("auctions.last_outbid_item", String.class)));
+        lastBy = context.own(values.publish(ValueKey.of("auctions.last_outbid_by", Long.class)));
+        sold = context.own(values.publish(ValueKey.of("auctions.sold_coins", Long.class)));
+        happening = context.own(values.publish(SHOW));
+        card = context.own(values.publish(CARD));
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.auctions").name("Bids")
+                .placement(Placement.below(Id.of("everyday.mayor"), 4))
+                .show(Show.WHEN_ACTIVE).happening(r -> r.get(SHOW).orElse(false))
+                .content(r -> r.get(CARD).map(Card::draw).orElse(Element.EMPTY))
+                .preview(CARD, new Card(List.of(new Row("Hyperion", 1000000, 42, State.LEADING),
+                        new Row("Firedust Dagger", 559083, 193, State.OUTBID))))
+                .build()));
+
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), AuctionPatterns.BID_PLACED, this::placed));
+        context.own(chat.on(context.featureId(), AuctionPatterns.OUTBID, this::outbid));
+        context.own(chat.on(context.featureId(), AuctionPatterns.SOLD, this::sale));
+        context.own(chat.on(context.featureId(), AuctionPatterns.COLLECTED, m ->
+                triggers.fire(Id.of("auction.collected"), Map.of("item", m.group("item"), "coins", m.number("coins")))));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(ignored -> restore())));
+        restore();
+        context.service(SkyblockState.class).menu().ifPresent(this::menu);
+        context.on(MenuChanged.class, change -> change.menu().ifPresent(this::menu));
+        context.scheduler().every(20, () -> update(false));
+    }
+
+    private void restore() {
+        duplicates.clear();
+        titles.clear();
+        recentUntil = 0;
+        lastItem.clear();
+        lastBy.clear();
+        AuctionBid.restore(tracker.label("bids").orElse(""), bids);
+        update(false);
+    }
+
+    private AuctionBid current(String item, long now) {
+        AuctionBid bid = bids.get(item);
+        if (bid == null || bid.stale(now) || (bid.end != 0 && bid.end <= now)) {
+            bid = new AuctionBid(item);
+        }
+        bid.seen = now;
+        bids.put(item, bid);
+        return bid;
+    }
+
+    private void placed(TextMatch match) {
+        AuctionBid bid = current(match.group("item"), clock.instant().getEpochSecond());
+        bid.top = bid.mine = match.number("coins");
+        bid.state = State.LEADING;
+        update(true);
+    }
+
+    private void outbid(TextMatch match) {
+        long millis = clock.millis();
+        String item = match.group("item");
+        String bidder = match.group("bidder");
+        Rival rival = new Rival(item, bidder);
+        boolean duplicate = duplicates.getOrDefault(rival, Long.MIN_VALUE) > millis;
+        if (duplicate && bids.get(item) != null && bids.get(item).state == State.OUTBID) return;
+        long by = match.number("by");
+        AuctionBid bid = current(item, clock.instant().getEpochSecond());
+        bid.state = State.OUTBID;
+        bid.top = bid.mine == 0 ? 0 : bid.mine + by;
+        if (duplicate) {
+            update(true);
+            return;
+        }
+        duplicates.put(rival, millis + 5000);
+        recentItem = item;
+        recentUntil = millis + 60000;
+        tracker.add("outbid", 1);
+        lastItem.set(item);
+        lastBy.set(by);
+        update(true);
+        triggers.fire(Id.of("auction.outbid"), Map.of("item", item, "bidder", bidder, "by", by, "top_bid", bid.top));
+        Long previous = titles.get(item);
+        if (!settings.get(OUTBID) || (previous != null && millis - previous < settings.get(COOLDOWN) * 1000)) return;
+        titles.put(item, millis);
+        alerts.title("Outbid on " + item, 3);
+        String detail = bidder + " +" + coins(by);
+        if (bid.top > 0) {
+            detail += " · top " + coins(bid.top);
+            String key = bid.id.isEmpty() ? prices.idForName(item).orElse("") : bid.id;
+            double bin = key.isEmpty() ? 0 : prices.lowestBin(key).orElse(0);
+            if (bin > 0 && Double.isFinite(bin)) {
+                long percent = Math.round((bid.top / bin - 1) * 100);
+                detail += " · " + Math.abs(percent) + (percent < 0 ? "% under" : "% over") + " lowest BIN";
+            }
+        }
+        alerts.chat(detail);
+        alerts.sound(bid.end > 0 && bid.end - bid.seen < 120 ? Alerts.Sound.WARNING : Alerts.Sound.PING);
+    }
+
+    private static String coins(long value) {
+        return String.format(Locale.ROOT, "%,d", value);
+    }
+
+    private void sale(TextMatch match) {
+        String item = match.group("item");
+        long amount = match.number("coins");
+        tracker.add("sold_coins", amount);
+        sold.set((long) tracker.session("sold_coins"));
+        triggers.fire(Id.of("auction.sold"), Map.of("item", item, "buyer", match.group("buyer"), "coins", amount));
+        if (settings.get(SOLD)) alerts.title("Sold " + item + " · " + coins(amount), 3);
+    }
+
+    private void menu(Menu menu) {
+        if (!menu.type().equals("your_bids") && !menu.type().equals("manage_auctions")
+                && !menu.type().equals("auction_view")) return;
+        long now = clock.instant().getEpochSecond();
+        boolean changed = false;
+        for (MenuItem slot : menu.items()) {
+            String item = slot.name().strip();
+            if (item.isEmpty() || slot.slot() >= menu.slots()) continue;
+            AuctionBid bid = bids.get(item);
+            if (bid == null || bid.stale(now)) bid = new AuctionBid(item);
+            State previous = bid.state;
+            if (!bid.read(slot, menu.type(), now)) continue;
+            bids.put(item, bid);
+            changed = true;
+            if (bid.state == State.EXPIRED && previous != State.EXPIRED && settings.get(SOLD)) {
+                alerts.chat("Auction expired: " + item);
+            }
+        }
+        if (changed) update(true);
+    }
+
+    private void update(boolean changed) {
+        long now = clock.instant().getEpochSecond();
+        long millis = clock.millis();
+        duplicates.values().removeIf(until -> until <= millis);
+        titles.values().removeIf(time -> millis - time >= 3600000);
+        changed |= bids.values().removeIf(bid -> bid.stale(now));
+        long leaders = 0, nearest = Long.MAX_VALUE;
+        List<Row> rows = new ArrayList<>();
+        List<Row> warnings = new ArrayList<>();
+        for (AuctionBid bid : bids.values()) {
+            if (!bid.active() || (bid.end != 0 && bid.end <= now)) continue;
+            long left = bid.end == 0 ? 0 : bid.end - now;
+            if (left > 0) nearest = Math.min(nearest, left);
+            Row row = new Row(bid.item, bid.top, left, bid.state);
+            rows.add(row);
+            if (bid.state != State.LEADING) continue;
+            leaders++;
+            if (!bid.warned && left > 0 && left <= settings.get(WARN)) {
+                warnings.add(row);
+                bid.warned = true;
+                changed = true;
+            }
+        }
+        if (changed) tracker.setLabel("bids", bids.values().stream().map(AuctionBid::encode)
+                .collect(Collectors.joining("\n")));
+        leading.set(leaders);
+        count.set((long) tracker.session("outbid"));
+        sold.set((long) tracker.session("sold_coins"));
+        if (nearest == Long.MAX_VALUE) next.clear();
+        else next.set(nearest);
+        boolean recent = millis < recentUntil;
+        happening.set(recent || nearest <= 600);
+        rows.sort(Comparator.comparingLong(row -> recent && recentItem.equals(row.item) ? -1
+                : row.seconds == 0 ? Long.MAX_VALUE : row.seconds));
+        card.set(new Card(rows.stream().limit(4).toList()));
+        for (Row row : warnings) {
+            triggers.fire(Id.of("auction.ending_soon"), Map.of("item", row.item, "seconds", row.seconds, "leading", true));
+            if (settings.get(ENDING_SOON)) {
+                alerts.title("Leading on " + row.item + " · " + row.seconds + "s", 3);
+                alerts.sound(Alerts.Sound.PING);
+            }
+        }
+    }
+}
