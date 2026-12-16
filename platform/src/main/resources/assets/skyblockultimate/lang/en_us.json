@@ -158,6 +158,8 @@
   "skyblockultimate.feature.mining.powder": "Powder rate",
   "skyblockultimate.feature.mining.forge": "Forge timers",
   "skyblockultimate.feature.mining.ability": "Pickaxe ability",
+  "skyblockultimate.feature.mining.cold": "Glacite cold",
+  "skyblockultimate.setting.mining.cold.thresholds": "Cold warning levels (comma-separated)",
   "skyblockultimate.feature.mining.events": "Mining events",
   "skyblockultimate.setting.mining.commissions.done_alert": "Alert when one is done",
   "skyblockultimate.setting.mining.forge.ready_alert": "Alert when ready",

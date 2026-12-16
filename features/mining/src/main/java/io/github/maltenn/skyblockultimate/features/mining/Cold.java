@@ -1,0 +1,180 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.AreaChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+
+/** Glacite cold. All three text patterns await a live recording (unverified). */
+@RegisterFeature(id = "mining.cold", islands = {MiningTab.DWARVEN_MINES, MiningTab.MINESHAFT})
+public final class Cold implements Feature {
+    public static final ValueKey<Long> LEVEL = ValueKey.of("mining.cold", Long.class);
+    public static final ValueKey<Long> LEFT = ValueKey.of("mining.cold_seconds_left", Long.class);
+    public static final Setting<String> THRESHOLDS = Setting.text("mining.cold.thresholds", "50, 75, 90");
+    private static final Id WARNING = Id.of("mining.cold_warning");
+    private static final Id RESET = Id.of("mining.cold_reset");
+
+    static final TextPattern LINE = TextPattern.of("sidebar.mining.cold",
+            "\\s*Cold\\s*:\\s*-?\\s*(?<level>100|\\d{1,2})\\s*[❄❅]\\s*",
+            "Cold: -15❄", "Cold: -3 ❅", "Cold:100❄");
+    static final TextPattern CAMPFIRE = TextPattern.anchored("chat.mining.campfire", "campfire",
+            "\\s*The warmth of the campfire reduced your [❄❅\uE006]\\s*Cold to 0!\\s*",
+            "The warmth of the campfire reduced your ❄ Cold to 0!");
+    static final TextPattern FROZEN = TextPattern.anchored("chat.mining.frozen", "froze",
+            "\\s*☠\\s*You froze to death\\.\\s*", " ☠ You froze to death.");
+
+    private record Sample(long time, long level) {}
+
+    private final ArrayDeque<Sample> samples = new ArrayDeque<>();
+    private InstantSource clock;
+    private Values values;
+    private Alerts alerts;
+    private Triggers triggers;
+    private ValuePublisher<Long> level;
+    private ValuePublisher<Long> left;
+    private long[] thresholds;
+    private long current;
+    private long ignoreUntil;
+
+    @Override
+    public void activate(FeatureContext context) {
+        clock = context.service(InstantSource.class);
+        values = context.service(Values.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        level = context.own(values.publish(LEVEL));
+        left = context.own(values.publish(LEFT));
+        Settings settings = context.service(Settings.class);
+        configure(settings.get(THRESHOLDS));
+        context.own(settings.onChange(THRESHOLDS, this::configure));
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), CAMPFIRE, m -> reset()));
+        context.own(chat.on(context.featureId(), FROZEN, m -> reset()));
+        context.on(GameContextChanged.class, e -> {
+            if (e.previous().island().filter(id -> id.equals(MiningTab.DWARVEN_MINES)
+                    || id.equals(MiningTab.MINESHAFT)).isPresent()) {
+                reset();
+            }
+        });
+        context.on(AreaChanged.class, e -> {
+            if (e.current().equals("Dwarven Base Camp")) {
+                reset();
+            }
+        });
+        level.set(0L);
+        read(context.service(SkyblockState.class).sidebar().lines());
+        context.on(SidebarChanged.class, e -> read(e.sidebar().lines()));
+        context.scheduler().every(20, this::estimate);
+    }
+
+    private void configure(String text) {
+        thresholds = Arrays.stream(text.split(",")).map(String::strip)
+                .filter(s -> s.matches("[1-9]\\d?|100")).mapToLong(Long::parseLong).distinct().sorted().toArray();
+        if (thresholds.length == 0) {
+            thresholds = new long[] {50, 75, 90};
+        }
+    }
+
+    private void reset() {
+        // Hypixel can echo the previous sidebar once after a reset.
+        ignoreUntil = clock.millis() + 1000;
+        samples.clear();
+        left.clear();
+        if (current > 0) {
+            current = 0;
+            level.set(0L);
+            triggers.fire(RESET, Map.of());
+        }
+    }
+
+    private void read(List<String> lines) {
+        long now = clock.millis();
+        if (now < ignoreUntil) {
+            return;
+        }
+        long next = 0;
+        for (String line : lines) {
+            Matcher matcher = LINE.compiled().matcher(line);
+            if (matcher.matches()) {
+                next = Long.parseLong(matcher.group("level"));
+                break;
+            }
+        }
+        if (next == current) {
+            return;
+        }
+        if (next == 0) {
+            reset();
+            return;
+        }
+        long previous = current;
+        current = next;
+        level.set(next);
+        if (next < previous) {
+            samples.clear();
+        }
+        samples.addLast(new Sample(now, next));
+        estimate();
+
+        // Report every crossing to rules, but play only the highest warning on a jump.
+        long crossed = 0;
+        for (long threshold : thresholds) {
+            if (previous < threshold && next >= threshold) {
+                crossed = threshold;
+                triggers.fire(WARNING, Map.of("level", next, "threshold", threshold));
+            }
+        }
+        if (crossed > 0) {
+            boolean last = crossed == thresholds[thresholds.length - 1];
+            boolean leave = last && values.get(SkyblockValues.ISLAND).filter(MiningTab.MINESHAFT::equals).isPresent();
+            alerts.title("Cold " + next + "/100" + (leave ? " · Leave the mineshaft!" : ""), last ? 4 : 2);
+            alerts.sound(last ? Alerts.Sound.WARNING : Alerts.Sound.PING);
+        }
+    }
+
+    /** Only distinct readings count. Unrelated sidebar changes must not restart the clock. */
+    private void estimate() {
+        long now = clock.millis();
+        while (!samples.isEmpty() && now - samples.getFirst().time() > 30_000) {
+            samples.removeFirst();
+        }
+        if (samples.size() < 2 || current == 100) {
+            left.clear();
+            return;
+        }
+        Sample first = samples.getFirst();
+        Sample latest = samples.getLast();
+        long elapsed = latest.time() - first.time();
+        if (elapsed <= 0) {
+            left.clear();
+            return;
+        }
+        double remaining = (100 - current) * elapsed / (double) (current - first.level());
+        long sinceRise = now - latest.time();
+        if (sinceRise >= remaining || sinceRise >= 15_000) {
+            left.clear();
+        } else {
+            left.set(Math.round((remaining - sinceRise) / 1000));
+        }
+    }
+}

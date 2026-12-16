@@ -161,6 +161,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.north_stars` | verified | `North Stars: 1,539` |
 | `sidebar.objective` | verified | `Objective` |
 | `sidebar.footer` | verified | `www.hypixel.net` |
+| `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
+| `chat.mining.campfire` | unverified | `The warmth of the campfire reduced your ❄ Cold to 0!` |
+| `chat.mining.frozen` | unverified | ` ☠ You froze to death.` |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
 | `tab.known_widget` | verified | `Skills` |
