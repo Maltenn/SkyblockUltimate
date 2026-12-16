@@ -2,13 +2,17 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
 import java.util.DoubleSummaryStatistics;
@@ -18,7 +22,7 @@ import java.util.Optional;
 
 /** Quest-local pace and warning, with a separate running mean for each boss and tier. */
 final class SlayerSpawn {
-    private record Sample(long time, long xp) {
+    private record Sample(long time, long xp, SlayerKillXp.Step step) {
     }
 
     private final Map<String, DoubleSummaryStatistics> steps = new HashMap<>();
@@ -34,6 +38,15 @@ final class SlayerSpawn {
     private final ValuePublisher<Double> perKill;
     private final ValuePublisher<Long> kills;
     private final ValuePublisher<Long> eta;
+    private final SlayerKillXp mobs;
+    private Subscription demand = () -> {};
+    private final ValuePublisher<String> target;
+    private final ValuePublisher<Double> targetXp;
+    private final ValuePublisher<Long> targetLeft;
+    private final ValuePublisher<String> byMob;
+    private SlayerTracker.Progress bar;
+
+    private long targetCount;
     private String boss;
     private Optional<String> profile;
     private boolean warned;
@@ -53,6 +66,36 @@ final class SlayerSpawn {
         perKill = context.own(values.publish(SlayerTracker.XP_PER_KILL));
         kills = context.own(values.publish(SlayerTracker.KILLS_LEFT));
         eta = context.own(values.publish(SlayerTracker.SPAWN_ETA_SECONDS));
+        target = context.own(values.publish(SlayerTracker.KILL_TARGET));
+        targetXp = context.own(values.publish(SlayerTracker.KILL_TARGET_XP));
+        targetLeft = context.own(values.publish(SlayerTracker.KILL_TARGET_LEFT));
+        byMob = context.own(values.publish(SlayerTracker.KILLS_LEFT_BY_MOB));
+        mobs = new SlayerKillXp(context.service(Trackers.class).tracker(Id.of("slayer_mobs")), triggers);
+        Mobs source = context.service(Mobs.class);
+        if (settings.get(SlayerTracker.KILLS_BY_MOB)) {
+            demand = source.need();
+        }
+        context.own((Subscription) () -> demand.close());
+        context.on(MobDied.class, death -> {
+            if (!settings.get(SlayerTracker.KILLS_BY_MOB) || (bar != null && bar.kills())) {
+                return;
+            }
+            long now = clock.millis();
+            mobs.death(now, bar == null ? null : boss, death);
+            if (visible) {
+                estimate(now);
+            }
+        });
+        context.own(settings.onChange(SlayerTracker.KILLS_BY_MOB, enabled -> {
+            demand.close();
+            if (enabled) {
+                demand = source.need();
+            }
+            mobs.reset(true);
+            if (visible) {
+                estimate(clock.millis());
+            }
+        }));
         context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> resetProfile()));
         // A UUID can arrive after the first quest sidebar. Only a switch invalidates those samples.
         profile = values.get(SkyblockValues.PROFILE_ID);
@@ -63,19 +106,24 @@ final class SlayerSpawn {
             profile = id;
         }));
         context.scheduler().every(20, () -> {
-            if (visible && samples.size() > 1) {
-                updateEta(clock.millis());
+            if (visible) {
+                long now = clock.millis();
+                updateKills(now);
+                updateEta(now);
             }
         });
     }
 
     private void resetProfile() {
         steps.clear();
+        mobs.reset(true);
         reset();
     }
 
     void reset() {
         boss = null;
+        bar = null;
+        mobs.reset(false);
         samples.clear();
         warned = false;
         hide();
@@ -90,6 +138,15 @@ final class SlayerSpawn {
         perKill.clear();
         kills.clear();
         eta.clear();
+        clearTarget();
+        byMob.clear();
+    }
+
+    private void clearTarget() {
+        target.clear();
+        targetXp.clear();
+        targetLeft.clear();
+        targetCount = -1;
     }
 
     void sidebar(Optional<SlayerTracker.Quest> quest) {
@@ -99,24 +156,36 @@ final class SlayerSpawn {
         }
         // A partial or missing sidebar hides the estimates without starting a new quest.
         if (quest.isEmpty() || quest.get().amount().isEmpty()) {
-            hide();
+            if (quest.isPresent() && quest.get().progress().equals(SlayerTracker.SLAY)) {
+                reset();
+            } else {
+                hide();
+            }
             return;
         }
         SlayerTracker.Progress progress = quest.get().amount().get();
         long xp = progress.current();
         long now = clock.millis();
+        if (bar != null && (bar.kills() != progress.kills() || bar.total() != progress.total()
+                || xp < bar.current())) {
+            samples.clear();
+            mobs.reset(true);
+            warned = false;
+        }
+        bar = progress;
+        SlayerKillXp.Step paired = null;
         DoubleSummaryStatistics mean = steps.computeIfAbsent(boss, key -> new DoubleSummaryStatistics());
         if (!samples.isEmpty()) {
             long delta = xp - samples.getLast().xp();
-            if (delta < 0) {
-                samples.clear();
-                warned = false;
-            } else if (delta > 0 && !progress.kills()) {
+            if (delta > 0 && !progress.kills()) {
                 mean.accept(delta);
+                if (settings.get(SlayerTracker.KILLS_BY_MOB)) {
+                    paired = mobs.step(now, boss, delta);
+                }
             }
         }
         if (samples.isEmpty() || samples.getLast().xp() != xp) {
-            samples.addLast(new Sample(now, xp));
+            samples.addLast(new Sample(now, xp, paired));
         }
         visible = true;
         remaining = progress.total() - xp;
@@ -125,7 +194,32 @@ final class SlayerSpawn {
         needed.set(progress.total());
         left.set(remaining);
         percent.set(completion);
-        double step = progress.kills() ? 1 : mean.getAverage();
+        estimate(now);
+    }
+
+    private long updateKills(long now) {
+        if (!bar.kills() && settings.get(SlayerTracker.KILLS_BY_MOB)) {
+            SlayerKillXp.Result result = mobs.estimates(now, boss, remaining, bar.total());
+            if (result.list().isEmpty()) {
+                byMob.clear();
+            } else {
+                byMob.set(result.list());
+            }
+            SlayerKillXp.Estimate selected = result.target();
+            if (selected != null) {
+                target.set(selected.name());
+                targetXp.set(selected.xp());
+                targetLeft.set(selected.left());
+                perKill.set(selected.xp());
+                targetCount = selected.left();
+                kills.set(targetCount);
+                return targetCount;
+            }
+        } else {
+            byMob.clear();
+        }
+        clearTarget();
+        double step = bar.kills() ? 1 : steps.get(boss).getAverage();
         long count = -1;
         if (step > 0) {
             count = (long) Math.ceil(remaining / step);
@@ -135,7 +229,13 @@ final class SlayerSpawn {
             perKill.clear();
             kills.clear();
         }
+        return count;
+    }
+
+    private void estimate(long now) {
+        long count = updateKills(now);
         long seconds = updateEta(now);
+        double completion = 100.0 * bar.current() / bar.total();
         if (warned || remaining == 0 || !settings.get(SlayerTracker.SPAWN_SOON)) {
             return;
         }
@@ -169,6 +269,16 @@ final class SlayerSpawn {
             return -1;
         }
         long seconds = (long) Math.ceil(remaining * (double) elapsed / (1000.0 * gained));
+        if (targetCount >= 0) {
+            // One kill per step unless a matched burst provided an exact count.
+            long hits = 0;
+            for (Sample sample : samples) {
+                if (sample != samples.getFirst()) {
+                    hits += sample.step() == null ? 1 : sample.step().count();
+                }
+            }
+            seconds = (long) Math.ceil(targetCount * (double) elapsed / (1000.0 * hits));
+        }
         eta.set(seconds);
         return seconds;
     }

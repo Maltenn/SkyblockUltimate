@@ -65,12 +65,19 @@ public final class SlayerTracker implements Feature {
     public static final ValueKey<Double> XP_PER_KILL = ValueKey.of("slayer.xp_per_kill", Double.class);
     public static final ValueKey<Long> KILLS_LEFT = ValueKey.of("slayer.kills_left", Long.class);
     public static final ValueKey<Long> SPAWN_ETA_SECONDS = ValueKey.of("slayer.spawn_eta_seconds", Long.class);
+    public static final ValueKey<String> KILL_TARGET = ValueKey.of("slayer.kill_target", String.class);
+    public static final ValueKey<Double> KILL_TARGET_XP = ValueKey.of("slayer.kill_target_xp", Double.class);
+    public static final ValueKey<Long> KILL_TARGET_LEFT = ValueKey.of("slayer.kill_target_left", Long.class);
+    public static final ValueKey<String> KILLS_LEFT_BY_MOB = ValueKey.of("slayer.kills_left_by_mob", String.class);
     public static final ValueKey<Long> SESSION = ValueKey.of("slayer.bosses_session", Long.class);
     public static final ValueKey<Long> PER_HOUR = ValueKey.of("slayer.bosses_per_hour", Long.class);
     public static final ValueKey<Long> AVERAGE = ValueKey.of("slayer.average_seconds", Long.class);
     public static final Id TRACKER = Id.of("slayer");
     /** The coin symbol before a profit (round 5). */
     static final String COIN_ICON = "gold_ingot";
+    public static final Setting<Boolean> KILLS_BY_MOB = Setting.toggle("combat.slayer.kills_by_mob", true);
+    public static final Setting<Long> KILLS_BY_MOB_ROWS =
+            Setting.wholeNumber("combat.slayer.kills_by_mob_rows", 1, 0, 3);
     public static final Setting<Boolean> SPAWN_ALERT = Setting.toggle("combat.slayer.spawn_alert", true);
     public static final Setting<Boolean> SPAWN_SOON = Setting.toggle("combat.slayer.spawn_soon", true);
     public static final Setting<Long> SPAWN_SOON_PERCENT =
@@ -202,7 +209,8 @@ public final class SlayerTracker implements Feature {
                 .name("hud.combat.slayer")
                 .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
-                .content(SlayerTracker::content)
+                .content(reader -> content(reader, settings.get(SPAWN_SOON_KILLS),
+                        settings.get(KILLS_BY_MOB_ROWS)))
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION, SlayerRng.PERCENT)
                 .preview(SlayerRng.PERCENT, 92.0)
@@ -212,6 +220,10 @@ public final class SlayerTracker implements Feature {
                 .preview(BOSS, "Revenant Horror IV")
                 .preview(PROGRESS, "1,234/2,400 Combat XP")
                 .preview(KILLS_LEFT, 6L)
+                .preview(KILL_TARGET, "Revenant")
+                .preview(KILL_TARGET_XP, 200.0)
+                .preview(KILL_TARGET_LEFT, 6L)
+                .preview(KILLS_LEFT_BY_MOB, "Revenant 6 · Crypt Ghoul 9")
                 .preview(SPAWN_ETA_SECONDS, 24L)
                 .preview(SESSION, 12L)
                 .preview(PER_HOUR, 18L)
@@ -256,6 +268,10 @@ public final class SlayerTracker implements Feature {
     }
 
     static Element content(ValueReader values) {
+        return content(values, SPAWN_SOON_KILLS.defaultValue(), KILLS_BY_MOB_ROWS.defaultValue());
+    }
+
+    static Element content(ValueReader values, long warning, long others) {
         // Tracking runs everywhere, but these islands have their own card below the sidebar.
         String island = values.get(SkyblockValues.ISLAND).orElse("");
         if (island.equals("garden") || island.equals("dungeon")) {
@@ -277,7 +293,19 @@ public final class SlayerTracker implements Feature {
         List<Element> rows = new ArrayList<>();
         values.get(KILLS_LEFT).filter(k -> k > 0).ifPresent(k -> {
             String eta = values.get(SPAWN_ETA_SECONDS).map(s -> " · ~" + s + "s").orElse("");
-            rows.add(Ui.row("Spawn in", SlayerSpawn.killsLabel(k) + eta));
+            Optional<String> target = values.get(KILL_TARGET);
+            String label = target.map(name -> "~" + k + " " + name).orElseGet(() -> SlayerSpawn.killsLabel(k));
+            rows.add(Ui.row("Spawn in", label + eta, k <= warning ? Tone.WARNING : Tone.NEUTRAL));
+            if (others > 0) {
+                values.get(KILLS_LEFT_BY_MOB).ifPresent(list -> {
+                    String hint = java.util.Arrays.stream(list.split(" · "))
+                            .filter(entry -> !entry.equals(target.orElse("") + " " + k))
+                            .limit(others).collect(java.util.stream.Collectors.joining(" · "));
+                    if (!hint.isEmpty()) {
+                        rows.add(Ui.hint(hint));
+                    }
+                });
+            }
         });
         if (health.isPresent()) {
             values.get(BossHighlight.PHASE).ifPresent(p -> rows.add(Ui.row("Phase", p, Tone.WARNING)));

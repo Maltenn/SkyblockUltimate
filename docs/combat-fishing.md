@@ -57,7 +57,7 @@ a jump straight to “Slay the boss!” leaves the alert to `spawn_alert`.
 - `slayer.progress` keeps the sidebar wording without parentheses. `slayer.xp_current`,
   `slayer.xp_needed` (total), `slayer.xp_left` and `slayer.spawn_percent` use the displayed
   amounts. In the Rift the units are kills.
-- `slayer.xp_per_kill` averages positive sidebar steps for the same boss and tier across
+- Without a learned target, `slayer.xp_per_kill` averages positive sidebar steps for the same boss and tier across
   quests while the tracker is active. `slayer.kills_left` rounds up. Rounded sidebar numbers
   and multiple kills in one update can skew this estimate. Rift kills count directly.
   `slayer.spawn_eta_seconds` uses the last minute of this quest, including idle time.
@@ -65,6 +65,34 @@ a jump straight to “Slay the boss!” leaves the alert to `spawn_alert`.
   (−1 for unavailable estimates). The warning resets on quest start, failure, kill, a change
   of boss or tier, or falling progress. Losing the sidebar hides the values without resetting
   the warning. The values also clear when the boss spawns.
+
+##### Kills left by mob (#248)
+
+With `combat.slayer.kills_by_mob` on (default), the same row can show **Spawn in ~6 Revenant · ~24s**.
+It turns warning-coloured at the kill threshold. One hint lists up to `kills_by_mob_rows` other
+mobs (default 1, range 0–3). Turning per-mob estimates off restores the sidebar mean and XP pace.
+
+- The tracker pairs a positive Combat XP step with deaths up to 1,500 ms apart in either order.
+  It prefers recent player hits and accepts an unattributed death only when alone. It splits a
+  gain evenly across matching kills. Mixed attributed names, mixed boss or miniboss groups,
+  missing deaths, resets and Rift kill bars never train a mob estimate.
+- Each profile keeps the 24 most recently sampled mobs per boss type across tiers and restarts.
+  The `slayer_mobs` tracker stores `boss type|mob name` as `average;samples`. Each new sample
+  contributes 30% after the first. Once there are three prior samples, a change over 30% fires
+  `slayer.mob_xp_changed` once per mob per quest with `boss` (including tier), `mob`, `old`
+  (previous average) and `new` (measured XP).
+- `slayer.kill_target` uses the latest paired mob this quest, falling back to the most frequent
+  recent own kill. With history, `slayer.kill_target_xp` and `slayer.xp_per_kill` give its
+  learned XP. `slayer.kill_target_left` and `slayer.kills_left` round up after capping each kill
+  at 75% of the quest total. The ETA uses that count and the last minute's kill pace, counting
+  one kill per step unless a paired group supplies a count. Both estimates feed the warning.
+- `slayer.kills_left_by_mob` lists up to three learned mobs killed this quest or seen dying in
+  the last five minutes, fewest kills first, e.g. **Revenant 6 · Crypt Ghoul 9**.
+
+**Unverified in game.** Record the delay and order of sidebar changes and death packets to check
+the 1,500 ms window, the names and tags reported by `MobDied`, and whether area attacks combine
+several kills into one sidebar step. A step is consumed as soon as both sides arrive, so additional
+deaths arriving after that match can skew a sample.
 
 ### Rare sea creatures (`features/fishing`, feature `fishing.sea_creatures`)
 
