@@ -75,6 +75,10 @@ final class SbuCommands {
                 .then(widgetCommands(mod))
                 .then(keyCommands(mod))
                 .then(waypointCommands(mod))
+                .then(ClientCommands.literal("compass").then(ClientCommands.literal("reset").executes(ctx -> {
+                    mod.services().triggers().fire(Id.of("mining.compass_reset"), java.util.Map.of());
+                    return 1;
+                })))
                 .then(ClientCommands.literal("highlight")
                         .executes(ctx -> {
                             String names = mod.kernel().settings().get(HIGHLIGHT_NAMES);

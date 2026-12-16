@@ -163,6 +163,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.footer` | verified | `www.hypixel.net` |
 | `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
+| `chat.mining.compass_nothing` | unverified | `The Wishing Compass can't seem to locate anything!` |
 | `chat.mining.campfire` | unverified | `The warmth of the campfire reduced your ❄ Cold to 0!` |
 | `chat.mining.frozen` | unverified | ` ☠ You froze to death.` |
 | `tab.players_header` | verified | `Players (24)` |

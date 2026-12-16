@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.WorldSignals;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
@@ -19,6 +20,7 @@ abstract class ParticleEngineMixin implements RenderLimitHook.Applied {
     @Inject(method = "createParticle", at = @At("HEAD"), cancellable = true)
     private void sbu$createParticle(ParticleOptions options, double x, double y, double z, double dx, double dy,
                                     double dz, CallbackInfoReturnable<Particle> cir) {
+        WorldSignals.particle(options, x, y, z);
         if (!RenderLimitHook.mayCreate(options)) {
             cir.setReturnValue(null);
         }

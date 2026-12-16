@@ -182,6 +182,8 @@ Two levels, so that no feature ever parses raw game text.
 
 ### 5.1 Capture (in `platform`)
 
+Experimental `api.world` signals include read-only `ItemUsed` and watched `ParticleSeen` before render limits, with `Particles.available()` for fallback.
+
 Turns what the game receives into small immutable **facts** on the client thread: chat line,
 action bar, title, scoreboard lines, tab list, menu opened and slot contents, item data, entity
 spawn and metadata, particles, sounds, block changes, Hypixel Mod API packets, world change.

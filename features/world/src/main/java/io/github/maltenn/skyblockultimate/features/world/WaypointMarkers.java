@@ -43,7 +43,7 @@ public final class WaypointMarkers implements Feature {
             return List.of();
         }
         List<Shape> shapes = new ArrayList<>();
-        for (Waypoint w : waypoints.on(island.get())) {
+        for (Waypoint w : waypoints.savedOn(island.get())) {
             shapes.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), true, true));
             if (beams) {
                 shapes.add(new Shape.Beam(w.center().add(0, 0.5, 0), w.argb()));

@@ -13,6 +13,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | Feature | Where | What |
 | --- | --- | --- |
 | `mining.hud` | Dwarven Mines, Crystal Hollows, mineshafts | One card under the sidebar, cold meter when cold is above zero, then an event about to start (`Goblin Raid Soon`, amber), then each commission (`Goblin Slayer 64%`, `Done` in green); on the HUD the first two lines. With the details key (Left Alt) and in the editor: the pickaxe ability (`Ready` in green or seconds left), commissions done this session and per hour, each powder with `+46k/h`, the running event (on the sidebar too). Fades 10 s after the last commission, event or cold activity |
+| `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.powder` | same | Reads `Powders`. Counts only gains, so spending powder in the Heart of the Mountain does not drop the rate. Tracker `powder` |
 | `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved (`mining.forge.saved`), so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
@@ -28,6 +29,38 @@ Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commi
 `mining.forge_next`, `mining.ability`, `mining.ability_left`, `mining.event`, `mining.event_elapsed`,
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
 `mining.event` (`name`, `state`), `mining.rare` (`what`).
+
+## Wishing Compass (#251)
+
+Use a Wishing Compass, move at least eight blocks sideways and use it again. The mining card
+shows the destination, distance from the latest observed eye position and ± RMS ray distance in
+blocks. This measures agreement between trails, not a guaranteed search radius. Further uses
+refit the answer, including the third charge. Compasses with a UUID contribute at most three
+good rays each. Other compasses can contribute in the same lobby. Use `/sbu compass reset`
+before changing targets. Leaving the Hollows, an area or server change or the failure line also resets it.
+
+The observer watches `minecraft:happy_villager` for three seconds or two seconds of silence.
+The first point must be within four blocks of your eye. At least eight points within 2.5 blocks
+of a forward ray are needed for a principal-axis fit. A pair must differ by at least three
+degrees from parallel in either direction. The least-squares intersection uses all good rays.
+Coordinates are limited to x/z 202–823 and y 31–188. The solved zone determines the name,
+even when starting in the Nucleus. A Jungle Key in inventory selects the Temple door and
+King's Scent in tab selects the Queen. Missing evidence leaves both possibilities visible.
+
+When the particle hook is unavailable, aim along the trail and use the compass again within
+five seconds to correct the original look direction. Clicks always pass through to the game.
+The first solve produces one local chat line. Refinements replace the temporary waypoint
+and world shapes without touching saved markers. Under `mining.compass`, `enabled`, `waypoint`,
+`beam`, `chat` and `aim_fallback` default on. `max_error` defaults to 12 blocks.
+
+Values under `mining.compass_` are `state`, `hint`, `target`, `x`, `y`, `z`, `error`, `rays` and
+`distance`. Triggers use the same prefix with `solved` (name, x, y, z, error), `refined`
+(error, rays) and `failed` (reason). Skyblocker uses two observations. This solver also
+handles skew trails, refines the fit and provides aim mode. SkyHanni and SBO have no equivalent.
+
+**Unverified** until a live capture confirms particle identity, spacing and timing, the failure
+line, tab hints, zone boundaries and the Jungle Temple door offset. Record the visible trail
+and actual destination coordinates alongside chat. Ordinary fact replay lacks particle positions.
 
 ## Glacite cold (#214)
 

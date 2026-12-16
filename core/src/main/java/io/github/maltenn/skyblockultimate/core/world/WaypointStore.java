@@ -35,6 +35,8 @@ public final class WaypointStore implements Waypoints {
     private final Consumer<String> problems;
     private final Map<String, List<Waypoint>> islands = new LinkedHashMap<>();
     private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
+    private record Temporary(String island, Waypoint waypoint) {}
+    private final List<Temporary> temporary = new ArrayList<>();
     private boolean dirty;
     private int quietTicks;
 
@@ -47,6 +49,28 @@ public final class WaypointStore implements Waypoints {
 
     @Override
     public List<Waypoint> on(String island) {
+        if (temporary.isEmpty()) return savedOn(island);
+        List<Waypoint> all = new ArrayList<>(savedOn(island));
+        for (Temporary entry : temporary) {
+            if (entry.island.equals(island)) all.add(entry.waypoint);
+        }
+        return List.copyOf(all);
+    }
+
+    @Override
+    public Subscription temporary(String island, Waypoint waypoint) {
+        thread.check("Waypoints.temporary");
+        Temporary entry = new Temporary(island, waypoint);
+        temporary.add(entry);
+        notifyListeners();
+        return () -> {
+            thread.check("Waypoints.temporary.close");
+            if (temporary.removeIf(value -> value == entry)) notifyListeners();
+        };
+    }
+
+    @Override
+    public List<Waypoint> savedOn(String island) {
         return List.copyOf(islands.getOrDefault(island, List.of()));
     }
 
@@ -82,6 +106,10 @@ public final class WaypointStore implements Waypoints {
     private void changed() {
         dirty = true;
         quietTicks = 0;
+        notifyListeners();
+    }
+
+    private void notifyListeners() {
         for (Runnable listener : listeners) {
             listener.run();
         }
