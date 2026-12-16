@@ -231,6 +231,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `pet.rarity` | unverified | `LEGENDARY PET` |
 | `menu.wardrobe` | verified | `(1/3) Armor Sets` |
 | `menu.accessory_bag` | verified | `(1/6) Accessory Bag` |
+| `menu.your_bags` | unverified | `Your Bags` |
+| `menu.thaumaturgy` | unverified | `Accessory Bag Thaumaturgy`, `(1/2) Accessory Bag Thaumaturgy` |
+| `menu.stats_tuning` | unverified | `Stats Tuning` |
 | `menu.equipment_and_stats` | verified | `(1/2) Equipment Sets` |
 | `menu.profile_management` | verified | `Profile Management` |
 | `menu.skyblock_leveling` | verified | `SkyBlock Leveling` |
@@ -458,6 +461,26 @@ Capture a Kuudra item before and after prestige to check whether `upgrade_level`
 Record purchases, selection, firing, emptying and each menu page. Check whether a single type
 can span pages. Capture both ninth-slot tooltips separately since `skyblock.quiver_item` comes
 from the cached stack reader outside the chat and menu replay stream.
+
+### Magical Power (all unverified)
+
+These keys live in Everyday's `MagicalPowerPatterns`. Record the Your Bags, Accessory Bag
+Thaumaturgy and Stats Tuning titles and contents, plus all three chat lines. Check which
+power wording appears and whether dungeon accessories count double in these menus.
+
+| Key | Expected text |
+| --- | --- |
+| `menu.magical_power.total` | `Magical Power: 1,263` or `Accessory Power: 419` on Accessory Bag |
+| `menu.magical_power.selected` | `Selected Power: Bloody` |
+| `menu.magical_power.locked` | `Requires 250 Redstone Collection!` |
+| `menu.magical_power.breakdown_total` | `Total: 419 Magical Power` or `Total: 419 Accessory Power` on Accessories Breakdown |
+| `menu.magical_power.power_selected` | `Power is selected!` as the final lore line |
+| `menu.magical_power.tuning_points` | `Tuning Points: 126` on Stats Tuning |
+| `menu.magical_power.unassigned` | `Unassigned Points: 3!!` on a separate line |
+| `menu.magical_power.stat_points` | `Stat has: 34 points` or `Stat has: 1 point` on a stat |
+| `chat.magical_power.selected` | `You selected the Bloody power for your Accessory Bag!` with optional word `power` |
+| `chat.magical_power.set` | `Your selected power was set to Bloody!` |
+| `chat.magical_power.auto_tuned` | `Your Tuning Points were auto-assigned as convenience!` |
 
 ### Bits (all unverified)
 

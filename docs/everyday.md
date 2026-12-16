@@ -131,6 +131,42 @@ limit. A `dungeon.run_finished` event repeats the reminder if still low. The `qu
 provides `type`, `arrows` and `minutes_left` (−1 if unknown). Server warnings can still fire
 the rule once without a second title, even with both local limits off.
 
+## Magical Power
+
+Open Your Bags with `/bags` to read MP and the selected power from the Accessory Bag button.
+At Maxwell in the Hub, Accessories Breakdown gives the total, the selected slot names the power
+and the Stats Tuning button gives the point counts. Open Stats Tuning for the split by stat.
+The card remembers each profile separately. It stays hidden until it knows MP. A missing line
+keeps the last reading. A Redstone lock means zero. Dungeon MP is ignored.
+
+The card shows the power's stat multiplier and the gap to the next point (one per 10 MP).
+A warning puts unused points first. A `~` on that count means an estimate from MP minus the
+last split. Auto-assignment suspends estimates until you reopen Stats Tuning. A `~` on MP means
+the reading is old. Open Your Bags to refresh it. Power selection chat updates the name immediately.
+
+Under `everyday.magical_power`, `stale_days` defaults to 7 (0 disables the age mark, maximum 60).
+`unassigned_alert` enables a title and warning sound once per profile per session. `tooltip` shows
+accessory MP and potential recombination gain. Both switches start on. Hegemony doubles MP and
+Rift Prism gives 11. Other items use their displayed rarity.
+
+Values under `accessory.` include `magical_power`, `power`, `power_multiplier`, `mp_to_next_point`,
+`read_age_hours`, `tuning_points`, `tuning` (largest allocations first), `tuning_stale`,
+`tuning_unassigned` and `tuning_exact` (true for a menu count). Unknown counts stay absent.
+
+Triggers are `accessory.magical_power_changed` (previous, current, delta), `accessory.power_changed`
+(previous, name), `accessory.tuning_point_gained` (points gained, unassigned or −1 if unknown)
+and `accessory.tuning_unassigned` (points, once per profile per session).
+
+```
+/sbu widget add {accessory.power} | {accessory.magical_power} MP
+/sbu rule add tuning trigger accessory.tuning_point_gained do title "Tuning points gained: {points}"
+```
+
+**Unverified.** Record Your Bags, Accessory Bag Thaumaturgy and Stats Tuning titles and lore.
+Check Magical vs Accessory Power on the bag and breakdown, the Redstone lock, the selected
+marker, tuning button and stat lines, both power chat messages, auto-assignment and whether
+dungeon doubling appears in the menus. See [the pattern list](game-state.md#magical-power-all-unverified).
+
 ## Bits
 
 With `everyday.bits.enabled`, open the SkyBlock Menu, Community Shop or Booster Cookie menu
