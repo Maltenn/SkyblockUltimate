@@ -331,6 +331,92 @@ the Mines of Divan area text, Keeper names and positions from `Mobs`, and distan
 (feet or eyes, corner or centre, one block above the chest). Check server lag against the
 0.2-block stillness window over ten ticks.
 
+### Sea creature species (#276)
+
+Every line, alternate and category is **unverified**. The [catalogue](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv)
+combines existing catches with the [Fandom snapshot](game/fishing-foraging-hunting.md)
+and the [water list](https://hypixel-skyblock.fandom.com/wiki/Sea_Creatures/List/Water),
+[sea creature list](https://hypixel-skyblock.fandom.com/wiki/Sea_Creatures/List) and
+[fishing page](https://hypixel-skyblock.fandom.com/wiki/Fishing). Each species accepts
+the exact messages in its row, optionally prefixed with `Double Hook! `.
+Record every species, including the wiki additions, and check spooky, winter and festival
+wording during events. Confirm whether a separate Double Hook line exists, its exact wording
+and cheer, and the delay before the catch. The one-second window is provisional.
+FishingTracker only counts inline doubles for now (follow-up after #267).
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.fishing.double_hook` | unverified | `Double Hook!`, `It's a Double Hook! Nice!` |
+| `chat.fishing.species.squid` | unverified | `A Squid appeared.` |
+| `chat.fishing.species.sea_walker` | unverified | `You caught a Sea Walker.` |
+| `chat.fishing.species.sea_guardian` | unverified | `You stumbled upon a Sea Guardian.` |
+| `chat.fishing.species.sea_witch` | unverified | `It looks like you've disrupted the Sea Witch's brewing session. Watch out, she's furious!` |
+| `chat.fishing.species.sea_archer` | unverified | `You reeled in a Sea Archer.` |
+| `chat.fishing.species.rider_of_the_deep` | unverified | `The Rider of the Deep has emerged.` |
+| `chat.fishing.species.catfish` | unverified | `Huh? A Catfish!` |
+| `chat.fishing.species.carrot_king` | unverified | `Is this even a fish? It's the Carrot King!` |
+| `chat.fishing.species.sea_leech` | unverified | `Gross! A Sea Leech!` |
+| `chat.fishing.species.guardian_defender` | unverified | `You've discovered a Guardian Defender of the sea.` |
+| `chat.fishing.species.deep_sea_protector` | unverified | `You have awoken the Deep Sea Protector, prepare for a battle!` |
+| `chat.fishing.species.night_squid` | unverified | `A Night Squid appeared.` |
+| `chat.fishing.species.magma_slug` | unverified | `From beneath the lava appears a Magma Slug.` |
+| `chat.fishing.species.moogma` | unverified | `You hear a faint Moo from the lava... A Moogma appears.` |
+| `chat.fishing.species.lava_leech` | unverified | `A small but fearsome Lava Leech emerges.` |
+| `chat.fishing.species.pyroclastic_worm` | unverified | `You feel the heat radiating as a Pyroclastic Worm surfaces.` |
+| `chat.fishing.species.lava_flame` | unverified | `A Lava Flame flies out from beneath the lava.` |
+| `chat.fishing.species.fire_eel` | unverified | `A Fire Eel slithers out from the depths.` |
+| `chat.fishing.species.taurus` | unverified | `Taurus and his steed emerge.` |
+| `chat.fishing.species.frozen_steve` | unverified | `A Frozen Steve has been caught!` |
+| `chat.fishing.species.frosty` | unverified | `It's a snowman! He looks harmless.` |
+| `chat.fishing.species.grinch` | unverified | `The Grinch stole Jerry's Gifts...get them back!` |
+| `chat.fishing.species.nurse_shark` | unverified | `A tiny fin emerges from the water, you've caught a Nurse Shark.` |
+| `chat.fishing.species.blue_shark` | unverified | `You spot a fin as blue as the water it came from, it's a Blue Shark.` |
+| `chat.fishing.species.tiger_shark` | unverified | `A striped beast bounds from the depths, the wild Tiger Shark!` |
+| `chat.fishing.species.scarecrow` | unverified | `Phew! It's only a Scarecrow.` |
+| `chat.fishing.species.nightmare` | unverified | `You hear trotting from beneath the waves, you caught a Nightmare.` |
+| `chat.fishing.species.werewolf` | unverified | `It must be a full moon, a Werewolf appears.` |
+| `chat.fishing.species.trash_gobbler` | unverified | `A Trash Gobbler is attracted to the trash you're fishing.` |
+| `chat.fishing.species.dumpster_diver` | unverified | `A Dumpster Diver has emerged from the swamp!` |
+| `chat.fishing.species.banshee` | unverified | `A Banshee screams from the depths!` |
+| `chat.fishing.species.oasis_rabbit` | unverified | `An Oasis Rabbit appears from the water.` |
+| `chat.fishing.species.oasis_sheep` | unverified | `An Oasis Sheep appears from the water.` |
+| `chat.fishing.species.water_worm` | unverified | `A Water Worm surfaces!` |
+| `chat.fishing.species.poisoned_water_worm` | unverified | `A Poisoned Water Worm surfaces!` |
+| `chat.fishing.species.flaming_worm` | unverified | `A Flaming Worm surfaces from the depths!` |
+| `chat.fishing.species.lava_blaze` | unverified | `A Lava Blaze has surfaced from the depths!` |
+| `chat.fishing.species.lava_pigman` | unverified | `A Lava Pigman arose from the depths!` |
+| `chat.fishing.species.water_hydra` | unverified | `The Water Hydra has come to test your strength.` |
+| `chat.fishing.species.sea_emperor` | unverified | `The Sea Emperor arises from the depths.` |
+| `chat.fishing.species.great_white_shark` | unverified | `Hide no longer, a Great White Shark has tracked your scent to the shore.` |
+| `chat.fishing.species.phantom_fisher` | unverified | `The spirit of a long lost Phantom Fisher has come to haunt you.` |
+| `chat.fishing.species.grim_reaper` | unverified | `This can't be! The manifestation of death himself!` |
+| `chat.fishing.species.yeti` | unverified | `What is this creature!?` |
+| `chat.fishing.species.reindrake` | unverified | `A Reindrake forms from the depths.` |
+| `chat.fishing.species.thunder` | unverified | `You hear a massive rumble as Thunder emerges.` |
+| `chat.fishing.species.lord_jawbus` | unverified | `You have angered a legendary creature... Lord Jawbus has arrived.` |
+| `chat.fishing.species.plhlegblast` | unverified | `WOAH! A Plhlegblast appeared.` |
+| `chat.fishing.species.ragnarok` | unverified | `The sky darkens and the air thickens. The end times are upon us: Ragnarok is here.` |
+| `chat.fishing.species.abyssal_miner` | unverified | `An Abyssal Miner breaks out of the water!` |
+| `chat.fishing.species.fiery_scuttler` | unverified | `A Fiery Scuttler inconspicuously waddles up to you, friends in tow.` |
+| `chat.fishing.species.agarimoo` | unverified | `Your Chumcap Bucket trembles, it's an Agarimoo.` |
+| `chat.fishing.species.nutcracker` | unverified | `You found a forgotten Nutcracker laying beneath the ice.` |
+| `chat.fishing.species.bayou_sludge` | unverified | `A swampy mass of slime emerges, the Bayou Sludge!` |
+| `chat.fishing.species.alligator` | unverified | `A long snout breaks the surface of the water. It's an Alligator!` |
+| `chat.fishing.species.titanoboa` | unverified | `A massive Titanoboa surfaces. It's body stretches as far as the eye can see.` |
+| `chat.fishing.species.frog_man` | unverified | `Is it a frog? Is it a man? Well, yes, sorta, IT'S FROG MAN!!!!!!` |
+| `chat.fishing.species.snapping_turtle` | unverified | `A Snapping Turtle is coming your way, and it's ANGRY!` |
+| `chat.fishing.species.blue_ringed_octopus` | unverified | `A garish set of tentacles arise. It's a Blue Ringed Octopus!` |
+| `chat.fishing.species.wiki_tiki` | unverified | `The water bubbles and froths. A massive form emerges- you have disturbed the Wiki Tiki! You shall pay the price.` |
+| `chat.fishing.species.fried_chicken` | unverified | `Smells of burning. Must be a Fried Chicken.` |
+| `chat.fishing.species.fireproof_witch` | unverified | `Trouble's brewing, it's a Fireproof Witch!.` |
+| `chat.fishing.species.stridersurfer` | unverified | `You caught a Stridersurfer.` |
+| `chat.fishing.species.bogged` | unverified | `You've hooked a Bogged!` |
+| `chat.fishing.species.wetwing` | unverified | `Look! A Wetwing emerges!` |
+| `chat.fishing.species.tadgang` | unverified | `A gang of Liltads!` |
+| `chat.fishing.species.ent` | unverified | `You've hooked an Ent, as ancient as the forest itself.` |
+| `chat.fishing.species.loch_emperor` | unverified | `The Loch Emperor arises from the depths.` |
+| `chat.fishing.species.nessie` | unverified | `You've caused a disturbance in the loch. Could it be... Nessie?` |
+
 ### Essence (all unverified)
 
 | Key | Confidence | Example |

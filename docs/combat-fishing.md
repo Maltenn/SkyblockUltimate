@@ -227,6 +227,41 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
   Record ordinary fishing, treasure, creature kills and fast recasts to verify the wording
   and timing. Current coverage uses synthetic events in `FishingProfitTest`.
 
+### Sea creature species (#276)
+
+On any island, **Species** appears below Fishing while fishing is active and at least one
+sea creature has been logged this session. The header shows distinct species seen on this
+profile out of the catalogue size. Top ranks the last catch's category by session count.
+Areas ranks all categories caught this session. Last shows the catch and its profile count.
+Double counts doubled catches. Trophy fish stay separate.
+
+- Drought shows the longest gap in the current category among rare species you've already
+  caught on this profile. Every sea creature counts toward the gap, even in another area.
+  The warning tone starts at 501. Before the first session catch only a lava bobber on the
+  Crimson Isle selects a category (`crimson`).
+- Under `fishing.species`, `rows` sets the number of leaders (1–8, default 3).
+  `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
+  second before the next catch counts two, even if both signals appear. Another recognized
+  catch consumes the announcement. `first_alert` defaults on for a new species title and
+  level-up sound. The 13 existing rare alerts retain their own title and sound controls.
+- `/sbu tracker reset sea_creature_species` clears this session. Profile counts, collection
+  and droughts survive. Stable `species.<key>` counters support session, total and active
+  hourly rates. Add alternate text to the same [CSV row](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv)
+  to keep history when wording changes.
+- Values under `fishing.species_` are `total`, `per_hour`, `last`, `last_category`,
+  `last_total` (profile), `last_per_hour` (that species this session), `top`, `categories`,
+  `seen`, `known`, `double_hooks` and `drought`.
+- `fishing.species_caught` supplies `species` (key), `name`, `category`, `rarity`, `count`,
+  `first` and `since` (intervening creatures, −1 if unknown). `fishing.species_first`
+  supplies `species`, `name` and `category` once per profile and species.
+
+**Unverified.** Record every catch and alternate, the species and categories from the
+[community wiki](https://hypixel-skyblock.fandom.com/wiki/Sea_Creatures/List), and any
+spooky, winter or festival wording changes. Check whether Double Hook arrives separately,
+its exact text and the delay to the catch. FishingTracker still only doubles inline catches
+and lacks the extra wiki lines, so totals may differ. Follow up after #267.
+TODO for platform after #267 — add `hud.fishing.species` (“Species”) to the language file.
+
 ### Command keys (platform, `/sbu key`)
 
 Ten keys, unbound at first, each sending one command per press.

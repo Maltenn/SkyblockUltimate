@@ -1,0 +1,70 @@
+key,name,category,rarity,rare,message
+squid,Squid,water,common,false,A Squid appeared.
+sea_walker,Sea Walker,water,common,false,You caught a Sea Walker.
+sea_guardian,Sea Guardian,water,common,false,You stumbled upon a Sea Guardian.
+sea_witch,Sea Witch,water,uncommon,false,It looks like you've disrupted the Sea Witch's brewing session. Watch out, she's furious!
+sea_archer,Sea Archer,water,uncommon,false,You reeled in a Sea Archer.
+rider_of_the_deep,Rider of the Deep,water,uncommon,false,The Rider of the Deep has emerged.
+catfish,Catfish,water,rare,false,Huh? A Catfish!
+carrot_king,Carrot King,water,rare,false,Is this even a fish? It's the Carrot King!
+sea_leech,Sea Leech,water,rare,false,Gross! A Sea Leech!
+guardian_defender,Guardian Defender,water,epic,false,You've discovered a Guardian Defender of the sea.
+deep_sea_protector,Deep Sea Protector,water,epic,false,You have awoken the Deep Sea Protector, prepare for a battle!
+night_squid,Night Squid,water,common,false,A Night Squid appeared.|Pitch Darkness reveals a Night Squid.
+magma_slug,Magma Slug,crimson,uncommon,false,From beneath the lava appears a Magma Slug.|From Beneath the lava appears a Magma Slug.
+moogma,Moogma,crimson,uncommon,false,You hear a faint Moo from the lava... A Moogma appears.
+lava_leech,Lava Leech,crimson,rare,false,A small but fearsome Lava Leech emerges.
+pyroclastic_worm,Pyroclastic Worm,crimson,rare,false,You feel the heat radiating as a Pyroclastic Worm surfaces.
+lava_flame,Lava Flame,crimson,rare,false,A Lava Flame flies out from beneath the lava.
+fire_eel,Fire Eel,crimson,rare,false,A Fire Eel slithers out from the depths.
+taurus,Taurus,crimson,epic,false,Taurus and his steed emerge.
+frozen_steve,Frozen Steve,winter,common,false,A Frozen Steve has been caught!|Frozen Steve fell into the pond long ago, never to resurface... until now!
+frosty,Frosty,winter,common,false,It's a snowman! He looks harmless.|Frosty the snow blaster is here to bring some chills!|Its a Snowman! It looks harmless.
+grinch,Grinch,winter,rare,false,The Grinch stole Jerry's Gifts...get them back!
+nurse_shark,Nurse Shark,festival,common,false,A tiny fin emerges from the water, you've caught a Nurse Shark.|A tiny fin emerges from the water, you've caught a Nurse Shark...
+blue_shark,Blue Shark,festival,rare,false,You spot a fin as blue as the water it came from, it's a Blue Shark.
+tiger_shark,Tiger Shark,festival,epic,false,A striped beast bounds from the depths, the wild Tiger Shark!
+scarecrow,Scarecrow,spooky,common,false,Phew! It's only a Scarecrow.|Phew! It's only a scarecrow.
+nightmare,Nightmare,spooky,rare,false,You hear trotting from beneath the waves, you caught a Nightmare.|You hear trotting from beneath the waves, you caught a Nightmare
+werewolf,Werewolf,spooky,epic,false,It must be a full moon, a Werewolf appears.|It must be a full moon, it's a Werewolf!
+trash_gobbler,Trash Gobbler,bayou,common,false,A Trash Gobbler is attracted to the trash you're fishing.|The Trash Gobbler is hungry for you!
+dumpster_diver,Dumpster Diver,bayou,uncommon,false,A Dumpster Diver has emerged from the swamp!
+banshee,Banshee,bayou,rare,false,A Banshee screams from the depths!|The desolate wail of a Banshee breaks the silence.
+oasis_rabbit,Oasis Rabbit,oasis,uncommon,false,An Oasis Rabbit appears from the water.|An Oasis Rabbit appears from the water
+oasis_sheep,Oasis Sheep,oasis,uncommon,false,An Oasis Sheep appears from the water.
+water_worm,Water Worm,hollows,rare,false,A Water Worm surfaces!
+poisoned_water_worm,Poisoned Water Worm,hollows,rare,false,A Poisoned Water Worm surfaces!
+flaming_worm,Flaming Worm,hollows,rare,false,A Flaming Worm surfaces from the depths!
+lava_blaze,Lava Blaze,hollows,epic,false,A Lava Blaze has surfaced from the depths!
+lava_pigman,Lava Pigman,hollows,epic,false,A Lava Pigman arose from the depths!
+water_hydra,Water Hydra,water,legendary,true,The Water Hydra has come to test your strength.|The Water Hydra has come to test your Strength.
+sea_emperor,Sea Emperor,water,legendary,true,The Sea Emperor arises from the depths.|The Sea Emperor arises from the depths...
+great_white_shark,Great White Shark,festival,legendary,true,Hide no longer, a Great White Shark has tracked your scent to the shore.|Hide no longer, a Great White Shark has tracked your scent and thirsts for your blood!
+phantom_fisher,Phantom Fisher,spooky,legendary,true,The spirit of a long lost Phantom Fisher has come to haunt you.
+grim_reaper,Grim Reaper,spooky,legendary,true,This can't be! The manifestation of death himself!
+yeti,Yeti,winter,legendary,true,What is this creature!?
+reindrake,Reindrake,winter,mythic,true,A Reindrake forms from the depths.
+thunder,Thunder,crimson,mythic,true,You hear a massive rumble as Thunder emerges.
+lord_jawbus,Lord Jawbus,crimson,mythic,true,You have angered a legendary creature... Lord Jawbus has arrived.
+plhlegblast,Plhlegblast,crimson,mythic,true,WOAH! A Plhlegblast appeared.
+ragnarok,Ragnarok,hotspot,mythic,true,The sky darkens and the air thickens. The end times are upon us: Ragnarok is here.
+abyssal_miner,Abyssal Miner,hollows,legendary,true,An Abyssal Miner breaks out of the water!
+fiery_scuttler,Fiery Scuttler,hotspot,legendary,true,A Fiery Scuttler inconspicuously waddles up to you, friends in tow.
+agarimoo,Agarimoo,water,rare,false,Your Chumcap Bucket trembles, it's an Agarimoo.
+nutcracker,Nutcracker,winter,epic,false,You found a forgotten Nutcracker laying beneath the ice.
+bayou_sludge,Bayou Sludge,bayou,epic,false,A swampy mass of slime emerges, the Bayou Sludge!
+alligator,Alligator,bayou,legendary,true,A long snout breaks the surface of the water. It's an Alligator!
+titanoboa,Titanoboa,bayou,mythic,true,A massive Titanoboa surfaces. It's body stretches as far as the eye can see.
+frog_man,Frog Man,hotspot,common,false,Is it a frog? Is it a man? Well, yes, sorta, IT'S FROG MAN!!!!!!
+snapping_turtle,Snapping Turtle,hotspot,rare,false,A Snapping Turtle is coming your way, and it's ANGRY!
+blue_ringed_octopus,Blue Ringed Octopus,hotspot,legendary,true,A garish set of tentacles arise. It's a Blue Ringed Octopus!
+wiki_tiki,Wiki Tiki,hotspot,mythic,true,The water bubbles and froths. A massive form emerges- you have disturbed the Wiki Tiki! You shall pay the price.
+fried_chicken,Fried Chicken,hotspot,common,false,Smells of burning. Must be a Fried Chicken.
+fireproof_witch,Fireproof Witch,hotspot,rare,false,Trouble's brewing, it's a Fireproof Witch!.
+stridersurfer,Stridersurfer,galatea,rare,false,You caught a Stridersurfer.
+bogged,Bogged,galatea,common,false,You've hooked a Bogged!
+wetwing,Wetwing,galatea,uncommon,false,Look! A Wetwing emerges!
+tadgang,Tadgang,galatea,rare,false,A gang of Liltads!
+ent,Ent,galatea,epic,false,You've hooked an Ent, as ancient as the forest itself.
+loch_emperor,The Loch Emperor,galatea,legendary,true,The Loch Emperor arises from the depths.
+nessie,Nessie,galatea,mythic,true,You've caused a disturbance in the loch. Could it be... Nessie?
