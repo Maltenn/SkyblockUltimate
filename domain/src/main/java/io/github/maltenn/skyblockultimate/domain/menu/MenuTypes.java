@@ -56,6 +56,7 @@ public final class MenuTypes {
             wiki("hub_selector", "SkyBlock Hub Selector", "SkyBlock Hub Selector"),
             wiki("slayer_rng", "(?<detail>Slayer|[\\w ]+) RNG Meter", "Slayer RNG Meter", "Revenant Horror RNG Meter"),
             wiki("slayer", "Slayer", "Slayer"),
+            wiki("quiver", paged("Quiver"), "Quiver", "(1/2) Quiver", "Quiver (2/2)"),
             wiki("pets", paged("Pets"), "Pets", "Pets (1/3)"),
             wiki("wardrobe", paged("(?:Wardrobe|Armor Sets)"), "Wardrobe (1/2)"),
             wiki("accessory_bag", paged("Accessory Bag"), "Accessory Bag", "Accessory Bag (2/3)"),

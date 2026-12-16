@@ -90,6 +90,9 @@ public final class SkyblockValues {
      */
     public static final ValueKey<SkyblockItem> HELD_ITEM = ValueKey.of("skyblock.held_item", SkyblockItem.class);
 
+    /** SkyBlock item in the ninth hotbar slot, absent for an empty or vanilla stack. */
+    public static final ValueKey<SkyblockItem> QUIVER_ITEM = ValueKey.of("skyblock.quiver_item", SkyblockItem.class);
+
     private SkyblockValues() {
     }
 }

@@ -30,6 +30,9 @@ import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
 import io.github.maltenn.skyblockultimate.core.track.TrackerStore;
 import io.github.maltenn.skyblockultimate.core.trigger.TriggerRegistry;
+import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
+import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
+import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
 import java.nio.file.Path;
 import java.time.InstantSource;
 import java.util.Objects;
@@ -50,6 +53,9 @@ public final class StandardServices {
     private final TriggerRegistry triggers;
     private final AlertCenter alerts;
     private final TrackerStore trackers;
+    private InventoryQuery inventory = match -> false;
+    private final QuiverStore quivers;
+
     private final PetStore pets;
     private final CustomContent custom;
     private final TooltipRegistry tooltips;
@@ -78,6 +84,9 @@ public final class StandardServices {
         services.register(Alerts.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
+        services.register(InventoryQuery.class, match -> inventory.contains(match));
+        quivers = new QuiverStore(configDir.resolve("quivers.json"), io, problems);
+        services.register(QuiverHistory.class, quivers);
         pets = new PetStore(configDir.resolve("pets.json"), io, problems);
         services.register(PetHistory.class, pets);
         // Trackers are per profile: follow the profile id from the tab list and chat.
@@ -114,10 +123,15 @@ public final class StandardServices {
         alerts.setOutput(output);
     }
 
+    public void setInventory(InventoryQuery query) {
+        inventory = Objects.requireNonNull(query);
+    }
+
     /** Call once per client tick. */
     public void tick() {
         trackers.tick();
         pets.tick();
+        quivers.tick();
         waypoints.tick();
         custom.tick();
         slotOverlays.tick();
@@ -128,6 +142,7 @@ public final class StandardServices {
     public void flush() {
         trackers.flush();
         pets.flush();
+        quivers.flush();
         waypoints.flush();
         custom.flush();
     }

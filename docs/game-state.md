@@ -197,6 +197,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.hub_selector` | verified | `SkyBlock Hub Selector` |
 | `menu.slayer_rng` | verified | `Slayer RNG Meter` |
 | `menu.slayer` | verified | `Slayer` |
+| `menu.quiver` | unverified | `Quiver`, `(1/2) Quiver`, `Quiver (2/2)` |
 | `menu.pets` | verified | `Pets` |
 | `chat.pet.autopet` | unverified | `Autopet equipped your [Lvl 42] Rabbit! VIEW RULE` |
 | `chat.pet.summon` | unverified | `You summoned your Rabbit ✦!` |
@@ -265,6 +266,21 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
+
+### Quiver (all unverified)
+
+| Pattern keys | Example or input |
+| --- | --- |
+| `quiver.name`, `quiver.active` | Flint Arrow, Active Arrow: Flint Arrow (1,234) |
+| `quiver.remaining` | Arrows Remaining: 1,327 on a stack with `quiver_arrow` |
+| `quiver.select`, `quiver.reset` | Selection and favorite reset chat |
+| `quiver.forge`, `quiver.add`, `quiver.fill` | Jax purchase, typed deposit and unnamed refill |
+| `quiver.out`, `quiver.clear` | Type exhausted, quiver cleared or completely empty |
+| `quiver.server_low`, `quiver.server_empty` | Server warnings at 50, 10 and zero |
+
+Record purchases, selection, firing, emptying and each menu page. Check whether a single type
+can span pages. Capture both ninth-slot tooltips separately since `skyblock.quiver_item` comes
+from the cached stack reader outside the chat and menu replay stream.
 
 ### Garden visitor menu (all unverified)
 
