@@ -21,23 +21,22 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | chat-channel | Show current chat channel | #259 | 2026-12-16 17:50 |
-| 2 | chat-sacks | Compact sack changes and show value | #260 | 2026-12-16 17:50 |
-| 3 | combat-deployables | Deployable duration and replacement reminders | #261 | 2026-12-16 17:50 |
-| 4 | fish-bite-sound | Custom bite sound and notification | #262 | 2026-12-16 17:50 |
-| 5 | dungeon-three-weirdos | Three Weirdos clue solver | #263 | 2026-12-16 17:50 |
-| 6 | mine-metal | Metal Detector distance solver | #264 | 2026-12-16 17:50 |
-| 7 | hud-magical-power | Current Magical Power display |  |  |
-| 8 | item-quick-craft | Quick Craft confirmation |  |  |
-| 9 | bz-sell-method | Compare instant sale, offer and NPC sale |  |  |
-| 10 | hud-effects | Active potion effects and expiry warnings |  |  |
-| 11 | item-rarity | Rarity-colored item backgrounds |  |  |
-| 12 | ah-undercut | Suggested listing price and copy button |  |  |
-| 13 | farm-tool | Wrong farming tool warning |  |  |
-| 14 | rift-time | Remaining Rift time and warnings |  |  |
-| 15 | hoppity-tower | Time Tower availability reminders |  |  |
-| 16 | item-wiki | Open hovered item on a wiki |  |  |
-| 17 | chat-copy | Copy messages with right-click |  |  |
+| 1 | fish-species | Per-species and category catch breakdown | #276 | 2026-12-16 18:08 |
+| 2 | item-quick-craft | Quick Craft confirmation | #272 | 2026-12-16 18:08 |
+| 3 | slayer-blaze-attune | Inferno attunement and dagger guidance | #275 | 2026-12-16 18:08 |
+| 4 | rift-time | Remaining Rift time and warnings | #274 | 2026-12-16 18:08 |
+| 5 | hud-magical-power | Current Magical Power display | #271 | 2026-12-16 18:15 |
+| 6 | farm-tool | Wrong farming tool warning | #273 | 2026-12-16 18:15 |
+| 7 | bz-sell-method | Compare instant sale, offer and NPC sale |  |  |
+| 8 | hud-effects | Active potion effects and expiry warnings |  |  |
+| 9 | item-rarity | Rarity-colored item backgrounds |  |  |
+| 10 | ah-undercut | Suggested listing price and copy button |  |  |
+| 11 | hoppity-tower | Time Tower availability reminders |  |  |
+| 12 | item-wiki | Open hovered item on a wiki |  |  |
+| 13 | chat-copy | Copy messages with right-click |  |  |
+| 14 | mine-commission-target | Commission mob and block identification |  |  |
+| 15 | bz-quantity | Quick quantities and affordable maximum |  |  |
+| 16 | item-loadouts | Wardrobe and loadout shortcuts |  |  |
 
 ## Milestones
 
@@ -48,6 +47,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 One line per manager run: date and time (Marc's time), what landed, what started.
 
+- 2026-12-16 18:02: landed dungeon-three-weirdos (#265), chat-channel (#266, adds a one-line chat-open signal in HudHost, no styling), fish-bite-sound (#267), chat-sacks (#268); combat-deployables (#269) and mine-metal (#270) after rebases that hit GameSession, SkyblockUltimateClient and FactCodecTest conflicts (both sides kept; one botched resolution caught by CI and fixed). Workers again left work uncommitted (manager committed). Started fish-species (#276), item-quick-craft (#272), slayer-blaze-attune (#275), rift-time (#274), hud-magical-power (#271), farm-tool (#273), one per module; briefs from six parallel study agents. Promoted mine-commission-target, bz-quantity, item-loadouts (high, S/M) to keep 10 queued.
 - 2026-12-16 17:42: landed slayer-kills-left (#253), dungeon-special (#254), hud-bits (#255), price-essence (#257), farm-composter-cost (#256), mine-compass (#258); workers left work uncommitted (manager committed). Doc conflicts now auto-merged with a local union driver for better-than.md and game-state.md, then duplicate rows removed by hand (Slayers, Fishing, Mining, Dungeons). Started chat-channel (#259), chat-sacks (#260), combat-deployables (#261), fish-bite-sound (#262), dungeon-three-weirdos (#263), mine-metal (#264), one per module. Promoted farm-tool, rift-time, hoppity-tower, item-wiki, chat-copy (high, S/M, own modules or small) to keep 11 queued.
 - 2026-12-16 17:22: landed ah-outbid (#242), item-protect-sell (#243), mine-hotm-cost (#245); fish-bait (#252; first PR #244 closed when its branch was removed before a game-state.md conflict was fixed). Doc conflicts on every rebase resolved by hand (everyday, game-state, better-than). Slots now 6: started hud-bits (#246), price-essence (#247), slayer-kills-left (#248), farm-composter-cost (#249), dungeon-special (#250), mine-compass (#251), one per feature module; briefs from six parallel study agents. Promoted fish-bite-sound, item-rarity, ah-undercut (high, S) to keep 10 queued.
 - 2026-12-16 16:09: landed hud-quiver (#238), item-pet-xp (#239), dungeon-splits (#240); combat-zealots (#241, rebased after a better-than.md conflict). Workers again left work uncommitted (manager committed). Started ah-outbid (#234), item-protect-sell (#235), fish-bait (#236), mine-hotm-cost (#237): one per feature module, so hud-bits and chat-channel (everyday) wait. Promoted slayer-kills-left and combat-deployables (high, S/M, outside everyday/items) to keep 10+ queued.
@@ -89,7 +89,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | todo | Warn before island beacon expires. |
 | hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | todo | Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
-| hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | next | Combine with accessory and tuning information. |
+| hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | codex | #271. Combine with accessory and tuning information. |
 
 ### Chat
 
@@ -102,9 +102,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-routing | Redirect messages to action bar or toast | SB | partial | high | M | todo | Existing announcements and sounds lack all SB output destinations. |
 | chat-format | Customize rank, emblem and name formatting | SH | missing | med | M | todo | Reorder or hide individual player-message components. |
 | chat-copy | Copy messages with right-click | SH | missing | high | S | next | Preserve selectable plain text and formatted variants. |
-| chat-channel | Show current chat channel | SH | missing | high | S | codex | #259. Reduce accidental messages in the wrong channel. |
+| chat-channel | Show current chat channel | SH | missing | high | S | done | PR #266 (#259); needs recording. Reduce accidental messages in the wrong channel. |
 | chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | todo | Replacement rules exist without dedicated formatting presets. |
-| chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | codex | #260. Aggregate additions and removals with market prices. |
+| chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | done | PR #268 (#260); needs recording. Aggregate additions and removals with market prices. |
 | chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | todo | Include progress toward the next SkyBlock level. |
 | chat-bits | Report Bits gained | SH | missing | low | S | todo | Existing balance reader could supply changes. |
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
@@ -144,14 +144,14 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-compactor | Compactor and deletor content previews | SB | missing | med | M | todo | Inspect configured contents without opening each device. |
 | item-equipment | Equipment slots alongside inventory | SB | missing | high | M | todo | Show current equipment alongside regular armor. |
 | item-wardrobe | Improved wardrobe interface | SH/SB | missing | high | L | todo | Clear set previews, active state and page navigation. |
-| item-loadouts | Wardrobe and loadout shortcuts | SH/SB/SBO | missing | high | S | todo | User-initiated shortcuts to relevant menus. |
+| item-loadouts | Wardrobe and loadout shortcuts | SH/SB/SBO | missing | high | S | next | User-initiated shortcuts to relevant menus. |
 | item-crafting | Improved crafting interface | SB | missing | med | L | todo | Clear ingredient requirements and recipe selection. |
 | item-recipes | Searchable SkyBlock recipe book | SB | missing | high | L | todo | Includes forging, NPC purchases and Kat upgrades. |
 | item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | todo | Depends on normalized recipe data. |
 | item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | todo | Show intended placement area before use. |
 | item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | todo | Menu valuation and fill labels exist. Persistent contents are missing. |
 | item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | todo | Show saved recipes, missing materials and prerequisites. |
-| item-quick-craft | Quick Craft confirmation | SH | missing | high | S | next | Prevent expensive accidental crafting selections. |
+| item-quick-craft | Quick Craft confirmation | SH | missing | high | S | codex | #272. Prevent expensive accidental crafting selections. |
 | item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
 | item-museum | Museum donation status and missing items | SH/SB | missing | high | L | todo | Cache donated items and identify eligible inventory contents. |
 | item-experiment-pairs | Superpairs memory display | SH/SB | missing | med | M | todo | Remember previously revealed cards. |
@@ -182,7 +182,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
 | bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | todo | Current implementation evaluates the open order menu. |
 | bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | next | Farming compares NPC and Bazaar. Missing universal recommendation. |
-| bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | todo | Calculate valid amounts using available purse and inventory space. |
+| bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | next | Calculate valid amounts using available purse and inventory space. |
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | todo | Preserve previous quantity and price for manual re-entry. |
 | bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | todo | Track observed spending and reset time. |
 | bz-materials | Shopping list for crafting materials | SH | missing | high | L | todo | Expand recipes into purchasable ingredients and quantities. |
@@ -222,7 +222,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | todo | Identify placed beacon and remaining response time. |
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | todo | Requires reliable encounter entity identification. |
 | slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | todo | Needs verified phase start and end signals. |
-| slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | todo | Attunement exists. Matching dagger recommendation remains missing. |
+| slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | codex | #275. Attunement exists. Matching dagger recommendation remains missing. |
 | slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | todo | Include countdown and urgent audio cue. |
 | slayer-vampire | Riftstalker mania, stake and Twinclaws | SH/SB | missing | high | L | todo | Requires separate Rift encounter state tracking. |
 | slayer-cleanup | Boss-specific sound and visual cleanup | SH/SB | missing | med | M | todo | Suppress irrelevant particles, sounds and distracting labels. |
@@ -236,7 +236,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-boss-timers | Area boss spawn and respawn timers | SH | missing | high | M | todo | Build encounter-specific timers and location rules. |
 | combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | todo | Performance limits cap numbers without compacting individual values. |
 | combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | todo | Track temporary combat bonuses. |
-| combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | codex | #261. Include flares, orbs and overlapping effects. |
+| combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
 | combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | todo | Display observed freeze duration and expiry. |
 | combat-area-effects | Fire Veil and Gyro ability area previews | SH/SB | missing | med | M | todo | Show effective radius in the visible world. |
 | combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | todo | Track family kills, remaining tiers and rewards. |
@@ -260,9 +260,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | fish-bobber | Time since casting into water or lava | SH/SB/SBO | done | high | S | done | Reads the player's own fishing bobber. |
 | fish-bite | Bite indicator | SH/SB | done | high | S | done | Detects Hypixel's visible bite marker. |
-| fish-bite-sound | Custom bite sound and notification | SB | partial | high | S | codex | #262. Bite state exists. Dedicated sound customization remains limited. |
+| fish-bite-sound | Custom bite sound and notification | SB | partial | high | S | done | PR #267 (#262); needs recording. Bite state exists. Dedicated sound customization remains limited. |
 | fish-catches | Sea creatures caught and catches per hour | SH/SB | done | high | S | done | Persistent per-profile fishing statistics. |
-| fish-species | Per-species and category catch breakdown | SH/SB | partial | high | M | todo | Rare creature counts exist without complete species coverage. |
+| fish-species | Per-species and category catch breakdown | SH/SB | partial | high | M | codex | #276. Rare creature counts exist without complete species coverage. |
 | fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. |
 | fish-rare-streak | Catches since last rare creature | SH | done | high | S | done | Displays the most recent rare catch. |
 | fish-highlight | Highlight rare sea creatures | SH | partial | high | M | todo | Generic mob selection lacks automatic fishing-specific classification. |
@@ -286,7 +286,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
 | mine-commissions | Commission progress and completion ETA | SH/SB | done | high | S | done | Uses personal progress rate to estimate completion. |
-| mine-commission-target | Commission mob and block identification | SH/SB | partial | high | M | todo | Generic mob selection exists without commission-aware targeting. |
+| mine-commission-target | Commission mob and block identification | SH/SB | partial | high | M | next | Generic mob selection exists without commission-aware targeting. |
 | mine-commission-route | Commission location labels and waypoints | SB | missing | high | M | todo | Requires commission-to-location data. |
 | mine-powder | Powder balances, gains and hourly rates | SH/SB | done | high | S | done | Spending does not reduce earned powder totals. |
 | mine-forge | Persistent Forge timers and completion alerts | SB | done | high | S | done | Continues counting across islands and restarts. |
@@ -300,7 +300,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-hollows-map | Crystal Hollows map and region boundaries | SH/SB | missing | high | L | todo | Requires instance-specific map state and location detection. |
 | mine-hollows-locations | Discover and share Crystal Hollows locations | SB | missing | high | L | todo | Preserve locations separately for each server instance. |
 | mine-compass | Wishing Compass triangulation | SB | missing | high | M | done | PR #258 (#251). Multi-charge triangulation, error radius, temporary waypoint, /sbu compass reset. Needs recording. |
-| mine-metal | Metal Detector distance solver | SH/SB | missing | high | M | codex | #264. Narrow candidate positions using displayed distance changes. |
+| mine-metal | Metal Detector distance solver | SH/SB | missing | high | M | done | PR #270 (#264); needs recording. Narrow candidate positions using displayed distance changes. |
 | mine-treasure | Treasure and powder chest timers | SH/SB | missing | med | M | todo | Mark observed chests and remaining availability. |
 | mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | todo | Track crystals and known structure locations. |
 | mine-nucleus-profit | Crystal Nucleus run profit | SH | missing | med | M | todo | Include acquisition costs and bundle rewards. |
@@ -363,7 +363,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-speed | Recommended farming speed and angles | SH/SB | missing | high | M | todo | Crop-specific speed, yaw and pitch guidance. |
 | farm-direction | Live yaw and pitch display | SH/SB | missing | med | S | todo | Expose player rotation as reusable HUD values. |
 | farm-lane | Lane-end and direction reminders | SH | missing | med | M | todo | Use movement observations for informational alerts only. |
-| farm-tool | Wrong farming tool warning | SH | missing | high | M | next | Compare targeted crop with equipped tool. |
+| farm-tool | Wrong farming tool warning | SH | missing | high | M | codex | #273. Compare targeted crop with equipped tool. |
 | farm-plot | Plot borders, numbers and locations | SH/SB | missing | high | M | todo | Requires Garden coordinate mapping. |
 | farm-plot-cost | Plot prices and unlock status | SH | missing | med | S | todo | Include compost requirements and estimated cost. |
 | farm-start | Last farming position and crop start markers | SH | partial | med | M | todo | Manual waypoints exist without automatic activity history. |
@@ -416,7 +416,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | todo | Depends on reusable room model and secret data. |
 | dungeon-rare-room | Rare room alerts | SB | missing | med | S | todo | Depends on room recognition. |
 | dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | todo | Combine room, objective and encounter state. |
-| dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | codex | #263. Infer correct chest from NPC statements. |
+| dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | done | PR #265 (#263); needs recording. Infer correct chest from NPC statements. |
 | dungeon-blaze | Blaze puzzle order | SB | missing | high | M | todo | Sort observed health values by required order. |
 | dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | todo | Identify matching beam endpoints geometrically. |
 | dungeon-trivia | Quiz answers | SB | missing | high | M | todo | Maintain answer data and dynamic calendar questions. |
@@ -480,7 +480,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
-| rift-time | Remaining Rift time and warnings | SH | missing | high | S | next | Prioritize low-time alerts and readable real-time conversion. |
+| rift-time | Remaining Rift time and warnings | SH | missing | high | S | codex | #274. Prioritize low-time alerts and readable real-time conversion. |
 | rift-motes | Motes item prices and earning rate | SH/SB | missing | high | M | todo | Requires separate Rift currency valuation. |
 | rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | todo | Needs location data and completion tracking. |
 | rift-guide | Rift Guide objective highlights | SH | missing | high | M | todo | Surface remaining objectives and relevant locations. |
