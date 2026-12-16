@@ -84,6 +84,12 @@ Read the last one before picking up anything the other side started.
 
 ## Status
 
+- **Always-on feature work (Marc, 2026-12-16):** an hourly manager run on Marc's PC (scheduled task
+  `sbu-feature-manager`) keeps up to 4 Codex workers building features from SkyHanni, Skyblocker and
+  SBO, then reviews and merges them. Backlog and state: [docs/parity.md](docs/parity.md) (484
+  features); playbook: [docs/guides/manager.md](docs/guides/manager.md). To take a row by hand, set
+  it to `lucas` or `marc` first so the manager skips it.
+
 - **Visual overhaul (#160, 2026-12-15):** every screen moves to one purple-blue look. The target
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
