@@ -5,3 +5,8 @@ dependencies {
     annotationProcessor project(':processor')
     testImplementation project(':testkit')
 }
+
+// Replay the same trimmed Hypixel catalog that exercises the core parser.
+tasks.named('processTestResources') {
+    from(rootProject.file('core/src/test/resources/upgrades.json'))
+}

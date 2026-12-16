@@ -91,10 +91,10 @@ public final class ItemHooks {
         }
         try {
             Optional<SkyblockItem> item = bridge.read(stack);
-            if (item.isEmpty()) {
-                return;
-            }
-            for (TooltipLine line : tooltips.lines(item.get(), Minecraft.getInstance().hasShiftDown())) {
+            boolean shift = Minecraft.getInstance().hasShiftDown();
+            List<TooltipLine> extra = item.isPresent() ? tooltips.lines(item.get(), shift)
+                    : tooltips.iconLines(ItemBridge.plain(stack).lore(), shift);
+            for (TooltipLine line : extra) {
                 // Marked, so our tooltip draws them in its footer tray (design-language.md 9.6).
                 lines.add(Component.literal(line.text()).withStyle(style -> style.withColor(line.rgb())
                         .withInsertion(io.github.maltenn.skyblockultimate.platform.ui.vanilla.TooltipStyle.TRAY)));

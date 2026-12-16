@@ -24,6 +24,11 @@ public interface Tooltips {
     @FunctionalInterface
     interface ShiftProvider {
         List<TooltipLine> lines(SkyblockItem item, boolean shiftDown);
+
+        /** Optional lines for menu icons without a SkyBlock id. */
+        default List<TooltipLine> iconLines(List<String> lore, boolean shiftDown) {
+            return List.of();
+        }
     }
 
     @FunctionalInterface

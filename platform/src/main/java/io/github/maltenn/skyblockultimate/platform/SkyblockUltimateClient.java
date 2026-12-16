@@ -23,6 +23,8 @@ import io.github.maltenn.skyblockultimate.core.data.GameData;
 import io.github.maltenn.skyblockultimate.core.data.HttpDataFetcher;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.core.election.ElectionService;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.core.item.CatalogItemUpgrades;
 import io.github.maltenn.skyblockultimate.core.item.ItemCatalogService;
 import io.github.maltenn.skyblockultimate.core.price.PriceService;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -273,6 +275,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), io, Clock.systemUTC(),
                 items::catalog, kernel.events()::post);
         kernel.services().register(Prices.class, prices);
+        kernel.services().register(ItemUpgrades.class, new CatalogItemUpgrades(items::catalog));
         election = new ElectionService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("election.json"),
                 io, Clock.systemUTC(), kernel.events()::post);

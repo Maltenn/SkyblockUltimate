@@ -1,0 +1,27 @@
+package io.github.maltenn.skyblockultimate.core.item;
+
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Supplier;
+
+/** Follows daily catalog replacements without a second download. */
+public record CatalogItemUpgrades(Supplier<ItemCatalog> catalog) implements ItemUpgrades {
+    @Override
+    public List<List<UpgradeCost>> starCosts(String id) {
+        return catalog.get().stars.getOrDefault(id.toUpperCase(Locale.ROOT), List.of());
+    }
+
+    @Override
+    public Optional<Prestige> prestige(String id) {
+        return Optional.ofNullable(catalog.get().prestiges.get(id.toUpperCase(Locale.ROOT)));
+    }
+
+    @Override
+    public Optional<String> previousTier(String id) {
+        return Optional.ofNullable(catalog.get().previous.get(id.toUpperCase(Locale.ROOT)));
+    }
+}

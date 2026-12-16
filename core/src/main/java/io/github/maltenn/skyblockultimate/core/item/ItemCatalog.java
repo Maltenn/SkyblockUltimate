@@ -5,9 +5,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.item.Prestige;
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
 import io.github.maltenn.skyblockultimate.core.data.DataFormatException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -25,22 +29,28 @@ import java.util.OptionalInt;
  * parser is lenient: an entry it cannot read is skipped and counted, never fatal.
  */
 public final class ItemCatalog {
-    public static final ItemCatalog EMPTY = new ItemCatalog(Map.of(), Map.of(), Map.of(), 0, 0);
+    public static final ItemCatalog EMPTY = new ItemCatalog(Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
 
     private final Map<String, ItemAppearance> items;
     private final Map<String, Double> npcPrices;
     private final Map<String, String> names;
+    final Map<String, List<List<UpgradeCost>>> stars;
+    final Map<String, Prestige> prestiges;
+    final Map<String, String> previous;
     private final long lastUpdated;
     private final int skipped;
     private volatile Map<String, String> byName;
 
     private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices, Map<String, String> names,
-                        long lastUpdated, int skipped) {
+                        Upgrades upgrades, long lastUpdated, int skipped) {
         this.items = items;
         this.npcPrices = npcPrices;
         this.names = names;
         this.lastUpdated = lastUpdated;
-        this.skipped = skipped;
+        stars = Map.copyOf(upgrades.stars);
+        prestiges = Map.copyOf(upgrades.prestiges);
+        previous = Map.copyOf(upgrades.previous);
+        this.skipped = skipped + upgrades.skipped;
     }
 
     public static ItemCatalog parse(byte[] json) throws DataFormatException {
@@ -64,6 +74,7 @@ public final class ItemCatalog {
         Map<String, ItemAppearance> items = new HashMap<>(array.size() * 2);
         Map<String, Double> npcPrices = new HashMap<>();
         Map<String, String> names = new HashMap<>(array.size() * 2);
+        Upgrades upgrades = new Upgrades();
         int skipped = 0;
         for (JsonElement entry : array) {
             try {
@@ -88,6 +99,7 @@ public final class ItemCatalog {
                 }
                 String key = id.toUpperCase(Locale.ROOT);
                 items.put(key, new ItemAppearance(modern, skin, color(string(item, "color")), bool(item, "glowing")));
+                upgrades.read(key, item);
                 JsonElement npc = item.get("npc_sell_price");
                 if (npc != null && npc.isJsonPrimitive() && npc.getAsJsonPrimitive().isNumber() && npc.getAsDouble() > 0) {
                     npcPrices.put(key, npc.getAsDouble());
@@ -102,7 +114,71 @@ public final class ItemCatalog {
         }
         long lastUpdated = root.has("lastUpdated") && root.get("lastUpdated").isJsonPrimitive()
                 ? root.get("lastUpdated").getAsLong() : 0;
-        return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), Map.copyOf(names), lastUpdated, skipped);
+        return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), Map.copyOf(names), upgrades, lastUpdated, skipped);
+    }
+
+    private static final class Upgrades {
+        final Map<String, List<List<UpgradeCost>>> stars = new HashMap<>();
+        final Map<String, Prestige> prestiges = new HashMap<>();
+        final Map<String, String> previous = new HashMap<>();
+        int skipped;
+
+        void read(String key, JsonObject item) {
+            JsonElement levels = item.get("upgrade_costs");
+            if (levels != null && levels.isJsonArray()) {
+                List<List<UpgradeCost>> rows = new ArrayList<>();
+                for (JsonElement level : levels.getAsJsonArray()) {
+                    // Preserve star indices even if an entire row is unreadable.
+                    rows.add(costs(level));
+                }
+                stars.put(key, List.copyOf(rows));
+            } else if (levels != null) {
+                skipped++;
+            }
+            JsonElement tier = item.get("prestige");
+            if (tier != null) {
+                JsonObject obj = tier.isJsonObject() ? tier.getAsJsonObject() : new JsonObject();
+                String next = id(obj, "item_id");
+                if (next == null || !obj.has("costs") || !obj.get("costs").isJsonArray()) {
+                    skipped++;
+                    return;
+                }
+                prestiges.put(key, new Prestige(next, costs(obj.get("costs"))));
+                previous.put(next, key);
+            }
+        }
+
+        private List<UpgradeCost> costs(JsonElement row) {
+            if (!row.isJsonArray() || row.getAsJsonArray().isEmpty()) {
+                skipped++;
+                return List.of();
+            }
+            List<UpgradeCost> result = new ArrayList<>();
+            for (JsonElement entry : row.getAsJsonArray()) {
+                try {
+                    JsonObject obj = entry.getAsJsonObject();
+                    UpgradeCost.Kind kind = UpgradeCost.Kind.valueOf(string(obj, "type"));
+                    boolean essence = kind == UpgradeCost.Kind.ESSENCE;
+                    String product = id(obj, essence ? "essence_type" : "item_id");
+                    var amount = obj.getAsJsonPrimitive("amount");
+                    int count = amount.isNumber() ? amount.getAsBigDecimal().intValueExact() : 0;
+                    if (product == null || count <= 0) {
+                        skipped++;
+                        continue;
+                    }
+                    result.add(new UpgradeCost(kind, essence ? "ESSENCE_" + product : product, count));
+                } catch (RuntimeException malformed) {
+                    skipped++;
+                }
+            }
+            return List.copyOf(result);
+        }
+
+        private static String id(JsonObject obj, String field) {
+            String value = string(obj, field);
+            return value == null || value.isBlank() || !obj.getAsJsonPrimitive(field).isString()
+                    ? null : value.toUpperCase(Locale.ROOT);
+        }
     }
 
     /** The appearance of a SkyBlock item id, in any letter case. */

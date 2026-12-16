@@ -1,0 +1,45 @@
+package io.github.maltenn.skyblockultimate.core.item;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.UpgradeCost;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class CatalogItemUpgradesTest {
+    @Test
+    void officialCostsAndReverseLinks() throws Exception {
+        try (var in = getClass().getResourceAsStream("/upgrades.json")) {
+            var catalog = ItemCatalog.parse(in.readAllBytes());
+            assertEquals(0, catalog.skipped());
+            var upgrades = new CatalogItemUpgrades(() -> catalog);
+            assertEquals(3350, upgrades.starCosts("hyperion").stream().flatMap(List::stream)
+                    .filter(c -> c.id().equals("ESSENCE_WITHER")).mapToInt(UpgradeCost::amount).sum());
+            assertEquals(10, upgrades.starCosts("FIRE_VEIL_WAND").size());
+            assertEquals("CRIMSON_CHESTPLATE", upgrades.previousTier("HOT_CRIMSON_CHESTPLATE").orElseThrow());
+            var prestige = upgrades.prestige("CRIMSON_CHESTPLATE").orElseThrow();
+            assertEquals("HOT_CRIMSON_CHESTPLATE", prestige.nextId());
+            assertEquals(List.of(new UpgradeCost(UpgradeCost.Kind.ESSENCE, "ESSENCE_CRIMSON", 150),
+                    new UpgradeCost(UpgradeCost.Kind.ITEM, "KUUDRA_TEETH", 10)), prestige.costs());
+        }
+    }
+
+    @Test
+    void badRowsDoNotRenumberLaterStarsOrLoseItems() throws Exception {
+        var catalog = ItemCatalog.parse("""
+                {"items":[{"id":"X","material":"STONE","upgrade_costs":[false,[
+                  {"type":"ITEM","amount":2},{"type":"ITEM","item_id":"Y","amount":1.5},
+                  {"type":"COINS","amount":1},{"type":"ITEM","item_id":"Y","amount":2}]],
+                  "prestige":{"item_id":"Z","costs":false}},
+                  {"id":"Y","material":"STONE","upgrade_costs":1}]}
+                """.getBytes(StandardCharsets.UTF_8));
+        assertEquals(6, catalog.skipped());
+        assertEquals(2, catalog.size());
+        var upgrades = new CatalogItemUpgrades(() -> catalog);
+        assertTrue(upgrades.previousTier("Z").isEmpty());
+        assertEquals(List.of(List.of(), List.of(new UpgradeCost(UpgradeCost.Kind.ITEM, "Y", 2))),
+                upgrades.starCosts("X"));
+    }
+}

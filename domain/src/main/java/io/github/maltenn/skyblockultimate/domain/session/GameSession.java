@@ -10,6 +10,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.core.Kernel;
@@ -41,6 +42,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 /**
  * Turns the fact stream into the current game state, on the client thread.
@@ -98,6 +100,10 @@ public final class GameSession {
         ActionBarState.register(patterns);
         MobReader.register(patterns);
         ChatPatterns.register(patterns);
+        for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.item.EssencePatterns.ALL) {
+            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+                    "Essence shop and widget (unverified)");
+        }
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);
@@ -111,6 +117,11 @@ public final class GameSession {
         profile.listen(chat);
         new PetReader(patterns, kernel.events(), chat, () -> tabList);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
+            @Override
+            public Pattern compiled(TextPattern pattern) {
+                return patterns.compiled(pattern);
+            }
+
             @Override
             public Sidebar sidebar() {
                 return sidebar.sidebar();
