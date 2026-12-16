@@ -194,6 +194,17 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.slayer_rng` | verified | `Slayer RNG Meter` |
 | `menu.slayer` | verified | `Slayer` |
 | `menu.pets` | verified | `Pets` |
+| `chat.pet.autopet` | unverified | `Autopet equipped your [Lvl 42] Rabbit! VIEW RULE` |
+| `chat.pet.summon` | unverified | `You summoned your Rabbit ✦!` |
+| `chat.pet.despawn` | unverified | `You despawned your Rabbit!` |
+| `tab.pet.none` | unverified | `No pet summoned!` |
+| `pet.label` | unverified | `[Lvl 100] Ghoul` |
+| `pet.xp` | unverified | `2,877.5/9.7k XP (29.7%)`, `303.5/670` |
+| `pet.progress` | unverified | `Progress to Level 8: 45.3%` |
+| `pet.max` | unverified | `MAX LEVEL` |
+| `menu.pet.active` | unverified | `Click to despawn!` |
+| `pet.item` | unverified | `Held Item: Exp Share` |
+| `pet.rarity` | unverified | `LEGENDARY PET` |
 | `menu.wardrobe` | verified | `(1/3) Armor Sets` |
 | `menu.accessory_bag` | verified | `(1/6) Accessory Bag` |
 | `menu.equipment_and_stats` | verified | `(1/2) Equipment Sets` |
