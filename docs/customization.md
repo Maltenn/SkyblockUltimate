@@ -16,6 +16,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
 | Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | Alerts | Big text for alerts and rules | |
+| [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
@@ -48,6 +49,14 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
 `clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
+
+Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
+`chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.
+`chat_channel.private_with` is empty outside DMs. `chat_channel.private_seconds_left` exists
+only during a DM and stops at zero. `chat_channel.party_size` requires a readable tab count.
+`chat_channel.changed` sends `channel`, `previous` and `reason` (`switched`, `moved_all`,
+`private`, `expired` or `remembered`). `chat_channel.private_expiring` sends `player` and
+`seconds` once per conversation at 30 seconds remaining.
 
 Auction values include `auctions.leading` (count), `auctions.next_end_seconds` (nearest known
 active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin increase).

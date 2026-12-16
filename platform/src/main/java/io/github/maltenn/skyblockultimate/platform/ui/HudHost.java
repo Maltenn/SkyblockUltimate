@@ -156,6 +156,7 @@ public final class HudHost {
      * Anywhere else (no screen, another screen) nothing is hovered.
      */
     private void hover(Minecraft client, HudSpace space) {
+        runtime.setChatOpen(client.gui.screen() instanceof ChatScreen);
         Id card = null;
         if (client.gui.screen() instanceof ChatScreen) {
             double x = client.mouseHandler.getScaledXPos(client.getWindow());
