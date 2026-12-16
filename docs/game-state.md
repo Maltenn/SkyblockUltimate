@@ -115,7 +115,7 @@ the legacy whole-number skyblock.motes. The old area icon stays readable but is 
 longer a recording task. Page numbers can precede menu names.
 
 Unclassified examples include Plot - 14, Sowdust, Rift Dimension, Slayer Quest,
-Revenant Horror V, combat progress, Crafting, Recipe Book, Catacombs Gate, Composter
+Revenant Horror V, combat progress, Crafting, Recipe Book, Catacombs Gate
 and Your Bags. These need dedicated readers if features start consuming them.
 A third capture adds one verified skill XP pattern. The same +14.9 Combat
 gain appeared on three consecutive action bars with a zero target. Replay must
@@ -241,6 +241,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.croesus.*` (feature lore) | unverified | `No chests opened yet!`, `Infernal Tier`, `Chests expire in 1d 4h`, `Wither Essence x20`. See [Dungeons](dungeons.md#croesus-dungeonscroesus-216) |
 | `menu.party_finder` | verified | `Party Finder` |
 | `menu.contacts` | verified | `(1/4) Abiphone Flip+: Clockwork` |
+| `menu.composter` | verified | `Composter` |
 | `menu.composter_upgrades` | verified | `Composter Upgrades` |
 | `menu.garden_upgrades` | verified | `Garden Upgrades` |
 | `menu.crop_milestones` | unverified | `Crop Milestones` |
@@ -328,6 +329,15 @@ Record all three menus including Bits and Fame Rank lore, inactive and active co
 consumption and rank-up chat, and timed purse gains with the buff active. Check stack lore,
 rank names and multipliers against live readings. The [wiki table](https://hypixelskyblock.minecraft.wiki/w/Booster_Cookie)
 provides provisional defaults until a profile's cookie yield can be measured.
+### Garden composter upgrades
+
+The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
+The Garden feature reads item names only in `composter_upgrades`. Its **unverified**
+`menu.garden.composter_upgrade` pattern captures the name and optional Roman tier.
+Synthetic examples include `Composter Speed XII`, `Multi Drop`, `Fuel Cap XXV`,
+`Organic Matter Cap IV` and `Cost Reduction IX`. No numeral means zero. Invalid tiers
+leave the last reading intact. Record both menus with contents and check high tiers,
+locked upgrades and timing against the tab balances.
 
 ### Garden visitor menu (all unverified)
 

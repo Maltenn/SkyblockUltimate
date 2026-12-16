@@ -21,7 +21,7 @@ public final class LiveEvidence {
             "menu.slayer", "menu.pets", "menu.wardrobe",
             "menu.accessory_bag", "menu.equipment_and_stats", "menu.museum",
             "menu.enchant_item", "menu.anvil", "menu.croesus",
-            "menu.party_finder", "menu.contacts", "menu.composter_upgrades",
+            "menu.party_finder", "menu.contacts", "menu.composter", "menu.composter_upgrades",
             "menu.heart_of_the_forest", "menu.melody", "menu.harp",
             "menu.loadouts", "menu.confirm",
             "tab.players_header", "tab.info_header", "tab.known_widget", "tab.area", "tab.profile",

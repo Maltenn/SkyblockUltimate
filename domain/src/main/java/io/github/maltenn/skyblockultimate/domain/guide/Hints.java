@@ -37,6 +37,7 @@ final class Hints {
             optional("menu.croesus", "Dungeon Hub", "Talk to Croesus in the Dungeon Hub (needs a finished dungeon run)"),
             hint("menu.party_finder", "Dungeon Hub", "Open the Party Finder board in the Dungeon Hub"),
             optional("menu.contacts", "Menus", "Use your Abiphone item to open the device menu"),
+            hint("menu.composter", "Garden", "Right-click the Composter in the Garden"),
             hint("menu.composter_upgrades", "Garden", "Right-click the Composter in the Garden, then Composter Upgrades"),
             hint("menu.heart_of_the_forest", "Menus", "Type /hotf"),
             optional("menu.melody", "The Park", "Talk to Melody on Melody's Plateau"),

@@ -79,6 +79,7 @@ public final class MenuTypes {
             wiki("kuudra_rewards", "Kuudra - (?<detail>.+)", "Kuudra - Infernal Tier"),
             wiki("party_finder", "Party Finder", "Party Finder"),
             wiki("contacts", paged("(?:Contacts Directory|Abiphone(?: Flip[+])?(?:: [A-Za-z0-9 -]+)?)"), "Contacts Directory"),
+            wiki("composter", "Composter", "Composter"),
             wiki("composter_upgrades", "Composter Upgrades", "Composter Upgrades"),
             wiki("garden_upgrades", "Garden Upgrades", "Garden Upgrades"),
             wiki("crop_milestones", paged("Crop Milestones"), "Crop Milestones"),
