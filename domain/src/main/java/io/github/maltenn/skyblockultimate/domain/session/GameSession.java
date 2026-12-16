@@ -34,6 +34,7 @@ import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
 import io.github.maltenn.skyblockultimate.domain.tab.TabState;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
+import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;
 import io.github.maltenn.skyblockultimate.domain.world.MobReader;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import java.util.LinkedHashMap;
@@ -99,6 +100,7 @@ public final class GameSession {
         ProfileState.register(patterns);
         ActionBarState.register(patterns);
         MobReader.register(patterns);
+        BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
         for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.item.EssencePatterns.ALL) {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,

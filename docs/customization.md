@@ -54,6 +54,15 @@ active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin
 `auctions.outbid` counts distinct outbid notices this session and `auctions.sold_coins` adds
 gross sales once, even if you collect the coins later.
 
+Fishing values include `fishing.bobber_tenths` (elapsed), `fishing.bobber_liquid`,
+`fishing.bite_countdown_tenths` (remaining), `fishing.bite` (boolean),
+`fishing.bite_wait_tenths`, `fishing.bite_wait_avg_tenths`, `fishing.reaction_ms`,
+`fishing.reaction_avg_ms`, `fishing.reaction_best_ms` (profile), `fishing.bites_session`,
+`fishing.bites_missed` and `fishing.show_reaction` (card preference).
+The triggers are `fishing.bite` (`liquid`, `wait_tenths`), `fishing.reeled`
+(`liquid`, `reaction_ms`) and `fishing.bite_missed` (`liquid`). An early alert leaves
+the bite trigger and its clock tied to the actual marker.
+
 ### Rules
 
 ```

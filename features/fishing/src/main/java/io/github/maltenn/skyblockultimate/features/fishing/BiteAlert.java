@@ -1,0 +1,220 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** One notification per cast. Only actual bites start the reaction clock. */
+@RegisterFeature(id = "fishing.bite")
+public final class BiteAlert implements Feature {
+    public static final Setting<Boolean> TITLE = Setting.toggle("fishing.bite.title", true);
+    public static final Setting<String> TITLE_TEXT = Setting.text("fishing.bite.title_text", "!!!");
+    public static final Setting<String> SOUND = Setting.choice("fishing.bite.sound", "ping",
+            "ping", "level_up", "bell", "rare", "warning", "none");
+    public static final Setting<String> LAVA_SOUND = Setting.choice("fishing.bite.lava_sound", "same",
+            "same", "ping", "level_up", "bell", "rare", "warning", "none");
+    public static final Setting<Long> EARLY_TENTHS = Setting.wholeNumber("fishing.bite.early_tenths", 0, 0, 10);
+    public static final Setting<Boolean> HIDE_MARKER = Setting.toggle("fishing.bite.hide_marker", false);
+    public static final Setting<Boolean> STATS = Setting.toggle("fishing.bite.stats", true);
+
+    public static final ValueKey<Long> WAIT = ValueKey.of("fishing.bite_wait_tenths", Long.class);
+    public static final ValueKey<Long> WAIT_AVG = ValueKey.of("fishing.bite_wait_avg_tenths", Long.class);
+    public static final ValueKey<Long> REACTION = ValueKey.of("fishing.reaction_ms", Long.class);
+    public static final ValueKey<Long> REACTION_AVG = ValueKey.of("fishing.reaction_avg_ms", Long.class);
+    public static final ValueKey<Long> BEST = ValueKey.of("fishing.reaction_best_ms", Long.class);
+    public static final ValueKey<Long> BITES = ValueKey.of("fishing.bites_session", Long.class);
+    public static final ValueKey<Long> MISSED = ValueKey.of("fishing.bites_missed", Long.class);
+    static final ValueKey<Boolean> SHOW_STATS = ValueKey.of("fishing.show_reaction", Boolean.class);
+
+    private static final RenderLimits.Limits HIDE = new RenderLimits.Limits(
+            false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, true);
+    private static final long MAX_REACTION = 3000;
+    private Settings settings;
+    private InstantSource clock;
+    private Alerts alerts;
+    private Triggers triggers;
+    private Tracker tracker;
+    private RenderLimits.Handle hiding;
+    private ValuePublisher<Long> wait, waitAvg, reaction, reactionAvg, best, bites, missed;
+    private long biteCount, missedCount, totalWait, reactionCount, totalReaction;
+    private String liquid;
+    private boolean alerted;
+    private boolean biting;
+    private long biteAt;
+    private Long missDue;
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("fishing_bites"));
+        wait = context.own(values.publish(WAIT));
+        waitAvg = context.own(values.publish(WAIT_AVG));
+        reaction = context.own(values.publish(REACTION));
+        reactionAvg = context.own(values.publish(REACTION_AVG));
+        best = context.own(values.publish(BEST));
+        bites = context.own(values.publish(BITES));
+        missed = context.own(values.publish(MISSED));
+        bites.set(0L);
+        missed.set(0L);
+        publishBest();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> publishBest()));
+
+        // The card rebuilds on value changes, including a stats toggle between casts.
+        var show = context.own(values.publish(SHOW_STATS));
+        show.set(settings.get(STATS));
+        context.own(settings.onChange(STATS, show::set));
+        RenderLimits limits = context.service(RenderLimits.class);
+        context.own(this::stopHiding);
+        context.own(settings.onChange(HIDE_MARKER, enabled -> updateHiding(limits)));
+        context.own(settings.onChange(TITLE, enabled -> updateHiding(limits)));
+        context.own(settings.onChange(SOUND, sound -> updateHiding(limits)));
+        updateHiding(limits);
+
+        liquid = values.get(SkyblockValues.BOBBER_LIQUID).orElse("water");
+        context.own(values.observe(SkyblockValues.BOBBER_LIQUID, next -> liquid = next.orElse("water")));
+        context.own(values.observe(SkyblockValues.BOBBER_TENTHS, this::bobber));
+        context.own(values.observe(SkyblockValues.BITE_COUNTDOWN_TENTHS, time -> {
+            if (time.isPresent() && time.get() > 0 && time.get() <= settings.get(EARLY_TENTHS)
+                    && values.get(SkyblockValues.BOBBER_TENTHS).isPresent()) {
+                alert();
+            }
+        }));
+        context.own(values.observe(SkyblockValues.BITE, active -> {
+            Optional<Long> elapsed = values.get(SkyblockValues.BOBBER_TENTHS);
+            if (elapsed.isPresent()) {
+                marker(active.orElse(false), elapsed.get());
+            }
+        }));
+    }
+
+    private void updateHiding(RenderLimits limits) {
+        if (!settings.get(HIDE_MARKER) || (!settings.get(TITLE) && settings.get(SOUND).equals("none"))) {
+            stopHiding();
+        } else if (hiding == null) {
+            hiding = limits.apply(HIDE);
+        }
+    }
+
+    private void stopHiding() {
+        if (hiding != null) {
+            hiding.close();
+            hiding = null;
+        }
+    }
+
+    private void alert() {
+        if (alerted) {
+            return;
+        }
+        alerted = true;
+        if (settings.get(TITLE)) {
+            String text = settings.get(TITLE_TEXT).strip();
+            int length = Math.min(24, text.codePointCount(0, text.length()));
+            alerts.title(text.isEmpty() ? "!!!" : text.substring(0, text.offsetByCodePoints(0, length)), 1);
+        }
+        String sound = liquid.equals("lava") ? settings.get(LAVA_SOUND) : "same";
+        if (sound.equals("same")) {
+            sound = settings.get(SOUND);
+        }
+        if (!sound.equals("none")) {
+            alerts.sound(Alerts.Sound.valueOf(sound.toUpperCase(Locale.ROOT)));
+        }
+    }
+
+    private void marker(boolean active, long elapsed) {
+        if (active == biting) {
+            return;
+        }
+        long now = clock.millis();
+        biting = active;
+        if (!active) {
+            missDue = now + 500;
+            return;
+        }
+        checkMiss(now);
+        missDue = null;
+        biteAt = now;
+        alert();
+        wait.set(elapsed);
+        totalWait += elapsed;
+        bites.set(++biteCount);
+        waitAvg.set(Math.round((double) totalWait / biteCount));
+        triggers.fire(Id.of("fishing.bite"), Map.of("liquid", liquid, "wait_tenths", elapsed));
+    }
+
+    private void checkMiss(long now) {
+        if (missDue != null && now >= missDue) {
+            missDue = null;
+            missed.set(++missedCount);
+            triggers.fire(Id.of("fishing.bite_missed"), Map.of("liquid", liquid));
+        }
+    }
+
+    private void bobber(Optional<Long> elapsed) {
+        long now = clock.millis();
+        checkMiss(now);
+        if (elapsed.isPresent()) {
+            return;
+        }
+        // FishingWatch clears the bobber first, while liquid and bite are still known.
+        if (biting) {
+            reel(Math.max(0, now - biteAt));
+        }
+        alerted = false;
+        biting = false;
+        missDue = null;
+    }
+
+    private void reel(long ms) {
+        reaction.set(ms);
+        if (ms <= MAX_REACTION) {
+            totalReaction += ms;
+            reactionAvg.set(Math.round((double) totalReaction / ++reactionCount));
+            if (ms < savedBest()) {
+                tracker.setLabel("best", Long.toString(ms));
+            }
+            publishBest();
+        }
+        triggers.fire(Id.of("fishing.reeled"), Map.of("liquid", liquid, "reaction_ms", ms));
+    }
+
+    private long savedBest() {
+        try {
+            long value = Long.parseLong(tracker.label("best").orElse("-1"));
+            return value >= 0 && value <= MAX_REACTION ? value : Long.MAX_VALUE;
+        } catch (NumberFormatException ignored) {
+            return Long.MAX_VALUE;
+        }
+    }
+
+    private void publishBest() {
+        long value = savedBest();
+        if (value == Long.MAX_VALUE) {
+            best.clear();
+        } else {
+            best.set(value);
+        }
+    }
+}

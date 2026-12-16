@@ -50,6 +50,15 @@ class RenderPlanTest {
     }
 
     @Test
+    void markerHidingIsOptInAndMergesInEitherOrder() {
+        Limits old = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100);
+        Limits hide = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, true);
+        assertFalse(old.hideBiteMarker());
+        assertEquals(hide, RenderLimitRegistry.strictest(old, hide));
+        assertEquals(hide, RenderLimitRegistry.strictest(hide, old));
+    }
+
+    @Test
     void strictestWins() {
         Limits a = new Limits(true, 48, 0, List.of("boss"), 30, 0, false, Set.of("minecraft:crit"), 80);
         Limits b = new Limits(false, 32, 50, List.of("slayer"), 0, 100, true, Set.of("minecraft:flame"), 100);

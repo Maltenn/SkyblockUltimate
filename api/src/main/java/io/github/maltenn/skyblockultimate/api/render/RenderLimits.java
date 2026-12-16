@@ -38,12 +38,20 @@ public interface RenderLimits {
      * @param hideOtherPlayers other real players (not NPCs) are not drawn
      * @param hiddenParticles particle type ids such as {@code minecraft:crit} that are not drawn
      * @param particlePercent share of the remaining particles that are drawn, 0 to 100
+     * @param hideBiteMarker skip the selected fishing marker for this frame
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
-            int particlePercent) {
+            int particlePercent, boolean hideBiteMarker) {
         /** Draws everything. */
-        public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100);
+        public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
+
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, false);
+        }
 
         public Limits {
             keepNames = keepNames.stream().map(n -> n.strip().toLowerCase(Locale.ROOT)).filter(n -> !n.isEmpty()).toList();

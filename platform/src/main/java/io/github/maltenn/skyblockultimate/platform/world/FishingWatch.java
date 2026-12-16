@@ -3,6 +3,11 @@ package io.github.maltenn.skyblockultimate.platform.world;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -20,8 +25,10 @@ import org.slf4j.LoggerFactory;
  */
 public final class FishingWatch {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
-    private static final double BITE_RANGE_SQR = 4;
+    private static volatile int markerId = -1;
 
+    private final PatternCatalog patterns;
+    private final ValuePublisher<Long> countdown;
     private final ValuePublisher<Long> bobber;
     private final ValuePublisher<String> liquid;
     private final ValuePublisher<Boolean> bite;
@@ -32,7 +39,9 @@ public final class FishingWatch {
     private boolean lastBite;
     private boolean failed;
 
-    public FishingWatch(Values values, BooleanSupplier onSkyblock) {
+    public FishingWatch(Values values, PatternCatalog patterns, BooleanSupplier onSkyblock) {
+        this.patterns = patterns;
+        this.countdown = values.publish(SkyblockValues.BITE_COUNTDOWN_TENTHS);
         this.bobber = values.publish(SkyblockValues.BOBBER_TENTHS);
         this.liquid = values.publish(SkyblockValues.BOBBER_LIQUID);
         this.bite = values.publish(SkyblockValues.BITE);
@@ -63,7 +72,13 @@ public final class FishingWatch {
                 lastTenths = tenths;
                 bobber.set(tenths);
             }
-            boolean biting = settledAtMillis >= 0 && biteMarker(client, current);
+            long remaining = settledAtMillis < 0 ? -1 : readMarker(client, current);
+            if (remaining > 0) {
+                countdown.set(remaining);
+            } else {
+                countdown.clear();
+            }
+            boolean biting = remaining == 0;
             if (biting != lastBite) {
                 lastBite = biting;
                 bite.set(biting);
@@ -75,26 +90,46 @@ public final class FishingWatch {
         }
     }
 
-    private static boolean biteMarker(Minecraft client, FishingHook hook) {
+    public static int markerId() {
+        return markerId;
+    }
+
+    private long readMarker(Minecraft client, FishingHook current) {
         if (client.level == null) {
-            return false;
+            markerId = -1;
+            return -1;
         }
+        List<Vec3> others = new ArrayList<>();
+        List<BiteMarker.Candidate> stands = new ArrayList<>();
         for (Entity entity : client.level.entitiesForRendering()) {
-            if (entity instanceof ArmorStand stand && stand.distanceToSqr(hook) <= BITE_RANGE_SQR) {
+            if (entity instanceof FishingHook other && other != current) {
+                others.add(new Vec3(other.getX(), other.getY(), other.getZ()));
+            } else if (entity instanceof ArmorStand stand && stand.distanceToSqr(current) <= 12) {
+                // Cheap outer bound before flattening names. The domain checks the exact cylinder.
                 Component name = stand.getCustomName();
-                if (name != null && name.getString().contains("!!!")) {
-                    return true;
+                if (name != null) {
+                    stands.add(new BiteMarker.Candidate(stand.getId(), stand.getX(), stand.getY(), stand.getZ(),
+                            name.getString()));
                 }
             }
         }
-        return false;
+        Vec3 own = new Vec3(current.getX(), current.getY(), current.getZ());
+        var marker = BiteMarker.pick(own, others, stands, patterns.compiled(BiteMarker.MARKER));
+        if (marker.isEmpty()) {
+            markerId = -1;
+            return -1;
+        }
+        markerId = marker.get().id();
+        return marker.get().tenths();
     }
 
     private void reset() {
         if (hook != null || lastTenths >= 0 || lastBite) {
+            markerId = -1;
             bobber.clear();
             liquid.clear();
             bite.clear();
+            countdown.clear();
         }
         hook = null;
         settledAtMillis = -1;

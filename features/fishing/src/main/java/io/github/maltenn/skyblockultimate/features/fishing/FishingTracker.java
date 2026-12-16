@@ -63,8 +63,6 @@ public final class FishingTracker implements Feature {
     public static final ValueKey<String> TROPHY_LAST = ValueKey.of("fishing.trophy_last", String.class);
     /** True while fishing: a catch within {@link #IDLE}. */
     public static final ValueKey<Boolean> ACTIVE = ValueKey.of("fishing.active", Boolean.class);
-    /** A big {@code !!!} title the moment a fish bites (Hypixel's own marker is small). */
-    public static final Setting<Boolean> BITE_TITLE = Setting.toggle("fishing.tracker.bite_title", true);
     public static final Setting<Boolean> TROPHY_ALERTS = Setting.toggle("fishing.tracker.trophy_alerts", true);
     public static final Id TROPHY_TRACKER = Id.of("trophy_fish");
     static final Duration IDLE = Duration.ofMinutes(3);
@@ -204,11 +202,6 @@ public final class FishingTracker implements Feature {
             }
             publish.run();
         }));
-        context.own(values.observe(SkyblockValues.BITE, bite -> {
-            if (bite.orElse(false) && settings.get(BITE_TITLE)) {
-                alerts.title("!!!", 1);
-            }
-        }));
         context.own(values.observe(SkyblockValues.BOBBER_TENTHS, tenths -> {
             loot.bobber(tenths.isPresent());
             if (tenths.isPresent() && !values.get(ACTIVE).orElse(false)) {
@@ -224,7 +217,7 @@ public final class FishingTracker implements Feature {
                 .placement(new Placement(new Placement.Target.Widget(Id.of("combat.slayer")),
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
                 .content(FishingTracker::content)
-                .activity(ACTIVE, CAUGHT_SESSION, SINCE_RARE, TROPHY_TOTAL, PROFIT)
+                .activity(ACTIVE, CAUGHT_SESSION, SINCE_RARE, TROPHY_TOTAL, PROFIT, BiteAlert.REACTION)
                 .preview(PROFIT, 230000L)
                 .preview(PROFIT_PER_HOUR, 460000L)
                 .preview(TOP, "Coins 130k · Ink 60k · Sponge 40k")
@@ -233,6 +226,9 @@ public final class FishingTracker implements Feature {
                 .preview(FishingBait.LEFT, 212L)
                 .preview(FishingBait.MINUTES, 14.0)
                 .preview(SkyblockValues.BOBBER_TENTHS, 123L)
+                .preview(BiteAlert.REACTION, 312L)
+                .preview(BiteAlert.REACTION_AVG, 340L)
+                .preview(BiteAlert.MISSED, 0L)
                 .preview(CAUGHT_SESSION, 148L)
                 .preview(CAUGHT_PER_HOUR, 412L)
                 .preview(SINCE_RARE, 37L)
@@ -267,7 +263,16 @@ public final class FishingTracker implements Feature {
             rows.add(Ui.row("Top", t));
         });
         rows.add(Ui.row("Caught", Span.of(Long.toString(values.get(CAUGHT_SESSION).orElse(0L)), ThemeTokens.TEXT),
-                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.HUD_LABEL)));
+                Span.of("  " + values.get(CAUGHT_PER_HOUR).orElse(0L) + "/h", ThemeTokens.HUD_LABEL),
+                Span.of(values.get(SkyblockValues.BITE).orElse(false) ? "  !!!" : "", ThemeTokens.TEXT)));
+        if (values.get(BiteAlert.SHOW_STATS).orElse(true)) {
+            values.get(BiteAlert.REACTION).ifPresent(ms -> {
+                long missed = values.get(BiteAlert.MISSED).orElse(0L);
+                String average = values.get(BiteAlert.REACTION_AVG).map(avg -> "  avg " + avg).orElse("");
+                rows.add(Ui.row("Reaction", ms + "ms" + average + (missed > 0 ? "  · " + missed + " missed" : ""),
+                        missed > 0 ? Tone.WARNING : Tone.NEUTRAL));
+            });
+        }
         rows.add(Ui.row("Since rare", Long.toString(values.get(SINCE_RARE).orElse(0L))));
         values.get(LAST_RARE).ifPresent(r -> rows.add(Ui.row("Last rare", r)));
         values.get(TROPHY_LAST).ifPresent(t -> rows.add(Ui.row("Trophy", values.get(TROPHY_TOTAL).orElse(0L)
