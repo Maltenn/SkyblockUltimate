@@ -1036,6 +1036,25 @@ thereafter. Blank names have no position in the mob feed. The visible cue does.
 | --- | --- | --- |
 | `foraging.lasso.reel` | unverified | `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
 | `foraging.lasso.caught` | unverified | `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!` (guessed wording, confirm with a recording). Extra proof only. |
+
+## Shards (#384)
+
+The [Shards card](foraging.md#shards-384) matches whole plain chat lines independently of
+lasso and fishing. The `name` group omits the shard suffix. Where a quantity can appear,
+`count` holds just the digits and separators. A missing quantity means one.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `foraging.shards.hunt` | unverified | `LASSO! You caught x2 Hideonleaf Shards!` Check the prefix and leading x. |
+| `foraging.shards.fishing` | unverified | `GREAT CATCH! You caught Water Snake Shard x3!` Check GOOD, icon and trailing count. |
+| `foraging.shards.loot_share` | unverified | `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Check punctuation and the alternative ending with a player catching a creature. |
+| `foraging.shards.charm` | unverified | `CHARM! You charmed the Haggard and received 1 Haggard Shard!` Check singular wording. |
+| `foraging.shards.capture` | unverified | `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Check pronoun and caught/gained variant. |
+| `foraging.shards.floor` | unverified | `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
+| `foraging.shards.boss` | unverified | `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
+| `foraging.shards.sent` | unverified | `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
+| `foraging.shards.fusion` | unverified | `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
+
 ## Chat coordinates (#375)
 
 These keyed patterns identify whole player lines. All capture `sender` and `message`.
@@ -1046,3 +1065,49 @@ The coordinate scanner stays in code because players choose the body format.
 | `chat.world.channel_message` | unverified | `Guild > [VIP] Carol [Officer]: x: 12, y: 70, z: -30` captures `channel` for Party, Guild, Officer and Co-op. |
 | `chat.world.private_message` | unverified | `From [MVP+] Alice: 12 70 -30` (incoming only). |
 | `chat.world.public_message` | unverified | `[287] ♲ [MVP+] Alice: 12 70 -30` requires the level, with optional emblem and rank. Opt-in only. |
+## Spirit Leap (#380)
+
+Synthetic examples pending a [dungeon recording](dungeons.md#spirit-leap-dungeonsleap-380).
+Chat accepts data repository overrides. The other three keys use feature-local expressions
+until the shared catalogue supports them.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `menu.dungeon.spirit_leap` | unverified | `Spirit Leap` or `Teleport to Player`. Check both items and slot counts. |
+| `menu.dungeon.leap_unavailable` | unverified | `This player is dead!` or `Player2 is currently offline.` Compare full lore with ready heads. |
+| `tab.dungeon.teammate` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
+| `chat.dungeon.leaped` | unverified | `You have teleported to Player2!` Confirm name and punctuation after both leap items. |
+
+## Crimson minibosses (#381)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.combat.crimson_miniboss_spawning` | unverified | `BEWARE - Barbarian Duke X Is Spawning.` captures `name`. |
+| `chat.combat.crimson_miniboss_down` | unverified | `BLADESOUL DOWN!` or centred `MAGE OUTLAW DOWN!` captures `name`. |
+
+## Storage preview (#379)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.storage.overview` | unverified | `Storage` exactly. |
+| `menu.storage.ender_page` | unverified | `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
+| `menu.storage.backpack_page` | unverified | `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
+
+The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
+backpacks 27–44, locked and empty panes, and page navigation in slots 0–8.
+The three keys live in `StoragePatterns.ALL` in items. Remote corrections require registration
+in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
+
+## Enigma Souls (#382)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.soul_found` | unverified | `SOUL! You unlocked an Enigma Soul!` |
+| `chat.rift.soul_count` | unverified | `You have found 31/52 Souls in the Rift Dimension!` gives `found` and `total`. |
+| `chat.rift.soul_already` | unverified | `You have already found this Enigma Soul!` |
+| `menu.rift.enigma_souls` | unverified | `Wyld Woods ➜ Enigma Souls` with optional `zone`. |
+| `menu.rift.soul_item` | unverified | `✔ Enigma Soul: Tough Bark` gives `name`. |
+| `menu.rift.soul_done` | unverified | `✔ Completed!` anywhere in the lore. |
+| `menu.rift.soul_missing` | unverified | `✖ Not completed` anywhere in the lore. |
+
+The import string and CSV are local formats defined by SBU.

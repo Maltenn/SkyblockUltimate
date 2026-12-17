@@ -1,0 +1,204 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class EnigmaSoulsTest {
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private long now;
+    private Vec3 feet = new Vec3(.5, 70.5, .5);
+    private final List<Map<String, Object>> finds = new ArrayList<>();
+    private final List<Map<String, Object>> complete = new ArrayList<>();
+
+    @BeforeEach
+    void start() {
+        boot(null);
+        settings.set(EnigmaSouls.MAX_MARKERS, 2L);
+        settings.set(EnigmaSouls.IMPORT, "Wyld Woods/Tough Bark=1,70,0;B=10,70,0;C=20,70,0");
+    }
+
+    private void boot(String json) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        if (json != null) game.kernel().settings().loadJson(json);
+        settings = game.kernel().settings();
+        values = game.kernel().services().get(Values.class);
+        var triggers = game.kernel().services().get(Triggers.class);
+        triggers.listen(EnigmaSouls.SOUL_FOUND, finds::add);
+        triggers.listen(EnigmaSouls.ALL_FOUND, complete::add);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
+        });
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("rift");
+        profile(1);
+    }
+
+    @AfterEach
+    void clean() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
+
+    private void island(String name) { game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, name, null)); }
+    private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
+    private void profile(int id) {
+        chat("You are playing on profile: " + (id == 1 ? "Apple" : "Banana"));
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+    private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
+
+    @Test
+    void importFindAndCount() {
+        assertEquals("", settings.get(EnigmaSouls.IMPORT));
+        assertEquals(3L, values.get(EnigmaSouls.KNOWN).orElseThrow());
+        assertEquals(6, shapes().size());
+        assertInstanceOf(Shape.Outline.class, shapes().getFirst());
+        assertInstanceOf(Shape.Beam.class, shapes().get(1));
+        assertInstanceOf(Shape.Label.class, shapes().get(2));
+        assertEquals("Tough Bark Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+        assertEquals(1.0, values.get(EnigmaSouls.NEAREST_DISTANCE).orElseThrow());
+        var store = game.services().waypoints();
+        assertEquals(2, store.on("rift").size());
+        assertTrue(store.savedOn("rift").isEmpty());
+        chat("SOUL! You unlocked an Enigma Soul!");
+        chat("You have found 31/52 Souls in the Rift Dimension!");
+        assertEquals(Map.of("name", "Tough Bark", "zone", "Wyld Woods", "x", 1, "y", 70, "z", 0,
+                "found", 1L, "total", 52L, "learned", false), finds.getFirst());
+        assertEquals(31L, values.get(EnigmaSouls.FOUND).orElseThrow());
+        assertEquals(21L, values.get(EnigmaSouls.MISSING).orElseThrow());
+        assertFalse(store.on("rift").stream().anyMatch(w -> w.x() == 1));
+        settings.set(EnigmaSouls.SHOW_FOUND, true);
+        assertEquals(7, shapes().size());
+        feet = new Vec3(21.5, 70.5, .5);
+        now += 1000;
+        game.ticks(20);
+        assertEquals("C Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+        chat("You already found this Enigma Soul!");
+        assertEquals(1, finds.size());
+        assertEquals("B Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+    }
+
+    @Test
+    void globalFindAndProfileRestart() {
+        feet = new Vec3(-50.5, 70.5, .5);
+        chat("SOUL! You unlocked an Enigma Soul!");
+        assertEquals(true, finds.getFirst().get("learned"));
+        assertEquals("", finds.getFirst().get("name"));
+        game.services().flush();
+        clean();
+        boot(game.kernel().settings().toJson());
+        assertEquals(4L, values.get(EnigmaSouls.KNOWN).orElseThrow());
+        assertEquals(1L, values.get(EnigmaSouls.FOUND).orElseThrow());
+        profile(2);
+        assertEquals(0L, values.get(EnigmaSouls.FOUND).orElseThrow());
+        assertEquals("Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+        profile(1);
+        assertEquals(1L, values.get(EnigmaSouls.FOUND).orElseThrow());
+    }
+
+    private static SlotItem slot(int slot, String name, String status) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name),
+                List.of(GameText.of(status), GameText.of("Rift Guide")));
+    }
+
+    @Test
+    void guideChecklistAndMarks() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
+        assertEquals("Wyld Woods", values.get(SkyblockValues.AREA).orElse("empty"));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "✔ Soul: Tough Bark", "Completed!"),
+                slot(2, "B", "Not Found"), slot(3, "D", "✖ Not completed"))));
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var title = EnigmaPatterns.TITLE.compiled().matcher(menu.title());
+        assertTrue(title.matches());
+        assertEquals("Wyld Woods", title.group("zone"));
+        var marks = game.services().slotOverlays();
+        assertTrue(marks.menuSlotDecoration(menu.item(1).orElseThrow(), menu).isEmpty());
+        assertEquals("●", marks.menuSlotDecoration(menu.item(2).orElseThrow(), menu).orElseThrow().text().orElseThrow());
+        assertEquals("?", marks.menuSlotDecoration(menu.item(3).orElseThrow(), menu).orElseThrow().text().orElseThrow());
+        assertTrue(game.hud().widgets().contains(Id.of("world.enigma_souls")));
+        assertEquals(1L, values.get(EnigmaSouls.FOUND).orElseThrow());
+        assertEquals(51L, values.get(EnigmaSouls.MISSING).orElseThrow());
+        assertEquals(2L, values.get(EnigmaSouls.ZONE_LEFT).orElseThrow());
+        assertTrue(finds.isEmpty());
+        game.accept(new Facts.MenuClosed(1));
+        profile(2);
+        assertEquals(0L, values.get(EnigmaSouls.FOUND).orElseThrow());
+        profile(1);
+        assertEquals(1L, values.get(EnigmaSouls.FOUND).orElseThrow());
+    }
+
+    @Test
+    void bindsAPlayerFindFromTwoGuideReadings() {
+        feet = new Vec3(-50.5, 70.5, .5);
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "D", "Not Found"))));
+        game.accept(new Facts.MenuClosed(1));
+        chat("SOUL! You unlocked an Enigma Soul!");
+        game.accept(new Facts.MenuOpened(2, GameText.of("Wyld Woods ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(slot(1, "D", "Completed!"))));
+        game.accept(new Facts.MenuClosed(2));
+        assertEquals(0L, values.get(EnigmaSouls.ZONE_LEFT).orElse(-1L), settings.get(EnigmaSouls.LEARNED));
+        assertTrue(settings.get(EnigmaSouls.LEARNED).contains("Wyld Woods|D|-51,70,0|LEARNED"));
+        profile(2);
+        assertEquals("D Soul", values.get(EnigmaSouls.NEAREST).orElseThrow());
+    }
+
+    @Test
+    void cleanupAndLiveSettings() {
+        settings.set(EnigmaSouls.BEAM, false);
+        assertEquals(4, shapes().size());
+        settings.set(EnigmaSouls.MARKERS, false);
+        assertTrue(shapes().isEmpty());
+        settings.set(EnigmaSouls.MARKERS, true);
+        island("hub");
+        assertTrue(shapes().isEmpty());
+        assertTrue(game.services().waypoints().on("rift").isEmpty());
+        island("rift");
+        assertFalse(shapes().isEmpty());
+        settings.set(Setting.toggle("world.enigma_souls.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(shapes().isEmpty());
+        assertTrue(game.services().waypoints().on("rift").isEmpty());
+        assertTrue(values.get(EnigmaSouls.FOUND).isEmpty());
+    }
+
+    @Test
+    void countWithoutPositionAndOneCompletion() {
+        feet = null;
+        chat("You have found 51/52 Souls in the Rift Dimension!");
+        chat("SOUL! You unlocked an Enigma Soul!");
+        chat("You have found 52/52 Souls in the Rift Dimension!");
+        assertFalse(finds.getFirst().containsKey("x"));
+        assertEquals(List.of(Map.of("total", 52L)), complete);
+        assertTrue(shapes().isEmpty());
+    }
+}

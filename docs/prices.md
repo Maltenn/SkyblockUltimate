@@ -87,6 +87,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount (unverified wording) | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
+| `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 
 Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, the `Cost` /
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
@@ -515,6 +516,50 @@ The API only supports text in inventories and menus. Matching names across items
 recording evidence. Ragnarok phases and other ability-specific handling are outside
 this feature. The tracker owns sounds and alerts.
 
+## Backpack and Ender Chest previews (#379)
+
+Open a page once, then hover its icon in `/storage`. A themed card beside the menu shows
+the last known grid, stack counts, free slots and age. An unseen page prompts you to open it.
+The item's own tooltip stays enabled. The feature only reads menus and never clicks or sends commands.
+
+Once the profile ID is known, the feature watches every change while a page is open. Each changed
+page updates one local tracker label (`ender.<n>` or `backpack.<n>`) without waiting for the menu
+to close. An unchanged visit refreshes the age in memory only. After a restart the age reflects the
+last saved change. The tracker flushes on shutdown, but a crash before its ten-second delayed write
+can lose recent changes. A pane in Storage clears the corresponding removed backpack or locked page.
+
+Base value uses the Bazaar sell price, then lowest BIN, then NPC price for each SkyBlock ID,
+multiplied by its stack count. A `+` means at least one SkyBlock item lacked a price.
+Items without a SkyBlock ID still occupy slots and contribute no coins.
+
+### Settings
+
+`items.storage_preview` is on by default across SkyBlock. Under that prefix, `require_shift`
+(off) restricts previews to Shift-hover, `value` (on) shows base value and `stale_hours`
+(24, range 1–720) turns the age amber once the snapshot is older. Changes appear on the next
+hover rebuild, within a second.
+
+### Values and triggers
+
+`items.storage_pages_known` and `items.storage_free_slots` count cached pages and their free slots
+on this profile. `items.storage_base_value` sums their base values and refreshes when prices change.
+All three clear during a profile switch. Each changed snapshot fires `items.storage_page_saved`
+once with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and the boolean `full`.
+
+### Not verified yet
+
+Use `/sbu record` while opening `/storage`, two Ender Chest pages and a backpack of each available
+size. Move items in and out, remove a backpack from its slot and switch profiles. Check exact
+titles including single-page chests and skinned backpacks, navigation slots 0–8, overview slots
+9–17 and 27–44, panes for locked and empty slots, icon IDs and whether `MenuChanged` arrives
+without a new title. Check tooltip clearance and head, pet and enchanted item icons at GUI scales
+2, 3 and auto on 1920 × 1080 and in a narrow window.
+
+Outside this release are the unified storage browser and cross-page search (`item-storage`),
+inventory backpack item previews, Rift Storage, sacks, vaults, island chests and page-arrow
+previews. The cache keeps plain fields, so it omits full stack data and glint, and prices exclude
+enchantments, reforges and stars. Cards cannot open pages, export contents or share them.
+
 ## Menu panels (`MenuPanels` service)
 
 `MenuPanels.add(owner, contents -> element)` draws an `Element` beside the open menu in the HUD's
@@ -525,6 +570,12 @@ second, otherwise the cached draw list is replayed (`core.item.MenuPanelRegistry
 and also draws the search box. The search box is our own drawing (not a vanilla text field), takes
 the keyboard only while focused, so typing "e" never closes the menu; the query logic is
 `core.item.ItemSearch` and `MenuSearchState`.
+
+Experimental `MenuPanels.addHover(owner, (menu, hovered, shiftDown) -> element)` asks providers
+about occupied menu slots. The first non-empty card appears on the left beside the hovered row,
+or takes the ordinary panels' place on the right when space is tight. Its separate draw list
+refreshes on title, slot, item, Shift or theme changes and once a second. Providers read cached
+state on the client thread and return `Element.EMPTY` to pass.
 
 ## Sign suggestions (`SignSuggestions` service)
 
