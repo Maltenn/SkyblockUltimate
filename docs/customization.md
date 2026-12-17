@@ -62,6 +62,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Orders](prices.md#bazaar-order-watch-403-itemsbazaar_watch) | Claimable and beaten Bazaar orders, fill progress, locked coins and offer value per profile | `items.bazaar_watch` with `.hud`, `.rows`, `.stale_hours` and `.expire_warn_hours` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
+| [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -233,6 +234,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
+Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`
 (`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,

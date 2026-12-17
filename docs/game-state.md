@@ -1331,3 +1331,9 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | --- | --- | --- |
 | `actionbar.skyblock_xp` | unverified | `+5 SkyBlock XP (Fairy Souls) (45/100)` with optional reason and fraction. The domain posts a gain on change or after a gap. |
 | `tab.skyblock_level_progress` | unverified | `SB Level: [302] 45/100 XP` under Profile or as a header. Feature-local, outside the domain catalogue. |
+## Diana rare mobs (#417)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.diana.rare` | unverified | Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
+| `chat.diana.creature_dug` | unverified | Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |

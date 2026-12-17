@@ -1,0 +1,223 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static io.github.maltenn.skyblockultimate.features.world.DianaRare.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class DianaRareTest {
+    private static final ValueKey<String> LINE = ValueKey.of("sbu.alert.line", String.class);
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private long now;
+    private int x;
+    private final List<Map<String, Object>> ended = new ArrayList<>();
+    private final List<Map<String, Object>> seen = new ArrayList<>();
+    private final List<Map<String, Object>> owners = new ArrayList<>();
+    private final List<Map<String, Object>> digs = new ArrayList<>();
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> f.id().equals(Id.of("world.diana_rare"))).toList());
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().settings();
+        game.services().setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return true; }
+            public Optional<Vec3> feet() { return Optional.of(new Vec3(x, 64, 0)); }
+        });
+        game.services().triggers().listen(ENDED, ended::add);
+        game.services().triggers().listen(SEEN, seen::add);
+        game.services().triggers().listen(DECIDED, owners::add);
+        game.services().triggers().listen(DUG, digs::add);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mini1A", "hub");
+        scan();
+    }
+
+    private void location(String server, String island) {
+        game.accept(new Facts.Location(server, "SKYBLOCK", null, island, null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/17/26 " + server))));
+    }
+
+    private void scan(SeenEntity... rows) {
+        game.accept(new Facts.Entities("Me", x, 64, 0, List.of(rows)));
+        for (Shape shape : shapes()) {
+            if (shape instanceof Shape.Outline o) assertFalse(o.throughWalls());
+            else assertFalse(assertInstanceOf(Shape.Label.class, shape).throughWalls());
+        }
+    }
+
+    private SeenEntity body() { return new SeenEntity(1, SeenEntity.MOB, "", 3, 64, 0, .6, 2); }
+
+    private SeenEntity tag(String name) {
+        return new SeenEntity(2, SeenEntity.NAME_TAG, "[Lv90] " + name + " 12.4M/40M❤", 3, 66, 0, .5, 1);
+    }
+
+    private void dig(String name) {
+        game.accept(new Facts.Chat(GameText.of("Oh dear! You dug out a " + name + "!"), false, List.of()));
+    }
+
+    private List<Shape> shapes() { return game.services().worldShapes().shapes(); }
+
+    private String hud() {
+        game.hud().setExpanded(true);
+        var canvas = new TextCanvas(200, 100);
+        game.hud().frame(canvas, new HudSpace(1200, 900, 1, 1), Map.of(), null);
+        return canvas.toString();
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertFalse(game.alerts().stream().anyMatch(s -> s.startsWith("chat ")));
+    }
+
+    @Test
+    void localDigThroughDeath() {
+        dig("Minotaur");
+        dig("Minos Inquisitor");
+        assertTrue(hud().contains("Waiting for mob"));
+        assertEquals(List.of(Map.of("kind", "minos_inquisitor")), digs);
+        scan(body(), tag("Ancient Minos Inquisitor"));
+        assertEquals("maybe", values.get(OWNER).orElseThrow());
+        assertEquals(List.of(Map.of("kind", "minos_inquisitor", "owner", "maybe",
+                "distance", 3L, "health", 12_400_000L)), seen);
+        now = 1100;
+        game.ticks(11);
+        assertEquals("own", values.get(OWNER).orElseThrow());
+        assertEquals(List.of(Map.of("kind", "minos_inquisitor", "owner", "own")), owners);
+        assertEquals(List.of("title Minos Inquisitor!", "sound RARE"), game.alerts());
+        assertTrue(values.get(LINE).isEmpty());
+        assertEquals(2, shapes().size());
+        var box = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
+        assertEquals(0xFF7AA2F7, box.argb());
+        assertFalse(box.throughWalls());
+        assertFalse(box.filled());
+        assertEquals(new Shape.Label(new Vec3(3, 66.6, 0), "Minos Inquisitor · 12.4M/40M",
+                box.argb(), false, false), shapes().getLast());
+        assertTrue(hud().contains("12.4M/40M"));
+        settings.set(ALERT_END, true);
+        scan(new SeenEntity(1, SeenEntity.DEAD, "", 3, 64, 0, 0, 0));
+        assertEquals(List.of(Map.of("kind", "minos_inquisitor", "owner", "own",
+                "outcome", "killed", "seconds", 1L)), ended);
+        assertEquals("Inquisitor killed", values.get(LINE).orElseThrow());
+        assertEquals(1L, values.get(KILLS).orElseThrow());
+        assertTrue(values.get(KIND).isEmpty());
+        assertTrue(shapes().isEmpty());
+        assertTrue(hud().contains("Killed"));
+        now += 10_000;
+        scan();
+        assertFalse(hud().contains("Rare mob"));
+    }
+
+    @Test
+    void nearbyOnceAndImmediateSettings() {
+        scan(body(), tag("Manticore"));
+        assertEquals("Manticore nearby", values.get(LINE).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+        assertEquals(0xFFE0AF68, ((Shape.Outline) shapes().getFirst()).argb());
+        x = 40;
+        scan(body(), tag("Manticore"));
+        assertTrue(shapes().isEmpty());
+        game.ticks(45);
+        x = 0;
+        scan(body(), tag("Manticore"));
+        assertTrue(values.get(LINE).isEmpty());
+        assertEquals(1, seen.size());
+        settings.set(OUTLINE, false);
+        assertEquals(1, shapes().size());
+        settings.set(COLOR_OTHER, "112233");
+        assertEquals(0xFF112233, ((Shape.Label) shapes().getFirst()).argb());
+        settings.set(OTHERS, false);
+        assertTrue(shapes().isEmpty());
+        assertFalse(hud().contains("Rare mob"));
+        settings.set(OTHERS, true);
+        assertFalse(shapes().isEmpty());
+        settings.set(Setting.toggle("world.diana_rare.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(shapes().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+    }
+
+    @Test
+    void tagOnlyAndExtraNames() {
+        scan(tag("Ancient Gorgon"));
+        assertTrue(shapes().isEmpty());
+        settings.set(EXTRA_NAMES, "gorgon");
+        assertEquals("other_rare", values.get(KIND).orElseThrow());
+        assertEquals(1, shapes().size());
+        assertInstanceOf(Shape.Label.class, shapes().getFirst());
+        scan();
+        assertTrue(shapes().isEmpty());
+        now = 5100;
+        game.ticks(11);
+        assertEquals("gone", ended.getFirst().get("outcome"));
+    }
+
+    @Test
+    void settingsAndServerReset() {
+        settings.set(TITLE, false);
+        settings.set(SOUND, false);
+        dig("Sphinx");
+        assertEquals("Sphinx!", values.get(LINE).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+        scan(body(), tag("Sphinx"));
+        location("mini3C", "hub");
+        assertEquals("reset", ended.getFirst().get("outcome"));
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(KIND).isEmpty());
+        scan(tag("Gorgon"));
+        settings.set(EXTRA_NAMES, "Gorgon");
+        assertFalse(shapes().isEmpty());
+        settings.set(EXTRA_NAMES, "");
+        assertTrue(values.get(KIND).isEmpty());
+        assertTrue(shapes().isEmpty());
+    }
+
+    @Test
+    void releasesDemandWhenInactive() {
+        assertTrue(game.session().mobs().wanted());
+        var ritual = values.publish(ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class));
+        ritual.set(false);
+        assertFalse(game.session().mobs().wanted());
+        dig("Sphinx");
+        scan(body(), tag("Sphinx"));
+        assertTrue(values.get(OWN).isEmpty());
+        assertTrue(shapes().isEmpty());
+        ritual.set(true);
+        assertTrue(game.session().mobs().wanted());
+        location("mini2B", "garden");
+        assertFalse(game.session().mobs().wanted());
+        dig("Sphinx");
+        assertTrue(digs.isEmpty());
+        assertTrue(game.alerts().isEmpty());
+    }
+}

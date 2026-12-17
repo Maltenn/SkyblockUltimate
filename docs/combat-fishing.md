@@ -1243,6 +1243,73 @@ and end colours (`diana-chains`), grouping, chain ends last and warp advice
 rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
 (`diana-spade-sound`), persistence across lobbies and any key to warp or dig.
 
+## Diana rare mobs (#417)
+
+`world.diana_rare` is SAFE and on by default. It watches for Minos Inquisitor,
+Sphinx, Manticore and King Minos. The mob read and dig listener run only in the Hub
+when the Mythological Ritual is active or the mayor is unknown. Common creatures
+are ignored. All alerts stay local. Nothing sends a message or command or writes
+coordinates into chat.
+
+### How ownership works
+
+Your rare dig line counts immediately, even if the creature never appears. The
+first mob read establishes which creatures were already there. After that, a new
+matching creature within 15 blocks of your feet at the dig is a candidate for
+8 seconds, or 90 seconds for a Sphinx to allow for its question. We compare
+arrival distances for one second after the first candidate, up to the deadline.
+The nearest is yours if it leads by at least 3 blocks or is alone. A closer tie
+leaves all candidates marked **Yours?**. An explicit owner tag takes priority.
+**Nearby** makes no claim about party membership.
+
+The card follows the nearest open encounter. A reported death means **Killed**,
+regardless of who hit it. After five seconds without a sighting, the result is
+**Gone** within 24 blocks of the last position or **Left behind** farther away.
+The card keeps the result for ten seconds. A server change clears encounters.
+Only confirmed and possible own kills count toward the session total.
+
+### Settings
+
+Under `world.diana_rare.`, `alert_own`, `title` and `sound` default on. Turn off
+`title` for a line instead. `alert_other` gives one line per nearby id in range.
+`sound_other` and `alert_end` default off. `hud`, `outline`, `labels` and `others`
+default on. Turning off `others` hides nearby creatures from the card and markers
+while ownership matching continues. `range` defaults to 32 blocks (8–64).
+
+Blue means yours, purple means uncertain and gold means nearby. Override
+`color_own`, `color_maybe` and `color_other` with RRGGBB or AARRGGBB. Labels and
+outlines respect walls. A tag without a body gets only a label. Add comma-separated
+exact names in `extra_names` for future creatures, ignoring case and an optional
+tier word. They share the kind `other_rare`.
+
+### Values and triggers
+
+The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
+`sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
+`maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
+rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`.
+
+Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
+optional health), `diana.rare_owner` (kind and owner on decision or change) and
+`diana.rare_ended` (kind, owner, outcome and seconds since first sighting).
+Outcomes are `killed`, `gone`, `left` and `reset`. No trigger includes coordinates.
+
+### Not verified yet
+
+Use `/sbu record` through a ritual with a Legendary Griffin and a friend digging
+nearby. Capture each rare dig line and tag, including tier, type icon, level,
+health and any “Spawned by” line. Confirm Manticore and King Minos. Measure time
+and distance from dig to tag and check the 15-block radius, 3-block lead and
+8-second window. A Sphinx question tag without level, health or skull may be
+invisible to the mob read before combat. Check the 90-second allowance, whether
+`MobDied` fires at death and how a despawn differs. Hit attribution is unavailable.
+
+Outside #417 are sending or receiving coordinates and party ownership
+(`diana-share`), boss phases, King hit counts and low-health alerts
+(`diana-mob-info`), loot-share damage (`diana-lootshare`), fight timers
+(`diana-kill-time`), Sphinx answers (`diana-sphinx`), creature counts and dry
+streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
