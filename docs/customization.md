@@ -289,6 +289,106 @@ Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate
   instead). Hidden and replaced lines still reach every feature and the other rules; only what you
   see changes. A rule can hide a line and still play a sound for it.
 
+### Command keys
+
+Bind Command key 1 through 10 in Options → Controls → Skyblock Ultimate. Each press
+checks up to eight conditions in order and sends only the first match. If none matches,
+the command saved by `set` runs instead. Existing keys keep that command as their
+**otherwise** without any setup. A leading slash is optional.
+
+```
+/sbu key
+/sbu key list
+/sbu key set <n> <command>
+/sbu key when <n> <condition> do <command>
+/sbu key remove <n> <i>
+/sbu key move <n> <from> <to>
+/sbu key test <n>
+/sbu key clear <n>
+/sbu key share [n ...]
+/sbu key import <string>
+/sbu key import clipboard
+/sbu key import confirm
+/sbu key import cancel
+```
+
+For example, go to the Hub from Garden plot 3, open the wardrobe when holding Shift
+elsewhere, and warp to the Garden by default.
+
+```
+/sbu key set 1 warp garden
+/sbu key when 1 island == "garden" and plot == "3" do warp hub
+/sbu key when 1 shift do wardrobe
+/sbu key test 1
+/sbu key when 2 class == "mage" or mayor == "Diana" do pv
+/sbu key when 3 held == "RAGNAROCK_AXE" and not ctrl do sbmenu
+/sbu key share 1 3
+```
+
+`when` appends a variant. `list` marks the current choice with a star. `test` shows
+every match, the winning command and current alias values without sending anything.
+Use the numbers from 1 in the list to move or remove a variant. `clear` removes both
+the variants and the otherwise command.
+
+Use the same expressions as rules and conditional widgets, including parentheses,
+`and`, `or`, `not`, `contains` and comparisons. Any published name from `/sbu values`
+works directly, including `skyblock.profile_mode` and `mayor.perk.<key>.active`.
+Text comparisons ignore case. Missing values are false on their own. Use `==` for
+a positive match because `!=` also matches when only one side is missing.
+
+| Alias | Value |
+| --- | --- |
+| `island` | `skyblock.island` |
+| `area` | `skyblock.area` |
+| `server` | `skyblock.server` |
+| `class` | `dungeon.team_my_class` |
+| `floor` | `dungeon.floor` |
+| `mayor` | `mayor.name` |
+| `minister` | `minister.name` |
+| `plot` | `garden.plot` |
+| `held` | Item ID from `skyblock.held_item` |
+| `shift`, `ctrl`, `alt` | Modifier held at the press |
+
+Only a deliberate press can send a command. Holding a key, opening a screen or
+changing a value cannot trigger another send. If several keys register in one tick,
+only the lowest number gets a turn. No presses queue up. `keybinds.min_gap_ms`
+sets the global gap between sends (default 300 ms, range 0–2000). Even at zero,
+only one command can go out per tick. With `keybinds.feedback` on (default), a key
+with no match or fallback shows a local message. Commands are logged and must be
+one line of at most 256 characters without controls or `§`.
+
+**Sharing.** Click the local `SBU-KEYS1:` line to copy the selected keys, or all
+non-empty keys if you omit the numbers. For strings that exceed the 256-character
+chat limit, copy the string and use `/sbu key import clipboard` to preview it locally.
+Review the contents before sharing because
+the string includes your command arguments. Settings presets never change keys.
+The separate key import previews replacements, skipped commands and errors. Check
+every command before confirming within 60 seconds. Cancel to discard it. Only keys
+with usable entries replace their whole plan, including the fallback. Bindings stay
+local. Importing never runs a command.
+
+Imports skip co-op invitations, trades and gifts, party or guild transfers, kicks
+and disbands, guild leave and chat-sending commands. These can give things away,
+change groups or speak for you. Typing one yourself saves it with a warning.
+Damaged entries are reported and extra variants after eight are dropped.
+
+**Not verified yet**
+
+- On Hypixel with 26.4, clear key 1, set `warp garden` and add
+  `island == "garden" do warp hub`. Check one send each way on the Hub and Garden,
+  none while held or in chat or inventory, and one total for simultaneous keys.
+- Check island IDs, plot text (including whether it says “Plot”), dungeon class IDs
+  and mayor spelling with `/sbu values` before treating the examples as confirmed.
+- Check whether Minecraft still fires a binding with Shift, Ctrl or Alt down.
+- Check that clicking copies the full share string.
+
+**Not in this run**
+
+Combinations beyond modifiers and key-order sequences need raw key input. There
+are ten keys, command-based editing only, no community gallery or online sharing,
+no typed chat aliases and no menu conditions. Keys do nothing with a screen open.
+Rules, timers and game events must never send commands.
+
 ### Chat filter
 
 In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)

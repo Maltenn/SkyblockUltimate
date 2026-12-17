@@ -12,6 +12,10 @@ import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.custom.Expression;
 import io.github.maltenn.skyblockultimate.core.custom.RuleSpec;
 import io.github.maltenn.skyblockultimate.core.custom.Template;
+import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
+import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
+import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
+import io.github.maltenn.skyblockultimate.core.keys.KeyVariant;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import java.io.IOException;
@@ -19,8 +23,12 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeMap;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -175,27 +183,151 @@ final class SbuCommands {
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> keyCommands(SkyblockUltimateClient mod) {
-        return ClientCommands.literal("key")
+        var root = ClientCommands.literal("key")
                 .executes(ctx -> listKeys(ctx, mod))
                 .then(ClientCommands.literal("list").executes(ctx -> listKeys(ctx, mod)))
-                .then(ClientCommands.literal("set")
-                        .then(ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT))
-                                .then(ClientCommands.argument("command", StringArgumentType.greedyString())
-                                        .executes(ctx -> {
-                                            int n = IntegerArgumentType.getInteger(ctx, "n");
-                                            mod.commandKeys().set(n, StringArgumentType.getString(ctx, "command"));
-                                            say(ctx, "Key " + n + " (" + mod.commandKeys().binding(n) + ") sends /"
-                                                    + mod.commandKeys().command(n).orElse("") + ". Bind it in Controls.");
-                                            return 1;
-                                        }))))
-                .then(ClientCommands.literal("clear")
-                        .then(ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT))
-                                .executes(ctx -> {
-                                    int n = IntegerArgumentType.getInteger(ctx, "n");
-                                    mod.commandKeys().set(n, "");
-                                    say(ctx, "Key " + n + " cleared");
-                                    return 1;
-                                })));
+                .then(ClientCommands.literal("share")
+                        .executes(ctx -> shareKeys(ctx, mod.commandKeys(), ""))
+                        .then(ClientCommands.argument("numbers", StringArgumentType.greedyString())
+                                .executes(ctx -> shareKeys(ctx, mod.commandKeys(), StringArgumentType.getString(ctx, "numbers")))))
+                .then(ClientCommands.literal("import")
+                        .then(ClientCommands.literal("clipboard").executes(ctx -> importKeys(ctx, mod.commandKeys(), "clipboard")))
+                        .then(ClientCommands.literal("confirm").executes(ctx -> importKeys(ctx, mod.commandKeys(), "confirm")))
+                        .then(ClientCommands.literal("cancel").executes(ctx -> importKeys(ctx, mod.commandKeys(), "cancel")))
+                        .then(ClientCommands.argument("share", StringArgumentType.greedyString())
+                                .executes(ctx -> importKeys(ctx, mod.commandKeys(), StringArgumentType.getString(ctx, "share")))));
+        for (String action : List.of("set", "when", "remove", "move", "test", "clear")) {
+            var key = ClientCommands.argument("n", IntegerArgumentType.integer(1, CommandKeys.COUNT));
+            com.mojang.brigadier.Command<FabricClientCommandSource> run =
+                    ctx -> editKey(ctx, mod.commandKeys(), action, IntegerArgumentType.getInteger(ctx, "n"));
+            switch (action) {
+                case "set", "when" -> key.then(ClientCommands.argument("text", StringArgumentType.greedyString())
+                        .executes(run));
+                case "remove" -> key.then(ClientCommands.argument("i", IntegerArgumentType.integer(1, KeyPlan.MAX_VARIANTS))
+                        .executes(run));
+                case "move" -> key.then(ClientCommands.argument("from", IntegerArgumentType.integer(1, KeyPlan.MAX_VARIANTS))
+                        .then(ClientCommands.argument("to", IntegerArgumentType.integer(1, KeyPlan.MAX_VARIANTS))
+                                .executes(run)));
+                default -> key.executes(run);
+            }
+            root.then(ClientCommands.literal(action).then(key));
+        }
+        return root;
+    }
+
+    private static int editKey(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys, String action, int n) {
+        KeyPlan plan = keys.book.plan(n);
+        try {
+            switch (action) {
+                case "test" -> {
+                    var lookup = keys.lookup(Minecraft.getInstance());
+                    say(ctx, "Key " + n + " (dry run)");
+                    KeyContext.explain(plan, lookup).forEach(line -> say(ctx, line));
+                    say(ctx, KeyContext.names().stream()
+                            .map(name -> name + "=" + java.util.Objects.toString(lookup.apply(name), "missing"))
+                            .collect(java.util.stream.Collectors.joining(", ")));
+                }
+                case "set" -> {
+                    var updated = new KeyPlan(plan.variants(), StringArgumentType.getString(ctx, "text"));
+                    keys.book.put(n, updated);
+                    say(ctx, "Key " + n + " (" + keys.binding(n) + ") otherwise /" + updated.otherwise()
+                            + ". Bind it in Controls.");
+                    warnKey(ctx, updated.otherwise());
+                }
+                case "when" -> {
+                    var variant = KeyVariant.parse(StringArgumentType.getString(ctx, "text"));
+                    keys.book.put(n, plan.with(variant));
+                    say(ctx, "Key " + n + " if " + variant.condition().source() + " → /" + variant.command());
+                    warnKey(ctx, variant.command());
+                }
+                case "clear" -> {
+                    keys.book.put(n, KeyPlan.EMPTY);
+                    say(ctx, "Key " + n + " cleared, including all variants");
+                }
+                case "remove" -> {
+                    int index = IntegerArgumentType.getInteger(ctx, "i");
+                    keys.book.put(n, plan.without(index));
+                    say(ctx, "Key " + n + " removed variant " + index);
+                }
+                case "move" -> {
+                    int from = IntegerArgumentType.getInteger(ctx, "from");
+                    int to = IntegerArgumentType.getInteger(ctx, "to");
+                    keys.book.put(n, plan.moved(from, to));
+                    say(ctx, "Key " + n + " moved variant " + from + " to " + to);
+                }
+                default -> throw new IllegalArgumentException("unknown key action");
+            }
+            return 1;
+        } catch (IllegalArgumentException e) {
+            return keyError(ctx, e);
+        }
+    }
+
+    private static int keyError(CommandContext<FabricClientCommandSource> ctx, IllegalArgumentException e) {
+        ctx.getSource().sendError(Component.literal("[SBU] " + e.getMessage()));
+        return 0;
+    }
+
+    private static void warnKey(CommandContext<FabricClientCommandSource> ctx, String command) {
+        KeyShare.risk(command).ifPresent(reason -> ctx.getSource().sendFeedback(
+                Component.literal("[SBU] Warning: " + reason + ". Skipped on import.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    private static int shareKeys(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys, String numbers) {
+        try {
+            var plans = new TreeMap<Integer, KeyPlan>();
+            if (numbers.isBlank()) {
+                for (int n = 1; n <= CommandKeys.COUNT; n++) {
+                    plans.put(n, keys.book.plan(n));
+                }
+            } else {
+                for (String token : numbers.strip().split("\\s+")) {
+                    int n = Integer.parseInt(token);
+                    plans.put(n, keys.book.plan(n));
+                }
+            }
+            String share = KeyShare.export(plans);
+            ctx.getSource().sendFeedback(Component.literal("[SBU] Click to copy " + share)
+                    .withStyle(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(share))));
+            if (share.length() + "/sbu key import ".length() > 256) {
+                say(ctx, "Too long for chat. Copy it and use /sbu key import clipboard.");
+            }
+            return 1;
+        } catch (IllegalArgumentException e) {
+            return keyError(ctx, e);
+        }
+    }
+
+    private static int importKeys(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys, String text) {
+        try {
+            switch (text) {
+                case "cancel" -> {
+                    keys.pending.cancel();
+                    say(ctx, "Key import cancelled");
+                }
+                case "confirm" -> {
+                    int count = keys.pending.confirm(keys.book, System.currentTimeMillis());
+                    say(ctx, "Replaced " + count + " keys");
+                }
+                default -> {
+                    // Clipboard contents are data only, even if the clipboard literally says "confirm".
+                    String data = text.equals("clipboard") ? Minecraft.getInstance().keyboardHandler.getClipboard() : text;
+                    var preview = keys.pending.preview(data, System.currentTimeMillis());
+                    say(ctx, "Preview of keys to replace");
+                    preview.keys().forEach((n, plan) -> showKey(ctx, keys, n, plan, -1));
+                    for (var skip : preview.skipped()) {
+                        String part = skip.variant() == 0 ? "otherwise" : "variant " + skip.variant();
+                        say(ctx, "Skipped key " + skip.key() + " " + part + " /" + skip.command() + " (" + skip.reason() + ")");
+                    }
+                    preview.problems().forEach(line -> say(ctx, line));
+                    say(ctx, preview.keys().isEmpty() ? "No usable keys"
+                            : "Within 60 seconds use /sbu key import confirm or /sbu key import cancel");
+                }
+            }
+            return 1;
+        } catch (IllegalArgumentException e) {
+            return keyError(ctx, e);
+        }
     }
 
     /** The guided playtest (docs/guides/playtest.md). Guidance only: nothing is sent to the server. */
@@ -308,12 +440,28 @@ final class SbuCommands {
     }
 
     private static int listKeys(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {
-        say(ctx, "Command keys (bind them in Options, Controls, Skyblock Ultimate):");
+        CommandKeys keys = mod.commandKeys();
+        var lookup = keys.lookup(Minecraft.getInstance());
+        say(ctx, "Bind keys in Options, Controls, Skyblock Ultimate. * marks the current choice.");
         for (int n = 1; n <= CommandKeys.COUNT; n++) {
-            say(ctx, " " + n + " [" + mod.commandKeys().binding(n) + "]: "
-                    + mod.commandKeys().command(n).map(c -> "/" + c).orElse("(none, /sbu key set " + n + " <command>)"));
+            KeyPlan plan = keys.book.plan(n);
+            showKey(ctx, keys, n, plan, plan.choose(lookup).map(KeyPlan.Choice::variant).orElse(-1));
         }
+        keys.book.problems().forEach(line -> say(ctx, line));
         return 1;
+    }
+
+    private static void showKey(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys,
+                                int n, KeyPlan plan, int chosen) {
+        say(ctx, "Key " + n + " [" + keys.binding(n) + "]");
+        int i = 0;
+        for (var variant : plan.variants()) {
+            i++;
+            say(ctx, (chosen == i ? "* " : "  ") + i + ". if " + variant.condition().source()
+                    + " → /" + variant.command());
+        }
+        say(ctx, (chosen == 0 ? "* " : "  ") + "otherwise "
+                + (plan.otherwise().isEmpty() ? "(none)" : "/" + plan.otherwise()));
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> ruleCommands(SkyblockUltimateClient mod) {

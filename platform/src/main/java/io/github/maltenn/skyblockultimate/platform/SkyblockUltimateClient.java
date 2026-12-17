@@ -211,7 +211,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
                 InputConstants.KEY_LALT, keyCategory));
-        commandKeys = new CommandKeys(kernel.settings(), keyCategory);
+        commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(), LOG);
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash));
