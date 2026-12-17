@@ -1,0 +1,78 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Locale;
+
+record WoodCard(long rows, boolean axeOnly, boolean coins, boolean xp, String target, long goal, long current) {
+    static final ValueKey<WoodCard> KEY = ValueKey.of("foraging.wood_card", WoodCard.class);
+
+    static HudWidget widget() {
+        var fig = WoodRate.KEYS.get("fig");
+        var mangrove = WoodRate.KEYS.get("mangrove");
+        return HudWidget.builder("foraging.wood_rate").name("Wood").show(Show.WHEN_ACTIVE)
+                .activity(WoodRate.LOGS_SESSION).placement(Placement.below(Id.of("foraging.tree_progress"), 4))
+                .happening(reader -> reader.get(WoodRate.LOGS_PER_HOUR_LIVE).isPresent()
+                        || reader.get(SkyblockValues.HELD_ITEM).filter(item -> "AXE".equals(item.type())).isPresent())
+                .content(WoodCard::render)
+                .preview(KEY, new WoodCard(3, true, true, true, "all", 0, 14_450))
+                .preview(WoodRate.LOGS_SESSION, 14_450L).preview(WoodRate.LOGS_PER_HOUR_LIVE, 4000L)
+                .preview(fig.session(), 12_400L).preview(fig.rate(), 3100L)
+                .preview(mangrove.session(), 2050L).preview(mangrove.rate(), 900L)
+                .preview(WoodRate.WOOD_COINS_PER_HOUR, 1_200_000L).preview(WoodRate.XP_PER_HOUR, 210_000L)
+                .build();
+    }
+
+    static String name(String type) {
+        return Woods.ALL.stream().filter(w -> w.type().equals(type)).map(Woods.Wood::name)
+                .findFirst().orElse("logs");
+    }
+
+    static String number(long n) {
+        if (n < 1000) return Long.toString(n);
+        return String.format(Locale.ROOT, "%.1f", n >= 1_000_000 ? n / 1_000_000.0 : n / 1000.0)
+                .replace(".0", "") + (n >= 1_000_000 ? "M" : "k");
+    }
+
+    static Element render(ValueReader reader) {
+        WoodCard view = reader.get(KEY).orElse(null);
+        if (reader.get(WoodRate.LOGS_SESSION).orElse(0L) == 0 || view == null) return Element.EMPTY;
+        boolean paused = reader.get(WoodRate.WOOD_PAUSED).orElse(false);
+        if (view.axeOnly && paused && reader.get(SkyblockValues.HELD_ITEM)
+                .filter(item -> "AXE".equals(item.type())).isEmpty()) return Element.EMPTY;
+
+        boolean reached = view.goal > 0 && view.current >= view.goal;
+        Tone tone = reached ? Tone.SUCCESS : paused ? Tone.NEUTRAL : Tone.ACCENT;
+        long rate = reader.get(WoodRate.LOGS_PER_HOUR_LIVE).orElseGet(() -> reader.get(WoodRate.LOGS_PER_HOUR).orElse(0L));
+        var lines = new ArrayList<Element>();
+        if (paused) lines.add(Ui.chip("Paused", Tone.NEUTRAL));
+        record Row(Woods.Wood wood, long count) {}
+        Woods.ALL.stream().map(w -> new Row(w, reader.get(WoodRate.KEYS.get(w.type()).session()).orElse(0L)))
+                .filter(row -> row.count > 0).sorted(Comparator.comparingLong(Row::count).reversed())
+                .limit(view.rows).forEach(row -> {
+                    var keys = WoodRate.KEYS.get(row.wood.type());
+                    long hourly = reader.get(keys.live()).orElseGet(() -> reader.get(keys.rate()).orElse(0L));
+                    lines.add(Ui.itemRow(row.wood.icon(), row.wood.name(), number(row.count) + " · " + number(hourly) + "/h"));
+                });
+        if (view.coins) reader.get(WoodRate.WOOD_COINS_PER_HOUR)
+                .ifPresent(n -> lines.add(Ui.row("Coins", number(n) + "/h", Tone.SUCCESS)));
+        if (view.xp) reader.get(WoodRate.XP_PER_HOUR).ifPresent(n -> lines.add(Ui.row("Foraging XP", number(n) + "/h")));
+        if (view.goal > 0) {
+            lines.add(Ui.meter(Math.min(1f, (float) view.current / view.goal), tone));
+            String eta = reader.get(WoodRate.WOOD_GOAL_SECONDS)
+                    .map(s -> "~" + (s < 60 ? s + "s" : (s + 59) / 60 + "m") + " to ").orElse("");
+            lines.add(Ui.hint((reached ? "Reached " : eta) + number(view.goal) + " " + name(view.target)));
+        }
+        return Ui.card(Ui.header("Wood", Ui.value(number(rate) + "/h", tone)), lines);
+    }
+}
