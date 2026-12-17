@@ -552,6 +552,106 @@ its id is `minecraft:chest` or a trapped chest. Check how quickly opening remove
 the block and whether chat arrives first. Repeat nearby expiries to measure the
 median. Treasure spawns in the Dwarven Mines and Glacite Tunnels remain unconfirmed.
 
+## Tick breakpoints (`mining.breakpoints`, #467)
+
+Hold a pickaxe, drill or gauntlet and aim at a block. **Breakpoints** shows the expected
+ticks and seconds before the first swing. The next line gives the extra Mining Speed for
+one tick less. At four ticks the goal switches to instant mining. For example, Jade at
+16,000 effective speed takes six ticks (0.30 s). Another 364 speed brings it to five.
+
+The feature is SAFE and on by default. It reads the vanilla crosshair every two ticks
+in the Gold Mine, Deep Caverns, Dwarven Mines (including Glacite Tunnels), Crystal
+Hollows, Glacite Mineshafts, The End and Crimson Isle. Looking away keeps the last
+reading for three seconds. Hold Left Alt for applied bonuses and the optional ping estimate. An unknown block shows its vanilla id for recording.
+No scan, chat or server command is sent. Add Mining Speed to Stats in `/tab` yourself.
+Open `/hotm` once for perk levels. Missing relevant perks leave a partial estimate.
+A low Breaking Power line replaces ticks with the required BP. Without readable BP,
+the estimate assumes the block can be broken and leaves the shortfall unknown.
+
+### Block table
+
+[Mining snapshot](game/mining.md) (Fandom, 2026-12-14). For strength S and positive
+speed v, round 30S/v to the nearest tick with ties up and clamp to at least four,
+except at instant speed where the result is one. The minimum for n ≥ 4 ticks is
+`floor(60S / (2n + 1)) + 1`. For a pure ore, 4,000 gives five ticks and 4,001 gives
+four. Each tick is 50 ms. The server controls the break and ping may add 1–2 ticks.
+
+Ids omit `minecraft:`. Mines means the five mining locations above, deep means the
+Dwarven Mines, Hollows and mineshafts. Glacite areas mean a Dwarven area containing
+“Glacite” or any mineshaft. The card marks unverified mappings with `~`. Docs means
+the appearance has supporting notes, still awaiting a live check. Instant is a speed
+multiplier on strength. Derived entries extrapolate the ore rule.
+
+| Block | Appearance and location | Strength | BP | Instant | Mapping |
+| --- | --- | ---: | ---: | --- | --- |
+| Netherrack | `netherrack` in Crimson Isle | 8 | 1 | 30× | unverified |
+| Stone | `stone` in Gold Mine or Deep Caverns | 15 | 1 | 30× | unverified |
+| Hard Stone | `stone` in deep mines | 50 | 4 | 30× | unverified |
+| Cobblestone | `cobblestone` in mines outside Glacite areas | 20 | 1 | 30× | unverified |
+| End Stone | `end_stone` in The End | 30 | 1 | 60× | unverified |
+| Obsidian | `obsidian` in mines or The End | 500 | 4 | 60× | unverified |
+| Ores | Coal and nether quartz / iron and lapis / gold, diamond, emerald and redstone `*_ore` anywhere in scope | 30 | 1 / 2 / 3 | 60× | unverified |
+| Pure ores | Full `*_block` forms of those eight minerals in Dwarven Mines | 600 | 3 | 60× | unverified |
+| Gray Mithril | `gray_wool`, `cyan_terracotta` in deep mines | 500 | 4 | 60× derived | docs |
+| Green Mithril | `prismarine`, `prismarine_bricks`, `dark_prismarine` in deep mines | 800 | 4 | 60× derived | docs |
+| Blue Mithril | `light_blue_wool` in deep mines | 1,500 | 4 | 60× derived | docs |
+| Titanium | `polished_diorite` in deep mines | 2,000 | 5 | 60× derived | unverified |
+| Tungsten | `clay` in Dwarven Mines or mineshafts, also `cobblestone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
+| Umber | `terracotta`, `brown_terracotta`, `smooth_red_sandstone` in Glacite areas | 5,600 | 9 | 60× derived | unverified |
+| Glacite | `packed_ice` in Dwarven Mines or mineshafts | 6,000 | 9 | 60× derived | docs |
+| Ruby | Red | 2,300 | 6 | 60× derived | unverified |
+| Amber, Jade, Sapphire, Amethyst, Opal | Orange, lime, light blue, purple, white respectively | 3,000 | 7 | 60× derived | unverified |
+| Topaz | Yellow | 3,800 | 8 | 60× derived | unverified |
+| Jasper | Magenta | 4,800 | 9 | 60× derived | unverified |
+| Onyx, Aquamarine, Citrine, Peridot | Black, blue, brown, green respectively | 5,200 | 9 | 60× derived | unverified |
+
+Gem colours apply to both stained glass and stained glass panes in deep mines and
+Crimson Isle. The glass family is documented. Each colour assignment needs checking.
+
+### Settings
+
+Under `mining.breakpoints.`, `hud` and `tool_only` default on. Turn off the latter
+to preview blocks without a mining tool. `speed_override` (0–100,000, default 0 for
+off) supplies a fallback only when Stats has no usable speed. Without either source
+the card prompts for Stats and withdraws all numeric outputs.
+
+Three switches default on. `professional` adds 50 plus five per positive perk level
+on gems, including level 141 if reported. `lapidary` adds 20 per held enchantment
+level on gems. `strong_arm` adds five per level on Tungsten and Umber. Disabled or
+locked perks add zero. `ping_ticks` (0–4, default 0) adds a display-only estimate.
+`alert_breakpoint` defaults off and enables a two-second local line on improvement.
+
+### Values and triggers
+
+All values below use the `mining.` prefix and clear when the retained target expires.
+`break_block` gives the name or unknown id. `break_speed` includes applied bonuses.
+`break_power_missing` gives the BP deficit (zero when sufficient). `break_partial`
+flags a missing relevant perk. `break_ticks`, `break_millis` and `break_softcap`
+(exactly four ticks) describe a breakable target. `break_next_ticks` and
+`break_next_missing` give the goal and gap, with one for instant and both absent
+once instant. `mining.breakpoint_reached` carries `block`, `ticks`, `previous` and
+`speed` when rising effective speed reduces ticks on the same block type.
+
+Unlike SkyHanni's command grid, the card follows the target without running
+`/stats`. It handles exact half-tick ties. Skyblocker's crack prediction skips
+integer rounding and the gem and metal bonuses. Here the BP warning, gap to the
+next threshold and rule values are available before mining. SBO has no equivalent.
+
+### Not verified yet
+
+Record Stats wording and glyph, Breaking Power lore, all unverified rows above
+(including each glass colour, Titanium, Hard Stone, Tungsten, Umber and pure ores),
+the wiki's uncertain high-end metal and gem strengths and vanilla crosshair reach
+against the server's mining range. Compare tab speed with and without Professional,
+Lapidary, Strong Arm, Eager Adventurer, Mining Speed Boost, Sky Mall and Cold to
+check for omitted or double-counted modifiers.
+
+Outside #467 are the crack animation and break sound, an all-block grid, Precision
+Mining's particle bonus, Gone with the Wind direction, a separate Cold penalty,
+manual Eager Adventurer and gemstone drill speed (needs a tooltip recording).
+Dark Hard Stone, Sulphur, Chloronite and other unknown appearances stay unmapped.
+Learning from measured breaks would need a dig-start event.
+
 ## Powder planner (#237)
 
 `mining.hotm_cost` uses the per-profile ranks and last observed Cost lines from

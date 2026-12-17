@@ -11,6 +11,18 @@ public interface PlayerPosition {
 
     Optional<Vec3> feet();
 
+    /** Empty for air, entities, out-of-reach blocks or an unavailable crosshair read. */
+    @Experimental
+    default Optional<TargetBlock> target() {
+        return Optional.empty();
+    }
+
+    /** Whether the crosshair read works independently of movement reads. */
+    @Experimental
+    default boolean targetAvailable() {
+        return false;
+    }
+
     /** Client yaw in [-180, 180) and pitch in [-90, 90], positive down. */
     @Experimental
     default Optional<Look> look() {

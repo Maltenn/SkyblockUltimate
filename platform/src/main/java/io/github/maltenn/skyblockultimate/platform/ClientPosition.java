@@ -2,17 +2,46 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import org.slf4j.LoggerFactory;
 
 final class ClientPosition implements PlayerPosition {
     private static final Identifier SPRINT = Identifier.withDefaultNamespace("sprinting");
     private boolean failed;
+    private boolean targetFailed;
+
+    @Override
+    public boolean targetAvailable() {
+        return !targetFailed;
+    }
+
+    @Override
+    public Optional<TargetBlock> target() {
+        if (targetFailed) return Optional.empty();
+        try {
+            var client = Minecraft.getInstance();
+            if (client.level == null || !(client.hitResult instanceof BlockHitResult hit)
+                    || hit.getType() != HitResult.Type.BLOCK) return Optional.empty();
+            var pos = hit.getBlockPos();
+            var state = client.level.getBlockState(pos);
+            if (state.isAir()) return Optional.empty();
+            String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+            return Optional.of(new TargetBlock(id, new Vec3(pos.getX(), pos.getY(), pos.getZ())));
+        } catch (RuntimeException | LinkageError e) {
+            targetFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Crosshair block read disabled", e);
+            return Optional.empty();
+        }
+    }
 
     @Override
     public Optional<Look> look() {

@@ -48,6 +48,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.nio.file.Path;
 import java.time.InstantSource;
@@ -111,6 +112,16 @@ public final class StandardServices {
             @Override
             public boolean available() {
                 return position != null && position.available();
+            }
+
+            @Override
+            public boolean targetAvailable() {
+                return position != null && position.targetAvailable();
+            }
+
+            @Override
+            public Optional<TargetBlock> target() {
+                return targetAvailable() ? position.target() : Optional.empty();
             }
 
             @Override

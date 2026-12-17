@@ -186,6 +186,7 @@ Experimental `api.world` signals include read-only `ItemUsed`, client-predicted 
 Experimental `Sounds.watch` delivers client-thread `SoundHeard` events with raw pitch and volume before filtering standard sound instances. Check `Sounds.available()` for hook failure.
 Experimental `PlayerPosition` provides optional client-thread feet coordinates via `feet()`, with `available()` false if the platform hook is missing or fails.
 Its optional `look()` and `walkSpeed()` return client yaw and pitch and the estimated Speed stat excluding sprint.
+Its independent experimental `target()` reads only the vanilla crosshair block id and corner, with `targetAvailable()` false if the read fails or has no source.
 The experimental `Mobs.watchBodies`, `bodies()` and `bodiesAvailable()` cover visible living entities only.
 
 Turns what the game receives into small immutable **facts** on the client thread: chat line,

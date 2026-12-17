@@ -189,6 +189,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` |
 | `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` |
 | `mob.combat.kuudra_build_spot` | unverified | `Sneak and punch to build!` |
+| `mob.combat.kuudra_dropship` | unverified | `Dropship`, `Kuudra Dropship` (whole mob name, case-insensitive) |
 | `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
 | `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
@@ -1542,3 +1543,10 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 | `drill_part_engine`, `drill_part_fuel_tank`, `drill_part_upgrade_module`, `rod_parts` | Installed ids, rod slot to id map or individual hook, line and sinker fields |
 | `talisman_enrichment` | Stat suffix for `TALISMAN_ENRICHMENT_{value}` |
 | `dye_item`, `skin`, `runes` | Cosmetic ids and rune name to level map |
+## Tick breakpoints (#467)
+
+| Pattern or read | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.mining.speed` | unverified | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side |
+| `item.mining.breaking_power` | unverified | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` |
+| `PlayerPosition.target()` | unverified | Vanilla crosshair block registry id and integer corner within reach. Check server reach and the [block mappings](mining.md#block-table). |

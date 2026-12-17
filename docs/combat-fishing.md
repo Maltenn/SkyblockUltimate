@@ -114,6 +114,67 @@ detection of stun and submerge, tentacle and danger warnings (`kuudra-danger`), 
 and pearl markers (`kuudra-safe`), records and profit (`kuudra-records`, `kuudra-profit`)
 and boss bar reading.
 
+### Kuudra danger (#468, `combat.kuudra_danger`)
+
+Enabled by default in Kuudra's Hollow only. Rated `SAFE`. All alerts and markers are local.
+Nothing clicks, sends commands or talks to the server. The Danger card sits below Kuudra health.
+It shows the highest floor level underfoot, the nearest overhead Dropship and the horizontal gap
+to Kuudra. A dash means no current reading or threat. Check the availability hints before relying
+on “Safe”, which means no threat detected by the active readers.
+
+Server block changes update the warning immediately using the last known feet position.
+All four corners of the player's footprint count, one to five blocks down. The **unverified**
+terracotta order is green (1), lime (2), yellow (3), orange (4), pink (5), red (6).
+The title repeats at most once a second unless the level rises. Levels 5 and 6 say “Move!”.
+Outlines mark the tops of up to 64 nearby tiles within six blocks vertically so you can see
+where to step. They never show through walls. Tiles expire after 60 seconds or beyond 48 blocks.
+
+“Dropship overhead” means a matching mob more than two blocks above your feet is in horizontal
+range. It must leave for three continuous seconds before another warning. Only a visible body
+gets an outline and distance label. “Kuudra close” measures to the edge of the visible boss,
+using Kuudra health's body watch and Kuudra supplies' build, fuel and boss (lair) phases.
+Moving two blocks beyond the threshold rearms it. Kuudra health owns the only boss outline.
+
+#### Settings
+
+All keys start with `combat.kuudra_danger.` and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `floor`, `min_level` | on, 1 | Warn at or above this level (1–6). The card and outlines can still show lower levels. |
+| `tiles`, `tile_range` | on, 4 | Draw nearby tiles within 1–8 blocks horizontally. |
+| `floor_scan` | off | Also scan a 25 × 25 × 25 cube for placed tiles. Helps with missing updates and chunk loads but can flag static decoration. |
+| `dropship`, `dropship_range` | on, 10 | Watch for overhead Dropships within 2–40 blocks. |
+| `title_dropship` | off | Use a title in place of the local line. |
+| `kuudra_close`, `kuudra_range` | on, 6 | Warn within 0–32 blocks of Kuudra's footprint. |
+| `sound` | on | Sound on floor entry, a level rise or a new overhead warning. |
+| `hud` | on | Show the Danger card. |
+| `color_low`, `color_high` | `FFFFCD65`, `FFFF687A` | Linear tile colour ramp from level 1 to 6. |
+| `color_dropship` | `FFFF9E64` | Dropship outline and label. All colours accept AARRGGBB or opaque RRGGBB. |
+
+#### Values and triggers
+
+- `combat.kuudra_danger_floor_available` (Boolean) reports whether either floor reader works.
+  `combat.kuudra_danger_level` (Long, 0–6) and `combat.kuudra_danger_tiles` (Long, 0–64)
+  give the level underfoot and nearby tile count when readable.
+- `combat.kuudra_dropship_distance` and `combat.kuudra_boss_gap` are horizontal metres
+  (Double, one decimal). Unknown readings clear. Run state resets on arrival, completion or exit.
+- `combat.kuudra_danger` fires on a new warning or a floor level rise. Fields are `kind`
+  (`floor`, `dropship`, `kuudra`), `level` (Long, 0 for mobs), `distance` (Double, −1 for floor)
+  and `phase` (`unknown` without Kuudra supplies). Repeated titles do not fire it.
+
+#### Not verified yet
+
+Use `/sbu record` through a full high-tier run. Check the block ids and order before a slam,
+whether they arrive as server block updates or chunk reloads, lead time, layer depth below the
+feet and whether TNT zones share those tiles. Capture the Dropship tag, height and body visibility.
+Check Kuudra's footprint in build, fuel and the lair to tune `kuudra_range`.
+
+The API cannot read tentacle entities or primed TNT. Pre-slam sound cues need recorded ids
+before using `api.world.Sounds`. This feature excludes a safe-direction arrow, stun and submerge
+detection from chat or the stomach, Infernal lair tentacle paths, safe spots and pearl markers
+(`kuudra-safe`), and build and stun helpers (`kuudra-build`).
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
