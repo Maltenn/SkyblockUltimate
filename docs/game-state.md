@@ -1495,6 +1495,13 @@ domain catalogue and are not remotely correctable yet.
 | `minecraft:ice` | unverified | Placed floor before walking |
 | `minecraft:packed_ice` | unverified | Placed floor after walking |
 | `minecraft:air` | unverified | Empty walking level above an unobstructed floor tile |
+
+## Boulder (#512)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.boulder_puzzle` | unverified | `Boulder` in the dungeon puzzle list |
+
 ## Totem of Corruption (#424)
 
 | Pattern | Confidence | Expected text or form |

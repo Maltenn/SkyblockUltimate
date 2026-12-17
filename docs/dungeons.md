@@ -991,6 +991,67 @@ to check whether it resets.
 Outside this work are room recognition and the map (`dungeon-map`), Ice Path
 (silverfish), Boulder, party sharing, automatic movement, key presses and sounds.
 
+## Boulder (`dungeons.boulder`, #512)
+
+While the dungeon tab lists Boulder as open, the card shows the next press
+and progress against the first solution. Numbers and arrows mark the next
+buttons. If a button is missing from the scan, a thin outline marks the
+expected face. Directions are relative to looking in from the entrance.
+Once a gap opens, follow the line to the far edge and walk to the chest.
+All marks respect walls. Nothing clicks, moves you or sends chat or commands.
+
+The reader looks for groups of 3×3 plank footprints on the same layer in
+any rotation. It uses the chest to locate the middle column and the goal
+side, without room recognition. Otherwise it takes the entrance from where
+you stand outside the boxes and fits the grid to their outer edges. A
+short span can leave the frame uncertain. Look for **tentative** and a
+`?` at the entrance. The reader requests 28 blocks sideways and 4 vertically.
+Without evidence beyond the usual 12-block cube it keeps earlier readings
+outside the cube. **Move closer** means more of the board needs a reading.
+
+Breadth-first search counts only presses. Walking is free, including along
+the entrance. Each plan uses the fewest presses for that board. A click
+shows a pending hint for up to two seconds. Only a moved box advances the
+plan. A different move, including a teammate's, starts a fresh search.
+**No solution from here** means the search exhausted the possibilities.
+**Board not readable** covers an unavailable scan or the 200,000-state limit.
+
+### Values and rules
+
+| Value | Meaning |
+| --- | --- |
+| `dungeon.boulder_state` | `waiting`, `reading`, `plan`, `open`, `no_route`, `unreadable` or `done` |
+| `dungeon.boulder_presses_left` | Presses left on the current solution |
+| `dungeon.boulder_presses_total` | Length of the first solution, unchanged after a new plan |
+| `dungeon.boulder_next` | One-based row from the goal and column from the left, e.g. `row 3 col 5 forward` |
+| `dungeon.boulder_exact` | Whether both axes could be placed without estimating an edge |
+
+`dungeon.boulder_found` supplies `presses` and `exact` on the first solution.
+`dungeon.boulder_off_plan` supplies `left` after a different move.
+`dungeon.boulder_open` supplies `seconds` since the first board reading.
+`dungeon.boulder_done` supplies `seconds` and observed `presses` on tab completion.
+Multiple pushes between reads can make the observed count low.
+
+### Settings
+
+Under `dungeons.boulder.`, `enabled`, `hud`, `marks` and `path` start on.
+`ahead` shows 2 presses by default (1–10). `color_next` and `color_later`
+accept RRGGBB or AARRGGBB. Empty or invalid values use 9ECE6A and 7AA2F7
+respectively. Changes apply immediately.
+
+### Not verified yet
+
+Use `/sbu record` from the door. Check the tab name and states, birch and
+jungle plank ids, height and floor Y, and whether every face has a stone
+button and where. Check the chest id, middle-column alignment and distance
+from the grid. Can you walk along both the entry and far sides? Does the
+wide read see the full board and chest from the door? Capture a correct
+press, a wrong press, a teammate's press and whether a blocked board resets
+or fails.
+
+Outside this work are room recognition and the map (`dungeon-map`), party
+sharing, sounds and titles, automatic presses, key presses and other puzzles.
+
 ## Simon Says (`dungeons.simon_says`, #446)
 
 Enabled by default, SAFE and display only. Goldor's greeting arms the reader on F7 or M7

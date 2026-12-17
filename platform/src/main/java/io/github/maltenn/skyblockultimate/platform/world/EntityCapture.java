@@ -301,7 +301,7 @@ public final class EntityCapture {
                 captureMap(level, entity, pictures, pending);
             }
         }
-        if (!ids.isEmpty()) blocks.placed(level, player.blockPosition(), ids, seen, mobs);
+        if (!ids.isEmpty()) blocks.placed(level, player.blockPosition(), ids, seen, mobs, mobs.wideReach());
         if (readMaps && !pictures.isEmpty()) {
             appendBoard(level, pictures, pending, seen);
         }
