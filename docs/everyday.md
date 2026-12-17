@@ -242,3 +242,50 @@ scrolling, with roomy spacing, Space Grotesk, chat scaling and merged repeats. C
 separator characters and Windows/macOS modifier delivery, especially layouts where the OS takes Alt.
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
+## Active effects (#283)
+
+Enable the hidden **Active effects** card below Bits in the HUD editor. It stays quiet in the
+Rift and dungeons. Elsewhere it appears for a missing or low God Potion, an incomplete list,
+a visible timer within ten minutes or an earlier configured warning. A healthy God Potion
+with over a day left and no upcoming expiry leaves the screen clear.
+
+The God Potion stands for its bundled effects. Mixins such as Hot Chocolate pause while
+it is off. Other timers, including Pest Repellent and unfamiliar names, run independently.
+The Cookie Buff stays with Cookie and Bits. Open `/effects` for exact times. Only an unfiltered,
+unpaged menu replaces the list. The footer count prompts you to open it if entries are missing.
+Timed drinks set deadlines, and mixin drinks extend them. Untimed lines wait for a reading
+instead of guessing a duration. Tab estimates yield to menu or chat for 60 seconds and
+cannot cut a menu timer by more than a minute below an hour or an hour above it.
+Absolute deadlines and warning history are saved in the profile tracker.
+
+| Value | Meaning |
+| --- | --- |
+| `effects.count` | Active non-God timers, including hidden running mixins |
+| `effects.god_seconds_left` | God Potion seconds, zero when off |
+| `effects.next_name`, `effects.next_seconds_left` | Soonest visible timer including God Potion, empty and zero if none |
+| `effects.state` | `idle` while unknown or suppressed, then in priority order `incomplete`, `expiring`, `god_off`, `ok` |
+
+Rules receive `effects.expiring` with `name`, `seconds_left` and `group` (`god`, `mixin`, `other`)
+once on reaching or crossing the threshold. `effects.ended` carries `name` and `group` on
+expiry or removal. `effects.god_ended` also fires for God Potion, without fields.
+Its local end alert is a fallback if the countdown warning never fired.
+
+Settings under `everyday.effects`:
+
+| Setting | Default and behavior |
+| --- | --- |
+| `warn_seconds` | 60, range 10 to 1800 |
+| `title`, `sound`, `chat` | Two-second title and one warning sound on, local chat off |
+| `god_warn` | On, including the God off row |
+| `warn_mixins`, `warn_other` | Both on, independent of visibility and rule triggers |
+| `show_mixins`, `show_other` | Mixins hidden, other timers shown |
+| `max_rows` | 3, range 1 to 8, soonest first below God Potion |
+
+### Not verified yet
+
+- Record the `/effects` title, filters, page controls and remaining-time lore.
+- Capture Active Effects widget and footer wording, non-God count and rounding at different durations.
+- Capture God Potion, drink, buff, clear and expiry chat, including tiers and the TAB hint.
+- Confirm bundled names, mixin names, stacking and whether mixins pause with God Potion off.
+- Check offline countdowns, especially mixins. Assume wall time for running timers including
+  God Potion. Cookie is assumed to continue too and remains independently tracked.

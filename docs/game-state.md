@@ -209,6 +209,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.bank` | verified | `Personal Bank Account` |
 | `menu.bank_deposit` | verified | `Bank Deposit` |
 | `menu.bank_withdrawal` | verified | `Bank Withdrawal` |
+| `menu.effects` | unverified | `Active Effects` |
 | `menu.booster_cookie` | verified | `Booster Cookie` |
 | `menu.community_shop` | verified | `Community Shop` |
 | `menu.calendar` | verified | `Calendar and Events` |
@@ -655,3 +656,16 @@ in `FishingBaitTest`. Check them in the client as well as replaying menu facts.
 - Action bar (health, mana, skill XP) and items (SkyBlock id, rarity, from custom data).
 - Demand-driven readers: today the readers always run on SkyBlock. Each runs only when its input
   changed and the cost is small, but architecture 5.2 asks that no parser runs when nothing reads it.
+
+### Active effects
+
+All examples are synthetic and unverified. See [Active effects](everyday.md#active-effects-283).
+
+| Key | Expected input |
+| --- | --- |
+| `effects.remaining`, `effects.partial` | `Remaining: 1h 23m 45s`, filter or page controls in `menu.effects` |
+| `effects.tab` | `God Potion: 4d`, `Agility IV 12:34` or `Hot Chocolate 1h 2m` |
+| `effects.footer_header`, `effects.footer_count` | `Active Effects:` and `You have 10 non-god effects.` |
+| `effects.god_potion` | `GULP! God Potion grants you powers for 28h 48m!` |
+| `effects.gained` | `You drank an Agility Potion for 3m!` or `BUFF! You have gained Agility IV!` with optional TAB hint |
+| `effects.cleared`, `effects.expired` | `You cleared all of your active effects!` or `Your Pest Repellent effect has expired!` |

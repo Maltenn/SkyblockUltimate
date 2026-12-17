@@ -52,6 +52,7 @@ public final class MenuTypes {
             wiki("bank", "(?:Personal|Co-op) Bank Account", "Personal Bank Account"),
             wiki("bank_deposit", "Bank Deposit", "Bank Deposit"),
             wiki("bank_withdrawal", "Bank Withdrawal", "Bank Withdrawal"),
+            wiki("effects", "Active Effects", "Active Effects"),
             wiki("booster_cookie", "Booster Cookie", "Booster Cookie"),
             wiki("community_shop", "Community Shop", "Community Shop"),
             wiki("calendar", "Calendar and Events", "Calendar and Events"),

@@ -1,0 +1,298 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@RegisterFeature(id = "everyday.effects")
+public final class ActiveEffects implements Feature {
+    public static final Setting<Boolean> TITLE = Setting.toggle("everyday.effects.title", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle("everyday.effects.sound", true);
+    public static final Setting<Boolean> CHAT = Setting.toggle("everyday.effects.chat", false);
+    public static final Setting<Boolean> GOD_WARN = Setting.toggle("everyday.effects.god_warn", true);
+    public static final Setting<Boolean> WARN_MIXINS = Setting.toggle("everyday.effects.warn_mixins", true);
+    public static final Setting<Boolean> WARN_OTHER = Setting.toggle("everyday.effects.warn_other", true);
+    public static final Setting<Boolean> SHOW_MIXINS = Setting.toggle("everyday.effects.show_mixins", false);
+    public static final Setting<Boolean> SHOW_OTHER = Setting.toggle("everyday.effects.show_other", true);
+    public static final Setting<Long> WARN_SECONDS = Setting.wholeNumber("everyday.effects.warn_seconds", 60, 10, 1800);
+    public static final Setting<Long> MAX_ROWS = Setting.wholeNumber("everyday.effects.max_rows", 3, 1, 8);
+    public static final ValueKey<Long> COUNT = ValueKey.of("effects.count", Long.class);
+    public static final ValueKey<Long> GOD_SECONDS = ValueKey.of("effects.god_seconds_left", Long.class);
+    public static final ValueKey<String> NEXT_NAME = ValueKey.of("effects.next_name", String.class);
+    public static final ValueKey<Long> NEXT_SECONDS = ValueKey.of("effects.next_seconds_left", Long.class);
+    public static final ValueKey<String> STATE = ValueKey.of("effects.state", String.class);
+    private static final ValueKey<Card> CARD = ValueKey.of("effects.card", Card.class);
+    private EffectBook book = new EffectBook();
+    private InstantSource clock;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private Tracker tracker;
+    private Values values;
+    private SkyblockState sky;
+    private ValuePublisher<Long> count;
+    private ValuePublisher<Long> god;
+    private ValuePublisher<String> nextName;
+    private ValuePublisher<Long> nextSeconds;
+    private ValuePublisher<String> state;
+    private ValuePublisher<Card> card;
+    private List<String> footer = List.of();
+    private int expected = -1;
+    private boolean known;
+    private boolean suppressed;
+    private String profile;
+    private String server;
+
+    @Override
+    public void activate(FeatureContext context) {
+        sky = context.service(SkyblockState.class);
+        clock = context.service(InstantSource.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        values = context.service(Values.class);
+        Id owner = context.featureId();
+        tracker = context.service(Trackers.class).tracker(owner);
+        count = context.own(values.publish(COUNT));
+        god = context.own(values.publish(GOD_SECONDS));
+        nextName = context.own(values.publish(NEXT_NAME));
+        nextSeconds = context.own(values.publish(NEXT_SECONDS));
+        state = context.own(values.publish(STATE));
+        card = context.own(values.publish(CARD));
+
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) reset();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (id.isEmpty()) reset();
+            else identify(id.get());
+        }));
+        server = values.get(SkyblockValues.SERVER).orElse(null);
+        context.own(values.observe(SkyblockValues.SERVER, id -> id.ifPresent(current -> {
+            if (server != null && !server.equals(current)) {
+                reset();
+                profile = values.get(SkyblockValues.PROFILE_ID).orElse(null);
+            }
+            server = current;
+        })));
+        suppressed = quiet();
+        context.own(values.observe(SkyblockValues.ISLAND, island -> {
+            expected = -1;
+            footer = sky.tabList().footer();
+            if (suppressed && !quiet()) book.age(clock.millis());
+            suppressed = quiet();
+            refresh();
+        }));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.on(TabWidgetChanged.class, event -> {
+            if (event.name().equals("Active Effects")) event.widget().ifPresent(this::widget);
+        });
+        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
+        sky.tabList().widget("Active Effects").ifPresent(this::widget);
+        sky.menu().ifPresent(this::menu);
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, EffectPatterns.GOD, m -> drink(EffectBook.GOD, m.group("time"))));
+        context.own(chat.on(owner, EffectPatterns.GAINED, m -> drink(EffectPatterns.name(m.group("name")), m.group("time"))));
+        context.own(chat.on(owner, EffectPatterns.EXPIRED, m -> {
+            if (quiet()) return;
+            book.remove(EffectPatterns.name(m.group("name")));
+            refresh();
+        }));
+        context.own(chat.on(owner, EffectPatterns.CLEARED, m -> {
+            if (quiet()) return;
+            book.clear();
+            known = true;
+            expected = -1;
+            refresh();
+        }));
+        context.own(context.service(Hud.class).add(HudWidget.builder("everyday.effects")
+                .name("hud.everyday.effects").placement(Placement.below(Id.of("everyday.bits"), 4))
+                .hiddenByDefault().content(ActiveEffects::content)
+                .preview(CARD, new Card(172800, true, false, 60, List.of(
+                        new EffectBook.Effect("Pest Repellent", 240, "other"),
+                        new EffectBook.Effect("Hot Chocolate", 10800, "mixin")))).build()));
+        context.scheduler().every(20, this::poll);
+        poll();
+    }
+
+    private void reset() {
+        profile = null;
+        known = false;
+        expected = -1;
+        footer = sky.tabList().footer();
+        book = new EffectBook();
+        refresh();
+    }
+
+    private void identify(String id) {
+        if (profile != null && !profile.equals(id)) reset();
+        profile = id;
+        if (!known) {
+            String saved = tracker.label("timers").orElse(null);
+            if (saved != null) {
+                book.load(saved, clock.millis());
+                known = true;
+            }
+        }
+        refresh();
+    }
+
+    private boolean quiet() {
+        return switch (values.get(SkyblockValues.ISLAND).orElse("")) {
+            case "rift", "dungeon" -> true;
+            default -> false;
+        };
+    }
+
+    private void drink(String name, String time) {
+        if (quiet() || time == null) return;
+        long seconds = EffectPatterns.seconds(time);
+        if (EffectBook.group(name).equals("mixin")) book.add(name, seconds, clock.millis());
+        else book.set(name, seconds, "chat", clock.millis());
+        known = true;
+        refresh();
+    }
+
+    private void widget(TabWidget widget) {
+        if (quiet()) return;
+        var lines = new ArrayList<>(widget.lines());
+        if (!widget.headerValue().isBlank()) lines.add(widget.headerValue());
+        observe(EffectPatterns.readTab(lines), "tab");
+    }
+
+    private void menu(Menu menu) {
+        if (quiet()) return;
+        var reading = EffectPatterns.read(menu);
+        if (reading != null) observe(reading, "menu");
+    }
+
+    private void observe(EffectPatterns.Reading reading, String source) {
+        book.read(reading, source, clock.millis());
+        known |= reading.full() || !reading.times().isEmpty() || reading.count() >= 0;
+        refresh();
+    }
+
+    private void poll() {
+        List<String> current = sky.tabList().footer();
+        if (!quiet() && !footer.equals(current)) {
+            footer = current;
+            var reading = EffectPatterns.readFooter(current);
+            expected = reading.count();
+            observe(reading, "tab");
+        } else refresh();
+    }
+
+    private void refresh() {
+        if (!known || quiet()) {
+            count.clear();
+            god.clear();
+            nextName.clear();
+            nextSeconds.clear();
+            state.set("idle");
+            card.clear();
+            return;
+        }
+        long now = clock.millis();
+        book.warnSeconds = settings.get(WARN_SECONDS);
+        var changes = book.tick(now);
+        var active = book.active(now);
+        long left = active.stream().filter(e -> e.group().equals("god")).mapToLong(EffectBook.Effect::seconds)
+                .findFirst().orElse(0);
+        long others = active.size() - (left > 0 ? 1 : 0);
+        var shown = active.stream().filter(e -> switch (e.group()) {
+            case "mixin" -> settings.get(SHOW_MIXINS);
+            case "other" -> settings.get(SHOW_OTHER);
+            default -> true;
+        }).toList();
+        long soon = shown.isEmpty() ? 0 : shown.getFirst().seconds();
+        count.set(others);
+        god.set(left);
+        nextName.set(shown.isEmpty() ? "" : shown.getFirst().name());
+        nextSeconds.set(soon);
+        boolean off = left == 0 && settings.get(GOD_WARN);
+        boolean incomplete = expected > others;
+        String status = incomplete ? "incomplete" : soon > 0 && soon <= book.warnSeconds ? "expiring"
+                : off ? "god_off" : "ok";
+        state.set(status);
+        if (status.equals("ok") && (soon == 0 || soon > 600) && (left == 0 || left > 86400)) card.clear();
+        else card.set(new Card(left, off, incomplete, book.warnSeconds, shown.stream()
+                .filter(e -> !e.group().equals("god")).limit(settings.get(MAX_ROWS)).toList()));
+        if (profile != null) tracker.setLabel("timers", book.save());
+        changes.forEach(this::fire);
+    }
+
+    private void fire(EffectBook.Change change) {
+        var e = change.effect();
+        if (change.ended()) {
+            triggers.fire(Id.of("effects.ended"), Map.of("name", e.name(), "group", e.group()));
+            if (!e.group().equals("god")) return;
+            triggers.fire(Id.of("effects.god_ended"), Map.of());
+            if (change.warned()) return;
+        } else {
+            triggers.fire(Id.of("effects.expiring"), Map.of("name", e.name(), "group", e.group(),
+                    "seconds_left", e.seconds()));
+        }
+        if (!settings.get(switch (e.group()) {
+            case "god" -> GOD_WARN;
+            case "mixin" -> WARN_MIXINS;
+            default -> WARN_OTHER;
+        })) return;
+        String time = shortTime(e.seconds());
+        if (settings.get(TITLE)) alerts.title(e.name() + " " + time, 2);
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
+        if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
+    }
+
+    private static String shortTime(long seconds) {
+        if (seconds >= 86400) return seconds / 86400 + "d";
+        if (seconds >= 3600) return seconds / 3600 + "h";
+        if (seconds >= 60 && seconds % 60 == 0) return seconds / 60 + "m";
+        return seconds >= 60 ? seconds / 60 + "m " + seconds % 60 + "s" : seconds + "s";
+    }
+
+    private record Card(long god, boolean off, boolean incomplete, long threshold, List<EffectBook.Effect> rows) {
+        Element draw() {
+            List<Element> elements = new ArrayList<>();
+            if (off) elements.add(Ui.symbolRow("potion", "God off", Tone.DANGER));
+            else if (god > 0) elements.add(Ui.symbolRow("potion", shortTime(god),
+                    god < 86400 ? Tone.WARNING : Tone.NEUTRAL));
+            for (var row : rows) elements.add(Ui.row(row.name(), shortTime(row.seconds()),
+                    row.seconds() <= threshold ? Tone.WARNING : Tone.NEUTRAL));
+            if (incomplete) elements.add(Ui.hint("Open /effects"));
+            return elements.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, elements);
+        }
+    }
+
+    static Element content(ValueReader values) {
+        return values.get(CARD).map(Card::draw).orElse(Element.EMPTY);
+    }
+}
