@@ -1742,8 +1742,69 @@ then kill crux mobs in two zones with the accessory in inventory and open its me
   Measure all three textures, strike radius and charge duration. Listen for thunder and impact.
 
 Separate work covers Shy look-away alerts (`rift-shy`), Larva, Odonata and Blobbercyst
-highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card and Motes
-values (`rift-motes`). Default textures await our own recording and a data repository update.
+highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card; Motes values are in
+[Rift Motes](#rift-motes-474). Default textures await our own recording and a data repository update.
+
+## Rift Motes (#474)
+
+`world.rift_motes` is on by default and rated SAFE. It displays prices and local feedback only.
+It never sends messages, opens menus, clicks, sells or moves items. All displays and tracking
+are limited to the Rift. Leaving ends the visit.
+
+Hover an item to see the stack total and unit price, for example **Motes: 15,408 (12 × 1,284)**.
+Hold Shift for the source and bonus. The base comes from Hypixel's cached keyless item list,
+with no third-party price server. An unknown item has no line until you hover a priced stack
+at the Motes Grubber. Listed items marked as transferred say **Motes: not sellable here**
+and contribute nothing to totals. Any menu with priced items gets a total and its most
+valuable stacks, highest first. A learned hint flags totals that include local estimates.
+The inventory total counts your own hotbar and storage separately from the menu.
+
+At the Grubber, two list-backed observations must agree within half a percentage point.
+The mod divides the displayed stack payout by the listed stack value and accepts bonuses
+from 0% to 100%. This measures the actual percentage without assuming a burger count or
+rounding to whole burgers. For a missing price it divides the payout by stack size and
+removes the current bonus. Hover again after confirming the bonus to correct an earlier
+estimate. Prices and bonuses are saved per profile once a second when changed.
+
+The Motes HUD shows balance, visit earnings, rate after one minute, spending, inventory value,
+sources and any nonzero bonus. The first balance sets the baseline. A gap over 30 seconds
+sets a fresh baseline, and changing profile starts a fresh visit. A lifetime reading in
+Rift Info within ten seconds lets the mod compare gross gains with balance changes to
+infer spending. Otherwise it counts rises as earnings and drops as spending, so simultaneous
+gains and costs can cancel out. Orb messages count up to the amount earned. Gains at the
+Grubber and for three seconds after closing count as sales. Remaining gains count as other.
+A visit with earnings ends with one local chat summary. Hover it for sources and duration.
+
+### Settings
+
+Under `world.rift_motes.`, `tooltip`, `stack_total`, `menu_panel`, `hud`, `summary` and
+`learn_bonus` default to on. Turn off `stack_total` for unit prices. `menu_rows` defaults
+to 5 (0–12, zero keeps just the total and any learned hint). `bonus_percent` defaults to
+0 (0–100) and applies until a bonus is confirmed or whenever learning is off.
+
+### Values and triggers
+
+- Whole Motes values are `world.motes_earned_visit`, `world.motes_spent_visit`,
+  `world.motes_per_hour`, `world.motes_inventory_value` and `world.motes_orbs_visit`.
+  `world.motes_bonus_percent` is a decimal percentage. Tracker `world_rift_motes` keeps
+  fractional `earned`, `spent`, `orbs` and `sold` counters per profile.
+- `world.motes_visit_end` supplies `earned`, `spent`, `per_hour`, `minutes`, `orbs` and
+  `sold` even with summary chat off. `world.motes_bonus_learned` supplies `percent`.
+- Fire `world.motes_reset_learned` in the Rift to forget this profile's bases and bonus.
+
+Separate work covers Flying Motes orb highlights (`rift-orbs`), McGrubber progression
+(`rift-vermin`), comparing sale proceeds with exportable items' coin values, shipping
+learned prices in the data repository and planning slayer costs in Motes.
+
+### Not verified yet
+
+Use `/sbu record` in the Rift. Open the Motes Grubber and hover several single items and
+stacks to check wording, slots and whether the price is per item or stack. Compare list
+prices with payouts without burgers. Pick up an orb, sell a stack, buy something to capture
+a balance drop and open tab with Rift Info to check the lifetime line. Check a transferred
+hub item's custom-data flag against the provisional `rift_transferred` key. The sidebar
+balance pattern is verified, including fractions. The four [new patterns](game-state.md#rift-motes-474)
+are unverified.
 
 ## Diana burrows (#405)
 

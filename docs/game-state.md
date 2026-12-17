@@ -1234,6 +1234,15 @@ requires registration in the domain catalogue.
 | `lore.rift.crux_maxed` | unverified | `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
 | `lore.rift.crux_bonuses` | unverified | `Total Bonuses:` ends the progress rows. The colon is optional. |
 
+## Rift Motes (#474)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `lore.rift.motes_sell` | unverified | `Sell price: 1,284.5 Motes` gives the assumed stack `amount` inside the Grubber menu. |
+| `chat.rift.motes_orb` | unverified | `You picked up 25 Motes and 2s of Rift Time!` gives the Motes `amount`. |
+| `menu.rift.motes_grubber` | unverified | `Motes Grubber` or `The Motes Grubber` opens the sale window. |
+| `tab.rift.lifetime_motes` | unverified | `Lifetime Motes: 1,208,480.5` under Rift Info gives the cumulative `amount`. |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
