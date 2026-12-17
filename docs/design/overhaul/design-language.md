@@ -1986,6 +1986,20 @@ kerning or smooth text scaling turns out to matter.
 
 ## 17. Changelog
 
+**2026-12-17, round 7 mocks** ([feedback-round7.md](feedback-round7.md); mocks `r7-pause`,
+`r7-tooltips`, `r7-logo`).
+
+- **Coin:** Hypixel's own SkyBlock coin replaces our coin studies everywhere: the texture itself
+  in Lite (whole-number scale, nearest neighbour), a faceted trace in its six colours in Overhaul
+  (`mocks/r7-symbols.js`). Level emblem: B Hex.
+- **Tooltips (9.6):** stat value 16 and name 14 (lead stat 20 / 14), the name a step brighter;
+  no hatch lines in the header band; max-level enchants scroll a smooth chroma rainbow (equal
+  lightness hues, 4 s, each line a step along), the ultimate keeps its foil; auction items show
+  **Est. value** ([estimated-value.md](estimated-value.md)) and Shift shows its breakdown in place
+  of the lore.
+- **Logo:** a placeholder mark from the quick-join island symbol's geometry; the brief for the
+  artist is [logo-brief.md](logo-brief.md).
+
 **2026-12-15, round 4: chat and action bar** ([feedback-round4.md](feedback-round4.md)).
 
 - **Chat (9.7):** lines in Inter Medium; more folds by default (sack updates, warps and visits,
