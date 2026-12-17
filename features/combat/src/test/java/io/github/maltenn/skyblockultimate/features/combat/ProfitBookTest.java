@@ -36,7 +36,7 @@ class ProfitBookTest {
             book.questStarted(0);
             book.fee(SlayerProfit.bankCoins(m.group("coins")), true, 1);
             book.shown("revenant_4", 2, 50_000, false, true);
-            assertEquals(example.startsWith("1") ? -1900 : -25000, book.questEnded(true, 3, true).amount());
+            assertEquals(example.contains("1.9k") ? -1900 : -25000, book.questEnded(true, 3, true).amount());
             assertFalse(SlayerProfit.BANK.compiled().matcher("[VIP] Player: " + example).matches());
         }
     }

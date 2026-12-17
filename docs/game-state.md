@@ -181,26 +181,26 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.north_stars` | verified | `North Stars: 1,539` |
 | `sidebar.objective` | verified | `Objective` |
 | `sidebar.footer` | verified | `www.hypixel.net` |
-| `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
-| `sidebar.combat.kuudra_tier` | unverified | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) |
-| `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
-| `mob.combat.hellion_immune` | unverified | `IMMUNE` |
-| `mob.combat.fire_pillar` | unverified | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |
+| `sidebar.combat.slayer_progress` | observed | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
+| `sidebar.combat.kuudra_tier` | observed | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) |
+| `mob.combat.hellion_shield` | observed | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
+| `mob.combat.hellion_immune` | observed | `IMMUNE` |
+| `mob.combat.fire_pillar` | observed | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |
 | `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` |
 | `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` |
-| `mob.combat.kuudra_build_spot` | unverified | `Sneak and punch to build!` |
+| `mob.combat.kuudra_build_spot` | observed | `Sneak and punch to build!` |
 | `mob.combat.kuudra_dropship` | unverified | `Dropship`, `Kuudra Dropship` (whole mob name, case-insensitive) |
 | `mob.combat.kuudra_build_total` | unverified | `Building Progress 45% (3 Players Helping)`, `Ballista 100%` (overall percent and optional helpers) |
 | `mob.combat.kuudra_build_pile` | unverified | `PROGRESS: 45%`, `Progress 7%` (individual pile) |
 | `mob.combat.kuudra_build_pile_done` | unverified | `COMPLETE!`, `Completed` (whole completion word) |
-| `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
-| `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
-| `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
-| `chat.combat.kuudra_elle` | unverified | `[NPC] Elle: My supplies fell into the lava!` |
+| `item.combat.dagger_attuned` | observed | `Attuned: Spirit` (case-insensitive lore) |
+| `chat.combat.hellion_strike_with` | observed | `Strike using the ASHEN attunement on your dagger!` |
+| `chat.combat.hellion_reduced` | observed | `Your hit was reduced by Hellion Shield!` |
+| `chat.combat.kuudra_elle` | observed | `[NPC] Elle: My supplies fell into the lava!` |
 | `chat.combat.kuudra_supply_recovered` | unverified | `[MVP+] Alex recovered one of Elle's supplies! (3/6)` |
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` |
-| `chat.combat.ragnarock_cancelled` | unverified | `You were hit! Your Ragnarock cast was cancelled.`, `Cast canceled after a hit! Ragnarok failed.` |
-| `chat.combat.fire_freeze_professor` | unverified | `[BOSS] The Professor: Oh? You found my Guardians' one weakness?` |
+| `chat.combat.ragnarock_cancelled` | observed | `You were hit! Your Ragnarock cast was cancelled.`, `Cast canceled after a hit! Ragnarok failed.` |
+| `chat.combat.fire_freeze_professor` | observed | `[BOSS] The Professor: Oh? You found my Guardians' one weakness?` |
 | `tab.mining.mineshaft_pity` | unverified | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore |
 | `chat.mining.mineshaft` | unverified | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
@@ -457,6 +457,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.sacks.summary` | observed | SBO Pickuplog.kt. `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
 | `chat.sacks.hover_header` | unverified | `Added items:`, `Removed items:` |
 | `chat.sacks.hover_row` | observed | SkyHanni SackApi.kt. ` +1,200 Enchanted Diamond (Mining Sack)` |
+| `chat.sacks.summary` | observed | `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
+| `chat.sacks.hover_header` | unverified | `Added items:`, `Removed items:` |
+| `chat.sacks.hover_row` | observed | ` +1,200 Enchanted Diamond (Mining Sack)` |
 | `chat.sacks.hover_more` | unverified | `and 2 other items` |
 | `chat.fold.travel` | unverified | `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | unverified | `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
@@ -474,10 +477,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `cooldowns.on_cooldown` | unverified | `This ability is on cooldown for 4s.` |
 | `cooldowns.charge` | unverified | `No more charges, next one in 1.5s!` |
 | `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
-| `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
-| `mob.spawned_by` | unverified | `Spawned by: Player` |
+| `mob.name` | observed | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
+| `mob.spawned_by` | observed | `Spawned by: Player` |
 | `world.fishing.bite_marker` | unverified | `!!!`, `1.2`, `0.5` |
-| `world.deployable.timer` | unverified | `Radiant 29s`, `Plasmaflux 1m 5s`, `Umberella 298s` |
+| `world.deployable.timer` | observed | `Radiant 29s`, `Plasmaflux 1m 5s`, `Umberella 298s` |
 | `world.deployable.owner` | unverified | `Alex's` (guess) |
 
 Metal Detector (#264) needs a live recording to verify both lines including glyphs and spacing,
@@ -829,13 +832,12 @@ the last tag must show zero health or at most 5% of a known maximum within 16 bl
 Loose tags, a lost tag on a still-visible body and clearing the world don't count.
 `hitByPlayerRecently` is false when attribution is unavailable, as it is today.
 
-Unverified Zealot patterns include `mob.combat.zealot`, `chat.combat.special_zealot`,
-`chat.combat.summoning_eye`, `menu.combat.zealots` and `menu.combat.zealot_kills`.
+The Bruiser filter and Summoning Eye drop still need recordings.
 The End mode `combat_3` also needs a live recording.
 
 ## Deployables (#261)
 
-Both keyed patterns are **unverified**. `world.deployable.timer` matches the whole visible
+`world.deployable.timer` matches the whole visible
 name and seconds, optionally with minutes, e.g. `Radiant 29s`, `Plasmaflux 1m 5s` or
 `Umberella 298s`. `world.deployable.owner` guesses a separate line like `Alex's` within
 half a block horizontally and three vertically. Compare it with the read's player name.
@@ -944,9 +946,9 @@ reuses `menu.wardrobe.selector` above. The equipped column layout and chat timin
 
 ## Slayer profit (#338)
 
-| Key | Confidence | Synthetic examples |
+| Key | Confidence | Examples |
 | --- | --- | --- |
-| `chat.combat.slayer_autoslayer_bank` | unverified | `25,000 coins were taken from your bank for Auto-Slayer.`, `1.9k coins were taken from your bank for Auto-Slayer.` (whole line, group `coins`) |
+| `chat.combat.slayer_autoslayer_bank` | observed | `Took 1.9k coins from your bank for auto-slayer...`, `25,000 coins were taken from your bank for Auto-Slayer.`, `1.9k coins were taken from your bank for Auto-Slayer.` (whole line, group `coins`) |
 
 ## Consumable lore hints (#371)
 
@@ -1152,7 +1154,7 @@ frequent own tab latency updates are, and the gap and counter jump during a warp
 
 | Key | Confidence | Source | Synthetic examples |
 | --- | --- | --- | --- |
-| `combat.damage_splash` | unverified | Visible floating name, matching optional star pair, integer with optional thousands commas and one optional source glyph | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` |
+| `combat.damage_splash` | observed | Visible floating name, independent stars, grouped or compact amount, optional source glyphs | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` |
 
 A hit may produce a drifting invisible armour stand for about a second. Normal text may be
 grey, crits may run from white through yellow to red, and abilities may have distinct colours.
@@ -1187,6 +1189,7 @@ The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
 `chat.sacks.hover_header`. All four are `observed`. No new pattern is needed.
 `chat.sacks.hover_header`. The summary and row are observed. The other two remain unverified. No new pattern is needed.
+`chat.sacks.hover_header`. The summary and row have reference coverage. No new pattern is needed.
 See [the recording checklist](everyday.md#pickup-log-358).
 ## Commission route (#362)
 
@@ -1286,8 +1289,8 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.combat.crimson_miniboss_spawning` | unverified | `BEWARE - Barbarian Duke X Is Spawning.` captures `name`. |
-| `chat.combat.crimson_miniboss_down` | unverified | `BLADESOUL DOWN!` or centred `MAGE OUTLAW DOWN!` captures `name`. |
+| `chat.combat.crimson_miniboss_spawning` | observed | `BEWARE - Barbarian Duke X Is Spawning.` captures `name`. |
+| `chat.combat.crimson_miniboss_down` | observed | `BLADESOUL DOWN!` or centred `MAGE OUTLAW DOWN!` captures `name`. |
 
 ## Storage preview (#379)
 
@@ -1646,18 +1649,18 @@ domain catalogue and are not remotely correctable yet.
 Reuses `chat.diana.creature_dug`. Check tier words on common creatures and whether any line comes from a dig that isn't yours.
 ## Slayer rewards (#430)
 
-`combat.slayer_rewards` listens to keyed chat patterns and matches the two local menu
+`combat.slayer_rewards` listens to keyed chat patterns and matches local menu
 patterns directly against titles and lore, including menus of unknown type.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `chat.combat.slayer_claim_hint` | unverified | `➜ Talk to Maddox to claim your Wolf Slayer XP!` |
-| `chat.combat.slayer_cancelled` | unverified | `SLAYER QUEST CANCELLED!` |
+| `chat.combat.slayer_claim_hint` | observed | `➜ Talk to Maddox to claim your Wolf Slayer XP!` |
+| `chat.combat.slayer_cancelled` | observed | `SLAYER QUEST CANCELLED!` |
 | `chat.combat.maddox_phone` | unverified | `[NPC] Maddox: ✆ Hello?` |
 | `chat.combat.maddox_no_answer` | unverified | `✆ No answer.`, `It's too late now, the phone line is off! Call again!` |
 | `chat.combat.maddox_no_reception` | unverified | `There is no reception in here!` |
-| `menu.combat.slayer_level_rewards` | unverified | `Wolf Slayer LVL Rewards` |
-| `menu.combat.slayer_reward_claimable` | unverified | `Click to claim!` |
+| `menu.combat.slayer_level_rewards` | observed | `Wolf Slayer LVL Rewards` |
+| `menu.combat.slayer_reward_claimable` | observed | `Click to claim!` |
 
 ## Blood room (#438)
 
@@ -1674,8 +1677,8 @@ locally against the parsed mob name.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.combat.vanquisher_spawning` | unverified | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. |
-| `mob.combat.vanquisher` | unverified | Whole parsed mob name `Vanquisher`, case sensitive. |
+| `chat.combat.vanquisher_spawning` | observed | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. |
+| `mob.combat.vanquisher` | observed | Whole parsed mob name `Vanquisher`, case sensitive. |
 ## Diana mob info (#440)
 
 | Pattern | Confidence | Expected text or form |
@@ -1846,3 +1849,109 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `tab.dungeon.secrets_pct` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.tic` | unverified | no reference |
 | `tab.dungeon.weirdos` | unverified | no reference |
+## Combat pattern audit
+
+2026-12-17. Each row covers plain text after formatting removal. OBSERVED means a reference reads the field.
+It does not certify every fallback, the placement of the text or a timing estimate. VERIFIED keeps the
+existing replay status for the widget catalogue. New widget variants have synthetic replay coverage.
+The last column names the playtest step for each gap. Feature constants use API TextPattern and record
+confidence beside the declaration. Shared entries use the domain catalogue.
+
+| Key | Reference | Confidence | Result | Change or playtest step |
+| --- | --- | --- | --- | --- |
+| `tab.combat.broodmother` | SkyHanni SpidersDenApi.kt | OBSERVED | matched | Retained and tested |
+| `tab.combat.protector` | SkyHanni TabWidget.kt | OBSERVED | matched | Retained and tested |
+| `tab.combat.dragon_state` | SkyHanni TabWidget.kt | OBSERVED | fixed | Recognize standalone spawn and egg headers |
+| `tab.combat.dragon_eyes` | SkyHanni TabWidget.kt | OBSERVED | fixed | Accept the count without /8 |
+| `tab.combat.dragon` | SkyHanni TabWidget.kt | OBSERVED | fixed | Read the type in parentheses |
+| `chat.combat.dragon_eye_placed` | SkyHanni DragonFeatures.kt | OBSERVED | fixed | Accept Brace yourselves! on the eighth eye |
+| `chat.combat.dragon_egg` | SkyHanni DragonFeatures.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.dragon_spawned` | SkyHanni DragonFeatures.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.dragon_down` | SkyHanni DragonFeatures.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.arachne_calling` | SkyHanni ArachneChatMessageHider.kt | OBSERVED | fixed | Accept longer names and lower-case announcements |
+| `chat.combat.arachne_crystal` | SkyHanni ArachneChatMessageHider.kt | OBSERVED | fixed | Accept longer names and lower-case announcements |
+| `chat.combat.arachne_spawned` | SkyHanni ArachneChatMessageHider.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.arachne_down` | SkyHanni ArachneChatMessageHider.kt | OBSERVED | matched | Retained and tested |
+| `mob.combat.hellion_shield` | Skyblocker AttunementColors.java, SkyHanni DamageIndicatorManager.kt | OBSERVED | matched | Retained and tested |
+| `mob.combat.hellion_immune` | Skyblocker AttunementColors.java | OBSERVED | matched | Retained and tested |
+| `chat.combat.hellion_strike_with` | SkyHanni BlazeSlayerDaggerHelper.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.hellion_reduced` | SkyHanni BlazeSlayerDaggerHelper.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.crimson_miniboss_spawning` | SkyHanni CrimsonMinibossRespawnTimer.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.crimson_miniboss_down` | SkyHanni CrimsonMinibossRespawnTimer.kt | OBSERVED | fixed | Allow mixed case and centred text |
+| `item.combat.dagger_attuned` | SkyHanni BlazeSlayerDaggerHelper.kt | OBSERVED | fixed | Find the mode inside decorated lore |
+| `combat.damage_splash` | SBO LootshareDisplay.kt, Skyblocker CompactDamage.java, SkyHanni DamageIndicatorManager.kt | OBSERVED | fixed | Parse k/M/B, independent stars and stacked source glyphs |
+| `name.combat.slayer_fight_timer` | no reference | UNVERIFIED | no reference | Record `slayer_fight` |
+| `sidebar.combat.slayer_fight` | SkyHanni SlayerApi.kt | OBSERVED | fixed | Use one keyed pattern for the text check |
+| `sidebar.combat.slayer_quest` | SkyHanni SlayerApi.kt | OBSERVED | fixed | Use one keyed pattern for the text check |
+| `sidebar.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood and Bloodfiend to existing quests |
+| `mob.combat.slayer_hits` | SkyHanni DamageIndicatorManager.kt | OBSERVED | fixed | Use one keyed pattern for the text check |
+| `mob.combat.player_candidate` | no reference | UNVERIFIED | no reference | Record `slayer_fight` |
+| `mob.combat.single_word` | no reference | UNVERIFIED | no reference | Record `slayer_fight` |
+| `mob.combat.slayer_skull` | SkyHanni MobFilter.kt | OBSERVED | fixed | Use one keyed pattern for the text check |
+| `action.combat.fire_freeze` | no reference | UNVERIFIED | no reference | Record `abilities` |
+| `chat.combat.fire_freeze_professor` | SkyHanni MobFinder.kt | OBSERVED | matched | Retained and tested |
+| `mob.combat.kuudra_build_total` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `mob.combat.kuudra_build_pile` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `mob.combat.kuudra_build_pile_done` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `mob.combat.kuudra_dropship` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `sidebar.combat.kuudra_tier` | SkyHanni KuudraApi.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.kuudra_lava` | Skyblocker Kuudra.java | OBSERVED | fixed | Key the phase message and test Elle’s full line |
+| `chat.combat.kuudra_ready` | Skyblocker Kuudra.java | OBSERVED | fixed | Key the phase message and test Elle’s full line |
+| `chat.combat.kuudra_lair` | Skyblocker Kuudra.java | OBSERVED | fixed | Key the phase message and test Elle’s full line |
+| `chat.combat.kuudra_end` | Skyblocker Kuudra.java | OBSERVED | fixed | Recognize Elle’s POW! line |
+| `chat.combat.kuudra_elle` | Skyblocker Kuudra.java | OBSERVED | matched | Retained and tested |
+| `chat.combat.kuudra_supply_recovered` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `chat.combat.kuudra_supply_picked` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `mob.combat.kuudra_drop_open` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `mob.combat.kuudra_drop_done` | no reference | UNVERIFIED | no reference | Record `kuudra` |
+| `mob.combat.kuudra_build_spot` | Skyblocker KuudraWaypoints.java | OBSERVED | matched | Retained and tested |
+| `mob.combat.fire_pillar` | SkyHanni FirePillarDisplay.kt | OBSERVED | fixed | Read fractional seconds |
+| `item.combat.ragnarock_stat` | SkyHanni ColorfulItemStats.kt | OBSERVED | fixed | Key the lore field |
+| `item.combat.ragnarock_header` | Skyblocker ItemAbility.java | OBSERVED | fixed | Key the lore field |
+| `item.combat.ragnarock_gain` | no reference | UNVERIFIED | no reference | Record `abilities` |
+| `action.combat.ragnarock` | no reference | UNVERIFIED | no reference | Record `abilities` |
+| `chat.combat.ragnarock_cancelled` | SkyHanni ItemAbilityCooldown.kt | OBSERVED | matched | Retained and tested |
+| `menu.combat.slayer_level_button` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `chat.combat.slayer_claim_hint` | SkyHanni ChatFilter.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.slayer_cancelled` | Skyblocker SlayerManager.java | OBSERVED | fixed | Accept Your Slayer Quest has been cancelled! |
+| `chat.combat.maddox_phone` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `chat.combat.maddox_no_answer` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `chat.combat.maddox_no_reception` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `menu.combat.slayer_level_rewards` | Skyblocker RewardsHighlighter.java | OBSERVED | matched | Retained and tested |
+| `menu.combat.slayer_reward_claimable` | Skyblocker RewardsHighlighter.java | OBSERVED | matched | Retained and tested |
+| `chat.combat.slayer_level` | Skyblocker SlayerManager.java | OBSERVED | matched | Retained and tested |
+| `chat.combat.slayer_level_up` | Skyblocker SlayerManager.java | OBSERVED | fixed | Require levels 1 to 9 |
+| `menu.combat.slayer_boss` | SkyHanni SlayerType.kt, Skyblocker SlayerType.java | OBSERVED | fixed | Map Atoned Horror, Conjoined Brood and Bloodfiend to existing quests |
+| `menu.combat.slayer_level_progress` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `menu.combat.slayer_level_maxed` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `menu.combat.slayer_tier_reward` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `menu.combat.slayer_line_level` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `menu.combat.slayer_tier_locked` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `chat.combat.slayer_miniboss_spawned` | Skyblocker SlayerMinibossSpawnFilter.java | OBSERVED | fixed | Allow names beyond ASCII letters and spaces |
+| `chat.combat.slayer_drop` | Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt | OBSERVED | fixed | Keep book names and comma counts. Accept optional %, ✯ or U+E01A |
+| `chat.combat.slayer_autoslayer_bank` | SkyHanni SlayerProfitTracker.kt | OBSERVED | fixed | Read Took … coins from your bank for auto-slayer... |
+| `chat.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Scale fractional k/M values |
+| `menu.combat.slayer_rng` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | matched | Retained and tested |
+| `menu.combat.slayer_rng_selected` | SkyHanni SlayerRngMeterDisplay.kt | OBSERVED | fixed | Allow decoration while excluding NOT SELECTED |
+| `menu.combat.slayer_rng_progress` | SkyHanni TestCopyRngMeterValues.kt | OBSERVED | fixed | Scale fractional k/M values |
+| `menu.combat.slayer_rng_none` | no reference | UNVERIFIED | no reference | Record `slayer_start` |
+| `chat.combat.slayer_started` | SkyHanni SlayerApi.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.slayer_boss_slain` | Skyblocker SlayerManager.java | OBSERVED | matched | Retained and tested |
+| `chat.combat.slayer_failed` | SkyHanni SlayerApi.kt | OBSERVED | matched | Retained and tested |
+| `sidebar.combat.slayer_progress` | SkyHanni SlayerBossSpawnSoon.kt | OBSERVED | fixed | Require balanced parentheses and test both XP and kills |
+| `chat.combat.vanquisher_spawning` | SkyHanni VanquisherApi.kt | OBSERVED | matched | Retained and tested |
+| `mob.combat.vanquisher` | SkyHanni VanquisherApi.kt | OBSERVED | matched | Retained and tested |
+| `chat.combat.vanquisher_share_note` | SkyHanni VanquisherWaypointShare.kt | OBSERVED | fixed | Key the note passed by coordinate sharing |
+| `chat.combat.special_zealot` | Skyblocker TheEnd.java | OBSERVED | matched | Retained and tested |
+| `chat.combat.summoning_eye` | no reference | UNVERIFIED | no reference | Record `zealots` |
+| `menu.combat.zealots` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
+| `menu.combat.zealot_kills` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
+| `mob.combat.zealot_bruiser` | no reference | UNVERIFIED | no reference | Record `zealots` |
+| `mob.combat.zealot` | Skyblocker TheEnd.java | OBSERVED | matched | Retained and tested |
+| `mob.name` | SkyHanni MobFilter.kt | OBSERVED | fixed | Separate tiers, hit shields, frames, bars and health. Ignore the F5 intro label |
+| `mob.spawned_by` | SkyHanni MobFilter.kt | OBSERVED | fixed | Read possessive owner tags, including names ending in s |
+| `world.deployable.timer` | SkyHanni Deployable.kt | OBSERVED | matched | Retained and tested |
+| `world.deployable.owner` | no reference | UNVERIFIED | no reference | Record `deployables` |
+| `chat.sacks.summary` | Skyblocker SackMessagePrice.java | OBSERVED | matched | Retained and tested |
+| `chat.sacks.hover_row` | SkyHanni SackApi.kt | OBSERVED | fixed | Keep parenthesized item names separate from the last sack field |
+| `tab.known_widget` | SkyHanni TabWidget.kt | VERIFIED | fixed | Recognize standalone spawn and egg headers |

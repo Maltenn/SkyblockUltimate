@@ -150,7 +150,8 @@ public final class Ragnarock implements Feature {
     }
 
     private void used(AbilityUsed event) {
-        if (!"Ragnarok".equalsIgnoreCase(event.ability()) || cast.phase() == Phase.CHANNEL) return;
+        if (cast.phase() == Phase.CHANNEL
+                || !RagnarockPatterns.ABILITY.compiled().matcher(event.ability()).matches()) return;
         var axe = held();
         if (axe.isEmpty()) return;
         long now = clock.millis();
@@ -237,7 +238,8 @@ public final class Ragnarock implements Feature {
     private void readCooldown(Optional<AbilityCooldowns> cooldowns) {
         // Remember an expired deadline so removal from the shared list cannot revive an estimate.
         var entry = cooldowns.flatMap(state -> state.forItem(itemId)
-                .or(() -> state.entries().stream().filter(e -> "Ragnarok".equalsIgnoreCase(e.ability())).findFirst()));
+                .or(() -> state.entries().stream()
+                        .filter(e -> RagnarockPatterns.ABILITY.compiled().matcher(e.ability()).matches()).findFirst()));
         if (entry.isPresent()) trackedUntil = entry.get().readyMillis();
         else if (trackedUntil > clock.millis()) trackedUntil = 0;
     }

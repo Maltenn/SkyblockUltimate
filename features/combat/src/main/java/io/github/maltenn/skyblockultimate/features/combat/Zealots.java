@@ -45,15 +45,22 @@ public final class Zealots implements Feature {
     public static final ValueKey<Double> EPH = ValueKey.of("zealots.eyes_per_hour", Double.class);
     public static final ValueKey<Double> AVERAGE = ValueKey.of("zealots.kills_per_eye", Double.class);
 
-    // Unverified until a live End recording.
+    /** Source: Skyblocker TheEnd.java; OBSERVED */
     static final TextPattern SPAWN = TextPattern.anchored("chat.combat.special_zealot", "spawned nearby",
             "\\s*A special Zealot has spawned nearby!\\s*", "A special Zealot has spawned nearby!");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern DROP = TextPattern.anchored("chat.combat.summoning_eye", "Summoning Eye",
-            "\\s*RARE DROP! (?:Summoning Eye|\\(Summoning Eye\\))(?: \\(\\+[\\d,]+% (?:✯ )?Magic Find\\))?\\s*",
+            "\\s*RARE DROP! (?:Summoning Eye|\\(Summoning Eye\\))(?: \\(\\+[\\d,]+%? ?(?:[✯\uE01A] )?Magic Find\\))?\\s*",
             "RARE DROP! Summoning Eye", "RARE DROP! (Summoning Eye) (+120% ✯ Magic Find)");
+    /** Source: Skyblocker EndStatsBestiaryUpdater.java; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.zealots", "The End ➜ Zealots?", "The End ➜ Zealot");
+    /** Source: Skyblocker EndStatsBestiaryUpdater.java; OBSERVED */
     static final TextPattern COUNT = TextPattern.of("menu.combat.zealot_kills",
             "Kills: (?<kills>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})", "Kills: 12,345");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern BRUISER = TextPattern.of("mob.combat.zealot_bruiser",
+            "(?i).*bruiser.*", "Zealot Bruiser");
+    /** Source: Skyblocker TheEnd.java; OBSERVED */
     static final TextPattern NAME = TextPattern.of("mob.combat.zealot", "(?i).*\\bZealot\\b.*",
             "[Lv55] Zealot 13,000❤", "Special Zealot", "Zealot Bruiser");
 
@@ -128,7 +135,7 @@ public final class Zealots implements Feature {
     }
 
     private static boolean bruiser(String line) {
-        return line.toLowerCase(Locale.ROOT).contains("bruiser");
+        return BRUISER.compiled().matcher(line).matches();
     }
 
     private static void bestiary(Menu menu, Tracker tracker) {

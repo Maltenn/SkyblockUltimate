@@ -6,15 +6,12 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 final class SupplyRun {
     static final Set<String> PILE_BLOCKS = Set.of("minecraft:chest");
-    private static final Pattern WORD_BREAK = Pattern.compile("[^a-z']+");
 
     enum Phase {
         ARRIVAL, SUPPLIES, BUILD, FUEL, BOSS, DONE;
@@ -82,13 +79,10 @@ final class SupplyRun {
     }
 
     void elle(String line) {
-        String text = line.toLowerCase(Locale.ROOT);
-        var words = WORD_BREAK.splitAsStream(text).toList();
-        if (words.contains(KuudraPatterns.LAIR)) advance(Phase.BOSS);
-        else if (KuudraPatterns.END.stream().anyMatch(text::contains)) advance(Phase.DONE);
-        else if (words.contains(KuudraPatterns.BALLISTA) && KuudraPatterns.READY.stream().anyMatch(words::contains)
-                && KuudraPatterns.PENDING.stream().noneMatch(words::contains)) advance(Phase.FUEL);
-        else if (words.contains(KuudraPatterns.SUPPLIES) && words.contains(KuudraPatterns.LAVA)) advance(Phase.SUPPLIES);
+        if (KuudraPatterns.LAIR.compiled().matcher(line).matches()) advance(Phase.BOSS);
+        else if (KuudraPatterns.END.compiled().matcher(line).matches()) advance(Phase.DONE);
+        else if (KuudraPatterns.READY.compiled().matcher(line).matches()) advance(Phase.FUEL);
+        else if (KuudraPatterns.SUPPLIES.compiled().matcher(line).matches()) advance(Phase.SUPPLIES);
     }
 
     void picked(Instant now) {

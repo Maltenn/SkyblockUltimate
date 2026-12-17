@@ -147,13 +147,8 @@ public final class BlazeFire implements Feature {
         notices.clear();
         publish(null);
         draw(List.of());
-        String quest = values.get(SlayerTracker.BOSS).orElse("");
-        tier = !quest.startsWith("Inferno Demonlord") ? 0 : switch (quest.substring(quest.lastIndexOf(' ') + 1)) {
-            case "IV" -> 4;
-            case "III" -> 3;
-            case "II" -> 2;
-            default -> 1;
-        };
+        var quest = SlayerLevels.Tier.parse(values.get(SlayerTracker.BOSS).orElse(""));
+        tier = quest != null && quest.line() == SlayerLevels.BLAZE ? quest.number() : 0;
         configurePits();
     }
 

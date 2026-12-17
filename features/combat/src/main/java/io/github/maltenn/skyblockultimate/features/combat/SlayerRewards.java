@@ -233,7 +233,7 @@ public final class SlayerRewards implements Feature {
     }
 
     private static boolean leveling(MenuItem item) {
-        return item.name().contains("Boss Leveling Rewards");
+        return RewardPatterns.BUTTON.compiled().matcher(item.name()).matches();
     }
 
     private void read(Menu menu) {
@@ -276,7 +276,8 @@ public final class SlayerRewards implements Feature {
     private Optional<SlotDecoration> decorate(MenuItem item, Menu menu) {
         if (menu.type().equals("slayer")) {
             for (var line : book.lines()) {
-                if (item.name().contains(line.boss)) {
+                var bossName = SlayerLevelMenus.TITLE.compiled().matcher(item.name());
+                if (bossName.find() && SlayerLevels.fromBoss(bossName.group()) == line) {
                     return Optional.of(new SlotDecoration(Optional.of("!"), 0x9ECE6A, OptionalInt.of(tint)));
                 }
             }

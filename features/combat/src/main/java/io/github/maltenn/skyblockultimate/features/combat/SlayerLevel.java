@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-/** Slayer XP, independent of spawn Combat XP and RNG storage. Chat wording is unverified. */
+/** Slayer XP, independent of spawn Combat XP and RNG storage. Chat follows Skyblocker SlayerManager.java. */
 @RegisterFeature(id = "combat.slayer_level")
 public final class SlayerLevel implements Feature {
     public static final Setting<Boolean> HUD = Setting.toggle("combat.slayer_level.hud", true);
@@ -64,12 +64,14 @@ public final class SlayerLevel implements Feature {
 
     static final String WORD = "(?<word>Zombie|Spider|Wolf|Enderman|Blaze|Vampire)";
     static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})";
+    /** Source: Skyblocker SlayerManager.java; OBSERVED */
     static final TextPattern LEVEL = TextPattern.anchored("chat.combat.slayer_level", "Slayer LVL",
             "\\s*" + WORD + " Slayer LVL (?<level>\\d) - (?:Next LVL in (?<left>" + NUMBER
                     + ") XP!|LVL MAXED OUT!)\\s*", "   Zombie Slayer LVL 7 - Next LVL in 123,456 XP!",
             "   Wolf Slayer LVL 9 - LVL MAXED OUT!");
+    /** Source: Skyblocker SlayerManager.java; OBSERVED */
     static final TextPattern UP = TextPattern.anchored("chat.combat.slayer_level_up", "LVL UP!",
-            "\\s*LVL UP! ➜ " + WORD + " Slayer LVL (?<level>\\d)\\s*", "  LVL UP! ➜ Zombie Slayer LVL 8");
+            "\\s*LVL UP! ➜ " + WORD + " Slayer LVL (?<level>[1-9])\\s*", "  LVL UP! ➜ Zombie Slayer LVL 8");
 
     private final Map<SlayerLevels, SlayerLevelState> states = new EnumMap<>(SlayerLevels.class);
     private final Map<SlayerLevels, ValuePublisher<Long>> levels = new EnumMap<>(SlayerLevels.class);

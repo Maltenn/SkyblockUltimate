@@ -36,7 +36,7 @@ final class FightClock {
         missing = -1;
         if (start >= 0) return;
         String progress = quest.get().progress();
-        if (SlayerTracker.SLAY.equals(progress)) {
+        if (SlayerTracker.fighting(progress)) {
             // A body seen before any progress line can improve the estimate, never earn a record.
             start = sighting >= 0 && now - sighting <= 2000 ? sighting : now;
             clean = armed && sighting < 0;

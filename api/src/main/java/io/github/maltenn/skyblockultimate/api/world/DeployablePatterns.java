@@ -3,7 +3,7 @@ package io.github.maltenn.skyblockultimate.api.world;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
-/** Unverified visible stand lines. The separate possessive owner line is a guess. */
+/** Visible stand timers from SkyHanni Deployable.kt. The separate possessive owner line is a guess. */
 @Experimental
 public final class DeployablePatterns {
     private DeployablePatterns() {}

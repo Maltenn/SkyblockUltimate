@@ -9,8 +9,9 @@ import java.util.*;
 
 /** Ownership is a distance estimate. The tag has no owner, and the boss can vanish during demons. */
 final class PillarWatch {
+    /** Source: SkyHanni FirePillarDisplay.kt; OBSERVED */
     static final TextPattern PILLAR = TextPattern.of("mob.combat.fire_pillar",
-            "(?<seconds>[0-7])s (?<hits>[0-9]) hits?", "7s 8 hits", "3s 2 hits", "1s 1 hit");
+            "(?<seconds>[0-7](?:\\.\\d{1,2})?)s (?<hits>[0-9]) hits?", "2s 8 hits", "7s 8 hits", "6.5s 8 hits", "3s 2 hits", "1s 1 hit");
 
     record Pillar(int id, Vec3 position, double seconds, long hits, double distance, boolean own, boolean behind) {
         boolean urgent() { return seconds <= 2 || behind; }
@@ -19,7 +20,7 @@ final class PillarWatch {
 
     record Snapshot(List<Pillar> active, List<Pillar> ended) {}
 
-    private record Reading(NameTag tag, int shown, long hits, Instant changed, Instant seen, double distance,
+    private record Reading(NameTag tag, double shown, long hits, Instant changed, Instant seen, double distance,
                            boolean own) {
         Pillar at(Instant now, long pace) {
             double elapsed = Math.clamp(Duration.between(changed, now).toMillis(), 0, 1000) / 1000.0;
@@ -47,10 +48,9 @@ final class PillarWatch {
         var next = new LinkedHashMap<Integer, Reading>();
         for (var tag : tags) {
             String text = tag.text();
-            if (!text.endsWith("hits") && !text.endsWith("hit")) continue;
             var match = PILLAR.compiled().matcher(text);
             if (!match.matches()) continue;
-            int shown = Integer.parseInt(match.group("seconds"));
+            double shown = Double.parseDouble(match.group("seconds"));
             long hits = Long.parseLong(match.group("hits"));
             Reading old = readings.get(tag.id());
             Instant changed = old == null || old.shown != shown ? now : old.changed;

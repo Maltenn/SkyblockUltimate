@@ -15,9 +15,9 @@ public final class SackPatterns {
             "[Sacks] +12 items, -3 items. (Last 30s.)", "[Sacks] -5 items. (Last 30s.)");
     /** Source: SkyHanni SackApi.kt; OBSERVED */
     public static final TextPattern ROW = TextPattern.of("chat.sacks.hover_row",
-            "\\s*(?<delta>[+-]" + COUNT + ") +(?<item>.+?) \\((?<sacks>[^)]+)\\)\\s*",
-            " +1,200 Enchanted Diamond (Mining Sack)", "-3 Coal (Mining Sack, Large Mining Sack)",
-            " -11 Fish Bait (Bait Sack)");
+            "\\s*(?<delta>[+-]" + COUNT + ") +(?<item>.+) \\((?<sacks>.+)\\)\\s*",
+            " -11 Fish Bait (Bait Sack)", "+1 Enchanted Book (Duplex I) (Combat Sack)",
+            " +1,200 Enchanted Diamond (Mining Sack)", "-3 Coal (Mining Sack, Large Mining Sack)");
     public static final TextPattern MORE = TextPattern.of("chat.sacks.hover_more",
             "\\s*and (?<count>" + COUNT + ") other items?\\s*", "and 2 other items", "and 1 other item");
     public static final TextPattern HEADER = TextPattern.of("chat.sacks.hover_header",

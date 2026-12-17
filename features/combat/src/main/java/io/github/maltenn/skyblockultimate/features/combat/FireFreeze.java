@@ -38,14 +38,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @RegisterFeature(id = "combat.fire_freeze")
 public final class FireFreeze implements Feature {
     private static final String STAFF = "FIRE_FREEZE_STAFF";
     private static final String PREFIX = "combat.fire_freeze.";
-    private static final Pattern FREEZE = Pattern.compile("(?i)\\bfreeze\\b");
     private static final int CHARGE_COLOR = 0xFF64B9FF;
     private static final int FROZEN_COLOR = 0xFF83F5EF;
     public static final Setting<String> SHOW = Setting.choice(PREFIX + "show", "auto", "auto", "always", "off");
@@ -206,7 +204,7 @@ public final class FireFreeze implements Feature {
     }
 
     private void spend(AbilityUsed use) {
-        if (!FREEZE.matcher(use.ability()).find()) return;
+        if (!FireFreezePatterns.FREEZE.compiled().matcher(use.ability()).find()) return;
         long now = clock.millis();
         boolean pending = circle.pending();
         if (!pending) {

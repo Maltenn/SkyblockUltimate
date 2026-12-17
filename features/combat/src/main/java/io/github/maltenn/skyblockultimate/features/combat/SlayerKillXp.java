@@ -13,14 +13,10 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /** Match sidebar gains and deaths in arrival order. Only the XP history outlives a profile switch. */
 final class SlayerKillXp {
-    // A single title-cased word can be a real mob (Revenant, Zealot).
-    private static final Pattern PLAYER = Pattern.compile("[a-zA-Z0-9]{1,16}");
-    private static final Pattern SINGLE_MOB = Pattern.compile("[A-Z][a-z]+");
     private static final long WINDOW = 1_500;
     private static final long RECENT = 300_000;
 
@@ -93,11 +89,12 @@ final class SlayerKillXp {
     void death(long now, String boss, MobDied event) {
         String name = event.name().strip();
         if (name.isBlank() || name.contains("|") || name.contains("·") || name.contains("\n")
-                || name.startsWith("[") || name.contains("_")
-                || (PLAYER.matcher(name).matches() && !SINGLE_MOB.matcher(name).matches())) {
+                || (FightPatterns.PLAYER.compiled().matcher(name).matches()
+                        && !FightPatterns.SINGLE_MOB.compiled().matcher(name).matches())) {
             return;
         }
-        boolean skull = name.contains("☠") || event.lines().stream().anyMatch(line -> line.contains("☠"));
+        boolean skull = FightPatterns.SKULL.compiled().matcher(name).matches()
+                || event.lines().stream().anyMatch(FightPatterns.SKULL.compiled().asMatchPredicate());
         boolean mini = SlayerMinibosses.NAMES.contains(name);
         Death death = new Death(now, name, event.hitByPlayerRecently(), skull || mini);
         if (!skull || mini) {

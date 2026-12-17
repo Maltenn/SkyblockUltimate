@@ -30,7 +30,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
 
-/** Owned by combat.slayer. Menu lore and chat wording are unverified until a live capture. */
+/** Owned by combat.slayer. The empty selection message needs a recording. */
 final class SlayerRng {
     static final ValueKey<Double> PERCENT = ValueKey.of("slayer.rng.percent", Double.class);
     static final ValueKey<Long> LEFT = ValueKey.of("slayer.rng.bosses_left", Long.class);
@@ -40,16 +40,21 @@ final class SlayerRng {
     private static final Map<String, String> TYPES = Map.of(
             "Revenant Horror", "zombie", "Tarantula Broodfather", "spider", "Sven Packmaster", "wolf",
             "Voidgloom Seraph", "enderman", "Inferno Demonlord", "blaze", "Riftstalker Bloodfiend", "vampire");
-    private static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})";
+    private static final String NUMBER = SlayerTracker.NUMBER;
+    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
     static final TextPattern UPDATE = TextPattern.anchored("chat.combat.slayer_rng", "RNG Meter",
             "\\s*RNG Meter - (?<xp>" + NUMBER + ") Stored XP\\s*", "   RNG Meter - 12,500 Stored XP");
+    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_rng",
             "(?<boss>[A-Za-z ]+) RNG Meter", "Revenant Horror RNG Meter");
+    /** Source: SkyHanni SlayerRngMeterDisplay.kt; OBSERVED */
     static final TextPattern SELECTED = TextPattern.of("menu.combat.slayer_rng_selected",
-            "SELECTED!?", "SELECTED");
+            "(?!.*NOT SELECTED).*\\bSELECTED\\b.*", "SELECTED", "▶ SELECTED!");
+    /** Source: SkyHanni TestCopyRngMeterValues.kt; OBSERVED */
     static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_rng_progress",
             "(?:Stored )?(?:Slayer )?XP: (?<xp>" + NUMBER + ")\\s*/\\s*(?<goal>" + NUMBER + ")(?: XP)?",
-            "Slayer XP: 1,000/7,977");
+            "Slayer XP: 1,000/7,977", "Slayer XP: 20,625/7,917", "Slayer XP: 1.5k/2M");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern NONE = TextPattern.of("menu.combat.slayer_rng_none",
             "You don't have an RNG drop selected\\..*", "You don't have an RNG drop selected.");
 
@@ -149,7 +154,7 @@ final class SlayerRng {
     }
 
     private static long number(String value) {
-        return Long.parseLong(value.replace(",", ""));
+        return SlayerTracker.amount(value);
     }
 
     private void menu(Menu menu) {
@@ -157,7 +162,7 @@ final class SlayerRng {
         if (!title.matches()) {
             return;
         }
-        String name = title.group("boss");
+        String name = SlayerLevels.canonical(title.group("boss"));
         String type = TYPES.getOrDefault(name, name.toLowerCase(Locale.ROOT).replace(" slayer", ""));
         if (!TYPES.containsValue(type)) {
             return;
