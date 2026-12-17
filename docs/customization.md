@@ -25,6 +25,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
 | Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
+| [Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) | Live health, fight timers, session kills and profile averages and bests | `/sbu tracker reset sea_creature_fights` clears session counts and rates, keeping profile totals and times |
 | [Enchantment lore](prices.md#enchantment-lore-345) | Level colours, compact gear lore, stacking progress and Shift upgrade cost | `items.enchant_lore.enabled` |
 | [Loadout](prices.md#wardrobe-and-loadouts-337) | Last equipped armor set and loadout by profile. Appears after changes and on the HUD details key | `items.loadouts.hud`, `items.loadouts.favourites.*` |
 | [Trophy fish collection](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection) | Odger ranks, missing tiers, pity and fillet advice | `/sbu tracker reset trophy_collection` clears session counts only, keeping the profile collection and sync time |
@@ -161,6 +162,13 @@ Fishing values include `fishing.bobber_tenths` (elapsed), `fishing.bobber_liquid
 The triggers are `fishing.bite` (`liquid`, `wait_tenths`), `fishing.reeled`
 (`liquid`, `reaction_ms`) and `fishing.bite_missed` (`liquid`). An early alert leaves
 the bite trigger and its clock tied to the actual marker.
+
+[Sea creature fights](combat-fishing.md#sea-creature-fights-449-fishingfights) publish
+`fishing.fights_own`, `fishing.fights_nearby`, `fishing.fights_pool_health`, `fishing.fight_target`,
+`fishing.fight_health`, `fishing.fight_max_health`, `fishing.fight_percent`, `fishing.fight_seconds`,
+`fishing.kill_last`, `fishing.kill_last_tenths`, `fishing.kill_avg_tenths`, `fishing.kill_best_tenths`,
+`fishing.kills_session`, `fishing.kills_per_hour` and `fishing.fights_unsure`. Rules can use
+`fishing.creature_killed` (filter on `own` and `clean` for your timed kills) and `fishing.creature_lost`.
 
 [Dungeon doors and keys](dungeons.md#doors-and-keys-dungeonsdoor_keys-372) supply
 `dungeon.wither_keys`, `dungeon.blood_key`, `dungeon.key_step`, `dungeon.doors_known`,

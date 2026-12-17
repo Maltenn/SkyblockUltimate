@@ -752,6 +752,67 @@ deaths arriving after that match can skew a sample.
   `name`. `fishing.rare_seen` adds `rarity` and `own`, `fishing.rare_despawn_soon` adds `seconds`,
   and `fishing.rare_gone` adds `own`, `seconds_alive` and `reason` (`killed`, `gone` or `despawned`).
 
+### Sea creature fights (#449, `fishing.fights`)
+
+**Fights** sits below Rare and starts on for every rarity across SkyBlock except Dungeons and
+Kuudra. It shows health, percent when the maximum is known, and seconds since first damage.
+Your most recently damaged creature gets the meter. Before any hit, the nearest of yours gets
+it. Other players' creatures appear last with an “other” label if enabled. The card hides when
+there are no rows and no kills this session. All feedback is local. Nothing is sent or clicked.
+
+Your catch line claims the nearest new matching body within 12 blocks of you and 1.5 seconds,
+or two for Double Hook. Water Hydra body changes can stay in one fight. While fishing is active
+or a track remains, the feature reads the existing mob snapshots. The card can retain the last
+known health while a creature is out of sight. Island, profile and server changes clear tracks.
+
+Time alive starts at first sight. Fight time starts at the first damaged reading. A death ends
+the fight at zero health, below 2% of maximum or on a matching `MobDied` event. A direct kill
+between reads shows “one hit” and uses the interval since the last full reading as an upper
+bound. Only kills first seen at full health enter profile averages and bests. Other confirmed
+kills still count. A creature missing nearby for five seconds counts as unsure. Neither a
+disappearance nor an estimated despawn gets a kill time.
+
+Below the live rows, species with clean kills this session are ranked by session kills, with
+profile average and best. The last line marks a record. `/sbu tracker reset sea_creature_fights`
+clears the session only, keeping profile totals, averages and records.
+
+#### Settings
+
+Under `fishing.fights.`, `rows` limits each list separately (4, range 1–8). `others` starts off
+and affects only the card. `min_rarity` starts at `common` and uses Rare's rarity filter,
+including its always-rare entries. `forget_minutes` sets the estimated lifetime (6, range 1–15).
+`line` shows your result for two seconds. `record_alert` shows a title and plays a level-up
+sound for a faster time after at least three earlier clean kills of that species. Both start on.
+
+#### Values and triggers
+
+All names below use the `fishing.` prefix.
+
+- `fights_own` and `fights_nearby` count your creatures and all tracked creatures respectively.
+  `fights_pool_health` sums known health across yours for area weapons.
+- `fight_target`, `fight_health`, `fight_max_health`, `fight_percent` (0–100) and `fight_seconds`
+  describe your target and clear when none remains. Unknown health fields stay unset.
+- `kill_last` names your last species. `kill_last_tenths`, `kill_avg_tenths` and `kill_best_tenths`
+  give the last fight and that species' profile average and best in tenths of a second (−1 if
+  unavailable). `kills_session`, `kills_per_hour` and `fights_unsure` report session progress.
+- `creature_killed` supplies `species` (key), `name`, `rarity`, `own`, `tenths` (−1 unless clean),
+  `alive_tenths`, `one_hit`, `clean`, `record`, `avg_tenths`, `best_tenths` and `count` (profile
+  kills for this species). Others' kills never update your history or give alerts.
+- `creature_lost` supplies `species`, `name`, `reason` (`gone` or `despawned`) and `alive_tenths`
+  for your creatures only.
+
+#### Not verified yet
+
+Record common and rare fights to check each common health tag and whether the maximum always
+appears, the sampling interval for one-hit area kills and whether area weapons produce
+`MobDied`. Check crowded catches, Double Hook ownership, ordinary mobs with matching names,
+Hydra phase swaps, cocoons and card placement beside Rare and Species.
+
+This version has no cocoon detection or timer pause, per-species switches, party messages,
+tracking of Magma Slug babies or other split or summoned children, learned despawn times, or
+kill-history command or menu. It adds no common-creature labels or boxes. Existing Target
+labels and Rare boxes remain separate.
+
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
