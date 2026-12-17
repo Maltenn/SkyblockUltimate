@@ -1673,6 +1673,11 @@ domain catalogue and are not remotely correctable yet.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `tab.dungeon.creeper_puzzle` | unverified (no reference) | `Creeper Beams` in the dungeon puzzle list |
+## Ice Path (#540)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.silverfish_puzzle` | unverified (no reference) | `Ice Path` in the dungeon puzzle list |
 
 ## Totem of Corruption (#424)
 

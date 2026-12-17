@@ -1302,8 +1302,9 @@
           "title": "Puzzles",
           "where": "Inside a dungeon",
           "todo": [
-            "Check Blaze, Boulder, Creeper, Ice Fill and Quiz in tab",
+            "Tab: Blaze, Boulder, Creeper, Ice Fill, Ice Path and Quiz",
             "In a Creeper Beams room, link one beam",
+            "In an Ice Path room, push the silverfish once",
             "Check Three Weirdos and Tic Tac Toe in tab",
             "Capture a Gold Mine question and options if offered",
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
@@ -1318,6 +1319,7 @@
             "dungeon-blaze",
             "dungeon-trivia",
             "dungeon-creeper",
+            "dungeon-silverfish",
             "dungeon-tictactoe"
           ],
           "enable": [
