@@ -886,6 +886,16 @@ leading spaces and an optional `You have` before reset chat.
 | `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
 | `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
 
+## Garden blocks per second (#352)
+
+No new text pattern. The local `BlockBroken` IDs below are **unverified** on Hypixel.
+With the `minecraft:` namespace they are `wheat`, `carrots`, `potatoes`, `sugar_cane`,
+`nether_wart`, `melon`, `pumpkin`, `carved_pumpkin`, `cactus`, `cocoa`, `red_mushroom`,
+`brown_mushroom`, `sunflower` (Moonflower when `garden.crop` says so) and `rose_bush`
+(Wild Rose). Confirm the actual IDs, one callback per predicted hit including columns
+and whether Cactus Knife breaks reach the client. The event lacks growth stage and
+server confirmation. See the [lane checks](garden.md#blocks-per-second-352-gardenbps).
+
 ## Sweep (#349)
 
 Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.
