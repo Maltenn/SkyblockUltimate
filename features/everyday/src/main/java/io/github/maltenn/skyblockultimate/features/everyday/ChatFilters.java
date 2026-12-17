@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
@@ -13,6 +14,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -21,6 +23,7 @@ import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,7 +33,8 @@ import java.util.Set;
 /** Display-only filters (#339). Hidden lines still reach every chat subscriber and rule. */
 @RegisterFeature(id = "everyday.chat_filter")
 public final class ChatFilters implements Feature {
-    public record Category(String id, Setting<Boolean> setting, List<TextPattern> patterns,
+    public record Category(String id, Setting<Boolean> setting, Setting<String> route,
+                           List<TextPattern> patterns,
                            Set<String> onlyOn, Set<String> notOn, boolean inPreset) {
         boolean active(Settings settings, String island, boolean quiet) {
             return (quiet && inPreset || settings.get(setting))
@@ -89,29 +93,58 @@ public final class ChatFilters implements Feature {
 
     public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     public static final Setting<Boolean> WARPING_ON = WARPING.setting();
+    public static final Setting<String> ROUTE_WARPING = WARPING.route();
     public static final Setting<Boolean> PROFILE_ON = PROFILE.setting();
+    public static final Setting<String> ROUTE_PROFILE = PROFILE.route();
     public static final Setting<Boolean> ABILITY_DAMAGE_ON = ABILITY_DAMAGE.setting();
+    public static final Setting<String> ROUTE_ABILITY_DAMAGE = ABILITY_DAMAGE.route();
     public static final Setting<Boolean> COOLDOWNS_ON = COOLDOWNS.setting();
+    public static final Setting<String> ROUTE_COOLDOWNS = COOLDOWNS.route();
     public static final Setting<Boolean> LOBBY_JOINS_ON = LOBBY_JOINS.setting();
+    public static final Setting<String> ROUTE_LOBBY_JOINS = LOBBY_JOINS.route();
     public static final Setting<Boolean> LOGINS_ON = LOGINS.setting();
+    public static final Setting<String> ROUTE_LOGINS = LOGINS.route();
     public static final Setting<Boolean> KILL_COMBO_ON = KILL_COMBO.setting();
+    public static final Setting<String> ROUTE_KILL_COMBO = KILL_COMBO.route();
     public static final Setting<Boolean> TRANSACTIONS_ON = TRANSACTIONS.setting();
+    public static final Setting<String> ROUTE_TRANSACTIONS = TRANSACTIONS.route();
     public static final Setting<Boolean> AUTOPET_ON = AUTOPET.setting();
+    public static final Setting<String> ROUTE_AUTOPET = AUTOPET.route();
     public static final Setting<Boolean> HEALS_ON = HEALS.setting();
+    public static final Setting<String> ROUTE_HEALS = HEALS.route();
     public static final Setting<Boolean> TELEPORT_PADS_ON = TELEPORT_PADS.setting();
+    public static final Setting<String> ROUTE_TELEPORT_PADS = TELEPORT_PADS.route();
     public static final Setting<Boolean> SHOW_OFF_ON = SHOW_OFF.setting();
+    public static final Setting<String> ROUTE_SHOW_OFF = SHOW_OFF.route();
     public static final Setting<Boolean> GUILD_EXP_ON = GUILD_EXP.setting();
+    public static final Setting<String> ROUTE_GUILD_EXP = GUILD_EXP.route();
     public static final Setting<Boolean> SKY_MALL_ON = SKY_MALL.setting();
+    public static final Setting<String> ROUTE_SKY_MALL = SKY_MALL.route();
     public static final Setting<Boolean> ANNOUNCEMENTS_ON = ANNOUNCEMENTS.setting();
+    public static final Setting<String> ROUTE_ANNOUNCEMENTS = ANNOUNCEMENTS.route();
     public static final Setting<Boolean> WATCHDOG_ON = WATCHDOG.setting();
+    public static final Setting<String> ROUTE_WATCHDOG = WATCHDOG.route();
     public static final Setting<Boolean> DEATHS_ON = DEATHS.setting();
+    public static final Setting<String> ROUTE_DEATHS = DEATHS.route();
     public static final Setting<Boolean> DUNGEON_CLASS_ON = DUNGEON_CLASS.setting();
+    public static final Setting<String> ROUTE_DUNGEON_CLASS = DUNGEON_CLASS.route();
     public static final Setting<Boolean> DUNGEON_NOISE_ON = DUNGEON_NOISE.setting();
+    public static final Setting<String> ROUTE_DUNGEON_NOISE = DUNGEON_NOISE.route();
     public static final Setting<Boolean> ACHIEVEMENTS_ON = ACHIEVEMENTS.setting();
+    public static final Setting<String> ROUTE_ACHIEVEMENTS = ACHIEVEMENTS.route();
     public static final Setting<Boolean> BLANK_LINES_ON = BLANK_LINES.setting();
+    public static final Setting<String> ROUTE_BLANK_LINES = BLANK_LINES.route();
     public static final Setting<Boolean> ADS_ON = ADS.setting();
+    public static final Setting<String> ROUTE_ADS = ADS.route();
     public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false);
 
+    public static final Setting<Long> ROUTE_LINE_SECONDS =
+            Setting.wholeNumber("everyday.chat_filter.route_line_seconds", 3, 1, 10);
+    public static final Setting<Long> ROUTE_TOAST_SECONDS =
+            Setting.wholeNumber("everyday.chat_filter.route_toast_seconds", 4, 1, 15);
+
+    public static final ValueKey<Long> ROUTED = ValueKey.of("chat_filter.routed", Long.class);
+    public static final ValueKey<String> LAST_ROUTE = ValueKey.of("chat_filter.last_route", String.class);
     public static final ValueKey<Long> HIDDEN = ValueKey.of("chat_filter.hidden", Long.class);
     public static final ValueKey<Long> ACTIVE = ValueKey.of("chat_filter.active", Long.class);
     public static final ValueKey<String> LAST_CATEGORY = ValueKey.of("chat_filter.last_category", String.class);
@@ -126,7 +159,9 @@ public final class ChatFilters implements Feature {
 
     private static Category category(String id, boolean preset, Set<String> onlyOn, Set<String> notOn,
                                      TextPattern... patterns) {
-        return new Category(id, Setting.toggle("everyday.chat_filter." + id, false), List.of(patterns),
+        return new Category(id, Setting.toggle("everyday.chat_filter." + id, false),
+                Setting.choice("everyday.chat_filter.route_" + id, "hide", "hide", "action_bar", "toast"),
+                List.of(patterns),
                 onlyOn, notOn, preset);
     }
 
@@ -136,14 +171,32 @@ public final class ChatFilters implements Feature {
         Values values = context.service(Values.class);
         island = values.get(SkyblockValues.ISLAND).orElse("");
         context.own(values.observe(SkyblockValues.ISLAND, next -> island = next.orElse("")));
+        Alerts alerts = context.service(Alerts.class);
+        Triggers triggers = context.service(Triggers.class);
+        RouteDesk desk = new RouteDesk(context.service(InstantSource.class), (category, delivery) -> {
+            if (delivery.destination().equals("action_bar")) {
+                alerts.line(delivery.text(), settings.get(ROUTE_LINE_SECONDS));
+            } else {
+                String label = Character.toUpperCase(category.charAt(0)) + category.substring(1).replace('_', ' ');
+                alerts.toast(label, delivery.text(), settings.get(ROUTE_TOAST_SECONDS));
+            }
+            triggers.fire(ROUTED.id(), Map.of("category", category, "destination", delivery.destination(),
+                    "line", delivery.text()));
+        });
+        context.scheduler().every(5, desk::flush);
         FilterCounts counts = new FilterCounts();
         context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
             var hit = match(line, settings, island);
             if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
-            counts.hide(hit.get().id(), line);
+            Category category = hit.get();
+            counts.hide(category.id(), line);
+            String destination = settings.get(category.route());
+            if (!destination.equals("hide")) desk.route(category.id(), destination, line);
             return ChatFilter.Decision.HIDE;
         }));
 
+        var routed = context.own(values.publish(ROUTED));
+        var lastRoute = context.own(values.publish(LAST_ROUTE));
         var hidden = context.own(values.publish(HIDDEN));
         var active = context.own(values.publish(ACTIVE));
         var lastCategory = context.own(values.publish(LAST_CATEGORY));
@@ -169,6 +222,8 @@ public final class ChatFilters implements Feature {
             lastCategory.set(counts.lastCategory());
             lastLine.set(counts.lastLine());
             hidden.set(counts.total());
+            routed.set(desk.routed());
+            if (desk.lastRoute() != null) lastRoute.set(desk.lastRoute());
         });
 
         Hud hud = context.service(Hud.class);

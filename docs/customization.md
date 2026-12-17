@@ -30,6 +30,8 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
 | Alerts | Big text for alerts and rules | |
+| Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
+| Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
@@ -113,6 +115,8 @@ the bite trigger and its clock tied to the actual marker.
 /sbu rule add drop chat "RARE DROP" do title "{message}" sound bell
 /sbu rule add fish matches "^You caught a (?<fish>.+)!$" if skyblock.area == "Crimson Isle" do chat "Fish: {fish}"
 /sbu rule add jacob trigger event.starting_soon if event == "jacobs_contest" do title "Jacob in {seconds:time}" cooldown 60
+/sbu rule add pet matches "^Autopet equipped your (?<pet>.+)!" do hide bar "{pet}"
+/sbu rule add loot chat "RARE DROP" do toast "{message}" cooldown 5
 /sbu rule add quiet chat "has joined your party" do hide
 /sbu rule add short matches "^You caught a (?<fish>.+)!$" do replace "Fish: {fish}"
 /sbu rule list | remove <name> | on <name> | off <name>
@@ -123,6 +127,8 @@ the bite trigger and its clock tied to the actual marker.
 - **If** (optional): a condition over values and the trigger's fields: `== != < <= > >=`,
   `contains`, `and`, `or`, `not`, brackets, numbers, `"text"`, `true`, `false`.
 - **Do**: `title "text"`, `chat "text"`, `sound ping|level_up|bell|warning`, `cooldown <seconds>`,
+  `bar "text"` (three seconds above the action bar), `toast "text"` (five seconds with the
+  rule name as heading),
   and for chat rules `hide` (the line is not shown) or `replace "text"` (shown as this text
   instead). Hidden and replaced lines still reach every feature and the other rules; only what you
   see changes. A rule can hide a line and still play a sound for it.
@@ -138,6 +144,13 @@ Autopet swaps, heals, `/show`, Sky Mall, other players’ deaths outside dungeon
 dungeon messages, achievements, blank lines and separators, and public chat ads.
 The optional HUD shows the total and last category. Rules can read `chat_filter.hidden_<id>`.
 `/sbu status` counts all filters, including other features using `ChatFilter`.
+
+Each switch has a Route choice. Keep `hide` for silence, pick `action_bar` for the HUD line
+or `toast` for a card. For example, enable Lobby joins and set Route lobby joins to Toast.
+The quiet preset also uses these choices. Adjust both durations under Chat filter or move and
+scale either widget in `/sbu hud`. See [Destinations](everyday.md#destinations-366).
+Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
+`chat_filter.routed` with `category`, `destination` and `line`.
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),

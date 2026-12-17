@@ -30,7 +30,7 @@ class ChatFilterCountsTest {
         var catalog = new SettingsCatalog(new GeneratedModule().modules(), (key, fallback) -> fallback);
         var options = catalog.rows("chat").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
                 && row.feature().id().equals(FILTER)).toList();
-        assertEquals(24, options.size());
+        assertEquals(48, options.size());
         assertEquals(ChatFilters.PRESET, options.getFirst().setting());
     }
 

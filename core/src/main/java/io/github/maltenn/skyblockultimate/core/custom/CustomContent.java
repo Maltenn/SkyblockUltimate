@@ -129,7 +129,15 @@ public final class CustomContent {
      */
     public record Rule(String name, boolean enabled, When when, Optional<Expression> condition,
                        Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
-                       int cooldownSeconds, boolean hide, Optional<Template> replace) {
+                       int cooldownSeconds, boolean hide, Optional<Template> replace,
+                       Optional<Template> line, Optional<Template> toast) {
+        public Rule(String name, boolean enabled, When when, Optional<Expression> condition, Optional<Template> title,
+                    Optional<Template> chat, Optional<Alerts.Sound> sound, int cooldownSeconds, boolean hide,
+                    Optional<Template> replace) {
+            this(name, enabled, when, condition, title, chat, sound, cooldownSeconds, hide, replace,
+                    Optional.empty(), Optional.empty());
+        }
+
         public Rule(String name, boolean enabled, When when, Optional<Expression> condition, Optional<Template> title,
                     Optional<Template> chat, Optional<Alerts.Sound> sound, int cooldownSeconds) {
             this(name, enabled, when, condition, title, chat, sound, cooldownSeconds, false, Optional.empty());
@@ -146,8 +154,11 @@ public final class CustomContent {
             Objects.requireNonNull(chat);
             Objects.requireNonNull(sound);
             Objects.requireNonNull(replace);
-            if (title.isEmpty() && chat.isEmpty() && sound.isEmpty() && !hide && replace.isEmpty()) {
-                throw new IllegalArgumentException("a rule needs at least one action: title, chat, sound, hide or replace");
+            Objects.requireNonNull(line);
+            Objects.requireNonNull(toast);
+            if (title.isEmpty() && chat.isEmpty() && sound.isEmpty() && !hide && replace.isEmpty()
+                    && line.isEmpty() && toast.isEmpty()) {
+                throw new IllegalArgumentException("a rule needs at least one action: title, chat, sound, bar, toast, hide or replace");
             }
             if ((hide || replace.isPresent()) && when.trigger().isPresent()) {
                 throw new IllegalArgumentException("hide and replace work on chat lines: start with chat or matches");
@@ -161,7 +172,7 @@ public final class CustomContent {
         }
 
         public Rule withEnabled(boolean value) {
-            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds, hide, replace);
+            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds, hide, replace, line, toast);
         }
 
         /** One line for lists. */
@@ -176,6 +187,8 @@ public final class CustomContent {
                 out.append(", hide");
             }
             replace.ifPresent(t -> out.append(", replace \"").append(t.source()).append('"'));
+            line.ifPresent(t -> out.append(", bar \"").append(t.source()).append('"'));
+            toast.ifPresent(t -> out.append(", toast \"").append(t.source()).append('"'));
             return out.toString();
         }
     }
@@ -427,6 +440,8 @@ public final class CustomContent {
             rule.title().ifPresent(t -> alerts.title(t.render(lookup), 3));
             rule.chat().ifPresent(t -> alerts.chat(t.render(lookup)));
             rule.sound().ifPresent(alerts::sound);
+            rule.line().ifPresent(t -> alerts.line(t.render(lookup), 3));
+            rule.toast().ifPresent(t -> alerts.toast(rule.name(), t.render(lookup), 5));
         } catch (RuntimeException e) {
             errors.report(OWNER, "rule " + rule.name(), e);
         }
@@ -530,7 +545,8 @@ public final class CustomContent {
                 text(o, "chat").map(Template::parse),
                 text(o, "sound").map(s -> Alerts.Sound.valueOf(s.toUpperCase(Locale.ROOT))),
                 o.has("cooldown") ? o.get("cooldown").getAsInt() : 0,
-                o.has("hide") && o.get("hide").getAsBoolean(), text(o, "replace").map(Template::parse));
+                o.has("hide") && o.get("hide").getAsBoolean(), text(o, "replace").map(Template::parse),
+                text(o, "bar").map(Template::parse), text(o, "toast").map(Template::parse));
     }
 
     /** The whole content as JSON, as saved in {@code custom.json}. */
@@ -564,6 +580,8 @@ public final class CustomContent {
                 o.addProperty("hide", true);
             }
             rule.replace().ifPresent(t -> o.addProperty("replace", t.source()));
+            rule.line().ifPresent(t -> o.addProperty("bar", t.source()));
+            rule.toast().ifPresent(t -> o.addProperty("toast", t.source()));
             if (rule.cooldownSeconds() > 0) {
                 o.addProperty("cooldown", rule.cooldownSeconds());
             }

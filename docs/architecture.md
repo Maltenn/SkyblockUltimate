@@ -309,6 +309,7 @@ Three registries in the kernel, filled by domain and features, are the basis of 
 - **Triggers**: events exposed with named fields (`slayer.boss.spawned`, `chat.matched:<key>`).
 - **Actions**: a fixed, reviewed list of things the mod can do in response: show a title, play a
   sound, send a local chat line, add a waypoint, highlight a mob or slot, show or hide a widget,
+  show a HUD line above the action bar or a stacking toast,
   start a timer, copy to clipboard.
 
 Everything users customize is built from these:
