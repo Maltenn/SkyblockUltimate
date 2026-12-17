@@ -114,6 +114,8 @@ class PriceServiceTest {
         assertTrue(prices.averageBin("HYPERION", 7).isEmpty());
 
         assertEquals(170.5, prices.bazaarBuy("enchanted_diamond").getAsDouble());
+        assertTrue(prices.bazaarProducts().contains("ENCHANTED_DIAMOND"));
+        assertThrows(UnsupportedOperationException.class, () -> prices.bazaarProducts().clear());
         assertTrue(prices.bazaarSell("ENCHANTMENT_ULTIMATE_WISE_5").isEmpty());
         assertEquals(128, prices.npcSell("ENCHANTED_DIAMOND").getAsDouble());
         assertEquals(160.2, prices.value(item("ENCHANTED_DIAMOND", Map.of(), Optional.empty(), Map.of(), 64))

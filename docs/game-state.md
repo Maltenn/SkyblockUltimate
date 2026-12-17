@@ -230,6 +230,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.community_shop` | verified | `Community Shop` |
 | `menu.calendar` | verified | `Calendar and Events` |
 | `menu.fast_travel` | verified | `Fast Travel` |
+| `menu.sack` | unverified | `Large Mining Sack`, `Sack of Sacks` |
+| `autocomplete.warp` | unverified | `Command: /warp garden` |
+| `autocomplete.lock` | unverified | `Locked!`, `Click to warp!` |
+| `autocomplete.player` | unverified | `[123] [MVP+] Name` |
+| `autocomplete.stored` | unverified | `Stored: 1,024/20,160` |
+| `autocomplete.control` | unverified | `Go Back`, `Not Added` |
 | `menu.hub_selector` | verified | `SkyBlock Hub Selector` |
 | `menu.slayer_rng` | verified | `Slayer RNG Meter` |
 | `menu.slayer` | verified | `Slayer` |

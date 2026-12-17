@@ -54,6 +54,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
+import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
@@ -176,6 +177,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> client.execute(() -> {
                     ChatStyle.sessionEnded();
+                    CommandCompletion.disconnect();
                     StatBars.reset();
                 }));
         // The HUD service must exist before features activate, since they add widgets to it.
@@ -238,6 +240,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             kernel.features().shutdown();
             settingsFile.flush();
             services.flush();
+            CommandCompletion.flush();
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
@@ -291,6 +294,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), io, Clock.systemUTC(),
                 items::catalog, kernel.events()::post);
         kernel.services().register(Prices.class, prices);
+        new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         kernel.services().register(ItemUpgrades.class, new CatalogItemUpgrades(items::catalog));
         election = new ElectionService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("election.json"),
@@ -413,6 +418,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.tick(client);
         kernel.tick();
         settingsFile.tick();
+        CommandCompletion.tick();
         services.tick();
         if (menuExtras != null) {
             menuExtras.tick(client);

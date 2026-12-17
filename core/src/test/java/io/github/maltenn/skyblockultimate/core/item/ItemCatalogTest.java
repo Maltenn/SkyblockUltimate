@@ -53,6 +53,8 @@ class ItemCatalogTest {
     void readsEveryKindOfEntry() throws DataFormatException {
         ItemCatalog catalog = sample();
         assertEquals(5, catalog.size());
+        assertEquals("Aspect of the End", catalog.names().get("ASPECT_OF_THE_END"));
+        assertThrows(UnsupportedOperationException.class, () -> catalog.names().clear());
         assertEquals(3, catalog.skipped());
         assertEquals(1765700000000L, catalog.lastUpdated());
         assertEquals(Optional.of(ItemAppearance.of("minecraft:diamond_sword")), catalog.appearance("aspect_of_the_end"));

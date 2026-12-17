@@ -16,6 +16,7 @@
     "ChatScreenMixin",
     "ClientPacketListenerMixin",
     "ClientTextTooltipAccessor",
+    "CommandSuggestionsMixin",
     "ContainerScreenMixin",
     "EffectsInInventoryMixin",
     "EntityRenderDispatcherMixin",

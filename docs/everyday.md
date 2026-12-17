@@ -285,6 +285,45 @@ scrolling, with roomy spacing, Space Grotesk, chat scaling and merged repeats. C
 separator characters and Windows/macOS modifier delivery, especially layouts where the OS takes Alt.
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
+
+## Command autocomplete (#325)
+
+On SkyBlock, type a command and a space, then use vanilla chat suggestions and Tab to fill the
+argument. Try `/bz ench dia` for Enchanted Diamond. Only you send the line. Autocomplete sends no
+packets, registers no server commands and never rewrites your message. Server suggestions follow
+local matches, with duplicates removed. Other commands, including `/sbu`, keep their usual behaviour.
+
+| Command | Suggestions |
+| --- | --- |
+| `/warp`, `/travel` | Destinations and aliases with island and scroll hints. Open Fast Travel to teach the list about locks. Unlocked destinations move up and your current island moves down. Epic scrolls show the MVP+ requirement until seen unlocked. |
+| `/bz`, `/bazaar` | Bazaar search names with short buy and sell prices. |
+| `/gfs`, `/getfromsacks` | Items seen in sack deposits or storage menus, followed by possible Bazaar items. These are clues, not a live count. A trailing space offers 1, 64, 160 and 640. |
+| `/viewrecipe`, `/recipe` | Search by name or ID to fill an uppercase item ID. The catalog can include items without recipes. |
+| `/call` | Lowercase names from your contacts menu and previous calls. The list starts empty. |
+| `/msg`, `/w`, `/tell`, `/message`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
+| `/p`, `/party`, `/g`, `/guild`, `/f`, `/friend` | Party and guild subcommands, player names for invites, party management and friend adds. |
+
+Exact matches and full prefixes come first, followed by word starts in order, substrings and
+letters in sequence. Frequent and recent choices break ties. Item and Bazaar data come from
+Hypixel's keyless feeds. Warp names use the signed island data plus extra travel destinations.
+Cached data refreshes without rejoining. If chat opens before the first index is ready, type
+another character to see the refreshed list.
+
+In `/sbu settings`, `chat.autocomplete.enabled` defaults on. Under `chat.autocomplete`, turn off
+`fuzzy` for prefix matching, `tooltips` for plain suggestions, or `learn` to ignore saved usage and
+stop writing it. Menu, chat and tab observations are session context. With a known profile ID,
+local history in `config/skyblockultimate/completions.json` keeps up to 500 entries per command
+per profile, including recipient names, never DM bodies. Weight halves weekly. Toggle `warps`,
+`items`, `contacts` and `players` independently. All switches default on. `limit` defaults to 50
+local results and accepts 10–200. If the optional hook fails, vanilla chat remains available.
+Check the command suggestions hook in `/sbu status`.
+
+**Live check pending.** Record Hypixel's command tree, any red arguments and server suggestions
+to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gfs`, IDs for
+`/viewrecipe` and name spelling for `/call`. Capture locked and unlocked Fast Travel lore,
+Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
+Verify that Fabric's `ClientSendMessageEvents.COMMAND` observes typed commands on 26.4.
+
 ## Active effects (#283)
 
 Enable the hidden **Active effects** card below Bits in the HUD editor. It stays quiet in the

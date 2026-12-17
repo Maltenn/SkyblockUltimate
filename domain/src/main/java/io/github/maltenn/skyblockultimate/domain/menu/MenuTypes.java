@@ -62,6 +62,7 @@ public final class MenuTypes {
             wiki("community_shop", "Community Shop", "Community Shop"),
             wiki("calendar", "Calendar and Events", "Calendar and Events"),
             wiki("fast_travel", "Fast Travel", "Fast Travel"),
+            wiki("sack", "(?:.+ Sack|Sack of Sacks)", "Large Mining Sack", "Sack of Sacks"),
             wiki("hub_selector", "SkyBlock Hub Selector", "SkyBlock Hub Selector"),
             wiki("slayer_rng", "(?<detail>Slayer|[\\w ]+) RNG Meter", "Slayer RNG Meter", "Revenant Horror RNG Meter"),
             wiki("slayer", "Slayer", "Slayer"),

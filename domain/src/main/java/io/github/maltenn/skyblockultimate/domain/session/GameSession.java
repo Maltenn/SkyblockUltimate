@@ -105,6 +105,7 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
         for (TextPattern pattern : java.util.List.of(SackPatterns.SUMMARY, SackPatterns.ROW,
                 SackPatterns.MORE, SackPatterns.HEADER)) {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,

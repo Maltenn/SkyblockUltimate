@@ -415,6 +415,8 @@ final class SbuCommands {
         say(ctx, "Action bar: " + session.actionBar().plain());
         say(ctx, "Facts: " + session.factsSeen() + " processed, " + mod.queue().dropped() + " dropped");
         say(ctx, "Hooks: " + CaptureHooks.watches());
+        var suggestions = io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion.HOOK;
+        say(ctx, suggestions.name() + " " + suggestions.status());
         say(ctx, "Settings: " + mod.settingsFile().file()
                 + (mod.settingsFile().hasUnsavedChanges() ? " (unsaved changes)" : ""));
         say(ctx, "HUD: " + mod.hud().runtime().widgets().size() + " widget(s), layout " + mod.hud().file()

@@ -1,0 +1,150 @@
+package io.github.maltenn.skyblockultimate.domain.command;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
+import io.github.maltenn.skyblockultimate.api.command.Completion;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatPatterns;
+import io.github.maltenn.skyblockultimate.domain.command.SkyblockCompletions.Options;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class CompletionEngineTest {
+    private final Options on = new Options(true, true, true, true, true, true, true, 200);
+    private CompletionEngine engine;
+    private CompletionLearner learner;
+    private SkyblockCompletions sources;
+    private CompletionMemory memory;
+
+    @BeforeEach
+    void setup(@TempDir Path path) {
+        PatternCatalog patterns = new PatternCatalog();
+        CompletionLearner.register(patterns);
+        ChatPatterns.register(patterns);
+        patterns.add(SackPatterns.SUMMARY, Confidence.UNVERIFIED, "test");
+        patterns.add(SackPatterns.ROW, Confidence.UNVERIFIED, "test");
+        learner = new CompletionLearner(patterns);
+        memory = new CompletionMemory(path.resolve("memory.json"), _ -> {}, Clock.systemUTC(), e -> fail(e));
+        sources = new SkyblockCompletions(memory, learner);
+        sources.context("profile", "", "Self", learner);
+        sources.items(Map.of("GEM", "Enchanted Diamond", "BLOCK", "Enchanted Diamond Block"),
+                Set.of("GEM", "BLOCK", "DIAMOND"), _ -> OptionalDouble.of(1200), _ -> OptionalDouble.of(1100));
+        engine = new CompletionEngine(sources, memory);
+    }
+
+    private List<Completion> rows(String text) {
+        return engine.complete(text, text.length(), on).map(CompletionResult::suggestions).orElse(List.of());
+    }
+
+    private List<String> names(String text) {
+        return rows(text).stream().map(Completion::text).toList();
+    }
+
+    private void menu(String type, String name, String... lore) {
+        learner.menu(new Menu(type, type, Optional.empty(), 54,
+                List.of(new MenuItem(1, "paper", Optional.empty(), 1, name, List.of(lore)))));
+    }
+
+    @Test
+    void warps() {
+        sources.context("profile", "garden", "Self", learner);
+        assertEquals("garden", names("/travel ").getLast());
+        menu("fast_travel", "Galatea", "Command: /warp galatea", "Click to warp!");
+        assertEquals("galatea", names("/warp ").getFirst());
+        var epic = rows("/warp da").getFirst();
+        assertTrue(epic.dim());
+        assertTrue(epic.tooltip().orElseThrow().contains("Epic scroll (MVP+)"));
+        menu("fast_travel", "Auction", "/warp da", "Unlocked");
+        assertFalse(rows("/warp da").getFirst().dim());
+        menu("fast_travel", "Garden", "/warp garden", "Locked!");
+        assertTrue(rows("/warp garden").getFirst().tooltip().orElseThrow().contains("SkyBlock Level 5"));
+    }
+
+    @Test
+    void personalRankAndAlias() {
+        assertEquals("galatea", names("/warp ga").getFirst());
+        engine.sent("travel galatea", on);
+        assertEquals("galatea", names("/warp ga").getFirst());
+        engine.sent("warp garden", on);
+        engine.sent("warp garden", on);
+        assertEquals("garden", names("/travel ga").getFirst());
+        sources.context("profile", "garden", "Self", learner);
+        assertEquals("garden", names("/warp ").getLast());
+    }
+
+    @Test
+    void itemsAndSacks() {
+        assertEquals(List.of("Enchanted Diamond", "Enchanted Diamond Block"), names("/bz ench dia"));
+        assertEquals("Buy 1.2k · Sell 1.1k", rows("/bazaar ench").getFirst().tooltip().orElseThrow());
+        assertEquals("GEM", names("/recipe ench dia").getFirst());
+        assertTrue(rows("/gfs ").getFirst().dim());
+        learner.chat(new ChatReceived("[Sacks] +1 item. (Last 20s.)", List.of("+1 Enchanted Diamond (Mining Sack)")));
+        assertEquals("Enchanted Diamond", names("/gfs ").getFirst());
+        assertEquals(3, names("/gfs ").size());
+        menu("sack", "Coal", "Stored: 1,000");
+        assertEquals("Coal", names("/getfromsacks ").getFirst());
+        assertEquals(List.of("64", "640"), names("/gfs Coal 6"));
+        assertEquals("<amount>", rows("/gfs Coal ").getFirst().tooltip().orElseThrow());
+    }
+
+    @Test
+    void contactsAndNames() {
+        assertTrue(rows("/call ").isEmpty());
+        menu("contacts", "Maddox");
+        assertEquals(List.of("maddox"), names("/call "));
+        engine.sent("call Jacob", on);
+        assertTrue(names("/call ").contains("jacob"));
+        learner.tab(new TabList(List.of("[23] [MVP+] Steve", "[VIP] Self"), List.of(), List.of()));
+        learner.chat(new ChatReceived("From [VIP] Alice: hi"));
+        learner.chat(new ChatReceived("Party > Bob: hi"));
+        learner.chat(new ChatReceived("Guild > Fox: hi"));
+        assertEquals(List.of("Alice", "Bob", "Fox", "Steve"), names("/msg "));
+        assertEquals(List.of("Steve"), names("/party invite St"));
+        assertTrue(names("/g ").contains("demote"));
+        assertTrue(names("/msg Alice ").isEmpty());
+        engine.sent("w NewFriend secret words", on);
+        assertEquals(List.of("NewFriend"), memory.names("profile", "msg"));
+        assertTrue(names("/friend add ").contains("NewFriend"));
+    }
+
+    @Test
+    void switchesAndLimit() {
+        var off = new Options(true, false, false, false, false, false, false, 10);
+        menu("contacts", "Maddox");
+        for (String text : List.of("/warp ", "/bz ", "/call ", "/party ")) {
+            assertTrue(engine.complete(text, text.length(), off).isEmpty());
+        }
+        var limited = new Options(true, false, false, true, true, true, true, 10);
+        var results = engine.complete("/warp ", 6, limited).orElseThrow().suggestions();
+        assertEquals(10, results.size());
+        assertTrue(results.getFirst().tooltip().isEmpty());
+    }
+
+    @Test
+    void extensions() {
+        assertTrue(rows("/sbu ").isEmpty());
+        assertTrue(rows("/other ").isEmpty());
+        CommandCompletions api = engine;
+        var registration = api.register("other", q -> List.of(
+                new Completion("One", Optional.empty(), 0, false),
+                new Completion("one", Optional.empty(), 0, false)));
+        assertEquals(List.of("One"), names("/other "));
+        registration.close();
+        assertTrue(rows("/other ").isEmpty());
+    }
+}
