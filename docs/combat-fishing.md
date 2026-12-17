@@ -300,6 +300,56 @@ Beam directions and dodge cues need a recording of the beams, hit and Vitality c
 player health or effects, and particle hiding, a general damage indicator, glyph or Nukekubi
 changes and ride timers for other bosses remain separate work.
 
+#### Nukekubi heads (#407, `combat.void_heads`)
+
+On by default in The End during your own Voidgloom fight, including Tier IV lasers.
+The Heads card sits below Slayer. It uses the same unnamed player-head stands within
+20 blocks as [the glyph feature](#yang-glyphs-and-nukekubi-skulls-329-combatvoid_glyph).
+Configure detection once under `combat.void_glyph`. Until we record the skin, `skull_guess`
+accepts young stands with no known item first seen near your boss. This can miss heads or
+pick up unrelated stands. Setting `skull_textures` replaces guesses with exact matches.
+
+The card estimates damage per second as `base × n × 2^(n−1)` for n live heads. The
+unverified base is 800 at Tier III and 2,000 at Tier IV. With a known tier and maximum
+health, two Tier IV heads against 40,000 health show **~8k/s · 20%**. A local warning
+fires once per upward crossing of `warn_count` (2, range 1–5) or `warn_percent`
+(25, range 0–100, zero disables it). One head stays quiet unless the count threshold
+is 1. Damage wins simultaneous crossings. A placed glyph keeps its title and the
+warning moves to a two-second line. `sound` controls the warning sound.
+
+Turn toward the head closest to your crosshair, with the nearer head winning ties.
+The line disappears when you face it. Hold the dot until the gaze meter fills.
+The compact card puts the cue beside the count. Hold the HUD details key for
+separate rows and the oldest head's age.
+Labels below the heads show age since detection or hold percentage on the selected
+head. With no view direction, ages and damage still work. `gaze_tenths` defaults to
+5 (2–20 tenths of a second). `aim_tolerance_tenths` adds 20 (0–100 tenths of a degree)
+to the head's apparent radius. `hud`, `labels`, `line` and `sound` default on.
+`color` and `aim_color` default to `FFE0AF68` and `FF9ECE6A`. No marker draws
+through walls. All cues are local and send nothing to the server.
+
+New arrivals join the current wave. A full second empty confirms a clear, timed
+to the first empty read. The card shows the last and best times for three seconds.
+Session totals follow your profile across island visits. A disappearance counts as
+your break if you held the gaze within 150 ms of the target duration in the last
+second. Heads last seen beyond 18 blocks drop out of the totals. Other departures
+count toward wave size without crediting a break.
+
+Rules can read the values in [customization](customization.md). Triggers are
+`slayer.void_heads_wave` (count), `slayer.void_heads_danger` (count, plus dps and
+percent when known), `slayer.void_head_broken` (age in seconds, left) and
+`slayer.void_heads_cleared` (seconds, heads, broken).
+
+**Not verified yet**. Use `/sbu record` through a Tier III and a Tier IV fight.
+Check the skin hash and stand height, movement after arrival, gaze duration,
+damage at each count, delay before a broken stand disappears and heads per wave
+by tier. Add the recorded hash to `combat.void_glyph.skull_textures` and the data
+repo. No hash is built into code.
+
+This feature never aims, moves the camera or clicks. Particle hiding, total fight
+damage, Tier V and Riftstalker heads are out of scope. The existing Slayer card
+Skulls row stays unchanged.
+
 #### Fire pillars and pits (#363, `combat.blaze_fire`)
 
 On the Crimson Isle the **Fire** card follows an Inferno Demonlord quest. For a T2+ pillar,

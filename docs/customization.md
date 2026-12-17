@@ -56,6 +56,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Griffin pet check](everyday.md#griffin-pet-check-400) | Hub burrow readiness, summoned pet, rarity and minimum | `everyday.griffin_check` with `.hud`, `.hud_always`, `.min_rarity`, `.extra_spades`, `.warn_on_ready`, `.grace`, `.cooldown`, `.title` and `.sound` |
 | [Rift Guide](combat-fishing.md#rift-guide-401) | Rift objectives done, chapters left, current zone and next objective | `world.rift_guide` with `.menu_marks`, `.hud`, `.hud_rows`, `.alert`, `.sound` and `.color` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
+| [Nukekubi heads](combat-fishing.md#nukekubi-heads-407-combatvoid_heads) | Live count, estimated damage per second and health share, turn cue, gaze meter, oldest head and last/best clear | `combat.void_heads` with `.hud`, `.warn_count`, `.warn_percent`, `.sound`, `.labels`, `.line`, `.gaze_tenths`, `.aim_tolerance_tenths`, `.color` and `.aim_color` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -215,6 +216,8 @@ Slayer profit triggers include `slayer.drop` (`item`, `count`, `value`), `slayer
 `fee`, `seconds`) after settlement and `slayer.profit_goal` (`profit`) once per session.
 
 Voidgloom lasers publish `slayer.void_laser_state`, `slayer.void_laser_seconds`, `slayer.void_laser_next_health` and `slayer.void_fight_phase`, and fire `slayer.void_laser_start`, `slayer.void_laser_soon` and `slayer.void_laser_end` ([details](combat-fishing.md#voidgloom-laser-393-combatvoid_laser)).
+
+Nukekubi heads publish `slayer.void_heads_dps`, `slayer.void_heads_dps_percent`, `slayer.void_heads_oldest`, `slayer.void_heads_aim`, `slayer.void_heads_gaze`, `slayer.void_heads_wave_seconds`, `slayer.void_heads_waves`, `slayer.void_heads_broken`, `slayer.void_heads_best_clear` and `slayer.void_heads_last_clear`, and fire `slayer.void_heads_wave`, `slayer.void_heads_danger`, `slayer.void_head_broken` and `slayer.void_heads_cleared` ([details](combat-fishing.md#nukekubi-heads-407-combatvoid_heads)).
 
 Trade triggers all supply `partner`. Use `trade.opened` once per menu, `trade.changed` for
 `side` (`you` or `them`), `added`, `removed`, `value_change` and `coins_change`, `trade.bad_deal`
