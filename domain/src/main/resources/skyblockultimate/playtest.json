@@ -303,7 +303,7 @@
           "todo": [
             "Press T and type =2.5m/4",
             "Do not send it: watch the answer",
-            "Clear, type /war and press Tab",
+            "Clear, type /warp and a space, press Tab",
             "Right-click a message"
           ],
           "judge": [
@@ -394,7 +394,7 @@
           "title": "Mob health and damage",
           "todo": [
             "Go to the Graveyard in the Hub",
-            "Fight a group of zombies",
+            "Go down to the Crypts, hit a Crypt Ghoul",
             "Look at one you hit"
           ],
           "judge": [
@@ -480,7 +480,7 @@
           "where": "The End",
           "todo": [
             "Take the Hub portal to The End",
-            "Go to the Zealot Bruiser Hideout",
+            "Go to the Dragon's Nest (not the Hideout)",
             "Kill five Zealots"
           ],
           "judge": [
@@ -550,6 +550,7 @@
             "slayer-void-laser"
           ],
           "enable": [
+            "combat.slayer",
             "combat.void_glyph",
             "combat.void_heads",
             "combat.void_laser"
@@ -800,8 +801,13 @@
             "Ticks and speed gap match the observed break time",
             "Boost changes the estimate when tab speed rises"
           ],
-          "features": ["mine-breakpoints"],
-          "enable": ["mining.breakpoints", "mining.hotm"],
+          "features": [
+            "mine-breakpoints"
+          ],
+          "enable": [
+            "mining.breakpoints",
+            "mining.hotm"
+          ],
           "optional": true
         },
         {

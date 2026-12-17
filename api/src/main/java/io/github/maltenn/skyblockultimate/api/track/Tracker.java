@@ -38,7 +38,7 @@ public interface Tracker {
     /** Amount ever recorded on this profile. */
     double total(String counter);
 
-    /** Session amount per hour of active time; 0 until a minute of activity has passed. */
+    /** Session amount per hour of active time; 0 until 20 seconds of activity have passed. */
     double perHour(String counter);
 
     /** Active time this session. */

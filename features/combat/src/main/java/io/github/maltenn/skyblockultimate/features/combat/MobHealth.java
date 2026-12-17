@@ -326,7 +326,7 @@ public final class MobHealth implements Feature {
     static Element content(ValueReader values) {
         var name = values.get(TARGET_NAME);
         if (name.isEmpty()) {
-            return Ui.hint("Hit a mob");
+            return Ui.hint("Hit a mob that survives a hit");
         }
         String title = values.get(TARGET_LEVEL).map(n -> "Lv" + n + " ").orElse("") + name.get();
         double pct = values.get(TARGET_PERCENT).orElse(0.0);

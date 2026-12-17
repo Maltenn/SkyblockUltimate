@@ -129,7 +129,7 @@ class WoodRateTest {
         fig(10);
         assertEquals(8L, values.get(WoodRate.LOGS_SESSION).orElseThrow());
         advance(21);
-        header("0/h", Tone.NEUTRAL);
+        header("1.4k/h", Tone.NEUTRAL);
         held.clear();
         assertEquals(Element.EMPTY, WoodCard.render(values));
     }

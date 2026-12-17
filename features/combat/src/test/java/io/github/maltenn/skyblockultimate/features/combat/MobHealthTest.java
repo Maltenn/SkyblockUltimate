@@ -141,7 +141,7 @@ class MobHealthTest {
         var low = listen("low");
         var killed = listen("killed");
         read("2k/2k");
-        assertEquals(Ui.hint("Hit a mob"), MobHealth.content(values));
+        assertEquals(Ui.hint("Hit a mob that survives a hit"), MobHealth.content(values));
         now = now.plusMillis(200);
         read("1.8k/2k");
         assertEquals("Zombie", values.get(MobHealth.TARGET_NAME).orElseThrow());

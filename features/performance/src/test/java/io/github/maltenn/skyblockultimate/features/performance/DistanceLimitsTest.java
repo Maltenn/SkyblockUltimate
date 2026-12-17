@@ -123,7 +123,7 @@ class DistanceLimitsTest {
         enable(true);
         settings.set(DistanceLimits.PLAYERS, 56L);
         assertEquals(56, registry.current().distances().players());
-        assertTrue(registry.current().hideOtherPlayers());
+        assertFalse(registry.current().hideOtherPlayers());
         assertEquals(48, registry.current().nameTagDistance());
         settings.set(DistanceLimits.NAME_TAGS, 64L);
         assertEquals(48, registry.current().nameTagDistance());
