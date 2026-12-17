@@ -1,55 +1,93 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
-/**
- * Chat filter categories (#121): switch off whole kinds of noise with one toggle each. Hidden
- * lines still reach every feature and rule. All off by default; {@code /sbu settings chat} lists
- * them. For anything else, a rule with {@code hide} or {@code replace} (docs/customization.md).
- * Unverified wording, from the wiki and other mods' tests.
- */
+/** Display-only filters (#339). Hidden lines still reach every chat subscriber and rule. */
 @RegisterFeature(id = "everyday.chat_filter")
 public final class ChatFilters implements Feature {
-    /** One category: its switch and the lines it hides. */
-    public record Category(Setting<Boolean> setting, List<TextPattern> patterns) {
+    public record Category(String id, Setting<Boolean> setting, List<TextPattern> patterns,
+                           Set<String> onlyOn, Set<String> notOn, boolean inPreset) {
+        boolean active(Settings settings, String island, boolean quiet) {
+            return (quiet && inPreset || settings.get(setting))
+                    && (onlyOn.isEmpty() || island != null && onlyOn.contains(island))
+                    && (island == null || !notOn.contains(island));
+        }
     }
 
-    public static final Category WARPING = category("warping",
+    public static final Category WARPING = category("warping", true,
             TextPattern.of("chat.filter.warping", "Warping(?: you to your SkyBlock island)?\\.\\.\\.",
                     "Warping...", "Warping you to your SkyBlock island..."),
             TextPattern.of("chat.filter.sending", "(?:Sending to server|Request join for) .+\\.\\.\\.",
                     "Sending to server mini123A...", "Request join for Hub #12 (mini123A)..."));
-    public static final Category PROFILE = category("profile",
+    public static final Category PROFILE = category("profile", true,
             TextPattern.of("chat.filter.profile", "(?:You are playing on profile: .+|Profile ID: [0-9a-f-]+|"
                     + "Welcome to Hypixel SkyBlock!)", "You are playing on profile: Apple",
                     "Profile ID: 0b6e6c1a-1d2b-4c35-8b1d-2f3a4b5c6d7e", "Welcome to Hypixel SkyBlock!"));
-    public static final Category ABILITY_DAMAGE = category("ability_damage",
+    public static final Category ABILITY_DAMAGE = category("ability_damage", false,
             TextPattern.of("chat.filter.ability_damage", "Your .+ hit [\\d,]+ enem(?:y|ies) for [\\d,.]+ damage\\.",
                     "Your Implosion hit 3 enemies for 1,234,567.8 damage."));
-    public static final Category COOLDOWNS = category("cooldowns",
+    public static final Category COOLDOWNS = category("cooldowns", false,
             TextPattern.of("chat.filter.cooldowns", "(?:This ability is on cooldown for \\d+s\\.|There are blocks in the way!)",
                     "This ability is on cooldown for 3s.", "There are blocks in the way!"));
-    public static final Category LOBBY_JOINS = category("lobby_joins",
+    public static final Category LOBBY_JOINS = category("lobby_joins", true,
             TextPattern.of("chat.filter.lobby_joins", "(?: >>> )?(?:\\[[A-Z+]+\\] )?\\w{1,16} joined the lobby!(?: <<<)?",
                     "[MVP+] Someone joined the lobby!", " >>> [MVP++] Someone joined the lobby! <<<"));
-    public static final Category LOGINS = category("logins",
+    public static final Category LOGINS = category("logins", false,
             TextPattern.of("chat.filter.logins", "(?:Friend|Guild) > \\w{1,16} (?:joined|left)\\.",
                     "Friend > Someone joined.", "Guild > Someone left."));
-    public static final Category KILL_COMBO = category("kill_combo",
+    public static final Category KILL_COMBO = category("kill_combo", true,
             TextPattern.of("chat.filter.kill_combo", "(?:\\+\\d+ Kill Combo.*|Your Kill Combo has expired!.*)",
                     "+5 Kill Combo +3% ✯ Magic Find", "Your Kill Combo has expired! You reached a 12 Kill Combo"));
 
-    public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS, LOBBY_JOINS,
-            LOGINS, KILL_COMBO);
+    public static final Category TRANSACTIONS = category("transactions", true, FilterPatterns.TRANSACTIONS);
+    public static final Category AUTOPET = category("autopet", false, FilterPatterns.AUTOPET);
+    public static final Category HEALS = category("heals", false, FilterPatterns.HEALS);
+    public static final Category TELEPORT_PADS = category("teleport_pads", true, FilterPatterns.TELEPORT_PADS);
+    public static final Category SHOW_OFF = category("show_off", false, FilterPatterns.SHOW_OFF);
+    public static final Category GUILD_EXP = category("guild_exp", true, FilterPatterns.GUILD_EXP);
+    public static final Category SKY_MALL = category("sky_mall", false, FilterPatterns.SKY_MALL);
+    public static final Category ANNOUNCEMENTS = category("announcements", true, FilterPatterns.ANNOUNCEMENTS);
+    public static final Category WATCHDOG = category("watchdog", true, FilterPatterns.WATCHDOG);
+    public static final Category DEATHS = category("deaths", false,
+            Set.of(), Set.of("dungeon"), FilterPatterns.DEATHS);
+    public static final Category DUNGEON_CLASS = category("dungeon_class", true,
+            Set.of("dungeon"), Set.of(), FilterPatterns.DUNGEON_CLASS);
+    public static final Category DUNGEON_NOISE = category("dungeon_noise", false,
+            Set.of("dungeon"), Set.of(), FilterPatterns.DUNGEON_NOISE);
+    public static final Category ACHIEVEMENTS = category("achievements", false, FilterPatterns.ACHIEVEMENTS);
+    public static final Category BLANK_LINES = category("blank_lines", false, FilterPatterns.BLANK_LINES);
+    public static final Category ADS = category("ads", false, FilterPatterns.ADS);
 
-    /** Settings for the settings screen: one switch per category. */
+    public static final List<Category> CATEGORIES = List.of(WARPING, PROFILE, ABILITY_DAMAGE, COOLDOWNS,
+            LOBBY_JOINS, LOGINS, KILL_COMBO, TRANSACTIONS, AUTOPET, HEALS, TELEPORT_PADS, SHOW_OFF, GUILD_EXP,
+            SKY_MALL, ANNOUNCEMENTS, WATCHDOG, DEATHS, DUNGEON_CLASS, DUNGEON_NOISE, ACHIEVEMENTS, BLANK_LINES, ADS);
+
+    public static final Setting<String> PRESET = Setting.choice("everyday.chat_filter.preset", "off", "off", "quiet");
     public static final Setting<Boolean> WARPING_ON = WARPING.setting();
     public static final Setting<Boolean> PROFILE_ON = PROFILE.setting();
     public static final Setting<Boolean> ABILITY_DAMAGE_ON = ABILITY_DAMAGE.setting();
@@ -57,28 +95,112 @@ public final class ChatFilters implements Feature {
     public static final Setting<Boolean> LOBBY_JOINS_ON = LOBBY_JOINS.setting();
     public static final Setting<Boolean> LOGINS_ON = LOGINS.setting();
     public static final Setting<Boolean> KILL_COMBO_ON = KILL_COMBO.setting();
+    public static final Setting<Boolean> TRANSACTIONS_ON = TRANSACTIONS.setting();
+    public static final Setting<Boolean> AUTOPET_ON = AUTOPET.setting();
+    public static final Setting<Boolean> HEALS_ON = HEALS.setting();
+    public static final Setting<Boolean> TELEPORT_PADS_ON = TELEPORT_PADS.setting();
+    public static final Setting<Boolean> SHOW_OFF_ON = SHOW_OFF.setting();
+    public static final Setting<Boolean> GUILD_EXP_ON = GUILD_EXP.setting();
+    public static final Setting<Boolean> SKY_MALL_ON = SKY_MALL.setting();
+    public static final Setting<Boolean> ANNOUNCEMENTS_ON = ANNOUNCEMENTS.setting();
+    public static final Setting<Boolean> WATCHDOG_ON = WATCHDOG.setting();
+    public static final Setting<Boolean> DEATHS_ON = DEATHS.setting();
+    public static final Setting<Boolean> DUNGEON_CLASS_ON = DUNGEON_CLASS.setting();
+    public static final Setting<Boolean> DUNGEON_NOISE_ON = DUNGEON_NOISE.setting();
+    public static final Setting<Boolean> ACHIEVEMENTS_ON = ACHIEVEMENTS.setting();
+    public static final Setting<Boolean> BLANK_LINES_ON = BLANK_LINES.setting();
+    public static final Setting<Boolean> ADS_ON = ADS.setting();
+    public static final Setting<Boolean> HUD = Setting.toggle("everyday.chat_filter.hud", false);
 
-    private static Category category(String id, TextPattern... patterns) {
-        return new Category(Setting.toggle("everyday.chat_filter." + id, false), List.of(patterns));
+    public static final ValueKey<Long> HIDDEN = ValueKey.of("chat_filter.hidden", Long.class);
+    public static final ValueKey<Long> ACTIVE = ValueKey.of("chat_filter.active", Long.class);
+    public static final ValueKey<String> LAST_CATEGORY = ValueKey.of("chat_filter.last_category", String.class);
+    public static final ValueKey<String> LAST_LINE = ValueKey.of("chat_filter.last_line", String.class);
+
+    private String island;
+    private Subscription card;
+
+    private static Category category(String id, boolean preset, TextPattern... patterns) {
+        return category(id, preset, Set.of(), Set.of(), patterns);
+    }
+
+    private static Category category(String id, boolean preset, Set<String> onlyOn, Set<String> notOn,
+                                     TextPattern... patterns) {
+        return new Category(id, Setting.toggle("everyday.chat_filter." + id, false), List.of(patterns),
+                onlyOn, notOn, preset);
     }
 
     @Override
     public void activate(FeatureContext context) {
         Settings settings = context.service(Settings.class);
-        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> decide(line, settings)));
+        Values values = context.service(Values.class);
+        island = values.get(SkyblockValues.ISLAND).orElse("");
+        context.own(values.observe(SkyblockValues.ISLAND, next -> island = next.orElse("")));
+        FilterCounts counts = new FilterCounts();
+        context.own(context.service(ChatFilter.class).add(context.featureId(), line -> {
+            var hit = match(line, settings, island);
+            if (hit.isEmpty()) return ChatFilter.Decision.KEEP;
+            counts.hide(hit.get().id(), line);
+            return ChatFilter.Decision.HIDE;
+        }));
+
+        var hidden = context.own(values.publish(HIDDEN));
+        var active = context.own(values.publish(ACTIVE));
+        var lastCategory = context.own(values.publish(LAST_CATEGORY));
+        var lastLine = context.own(values.publish(LAST_LINE));
+        Map<String, ValuePublisher<Long>> publishers = new HashMap<>();
+        for (Category category : CATEGORIES) {
+            var key = ValueKey.of("chat_filter.hidden_" + category.id(), Long.class);
+            publishers.put(category.id(), context.own(values.publish(key)));
+        }
+        context.scheduler().every(20, () -> {
+            // Settings and gates can change even if no chat arrived.
+            boolean quiet = settings.get(PRESET).equals("quiet");
+            long enabled = 0;
+            for (Category category : CATEGORIES) {
+                if (category.active(settings, island, quiet)) enabled++;
+            }
+            if (values.get(ACTIVE).orElse(-1L) != enabled) active.set(enabled);
+            if (!counts.takeDirty()) return;
+            publishers.forEach((id, publisher) -> {
+                long count = counts.hidden(id);
+                if (count > 0) publisher.set(count);
+            });
+            lastCategory.set(counts.lastCategory());
+            lastLine.set(counts.lastLine());
+            hidden.set(counts.total());
+        });
+
+        Hud hud = context.service(Hud.class);
+        showCard(hud, settings.get(HUD));
+        context.own(() -> showCard(hud, false));
+        context.own(settings.onChange(HUD, enabled -> showCard(hud, enabled)));
     }
 
-    static ChatFilter.Decision decide(String line, Settings settings) {
+    static Optional<Category> match(String line, Settings settings, String island) {
+        boolean quiet = settings.get(PRESET).equals("quiet");
         for (Category category : CATEGORIES) {
-            if (!settings.get(category.setting())) {
-                continue;
-            }
+            if (!category.active(settings, island, quiet)) continue;
             for (TextPattern pattern : category.patterns()) {
-                if (pattern.compiled().matcher(line).matches()) {
-                    return ChatFilter.Decision.HIDE;
-                }
+                if (pattern.anchor().isPresent() && !line.contains(pattern.anchor().get())) continue;
+                if (pattern.compiled().matcher(line).matches()) return Optional.of(category);
             }
         }
-        return ChatFilter.Decision.KEEP;
+        return Optional.empty();
+    }
+
+    private void showCard(Hud hud, boolean enabled) {
+        if (card != null) card.close();
+        card = enabled ? hud.add(HudWidget.builder("everyday.chat_filter").name("Chat filter")
+                .placement(Placement.screen(Anchor.BOTTOM_LEFT, 4, -88)).rows(2).show(Show.WHEN_ACTIVE)
+                .activity(HIDDEN).content(ChatFilters::content)
+                .preview(HIDDEN, 42L).preview(LAST_CATEGORY, "transactions").build()) : null;
+    }
+
+    static Element content(ValueReader values) {
+        var count = values.get(HIDDEN);
+        if (count.isEmpty()) return Element.EMPTY;
+        return Ui.card(Ui.row("Hidden", count.get().toString(), Tone.NEUTRAL),
+                Ui.line("last: " + values.get(LAST_CATEGORY).orElse("").replace('_', ' ')));
     }
 }

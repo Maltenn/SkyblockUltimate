@@ -104,10 +104,15 @@ the bite trigger and its clock tied to the actual marker.
 
 ### Chat filter
 
-`/sbu settings chat` lists one switch per kind of noise (feature `everyday.chat_filter`, all off by
-default): warping messages, profile and welcome lines, ability damage, ability cooldowns and
-"blocks in the way", lobby join messages, friend and guild logins, kill combo lines. `/sbu status`
-shows how many lines were hidden. Features can add their own with the `ChatFilter` service.
+In `/sbu settings chat`, [Chat filter](everyday.md#chat-filter-339) (`everyday.chat_filter`)
+has 22 switches, all off by default. The `quiet` preset adds warping, profile and welcome,
+lobby joins, kill combos, transaction progress, teleport pads, guild and event EXP,
+promotions, Watchdog and dungeon class messages. Turn it off to restore your selection.
+You can also hide ability damage, cooldowns and blocked abilities, friend and guild logins,
+Autopet swaps, heals, `/show`, Sky Mall, other players’ deaths outside dungeons, minor
+dungeon messages, achievements, blank lines and separators, and public chat ads.
+The optional HUD shows the total and last category. Rules can read `chat_filter.hidden_<id>`.
+`/sbu status` counts all filters, including other features using `ChatFilter`.
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),

@@ -1,0 +1,90 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.setting.SettingsCatalog;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ChatFilterCountsTest {
+    private static final Id FILTER = Id.of("everyday.chat_filter");
+
+    @Test
+    void presetIsFirstOptionInChatSearch() {
+        var catalog = new SettingsCatalog(new GeneratedModule().modules(), (key, fallback) -> fallback);
+        var options = catalog.rows("chat").stream().filter(row -> row.kind() == SettingsCatalog.Kind.OPTION
+                && row.feature().id().equals(FILTER)).toList();
+        assertEquals(24, options.size());
+        assertEquals(ChatFilters.PRESET, options.getFirst().setting());
+    }
+
+    @Test
+    void batchesOnlyOurHidesAndKeepsChatSubscribersAndHudWorking(@TempDir Path folder) {
+        var harness = ReplayHarness.withServices(folder, InstantSource.system(),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        var settings = harness.kernel().services().get(Settings.class);
+        var values = harness.kernel().services().get(Values.class);
+        var filter = harness.services().chatFilter();
+        assertFalse(harness.hud().widgets().contains(FILTER));
+        settings.set(ChatFilters.HUD, true);
+        assertEquals(Show.WHEN_ACTIVE, harness.hud().defaultShow(FILTER));
+        settings.set(ChatFilters.WARPING_ON, true);
+        settings.set(ChatFilters.GUILD_EXP_ON, true);
+        var seen = new ArrayList<String>();
+        String line = "+70 Event EXP";
+        var subscription = harness.chat().on(FILTER, FilterPatterns.GUILD_EXP, match -> seen.add(line));
+        assertTrue(filter.decide("Warping...").hide());
+        assertTrue(filter.decide("Warping...").hide());
+        assertTrue(filter.decide(line).hide());
+        // ReplayHarness exposes display decisions and the original game facts separately.
+        harness.accept(new Facts.Chat(GameText.of(line), false));
+        subscription.close();
+        assertEquals(List.of(line), seen);
+        assertTrue(filter.decide("Someone: hello").keeps());
+        harness.ticks(19);
+        assertTrue(values.get(ChatFilters.HIDDEN).isEmpty());
+        harness.ticks(1);
+        assertEquals(3L, values.get(ChatFilters.HIDDEN).orElseThrow());
+        assertEquals(2L, values.get(Id.of("chat_filter.hidden_warping")).orElseThrow());
+        assertEquals(1L, values.get(Id.of("chat_filter.hidden_guild_exp")).orElseThrow());
+        assertTrue(values.get(Id.of("chat_filter.hidden_ads")).isEmpty());
+        assertEquals("guild_exp", values.get(ChatFilters.LAST_CATEGORY).orElseThrow());
+        assertEquals(line, values.get(ChatFilters.LAST_LINE).orElseThrow());
+        assertEquals(2L, values.get(ChatFilters.ACTIVE).orElseThrow());
+        assertEquals(Ui.card(Ui.row("Hidden", "3", Tone.NEUTRAL), Ui.line("last: guild exp")),
+                ChatFilters.content(values));
+
+        settings.set(ChatFilters.PRESET, "quiet");
+        harness.ticks(20);
+        assertEquals(9L, values.get(ChatFilters.ACTIVE).orElseThrow());
+        harness.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "dungeon", null));
+        assertTrue(filter.decide("Tank Milestone 3").hide());
+        harness.ticks(20);
+        assertEquals(10L, values.get(ChatFilters.ACTIVE).orElseThrow());
+        assertEquals(4L, values.get(ChatFilters.HIDDEN).orElseThrow());
+        settings.set(ChatFilters.HUD, false);
+        assertFalse(harness.hud().widgets().contains(FILTER));
+        harness.accept(new Facts.Connection(false));
+        assertTrue(values.get(ChatFilters.HIDDEN).isEmpty());
+        assertTrue(values.get(Id.of("chat_filter.hidden_warping")).isEmpty());
+        assertTrue(harness.errors().isEmpty(), harness.errors().toString());
+    }
+}

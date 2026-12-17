@@ -794,3 +794,37 @@ Measure cutter offsets and check for a bare name, `Cut by: <name>` or a player c
 Look for other players' tags within 48 blocks, a final 100% reading and how long tags
 linger. Capture the gift separator, leading spaces, share and TIMBER spelling. Compare
 shares above and below 10% to check whether every fell produces a gift.
+
+## Chat filter (#339)
+
+All examples describe plain chat before display filtering. These keys identify the patterns
+for data-repo corrections. The direct `ChatFilter` callback currently uses the bundled
+expressions. It cannot resolve remote overrides through the chat subscriber API.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.filter.warping` | unverified | `Warping...` or a warp to your island |
+| `chat.filter.sending` | unverified | Server send or join request ending in `...` |
+| `chat.filter.profile` | unverified | Profile name, profile ID or SkyBlock welcome |
+| `chat.filter.ability_damage` | unverified | Ability hit count and damage |
+| `chat.filter.cooldowns` | unverified | Cooldown in seconds or blocks in the way |
+| `chat.filter.lobby_joins` | unverified | Player joined the lobby, optional rank and arrows |
+| `chat.filter.logins` | unverified | Friend or guild join or leave |
+| `chat.filter.kill_combo` | unverified | Kill combo bonus or expiry |
+| `chat.filter.transactions` | unverified | Escrow, order claim, auction setup, deposit, withdrawal or BIN claim ending in `...` |
+| `chat.filter.autopet` | unverified | `Autopet equipped your [Lvl 43] Wolf!` with optional `VIEW RULE` |
+| `chat.filter.heals` | unverified | Self or player heal with health amount |
+| `chat.filter.teleport_pads` | unverified | Named source and destination pads or missing destination |
+| `chat.filter.show_off` | unverified | Player holding, wearing, owning or befriending a bracketed item or pet |
+| `chat.filter.guild_exp` | unverified | SkyBlock GEXP earned or `+70 Event EXP` |
+| `chat.filter.sky_mall` | unverified | Daily Sky Mall buff or disable-message hint |
+| `chat.filter.announcements` | unverified | Fire Sale, rank or store promotion |
+| `chat.filter.watchdog` | unverified | Watchdog frame, Watchdog and staff ban counts or blacklisted mods warning |
+| `chat.filter.deaths` | unverified | `☠ Someone died.` or named killer, excluding `You` |
+| `chat.filter.dungeon_class` | unverified | Doubled solo class stats or milestone |
+| `chat.filter.dungeon_noise` | unverified | Locked or searched chest, ineffective lever or stone, Fairy revive stone |
+| `chat.filter.achievements` | unverified | Framed or plain achievement unlock or achievement reward |
+| `chat.filter.blank_lines` | unverified | Empty, whitespace or ten or more separator characters |
+| `chat.filter.ads` | unverified | Public player prefix and message containing an ad keyword |
+
+See [the recording checklist](everyday.md#chat-filter-339) for wording and line boundaries.
