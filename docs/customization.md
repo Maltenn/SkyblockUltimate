@@ -30,6 +30,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Trophy fish collection](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection) | Odger ranks, missing tiers, pity and fillet advice | `/sbu tracker reset trophy_collection` clears session counts only, keeping the profile collection and sync time |
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
+| [Teammates](dungeons.md#teammates-dungeonsteammates-392) | Class, level, health, deaths and revives per teammate; missing classes before the start | `dungeons.teammates.enabled`, `.hud`, `.low_alert`, `.low_percent` |
 | Alerts | Big text for alerts and rules | |
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
 | Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
@@ -133,6 +134,14 @@ the bite trigger and its clock tied to the actual marker.
 `dungeon.leap_menu_opened` (`ready`, `dead`, `offline`) and `dungeon.leaped` (`player`,
 `class`, `seconds`).
 
+[Teammates](dungeons.md#teammates-dungeonsteammates-392) supplies `dungeon.team_size`,
+`dungeon.team_alive`, `dungeon.team_dead`, `dungeon.team_low`, `dungeon.team_lowest`,
+`dungeon.team_lowest_percent`, `dungeon.team_deaths`, `dungeon.team_missing_classes`,
+`dungeon.team_my_class` and the HUD view `dungeon.team_card`. Rules can use
+`dungeon.teammate_low` (`player`, `class`, `health`, `percent`), `dungeon.teammate_died`
+(`player`, `class`, `deaths`, `seconds`, `self`) and `dungeon.teammate_revived`
+(`player`, `class`, `by`, `dead_seconds`, `self`).
+
 ### Rules
 
 ```
@@ -145,6 +154,8 @@ the bite trigger and its clock tied to the actual marker.
 /sbu rule add short matches "^You caught a (?<fish>.+)!$" do replace "Fish: {fish}"
 /sbu rule list | remove <name> | on <name> | off <name>
 ```
+
+The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
 
 - **When**: `chat "text"` (contains, any case), `matches "regex"` (named and numbered groups
   become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.
@@ -191,6 +202,8 @@ Slayer profit triggers include `slayer.drop` (`item`, `count`, `value`), `slayer
 (`item`, `count`, `value`, `family`, `tier`), `slayer.quest_profit` (`family`, `tier`, `profit`,
 `fee`, `seconds`) after settlement and `slayer.profit_goal` (`profit`) once per session.
 
+Voidgloom lasers publish `slayer.void_laser_state`, `slayer.void_laser_seconds`, `slayer.void_laser_next_health` and `slayer.void_fight_phase`, and fire `slayer.void_laser_start`, `slayer.void_laser_soon` and `slayer.void_laser_end` ([details](combat-fishing.md#voidgloom-laser-393-combatvoid_laser)).
+
 Trade triggers all supply `partner`. Use `trade.opened` once per menu, `trade.changed` for
 `side` (`you` or `them`), `added`, `removed`, `value_change` and `coins_change`, `trade.bad_deal`
 for `net` and `percent` on entering a large loss, and `trade.completed` for `give`, `get`,
@@ -231,6 +244,7 @@ Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`;
   its type; the HUD tracks these reads like typed ones.
 - **Tests**: `ReplayHarness.withServices(folder, clock, modules...)` runs feature modules through
   the real wiring; `harness.alerts()` lists titles, chat lines and sounds shown.
+- **TextInputs** offers live chat and sign hints with optional local edits on Enter.
 
 ## Not done yet
 

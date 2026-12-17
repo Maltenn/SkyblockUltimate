@@ -1078,6 +1078,18 @@ until the shared catalogue supports them.
 | `tab.dungeon.teammate` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
 | `chat.dungeon.leaped` | unverified | `You have teleported to Player2!` Confirm name and punctuation after both leap items. |
 
+## Teammates (#392)
+
+Synthetic examples pending a [party run](dungeons.md#teammates-dungeonsteammates-392).
+Chat accepts data repository overrides. Sidebar and tab patterns are feature-local.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `sidebar.dungeon.teammate` | unverified | `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
+| `chat.dungeon.revived` | unverified | `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
+| `tab.dungeon.ult_cooldown` | unverified | `Ult Cooldown: READY` or `Ult Cooldown: 17s`. Check adjacency and ownership. |
+| `tab.dungeon.revive_stones` | unverified | `Revives: 1` or `Revives: 0`. Confirm meaning and per-member order. |
+
 ## Crimson minibosses (#381)
 
 | Pattern | Confidence | Expected text or form |
@@ -1111,3 +1123,15 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `menu.rift.soul_missing` | unverified | `✖ Not completed` anywhere in the lore. |
 
 The import string and CSV are local formats defined by SBU.
+
+## Calculator signs (#383)
+
+Check lines 2–4. Require both the marker and a number prompt. Search prompts take priority.
+These feature-local keys use their declared examples and expressions. Live data overrides
+need registration in the domain pattern catalogue.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `sign.everyday.number_marker` | unverified | Six or more carets on a line, such as `^^^^^^^^^^^^^^^`. |
+| `sign.everyday.number_prompt` | unverified | Amount, price, bid, quantity or how many, as in `Enter bid amount`. |
+| `sign.everyday.search_prompt` | unverified | Query, search or name, as in `Enter query` or `Item name`. Excludes the sign. |

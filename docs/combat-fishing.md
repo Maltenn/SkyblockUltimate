@@ -252,6 +252,54 @@ Rules can read `slayer.void_glyph_state`, `slayer.void_glyph_seconds`, `slayer.v
 `glyph` (state carried/thrown/placed, seconds, distance), `glyph_cleared` (seconds_left, cleared),
 `glyph_missed` (missed, lifetime), `skulls` (count on first appearance) and `skulls_clear` (last gone).
 
+#### Voidgloom laser (#393, `combat.void_laser`)
+
+In The End, the Slayer card follows your own Voidgloom Seraph. **Laser** shows seconds left
+to the nearest tenth and a draining meter. The row turns green below two seconds. The same
+time floats above the boss while you can see it. A title and warning sound mark the start.
+Wait for **Laser over** and the ping before going back in. The timer can reach zero while
+the boss is still riding.
+
+**Phases** follow the hit shield, normal damage and Broken Heart Radiation. A laser starts
+when the boss rides a new seat. Its age tells us how much time has already passed, even on
+a late arrival. Two consecutive reads without the seat confirm the end. We measure from the
+seat's birth to the first missing read only if we saw it within ten ticks of birth and the
+boss stayed in view. After two measurements the timer uses the median of the last five
+valid lengths in this profile's session, limited to 4–15 seconds. Until then it uses
+`laser_tenths` (initially 8 seconds).
+
+With Tier IV and maximum HP known, `2/3` means the second of three lasers. The default
+`laser_at` points correspond to 175M, 105M and 35M out of 210M HP. **Laser in** shows
+the damage left to deal within `soon_percent` of a point. Hold HUD details to see **Next
+laser** earlier. A warning repeats only after healing beyond twice that margin. If riding
+cannot be read, a leading `~` marks an estimate. Unshielded health must hold steady within
+0.3% of maximum HP of a point for a second. The estimate ends more than 0.5% below the
+point or three seconds past the expected end. Estimates never train the timer.
+
+**Settings** under `combat.void_laser` are on by default. `title` and `sound` announce the
+start, `end_alert` announces the end and `soon` shows the advance warning. `soon_percent`
+defaults to 3 (1–15). `label` and `label_color` control the floating time (ARGB `FF7DCFFF`).
+Turn off `learn` to always use `laser_tenths` (80, range 40–150). `estimate` enables the
+health fallback. `laser_at` accepts comma-separated fractions or decimals between zero
+and one, highest first after sorting. Invalid lists revert to `5/6,3/6,1/6`.
+
+**Values and triggers** use `slayer.void_laser_` followed by `state` (soon or laser),
+`seconds`, `length`, `index`, `total` (when known), `next_health` (HP to deal), `source`
+(ride or health), `learned` and `last_seconds` (last measurement). `slayer.void_lasers_session`
+counts ended lasers and `slayer.void_fight_phase` reports shield, damage or laser. Triggers
+with the same `slayer.void_laser_` prefix are `start` (index, total, seconds, source),
+`soon` (index, health_left) and `end` (index, lasted, measured).
+
+**Not verified yet**. Use `/sbu record` for all three Tier IV lasers and a Tier III fight.
+Check the ride, seat type and initial age near zero, each laser's duration, health pinned
+at 175M/105M/35M, and whether the shield returns between lasers and at what HP. Check for
+rides on lower tiers, whether moving tags break `ownBoss()`, any start or end chat or tag
+lines, label clearance above the tags and riding failures in `/sbu status` and the client log.
+
+Beam directions and dodge cues need a recording of the beams, hit and Vitality counts need
+player health or effects, and particle hiding, a general damage indicator, glyph or Nukekubi
+changes and ride timers for other bosses remain separate work.
+
 #### Fire pillars and pits (#363, `combat.blaze_fire`)
 
 On the Crimson Isle the **Fire** card follows an Inferno Demonlord quest. For a T2+ pillar,
@@ -1090,8 +1138,7 @@ sidebar sub-areas against Guide zones for binding, and five labels at 10 and 100
   local `BlockBroken` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
   skull skin hash, height and count by tier, and which tiers use each mechanic. Watch tick time
   in `/sbu status` during the 25³ scan.
-- Voidgloom laser countdown (`slayer-void-laser`, needs riding/vehicle state), hiding Voidgloom
-  particles and a damage indicator remain separate work. Hit shields already use `slayer.boss_phase`.
+- Hiding Voidgloom particles and a damage indicator remain separate work. Hit shields already use `slayer.boss_phase`; the laser countdown is `combat.void_laser` (#393).
 - Record the shield and hit glyph, immunity, demon ownership tags (`Spawned by`), both chat
   warnings and `Attuned:` lore before and after a flip. Check when `HELD_ITEM` refreshes.
   Verify the Firedust line (`FIREDUST_DAGGER`, `BURSTFIRE_DAGGER`, `HEARTFIRE_DAGGER`)

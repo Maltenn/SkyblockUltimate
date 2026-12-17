@@ -369,6 +369,79 @@ to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gf
 Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
 Verify that Fabric's `ClientSendMessageEvents.COMMAND` observes typed commands on 26.4.
 
+## Calculator (#383)
+
+Type `=2.5m/4` in SkyBlock chat to see `= 625,000 (625k) · Enter` above the input.
+Press Enter once to put `625000` in the box. You can edit it or cancel. A second Enter
+uses normal chat behavior. The calculator never sends a message or command.
+
+On a recognized number sign, type the expression directly on the first line. For example,
+`3s+12` previews 204 below the sign. Enter fills the line locally and you still close the
+sign yourself. Tab keeps its existing price suggestions. A caret row and a numeric prompt
+are both required. Search, query and name prompts rule the sign out. A plain amount stays quiet.
+If the box refuses a result, the hint adds `· too long` and vanilla handles the key.
+
+### What it understands
+
+- Use `k`, `m`, `b` and `t` for thousands through trillions, `s` for stacks of 64 and
+  `e` for groups of 160, the base cost of many enchanted items. Use one suffix per number.
+  Case does not matter. `2e` gives 320, while `2e+3` is scientific notation for 2,000.
+- Write `.5`, `1,250,000` or `1_250_000`. Commas group three digits and underscores go between digits.
+  Use `+`, `-`, `*`, `x`, `×`, `/`, `÷`, powers and parentheses. `2(3+4)` gives 14,
+  `-2^2` gives −4 and `2^3^2` gives 512.
+- `50%` is 0.5. Try `5m - 10%` for 4,500,000 or `15% of 2m` for 300,000.
+  `ans*2` doubles the last applied answer, even across chat and signs.
+- Expressions allow 256 characters and 32 nested groups. Warnings give a reason and a
+  zero-based position in the expression, excluding the chat prefix. A warning offers no edit.
+
+### Settings
+
+`everyday.calculator.enabled` defaults to on in SkyBlock. The following settings use
+the same `everyday.calculator.` prefix and take effect on the next edit.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `chat` | on | Show chat hints. Slash commands are always excluded. |
+| `chat_prefix` | `=` | One to three characters. Other lengths fall back to `=`. |
+| `chat_auto` | off | Also show valid math with a digit and an operator or suffix. Ignore errors in ordinary chat. |
+| `chat_replace` | `result` | Insert the plain result, the full `equation` with grouped digits, or choose `off` for preview only. |
+| `signs` | on | Offer edits on number signs. |
+| `sign_round` | `down` | Round the inserted amount `down`, to `nearest` or `up`. Results outside 0 through 999,999,999,999,999 have no edit. |
+| `short_form` | on | Add a compact figure for magnitudes of at least 10,000. |
+
+### Values and rules
+
+`calculator.last` holds the numeric answer before display or sign rounding.
+`calculator.last_text` holds the equation, for example `2.5m/4 = 625,000`.
+Both clear on deactivation. The `calculator.applied` trigger carries `where` (`chat` or
+`sign`), `expression` as typed without the prefix, and numeric `result`. Previews alone
+do not update these. The feature infers acceptance when the next matching field text
+equals the offered edit, so pasting that exact text can also count.
+
+### For add-on authors: TextInputs
+
+Own the subscription returned by `TextInputs.add(owner, provider)`. The experimental
+service asks providers on the client thread in registration order until one returns a hint.
+Chat has an empty list and line −1. Signs include four lines and the focused index.
+Return a plain label of 1–80 characters, a theme tone and optionally a single-line local
+replacement of 1–256 characters. The platform caches unchanged input. A failing provider
+is reported and skipped. A broken screen hook logs once and disables hints for that editor
+kind for the session.
+
+### Not verified yet
+
+Record lines 2–4 on a Bazaar buy-order amount sign, sell-offer price sign, Auction Create
+price sign, auction bid sign, Get from Sacks or super-craft amount sign, and Auction House
+search sign. Check all three [sign patterns](game-state.md#calculator-signs-383) and whether
+each numeric sign already accepts `k` or `m`. Verify that Enter fills the sign without moving
+or closing it, that 15 digits fit, and that Enter on a chat expression replaces without
+sending. Check placement against the chat sheet and other mods' chat interfaces.
+
+Outside this release are `/sbu calc` and a hint health line in `/sbu status` (both need
+command changes), argument math in `/gfs`, `/bz` and other commands (completion changes),
+automatic edits on sign close, functions such as `sqrt` and `sin`, item prices, named
+memories, a history list and a HUD widget.
+
 ## Active effects (#283)
 
 Enable the hidden **Active effects** card below Bits in the HUD editor. It stays quiet in the

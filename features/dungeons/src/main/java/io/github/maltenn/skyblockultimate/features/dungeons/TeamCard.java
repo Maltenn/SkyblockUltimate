@@ -1,0 +1,111 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.Teammates.*;
+
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.Mate;
+import io.github.maltenn.skyblockultimate.features.dungeons.TeamBook.State;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
+import java.util.stream.Collectors;
+
+record TeamCard(List<Mate> mates, List<Long> ages, String missing, String doubled,
+                boolean chips, boolean levels, boolean meters, boolean showSelf, boolean deaths) {
+    static final ValueKey<TeamCard> KEY = ValueKey.of("dungeon.team_card", TeamCard.class);
+
+    static TeamCard snapshot(List<Mate> mates, TeamBook book, boolean started, Settings settings, long now) {
+        boolean hints = settings.get(CLASS_HINT) && !started && !book.seenHealth();
+        String missing = hints ? book.missingClasses().stream().map(c -> c.display)
+                .collect(Collectors.joining(", ")) : "";
+        String doubled = hints ? book.duplicateClasses().stream().map(c -> c.display + " ×" + book.count(c))
+                .collect(Collectors.joining(", ")) : "";
+        var ages = mates.stream().map(m -> settings.get(DEATH_TIMER) && m.deadSince().isPresent()
+                ? Math.max(0, now - m.deadSince().getAsLong()) / 1000 : -1L).toList();
+        return new TeamCard(mates, ages, missing, doubled, settings.get(CHIPS), settings.get(LEVELS),
+                settings.get(METERS), settings.get(SHOW_SELF), settings.get(DEATHS));
+    }
+
+    static HudWidget widget() {
+        var preview = new TeamCard(List.of(
+                sample("Juniper", DungeonClass.HEALER, 42, 31200, 100, State.ALIVE),
+                sample("Dusk", DungeonClass.TANK, 38, 52000, 88, State.ALIVE),
+                sample("Frost_9", DungeonClass.MAGE, 45, 9100, 22, State.LOW),
+                sample("Ash", DungeonClass.ARCHER, 40, 0, 0, State.DEAD)),
+                List.of(-1L, -1L, -1L, 14L), "", "", true, true, false, true, true);
+        return HudWidget.builder("dungeons.teammates").name("Teammates")
+                .placement(new Placement(new Placement.Target.Vanilla(VanillaElement.SIDEBAR),
+                        Anchor.TOP_LEFT, Anchor.TOP_RIGHT, -6, 0, 1f))
+                .content(TeamCard::render).activity(KEY).preview(KEY, preview)
+                .preview(SIZE, 4L).preview(ALIVE, 3L).preview(DEAD, 1L).preview(LOW, 1L)
+                .preview(LOWEST, "Frost_9").preview(LOWEST_PERCENT, 22L).preview(TEAM_DEATHS, 1L)
+                .preview(MISSING_CLASSES, "berserk").preview(MY_CLASS, "healer").build();
+    }
+
+    private static Mate sample(String name, DungeonClass cls, int level, long hp, int percent, State state) {
+        boolean dead = state == State.DEAD;
+        return new Mate(name, Optional.of(cls), OptionalInt.of(level), cls == DungeonClass.HEALER, state,
+                dead ? OptionalLong.empty() : OptionalLong.of(hp), OptionalLong.empty(),
+                dead ? OptionalInt.empty() : OptionalInt.of(percent), dead ? OptionalLong.of(0) : OptionalLong.empty(),
+                dead ? 1 : 0, 0, Optional.empty(), OptionalInt.empty());
+    }
+
+    static Element render(ValueReader values) {
+        return values.get(KEY).map(TeamCard::card).orElse(Element.EMPTY);
+    }
+
+    private Element card() {
+        long alive = mates.stream().filter(Mate::living).count();
+        Tone tone = mates.stream().anyMatch(m -> m.state() == State.DEAD) ? Tone.DANGER
+                : mates.stream().anyMatch(m -> m.state() == State.LOW) ? Tone.WARNING : Tone.NEUTRAL;
+        var rows = new ArrayList<Element>();
+        if (!missing.isEmpty()) rows.add(Ui.hint("Missing: " + missing));
+        if (!doubled.isEmpty()) rows.add(Ui.hint("Doubled: " + doubled));
+        for (int i = 0; i < mates.size(); i++) {
+            Mate m = mates.get(i);
+            if (m.self() && !showSelf) continue;
+            rows.add(row(m, ages.get(i)));
+            if (meters && m.living() && m.percent().isPresent()) {
+                rows.add(Ui.meter(m.percent().getAsInt() / 100f, m.state() == State.LOW ? Tone.WARNING : Tone.ACCENT));
+            }
+        }
+        return Ui.card(Ui.header("Team", Ui.value(alive + "/" + mates.size(), tone)), rows);
+    }
+
+    private Element row(Mate m, long age) {
+        var spans = new ArrayList<Span>();
+        String role = m.cls().map(c -> c.display).orElse("?");
+        if (levels && m.level().isPresent()) role += " " + m.level().getAsInt();
+        spans.add(Span.of(role, Tone.NEUTRAL.text()));
+        if (m.state() == State.DEAD) {
+            spans.add(Span.of(" · Dead" + (age < 0 ? "" : " " + age + "s"), Tone.DANGER.text()));
+        } else if (m.state() == State.OFFLINE) {
+            spans.add(Span.of(" · Offline", Tone.NEUTRAL.text()));
+        } else if (m.health().isPresent()) {
+            long hp = m.health().getAsLong();
+            String amount = hp >= 1_000_000 ? String.format(Locale.ROOT, "%.1fM", hp / 1e6)
+                    : hp >= 1000 ? String.format(Locale.ROOT, "%.1fk", hp / 1000.0) : Long.toString(hp);
+            if (m.percent().isPresent()) amount += " · " + m.percent().getAsInt() + "%";
+            spans.add(Span.of(" · " + amount, (m.state() == State.LOW ? Tone.WARNING : Tone.NEUTRAL).text()));
+        }
+        if (deaths && m.deaths() > 0) spans.add(Span.of(" · ☠" + m.deaths(), Tone.NEUTRAL.text()));
+        if (m.revives() > 0) spans.add(Span.of(" · ↺" + m.revives(), Tone.NEUTRAL.text()));
+        if (m.ult().filter("ready"::equalsIgnoreCase).isPresent()) spans.add(Span.of(" · Ult ready", Tone.SUCCESS.text()));
+        if (m.self()) spans.add(Span.of(" · you", Tone.INFO.text()));
+        Element row = Ui.row(m.name(), spans.toArray(Span[]::new));
+        return chips ? Element.row(Ui.ROW_GAP, Ui.chip(m.cls().map(c -> c.letter).orElse("?"), Tone.ACCENT), row) : row;
+    }
+}

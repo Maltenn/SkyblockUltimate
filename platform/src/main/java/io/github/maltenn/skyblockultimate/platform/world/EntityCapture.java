@@ -21,6 +21,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
@@ -169,6 +170,22 @@ public final class EntityCapture {
         }
     }
 
+    private void captureRide(LivingEntity living, List<Facts.SeenEntity> seen) {
+        try {
+            Entity seat = living.getVehicle();
+            if (seat != null) {
+                seen.add(new Facts.SeenEntity(seat.getId(), Facts.SeenEntity.RIDE,
+                        BuiltInRegistries.ENTITY_TYPE.getKey(seat.getType()).toString(),
+                        seat.getX(), seat.getY(), seat.getZ(), seat.getBbWidth(), seat.getBbHeight(),
+                        "rider:" + living.getId(), (long) seat.tickCount));
+            }
+        } catch (LinkageError | RuntimeException failure) {
+            mobs.ridingAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Riding state unavailable this session", failure);
+        }
+    }
+
     private static boolean deadBody(Entity entity) {
         return entity instanceof LivingEntity living && !(entity instanceof ArmorStand)
                 && !(entity instanceof Player) && !entity.isInvisible() && living.getHealth() <= 0;
@@ -232,6 +249,7 @@ public final class EntityCapture {
                         living instanceof Player ? Facts.SeenEntity.PLAYER : Facts.SeenEntity.MOB,
                         name == null ? null : GameTexts.of(name).plain(),
                         living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight()));
+                if (mobs.ridingAvailable()) captureRide(living, seen);
             } else if (readMaps && !(entity instanceof LivingEntity)) {
                 captureMap(level, entity, pictures, pending);
             }

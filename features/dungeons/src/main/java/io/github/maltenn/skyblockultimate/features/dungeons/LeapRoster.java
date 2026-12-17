@@ -5,6 +5,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -26,7 +27,7 @@ final class LeapRoster {
     private static final Pattern COLOR = Pattern.compile("§.");
     private static final Pattern TOKEN = Pattern.compile("\\w{1,16}");
     private final Map<String, Member> history = new HashMap<>();
-    private final Map<String, Member> current = new HashMap<>();
+    private final Map<String, Member> current = new LinkedHashMap<>();
     private final Map<String, Integer> wither = new HashMap<>();
     private final Map<String, Long> deaths = new HashMap<>();
     private String blood;
@@ -65,6 +66,10 @@ final class LeapRoster {
             history.put(key, member);
             current.put(key, member);
         }
+    }
+
+    List<Member> members() {
+        return List.copyOf(current.values());
     }
 
     Optional<DungeonClass> classOf(String player) {

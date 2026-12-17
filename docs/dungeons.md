@@ -484,6 +484,75 @@ alive/dead/offline lore, whether your own head appears, tab emblems and level br
 `DEAD` and `EMPTY`, how quickly a revived member returns, and the confirmation chat
 line. Check panel fit and slot readability at GUI scales 2 and 3.
 
+## Teammates (`dungeons.teammates`, #392)
+
+The Team card sits just left of the sidebar in a dungeon. It counts living players and
+shows each member's class, level and health. Before the first health rows or elapsed
+time, it flags missing and doubled classes. A unique class doubles its positive bonuses.
+Missing classes require a complete tab roster with known classes. Spirit Leap and this
+card use the same roster reader, so a ghost keeps their last known class and level.
+
+Other players' percentages compare current health with the **highest reading seen since
+the run began or their last revive**. Their true maximum is unknown. Below a peak of
+1,000 the card waits for three readings. If you first see someone injured, the estimate
+can be too high. Your own percentage uses your reported maximum. The card identifies
+you by elimination when all other names appear in the sidebar, or immediately when solo.
+
+A death starts a timer. Chat, tab and sidebar evidence count once, with chat setting the
+death time when available. A revive message or a return to health or class ends the
+timer. A tab member missing from the sidebar for over five seconds while others remain
+is provisionally offline. This heuristic never applies to you. Ultimate cooldown and
+revive-stone readings require lines immediately following the member in tab order.
+The ready badge uses the cooldown. The ↺ count tracks observed revivals.
+
+### Values and rules
+
+Under `dungeon.`, use `team_size`, `team_alive`, `team_dead`, `team_low` and
+`team_deaths` (all deaths this run). `team_lowest` and `team_lowest_percent` pick
+the lowest known living percentage excluding you. `team_my_class` is your class id.
+`team_missing_classes` lists missing ids separated by commas and clears when none
+are missing or the list is uncertain. `team_card` supplies the HUD view.
+
+All three triggers include `player` and `class` (id or `unknown`).
+`dungeon.teammate_low` adds `health` and `percent` even with alerts off.
+`dungeon.teammate_died` adds `self`, that player's `deaths` and run `seconds`
+(-1 when unknown). `dungeon.teammate_revived` adds `self`, `dead_seconds` and
+`by` (empty if unknown).
+
+### Settings
+
+Under `dungeons.teammates.`, `enabled` and `hud` start on. Turning off just the
+card keeps rules and alerts active. `chips` shows class letters, `levels` adds levels,
+`show_self` includes your row, `death_timer` shows ghost age, `deaths` shows ☠ counts
+and `class_hint` shows the pre-start advice. All start on. `meters` adds health bars
+and starts off. `sort` defaults to `class` in Spirit Leap's default order. Choose
+`health` for lowest first with ghosts last, or `tab` for roster order.
+
+`low_alert` defaults to `healer` (only when you play Healer). Choose `always` for
+all classes or `off` for silence. Another player dropping below `low_percent`
+(35, range 5–90) can alert once. They must recover ten points above the threshold
+and drop again, with at least `low_cooldown` seconds between alerts for that player
+(8, range 2–60). Rules use the same limits. `low_sound` adds a ping and `death_alert`
+shows a local death line. Both start off.
+
+### Not verified yet
+
+Use `/sbu record` from a missing-class lobby through a four- or five-player F3 or
+higher run. Capture heavy damage, a death, a Revive Stone or Healer fairy revival
+and a disconnect if possible. Check class brackets, level spelling, health separators
+and suffixes, whether ❤ survives cleaning, `DEAD`, whether your row is omitted and
+whether rows persist in the boss room. Compare disconnects in both lists. Check revive
+wording and variants, and whether `Ult Cooldown` and `Revives` belong to each member
+in the order the reader delivers. Compare estimated percentages with the green,
+yellow and red bands to tune the default. Correct wording in the data repository.
+
+World glow, outlines, name tags, beams, distance, direction and room need a player
+entity API and platform support. Spirit Leap positions remain open. Map markers
+(`dungeon-map`), finder comparisons (`dungeon-party`) and teammate secrets
+(`dungeon-secret-sync`) are separate work. No Hypixel API lookups for class XP or
+Catacombs levels. This feature never opens menus, clicks, sends party chat or makes
+automatic callouts to the server.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With, room detection and the map.
