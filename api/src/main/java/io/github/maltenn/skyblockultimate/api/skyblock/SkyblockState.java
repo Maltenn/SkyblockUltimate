@@ -19,6 +19,9 @@ public interface SkyblockState {
         return pattern.compiled();
     }
 
+    /** Record unexpected game text in the bounded, deduplicated debug report. */
+    default void reportUnparsed(String source, String text) {}
+
     Sidebar sidebar();
 
     TabList tabList();
