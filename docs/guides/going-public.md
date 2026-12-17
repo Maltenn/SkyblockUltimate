@@ -6,6 +6,8 @@ issue, pull request description and comment (366 issues and PRs, 276 comments).
 
 ## Result
 
+**Public since 2026-12-17** (Marc switched it). Actions on GitHub's runners are free from then on.
+
 Safe to make public, after the one check in "Before you switch" below.
 
 | Check | How | Result |
