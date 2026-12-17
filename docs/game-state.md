@@ -1419,6 +1419,8 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | --- | --- | --- |
 | `actionbar.skyblock_xp` | unverified | `+5 SkyBlock XP (Fairy Souls) (45/100)` with optional reason and fraction. The domain posts a gain on change or after a gap. |
 | `tab.skyblock_level_progress` | unverified | `SB Level: [302] 45/100 XP` under Profile or as a header. Feature-local, outside the domain catalogue. |
+| `menu.skyblock_level_bar.level` | unverified | Level in SkyBlock Menu or SkyBlock Leveling lore, e.g. `Your SkyBlock Level: [287]` or `Level 302`. |
+| `menu.skyblock_level_bar.xp` | unverified | Bar filler followed by `24/100 XP` on the same item as the level. |
 ## Diana rare mobs (#417)
 
 | Pattern | Confidence | Expected text or form |
