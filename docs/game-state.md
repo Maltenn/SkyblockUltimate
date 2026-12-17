@@ -1310,3 +1310,12 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.dungeon.quiz.q_night_only` | unverified | Only spawns at night |
 | `chat.dungeon.quiz.a_night_only` | unverified | Zombie Villager |
 | `chat.dungeon.quiz.q_year` | unverified | Current SkyBlock year, computed with a 60-second margin |
+## Diana burrows (#405)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.diana.markers_dug` | unverified | `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
+
+The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
+`minecraft:enchanted_hit` for Start, `minecraft:crit` for Mob,
+`minecraft:dripping_lava` for Treasure and `minecraft:large_smoke` for removal.

@@ -1,0 +1,339 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Burrow;
+import io.github.maltenn.skyblockultimate.features.world.BurrowTracker.Event;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.StringJoiner;
+
+@RegisterFeature(id = "world.diana_burrows", islands = {"hub"})
+public final class DianaBurrows implements Feature {
+    private static final String PREFIX = "world.diana_burrows.";
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
+    public static final Setting<Boolean> FILLED = Setting.toggle(PREFIX + "filled", false);
+    public static final Setting<Boolean> BEAMS = Setting.toggle(PREFIX + "beams", true);
+    public static final Setting<Long> BEAM_DISTANCE = Setting.wholeNumber(PREFIX + "beam_distance", 8, 0, 64);
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    public static final Setting<Boolean> NUMBERS = Setting.toggle(PREFIX + "numbers", true);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
+    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
+    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 10, 1, 30);
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    public static final Setting<String> COLOR_START = Setting.text(PREFIX + "color_start", "");
+    public static final Setting<String> COLOR_MOB = Setting.text(PREFIX + "color_mob", "");
+    public static final Setting<String> COLOR_TREASURE = Setting.text(PREFIX + "color_treasure", "");
+    public static final Setting<String> COLOR_UNKNOWN = Setting.text(PREFIX + "color_unknown", "");
+
+    static final ValueKey<Boolean> RITUAL = ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class);
+    static final ValueKey<Long> KNOWN = ValueKey.of("diana.burrows_known", Long.class);
+    static final ValueKey<Long> START = ValueKey.of("diana.burrows_start", Long.class);
+    static final ValueKey<Long> MOB = ValueKey.of("diana.burrows_mob", Long.class);
+    static final ValueKey<Long> TREASURE = ValueKey.of("diana.burrows_treasure", Long.class);
+    static final ValueKey<String> NEXT = ValueKey.of("diana.burrow_next", String.class);
+    static final ValueKey<Long> DISTANCE = ValueKey.of("diana.burrow_next_distance", Long.class);
+    static final Id FOUND = Id.of("diana.burrow_found");
+    static final Id CLEARED = Id.of("diana.burrow_cleared");
+
+    private final BurrowTracker tracker = new BurrowTracker();
+    private final Set<String> pending = new HashSet<>();
+    private final Set<String> notified = new HashSet<>();
+    private FeatureContext context;
+    private Settings settings;
+    private Values values;
+    private Particles particles;
+    private PlayerPosition position;
+    private Vec3 scanOrigin;
+    private InstantSource clock;
+    private Subscription watch, timer, widget;
+    private WorldShapes.Handle shapes;
+    private List<Shape> drawn = List.of();
+    private ValuePublisher<Long> known, start, mob, treasure, distance;
+    private ValuePublisher<String> next;
+    private String previous, hint;
+    private long since = -1, putAway = -1, lastNotice = -2000;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        particles = context.service(Particles.class);
+        position = context.service(PlayerPosition.class);
+        clock = context.service(InstantSource.class);
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        drawn = List.of();
+        known = context.own(values.publish(KNOWN));
+        start = context.own(values.publish(START));
+        mob = context.own(values.publish(MOB));
+        treasure = context.own(values.publish(TREASURE));
+        next = context.own(values.publish(NEXT));
+        distance = context.own(values.publish(DISTANCE));
+        context.own(this::reset);
+        context.on(ParticleSeen.class, this::particle);
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), BurrowPatterns.DUG, match -> {
+            if (active()) position.feet().ifPresent(player -> {
+                flush(player);
+                change(tracker.dug(player, clock.millis()), player);
+            });
+        }));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> {
+            reset();
+            refresh();
+        }));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh()));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> refresh()));
+        context.own(values.observe(RITUAL, ignored -> refresh()));
+        for (var setting : List.of(OUTLINE, FILLED, BEAMS, BEAM_DISTANCE, LABELS, NUMBERS, LINE, THROUGH_WALLS,
+                MAX_MARKERS, HUD, ALERT, SOUND, COLOR_START, COLOR_MOB, COLOR_TREASURE, COLOR_UNKNOWN))
+            context.own(settings.onChange(setting, ignored -> refresh()));
+        refresh();
+    }
+
+    private boolean active() {
+        return values.get(SkyblockValues.ISLAND).filter("hub"::equals).isPresent()
+                && values.get(RITUAL).orElse(true);
+    }
+
+    private void reset() {
+        if (watch != null) watch.close();
+        if (timer != null) timer.close();
+        if (widget != null) widget.close();
+        watch = timer = widget = null;
+        previous = hint = null;
+        scanOrigin = null;
+        since = putAway = -1;
+        lastNotice = -2000;
+        tracker.reset();
+        pending.clear();
+        notified.clear();
+    }
+
+    private void refresh() {
+        if (!active()) {
+            reset();
+            known.clear();
+            start.clear();
+            mob.clear();
+            treasure.clear();
+            next.clear();
+            distance.clear();
+            draw(List.of(), null);
+            return;
+        }
+        long now = clock.millis();
+        boolean held = values.get(SkyblockValues.HELD_ITEM).filter(SpadeCheck::spade).isPresent();
+        if (held && since < 0) since = now;
+        if (!held && since >= 0) {
+            since = -1;
+            putAway = now;
+        }
+        boolean available = particles.available();
+        if (available && (held || (putAway >= 0 && now - putAway < 3000))) {
+            if (watch == null) watch = particles.watch(BurrowParticles.ALL);
+        } else if (watch != null) {
+            watch.close();
+            watch = null;
+        }
+        Vec3 player = position.feet().orElse(null);
+        scanOrigin = player;
+        if (player != null) {
+            flush(player);
+            for (Event event : tracker.expire(player, available ? since : -1, now)) cleared(event);
+        }
+        List<Burrow> all = tracker.burrows();
+        boolean needed = watch != null || !all.isEmpty();
+        if (needed && timer == null) timer = context.scheduler().every(4, this::refresh);
+        if (!needed && timer != null) {
+            timer.close();
+            timer = null;
+        }
+        long starts = 0, mobs = 0, treasures = 0;
+        for (var b : all) {
+            switch (b.kind()) {
+                case START -> starts++;
+                case MOB -> mobs++;
+                case TREASURE -> treasures++;
+                case UNKNOWN -> { }
+            }
+        }
+        known.set((long) all.size());
+        start.set(starts);
+        mob.set(mobs);
+        treasure.set(treasures);
+        List<Burrow> order = player == null ? List.of()
+                : BurrowOrder.order(all, player, previous, settings.get(MAX_MARKERS).intValue());
+        if (order.isEmpty()) {
+            previous = null;
+            next.clear();
+            distance.clear();
+        } else {
+            Burrow first = order.getFirst();
+            previous = first.id();
+            next.set(first.kind().value);
+            distance.set(Math.round(first.centre().distanceTo(player)));
+        }
+        draw(order, player);
+        updateWidget(settings.get(HUD) && (held || putAway >= 0 || !all.isEmpty()),
+                !available ? "Particles unavailable" : !held && all.isEmpty() ? "Hold the spade to scan" : "");
+    }
+
+    private void particle(ParticleSeen event) {
+        if (watch == null || !BurrowParticles.ALL.contains(event.type())) return;
+        // Sample feet on refresh. The platform allocates a position for every feet() call.
+        if (scanOrigin == null) return;
+        change(tracker.particle(event.type(), event.position(), scanOrigin, event.atMillis()), scanOrigin);
+    }
+
+    private void change(Event event, Vec3 player) {
+        if (event == null) return;
+        Burrow b = event.burrow();
+        // Let the rest of this puff supply a kind before announcing a plain burrow.
+        if (b.kind() == BurrowKind.UNKNOWN && event.reason() == null) {
+            pending.add(b.id());
+            return;
+        }
+        if (event.reason() != null) {
+            if (pending.remove(b.id())) found(b, player, false);
+            cleared(event);
+        } else if (event.from() == null || event.from() == BurrowKind.UNKNOWN) {
+            found(b, player, !pending.remove(b.id()) && event.from() != null);
+        }
+        refresh();
+    }
+
+    private void flush(Vec3 player) {
+        if (pending.isEmpty()) return;
+        for (var b : tracker.burrows()) if (pending.remove(b.id())) found(b, player, false);
+    }
+
+    private static Map<String, Object> fields(Burrow b) {
+        return new HashMap<>(Map.of("kind", b.kind().value, "x", b.x(), "y", b.y(), "z", b.z()));
+    }
+
+    private void found(Burrow b, Vec3 player, boolean upgraded) {
+        var fields = fields(b);
+        fields.put("distance", Math.round(b.centre().distanceTo(player)));
+        if (upgraded) fields.put("from", "unknown");
+        context.service(Triggers.class).fire(FOUND, fields);
+        long now = clock.millis();
+        if (settings.get(ALERT) && now - lastNotice >= 2000 && notified.add(b.id())) {
+            lastNotice = now;
+            Alerts alerts = context.service(Alerts.class);
+            alerts.line(b.kind() == BurrowKind.UNKNOWN ? "Burrow found" : b.kind().word + " burrow found", 2);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        }
+    }
+
+    private void cleared(Event event) {
+        notified.remove(event.burrow().id());
+        var fields = fields(event.burrow());
+        fields.put("reason", event.reason());
+        context.service(Triggers.class).fire(CLEARED, fields);
+    }
+
+    private void draw(List<Burrow> order, Vec3 player) {
+        List<Shape> output = new ArrayList<>();
+        boolean walls = settings.get(THROUGH_WALLS);
+        int number = 0;
+        for (Burrow b : order) {
+            number++;
+            int colour = colour(b.kind());
+            Vec3 top = b.centre();
+            if (settings.get(OUTLINE)) output.add(new Shape.Outline(Box.block(b.x(), b.y(), b.z()).grow(.02),
+                    colour, settings.get(FILLED), walls));
+            if (settings.get(BEAMS) && top.distanceTo(player) > settings.get(BEAM_DISTANCE))
+                output.add(new Shape.Beam(top, colour));
+            if (settings.get(LABELS)) {
+                String label = (settings.get(NUMBERS) ? number + " · " : "") + b.kind().word;
+                output.add(new Shape.Label(top.add(0, 1.5, 0), label, colour, walls, true));
+            }
+            if (number == 1 && settings.get(LINE))
+                output.add(new Shape.Line(player.add(0, 1.62, 0), top, colour, walls));
+        }
+        if (!drawn.equals(output)) {
+            drawn = List.copyOf(output);
+            shapes.set(drawn);
+        }
+    }
+
+    private int colour(BurrowKind kind) {
+        String hex = settings.get(switch (kind) {
+            case START -> COLOR_START;
+            case MOB -> COLOR_MOB;
+            case TREASURE -> COLOR_TREASURE;
+            case UNKNOWN -> COLOR_UNKNOWN;
+        }).strip();
+        if (hex.length() != 6 && hex.length() != 8) return kind.colour;
+        try {
+            return Integer.parseUnsignedInt(hex, 16) | (hex.length() == 6 ? 0xFF000000 : 0);
+        } catch (NumberFormatException invalid) {
+            return kind.colour;
+        }
+    }
+
+    private void updateWidget(boolean visible, String message) {
+        if (visible == (widget != null) && message.equals(hint)) return;
+        if (widget != null) widget.close();
+        hint = message;
+        widget = visible ? context.service(Hud.class).add(HudWidget.builder("world.diana_burrows")
+                .name("Burrows").happening(reader -> true).content(this::card)
+                .preview(KNOWN, 2L).preview(START, 1L).preview(MOB, 0L).preview(TREASURE, 1L)
+                .preview(NEXT, "treasure").preview(DISTANCE, 12L).build()) : null;
+    }
+
+    private Element card(ValueReader reader) {
+        var rows = new ArrayList<Element>();
+        long blocks = reader.get(DISTANCE).orElse(Long.MAX_VALUE);
+        Tone tone = blocks <= 4 ? Tone.SUCCESS : Tone.ACCENT;
+        reader.get(NEXT).ifPresent(value -> {
+            for (var kind : BurrowKind.values())
+                if (kind.value.equals(value)) rows.add(Ui.row(kind.word, blocks + " m", tone));
+        });
+        long starts = reader.get(START).orElse(0L);
+        long mobs = reader.get(MOB).orElse(0L);
+        long treasures = reader.get(TREASURE).orElse(0L);
+        long unknown = reader.get(KNOWN).orElse(0L) - starts - mobs - treasures;
+        var counts = new StringJoiner(" · ");
+        if (starts > 0) counts.add(starts + " Start");
+        if (mobs > 0) counts.add(mobs + " Mob");
+        if (treasures > 0) counts.add(treasures + " Treasure");
+        if (unknown > 0) counts.add(unknown + " Burrow");
+        if (counts.length() > 0) rows.add(Ui.row("", counts.toString(), tone));
+        if (!hint.isEmpty()) rows.add(Ui.hint(hint));
+        return Ui.card("Burrows", rows.toArray(Element[]::new));
+    }
+}

@@ -1179,6 +1179,70 @@ partly done. Finish an objective and reopen its page. Check titles and title det
 the back item, status wording and lore positions, the main progress format, zone
 mentions, activation in the Wizard Tower and that Enigma pages stay untouched.
 
+## Diana burrows (#405)
+
+`world.diana_burrows` is SAFE and on by default. In the Hub during the Mythological
+Ritual, hold an Ancestral, Archaic or Deific Spade to scan. An unknown mayor perk
+allows scanning. A known inactive perk stops it. The markers show places the client
+has seen, never mobs. The feature sends nothing to the server.
+
+### How it finds burrows
+
+We see individual particles before our render limits. Within 40 blocks we average
+nearby enchant particles and look for at least eight across two puffs at least half
+a second apart. A sideways spread check rejects fixed emitters and diffuse noise.
+Nearby kind particles vote once per puff. Two votes and a two-thirds majority give
+a kind. Changing it takes a lead of three votes. Until then a plain Burrow marks
+an uncertain find. This works without assuming a packet count or spread.
+
+Smoke at the block or a dig message within four blocks clears a marker. We ignore
+that block for two seconds. Putting the spade away keeps markers and ends the watch
+after three seconds. Silence counts only within 28 blocks after three continuous
+seconds holding the spade and four seconds without enchant particles. Changing
+lobbies or leaving the Hub clears the list.
+
+Follow the line to number one. Each subsequent number picks the nearest remaining
+burrow from the previous stop. To keep the line steady a challenger must be both
+three blocks and 15% closer. The Burrows card shows the next kind and distance
+and counts all known burrows by kind, including those beyond the marker limit.
+
+### Settings
+
+Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers`, `line` and
+`hud` start on. `filled` and `through_walls` start off. Beams appear beyond
+`beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
+`color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
+AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
+`alert` enables a local notice once per find, at most every two seconds.
+`sound` adds a ping to that notice. Both start off.
+
+### Values and triggers
+
+`diana.burrows_known` counts every kind. Subtract `diana.burrows_start`,
+`diana.burrows_mob` and `diana.burrows_treasure` for the unknown count.
+`diana.burrow_next` gives `start`, `mob`, `treasure` or `unknown`.
+`diana.burrow_next_distance` gives whole blocks. Both clear without a target.
+`diana.burrow_found` gives `kind`, `x`, `y`, `z` and `distance`, firing again with
+`from=unknown` when a plain marker gains a kind. `diana.burrow_cleared` gives
+`kind`, `x`, `y`, `z` and `reason` (`smoke`, `dug` or `gone`).
+
+### Not verified yet
+
+Use `/sbu record` while digging several chains with the spade out. The fact
+recording captures chat. Particle ids and positions need separate live observation
+because `ParticleSeen` events are absent from the fact log. Check each
+kind's particle ids, counts per puff, scatter, height above grass (`BLOCK_BELOW`)
+and repeat interval. Check whether every dig produces large smoke, the exact dig
+and chain completion messages, whether combat crits or the spade trail reach
+clusters, and how vanilla particle settings affect detection.
+
+This covers nearby detection only. Outside #405 are unseen guesses from arrows or
+trails, triangulation and echo lines (`diana-arrow`, `diana-spade`), chain steps
+and end colours (`diana-chains`), grouping, chain ends last and warp advice
+(`diana-routing`, `diana-travel`), open faces around dying mobs (`diana-faces`),
+rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
+(`diana-spade-sound`), persistence across lobbies and any key to warp or dig.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
