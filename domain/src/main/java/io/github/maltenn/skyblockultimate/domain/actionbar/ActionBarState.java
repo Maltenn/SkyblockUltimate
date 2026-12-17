@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.AbilityUsed;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftTimeRepeated;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.TreasureDistance;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
@@ -14,6 +15,7 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
 import java.util.Objects;
 import java.util.OptionalDouble;
+import java.util.OptionalLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -50,6 +52,13 @@ public final class ActionBarState {
     public static final TextPattern ABILITY_USED = TextPattern.of("actionbar.ability_used",
             "-(?<mana>[\\d,]+)(?: Mana(?: ?\\x{e003})?| ?\\x{e003}) \\((?<ability>[^)]{1,40})\\)",
             "-24 Mana (Instant Transmission)", "-300 Mana (Wither Impact)", "-24\uE003 (Instant Transmission)");
+    public static final TextPattern SKYBLOCK_XP = TextPattern.of(
+            "actionbar.skyblock_xp",
+            "\\+(?<gained>\\d{1,3}(?:,\\d{3}){1,2}|\\d{1,9}) SkyBlock XP"
+                    + "(?: \\((?<reason>(?!\\d+/\\d+\\))[^()\\[\\]]{1,40})\\))?"
+                    + "(?: \\((?<progress>\\d{1,2})/(?<needed>100)\\))?",
+            "+5 SkyBlock XP (Fairy Souls) (45/100)", "+1,000 SkyBlock XP (Collections) (0/100)",
+            "+2 SkyBlock XP (Pet Score)", "+1 SkyBlock XP (9/100)");
     public static final TextPattern SKILL_XP = TextPattern.of(
             "actionbar.skill_xp",
             "\\+(?<gained>[\\d,.]+) (?<skill>Farming|Mining|Combat|Foraging|Fishing|Enchanting|Alchemy|Taming"
@@ -67,6 +76,7 @@ public final class ActionBarState {
     private final SimpleEventBus events;
     private final PatternCatalog patterns;
     private String lastSkillSegment = "";
+    private String lastSkyblockSegment = "";
     private String lastAbilitySegment = "";
 
     public ActionBarState(PatternCatalog patterns, PublishedValues values, SimpleEventBus events) {
@@ -76,6 +86,7 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.add(SKYBLOCK_XP, Confidence.UNVERIFIED, "Synthetic, pending recording");
         catalog.add(ABILITY_USED, Confidence.UNVERIFIED, "Reference mod format, pending recording");
         catalog.add(TREASURE, Confidence.UNVERIFIED, "Reference mod examples, pending recording");
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
@@ -87,6 +98,7 @@ public final class ActionBarState {
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
     public void accept(String plain) {
         boolean sawSkill = false;
+        boolean sawSkyblock = false;
         boolean sawAbility = false;
         long rift = -1;
         for (String segment : segments(plain)) {
@@ -116,6 +128,16 @@ public final class ActionBarState {
                     long mana = numberOr(m.group("mana"));
                     if (mana >= 0) events.post(new AbilityUsed(m.group("ability"), mana));
                 }
+            } else if ((m = match(SKYBLOCK_XP, segment)) != null) {
+                sawSkyblock = true;
+                if (!segment.equals(lastSkyblockSegment)) {
+                    lastSkyblockSegment = segment;
+                    long gained = numberOr(m.group("gained"));
+                    if (gained > 0) {
+                        events.post(new SkyblockXpGained(gained, Objects.toString(m.group("reason"), ""),
+                                optionalLong(m.group("progress")), optionalLong(m.group("needed"))));
+                    }
+                }
             } else if ((m = match(SKILL_XP, segment)) != null) {
                 sawSkill = true;
                 if (!segment.equals(lastSkillSegment)) {
@@ -137,6 +159,7 @@ public final class ActionBarState {
             values.withdraw(SkyblockValues.RIFT_SECONDS);
         }
         if (!sawAbility) lastAbilitySegment = "";
+        if (!sawSkyblock) lastSkyblockSegment = "";
         if (!sawSkill) {
             lastSkillSegment = "";
         }
@@ -144,6 +167,7 @@ public final class ActionBarState {
 
     /** Called when the player leaves SkyBlock. */
     public void leaveSkyblock() {
+        lastSkyblockSegment = "";
         lastAbilitySegment = "";
         values.withdrawAll();
         lastRift = -1;
@@ -257,6 +281,11 @@ public final class ActionBarState {
 
     private static double decimal(String digits) {
         return Double.parseDouble(digits.replace(",", ""));
+    }
+
+    private static OptionalLong optionalLong(String digits) {
+        long value = digits == null ? -1 : numberOr(digits);
+        return value < 0 ? OptionalLong.empty() : OptionalLong.of(value);
     }
 
     private static OptionalDouble optional(String digits) {

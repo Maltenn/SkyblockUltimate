@@ -1325,3 +1325,9 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `menu.dungeon.terminal_order` | unverified | `Click in order!` with optional exclamation mark and optional trailing space. |
+## SkyBlock XP (#415)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `actionbar.skyblock_xp` | unverified | `+5 SkyBlock XP (Fairy Souls) (45/100)` with optional reason and fraction. The domain posts a gain on change or after a gap. |
+| `tab.skyblock_level_progress` | unverified | `SB Level: [302] 45/100 XP` under Profile or as a header. Feature-local, outside the domain catalogue. |
