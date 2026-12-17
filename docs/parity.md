@@ -21,23 +21,27 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | hud-effects | Active potion effects and expiry warnings | #283 | 2026-12-16 18:34 |
-| 2 | item-rarity | Rarity-colored item backgrounds | #292 | 2026-12-16 18:55 |
-| 3 | slayer-mini-highlight | Highlight active minibosses | #293 | 2026-12-16 18:50 |
-| 4 | fish-highlight | Highlight rare sea creatures | #294 | 2026-12-16 18:53 |
-| 5 | mine-corpse-profit | Corpse loot and profit tracker | #295 | 2026-12-16 18:53 |
-| 6 | hoppity-tower | Time Tower availability reminders |  |  |
-| 7 | ah-undercut | Suggested listing price and copy button |  |  |
-| 8 | item-wiki | Open hovered item on a wiki |  |  |
-| 9 | bz-quantity | Quick quantities and affordable maximum |  |  |
-| 10 | item-loadouts | Wardrobe and loadout shortcuts |  |  |
-| 11 | hud-cooldowns | Item ability cooldown panel |  |  |
+| 1 | ah-undercut | Suggested listing price and copy button | #302 | 2026-12-16 19:16 (PR #317) |
+| 2 | hud-cooldowns | Item ability cooldown panel | #308 | 2026-12-16 19:20 (PR #320) |
+| 3 | farm-best-crop | Recommend next milestone crop | #313 | 2026-12-16 19:24 (PR #321) |
+| 4 | fish-clutter | Hide other rods and distracting fishing effects | #312 | 2026-12-16 19:25 (PR #322) |
+| 5 | mine-nucleus | Crystal Nucleus locations and progress | #314 | 2026-12-16 19:25 |
+| 6 | kuudra-poison | Low or missing arrow poison warnings | #319 | 2026-12-16 19:29 |
+| 7 | item-wiki | Open hovered item on a wiki | #318 | 2026-12-16 19:30 |
+| 8 | bz-quantity | Quick quantities and affordable maximum |  |  |
+| 9 | item-loadouts | Wardrobe and loadout shortcuts |  |  |
+| 10 | item-enchant | Colored and compact enchantment lore |  |  |
+| 11 | chat-autocomplete | SkyBlock command autocomplete |  |  |
 | 12 | forage-rate | Wood collection and foraging rates |  |  |
-| 13 | forage-tree | Tree breaking progress and completion alert |  |  |
-| 14 | item-enchant | Colored and compact enchantment lore |  |  |
-| 15 | chat-autocomplete | SkyBlock command autocomplete |  |  |
+| 13 | event-jerry | Hidden Jerry spawn cooldown |  |  |
+| 14 | farm-pest-waypoints | Infested plot and pest location markers |  |  |
+| 15 | mine-pity | Mineshaft pity and cave-in timer |  |  |
+| 16 | dungeon-terminal-text | Starts With terminal guidance |  |  |
+| 17 | slayer-void-glyph | Yang Glyph warning and beacon marker |  |  |
 
 ## Milestones
+
+- 2026-12-16 19:40: 51 parity features merged since the manager started; this run added active effects, miniboss highlights, corpse profit, rarity backgrounds, rare sea creature highlights, the Time Tower, spray advice, foraging tree progress (new foraging module), the Tic-Tac-Toe solver and slayer levels. All still need a live recording to verify their text patterns.
 
 - 2026-12-16 18:40: 37 parity features merged since the manager started; this run added per-species catches, Quick Craft confirmation, Blaze dagger guidance, Rift time, Magical Power and the wrong farming tool warning. All still need a live recording to verify their text patterns.
 - 2026-12-16 17:55: 25 parity features merged since the manager started; this run added Bits, essence and stars, slayer kills left by mob, composter inputs, Mimic/Prince/Bat bonuses and the Wishing Compass solver. All still need a live recording to verify their text patterns.
@@ -46,6 +50,8 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 ## Log
 
 One line per manager run: date and time (Marc's time), what landed, what started.
+
+- 2026-12-16 19:40: landed hud-effects (#296), slayer-mini-highlight (#297), mine-corpse-profit (#298; CI caught the missing game-state.md rows for the corpse patterns, fixed), item-rarity (#299), fish-highlight (#300), hoppity-tower (#307), farm-spray (#309), forage-tree (#310, new features/foraging module), dungeon-tictactoe (#311), slayer-level (#316): ten merges, each after a rebase and fresh green CI. Started hoppity-tower, farm-spray, forage-tree, dungeon-tictactoe, slayer-level, ah-undercut, hud-cooldowns, fish-clutter, farm-best-crop, mine-nucleus, kuudra-poison, item-wiki (briefs studied by subagents). **Blocked:** from about 19:33 GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"), so PRs #317, #320, #321 and #322 wait for CI; nothing merged without it. Workers again left work uncommitted (manager committed). Promoted farm-pest-waypoints, mine-pity, dungeon-terminal-text, slayer-void-glyph.
 
 - 2026-12-16 18:58: landed bz-sell-method (#288), mine-commission-target (#289), chat-copy (#290), combat-boss-timers (#291), one at a time with a rebase and fresh CI before each merge (all rebases clean). Workers again left work uncommitted (manager committed). Started slayer-mini-highlight (#293), fish-highlight (#294), mine-corpse-profit (#295), item-rarity (#292; brief amended: no edits under platform/ui, overlap with the menu look decided from the `appearance.style.rarity_tint` setting); hud-effects (#283) still running, so 5 workers (hoppity-tower waits, shares everyday). fish-highlight's first launch failed at once when started in the same second as another worker; relaunched alone. Promoted forage-tree, item-enchant, chat-autocomplete (high, M) to keep 10 queued.
 - 2026-12-16 18:22: landed fish-species (#277), item-quick-craft (#278), slayer-blaze-attune (#279), rift-time (#280), hud-magical-power (#281), farm-tool (#282), one at a time with a rebase and fresh CI before each merge; conflicts in prices.md, architecture.md and ActionBarState (both sides kept). Workers again left work uncommitted (manager committed). Started bz-sell-method (#284), mine-commission-target (#285), chat-copy (#286, platform/chat, not platform/ui), combat-boss-timers (#287), hud-effects (#283, after #281 merged); 5 workers, since the sixth brief (hoppity-tower, written, in everyday) would share a module with hud-effects. Promoted hud-cooldowns, fish-highlight, slayer-mini-highlight, forage-rate (high, M) to keep 10 queued.
@@ -79,13 +85,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-island-layout | Different HUD layouts per island | SB | done | high | S | done | Existing layout system supports island-specific arrangements. |
 | hud-vanilla-position | Reposition vanilla HUD elements | SH/SB | partial | med | M | todo | Custom widget placement exceeds current vanilla element controls. |
 | hud-pet | Active pet, level and XP | SH/SB | missing | high | M | done | PR #213 (#202). Needs a levelling and Autopet recording. |
-| hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | codex | #283. SH isolates useful effects from permanent God Potion effects. |
+| hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | done | PR #296 (#283). everyday.effects; needs recording. |
 | hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | Existing Cookie and Bits panel reads tab information. |
 | hud-bits | Available Bits and earning status | SH/SB | partial | high | S | done | PR #255 (#246). Labelled estimates, self-calibrating Bits per Cookie, play-hours left. Needs recording. |
 | hud-quiver | Arrow quantity and low-quiver warnings | SH/SB | missing | high | M | done | PR #238 (#226). Slot 9 lore as truth, rolling rate, minutes left, refill hysteresis, quiver.low trigger. Needs recording. |
 | hud-legion | Nearby Legion and Bobbin' Time bonuses | SH/SBO | missing | med | M | todo | Show active nearby-player bonuses. |
 | hud-pickup-log | Recent item pickups and quantities | SB/SBO | missing | high | M | todo | Requires reliable inventory-difference tracking. |
-| hud-cooldowns | Item ability cooldown panel | SH/SB | partial | high | M | next | Pickaxe cooldown exists. General item cooldown tracking is missing. |
+| hud-cooldowns | Item ability cooldown panel | SH/SB | partial | high | M | review | #308, PR #320, waiting for CI (Actions billing block). |
 | hud-mayor | Mayor perks and election progress | SH/SB | missing | high | M | done | PR #233 (#218). Needs a recording of the Election tab and the Jerry Calendar. |
 | hud-fire-sale | Upcoming Fire Sale information | SB | missing | low | S | todo | Dedicated tab widget. |
 | hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | todo | Warn before island beacon expires. |
@@ -123,7 +129,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-search | Search inventory and open menus | SB | done | high | S | done | Supports exclusions, item IDs, reforges and price comparisons. |
 | item-slot-basic | Stars, pets, books, potions and minion labels | SH/SB | done | high | S | done | Existing slot overlay covers common item types. |
 | item-slot-advanced | Specialized slot labels | SH/SB | partial | high | M | todo | Missing many perk, upgrade, equipment and progression labels. |
-| item-rarity | Rarity-colored item backgrounds | SB | missing | high | S | codex | #292. Slot background layer with optional platform hooks. |
+| item-rarity | Rarity-colored item backgrounds | SB | missing | high | S | done | PR #299 (#292). Slot background layer with optional platform hooks; needs recording. |
 | item-protect-drop | Protect valuable items from dropping | SH/SB | done | high | S | done | Value and rarity thresholds with deliberate second-drop confirmation. |
 | item-protect-sell | Prevent accidental NPC sales | SH/SB | missing | high | M | done | PR #243. Value and rarity auto-protection, slot locks, sell-all and salvage, priced confirm. Needs recording. |
 | item-protect-use | Protect valuable consumables | SB | missing | high | M | todo | Separate safeguards for expensive single-use items. |
@@ -162,7 +168,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | todo | Track books, rare rewards and attempts between drops. |
 | item-custom-look | Local item names, models and glint | SB | missing | low | L | todo | Per-item cosmetic overrides. |
 | item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | todo | Includes animated cosmetic options. |
-| item-wiki | Open hovered item on a wiki | SB | missing | high | S | next | Support official and community wiki destinations. |
+| item-wiki | Open hovered item on a wiki | SB | missing | high | S | codex | #318. items.wiki; api ItemKeyPressed and Links, optional platform key hook. |
 
 ### Prices & bazaar/AH
 
@@ -193,7 +199,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ah-search | Search overlay and saved searches | SB | partial | high | M | todo | Existing search covers visible slots without dedicated auction queries. |
 | ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | todo | Price tooltips exist. Missing listing-specific comparison and warnings. |
 | ah-outbid | Auction outbid notifications | SH | missing | high | S | done | PR #242. Item, bidder and increase, estimated top bid vs lowest BIN, dedupe, leading reminders, Bids card. Needs recording. |
-| ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | next | Show reference undercut price for manual entry. |
+| ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | review | #302, PR #317 (green before the last rebase; re-run CI once Actions runs again, then merge). |
 | ah-history-link | Open external auction history | SH | missing | med | S | todo | Direct Coflnet lookup for selected item. |
 | ah-dark | Dark Auction results and winning bids | SH | missing | low | S | todo | Record winning items and prices. |
 
@@ -202,7 +208,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
 | slayer-quest | Current boss, tier and spawn progress | SH/SB | done | high | S | done | Sidebar-based quest tracking needs live confirmation. |
-| slayer-level | XP remaining to next Slayer level | SB | missing | high | M | todo | Requires cumulative XP and boss reward tables. |
+| slayer-level | XP remaining to next Slayer level | SB | missing | high | M | done | PR #316 (#306). combat.slayer_level; needs recording. |
 | slayer-kills-left | Kills remaining before boss spawn | SH | partial | high | S | done | PR #253 (#248). Per-mob XP learned from own kills, persisted per profile, feeds ETA and spawn-soon. Needs recording. |
 | slayer-spawn-soon | Warn shortly before spawning | SH | missing | high | S | done | PR #230 (#219). Needs a recording of the slayer sidebar progress. |
 | slayer-spawn | Boss spawn title and sound | SH/SB | done | high | S | done | Dedicated alert and trigger. |
@@ -210,7 +216,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-health | Boss HP and remaining fight time | SH/SB | done | high | S | done | Reads visible boss information. |
 | slayer-dps | Boss DPS and estimated kill time | SH | done | high | S | done | Resets damage estimates after healing or phase changes. |
 | slayer-miniboss | Named miniboss spawn alerts | SH/SB | done | high | S | done | Dedicated title and sound per detected miniboss. |
-| slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | codex | #293. Rewrites combat.slayer_minibosses with type/tier-aware boxes. |
+| slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | done | PR #297 (#293). Quest/tier-aware miniboss boxes; needs recording. |
 | slayer-kill-rate | Completed bosses and average quest time | SH/SB | done | high | S | done | Per-profile totals, bosses per hour and average duration. |
 | slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | todo | Quest averages exist. Fight-specific records remain missing. |
 | slayer-profit | Net profit and profit per hour | SH | partial | high | M | todo | Priced chat drops minus quest fees. Sack tokens remain uncounted. |
@@ -221,7 +227,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | todo | Requires reliable T5 attack timing. |
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | todo | Needs Spider Slayer encounter recordings. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
-| slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | todo | Identify placed beacon and remaining response time. |
+| slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | next | Identify placed beacon and remaining response time. |
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | todo | Requires reliable encounter entity identification. |
 | slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | todo | Needs verified phase start and end signals. |
 | slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | done | #275, PR #279. Needs recording. Attunement exists. Matching dagger recommendation remains missing. |
@@ -267,7 +273,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-species | Per-species and category catch breakdown | SH/SB | partial | high | M | done | #276, PR #277. Needs recording. Rare creature counts exist without complete species coverage. |
 | fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. |
 | fish-rare-streak | Catches since last rare creature | SH | done | high | S | done | Displays the most recent rare catch. |
-| fish-highlight | Highlight rare sea creatures | SH | partial | high | M | codex | #294. fishing.rare_highlight on the species table. |
+| fish-highlight | Highlight rare sea creatures | SH | partial | high | M | done | PR #300 (#294). fishing.rare_highlight; needs recording. |
 | fish-health | Sea creature health and kill times | SH | missing | med | M | todo | Extend encounter tracking beyond Slayer bosses. |
 | fish-lootshare | Lootshare radius indicator | SH | missing | med | S | todo | Show distance to an eligible encounter. |
 | fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
@@ -281,7 +287,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-wormholes | Wormhole location helper | SH | missing | low | M | todo | Requires verified environmental signals. |
 | fish-totem | Fishing totem duration | SH | missing | med | S | todo | Warn before active totem expires. |
 | fish-thunder | Thunder Sparks identification | SH | missing | med | M | todo | Highlight visible collectible sparks. |
-| fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | todo | Include chum buckets, repetitive sounds and excess particles. |
+| fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | review | #312, PR #322, waiting for CI (Actions billing block). |
 
 ### Mining
 
@@ -304,7 +310,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-compass | Wishing Compass triangulation | SB | missing | high | M | done | PR #258 (#251). Multi-charge triangulation, error radius, temporary waypoint, /sbu compass reset. Needs recording. |
 | mine-metal | Metal Detector distance solver | SH/SB | missing | high | M | done | PR #270 (#264); needs recording. Narrow candidate positions using displayed distance changes. |
 | mine-treasure | Treasure and powder chest timers | SH/SB | missing | med | M | todo | Mark observed chests and remaining availability. |
-| mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | todo | Track crystals and known structure locations. |
+| mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | codex | #314. mining.nucleus. |
 | mine-nucleus-profit | Crystal Nucleus run profit | SH | missing | med | M | todo | Include acquisition costs and bundle rewards. |
 | mine-gem-profit | Gemstone mining money per hour | SH | missing | high | M | todo | Requires sack-aware gemstone acquisition tracking. |
 | mine-fossil | Fossil Excavator probability solver | SH/SB | missing | high | L | todo | Infer valid fossil positions from revealed tiles. |
@@ -313,8 +319,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-cold | Glacite cold and freezing warning | SH/SB | missing | high | S | done | PR #222 (#214). Escalating re-arming warnings, measured time to freeze. Needs recording. |
 | mine-glacite-map | Glacite Tunnels map | SH | missing | high | L | todo | Requires region data and custom map rendering. |
 | mine-mineshaft | Mineshaft entrance and discovered corpse markers | SH/SB | missing | high | L | todo | Track observed locations within temporary instances. |
-| mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | codex | #295. mining.corpse_profit tracker. |
-| mine-pity | Mineshaft pity and cave-in timer | SH | missing | high | M | todo | Requires verified mining and instance signals. |
+| mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | done | PR #298 (#295). mining.corpse_profit; needs recording. |
+| mine-pity | Mineshaft pity and cave-in timer | SH | missing | high | M | next | Requires verified mining and instance signals. |
 | mine-precision | Precision Mining target indicator | SH | missing | med | M | todo | Enhance visible server-provided target effects. |
 | mine-flowstate | Flowstate progress and personal best | SH | missing | med | M | todo | Track uninterrupted mining streaks. |
 | mine-fetchur | Fetchur daily requested item | SB | missing | med | S | todo | Match daily clues to known items. |
@@ -329,7 +335,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | forage-quests | Foraging quest guidance | SH | missing | med | L | todo | Requires quest stages, item requirements and locations. |
 | forage-rate | Wood collection and foraging rates | SH | partial | high | M | next | General skill XP exists without wood-specific tracking. |
-| forage-tree | Tree breaking progress and completion alert | SH/SB | missing | high | M | next | Track remaining tree progress and successful felling. |
+| forage-tree | Tree breaking progress and completion alert | SH/SB | missing | high | M | done | PR #310 (#303). New module features/foraging (foraging.tree_progress); needs recording. |
 | forage-sweep | Sweep area and detailed statistics | SB | missing | high | M | todo | Show expected coverage and sweep results. |
 | forage-clean | Reduce tree visual obstruction | SH | missing | med | M | todo | Improve visibility during active foraging. |
 | forage-beacon | Moonglade beacon tuning solver | SH/SB | missing | high | M | todo | Interpret observed tuning clues. |
@@ -360,7 +366,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-bps | Actual blocks broken per second | SH/SB | partial | high | M | todo | Crop counter rates do not establish physical blocks broken. |
 | farm-skill | Farming XP and leveling speed | SH/SB | done | high | S | done | Covered by general skill tracking. |
 | farm-milestones | Crop milestone progress and ETA | SH/SB | missing | high | M | done | PR #223 (#205). Tier, meter, crops left, ETA, fastest-crop hint with labelled estimates. Needs recording. |
-| farm-best-crop | Recommend next milestone crop | SH | missing | high | M | todo | Compare remaining milestones against personal farming rates. |
+| farm-best-crop | Recommend next milestone crop | SH | missing | high | M | review | #313, PR #321, waiting for CI (Actions billing block). |
 | farm-fortune | True Farming Fortune and per-crop breakdown | SH | missing | high | L | todo | Requires detailed equipment, pet, tool and upgrade calculations. |
 | farm-speed | Recommended farming speed and angles | SH/SB | missing | high | M | todo | Crop-specific speed, yaw and pitch guidance. |
 | farm-direction | Live yaw and pitch display | SH/SB | missing | med | S | todo | Expose player rotation as reusable HUD values. |
@@ -381,10 +387,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-contest-rewards | Unclaimed contest rewards and history | SH | missing | med | M | todo | Track personal performance and available medals. |
 | farm-pests | Pest count, affected plots and cooldown | SH/SB | done | high | S | done | Existing panel shows plot numbers and remaining cooldown. |
 | farm-pest-alert | Pest threshold notification | SH | done | high | S | done | Configurable count-based title. |
-| farm-pest-waypoints | Infested plot and pest location markers | SH/SB | partial | high | M | todo | Plot numbers exist without dedicated world markers. |
+| farm-pest-waypoints | Infested plot and pest location markers | SH/SB | partial | high | M | next | Plot numbers exist without dedicated world markers. |
 | farm-pest-profit | Pest drops and profit | SH | missing | med | M | todo | Track vacuum loot and hourly returns. |
 | farm-pest-traps | Full and empty pest trap warnings | SH | done | high | S | done | Existing trap status reader and alerts. |
-| farm-spray | Spray, repellent and attractant details | SH | partial | high | S | todo | Current status exists. Missing detailed attraction recommendations. |
+| farm-spray | Spray, repellent and attractant details | SH | partial | high | S | done | PR #309 (#305). garden.sprays with spray advice; needs recording. |
 | farm-vacuum | Vacuum contents and capacity | SH/SB | missing | med | M | todo | Display captured pests and remaining storage. |
 | farm-composter | Composter fuel, organic matter and time | SH/SB | done | high | S | done | Includes inactive warning and stored compost. |
 | farm-composter-cost | Cheapest composter inputs and profit | SH | missing | high | M | done | PR #256 (#249). Ranked inputs, buy and sell prices, waste-free fills, profit alerts. Needs recording. |
@@ -422,7 +428,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-blaze | Blaze puzzle order | SB | missing | high | M | todo | Sort observed health values by required order. |
 | dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | todo | Identify matching beam endpoints geometrically. |
 | dungeon-trivia | Quiz answers | SB | missing | high | M | todo | Maintain answer data and dynamic calendar questions. |
-| dungeon-tictactoe | Tic-Tac-Toe next move | SB | missing | high | M | todo | Evaluate board and suggest optimal move. |
+| dungeon-tictactoe | Tic-Tac-Toe next move | SB | missing | high | M | done | PR #311 (#304). map_frame/button entity kinds, minimax solver; needs recording. |
 | dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. |
 | dungeon-silverfish | Silverfish movement solution | SB | missing | high | M | todo | Derive path from observed board layout. |
 | dungeon-ice | Ice Fill route | SB | missing | high | M | todo | Display valid path through all required tiles. |
@@ -430,7 +436,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | todo | Remember visited pads and observed destinations. |
 | dungeon-terminal-order | Terminal number order display | SB | missing | high | M | todo | Informational ordering only. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | todo | Highlight matching items without controlling clicks. |
-| dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | todo | Match displayed prefix against item names. |
+| dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | next | Match displayed prefix against item names. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | todo | Calculate required tile changes. |
 | dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | todo | Track phases, devices and remaining terminals. |
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | todo | Preserve observed sequence for manual completion. |
@@ -460,7 +466,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-phase | Kuudra phase and objective HUD | SB | missing | high | L | todo | Requires tier-specific encounter state. |
 | kuudra-supplies | Supply and fuel cell location guidance | SB | missing | high | M | todo | Include supply piles and delivery locations. |
 | kuudra-safe | Safe position and pearl destination markers | SB | missing | high | M | todo | Requires verified arena coordinates. |
-| kuudra-poison | Low or missing arrow poison warnings | SB | missing | high | S | todo | Track relevant ammunition and poison quantities. |
+| kuudra-poison | Low or missing arrow poison warnings | SB | missing | high | S | codex | #319. combat.kuudra_poison. |
 | kuudra-danger | Kuudra danger and attack warnings | SB | missing | high | M | todo | Requires encounter recordings and attack signals. |
 | kuudra-health | Kuudra health and visible boss identification | SH/SB | partial | high | M | todo | Generic mob boxes exist without Kuudra-specific state. |
 | kuudra-profit | Vesuvius chest profit and key costs | SH/SB | missing | high | L | todo | Share reward valuation architecture with dungeon chests. |
@@ -538,13 +544,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hoppity-eggs | Hoppity egg locations and timers | SH/SB | missing | high | L | todo | Combine known locations, event state and collection status. |
 | hoppity-collection | Rabbit collection and event statistics | SH | missing | med | L | todo | Track duplicate rabbits, rarity and collection progress. |
 | hoppity-factory | Chocolate Factory upgrade efficiency | SH/SB | missing | high | L | todo | Compare upgrade price against production gain. |
-| hoppity-tower | Time Tower availability reminders | SH/SB | missing | high | S | next | Brief ready (G:\sbu-manager\briefs). Track charges and potential wasted production. |
+| hoppity-tower | Time Tower availability reminders | SH/SB | missing | high | S | done | PR #307 (#301). everyday.time_tower; needs recording. |
 | hoppity-rabbits | Stray rabbit and Hitman progress | SH | missing | med | M | todo | Track available catches and collection milestones. |
 | hoppity-shop | Chocolate shop value and purchase safeguards | SH | missing | med | M | todo | Compare rewards and flag expensive mistakes. |
 | event-carnival | Carnival game and ticket helpers | SH/SB | missing | med | L | todo | Include fruit, fishing, zombie games and objectives. |
 | event-spook | Great Spook Primal Fear guidance | SH/SB | missing | med | L | todo | Include Math Teacher questions and encounter timers. |
 | event-spooky | Spooky chest and trick-or-treat alerts | SH | missing | med | S | todo | Identify time-sensitive Halloween rewards. |
-| event-jerry | Hidden Jerry spawn cooldown | SB | missing | high | S | todo | Track Jerrypocalypse spawn messages and next eligibility. |
+| event-jerry | Hidden Jerry spawn cooldown | SB | missing | high | S | next | Track Jerrypocalypse spawn messages and next eligibility. |
 | event-jerry-marker | Visible Jerry identification and direction | SH | partial | med | M | todo | Generic mob boxes exist without dedicated Jerry tracking. |
 | event-winter | Jerry's Workshop and Reindrake reminders | SH | partial | med | M | todo | Calendar timers exist without encounter-specific assistance. |
 | event-frozen | Frozen Treasure identification and statistics | SH | missing | med | M | todo | Track discovered treasures and rewards. |
