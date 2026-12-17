@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.FeatureState;
+import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.module.ModuleProvider;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
@@ -49,6 +50,7 @@ import io.github.maltenn.skyblockultimate.core.data.SignatureVerifier;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
+import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
@@ -138,6 +140,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     () -> session == null ? Optional.empty() : session.context().island(),
                     () -> session.values());
     private CommandKeys commandKeys;
+    final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
     private boolean openHudEditor;
     private boolean openTour;
@@ -167,6 +170,16 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private int captureFailures;
     private long tick;
     private boolean captureHooksApplied;
+    private final RecentProblems recentProblems = new RecentProblems();
+    private DiagnosticsSession diagnostics;
+
+    RecentProblems recentProblems() {
+        return recentProblems;
+    }
+
+    DiagnosticsSession diagnostics() {
+        return diagnostics;
+    }
 
     @Override
     public void onInitializeClient() {
@@ -174,7 +187,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         kernel = new Kernel(loadModules(), this::reportFeatureError);
         settingsFile = new SettingsPersistence(kernel.settings(),
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID).resolve("settings.json"),
-                io, problem -> LOG.warn("Skyblock Ultimate: {}", problem));
+                io, problem -> {
+                    recentProblems.add("settings", "persistence", problem);
+                    LOG.warn("Skyblock Ultimate: {}", problem);
+                });
         LOG.info("Skyblock Ultimate settings: {}", settingsFile.load());
         chat = new ChatDispatcher(kernel.clientThread(), kernel.features());
         kernel.services().register(ChatPatterns.class, chat);
@@ -207,6 +223,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         services.setOutput(new PlayerOutput());
+        diagnostics = new DiagnosticsSession(this);
         kernel.services().register(Links.class, new PlatformLinks());
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
@@ -270,6 +287,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
         UpdateCommand.register(notifier, kernel.services().get(Links.class));
+        DiagnosticsCommand.register(this);
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }
@@ -454,6 +472,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         prices.tick(session.context().onSkyblock());
         election.tick(session.context().onSkyblock());
         hud.tick(client);
+        diagnostics.tick();
         kernel.tick();
         settingsFile.tick();
         CommandCompletion.tick();
@@ -530,6 +549,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     }
 
     private void reportFeatureError(Id owner, String during, Throwable error) {
+        recentProblems.add(owner.value(), during, error);
         LOG.error("Skyblock Ultimate feature {} failed during {}", owner, during, error);
     }
 

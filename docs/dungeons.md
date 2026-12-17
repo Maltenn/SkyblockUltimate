@@ -1259,6 +1259,64 @@ Outside #446 are blocking or cancelling wrong presses, automatic presses or othe
 actions, Lights, Arrow Path, Sharpshooter, block facts in `/sbu record`, teammate presses
 (Hypixel sends no updates for them), party sharing and device timers or personal bests.
 
+## Arrow Align (`dungeons.arrow_align`, #545)
+
+Enabled by default, SAFE and display only. On F7 or M7, Goldor's greeting starts the
+watch. A terminal, lever or device progress line also works if you join mid-phase.
+The Core opening, a new run, a floor or profile change, leaving or disabling the feature
+clears the display and releases the watch.
+
+The experimental `Mobs.watchFrames` API supplies `FramedItem` snapshots through
+`framedItems()` while holding `need()`, with availability reported by `framedItemsAvailable()`.
+The reader groups frames on the same vertical plane facing the same way and picks the
+nearest group up to 5×5 containing arrows, lime wool and red wool. It needs no fixed
+coordinates. The top row and viewer's left edge anchor the layout.
+
+Turn each arrow by hand as many times as its label says. Labels respect walls.
+The solver follows every arrow next to each lime start, requiring all arrows to lie
+on routes to red ends without loops. It checks orthogonal directions only. A `?`
+means several directions work across the solutions. The label and total use the
+fewest clicks for that frame. These choices can come from different solutions, so
+Done is a local estimate. At 64 solutions or 50,000 search steps, guidance stops
+and the card asks you to turn by hand.
+
+When a device completion appears with the board in view and all certain frames
+correct, the reader saves the current cardinal rotations. On the same layout these
+replace the solver's suggestions. The completion message does not identify the device.
+
+### Values and rules
+
+- `dungeon.arrow_state` is `waiting`, `solved` (exact guidance), `unsure`, `no_solution`,
+  `unavailable` or `done`.
+- `dungeon.arrow_clicks_left` and `dungeon.arrow_frames_left` give totals when known.
+  `dungeon.arrow_exact` indicates a single target for every arrow.
+- `dungeon.arrow_found` reports frames, clicks and exact. Unknown click totals use zero
+  in this event. `dungeon.arrow_done` reports seconds since discovery and clicks observed
+  as rotation steps between reads. They can include teammates' turns and miss full turns.
+  `dungeon.arrow_learned` reports the layout fingerprint.
+
+### Settings
+
+Under `dungeons.arrow_align.`, `enabled`, `hud`, `marks` and `learn` default on.
+`show_done` defaults off and faintly outlines correct frames until completion.
+`color_next` and `color_unsure` accept RRGGBB or AARRGGBB. Empty uses `9ECE6A`
+and `E0AF68` respectively. Clear `learned` to forget saved answers. It holds up to
+32 semicolon-separated layouts, oldest removed first.
+
+### Not verified yet
+
+Use `/sbu record` at Arrow Align in F7 or M7. Check the item ids, glow versus normal
+frames, facing and rotation (0 upper right, 1 right, 3 down, 5 left, 7 up), and
+whether one click advances one step. Capture the board before and after solving,
+whether either direction works for an ambiguous arrow, entity read range from the
+usual standing position and the device completion line.
+
+### Not in this run
+
+Hypixel rules exclude blocking or cancelling wrong clicks and auto-rotation. This
+feature never aims, clicks or sends chat or commands. Sounds, titles, other devices
+such as Target Practice and a layout table in the data repo are outside #545.
+
 ## Livid (`dungeons.livid`, #473)
 
 Safe and on by default. Livid's entry or clone dialogue starts the watch on F5 and M5,

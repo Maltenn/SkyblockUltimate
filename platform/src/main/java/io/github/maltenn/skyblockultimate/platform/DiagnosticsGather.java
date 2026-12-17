@@ -1,0 +1,216 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import io.github.maltenn.skyblockultimate.api.feature.GameContext;
+import io.github.maltenn.skyblockultimate.core.data.GameData;
+import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
+import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput;
+import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsInput.*;
+import io.github.maltenn.skyblockultimate.core.diagnostics.DiagnosticsReport;
+import io.github.maltenn.skyblockultimate.core.diagnostics.RecentProblems.Problem;
+import io.github.maltenn.skyblockultimate.core.diagnostics.Scrubber;
+import io.github.maltenn.skyblockultimate.core.health.HookWatch;
+import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
+import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
+import io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
+import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+
+/** One client-thread read. No refresh, file access or network requests. */
+final class DiagnosticsGather {
+    private static final Set<String> INTERNAL = Set.of(SkyblockUltimateClient.MOD_ID, "minecraft", "java",
+            "fabricloader", "fabric-api", "mixinextras");
+    private final SkyblockUltimateClient mod;
+    private final long now = System.currentTimeMillis();
+    private final List<Problem> unavailable = new ArrayList<>();
+
+    DiagnosticsGather(SkyblockUltimateClient mod) {
+        this.mod = mod;
+    }
+
+    private <T> T read(String source, Supplier<T> getter, T fallback) {
+        try {
+            return getter.get();
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            unavailable.add(new Problem(now, "diagnostics", source, "unavailable: " + e.getClass().getSimpleName(), 1));
+            return fallback;
+        }
+    }
+
+    DiagnosticsReport report() {
+        // Fail closed if identity cannot be obtained. Never export an unsanitized partial report.
+        var client = Minecraft.getInstance();
+        var user = client.getUser();
+        var server = client.getCurrentServer();
+        var scrubber = new Scrubber(user.getName(), user.getProfileId().toString(), System.getProperty("user.home"),
+                System.getProperty("user.name"), server == null ? null : server.ip);
+        var versions = new Versions(version(SkyblockUltimateClient.MOD_ID), version("minecraft"),
+                version("fabricloader"), version("fabric-api"), property("java.version"), property("java.vendor"),
+                property("os.name"), property("os.arch"), read("environment",
+                () -> FabricLoader.getInstance().isDevelopmentEnvironment(), false));
+        var mods = read("mods", this::mods, List.<ModInfo>of());
+        var hooks = hooks();
+        var directives = read("directives", () -> mod.data().directives(), RemoteDirectives.NONE);
+        var data = read("data", () -> data(directives), new DataLine(-1, "unavailable", false, "failed",
+                Map.of(), directives.featureKills(), List.of(), List.of()));
+        var location = read("location", this::location, new Location(GameContext.NOWHERE, "", "", "", ""));
+        var patterns = read("patterns", this::patterns, new Patterns(List.of(), List.of(), Map.of()));
+        var session = new Session(read("facts", () -> mod.session().factsSeen(), 0L),
+                read("dropped", () -> mod.queue().dropped(), 0),
+                read("recorder", () -> mod.recorder().isRecording(), false),
+                read("playtest", () -> mod.playtest().running(), false),
+                mod.diagnostics().uptime(now), mod.diagnostics().skyblockTime(now));
+        var input = new DiagnosticsInput(versions, mods, hooks, data,
+                read("features", () -> mod.kernel().features().health(), List.of()),
+                read("settings", this::settings, List.of()), location, patterns, session, problems(), now);
+        return new DiagnosticsReport(input, scrubber);
+    }
+
+    private List<Problem> problems() {
+        var recent = read("problems", () -> mod.recentProblems().snapshot(), List.<Problem>of());
+        unavailable.addAll(recent);
+        return List.copyOf(unavailable);
+    }
+
+    private String property(String key) {
+        return read(key, () -> System.getProperty(key), "unavailable");
+    }
+
+    private String version(String id) {
+        return read(id, () -> FabricLoader.getInstance().getModContainer(id)
+                .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("missing"), "unavailable");
+    }
+
+    private List<ModInfo> mods() {
+        var result = new ArrayList<ModInfo>();
+        for (var container : FabricLoader.getInstance().getAllMods()) {
+            read("mod metadata", () -> {
+                var metadata = container.getMetadata();
+                String id = metadata.getId();
+                boolean apiModule = container.getContainingMod()
+                        .map(parent -> parent.getMetadata().getId().equals("fabric-api")).orElse(false);
+                if (!INTERNAL.contains(id) && !apiModule) {
+                    result.add(new ModInfo(id, metadata.getVersion().getFriendlyString()));
+                }
+                return true;
+            }, false);
+        }
+        return result;
+    }
+
+    private List<HookLine> hooks() {
+        var result = new ArrayList<HookLine>();
+        for (var watch : read("capture", () -> CaptureHooks.watches(), List.<HookWatch>of())) {
+            watch(result, watch);
+        }
+        read("completion", () -> watch(result, CommandCompletion.HOOK), false);
+        flag(result, "Item guard", () -> ItemGuardHook.applied());
+        flag(result, "Use guard", () -> ItemGuardHook.useHookApplied());
+        flag(result, "Slot key", mod::slotKeyAvailable);
+        flag(result, "Block changes", () -> WorldSignals.blockHookApplied());
+        flag(result, "Entity limit", () -> RenderLimitHook.entityHookApplied());
+        flag(result, "Particle limit", () -> RenderLimitHook.particleHookApplied());
+        flag(result, "Sound limit", () -> RenderLimitHook.soundHookApplied());
+        flag(result, "Block effects", () -> RenderLimitHook.blockEffectsHookApplied());
+        read("render limits", () -> result.add(new HookLine("Render limits",
+                RenderLimitHook.failed() ? "FAILED" : "WORKING", RenderLimitHook.hiddenCount() + " entities hidden, "
+                + RenderLimitHook.stats().particlesDropped() + " particles dropped, "
+                + RenderLimitHook.stats().blockEffectsDropped() + " block effects dropped")), false);
+        detail(result, "Name tags", () -> NameTagTextHook.status());
+        detail(result, "Slot backgrounds", () -> ItemHooks.backgroundStatus());
+        detail(result, "Hotbar marks", () -> ItemHooks.markStatus());
+        read("vanilla HUD", () -> {
+            var hud = mod.hud().vanilla();
+            return result.add(new HookLine("Vanilla HUD", hud.failures() > 0 ? "FAILED" : "WORKING",
+                    hud.state() + ", " + hud.failures() + " failed measurements"));
+        }, false);
+        return result;
+    }
+
+    private boolean watch(List<HookLine> result, HookWatch watch) {
+        return read("hook", () -> {
+            boolean polling = switch (watch.name()) {
+                case "sidebar hook", "tab list hook", "menu hook" -> watch.status() != HookWatch.Status.WORKING;
+                default -> false;
+            };
+            String detail = polling ? "(polling every " + HookWatch.FAST_POLL_TICKS + " ticks)" : "";
+            return result.add(new HookLine(watch.name(), watch.status().name(), detail));
+        }, false);
+    }
+
+    private void flag(List<HookLine> result, String name, BooleanSupplier applied) {
+        read(name, () -> result.add(new HookLine(name, applied.getAsBoolean() ? "WORKING" : "MISSING", "")), false);
+    }
+
+    private void detail(List<HookLine> result, String name, Supplier<String> detail) {
+        read(name, () -> {
+            String text = detail.get();
+            String status = text.contains("failed") ? "FAILED"
+                    : text.replace("missing or not drawn yet", "").contains("missing") ? "MISSING"
+                    : text.contains("not drawn yet") ? "UNPROVEN" : "WORKING";
+            return result.add(new HookLine(name, status, text));
+        }, false);
+    }
+
+    private DataLine data(RemoteDirectives directives) {
+        var service = mod.data();
+        var current = service.data();
+        // DataService exposes the last attempt only through this local status string.
+        String status = service.status();
+        String marker = "last check: ";
+        int index = status.indexOf(marker);
+        String last = index < 0 ? "failed: unavailable" : status.substring(index + marker.length());
+        for (String suffix : List.of(", problems: ", ", mod: ")) {
+            int end = last.indexOf(suffix);
+            if (end >= 0) last = last.substring(0, end);
+        }
+        boolean trusted = current.origin() != GameData.Origin.EMPTY && !Boolean.getBoolean("sbu.data.allowUnsigned");
+        return new DataLine(current.sequence(), current.origin().name(), trusted, last, current.problems(),
+                directives.featureKills(), directives.patternKills().stream().map(k -> k.target()).toList(),
+                directives.patternOverrides().keySet().stream().map(Object::toString).toList());
+    }
+
+    private List<SettingLine> settings() {
+        var store = mod.kernel().settings();
+        var result = new ArrayList<SettingLine>();
+        for (var row : mod.diagnostics().settings()) {
+            var setting = row.setting();
+            if (setting == null) continue;
+            var value = store.get(setting);
+            boolean overridden = store.isOverridden(setting);
+            if (overridden || !setting.defaultValue().equals(value)) {
+                result.add(SettingLine.from(setting, value, overridden));
+            }
+        }
+        return result;
+    }
+
+    private Location location() {
+        var session = mod.session();
+        return session.location().map(l -> new Location(session.context(), l.mode(), l.serverType(),
+                l.lobbyName(), l.serverName())).orElseGet(() -> new Location(session.context(), "", "", "", ""));
+    }
+
+    private Patterns patterns() {
+        var catalog = mod.session().patterns();
+        var confidence = new HashMap<String, Long>();
+        var overridden = new ArrayList<String>();
+        var killed = new ArrayList<String>();
+        for (var entry : catalog.entries()) {
+            var key = entry.declared().key();
+            confidence.merge(entry.confidence().name(), 1L, Long::sum);
+            if (catalog.isDisabled(key)) killed.add(key.value());
+            if (catalog.get(entry.declared()) != entry.declared()) overridden.add(key.value());
+        }
+        return new Patterns(overridden, killed, confidence);
+    }
+}

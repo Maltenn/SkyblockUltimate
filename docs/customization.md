@@ -62,6 +62,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) | Chosen sack counts, changes, rates, goals, low stock and value | `items.sack_pins` with `hud`, `items`, `fill`, `rows`, `detail`, `price`, `window_minutes`, `flash_seconds`, `goal_alert`, `low_alert`, `sound` |
 | [Sack watch](prices.md#sack-watch-538-itemssack_watch) | Alerts when chosen sack items are gained, every N, a stored total or a stall | `items.sack_watch` with `items`, `alert`, `sound`, `cooldown_seconds`, `min_gain`, `window_minutes` |
 | [Dungeon quality](prices.md#dungeon-item-quality-541-itemsdungeon_quality) | Quality and floor tier on dungeon drops, quality on slots | `items.dungeon_quality` with `tooltip`, `tier`, `slot`, `slot_min` |
+| [Dungeon salvage](prices.md#dungeon-salvage-546-itemsdungeon_salvage) | Marks dungeon drops safe to salvage or sell, guards good ones | `items.dungeon_salvage` with `marks`, `tooltip`, `guard`, `safe_value`, `keep_quality`, `keep_starred`, `keep_shiny` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
 | [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Learned storage and stack XP, actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
@@ -90,6 +91,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Confirmation prompts](everyday.md#confirmation-prompts-422) | Question or caller, choices and seconds left. Click to dismiss. | `everyday.chat_confirm` with `.hud`, `.title`, `.sound`, `.window_seconds`, `.remind_seconds`, `.yes_no`, `.options`, `.calls`, `.requeue` and `.ignore` |
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
+| [Arrow Align](dungeons.md#arrow-align-dungeonsarrow_align-545) | Clicks per frame, clicks left | `dungeons.arrow_align.enabled`, `.hud`, `.marks`, `.show_done`, `.learn`, `.color_next`, `.color_unsure` |
 | [Boulder](dungeons.md#boulder-dungeonsboulder-512) | Next press, presses left, open path | `dungeons.boulder.enabled`, `.hud`, `.marks`, `.ahead`, `.path`, `.color_next`, `.color_later` |
 | [Creeper Beams](dungeons.md#creeper-beams-dungeonscreeper-539) | Beam pairs, next beam, beams done | `dungeons.creeper.enabled`, `.hud`, `.marks`, `.show_done`, `.color_next`, `.color_later` |
 | [Ice Path](dungeons.md#ice-path-dungeonssilverfish-540) | Next push, where to hit, pushes left | `dungeons.silverfish.enabled`, `.hud`, `.marks`, `.full_path`, `.hit_marks`, `.color_next`, `.color_later` |
@@ -126,6 +128,7 @@ a break does not lower your rate.
 /sbu widget remove widget1
 /sbu values            (every value you can use, with its current value)
 /sbu values event      (only names containing "event")
+/sbu diagnostics       (show mod health and copy a scrubbed report)
 ```
 
 ` | ` separates lines. A placeholder is `{name}` or `{name:format}`; formats: `short` (1.2M),
@@ -238,6 +241,10 @@ the bite trigger and its clock tied to the actual marker.
 `fishing.lootshares_session`, `fishing.lootshare_missed_session` and `fishing.lootshare_farthest`.
 Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
 and `fishing.lootshare_called`.
+
+[Diagnostics](guides/diagnostics.md) publishes `sbu.failed_features` (Long), the number of
+failed features this session. The `sbu.feature_failed` trigger supplies `feature` (the ID)
+and `during` (the operation that failed).
 
 [Mod updates](data-repo.md#mod-updates) publish `sbu.update_state`, `sbu.update_running`,
 `sbu.update_channel`, `sbu.update_latest` (when offered) and `sbu.update_important` (compatible
@@ -443,6 +450,10 @@ The quiet preset also uses these choices. Adjust both durations under Chat filte
 scale either widget in `/sbu hud`. See [Destinations](everyday.md#destinations-366).
 Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 `chat_filter.routed` with `category`, `destination` and `line`.
+
+| Feature | Effect | Settings |
+| --- | --- | --- |
+| [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),

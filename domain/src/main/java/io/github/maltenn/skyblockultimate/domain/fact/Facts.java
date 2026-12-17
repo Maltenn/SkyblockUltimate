@@ -143,6 +143,8 @@ public final class Facts {
 
         /** Filled map frame at its integer block position, name is a {@code map:<hex>} picture fingerprint. */
         public static final String MAP_FRAME = "map_frame";
+        /** Integer frame block position, name = item id, texture = {@code <rotation>:<facing>}. */
+        public static final String ITEM_FRAME = "item_frame";
         /** Button near a map frame at its integer block position, name is null. */
         public static final String BUTTON = "button";
         /** Vanilla block id in name, corner for placed blocks or feet for holders. */

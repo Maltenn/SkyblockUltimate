@@ -10,12 +10,15 @@ import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 
 /**
  * Owns the lifecycle of every feature: decides which are active, creates and releases their
@@ -32,11 +35,42 @@ public final class FeatureManager implements ErrorSink {
     private final FeatureToggles toggles;
     private final ErrorSink errorLog;
     private final Map<Id, Entry> entries = new LinkedHashMap<>();
+    private final LongSupplier millis;
+    private final List<Consumer<Id>> listeners = new ArrayList<>();
+
     private GameContext context = GameContext.NOWHERE;
+
+    public record LastError(String during, String type, String message) {}
+    public record FeatureHealth(Id id, FeatureState state, int errors, Optional<LastError> lastError) {}
+
+    /** Immutable client-thread snapshot in registration order. Messages still need scrubbing for export. */
+    public List<FeatureHealth> health() {
+        clientThread.check("FeatureManager.health");
+        return entries.entrySet().stream().map(e -> new FeatureHealth(e.getKey(), state(e.getKey()),
+                e.getValue().errors, Optional.ofNullable(e.getValue().lastError))).toList();
+    }
+
+    /** Once per transition to FAILED, including a factory or activation failure. */
+    public Subscription onFailure(Consumer<Id> listener) {
+        clientThread.check("FeatureManager.onFailure");
+        Consumer<Id> registration = Objects.requireNonNull(listener)::accept;
+        listeners.add(registration);
+        return () -> {
+            clientThread.check("FeatureManager.onFailure.close");
+            listeners.remove(registration);
+        };
+    }
 
     public FeatureManager(
             ClientThread clientThread, SimpleEventBus bus, TickScheduler scheduler, ServiceRegistry services,
             FeatureToggles toggles, ErrorSink errorLog, List<FeatureDescriptor> features) {
+        this(clientThread, bus, scheduler, services, toggles, errorLog, features, System::currentTimeMillis);
+    }
+
+    public FeatureManager(
+            ClientThread clientThread, SimpleEventBus bus, TickScheduler scheduler, ServiceRegistry services,
+            FeatureToggles toggles, ErrorSink errorLog, List<FeatureDescriptor> features, LongSupplier millis) {
+        this.millis = Objects.requireNonNull(millis);
         this.clientThread = Objects.requireNonNull(clientThread);
         this.bus = Objects.requireNonNull(bus);
         this.scheduler = Objects.requireNonNull(scheduler);
@@ -90,6 +124,8 @@ public final class FeatureManager implements ErrorSink {
         Entry entry = entry(featureId);
         entry.failed = false;
         entry.errors = 0;
+        entry.lastError = null;
+        entry.lastErrorMillis = 0;
         refresh();
     }
 
@@ -107,11 +143,25 @@ public final class FeatureManager implements ErrorSink {
         if (entry == null || entry.failed) {
             return;
         }
+        recordError(entry, during, error, false);
+    }
+
+    private void recordError(Entry entry, String during, Throwable error, boolean activation) {
+        if (entry.failed) return;
+        String message = Objects.toString(error.getMessage(), "").lines().findFirst().orElse("");
+        entry.lastError = new LastError(during, error.getClass().getSimpleName(),
+                message.substring(0, Math.min(message.length(), 200)));
+        entry.lastErrorMillis = millis.getAsLong();
         entry.errors++;
-        if (entry.errors >= MAX_ERRORS) {
+        if (activation || entry.errors >= MAX_ERRORS) {
             entry.failed = true;
-            if (entry.active != null) {
-                deactivate(entry);
+            deactivate(entry);
+            for (var listener : List.copyOf(listeners)) {
+                try {
+                    listener.accept(entry.descriptor.id());
+                } catch (RuntimeException | LinkageError | AssertionError e) {
+                    errorLog.report(Id.of("core"), "feature failure listener", e);
+                }
             }
         }
     }
@@ -133,9 +183,8 @@ public final class FeatureManager implements ErrorSink {
             feature.activate(active);
         } catch (RuntimeException | LinkageError | AssertionError e) {
             // A half-activated feature must not keep half of its listeners.
-            deactivate(entry);
-            entry.failed = true;
             errorLog.report(entry.descriptor.id(), "activation", e);
+            recordError(entry, "activation", e, true);
         }
     }
 
@@ -158,6 +207,8 @@ public final class FeatureManager implements ErrorSink {
     private static final class Entry {
         final FeatureDescriptor descriptor;
         ActiveContext active;
+        LastError lastError;
+        long lastErrorMillis;
         int errors;
         boolean failed;
 

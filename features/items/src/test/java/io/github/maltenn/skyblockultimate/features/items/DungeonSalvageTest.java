@@ -1,0 +1,150 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class DungeonSalvageTest {
+    private static final Menu SALVAGE = menu("salvage", "Salvage Items");
+    private static final Menu COOKIE = menu("booster_cookie", "Booster Cookie");
+    private static final Menu OPHELIA = menu("unknown", "Ophelia");
+    private static final TooltipLine KEEP = new TooltipLine("Keep: quality 48/50", TooltipLine.GOLD);
+    private static final SlotDecoration GREEN = SlotDecoration.highlight(0x6055FF55);
+    private static final SlotDecoration RED = SlotDecoration.highlight(0x60FF5555);
+    private final SkyblockItem plain = gear("", 1);
+    private final SkyblockItem roll = gear("\"baseStatBoostPercentage\":48,", 1);
+    private final SkyblockItem kit = ItemReader.read(ItemReader.parseJson("{\"id\":\"DEFUSE_KIT\"}"),
+            "Kit", List.of("COMMON DUNGEON ITEM"), 1).orElseThrow();
+    private ReplayHarness harness;
+    private Settings settings;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        harness = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.prices().bazaar("BLADE", 15_000, 12_000).npc("DEFUSE_KIT", 1);
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        settings = harness.kernel().settings();
+    }
+
+    private static Menu menu(String type, String title) {
+        return new Menu(type, title, Optional.empty(), 54, List.of());
+    }
+
+    private static SkyblockItem gear(String fields, int count) {
+        return ItemReader.read(ItemReader.parseJson("{" + fields + "\"id\":\"BLADE\"}"),
+                "Blade", List.of("RARE DUNGEON SWORD"), count).orElseThrow();
+    }
+
+    private Optional<SlotDecoration> slot(SkyblockItem item, Menu menu) {
+        return harness.services().slotOverlays().decoration(item, Optional.ofNullable(menu));
+    }
+
+    private boolean hasKeepLine() {
+        return harness.services().tooltips().lines(roll).contains(KEEP);
+    }
+
+    @Test
+    void highlightsOnlyRelevantMenusAndPreservesStars() {
+        for (var menu : List.of(SALVAGE, COOKIE, OPHELIA)) {
+            assertEquals(GREEN, slot(plain, menu).orElseThrow());
+            assertEquals(RED, slot(roll, menu).orElseThrow());
+        }
+        assertTrue(slot(kit, SALVAGE).isEmpty());
+        assertEquals(GREEN, slot(kit, COOKIE).orElseThrow());
+        assertEquals(GREEN, slot(kit, OPHELIA).orElseThrow());
+        assertEquals(new SlotDecoration(Optional.of("3"), TooltipLine.GOLD, OptionalInt.of(0x60FF5555)),
+                slot(gear("\"upgrade_level\":3,", 1), SALVAGE).orElseThrow());
+        assertTrue(slot(plain, menu("unknown", "Chest")).isEmpty());
+        assertTrue(slot(plain, menu("unknown", "Ophelia II")).isEmpty());
+        assertTrue(slot(plain, null).isEmpty());
+        assertEquals(Optional.of("48"), slot(roll, null).flatMap(SlotDecoration::text));
+    }
+
+    @Test
+    void explainsStackValueAndReadsLiveThresholds() {
+        var tips = harness.services().tooltips();
+        assertTrue(tips.lines(plain).contains(new TooltipLine("Salvage: safe (~12k)", TooltipLine.GREEN)));
+        assertTrue(tips.lines(kit).contains(new TooltipLine("Sell: safe", TooltipLine.GREEN)));
+        assertTrue(hasKeepLine());
+        var pair = gear("", 2);
+        assertTrue(tips.lines(pair).contains(new TooltipLine("Salvage: safe (~24k)", TooltipLine.GREEN)));
+        settings.set(DungeonSalvage.SAFE_VALUE, 24_000L);
+        assertTrue(slot(pair, SALVAGE).isEmpty());
+        assertTrue(DungeonSalvage.tooltip(pair, settings, harness.prices()).isEmpty());
+        settings.set(DungeonSalvage.KEEP_QUALITY, 50L);
+        assertEquals(GREEN, slot(roll, SALVAGE).orElseThrow());
+        assertTrue(harness.services().itemGuard().check(roll, Action.SELL).isEmpty());
+    }
+
+    @Test
+    void guardsOnlySalesAndSalvagesAndReportsEachStopOnce() {
+        var guard = harness.services().itemGuard();
+        var events = new ArrayList<Map<String, Object>>();
+        harness.kernel().services().get(Triggers.class).listen(DungeonSalvage.BLOCKED_TRIGGER, events::add);
+        assertTrue(guard.check(roll, Action.DROP).isEmpty());
+        for (Action action : List.of(Action.SALVAGE, Action.SELL)) {
+            assertTrue(guard.check(plain, action).isEmpty());
+            assertEquals(Optional.of("dungeon drop: quality 48/50"), guard.check(roll, action));
+            assertTrue(guard.check(roll, action).isEmpty());
+        }
+        assertEquals(List.of(Map.of("item", "Blade", "reason", "quality 48/50", "action", "salvage"),
+                Map.of("item", "Blade", "reason", "quality 48/50", "action", "sell")), events);
+        assertEquals(2L, harness.session().values().get(DungeonSalvage.BLOCKED).orElseThrow());
+        assertEquals(2, guard.checkAll(List.of(roll, plain, gear("\"upgrade_level\":1,", 1)), Action.SELL)
+                .orElseThrow().protectedStacks());
+        assertEquals(3L, harness.session().values().get(DungeonSalvage.BLOCKED).orElseThrow());
+        assertEquals(4, events.size());
+    }
+
+    @Test
+    void switchesAreIndependentAndDeactivationRemovesProviders() {
+        var guard = harness.services().itemGuard();
+        settings.set(DungeonSalvage.MARKS, false);
+        assertTrue(slot(roll, SALVAGE).orElseThrow().highlight().isEmpty());
+        assertTrue(hasKeepLine());
+        assertTrue(guard.check(roll, Action.SELL).isPresent());
+        settings.set(DungeonSalvage.MARKS, true);
+        settings.set(DungeonSalvage.TOOLTIP, false);
+        assertEquals(RED, slot(roll, COOKIE).orElseThrow());
+        assertFalse(hasKeepLine());
+        assertTrue(guard.check(roll, Action.SALVAGE).isPresent());
+        settings.set(DungeonSalvage.TOOLTIP, true);
+        settings.set(DungeonSalvage.GUARD, false);
+        assertTrue(hasKeepLine());
+        assertEquals(RED, slot(roll, OPHELIA).orElseThrow());
+        assertTrue(guard.check(gear("\"upgrade_level\":2,", 2), Action.SELL).isEmpty());
+        settings.set(DungeonSalvage.GUARD, true);
+        settings.set(Setting.toggle("items.dungeon_salvage.enabled", true), false);
+        harness.kernel().features().refresh();
+        assertFalse(hasKeepLine());
+        assertTrue(slot(plain, SALVAGE).isEmpty());
+        assertTrue(guard.check(roll, Action.SELL).isEmpty());
+        assertTrue(harness.session().values().get(DungeonSalvage.BLOCKED).isEmpty());
+    }
+}

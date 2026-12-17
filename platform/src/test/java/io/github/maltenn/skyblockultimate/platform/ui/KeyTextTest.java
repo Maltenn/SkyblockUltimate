@@ -2,9 +2,17 @@ package io.github.maltenn.skyblockultimate.platform.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.KeyEvent;
 import org.junit.jupiter.api.Test;
 
 class KeyTextTest {
+    @Test
+    void searchUsesTheLayoutCharacterInsteadOfThePhysicalKey() {
+        assertEquals('/', KeyText.typed(new KeyEvent(InputConstants.KEY_MINUS, '/', 0, false)));
+        assertEquals('-', KeyText.typed(new KeyEvent(InputConstants.KEY_SLASH, '-', 0, false)));
+    }
+
     @Test
     void lettersDigitsAndMarksType() {
         assertEquals('s', KeyText.typed('s', false));
