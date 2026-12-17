@@ -1,0 +1,361 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.command.CommandCompletions;
+import io.github.maltenn.skyblockultimate.api.command.Completion;
+import io.github.maltenn.skyblockultimate.api.command.CompletionQuery;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+
+@RegisterFeature(id = "items.sack_contents")
+public final class SackContents implements Feature {
+    private static final String ID = "items.sack_contents";
+    public static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "insta_sell", "sell_order", "npc");
+    public static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 5, 1, 12);
+    public static final Setting<String> SORT = Setting.choice(ID + ".sort", "value", "value", "amount", "fill", "name");
+    public static final Setting<String> FILTER = Setting.text(ID + ".filter", "");
+    public static final Setting<Long> NEAR_FULL_PERCENT = Setting.wholeNumber(ID + ".near_full_percent", 90, 50, 100);
+    public static final Setting<Long> STALE_HOURS = Setting.wholeNumber(ID + ".stale_hours", 24, 1, 720);
+    public static final Setting<Boolean> HOVER = Setting.toggle(ID + ".hover", true);
+    public static final Setting<Boolean> REQUIRE_SHIFT = Setting.toggle(ID + ".require_shift", false);
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle(ID + ".tooltip", true);
+    public static final Setting<Boolean> GFS = Setting.toggle(ID + ".gfs", true);
+    public static final Setting<Boolean> FULL_ALERT = Setting.toggle(ID + ".full_alert", true);
+    public static final Setting<Boolean> FULL_SOUND = Setting.toggle(ID + ".full_sound", false);
+
+    static final ValueKey<Double> VALUE = ValueKey.of("items.sacks_value", Double.class);
+    static final ValueKey<Long> ITEMS = ValueKey.of("items.sacks_items", Long.class);
+    static final ValueKey<Long> KINDS = ValueKey.of("items.sacks_kinds", Long.class);
+    static final ValueKey<Long> UNPRICED = ValueKey.of("items.sacks_unpriced", Long.class);
+    static final ValueKey<Long> FULL = ValueKey.of("items.sacks_full", Long.class);
+    static final ValueKey<Long> NEAR_FULL = ValueKey.of("items.sacks_near_full", Long.class);
+    static final ValueKey<Long> KNOWN = ValueKey.of("items.sacks_known", Long.class);
+    static final ValueKey<Double> OLDEST = ValueKey.of("items.sacks_oldest_hours", Double.class);
+    static final ValueKey<Long> UNACCOUNTED = ValueKey.of("items.sacks_unaccounted", Long.class);
+    static final ValueKey<String> TOP = ValueKey.of("items.sacks_top", String.class);
+    static final ValueKey<Double> FILTERED = ValueKey.of("items.sacks_filtered_value", Double.class);
+
+    private static final Id READ = Id.of("items.sack_read");
+    private static final Id FILLED = Id.of("items.sack_full");
+    private static final Id FORGET = Id.of("items.sacks_forget");
+    private Settings settings;
+    private Tracker tracker;
+    private InstantSource clock;
+    private Triggers triggers;
+    private Alerts alerts;
+    private MenuPanels panels;
+    private Prices prices;
+    private Id owner;
+    private Subscription hover;
+    private Subscription panel;
+    private TextMatch summary;
+    private String profile;
+    private SackBook book = new SackBook();
+    private final Map<String, Long> alerted = new HashMap<>();
+    private final Map<String, List<TooltipLine>> tips = new HashMap<>();
+    private List<Completion> candidates = List.of();
+    private Menu hub;
+    private boolean inside;
+    private final Map<Integer, String> icons = new HashMap<>();
+    private Map<String, Double> stacks = Map.of();
+    private List<SackBook.Group> groups = List.of();
+    private SackBook.Totals total;
+    private List<SackBook.Entry> sorted = List.of();
+
+    private ValuePublisher<Double> value;
+    private ValuePublisher<Long> items;
+    private ValuePublisher<Long> kinds;
+    private ValuePublisher<Long> unpriced;
+    private ValuePublisher<Long> full;
+    private ValuePublisher<Long> nearFull;
+    private ValuePublisher<Long> known;
+    private ValuePublisher<Double> oldest;
+    private ValuePublisher<Long> unaccounted;
+    private ValuePublisher<String> top;
+    private ValuePublisher<Double> filtered;
+    private ValuePublisher<SackCard> card;
+
+    public SackContents() {}
+
+    @Override
+    public void activate(FeatureContext context) {
+        owner = context.featureId();
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(owner);
+        clock = context.service(InstantSource.class);
+        triggers = context.service(Triggers.class);
+        alerts = context.service(Alerts.class);
+        panels = context.service(MenuPanels.class);
+        prices = context.service(Prices.class);
+        Values values = context.service(Values.class);
+        value = context.own(values.publish(VALUE));
+        items = context.own(values.publish(ITEMS));
+        kinds = context.own(values.publish(KINDS));
+        unpriced = context.own(values.publish(UNPRICED));
+        full = context.own(values.publish(FULL));
+        nearFull = context.own(values.publish(NEAR_FULL));
+        known = context.own(values.publish(KNOWN));
+        oldest = context.own(values.publish(OLDEST));
+        unaccounted = context.own(values.publish(UNACCOUNTED));
+        top = context.own(values.publish(TOP));
+        filtered = context.own(values.publish(FILTERED));
+        card = context.own(values.publish(SackCard.KEY));
+        context.own(context.service(Hud.class).add(SackCard.widget()));
+        context.own(this::closePanels);
+        context.own(context.service(Tooltips.class).add(owner, item ->
+                inside || !settings.get(TOOLTIP) ? List.of() : tips.getOrDefault(item.id(), List.of())));
+        context.own(triggers.listen(FORGET, ignored -> forget()));
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) reset();
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, this::reset)));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.on(PricesUpdated.class, event -> publish());
+        for (Setting<?> setting : List.of(PRICE, ROWS, SORT, FILTER, NEAR_FULL_PERCENT)) {
+            settings.get(setting);
+            context.own(settings.onChange(setting, ignored -> publish()));
+        }
+        for (Setting<?> setting : List.of(STALE_HOURS, HOVER, REQUIRE_SHIFT, PANEL)) {
+            settings.get(setting);
+            context.own(settings.onChange(setting, ignored -> refreshPanels()));
+        }
+        for (var setting : List.of(TOOLTIP, GFS, FULL_ALERT, FULL_SOUND)) settings.get(setting);
+        context.own(context.service(ChatPatterns.class).on(owner, SackPatterns.SUMMARY, m -> summary = m));
+        context.on(ChatReceived.class, this::receive);
+        context.on(MenuChanged.class, event -> menu(event.menu().orElse(null)));
+        context.service(SkyblockState.class).menu().ifPresent(this::menu);
+        CommandCompletions commands;
+        try {
+            commands = context.service(CommandCompletions.class);
+        } catch (IllegalStateException missing) {
+            return;
+        }
+        context.own(commands.register("gfs", this::complete));
+    }
+
+    private void reset() {
+        profile = null;
+        summary = null;
+        book = new SackBook();
+        alerted.clear();
+        tips.clear();
+        candidates = List.of();
+        sorted = List.of();
+        groups = List.of();
+        stacks = Map.of();
+        for (var publisher : List.of(value, items, kinds, unpriced, full, nearFull, known, oldest,
+                unaccounted, top, filtered, card)) publisher.clear();
+        closePanels();
+    }
+
+    private void identify(String id) {
+        if (id.equals(profile)) return;
+        reset();
+        profile = id;
+        SackCodec.decodeMeta(tracker.label("sacks").orElse(""), tracker.label("meta").orElse("0")).ifPresent(meta -> {
+            book.lastUnaccountedMillis = meta.lastUnaccountedMillis();
+            for (String slug : meta.slugs()) {
+                tracker.label("sack." + slug).flatMap(text -> SackCodec.decode(slug, text))
+                        .ifPresent(saved -> book.restore(slug, saved.sack(), saved.entries()));
+            }
+        });
+        changed();
+    }
+
+    private void forget() {
+        if (profile == null) return;
+        for (String slug : tracker.label("sacks").orElse("").split(",")) tracker.removeLabel("sack." + slug);
+        tracker.removeLabel("sacks");
+        tracker.removeLabel("meta");
+        String id = profile;
+        reset();
+        identify(id);
+    }
+
+    private void save() {
+        var index = book.index();
+        var meta = SackCodec.encodeMeta(index.keySet(), book.lastUnaccountedMillis);
+        for (String slug : tracker.label("sacks").orElse("").split(",")) {
+            if (!slug.isEmpty() && !index.containsKey(slug)) tracker.removeLabel("sack." + slug);
+        }
+        var grouped = book.bySack();
+        index.forEach((slug, sack) -> label("sack." + slug,
+                SackCodec.encode(slug, sack, grouped.getOrDefault(slug, List.of()))));
+        label("sacks", meta.index());
+        label("meta", meta.timestamp());
+        changed();
+    }
+
+    private void label(String key, String text) {
+        if (tracker.label(key).filter(text::equals).isEmpty()) tracker.setLabel(key, text);
+    }
+
+    private void changed() {
+        tips.clear();
+        var index = book.index();
+        candidates = book.entries("", "amount", Map.of()).stream().map(e -> {
+            if (e.amount() > 0 && e.id().isPresent()) tips.put(e.key(), List.of(SackCard.tooltip(book, e)));
+            return SackCard.completion(book, e, index.get(e.slug()).name());
+        }).toList();
+        publish();
+    }
+
+    private List<Completion> complete(CompletionQuery query) {
+        if (!settings.get(GFS)) return List.of();
+        if (query.argIndex() == 0) return candidates;
+        if (query.argIndex() != 1 || query.previousArgs().isEmpty()) return List.of();
+        return book.findName(query.previousArgs().getFirst()).filter(e -> e.amount() > 0)
+                .map(e -> List.of(new Completion(Long.toString(e.amount()), Optional.of("All stored"), 2, false)))
+                .orElse(List.of());
+    }
+
+    private OptionalDouble price(String id) {
+        return switch (settings.get(PRICE)) {
+            case "insta_sell" -> prices.bazaarSell(id);
+            case "sell_order" -> prices.bazaarBuy(id);
+            case "npc" -> prices.npcSell(id);
+            default -> prices.valueOf(id);
+        };
+    }
+
+    private void publish() {
+        if (profile == null) return;
+        long near = settings.get(NEAR_FULL_PERCENT);
+        stacks = book.prices(this::price);
+        groups = book.sacks(stacks, near, clock.millis());
+        total = book.totals(stacks, near);
+        sorted = book.entries("", settings.get(SORT), stacks);
+        refreshPanels();
+        if (groups.isEmpty() && book.unaccounted == 0) return;
+        var read = groups.stream().filter(g -> g.sack().read()).toList();
+        long age = read.stream().mapToLong(SackBook.Group::ageMillis).max().orElse(0);
+        value.set(total.value());
+        items.set(total.count());
+        kinds.set(total.kinds());
+        unpriced.set(total.unpriced());
+        full.set(total.full());
+        nearFull.set(total.nearFull());
+        known.set((long) read.size());
+        oldest.set(Math.round(age / 360000.0) / 10.0);
+        unaccounted.set(book.unaccounted);
+        top.set(book.entries("", "value", stacks).stream().filter(e -> e.amount() > 0)
+                .map(SackBook.Entry::name).findFirst().orElse(""));
+        var query = new SackFilter(settings.get(FILTER));
+        var matches = sorted.stream().filter(e -> e.amount() > 0)
+                .filter(e -> query.matches(e, stacks.getOrDefault(e.key(), Double.NaN))).toList();
+        filtered.set(matches.stream().mapToDouble(e -> stacks.getOrDefault(e.key(), 0.0)).sum());
+        card.set(SackCard.hud(total, SackCard.rows(book, matches, stacks, settings.get(ROWS)), age, read.size()));
+    }
+
+    private void menu(Menu menu) {
+        icons.clear();
+        hub = menu != null && SackContentPatterns.HUB.compiled().matcher(menu.title()).matches() ? menu : null;
+        inside = menu != null && SackContentPatterns.SACK.compiled().matcher(menu.title()).matches();
+        if (hub != null) {
+            for (var icon : hub.items()) {
+                if (!icon.itemId().endsWith("_pane") && SackContentPatterns.SACK.compiled().matcher(icon.name()).matches())
+                    icons.put(icon.slot(), icon.name());
+            }
+        }
+        refreshPanels();
+        if (!inside || profile == null) return;
+        SackReading.read(menu, prices::idForName).ifPresent(reading -> {
+            book.apply(reading, clock.millis());
+            save();
+            var t = group(reading.slug()).totals();
+            triggers.fire(READ, Map.of("sack", reading.sack(), "items", t.kinds(),
+                    "value", Math.round(t.value()), "full", t.full()));
+        });
+    }
+
+    private SackBook.Group group(String slug) {
+        return groups.stream().filter(g -> g.slug().equals(slug)).findFirst().orElse(null);
+    }
+
+    private void closePanels() {
+        if (hover != null) hover.close();
+        if (panel != null) panel.close();
+        hover = null;
+        panel = null;
+    }
+
+    private void refreshPanels() {
+        closePanels();
+        if (hub == null || profile == null) return;
+        if (settings.get(PANEL)) {
+            var unread = icons.values().stream().filter(name -> {
+                var g = group(book.slugFor(name));
+                return g == null || !g.sack().read();
+            }).distinct().sorted().toList();
+            Element overview = SackCard.panel(total, groups, unread, book.unaccounted);
+            panel = panels.add(owner, contents -> contents.menu().filter(hub::equals).isPresent()
+                    ? overview : Element.EMPTY);
+        }
+        if (settings.get(HOVER)) hover = panels.addHover(owner, (menu, icon, shift) -> {
+            if (!menu.equals(hub) || (!shift && settings.get(REQUIRE_SHIFT))) return Element.EMPTY;
+            String name = icons.get(icon.slot());
+            if (name == null || !name.equals(icon.name())) return Element.EMPTY;
+            String slug = book.slugFor(name);
+            var entries = sorted.stream().filter(e -> e.slug().equals(slug)).toList();
+            var rows = SackCard.rows(book, entries, stacks, settings.get(ROWS));
+            var g = group(slug);
+            if (g != null) g = new SackBook.Group(slug, g.sack(), g.totals(), book.ageMillis(slug, clock.millis()));
+            return SackCard.hover(name, g, rows, entries.size() - rows.size(), entries.stream().anyMatch(book::inDoubt),
+                    settings.get(NEAR_FULL_PERCENT), settings.get(STALE_HOURS));
+        });
+    }
+
+    private void receive(ChatReceived event) {
+        TextMatch match = summary;
+        summary = null;
+        if (profile == null || match == null || !match.text().equals(event.text())) return;
+        long now = clock.millis();
+        var hoverRows = SackMessage.readable(event.hover()) ? event.hover() : List.<String>of();
+        var changes = book.apply(SackMessage.parse(match, hoverRows, prices, "market"), now);
+        save();
+        for (String key : changes.crossed()) book.find(key).filter(SackBook::full).ifPresent(e -> alert(e, now));
+    }
+
+    private void alert(SackBook.Entry e, long now) {
+        triggers.fire(FILLED, Map.of("item", e.name(), "item_id", e.id().orElse(""),
+                "sack", group(e.slug()).sack().name(), "amount", e.amount(), "capacity", e.capacity().orElseThrow()));
+        if (!settings.get(FULL_ALERT) || now - alerted.getOrDefault(e.key(), -600000L) < 600000) return;
+        alerted.put(e.key(), now);
+        alerts.line(e.name() + " sack full · " + SackCard.number(e.amount()), 3);
+        if (settings.get(FULL_SOUND)) alerts.sound(Alerts.Sound.PING);
+    }
+}
