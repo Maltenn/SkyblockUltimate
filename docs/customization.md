@@ -57,6 +57,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
+| [Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) | Chosen sack counts, changes, rates, goals, low stock and value | `items.sack_pins` with `hud`, `items`, `fill`, `rows`, `detail`, `price`, `window_minutes`, `flash_seconds`, `goal_alert`, `low_alert`, `sound` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
 | [Quiz](dungeons.md#quiz-dungeonsquiz-404) | Round, question label and answer or uncertainty | `dungeons.quiz.enabled`, `.hud`, `.unknown_line`, `.wrong_options`, `.vote_check`, `.hide_chatter`, `.sound` |
@@ -141,6 +142,11 @@ with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
 `items.sacks_known`, `items.sacks_oldest_hours`, `items.sacks_unaccounted`, `items.sacks_top`
 and `items.sacks_filtered_value`. Rules receive `items.sack_read` with `sack`, `items`, `value`
 and `full`, and `items.sack_full` with `item`, `item_id`, `sack`, `amount` and `capacity`.
+
+[Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) publishes `items.sack_pins_value`,
+`items.sack_pins_count`, `items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
+`items.sack_pins_text` and `items.sack_pins_last_change`. Rules receive `items.sack_pin_changed`,
+`items.sack_pin_goal` and `items.sack_pin_low` on summary changes and threshold crossings.
 
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,

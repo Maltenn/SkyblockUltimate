@@ -998,6 +998,70 @@ membership never seen in a menu or hover are outside this feature. Sharing count
 visitors, slayer, pickup log or Bazaar helpers needs a later API. The feature never sends
 or queues commands, clicks items or opens sacks.
 
+## Pinned sack items (#490, `items.sack_pins`)
+
+Add **Pinned sacks** in `/sbu hud`. The feature is on by default and the card starts hidden.
+It reads the current profile's saved Sack contents labels into a private copy. Sack menus
+and the hover rows of `[Sacks]` summaries update that copy. Forgetting sacks clears it.
+The feature never writes those labels, opens a sack, clicks or sends anything to the server.
+
+### Picking pins
+
+Open `/sbu settings sack pins` and put up to 12 names or SkyBlock IDs in `items`.
+Try `Coal:20,160<10; ENCHANTED_DIAMOND:1.5k, Enchanted Coal<1k:20k`.
+Separate pins with commas or semicolons. Use `:` for a goal and `<` for a low mark in
+either order. Positive whole counts accept thousands separators and decimal multiples
+of `k`, `m` or `b`. The first spelling wins regardless of case. A bad amount leaves
+the rest of the pin working and adds a hint.
+
+IDs take priority over keys, exact names and unique parts of names. Unmatched or
+ambiguous pins stay visible. Open the item's sack to teach the card its contents.
+There is no online sack list. A plain count comes from a menu, ↻ tracks changes since
+that reading, ≥ is a lower bound from chat alone and ~ means the amount is in doubt.
+Missing or truncated hover details can leave counts uncertain until a fresh reading.
+
+### Settings
+
+All settings are under `items.sack_pins`. The `items` list starts empty. With `fill`
+set to `recent` (default), the most recently moved items fill spare places up to
+`rows` (6, range 1–12). Choose `none` to show only pins. Recent rows show stored
+counts and never contribute to pin totals or alerts.
+
+With chat open, left-click the card to cycle `detail` through `rate` (default),
+`value` and `fill`. The header sums priced pinned stock, with a trailing + for missing
+prices. Set `price` to `market` (default), `insta_sell`, `sell_order`, `npc` or `off`.
+Changes flash for `flash_seconds` (4, range 0–30, zero disables). The hourly rate uses
+net changes over the span of at least two summaries a minute apart within
+`window_minutes` (10, range 1–60). A positive rate adds time remaining below the goal meter.
+
+Only a summary crossing a threshold gives a local alert. Menu readings silently reset
+the baseline. `goal_alert` and `low_alert` enable three-second lines by default.
+`sound` adds a ping or warning and starts off. A flash or low pin keeps the card active.
+
+### Values and triggers
+
+Use `items.sack_pins_value` (absent with pricing off), `items.sack_pins_count` (resolved),
+`items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
+`items.sack_pins_text` (resolved counts in order) and `items.sack_pins_last_change`.
+Each moved pin fires `items.sack_pin_changed` with `item`, `item_id` (empty if unknown),
+`amount`, signed `delta`, `goal` (−1 if absent) and `certain` (false for ≥ or ~).
+`items.sack_pin_goal` and `items.sack_pin_low` carry `item`, `item_id`, `amount` and
+the crossed `goal` or `low` even with alerts muted.
+
+### Not verified yet
+
+Use `/sbu record` while opening `/sacks` and two or three sacks, including a large
+enchanted sack with pages. Farm or mine for several minutes to capture multiple
+`[Sacks]` summaries including `and N other items`, then withdraw with `/gfs`.
+Compare menu names with hover names, check pinned counts against the rows and
+check whether summaries arrive often enough for a useful rate.
+
+### Not done yet
+
+Picking pins by key or click needs a menu slot key API. Per-change chat notifications
+belong to `chat-sack-watch`. Combining inventory, storage or other sources, sharing
+presets and keeping separate pins per island are outside this feature.
+
 ## Quick craft (#272)
 
 `items.quick_craft.enabled` controls suggestions independently of item locks. The guard checks
