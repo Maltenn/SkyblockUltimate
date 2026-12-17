@@ -7,8 +7,11 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +71,43 @@ class ItemOverlaysTest {
         overlays.decoration(item("A"), Optional.empty());
         assertEquals(3, calls[0]);
         assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void backgroundsCacheByIdentityAndSurfaceAndRecoverFromFailure() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner.toString()));
+        var stack = item("A");
+        var bad = overlays.addBackground(Id.of("bad"), (item, surface) -> {
+            throw new IllegalStateException();
+        });
+        assertTrue(overlays.background(stack, SlotSurface.MENU).isEmpty());
+        assertTrue(overlays.background(stack, SlotSurface.MENU).isEmpty());
+        assertEquals(List.of("bad"), errors);
+        var first = new SlotBackground(ColorRef.rgb(1), 100, SlotBackground.Shape.CIRCLE, false);
+        var good = overlays.addBackground(Id.of("good"), (item, surface) -> Optional.of(first));
+        var last = overlays.addBackground(Id.of("last"), (item, surface) -> {
+            throw new AssertionError("first answer wins");
+        });
+        assertEquals(first, overlays.background(stack, SlotSurface.MENU).orElseThrow());
+        assertEquals(first, overlays.background(stack, SlotSurface.MENU).orElseThrow());
+        assertEquals(2, errors.size());
+        overlays.background(stack, SlotSurface.HOTBAR);
+        overlays.background(item("A"), SlotSurface.MENU);
+        assertEquals(4, errors.size());
+        for (int i = 0; i < 19; i++) {
+            overlays.tick();
+        }
+        overlays.background(stack, SlotSurface.MENU);
+        assertEquals(4, errors.size());
+        overlays.tick();
+        overlays.background(stack, SlotSurface.MENU);
+        assertEquals(5, errors.size());
+        last.close();
+        bad.close();
+        assertEquals(first, overlays.background(stack, SlotSurface.MENU).orElseThrow());
+        good.close();
+        assertTrue(overlays.background(stack, SlotSurface.MENU).isEmpty());
+        assertTrue(!overlays.hasBackgroundProviders());
     }
 
     @Test

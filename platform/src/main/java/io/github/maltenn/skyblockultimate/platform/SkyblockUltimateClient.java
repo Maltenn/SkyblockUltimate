@@ -285,7 +285,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("election.json"),
                 io, Clock.systemUTC(), kernel.events()::post);
         kernel.services().register(Election.class, election);
-        itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(),
+        itemHooks = new ItemHooks(services.tooltips(), services.slotOverlays(), hud, kernel.settings(),
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock());
         itemHooks.register();
         services.setInventory(match -> {

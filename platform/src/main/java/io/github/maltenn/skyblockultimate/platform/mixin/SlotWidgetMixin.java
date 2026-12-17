@@ -1,11 +1,13 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,7 +20,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * vanilla. Each hook acts only in a frame whose panel we drew; optional, with vanilla as fallback.
  */
 @Mixin(SlotWidget.class)
-abstract class SlotWidgetMixin implements ContainerStyle.Applied {
+abstract class SlotWidgetMixin implements ContainerStyle.Applied, ItemHooks.MenuApplied {
+    // Observe the actual stack (including drag previews) and always let the original draw proceed.
+    @WrapWithCondition(method = "extractWidgetRenderState", at = {
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"),
+            @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fakeItem(Lnet/minecraft/world/item/ItemStack;III)V")
+    }, require = 0)
+    private boolean sbu$background(GuiGraphicsExtractor graphics, ItemStack stack, int x, int y, int seed) {
+        ItemHooks.slotBackground((SlotWidget) (Object) this, stack, graphics, x, y);
+        return true;
+    }
+
     @Inject(method = "extractWidgetRenderState", at = @At("HEAD"), cancellable = true)
     private void sbu$hidden(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if (ContainerStyle.hidden((SlotWidget) (Object) this)) {

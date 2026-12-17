@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.platform.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
+import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ActionBarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.SidebarStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
@@ -12,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.scores.Objective;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,7 +26,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * (design-language.md 9.9 and 9.10; the action bar on our backing, issue #174). Optional: if either hook does not apply, the game draws it.
  */
 @Mixin(Hud.class)
-abstract class HudMixin {
+abstract class HudMixin implements ItemHooks.HotbarApplied {
+    @Inject(method = "extractSlot", at = @At("HEAD"), require = 0)
+    private void sbu$background(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack,
+                                int seed, CallbackInfo ci) {
+        ItemHooks.background(stack, SlotSurface.HOTBAR, graphics, x, y);
+    }
+
     @Inject(method = "displayScoreboardSidebar", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$sidebar(GuiGraphicsExtractor graphics, Objective objective, CallbackInfo ci) {
         if (SidebarStyle.draw(graphics, objective)) {

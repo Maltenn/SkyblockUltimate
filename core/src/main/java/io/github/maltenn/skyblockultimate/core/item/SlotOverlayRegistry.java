@@ -4,12 +4,15 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -31,6 +34,13 @@ public final class SlotOverlayRegistry implements SlotOverlays {
 
     private record IconEntry(Id owner, IconProvider provider) {
     }
+
+    private record BackgroundEntry(Id owner, BackgroundProvider provider) {
+    }
+
+    private final List<BackgroundEntry> backgrounds = new ArrayList<>();
+    private final Map<SlotSurface, Map<SkyblockItem, Optional<SlotBackground>>> backgroundCache =
+            new EnumMap<>(SlotSurface.class);
 
     private record BarEntry(Id owner, BarProvider provider) {
     }
@@ -97,6 +107,51 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     @Override
+    public Subscription addBackground(Id owner, BackgroundProvider provider) {
+        thread.check("SlotOverlays.addBackground");
+        BackgroundEntry entry = new BackgroundEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        backgrounds.add(entry);
+        backgroundCache.clear();
+        return () -> {
+            thread.check("SlotOverlays.removeBackground");
+            backgrounds.remove(entry);
+            backgroundCache.clear();
+        };
+    }
+
+    public boolean hasBackgroundProviders() {
+        return !backgrounds.isEmpty();
+    }
+
+    public Optional<SlotBackground> background(SkyblockItem item, SlotSurface surface) {
+        if (backgrounds.isEmpty()) {
+            return Optional.empty();
+        }
+        var answers = backgroundCache.computeIfAbsent(surface, ignored -> new IdentityHashMap<>());
+        Optional<SlotBackground> cached = answers.get(item);
+        if (cached != null) {
+            return cached;
+        }
+        Optional<SlotBackground> result = Optional.empty();
+        for (BackgroundEntry entry : List.copyOf(backgrounds)) {
+            try {
+                var answer = entry.provider().background(item, surface);
+                if (answer.isPresent()) {
+                    result = answer;
+                    break;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "slot background for " + item.id(), e);
+            }
+        }
+        if (answers.size() >= CACHE_SIZE) {
+            answers.clear();
+        }
+        answers.put(item, result);
+        return result;
+    }
+
+    @Override
     public Subscription addBar(Id owner, BarProvider provider) {
         thread.check("SlotOverlays.addBar");
         BarEntry entry = new BarEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
@@ -144,6 +199,7 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     public void tick() {
         if (++ticks % CLEAR_EVERY_TICKS == 0) {
             barCache.clear();
+            backgroundCache.clear();
             cache.clear();
             iconCache.clear();
         }

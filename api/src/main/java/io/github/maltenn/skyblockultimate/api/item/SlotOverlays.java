@@ -22,6 +22,18 @@ public interface SlotOverlays {
         return add(owner, provider);
     }
 
+    /** Draws behind the stack independently of text and bars. First answer wins. */
+    default Subscription addBackground(Id owner, BackgroundProvider provider) {
+        return () -> { };
+    }
+
+    /** Chooses a background per snapshot and surface on the client thread. */
+    @Experimental
+    @FunctionalInterface
+    interface BackgroundProvider {
+        Optional<SlotBackground> background(SkyblockItem item, SlotSurface surface);
+    }
+
     /** Replaces vanilla durability wherever the stack is drawn, including the hotbar. First answer wins. */
     Subscription addBar(Id owner, BarProvider provider);
 

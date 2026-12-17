@@ -410,6 +410,7 @@ final class SbuCommands {
         say(ctx, "Menu look: " + io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.status());
         say(ctx, "Game menus: " + io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin.status());
         mod.prices().status().forEach(line -> say(ctx, "Prices: " + line));
+        say(ctx, io.github.maltenn.skyblockultimate.platform.item.ItemHooks.backgroundStatus());
         say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()
                 ? "applied" : "missing, protection is off"));
         say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
