@@ -81,6 +81,13 @@ Read the last one before picking up anything the other side started.
    (the `modern` theme). Short labels, the accent colour for titles, animate instead of jump.
 13. **Codex for mechanical work (Marc, 2026-12-15):** sessions on Marc's PC hand mechanical jobs
    (tests, ports, renames, boilerplate) to Codex by default, and review what comes back.
+14. **Game text from proven sources (Marc, 2026-12-17, after his live playtest).** Every pattern for
+   chat, action bar, sidebar, tab list, menus, lore or name tags is checked against a reference mod
+   that reads the same text live (SkyHanni, Skyblocker, SBO and the others in docs/mods/): their
+   example strings become our examples, every variant they handle is covered, and the catalogue
+   entry is `OBSERVED` with the source named. Game text never gets a feature-local regex. Text no
+   reference mod reads stays `UNVERIFIED` ("no reference") with a playtest step. Input handling
+   (key binds, text fields, signs, screen clicks) is covered by the client game test.
 
 ## Status
 

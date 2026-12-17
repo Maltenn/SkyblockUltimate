@@ -67,6 +67,21 @@ You are in a git worktree on branch $branch. Rules for this run:
   existing patterns, or stop and say so in your final message.
 - Other mods' code for study (read only, not in this worktree): G:\SkyblockUltimate\sources\ (SkyHanni-9.8.0, Skyblocker-main, SBO-dev, vanilla-26.4). Study only. Never copy their code into ours; SkyHanni is
   ideas only. Re-implement in our own design, and make it better than theirs.
+- GAME TEXT COMES FROM A PROVEN SOURCE (Marc, 2026-12-17, after a live playtest found broken
+  features). Before writing any pattern for chat, action bar, sidebar, tab list, menu titles,
+  lore or name tags, find the same text in the reference mods (their patterns, the example
+  strings next to them, their tests): those mods run on the live server every day. Use their
+  example strings as our pattern examples and write the regex yourself so it matches all of
+  them, including every variant they handle (number formats with commas, k/M, colour codes,
+  plural forms, alternative quest lines such as XP-based progress). Register it in the pattern
+  catalogue (domain PatternCatalog) with a key, Confidence.OBSERVED and source
+  "<Mod> <file or pattern key>", never as a feature-local Pattern.compile for game text. Only
+  if no reference mod reads that text: Confidence.UNVERIFIED with source "no reference", and
+  say so in your final message. Also copy their edge cases into tests (what they special-case,
+  you test).
+- Input handling (key binds, text fields, signs, clicks in screens, chat input) must be covered
+  by the client game test in platform (:platform:runClientGameTest); add or extend a test there
+  and say so. A panel drawn beside a menu must never cover the item tooltip.
 - Do not change UI styling/themes (another team owns the visual overhaul) or progression
   (quests, achievements, mod levels).
 - Your final message: what you built, what is better than SkyHanni/Skyblocker/SBO, test results,
