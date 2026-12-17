@@ -1107,3 +1107,93 @@ Answering by key, anywhere in chat or on the card would need an API for a single
 player-initiated command and Marc's decision on Hypixel rules. Marking the line
 itself needs a platform filter that preserves the original component and click
 actions. Party, trade and duel invites stay separate. Calm chat already keeps them.
+
+## Timers (#497)
+
+Use a stopwatch to time a route or a countdown for a four-minute mining test.
+Each of the three slots can do either job. Known events, ability cooldowns,
+potion effects, Time Tower, barn fishing, boss timers and dungeon splits stay
+in their own features.
+
+Timers use real time, so lag and skipped ticks do not stretch a run. Repeats
+start at the previous deadline and catch up at most ten zero events per update.
+Runs continue across islands, servers, limbo and Hypixel lobbies. Leaving
+Hypixel, disabling the feature or restarting the game ends them. Bests persist.
+Everything is local. Timers send nothing to the server and draw nothing in the world.
+
+### Controls
+
+Add **Timer A**, **Timer B** or **Timer C** in `/sbu hud` and move each card
+where you want it. All three are hidden by default. Open chat to see idle
+cards. Click to start, pause or resume. Double-click within 400 ms to reset.
+Running and paused cards stay visible outside chat. A finished card stays
+for ten seconds.
+
+In `/sbu settings timers`, press `toggle` for the same single-click action,
+`finish` to record a running or paused stopwatch or clear a countdown, and
+`reset` to discard a run. These switches turn themselves off. A pause alone
+does not save a best.
+
+To time the blood room, set C's `start_on` to `dungeon.blood_spawned` and
+`stop_on` to `dungeon.blood_cleared`. To start B after another countdown,
+set B's `start_on` to `timers.zero`. Trigger actions run on the next tick.
+Each slot ignores its own events. For a chat countdown, set B's `seconds`
+to 240 and paste part of the line into `start_chat`.
+
+### Settings
+
+`everyday.timers` is enabled by default on Hypixel. Its five switches default
+to on. `tenths` shows fractions below one hour. `zero_alert` and `best_alert`
+announce countdown ends and new records. Turn off `title` to use a local line
+instead, or `sound` to silence cues. A warning and a stopwatch finish each
+show a local line.
+
+Under `everyday.timers.a.`, `.b.` or `.c.` choose the following.
+
+| Setting | Effect |
+| --- | --- |
+| `name`, `mode` | Blank names use Timer A, B or C. A and C start as `stopwatch`, B as `countdown`. Changing mode resets the run. |
+| `seconds`, `warn_seconds`, `repeat` | Length is 1–86400 seconds, initially 60, from the next fresh start. Warning is 0–3600 seconds before zero, initially 0 (off). Repeat starts off. |
+| `best` | Choose `fastest` (default), `longest` or `off`. Stopwatch runs under one second never qualify. Bests are separate by profile, name and kind. Returning to an earlier name restores its best. |
+| `start_on`, `stop_on` | Enter a trigger ID. Invalid names show a hint. A stop finishes a stopwatch or resets a countdown. |
+| `start_chat`, `stop_chat` | Match part of a chat line, ignoring case. Text shorter than three characters and lines starting with `[SBU]` are ignored. |
+| `restart` | Off by default. Turn on to let another matching start replace a running attempt. All four automatic inputs start blank. |
+
+Best keys use lowercase letters and digits, replace runs of other characters
+with an underscore and keep the first 40 characters. Matching keys share a
+best. Unnamed slots use their letter. Until the profile is known, bests use
+the `unknown` profile.
+
+### Values and triggers
+
+Replace `a` in `timers.a_state` with `b` or `c` for the other slots.
+States are `idle`, `running`, `paused` and `done`. The same prefix gives
+`timers.a_name`, `timers.a_seconds` (elapsed or remaining, absent when idle),
+`timers.a_runs` (fresh starts this session), `timers.a_last_tenths` and
+`timers.a_best_tenths`. Last and best appear when available. Turning bests
+off clears the best value without deleting the record.
+
+Every trigger carries `slot` and `name`. When present, `source` is `click`,
+`setting`, `trigger` or `chat`.
+
+| Trigger | Additional fields |
+| --- | --- |
+| `timers.started` | `mode`, `seconds` (length or 0), `resumed`, `source` |
+| `timers.paused`, `timers.reset` | `tenths`, `source` |
+| `timers.finished` | Stopwatch `tenths`, `best`, `previous_best_tenths` (−1 if absent), `source` |
+| `timers.warning` | `seconds_left` |
+| `timers.zero` | `seconds`, `repeat` |
+
+**Outside this release.** A typed `/sbu timer` and bindings through `/sbu key`
+need a feature command API. A chat-field hint via `TextInputs` would risk
+sending the text to the server on a second Enter. Automatic starts match
+trigger names only. Rules can filter fields such as dungeon floor but cannot
+start timers. Laps, split lists, extra slots, mining scores (blocks or powder),
+resuming after a game restart and party sharing are out of scope. Sharing
+would always require a player action.
+
+### Not verified yet
+
+- Check that open-chat clicks do not conflict with chat and that a 400 ms double-click feels comfortable.
+- Confirm that `[SBU]` alert lines never reach `ChatReceived`.
+- Confirm that a live server swap keeps the feature active.
