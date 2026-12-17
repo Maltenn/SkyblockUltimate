@@ -104,6 +104,13 @@ public final class AlphaPainter implements Painter {
     }
 
     @Override
+    public void radialLight(float centerX, float centerY, float radiusX, float radiusY, int argb) {
+        // Forwarded since round 7: without it every light drawn through a fade was silently lost
+        // (the NPC portrait's glow behind the head never showed).
+        target.radialLight(centerX, centerY, radiusX, radiusY, fade(argb, alpha));
+    }
+
+    @Override
     public float ambientDrift() {
         return target.ambientDrift();
     }

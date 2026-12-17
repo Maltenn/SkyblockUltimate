@@ -1973,6 +1973,38 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
+     * The bust's idle life (round 7, Marc: "30-40 idle animations ... so it doesn't get
+     * repetitive"): twelve frames over six seconds of one long line, then Enter moves on and the
+     * NPC reacts to its new line. The frames become a contact sheet for review.
+     */
+    private void npcPortraitIdle(ClientGameTestContext context, TestSingleplayerContext world,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name) {
+        context.waitTicks(3);
+        for (String line : List.of(
+                "§e[NPC] §a" + name + "§f: Funny thing about the wheat out east. It grows back faster every year, and"
+                        + " nobody in the village can tell me why. Some say it is the rain.",
+                "§e[NPC] §a" + name + "§f: Others say it is the old well. I think it is the pests, feeding the soil.")) {
+            world.getServer().runCommand("tellraw @a \"" + line + "\"");
+        }
+        context.waitTicks(10);
+        check("the idle NPC's lines open the box", context.computeOnClient(client -> host.model().open()));
+        for (int frame = 1; frame <= 12; frame++) {
+            context.takeScreenshot(String.format(java.util.Locale.ROOT, "sbu-dialogue-idle-%02d", frame));
+            if (frame == 7) { // finish line 1, then line 2: the NPC reacts to it
+                context.getInput().pressKey(InputConstants.KEY_RETURN);
+                context.waitTicks(1);
+                context.getInput().pressKey(InputConstants.KEY_RETURN);
+                context.waitTicks(9);
+            } else {
+                context.waitTicks(10);
+            }
+        }
+        String status = context.computeOnClient(client -> host.status());
+        report.add("dialogue idle: " + status);
+        check("the bust plays several different idle motions", status.matches(".*idle \\d+ motions, ([3-9]|\\d\\d+) distinct.*"));
+    }
+
+    /**
      * The portrait's bust (round 6): a Hypixel-shaped NPC, a nameless player model with a real
      * skin under a name hologram, talks; the box shows its 3D model cropped to head and upper body,
      * at GUI scale 3 and 2, on lines 1 and 3, in Overhaul, Lite and the vanilla theme; the Classic
@@ -2065,6 +2097,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-dialogue-portrait-classic");
         context.computeOnClient(client -> {
             settings.reset(Appearance.LOOK);
+            host.model().reset();
+            return null;
+        });
+        npcPortraitIdle(context, world, host, name);
+        context.computeOnClient(client -> {
             host.model().reset();
             client.level.removeEntity((int) at[3], net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
             return null;

@@ -26,7 +26,8 @@ import java.util.Locale;
  * caret; progress pips instead of {@code 2/4}; and the keys as key caps, {@code Enter ›} and
  * {@code Esc ×}, instead of words. Only the caret, the chevron, the plate's drift and the opening
  * rise move; text never moves. The platform draws the NPC's bust (its 3D skin, head and upper
- * body) into {@link Layout#portrait()}, then {@link #paintPortraitOverlay} over it.
+ * body, posed by {@link PortraitIdle}) into {@link Layout#portrait()}, then
+ * {@link #paintPortraitOverlay} over it.
  */
 public final class DialogueView {
     public static final float MAX_WIDTH = 332;
@@ -198,9 +199,17 @@ public final class DialogueView {
     private static void portraitBackdrop(Painter out, Theme theme, Rect p, int accent, int sunken) {
         switch (PortraitStyle.of(theme)) {
             case LIT -> {
-                out.fillGradient(p.x(), p.y(), p.width(), p.height(), 0, Colors.withAlpha(accent, 0x38),
-                        Colors.withAlpha(accent, 0x18), 0.55f, Colors.withAlpha(sunken, 0));
-                out.radialLight(p.centerX() + 4, p.y() + p.height() * 0.34f, 34, 28, Colors.withAlpha(accent, 0x90));
+                // Round 7, Marc: the glow was too faint. The head covers the light's centre, so
+                // what reads is the halo around it: a wide accent bloom and a lighter core just
+                // larger than the head, clipped to the well, bright enough to rim a dark skin.
+                float cx = p.centerX() + 3;
+                float cy = p.y() + p.height() * 0.32f;
+                out.pushClip(p.x(), p.y(), p.width(), p.height());
+                out.fillGradient(p.x(), p.y(), p.width(), p.height(), 0, Colors.withAlpha(accent, 0x30),
+                        Colors.withAlpha(accent, 0x10), 0.6f, Colors.withAlpha(sunken, 0));
+                out.radialLight(cx, cy, 40, 36, Colors.withAlpha(accent, 0x90));
+                out.radialLight(cx, cy, 30, 27, Colors.withAlpha(theme.color(ThemeTokens.ACCENT_TEXT), 0x70));
+                out.popClip();
             }
             case PIXEL -> {
                 float band = Math.round(p.height() * 0.6f / 2) * 2;
@@ -243,31 +252,6 @@ public final class DialogueView {
             }
             case VANILLA -> {
             }
-        }
-    }
-
-    /**
-     * The NPC's pose in the portrait at {@code now} (UI milliseconds): a slow breath and a small
-     * drift of the head toward the text. With {@code motion} false the pose holds still.
-     *
-     * @param lift how far the bust rises on the in-breath, in blocks
-     * @param bodyYaw the body's turn toward the text, in degrees
-     * @param headYaw the head's extra turn, in degrees
-     * @param headPitch the head's tilt, in degrees (positive looks down)
-     */
-    public record PortraitPose(float lift, float bodyYaw, float headYaw, float headPitch) {
-        /** Milliseconds for one breath, and for one drift of the head. */
-        static final double BREATH_MS = 4200;
-        static final double LOOK_MS = 9000;
-
-        public static PortraitPose at(double now, boolean motion) {
-            if (!motion) {
-                return new PortraitPose(0, 18, 8, 4);
-            }
-            double breath = Math.sin(now / BREATH_MS * 2 * Math.PI);
-            double look = Math.sin(now / LOOK_MS * 2 * Math.PI);
-            double nod = Math.sin(now / LOOK_MS * 2 * Math.PI * 1.7 + 1.1);
-            return new PortraitPose((float) (breath * 0.012), 18, (float) (8 + look * 5), (float) (4 + nod * 2.5));
         }
     }
 
