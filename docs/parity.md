@@ -1,7 +1,11 @@
 # Feature parity: SkyHanni, Skyblocker and SBO, done better
 
 The backlog for the always-on manager runs ([how they work](guides/manager.md)). Every useful
-feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row; a row
+feature of SkyHanni 9.8.0 (SH), Skyblocker main (SB) and SkyblockOverhaul (SBO) has a row, and since
+2026-12-17 also Coleweight (CW), Feesh, Odin, SkyOcean (SO) and Skysoft (SS): 133 rows from those five
+(119 todo, 14 skip for Hypixel rules), studied in docs/mods/<mod>.md. A row's "Beyond this" note
+points to a mod doc that shows how that mod already goes further than the row says: read it before
+writing the brief. A row
 is finished only when ours beats theirs (CLAUDE.md rule 11), and docs/better-than.md says how.
 
 **Manager settings:** slots = 6 (Codex workers running at once, max 6).
@@ -52,6 +56,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 19:50: (study thread, not a manager run) added 133 rows from Coleweight, Feesh, Odin, SkyOcean and Skysoft; 14 are `skip` (automatic chat, menu clicks, auto sprint, ESP, auto requeue). Mod docs in docs/mods/.
 - 2026-12-17 14:50: batch PR #454 merged (slot locks #436 with additive slot-aware ItemGuard, player-slot overlays and an optional hotbar inject, manager fix forwarding the swap button; Garden plot costs #437; Blood room #438; Vanquisher #439; Diana boss info #440; distance limits #441 with additive RenderLimits.Distances; local gate 1922 JUnit tests + node tools + quest validation, GitHub CI green), then batch PR #455 (sea creature fights #449, Sky Mall #450; 1951 tests, CI green); 133 merged in all. Workers again left work uncommitted (manager committed); one customization.md conflict, both rows kept. Started item-equipment #445, dungeon-simon #446 (experimental BlockChanges/BlockUsed plus an optional ClientLevel mixin; worker must confirm the 26.4 method), rift-crux #447, kuudra-health #448 (4 running; two slots left for the next run, whose briefs were not studied in time). rift-crux and kuudra-health both edit platform EntityCapture (different methods): watch for a merge conflict. Promoted perf-particles, mine-treasure, fish-lootshare, fish-barn to keep 10 queued. Opened #452 (Sky Mall chat filter).
 - 2026-12-17 14:05: batch PR #435 merged (slot labels #432, confirmation prompts #422, Ice Fill #423 with experimental read-only `Mobs.blockAbove`, Totem of Corruption #424, Diana counts and streaks #429, slayer rewards #430; local gate 1834 JUnit tests + node tools + quest validation, GitHub CI green); 125 merged in all. Workers again left work uncommitted (manager committed); four customization.md conflicts, both rows kept. Started item-slot-lock #436, farm-plot-cost #437, dungeon-blood #438, crimson-vanquisher #439, diana-mob-info #440, perf-distance #441 (6 running, one per module; briefs from six study agents). Promoted dungeon-simon, dungeon-terminal-lights, dungeon-livid, rift-crux, kuudra-health, qol-minion, nav-warp (high, M) to keep 10 queued.
 - 2026-12-17 13:16: batch PR #426 merged (terminal order #414, SkyBlock XP #415, Diana rare #417, slayer records #416, auction comparison #413; 1749 tests + CI green). Started six workers: chat-confirm #422, dungeon-ice #423 (small read-only Mobs/BlockScan change), fish-totem #424, diana-mobs #429, slayer-rewards #430, item-slot-advanced #432. Queue table not refilled this run (usage limit).
@@ -97,15 +102,15 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-coin-rate | Session coins and coins per hour | SH | done | high | S | done | Tracks purse changes separately per profile. |
 | hud-skill-xp | Skill XP rates and level ETA | SH/SB | done | high | S | done | Tracks individual skills from action-bar gains. |
 | hud-stat-bars | Health, mana and defence bars | SB | done | high | S | done | Falls back to vanilla when readings expire. |
-| hud-extra-stats | Speed, oxygen, vitality and absorption bars | SB | missing | med | M | todo | SB provides independently configurable additional status bars. |
+| hud-extra-stats | Speed, oxygen, vitality and absorption bars | SB | missing | med | M | todo | SB provides independently configurable additional status bars. Beyond this: docs/mods/Feesh.md. |
 | hud-scoreboard | Fully customizable scoreboard | SH | partial | high | M | todo | Existing sidebar styling lacks complete content selection and reordering. |
 | hud-tab-widgets | Turn tab sections into HUD widgets | SH/SB | partial | high | L | todo | Several dedicated readers exist. Arbitrary tab sections remain unsupported. |
 | hud-tab-layout | Compact customizable player list | SH/SB | partial | high | M | todo | Styled tab list lacks SB's configurable widget layout. |
 | hud-tab-secondary | Secondary HUD layer on key hold | SB | partial | med | M | todo | Existing expanded HUD reveals details without a separate configurable layout. |
 | hud-island-layout | Different HUD layouts per island | SB | done | high | S | done | Existing layout system supports island-specific arrangements. |
 | hud-vanilla-position | Reposition vanilla HUD elements | SH/SB | partial | med | M | todo | Custom widget placement exceeds current vanilla element controls. |
-| hud-pet | Active pet, level and XP | SH/SB | missing | high | M | done | PR #213 (#202). Needs a levelling and Autopet recording. |
-| hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | done | PR #296 (#283). everyday.effects; needs recording. |
+| hud-pet | Active pet, level and XP | SH/SB | missing | high | M | done | PR #213 (#202). Needs a levelling and Autopet recording. Beyond this: docs/mods/Skysoft.md. |
+| hud-effects | Active potion effects and expiry warnings | SH/SB | missing | high | M | done | PR #296 (#283). everyday.effects; needs recording. Beyond this: docs/mods/CW.md. |
 | hud-cookie | Booster Cookie remaining time | SH/SB | done | high | S | done | Existing Cookie and Bits panel reads tab information. |
 | hud-bits | Available Bits and earning status | SH/SB | partial | high | S | done | PR #255 (#246). Labelled estimates, self-calibrating Bits per Cookie, play-hours left. Needs recording. |
 | hud-quiver | Arrow quantity and low-quiver warnings | SH/SB | missing | high | M | done | PR #238 (#226). Slot 9 lore as truth, rolling rate, minutes left, refill hysteresis, quiver.low trigger. Needs recording. |
@@ -118,6 +123,15 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | done | #346, PR #357; needs recording. Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
 | hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
+| hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | todo | Thunderstorm, Tropical Rain, Blizzard and other weather from the tab list; forecast of next intensities, start/end alerts, one click to warp. As a widget plus rule trigger. |
+| hud-sack-pins | Pinned sack item counts | SO/SS | missing | med | S | todo | Player picks items from item-sacks data; live counts, flash on [Sacks] changes. |
+| hud-queue | Server queue position and wait estimate | SO | missing | low | S | todo | Estimate from the rate of position changes in the queue title. |
+| hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | todo | Command-driven start, pause, reset; title at zero; optional personal best per named timer. |
+| hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | todo | Reuse the chat-xp reader; fall back to vanilla XP when unknown. |
+| hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | todo | Use the Mod API party packet; never send /party list on its own (Skysoft does). |
+| hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | todo | Title and sound with hysteresis; ignore sack-bound pickups. |
+| hud-inventory | Inventory, armor and equipment as a HUD element | SS | missing | low | M | todo | Read-only display through the Hud service. |
+| hud-real-time | Local real-time clock | SS | missing | low | S | todo | Simple widget. |
 
 ### Chat
 
@@ -126,7 +140,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-rules | Custom message matching and conditions | SB | done | high | S | done | Existing rules can use additional tracked values as conditions. |
 | chat-hide | Hide matching messages | SH/SB/SBO | done | high | S | done | Hidden messages still reach other feature readers. |
 | chat-replace | Replace matching chat messages | SB | done | high | S | done | User-defined replacement rules exist. |
-| chat-categories | Preset spam filter categories | SH/SB/SBO | partial | high | M | done | #339, PR #344. Needs recording. Seven categories implemented. Rivals cover substantially more message types. |
+| chat-categories | Preset spam filter categories | SH/SB/SBO | partial | high | M | done | #339, PR #344. Needs recording. Seven categories implemented. Rivals cover substantially more message types. Beyond this: docs/mods/SkyOcean.md. |
 | chat-routing | Redirect messages to action bar or toast | SB | partial | high | M | done | PR #377. Existing announcements and sounds lack all SB output destinations. |
 | chat-format | Customize rank, emblem and name formatting | SH | missing | med | M | todo | Reorder or hide individual player-message components. |
 | chat-copy | Copy messages with right-click | SH | missing | high | S | done | PR #290. Right-click copy with Shift/Ctrl/Alt variants (platform/chat, optional mixin); needs live check. |
@@ -141,44 +155,54 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | done | #325, PR #335 (batch, local gate). Needs recording. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | done | PR #435 (#422). |
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | todo | Persistent checklists with reusable task templates. |
+| chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | SO/SS | missing | med | S | todo | From tab or name data the client already has; local display only. |
+| chat-bridge | Guild Discord-bridge message formatting | SO | missing | med | S | todo | Show bridge-bot messages as "Discord > name: text"; bot name is a setting. |
+| chat-sack-watch | Alert when chosen sack items are gained | SO | partial | med | S | todo | chat-sacks reader exists; add a per-item watch list. |
+| chat-prefix-icons | Compact icon prefixes for Party, Guild, Friend, Co-op and NPC | SO | missing | low | S | todo | Keep the original text for copying. |
+| chat-markdown | Markdown styling in chat | SO | missing | low | S | todo | Bold, italic, strike in displayed messages only. |
+| chat-timestamps | Timestamps beside chat messages | SS | missing | low | S | todo | Format choice; off by default. |
+| chat-peek | Expand chat while a key is held | SS | missing | low | S | todo | Full history height without opening chat. |
+| chat-history | Longer chat history kept across restarts | SS | missing | med | S | todo | Configurable limit; persisted locally. |
+| chat-repeat | Merge repeated messages into one line with a count | SS | missing | med | S | todo | Time window; hidden copies still reach feature readers. |
+| chat-smooth | Animated new messages and chat opening | SS | missing | low | S | todo | Fits the UI rule "animate instead of jump"; check the overhaul chat first. |
 
 ### Items & inventory
 
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
-| item-search | Search inventory and open menus | SB | done | high | S | done | Supports exclusions, item IDs, reforges and price comparisons. |
+| item-search | Search inventory and open menus | SB | done | high | S | done | Supports exclusions, item IDs, reforges and price comparisons. Beyond this: docs/mods/SkyOcean.md. |
 | item-slot-basic | Stars, pets, books, potions and minion labels | SH/SB | done | high | S | done | Existing slot overlay covers common item types. |
 | item-slot-advanced | Specialized slot labels | SH/SB | partial | high | M | done | PR #435 (#432). |
 | item-rarity | Rarity-colored item backgrounds | SB | missing | high | S | done | PR #299 (#292). Slot background layer with optional platform hooks; needs recording. |
-| item-protect-drop | Protect valuable items from dropping | SH/SB | done | high | S | done | Value and rarity thresholds with deliberate second-drop confirmation. |
+| item-protect-drop | Protect valuable items from dropping | SH/SB | done | high | S | done | Value and rarity thresholds with deliberate second-drop confirmation. Beyond this: docs/mods/Skysoft.md. |
 | item-protect-sell | Prevent accidental NPC sales | SH/SB | missing | high | M | done | PR #243. Value and rarity auto-protection, slot locks, sell-all and salvage, priced confirm. Needs recording. |
 | item-protect-use | Protect valuable consumables | SB | missing | high | M | done | #371, PR #387; needs recording. Separate safeguards for expensive single-use items. |
 | item-slot-lock | Lock inventory and hotbar slots | SB | missing | high | M | done | #436, PR #454. Needs recording. |
 | item-enchant | Colored and compact enchantment lore | SH/SB | missing | high | M | done | #345, PR #356; needs recording. Distinguish ultimate, maximum and underleveled enchants. |
-| item-anvil | Anvil combining assistant | SH/SB | missing | med | M | todo | Show compatible books and resulting enchantment levels. |
+| item-anvil | Anvil combining assistant | SH/SB | missing | med | M | todo | Show compatible books and resulting enchantment levels. Beyond this: docs/mods/SkyOcean.md. |
 | item-reforge | Reforge recommendations and requirements | SH | partial | med | M | todo | Upgrade audit detects missing reforges without comparing alternatives. |
 | item-power-stones | Power Stone guide and favorites | SH/SB | missing | med | M | todo | Compare unlocked powers and stat distributions. |
 | item-tuning | Accessory tuning point overview | SH/SB | missing | med | M | todo | Show assigned and unspent tuning points. |
-| item-accessories | Missing accessory and upgrade helper | SB | missing | high | L | todo | Prioritize affordable Magical Power improvements. |
+| item-accessories | Missing accessory and upgrade helper | SB | missing | high | L | todo | Prioritize affordable Magical Power improvements. Beyond this: docs/mods/SkyOcean.md. |
 | item-pet-xp | Pet XP and level progress tooltip | SH | missing | high | S | done | PR #239 (#227). Shared api PetLeveling; next level, to max, overflow, active-pet XP/h and ETA. Needs in-game check. |
 | item-dungeon-quality | Dungeon item quality percentage | SH/SB | missing | med | S | todo | Distinguish item quality from dungeon stars. |
 | item-obtained | Obtained date and item age | SB | missing | low | S | todo | Convert item timestamps into readable dates. |
 | item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | todo | Detect unusual colors and display exact hex values. |
 | item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | todo | Show remaining actions and expected completion. |
-| item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. |
+| item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. Beyond this: docs/mods/CW.md. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
-| item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. |
+| item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | done | PR #396. Experimental MenuPanels.addHover; needs recording. |
 | item-compactor | Compactor and deletor content previews | SB | missing | med | M | todo | Inspect configured contents without opening each device. |
 | item-equipment | Equipment slots alongside inventory | SB | missing | high | M | codex | #445. Started 2026-12-17 14:37. |
 | item-wardrobe | Improved wardrobe interface | SH/SB | missing | high | L | todo | Clear set previews, active state and page navigation. |
 | item-loadouts | Wardrobe and loadout shortcuts | SH/SB/SBO | missing | high | S | done | #337, PR #344. Needs recording. User-initiated shortcuts to relevant menus. |
 | item-crafting | Improved crafting interface | SB | missing | med | L | todo | Clear ingredient requirements and recipe selection. |
-| item-recipes | Searchable SkyBlock recipe book | SB | missing | high | L | todo | Includes forging, NPC purchases and Kat upgrades. |
+| item-recipes | Searchable SkyBlock recipe book | SB | missing | high | L | todo | Includes forging, NPC purchases and Kat upgrades. Beyond this: docs/mods/Skysoft.md. |
 | item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | todo | Depends on normalized recipe data. |
 | item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | todo | Show intended placement area before use. |
 | item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | done | PR #402. Needs recording (menus, capacity). |
-| item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | todo | Show saved recipes, missing materials and prerequisites. |
+| item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | todo | Show saved recipes, missing materials and prerequisites. Beyond this: docs/mods/Skysoft.md. |
 | item-quick-craft | Quick Craft confirmation | SH | missing | high | S | done | #272, PR #278. Needs recording. Prevent expensive accidental crafting selections. |
 | item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
 | item-museum | Museum donation status and missing items | SH/SB | missing | high | L | todo | Cache donated items and identify eligible inventory contents. |
@@ -187,8 +211,19 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | todo | Preserve observed number positions for manual play. |
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | todo | Track books, rare rewards and attempts between drops. |
 | item-custom-look | Local item names, models and glint | SB | missing | low | L | todo | Per-item cosmetic overrides. |
-| item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | todo | Includes animated cosmetic options. |
+| item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | todo | Includes animated cosmetic options. Beyond this: docs/mods/SkyOcean.md. |
 | item-wiki | Open hovered item on a wiki | SB | missing | high | S | done | #318, PR #335 (batch, local gate). Needs recording. |
+| item-modified-mark | Mark tooltip lines and items the mod changed | SO | missing | med | S | todo | Subtle marker plus hover note; builds trust and helps bug reports. |
+| item-lore-drill | Compact drill part lines in lore | SO | missing | low | S | todo | Engine, fuel tank and upgrade module on one line each. |
+| item-midas | Midas weapon bid breakdown | SO | missing | low | S | todo | Original bid and added coins in the tooltip. |
+| item-pet-candy | Pet candy used on max-level pets | SO | missing | low | S | todo | Hypixel hides the line at level 100; matters for value. |
+| item-egg-walk | Prehistoric Egg blocks walked | SO | missing | low | S | todo | Progress toward hatching in the tooltip. |
+| item-supercraft-max | Maximum Supercraft amount in recipe menus | CW | missing | med | S | todo | Read the ingredients the menu shows and add a "Max" line; display only. |
+| item-tooltip-scroll | Scroll and move oversized tooltips | SS | missing | med | S | todo | Wheel and keys; start at top; reset on unhover. |
+| item-gui-scale | Separate inventory and tooltip GUI scale | SS | missing | med | S | todo | Optional. |
+| item-smooth-swap | Animate item movement inside menus | SS | missing | low | M | todo | Visual only; must never delay the real slot state. |
+| item-head-size | Resize player-head item icons | SS | missing | low | S | todo | Cosmetic slot render option. |
+| item-slot-bind | Bound slot pairs swapped by shift-click | SS | missing | med | M | skip | Replaces a vanilla shift-click with a synthetic swap: changes a vanilla inventory interaction (Hypixel 2021 QoL post). |
 
 ### Prices & bazaar/AH
 
@@ -199,7 +234,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-bin | Lowest auction BIN | SH/SB/SBO | done | high | S | done | Available in item tooltips and valuation services. |
 | price-history | One-day and three-day BIN reference | SB | done | high | S | done | Uses historical medians to reduce manipulation impact. |
 | price-estimate | Estimated upgraded item value | SH/SB | partial | high | M | next | Component breakdown exists. Missing star and essence contributions. |
-| price-craft | Recipe-based crafting cost | SH/SB | missing | high | L | todo | Requires complete recipe graph and reliable ingredient pricing. |
+| price-craft | Recipe-based crafting cost | SH/SB | missing | high | L | todo | Requires complete recipe graph and reliable ingredient pricing. Beyond this: docs/mods/SkyOcean.md. |
 | price-essence | Essence costs and upgrade valuation | SH/SB | missing | high | M | done | PR #257 (#247). Official upgrade and prestige costs, next-star and shortage tooltips, essence shop panel. Needs recording. |
 | price-george | George pet sale price | SB | missing | med | S | todo | Compare guaranteed pet sale against auction value. |
 | price-chest | Chest and storage value totals | SH/SB | done | high | S | done | Combines duplicate items and lists largest contributors. |
@@ -208,12 +243,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-bits | Coins earned per Bit | SH/SB | done | high | S | done | Existing Bits shop tooltips compare market values. |
 | price-ironman | NPC-only valuation mode | SBO | partial | med | S | todo | NPC prices exist without a unified Ironman valuation preference. |
 | bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
-| bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | done | #403, merged in batch PR #419 (2026-12-17). Needs recording. |
+| bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | done | #403, merged in batch PR #419 (2026-12-17). Needs recording. Beyond this: docs/mods/Skysoft.md. |
 | bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | done | PR #288. Tooltip and Bazaar panel recommend instant sale, offer or NPC after tax; needs recording. |
 | bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | done | PR #342 (#331). Needs recording. Calculate valid amounts using available purse and inventory space. |
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | todo | Preserve previous quantity and price for manual re-entry. |
 | bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | todo | Track observed spending and reset time. |
-| bz-materials | Shopping list for crafting materials | SH | missing | high | L | todo | Expand recipes into purchasable ingredients and quantities. |
+| bz-materials | Shopping list for crafting materials | SH | missing | high | L | todo | Expand recipes into purchasable ingredients and quantities. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | bz-refresh | Bazaar price refresh countdown | SH | missing | low | S | todo | Show age and expected next refresh. |
 | ah-browser | Improved auction browser and filters | SB | missing | high | L | todo | Rich listing cards with sorting and market comparisons. |
 | ah-search | Search overlay and saved searches | SB | partial | high | M | next | Promoted 2026-12-17 12:32 to keep 10 queued. |
@@ -222,6 +257,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | done | #302, PR #335 (batch, local gate). Needs recording. |
 | ah-history-link | Open external auction history | SH | missing | med | S | todo | Direct Coflnet lookup for selected item. |
 | ah-dark | Dark Auction results and winning bids | SH | missing | low | S | todo | Record winning items and prices. |
+| price-pet-leveling | Pet leveling profit (level 1 to 100) | Feesh | missing | med | S | todo | Buy price of a level 1 pet, value at 100, difference per pet; reuse pet XP tables. |
+| price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) | Feesh | missing | med | S | todo | Shop price against Bazaar/BIN per item, shown in the shop menu instead of a chat dump. |
+| bz-fill-estimate | Estimate order fill without opening the Bazaar | SS | missing | high | M | todo | Keyless Bazaar summary depth, not a third-party server; show range and age; correct from the real order menu. |
+| bz-flip | Bazaar flipping invested coins and profit | SS | missing | med | M | todo | Session and total, built on bz-order-history, tax included. |
+| bz-graph | Bazaar price history and order depth charts | SS | missing | med | M | todo | Depth from the keyless summary; history from our own data repo sampling. |
 
 ### Slayers
 
@@ -239,7 +279,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | done | PR #297 (#293). Quest/tier-aware miniboss boxes; needs recording. |
 | slayer-kill-rate | Completed bosses and average quest time | SH/SB | done | high | S | done | Per-profile totals, bosses per hour and average duration. |
 | slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | done | PR #426. #416. Worker started 2026-12-17 13:10. |
-| slayer-profit | Net profit and profit per hour | SH | partial | high | M | done | #338, PR #344. Needs recording. Priced chat drops minus quest fees. Sack tokens remain uncounted. |
+| slayer-profit | Net profit and profit per hour | SH | partial | high | M | done | #338, PR #344. Needs recording. Priced chat drops minus quest fees. Sack tokens remain uncounted. Beyond this: docs/mods/Skysoft.md. |
 | slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
 | slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | done | PR #211 (#204). Menu and chat wording need a recording. |
 | slayer-rewards | Unclaimed rewards and Maddox reminders | SB | missing | med | S | done | PR #435 (#430). |
@@ -265,9 +305,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | done | #355, PR #359; needs recording. Performance limits cap numbers without compacting individual values. |
 | combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | todo | Track temporary combat bonuses. |
 | combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
-| combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | todo | Display observed freeze duration and expiry. |
+| combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | todo | Display observed freeze duration and expiry. Beyond this: docs/mods/CW.md. |
 | combat-area-effects | Fire Veil and Gyro ability area previews | SH/SB | missing | med | M | todo | Show effective radius in the visible world. |
-| combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | todo | Track family kills, remaining tiers and rewards. |
+| combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | todo | Track family kills, remaining tiers and rewards. Beyond this: docs/mods/Skysoft.md. |
 | combat-summons | Summoned mob health and soul details | SH | missing | med | M | todo | Warn before valuable summons die. |
 | combat-zealots | Zealot kills and special Zealot counter | SH/SB | missing | high | M | done | PR #241 (#229). api.world.MobDied, eyes only on real drop, rates and odds, Bestiary separate. Needs recording. |
 | combat-protector | Endstone Protector stage and location | SH/SB | missing | med | M | todo | Show spawn progress and contribution information. |
@@ -278,9 +318,14 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-arachne | Arachne and Keeper encounter helper | SH | missing | med | M | todo | Spawn countdown, visible targets and fight duration. |
 | combat-broodmother | Broodmother stages and alerts | SH | missing | med | M | todo | Notify when the spawn window approaches. |
 | combat-special | Runic and corrupted mob identification | SH | partial | med | S | todo | Generic name matching exists without dedicated classification. |
-| combat-cocoon | Cocoon warnings | SH/SBO | missing | med | M | todo | Detect encounter-specific cocoon signals. |
+| combat-cocoon | Cocoon warnings | SH/SBO | missing | med | M | todo | Detect encounter-specific cocoon signals. Beyond this: docs/mods/Skysoft.md. |
 | combat-carry | Carry completion tracker | SH | missing | low | M | todo | Track completed runs or bosses per participant. |
 | combat-sacrifice | Draconic sacrifice reward history | SH | missing | low | M | todo | Summarize sacrificed items and rewards. |
+| combat-ragnarock | Ragnarock cast and cancel alerts with Strength gained | Odin | missing | med | S | todo | Local title and sound only; no party announce. |
+| combat-mob-icons | Spell out mob type icons in name tags | SO | missing | med | S | todo | Readable type names with custom colours. |
+| combat-saved-anim | Totem animation when an item saves you | SO | missing | low | S | todo | Bonzo Mask, Spirit Mask, Phoenix, Remnant of the Eye; pairs with dungeon-invincibility. |
+| combat-shuriken | Shuriken applied status on mobs | SS | missing | low | S | todo | Visible mobs only. |
+| combat-healing-pool | Wisp healing pool marker | SS | missing | low | S | todo | From visible particles; line plus label. |
 
 ### Fishing
 
@@ -289,25 +334,42 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-bobber | Time since casting into water or lava | SH/SB/SBO | done | high | S | done | Reads the player's own fishing bobber. |
 | fish-bite | Bite indicator | SH/SB | done | high | S | done | Detects Hypixel's visible bite marker. |
 | fish-bite-sound | Custom bite sound and notification | SB | partial | high | S | done | PR #267 (#262); needs recording. Bite state exists. Dedicated sound customization remains limited. |
-| fish-catches | Sea creatures caught and catches per hour | SH/SB | done | high | S | done | Persistent per-profile fishing statistics. |
-| fish-species | Per-species and category catch breakdown | SH/SB | partial | high | M | done | #276, PR #277. Needs recording. Rare creature counts exist without complete species coverage. |
-| fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. |
+| fish-catches | Sea creatures caught and catches per hour | SH/SB | done | high | S | done | Persistent per-profile fishing statistics. Beyond this: docs/mods/Feesh.md. |
+| fish-species | Per-species and category catch breakdown | SH/SB | partial | high | M | done | #276, PR #277. Needs recording. Rare creature counts exist without complete species coverage. Beyond this: docs/mods/Feesh.md. |
+| fish-rare | Rare sea creature alerts | SH | done | high | S | done | Creature-specific titles, sounds and counters. Beyond this: docs/mods/Feesh.md. |
 | fish-rare-streak | Catches since last rare creature | SH | done | high | S | done | Displays the most recent rare catch. |
 | fish-highlight | Highlight rare sea creatures | SH | partial | high | M | done | PR #300 (#294). fishing.rare_highlight; needs recording. |
-| fish-health | Sea creature health and kill times | SH | missing | med | M | done | #449, PR #455. Needs recording. |
-| fish-lootshare | Lootshare radius indicator | SH | missing | med | S | next | Show distance to an eligible encounter. Promoted 2026-12-17 14:45 to keep 10 queued. |
+| fish-health | Sea creature health and kill times | SH | missing | med | M | done | #449, PR #455. Needs recording. Beyond this: docs/mods/Feesh.md. |
+| fish-lootshare | Lootshare radius indicator | SH | missing | med | S | next | Show distance to an eligible encounter. Promoted 2026-12-17 14:45 to keep 10 queued. Beyond this: docs/mods/Feesh.md. |
 | fish-trophy-tracker | Trophy fish totals and first-tier alerts | SH | done | high | S | done | Tracks first catches and Diamond notifications. |
 | fish-trophy-collection | Complete trophy fish collection and Odger helper | SH | partial | high | M | done | #340, PR #344. Needs recording. Missing collection grid, duplicate handling and reward guidance. |
-| fish-profit | Fishing loot value and hourly profit | SH | missing | high | M | done | PR #212 (#203). Catch wording and pickup timing need a recording. |
+| fish-profit | Fishing loot value and hourly profit | SH | missing | high | M | done | PR #212 (#203). Catch wording and pickup timing need a recording. Beyond this: docs/mods/Feesh.md, docs/mods/Skysoft.md. |
 | fish-bait | Active bait, quantity and low-bait warning | SH | missing | high | M | done | PR #252. All stacks and storage counted, time left, hysteresis warnings, wrong-liquid check. |
-| fish-barn | Barn fishing creature timer | SH | missing | med | S | next | Show time since the last clearing cycle. Promoted 2026-12-17 14:45 to keep 10 queued. |
-| fish-sharks | Fishing Festival shark counter | SH | missing | med | S | todo | Separate shark species and event totals. |
+| fish-barn | Barn fishing creature timer | SH | missing | med | S | next | Show time since the last clearing cycle. Promoted 2026-12-17 14:45 to keep 10 queued. Beyond this: docs/mods/Feesh.md. |
+| fish-sharks | Fishing Festival shark counter | SH | missing | med | S | todo | Separate shark species and event totals. Beyond this: docs/mods/Feesh.md. |
 | fish-golden | Golden Fish timer | SH | missing | med | M | todo | Track relevant fishing activity and eligibility. |
-| fish-hotspots | Fishing hotspot location guidance | SH | missing | med | L | todo | Interpret radar hints and visible hotspot effects. |
-| fish-wormholes | Wormhole location helper | SH | missing | low | M | todo | Requires verified environmental signals. |
+| fish-hotspots | Fishing hotspot location guidance | SH | missing | med | L | todo | Interpret radar hints and visible hotspot effects. Beyond this: docs/mods/Feesh.md, docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
+| fish-wormholes | Wormhole location helper | SH | missing | low | M | todo | Requires verified environmental signals. Beyond this: docs/mods/Feesh.md, docs/mods/SkyOcean.md. |
 | fish-totem | Fishing totem duration | SH | missing | med | S | done | PR #435 (#424). |
 | fish-thunder | Thunder Sparks identification | SH | missing | med | M | todo | Highlight visible collectible sparks. |
-| fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | done | #312, PR #335 (batch, local gate). Needs recording. |
+| fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | done | #312, PR #335 (batch, local gate). Needs recording. Beyond this: docs/mods/Feesh.md. |
+| fish-area-trackers | Per-area rare catch and drop tracker | Feesh | partial | high | M | todo | One card that switches by area (Jerry, Bayou, hotspots, Crimson, Moonglade, Torrhus, Lotus Atoll, Hub, Magma Core): catches since last, drop rates, coins/h. Builds on fish-species and fish-profit; Feesh has nine separate overlays. |
+| fish-treasure | Treasure fishing tracker | Feesh | missing | med | S | todo | Good/Great/Outstanding counts, Treasure Dye drops, streaks. |
+| fish-ready-check | "Ready to fish" check: bag, bait, armor and rod | Feesh | missing | med | S | todo | One warning on the first cast: Fishing Bag or Bait Sack off, no fishing armor, casting a Grappling Hook or whip. |
+| fish-consumables | Moby-Duck and Salt timers and progress | Feesh | missing | med | S | todo | Expiry in the active-effects panel, Moby-Duck evolution % in the slot. |
+| fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge | Feesh | missing | med | S | todo | Charge % as slot text, alert when full. |
+| fish-rod-parts | Rod part labels and compact rod tooltip | Feesh | missing | med | S | todo | Hook/Line/Sinker abbreviations in the slot, compacted part lines, Expertise kills. |
+| fish-junk-books | Highlight junk enchanted books from fishing | Feesh | missing | med | S | todo | Slot background for cheap books to sell or drop; configurable list. |
+| fish-compact-catch | Compact sea creature and double hook messages | Feesh/SS | missing | med | S | todo | Trackers read the raw message before compacting, so detection never breaks (Feesh's own README says other mods break it). |
+| fish-creature-routes | Nessie destination and Puddle Jumper arrival alerts | Feesh | missing | low | M | todo | From name tags; needs a Moonglade/Lotus Atoll recording. |
+| fish-trophy-frogs | Trophy Frog discoveries and collection | Feesh | missing | med | M | todo | First-catch alert plus missing frogs and tiers, like fish-trophy-collection. |
+| fish-records | Fishing personal bests | Feesh | missing | med | S | todo | Double hook streak, treasure streaks, sharks and Great Whites per festival. |
+| fish-lava-view | Clear lava view while lava fishing | Feesh/SO | missing | med | M | todo | Lava as tinted transparent liquid (or water look), no lava fog; visual only, off by default. |
+| fish-mute | Mute loud fishing sounds | Feesh | missing | low | S | todo | Jade Dragon, Reindrake gift pickups, Dolphin pet stun. |
+| fish-crowd | Nearby players, hooks and Chumcap buckets count | Feesh | missing | low | S | todo | Counts within 30 blocks for spot choice; grey (player counts), off by default. |
+| fish-share-key | Share last catch or location to party on a key press | Feesh | missing | med | S | todo | One deliberate press sends one message. |
+| fish-auto-share | Automatic party/all chat sharing of catches, drops and deaths | Feesh/SO/SS | missing | low | S | skip | Hypixel rules: chat sent on a game event, not a deliberate input. Use fish-share-key. |
+| fish-party-commands | Party chat `!feesh` style commands | Feesh/Odin | missing | low | M | skip | Hypixel rules: the mod answers in chat on its own when others type. |
 
 ### Mining
 
@@ -318,17 +380,17 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-commission-route | Commission location labels and waypoints | SB | missing | high | M | done | PR #377. Requires commission-to-location data. |
 | mine-powder | Powder balances, gains and hourly rates | SH/SB | done | high | S | done | Spending does not reduce earned powder totals. |
 | mine-forge | Persistent Forge timers and completion alerts | SB | done | high | S | done | Continues counting across islands and restarts. |
-| mine-ability | Pickaxe ability cooldown | SB | done | high | S | done | Learns cooldown from observed usage cycles. |
+| mine-ability | Pickaxe ability cooldown | SB | done | high | S | done | Learns cooldown from observed usage cycles. Beyond this: docs/mods/CW.md. |
 | mine-pickobulus | Pickobulus affected-block preview | SB | missing | med | M | todo | Show expected ability coverage. |
 | mine-events | Mining event tracking and early alerts | SH | done | high | S | done | Handles active and upcoming local events. |
-| mine-event-network | Shared mining event reports | SH | missing | med | L | todo | Requires external event reporting infrastructure. |
-| mine-hotm | Heart of the Mountain perk levels and state | SH/SB | missing | high | M | done | PR #231 (#221). Needs a recording of the HotM menu and reset chat. |
+| mine-event-network | Shared mining event reports | SH | missing | med | L | todo | Requires external event reporting infrastructure. Beyond this: docs/mods/CW.md. |
+| mine-hotm | Heart of the Mountain perk levels and state | SH/SB | missing | high | M | done | PR #231 (#221). Needs a recording of the HotM menu and reset chat. Beyond this: docs/mods/SkyOcean.md. |
 | mine-hotm-cost | Powder invested and upgrade cost per perk | SH | missing | high | M | done | PR #245. Lore-first costs with mismatch report, batches, affordable now, cross-page ranking, reset preview. Needs recording. |
 | mine-sky-mall | Current Sky Mall buff | SH | missing | med | S | done | #450, PR #455. Needs recording; see #452 for the chat filter. |
 | mine-hollows-map | Crystal Hollows map and region boundaries | SH/SB | missing | high | L | todo | Requires instance-specific map state and location detection. |
 | mine-hollows-locations | Discover and share Crystal Hollows locations | SB | missing | high | L | todo | Preserve locations separately for each server instance. |
 | mine-compass | Wishing Compass triangulation | SB | missing | high | M | done | PR #258 (#251). Multi-charge triangulation, error radius, temporary waypoint, /sbu compass reset. Needs recording. |
-| mine-metal | Metal Detector distance solver | SH/SB | missing | high | M | done | PR #270 (#264); needs recording. Narrow candidate positions using displayed distance changes. |
+| mine-metal | Metal Detector distance solver | SH/SB | missing | high | M | done | PR #270 (#264); needs recording. Narrow candidate positions using displayed distance changes. Beyond this: docs/mods/CW.md. |
 | mine-treasure | Treasure and powder chest timers | SH/SB | missing | med | M | next | Mark observed chests and remaining availability. Promoted 2026-12-17 14:45 to keep 10 queued. |
 | mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | done | #314, PR #335 (batch, local gate). Needs recording. |
 | mine-nucleus-profit | Crystal Nucleus run profit | SH | missing | med | M | todo | Include acquisition costs and bundle rewards. |
@@ -338,16 +400,29 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-muncher | Fossil Muncher helper | SB | missing | low | M | todo | Dedicated fossil interaction guidance. |
 | mine-cold | Glacite cold and freezing warning | SH/SB | missing | high | S | done | PR #222 (#214). Escalating re-arming warnings, measured time to freeze. Needs recording. |
 | mine-glacite-map | Glacite Tunnels map | SH | missing | high | L | todo | Requires region data and custom map rendering. |
-| mine-mineshaft | Mineshaft entrance and discovered corpse markers | SH/SB | missing | high | L | todo | Track observed locations within temporary instances. |
+| mine-mineshaft | Mineshaft entrance and discovered corpse markers | SH/SB | missing | high | L | todo | Track observed locations within temporary instances. Beyond this: docs/mods/SkyOcean.md. |
 | mine-corpse-profit | Corpse loot and profit tracker | SH/SB | missing | high | M | done | PR #298 (#295). mining.corpse_profit; needs recording. |
 | mine-pity | Mineshaft pity and cave-in timer | SH | missing | high | M | done | PR #342 (#334). Needs recording. Requires verified mining and instance signals. |
 | mine-precision | Precision Mining target indicator | SH | missing | med | M | todo | Enhance visible server-provided target effects. |
 | mine-flowstate | Flowstate progress and personal best | SH | missing | med | M | todo | Track uninterrupted mining streaks. |
-| mine-fetchur | Fetchur daily requested item | SB | missing | med | S | todo | Match daily clues to known items. |
+| mine-fetchur | Fetchur daily requested item | SB | missing | med | S | todo | Match daily clues to known items. Beyond this: docs/mods/SkyOcean.md. |
 | mine-puzzler | Puzzler directional clue helper | SB | missing | med | S | todo | Translate displayed directions into a destination. |
 | mine-goblin | Golden Goblin and Goblin Raid information | SH | partial | med | M | todo | Generic highlighting exists. Missing raid-specific state and alerts. |
 | mine-monolith | Dark Monolith location checklist | SH | missing | low | M | todo | Track checked candidate locations. |
 | mine-dailies | King, Don Expresso and Fallen Star reminders | SH | missing | med | M | todo | Combine recurring mining tasks and timers. |
+| mine-breakpoints | Mining speed tick breakpoints per block | CW | missing | high | M | todo | Ticks to break the targeted block at current speed, plus speed needed for the next tick; gem type and Professional handled. |
+| mine-efficient-miner | Efficient Miner heatmap for Umber and Tungsten | CW | missing | med | M | todo | Colour visible blocks by how many neighbours one break clears; line of sight only. |
+| mine-scrap | Suspicious Scrap rate and time to scrap | CW | missing | med | S | todo | Scrap per hour and seconds from Mineshaft entry to scrap, best and average. |
+| mine-tunnel-gems | Glacite Tunnels gemstone vein markers | CW | missing | med | S | todo | Fixed vein locations from our data repo; through-wall drawing off by default. |
+| mine-hollows-spots | Crystal Hollows known spots and natural veins | CW | missing | low | M | todo | Toggleable packs from our own data; through-wall off by default. |
+| mine-creepers | Gunpowder Mines Sneaky Creeper spawn markers | CW | missing | low | S | todo | Static spawn points from our data repo. |
+| mine-weight | Mining weight score and ranking | CW | missing | med | L | todo | Only from client-seen powder, HotM and collection menus (no API key); leaderboard later through our backend. |
+| mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | SO | missing | med | S | todo | Crystal Hollows worm type, cooldown timer, rarity-coloured pet drop title. |
+| mine-area-walls | Crystal Hollows zone borders | SO | missing | med | M | todo | Borders of the five zones and the Nucleus. |
+| mine-carpets | Recolour Dwarven Mines carpets | SO | missing | low | S | todo | Easier to see while mining. |
+| mine-pass-renew | Auto-renew Crystal Hollows Pass | CW | missing | low | S | skip | Sends a command on a chat trigger (macro). A reminder title with a one-key command is allowed instead. |
+| mine-quickswitch | HotM ability quickswitch | CW | missing | low | S | skip | Redirects clicks inside the HotM menu: automatic menu interaction. |
+| mine-corpse-esp | Through-wall Mineshaft corpse boxes | CW | missing | med | S | skip | ESP on unseen entities; mine-mineshaft marks only corpses the player has seen. |
 
 ### Foraging & hunting
 
@@ -359,15 +434,15 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-sweep | Sweep area and detailed statistics | SB | missing | high | M | done | #349, PR #356; needs recording. Show expected coverage and sweep results. |
 | forage-clean | Reduce tree visual obstruction | SH | missing | med | M | todo | Improve visibility during active foraging. |
 | forage-beacon | Moonglade beacon tuning solver | SH/SB | missing | high | M | done | PR #377. Interpret observed tuning clues. |
-| forage-hotf | Heart of the Forest perk information | SH/SB | missing | high | M | done | #341, PR #344. Needs recording. Include perk levels, active state and upgrade costs. |
+| forage-hotf | Heart of the Forest perk information | SH/SB | missing | high | M | done | #341, PR #344. Needs recording. Include perk levels, active state and upgrade costs. Beyond this: docs/mods/SkyOcean.md. |
 | forage-lottery | Forest lottery information | SH | missing | low | S | todo | Track eligibility and relevant timing. |
 | forage-terracotta | Terracotta puzzle guidance | SB | missing | med | M | todo | Requires puzzle recordings and solution logic. |
 | forage-temple | Desert Temple puzzle guidance | SB | missing | med | M | todo | Dedicated Torrhus Canyon puzzle support. |
 | forage-plants | Lushlilac, Sea Lumies and Veilshroom identification | SB | missing | med | M | todo | Identify visible collectible plants and creatures. |
-| forage-honey | Honeyhive indicators and reminders | SH/SB | missing | med | M | todo | Track harvest opportunities and relevant locations. |
+| forage-honey | Honeyhive indicators and reminders | SH/SB | missing | med | M | todo | Track harvest opportunities and relevant locations. Beyond this: docs/mods/Skysoft.md. |
 | hunt-lasso | Lasso progress HUD | SH/SB | missing | high | M | done | #374, PR #387; needs recording. Show current capture progress and target. |
 | hunt-critters | Birries, Invisibug and Hideonleaf assistance | SH/SB | missing | high | M | done | #395, merged in batch PR #409 (2026-12-17). Needs recording. |
-| hunt-capsule | Critter capsule helper | SB | missing | med | M | todo | Show capsule requirements and current progress. |
+| hunt-capsule | Critter capsule helper | SB | missing | med | M | todo | Show capsule requirements and current progress. Beyond this: docs/mods/Skysoft.md. |
 | hunt-attributes | Attribute levels and shard collection overview | SH/SB | missing | high | L | todo | Track owned shards, missing levels and upgrade requirements. |
 | hunt-shards | Shard drops and acquisition tracker | SH/SB | missing | high | M | done | PR #396. Needs recording; seven Bazaar ids unresolved. |
 | hunt-fusion | Attribute fusion preview and requirements | SH | missing | med | M | todo | Show potential results and required ingredients. |
@@ -376,6 +451,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hunt-safari | Safari creature and Hideyho helper | SH/SB | missing | med | M | todo | Track event targets and visible creature indicators. |
 | hunt-phantom | Mute repetitive phantom sounds | SH/SB | missing | med | S | todo | Context-specific sound filtering. |
 | hunt-coupon | Agatha coupon profit comparison | SH | missing | low | S | todo | Compare available rewards using market prices. |
+| forage-shulker | Recolour Galatea shulkers for visibility | SO | missing | low | S | todo | Colour change on visible mobs only. |
+| forage-axe | Throwing Axe predicted and thrown log highlights | SS | missing | med | M | todo | Visible logs only; red for overlap with a recent throw. |
+| forage-axe-clean | Hide Throwing Axe particles and ghost log animations | SS | missing | low | S | todo | Render cleanup. |
+| forage-floor-drop | Floor Drop highlights | SS | missing | med | S | todo | Visible blocks only. |
+| forage-queen-ant | Queen Ant spawn title and direction | SS | missing | med | S | todo | On the anthill-destroyed message; visible target. |
+| hunt-lotum | Lotum highlight and line on Lotus Atoll | SS | missing | low | S | todo | Visible only. |
 
 ### Garden & farming
 
@@ -405,7 +486,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-contest | Upcoming Jacob contest crops and reminders | SH/SB | done | high | S | done | Includes configurable preferred crops and warning time. |
 | farm-medal | Medal thresholds and required farming pace | SH | missing | high | L | todo | Needs trustworthy historical contest results and current rates. |
 | farm-contest-rewards | Unclaimed contest rewards and history | SH | missing | med | M | todo | Track personal performance and available medals. |
-| farm-pests | Pest count, affected plots and cooldown | SH/SB | done | high | S | done | Existing panel shows plot numbers and remaining cooldown. |
+| farm-pests | Pest count, affected plots and cooldown | SH/SB | done | high | S | done | Existing panel shows plot numbers and remaining cooldown. Beyond this: docs/mods/Skysoft.md. |
 | farm-pest-alert | Pest threshold notification | SH | done | high | S | done | Configurable count-based title. |
 | farm-pest-waypoints | Infested plot and pest location markers | SH/SB | partial | high | M | done | PR #343 (#333). Needs recording. Plot numbers exist without dedicated world markers. |
 | farm-pest-profit | Pest drops and profit | SH | missing | med | M | todo | Track vacuum loot and hourly returns. |
@@ -421,6 +502,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-dicer | Dicer RNG and farming armor drop statistics | SH | missing | med | M | todo | Track rare drops and time between successes. |
 | farm-shops | Anita, SkyMart and Pesthunter reward values | SH | missing | med | M | todo | Compare medal, copper and pest reward efficiency. |
 | farm-weight | Farming weight and collection rankings | SH | missing | med | L | todo | Requires external ranking data and weight calculations. |
+| farm-pest-bait | Which bait attracts which pest in the Trap menu | SO | missing | med | S | todo | Shown next to each bait. |
+| farm-desk-pests | Highlight infested plots in Configure Plots | SO | missing | med | S | todo | Reuse the farm-pests plot data. |
+| farm-fever-fx | Crop Fever visual and sound effects | SO | missing | low | M | todo | Cosmetic; tracking stays in farm-events. |
+| farm-pest-warp | Key to teleport to the latest pest plot | SS | missing | med | S | todo | Exactly one /tptoplot per key press; no /setspawn chain (Skysoft chains them). |
+| farm-mouse-lock | Lock mouse rotation while farming | SS | missing | med | S | todo | Input suppression only, no movement; off by default. |
+| farm-crop-rotation | Render crops without random offset or rotation | SS | missing | low | S | todo | Visual only, Garden scope. |
+| farm-pest-esp | Through-wall pest boxes | CW | missing | med | S | skip | ESP on entities; farm-pest-waypoints gives plot-level guidance instead. |
 
 ### Dungeons
 
@@ -430,35 +518,35 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-threshold | S and S+ score alerts | SB | done | high | S | done | Dedicated 270 and 300 score triggers. |
 | dungeon-secrets | Secrets needed, crypts and death counts | SH/SB | done | high | S | done | Includes projected remaining secret requirements. |
 | dungeon-time | Run duration and speed score estimate | SB | done | high | S | done | Shows remaining full-speed scoring time. |
-| dungeon-splits | Blood, clear, boss and phase splits | SB | partial | high | M | done | PR #240 (#228). Segment and cumulative PBs, sidebar correction, sum of best, last 10 runs per floor. Needs recording. |
+| dungeon-splits | Blood, clear, boss and phase splits | SB | partial | high | M | done | PR #240 (#228). Segment and cumulative PBs, sidebar correction, sum of best, last 10 runs per floor. Needs recording. Beyond this: docs/mods/Odin.md. |
 | dungeon-records | Floor statistics and personal bests | SB | done | high | S | done | Existing end-of-run statistics track floor records. |
 | dungeon-milestone | Class milestone and contribution display | SH | missing | med | M | todo | Show class-specific eligibility and progress. |
 | dungeon-callouts | Death, key, puzzle and blood alerts | SH/SB | done | high | S | done | Existing chat-driven callouts require real-run confirmation. |
 | dungeon-special | Mimic, Prince and Bat notifications | SB | missing | high | M | done | PR #254 (#250). Mimic, Prince and Bat in the score, inferred Mimic, late missing-Mimic hint. Needs recording. |
-| dungeon-map | Custom dungeon map | SB | missing | high | L | todo | Needs map decoding, room geometry and live state. |
+| dungeon-map | Custom dungeon map | SB | missing | high | L | todo | Needs map decoding, room geometry and live state. Beyond this: docs/mods/Odin.md. |
 | dungeon-rooms | Automatic room identification | SB | missing | high | L | todo | Requires independently sourced room templates and rotation matching. |
 | dungeon-secret-waypoints | Room-specific secret waypoints | SB | missing | high | L | todo | Depends on accurate room identification and secret data. |
-| dungeon-secret-sync | Party room and secret synchronization | SB | missing | high | L | todo | Requires optional network service and validated shared state. |
+| dungeon-secret-sync | Party room and secret synchronization | SB | missing | high | L | todo | Requires optional network service and validated shared state. Beyond this: docs/mods/Odin.md. |
 | dungeon-secret-personal | Per-player secrets found | SB | missing | high | M | done | #353, PR #359; needs recording. Track individual discoveries separately from team totals. |
-| dungeon-secret-chime | Secret discovery sound | SH | missing | med | S | todo | Needs reliable secret collection signals. |
+| dungeon-secret-chime | Secret discovery sound | SH | missing | med | S | todo | Needs reliable secret collection signals. Beyond this: docs/mods/Odin.md. |
 | dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | todo | Depends on reusable room model and secret data. |
 | dungeon-rare-room | Rare room alerts | SB | missing | med | S | todo | Depends on room recognition. |
 | dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | todo | Combine room, objective and encounter state. |
 | dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | done | PR #265 (#263); needs recording. Infer correct chest from NPC statements. |
 | dungeon-blaze | Blaze puzzle order | SB | missing | high | M | done | #350, PR #356; needs recording. Sort observed health values by required order. |
-| dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | todo | Identify matching beam endpoints geometrically. |
+| dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | todo | Identify matching beam endpoints geometrically. Beyond this: docs/mods/Odin.md. |
 | dungeon-trivia | Quiz answers | SB | missing | high | M | done | #404, merged in batch PR #419 (2026-12-17). Needs recording. |
 | dungeon-tictactoe | Tic-Tac-Toe next move | SB | missing | high | M | done | PR #311 (#304). map_frame/button entity kinds, minimax solver; needs recording. |
-| dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. |
+| dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. Beyond this: docs/mods/Odin.md. |
 | dungeon-silverfish | Silverfish movement solution | SB | missing | high | M | todo | Derive path from observed board layout. |
 | dungeon-ice | Ice Fill route | SB | missing | high | M | done | PR #435 (#423). |
-| dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | todo | Show valid push order and directions. |
-| dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | todo | Remember visited pads and observed destinations. |
+| dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | todo | Show valid push order and directions. Beyond this: docs/mods/Odin.md. |
+| dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | todo | Remember visited pads and observed destinations. Beyond this: docs/mods/Odin.md. |
 | dungeon-terminal-order | Terminal number order display | SB | missing | high | M | done | PR #426. #414. Worker started 2026-12-17 13:10. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | todo | Highlight matching items without controlling clicks. |
 | dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | done | #324, PR #335 (batch, local gate). Needs recording. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | next | Calculate required tile changes. Promoted 2026-12-17 14:05 to keep 10 queued. |
-| dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | todo | Track phases, devices and remaining terminals. |
+| dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | todo | Track phases, devices and remaining terminals. Beyond this: docs/mods/Odin.md. |
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | codex | #446. Started 2026-12-17 14:37. Adds experimental BlockChanges/BlockUsed api and a ClientLevel mixin. |
 | dungeon-arrow | Arrow Align device guidance | SB | missing | high | M | todo | Determine desired arrow orientation. |
 | dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | todo | Requires device-specific world observations. |
@@ -473,11 +561,27 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-terracotta | F6 Terracotta phase timer | SH | missing | med | S | todo | Requires reliable phase boundaries. |
 | dungeon-shadow | Shadow Assassin jump warning | SH | missing | med | M | todo | Detect attack cues and notify immediately. |
 | dungeon-boots | Spring Boots charge and F7 timing | SH | missing | med | M | todo | Track charge and encounter-specific timing. |
-| dungeon-croesus | Croesus unopened chests and capacity | SH/SB | missing | high | M | done | PR #225 (#216). Per-profile pages, capacity, expiry, chest profit. Needs recording. |
-| dungeon-profit | Chest profit and best reward selection | SH/SB | missing | high | L | todo | Include opening cost, item pricing and Kismet usage. |
-| dungeon-salvage | Salvage and sellable item identification | SB | missing | high | M | todo | Protect valuable drops and identify disposable dungeon loot. |
+| dungeon-croesus | Croesus unopened chests and capacity | SH/SB | missing | high | M | done | PR #225 (#216). Per-profile pages, capacity, expiry, chest profit. Needs recording. Beyond this: docs/mods/Odin.md. |
+| dungeon-profit | Chest profit and best reward selection | SH/SB | missing | high | L | todo | Include opening cost, item pricing and Kismet usage. Beyond this: docs/mods/Odin.md. |
+| dungeon-salvage | Salvage and sellable item identification | SB | missing | high | M | todo | Protect valuable drops and identify disposable dungeon loot. Beyond this: docs/mods/SkyOcean.md. |
 | dungeon-cleanup | Reduce dungeon clutter and ending effects | SH | partial | med | M | todo | General render limits exist without encounter-specific cleanup. |
 | dungeon-rare-drop | Special dungeon reward notifications | SB | partial | med | M | todo | General rare-drop alerts lack chest-specific reward detection. |
+| dungeon-invincibility | Bonzo Mask, Spirit Mask and Phoenix procs and cooldowns | Odin | missing | high | M | todo | Proc alert, cooldowns on HUD and item, equipped-mask marker. No party announce. |
+| dungeon-blessings | Active dungeon blessings display | Odin | missing | med | S | todo | Power, Time, Stone, Life and Wisdom from chat and tab. |
+| dungeon-breaker | Dungeonbreaker charges display | Odin | missing | low | S | todo | Charges from lore, on HUD and slot. |
+| dungeon-puzzle-status | Puzzle status panel with solver names | Odin | missing | med | S | todo | Remaining, done and failed puzzles, who solved or failed each. |
+| dungeon-room-clear | Room cleared notification | Odin | missing | low | S | todo | Title or sound when a room turns green or white; needs dungeon-map state. |
+| dungeon-room-waypoints | Player-placed room waypoints and shareable packs | Odin | missing | med | L | todo | Room-relative, survive rotation; import preview. Depends on dungeon-rooms. |
+| dungeon-warp-cooldown | Dungeon warp cooldown timer | Odin | missing | low | S | todo | Display only; never requeue automatically. |
+| dungeon-tick-timers | F7 Storm, Goldor and Necron tick timers | Odin | missing | high | M | todo | Server-tick phase timers, start countdowns, time lost to lag. |
+| dungeon-dragons | M7 dragon spawn timers, priority and health | Odin | missing | high | L | todo | Spawn timer, spawn boxes, priority marker, health; kept local. |
+| dungeon-relics | M7 relic cauldron guidance and placement time | Odin | missing | med | M | todo | Marker at the right cauldron, placement personal best. |
+| dungeon-term-times | Per-terminal times and personal bests | Odin | missing | med | S | todo | Per terminal type, real and tick time, history. |
+| dungeon-term-practice | Client-only terminal practice simulator | Odin | missing | med | M | todo | All six terminals, simulated ping; our solvers as checker. |
+| dungeon-spirit-bear | F4 Spirit Bear spawn countdown | Odin | missing | low | S | todo | Needs a Thorn recording. |
+| dungeon-chest-reveal | Reveal animation for Obsidian and Bedrock chests | SO | missing | low | M | todo | Cosmetic case-opening animation, also in Croesus. |
+| dungeon-requeue | Automatic dungeon and Kuudra requeue | Odin | missing | low | S | skip | Sends a command on a timer without a key press (Hypixel automation rule). |
+| dungeon-party-kick | Automatic party kick by stats | Odin | missing | low | S | skip | Sends /p kick automatically; dungeon-party shows joiners' stats instead. |
 
 ### Kuudra & Crimson Isle
 
@@ -489,7 +593,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-poison | Low or missing arrow poison warnings | SB | missing | high | S | done | #319, PR #335 (batch, local gate). Needs recording. |
 | kuudra-danger | Kuudra danger and attack warnings | SB | missing | high | M | todo | Requires encounter recordings and attack signals. |
 | kuudra-health | Kuudra health and visible boss identification | SH/SB | partial | high | M | codex | #448. Started 2026-12-17 14:37. Adds body health to SeenEntity/BodySeen. |
-| kuudra-profit | Vesuvius chest profit and key costs | SH/SB | missing | high | L | todo | Share reward valuation architecture with dungeon chests. |
+| kuudra-profit | Vesuvius chest profit and key costs | SH/SB | missing | high | L | todo | Share reward valuation architecture with dungeon chests. Beyond this: docs/mods/Odin.md. |
 | kuudra-records | Per-profile Kuudra run history | SB | missing | med | M | todo | Track tier, duration and rewards. |
 | crimson-reputation | Faction reputation and daily quests | SH/SB | missing | high | L | todo | Include quest requirements and remaining reputation. |
 | crimson-keys | Kuudra key and material requirements | SH | missing | med | M | todo | Show missing resources and faction prerequisites. |
@@ -503,6 +607,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-vanquisher | Vanquisher alerts and coordinate sharing | SH | missing | high | M | done | #439, PR #454. Kill estimates wait on mob hit attribution. Needs recording. |
 | crimson-ashfang | Ashfang orbs, souls and underling timers | SH | missing | high | L | todo | Distinguish blaze types and active mechanics. |
 | crimson-hitboxes | Exe, Wai and Zee target indicators | SH | missing | low | M | todo | Improve identification of visible targets. |
+| kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | todo | Build %, unfinished pile markers, stun % alert. |
+| kuudra-crate-priority | Supply crate priority by pre spot | Odin | missing | med | M | todo | Display only; Odin's automatic party alert excluded. |
+| kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | todo | Supplies, build, stun and kill per tier; share the dungeon-splits engine. |
+| kuudra-fresh | Party Fresh Tools timers | Odin | missing | low | S | todo | From party messages; never send our own automatically. |
+| kuudra-perks | Dim other roles' perks in the Perk Menu | Odin | missing | low | S | todo | Dims only (Odin blocks clicks). |
+| kuudra-alignment | Cells Alignment time per party member | CW | missing | med | S | todo | Remaining Gyrokinetic alignment for you and each player who aligned you, from chat. |
+| crimson-sky | Darker Crimson Isle sky with Night Vision | SO | missing | low | S | todo | Adjustable brightness. |
 
 ### Rift
 
@@ -517,7 +628,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-crux | Crux Talisman progress and Volt warnings | SH | missing | high | M | codex | #447. Started 2026-12-17 14:37. Small EntityCapture head re-read. |
 | rift-kloon | Kloon hacking puzzle guidance | SH | missing | med | M | todo | Interpret visible puzzle information. |
 | rift-mirror | Mirrorverse and laser parkour routes | SH/SB | missing | high | M | todo | Use known route markers and checkpoint guidance. |
-| rift-dance | Dance Room timing and action prompts | SH | missing | high | M | todo | Display server-provided sequence with timing cues. |
+| rift-dance | Dance Room timing and action prompts | SH | missing | high | M | todo | Display server-provided sequence with timing cues. Beyond this: docs/mods/CW.md. |
 | rift-maze | Upside-down and lava maze routes | SH | missing | med | M | todo | Requires verified route coordinates. |
 | rift-metal | Living Metal and defense-block guidance | SH | missing | med | M | todo | Identify visible targets and relevant directions. |
 | rift-orbs | Flying Motes orb indicators | SH | missing | low | M | todo | Track visible collectible effects. |
@@ -553,7 +664,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-kill-time | Rare mob fight timers | SBO | missing | med | M | todo | Track encounter durations by mob type. |
 | diana-sphinx | Sphinx question answer suggestions | SBO | missing | med | M | todo | Display answers for manual selection. |
 | diana-griffin | Incorrect Griffin pet warning | SH | missing | high | S | done | #400, merged in batch PR #409 (2026-12-17). Needs recording. |
-| diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | todo | Combine sack, chat and pickup data with prices. |
+| diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | todo | Combine sack, chat and pickup data with prices. Beyond this: docs/mods/Skysoft.md. |
 | diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | done | PR #435 (#429). |
 | diana-magic-find | Magic Find history on drops | SBO | missing | med | M | todo | Show best observed Magic Find per reward. |
 | diana-crown | Crown of Avarice event statistics | SBO | missing | med | M | todo | Track session and mayor-wide progress. |
@@ -572,7 +683,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-spooky | Spooky chest and trick-or-treat alerts | SH | missing | med | S | todo | Identify time-sensitive Halloween rewards. |
 | event-jerry | Hidden Jerry spawn cooldown | SB | missing | high | S | done | PR #342 (#332). Needs recording. Track Jerrypocalypse spawn messages and next eligibility. |
 | event-jerry-marker | Visible Jerry identification and direction | SH | partial | med | M | todo | Generic mob boxes exist without dedicated Jerry tracking. |
-| event-winter | Jerry's Workshop and Reindrake reminders | SH | partial | med | M | todo | Calendar timers exist without encounter-specific assistance. |
+| event-winter | Jerry's Workshop and Reindrake reminders | SH | partial | med | M | todo | Calendar timers exist without encounter-specific assistance. Beyond this: docs/mods/Feesh.md. |
 | event-frozen | Frozen Treasure identification and statistics | SH | missing | med | M | todo | Track discovered treasures and rewards. |
 | event-raffle | Raffle task and unclaimed reward highlights | SB | missing | med | M | todo | Surface incomplete tasks and pending rewards. |
 | event-anniversary | Anniversary tasks and cake tracking | SH | missing | med | M | todo | Include annual objectives and collected cakes. |
@@ -580,15 +691,16 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | todo | Baskets, presents and event eggs require seasonal data. |
 | event-stocks | Stock exchange and Stonks information | SH | missing | low | M | todo | Dedicated exchange prices and progression information. |
 | event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
+| diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | todo | Local title only; never posts to party chat (Skysoft does). |
 
 ### Waypoints & navigation
 
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
-| nav-waypoints | Personal island-specific waypoints | SH/SB/SBO | done | high | S | done | Existing markers show beam, block outline, label and distance. |
+| nav-waypoints | Personal island-specific waypoints | SH/SB/SBO | done | high | S | done | Existing markers show beam, block outline, label and distance. Beyond this: docs/mods/Odin.md. |
 | nav-style | Advanced waypoint appearance controls | SH/SB/SBO | partial | med | M | todo | Missing several distance, opacity and category-specific controls. |
-| nav-ordered | Ordered route waypoints | SH/SB | partial | high | M | todo | Existing guide infrastructure needs full ordered route management. |
-| nav-import | Import and export waypoint formats | SH/SB | missing | high | M | todo | Support Skytils and Coleweight route formats. |
+| nav-ordered | Ordered route waypoints | SH/SB | partial | high | M | todo | Existing guide infrastructure needs full ordered route management. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
+| nav-import | Import and export waypoint formats | SH/SB | missing | high | M | todo | Support Skytils and Coleweight route formats. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
 | nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | todo | Provide explicit share action and incoming marker preview. |
 | nav-chat | Convert chat coordinates into temporary markers | SH/SB/SBO | missing | high | M | done | #375, PR #387; needs recording. Recognize common coordinate formats and expire old markers. |
 | nav-fairy | Fairy Soul locations and completion tracking | SH/SB | missing | high | L | todo | Needs location dataset and reliable collection-state detection. |
@@ -601,6 +713,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-trevor | Trevor hunt and pelt animal guidance | SH/SB | partial | med | M | todo | Generic mob selection exists without active hunt state. |
 | nav-barn | Treasure Hunter and Hungry Hiker clues | SB | missing | med | M | todo | Map daily hints to destinations or requested items. |
 | nav-mushrooms | Glowing Mushroom identification | SB | missing | low | M | todo | Highlight visible collectible mushrooms. |
+| nav-etherwarp | Etherwarp landing preview | Odin | missing | high | M | todo | Target block outline, fail colour when the warp would fail. Visual only. |
+| nav-route-tools | Route optimiser and structure-check route | CW | missing | low | M | todo | Nearest-neighbour reorder of an imported route and a structure-check route, on our own route format. |
+| nav-line | Guide line to typed coordinates | CW | missing | med | S | todo | Command draws a line to x [y] z; clears on arrival. |
 
 ### Misc QoL
 
@@ -609,11 +724,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-settings | Searchable feature configuration | SH/SB/SBO | done | high | S | done | Existing searchable settings apply changes immediately. |
 | qol-themes | Configurable visual themes | SH/SB/SBO | done | high | S | done | Shared styling across HUD and menus. |
 | qol-hud-editor | Drag-and-drop HUD positioning | SH/SB/SBO | done | high | S | done | Existing editor supports contextual actions and stacked widgets. |
-| qol-sounds | Custom event sound library | SH/SB/SBO | partial | high | M | todo | Existing sound actions lack SBO's user-provided audio files. |
+| qol-sounds | Custom event sound library | SH/SB/SBO | partial | high | M | todo | Existing sound actions lack SBO's user-provided audio files. Beyond this: docs/mods/Feesh.md. |
 | qol-disable | Temporarily disable all features | SBO | partial | med | S | todo | Individual feature switches exist. Dedicated global control needs verification. |
 | qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | done | PR #398. Experimental api.text.TextInputs; needs recording (sign prompts). |
 | qol-radial | Radial menu for common destinations | SB | missing | high | M | todo | User-selected menu and command shortcuts. |
-| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | todo | Configurable buttons for common SkyBlock menus. |
+| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | todo | Configurable buttons for common SkyBlock menus. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | qol-profile | Player profile viewer | SB/SBO | missing | high | L | todo | Include skills, equipment, inventory and profile selection. |
 | qol-networth | Profile net worth breakdown | SB/SBO | missing | high | L | todo | Requires profile data and comprehensive item valuation. |
 | qol-party-finder | Activity-specific party discovery | SBO | missing | high | L | todo | Requires backend, listing requirements and manual party joining. |
@@ -625,12 +740,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-clips | Rare-drop video clip integration | SBO | missing | low | M | todo | Optional local Medal.tv integration. |
 | qol-update | New mod version notification | SH/SB/SBO | missing | high | M | todo | Check signed release metadata and show available versions. |
 | qol-diagnostics | User-facing status and diagnostics report | SH/SBO | partial | high | M | todo | Existing status and recording tools lack complete shareable diagnostics. |
-| qol-minion | Minion status and upgrade requirements | SH/SB | partial | high | M | next | Tier labels and value exist without upgrade recommendations. Promoted 2026-12-17 14:05 to keep 10 queued. |
+| qol-minion | Minion status and upgrade requirements | SH/SB | partial | high | M | next | Tier labels and value exist without upgrade recommendations. Promoted 2026-12-17 14:05 to keep 10 queued. Beyond this: docs/mods/SkyOcean.md. |
 | qol-minion-storage | Minion storage XP and production estimates | SH | partial | high | M | todo | Menu value exists without XP or production calculations. |
 | qol-inferno | Inferno minion profit and fuel safeguards | SH | missing | med | L | todo | Requires specialized fuel costs and expected output data. |
 | qol-fann | Fann pet training cost | SH | missing | low | S | todo | Compare training cost and expected XP. |
 | qol-fame | Fame rank progression | SH | missing | med | M | todo | Show next rank requirements and relevant benefits. |
-| qol-server-history | Recent servers and lobby history | SH | missing | med | S | todo | Track server changes and recent instance identifiers. |
+| qol-server-history | Recent servers and lobby history | SH | missing | med | S | todo | Track server changes and recent instance identifiers. Beyond this: docs/mods/CW.md, docs/mods/SkyOcean.md. |
 | qol-limbo | Limbo and disconnect duration | SH | missing | low | S | todo | Record elapsed time and occurrence counts. |
 | qol-menu-switch | Close stale menus after switching islands | SB | missing | med | S | todo | Prevent outdated screens lingering after transfer. |
 | qol-fire | Adjustable fire overlay height | SB | missing | med | S | todo | Improve visibility while burning. |
@@ -639,20 +754,43 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-teleport | Smooth teleport camera movement | SB | missing | med | L | todo | Visual smoothing requires careful position reconciliation. |
 | qol-animations | Configurable item swing animations | SB | missing | low | M | todo | Local visual preference only. |
 | qol-social | Hide fake players from social screens | SB | missing | low | S | todo | Filter NPC entries from player lists. |
+| qol-hotkey-context | Context-aware command keys and shared presets | SO | partial | high | M | todo | /sbu key has flat keys. Add conditions (island, area, class, mayor, plot, and/or/not) and share strings. Still one command per press. |
+| qol-streamer | Streamer mode against stream sniping | CW | missing | med | M | todo | One switch: scramble lobby id, hide tab list, F3 and route markers and chat coordinates; a chip shows it is on. Useful for Lucas's videos. |
+| qol-cursor | Keep cursor position when menus open | Odin/SS | missing | med | S | todo | Restore only when a menu reopens within a short window; no clicks. |
+| qol-camera | Skip front-facing third-person view | Odin | missing | low | S | todo | Local camera preference. |
+| qol-zoom | Camera zoom key | SS | missing | med | S | todo | Hold or toggle, scroll adjust, smooth transition. |
+| qol-warp-alias | Short warp commands such as /garden | SS | missing | med | S | todo | Typed client command maps to one /warp; skip names Hypixel already owns. |
+| qol-resource-pack | Keep the SkyBlock resource pack between servers | SS | missing | med | S | todo | Avoid repeated pack reloads on lobby changes. |
+| qol-hud-fixes | Vanilla HUD fixes for hearts and crosshair | SS | missing | low | S | todo | Merged absorption hearts, no heart bobbing, centered crosshair. Check the overhaul bars first. |
+| qol-hide-recipe | Hide recipe book and 2x2 crafting grid on SkyBlock | SS | missing | low | S | todo | Inventory cleanup. |
+| qol-screenshots | Screenshot manager and clipboard copy | SS | missing | low | M | todo | Local only; no upload service. |
+| qol-dropped-scale | Dropped item size by rarity | SS | missing | low | S | todo | Cosmetic. |
+| qol-block-overlay | Custom targeted block outline | SS | missing | low | S | todo | Colour and fill; optional held-item condition. |
+| qol-island-clouds | Hide clouds on chosen islands | SO | missing | low | S | todo | Default on for Dwarven Mines and Crystal Hollows. |
+| qol-mute-stereo | Mute Stereo Pants music from other players | SO | missing | low | S | todo | Sound filter. |
+| qol-text-replace | Replace text anywhere on screen | SO | missing | low | M | todo | chat-replace covers chat only. |
+| qol-player-animals | Render players as animals | SO | missing | low | L | todo | Cosmetic; fits the client cosmetics track. |
+| qol-auto-announce | Automatic party or chat announcements on game events | Odin/SO/SS | missing | low | S | skip | Hypixel rules: chat sent with no input (Odin ~15 announces, SO Mineshaft/Hotspot auto modes, Skysoft rare drops). Offer click or key to share only. |
+| qol-party-transfer | Automatic party transfer on chat request | CW | missing | low | S | skip | Sends /p transfer in reaction to another player's chat. |
+| qol-griefers | Shared griefer list check per lobby | CW | missing | low | M | skip | Tracks named players from a third-party list (harassment risk). |
+| qol-auto-sprint | Auto Sprint | Odin/SS | missing | low | S | skip | Named as disallowed on Hypixel's Allowed Modifications page. |
+| qol-menu-keys | Keys that click wardrobe, pet, loadout or leap slots | Odin/SS | missing | low | S | skip | Automatic menu interaction (Hypixel 2021 QoL post); item-loadouts shows the info instead. |
 
 ### Performance
 
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
-| perf-particles | Reduce excessive particle rendering | SH/SBO | partial | high | M | next | General thinning exists. Missing extensive effect-specific filtering and benchmarks. Promoted 2026-12-17 14:45 to keep 10 queued. |
+| perf-particles | Reduce excessive particle rendering | SH/SBO | partial | high | M | next | General thinning exists. Missing extensive effect-specific filtering and benchmarks. Promoted 2026-12-17 14:45 to keep 10 queued. Beyond this: docs/mods/SkyOcean.md. |
 | perf-distance | Limit distant entity rendering | SH | partial | high | M | done | #441, PR #454. Off by default; needs FPS measurement. |
 | perf-dead | Suppress dead entity rendering | SH | missing | med | S | todo | Avoid rendering entities during unnecessary death frames. |
 | perf-damage | Limit damage-number clutter | SH/SB | done | high | S | done | Existing render budget caps visible damage numbers. |
 | perf-stands | Reduce unnecessary armor stand rendering | SH | done | high | S | done | Decorative stand suppression exists. Performance impact remains unmeasured. |
 | perf-players | Reduce crowd rendering in busy areas | SH | done | high | S | done | Strong preset supports busy-island player suppression. |
-| perf-armor | Hide unnecessary player armor layers | SH | missing | med | M | todo | Reduce equipment rendering while preserving player visibility. |
+| perf-armor | Hide unnecessary player armor layers | SH | missing | med | M | todo | Reduce equipment rendering while preserving player visibility. Beyond this: docs/mods/SkyOcean.md. |
 | perf-ghost | Clean up stale visual entities | SH | missing | med | M | todo | Requires safe identification of obsolete client-side entities. |
 | perf-fishing | Reduce other players' fishing effects | SH/SB | missing | high | M | done | #354, PR #359; needs recording. Context-aware rod, bobber and particle suppression. |
 | perf-dungeon | Suppress excess post-boss dungeon effects | SH | partial | med | M | todo | General limits exist without dungeon completion detection for rendering. |
-| perf-chunks | Cache previously observed Hub terrain | SBO | missing | med | L | todo | SBO maintains terrain data for distant burrow calculations. |
+| perf-chunks | Cache previously observed Hub terrain | SBO | missing | med | L | todo | SBO maintains terrain data for distant burrow calculations. Beyond this: docs/mods/Skysoft.md. |
 | perf-shaders | Explicit Iris shader compatibility | SB | missing | med | L | todo | Requires shader-specific testing of custom HUD and world rendering. |
+| perf-world-clutter | Hide falling blocks, lightning, sky flash and XP orbs | Odin/SO | missing | med | S | todo | Separate toggles; complements perf-particles and perf-dead. |
+| perf-sludge | Hide mass Sludges in the Crystal Hollows | CW | missing | low | S | todo | Hide once a crowd is present; hiding only. |
