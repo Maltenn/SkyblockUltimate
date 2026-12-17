@@ -17,7 +17,8 @@
       "io.github.maltenn.skyblockultimate.features.garden.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.dungeons.GeneratedModule",
       "io.github.maltenn.skyblockultimate.features.performance.GeneratedModule",
-      "io.github.maltenn.skyblockultimate.features.mining.GeneratedModule"]
+      "io.github.maltenn.skyblockultimate.features.mining.GeneratedModule",
+      "io.github.maltenn.skyblockultimate.features.foraging.GeneratedModule"]
   },
   "mixins": ["skyblockultimate.mixins.json"],
   "depends": {
