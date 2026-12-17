@@ -296,6 +296,9 @@ own drawing for the session and `/sbu status` and the game test report it.
   coin in the server's gold, Bits after a diamond in aqua, and the objective (the line after
   "Objective") after a target, symbols instead of words; other `Label: value` lines stay label and
   value. Lite keeps the plain label and value card; Classic draws the game's scoreboard.
+  *Round 7:* Overhaul's own style is **Glass** (stacked time and date, outlined top-lit text;
+  design-language.md 9.9), and Lite draws the game's own scoreboard like Classic unless the
+  player picks a style.
 - **Potion effects** (off, round 5: "never displayed"): the effect icons at the top right and the
   effect boxes beside the inventory are not drawn, in every look, and take no room in the HUD
   placement. **Potion effects** under Game UI brings them back (`HudMixin.extractEffects`,

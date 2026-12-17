@@ -1249,6 +1249,20 @@ smaller styles. The same rows are drawn in one of seven styles (setting **Scoreb
 card: right-aligned at the screen edge on a soft dark fade) and Lite **Pixel** (square, game font,
 indigo pixel frame). Study, sheet and reasons: [r6-scoreboard.md](r6-scoreboard.md).
 
+**Round 7.** Marc picked **Glass** for Overhaul and asked for "text more 3D or lively" and the
+time stacked with the date. Look's own is now Glass in Overhaul and the game's own scoreboard in
+Lite (Marc: "should probably just be the Minecraft Hypixel one"). Glass, after three refinements
+(the time and date on one line under the location; stacked beside it; stacked on a deeper glass):
+- Header: the map symbol and the location in `accent_text` at the left; the time (Medium 9,
+  `text`) stacked over the SkyBlock date (Caption 8, `text_secondary`) at the right, the location
+  centred on the two. Under it an etched rule: a dark hairline over a lit one, both fading out.
+- Surface: `hud_background` at 66 % to 78 % alpha, darkest at the foot; a soft ground shadow and a
+  dark indigo hairline outside, so it holds over sky and glowstone; a faint accent glow pooled in
+  the top left; a lit rim (top edge brightest, the sides fading down it).
+- Text: every line has a soft two-step drop shadow, a crisp one-device-pixel dark outline
+  (eight steps) and a top light: the upper five GUI pixel rows of each line 42, 34, 24, 12 and 4 %
+  toward white. Purse stays gold and Bits aqua: the values carry the accent.
+
 ### 9.10 Boss bar and action bar
 
 **Boss bar:**

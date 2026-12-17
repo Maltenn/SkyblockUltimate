@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform.ui.vanilla;
 
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.ServerColors;
 import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
@@ -34,11 +35,10 @@ import net.minecraft.world.scores.Scoreboard;
  * smaller"): one reading of the lines (location, time and date for the header; purse, Bits and the
  * objective as symbol rows; other {@code Label: value} rows; the rest as restyled text), drawn in
  * one of the {@link Style}s, chosen by {@code appearance.game_ui.scoreboard_style}. Its default
- * follows the look: <b>Overhaul</b> draws {@link Style#FADE} (no card, right-aligned on a soft
- * dark fade from the screen edge), <b>Lite</b> draws {@link Style#PIXEL} (square, the game font,
- * an indigo pixel frame). The study and its sheet: docs/design/overhaul/r6-scoreboard.md.
- *
- * Classic (the vanilla theme) never reaches this class: the game draws its scoreboard.
+ * follows the look: <b>Overhaul</b> draws {@link Style#GLASS} (round 7, Marc's pick), while
+ * <b>Lite</b> and <b>Classic</b> leave the game's own scoreboard alone (round 7, Marc: "the right
+ * hand scoreboard should probably just be the Minecraft Hypixel one"). The round 6 study and its
+ * sheet: docs/design/overhaul/r6-scoreboard.md.
  */
 public final class SidebarStyle {
     private static final Comparator<PlayerScoreEntry> ORDER = Comparator.comparing(PlayerScoreEntry::value)
@@ -232,9 +232,12 @@ public final class SidebarStyle {
         CARD,
         /** No card: the text with a soft shadow on a faint gradient that fades in from the screen edge. */
         FADE,
-        /** A very transparent glass card: a hairline edge, no shadow, no wash. */
+        /**
+         * Overhaul's own (round 7): tinted glass with a lit rim and a faint accent glow, the time
+         * stacked over the date beside the location, and outlined, top-lit text.
+         */
         GLASS,
-        /** The glass card at four fifths of the size. */
+        /** Round 6's lighter glass card at four fifths of the size. */
         COMPACT,
         /** No surface at all: outlined text, small symbols, no header rule. */
         MINIMAL,
@@ -252,7 +255,7 @@ public final class SidebarStyle {
                 case "minimal" -> MINIMAL;
                 case "strip" -> STRIP;
                 case "pixel" -> PIXEL;
-                default -> lite ? PIXEL : FADE;
+                default -> lite ? PIXEL : GLASS;
             };
         }
 
@@ -306,7 +309,64 @@ public final class SidebarStyle {
                 graphics.text(font, text, Math.round(x), Math.round(y), argb, true);
                 return;
             }
+            if (style == Style.GLASS && UiFonts.smooth()) {
+                lively(text, x, y, textStyle, argb);
+                return;
+            }
             painter.text(text, x, y, textStyle, argb, style.shadow());
+        }
+
+        /**
+         * Glass's text (round 7, Marc: "more 3D or lively"): a soft drop shadow, a crisp
+         * one-device-pixel dark outline, the colour, and a top light (the upper glyph rows a step
+         * brighter), so every line reads as lit from above over any background.
+         */
+        private void lively(String text, float x, float y, TextStyle textStyle, int argb) {
+            float px = 1f / UiFonts.guiScale();
+            int alpha = argb >>> 24;
+            painter.text(text, x, y + 2 * px, textStyle, Colors.withAlpha(0xFF000000, Math.round(alpha * 0.5f)),
+                    TextShadow.NONE);
+            painter.text(text, x + px, y + 3 * px, textStyle, Colors.withAlpha(0xFF000000, Math.round(alpha * 0.28f)),
+                    TextShadow.NONE);
+            int dark = Colors.withAlpha(0xFF000000 | OUTLINE_RGB, Math.round(alpha * 0.9f));
+            for (float[] step : RING) {
+                painter.text(text, x + step[0] * px, y + step[1] * px, textStyle, dark, TextShadow.NONE);
+            }
+            painter.text(text, x, y, textStyle, argb, TextShadow.NONE);
+            float w = width(text, textStyle);
+            for (int i = 0; i < TOP_LIGHT.length; i++) {
+                painter.pushClip(x - 1, y + i, w + 2, 1);
+                painter.text(text, x, y, textStyle, Colors.mix(argb, 0xFFFFFFFF, TOP_LIGHT[i]) & 0x00FFFFFF
+                        | alpha << 24, TextShadow.NONE);
+                painter.popClip();
+            }
+        }
+
+        /** The same treatment for a line the game lays out in its own colours (the objective). */
+        private void lively(FormattedCharSequence text, int x, int y) {
+            float px = 1f / UiFonts.guiScale();
+            shifted(recolored(text, c -> 0x000000), x, y + 2 * px, 0x80000000);
+            shifted(recolored(text, c -> 0x000000), x + px, y + 3 * px, 0x48000000);
+            FormattedCharSequence dark = recolored(text, c -> OUTLINE_RGB);
+            for (float[] step : RING) {
+                shifted(dark, x + step[0] * px, y + step[1] * px, 0xE6000000 | OUTLINE_RGB);
+            }
+            graphics.text(font, text, x, y, -1, false);
+            float w = font.width(text);
+            for (int i = 0; i < TOP_LIGHT.length; i++) {
+                float light = TOP_LIGHT[i];
+                painter.pushClip(x - 1, y + i, w + 2, 1);
+                graphics.text(font, recolored(text, c -> Colors.mix(0xFF000000 | c, 0xFFFFFFFF, light) & 0xFFFFFF),
+                        x, y, -1, false);
+                painter.popClip();
+            }
+        }
+
+        private void shifted(FormattedCharSequence text, float x, float y, int argb) {
+            graphics.pose().pushMatrix();
+            graphics.pose().translate(x, y);
+            graphics.text(font, text, 0, 0, argb, false);
+            graphics.pose().popMatrix();
         }
 
         void text(FormattedCharSequence text, float x, float y) {
@@ -314,6 +374,10 @@ public final class SidebarStyle {
             int iy = Math.round(y);
             if (style.gameFont()) {
                 graphics.text(font, text, ix, iy, -1, true);
+                return;
+            }
+            if (style == Style.GLASS && UiFonts.smooth()) {
+                lively(text, ix, iy);
                 return;
             }
             if (style.shadow() == TextShadow.OUTLINE && UiFonts.smooth()) {
@@ -342,6 +406,20 @@ public final class SidebarStyle {
 
     /** The outline under MINIMAL's text: the modern theme's darkest indigo, not black. */
     private static final int OUTLINE_RGB = 0x07061A;
+    /** Glass's outline: eight one-device-pixel steps around the glyphs. */
+    private static final float[][] RING = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+    /** Glass's top light: how much brighter each of the upper glyph rows (GUI pixels from the line top) is. */
+    private static final float[] TOP_LIGHT = {0.42f, 0.34f, 0.24f, 0.12f, 0.04f};
+
+    /** {@code text} with every character's colour mapped (no colour counts as white); shadows off. */
+    private static FormattedCharSequence recolored(FormattedCharSequence text,
+            java.util.function.IntUnaryOperator rgb) {
+        return sink -> text.accept((index, s, codepoint) -> {
+            net.minecraft.network.chat.TextColor color = s.getColor();
+            int from = color == null ? 0xFFFFFF : color.getValue();
+            return sink.accept(index, s.withColor(rgb.applyAsInt(from) & 0xFFFFFF).withoutShadow(), codepoint);
+        });
+    }
 
     /**
      * Lays out the header (the location after a map symbol, the time, the SkyBlock date) and the
@@ -386,21 +464,28 @@ public final class SidebarStyle {
         boolean headerIcon = board.location() != null && symbols;
 
         // The header: one line (location and time) and the date under it; right-aligned styles put
-        // the time and the date together on the second line.
+        // the time and the date together on the second line. Glass (round 7, Marc: "stack the time
+        // with the date to be compact") stacks the time over the date at the right of the location.
+        boolean stacked = style == Style.GLASS && board.time() != null && board.date() != null;
         String sub = null;
         String headTime = board.time();
-        if (right && board.time() != null) {
+        if (stacked) {
+            headTime = null;
+        } else if ((right || style == Style.GLASS) && board.time() != null) {
             sub = board.date() == null ? board.time() : board.time() + "  ·  " + board.date();
             headTime = null;
         } else if (board.date() != null) {
             sub = board.date();
         }
+        float stackWidth = stacked
+                ? Math.max(pen.width(board.time(), TextStyle.MEDIUM), pen.width(board.date(), TextStyle.CAPTION)) : 0;
         float headerWidth = 0;
         int headerLines = 0;
         if (heading != null) {
-            headerLines = sub == null ? 1 : 2;
+            headerLines = sub == null && !stacked ? 1 : 2;
             headerWidth = (headerIcon ? icon + iconGap : 0) + pen.width(heading, TextStyle.MEDIUM)
-                    + (headTime == null ? 0 : labelGap + pen.width(headTime, TextStyle.BODY));
+                    + (headTime == null ? 0 : labelGap + pen.width(headTime, TextStyle.BODY))
+                    + (stacked ? labelGap + 4 + stackWidth : 0);
             if (sub != null) {
                 headerWidth = Math.max(headerWidth, pen.width(sub, TextStyle.BODY));
             }
@@ -411,6 +496,7 @@ public final class SidebarStyle {
         }
         content = Math.max(content, style == Style.CARD ? 84 : 0);
         float headerHeight = headerLines == 0 ? 0
+                : stacked ? lineHeight + STACK_GAP + 8 + (rows.isEmpty() ? 0 : 2 * headerGap + 1)
                 : headerLines * lineHeight + (headerLines - 1) * rowGap
                         + (rows.isEmpty() ? 0 : rule ? 2 * headerGap + 1 : headerGap + rowGap);
         float bodyHeight = rows.isEmpty() ? 0 : rows.size() * lineHeight + (rows.size() - 1) * rowGap;
@@ -436,13 +522,23 @@ public final class SidebarStyle {
             if (heading != null) {
                 float hw = (headerIcon ? icon + iconGap : 0) + pen.width(heading, TextStyle.MEDIUM);
                 float hx = right ? rightEdge - hw : left;
+                // Stacked, the location sits centred on the two lines of time and date.
+                float hy = stacked ? cy + (lineHeight + STACK_GAP + 8 - lineHeight) / 2f : cy;
+                hy = Math.round(hy);
                 if (headerIcon) {
-                    painter.item(LOCATION_ICON, hx, cy + (9 - icon) / 2, icon);
+                    painter.item(LOCATION_ICON, hx, hy + (9 - icon) / 2, icon);
                     hx += icon + iconGap;
                 }
                 int headColor = style == Style.PIXEL ? 0xFFFFFFFF : theme.color(ThemeTokens.ACCENT_TEXT);
-                pen.text(heading, hx, cy, TextStyle.MEDIUM, headColor);
+                pen.text(heading, hx, hy, TextStyle.MEDIUM, headColor);
                 int quiet = quiet(theme, style);
+                if (stacked) {
+                    float tw = pen.width(board.time(), TextStyle.MEDIUM);
+                    pen.text(board.time(), rightEdge - tw, cy, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT));
+                    float dw = pen.width(board.date(), TextStyle.CAPTION);
+                    pen.text(board.date(), rightEdge - dw, cy + lineHeight + STACK_GAP, TextStyle.CAPTION, quiet);
+                    cy += STACK_GAP + 8; // the date line under the time: 8 high, after a 1 px gap
+                }
                 if (headTime != null) {
                     float tw = pen.width(headTime, TextStyle.BODY);
                     pen.text(headTime, rightEdge - tw, cy, TextStyle.BODY, quiet);
@@ -458,6 +554,14 @@ public final class SidebarStyle {
                         cy += headerGap;
                         if (style == Style.PIXEL) {
                             painter.fillRect(left, cy, width - 2 * padX, 1, 0, PIXEL_FRAME_BOTTOM);
+                        } else if (style == Style.GLASS) {
+                            // A lit hairline that fades out at both ends, over a dark one: an etched line.
+                            float span = width - 2 * padX;
+                            painter.fillHorizontalGradient(left, cy, span, 1, 0, 0x60000000 | OUTLINE_RGB,
+                                    0xA0000000 | OUTLINE_RGB, 0.5f, 0x00000000 | OUTLINE_RGB);
+                            int lit = theme.color(ThemeTokens.ACCENT_TEXT) & 0x00FFFFFF;
+                            painter.fillHorizontalGradient(left, cy + 1, span, 1, 0, 0x60000000 | lit, 0x38000000 | lit,
+                                    0.45f, 0x00000000 | lit);
                         } else {
                             Surfaces.line(painter, theme, style == Style.CARD ? 0 : left, cy,
                                     style == Style.CARD ? width : width - 2 * padX, 0, hairline(theme, style));
@@ -524,9 +628,10 @@ public final class SidebarStyle {
                     }
                 }
             }
-            case GLASS, COMPACT -> {
+            case GLASS -> glass(painter, theme, width, height, radius);
+            case COMPACT -> {
                 int base = theme.color(ThemeTokens.HUD_BACKGROUND) & 0x00FFFFFF;
-                int alpha = style == Style.GLASS ? 0x60 : 0x90;
+                int alpha = 0x90;
                 painter.fillGradient(0, 0, width, height, radius, (alpha + 0x10) << 24 | base, alpha << 24 | base, 0.5f,
                         (alpha - 0x08) << 24 | base);
                 painter.strokeRect(0, 0, width, height, 1, radius, 0x26FFFFFF);
@@ -569,8 +674,33 @@ public final class SidebarStyle {
         }
     }
 
+    /** The gap between the stacked time and date. */
+    private static final float STACK_GAP = 1;
+
     /** How dark the Fade style gets at the screen edge. */
     private static final int FADE_ALPHA = 0xA8;
+
+    /**
+     * Glass (round 7, Marc's pick, pushed further): a soft ground shadow and a dark hairline outside
+     * so it holds over bright sky; tinted glass darkest at the foot; a faint accent glow pooled in
+     * the top left inside the glass; a lit rim (brighter along the top, fading down the sides).
+     */
+    private static void glass(MinecraftPainter painter, Theme theme, float width, float height, float radius) {
+        int base = theme.color(ThemeTokens.HUD_BACKGROUND) & 0x00FFFFFF;
+        painter.shadow(0, 0, width, height, radius, 8, 2, 0x38000000);
+        painter.strokeRect(-1, -1, width + 2, height + 2, 1, radius + 1, 0x40000000 | OUTLINE_RGB);
+        painter.fillGradient(0, 0, width, height, radius, 0xA8000000 | base, 0xB4000000 | base, 0.55f, 0xC6000000 | base);
+        int accent = theme.color(ThemeTokens.ACCENT) & 0x00FFFFFF;
+        painter.pushClip(0, 0, width, height);
+        painter.radialLight(width * 0.22f, 0, width * 0.85f, height * 0.7f, 0x48000000 | accent);
+        painter.popClip();
+        // The rim: a light top edge, sides fading from it, a darker foot.
+        painter.strokeRect(0, 0, width, height, 1, radius, 0x14FFFFFF);
+        painter.fillHorizontalGradient(radius, 0, width - 2 * radius, 1, 0, 0x30FFFFFF, 0x4CFFFFFF, 0.5f, 0x30FFFFFF);
+        painter.fillGradient(0, radius, 1, height * 0.6f, 0, 0x26FFFFFF, 0x0EFFFFFF, 0.5f, 0x00FFFFFF);
+        painter.fillGradient(width - 1, radius, 1, height * 0.6f, 0, 0x26FFFFFF, 0x0EFFFFFF, 0.5f, 0x00FFFFFF);
+        painter.fillRect(radius, height - 1, width - 2 * radius, 1, 0, 0x30000000);
+    }
 
     /** One band of the Fade style: clear on the left, {@code alpha} at the screen edge. */
     private static void fadeRow(MinecraftPainter painter, int rgb, int alpha, float width, float y, float height) {

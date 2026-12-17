@@ -97,6 +97,8 @@ public final class ContainerStyle {
 
     /** The screen whose background we drew this frame; the other hooks only act for it. */
     private Screen drawn;
+    /** How far the chest panel's top (and its title) moved down this frame (Lite cuts off empty filler rows). */
+    private int titleShift;
     private final Map<SlotWidget, Entry> plan = new IdentityHashMap<>();
     private final Map<ItemStack, Info> infos = new IdentityHashMap<>();
     private final List<SlotWidget> widgets = new ArrayList<>();
@@ -295,8 +297,12 @@ public final class ContainerStyle {
             infos.clear();
         }
 
+        Theme theme = hud.runtime().theme();
+        boolean pixel = io.github.maltenn.skyblockultimate.core.ui.Surfaces.pixel(theme);
         int containerBottom = Integer.MIN_VALUE;
         int inventoryTop = Integer.MAX_VALUE;
+        int shownTop = Integer.MAX_VALUE;
+        int shownBottom = Integer.MIN_VALUE;
         for (SlotWidget widget : widgets) {
             Slot slot = widget.slot();
             if (!slot.isActive()) {
@@ -313,10 +319,18 @@ public final class ContainerStyle {
             MenuLook.SlotView view = new MenuLook.SlotView(slot.getContainerSlot(), own, stack.isEmpty(), info.name(),
                     info.vanillaId());
             MenuLook.Treatment treatment = MenuLook.treat(view, skyblock, layout, showFiller);
+            if (pixel && treatment.equals(MenuLook.Treatment.BARE)) {
+                // Lite (round 7): a menu button sits in a slot like every item in the game.
+                treatment = MenuLook.Treatment.FILLED;
+            }
+            if (!own && !treatment.hidden()) {
+                shownTop = Math.min(shownTop, widget.getY());
+                shownBottom = Math.max(shownBottom, widget.getY() + widget.getHeight());
+            }
             plan.put(widget, new Entry(treatment, rarityTint && !treatment.hidden() ? info.rarityRgb() : 0));
         }
 
-        Theme theme = hud.runtime().theme();
+
         MinecraftPainter painter = hud.painter().begin(graphics);
         try {
             int left = frame.sbuLeft();
@@ -327,12 +341,22 @@ public final class ContainerStyle {
             // chest stays one panel, like every other vanilla container (9.4).
             boolean split = skyblock && containerBottom != Integer.MIN_VALUE && inventoryTop != Integer.MAX_VALUE
                     && inventoryTop - containerBottom >= 2 * GAP_PAD + PANEL_GAP;
+            titleShift = 0;
             if (split) {
                 int chestBottom = containerBottom + GAP_PAD;
                 int inventoryPanelTop = chestBottom + PANEL_GAP;
+                int chestTop = top;
+                if (pixel && shownTop != Integer.MAX_VALUE) {
+                    // Lite (round 7, Marc: "alignment fixes for all the dead space"): rows of hidden
+                    // filler at the top and the foot are cut off, so the panel hugs its buttons with
+                    // the title right above them; the inventory panel keeps its place under it.
+                    chestTop = Math.max(top, shownTop - TITLE_BAND);
+                    chestBottom = Math.min(chestBottom, shownBottom + GAP_PAD);
+                    titleShift = chestTop - top;
+                }
                 // The supporting panel first: the chest's shadow falls over it.
                 ContainerLook.panel(painter, theme, left, inventoryPanelTop, width, top + height - inventoryPanelTop, false);
-                ContainerLook.panel(painter, theme, left, top, width, chestBottom - top, true);
+                ContainerLook.panel(painter, theme, left, chestTop, width, chestBottom - chestTop, true);
             } else {
                 ContainerLook.panel(painter, theme, left, top, width, height, true);
             }
@@ -434,9 +458,10 @@ public final class ContainerStyle {
             TextStyle style = titleStyle(screen.width);
             float room = right - LABEL_X - (page.isEmpty() ? 0 : pageWidth + 8);
             String text = fit(measure, parts.text(), style, room);
-            painter.text(text, LABEL_X, LABEL_Y, style, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+            int labelY = LABEL_Y + titleShift;
+            painter.text(text, LABEL_X, labelY, style, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
             if (!page.isEmpty() && right != Integer.MAX_VALUE) {
-                painter.text(page, right - pageWidth, LABEL_Y, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
+                painter.text(page, right - pageWidth, labelY, TextStyle.MEDIUM, theme.color(ThemeTokens.TEXT_MUTED),
                         TextShadow.NONE);
             }
         } finally {
@@ -447,6 +472,9 @@ public final class ContainerStyle {
     /** The game's names for storage with no name of its own (Hypixel sends the same words on islands). */
     private static final java.util.Set<String> GENERIC_TITLES = java.util.Set.of("Chest", "Large Chest", "Barrel",
             "Shulker Box", "Trapped Chest", "Large Trapped Chest");
+
+    /** The panel above the first row of slots: the title row (vanilla's 17 px plus the slot's 1 px inset). */
+    private static final int TITLE_BAND = 18;
 
     /** Where vanilla puts a container's title, from the frame's corner; its baseline is 7 px lower. */
     private static final int LABEL_X = 8;

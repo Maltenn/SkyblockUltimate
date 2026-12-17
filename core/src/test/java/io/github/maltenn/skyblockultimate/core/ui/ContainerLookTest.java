@@ -98,6 +98,21 @@ class ContainerLookTest {
     }
 
     @Test
+    void onlyThePixelLookGivesPanelsTheirPixelGrain() {
+        Calls lite = new Calls();
+        ContainerLook.panel(lite, Themes.LITE, 0, 0, 176, 80, true);
+        long specks = lite.calls.stream().filter(c -> c.equals("fill affffff") || c.equals("fill 1c000000")).count();
+        // A sparse speckle: about one pixel in ten of the 172 x 76 inside, never a wash.
+        assertTrue(specks > 500 && specks < 2500, "pixel grain specks: " + specks);
+        Calls again = new Calls();
+        ContainerLook.panel(again, Themes.LITE, 0, 0, 176, 80, true);
+        assertEquals(lite.calls, again.calls, "the grain is fixed, so it never shimmers");
+        Calls modern = new Calls();
+        ContainerLook.panel(modern, Themes.MODERN, 0, 0, 176, 80, true);
+        assertFalse(modern.calls.contains("fill affffff"));
+    }
+
+    @Test
     void wellsFollowTheSlotState() {
         Theme theme = Themes.MODERN;
         Calls none = new Calls();
