@@ -107,8 +107,9 @@ Read the last one before picking up anything the other side started.
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area>|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
   `domain/src/main/resources/skyblockultimate/playtest.json`, 54 steps in 10 areas, about 2.25 h
-  required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does, and with the opt-in microphone files spoken feedback per
-  step through `tools/playtest/report.py` (local Whisper). Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
+  required; steps verify QoL features, looks are left to the overhaul; a run turns on the features it tests as unsaved overrides), records as `/sbu record` does; the player screen-records and `tools/playtest/frames.py` cuts the video
+  into frames per step for review against each step's checks (Marc, 2026-12-17). The opt-in microphone and
+  `tools/playtest/report.py` (local Whisper) still work. Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
   New features that need a live check get a step there.
 
 - #48 local replay added three scrubbed sessions and 30 newly verified keys. See docs/game-state.md for remaining gaps.

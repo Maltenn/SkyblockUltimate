@@ -1,16 +1,19 @@
-# Guided playtest with voice notes
+# Guided playtest
 
 `/sbu playtest` walks you through everything the mod still needs to have tested on live
-Hypixel SkyBlock, one step at a time. Each step says where to go, what to do and what to judge
-out loud. While you play, the mod keeps `/sbu record` running, so every menu and line you pass is
-captured for the text checks. It also notes when each step starts and ends. If you turn the
-microphone on, your spoken comments are saved to a file on your PC. Afterwards
-`tools/playtest/report.py` transcribes that file on your PC and files every remark under the step
-you made it in. Issue #425.
+Hypixel SkyBlock, one step at a time. Each step only says where to go and what to do. **You record
+your screen while you play**; you don't judge anything. Afterwards `tools/playtest/frames.py`
+cuts the video into stills for each step, and a reviewer (usually the assistant) looks at them and
+checks that the mod's numbers and warnings match the game. While you play, the mod also keeps
+`/sbu record` running, so every menu and line you pass is captured for the text checks, and it
+notes when each step starts and ends, which is how the video lines up with the steps. Issue #425.
+
+Marc chose this on 2026-12-17: most checks are "do these numbers match", which is quicker to see
+in a video than to describe out loud. The microphone (`/sbu playtest mic on`) still works for
+anyone who wants to talk through it; see "Voice notes" below.
 
 The mod only shows the way. It never moves, clicks or sends a command for you, so this is safe
-under Hypixel's rules. The microphone is off until you turn it on. While it records, the playtest
-card shows a red **● mic** chip, and chat tells you the file it writes. Nothing is uploaded.
+under Hypixel's rules. Nothing is uploaded.
 
 ## How long it takes
 
@@ -36,40 +39,41 @@ That is about **2.25 hours** for the required steps (54 steps in all) and **3.75
 ## Before the first session (10 minutes, once)
 
 1. Install the newest test build as in [recording.md](recording.md), step 1.
-2. **Microphone:** in game, run `/sbu playtest mic on` once. The choice is remembered, but the
-   microphone only records during a playtest. It uses Windows' default recording device. Pick
-   your headset in Windows Settings > System > Sound > Input. Also check that Privacy > Microphone
-   allows desktop apps. If the mic hears nothing for 15 seconds, the chip turns yellow and chat
-   tells you.
-3. **Transcription, on the PC that will make the report:** install Python 3.10 or newer, then
-   `pip install faster-whisper`. The first run downloads the Whisper model, once (`small` is about
-   500 MB). After that, everything runs offline on your PC.
+2. **Screen recorder:** OBS (Display Capture or Game Capture of Minecraft) or the Xbox Game Bar
+   (Win+Alt+R). Keep the default file names: they hold the start time, which lines the video up
+   with the steps. Record at least 1080p and 30 fps so numbers stay readable. Turn the game's GUI
+   scale up a step if text looks small in a test clip.
+3. **For the review, on the PC with the video:** Python 3.10 or newer and ffmpeg
+   (`winget install ffmpeg`). Both are already on Marc's PC.
 
 ## Playing it
 
-1. Join SkyBlock and run `/sbu playtest start` for the whole route, or `/sbu playtest start garden`
+1. **Start the screen recording first.** Then join SkyBlock and run `/sbu playtest start` for the whole route, or `/sbu playtest start garden`
    for one area. Tab completes the area names.
 2. **Nothing to set up:** starting a run turns on every feature its steps test, as a temporary
    override on top of your settings. Nothing is saved, and `/sbu playtest stop` (or closing the
    game) puts your own settings back. A feature the remote kill switch turned off stays off.
    Each step says exactly where to go and what to do.
 3. The steps panel stays open at the top left the whole run, so you can play while reading it:
-   numbered things to do, then what to verify (**check**: does the mod's number or warning match
-   the game?). During a run the HUD shows only that panel and the cards the current step tests,
-   fully open and side by side in columns, never on top of each other; no key to hold. The rest
-   of the HUD comes back when the run stops. Chat only gets the step title. How things look is
-   not part of the playtest; the visual overhaul covers that. Talk freely the whole time: what looks wrong,
-   what you would change, what feels great.
+   numbered things to do. Do them, **hold each view for about 2 seconds** (an open menu, a hovered
+   tooltip, the cards next to a game number) so a still frame catches it, then press `]`. What to
+   check stays off screen; the reviewer checks it on the video. During a run the HUD shows only
+   that panel and the cards the current step tests, fully open and side by side in columns, never
+   on top of each other. The rest of the HUD comes back when the run stops. Chat only gets the step
+   title. How things look is not part of the playtest; the visual overhaul covers that.
 4. Keys, rebindable in Controls under Skyblock Ultimate:
 
    | Key | What it does | Command |
    | --- | --- | --- |
    | `]` | step done, next step | `/sbu playtest next` |
    | `[` | previous step | `/sbu playtest back` |
-   | `\` | mark this moment (e.g. "look at this!") | `/sbu playtest mark [note]` |
+   | `\` | something looks off: flags this moment for the reviewer | `/sbu playtest mark [note]` |
    | | skip a step you cannot do (it stays open) | `/sbu playtest skip` |
 
-5. `/sbu playtest stop` ends the session and saves everything. Closing the game also saves.
+5. `/sbu playtest stop` ends the session and saves everything. Closing the game, or a crash, also
+   keeps everything up to that moment; `start` again picks up at the first step not done. Then stop
+   the screen recording. One video may hold several sessions, and one session may span several
+   videos: the review tool matches them by time.
 
 Steps marked **(if you can)** depend on your profile or on timing, such as a mayor, an event or
 a rare spawn. Skip them with `/sbu playtest skip`, or with `]` once you have seen what you can.
@@ -85,9 +89,36 @@ writes these files, all named after its start time:
 | `<time>.jsonl` | the normal recording: what the game showed (has other players' names) |
 | `<time>.playtest.jsonl` | step changes, marks, captures and microphone events, each with the wall clock |
 | `<time>.wav` | your voice (16 kHz mono), only with the microphone on; `-2`, `-3` if it restarted |
-| `<time>.report.md` / `.report.json` | the report, made by the tool below |
+| `<time>.report.md` / `.report.json` | the voice report, made by `report.py` |
+| `<video>.review/` (next to the video) | frames per step and `review.md`, made by `frames.py` |
 
-## Making the report
+## Reviewing the video
+
+```
+python tools/playtest/frames.py "E:/Videos/2026-12-17 15-08-49.mp4"
+```
+
+It finds the playtest in the Prism instance "SkyblockUltimate-Dev" that overlaps the video, takes
+a frame every 2 seconds of each step plus three frames around each `\` flag, and writes them with
+`review.md` into `<video name>.review/` next to the video. `review.md` lists each step with what was
+done, what to **check**, and its frames. Options: `--log` for another marker file or folder,
+`--start "2026-12-17 15:08:49"` when the file name has no time, `--offset 1.5` (seconds) if the
+panel in the frames is a step ahead or behind, `--every 1` for more frames.
+
+Then the reviewer opens each frame and, for each **check** line, writes pass, fail (with what the
+game showed against what the mod showed) or "not visible" (the step needs to be shown again). The
+panel's header in every frame (area and step number) confirms the frames belong to that step.
+Assistants follow "Playtest reports" in [working-together.md](working-together.md).
+
+## Voice notes (optional)
+
+Run `/sbu playtest mic on` in game to record your voice with the steps. The choice is remembered,
+but the microphone only records during a playtest, using Windows' default recording device. While
+it records, the panel shows a red **● mic** chip; if it hears nothing for 15 seconds the chip turns
+yellow. To turn it into a per-step report, install `pip install faster-whisper` once, then use the
+report tool below.
+
+## Making the voice report
 
 ```
 python tools/playtest/report.py
@@ -111,12 +142,11 @@ quick.
 
 ## Sending it back
 
-The report has your own words and no game data, so it can go to the assistant as it is. The `.jsonl`
-recording still has other players' names: handle it as in [recording.md](recording.md), section 3.
-
-- **Marc:** tell your assistant "process the playtest report". It follows "Playtest reports" in
-  [working-together.md](working-together.md).
-- **Lucas:** the same with your assistant, or post the `.report.md` in `#dev-chat`.
+Tell the assistant where the video is (for example "review the playtest video in E:/Videos").
+It runs `frames.py` on your PC and checks the frames, following "Playtest reports" in
+[working-together.md](working-together.md). The video, its frames and the `.jsonl` recording show
+other players' names: they stay on your PC and never go into the repository (the recording is
+handled as in [recording.md](recording.md), section 3). Lucas: the same with your assistant.
 
 ## For developers
 

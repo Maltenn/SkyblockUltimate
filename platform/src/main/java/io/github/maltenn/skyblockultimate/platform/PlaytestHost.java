@@ -235,10 +235,10 @@ final class PlaytestHost {
         if (on > 0) {
             say("§7Turned on " + on + " features for this playtest; your own settings come back at /sbu playtest stop.");
         }
+        say("§eRecord your screen now§7 (OBS or Win+Alt+R). Do what the panel says, hold each view"
+                + " a couple of seconds, then press §f]§7. Something off? Press §f\\§7.");
         if (micWanted) {
             startMic();
-        } else {
-            say("§7Microphone off. To talk through it: §f/sbu playtest mic on");
         }
         announce();
         refresh();
@@ -426,14 +426,6 @@ final class PlaytestHost {
      * Shows only this step's cards, every line, in one column under the playtest card (nothing
      * overlaps), or the normal HUD again when no playtest runs.
      */
-    private boolean hasCards(PlaytestScript.Step step) {
-        if (hud == null) {
-            return false;
-        }
-        List<Id> widgets = hud.widgets();
-        return step.enable().stream().anyMatch(id -> widgets.contains(Id.of(id)));
-    }
-
     private void focus() {
         if (hud == null) {
             return;
@@ -469,9 +461,9 @@ final class PlaytestHost {
         for (int i = 0; i < s.todo().size(); i++) {
             rows.add(Ui.flat(Span.of((i + 1) + "  ", ThemeTokens.ACCENT_TEXT), Span.of(s.todo().get(i), ThemeTokens.TEXT)));
         }
-        s.judge().forEach(j -> rows.add(Ui.flat(Span.of("check  ", ThemeTokens.TEXT_MUTED), Span.of(j, ThemeTokens.TEXT))));
-        rows.add(Ui.hint(hasCards(s) ? "Its cards are shown next to this one" : "No card: check it in the game"));
-        rows.add(Ui.hint("]  next    [  back    \\  mark"));
+        // The checks (judge lines) stay off screen: the screen recording is reviewed against them later.
+        rows.add(Ui.hint("Hold each view 2 s on screen"));
+        rows.add(Ui.hint("]  next    [  back    \\  something off"));
         return Ui.card(Ui.header(area + "  " + playtest.position() + "/" + playtest.length(), chip), rows);
     }
 

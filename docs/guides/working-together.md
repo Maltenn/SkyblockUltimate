@@ -72,7 +72,14 @@ assistant of whoever sees it first claims the issue and processes it.
 
 ## Playtest reports (`/sbu playtest` results)
 
-A playtest ([playtest.md](playtest.md)) leaves a `<time>.report.md` (and `.report.json`) next to the
+A playtest ([playtest.md](playtest.md)) is reviewed from the player's **screen recording**: run
+`python tools/playtest/frames.py <video>` on the PC that has the video, then open
+`<video>.review/review.md` and look at every frame. For each **check** line write pass, fail (what
+the game showed against what the mod showed, with the frame name) or not visible. Flagged moments
+(`\`) always get a look. A fail becomes a fix or an issue as in step 3 below; "not visible" goes
+back to the player as a step to show again. Frames show other players' names: never commit them.
+
+With the optional microphone, there is also a `<time>.report.md` (and `.report.json`) next to the
 recording: per step, what the player said (transcribed locally), moments they marked and what the
 recording captured. Whoever processes it:
 
@@ -86,7 +93,7 @@ recording captured. Whoever processes it:
    feature ids). Ask before changing something the other person decided. A spoken "this is great"
    on a feature counts as a pass: note it on its parity row's issue.
 4. **Keep the words private:** the repository is public. Paraphrase feedback in issues and PRs; never
-   commit or paste the transcript, the report files or the `.wav`.
+   commit or paste the transcript, the report files, the `.wav`, the video or its frames.
 5. **Report back** in the thread or `#dev-chat`: what was fixed, what became an issue, and which
    steps still need a session (the report's "Not visited" list).
 
