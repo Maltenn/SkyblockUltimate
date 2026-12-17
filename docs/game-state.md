@@ -1319,3 +1319,42 @@ they identify real members, leaving one outsider. All examples await a room reco
 The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 `minecraft:enchanted_hit` for Start, `minecraft:crit` for Mob,
 `minecraft:dripping_lava` for Treasure and `minecraft:large_smoke` for removal.
+
+## Order terminal (#414)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.dungeon.terminal_order` | unverified | `Click in order!` with optional exclamation mark and optional trailing space. |
+## SkyBlock XP (#415)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `actionbar.skyblock_xp` | unverified | `+5 SkyBlock XP (Fairy Souls) (45/100)` with optional reason and fraction. The domain posts a gain on change or after a gap. |
+| `tab.skyblock_level_progress` | unverified | `SB Level: [302] 45/100 XP` under Profile or as a header. Feature-local, outside the domain catalogue. |
+## Diana rare mobs (#417)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.diana.rare` | unverified | Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
+| `chat.diana.creature_dug` | unverified | Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
+## Slayer fight timer (#416)
+
+These feature-local keys have examples for data corrections. Applying live overrides
+requires registration in the domain catalogue.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `name.combat.slayer_fight_timer` | unverified | Standalone countdown on your boss in minutes and seconds, such as `02:41`, `0:09` or `10:00`. |
+## Auction comparison (#413)
+
+These patterns are local to `items.ah_compare`. Search and purchase confirmation use
+the displayed title even when the menu type is unknown.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.ah_compare.bin` | unverified | `Buy it now: 3,400,000 coins` |
+| `menu.ah_compare.bid` | unverified | `Starting bid: 500 coins`, `Top bid: 12,500 coins` |
+| `menu.ah_compare.view_price` | unverified | `Price: 45,000 coins` |
+| `menu.ah_compare.cost` | unverified | `Cost: 9,000 coins` (optional) |
+| `menu.ah_compare.search_title` | unverified | `Auctions: "bow"`, `Auctions: "aspect of the dr` |
+| `menu.ah_compare.confirm_title` | unverified | `Confirm Purchase` |

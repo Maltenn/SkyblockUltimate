@@ -1,0 +1,97 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.features.combat.SlayerLevels.Tier;
+import java.util.Optional;
+
+/** One quest. Only the kill message confirms an end, even if a body dies between phases. */
+final class FightClock {
+    record Fight(Tier tier, long millis, boolean clean) {}
+
+    private Tier tier;
+    private boolean armed, clean, checkedTimer;
+    private long start = -1, missing = -1, death = -1;
+    private int body = -1;
+    private long sighting = -1;
+
+    Tier tier(long now) {
+        if (missing >= 0 && now - missing > 5000) reset();
+        return tier;
+    }
+
+    Optional<Fight> running(long now) {
+        if (tier(now) == null || start < 0) return Optional.empty();
+        return Optional.of(new Fight(tier, Math.max(0, now - start), clean && now >= start));
+    }
+
+    void sidebar(Optional<SlayerTracker.Quest> quest, long now) {
+        tier(now);
+        if (quest.isEmpty()) {
+            if (tier != null && missing < 0) missing = now;
+            return;
+        }
+        var next = Tier.parse(quest.get().boss());
+        if (next == null) return;
+        if (!next.equals(tier)) reset();
+        tier = next;
+        missing = -1;
+        if (start >= 0) return;
+        String progress = quest.get().progress();
+        if (SlayerTracker.SLAY.equals(progress)) {
+            // A body seen before any progress line can improve the estimate, never earn a record.
+            start = sighting >= 0 && now - sighting <= 2000 ? sighting : now;
+            clean = armed && sighting < 0;
+        } else if (!progress.isBlank()) {
+            armed = true;
+        }
+    }
+
+    void ownBoss(int id, Optional<String> timerTag, long now) {
+        if (tier(now) == null) return;
+        if (start < 0) {
+            if (!armed) {
+                if (sighting < 0) sighting = now;
+            } else {
+                start = sighting < 0 ? now : sighting;
+                clean = sighting < 0;
+            }
+        }
+        if (body != id) {
+            body = id;
+            death = -1;
+        }
+        if (clean && !checkedTimer && timerTag.isPresent()) {
+            checkedTimer = true;
+            String tag = timerTag.get();
+            int colon = tag.indexOf(':');
+            int left = Integer.parseInt(tag.substring(0, colon)) * 60 + Integer.parseInt(tag.substring(colon + 1));
+            int full = switch (tier.line()) {
+                case ZOMBIE, SPIDER -> 180;
+                case WOLF, ENDERMAN -> 240;
+                case BLAZE, VAMPIRE -> 0;
+            };
+            if (left < full - 5) clean = false;
+        }
+    }
+
+    void bossDied(int id, long now) {
+        if (tier(now) != null && body == id && start >= 0) death = now;
+    }
+
+    Optional<Fight> slain(long now) {
+        long end = death >= start && death >= 0 && death <= now && now - death <= 3000 ? death : now;
+        Optional<Fight> result = tier(now) == null ? Optional.empty() : running(end);
+        reset();
+        return result;
+    }
+
+    void failed(long now) {
+        reset();
+    }
+
+    void reset() {
+        tier = null;
+        armed = clean = checkedTimer = false;
+        start = missing = death = sighting = -1;
+        body = -1;
+    }
+}

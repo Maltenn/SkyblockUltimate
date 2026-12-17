@@ -1,0 +1,158 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.TerminalOrder.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class TerminalOrderTest {
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private Instant now = Instant.EPOCH;
+    private final List<Map<String, Object>> opened = new ArrayList<>();
+    private final List<Map<String, Object>> cleared = new ArrayList<>();
+
+    private final List<Map<String, Object>> resets = new ArrayList<>();
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.services().triggers().listen(Id.of("dungeon.terminal_opened"), opened::add);
+        game.services().triggers().listen(Id.of("dungeon.terminal_cleared"), cleared::add);
+        game.services().triggers().listen(Id.of("dungeon.terminal_reset"), resets::add);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "dungeon", null));
+    }
+
+    private void open() {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Click in order!"), 36));
+    }
+
+    private void contents(int done) {
+        var items = new ArrayList<SlotItem>();
+        for (int number = 1; number <= 4; number++) {
+            String colour = number <= done ? "lime" : "red";
+            items.add(new SlotItem(9 + number, "minecraft:" + colour + "_stained_glass_pane",
+                    null, number, GameText.of("Pane"), List.of()));
+        }
+        items.add(new SlotItem(14, "minecraft:stone", null, 1, GameText.of("Stone"), List.of()));
+        game.accept(new Facts.MenuContents(1, items));
+    }
+
+    private Optional<SlotDecoration> overlay(int slot) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        return game.services().slotOverlays().menuSlotDecoration(menu.item(slot).orElseThrow(), menu);
+    }
+
+    private void inactive() {
+        assertTrue(values.get(TOTAL).isEmpty());
+        assertTrue(values.get(NEXT).isEmpty());
+        assertTrue(values.get(LEFT).isEmpty());
+    }
+
+    @Test
+    void marksFollowSnapshotsAndSettingsImmediately() {
+        open();
+        inactive();
+        assertTrue(opened.isEmpty());
+        contents(0);
+        assertEquals(1L, values.get(NEXT).orElseThrow());
+        assertEquals(4L, values.get(LEFT).orElseThrow());
+        assertEquals(4L, values.get(TOTAL).orElseThrow());
+        assertEquals(Optional.of(SlotDecoration.highlight(0x403adf86)), overlay(10));
+        assertEquals(Optional.of(SlotDecoration.highlight(0x283adf86)), overlay(11));
+        assertEquals(Optional.of(SlotDecoration.highlight(0x183adf86)), overlay(12));
+        assertTrue(overlay(13).isEmpty());
+        assertTrue(overlay(14).isEmpty());
+        contents(1);
+        assertTrue(overlay(10).isEmpty());
+        assertEquals(Optional.of(SlotDecoration.highlight(0x403adf86)), overlay(11));
+        assertEquals(Optional.of(SlotDecoration.highlight(0x283adf86)), overlay(12));
+        settings.set(AHEAD, 0L);
+        assertTrue(overlay(12).isEmpty());
+        assertTrue(overlay(10).isEmpty());
+        settings.set(DIM_DONE, true);
+        assertEquals(Optional.of(SlotDecoration.highlight(0x90000000)), overlay(10));
+        assertTrue(overlay(14).isEmpty());
+        settings.set(Setting.toggle("dungeons.terminal_order.enabled", true), false);
+        game.kernel().features().refresh();
+        inactive();
+        assertTrue(overlay(10).isEmpty());
+        assertTrue(overlay(11).isEmpty());
+    }
+
+    @Test
+    void resetAndClearUseOnlyVisibleProgressWithinOneOpen() {
+        open();
+        now = now.plusSeconds(1);
+        contents(2);
+        assertEquals(3L, values.get(NEXT).orElseThrow());
+        contents(0);
+        contents(0);
+        assertEquals(1L, values.get(NEXT).orElseThrow());
+        assertEquals(Optional.of(SlotDecoration.highlight(0x403adf86)), overlay(10));
+        assertEquals(List.of(Map.of("terminal", "order", "done_before", 2L)), resets);
+        assertTrue(cleared.isEmpty());
+        now = now.plusMillis(1250);
+        contents(4);
+        contents(4);
+        assertTrue(values.get(NEXT).isEmpty());
+        assertEquals(0L, values.get(LEFT).orElseThrow());
+        assertEquals(List.of(Map.of("terminal", "order", "left", 2L, "total", 4L)), opened);
+        assertEquals(List.of(Map.of("terminal", "order", "seconds", 2.25, "total", 4L)), cleared);
+        game.accept(new Facts.MenuClosed(1));
+        inactive();
+        open();
+        contents(0);
+        assertEquals(2, opened.size());
+        assertEquals(1, resets.size());
+    }
+
+    @Test
+    void floorAndStartsWith() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("The Catacombs (F3)"))));
+        open();
+        contents(0);
+        inactive();
+        assertTrue(overlay(10).isEmpty());
+        assertTrue(opened.isEmpty());
+        settings.set(FLOOR7_ONLY, false);
+        assertTrue(overlay(10).isPresent());
+        settings.set(FLOOR7_ONLY, true);
+        assertTrue(overlay(10).isEmpty());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("The Catacombs (M7)"))));
+        assertEquals(1L, values.get(NEXT).orElseThrow());
+        assertTrue(overlay(10).isPresent());
+        assertEquals(1, opened.size());
+        game.accept(new Facts.MenuOpened(1, GameText.of("What starts with: 'S'?"), 36));
+        contents(0);
+        inactive();
+        assertTrue(overlay(10).isEmpty());
+        assertEquals(Optional.of(SlotDecoration.highlight(0x403adf86)), overlay(14));
+        assertEquals(1L, values.get(TerminalText.LEFT).orElseThrow());
+        assertEquals("starts_with", opened.getLast().get("terminal"));
+    }
+}

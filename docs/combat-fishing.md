@@ -482,6 +482,68 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
 - Follow-ups outside #338 include inventory-only loot (needs inventory differences),
   Motes accounting, an item list with per-item drop rates and a reset button in a screen.
 
+#### Fight timer and records (#416, `combat.slayer_best`)
+
+**Fight** times your own boss from spawn to kill. The Slayer card still averages the whole
+quest, including the time spent spawning the boss. Fight sits below Slayer, or below Nukekubi
+heads when that card is installed on The End. Compare the clock with your best for this tier.
+The meter turns to warning once you pass it. After a kill the card shows tenths and the gap or
+a **New best** chip. Hold the details key for the average, fight count and this profile's
+records, highest tier first within each line.
+
+Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
+the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
+`not from spawn`. A body seen up to two seconds before that first active sidebar can improve
+the estimate. The first countdown also disqualifies a fight if more than five seconds are
+missing from the expected three minutes for Revenant or Tarantula, or four for Sven or
+Voidgloom. The other two lines have no assumed countdown. Estimates never enter the records,
+count or average.
+
+Only `NICE! SLAYER BOSS SLAIN!` confirms a kill. A death of the latest body up to three
+seconds before that message supplies the finish time. A replacement body keeps the original
+start and discards the earlier death. Failure, a missing quest for over five seconds, a
+different tier or boss, a server or profile change, or switching the feature off cancels timing.
+Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds.
+
+##### Settings
+
+The feature is on by default across SkyBlock. All feedback stays on your client.
+Under `combat.slayer_best`, every switch except `announce_first` defaults to on.
+
+| Setting | Effect |
+| --- | --- |
+| `hud` | Show the Fight card. |
+| `pace` | Change the clock and meter tone when slower than the best. |
+| `announce` | Show a record title and local chat with the improvement. Hover for the old time and date. |
+| `sound` | Play a level-up sound with that announcement. |
+| `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
+| `every_kill` | Show a brief line for slower times, ties and estimates. |
+
+##### Values and triggers
+
+- During a fight, `slayer.fight_seconds` updates every four ticks and `slayer.fight_clean`
+  says whether the fight still qualifies. A late first countdown can change it to false.
+- `slayer.fight_best_seconds` and `slayer.fight_average_seconds` follow the quest tier.
+  `slayer.fight_records` lists the profile's bests.
+- `slayer.fight_last_seconds` includes estimates. `slayer.fight_last_delta` is the signed
+  difference from the previous best, absent for estimates and first times.
+  `slayer.fight_record` is true only for an improvement.
+- Each trigger carries `boss` (name) and `tier` (number). `slayer.fight_started` adds
+  `clean`. `slayer.fight_ended` adds `seconds`, final `clean`, `best` (previous or zero)
+  and `record`. `slayer.fight_record` adds `seconds` and `previous`. Times use tenths of a second.
+
+##### Not verified yet
+
+Use `/sbu record` through several quests on two lines. Compare the sidebar change with
+the first body sighting, check the exact countdown text and starting value for each line
+(including whether Inferno Demonlord and Riftstalker have one), and check whether
+`MobDied` precedes kill chat. Capture Tarantula V's phases, an Auto-Slayer chain and a timeout.
+
+**Not in this run** — resetting one record needs a feature menu or command API. Cocoon and
+quest-complete endings need recorded wording. Slayer profit's **Fight/h** still uses the
+quest average. Party or guild sharing, history graphs and timers for Arachne, area bosses,
+dungeons and Kuudra are outside this feature.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.
@@ -1242,6 +1304,73 @@ and end colours (`diana-chains`), grouping, chain ends last and warp advice
 (`diana-routing`, `diana-travel`), open faces around dying mobs (`diana-faces`),
 rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
 (`diana-spade-sound`), persistence across lobbies and any key to warp or dig.
+
+## Diana rare mobs (#417)
+
+`world.diana_rare` is SAFE and on by default. It watches for Minos Inquisitor,
+Sphinx, Manticore and King Minos. The mob read and dig listener run only in the Hub
+when the Mythological Ritual is active or the mayor is unknown. Common creatures
+are ignored. All alerts stay local. Nothing sends a message or command or writes
+coordinates into chat.
+
+### How ownership works
+
+Your rare dig line counts immediately, even if the creature never appears. The
+first mob read establishes which creatures were already there. After that, a new
+matching creature within 15 blocks of your feet at the dig is a candidate for
+8 seconds, or 90 seconds for a Sphinx to allow for its question. We compare
+arrival distances for one second after the first candidate, up to the deadline.
+The nearest is yours if it leads by at least 3 blocks or is alone. A closer tie
+leaves all candidates marked **Yours?**. An explicit owner tag takes priority.
+**Nearby** makes no claim about party membership.
+
+The card follows the nearest open encounter. A reported death means **Killed**,
+regardless of who hit it. After five seconds without a sighting, the result is
+**Gone** within 24 blocks of the last position or **Left behind** farther away.
+The card keeps the result for ten seconds. A server change clears encounters.
+Only confirmed and possible own kills count toward the session total.
+
+### Settings
+
+Under `world.diana_rare.`, `alert_own`, `title` and `sound` default on. Turn off
+`title` for a line instead. `alert_other` gives one line per nearby id in range.
+`sound_other` and `alert_end` default off. `hud`, `outline`, `labels` and `others`
+default on. Turning off `others` hides nearby creatures from the card and markers
+while ownership matching continues. `range` defaults to 32 blocks (8–64).
+
+Blue means yours, purple means uncertain and gold means nearby. Override
+`color_own`, `color_maybe` and `color_other` with RRGGBB or AARRGGBB. Labels and
+outlines respect walls. A tag without a body gets only a label. Add comma-separated
+exact names in `extra_names` for future creatures, ignoring case and an optional
+tier word. They share the kind `other_rare`.
+
+### Values and triggers
+
+The nearest displayed open encounter supplies `diana.rare_kind` (`minos_inquisitor`,
+`sphinx`, `manticore`, `king_minos` or `other_rare`), `diana.rare_owner` (`own`,
+`maybe` or `other`), `diana.rare_health` when known and `diana.rare_distance` in
+rounded blocks. Session totals are `diana.rare_own_session` and `diana.rare_kills_session`.
+
+Rules can use `diana.rare_dug` (kind), `diana.rare_seen` (kind, owner, distance and
+optional health), `diana.rare_owner` (kind and owner on decision or change) and
+`diana.rare_ended` (kind, owner, outcome and seconds since first sighting).
+Outcomes are `killed`, `gone`, `left` and `reset`. No trigger includes coordinates.
+
+### Not verified yet
+
+Use `/sbu record` through a ritual with a Legendary Griffin and a friend digging
+nearby. Capture each rare dig line and tag, including tier, type icon, level,
+health and any “Spawned by” line. Confirm Manticore and King Minos. Measure time
+and distance from dig to tag and check the 15-block radius, 3-block lead and
+8-second window. A Sphinx question tag without level, health or skull may be
+invisible to the mob read before combat. Check the 90-second allowance, whether
+`MobDied` fires at death and how a despawn differs. Hit attribution is unavailable.
+
+Outside #417 are sending or receiving coordinates and party ownership
+(`diana-share`), boss phases, King hit counts and low-health alerts
+(`diana-mob-info`), loot-share damage (`diana-lootshare`), fight timers
+(`diana-kill-time`), Sphinx answers (`diana-sphinx`), creature counts and dry
+streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
 
 ## Not done yet
 
