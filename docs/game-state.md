@@ -1543,3 +1543,10 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 | `drill_part_engine`, `drill_part_fuel_tank`, `drill_part_upgrade_module`, `rod_parts` | Installed ids, rod slot to id map or individual hook, line and sinker fields |
 | `talisman_enrichment` | Stat suffix for `TALISMAN_ENRICHMENT_{value}` |
 | `dye_item`, `skin`, `runes` | Cosmetic ids and rune name to level map |
+## Tick breakpoints (#467)
+
+| Pattern or read | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.mining.speed` | unverified | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side |
+| `item.mining.breaking_power` | unverified | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` |
+| `PlayerPosition.target()` | unverified | Vanilla crosshair block registry id and integer corner within reach. Check server reach and the [block mappings](mining.md#block-table). |

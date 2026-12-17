@@ -1,0 +1,291 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+@RegisterFeature(id = "mining.breakpoints", islands = {"mining_1", "mining_2", "mining_3", "crystal_hollows",
+        "mineshaft", "combat_3", "crimson_isle"})
+public final class Breakpoints implements Feature {
+    private static final String ID = "mining.breakpoints";
+    private static final Id REACHED = Id.of("mining.breakpoint_reached");
+    private static final Set<String> TOOLS = Set.of("PICKAXE", "DRILL", "GAUNTLET");
+    public static final Setting<Boolean> HUD = Setting.toggle(ID + ".hud", true);
+    public static final Setting<Boolean> TOOL_ONLY = Setting.toggle(ID + ".tool_only", true);
+    public static final Setting<Long> SPEED_OVERRIDE = Setting.wholeNumber(ID + ".speed_override", 0, 0, 100000);
+    public static final Setting<Boolean> PROFESSIONAL = Setting.toggle(ID + ".professional", true);
+    public static final Setting<Boolean> LAPIDARY = Setting.toggle(ID + ".lapidary", true);
+    public static final Setting<Boolean> STRONG_ARM = Setting.toggle(ID + ".strong_arm", true);
+    public static final Setting<Long> PING_TICKS = Setting.wholeNumber(ID + ".ping_ticks", 0, 0, 4);
+    public static final Setting<Boolean> ALERT = Setting.toggle(ID + ".alert_breakpoint", false);
+
+    public static final ValueKey<String> BLOCK = ValueKey.of("mining.break_block", String.class);
+    public static final ValueKey<Long> TICKS = ValueKey.of("mining.break_ticks", Long.class);
+    public static final ValueKey<Long> MILLIS = ValueKey.of("mining.break_millis", Long.class);
+    public static final ValueKey<Long> SPEED = ValueKey.of("mining.break_speed", Long.class);
+    public static final ValueKey<Long> NEXT_TICKS = ValueKey.of("mining.break_next_ticks", Long.class);
+    public static final ValueKey<Long> NEXT_MISSING = ValueKey.of("mining.break_next_missing", Long.class);
+    public static final ValueKey<Boolean> SOFTCAP = ValueKey.of("mining.break_softcap", Boolean.class);
+    public static final ValueKey<Long> POWER_MISSING = ValueKey.of("mining.break_power_missing", Long.class);
+    public static final ValueKey<Boolean> PARTIAL = ValueKey.of("mining.break_partial", Boolean.class);
+    static final ValueKey<Card> CARD = ValueKey.of("mining.break_card", Card.class);
+
+    private Values values;
+    private Settings settings;
+    private PlayerPosition position;
+    private InstantSource clock;
+    private Alerts alerts;
+    private Triggers triggers;
+    private ValuePublisher<String> block;
+    private ValuePublisher<Long> ticks, millis, speed, nextTicks, nextMissing, powerMissing;
+    private ValuePublisher<Boolean> softcap, partial;
+    private ValuePublisher<Card> card;
+    private Optional<SkyblockItem> tool = Optional.empty();
+    private String target;
+    private long lastSeen;
+    private long tabSpeed;
+    private Card previous;
+
+    @Override
+    public void activate(FeatureContext context) {
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        position = context.service(PlayerPosition.class);
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        block = context.own(values.publish(BLOCK));
+        ticks = context.own(values.publish(TICKS));
+        millis = context.own(values.publish(MILLIS));
+        speed = context.own(values.publish(SPEED));
+        nextTicks = context.own(values.publish(NEXT_TICKS));
+        nextMissing = context.own(values.publish(NEXT_MISSING));
+        powerMissing = context.own(values.publish(POWER_MISSING));
+        softcap = context.own(values.publish(SOFTCAP));
+        partial = context.own(values.publish(PARTIAL));
+        card = context.own(values.publish(CARD));
+
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> forget()));
+        context.own(values.observe(SkyblockValues.AREA, ignored -> update()));
+        context.own(values.observe(Hotm.TREE, ignored -> update()));
+        context.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> held()));
+        held();
+        MiningTab.watch(context, "Stats", widget -> {
+            long reading = widget.map(w -> SpeedReading.parse(w.lines())).orElse(0L);
+            if (reading == tabSpeed) return;
+            tabSpeed = reading;
+            update();
+        });
+        for (var setting : List.of(HUD, TOOL_ONLY, SPEED_OVERRIDE, PROFESSIONAL, LAPIDARY, STRONG_ARM,
+                PING_TICKS, ALERT)) {
+            context.own(settings.onChange(setting, ignored -> update()));
+        }
+        context.scheduler().every(2, this::poll);
+        context.own(context.service(Hud.class).add(widget()));
+    }
+
+    private void held() {
+        tool = values.get(SkyblockValues.HELD_ITEM).filter(item -> TOOLS.contains(item.type()));
+        update();
+    }
+
+    private boolean active() {
+        return (tool.isPresent() || !settings.get(TOOL_ONLY)) && position.targetAvailable()
+                && values.get(SkyblockValues.ISLAND).isPresent();
+    }
+
+    private void poll() {
+        if (!active()) {
+            forget();
+            return;
+        }
+        String id = position.target().map(TargetBlock::block).orElse(null);
+        if (id == null) {
+            if (target != null && (!position.targetAvailable() || clock.millis() - lastSeen >= 3000)) forget();
+            return;
+        }
+        lastSeen = clock.millis();
+        if (!id.equals(target)) {
+            target = id;
+            previous = null;
+            update();
+        }
+    }
+
+    private void forget() {
+        if (target == null) return;
+        target = null;
+        previous = null;
+        block.clear();
+        card.clear();
+        partial.clear();
+        clearNumbers();
+    }
+
+    private void clearNumbers() {
+        speed.clear();
+        powerMissing.clear();
+        clearTime();
+    }
+
+    private void clearTime() {
+        ticks.clear();
+        millis.clear();
+        softcap.clear();
+        nextTicks.clear();
+        nextMissing.clear();
+    }
+
+    private void update() {
+        if (target == null) return;
+        if (!active()) {
+            forget();
+            return;
+        }
+        var row = BlockTable.lookup(target, values.get(SkyblockValues.ISLAND).orElseThrow(),
+                values.get(SkyblockValues.AREA).orElse(""));
+        if (row.isEmpty()) {
+            previous = null;
+            block.set(target);
+            clearNumbers();
+            partial.clear();
+            if (settings.get(HUD)) card.set(Card.unknown(target));
+            else card.clear();
+            return;
+        }
+        var current = calculate(row.get());
+        publish(current);
+        var old = previous;
+        previous = current;
+        if (old != null && old.name().equals(current.name()) && current.count() > 0
+                && current.count() < old.count() && current.speed().total() > old.speed().total()) {
+            triggers.fire(REACHED, Map.of("block", current.name(), "ticks", current.count(),
+                    "previous", old.count(), "speed", current.speed().total()));
+            if (settings.get(ALERT)) alerts.line(current.name() + " now " + tickLabel(current.count()), 2);
+        }
+    }
+
+    private Card calculate(BlockTable.Row row) {
+        var tree = values.get(Hotm.TREE);
+        int pro = SpeedReading.perk(tree, "Professional", settings.get(PROFESSIONAL));
+        int arm = SpeedReading.perk(tree, "Strong Arm", settings.get(STRONG_ARM));
+        boolean missing = (row.gem().isPresent() && pro < 0)
+                || (row.category() == BlockTable.Category.GLACITE_METAL && arm < 0);
+        long base = tabSpeed > 0 ? tabSpeed : settings.get(SPEED_OVERRIDE);
+        var reading = SpeedReading.effective(base, row, pro, SpeedReading.lapidary(tool, settings.get(LAPIDARY)), arm);
+        int power = tool.map(SpeedReading::power).orElse(-1);
+        int shortfall = power < 0 ? -1 : Math.max(0, row.breakingPower() - power);
+        long usable = base > 0 && shortfall <= 0 ? reading.total() : 0;
+        return new Card(row.name(), row.confidence() == BlockTable.Confidence.UNVERIFIED, row.breakingPower(),
+                shortfall, missing, reading, TickMath.ticks(row.strength(), usable, row.instantMultiplier()),
+                TickMath.next(row.strength(), usable, row.instantMultiplier()), settings.get(PING_TICKS));
+    }
+
+    private void publish(Card current) {
+        block.set(current.name());
+        partial.set(current.missingPerk());
+        if (settings.get(HUD)) card.set(current);
+        else card.clear();
+        if (current.speed().base() <= 0) {
+            clearNumbers();
+            return;
+        }
+        speed.set(current.speed().total());
+        if (current.shortfall() >= 0) powerMissing.set((long) current.shortfall());
+        else powerMissing.clear();
+        if (current.count() == 0) {
+            clearTime();
+            return;
+        }
+        ticks.set(current.count());
+        millis.set(current.count() * 50);
+        softcap.set(current.count() == 4);
+        current.goal().ifPresentOrElse(goal -> {
+            nextTicks.set((long) goal.ticks());
+            nextMissing.set(goal.missing());
+        }, () -> {
+            nextTicks.clear();
+            nextMissing.clear();
+        });
+    }
+
+    private static String tickLabel(long count) {
+        return count + (count == 1 ? " tick" : " ticks");
+    }
+
+    private static HudWidget widget() {
+        var preview = new Card("Jade", true, 7, 0, false, new SpeedReading(14450, 450, 100, 0),
+                6, TickMath.next(3000, 15000, 60), 0);
+        return HudWidget.builder(ID).name("Breakpoints").show(Show.ALWAYS)
+                .placement(Placement.below(Id.of("mining.gem_profit"), 4))
+                .content(reader -> reader.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .preview(CARD, preview).build();
+    }
+
+    record Card(String name, boolean unverified, int required, int shortfall, boolean missingPerk,
+                SpeedReading speed, long count, Optional<TickMath.Goal> goal, long ping) {
+        static Card unknown(String id) {
+            return new Card(id, true, 0, -1, false, new SpeedReading(0, 0, 0, 0), 0, Optional.empty(), 0);
+        }
+
+        Element render() {
+            if (required == 0) {
+                return Ui.card(Ui.header("Breakpoints", Ui.chip("unknown block", Tone.WARNING)), Ui.line(name));
+            }
+            // The normal HUD keeps two lines. Put both the time and the next goal there.
+            String title = "Breakpoints · " + name;
+            String status = unverified ? "~" : "";
+            if (missingPerk) status = (unverified ? "~ · " : "") + "Open /hotm once";
+            Element badge = status.isEmpty() ? Element.EMPTY : Ui.chip(status, Tone.WARNING);
+            if (count == 0) {
+                Element warning = shortfall > 0 ? Ui.value("Needs BP " + required, Tone.WARNING) : Element.EMPTY;
+                return Ui.card(Ui.header(title, warning),
+                        Ui.header(speed.base() == 0 ? "Add Mining Speed to /tab Stats" : "", badge));
+            }
+            var time = Ui.value(tickLabel(count) + String.format(Locale.ROOT, " · %.2fs", count * 0.05),
+                    count <= 4 ? Tone.SUCCESS : Tone.ACCENT);
+            var rows = new ArrayList<Element>();
+            if (goal.isPresent()) {
+                var g = goal.get();
+                rows.add(Ui.header(String.format(Locale.US, "+%,d ⸕ for %s",
+                        g.missing(), g.ticks() == 1 ? "instant" : g.ticks()), badge));
+            } else {
+                rows.add(Ui.header(status, Ui.chip("Instant", Tone.SUCCESS)));
+            }
+            // Details mode has room for two more lines, including both gem modifiers.
+            var bonuses = new ArrayList<String>();
+            if (speed.professional() > 0) bonuses.add("Professional +" + speed.professional());
+            if (speed.lapidary() > 0) bonuses.add("Lapidary +" + speed.lapidary());
+            if (speed.strongArm() > 0) bonuses.add("Strong Arm +" + speed.strongArm());
+            if (!bonuses.isEmpty()) rows.add(Ui.chip(String.join(" · ", bonuses), Tone.ACCENT));
+            if (ping > 0) rows.add(Ui.hint("≈ " + (count + ping) + " ticks with ping"));
+            return Ui.card(Ui.header(title, time), rows);
+        }
+    }
+}

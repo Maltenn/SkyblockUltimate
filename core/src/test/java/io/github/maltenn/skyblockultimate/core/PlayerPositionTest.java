@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
 import java.nio.file.Path;
@@ -15,6 +16,25 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class PlayerPositionTest {
+    @Test
+    void crosshairIsIndependentOfMovement(@TempDir Path folder) {
+        var kernel = new Kernel(List.of(), (owner, during, error) -> fail(error));
+        var services = new StandardServices(kernel, new ValueRegistry(kernel.clientThread()),
+                widget -> () -> {}, InstantSource.system(), folder, Runnable::run, message -> fail(message));
+        var view = kernel.services().get(PlayerPosition.class);
+        assertFalse(view.targetAvailable());
+        assertTrue(view.target().isEmpty());
+        var block = new TargetBlock("minecraft:stone", new Vec3(1, 2, 3));
+        services.setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return false; }
+            public Optional<Vec3> feet() { return Optional.empty(); }
+            public boolean targetAvailable() { return true; }
+            public Optional<TargetBlock> target() { return Optional.of(block); }
+        });
+        assertTrue(view.targetAvailable());
+        assertEquals(block, view.target().orElseThrow());
+    }
+
     @Test
     void delegatesWhenConnected(@TempDir Path folder) {
         var kernel = new Kernel(List.of(), (owner, during, error) -> fail(error));

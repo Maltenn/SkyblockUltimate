@@ -788,6 +788,23 @@
           "optional": true
         },
         {
+          "id": "mine-breakpoints",
+          "title": "Mining breakpoints",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Add Mining Speed to Stats in /tab and open /hotm",
+            "Aim a drill at Jade, then use Mining Speed Boost"
+          ],
+          "judge": [
+            "Gem name matches the glass colour",
+            "Ticks and speed gap match the observed break time",
+            "Boost changes the estimate when tab speed rises"
+          ],
+          "features": ["mine-breakpoints"],
+          "enable": ["mining.breakpoints", "mining.hotm"],
+          "optional": true
+        },
+        {
           "id": "glacite",
           "title": "Glacite and mineshafts",
           "where": "Glacite Tunnels",
