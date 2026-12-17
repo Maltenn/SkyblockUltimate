@@ -139,7 +139,7 @@ public final class CommissionRoute implements Feature {
     private void update(List<String> lines) {
         List<String> completed = new ArrayList<>();
         for (String line : lines) {
-            var match = Commissions.LINE.matcher(line.strip());
+            var match = MiningPatterns.COMMISSION.compiled().matcher(line.strip());
             if (match.matches() && match.group("state").equals("DONE")) completed.add(match.group("name").strip());
         }
         List<Target> targets = CommissionTargets.open(lines);
@@ -209,7 +209,7 @@ public final class CommissionRoute implements Feature {
 
     private List<Spot> handIn() {
         if (done.isEmpty() || !settings.get(HAND_IN) || settings.get(PIGEON) || origin == null) return List.of();
-        if (area.equals("Dwarven Base Camp") || area.equals("Glacite Tunnels")
+        if (MiningPatterns.CAMP.compiled().matcher(area).matches() || MiningPatterns.GLACITE.compiled().matcher(area).matches()
                 || done.stream().anyMatch(name -> CommissionPlaces.gem(name).isPresent())) {
             return places.spots("Lissandra");
         }

@@ -7,7 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Unverified upgrade names. Keep partial menu updates and merge them with saved levels on identification. */
+/** Keep partial menu updates and merge them with saved levels on identification. */
 final class ComposterLevels {
     private static final List<String> NAMES = List.of("Composter Speed", "Multi Drop", "Fuel Cap",
             "Organic Matter Cap", "Cost Reduction");
@@ -15,9 +15,11 @@ final class ComposterLevels {
     private static final List<String> ROMAN = List.of("", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX",
             "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX",
             "XXI", "XXII", "XXIII", "XXIV", "XXV");
+    /** Source: SkyHanni ComposterUpgradesData.kt; OBSERVED */
     static final TextPattern UPGRADE = TextPattern.of("menu.garden.composter_upgrade",
             "(?<name>" + String.join("|", NAMES) + ")(?: (?<tier>[IVX]+))?",
-            "Composter Speed XII", "Multi Drop", "Fuel Cap XXV", "Organic Matter Cap IV", "Cost Reduction IX");
+            "Composter Speed XII", "Multi Drop", "Fuel Cap XXV", "Organic Matter Cap IV", "Cost Reduction IX",
+            "Composter Speed II", "Multi Drop III", "Fuel Cap I", "Cost Reduction V");
 
     private final Map<String, Integer> levels = new HashMap<>();
     private Tracker tracker;

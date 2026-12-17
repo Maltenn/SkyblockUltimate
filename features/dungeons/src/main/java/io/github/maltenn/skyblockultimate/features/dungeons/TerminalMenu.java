@@ -2,14 +2,16 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 final class TerminalMenu {
     enum Kind { STARTS_WITH }
 
-    private static final Pattern PREFIX = Pattern.compile("^(?:§.|[^\\p{L}])*");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern PREFIX = TextPattern.of("menu.dungeon.terminal_prefix",
+            "^(?:§.|[^\\p{L}])*", "§a✪ ");
 
     private TerminalMenu() {
     }
@@ -31,6 +33,6 @@ final class TerminalMenu {
     }
 
     static String clean(String name) {
-        return PREFIX.matcher(name).replaceFirst("");
+        return PREFIX.compiled().matcher(name).replaceFirst("");
     }
 }

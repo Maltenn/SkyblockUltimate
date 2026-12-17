@@ -164,8 +164,8 @@ public final class Quiz implements Feature {
         previous = current;
         tabSeen |= !current.equals(TabList.EMPTY);
         for (String line : DungeonText.lines(current)) {
-            var puzzle = DungeonText.PUZZLE.matcher(line);
-            if (!puzzle.find() || !"Quiz".equals(puzzle.group("name"))) continue;
+            var puzzle = DungeonText.PUZZLE.compiled().matcher(line);
+            if (!puzzle.find() || !CluePatterns.QUIZ.compiled().matcher(puzzle.group("name")).matches()) continue;
             listed = true;
             if (!"✦".equals(puzzle.group("state"))) {
                 finish("✔".equals(puzzle.group("state")) ? "done" : "failed");

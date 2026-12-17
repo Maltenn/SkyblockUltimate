@@ -32,10 +32,10 @@ final class RancherSign implements SignSuggestions.Provider {
         checked = null;
     }
 
-    // Unverified until a Garden capture. Match the prompt even when split over two lines.
+    /** Source: SkyHanni SignUtils.kt, Skyblocker AbstractSignEditScreenMixin.java; OBSERVED */
     static final TextPattern PROMPT = TextPattern.of("garden.rancher_sign",
             "(?i)(?:(?:enter|set|select|choose) (?:your )?)?(?:max(?:imum)? speed(?: cap)?|speed cap|speed limit)[:!]?",
-            "Set your speed cap", "Enter max speed", "Maximum Speed");
+            "Set your speed cap", "Enter max speed", "Maximum Speed", "Set your speed cap!", "speed cap!");
 
     @Override
     public Optional<Suggestion> suggest(List<String> lines) {

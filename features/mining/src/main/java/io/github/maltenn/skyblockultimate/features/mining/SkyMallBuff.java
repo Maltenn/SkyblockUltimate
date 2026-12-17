@@ -25,13 +25,17 @@ final class SkyMallBuff {
 
     static Kind classify(String text) {
         String words = text.toLowerCase(Locale.ROOT).replaceAll("\\s+", " ");
-        if (words.contains("goblin")) return Kind.GOBLINS;
-        if (words.contains("titanium")) return Kind.TITANIUM;
-        if (words.contains("cooldown")) return Kind.COOLDOWN;
-        if (words.contains("powder")) return Kind.POWDER;
-        if (words.contains("mining fortune")) return Kind.FORTUNE;
-        if (words.contains("mining speed")) return Kind.SPEED;
-        return Kind.UNKNOWN;
+        var match = MiningPatterns.BUFF_KIND.compiled().matcher(words);
+        if (!match.matches()) return Kind.UNKNOWN;
+        return switch (match.group("kind")) {
+            case "goblin" -> Kind.GOBLINS;
+            case "titanium" -> Kind.TITANIUM;
+            case "cooldown" -> Kind.COOLDOWN;
+            case "powder" -> Kind.POWDER;
+            case "mining fortune" -> Kind.FORTUNE;
+            case "mining speed" -> Kind.SPEED;
+            default -> Kind.UNKNOWN;
+        };
     }
 
     static String label(String text) {

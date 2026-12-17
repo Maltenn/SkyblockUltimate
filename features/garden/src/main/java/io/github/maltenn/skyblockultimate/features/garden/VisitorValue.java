@@ -75,7 +75,7 @@ public final class VisitorValue implements Feature {
                 contents -> contents.menu().equals(menu) ? panel : Element.EMPTY));
         context.own(context.service(SlotOverlays.class).addIcons(context.featureId(), (name, lore, open) ->
                 tint.isPresent() && settings.get(HIGHLIGHT) && menu.filter(open::equals).isPresent()
-                        && (name.equalsIgnoreCase("Accept Offer") || name.equalsIgnoreCase("Accept"))
+                        && VisitorOffer.ACCEPT.compiled().matcher(name).matches()
                         ? tint : Optional.empty()));
         context.on(MenuChanged.class, event -> update(event.menu()));
         context.on(PricesUpdated.class, event -> refresh());

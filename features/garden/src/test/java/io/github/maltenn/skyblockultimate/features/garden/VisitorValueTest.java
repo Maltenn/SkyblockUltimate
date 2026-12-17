@@ -59,6 +59,41 @@ class VisitorValueTest {
         assertTrue(harness.errors().isEmpty(), harness.errors().toString());
     }
 
+    @Test
+    void spacemanFooterIsNotAReward() {
+        show("Spaceman", "Items Required:", " Enchanted Sugar Cane x9,639", "", "Rewards:",
+                " +100k Farming XP", " +75 Garden Experience", " +150 Copper ❤", " Space Helmet",
+                " Visitors' Gratitude ❤", " Astronaut Minion Skin ❤", "", "Missing items!",
+                "This visitor accepts any quantity of", "the required items until you've given", "the full amount!");
+        var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
+        assertEquals(9639, offer.requests().getFirst().count());
+        assertEquals(150, offer.brass());
+        assertEquals(List.of("Space Helmet", "Visitors' Gratitude", "Astronaut Minion Skin"),
+                offer.rewards().stream().map(VisitorOffer.Item::name).toList());
+    }
+
+    @Test
+    void separatesItemsFromExperienceAndBits() {
+        show("Jacob", "Items Required:", " Enchanted Hay Bale x28", "Rewards:", " +7.2k Farming XP",
+                " +15 Garden Experience", " +23 Copper", " +10 Bits", " Jacob's Ticket", " Flowering Bouquet",
+                "Click to give!");
+        var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
+        assertEquals(28, offer.requests().getFirst().count());
+        assertEquals(23, offer.brass());
+        assertEquals(2, offer.rewards().size());
+    }
+
+    @Test
+    void scalesCompactAmountsWithoutRounding() {
+        show("Jacob", "Items Required:", "1.5k Wheat", "Rewards:", "+1.2M Copper", "+2x Gold Essence");
+        var offer = VisitorOffer.read(state.menu().orElseThrow(), "").orElseThrow();
+        assertEquals(1500, offer.requests().getFirst().count());
+        assertEquals(1200000, offer.brass());
+        assertEquals(2, offer.rewards().getFirst().count());
+        show("Jacob", "Items Required:", "Wheat x1.5", "Rewards:", "+12 Copper");
+        assertTrue(VisitorOffer.read(state.menu().orElseThrow(), "").isEmpty());
+    }
+
     private Size panel() {
         return harness.services().menuPanels().update(new MenuContents(state.menu(), List.of()),
                 Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));

@@ -6,10 +6,11 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 record BeaconCooldown(boolean ready, long seconds) {
+    /** Source: SkyHanni ForagingBeaconWarning.kt; OBSERVED */
     static final TextPattern LINE = TextPattern.of("tab.foraging.beacon_cooldown",
-            "Cooldown: *(?:(?<ready>AVAILABLE)|(?=\\d)(?:(?<h>\\d{1,4})h *)?"
+            "\\s*Cooldown: *(?:(?<ready>AVAILABLE)|(?=\\d)(?:(?<h>\\d{1,4})h *)?"
                     + "(?:(?<m>\\d{1,2})m *)?(?:(?<s>\\d{1,2})s)?)",
-            "Cooldown: AVAILABLE", "Cooldown: 12m 30s", "Cooldown: 1h 2m", "Cooldown: 45s");
+            " Cooldown: AVAILABLE", "Cooldown: AVAILABLE", "Cooldown: 12m 30s", "Cooldown: 1h 2m", "Cooldown: 45s");
 
     static Optional<BeaconCooldown> read(List<String> lines, Pattern pattern) {
         for (String line : lines) {

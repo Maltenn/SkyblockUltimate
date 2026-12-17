@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -10,24 +11,45 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-/**
- * Reads a dungeon run from the sidebar and the tab list. The dungeon tab list is not recorded yet,
- * so every line is searched rather than trusting how it splits into widgets. Wording from the wiki
- * and the reference mods, unverified (docs/dungeons.md).
- */
+/** Reads the sidebar and all tab lines, including widget headers. */
 final class DungeonText {
-    static final Pattern FLOOR = Pattern.compile("The Catacombs \\((?<floor>E|F[1-7]|M[1-7])\\)");
-    static final Pattern TIME = Pattern.compile(
-            "Time Elapsed: ?(?:(?<h>\\d+)h ?)?(?:(?<m>\\d+)m ?)?(?:(?<s>\\d+)s)?");
-    static final Pattern CLEARED = Pattern.compile("Cleared: ?(?<pct>\\d+)%(?: ?\\((?<score>\\d+)\\))?");
-    static final Pattern SECRETS_PCT = Pattern.compile("Secrets Found: ?(?<pct>[\\d.]+)%");
-    static final Pattern SECRETS = Pattern.compile("Secrets Found: ?(?<n>\\d+)$");
-    static final Pattern CRYPTS = Pattern.compile("Crypts: ?(?<n>\\d+)");
-    static final Pattern DEATHS = Pattern.compile("(?:Team )?Deaths: ?\\(?(?<n>\\d+)\\)?");
-    static final Pattern ROOMS = Pattern.compile("Completed Rooms: ?(?<n>\\d+)");
-    static final Pattern PUZZLE = Pattern.compile("^(?<name>[A-Za-z?][A-Za-z ?']*?): ?\\[(?<state>[✔✖✦])\\]");
+    /** Source: SkyHanni DungeonApi.kt; OBSERVED */
+    static final TextPattern FLOOR = TextPattern.of("sidebar.dungeon.floor",
+            "[ ⏣\uE067]*The Catacombs \\((?<floor>E|F[1-7]|M[1-7])\\)",
+            " ⏣ The Catacombs (F7)", " \uE067 The Catacombs (F7)", "The Catacombs (E)");
+    /** Source: SkyHanni DungeonApi.kt; OBSERVED */
+    static final TextPattern TIME = TextPattern.of("sidebar.dungeon.time",
+            "Time Elapsed: ?(?:(?<d>\\d+)d ?)?(?:(?<h>\\d+)h ?)?(?:(?<m>\\d+)m ?)?(?:(?<s>\\d+)s)?",
+            "Time Elapsed: 01m 17s", "Time Elapsed: 14s", "Time Elapsed: 48s");
+    /** Source: SkyHanni ScoreboardPattern.kt; OBSERVED */
+    static final TextPattern CLEARED = TextPattern.of("sidebar.dungeon.cleared",
+            "Cleared: ?(?<pct>\\d+(?:[.,]\\d+)?)%(?: ?\\((?<score>\\d[\\d,.]*)\\))?",
+            "Cleared: 90% (275)", "Cleared: 99.5%");
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    static final TextPattern SECRETS_PCT = TextPattern.of("tab.dungeon.secrets_pct",
+            "Secrets Found: ?(?<pct>\\d+(?:[.,]\\d+)?)%",
+            "Secrets Found: 0%", "Secrets Found: 12.5%");
+    /** Source: Skyblocker DungeonsTabPlaceholder.java; OBSERVED */
+    static final TextPattern SECRETS = TextPattern.of("tab.dungeon.secrets",
+            "Secrets Found: ?(?<n>\\d+)$",
+            "Secrets Found: 0");
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    static final TextPattern CRYPTS = TextPattern.of("tab.dungeon.crypts",
+            "Crypts: ?(?<n>\\d+)",
+            "Crypts: 0");
+    /** Source: Skyblocker DungeonDeathWidget.java; OBSERVED */
+    static final TextPattern DEATHS = TextPattern.of("tab.dungeon.deaths",
+            "(?:Team )?Deaths: ?\\(?(?<n>\\d+)\\)?",
+            "Team Deaths: 0", "Deaths: (2)");
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    static final TextPattern ROOMS = TextPattern.of("tab.dungeon.rooms",
+            "Completed Rooms: ?(?<n>\\d+)",
+            "Completed Rooms: 0");
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
+    static final TextPattern PUZZLE = TextPattern.of("tab.dungeon.puzzle",
+            "^(?<name>[A-Za-z?][A-Za-z ?'-]*?): ?\\[(?<state>[✔✖✦])\\](?: \\(\\w*\\))?",
+            "Tic-Tac-Toe: [✦]", "Water Board: [✔] (Alex)", "???: [✖]");
 
     private DungeonText() {
     }
@@ -48,9 +70,9 @@ final class DungeonText {
         return sidebar.lines().stream().map(String::strip).toList();
     }
 
-    static Optional<Matcher> find(List<String> lines, Pattern pattern) {
+    static Optional<Matcher> find(List<String> lines, TextPattern pattern) {
         for (String line : lines) {
-            Matcher m = pattern.matcher(line);
+            Matcher m = pattern.compiled().matcher(line);
             if (m.find()) {
                 return Optional.of(m);
             }
@@ -64,23 +86,23 @@ final class DungeonText {
 
     static OptionalLong seconds(List<String> sidebar) {
         Optional<Matcher> m = find(sidebar, TIME);
-        if (m.isEmpty() || (m.get().group("h") == null && m.get().group("m") == null && m.get().group("s") == null)) {
+        if (m.isEmpty() || (m.get().group("d") == null && m.get().group("h") == null && m.get().group("m") == null && m.get().group("s") == null)) {
             return OptionalLong.empty();
         }
         Matcher t = m.get();
-        return OptionalLong.of(part(t, "h") * 3600 + part(t, "m") * 60 + part(t, "s"));
+        return OptionalLong.of(part(t, "d") * 86400 + part(t, "h") * 3600 + part(t, "m") * 60 + part(t, "s"));
     }
 
     private static long part(Matcher m, String group) {
         return m.group(group) == null ? 0 : Long.parseLong(m.group(group));
     }
 
-    static OptionalInt integer(List<String> lines, Pattern pattern) {
+    static OptionalInt integer(List<String> lines, TextPattern pattern) {
         return find(lines, pattern).map(m -> OptionalInt.of(Integer.parseInt(m.group("n")))).orElse(OptionalInt.empty());
     }
 
-    static OptionalDouble percent(List<String> lines, Pattern pattern) {
-        return find(lines, pattern).map(m -> OptionalDouble.of(Double.parseDouble(m.group("pct"))))
+    static OptionalDouble percent(List<String> lines, TextPattern pattern) {
+        return find(lines, pattern).map(m -> OptionalDouble.of(Double.parseDouble(m.group("pct").replace(',', '.'))))
                 .orElse(OptionalDouble.empty());
     }
 
@@ -94,7 +116,7 @@ final class DungeonText {
         int failed = 0;
         int open = 0;
         for (String line : tab) {
-            Matcher m = PUZZLE.matcher(line);
+            Matcher m = PUZZLE.compiled().matcher(line);
             if (m.find()) {
                 switch (m.group("state")) {
                     case "✔" -> solved++;

@@ -64,11 +64,19 @@ public final class LassoHunt implements Feature {
     public static final ValueKey<Long> REACTION_MS = ValueKey.of("foraging.lasso_reaction_ms", Long.class);
     public static final ValueKey<Long> REACTION_AVG_MS = ValueKey.of("foraging.lasso_reaction_avg_ms", Long.class);
 
+    /** Source: SkyHanni LassoDisplay.kt; OBSERVED */
     static final TextPattern REEL = TextPattern.anchored("foraging.lasso.reel", "REEL",
-            "\\s*REEL!?\\s*", "REEL", "  REEL  ");
+            "\\s*REEL!?\\s*", "REEL", "  REEL  ",
+            "REEL!");
+    /** Source: SkyHanni AttributeShardsData.kt; OBSERVED */
     static final TextPattern CAUGHT = TextPattern.anchored("foraging.lasso.caught", "Shard",
-            "(?:LASSO! )?You caught (?:an? )?(?<name>[A-Za-z' ]+) Shard!?",
-            "You caught a Cinderbat Shard!", "LASSO! You caught a Hideonleaf Shard!");
+            "(?:LASSO! )?You caught (?:an? )?(?:x[1-9][0-9,]* )?(?<name>[A-Za-z][A-Za-z0-9 .’'&-]{0,59}) Shards?!?",
+            "You caught a Cinderbat Shard!", "LASSO! You caught a Hideonleaf Shard!",
+            "You caught x2 Bal Shards!",
+            "You caught a Birries Shard!",
+            "You caught an Invisibug Shard!",
+            "You caught x2 Hideonleaf Shards!",
+            "You caught x2 Voracious Spider Shards!");
     private static final Id ATTACHED = Id.of("foraging.lasso_attached");
     private static final Id REELED = Id.of("foraging.lasso_reel");
     private static final Id CAPTURE = Id.of("foraging.lasso_caught");
@@ -217,7 +225,7 @@ public final class LassoHunt implements Feature {
         if (observer == null) return;
         String id = use.item().id();
         boolean tool = !settings.get(LASSO_ONLY) && (id.contains("HUNTING_TOOLKIT")
-                || use.item().name().contains("Hunting Toolkit"));
+                || ForagingPatterns.TOOLKIT.compiled().matcher(use.item().name()).matches());
         if (!id.endsWith("_LASSO") && !tool) return;
         if (run == null || run.outcome != null) start(id);
         boolean reaction = run.state == LassoRun.State.READY && run.reaction == null;

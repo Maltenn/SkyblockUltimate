@@ -97,9 +97,20 @@ class SpraysTest {
     }
 
     @Test
+    void jellyAndRepellentWithPrivateIcon() {
+        chat("SPRAYONATOR! You sprayed Plot - 8 with 5 Jelly!");
+        plot("8");
+        assertEquals("Jelly", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
+        chat("YUM! \uE018 Pests will now spawn 2x less while you break crops for the next 60m!");
+        assertEquals("regular", values.get(Sprays.REPELLENT_TIER).orElseThrow());
+        tab("Honey Jar (53s)", "MAX (1d 2h)");
+        assertEquals(93600L, values.get(Sprays.REPELLENT_LEFT).orElseThrow());
+    }
+
+    @Test
     void independentPlotsAndRepellent() {
         chat(SprayPatterns.SPRAYED.examples().getFirst());
-        chat(SprayPatterns.SPRAYED.examples().getLast());
+        chat("SPRAYONATOR! You sprayed Plot - 7 with 3 Plant Matter!");
         chat(SprayPatterns.DRANK.examples().getFirst());
         assertEquals("max", values.get(Sprays.REPELLENT_TIER).orElseThrow());
         assertEquals(3600L, values.get(Sprays.REPELLENT_LEFT).orElseThrow());

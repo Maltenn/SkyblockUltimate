@@ -64,6 +64,10 @@ class CroesusTest {
 
     @Test
     void distinguishesOpenedAndExhaustedRuns() {
+        var opened = CroesusLore.run("Master Mode The Catacombs", List.of("Floor V", "Opened chest: Wood"))
+                .orElseThrow();
+        assertEquals("M5", opened.label());
+        assertEquals(CroesusLore.Status.OPENED, opened.status());
         var master = CroesusLore.run("Master Catacombs", List.of("Floor VII", NEW)).orElseThrow();
         assertEquals("M7", master.label());
         assertTrue(master.decoration().highlight().isPresent());
@@ -135,6 +139,8 @@ class CroesusTest {
         var prices = harness.prices().name("REWARD", "Reward").lowestBin("REWARD", 500)
                 .bazaar("ESSENCE_WITHER", 30, 20);
         var good = List.of("Contents:", "Reward x2", "Wither Essence x10", "", "1,000 Coins");
+        assertEquals(-51, CroesusLore.profit(List.of("Contents", "Reward", "", "550.75 Coins"), prices)
+                .orElseThrow().coins());
         var loss = List.of("Contents", "Reward", "", "550 Coins");
         var partial = List.of("Contents", "Reward", "Unknown", "", "FREE");
         assertEquals(new CroesusLore.Profit(200, true), CroesusLore.profit(good, prices).orElseThrow());

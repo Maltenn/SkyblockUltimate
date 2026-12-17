@@ -49,14 +49,20 @@ public final class SkyMall implements Feature {
     private static final String NAME = "Sky Mall";
     private static final Set<String> MINING = Set.of(MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
             MiningTab.MINESHAFT);
-    private static final TextPattern HEADER = TextPattern.anchored("chat.mining.sky_mall_new_day", "buff changed!",
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
+    static final TextPattern HEADER = TextPattern.anchored("chat.mining.sky_mall_new_day", "buff changed!",
             "New day! Your (?<perk>Sky Mall|Lottery) buff changed!",
             "New day! Your Sky Mall buff changed!", "New day! Your Lottery buff changed!");
-    private static final TextPattern ROLL = TextPattern.anchored("chat.mining.sky_mall_buff", "New buff: ",
-            "New buff: (?<text>.+)", "New buff: Gain +100 ⸕ Mining Speed.");
-    private static final TextPattern CURRENT = TextPattern.of("menu.mining.sky_mall_current",
+    /** Source: Skyblocker SkyMallFilter.java; OBSERVED */
+    static final TextPattern ROLL = TextPattern.anchored("chat.mining.sky_mall_buff", "New buff: ",
+            "\\s*New buff: (?<text>.+)", "New buff: Gain +100 ⸕ Mining Speed.",
+            "New buff: Gain +100⸕ Mining Speed.", "New buff: Gain +50☘ Mining Fortune.", "New buff: Gain +15% more Powder while mining.",
+            "New buff: -20% Pickaxe Ability cooldowns.", "New buff: 10x chance to find Golden and Diamond Goblins.",
+            "New buff: Gain 5x Titanium drops.", "New buff: Gain 5x Titanium drops");
+    /** Source: SkyHanni HotxPatterns.kt; OBSERVED */
+    static final TextPattern CURRENT = TextPattern.of("menu.mining.sky_mall_current",
             "(?i)(?:(?:your|the) )?current (?:sky mall )?(?:effect|buff)(?: is)?\\s*:?",
-            "Current Effect:", "Your current buff is:");
+            "Your Current Effect", "Current Effect:", "Your current buff is:");
 
     private ValuePublisher<String> label;
     private ValuePublisher<String> buff;
@@ -174,7 +180,9 @@ public final class SkyMall implements Feature {
             if (!current) {
                 current = CURRENT.compiled().matcher(line).matches();
             } else if (!line.isEmpty()) {
-                String text = line.replaceFirst("^(?:[•●▪◆▸▶➜»*]\\s*|-\\s+)", "");
+                var bullet = MiningPatterns.BULLET.compiled().matcher(line);
+                if (!bullet.matches()) return;
+                String text = bullet.group("text");
                 Kind kind = SkyMallBuff.classify(text);
                 if (kind == Kind.UNKNOWN && i + 1 < lore.size()) {
                     text += " " + lore.get(i + 1).strip();

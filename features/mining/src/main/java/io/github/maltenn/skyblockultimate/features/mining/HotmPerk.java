@@ -11,17 +11,25 @@ record HotmPerk(String name, int level, int max, State state, boolean selected, 
     record Cost(long amount, String currency) {
     }
 
-    private static final TextPattern LEVEL = TextPattern.of("menu.mining.hotm_level",
-            "Level (?<level>\\d{1,3})(?:/(?<max>\\d{1,3}))?(?: \\(\\+\\d+\\))?", "Level 3/50", "Level 50", "Level 3/50 (+1)");
-    private static final TextPattern ENABLED = TextPattern.of("menu.mining.hotm_enabled", "ENABLED", "ENABLED");
-    private static final TextPattern SELECTED = TextPattern.of("menu.mining.hotm_selected", "SELECTED!?", "SELECTED");
-    private static final TextPattern DISABLED = TextPattern.of("menu.mining.hotm_disabled",
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern LEVEL = TextPattern.of("menu.mining.hotm_level",
+            "Level (?<level>\\d{1,3})(?:/(?<max>\\d{1,3}))?(?: \\(.*\\).*)?", "Level 1/50 (0 0%):skull:",
+            "Level 1/50", "Level 3/50", "Level 50", "Level 3/50 (+1)");
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern ENABLED = TextPattern.of("menu.mining.hotm_enabled", "ENABLED", "ENABLED");
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern SELECTED = TextPattern.of("menu.mining.hotm_selected", "SELECTED!?", "SELECTED");
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern DISABLED = TextPattern.of("menu.mining.hotm_disabled",
             "DISABLED|Click to select!", "DISABLED", "Click to select!");
-    private static final TextPattern LOCKED = TextPattern.of("menu.mining.hotm_locked",
-            "Requires\\b.*|Click to unlock!|LOCKED", "Requires Tier 5", "Click to unlock!");
-    private static final TextPattern COST = TextPattern.of("menu.mining.hotm_cost",
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern LOCKED = TextPattern.of("menu.mining.hotm_locked",
+            "Requires\\b.*|.*Mountain!|Click to unlock!|LOCKED", "Mountain!", "Requires Tier 10", "Requires Mining Speed", "Requires Tier 5", "Click to unlock!");
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern COST = TextPattern.of("menu.mining.hotm_cost",
             "Cost:?\\s*(?<price>.*)", "Cost", "Cost: 1,234 Mithril Powder");
-    private static final TextPattern PRICE = TextPattern.of("menu.mining.hotm_price",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern PRICE = TextPattern.of("menu.mining.hotm_price",
             "(?<amount>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}) (?<currency>(?:Mithril|Gemstone|Glacite) Powder|Tokens? of the Mountain)",
             "1,234 Mithril Powder", "1 Token of the Mountain");
 

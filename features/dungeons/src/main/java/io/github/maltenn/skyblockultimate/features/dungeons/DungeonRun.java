@@ -11,8 +11,9 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
-import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -191,7 +192,7 @@ public final class DungeonRun implements Feature {
                 or(tab, DungeonText.DEATHS), p.failed(), p.open(), specialBonus));
     }
 
-    private static int or(List<String> lines, java.util.regex.Pattern pattern) {
+    private static int or(List<String> lines, TextPattern pattern) {
         OptionalInt n = DungeonText.integer(lines, pattern);
         return n.orElse(0);
     }

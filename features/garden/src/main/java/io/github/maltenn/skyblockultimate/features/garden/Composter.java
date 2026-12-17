@@ -24,7 +24,9 @@ public final class Composter implements Feature {
     public static final ValueKey<String> TIME_LEFT = ValueKey.of("garden.composter_time_left", String.class);
     public static final ValueKey<Long> STORED = ValueKey.of("garden.stored_compost", Long.class);
     public static final Setting<Boolean> STOP_ALERT = Setting.toggle("garden.composter.stop_alert", true);
-    static final String INACTIVE = "INACTIVE";
+    static boolean inactive(String value) {
+        return GardenPatterns.INACTIVE.compiled().matcher(value).matches();
+    }
 
     private String lastTime;
 
@@ -56,8 +58,8 @@ public final class Composter implements Feature {
             w.value("Stored Compost").map(GardenTab::number).ifPresent(n -> n.ifPresent(stored::set));
             String left = w.value("Time Left").orElse("");
             time.set(left);
-            if (settings.get(STOP_ALERT) && left.equalsIgnoreCase(INACTIVE) && lastTime != null
-                    && !lastTime.equalsIgnoreCase(INACTIVE)) {
+            if (settings.get(STOP_ALERT) && inactive(left) && lastTime != null
+                    && !inactive(lastTime)) {
                 alerts.title("Composter stopped", 2);
                 alerts.sound(Alerts.Sound.WARNING);
             }

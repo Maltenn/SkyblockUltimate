@@ -83,6 +83,17 @@ class MineshaftsTest {
     }
 
     @Test
+    void observedPortalReachesBothListenersOnce() {
+        var rare = listen("rare");
+        var spawns = listen("mineshaft_spawned");
+        tab(124);
+        chat("WOW! You found a Glacite Mineshaft portal!");
+        assertEquals(1, rare.size());
+        assertEquals(1, spawns.size());
+        assertEquals(0, values.get(Mineshafts.PITY).orElseThrow());
+    }
+
+    @Test
     void sharedPortalAndHighestStepOnly() {
         var steps = listen("mineshaft_pity");
         var spawns = listen("mineshaft_spawned");

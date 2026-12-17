@@ -48,4 +48,12 @@ class TreeScanTest {
         assertFalse(read(true, tree).orElseThrow().own());
         assertEquals(2, read(true, tree, tag(2, "FIG TREE 1%", 4, 0)).orElseThrow().id());
     }
+
+    @Test
+    void decoratedCuttersDoNotMatchPartialUsernames() {
+        var tree = tag(1, "FIG TREE 88%", 1, 0);
+        assertTrue(read(false, tree, tag(2, "[MVP+] Me", 1, 1)).isPresent());
+        assertTrue(read(false, tree, tag(2, "[MVP+] Meow", 1, 1)).isEmpty());
+        assertEquals(12, read(false, tree, tag(2, "Cutting: 12 players", 1, 1)).orElseThrow().cutters());
+    }
 }

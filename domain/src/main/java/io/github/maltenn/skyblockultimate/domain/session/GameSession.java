@@ -5,7 +5,11 @@ import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -107,24 +111,26 @@ public final class GameSession {
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
-        for (TextPattern pattern : java.util.List.of(SackPatterns.SUMMARY, SackPatterns.ROW,
-                SackPatterns.MORE, SackPatterns.HEADER)) {
-            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
-                    "Sack change summaries and hover details (unverified)");
+        patterns.add(SackPatterns.SUMMARY, Confidence.OBSERVED, "SBO Pickuplog.kt");
+        patterns.add(SackPatterns.ROW, Confidence.OBSERVED, "SkyHanni SackApi.kt");
+        patterns.add(SackPatterns.MORE, Confidence.OBSERVED, "SkyHanni SackApi.kt");
+        patterns.add(SackPatterns.HEADER, Confidence.OBSERVED, "Skyblocker SackMessagePrice.java");
+        for (TextPattern pattern : CorpsePatterns.ALL) {
+            patterns.add(pattern, Confidence.OBSERVED, "SkyHanni CorpseLoot.kt");
         }
-        for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns.ALL) {
-            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
-                    "Frozen corpse loot examples, pending recording");
+        for (TextPattern pattern : NucleusPatterns.ALL) {
+            if (pattern == NucleusPatterns.SHARE) {
+                patterns.add(pattern, Confidence.UNVERIFIED, "no reference");
+            } else {
+                String source = pattern == NucleusPatterns.BUNDLE ? "SkyHanni CrystalNucleusApi.kt"
+                        : pattern == NucleusPatterns.STATUS ? "Skyblocker WishingCompassSolver.java"
+                        : "SkyHanni CrystalNucleusChatFilter.kt";
+                patterns.add(pattern, Confidence.OBSERVED, source);
+            }
         }
-        for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns.ALL) {
-            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
-                    "Crystal Nucleus examples, pending recording");
-        }
-        patterns.add(io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns.FOUND,
-                io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
-                "Metal Detector reference examples, pending recording");
+        patterns.add(MetalPatterns.FOUND, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
         for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.item.EssencePatterns.ALL) {
-            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+            patterns.add(pattern, Confidence.UNVERIFIED,
                     "Essence shop and widget (unverified)");
         }
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());

@@ -26,7 +26,7 @@ import java.util.Map;
  * <p>Publishes {@code mining.event}, {@code mining.event_elapsed} (seconds) and
  * {@code mining.event_soon}; fires {@code mining.event} (fields {@code name}, {@code state}:
  * {@code soon}, {@code started}, {@code ended}) and {@code mining.rare} (field {@code what}).
- * Wording from the wiki's chat transcripts; not yet seen in a recording.
+ * See each pattern for its source. The early warning, Fallen Star and Powder Ghast need a recording.
  */
 @RegisterFeature(id = "mining.events", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
         MiningTab.MINESHAFT})
@@ -40,37 +40,48 @@ public final class MiningEvents implements Feature {
     private static final String EVENTS = "2X POWDER|GONE WITH THE WIND|BETTER TOGETHER|MITHRIL GOURMAND|GOBLIN RAID"
             + "|RAFFLE|MINING FIESTA";
 
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern SOON_LINE = TextPattern.anchored("chat.mining.event_soon", "event starts in 20 seconds!",
             "\\s*\u2691 The (?<event>[A-Za-z0-9 ]+?) event starts in 20 seconds!\\s*",
             "\u2691 The 2X Powder event starts in 20 seconds!", "\u2691 The Goblin Raid event starts in 20 seconds!");
+    /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern STARTED = TextPattern.anchored("chat.mining.event_started", " STARTED!",
-            "\\s*(?<event>" + EVENTS + ") STARTED!\\s*", "2X POWDER STARTED!", "      GONE WITH THE WIND STARTED!");
+            "[^\\p{L}\\d:]*(?<event>" + EVENTS + ") STARTED!.*", "2X POWDER STARTED!", "      GONE WITH THE WIND STARTED!");
+    /** Source: SkyHanni MiningEventsApi.kt; OBSERVED */
     static final TextPattern ENDED = TextPattern.anchored("chat.mining.event_ended", " ENDED!",
-            "\\s*(?<event>" + EVENTS + ") ENDED!\\s*", "2X POWDER ENDED!", "   GOBLIN RAID ENDED!");
+            "[^\\p{L}\\d:]*(?<event>" + EVENTS + ") ENDED!.*", "2X POWDER ENDED!", "   GOBLIN RAID ENDED!");
 
     /** A rare moment worth a title: its pattern and the title (with {@code {where}} for the place). */
     record Rare(TextPattern pattern, String title, Alerts.Sound sound) {
     }
 
-    static final TextPattern MINESHAFT_PORTAL = TextPattern.anchored("chat.mining.mineshaft",
-            "A mineshaft portal spawned nearby!", "\\s*MINESHAFT! A mineshaft portal spawned nearby!\\s*",
-            "MINESHAFT! A mineshaft portal spawned nearby!");
+    /** Source: SkyHanni MiningNotifications.kt; OBSERVED */
+    static final TextPattern MINESHAFT_PORTAL = TextPattern.of("chat.mining.mineshaft",
+            "\\s*(?:WOW! You found a Glacite Mineshaft portal!|MINESHAFT! A mineshaft portal spawned nearby!)\\s*",
+            "WOW! You found a Glacite Mineshaft portal!", "MINESHAFT! A mineshaft portal spawned nearby!");
+
+    /** Source: SkyHanni MiningNotifications.kt; OBSERVED */
+    static final TextPattern GOLDEN_GOBLIN = TextPattern.anchored("chat.mining.golden_goblin", "Goblin has spawned!",
+            "\\s*A (?<kind>Golden|Diamond) Goblin has spawned!\\s*",
+            "A Golden Goblin has spawned!", "A Diamond Goblin has spawned!");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern FALLEN_STAR = TextPattern.anchored("chat.mining.fallen_star", "A Fallen Star has crashed at",
+            "\\s*\u272F A Fallen Star has crashed at (?<where>.+?)! Nearby ore and Powder drops are amplified!\\s*",
+            "\u272F A Fallen Star has crashed at Royal Mines! Nearby ore and Powder drops are amplified!");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern POWDER_GHAST = TextPattern.anchored("chat.mining.powder_ghast", "Find the Powder Ghast near the",
+            "\\s*Find the Powder Ghast near the (?<where>.+?)!\\s*", "Find the Powder Ghast near the Forge Basin!");
+    /** Source: SBO PartyEventHints.kt; OBSERVED */
+    static final TextPattern WORM = TextPattern.anchored("chat.mining.worm", "sound of something approaching",
+            "\\s*You hear the sound of something approaching\\.\\.\\.\\s*",
+            "You hear the sound of something approaching...");
 
     static final List<Rare> RARES = List.of(
-            new Rare(TextPattern.anchored("chat.mining.golden_goblin", "Goblin has spawned!",
-                    "\\s*A (?<kind>Golden|Diamond) Goblin has spawned!\\s*",
-                    "A Golden Goblin has spawned!", "A Diamond Goblin has spawned!"), "{kind} Goblin", Alerts.Sound.BELL),
-            new Rare(TextPattern.anchored("chat.mining.fallen_star", "A Fallen Star has crashed at",
-                    "\\s*\u272F A Fallen Star has crashed at (?<where>.+?)! Nearby ore and Powder drops are amplified!\\s*",
-                    "\u272F A Fallen Star has crashed at Royal Mines! Nearby ore and Powder drops are amplified!"),
-                    "Fallen Star \u00B7 {where}", Alerts.Sound.PING),
-            new Rare(TextPattern.anchored("chat.mining.powder_ghast", "Find the Powder Ghast near the",
-                    "\\s*Find the Powder Ghast near the (?<where>.+?)!\\s*", "Find the Powder Ghast near the Forge Basin!"),
-                    "Powder Ghast \u00B7 {where}", Alerts.Sound.BELL),
+            new Rare(GOLDEN_GOBLIN, "{kind} Goblin", Alerts.Sound.BELL),
+            new Rare(FALLEN_STAR, "Fallen Star \u00B7 {where}", Alerts.Sound.PING),
+            new Rare(POWDER_GHAST, "Powder Ghast \u00B7 {where}", Alerts.Sound.BELL),
             new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.BELL),
-            new Rare(TextPattern.anchored("chat.mining.worm", "sound of something approaching",
-                    "\\s*You hear the sound of something approaching\\.\\.\\.\\s*",
-                    "You hear the sound of something approaching..."), "Worm or Scatha", Alerts.Sound.WARNING));
+            new Rare(WORM, "Worm or Scatha", Alerts.Sound.WARNING));
 
     private String event;
     private long startedAt;

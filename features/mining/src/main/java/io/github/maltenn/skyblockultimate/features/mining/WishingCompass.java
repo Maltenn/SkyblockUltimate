@@ -55,6 +55,7 @@ public final class WishingCompass implements Feature {
     static final ValueKey<String> HINT = ValueKey.of("mining.compass_hint", String.class);
     static final String PARTICLE = "minecraft:happy_villager";
     private static final String NOTHING = "The Wishing Compass can't seem to locate anything!";
+    /** Source: Skyblocker WishingCompassSolver.java; OBSERVED */
     static final TextPattern LOST = TextPattern.anchored("chat.mining.compass_nothing", "Wishing Compass",
             NOTHING, NOTHING);
     private static final int COLOR = 0xff55aaff;
@@ -216,7 +217,7 @@ public final class WishingCompass implements Feature {
         var tab = context.service(SkyblockState.class).tabList();
         boolean scent = Stream.concat(tab.footer().stream(), tab.widgets().stream()
                 .flatMap(w -> Stream.concat(Stream.of(w.header()), w.lines().stream())))
-                .anyMatch(line -> line.contains("King's Scent"));
+                .anyMatch(line -> MiningPatterns.SCENT.compiled().matcher(line).matches());
         boolean key = context.service(InventoryQuery.class).contains(item -> item.id().equals("JUNGLE_KEY"));
         var target = CompassSolver.destination(answer.point(), key ? Optional.of(true) : Optional.empty(),
                 scent ? Optional.of(true) : Optional.empty());

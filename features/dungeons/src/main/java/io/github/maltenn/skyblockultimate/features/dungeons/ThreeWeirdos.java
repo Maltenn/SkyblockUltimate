@@ -152,8 +152,8 @@ public final class ThreeWeirdos implements Feature {
         previous = current;
         tabSeen |= !current.equals(TabList.EMPTY);
         for (String line : DungeonText.lines(current)) {
-            var match = DungeonText.PUZZLE.matcher(line);
-            if (match.find() && match.group("name").equals("Three Weirdos")) {
+            var match = DungeonText.PUZZLE.compiled().matcher(line);
+            if (match.find() && CluePatterns.WEIRDOS.compiled().matcher(match.group("name")).matches()) {
                 if (!match.group("state").equals("✦")) {
                     finish();
                 } else {
@@ -191,7 +191,7 @@ public final class ThreeWeirdos implements Feature {
         }
         if (parsed.isEmpty()) {
             if (!names.contains(npc) && !row.contains(npc)
-                    && !text.matches("(?i).*(chest|reward|truth|lying|liar|lies).*")) {
+                    && !CluePatterns.CLUE.compiled().matcher(text).matches()) {
                 return;
             }
             if (logged.add(text)) {

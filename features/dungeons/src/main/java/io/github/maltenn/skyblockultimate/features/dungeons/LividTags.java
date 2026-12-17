@@ -12,7 +12,7 @@ final class LividTags {
 
     static Optional<Edit> edit(Tag tag, Decision decision, boolean mark, boolean hideWrong) {
         if (decision == null || decision.signal == null || (!mark && !hideWrong)
-                || !tag.plain().contains("Livid") || !LividPatterns.TAG.compiled().matcher(tag.plain()).matches()) {
+                || !LividPatterns.TAG.compiled().matcher(tag.plain()).matches()) {
             return Optional.empty();
         }
         for (Span span : tag.spans()) {

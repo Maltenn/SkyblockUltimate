@@ -43,13 +43,13 @@ final class CommissionTargets {
 
     private static Map<String, Rule> rules() {
         Map<String, Rule> rules = new LinkedHashMap<>();
-        // Every commission, name part and exclusion below is unverified pending live recordings.
+        // Commission names and aliases from SkyHanni HighlightMiningCommissionMobs.kt.
         rules.put("goblin slayer", mob("Goblin", "golden goblin", "weakling"));
         rules.put("golden goblin slayer", mob("Golden Goblin", ""));
         rules.put("glacite walker slayer", mob("Glacite Walker", "", "ice walker"));
         rules.put("ice walker slayer", mob("Ice Walker", "", "glacite walker"));
         rules.put("star sentry puncher", mob("Star Sentry", "", "crystal sentry"));
-        // Reported tag typo, unverified.
+        // Keep the misspelling seen on the server.
         rules.put("treasure hoarder puncher", mob("Treasure Hoarder", "", "treasuer hunter"));
         rules.put("automaton slayer", mob("Automaton", ""));
         rules.put("team treasurite member slayer", mob("Team Treasurite", "corleone"));
@@ -58,7 +58,7 @@ final class CommissionTargets {
         rules.put("thyst slayer", mob("Thyst", ""));
         rules.put("sludge slayer", mob("Sludge", ""));
         rules.put("raid", mob("Goblin", ""));
-        // All block words unverified. Prefer a named gem to generic Gemstone.
+        // Collector names from SkyHanni MiningCommissionsBlocksColor.kt. Prefer a named gem to generic Gemstone.
         for (String block : List.of("Ruby", "Amber", "Sapphire", "Jade", "Amethyst", "Topaz", "Jasper",
                 "Opal", "Aquamarine", "Citrine", "Onyx", "Peridot", "Gemstone", "Mithril", "Titanium",
                 "Glacite", "Umber", "Tungsten")) {
@@ -84,7 +84,7 @@ final class CommissionTargets {
     static List<Target> open(List<String> lines) {
         List<Target> targets = new ArrayList<>();
         for (String line : lines) {
-            var match = Commissions.LINE.matcher(line.strip());
+            var match = MiningPatterns.COMMISSION.compiled().matcher(line.strip());
             if (!match.matches()) {
                 continue;
             }
@@ -127,6 +127,11 @@ final class CommissionTargets {
         }
         String name = mob.name().toLowerCase(Locale.ROOT);
         for (Target target : targets) {
+            // The boss can share a plain Team Treasurite tag with members.
+            if (name.strip().equals("team treasurite") && mob.maxHealth().orElse(0) == 1_000_000) {
+                if (target.rule() == TABLE.get("corleone slayer")) return Optional.of(target);
+                continue;
+            }
             if (target.rule().matches(name)) {
                 return Optional.of(target);
             }

@@ -13,7 +13,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 final class WeirdoLines {
-    private static final Pattern JOIN = Pattern.compile("(?i)(?:[.!?]+\\s*|,?\\s+and\\s+|,?\\s+also,\\s*)(?:also,\\s*)?");
+    /** Source: Skyblocker ThreeWeirdos.java; OBSERVED */
+    static final TextPattern JOIN = TextPattern.of("chat.dungeon.weirdos.join",
+            "(?i)(?:[.!?]+\\s*|,?\\s+and\\s+|,?\\s+also,\\s*)(?:also,\\s*)?", ". Also, ", ", and ", "!");
     private final Function<TextPattern, Pattern> effective;
 
     WeirdoLines(Function<TextPattern, Pattern> effective) {
@@ -22,7 +24,7 @@ final class WeirdoLines {
 
     Optional<Line> parse(String text) {
         List<Clause> clauses = new ArrayList<>();
-        for (String part : JOIN.split(text.strip().replaceFirst("(?i)^also,\\s*", ""))) {
+        for (String part : JOIN.compiled().split(CluePatterns.ALSO.compiled().matcher(text.strip()).replaceFirst(""))) {
             Clause clause = match(part.strip());
             if (clause == null) {
                 return Optional.empty();

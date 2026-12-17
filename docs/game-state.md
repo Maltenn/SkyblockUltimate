@@ -25,7 +25,7 @@ list of plain ShowText strings with legacy codes and adjacent repeats removed, c
 entries of 4,000 characters each. Old recordings, signed player chat, action bars and failed reads
 have an empty list. Scrub hover details as carefully as visible chat before sharing a recording.
 
-Sack detail (#260) is **unverified**. Record a minute of farming or mining with `/sbu record`
+Sack detail (#260) has observed text and still needs a local replay. Record a minute of farming or mining with `/sbu record`
 to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, truncation and
 the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
 runes, trophy fish and enchanted books.
@@ -230,16 +230,82 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.chest_loot` | unverified | `LOOT CHEST COLLECTED!` starts separate structure rewards |
 | `chat.mining.chest_reward` | unverified | `+1,234 Gemstone Powder` or `Fine Ruby x2` gives `amount` and `item` |
 | `chat.mining.chest_end` | unverified | `────────────` closes the current reward block |
+| `area.mining.glacite` | observed | `Glacite Tunnels` and `Great Glacite Lake` (SkyHanni MiningApi.kt) |
+| `area.mining.camp` | observed | `Dwarven Base Camp` (SkyHanni MiningApi.kt) |
+| `tab.mining.powder` | observed | `Mithril: 99,918` and `Gemstone: 37,670` (SkyHanni HotmData.kt) |
+| `tab.mining.collector` | observed | `Glacite Collector` and `Onyx Gemstone Collector` (SkyHanni TunnelsMaps.kt and MiningCommissionsBlocksColor.kt) |
+| `mining.sky_mall_kind` | observed | Six mining roll categories (Skyblocker SkyMallFilter.java) |
+| `tab.mining.commission` | observed | `Goblin Slayer: 40%` (Skyblocker CommsWidget.java) |
+| `tab.mining.forge` | observed | `1) Refined Diamond: 2h 5m` (Skyblocker ForgeWidget.java) |
+| `tab.mining.forge_free` | observed | `2) LOCKED` (Skyblocker ForgeWidget.java) |
+| `mining.number` | observed | `99,918` (SkyHanni HotmData.kt) |
+| `mining.duration` | observed | `30m 2s` (Skyblocker ForgeWidget.java) |
+| `mining.color` | observed | `§b` (SkyHanni MiningApi.kt (legacy formatting)) |
+| `menu.mining.pity` | unverified | `Pity` (no reference) |
+| `mob.mining.keeper` | observed | `Keeper of Diamond` (Skyblocker MetalDetector.java) |
+| `tab.mining.kings_scent` | observed | `King's Scent I` (Skyblocker WishingCompassSolver.java) |
+| `menu.mining.sky_mall_bullet` | observed | `■ Gain +100⸕ Mining Speed.` (SkyHanni HotxPatterns.kt) |
+| `tab.mining.ability` | unverified | `Pickobulus: 1m 2s` (no reference) |
+| `menu.mining.hotm_tokens` | observed | `Token of the Mountain: 15` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_spent` | unverified | `Tokens Spent: 9` (no reference) |
+| `menu.mining.hotm_refund` | observed | `- 4 Token of the Mountain` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_tier` | unverified | `Tier 7` (no reference) |
+| `chat.mining.hotm_reset` | observed | `Reset your Heart of the Mountain! Your Perks and Abilities have been reset.` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_level` | observed | `Level 1/50 (0 0%):skull:` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_enabled` | observed | `ENABLED` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_selected` | observed | `SELECTED` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_disabled` | observed | `Click to select!` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_locked` | observed | `Mountain!` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_cost` | observed | `Cost` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_price` | unverified | `1,234 Mithril Powder` (no reference) |
+| `chat.mining.event_soon` | unverified | `⚑ The Goblin Raid event starts in 20 seconds!` (no reference) |
+| `chat.mining.event_started` | observed | `2X POWDER STARTED!` (SkyHanni MiningEventsApi.kt) |
+| `chat.mining.event_ended` | observed | `GOBLIN RAID ENDED!` (SkyHanni MiningEventsApi.kt) |
+| `chat.mining.golden_goblin` | observed | `A Diamond Goblin has spawned!` (SkyHanni MiningNotifications.kt) |
+| `chat.mining.fallen_star` | unverified | `✯ A Fallen Star has crashed at Royal Mines! Nearby ore and Powder drops are amplified!` (no reference) |
+| `chat.mining.powder_ghast` | unverified | `Find the Powder Ghast near the Forge Basin!` (no reference) |
+| `chat.mining.worm` | observed | `You hear the sound of something approaching...` (SBO PartyEventHints.kt) |
+| `chat.mining.ability_used` | observed | `You used your Pickobulus Pickaxe Ability!` (SkyHanni ChatFilter.kt) |
+| `chat.mining.ability_ready` | observed | `Mining Speed Boost is now available!` (SkyHanni ChatFilter.kt) |
+| `tab.mining.mineshaft_pity` | observed | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore (SkyHanni MineshaftPityDisplay.kt) |
+| `chat.mining.mineshaft` | observed | `WOW! You found a Glacite Mineshaft portal!` shared by Mining Events and Mineshafts (SkyHanni MiningNotifications.kt) |
+| `sidebar.mining.cold` | observed | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) (SkyHanni MiningApi.kt) |
+| `chat.mining.metal_found` | observed | `You found Gemstone Powder with your Metal Detector!` (SkyHanni MetalDetectorSolver.kt) |
+| `chat.mining.crystal_found_header` | observed | `✦ CRYSTAL FOUND (1/5)` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.crystal_found_name` | observed | `Jade Crystal`, `Amethyst Crystal` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.crystal_placed` | observed | `✦ You placed the Sapphire Crystal! Keep exploring the Crystal Hollows to find the rest!` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.crystal_keeper` | observed | `[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.nucleus_bundle` | observed | `  CRYSTAL NUCLEUS LOOT BUNDLE` (SkyHanni CrystalNucleusApi.kt) |
+| `chat.mining.structure_npc` | observed | King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates (no reference) |
+| `tab.mining.crystal_status` | observed | Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` (Skyblocker WishingCompassSolver.java) |
+| `chat.mining.compass_nothing` | observed | `The Wishing Compass can't seem to locate anything!` (Skyblocker WishingCompassSolver.java) |
+| `chat.mining.campfire` | observed | `The warmth of the campfire reduced your ❄ Cold to 0!` (SkyHanni MiningApi.kt) |
+| `chat.mining.frozen` | observed | ` ☠ You froze to death.` (SkyHanni MiningApi.kt) |
+| `chat.mining.corpse_loot` | observed | `  LAPIS CORPSE LOOT!` header of a corpse reward message (mining.corpse_profit) (SkyHanni CorpseLoot.kt) |
+| `chat.mining.corpse_end` | observed | the `▬▬▬▬▬▬▬▬` line that closes a corpse reward message (SkyHanni CorpseLoot.kt) |
+| `chat.mining.corpse_key_saved` | observed | `LUCKY! Your Resourceful perk saved your key from being consumed!` (SkyHanni CorpseLoot.kt) |
+| `chat.mining.gem_pristine` | observed | `PRISTINE! You found ❈ Flawed Amethyst Gemstone x12!` gives `gem` and `count` (SkyHanni GemstoneMoneyPerHour.kt) |
+| `item.mining.gem_name` | observed | `Rough Ruby Gemstone` or `☘ Fine Jade Gemstone` gives `tier` and `gem` after an optional glyph (SkyHanni SackApi.kt) |
+| `chat.mining.corpse_reward` | observed | one reward line inside a corpse reward message (SkyHanni CorpseLoot.kt) |
+| `chat.mining.sky_mall_new_day` | observed | `New day! Your Sky Mall buff changed!` or `New day! Your Lottery buff changed!` gives `perk` (SkyHanni ChatFilter.kt) |
+| `chat.mining.sky_mall_buff` | observed | `New buff: Gain +100 ⸕ Mining Speed.` gives `text` for the preceding perk (Skyblocker SkyMallFilter.java) |
+| `menu.mining.sky_mall_current` | observed | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` (SkyHanni HotxPatterns.kt) |
+| `chat.mining.chest_found` | observed | `You uncovered a treasure chest!` starts one timer (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_opened` | observed | `CHEST LOCKPICKED` starts treasure rewards (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_loot` | observed | `LOOT CHEST COLLECTED!` starts separate structure rewards (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_reward` | observed | `+1,234 Gemstone Powder` or `Fine Ruby x2` gives `amount` and `item` (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_end` | observed | `────────────` closes the current reward block (SkyHanni PowderMiningChatFilter.kt) |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
-| `tab.known_widget` | verified | `Skills` |
+| `tab.known_widget` | verified | `Skills` (SkyHanni TabWidget.kt) |
 | `tab.area` | verified | `Area: Hub` |
 | `tab.profile` | verified | `Profile: Banana` |
 | `tab.skyblock_level` | verified | `SB Level: [302] 45/100 XP` |
 | `tab.gems` | verified | `Gems: 350` |
 | `tab.fairy_souls` | verified | `Fairy Souls: 11/267` |
 | `tab.bank` | verified | `Bank: 1.2B` |
-| `menu.terminal_starts_with` | unverified | `What starts with: 'S'?` |
+| `menu.terminal_starts_with` | observed | Skyblocker StartsWithTerminal.java — `What starts with: 'S'?` |
 | `menu.skyblock_menu` | verified | `SkyBlock Menu` |
 | `menu.chocolate_factory` | unverified | `Chocolate Factory` |
 | `menu.your_skills` | verified | `Your Skills` |
@@ -315,45 +381,41 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.player_trade` | unverified | `You       Player` (multiple spaces), `Trading with Player` |
 | `menu.protection_excluded` | unverified | `Rift Shop`, `Garden Visitor`. The Rift island is also excluded. |
 | `menu.visitor_offer_button` | unverified | `Accept Offer`, `Refuse Offer` |
-| `menu.croesus` | verified | `Croesus` (plain title only). The prefix in `(1/3) Croesus` is unverified. |
-| `menu.vesuvius` | unverified | `Vesuvius`, `(2/2) Vesuvius` |
-| `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
-| `chat.dungeon.start`, `blood_open`, `blood_done` | unverified | Mort's map or Orb instructions, `The BLOOD DOOR has been opened!` or Watcher greeting, then `You have proven yourself. You may pass.` |
-| `chat.dungeon.wither_door_open` | unverified | `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |
-| `chat.dungeon.boss_entry`, `chat.dungeon.phase.*` | unverified | First boss dialogue on floors 1–7. Phase keys cover bonzo, scarf, guardians, professor, terracottas, giants, maxor, storm, terminals, goldor and necron. Examples include `[BOSS] Sadan: ENOUGH!` and `The Core entrance is opening!` |
-| `chat.dungeon.prince_killed` | unverified | `A Prince falls. +1 Bonus Score`. Record floor availability. |
-| `chat.dungeon.bat_killed` | unverified | `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
-| `chat.dungeon.mimic_hypixel` | unverified | `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
-| `chat.dungeon.party_bonus` | unverified | `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
-| `chat.dungeon.weirdos.npc` | unverified | Capture all three speakers and complete sentences, including punctuation. |
-| `chat.dungeon.weirdos.solved` | unverified | Confirm player and NPC in the “wasn't fooled” message. |
-| `chat.dungeon.weirdos.failed` | unverified | Confirm “was fooled” and whether the NPC identifies the opened chest. |
-| `chat.dungeon.weirdos.clause.self_holds` | unverified | `My chest has it` |
-| `chat.dungeon.weirdos.clause.self_not` | unverified | `It isn't in my chest` |
-| `chat.dungeon.weirdos.clause.other_holds` | unverified | `Mira has it in her chest` |
-| `chat.dungeon.weirdos.clause.other_not` | unverified | `It is not in Mira's chest` |
-| `chat.dungeon.weirdos.clause.none_hold` | unverified | `None of our chests have it` |
-| `chat.dungeon.weirdos.clause.other_truthful` | unverified | `Mira is truthful` |
-| `chat.dungeon.weirdos.clause.other_lying` | unverified | `Mira lies` |
-| `chat.dungeon.weirdos.clause.both_truthful` | unverified | `Both of them tell the truth` |
-| `chat.dungeon.weirdos.clause.all_truthful` | unverified | `All of us are truthful` |
-| `chat.dungeon.weirdos.clause.some_liar` | unverified | `At least one of them lies` |
-| `chat.dungeon.weirdos.clause.one_truthful` | unverified | `One of us is truthful` |
-| `chat.dungeon.weirdos.clause.self_truthful` | unverified | `I am truthful` |
-| `mob.dungeon.puzzle_blaze` | unverified | Synthetic stripped name `Blaze`. Check the level, health and glyph on the original tag. |
-| `tab.dungeon.blaze_puzzle` | unverified | Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
-| `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
-| `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
-| `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
-| `menu.croesus.*` (feature lore) | unverified | `No chests opened yet!`, `Infernal Tier`, `Chests expire in 1d 4h`, `Wither Essence x20`. See [Dungeons](dungeons.md#croesus-dungeonscroesus-216) |
+| `menu.croesus` | verified | SkyHanni CroesusChestTracker.kt — `Croesus` (plain title only). The prefix in `(1/3) Croesus` is observed. |
+| `menu.vesuvius` | observed | Skyblocker CroesusHelper.java — `Vesuvius`, `(2/2) Vesuvius` |
+| `menu.dungeon_rewards` | observed | SkyHanni InstanceChestAPI.kt — `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
+| `chat.dungeon.wither_door_open` | observed | Skyblocker DungeonManager.java — `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |
+| `chat.dungeon.prince_killed` | observed | Skyblocker DungeonScore.java — `A Prince falls. +1 Bonus Score`. Record floor availability. |
+| `chat.dungeon.bat_killed` | observed | Skyblocker DungeonScore.java — `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
+| `chat.dungeon.mimic_hypixel` | unverified | no reference — `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
+| `chat.dungeon.party_bonus` | observed | Skyblocker DungeonScore.java — `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
+| `chat.dungeon.weirdos.npc` | observed | Skyblocker ThreeWeirdos.java — Capture all three speakers and complete sentences, including punctuation. |
+| `chat.dungeon.weirdos.solved` | observed | SkyHanni DungeonChatFilter.kt — Player and NPC in the “wasn't fooled” message. |
+| `chat.dungeon.weirdos.failed` | unverified | no reference — Confirm “was fooled” and whether the NPC identifies the opened chest. |
+| `chat.dungeon.weirdos.clause.self_holds` | observed | Skyblocker ThreeWeirdos.java — `My chest has it` |
+| `chat.dungeon.weirdos.clause.self_not` | observed | Skyblocker ThreeWeirdos.java — `It isn't in my chest` |
+| `chat.dungeon.weirdos.clause.other_holds` | observed | Skyblocker ThreeWeirdos.java — `Mira has it in her chest` |
+| `chat.dungeon.weirdos.clause.other_not` | observed | Skyblocker ThreeWeirdos.java — `It is not in Mira's chest` |
+| `chat.dungeon.weirdos.clause.none_hold` | observed | Skyblocker ThreeWeirdos.java — `None of our chests have it` |
+| `chat.dungeon.weirdos.clause.other_truthful` | unverified | no reference — `Mira is truthful` |
+| `chat.dungeon.weirdos.clause.other_lying` | unverified | no reference — `Mira lies` |
+| `chat.dungeon.weirdos.clause.both_truthful` | observed | Skyblocker ThreeWeirdos.java — `Both of them tell the truth` |
+| `chat.dungeon.weirdos.clause.all_truthful` | observed | Skyblocker ThreeWeirdos.java — `All of us are truthful` |
+| `chat.dungeon.weirdos.clause.some_liar` | observed | Skyblocker ThreeWeirdos.java — `At least one of them lies` |
+| `chat.dungeon.weirdos.clause.one_truthful` | unverified | no reference — `One of us is truthful` |
+| `chat.dungeon.weirdos.clause.self_truthful` | observed | Skyblocker ThreeWeirdos.java — `I am truthful` |
+| `mob.dungeon.puzzle_blaze` | observed | Skyblocker DungeonBlaze.java — Stripped name `Blaze`. Check the level, health and glyph on the original tag. |
+| `tab.dungeon.blaze_puzzle` | unverified | no reference — Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
+| `mob.dungeon.mimic` | unverified | no reference — Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
+| `menu.kuudra_rewards` | observed | SkyHanni InstanceChestAPI.kt — `Kuudra - Infernal Tier` |
 | `menu.party_finder` | verified | `Party Finder` |
 | `menu.contacts` | verified | `(1/4) Abiphone Flip+: Clockwork` |
 | `menu.composter` | verified | `Composter` |
 | `menu.composter_upgrades` | verified | `Composter Upgrades` |
 | `menu.garden_upgrades` | verified | `Garden Upgrades` |
-| `menu.crop_milestones` | unverified | `Crop Milestones` |
+| `menu.crop_milestones` | observed | `Crop Milestones` (SkyHanni GardenCropMilestoneInventory.kt) |
 | `menu.heart_of_the_forest` | verified | `Heart of the Forest` |
-| `menu.heart_of_the_mountain` | unverified | `Heart of the Mountain` |
+| `menu.heart_of_the_mountain` | observed | `Heart of the Mountain` (SkyHanni HotmData.kt (inventory)) |
 | `menu.melody` | verified | `Melody ♫` |
 | `menu.harp` | verified | `Harp - Hymn to the Joy` |
 | `menu.loadouts` | verified | `(1/3) Loadouts` |
@@ -388,9 +450,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.fold.ads` | observed | in public chat only: `visit me`, `/visit Name`, `lowballing`, `selling` |
 | `chat.fold.sky_mall` | observed | `New day! Your Sky Mall buff changed!`, `New day! Your Lottery buff changed!` (live) |
 | `chat.fold.sacks` | verified | `[Sacks] +1 item. (Last 20s.)` (live), `[Sacks] +12 items, -3 items. (Last 30s.)` |
-| `chat.sacks.summary` | unverified | `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
+| `chat.sacks.summary` | observed | `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts (SBO Pickuplog.kt) |
+| `chat.sacks.hover_header` | observed | `Added items:`, `Removed items:` (Skyblocker SackMessagePrice.java) |
+| `chat.sacks.hover_row` | observed | ` +1,200 Enchanted Diamond (Mining Sack)` (SkyHanni SackApi.kt) |
+| `chat.sacks.hover_more` | observed | `and 2 other items` (SkyHanni SackApi.kt) |
+| `chat.sacks.summary` | observed | SBO Pickuplog.kt. `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
 | `chat.sacks.hover_header` | unverified | `Added items:`, `Removed items:` |
-| `chat.sacks.hover_row` | unverified | ` +1,200 Enchanted Diamond (Mining Sack)` |
+| `chat.sacks.hover_row` | observed | SkyHanni SackApi.kt. ` +1,200 Enchanted Diamond (Mining Sack)` |
 | `chat.sacks.hover_more` | unverified | `and 2 other items` |
 | `chat.fold.travel` | unverified | `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | unverified | `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
@@ -400,7 +466,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.rift_time` | unverified | `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
 | `chat.rift.collapsing` | unverified | `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
-| `actionbar.treasure_distance` | unverified | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
+| `actionbar.treasure_distance` | observed | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) (SkyHanni MetalDetectorSolver.kt) |
 | `actionbar.ability_used` | unverified | `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | unverified | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` |
 | `cooldowns.lore_mana` | unverified | `Mana Cost: 50` |
@@ -597,7 +663,7 @@ The Garden module checks cleaned lines from the 2026-12-14 recordings in
 
 ### Garden plots (#376)
 
-Configure Plots uses the existing menu title and `sidebar.garden.plot` name pattern.
+Configure Plots uses `menu.garden.plot` so a custom name ending in x2 stays intact.
 `PlotBookTest` checks these stripped lore lines against the 2026-12-14 menu capture.
 
 | Key | Confidence | Example | Recording |
@@ -621,25 +687,74 @@ Configure Plots uses the existing menu title and `sidebar.garden.plot` name patt
 ### Garden composter upgrades
 
 The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
-The Garden feature reads item names only in `composter_upgrades`. Its **unverified**
+The Garden feature reads item names only in `composter_upgrades`. Its **observed**
 `menu.garden.composter_upgrade` pattern captures the name and optional Roman tier.
 Synthetic examples include `Composter Speed XII`, `Multi Drop`, `Fuel Cap XXV`,
 `Organic Matter Cap IV` and `Cost Reduction IX`. No numeral means zero. Invalid tiers
 leave the last reading intact. Record both menus with contents and check high tiers,
 locked upgrades and timing against the tab balances.
 
-### Garden visitor menu (all unverified)
+### Garden pattern sources (2026-12-17)
 
-The Garden reader scans plain menu lore regardless of title or slot. Keys below use
-the `garden.visitor.` prefix. The recorded Brass sidebar doesn't verify offer lore.
+Feature patterns consume plain text after formatting and private icons are removed.
+Tab values exclude the field label. The plot tables above distinguish recorded examples
+from additional variants. Observed means a reference reads this field, without implying
+a capture of every spelling. In particular the visitor currency examples show Copper,
+and Brass and the parenthesized charm suffix still need a recording.
 
-| Key | Synthetic example |
-| --- | --- |
-| `required`, `rewards` | `Items Required:` then `REWARDS` (case insensitive) |
-| `amount`, `prefix` | `Enchanted Hay Bale x2,240`, `2x Gold Essence` |
-| `brass`, `charmed` | `+20 Brass`, `+150 Copper ❤`, `Sam (Charmed)` |
-| `missing` | `Wheat x2 (Missing)`, `Carrot ✖` |
-| `bonus`, `footer` | `+15 Garden Experience`, `Click to accept!` |
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `chat.garden.repellent` | observed | SkyHanni NonGodPotEffect.kt |
+| `chat.garden.spray_washed` | observed | SkyHanni GardenPlotApi.kt |
+| `chat.garden.sprayed` | observed | SkyHanni GardenPlotApi.kt |
+| `garden.name` | observed | SkyHanni VisitorApi.kt |
+| `garden.pest` | observed | SkyHanni PestType.kt |
+| `garden.rancher_sign` | observed | SkyHanni SignUtils.kt, Skyblocker AbstractSignEditScreenMixin.java |
+| `garden.visitor.accept` | observed | SkyHanni VisitorRewardWarning.kt |
+| `garden.visitor.amount` | observed | SkyHanni VisitorToolTipParserTest.kt |
+| `garden.visitor.bonus` | observed | SkyHanni GardenVisitorDropStatistics.kt |
+| `garden.visitor.brass` | observed | SkyHanni GardenVisitorTooltip.kt |
+| `garden.visitor.charmed` | observed | SkyHanni GardenVisitorTooltipTest.kt |
+| `garden.visitor.footer` | observed | SkyHanni GardenVisitorTooltipTest.kt |
+| `garden.visitor.missing` | unverified | no reference |
+| `garden.visitor.prefix` | observed | SkyHanni UtilsPatterns.kt |
+| `garden.visitor.required` | observed | SkyHanni GardenVisitorTooltip.kt |
+| `garden.visitor.reward` | observed | SkyHanni GardenVisitorCompactChat.kt |
+| `garden.visitor.rewards` | observed | SkyHanni VisitorToolTipParser.kt |
+| `garden.visitor.visits` | observed | Skyblocker VisitorHelper.java |
+| `menu.garden.composter_upgrade` | observed | SkyHanni ComposterUpgradesData.kt |
+| `menu.garden.configure_plots` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.harvest` | observed | SkyHanni CropMilestonesApi.kt |
+| `menu.garden.milestone` | observed | Skyblocker CropMilestonesAdder.java |
+| `menu.garden.plot_cost_item` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_cost` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_greenhouse` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_pests` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_preset` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_ready` | unverified | no reference |
+| `menu.garden.plot_requirement` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_short` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot` | observed | SkyHanni GardenPlotApi.kt |
+| `menu.garden.total` | observed | SkyHanni CropMilestonesApi.kt |
+| `sidebar.garden.plot_pests` | verified | SBU 2026-12-14 live recordings |
+| `sidebar.garden.plot` | observed | SkyHanni PestApi.kt |
+| `tab.garden.contest_crop` | observed | Skyblocker JacobsContestWidget.java, SkyHanni GardenNextJacobContest.kt |
+| `tab.garden.contest_start` | observed | Skyblocker JacobsContestWidget.java |
+| `tab.garden.duration` | observed | SkyHanni EffectApi.kt, PestSpawnTimer.kt, CalendarApi.kt |
+| `tab.garden.inactive` | observed | SkyHanni ComposterApi.kt |
+| `tab.garden.milestone` | observed | SkyHanni CropMilestonesApi.kt |
+| `tab.garden.number` | observed | SkyHanni ComposterDisplay.kt, TabWidget.kt, PestSpawnTimer.kt |
+| `tab.garden.repellent` | observed | SkyHanni EffectApi.kt |
+| `tab.garden.spray` | observed | SkyHanni GardenPlotApi.kt |
+| `tab.garden.traps` | observed | SkyHanni TabWidget.kt |
+
+Shared verified entries are `tab.known_widget`, `sidebar.area_after_time`,
+`menu.composter` and `menu.composter_upgrades`. SkyHanni TabWidget.kt confirms the
+widget headers. ComposterDisplay.kt reads Organic Matter, Fuel, Stored Compost and
+Time Left. PestSpawnTimer.kt reads Alive and Cooldown, PestApi.kt reads Plots,
+and GardenVisitorTimer.kt reads Next Visitor. Those label lookups use TabWidget.value.
+Record the ready-to-unlock prompt in Garden overview and missing request markers
+in Visitors. The Spaceman footer “Missing items!” is separate from individual markers.
 
 ## Mobs (name tags)
 
@@ -848,7 +963,7 @@ All four local patterns need verification on held items. Left-click hints do not
 
 ## Not done yet
 
-Crystal Nucleus (#314) remains **unverified**. Record the Crystals widget layout and status words,
+Crystal Nucleus (#314) still needs a local replay, especially for party shares. Record the Crystals widget layout and status words,
 the header and name indentation and line gap, placed, keeper, NPC and bundle messages and the party
 prefix. Check sidebar spellings including Khazad-dûm, area transitions at entrances versus centres,
 the Nucleus (513, 106, 524) and bounds X/Z 202–823, Y 31–188.
@@ -878,11 +993,25 @@ All examples are synthetic and unverified. See [Active effects](everyday.md#acti
 
 | Pattern | Confidence | Source and anchor | Expected plain text |
 | --- | --- | --- | --- |
-| `foraging.tree.progress` | unverified | Name tag, `TREE` | `FIG TREE 88%`, `MANGROVE TREE 5%`, `HELIX TREE 100%` |
-| `foraging.tree.cutters` | unverified | Adjacent name tag | `Alex`, `3 players`, `1 player` (guess) |
-| `foraging.tree.gift` | unverified | Chat, `TREE GIFT` | `TREE GIFT` with optional surrounding spaces |
-| `foraging.tree.share` | unverified | Chat, `You helped cut` | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
-| `foraging.tree.timber` | unverified | Chat, `TIMBER!` | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
+| `foraging.tree.progress` | observed | SkyHanni TreeProgressDisplay.kt | `FIG TREE 88%`, `MANGROVE TREE 5%`, `HELIX TREE 100%` |
+| `foraging.tree.cutters` | observed | Skyblocker TreeBreakProgressHud.java | `Alex`, `3 players`, `1 player` |
+| `foraging.tree.gift` | observed | SkyHanni ForagingTrackerLegacy.kt | `TREE GIFT` with optional surrounding spaces |
+| `foraging.tree.share` | observed | SkyHanni ForagingTrackerLegacy.kt | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
+| `foraging.tree.timber` | observed | Skyblocker TreeFelledNotification.java | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
+
+Additional plain labels used by the foraging readers follow. Observed rows include the reference format. Fallbacks such as prefixed lasso chat and countdown durations still need a recording.
+
+| Key | Confidence | Source | Label |
+| --- | --- | --- | --- |
+| `menu.hunting_box.owned_prefix` | observed | SBO ShardStock.kt | Owned: prefix identifies malformed counts to skip |
+| `menu.foraging.sweep_perk` | observed | SkyHanni HotfData.kt | Sweep |
+| `menu.foraging.hotf_heart` | observed | SkyHanni HotfData.kt | Heart of the Forest |
+| `menu.foraging.hotf_reset` | observed | SkyHanni HotfData.kt | Reset Heart of the Forest |
+| `menu.foraging.hotf_filler` | unverified | no reference | Tier 2, HotF Locked, navigation buttons |
+| `item.foraging.hunting_toolkit` | unverified | no reference | Hunting Toolkit in the held item name |
+| `foraging.critter.name` | observed | SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt | Birries, Hideonleaf, Hideonsun with optional shard suffix |
+| `foraging.wood.name` | unverified | no reference | Fig Log, Enchanted Oak Wood and other wood aliases |
+| `foraging.lasso.stamina` | observed | Skyblocker LassoHud.java | 20 spaces in two coloured runs, accepts 8–64 |
 
 Record two Fig trees and one Mangrove, including one shared cut and one walk-away.
 Check colour-free tags for all three types, especially the Helix name in Torrhus Canyon.
@@ -949,26 +1078,26 @@ Synthetic examples matched against plain item lore and checked against custom da
 
 ## Heart of the Forest (#341)
 
-The menu title is already verified. These examples are synthetic. The short
+The menu title is already verified. SkyHanni reads the Forest Whispers header. The short
 `Whispers` label is a guess. Check the widget header and indented lines, plus
 leading spaces and an optional `You have` before reset chat.
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
-| `menu.foraging.hotf_level` | unverified | Menu lore | `Level 3/50, Level 50, Level 2/5 (+1)` |
-| `menu.foraging.hotf_enabled` | unverified | Menu lore | `ENABLED` |
-| `menu.foraging.hotf_selected` | unverified | Menu lore | `SELECTED, SELECTED!` |
-| `menu.foraging.hotf_disabled` | unverified | Menu lore | `DISABLED, Click to select!` |
-| `menu.foraging.hotf_locked` | unverified | Menu lore | `Requires Tier 5, Click to unlock!, LOCKED` |
-| `menu.foraging.hotf_cost` | unverified | Menu lore | `Cost, Cost: 1,331 Forest Whispers` |
-| `menu.foraging.hotf_price` | unverified | Menu lore | `1,331 Forest Whispers, 1 Token of the Forest` |
-| `menu.foraging.hotf_tokens` | unverified | Menu lore | `Token of the Forest: 3, Tokens of the Forest: 3` |
-| `menu.foraging.hotf_spent` | unverified | Menu lore | `Tokens Spent: 9` |
-| `menu.foraging.hotf_refund` | unverified | Menu lore | `- 9 Token of the Forest, - 114,060 Forest Whispers` |
-| `menu.foraging.hotf_tier` | unverified | Menu lore | `Tier 4, Tier 4/7` |
-| `menu.foraging.hotf_whispers` | unverified | Menu lore | `Forest Whispers: 25,271` |
-| `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
-| `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
+| `menu.foraging.hotf_level` | observed | SkyHanni HotfData.kt | `Level 3/50, Level 50, Level 2/5 (+1)` |
+| `menu.foraging.hotf_enabled` | observed | SkyHanni HotfData.kt | `ENABLED` |
+| `menu.foraging.hotf_selected` | observed | SkyHanni HotfData.kt | `SELECTED, SELECTED!` |
+| `menu.foraging.hotf_disabled` | unverified | no reference | `DISABLED, Click to select!` |
+| `menu.foraging.hotf_locked` | observed | SkyHanni HotfData.kt | `Forest!, Requires Strength Boost, Requires Tier 5, Click to unlock!, LOCKED` |
+| `menu.foraging.hotf_cost` | unverified | no reference | `Cost, Cost: 1,331 Forest Whispers` |
+| `menu.foraging.hotf_price` | unverified | no reference | `1,331 Forest Whispers, 1 Token of the Forest` |
+| `menu.foraging.hotf_tokens` | observed | SkyHanni HotfData.kt | `Token of the Forest: 3, Tokens of the Forest: 3` |
+| `menu.foraging.hotf_spent` | unverified | no reference | `Tokens Spent: 9` |
+| `menu.foraging.hotf_refund` | observed | SkyHanni HotfData.kt | `- 9 Token of the Forest, - 114,060 Forest Whispers` |
+| `menu.foraging.hotf_tier` | unverified | no reference | `Tier 4, Tier 4/7` |
+| `menu.foraging.hotf_whispers` | observed | SkyHanni HotfData.kt | `Forest Whispers: 25,271` |
+| `tab.foraging.whispers` | observed | SkyHanni TabWidget.kt | `Whispers: 25,271, Forest Whispers: 25,271` |
+| `chat.foraging.hotf_reset` | observed | SkyHanni HotfData.kt | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
 
 ## Garden blocks per second (#352)
 
@@ -984,20 +1113,20 @@ server confirmation. See the [lane checks](garden.md#blocks-per-second-352-garde
 
 | Key or read | Confidence | Examples or interpretation |
 | --- | --- | --- |
-| `garden.rancher_sign` | unverified | `Set your speed cap`, `Enter max speed`, `Maximum Speed` on one or two adjacent lines of the Rancher's Boots sign |
+| `garden.rancher_sign` | observed (SkyHanni SignUtils.kt) | `Set your speed cap`, `Enter max speed`, `Maximum Speed` on one or two adjacent lines of the Rancher's Boots sign |
 | `PlayerPosition.walkSpeed()` | unverified | Divide movement speed by the vanilla sprint multiplier when present, multiply by 1000 and round. Compare with menu Speed and boots caps 155 and 400. |
 
 ## Sweep (#349)
 
-Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.
+Both ∮ and U+E023 are accepted. Match the indented Stats entry after the tab reader strips indentation.
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
-| `chat.foraging.sweep_details` | unverified | Chat, anchor `Sweep Details` | `Sweep Details: 142.5∮ Sweep`, `Sweep Details: 1,204∮ Sweep`, `Sweep Details: 88 Sweep` |
-| `chat.foraging.sweep_tree` | unverified | Chat, anchor `Toughness` | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
-| `chat.foraging.sweep_penalty` | unverified | Chat, anchor `% Sweep` | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
-| `tab.foraging.sweep` | unverified | Stats widget, guessed format | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
-| `menu.foraging.sweep_perk_level` | unverified | Heart of the Forest, Sweep lore fallback only | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
+| `chat.foraging.sweep_details` | observed | SkyHanni CompactSweepDetails.kt, Skyblocker SweepDetailsListener.java | `Sweep Details: 142.5∮ Sweep`, `Sweep Details: 1,204∮ Sweep`, `Sweep Details: 88 Sweep` |
+| `chat.foraging.sweep_tree` | observed | SkyHanni CompactSweepDetails.kt | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
+| `chat.foraging.sweep_penalty` | observed | SkyHanni CompactSweepDetails.kt | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
+| `tab.foraging.sweep` | observed | Skyblocker SweepOverlay.java | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
+| `menu.foraging.sweep_perk_level` | observed | SkyHanni HotfData.kt | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
 ## Connection timing (#346)
 
 The `network` fact closes every 20 connected client ticks, roughly once a second. Arrival
@@ -1031,15 +1160,15 @@ Check these with screenshots alongside the [recording checklist](combat-fishing.
 A nearby number alone cannot identify the attacker.
 ## Personal secrets (#353)
 
-All examples are synthetic plain text. See [recording checks](dungeons.md#personal-secrets-dungeonssecrets-353).
+Examples use plain text. See [recording checks](dungeons.md#personal-secrets-dungeonssecrets-353).
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `chat.dungeon.summary_secrets` | unverified | Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
-| `chat.dungeon.chest_searched` | unverified | `This chest has already been searched!` after reopening a looted chest. |
-| `tab.dungeon.party_size` | unverified | `Party (3)` with one to five members. |
-| `tab.dungeon.party_member` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
-| `mob.dungeon.secret_bat` | unverified | `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |
+| `chat.dungeon.summary_secrets` | unverified | no reference — Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
+| `chat.dungeon.chest_searched` | observed | SkyHanni DungeonChatFilter.kt — `This chest has already been searched!` after reopening a looted chest. |
+| `tab.dungeon.party_size` | observed | SkyHanni TabWidget.kt — `Party (3)` with one to five members. |
+| `tab.dungeon.party_member` | observed | SkyHanni DungeonApi.kt — `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
+| `mob.dungeon.secret_bat` | unverified | no reference — `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |
 
 ## Player trade (#351)
 
@@ -1056,26 +1185,27 @@ The existing `menu.player_trade` identifies the menu. These examples are synthet
 
 The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
-`chat.sacks.hover_header`. All four remain `unverified`. No new pattern is needed.
+`chat.sacks.hover_header`. All four are `observed`. No new pattern is needed.
+`chat.sacks.hover_header`. The summary and row are observed. The other two remain unverified. No new pattern is needed.
 See [the recording checklist](everyday.md#pickup-log-358).
 ## Commission route (#362)
 
-No new text pattern. `CommissionTargets.open` supplies open jobs and `Commissions.LINE`
+No new text pattern. `CommissionTargets.open` supplies open jobs and `MiningPatterns.COMMISSION`
 identifies DONE rows in the existing widget. Sidebar areas come from `SkyblockValues.AREA`.
 The words in `CommissionPlaces` map already parsed names to destinations. These associations
 and the [route coordinates](mining.md#commission-route-362) still need live recordings.
 ## Moonglade Beacon (#361)
 
-Synthetic examples pending the [Galatea recording](foraging.md#moonglade-beacon-361).
+Check the pause label and countdown in the [Galatea recording](foraging.md#moonglade-beacon-361).
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `menu.foraging.beacon_tune` | unverified | `Tune Frequency` or `Upgrade Signal Strength`. Check glint and row order. |
-| `menu.foraging.beacon_color` | unverified | `Current color: Light Blue`, `Current color: Red`. Compare with your pane. |
-| `menu.foraging.beacon_speed` | unverified | `Current speed: 3`. Check range and wrap. |
-| `menu.foraging.beacon_pitch` | unverified | `Current pitch: Normal`. Compare with both rows' notes. |
-| `menu.foraging.beacon_pause` | unverified | `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
-| `tab.foraging.beacon_cooldown` | unverified | Guessed format in Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |
+| `menu.foraging.beacon_tune` | observed | SkyHanni ForagingBeaconSolver.kt. `Tune Frequency` or `Upgrade Signal Strength`. Check glint and row order. |
+| `menu.foraging.beacon_color` | observed | SkyHanni ForagingBeaconSolver.kt. `Current color: Light Blue`, `Current color: Red`. Compare with your pane. |
+| `menu.foraging.beacon_speed` | observed | SkyHanni ForagingBeaconSolver.kt. `Current speed: 3`. Check range and wrap. |
+| `menu.foraging.beacon_pitch` | observed | SkyHanni ForagingBeaconSolver.kt. `Current pitch: Low` or `Current pitch: Normal`. Compare with both rows' notes. |
+| `menu.foraging.beacon_pause` | unverified | no reference. `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
+| `tab.foraging.beacon_cooldown` | observed | SkyHanni ForagingBeaconWarning.kt. In Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |
 
 ## Lasso (#374)
 
@@ -1086,8 +1216,8 @@ thereafter. Blank names have no position in the mob feed. The visible cue does.
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `foraging.lasso.reel` | unverified | `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
-| `foraging.lasso.caught` | unverified | `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!` (guessed wording, confirm with a recording). Extra proof only. |
+| `foraging.lasso.reel` | observed | SkyHanni LassoDisplay.kt. `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
+| `foraging.lasso.caught` | observed | SkyHanni AttributeShardsData.kt. `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!`. Extra proof only. |
 
 ## Shards (#384)
 
@@ -1097,15 +1227,15 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `foraging.shards.hunt` | unverified | `LASSO! You caught x2 Hideonleaf Shards!` Check the prefix and leading x. |
-| `foraging.shards.fishing` | unverified | `GREAT CATCH! You caught Water Snake Shard x3!` Check GOOD, icon and trailing count. |
-| `foraging.shards.loot_share` | unverified | `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Check punctuation and the alternative ending with a player catching a creature. |
-| `foraging.shards.charm` | unverified | `CHARM! You charmed the Haggard and received 1 Haggard Shard!` Check singular wording. |
-| `foraging.shards.capture` | unverified | `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Check pronoun and caught/gained variant. |
-| `foraging.shards.floor` | unverified | `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
-| `foraging.shards.boss` | unverified | `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
-| `foraging.shards.sent` | unverified | `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
-| `foraging.shards.fusion` | unverified | `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
+| `foraging.shards.hunt` | observed | SkyHanni AttributeShardsData.kt. `LASSO! You caught x2 Hideonleaf Shards!` Also matches `You caught x2 Bal Shards!`. |
+| `foraging.shards.fishing` | observed | SkyHanni AttributeShardsData.kt. `GREAT CATCH! You caught Water Snake Shard x3!` Includes U+E025 and other catch qualities. |
+| `foraging.shards.loot_share` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Also accepts the from-player ending. |
+| `foraging.shards.charm` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `CHARM! You charmed the Haggard and received 1 Haggard Shard!` The reward can differ from the charmed creature. |
+| `foraging.shards.capture` | observed | SkyHanni AttributeShardsData.kt. `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Also matches the caught/gained and he/she/it variants. |
+| `foraging.shards.floor` | observed | SkyHanni AttributeShardsData.kt. `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
+| `foraging.shards.boss` | observed | SkyHanni AttributeShardsData.kt. `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
+| `foraging.shards.sent` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
+| `foraging.shards.fusion` | observed | SkyHanni AttributeShardsData.kt. `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
 
 ## Critters (#395)
 
@@ -1135,10 +1265,10 @@ until the shared catalogue supports them.
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `menu.dungeon.spirit_leap` | unverified | `Spirit Leap` or `Teleport to Player`. Check both items and slot counts. |
-| `menu.dungeon.leap_unavailable` | unverified | `This player is dead!` or `Player2 is currently offline.` Compare full lore with ready heads. |
-| `tab.dungeon.teammate` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
-| `chat.dungeon.leaped` | unverified | `You have teleported to Player2!` Confirm name and punctuation after both leap items. |
+| `menu.dungeon.spirit_leap` | observed | SkyHanni DungeonSpiritLeapOverlay.kt — `Spirit Leap` or `Teleport to Player`. Check both items and slot counts. |
+| `menu.dungeon.leap_unavailable` | observed | Skyblocker LeapOverlay.java — `This player is dead!` or `Player2 is currently offline.` Compare full lore with ready heads. |
+| `tab.dungeon.teammate` | observed | SkyHanni DungeonApi.kt — `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
+| `chat.dungeon.leaped` | unverified | no reference — `You have teleported to Player2!` Confirm name and punctuation after both leap items. |
 
 ## Teammates (#392)
 
@@ -1147,10 +1277,10 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `sidebar.dungeon.teammate` | unverified | `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
-| `chat.dungeon.revived` | unverified | `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
-| `tab.dungeon.ult_cooldown` | unverified | `Ult Cooldown: READY` or `Ult Cooldown: 17s`. Check adjacency and ownership. |
-| `tab.dungeon.revive_stones` | unverified | `Revives: 1` or `Revives: 0`. Confirm meaning and per-member order. |
+| `sidebar.dungeon.teammate` | observed | SkyHanni ScoreboardPattern.kt — `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
+| `chat.dungeon.revived` | unverified | no reference — `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
+| `tab.dungeon.ult_cooldown` | observed | Skyblocker DungeonPlayerWidget.java — `Ult Cooldown: READY` or `Ult Cooldown: 17s`. Check adjacency and ownership. |
+| `tab.dungeon.revive_stones` | observed | Skyblocker DungeonPlayerWidget.java — `Revives: 1` or `Revives: 0`. Confirm meaning and per-member order. |
 
 ## Crimson minibosses (#381)
 
@@ -1216,9 +1346,9 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `mob.dungeon.starred` | unverified | Leading ✯ on a raw tag, such as `[Lv90] ✯ Zombie Soldier 450k/500k❤`. Level and health optional. |
-| `mob.dungeon.miniboss` | unverified | Exact cleaned `name` of Lost Adventurer, Angry Archaeologist, Redstone Warrior, Shadow Assassin, King Midas or Frozen Adventurer. |
-| `mob.dungeon.fel` | unverified | Exact cleaned name `Fel` after waking, ignoring case. |
+| `mob.dungeon.starred` | observed | Skyblocker DungeonGlowAdder.java, SBO DianaMobDetect.kt — Leading ✯ on a raw tag, such as `[Lv90] ✯ Zombie Soldier 450k/500k❤`. Level and health optional. |
+| `mob.dungeon.miniboss` | observed | Skyblocker MobBoundingBoxes.java — Exact cleaned `name` of Lost Adventurer, Angry Archaeologist, Redstone Warrior, Shadow Assassin, King Midas or Frozen Adventurer. |
+| `mob.dungeon.fel` | observed | SkyHanni DungeonMobManager.kt — Exact cleaned name `Fel` after waking, ignoring case. |
 
 ## Griffin pet check (#400)
 
@@ -1293,16 +1423,16 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.hunting_box.title` | unverified | `Hunting Box` with optional `(2/5)` before or `[2/5]` after gives `page`, `pages`. |
-| `menu.hunting_box.name` | unverified | `Water Snake Shard x12` gives creature `name`. The suffix and quantity are optional. |
-| `menu.hunting_box.owned` | unverified | `Owned: 1,204 Shards` gives `count`. |
-| `menu.hunting_box.syphon` | unverified | `Syphon 2 more shards to level up!` gives `need` and `goal` (level up or unlock). |
-| `menu.hunting_box.attribute` | unverified | `Forest Wisdom VII (Foraging)` gives `attribute`, optional roman `level` and `skill`. |
-| `menu.hunting_box.requires` | unverified | `Requires Hunting Level 15!` indicates a lock with optional `level`. |
-| `menu.hunting_box.maxed` | unverified | `MAX LEVEL` or `Attribute maxed out!` indicates level X. |
-| `menu.hunting_box.code` | unverified | `C12` or `Shard ID: L4` gives rarity `letter`. |
-| `menu.hunting_box.rarity` | unverified | `UNCOMMON SHARD` or `LEGENDARY` gives `rarity`. |
-| `menu.hunting_box.search` | unverified | `Current Search: snake` indicates filtered contents. |
+| `menu.hunting_box.title` | observed | SkyHanni AttributeShardsData.kt. `Hunting Box` with optional `(2/5)` before or `[2/5]` after gives `page`, `pages`. |
+| `menu.hunting_box.name` | observed | SBO ShardStock.kt. `Water Snake Shard x12` gives creature `name`. The suffix and quantity are optional. |
+| `menu.hunting_box.owned` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `Owned: 1,204 Shards` gives `count`. |
+| `menu.hunting_box.syphon` | observed | SkyHanni AttributeShardsData.kt, Skyblocker HuntingBoxHelper.java. `Syphon 2 more shards to level up!` or `Syphon 2 more to level up!` gives `need` and `goal` (level up or unlock). |
+| `menu.hunting_box.attribute` | observed | SkyHanni AttributeShardsData.kt. `Forest Wisdom VII (Foraging)` gives `attribute`, optional roman `level` and `skill`. |
+| `menu.hunting_box.requires` | observed | Skyblocker HuntingBoxHelper.java. `Requires Hunting Level 15!` indicates a lock with optional `level`. |
+| `menu.hunting_box.maxed` | unverified | no reference. `MAX LEVEL` or `Attribute maxed out!` indicates level X. |
+| `menu.hunting_box.code` | unverified | no reference. `C12` or `Shard ID: L4` gives rarity `letter`. |
+| `menu.hunting_box.rarity` | unverified | no reference. `UNCOMMON SHARD` or `LEGENDARY` gives `rarity`. |
+| `menu.hunting_box.search` | observed | SkyHanni AttributeShardsData.kt. `Query: Voracious Spider` indicates filtered contents. |
 
 These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
 ## Bazaar orders (#403)
@@ -1334,73 +1464,73 @@ they identify real members, leaving one outsider. All examples await a room reco
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.dungeon.quiz.option` | unverified | Indented `ⓐ`, `ⓑ` or `ⓒ` and answer, groups `letter`, `text` |
-| `chat.dungeon.quiz.vote` | unverified | Oruo or Ouro the Omniscient names `player`, `letter` and `text` before confirmation |
-| `chat.dungeon.quiz.correct` | unverified | Statue confirms question `number` (1–3) answered correctly |
-| `chat.dungeon.quiz.done` | unverified | Statue announces all questions answered or test passed |
-| `chat.dungeon.quiz.failed` | unverified | Statue reports a wrong answer or failed test |
-| `chat.dungeon.quiz.statue` | unverified | Any line from Oruo or Ouro the Omniscient |
-| `chat.dungeon.quiz.q_watcher` | unverified | Watcher status |
-| `chat.dungeon.quiz.a_watcher` | unverified | Stalker |
-| `chat.dungeon.quiz.q_bonzo` | unverified | Bonzo status |
-| `chat.dungeon.quiz.a_bonzo` | unverified | New Necromancer |
-| `chat.dungeon.quiz.q_scarf` | unverified | Scarf status |
-| `chat.dungeon.quiz.a_scarf` | unverified | Apprentice Necromancer |
-| `chat.dungeon.quiz.q_professor` | unverified | Professor status |
-| `chat.dungeon.quiz.a_professor` | unverified | Professor |
-| `chat.dungeon.quiz.q_thorn` | unverified | Thorn status |
-| `chat.dungeon.quiz.a_thorn` | unverified | Shaman Necromancer |
-| `chat.dungeon.quiz.q_livid` | unverified | Livid status |
-| `chat.dungeon.quiz.a_livid` | unverified | Master Necromancer |
-| `chat.dungeon.quiz.q_sadan` | unverified | Sadan status |
-| `chat.dungeon.quiz.a_sadan` | unverified | Necromancer Lord |
-| `chat.dungeon.quiz.q_wither_lords` | unverified | Maxor, Storm, Goldor or Necron, alone or together |
-| `chat.dungeon.quiz.a_wither_lords` | unverified | The Wither Lords |
-| `chat.dungeon.quiz.q_rick` | unverified | Which brother lives in the Spider's Den? |
-| `chat.dungeon.quiz.a_rick` | unverified | Rick |
-| `chat.dungeon.quiz.q_rick_brother` | unverified | Name of Rick's brother |
-| `chat.dungeon.quiz.a_rick_brother` | unverified | Pat |
-| `chat.dungeon.quiz.q_glass_vendor` | unverified | Stained glass seller |
-| `chat.dungeon.quiz.a_glass_vendor` | unverified | Wool Weaver |
-| `chat.dungeon.quiz.q_pet_upgrader` | unverified | Pet rarity upgrader |
-| `chat.dungeon.quiz.a_pet_upgrader` | unverified | Kat |
-| `chat.dungeon.quiz.q_nether_lady` | unverified | Lady of the Nether |
-| `chat.dungeon.quiz.a_nether_lady` | unverified | Elle |
-| `chat.dungeon.quiz.q_rogue_sword` | unverified | Villager who gives the Rogue Sword |
-| `chat.dungeon.quiz.a_rogue_sword` | unverified | Jamie |
-| `chat.dungeon.quiz.q_minions` | unverified | Unique minions |
-| `chat.dungeon.quiz.a_minions` | unverified | 61, weakest count |
-| `chat.dungeon.quiz.q_souls_total` | unverified | Fairy Souls, total |
-| `chat.dungeon.quiz.a_souls_total` | unverified | 273 or 295 |
-| `chat.dungeon.quiz.q_souls_hub` | unverified | Fairy Souls, Hub |
-| `chat.dungeon.quiz.a_souls_hub` | unverified | 80 or 81 |
-| `chat.dungeon.quiz.q_souls_spiders_den` | unverified | Fairy Souls, Spider's Den |
-| `chat.dungeon.quiz.a_souls_spiders_den` | unverified | 19 |
-| `chat.dungeon.quiz.q_souls_end` | unverified | Fairy Souls, The End |
-| `chat.dungeon.quiz.a_souls_end` | unverified | 12 |
-| `chat.dungeon.quiz.q_souls_farming_islands` | unverified | Fairy Souls, Farming Islands |
-| `chat.dungeon.quiz.a_souls_farming_islands` | unverified | 20 |
-| `chat.dungeon.quiz.q_souls_crimson_isle` | unverified | Fairy Souls, Crimson Isle |
-| `chat.dungeon.quiz.a_souls_crimson_isle` | unverified | 29 |
-| `chat.dungeon.quiz.q_souls_park` | unverified | Fairy Souls, The Park |
-| `chat.dungeon.quiz.a_souls_park` | unverified | 12 |
-| `chat.dungeon.quiz.q_souls_jerry` | unverified | Fairy Souls, Jerry's Workshop |
-| `chat.dungeon.quiz.a_souls_jerry` | unverified | 5 |
-| `chat.dungeon.quiz.q_souls_deep_caverns` | unverified | Fairy Souls, Deep Caverns |
-| `chat.dungeon.quiz.a_souls_deep_caverns` | unverified | 21 or 22 |
-| `chat.dungeon.quiz.q_souls_gold_mine` | unverified | Fairy Souls, Gold Mine |
-| `chat.dungeon.quiz.a_souls_gold_mine` | unverified | 12 |
-| `chat.dungeon.quiz.q_souls_golemforge` | unverified | Fairy Souls, Golemforge |
-| `chat.dungeon.quiz.a_souls_golemforge` | unverified | 15 |
-| `chat.dungeon.quiz.q_souls_dungeon_hub` | unverified | Fairy Souls, Dungeon Hub |
-| `chat.dungeon.quiz.a_souls_dungeon_hub` | unverified | 7 |
-| `chat.dungeon.quiz.q_not_spiders_den` | unverified | Mob absent from Spider's Den |
-| `chat.dungeon.quiz.a_not_spiders_den` | unverified | Dasher, Splitter, Weaver, Voracious, Spider Jockey, Silverfish, Gravel Skeleton, Rain Slime, Toxic Rain Slime, Broodmother, Cave Spider, Arachne, her Brood and Keeper |
-| `chat.dungeon.quiz.q_not_end_dragon` | unverified | Which is not an End dragon? |
-| `chat.dungeon.quiz.a_not_end_dragon` | unverified | Protector, Old, Wise, Unstable, Young, Strong or Superior Dragon |
-| `chat.dungeon.quiz.q_night_only` | unverified | Only spawns at night |
-| `chat.dungeon.quiz.a_night_only` | unverified | Zombie Villager |
-| `chat.dungeon.quiz.q_year` | unverified | Current SkyBlock year, computed with a 60-second margin |
+| `chat.dungeon.quiz.option` | observed | Skyblocker Trivia.java — Indented `ⓐ`, `ⓑ` or `ⓒ` and answer, groups `letter`, `text` |
+| `chat.dungeon.quiz.vote` | observed | SkyHanni DungeonChatFilter.kt — Oruo or Ouro the Omniscient names `player`, `letter` and `text` before confirmation |
+| `chat.dungeon.quiz.correct` | observed | Skyblocker Trivia.java — Statue confirms question `number` (1–3) answered correctly |
+| `chat.dungeon.quiz.done` | observed | Skyblocker Trivia.java — Statue announces all questions answered or test passed |
+| `chat.dungeon.quiz.failed` | observed | Skyblocker Trivia.java — Statue reports a wrong answer or failed test |
+| `chat.dungeon.quiz.statue` | observed | Skyblocker Trivia.java — Any line from Oruo or Ouro the Omniscient |
+| `chat.dungeon.quiz.q_watcher` | observed | Skyblocker Trivia.java — Watcher status |
+| `chat.dungeon.quiz.a_watcher` | observed | Skyblocker Trivia.java — Stalker |
+| `chat.dungeon.quiz.q_bonzo` | observed | Skyblocker Trivia.java — Bonzo status |
+| `chat.dungeon.quiz.a_bonzo` | observed | Skyblocker Trivia.java — New Necromancer |
+| `chat.dungeon.quiz.q_scarf` | observed | Skyblocker Trivia.java — Scarf status |
+| `chat.dungeon.quiz.a_scarf` | observed | Skyblocker Trivia.java — Apprentice Necromancer |
+| `chat.dungeon.quiz.q_professor` | observed | Skyblocker Trivia.java — Professor status |
+| `chat.dungeon.quiz.a_professor` | observed | Skyblocker Trivia.java — Professor |
+| `chat.dungeon.quiz.q_thorn` | observed | Skyblocker Trivia.java — Thorn status |
+| `chat.dungeon.quiz.a_thorn` | observed | Skyblocker Trivia.java — Shaman Necromancer |
+| `chat.dungeon.quiz.q_livid` | observed | Skyblocker Trivia.java — Livid status |
+| `chat.dungeon.quiz.a_livid` | observed | Skyblocker Trivia.java — Master Necromancer |
+| `chat.dungeon.quiz.q_sadan` | observed | Skyblocker Trivia.java — Sadan status |
+| `chat.dungeon.quiz.a_sadan` | observed | Skyblocker Trivia.java — Necromancer Lord |
+| `chat.dungeon.quiz.q_wither_lords` | observed | Skyblocker Trivia.java — Maxor, Storm, Goldor or Necron, alone or together |
+| `chat.dungeon.quiz.a_wither_lords` | observed | Skyblocker Trivia.java — The Wither Lords |
+| `chat.dungeon.quiz.q_rick` | observed | Skyblocker Trivia.java — Which brother lives in the Spider's Den? |
+| `chat.dungeon.quiz.a_rick` | observed | Skyblocker Trivia.java — Rick |
+| `chat.dungeon.quiz.q_rick_brother` | observed | Skyblocker Trivia.java — Name of Rick's brother |
+| `chat.dungeon.quiz.a_rick_brother` | observed | Skyblocker Trivia.java — Pat |
+| `chat.dungeon.quiz.q_glass_vendor` | observed | Skyblocker Trivia.java — Stained glass seller |
+| `chat.dungeon.quiz.a_glass_vendor` | observed | Skyblocker Trivia.java — Wool Weaver |
+| `chat.dungeon.quiz.q_pet_upgrader` | observed | Skyblocker Trivia.java — Pet rarity upgrader |
+| `chat.dungeon.quiz.a_pet_upgrader` | observed | Skyblocker Trivia.java — Kat |
+| `chat.dungeon.quiz.q_nether_lady` | observed | Skyblocker Trivia.java — Lady of the Nether |
+| `chat.dungeon.quiz.a_nether_lady` | observed | Skyblocker Trivia.java — Elle |
+| `chat.dungeon.quiz.q_rogue_sword` | observed | Skyblocker Trivia.java — Villager who gives the Rogue Sword |
+| `chat.dungeon.quiz.a_rogue_sword` | observed | Skyblocker Trivia.java — Jamie |
+| `chat.dungeon.quiz.q_minions` | observed | Skyblocker Trivia.java — Unique minions |
+| `chat.dungeon.quiz.a_minions` | observed | Skyblocker Trivia.java — 69 Minions or legacy 61 |
+| `chat.dungeon.quiz.q_souls_total` | observed | Skyblocker Trivia.java — Fairy Souls, total |
+| `chat.dungeon.quiz.a_souls_total` | observed | Skyblocker Trivia.java — 273 or 295 |
+| `chat.dungeon.quiz.q_souls_hub` | observed | Skyblocker Trivia.java — Fairy Souls, Hub |
+| `chat.dungeon.quiz.a_souls_hub` | observed | Skyblocker Trivia.java — 80 or 81 |
+| `chat.dungeon.quiz.q_souls_spiders_den` | observed | Skyblocker Trivia.java — Fairy Souls, Spider's Den |
+| `chat.dungeon.quiz.a_souls_spiders_den` | observed | Skyblocker Trivia.java — 19 |
+| `chat.dungeon.quiz.q_souls_end` | observed | Skyblocker Trivia.java — Fairy Souls, The End |
+| `chat.dungeon.quiz.a_souls_end` | observed | Skyblocker Trivia.java — 12 |
+| `chat.dungeon.quiz.q_souls_farming_islands` | observed | Skyblocker Trivia.java — Fairy Souls, Farming Islands |
+| `chat.dungeon.quiz.a_souls_farming_islands` | observed | Skyblocker Trivia.java — 20 |
+| `chat.dungeon.quiz.q_souls_crimson_isle` | observed | Skyblocker Trivia.java — Fairy Souls, Crimson Isle |
+| `chat.dungeon.quiz.a_souls_crimson_isle` | observed | Skyblocker Trivia.java — 29 |
+| `chat.dungeon.quiz.q_souls_park` | observed | Skyblocker Trivia.java — Fairy Souls, The Park |
+| `chat.dungeon.quiz.a_souls_park` | observed | Skyblocker Trivia.java — 12 |
+| `chat.dungeon.quiz.q_souls_jerry` | observed | Skyblocker Trivia.java — Fairy Souls, Jerry's Workshop |
+| `chat.dungeon.quiz.a_souls_jerry` | observed | Skyblocker Trivia.java — 5 |
+| `chat.dungeon.quiz.q_souls_deep_caverns` | observed | Skyblocker Trivia.java — Fairy Souls, Deep Caverns |
+| `chat.dungeon.quiz.a_souls_deep_caverns` | observed | Skyblocker Trivia.java — 21 or 22 |
+| `chat.dungeon.quiz.q_souls_gold_mine` | unverified | no reference — Fairy Souls, Gold Mine |
+| `chat.dungeon.quiz.a_souls_gold_mine` | unverified | no reference — 12 |
+| `chat.dungeon.quiz.q_souls_golemforge` | observed | Skyblocker Trivia.java — Fairy Souls, Golemforge |
+| `chat.dungeon.quiz.a_souls_golemforge` | observed | Skyblocker Trivia.java — 15 |
+| `chat.dungeon.quiz.q_souls_dungeon_hub` | observed | Skyblocker Trivia.java — Fairy Souls, Dungeon Hub |
+| `chat.dungeon.quiz.a_souls_dungeon_hub` | observed | Skyblocker Trivia.java — 7 |
+| `chat.dungeon.quiz.q_not_spiders_den` | observed | Skyblocker Trivia.java — Mob absent from Spider's Den |
+| `chat.dungeon.quiz.a_not_spiders_den` | observed | Skyblocker Trivia.java — Dasher, Splitter, Weaver, Voracious, Spider Jockey, Silverfish, Gravel Skeleton, Rain Slime, Toxic Rain Slime, Broodmother, Arachne, her Brood and Keeper |
+| `chat.dungeon.quiz.q_not_end_dragon` | observed | Skyblocker Trivia.java — Which is not an End dragon? |
+| `chat.dungeon.quiz.a_not_end_dragon` | observed | Skyblocker Trivia.java — Protector, Old, Wise, Unstable, Young, Strong or Superior Dragon |
+| `chat.dungeon.quiz.q_night_only` | observed | Skyblocker Trivia.java — Only spawns at night |
+| `chat.dungeon.quiz.a_night_only` | observed | Skyblocker Trivia.java — Zombie Villager or Ghast |
+| `chat.dungeon.quiz.q_year` | observed | Skyblocker Trivia.java — Current SkyBlock year, computed with a 60-second margin |
 ## Diana burrows (#405)
 
 | Pattern | Confidence | Expected text or form |
@@ -1415,7 +1545,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.dungeon.terminal_order` | unverified | `Click in order!` with optional exclamation mark and optional trailing space. |
+| `menu.dungeon.terminal_order` | observed | Skyblocker OrderTerminal.java — `Click in order!` with optional exclamation mark and optional trailing space. |
 ## SkyBlock XP (#415)
 
 | Pattern | Confidence | Expected text or form |
@@ -1493,7 +1623,7 @@ domain catalogue and are not remotely correctable yet.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `tab.dungeon.ice_fill_puzzle` | unverified | Puzzle name, e.g. `Ice Fill` or `Ice fill`, in the dungeon puzzle list |
+| `tab.dungeon.ice_fill_puzzle` | unverified | no reference — Puzzle name, e.g. `Ice Fill` or `Ice fill`, in the dungeon puzzle list |
 | `minecraft:ice` | unverified | Placed floor before walking |
 | `minecraft:packed_ice` | unverified | Placed floor after walking |
 | `minecraft:air` | unverified | Empty walking level above an unobstructed floor tile |
@@ -1502,7 +1632,7 @@ domain catalogue and are not remotely correctable yet.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `tab.dungeon.boulder_puzzle` | unverified | `Boulder` in the dungeon puzzle list |
+| `tab.dungeon.boulder_puzzle` | unverified | no reference — `Boulder` in the dungeon puzzle list |
 
 ## Totem of Corruption (#424)
 
@@ -1536,10 +1666,10 @@ locally against the parsed mob name.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `chat.dungeon.blood_summon` | unverified | `[BOSS] The Watcher: Go, fight!` |
-| `chat.dungeon.blood_move` | unverified | `[BOSS] The Watcher: Let's see how you can handle this.` |
-| `chat.dungeon.blood_failed` | unverified | `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
-| `mob.dungeon.watcher` | unverified | `The Watcher` |
+| `chat.dungeon.blood_summon` | observed | SkyHanni BloodTimer.kt — `[BOSS] The Watcher: Go, fight!` |
+| `chat.dungeon.blood_move` | observed | SkyHanni BloodTimer.kt — `[BOSS] The Watcher: Let's see how you can handle this.` |
+| `chat.dungeon.blood_failed` | unverified | no reference — `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
+| `mob.dungeon.watcher` | observed | SkyHanni IslandExceptions.kt — `The Watcher` |
 ## Vanquisher (#439)
 
 | Pattern | Confidence | Expected text or form |
@@ -1559,20 +1689,20 @@ locally against the parsed mob name.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.dungeon.p3_progress` | unverified | Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
+| `chat.dungeon.p3_progress` | observed | SkyHanni DungeonBossApi.kt — Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
 
 ## Lights On terminal (#463)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.dungeon.terminal_panes` | unverified | `Correct all the panes!` with optional exclamation mark and trailing spaces. |
+| `menu.dungeon.terminal_panes` | observed | Skyblocker LightsOnTerminal.java — `Correct all the panes!` with optional exclamation mark and trailing spaces. |
 
 ## Color terminals (#482)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.dungeon.terminal_color` | unverified | `Select all the LIGHT BLUE items!` with uppercase words in `colour`, single spaces, optional exclamation mark and trailing spaces. Check SILVER versus LIGHT GRAY. |
-| `menu.dungeon.terminal_same_color` | unverified | `Change all to same color!` with optional exclamation mark and trailing spaces. |
+| `menu.dungeon.terminal_color` | observed | Skyblocker ColorTerminal.java — `Select all the LIGHT BLUE items!` with uppercase words in `colour`, single spaces, optional exclamation mark and trailing spaces. Check SILVER versus LIGHT GRAY. |
+| `menu.dungeon.terminal_same_color` | observed | Skyblocker SameColorTerminal.java — `Change all to same color!` with optional exclamation mark and trailing spaces. |
 
 ## Lootshare range (#465)
 
@@ -1607,8 +1737,8 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 
 | Pattern or read | Confidence | Expected text or form |
 | --- | --- | --- |
-| `tab.mining.speed` | unverified | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side |
-| `item.mining.breaking_power` | unverified | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` |
+| `tab.mining.speed` | observed | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side (Skyblocker BlockBreakPrediction.java) |
+| `item.mining.breaking_power` | observed | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` (Skyblocker BlockBreakPrediction.java) |
 | `PlayerPosition.target()` | unverified | Vanilla crosshair block registry id and integer corner within reach. Check server reach and the [block mappings](mining.md#block-table). |
 
 ## Fishing areas (#475)
@@ -1630,16 +1760,16 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `mob.dungeon.livid` | unverified | Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
-| `chat.dungeon.livid_intro` | unverified | Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
-| `chat.dungeon.livid_found` | unverified | `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
-| `chat.dungeon.livid_wrong` | unverified | `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
-| `chat.saver.bonzo` | unverified | Your Bonzo's Mask saved your life! Optional star before the name |
-| `chat.saver.spirit` | unverified | Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
-| `chat.saver.phoenix` | unverified | Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
-| `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |
-| `chat.dungeon.f7.storm_defeated` | unverified | Storm says he stood no chance or his son died by your hands |
-| `chat.dungeon.f7.necron_intro` | unverified | Necron opens with “Finally, I heard so much about you” |
+| `mob.dungeon.livid` | observed | SkyHanni DungeonLividFinder.kt — Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
+| `chat.dungeon.livid_intro` | observed | SkyHanni MobFinder.kt — Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
+| `chat.dungeon.livid_found` | observed | SkyHanni MobFinder.kt — `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
+| `chat.dungeon.livid_wrong` | unverified | no reference — `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
+| `chat.saver.bonzo` | observed | SkyHanni HighlightBonzoMasks.kt — Your Bonzo's Mask saved your life! Optional star before the name |
+| `chat.saver.spirit` | observed | SkyHanni HighlightBonzoMasks.kt — Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
+| `chat.saver.phoenix` | unverified | no reference — Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
+| `lore.saver.cooldown` | unverified | no reference — `Cooldown: 360s` with whole seconds captured as `seconds` |
+| `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
+| `chat.dungeon.f7.necron_intro` | unverified | no reference — Necron opens with “Finally, I heard so much about you” |
 
 ## Golden Fish (#517)
 
@@ -1649,3 +1779,70 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.fishing.golden_hooked` | unverified | The Golden Fish escapes your hook but looks weakened. |
 | `chat.fishing.golden_weak` | unverified | The Golden Fish is weak! |
 | `chat.fishing.golden_gone` | unverified | The Golden Fish swims back beneath the lava... (one to three dots) |
+
+## Additional dungeon patterns
+
+Feature keys use API `TextPattern` declarations. Observed means the source reads this form.
+A source for one variant does not verify all aliases, counts or inferred formats.
+
+| Pattern | Confidence | Source |
+| --- | --- | --- |
+| `chat.dungeon.blaze_loss` | unverified | no reference |
+| `chat.dungeon.blood_done` | observed | Skyblocker DungeonScore.java |
+| `chat.dungeon.blood_open` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.blood_spawned` | observed | SkyHanni DungeonCopilot.kt |
+| `chat.dungeon.boss_entry` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.death` | observed | SkyHanni DungeonDeathCounter.kt |
+| `chat.dungeon.key_obtained` | observed | SkyHanni DungeonCopilot.kt |
+| `chat.dungeon.key_picked_up` | observed | SkyHanni DungeonCopilot.kt |
+| `chat.dungeon.phase.bonzo` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.giants` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.goldor` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.guardians` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.maxor` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.necron` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.professor` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.scarf` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.storm` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.terminals` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.terracottas` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.puzzle_fail` | observed | SkyHanni CrashOnTttFail.kt |
+| `chat.dungeon.quiz.year_value` | observed | Skyblocker Trivia.java |
+| `chat.dungeon.run_end` | observed | Skyblocker DungeonSplitsWidget.java, SkyHanni DungeonApi.kt |
+| `chat.dungeon.start` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.team_score` | observed | Skyblocker DungeonManager.java |
+| `chat.dungeon.tic_loss` | observed | SkyHanni CrashOnTttFail.kt |
+| `chat.dungeon.weirdos.also` | unverified | no reference |
+| `chat.dungeon.weirdos.clue` | observed | Skyblocker ThreeWeirdos.java |
+| `chat.dungeon.weirdos.join` | observed | Skyblocker ThreeWeirdos.java |
+| `menu.croesus.contents` | observed | Skyblocker CroesusProfit.java |
+| `menu.croesus.cost` | observed | Skyblocker CroesusProfit.java |
+| `menu.croesus.done` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.drop` | observed | Skyblocker ChestValue.java |
+| `menu.croesus.essence` | observed | Skyblocker ChestValue.java |
+| `menu.croesus.expiry` | unverified | no reference |
+| `menu.croesus.floor` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.free` | unverified | no reference |
+| `menu.croesus.master` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.opened` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.page` | observed | Skyblocker CroesusHelper.java |
+| `menu.croesus.tier` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.unit` | unverified | no reference |
+| `menu.croesus.unopened` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.dungeon.leap_format` | unverified | no reference |
+| `menu.dungeon.leap_name` | observed | Skyblocker LeapOverlay.java |
+| `menu.dungeon.terminal_prefix` | unverified | no reference |
+| `mob.dungeon.weirdo` | observed | Skyblocker ThreeWeirdos.java |
+| `pet.dungeon.phoenix` | unverified | no reference |
+| `sidebar.dungeon.cleared` | observed | SkyHanni ScoreboardPattern.kt |
+| `sidebar.dungeon.floor` | observed | SkyHanni DungeonApi.kt |
+| `sidebar.dungeon.time` | observed | SkyHanni DungeonApi.kt |
+| `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.deaths` | observed | Skyblocker DungeonDeathWidget.java |
+| `tab.dungeon.puzzle` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.quiz` | unverified | no reference |
+| `tab.dungeon.rooms` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.secrets` | observed | Skyblocker DungeonsTabPlaceholder.java |
+| `tab.dungeon.secrets_pct` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.tic` | unverified | no reference |
+| `tab.dungeon.weirdos` | unverified | no reference |

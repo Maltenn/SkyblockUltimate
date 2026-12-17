@@ -78,8 +78,8 @@ public final class Pests implements Feature {
             }
             TabWidget w = widget.get();
             traps.set(w.headerValue());
-            String full = w.value("Full Traps").orElse("");
-            String noBait = w.value("No Bait").orElse("");
+            String full = trapList(w.value("Full Traps").orElse(""));
+            String noBait = trapList(w.value("No Bait").orElse(""));
             if (settings.get(TRAP_ALERTS)) {
                 if (!full.isEmpty() && !full.equals(lastFull)) {
                     alerts.chat("Pest trap full: " + full);
@@ -92,6 +92,11 @@ public final class Pests implements Feature {
             lastFull = full;
             lastNoBait = noBait;
         });
+    }
+
+    static String trapList(String value) {
+        var match = GardenPatterns.TRAPS.compiled().matcher(value);
+        return match.matches() && match.group("list") != null ? match.group("list") : "";
     }
 
     private static void set(ValuePublisher<String> publisher, Optional<String> value) {

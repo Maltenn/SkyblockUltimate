@@ -9,11 +9,9 @@ import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Small helpers for the Garden's tab-list widgets. */
 final class GardenTab {
-    private static final Pattern NUMBER = Pattern.compile("([\\d.,]+)\\s*([kKmMbB]?)");
 
     private GardenTab() {
     }
@@ -30,7 +28,7 @@ final class GardenTab {
 
     /** {@code 2k} as 2,000, {@code 1.5M}, {@code 60}; empty when the text has no number. */
     static OptionalLong number(String text) {
-        Matcher m = NUMBER.matcher(text);
+        Matcher m = GardenPatterns.NUMBER.compiled().matcher(text);
         if (!m.find()) {
             return OptionalLong.empty();
         }
@@ -50,18 +48,20 @@ final class GardenTab {
 
     /** Drops Hypixel's private-use icon glyphs and other symbols in front of a name. */
     static String name(String line) {
-        return line.replaceAll("^[^\\p{L}]+", "").strip();
+        Matcher m = GardenPatterns.NAME.compiled().matcher(line);
+        return m.matches() ? m.group("name").strip() : "";
     }
 
     /** {@code 9m}, {@code 1h 5m}, {@code 30s} as seconds; empty when not a duration. */
     static OptionalLong seconds(String text) {
-        Matcher m = Pattern.compile("(?:(\\d+)h)?\\s*(?:(\\d+)m)?\\s*(?:(\\d+)s)?").matcher(text.strip());
-        if (!m.matches() || (m.group(1) == null && m.group(2) == null && m.group(3) == null)) {
-            return OptionalLong.empty();
+        Matcher m = GardenPatterns.TIME.compiled().matcher(text.strip());
+        if (!m.matches()) return OptionalLong.empty();
+        // Days, hours, minutes, seconds.
+        long seconds = 0;
+        for (int i = 1; i <= 4; i++) {
+            seconds *= i == 2 ? 24 : 60;
+            if (m.group(i) != null) seconds += Long.parseLong(m.group(i));
         }
-        long h = m.group(1) == null ? 0 : Long.parseLong(m.group(1));
-        long min = m.group(2) == null ? 0 : Long.parseLong(m.group(2));
-        long s = m.group(3) == null ? 0 : Long.parseLong(m.group(3));
-        return OptionalLong.of(h * 3600 + min * 60 + s);
+        return OptionalLong.of(seconds);
     }
 }

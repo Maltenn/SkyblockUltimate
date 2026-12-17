@@ -202,4 +202,15 @@ class HotfTest {
         assertTrue(harness.services().menuPanels().update(new MenuContents(current, List.of()),
                 Themes.MODERN, layout).height() > 0);
     }
+
+    @Test
+    void compactWhispersIgnoreGainAndRejectOverflow() {
+        tab("Forest Whispers: 17.5k (+50)");
+        assertEquals(17500L, values.get(Hotf.WHISPERS).orElseThrow());
+        tab("Forest Whispers: 1.2M");
+        assertEquals(1200000L, values.get(Hotf.WHISPERS).orElseThrow());
+        tab("Forest Whispers: 2B");
+        tab("Forest Whispers: 999999999999B");
+        assertEquals(2000000000L, values.get(Hotf.WHISPERS).orElseThrow());
+    }
 }

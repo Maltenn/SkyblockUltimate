@@ -14,9 +14,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 final class PlotBook {
+    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
     static final TextPattern PRESET = TextPattern.of("menu.garden.plot_preset",
             "Preset: (?<preset>.+)", "Preset: FullInfinite1", "Preset: EMPTY");
+    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
     static final TextPattern COST = TextPattern.of("menu.garden.plot_cost", "Cost:", "Cost:");
+    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
     static final TextPattern GREENHOUSE = TextPattern.of("menu.garden.plot_greenhouse",
             "Greenhouse Plot", "Greenhouse Plot");
 
@@ -70,7 +73,7 @@ final class PlotBook {
         for (var item : items) {
             Cell cell = new Cell(item.slot() % 9 - 2, item.slot() / 9);
             if (PlotGrid.number(cell).isEmpty()) continue;
-            var match = SprayPatterns.PLOT.compiled().matcher(item.name());
+            var match = SprayPatterns.MENU_PLOT.compiled().matcher(item.name());
             if (!match.matches()) continue;
             String name = match.group("plot").strip();
             if (!valid(name)) continue;

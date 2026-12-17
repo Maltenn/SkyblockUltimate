@@ -61,13 +61,19 @@ public final class TreeProgress implements Feature {
     private static final Id STARTED = Id.of("foraging.tree_started");
     private static final Id ALMOST = Id.of("foraging.tree_almost");
     private static final Id FELLED = Id.of("foraging.tree_felled");
+    /** Source: SkyHanni ForagingTrackerLegacy.kt; OBSERVED */
     static final TextPattern GIFT = TextPattern.anchored("foraging.tree.gift", "TREE GIFT",
             "\\s*TREE GIFT\\s*", "TREE GIFT", "                                TREE GIFT");
+    /** Source: SkyHanni ForagingTrackerLegacy.kt; OBSERVED */
     static final TextPattern HELPED = TextPattern.anchored("foraging.tree.share", "You helped cut",
-            "\\s*You helped cut (?<percent>[\\d.]+)% of the (?<type>[A-Za-z ]+) Tree\\.\\s*",
-            "You helped cut 100% of the Fig Tree.", "You helped cut 15.2% of the Mangrove Tree.");
+            "\\s*You helped cut (?<percent>[\\d.]+)% of the (?<type>[A-Za-z0-9_ ]+) Tree\\.\\s*",
+            "You helped cut 100% of the Fig Tree.", "You helped cut 15.2% of the Mangrove Tree.",
+            "                 You helped cut 100% of the Fig Tree.",
+            "             You helped cut 100% of the Mangrove Tree.",
+            "                 You helped cut 15.2% of the Fig Tree.");
+    /** Source: Skyblocker TreeFelledNotification.java; OBSERVED */
     static final TextPattern TIMBER = TextPattern.anchored("foraging.tree.timber", "TIMBER!",
-            "TIMBER! You felled the entire (?<type>[A-Za-z ]+) Tree!",
+            "TIMBER! You felled the entire (?<type>[A-Za-z0-9_ ]+) Tree!",
             "TIMBER! You felled the entire Fig Tree!", "TIMBER! You felled the entire Mangrove Tree!");
 
     private record Fell(String type, Long seconds, long at, String how) {}

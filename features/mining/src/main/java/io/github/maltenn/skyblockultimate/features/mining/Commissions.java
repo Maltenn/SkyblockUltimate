@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Commissions (roadmap area 7, feature 1) from the tab list's {@code Commissions} widget: each
@@ -34,8 +33,7 @@ import java.util.regex.Pattern;
  * <p>Publishes {@code mining.commissions} (one line per commission: {@code Goblin Slayer: 40% ~3m},
  * {@code Mithril Miner: DONE}), {@code mining.commissions_done} (finished and not yet claimed),
  * {@code mining.commissions_session} and {@code mining.commissions_per_hour}; fires
- * {@code mining.commission_done} (field {@code name}). The widget's line format comes from other
- * mods' tests and is unverified.
+ * {@code mining.commission_done} (field {@code name}). See MiningPatterns for tab syntax.
  */
 @RegisterFeature(id = "mining.commissions", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
         MiningTab.MINESHAFT})
@@ -47,8 +45,6 @@ public final class Commissions implements Feature {
     public static final Setting<Boolean> DONE_ALERT = Setting.toggle("mining.commissions.done_alert", true);
     public static final Id TRACKER = Id.of("commissions");
 
-    /** {@code Goblin Slayer: 40%} or {@code Mithril Miner: DONE}. */
-    static final Pattern LINE = Pattern.compile("(?<name>.+?):\\s*(?<state>DONE|[\\d.]+%)");
     /** Below this much watched progress the time left is not shown, it would jump around. */
     static final Duration MIN_SPAN = Duration.ofSeconds(20);
 
@@ -114,7 +110,7 @@ public final class Commissions implements Feature {
         Map<String, Progress> next = new LinkedHashMap<>();
         List<String> finished = new ArrayList<>();
         for (String line : widget.lines()) {
-            Matcher m = LINE.matcher(line.strip());
+            Matcher m = MiningPatterns.COMMISSION.compiled().matcher(line.strip());
             if (!m.matches()) {
                 continue;
             }

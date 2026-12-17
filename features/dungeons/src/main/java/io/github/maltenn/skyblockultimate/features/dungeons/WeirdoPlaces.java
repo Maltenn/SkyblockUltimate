@@ -18,7 +18,7 @@ final class WeirdoPlaces {
     static List<Body> nearby(List<Mob> mobs, Set<String> names) {
         List<Body> bodies = new ArrayList<>();
         for (Mob mob : mobs) {
-            if (mob.box().isEmpty() || !(names.isEmpty() ? mob.name().matches("[A-Z][a-z]+")
+            if (mob.box().isEmpty() || !(names.isEmpty() ? CluePatterns.NAME.compiled().matcher(mob.name()).matches()
                     : names.contains(mob.name()))) {
                 continue;
             }

@@ -518,7 +518,7 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
   Moonflower and Wild Rose, award XP. Confirm the #205 tab percentages and menu names and
   `Total:` lore, and compare a saved 30-second rate with sustained farming for each crop.
 
-- **Sprays and repellent (305), unverified.** Record the stripped spray chat with and without an
+- **Sprays and repellent (305), observed text.** Record the stripped spray chat with and without an
   amount, active `Spray:` and `Repellent:` tab values, repellent chat and glyph, and Washer line.
   Compare sidebar and chat names for a renamed plot. Check tool variant IDs and durations, material
   item IDs and pest associations, whether Moondew can be sprayed and whether one use covers one plot.
@@ -538,3 +538,15 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
 - The contest widget during a contest, the Greenhouse and the fortune calculator.
 - Record the milestone tab, menu names and lore, tool IDs, counter units and the day/night
   flower switch on Hypixel. Milestone tests use synthetic inputs.
+
+## Text audit (2026-12-17)
+
+The [pattern table](game-state.md#garden-pattern-sources-2026-12-17) lists sources and
+capture gaps. Garden reads both capitalizations of Starts in, removes contest rankings
+from crop names, handles days in countdowns and treats None as an empty trap list.
+Sidebar pest counts are separate from plot names. Configure Plots keeps the full name.
+
+Visitor quotes stop at Missing items! even when partial-delivery instructions follow.
+Compact item and currency amounts must resolve to exact positive whole numbers. XP,
+powder, Bits and Pelts stay out of the item quote. Check individual missing-item
+markers and the ready-to-unlock plot prompt during the Garden playtest.

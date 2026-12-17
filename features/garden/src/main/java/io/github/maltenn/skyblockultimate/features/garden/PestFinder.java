@@ -76,16 +76,20 @@ public final class PestFinder implements Feature {
     public static final Setting<Boolean> CLEAR_TITLE = Setting.toggle(PREFIX + "clear_title", false);
 
     // 2026-12-14 recording, after private-use icons are removed.
+    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
     static final TextPattern SIDEBAR = TextPattern.of("sidebar.garden.plot_pests",
-            "(?:Plot - (?<plot>.+?)|The Garden)  ?x(?<count>\\d+)", "Plot - 14  x1", "The Garden  x8");
+            "(?:Plot - (?<plot>.+?)|The Garden)  ?x(?<count>\\d+)", "Plot - 14  x1", "The Garden  x8",
+            "The Garden  x1", "Plot - 4  x1");
+    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
     static final TextPattern CONFIGURE = TextPattern.of("menu.garden.configure_plots",
             "Configure Plots", "Configure Plots");
+    /** Source: SBU 2026-12-14 live recordings; VERIFIED */
     static final TextPattern LORE = TextPattern.of("menu.garden.plot_pests",
-            "This plot has (?<count>\\d+)  ?Pests?!", "This plot has 1  Pest!", "This plot has 2  Pests!");
+            "This plot has (?<count>\\d+)  ?Pests?!", "This plot has 1  Pest!", "This plot has 2  Pests!",
+            "This plot has 5  Pests!");
     static final String TRAIL_PARTICLE = "minecraft:angry_villager"; // Unverified.
     private static final int FLOOR_Y = 66; // Unverified.
-    private static final Predicate<String> SPECIES = name -> name.equalsIgnoreCase("Field Mouse")
-            || SprayTable.target(name, false).isPresent();
+    private static final Predicate<String> SPECIES = GardenPatterns.PEST.compiled().asMatchPredicate();
 
     // Like CrystalNucleus, keep only plain data across island activations, scoped to this session.
     private record Session(String profile, PlotGrid grid) {}
@@ -309,7 +313,7 @@ public final class PestFinder implements Feature {
         if (!CONFIGURE.compiled().matcher(screen.title()).matches()) return;
         String before = grid.layout();
         for (var item : screen.items()) {
-            var match = SprayPatterns.PLOT.compiled().matcher(item.name());
+            var match = SprayPatterns.MENU_PLOT.compiled().matcher(item.name());
             if (!match.matches()) continue;
             String name = match.group("plot").strip();
             var cell = new PlotGrid.Cell(item.slot() % 9 - 2, item.slot() / 9);

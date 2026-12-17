@@ -9,14 +9,19 @@ import java.util.Optional;
 import java.util.TreeMap;
 
 record BeaconBoard(boolean upgrade, List<Beat> beats) {
+    /** Source: SkyHanni ForagingBeaconSolver.kt; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.foraging.beacon_tune",
             "Tune Frequency|(?<upgrade>Upgrade Signal Strength)", "Tune Frequency", "Upgrade Signal Strength");
+    /** Source: SkyHanni ForagingBeaconSolver.kt; OBSERVED */
     static final TextPattern COLOR = TextPattern.of("menu.foraging.beacon_color",
             "Current color: (?<color>[A-Za-z ]+)", "Current color: Light Blue", "Current color: Red");
+    /** Source: SkyHanni ForagingBeaconSolver.kt; OBSERVED */
     static final TextPattern SPEED = TextPattern.of("menu.foraging.beacon_speed",
             "Current speed: (?<speed>[1-5])", "Current speed: 3");
+    /** Source: SkyHanni ForagingBeaconSolver.kt; OBSERVED */
     static final TextPattern PITCH = TextPattern.of("menu.foraging.beacon_pitch",
-            "Current pitch: (?<pitch>Low|Normal|High)", "Current pitch: Normal");
+            "Current pitch: (?<pitch>(?i:Low|Normal|High))", "Current pitch: Low", "Current pitch: Normal");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern PAUSE = TextPattern.of("menu.foraging.beacon_pause",
             "Pause|(?<paused>Paused|Resume)", "Pause", "Paused", "Resume");
 
@@ -61,14 +66,16 @@ record BeaconBoard(boolean upgrade, List<Beat> beats) {
                     var c = COLOR.compiled().matcher(line.trim());
                     var s = SPEED.compiled().matcher(line.trim());
                     var p = PITCH.compiled().matcher(line.trim());
-                    if (c.matches() && BeaconCycle.COLORS.contains(c.group("color"))) {
-                        color = c.group("color");
+                    if (c.matches()) {
+                        String found = canonical(BeaconCycle.COLORS, c.group("color"));
+                        if (found == null) continue;
+                        color = found;
                         colorSlot = slot;
                     } else if (s.matches()) {
                         speed = Integer.valueOf(s.group("speed"));
                         speedSlot = slot;
                     } else if (p.matches()) {
-                        pitch = p.group("pitch");
+                        pitch = canonical(BeaconCycle.PITCHES, p.group("pitch"));
                         pitchSlot = slot;
                     }
                 }
@@ -88,6 +95,11 @@ record BeaconBoard(boolean upgrade, List<Beat> beats) {
             }
         }
         return rows;
+    }
+
+    private static String canonical(List<String> choices, String label) {
+        for (String choice : choices) if (choice.equalsIgnoreCase(label)) return choice;
+        return null;
     }
 
     private static boolean valid(MenuItem item, Menu menu) {

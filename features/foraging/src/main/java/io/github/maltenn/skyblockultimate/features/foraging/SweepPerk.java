@@ -7,9 +7,11 @@ import java.util.OptionalInt;
 import java.util.regex.Pattern;
 
 final class SweepPerk {
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
     static final TextPattern LEVEL = TextPattern.of("menu.foraging.sweep_perk_level",
             "^(?i)\\s*Level\\s+(?<level>\\d{1,3})(?:\\s*/\\s*(?<cap>\\d{1,3}))?(?:\\s+.*)?$",
-            "Level 13/50", "Level 50", "Level 2/50 (+1)");
+            "Level 13/50", "Level 50", "Level 2/50 (+1)",
+            "Level 21/50");
     // Internal value format, not server text.
     private static final Pattern RANK = Pattern.compile(
             "(?im)^\\h*Sweep\\h*:\\h*(?:Level\\h+)?(?<level>\\d{1,3})(?:\\h*/\\h*(?<cap>\\d{1,3}))?(?:\\h+.*)?$");

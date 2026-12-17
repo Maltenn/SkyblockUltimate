@@ -145,7 +145,8 @@ amount and time are saved, but a fresh reading is required for a live balance.
 
 ### Not verified yet
 
-All [new patterns](game-state.md#heart-of-the-forest-341) are synthetic. Run
+[Heart patterns](game-state.md#heart-of-the-forest-341) use SkyHanni’s menu and reset examples.
+Spent totals, tier, disabled state and price lore still need confirmation. Run
 `/sbu record`, open `/hotf`, scroll every page, hover the Heart and Reset items,
 buy one Sweep level and stand on Galatea for 10 seconds with the tab list open.
 Capture zero, mid and max ranks, a locked perk, a toggle on and off, each axe
@@ -209,7 +210,7 @@ Record clean, thrown, wrong-style and combined hits on both Fig and Mangrove,
 a classic Hub or Park tree, Helix in Torrhus Canyon and Garden cleanup.
 Check whether Hypixel requires a chat option, the Stats line, the HotF Sweep
 icon and whether the game guarantees a first log (the formula gives 0.71
-at 50 Sweep on Mangrove). All patterns are synthetic.
+at 50 Sweep on Mangrove). Both ∮ and the U+E023 icon work in chat and Stats.
 
 Run `/sbu record`, enable Sweep in `/tablist` Stats and on Galatea hit a
 Fig trunk, start another Fig at a branch, throw at a Fig and start Mangrove
@@ -355,7 +356,7 @@ Each of these switches starts on. Turning one off skips future lines for that so
 | Switch | Counts |
 | --- | --- |
 | `hunt` | Lasso, net and other plain hunting catches |
-| `fishing` | GOOD or GREAT CATCH shard rewards |
+| `fishing` | CATCH shard rewards including GOOD and GREAT with the U+E025 icon |
 | `loot_share` | Assists and another player's catches |
 | `charm` | Charmed creatures, including Diana |
 | `capture` | Captured creatures and hidden creature rewards |
@@ -535,13 +536,14 @@ Under `foraging.hunting_box.`: `price_source` (`insta_sell`, `sell_order`, `none
 
 ### Not verified yet
 
-Menu title with its page counter, owned, syphon, attribute, requirement, maxed and shard-code lore
-lines, and whether box icons carry the creature name: all need a `/sbu record` of the box. The menu
+Both `Syphon 3 shards to level up!` and `Syphon 3 more to level up!` are supported.
+Record a filtered page, a locked shard and a maxed shard to check the icon name, rarity,
+shard code and maxed lore. The menu
 patterns are feature-local, so they are not yet correctable from the data repository.
 
 ## Not done yet
 
-All [five patterns](game-state.md#foraging-trees-303) are **unverified**. Record two Fig
+The [five tree patterns](game-state.md#foraging-trees-303) are observed in SkyHanni and Skyblocker. Record two Fig
 cuts and one Mangrove cut, including a shared cut and a walk-away. Also capture Helix in
 Torrhus Canyon. Check plain names, cutter wording and offset, other players' tags within
 48 blocks, whether 100% lingers or disappears, gift spacing and separators, whether a

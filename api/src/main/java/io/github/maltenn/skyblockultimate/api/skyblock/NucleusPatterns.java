@@ -10,15 +10,18 @@ public final class NucleusPatterns {
     public static final TextPattern HEADER = TextPattern.anchored("chat.mining.crystal_found_header",
             "CRYSTAL FOUND", "\\s*✦ CRYSTAL FOUND \\((?<count>[1-5])/5\\)", "  ✦ CRYSTAL FOUND (1/5)");
     public static final TextPattern NAME = TextPattern.anchored("chat.mining.crystal_found_name",
-            "Crystal", "\\s*" + GEM + " Crystal", "   Jade Crystal", "Amethyst Crystal");
+            "Crystal", "\\s*" + GEM + " Crystal", "   Jade Crystal", "Amethyst Crystal",
+            "   Amber Crystal", "   Sapphire Crystal", "   Topaz Crystal");
     public static final TextPattern PLACED = TextPattern.anchored("chat.mining.crystal_placed",
             "You placed", "\\s*✦ You placed the " + GEM + " Crystal!.*",
+            "✦ You placed the Sapphire Crystal!",
             "✦ You placed the Sapphire Crystal! Keep exploring the Crystal Hollows to find the rest!");
     public static final TextPattern KEEPER = TextPattern.anchored("chat.mining.crystal_keeper",
             "Keeper of Lapis", "\\[NPC] Keeper of Lapis: You found all of the items! Behold\\.\\.\\. the Jade Crystal!",
             "[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!");
-    public static final TextPattern BUNDLE = TextPattern.anchored("chat.mining.nucleus_bundle",
-            "Crystal Loot Bundle", "\\s*You've earned a Crystal Loot Bundle!", "You've earned a Crystal Loot Bundle!");
+    public static final TextPattern BUNDLE = TextPattern.of("chat.mining.nucleus_bundle",
+            "\\s*(?:You've earned a Crystal Loot Bundle!|CRYSTAL NUCLEUS LOOT BUNDLE.*)\\s*",
+            "You've earned a Crystal Loot Bundle!", "  CRYSTAL NUCLEUS LOOT BUNDLE");
     public static final TextPattern NPC = TextPattern.anchored("chat.mining.structure_npc", "[NPC]",
             "\\[NPC] (?<npc>King Yolkar|Kalhuiki Door Guardian|Keeper of (?:Lapis|Diamond|Emerald|Gold)): .+",
             "[NPC] King Yolkar: ...", "[NPC] Kalhuiki Door Guardian: ...", "[NPC] Keeper of Gold: ...");

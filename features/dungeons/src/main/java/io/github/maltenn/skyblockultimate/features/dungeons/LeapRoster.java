@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -13,7 +14,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
-import java.util.regex.Pattern;
 
 final class LeapRoster {
     enum Status { READY, DEAD, OFFLINE }
@@ -24,8 +24,10 @@ final class LeapRoster {
                   int witherKeys, boolean bloodKey, OptionalLong deadSeconds, boolean last) {}
 
     static final String DEFAULT_ORDER = "healer,tank,mage,archer,berserk";
-    private static final Pattern COLOR = Pattern.compile("§.");
-    private static final Pattern TOKEN = Pattern.compile("\\w{1,16}");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern COLOR = TextPattern.of("menu.dungeon.leap_format", "§.", "§a");
+    /** Source: Skyblocker LeapOverlay.java; OBSERVED */
+    static final TextPattern TOKEN = TextPattern.of("menu.dungeon.leap_name", "\\w{1,16}", "Player2");
     private final Map<String, Member> history = new HashMap<>();
     private final Map<String, Member> current = new LinkedHashMap<>();
     private final Map<String, Integer> wither = new HashMap<>();
@@ -124,8 +126,8 @@ final class LeapRoster {
         var result = new ArrayList<Target>();
         for (MenuItem item : menu.items()) {
             if (!item.itemId().endsWith("player_head") || item.name().isBlank()) continue;
-            String plain = COLOR.matcher(item.name()).replaceAll("").strip();
-            var tokens = TOKEN.matcher(plain);
+            String plain = COLOR.compiled().matcher(item.name()).replaceAll("").strip();
+            var tokens = TOKEN.compiled().matcher(plain);
             String name = plain;
             while (tokens.find()) name = tokens.group();
             String key = id(name);

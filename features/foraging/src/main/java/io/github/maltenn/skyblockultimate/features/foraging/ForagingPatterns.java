@@ -1,0 +1,35 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+
+/** Plain labels used outside the individual menu and chat readers. */
+final class ForagingPatterns {
+    private ForagingPatterns() {}
+
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern HEART = TextPattern.of("menu.foraging.hotf_heart",
+            "Heart of the Forest", "Heart of the Forest");
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern RESET = TextPattern.of("menu.foraging.hotf_reset",
+            "Reset(?: .*)?", "Reset Heart of the Forest");
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern SWEEP = TextPattern.of("menu.foraging.sweep_perk", "Sweep", "Sweep");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern FILLER = TextPattern.of("menu.foraging.hotf_filler",
+            ".*Heart of the Forest.*|Tier .*|HotF Locked|Go Back|Back|Close|(?:Next|Previous)(?: Page)?",
+            "Tier 2", "HotF Locked", "Next Page", "Go Back");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern TOOLKIT = TextPattern.of("item.foraging.hunting_toolkit",
+            ".*Hunting Toolkit.*", "Hunting Toolkit");
+    /** Source: SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt; OBSERVED */
+    static final TextPattern CRITTER = TextPattern.of("foraging.critter.name",
+            "(?i)(?<kind>Birries|Hideonleaf|Hideonsun)(?: Shards?)?", "Birries", "Hideonleaf", "Hideonsun Shards");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern WOOD = TextPattern.of("foraging.wood.name",
+            "(?i)(?<enchanted>Enchanted )?(?<wood>" + Woods.ALL.stream().map(Woods.Wood::name)
+                    .collect(java.util.stream.Collectors.joining("|")) + ") (?:Log|Wood)",
+            "Oak Wood", "Enchanted Dark Oak Log", "Fig Log", "Mangrove Log", "Helix Log");
+    /** Source: Skyblocker LassoHud.java; OBSERVED */
+    static final TextPattern STAMINA = TextPattern.of("foraging.lasso.stamina",
+            " {8,64}", " ".repeat(20));
+}

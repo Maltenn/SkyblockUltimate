@@ -45,7 +45,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
-/** /hotf works on every island. Menu and reset wording are unverified. */
+/** /hotf works on every island. See docs/game-state.md for per-pattern evidence. */
 @RegisterFeature(id = "foraging.hotf")
 public final class Hotf implements Feature {
     public static final Setting<Boolean> DISABLED_HIGHLIGHT = Setting.toggle("foraging.hotf.disabled_highlight", true);
@@ -72,26 +72,42 @@ public final class Hotf implements Feature {
     private static final String TYPE = "heart_of_the_forest";
     private static final String HEART = "Heart of the Forest";
     private static final List<String> LABELS = List.of("ability", "tokens", "spent", "tier", "refund", "balance", "time");
-    private static final TextPattern AVAILABLE = TextPattern.of("menu.foraging.hotf_tokens",
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern AVAILABLE = TextPattern.of("menu.foraging.hotf_tokens",
             "(?:Tokens?(?: of the Forest)?(?: Available)?|Available Tokens?): (?<n>\\d{1,3})",
-            "Token of the Forest: 3");
-    private static final TextPattern USED = TextPattern.of("menu.foraging.hotf_spent",
+            "Token of the Forest: 3",
+            "Tokens of the Forest: 0");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern USED = TextPattern.of("menu.foraging.hotf_spent",
             "(?:Tokens?(?: of the Forest)? Spent|Spent Tokens?(?: of the Forest)?): (?<n>\\d{1,3})",
             "Tokens Spent: 9");
     private static final String NUMBER = "(?<n>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})";
-    private static final TextPattern REFUND_LINE = TextPattern.of("menu.foraging.hotf_refund",
-            "-\\s*" + NUMBER + " (?<currency>Tokens? of the Forest|Forest Whispers)",
-            "- 9 Token of the Forest", "- 114,060 Forest Whispers");
-    private static final TextPattern BALANCE = TextPattern.of("menu.foraging.hotf_whispers",
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern REFUND_LINE = TextPattern.of("menu.foraging.hotf_refund",
+            "\\s*-\\s*" + NUMBER + " (?<currency>Tokens? of the Forest|Forest Whispers)",
+            "- 9 Token of the Forest", "- 114,060 Forest Whispers",
+            "  - 5 Token of the Forest",
+            " - 114,060 Forest Whispers");
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern BALANCE = TextPattern.of("menu.foraging.hotf_whispers",
             "Forest Whispers: " + NUMBER, "Forest Whispers: 25,271");
-    private static final TextPattern TAB = TextPattern.of("tab.foraging.whispers",
-            "(?:Forest )?Whispers: " + NUMBER, "Whispers: 25,271", "Forest Whispers: 25,271");
-    private static final TextPattern RANK = TextPattern.of("menu.foraging.hotf_tier",
+    /** Source: SkyHanni TabWidget.kt; OBSERVED */
+    static final TextPattern TAB = TextPattern.of("tab.foraging.whispers",
+            "(?:Forest )?Whispers: (?<n>(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})(?:\\.\\d+)?[kKmMbB]?)"
+                    + "(?: \\(\\+[\\d,]+\\))?", "Whispers: 25,271", "Forest Whispers: 25,271",
+            "Forest Whispers: 17.5k (+50)",
+            "Whispers: 4.2k (+44)",
+            "Whispers: 141 (+1)",
+            "Whispers: 17k (+40)");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern RANK = TextPattern.of("menu.foraging.hotf_tier",
             "(?:Heart of the Forest )?(?:Tier|Level):? (?<n>\\d{1,3})(?:/\\d+)?", "Tier 7");
-    private static final TextPattern RESET = TextPattern.anchored("chat.foraging.hotf_reset", HEART,
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern RESET = TextPattern.anchored("chat.foraging.hotf_reset", HEART,
             "\\s*(?:You have )?[Rr]eset your Heart of the Forest! Your Perks and Abilities have been reset\\.",
             "Reset your Heart of the Forest! Your Perks and Abilities have been reset.",
-            "  You have reset your Heart of the Forest! Your Perks and Abilities have been reset.");
+            "  You have reset your Heart of the Forest! Your Perks and Abilities have been reset.",
+            " You have reset your Heart of the Forest! Your Perks and Abilities have been reset.");
 
     private Tracker tracker;
     private Triggers triggers;
@@ -186,7 +202,11 @@ public final class Hotf implements Feature {
 
     private void tab(TabWidget widget) {
         find(widget.lines(), TAB).or(() -> find(List.of(widget.header()), TAB)).ifPresent(n -> {
-            updateBalance(n);
+            try {
+                updateBalance(expand(n));
+            } catch (ArithmeticException | NumberFormatException invalid) {
+                return;
+            }
             if (identified) {
                 tracker.setLabel("balance", fields.get("balance"));
                 tracker.setLabel("time", fields.get("time"));
@@ -194,6 +214,17 @@ public final class Hotf implements Feature {
             publishBalance();
             checkUpgrade();
         });
+    }
+
+    private static String expand(String n) {
+        int scale = switch (Character.toLowerCase(n.charAt(n.length() - 1))) {
+            case 'k' -> 3;
+            case 'm' -> 6;
+            case 'b' -> 9;
+            default -> 0;
+        };
+        String digits = scale == 0 ? n : n.substring(0, n.length() - 1);
+        return Long.toString(new java.math.BigDecimal(digits.replace(",", "")).movePointRight(scale).longValueExact());
     }
 
     private void updateBalance(String n) {
@@ -300,11 +331,11 @@ public final class Hotf implements Feature {
         boolean hasRefund = false;
         boolean changedRank = false;
         for (MenuItem item : menu.items()) {
-            if (!item.name().strip().startsWith("Reset")) continue;
+            if (!ForagingPatterns.RESET.compiled().matcher(item.name().strip()).matches()) continue;
             for (String line : item.lore()) {
                 var match = REFUND_LINE.compiled().matcher(line.strip());
                 if (match.matches()) {
-                    String key = match.group("currency").startsWith("Token") ? "spent" : "refund";
+                    String key = match.group("currency").equals(HotfCosts.WHISPERS) ? "refund" : "spent";
                     if (key.equals("refund")) hasRefund = true;
                     fields.put(key, match.group("n").replace(",", ""));
                 }
@@ -312,7 +343,7 @@ public final class Hotf implements Feature {
         }
         for (MenuItem item : menu.items()) {
             String name = item.name().strip();
-            if (HEART.equals(name)) {
+            if (ForagingPatterns.HEART.compiled().matcher(name).matches()) {
                 find(item.lore(), AVAILABLE).ifPresent(n -> fields.put("tokens", n));
                 find(item.lore(), USED).ifPresent(n -> fields.put("spent", n));
                 find(item.lore(), BALANCE).ifPresent(this::updateBalance);
@@ -343,13 +374,12 @@ public final class Hotf implements Feature {
     }
 
     private static boolean isCandidate(String name) {
-        return !name.isBlank() && !name.contains(HEART) && !name.startsWith("Tier ")
-                && !name.startsWith("Reset") && !name.equals("HotF Locked")
-                && !List.of("Go Back", "Back", "Close", "Next Page", "Previous Page", "Next", "Previous").contains(name);
+        return !name.isBlank() && !ForagingPatterns.FILLER.compiled().matcher(name).matches()
+                && !ForagingPatterns.RESET.compiled().matcher(name).matches();
     }
 
     private static Optional<SlotDecoration> decorate(String name, List<String> lore, boolean highlight) {
-        if (HEART.equals(name)) {
+        if (ForagingPatterns.HEART.compiled().matcher(name).matches()) {
             return find(lore, AVAILABLE).map(n -> SlotDecoration.text(n, 0x55FFFF));
         }
         if (!isCandidate(name)) {

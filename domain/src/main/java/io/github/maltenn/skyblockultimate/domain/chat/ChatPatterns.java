@@ -140,10 +140,16 @@ public final class ChatPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
-        register(catalog, Confidence.UNVERIFIED, "Three Weirdos (synthetic)",
-                WeirdoPatterns.NPC, WeirdoPatterns.SOLVED, WeirdoPatterns.FAILED);
+        String source = "Skyblocker ThreeWeirdos.java";
+        register(catalog, Confidence.OBSERVED, source, WeirdoPatterns.NPC);
+        register(catalog, Confidence.OBSERVED, "SkyHanni DungeonChatFilter.kt", WeirdoPatterns.SOLVED);
+        register(catalog, Confidence.UNVERIFIED, "no reference", WeirdoPatterns.FAILED);
         for (WeirdoPatterns clause : WeirdoPatterns.values()) {
-            register(catalog, Confidence.UNVERIFIED, "Three Weirdos (synthetic)", clause.pattern());
+            switch (clause) {
+                case OTHER_TRUTHFUL, OTHER_LYING, ONE_TRUTHFUL ->
+                        register(catalog, Confidence.UNVERIFIED, "no reference", clause.pattern());
+                default -> register(catalog, Confidence.OBSERVED, source, clause.pattern());
+            }
         }
         register(catalog, Confidence.OBSERVED, "reference-mod pattern tests",
                 PARTY, COOP, GUILD, OFFICER, PRIVATE_FROM, PRIVATE_TO, PUBLIC, SEPARATORS, LOBBY, ABILITY, ADS, SKY_MALL);

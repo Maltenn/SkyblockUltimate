@@ -142,7 +142,7 @@ public final class Boulder implements Feature {
         if (previous == tab) return;
         previous = tab;
         for (String line : DungeonText.lines(tab)) {
-            var m = DungeonText.PUZZLE.matcher(line);
+            var m = DungeonText.PUZZLE.compiled().matcher(line);
             if (!m.find() || !name.matcher(m.group("name")).matches()) continue;
             switch (m.group("state")) {
                 case "✦" -> {

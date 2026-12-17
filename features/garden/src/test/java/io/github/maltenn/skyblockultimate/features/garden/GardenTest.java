@@ -56,7 +56,7 @@ class GardenTest {
         List<String> entries = new ArrayList<>(List.of("          Coop (3)", "Player15", "", "               Info",
                 "Area: Garden", " Server: mini70CE", " Garden Level: XV",
                 "Composter:", " Organic Matter: 2k", " Fuel: 220k", " Time Left: " + timeLeft, " Stored Compost: 60",
-                "Jacob's Contest:", " Starts In: " + startsIn, " ○ Mushroom", " ○ Carrot", "  Pumpkin",
+                "Jacob's Contest:", " Starts in: " + startsIn, " ○ Mushroom", " ○ Carrot ◆ Top 1.5%", "  Pumpkin",
                 "Pests:", " Alive: " + alive, " Plots: 3, 5, 6, 7, 13, 15, 16", " Spray: None", " Repellent: None",
                 " Bonus: INACTIVE ", " Cooldown: MAX PESTS",
                 "Pest Traps: 1/3", " Full Traps: #1", " No Bait: #1",

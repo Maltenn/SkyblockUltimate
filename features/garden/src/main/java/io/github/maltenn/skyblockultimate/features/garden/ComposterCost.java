@@ -246,7 +246,7 @@ public final class ComposterCost implements Feature {
             return;
         }
         var run = math.remaining(matter, fuel, GardenTab.seconds(time).orElse(-1));
-        boolean stopped = Composter.INACTIVE.equalsIgnoreCase(time);
+        boolean stopped = Composter.inactive(time);
         long seconds = stopped ? 0 : run.seconds();
         emptyIn.set(seconds);
         limit.set(run.limit());

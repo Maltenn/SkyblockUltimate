@@ -2,8 +2,8 @@ package io.github.maltenn.skyblockultimate.features.dungeons;
 
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
-import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.time.InstantSource;
 import java.util.ArrayDeque;
@@ -61,10 +61,7 @@ final class QuizFilter implements ChatFilter.Filter {
 
     @Override
     public Decision decide(String line) {
-        if (line.isEmpty() || (!Character.isWhitespace(line.charAt(0)) && "ⓐⓑⓒ".indexOf(line.charAt(0)) < 0
-                && !line.startsWith("[NPC] ") && !line.startsWith("Oruo ") && !line.startsWith("Ouro "))) {
-            return Decision.KEEP;
-        }
+        if (line.isEmpty()) return Decision.KEEP;
         if (finished || !active.getAsBoolean()) return Decision.KEEP;
         if (matches(QuizData.STATUE, line)) {
             if (matches(QuizData.VOTE, line)) return Decision.KEEP;

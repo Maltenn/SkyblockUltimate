@@ -9,19 +9,37 @@ import java.util.Optional;
 
 final class SweepBlock {
     static final String NUMBER = "(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?";
+    /** Source: SkyHanni CompactSweepDetails.kt, Skyblocker SweepDetailsListener.java; OBSERVED */
     static final TextPattern HEADER = TextPattern.anchored("chat.foraging.sweep_details", "Sweep Details",
-            "^\\s*Sweep Details:\\s*∮?\\s*(?<sweep>" + NUMBER + ")\\s*∮?\\s*Sweep\\s*$",
-            "Sweep Details: 142.5∮ Sweep", "Sweep Details: 1,204∮ Sweep", "Sweep Details: 88 Sweep");
+            "^\\s*Sweep Details:\\s*[∮\uE023]?\\s*(?<sweep>" + NUMBER + ")\\s*[∮\uE023]?\\s*Sweep\\s*$",
+            "Sweep Details: 142.5∮ Sweep", "Sweep Details: 1,204∮ Sweep", "Sweep Details: 88 Sweep",
+            "Sweep Details: 442∮ Sweep",
+            "Sweep Details: 442.76∮ Sweep",
+            "Sweep Details: 451.65∮ Sweep",
+            "Sweep Details: 430.65∮ Sweep",
+            "Sweep Details: 34,442.2∮ Sweep",
+            "Sweep Details: 442\uE023 Sweep");
+    /** Source: SkyHanni CompactSweepDetails.kt; OBSERVED */
     static final TextPattern TREE = TextPattern.anchored("chat.foraging.sweep_tree", "Toughness",
-            "^\\s*(?<tree>[A-Za-z][A-Za-z ]*?) +Tree +Toughness:\\s*(?<hard>" + NUMBER
-                    + ")\\s+(?<logs>" + NUMBER + ")\\s+Logs\\s*$",
+            "^\\s*(?<tree>[A-Za-z][A-Za-z0-9 _\u2019'-]*?) +Tree +Toughness:\\s*(?<hard>" + NUMBER
+                    + ")\\s+(?<logs>" + NUMBER + ")\\s+Logs?\\s*$",
             "  Fig Tree Toughness: 7 12.84 Logs", "  Mangrove Tree Toughness: 50 6.95 Logs",
-            "  Oak Tree Toughness: 0 35 Logs");
+            "  Oak Tree Toughness: 0 35 Logs",
+            "  Fig Tree Toughness: 3.5 18.13 Logs",
+            "  Fig Tree Toughness: 3.5 18.19 Logs",
+            "  Fig Tree Toughness: 3.5 18.04 Logs",
+            "  Fig Tree Toughness: 3.5 18 Logs",
+            "  Dark Oak Tree Toughness: 0 35 Logs");
+    /** Source: SkyHanni CompactSweepDetails.kt; OBSERVED */
     static final TextPattern PENALTY = TextPattern.anchored("chat.foraging.sweep_penalty", "% Sweep",
-            "^\\s*(?<reason>[A-Za-z][A-Za-z ]*):\\s*[-−](?<percent>" + NUMBER
-                    + ")% Sweep\\s+(?<logs>" + NUMBER + ")\\s+Logs(?:\\s+(?<tip>.*))?$",
+            "^\\s*(?<reason>[A-Za-z][^:]{0,59}):\\s*[-−](?<percent>" + NUMBER
+                    + ")% Sweep\\s+(?<logs>" + NUMBER + ")\\s+Logs?(?:\\s+(?<tip>.*))?$",
             "  Axe throw: -50% Sweep 6.42 Logs", "  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!",
-            "  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!");
+            "  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!",
+            "  Axe throw: -50% Sweep 9.02 Logs",
+            "  Wrong Style: -50% Sweep 9.1 Logs Cut the trunk first!!",
+            "  Wrong Style: -50% Sweep 4.51 Logs Cut the trunk first!!",
+            "  Wrong Style: -50% Sweep 2.38 Logs Cut branches and trunk first!!");
     static final List<TextPattern> CHAT = List.of(HEADER, TREE, PENALTY);
 
     private double sweep;

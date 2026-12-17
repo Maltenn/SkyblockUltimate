@@ -139,7 +139,7 @@ public final class Invincibility implements Feature {
     }
 
     private void pet(PetReading pet) {
-        phoenixActive = !pet.dismissed() && pet.name().toLowerCase(Locale.ROOT).contains(PHOENIX.key);
+        phoenixActive = !pet.dismissed() && CluePatterns.PET.compiled().matcher(pet.name()).matches();
         tick();
     }
 

@@ -29,6 +29,7 @@ class BlockTableTest {
         assertEquals("Stone", name("stone", "mining_1", ""));
         assertEquals("Cobblestone", name("cobblestone", "mining_3", "Forge"));
         assertEquals("Tungsten", name("cobblestone", "mining_3", "Glacite Tunnels"));
+        assertEquals("Tungsten", name("cobblestone", "mining_3", "Great Glacite Lake"));
         assertEquals("Tungsten", name("cobblestone", "mineshaft", ""));
         assertEquals("Umber", name("terracotta", "mineshaft", ""));
         assertTrue(BlockTable.lookup("minecraft:terracotta", "mining_3", "Forge").isEmpty());

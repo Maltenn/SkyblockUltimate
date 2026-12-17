@@ -74,7 +74,7 @@ public final class TicTacToe implements Feature {
         }
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), DungeonCallouts.PUZZLE_FAIL, match -> {
-            if (match.group("rest").toLowerCase(Locale.ROOT).replace('-', ' ').contains("tic tac toe")) {
+            if (CluePatterns.LOST.compiled().matcher(match.group("rest")).matches()) {
                 finish();
             }
         }));
@@ -117,8 +117,8 @@ public final class TicTacToe implements Feature {
         }
         previous = current;
         for (String line : DungeonText.lines(current)) {
-            var match = DungeonText.PUZZLE.matcher(line);
-            if (match.find() && match.group("name").equals("Tic Tac Toe") && !match.group("state").equals("✦")) {
+            var match = DungeonText.PUZZLE.compiled().matcher(line);
+            if (match.find() && CluePatterns.TIC.compiled().matcher(match.group("name")).matches() && !match.group("state").equals("✦")) {
                 finish();
                 return;
             }

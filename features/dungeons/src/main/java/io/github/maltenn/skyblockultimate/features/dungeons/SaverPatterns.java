@@ -10,15 +10,20 @@ final class SaverPatterns {
     private static final String MASK = "(?:your\\s+)?[\\p{So}*✪⚚]*\\s*";
     private static final String SAVE = "\\s+mask\\b.*?\\bsaved your life\\b.*";
 
+    /** Source: SkyHanni HighlightBonzoMasks.kt; OBSERVED */
     static final TextPattern BONZO = TextPattern.of("chat.saver.bonzo",
             START + MASK + "bonzo(?:['’]s)?" + SAVE,
             "Your Bonzo's Mask saved your life!", "⚚ Bonzo's Mask just saved your life.");
+    /** Source: SkyHanni HighlightBonzoMasks.kt; OBSERVED */
     static final TextPattern SPIRIT = TextPattern.of("chat.saver.spirit",
             START + "(?:second wind(?: activated)?\\s*[!:.-]+\\s*)?" + MASK + "spirit" + SAVE,
+            "Second Wind Activated! Your Spirit Mask saved your life!",
             "Your Spirit Mask saved your life!", "Second Wind! Your ✪ Spirit Mask saved your life!");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern PHOENIX = TextPattern.of("chat.saver.phoenix",
             START + "(?:rekindle\\s*[!:.-]+\\s*)?(?:your )?phoenix pet\\b.*?\\bsaved you\\b.*",
             "Your Phoenix Pet saved you from certain death!", "Rekindle! Your Phoenix pet has saved you!");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern COOLDOWN = TextPattern.of("lore.saver.cooldown",
             START + "(?:\\p{So}\\s*)?cooldown:\\s*(?<seconds>[0-9]{1,6})\\s*s(?:ec(?:ond)?s?)?\\b.*",
             "Cooldown: 360s", "⏱ Cooldown: 30 seconds");

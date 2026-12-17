@@ -59,4 +59,14 @@ class ShardLinesTest {
             for (var pattern : ShardLines.ALL) assertFalse(pattern.compiled().matcher(line).matches(), line);
         }
     }
+
+    @Test void optionalArticlesCatchQualityAndTransferPunctuation() {
+        check(HUNT, "You caught x2 Bal Shards!", "Bal", 2);
+        check(HUNT, "You caught Birries Shard!", "Birries", 1);
+        check(FISHING, "\uE025 OUTSTANDING CATCH! You caught Giant Water Bug Shard x3!", "Giant Water Bug", 3);
+        check(CAPTURE, "CAPTURE! You found Hideyho and as a reward she gave you 4x Hideyho Shard!", "Hideyho", 4);
+        check(LOOT_SHARE, "LOOT SHARE! You received an Areita Shard from Alex!", "Areita", 1);
+        check(SENT, "You sent a Grove Shard to your Hunting Box", "Grove", 1);
+        check(CHARM, "CHARM! You charmed the Slug and received 1 Keeled Slug Shard!", "Keeled Slug", 1);
+    }
 }

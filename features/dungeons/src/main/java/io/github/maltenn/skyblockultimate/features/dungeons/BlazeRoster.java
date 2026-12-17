@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 
 /** One column. Losing sight of a member hides its marks without advancing the order. */
 final class BlazeRoster {
+    /** Source: Skyblocker DungeonBlaze.java; OBSERVED */
     static final TextPattern NAME = TextPattern.of("mob.dungeon.puzzle_blaze", "^Blaze$", "Blaze");
     record Entry(int id, long key, Vec3 lastSeen, Optional<Box> box, boolean visible) {}
 

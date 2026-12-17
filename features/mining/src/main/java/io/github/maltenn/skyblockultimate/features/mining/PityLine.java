@@ -2,20 +2,20 @@ package io.github.maltenn.skyblockultimate.features.mining;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.Optional;
-import java.util.regex.Pattern;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
-/** Unverified, shared by the tab widget and menu lore. */
+/** Observed on tab. Menu lore still needs a recording. */
 final class PityLine {
     private static final String NUMBER = "(?:\\d{1,3}(?:,\\d{3})+|\\d+)";
+    /** Source: SkyHanni MineshaftPityDisplay.kt; OBSERVED */
     static final TextPattern LINE = TextPattern.of("tab.mining.mineshaft_pity",
             "(?i)\\s*Glacite Mineshafts\\s*:?\\s*(?<current>" + NUMBER + ")\\s*/\\s*(?<max>" + NUMBER + ")\\s*",
-            "Glacite Mineshafts: 640/2,000", "  Glacite Mineshafts: 1,999/2,000");
-    private static final Pattern COLOR = Pattern.compile("(?i)§[0-9a-fk-orx]");
+            " Glacite Mineshafts: 124/2,000", "Glacite Mineshafts: 640/2,000", "  Glacite Mineshafts: 1,999/2,000");
 
     record Reading(long current, long max) {}
 
     static Optional<Reading> parse(String line) {
-        var match = LINE.compiled().matcher(COLOR.matcher(line).replaceAll(""));
+        var match = LINE.compiled().matcher(MiningPatterns.COLOR.compiled().matcher(line).replaceAll(""));
         if (!match.matches()) return Optional.empty();
         try {
             long current = Long.parseLong(match.group("current").replace(",", ""));

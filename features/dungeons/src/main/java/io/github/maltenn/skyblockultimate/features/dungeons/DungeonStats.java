@@ -36,6 +36,7 @@ public final class DungeonStats implements Feature {
     public static final Id TRACKER = Id.of("dungeons");
     public static final Setting<Boolean> PB_ALERT = Setting.toggle("dungeons.stats.pb_alert", true);
 
+    /** Source: Skyblocker DungeonManager.java; OBSERVED */
     public static final TextPattern TEAM_SCORE = TextPattern.anchored("chat.dungeon.team_score", "Team Score:",
             "^\\s*Team Score: (?<score>\\d+) \\((?<rank>S\\+|S|A|B|C|D)\\)",
             "                         Team Score: 287 (S)", "Team Score: 300 (S+)");

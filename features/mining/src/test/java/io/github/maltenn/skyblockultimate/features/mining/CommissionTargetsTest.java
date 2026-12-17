@@ -27,6 +27,14 @@ class CommissionTargetsTest {
     }
 
     @Test
+    void plainTreasuriteBossDoesNotCountAsMember() {
+        Mob boss = new Mob(1, "Team Treasurite", OptionalInt.empty(), OptionalLong.empty(),
+                OptionalLong.of(1_000_000), true, Optional.empty(), false, List.of(), new Vec3(0, 0, 0), Optional.empty());
+        var open = CommissionTargets.open(List.of("Team Treasurite Member Slayer: 0%", "Corleone Slayer: 0%"));
+        assertEquals("Corleone Slayer", CommissionTargets.match(open, boss).orElseThrow().commission());
+    }
+
+    @Test
     void goblinsAndRaid() {
         assertTrue(matches("Goblin Slayer", "Goblin"));
         assertTrue(matches("goblin slayer", "WEAKLING"));

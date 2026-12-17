@@ -21,6 +21,7 @@ class RancherSignTest {
             assertTrue(choices.stream().allMatch(s -> s.text().matches("[0-9]+")));
             assertEquals(6, choices.size());
         }
+        assertTrue(provider.suggest(List.of("", "^^^^^^", "Set your", "speed cap!")).isPresent());
         assertTrue(provider.suggest(List.of("Enter price")).isEmpty());
         assertTrue(provider.suggest(List.of("Set your", "speed cap")).isPresent());
         assertTrue(new RancherSign(() -> false, () -> null, Map.of(), name -> 100)

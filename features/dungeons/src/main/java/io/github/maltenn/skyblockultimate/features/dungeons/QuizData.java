@@ -4,37 +4,50 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Unverified hypotheses from docs/game. Match fragments independently on wrapped questions. */
+/** Match fragments independently on wrapped questions. */
 final class QuizData {
     enum Kind { FIXED, EXCLUDE, YEAR }
 
     record Entry(String slug, Kind kind, TextPattern question, TextPattern answer) {}
 
     private static final String PREFIX = "chat.dungeon.quiz.";
-    private static final String NPC = "\\s*(?:\\[NPC] )?(?:Oruo|Ouro) the Omniscient:\\s*";
+    private static final String NPC = "\\s*(?:\\[(?:NPC|STATUE)] )?(?:Oruo|Ouro) the Omniscient:\\s*";
     private static final String OPTION_START = "\\s*[ⓐⓑⓒ]\\s+";
+    /** Source: Skyblocker Trivia.java; OBSERVED */
     static final TextPattern OPTION = TextPattern.of(PREFIX + "option",
-            "\\s*(?<letter>[ⓐⓑⓒ])\\s+(?<text>\\S.*?)\\s*", "  ⓑ Rick", "    ⓐ 80 Fairy Souls");
+            "\\s*(?<letter>[ⓐⓑⓒ])\\s+(?<text>\\S.*?)\\s*", "  ⓑ Rick", "    ⓐ 80 Fairy Souls",
+            "     ⓐ Answer 1", "     ⓑ Answer 2", "     ⓒ Answer 3");
+    /** Source: SkyHanni DungeonChatFilter.kt; OBSERVED */
     static final TextPattern VOTE = TextPattern.anchored(PREFIX + "vote", "Omniscient", NPC
-            + "(?:\\[[^]]+] )?(?<player>\\w{1,16}) (?:has )?(?:picked|selected|chose|chosen|answered|voted for)"
+            + "(?:\\[[^]]+] )?(?<player>\\w{1,16}) (?:has )?(?:thinks the answer is|picked|selected|chose|chosen|answered|voted for)"
             + "[: ]+['\"]?(?<letter>[ⓐⓑⓒ])\\s+(?<text>[^!?.'\",]+(?:'s [\\w ]+)?).*",
+            "[STATUE] Oruo the Omniscient: Alex thinks the answer is  ⓑ Rick! Lock in your party's answer in my Chamber!",
             "[NPC] Oruo the Omniscient: Player2 picked ⓐ Pat! Press the button to confirm.",
             "Ouro the Omniscient: Moss_3 has selected ⓒ New Necromancer.");
+    /** Source: Skyblocker Trivia.java; OBSERVED */
     static final TextPattern CORRECT = TextPattern.anchored(PREFIX + "correct", "Omniscient", NPC
             + "(?i)(?=.*\\bcorrect(?:ly)?\\b).*question #?(?<number>[123])\\b.*",
+            "[STATUE] Oruo the Omniscient: Player answered Question #2 correctly!",
             "Ouro the Omniscient: Question 1 was answered correctly!",
             "[NPC] Oruo the Omniscient: You answered question #2 correctly.");
+    /** Source: Skyblocker Trivia.java; OBSERVED */
     static final TextPattern DONE = TextPattern.anchored(PREFIX + "done", "Omniscient", NPC
-            + "(?i).*(?:all (?:three |3 )?questions.*correctly|(?:answered|completed) all (?:three |3 )?questions"
+            + "(?i).*(?:I bestow upon you all the power of a hundred years!|all (?:three |3 )?questions.*correctly|(?:answered|completed) all (?:three |3 )?questions"
             + "|passed (?:my|the) (?:quiz|test)|earned (?:the )?blessing of time).*",
+            "[STATUE] Oruo the Omniscient: I bestow upon you all the power of a hundred years!",
             "[NPC] Oruo the Omniscient: All three questions answered correctly!",
             "Ouro the Omniscient: You passed my test!");
+    /** Source: Skyblocker Trivia.java; OBSERVED */
     static final TextPattern FAILED = TextPattern.anchored(PREFIX + "failed", "Omniscient", NPC
-            + "(?i).*\\b(?:wrong|incorrect(?:ly)?|failed)\\b.*",
+            + "(?i)(?!\\s*Answer incorrectly,).*\\b(?:Yikes|wrong|incorrect(?:ly)?|failed)\\b.*",
+            "[STATUE] Oruo the Omniscient: Yikes",
             "Oruo the Omniscient: You failed my test!", "[NPC] Ouro the Omniscient: Incorrect answer!");
+    /** Source: Skyblocker Trivia.java; OBSERVED */
     static final TextPattern STATUE = TextPattern.anchored(PREFIX + "statue", "Omniscient", NPC + ".*",
+            "[STATUE] Oruo the Omniscient: One more question!",
             "Ouro the Omniscient: Welcome, adventurers!", "[NPC] Oruo the Omniscient: Are you ready?");
 
+    /** Source: Skyblocker Trivia.java; OBSERVED except Gold Mine (Source: no reference; UNVERIFIED). */
     static final List<Entry> ENTRIES = List.of(
             boss("watcher", "The Watcher", "Stalker"),
             boss("bonzo", "Bonzo", "New Necromancer"),
@@ -49,12 +62,12 @@ final class QuizData {
             fixed("rick", "brothers?",
                     "Which brother lives in the Spider's Den?", "Which of the two brothers is in the Spider's Den?", "Rick"),
             fixed("rick_brother", "Rick", "What is Rick's brother called?", "Who is the brother of Rick?", "Pat"),
-            fixed("glass_vendor", "stained glass|stained-glass",
+            fixed("glass_vendor", "stained glass|stained-glass|glass(?=\\?$)",
                     "Who sells stained glass in the Hub?", "Name the stained-glass merchant.", "Wool Weaver"),
             fixed("pet_upgrader", "pets?", "Who upgrades pets?", "Who can raise a pet's rarity?", "Kat"),
             fixed("nether_lady", "Nether", "Who is the lady of the Nether?", "Name the Nether lady.", "Elle"),
             fixed("rogue_sword", "Rogue Sword", "Who gives you a Rogue Sword?", "Which villager offers the Rogue Sword?", "Jamie"),
-            count("minions", "unique minions", "How many unique minions exist?", "Count the unique minions.", 61, 61, ""),
+            count("minions", "unique minions", "How many unique minions exist?", "Count the unique minions.", 61, 69, ""),
             count("souls_total", "Fairy Souls (?:are there )?(?:in total|in SkyBlock|overall)|total Fairy Souls|"
                     + "Fairy Souls are there(?=\\s*\\?$)",
                     "How many Fairy Souls are there in total?", "How many Fairy Souls in SkyBlock?", 273, 295, ""),
@@ -72,13 +85,14 @@ final class QuizData {
             exclude("not_spiders_den", "(?:not|never|doesn['’]t).*Spider['’]s Den",
                     "Which mob is not found in the Spider's Den?", "Which never appears in Spider's Den?",
                     " ", "(?:Dasher|Splitter|Weaver|Voracious)(?: Spider)?|Spider Jockey|Silverfish|Gravel Skeleton"
-                            + "|(?:Toxic )?Rain Slime|Broodmother|Cave Spider|Arachne(?:'s (?:Brood|Keeper))?",
+                            + "|(?:Toxic )?Rain Slime|Broodmother|Arachne(?:'s (?:Brood|Keeper))?",
                     "Dasher Spider", "Arachne's Keeper"),
             exclude("not_end_dragon", "End Dragon|dragon.*End|not a dragon|not.*dragon",
                     "Which is not an End Dragon?", "Which dragon does not live in The End?",
                     "Dragon", "(?:Protector|Old|Wise|Unstable|Young|Strong|Superior) Dragon", "Wise Dragon", "Old Dragon"),
-            fixed("night_only", "at night|during (?:the )?night(?:time)?", "Which only spawns at night?",
-                    "Which mob only appears during the night?", "Zombie Villager"),
+            new Entry("night_only", Kind.FIXED, question("night_only", "at night|during (?:the )?night(?:time)?", "Which only spawns at night?",
+                    "Which mob only appears during the night?"),
+                    answer("night_only", " ", "Zombie Villager|Ghast", "Zombie Villager", "Ghast")),
             new Entry("year", Kind.YEAR, question("year", "year", "Which SkyBlock year is it?",
                     "What year are we in?"), null));
 

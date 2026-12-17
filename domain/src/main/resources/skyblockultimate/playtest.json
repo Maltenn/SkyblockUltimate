@@ -696,7 +696,9 @@
           "todo": [
             "Press Tab: read your commissions",
             "Go to one commission's area",
-            "Mine for a minute, use ability"
+            "Mine for a minute, use ability",
+            "Check ability status in Tab",
+            "Record event warnings, Fallen Star and Powder Ghast if seen"
           ],
           "judge": [
             "Commission card = tab list",
@@ -730,7 +732,8 @@
           "todo": [
             "Open the SkyBlock menu",
             "Click Heart of the Mountain",
-            "Hover two perks"
+            "Hover two perks",
+            "Check tier, spent tokens and upgrade prices"
           ],
           "judge": [
             "Perk levels match the tree",
@@ -770,7 +773,8 @@
           "todo": [
             "Enter the Crystal Hollows",
             "Mine gemstones for a minute",
-            "Use a Wishing Compass"
+            "Use a Wishing Compass",
+            "Record a party structure coordinate share"
           ],
           "judge": [
             "Nucleus card tracks crystals",
@@ -820,6 +824,7 @@
           "todo": [
             "Go into the Glacite Tunnels",
             "Stay until Cold climbs",
+            "Check Pity in Tab and any Pity menu lore",
             "Enter a mineshaft if one opens"
           ],
           "judge": [
@@ -851,7 +856,8 @@
           "title": "Cut trees",
           "todo": [
             "Go to Galatea",
-            "Cut down one big tree"
+            "Cut down one big tree",
+            "Hover the sack summary to show log names"
           ],
           "judge": [
             "Tree card tracks progress to 100%",
@@ -873,10 +879,11 @@
           "title": "Heart of the Forest",
           "todo": [
             "Open the SkyBlock menu",
-            "Click Heart of the Forest"
+            "Click Heart of the Forest",
+            "Hover the heart, a disabled perk and an upgrade with a price"
           ],
           "judge": [
-            "Perks and costs match the tree"
+            "Check tier, spent tokens, locks, disabled perks and costs"
           ],
           "features": [
             "forage-hotf"
@@ -891,7 +898,8 @@
           "where": "Galatea, Moonglade",
           "todo": [
             "Go to the Moonglade beacon",
-            "Start tuning it"
+            "Start tuning it",
+            "Pause and resume, then check the cooldown"
           ],
           "judge": [
             "Dial advice tunes it right"
@@ -910,7 +918,8 @@
           "todo": [
             "Use a lasso on a creature",
             "Look for Birries or Hideonleaf",
-            "Open your Hunting Box"
+            "Check the held Hunting Toolkit name if available",
+            "Hunting Box: check a maxed shard for its code and rarity"
           ],
           "judge": [
             "Lasso card shows progress",
@@ -945,7 +954,10 @@
           "todo": [
             "Warp to the Garden",
             "Stand in the barn area",
-            "Press Tab: read visitors, pests"
+            "Press Tab: read visitors, pests",
+            "Open Configure Plots",
+            "Hover a plot ready to unlock",
+            "Compare a blocked plot"
           ],
           "judge": [
             "Garden card = tab visitors",
@@ -973,7 +985,8 @@
           "todo": [
             "Go to a plot with a crop",
             "Farm it for two minutes",
-            "Then hold a wrong tool a moment"
+            "Then hold a wrong tool a moment",
+            "Open Crop Milestones"
           ],
           "judge": [
             "BPS and crop rate are believable",
@@ -1003,7 +1016,8 @@
           "title": "Visitors",
           "todo": [
             "Walk to a visitor in the barn",
-            "Right-click to see the offer"
+            "Right-click to see the offer",
+            "Check missing item markers"
           ],
           "judge": [
             "Offer shows cost and profit"
@@ -1042,7 +1056,8 @@
           "title": "Pests",
           "todo": [
             "Wait for pests to spawn",
-            "Follow the markers to them"
+            "Follow the markers to them",
+            "Check trap lists and None"
           ],
           "judge": [
             "Alert at your pest threshold",
@@ -1074,7 +1089,8 @@
           "title": "Dungeon Hub",
           "todo": [
             "Warp to the Dungeon Hub",
-            "Open Croesus (by the spawn)"
+            "Open Croesus (by the spawn)",
+            "Hover timed and free chests for expiry units and cost"
           ],
           "judge": [
             "Unopened chests counted right"
@@ -1095,7 +1111,10 @@
           "todo": [
             "Join or start any floor",
             "Play the run normally",
-            "Use a Spirit Leap if you have one"
+            "Record Spirit Leap head colours and teleport chat",
+            "Capture a revive, Bat, Mimic and final secrets count",
+            "Capture a Watcher loss and wrong Livid dialogue on F5",
+            "Record Phoenix or mask name, cooldown and save chat"
           ],
           "judge": [
             "Score card = end screen score",
@@ -1134,7 +1153,10 @@
           "title": "Puzzles",
           "where": "Inside a dungeon",
           "todo": [
-            "Do any puzzle room you meet"
+            "Check Blaze, Boulder, Ice Fill and Quiz in tab",
+            "Check Three Weirdos and Tic Tac Toe in tab",
+            "Capture a Gold Mine question and options if offered",
+            "Record truth, lie and Also clues and Blaze or Weirdos fails"
           ],
           "judge": [
             "The solver's answer was correct"
@@ -1159,7 +1181,8 @@
           "title": "Terminals",
           "where": "Floor 7 or Master 7",
           "todo": [
-            "Do a Starts With terminal",
+            "Do a Starts With terminal and record decorated item names",
+            "Capture Necron’s opening dialogue",
             "Do a Color or Same Color terminal"
           ],
           "judge": [

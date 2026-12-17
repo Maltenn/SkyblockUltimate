@@ -59,8 +59,8 @@ public final class MobReader {
     public static void register(PatternCatalog catalog) {
         catalog.add(DeployablePatterns.TIMER, Confidence.UNVERIFIED, SOURCE);
         catalog.add(DeployablePatterns.OWNER, Confidence.UNVERIFIED, "guess until an owner line is recorded");
-        catalog.add(TreePatterns.PROGRESS, Confidence.UNVERIFIED, "foraging tree tag, capture all three species");
-        catalog.add(TreePatterns.CUTTERS, Confidence.UNVERIFIED, "guess until a shared cut is recorded");
+        catalog.add(TreePatterns.PROGRESS, Confidence.OBSERVED, "SkyHanni TreeProgressDisplay.kt");
+        catalog.add(TreePatterns.CUTTERS, Confidence.OBSERVED, "Skyblocker TreeBreakProgressHud.java");
         catalog.add(NAME, Confidence.UNVERIFIED, SOURCE);
         catalog.add(SPAWNED_BY, Confidence.UNVERIFIED, SOURCE);
     }
