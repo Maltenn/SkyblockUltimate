@@ -125,6 +125,40 @@ and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `exp
   and `slayer.boss_slain` (fields `boss`, `seconds`). Kill counts are kept per profile (tracker
   `slayer`).
 
+#### Yang Glyphs and Nukekubi skulls (#329, `combat.void_glyph`)
+
+In The End, **Glyph in hand** warns you when your Voidgloom picks up a beacon. Follow the flight
+trail and the line to the nearest landing. **Break the glyph** means left-click the marked block.
+The Slayer card shows how many are down, the nearest countdown, distance to its centre and
+**reach** within 4.5 blocks. Reach is a distance estimate, without a line-of-sight check.
+Under two seconds the row turns red and an out-of-reach glyph pings once a second.
+Markers respect walls. If placed blocks cannot be read, the card says **Glyph marker unavailable**.
+
+The first watched scan excludes existing beacons. A new block must be within three blocks of the
+last flight sample or within `link_range` (12 blocks) of your boss. A new flying stand must start
+in that range or appear within three seconds of release. Nearby simultaneous fights can overlap.
+A predicted local break within one block and one second of disappearance counts as a clear.
+Without a break, disappearance from 0.75 seconds before expiry onward counts as a likely explosion.
+Earlier losses and blocks still present three seconds after expiry count as neither. The timer starts
+at five seconds, then uses the median of the last five inferred explosions, limited to 3–8 seconds.
+Leaving scan range late can look like a miss. Counts and learning reset on profile change.
+
+**Skulls** shows the count and nearest distance within 20 blocks. The built-in skin list is empty
+pending verification. Paste comma-separated skin hashes in `skull_textures` to use exact matches.
+With no hashes, `skull_guess` marks **guessed** skulls, unknown-item heads first seen under 60 ticks
+old within eight blocks of your boss. Other heads can match. Turn guessing off to silence these.
+
+Settings under `combat.void_glyph` include `warn_carried`, `title`, `sound`, `urgent`, `marker`, `line`,
+`skulls`, `glyph_color` and `skull_color`. Optional `miss_chat` and `skull_alert` start off.
+`glyph_tenths` (50) and `reach_tenths` (45) use tenths of a second and a block respectively.
+
+Rules can read `slayer.void_glyph_state`, `slayer.void_glyph_seconds`, `slayer.void_glyph_distance`,
+`slayer.void_glyph_in_reach`, `slayer.void_glyph_count`, `slayer.void_glyph_lifetime`,
+`slayer.void_glyph_learned`, `slayer.void_glyphs_cleared`, `slayer.void_glyphs_missed`,
+`slayer.void_skulls` and `slayer.void_skull_distance`. Triggers under `slayer.void_` are
+`glyph` (state carried/thrown/placed, seconds, distance), `glyph_cleared` (seconds_left, cleared),
+`glyph_missed` (missed, lifetime), `skulls` (count on first appearance) and `skulls_clear` (last gone).
+
 #### Slayer level (#306)
 
 **Slayer level** (`combat.slayer_level`) tracks Zombie, Spider, Wolf, Enderman, Blaze and
@@ -445,6 +479,13 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 ## For developers
 
+Hold `Mobs.need()` and subscribe with `Mobs.watchBlocks(Set.of("minecraft:beacon"))` only for
+the fight. Close the subscription when the boss leaves. Requests share reference counts.
+The next four-tick read supplies the baseline. `blocks()` is nearest first. Polling checks loaded
+blocks within 12 on each axis (at most 15,625 reads), unnamed stand helmets and Enderman hands
+independently. Each failed path logs once and stops for the session. Check `blocksAvailable()`
+before inferring disappearance from missing placed blocks. No packet hook is involved.
+
 - #287 · `AreaBosses` feeds keyed tab and chat matches and a 20-tick clock into the per-server `BossClock`. No particles, coordinates, mob tracking or warp commands.
 - #294 shares the catalog and keyed catch dispatcher. `RareCreatures` relinks missing IDs within two blocks and one second, treats health below 2% as a kill, and drops unseen creatures after five continuous seconds within 20 blocks. Island, server and profile changes clear all tracks and claims.
 
@@ -530,7 +571,13 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
   `SLAYER MINI-BOSS <name> has spawned!` wording, whether only the spawner gets it and the
   delay between chat and the name tag.
 - Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
-- Boss helpers (Voidgloom hits) and a damage indicator.
+- **Unverified (#329)**. Record higher-tier fights with `/sbu record`. Check the carried block,
+  flying helmet and real placed `minecraft:beacon` versus a display entity, explosion timing,
+  local `BlockBroken` on a clear, landings beyond 12 blocks from the boss, decorative beacons,
+  skull skin hash, height and count by tier, and which tiers use each mechanic. Watch tick time
+  in `/sbu status` during the 25³ scan.
+- Voidgloom laser countdown (`slayer-void-laser`, needs riding/vehicle state), hiding Voidgloom
+  particles and a damage indicator remain separate work. Hit shields already use `slayer.boss_phase`.
 - Record the shield and hit glyph, immunity, demon ownership tags (`Spawned by`), both chat
   warnings and `Attuned:` lore before and after a flip. Check when `HELD_ITEM` refreshes.
   Verify the Firedust line (`FIREDUST_DAGGER`, `BURSTFIRE_DAGGER`, `HEARTFIRE_DAGGER`)
