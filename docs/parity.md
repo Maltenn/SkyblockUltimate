@@ -25,22 +25,23 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | dungeon-invincibility | Bonzo Mask, Spirit Mask and Phoenix procs and cooldowns | #488 | 2026-12-17 15:49 |
-| 2 | hud-sack-pins | Pinned sack item counts | #490 | 2026-12-17 15:49 |
-| 3 | combat-ragnarock | Ragnarock cast and cancel alerts with Strength gained | #491 | 2026-12-17 15:49 |
-| 4 | hud-sb-level | SkyBlock Level progress on the vanilla XP bar | #492 | 2026-12-17 15:49 |
-| 5 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 6 | dungeon-boulder | Boulder puzzle solution |  |  |
-| 7 | dungeon-teleport | Teleport Maze destination tracking |  |  |
-| 8 | hud-full-inv | Full inventory warning at a chosen empty-slot count |  |  |
-| 9 | bz-fill-estimate | Estimate order fill without opening the Bazaar |  |  |
-| 10 | qol-minion-storage | Minion storage XP and production estimates |  |  |
-| 11 | dungeon-creeper | Creeper Beams matching guidance |  |  |
-| 12 | dungeon-salvage | Salvage and sellable item identification |  |  |
-| 13 | qol-hotkey-context | Context-aware command keys and shared presets |  |  |
-| 14 | qol-update | New mod version notification |  |  |
-| 15 | dungeon-silverfish | Silverfish movement solution |  |  |
-| 16 | hud-timer | Manual stopwatch and countdown widgets |  |  |
+| 1 | dungeon-boulder | Boulder puzzle solution | #512 | 2026-12-17 16:30 |
+| 2 | nav-ordered | Ordered route waypoints | #513 | 2026-12-17 16:30 |
+| 3 | qol-minion-storage | Minion storage XP and production estimates | #514 | 2026-12-17 16:28 |
+| 4 | hud-full-inv | Full inventory warning at a chosen empty-slot count | #515 | 2026-12-17 16:29 |
+| 5 | combat-fire-freeze | Fire Freeze duration indicator | #516 | 2026-12-17 16:30 |
+| 6 | fish-golden | Golden Fish timer | #517 | 2026-12-17 16:29 |
+| 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
+| 8 | dungeon-teleport | Teleport Maze destination tracking |  |  |
+| 9 | dungeon-creeper | Creeper Beams matching guidance |  |  |
+| 10 | dungeon-silverfish | Silverfish movement solution |  |  |
+| 11 | dungeon-salvage | Salvage and sellable item identification |  |  |
+| 12 | diana-share | Share rare mythological mob coordinates |  |  |
+| 13 | nav-import | Import and export waypoint formats |  |  |
+| 14 | dungeon-arrow | Arrow Align device guidance |  |  |
+| 15 | rift-dance | Dance Room timing and action prompts |  |  |
+| 16 | nav-share | Share personal waypoints and coordinates |  |  |
+| 17 | qol-diagnostics | User-facing status and diagnostics report |  |  |
 
 ## Milestones
 
@@ -59,6 +60,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 16:35: landed dungeon-tick-timers #496, hud-timer #497, bz-fill-estimate #498, qol-hotkey-context #499, qol-update #500 (batch PR #518, local gate 2386 JUnit tests + 16 node tests + quest validation, CI green; no merge conflicts); started dungeon-boulder #512 (adds experimental wide block reads in api/platform), nav-ordered #513, qol-minion-storage #514, hud-full-inv #515, combat-fire-freeze #516, fish-golden #517 (6 of 6 slots, one per module); promoted dungeon-arrow, rift-dance, nav-share, qol-diagnostics (high value, M) to keep 10 queued. 166 merged; milestone 165 passed.
 - 2026-12-17 16:10: landed dungeon-invincibility #488, hud-sack-pins #490, combat-ragnarock #491, hud-sb-level #492 (batch PR #495, local gate 2298 tests + 16 node tests + CI green); started dungeon-tick-timers #496, hud-timer #497, bz-fill-estimate #498, qol-hotkey-context #499, qol-update #500 (5 of 6 slots: hud-full-inv and qol-minion-storage share busy modules); promoted nav-ordered, nav-import, diana-share. Api gaps opened as issues: Bazaar order-book depth, feature /sbu commands, server heartbeat event.
 - 2026-12-17 15:55: landed fish-barn #480, qol-minion #481, dungeon-terminal-color #482 and rift-effigy #483 (batch PR #493, local gate 1787 feature tests + CI green; Color terminals added to the playtest Terminals step); started dungeon-invincibility #488, hud-sack-pins #490, combat-ragnarock #491 and hud-sb-level #492 (4 running); nav-etherwarp #489 blocked on a block-ray api; opened #494 (worn armour api); promoted bz-fill-estimate, qol-minion-storage, dungeon-creeper, dungeon-salvage, qol-hotkey-context, qol-update and dungeon-silverfish (high value, M) to keep 10+ queued. 157 merged; milestone 155 passed.
 - 2026-12-17 15:27: landed fish-area-trackers #475 and ah-search #472 (batch PR #479, local gate 2139 tests + CI green); started kuudra-build #477, hud-weather #478, fish-barn #480 and qol-minion #481 (6 running); promoted nav-etherwarp, hud-sack-pins and hud-full-inv to keep 10 queued. 149 merged.
@@ -135,10 +137,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | done | PR #486 (#478). `everyday.weather`: forecast by source, alerts, warp as chat-field hint. Needs recording. |
 | hud-sack-pins | Pinned sack item counts | SO/SS | missing | med | S | done | #490, PR #495. Done 2026-12-17. Needs recording. `items.sack_pins`; pins via text setting. Player picks items from item-sacks data; live counts, flash on [Sacks] changes. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-queue | Server queue position and wait estimate | SO | missing | low | S | todo | Estimate from the rate of position changes in the queue title. |
-| hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | codex | #497. Started 2026-12-17 16:10. `everyday.timers`; three slots, card click, settings and trigger control (features cannot register /sbu commands yet). Command-driven start, pause, reset; title at zero; optional personal best per named timer. Promoted 2026-12-17 15:40 to keep 10 queued. |
+| hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | done | #497, PR #518; needs recording. `everyday.timers`; three slots, card click, settings and trigger control (features cannot register /sbu commands yet). Command-driven start, pause, reset; title at zero; optional personal best per named timer. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | done | #492, PR #495. Done 2026-12-17. Needs recording. `everyday.skyblock_level_bar`, widget docked by the XP bar (no vanilla-bar override api). Reuse the chat-xp reader; fall back to vanilla XP when unknown. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | todo | Use the Mod API party packet; never send /party list on its own (Skysoft does). |
-| hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | next | Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
+| hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | codex | #515. Started 2026-12-17 16:30. Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | missing | low | M | todo | Read-only display through the Hud service. |
 | hud-real-time | Local real-time clock | SS | missing | low | S | todo | Simple widget. |
 
@@ -268,7 +270,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ah-dark | Dark Auction results and winning bids | SH | missing | low | S | todo | Record winning items and prices. |
 | price-pet-leveling | Pet leveling profit (level 1 to 100) | Feesh | missing | med | S | todo | Buy price of a level 1 pet, value at 100, difference per pet; reuse pet XP tables. |
 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) | Feesh | missing | med | S | todo | Shop price against Bazaar/BIN per item, shown in the shop menu instead of a chat dump. |
-| bz-fill-estimate | Estimate order fill without opening the Bazaar | SS | missing | high | M | codex | #498. Started 2026-12-17 16:10. `items.bazaar_fill`; built on order watch data and top price (Prices has no order-book depth yet). Promoted 2026-12-17 15:55 to keep 10 queued. Keyless Bazaar summary depth, not a third-party server; show range and age; correct from the real order menu. |
+| bz-fill-estimate | Estimate order fill without opening the Bazaar | SS | missing | high | M | done | #498, PR #518; needs recording. `items.bazaar_fill`; built on order watch data and top price (Prices has no order-book depth yet). Promoted 2026-12-17 15:55 to keep 10 queued. Keyless Bazaar summary depth, not a third-party server; show range and age; correct from the real order menu. |
 | bz-flip | Bazaar flipping invested coins and profit | SS | missing | med | M | todo | Session and total, built on bz-order-history, tax included. |
 | bz-graph | Bazaar price history and order depth charts | SS | missing | med | M | todo | Depth from the keyless summary; history from our own data repo sampling. |
 
@@ -314,7 +316,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | done | #355, PR #359; needs recording. Performance limits cap numbers without compacting individual values. |
 | combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | todo | Track temporary combat bonuses. |
 | combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
-| combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | todo | Display observed freeze duration and expiry. Beyond this: docs/mods/CW.md. |
+| combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | codex | #516. Started 2026-12-17 16:30. Display observed freeze duration and expiry. Beyond this: docs/mods/CW.md. |
 | combat-area-effects | Fire Veil and Gyro ability area previews | SH/SB | missing | med | M | todo | Show effective radius in the visible world. |
 | combat-bestiary | Bestiary progress and milestones | SH/SB | missing | high | L | todo | Track family kills, remaining tiers and rewards. Beyond this: docs/mods/Skysoft.md. |
 | combat-summons | Summoned mob health and soul details | SH | missing | med | M | todo | Warn before valuable summons die. |
@@ -356,7 +358,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-bait | Active bait, quantity and low-bait warning | SH | missing | high | M | done | PR #252. All stacks and storage counted, time left, hysteresis warnings, wrong-liquid check. |
 | fish-barn | Barn fishing creature timer | SH | missing | med | S | done | PR #493. Done 2026-12-17. Needs recording. #480. Started 2026-12-17 15:29. `fishing.barn_timer`: clearing-cycle timer, own cap warning and alarm, despawn countdown; no api change. |
 | fish-sharks | Fishing Festival shark counter | SH | missing | med | S | todo | Separate shark species and event totals. Beyond this: docs/mods/Feesh.md. |
-| fish-golden | Golden Fish timer | SH | missing | med | M | todo | Track relevant fishing activity and eligibility. |
+| fish-golden | Golden Fish timer | SH | missing | med | M | codex | #517. Started 2026-12-17 16:30. Track relevant fishing activity and eligibility. |
 | fish-hotspots | Fishing hotspot location guidance | SH | missing | med | L | todo | Interpret radar hints and visible hotspot effects. Beyond this: docs/mods/Feesh.md, docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | fish-wormholes | Wormhole location helper | SH | missing | low | M | todo | Requires verified environmental signals. Beyond this: docs/mods/Feesh.md, docs/mods/SkyOcean.md. |
 | fish-totem | Fishing totem duration | SH | missing | med | S | done | PR #435 (#424). |
@@ -549,7 +551,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. Beyond this: docs/mods/Odin.md. |
 | dungeon-silverfish | Silverfish movement solution | SB | missing | high | M | next | Promoted 2026-12-17 15:55 to keep 10 queued. Derive path from observed board layout. |
 | dungeon-ice | Ice Fill route | SB | missing | high | M | done | PR #435 (#423). |
-| dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | next | Show valid push order and directions. Beyond this: docs/mods/Odin.md. Promoted 2026-12-17 15:00 to keep 10 queued. |
+| dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | codex | #512. Started 2026-12-17 16:30. Show valid push order and directions. Beyond this: docs/mods/Odin.md. Promoted 2026-12-17 15:00 to keep 10 queued. |
 | dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | next | Remember visited pads and observed destinations. Beyond this: docs/mods/Odin.md. Promoted 2026-12-17 15:14 to keep 10 queued. |
 | dungeon-terminal-order | Terminal number order display | SB | missing | high | M | done | PR #426. #414. Worker started 2026-12-17 13:10. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | done | PR #493. Done 2026-12-17. Needs recording. #482. Started 2026-12-17 15:33. `dungeons.terminal_color` and `dungeons.terminal_same_color`; fewest-clicks target; no api change. |
@@ -557,7 +559,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | done | #463. Done 2026-12-17, PR #470. Panes chest terminal; learns one-pane vs cross clicks. Needs recording. |
 | dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | todo | Track phases, devices and remaining terminals. Beyond this: docs/mods/Odin.md. |
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | done | #446. Done 2026-12-17, PR #461. Adds experimental BlockChanged/BlockUsed/BlockChanges and an optional ClientLevel hook. Needs recording. |
-| dungeon-arrow | Arrow Align device guidance | SB | missing | high | M | todo | Determine desired arrow orientation. |
+| dungeon-arrow | Arrow Align device guidance | SB | missing | high | M | next | Promoted 2026-12-17 16:30 to keep 10 queued. Determine desired arrow orientation. |
 | dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | todo | Requires device-specific world observations. |
 | dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | done | PR #396. Display only; needs recording. |
 | dungeon-party | Improved dungeon party finder | SH/SB | missing | high | L | todo | Compare classes, levels and party requirements. |
@@ -582,7 +584,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-room-clear | Room cleared notification | Odin | missing | low | S | todo | Title or sound when a room turns green or white; needs dungeon-map state. |
 | dungeon-room-waypoints | Player-placed room waypoints and shareable packs | Odin | missing | med | L | todo | Room-relative, survive rotation; import preview. Depends on dungeon-rooms. |
 | dungeon-warp-cooldown | Dungeon warp cooldown timer | Odin | missing | low | S | todo | Display only; never requeue automatically. |
-| dungeon-tick-timers | F7 Storm, Goldor and Necron tick timers | Odin | missing | high | M | codex | #496. Started 2026-12-17 16:10. `dungeons.tick_timers`; tick counts from world-time projection (no per-heartbeat api event yet). Server-tick phase timers, start countdowns, time lost to lag. Promoted 2026-12-17 15:14 to keep 10 queued. |
+| dungeon-tick-timers | F7 Storm, Goldor and Necron tick timers | Odin | missing | high | M | done | #496, PR #518; needs recording. `dungeons.tick_timers`; tick counts from world-time projection (no per-heartbeat api event yet). Server-tick phase timers, start countdowns, time lost to lag. Promoted 2026-12-17 15:14 to keep 10 queued. |
 | dungeon-dragons | M7 dragon spawn timers, priority and health | Odin | missing | high | L | todo | Spawn timer, spawn boxes, priority marker, health; kept local. |
 | dungeon-relics | M7 relic cauldron guidance and placement time | Odin | missing | med | M | todo | Marker at the right cauldron, placement personal best. |
 | dungeon-term-times | Per-terminal times and personal bests | Odin | missing | med | S | todo | Per terminal type, real and tick time, history. |
@@ -637,7 +639,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-crux | Crux Talisman progress and Volt warnings | SH | missing | high | M | done | #447. Done 2026-12-17, PR #461. Needs a Dreadfarm recording. Needs recording. |
 | rift-kloon | Kloon hacking puzzle guidance | SH | missing | med | M | todo | Interpret visible puzzle information. |
 | rift-mirror | Mirrorverse and laser parkour routes | SH/SB | missing | high | M | todo | Use known route markers and checkpoint guidance. |
-| rift-dance | Dance Room timing and action prompts | SH | missing | high | M | todo | Display server-provided sequence with timing cues. Beyond this: docs/mods/CW.md. |
+| rift-dance | Dance Room timing and action prompts | SH | missing | high | M | next | Promoted 2026-12-17 16:30 to keep 10 queued. Display server-provided sequence with timing cues. Beyond this: docs/mods/CW.md. |
 | rift-maze | Upside-down and lava maze routes | SH | missing | med | M | todo | Requires verified route coordinates. |
 | rift-metal | Living Metal and defense-block guidance | SH | missing | med | M | todo | Identify visible targets and relevant directions. |
 | rift-orbs | Flying Motes orb indicators | SH | missing | low | M | todo | Track visible collectible effects. |
@@ -708,9 +710,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | nav-waypoints | Personal island-specific waypoints | SH/SB/SBO | done | high | S | done | Existing markers show beam, block outline, label and distance. Beyond this: docs/mods/Odin.md. |
 | nav-style | Advanced waypoint appearance controls | SH/SB/SBO | partial | med | M | todo | Missing several distance, opacity and category-specific controls. |
-| nav-ordered | Ordered route waypoints | SH/SB | partial | high | M | next | Promoted 2026-12-17 16:20 to keep 10 queued. Existing guide infrastructure needs full ordered route management. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
+| nav-ordered | Ordered route waypoints | SH/SB | partial | high | M | codex | #513. Started 2026-12-17 16:30. Promoted 2026-12-17 16:20 to keep 10 queued. Existing guide infrastructure needs full ordered route management. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
 | nav-import | Import and export waypoint formats | SH/SB | missing | high | M | next | Promoted 2026-12-17 16:20 to keep 10 queued. Support Skytils and Coleweight route formats. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
-| nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | todo | Provide explicit share action and incoming marker preview. |
+| nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | next | Promoted 2026-12-17 16:30 to keep 10 queued. Provide explicit share action and incoming marker preview. |
 | nav-chat | Convert chat coordinates into temporary markers | SH/SB/SBO | missing | high | M | done | #375, PR #387; needs recording. Recognize common coordinate formats and expire old markers. |
 | nav-fairy | Fairy Soul locations and completion tracking | SH/SB | missing | high | L | todo | Needs location dataset and reliable collection-state detection. |
 | nav-relics | Spider's Den relic checklist | SB | missing | med | M | todo | Known locations plus collected-state tracking. |
@@ -747,10 +749,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-cloud | Cloud settings and profile-data sync | SBO | missing | med | L | todo | SBO includes conflict review and three-way merging. |
 | qol-alpha | Separate Alpha network data | SBO | missing | med | M | todo | Prevent test-server progress contaminating normal profile statistics. |
 | qol-clips | Rare-drop video clip integration | SBO | missing | low | M | todo | Optional local Medal.tv integration. |
-| qol-update | New mod version notification | SH/SB/SBO | missing | high | M | codex | #500. Started 2026-12-17 16:10. `sbu.update_check`; new signed `releases` data set, SemVer compare, no download; needs releases entries in the data repo to do anything. Promoted 2026-12-17 15:55 to keep 10 queued. Check signed release metadata and show available versions. |
-| qol-diagnostics | User-facing status and diagnostics report | SH/SBO | partial | high | M | todo | Existing status and recording tools lack complete shareable diagnostics. |
+| qol-update | New mod version notification | SH/SB/SBO | missing | high | M | done | #500, PR #518; needs recording. `sbu.update_check`; new signed `releases` data set, SemVer compare, no download; needs releases entries in the data repo to do anything. Promoted 2026-12-17 15:55 to keep 10 queued. Check signed release metadata and show available versions. |
+| qol-diagnostics | User-facing status and diagnostics report | SH/SBO | partial | high | M | next | Promoted 2026-12-17 16:30 to keep 10 queued. Existing status and recording tools lack complete shareable diagnostics. |
 | qol-minion | Minion status and upgrade requirements | SH/SB | partial | high | M | done | PR #493. Done 2026-12-17. Needs recording. #481. Started 2026-12-17 15:29. `items.minion_helper`: next-tier panel, costs learned from the player's own menus, Crafted Minions labels, Minions card; no api change. |
-| qol-minion-storage | Minion storage XP and production estimates | SH | partial | high | M | next | Promoted 2026-12-17 15:55 to keep 10 queued. Menu value exists without XP or production calculations. |
+| qol-minion-storage | Minion storage XP and production estimates | SH | partial | high | M | codex | #514. Started 2026-12-17 16:30. Promoted 2026-12-17 15:55 to keep 10 queued. Menu value exists without XP or production calculations. |
 | qol-inferno | Inferno minion profit and fuel safeguards | SH | missing | med | L | todo | Requires specialized fuel costs and expected output data. |
 | qol-fann | Fann pet training cost | SH | missing | low | S | todo | Compare training cost and expected XP. |
 | qol-fame | Fame rank progression | SH | missing | med | M | todo | Show next rank requirements and relevant benefits. |
@@ -763,7 +765,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-teleport | Smooth teleport camera movement | SB | missing | med | L | todo | Visual smoothing requires careful position reconciliation. |
 | qol-animations | Configurable item swing animations | SB | missing | low | M | todo | Local visual preference only. |
 | qol-social | Hide fake players from social screens | SB | missing | low | S | todo | Filter NPC entries from player lists. |
-| qol-hotkey-context | Context-aware command keys and shared presets | SO | partial | high | M | codex | #499. Started 2026-12-17 16:10. `core.keys` plus CommandKeys/SbuCommands; reuses the rule expression parser, SBU-KEYS1 share strings, migration of old keys. Promoted 2026-12-17 15:55 to keep 10 queued. /sbu key has flat keys. Add conditions (island, area, class, mayor, plot, and/or/not) and share strings. Still one command per press. |
+| qol-hotkey-context | Context-aware command keys and shared presets | SO | partial | high | M | done | #499, PR #518; needs recording. `core.keys` plus CommandKeys/SbuCommands; reuses the rule expression parser, SBU-KEYS1 share strings, migration of old keys. Promoted 2026-12-17 15:55 to keep 10 queued. /sbu key has flat keys. Add conditions (island, area, class, mayor, plot, and/or/not) and share strings. Still one command per press. |
 | qol-streamer | Streamer mode against stream sniping | CW | missing | med | M | todo | One switch: scramble lobby id, hide tab list, F3 and route markers and chat coordinates; a chip shows it is on. Useful for Lucas's videos. |
 | qol-cursor | Keep cursor position when menus open | Odin/SS | missing | med | S | todo | Restore only when a menu reopens within a short window; no clicks. |
 | qol-camera | Skip front-facing third-person view | Odin | missing | low | S | todo | Local camera preference. |
