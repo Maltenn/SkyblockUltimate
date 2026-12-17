@@ -1,0 +1,31 @@
+# Every row unverified. Correct with /sbu record and later migrate to a waypoints data set (docs/data-repo.md).
+island,place,x,y,z,source,note
+mining_3,Cliffside Veins,,,,SEED,needs recording
+mining_3,Lava Springs,,,,SEED,needs recording
+mining_3,Rampart's Quarry,,,,SEED,needs recording
+mining_3,Royal Mines,,,,SEED,needs recording
+mining_3,Upper Mines,,,,SEED,needs recording
+mining_3,Great Ice Wall,,,,SEED,needs recording
+mining_3,Goblin Burrows,,,,SEED,needs recording
+mining_3,Royal Palace,,,,SEED,needs recording
+mining_3,King,,,,SEED,needs recording
+mining_3,Dwarven Base Camp,,,,SEED,needs recording
+mining_3,Lissandra,,,,SEED,needs recording
+mining_3,Emissary Carlton,,,,SEED,needs recording
+mining_3,Emissary Ceanna,,,,SEED,needs recording
+mining_3,Emissary Wilson,,,,SEED,needs recording
+mining_3,Emissary Lilith,,,,SEED,needs recording
+mining_3,Emissary Fraiser,,,,SEED,needs recording
+mining_3,Emissary Eliza,,,,SEED,needs recording
+mining_3,Glacite Aquamarine,,,,SEED,needs recording
+mining_3,Glacite Citrine,,,,SEED,needs recording
+mining_3,Glacite Onyx,,,,SEED,needs recording
+mining_3,Glacite Peridot,,,,SEED,needs recording
+mining_3,Glacite Glacite,,,,SEED,needs recording
+mining_3,Glacite Tungsten,,,,SEED,needs recording
+mining_3,Glacite Umber,,,,SEED,needs recording
+crystal_hollows,Jungle,358,110,358,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
+crystal_hollows,Mithril Deposits,668,110,358,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
+crystal_hollows,Goblin Holdout,358,110,668,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
+crystal_hollows,Precursor Remnants,668,110,668,DERIVED,XZ round (202+513)/2 west or north and (513+823)/2 east or south. Y round (31+188)/2
+crystal_hollows,Magma Fields,513,41,513,DERIVED,XZ round (202+823)/2. Y floor 31 + 10

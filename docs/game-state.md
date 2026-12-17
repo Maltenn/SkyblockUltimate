@@ -967,3 +967,9 @@ The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
 `chat.sacks.hover_header`. All four remain `unverified`. No new pattern is needed.
 See [the recording checklist](everyday.md#pickup-log-358).
+## Commission route (#362)
+
+No new text pattern. `CommissionTargets.open` supplies open jobs and `Commissions.LINE`
+identifies DONE rows in the existing widget. Sidebar areas come from `SkyblockValues.AREA`.
+The words in `CommissionPlaces` map already parsed names to destinations. These associations
+and the [route coordinates](mining.md#commission-route-362) still need live recordings.

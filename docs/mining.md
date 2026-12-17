@@ -108,6 +108,47 @@ and Weakling, Golden Goblin, Goblin Raid, Ice Walker versus Glacite Walker, the 
 Hoarder spelling, Star and Crystal Sentry, Automaton, Yog, Thyst, Sludge, Team Treasurite
 and Corleone. Check that each tag gives `MobReader` a mob with a body box.
 
+## Commission route (#362)
+
+Enable the Commissions widget in `/tab`. In the Dwarven Mines, Glacite Tunnels and Crystal
+Hollows, `mining.commission_route` numbers open destinations from your feet. Each leg goes to
+the nearest remaining place, breaking ties by name. Two jobs at Lava Springs share a label.
+For a group of veins only the nearest one on that leg appears. Distances are straight lines.
+The route updates on widget, area and spot changes and after moving over 16 blocks. Position
+and arrival checks run every 10 ticks. Reaching a stop leaves it visible until completion.
+
+DONE removes the job immediately. With `hand_in` on, one green **Hand in** stop points to
+the closest known King or emissary. In Dwarven Base Camp or Glacite Tunnels, or for a completed
+Glacite collector, it uses Lissandra. Set `pigeon` if you can hand in remotely. Save only
+unlocked NPCs. No known NPC means no hand-in marker.
+
+The five Hollows zones start with approximate centres derived from the island bounds.
+Other places start empty in `data/mining/commission_places.csv`. After three seconds inside
+a recognized sidebar area, the mod averages up to 200 position samples and saves them across
+restarts. Turning off `learn` keeps existing averages. Use `/sbu waypoint` on that island to
+override a point by name, ignoring case, e.g. `cr Lava Springs`, `Glacite Onyx`, `King`,
+`Emissary Carlton` or `Lissandra`. Learning a general area does not locate a specific NPC or vein.
+
+Settings under `mining.commission_route` include `markers`, `labels`, `max` (first 3 markers,
+1–6), `arrive_radius` (12 blocks, 4–48), `color` and `color_hand_in`. Rules and widgets can
+read the multiline `mining.commission_route` even with markers off. Its suffixes are
+`_next`, `_next_distance` (whole blocks), `_stops`, `_unknown` (places listed with ? and no
+marker), `_placeless` (jobs without a fixed destination) and `_hand_in`. Triggers use
+`_changed` (next, stops), `_arrived` (place, commission) and `_learned` (place, source).
+
+### Not done yet
+
+- Run `/sbu record` through Cliffside Veins, Lava Springs, Rampart's Quarry, Royal Mines,
+  Upper Mines, Great Ice Wall, Goblin Burrows, Royal Palace and the King, every unlocked
+  emissary, Base Camp and Lissandra, several veins of each Glacite material and all five
+  Hollows zones. Check exact sidebar names at commission spots, tab area prefixes, Glacite
+  names, learned centres against actual mining zones and derived centres against Hollows zones.
+- Add confirmed coordinates as `SEED` rows with a `recorded` note. Moving waypoint sets to the
+  data repo needs a core loader change.
+- No tunnel paths, Royal Pigeon inventory check, milestone unlock detection, Fallen Star,
+  Raid or Raffle locations, mineshaft commissions or dedicated HUD card. A later Mining
+  card line could use the next-stop values.
+
 ## Metal Detector (#264)
 
 Stand still with the detector for ten ticks. The mining card counts matching spots and reads.
@@ -406,7 +447,7 @@ Mole, Mining Master, Core currency changes and the Reset item to verify these as
   Skyblocker shows an overlay and SBO has no equivalent. HotM reads caps and next
   prices directly and preserves unknown states. SkyHanni has fixed caps, Skyblocker
   shows levels without profile memory and SBO has no HotM equivalent.
-- **Behind** (next parts): commission block highlighting and per-area commission waypoints (SkyHanni,
+- **Behind** (next parts): commission block highlighting (SkyHanni,
   Skyblocker), Sky Mall, a full Crystal Hollows map and shared locations,
   Glacite corpse finder, fossil excavator solver, powder chest tracker, event times
   from a shared source (SkyHanni's mining event API).
