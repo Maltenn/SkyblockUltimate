@@ -110,6 +110,10 @@ public final class GameSession {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
                     "Sack change summaries and hover details (unverified)");
         }
+        for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns.ALL) {
+            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+                    "Frozen corpse loot examples, pending recording");
+        }
         patterns.add(io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns.FOUND,
                 io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
                 "Metal Detector reference examples, pending recording");

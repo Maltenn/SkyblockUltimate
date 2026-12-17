@@ -22,6 +22,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
+| `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
 
@@ -142,6 +143,50 @@ A missing cold line, zero, campfire or freezing chat, entering Dwarven Base Camp
 between the two islands clears cold. Returning from positive cold to zero fires
 `mining.cold_reset`. For one second after a reset the tracker ignores old sidebar readings.
 The [three patterns](game-state.md) need a live Tunnels and mineshaft recording.
+
+## Corpse profit (#295)
+
+Loot a Frozen Corpse to start the Corpses card. It shows session net and coins per active
+hour. Hold the details key to compare Lapis, Umber, Tungsten and Vanguard side by side,
+see key spending, powder and the three highest-value items, and check each type's average
+net per corpse across this profile. The card follows you into the Glacite Tunnels unless
+you turn on `only_mineshaft`. Hover the local chat summary for individual rewards in
+value order, the key, Glacite Powder, HotM XP and net.
+
+Each block closes at the separator, the next header or after three seconds. Prices freeze
+when it closes. Rewards use the higher of NPC and Bazaar sell, falling back from Bazaar
+to one-day median, three-day median and lowest BIN. Books use their enchantment and level.
+Missing quotes show `?` and leave the other rewards intact. An unknown corpse type gets
+its own bucket without a key charge.
+
+Lapis is free. Umber and Tungsten use their own keys and Vanguard uses a Skeleton Key.
+Resourceful saves the next key within ten seconds on the same island and profile.
+Under `mining.corpse_profit`, set `key_price` to `buy` (default replacement cost) or
+`sell` (foregone proceeds). Missing quotes fall back to the opposite side, one-day
+median and lowest BIN. An unpriced key makes chat net `?`. Numeric totals, averages and
+rules include only known amounts, so they can overstate profit until prices are available
+for future drops. Set `powder_coins` from 0 to 1,000 to include powder in loot value
+(default 0). Corpse powder and HotM XP have separate counters and never change tab powder.
+
+**Values** include `mining.corpse_profit`, `mining.corpse_profit_per_hour`,
+`mining.corpse_profit_total` (profile), `mining.corpses`, `mining.corpse_last`,
+`mining.corpse_last_profit`, `mining.corpse_keys`, `mining.corpse_powder` and
+`mining.corpse_top`. Each type has `mining.corpse_<type>_count` and
+`mining.corpse_<type>_profit` for this session and `mining.corpse_<type>_average`
+after its first drop on the profile. Use `lapis`, `umber`, `tungsten`, `vanguard` or `unknown`.
+
+**Triggers** fire once per block for `mining.corpse_looted` (`type`, `profit`, `loot`,
+`key_cost`, `key_saved`, `powder`, `items` summed across stacks) and once per reward line
+above `valuable` (default 1,000,000 coins) for `mining.corpse_valuable` (`item`, `count`,
+`value`, `type`). Turn off `chat` or `valuable_alert` to mute the summary or the rare
+sound and title independently. Fire `mining.corpse_reset` to clear this session and
+keep profile totals.
+
+**Unverified** — Record several shafts to check header spacing on both ends, separator
+character and length, reward indentation, gemstone glyphs, `x2` vs `x 2`, powder and
+HotM XP formats, and Resourceful wording and position before or after the header.
+List unresolved names from the `?` entries to check `idForName` and confirm Bazaar
+coverage for all three keys.
 
 ## Heart of the Mountain (#221)
 
