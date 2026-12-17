@@ -181,6 +181,14 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
 | `chat.mining.metal_found` | unverified | `You found Gemstone Powder with your Metal Detector!` |
+| `chat.mining.crystal_found_header` | unverified | `✦ CRYSTAL FOUND (1/5)` |
+| `chat.mining.crystal_found_name` | unverified | `Jade Crystal`, `Amethyst Crystal` |
+| `chat.mining.crystal_placed` | unverified | `✦ You placed the Sapphire Crystal! Keep exploring the Crystal Hollows to find the rest!` |
+| `chat.mining.crystal_keeper` | unverified | `[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!` |
+| `chat.mining.nucleus_bundle` | unverified | `You've earned a Crystal Loot Bundle!` |
+| `chat.mining.structure_npc` | unverified | King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold |
+| `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates |
+| `tab.mining.crystal_status` | unverified | Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` |
 | `chat.mining.compass_nothing` | unverified | `The Wishing Compass can't seem to locate anything!` |
 | `chat.mining.campfire` | unverified | `The warmth of the campfire reduced your ❄ Cold to 0!` |
 | `chat.mining.frozen` | unverified | ` ☠ You froze to death.` |
@@ -671,6 +679,11 @@ observed storage give partial counts. `FishingWatch` publishes `fishing.bobber_l
 in `FishingBaitTest`. Check them in the client as well as replaying menu facts.
 
 ## Not done yet
+
+Crystal Nucleus (#314) remains **unverified**. Record the Crystals widget layout and status words,
+the header and name indentation and line gap, placed, keeper, NPC and bundle messages and the party
+prefix. Check sidebar spellings including Khazad-dûm, area transitions at entrances versus centres,
+the Nucleus (513, 106, 524) and bounds X/Z 202–823, Y 31–188.
 
 - Typed readers per widget and per area (commissions, slayer quest, dungeon run, garden): they
   build on `TabWidget` and `Sidebar.sections()` and belong with the features that need them.

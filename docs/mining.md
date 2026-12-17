@@ -14,6 +14,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | --- | --- | --- |
 | `mining.hud` | Dwarven Mines, Crystal Hollows, mineshafts | One card under the sidebar, cold meter when cold is above zero, then an event about to start (`Goblin Raid Soon`, amber), then each commission (`Goblin Slayer 64%`, `Done` in green); on the HUD the first two lines. With the details key (Left Alt) and in the editor: the pickaxe ability (`Ready` in green or seconds left), commissions done this session and per hour, each powder with `+46k/h`, the running event (on the sidebar too). Fades 10 s after the last commission, event or cold activity |
 | `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
+| `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
@@ -40,6 +41,38 @@ Metal Detector values under `mining.metal_` include `state`, `distance` (metres)
 `x`, `y`, `z` (chest block), `error`, `hint`, `found_session` and `last_seconds`. Triggers with the same
 prefix are `solved` (x, y, z, readings, error, learned), `found` (seconds, readings), `failed`
 (reason `restarted`) and `all_tools`. Fire `mining.metal_reset` to clear the session.
+
+## Crystal Nucleus (314)
+
+The mining card counts found and placed crystals together. It lists missing gems and routes to
+the nearest known structure still needed, then to the Nucleus until the last gem is placed.
+Hold the details key for each gem's status and whether a missing gem's location is known.
+The `Crystals` tab widget corrects chat progress one gem at a time. Unrecognised statuses go to
+the debug report and leave progress intact. A found name must follow the header within two
+chat lines and one second. The loot bundle starts a fresh run and keeps the locations.
+
+Locations stay local to the last eight lobbies in memory. An area entry moves toward the
+farthest point reached from the entrance in the first minute (lowest Y in Khazad-dûm).
+A solved Wishing Compass takes priority over area entry, named party coordinates over
+the compass, and a structure NPC over all three. A question mark flags area and party estimates.
+The compass can display its own marker. Nucleus avoids duplicating that marker.
+
+Under `mining.nucleus`, `waypoints`, `nucleus_waypoint`, `party_coords`, `hud` and `alert_ready`
+default on. Enable `chat` for a local line on first learning a structure.
+Values under `mining.nucleus_` include `found`, `placed`, `missing`, `known`, `next`,
+`next_distance` in blocks when available, and `runs` this session. Triggers with that prefix
+include `crystal_found` (crystal, found), `crystal_placed` (crystal, placed), `ready`,
+`completed` (runs) and `structure_learned` (structure, source). Fire `mining.nucleus_reset`
+to forget this lobby's locations and clear progress.
+
+### Not done yet
+
+All inputs are **unverified**. Record a full run with the Crystals widget enabled to confirm
+its lines and status words, header and name spacing and separation, placement, keeper, NPC
+and bundle wording, and the party prefix. Check each sidebar name (especially Khazad-dûm),
+where the area switches between entrance and centre, and the Nucleus at (513, 106, 524).
+The documented 621 × 157 × 621 map is consistent with the assumed bounds X/Z 202–823 and
+Y 31–188. The endpoints need confirmation. Profit, a map and shared lists are separate work.
 
 ## Commission targets
 
@@ -247,6 +280,6 @@ Mole, Mining Master, Core currency changes and the Reset item to verify these as
   prices directly and preserves unknown states. SkyHanni has fixed caps, Skyblocker
   shows levels without profile memory and SBO has no HotM equivalent.
 - **Behind** (next parts): commission block highlighting and per-area commission waypoints (SkyHanni,
-  Skyblocker), Sky Mall, Crystal Hollows waypoints and crystal status,
+  Skyblocker), Sky Mall, a full Crystal Hollows map and shared locations,
   Glacite corpse finder, fossil excavator solver, powder chest tracker, event times
   from a shared source (SkyHanni's mining event API).

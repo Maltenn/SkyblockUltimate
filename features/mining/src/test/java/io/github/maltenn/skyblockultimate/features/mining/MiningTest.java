@@ -290,6 +290,15 @@ class MiningTest {
         assertTrue(values.get(Cold.LEFT).isEmpty());
     }
 
+    @Test
+    void nucleusOnMiningCard() {
+        harness.accept(new Facts.Location("mini21A", "SKYBLOCK", null, MiningTab.CRYSTAL_HOLLOWS, null));
+        tab("Crystals:\n Jade: ✔ Placed\n Amethyst: ✔ Found");
+        String card = plain(MiningHud.content(values));
+        assertTrue(card.contains("Nucleus 2/5"), card);
+        assertTrue(card.contains("Missing Amber · Sapphire · Topaz"), card);
+    }
+
     private void tab(String... widgets) {
         List<String> entries = new ArrayList<>(List.of("               Info", "Area: Dwarven Mines", " Server: mini12B"));
         for (String w : widgets) {
