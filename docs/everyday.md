@@ -1197,3 +1197,61 @@ would always require a player action.
 - Check that open-chat clicks do not conflict with chat and that a 400 ms double-click feels comfortable.
 - Confirm that `[SBU]` alert lines never reach `ChatReceived`.
 - Confirm that a live server swap keeps the feature active.
+
+## Full inventory (#515)
+
+Inventory space shows the number of free slots near the hotbar while space is low. Move the
+chip with `/sbu hud`. By default, three free slots or fewer gives a title and a ping after
+half a second. At zero, "Inventory full" and a stronger sound warn once, even during the
+low warning's cooldown. If already full when the first warning is due, only the full warning plays.
+
+The count covers SkyBlock stacks in your hotbar and main storage (slots 0..35). Armour and
+offhand are excluded. Snapshots update only while no screen is open and resume after closing
+a menu. The chip and values follow the latest reading immediately. Only the warning waits.
+If a stack on its way to a sack takes you across the line and leaves before the window ends,
+the warning is cancelled. The delayed `[Sacks]` summary and sack contents play no part.
+
+This is a local, SAFE feature. It sends nothing to the server, never drops or sells items,
+and never opens menus. It does not count backpack or Ender Chest space, predict what fits
+in sacks or read raw vanilla slots.
+
+### Settings
+
+`everyday.full_inventory` is on by default. Its settings apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `threshold` | 3 | Warn at this many free slots or fewer (0–35). At 0 only a full inventory qualifies. |
+| `rearm` | 2 | Require this many slots above the threshold before another low warning (1–35). Full re-arms at this many free slots. Choose a reachable sum for repeated low warnings. |
+| `settle_ticks` | 10 | Wait 0–100 ticks for a sustained crossing. Zero warns immediately. After a low warning, reaching zero starts a fresh wait. |
+| `cooldown` | 30 | Minimum seconds between warnings of the same kind (0–600). |
+| `full_alert` | on | Use the separate full warning at zero, including with threshold 0. Off uses only the normal low warning if armed. |
+| `title`, `sound`, `hud` | all on | Switch the two-second title, sound and chip independently. |
+| `skip_islands` | empty | Comma-separated island ids such as `garden,dungeon`. Ignores case and surrounding spaces. |
+
+### Values and rules
+
+`inventory.empty_slots` and `inventory.used_slots` are whole counts. `inventory.low` means
+at or below the threshold and `inventory.full` means zero free. All four are absent until
+a snapshot arrives and clear on profile changes or when switched off.
+
+- `inventory.low` supplies `empty` and `threshold`. `inventory.full` supplies `empty` (zero).
+  Both work with title and sound off.
+- `inventory.cleared` supplies `empty` once when enough space returns after either warning.
+  With defaults, going from three free to four and back stays quiet. Five re-arms low.
+
+Warps preserve the warning state. Skipped islands still update values and track crossings,
+but hide the chip and suppress all three triggers and both warnings. Leaving while low
+does not replay a missed warning.
+
+### Not verified yet
+
+Use `/sbu record` or the guided playtest to check the following.
+
+- Farm or mine with a sack for the drop. Does a sack-bound stack ever touch a slot, and
+  are ten ticks enough for it to leave?
+- Fill to three free and then zero with non-sack drops. Drop and pick up one item at the
+  threshold, warp while full and open and close a menu while low. Check for repeat warnings.
+- Plain vanilla stacks without SkyBlock data count as empty. Check whether any appear in
+  play. If they do, a follow-up platform event could report the raw empty-slot count.
+- Check the chip beside the hotbar at GUI scales 2, 3 and 4.

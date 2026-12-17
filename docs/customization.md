@@ -100,6 +100,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
+| [Inventory space](everyday.md#full-inventory-515) | Free storage slots while low, with a stronger warning at zero | `everyday.full_inventory` with `.threshold`, `.rearm`, `.settle_ticks`, `.cooldown`, `.full_alert`, `.title`, `.sound`, `.hud` and `.skip_islands` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -463,6 +464,8 @@ Sack triggers (#260) work in all chat modes and below the chat threshold.
 - `sacks.item_changed` fires immediately per hover row with `item_id` (empty if unknown), `item`,
   signed whole `delta`, signed decimal `value` and `sacks`. Unpriced rows contribute zero.
   Slayer tokens (#118), mining and Diana profit trackers can reuse these events without parsing chat.
+
+Inventory triggers are `inventory.low` (`empty`, `threshold`), `inventory.full` (`empty` = 0) and `inventory.cleared` (`empty`).
 
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
