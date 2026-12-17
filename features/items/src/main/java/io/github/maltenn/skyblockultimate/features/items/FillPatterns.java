@@ -2,11 +2,11 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
-/** Unverified examples until both product buttons have been recorded. */
 final class FillPatterns {
     private FillPatterns() {}
 
     private static final String NUMBER = "\\d[\\d,]*(?:\\.\\d+)?[km]?";
+    /** Source: Skyblocker BazaarOrderTracker.java; OBSERVED */
     static final TextPattern TOP = TextPattern.of("items.bazaar_top_order",
             "(?i)[•·–-]?\\s*(?<price>" + NUMBER + ")\\s+coins?(?:\\s+(?:each|per unit))?"
                     + "\\s*[|·–-]\\s*(?<amount>" + NUMBER + ")\\s*x\\s+(?:in|from)\\s+"

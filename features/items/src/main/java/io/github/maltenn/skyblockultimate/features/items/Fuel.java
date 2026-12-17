@@ -5,16 +5,10 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
-/** A zero capacity means only the raw counter is known. Lore wording unverified pending a recording. */
+
+/** A zero capacity means only the raw counter is known. */
 record Fuel(long remaining, long capacity) {
-    private static final String AMOUNT = "((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?[kM]?)";
-    private static final String RATIO = ":\\s*" + AMOUNT + "\\s*/\\s*" + AMOUNT;
-    private static final Pattern DRILL = Pattern.compile("Fuel" + RATIO, Pattern.CASE_INSENSITIVE);
-    private static final Pattern PICK = Pattern.compile("(?:Durability|Uses(?: Remaining)?)" + RATIO,
-            Pattern.CASE_INSENSITIVE);
-
     static Optional<Fuel> read(SkyblockItem item, boolean drills, boolean picks) {
         boolean pick = item.id().equals("PICKONIMBUS");
         if (pick ? !picks : !drills || !isDrill(item)) {
@@ -28,7 +22,7 @@ record Fuel(long remaining, long capacity) {
             if (line.length() > 100) {
                 continue;
             }
-            Matcher match = (pick ? PICK : DRILL).matcher(line.strip());
+            Matcher match = (pick ? ItemPatterns.PICK : ItemPatterns.DRILL).compiled().matcher(line.strip());
             if (match.matches()) {
                 long max = amount(match.group(2));
                 long left = current >= 0 ? current : amount(match.group(1));
@@ -61,6 +55,7 @@ record Fuel(long remaining, long capacity) {
         int power = switch (Character.toLowerCase(text.charAt(text.length() - 1))) {
             case 'k' -> 3;
             case 'm' -> 6;
+            case 'b' -> 9;
             default -> 0;
         };
         String digits = power == 0 ? text : text.substring(0, text.length() - 1);

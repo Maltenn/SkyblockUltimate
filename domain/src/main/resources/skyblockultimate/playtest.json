@@ -118,7 +118,8 @@
             "Walk to the Auction House",
             "Talk to an Auction Master",
             "Click Auctions Browser",
-            "Hover three items"
+            "Hover three items",
+            "Preview a BIN cost, then back out"
           ],
           "judge": [
             "Each tooltip shows lowest BIN",
@@ -167,7 +168,10 @@
             "Walk to the Bazaar in the Hub",
             "Open any product",
             "Click Buy Instantly",
-            "Then Manage Orders"
+            "Then Manage Orders",
+            "Hover stack and fill options, then open the price sign",
+            "Back out and check a co-op order owner and a book",
+            "Capture a fill notice or sell claim if one arrives"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -195,7 +199,9 @@
           "todo": [
             "Talk to the Farm Merchant in the Hub",
             "In his shop, click a valuable item",
-            "Close, hold a valuable item, press Q"
+            "Close, hold a valuable item, press Q",
+            "Hover consumables and a permanent upgrade",
+            "Inspect salvage and Rift or visitor buttons without buying"
           ],
           "judge": [
             "The sale is blocked, with a reason",
@@ -219,7 +225,8 @@
           "todo": [
             "Type /storage",
             "Hover a Backpack, then Ender Chest",
-            "Close, type /sacks, open a sack"
+            "Close, type /sacks, open a sack",
+            "Check page names and the Personal Vault"
           ],
           "judge": [
             "Preview shows the real contents",
@@ -244,7 +251,9 @@
           "todo": [
             "Type /wardrobe and hover a set",
             "Type /pets and hover your pet",
-            "Type /accessories"
+            "Type /accessories",
+            "Hover a loadout, its edit hint, helmet and pet",
+            "Check worn equipment in /stats"
           ],
           "judge": [
             "Loadouts card lists your sets",
@@ -260,7 +269,8 @@
             "items.loadouts",
             "items.pet_xp",
             "everyday.magical_power",
-            "everyday.pet"
+            "everyday.pet",
+            "items.equipment"
           ]
         },
         {
@@ -270,7 +280,10 @@
           "todo": [
             "Open your inventory (E)",
             "Hover a weapon, then a book",
-            "Hold Shift on one of them"
+            "Hold Shift on one of them",
+            "Check Essence in Tab and a Pickonimbus tooltip",
+            "Hover an egg and larva, then check community upgrades",
+            "Check levels in Dungeon Classes"
           ],
           "judge": [
             "Enchants are grouped and coloured",
@@ -288,7 +301,8 @@
             "items.essence",
             "items.slot_text",
             "items.rarity_background",
-            "items.upgrade_audit"
+            "items.upgrade_audit",
+            "items.fuel_bar"
           ]
         },
         {
@@ -298,7 +312,8 @@
           "todo": [
             "In any menu press Ctrl+F",
             "Type a word, e.g. sword",
-            "Hover an item and press F4"
+            "Hover an item and press F4",
+            "Try wiki lookup on a name with a progress suffix"
           ],
           "judge": [
             "Only matching slots stay lit",
@@ -415,7 +430,8 @@
           "title": "Player trade",
           "todo": [
             "Right-click a friend to trade",
-            "Both put in an item"
+            "Both put in an item",
+            "Preview a coin offer and cancel without accepting"
           ],
           "judge": [
             "Both sides show a coin value"
@@ -425,6 +441,29 @@
           ],
           "enable": [
             "items.trade_value"
+          ],
+          "optional": true
+        },
+        {
+          "id": "minion_text",
+          "title": "Minion storage and tiers",
+          "where": "Private Island",
+          "todo": [
+            "Check the Minions widget in Tab",
+            "Open a minion and hover its next upgrade",
+            "Hover a locked storage slot and open Crafted Minions"
+          ],
+          "judge": [
+            "Counts, status and tiers match",
+            "Action time and storage match lore"
+          ],
+          "features": [
+            "qol-minion",
+            "qol-minion-storage"
+          ],
+          "enable": [
+            "items.minion_helper",
+            "items.minion_storage"
           ],
           "optional": true
         }

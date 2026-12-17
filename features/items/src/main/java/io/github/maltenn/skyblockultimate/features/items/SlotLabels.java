@@ -127,23 +127,24 @@ final class SlotLabels {
             case "stats_tuning" -> settings.get(SlotText.STATS_TUNING) ? tuning(slot) : Optional.empty();
             case "community_shop" -> settings.get(SlotText.COMMUNITY_UPGRADES)
                     ? community(slot, menu) : Optional.empty();
-            case "bazaar_category", "bazaar_item" -> settings.get(SlotText.BOOK_LEVEL) ? book(slot) : Optional.empty();
+            case "bazaar_item" -> byTitle(slot, menu.title(), settings).or(() ->
+                    settings.get(SlotText.BOOK_LEVEL) ? book(slot) : Optional.empty());
+            case "bazaar_category" -> settings.get(SlotText.BOOK_LEVEL) ? book(slot) : Optional.empty();
             case Menu.UNKNOWN, "bestiary" -> byTitle(slot, menu.title(), settings);
             default -> Optional.empty();
         };
     }
 
     private static Optional<SlotDecoration> byTitle(MenuItem slot, String title, Settings settings) {
-        // Avoid constructing matchers for unrelated pages, including other arrow menus.
-        if ((title.contains("Bestiary") || title.contains("Fishing ➜")) && settings.get(SlotText.BESTIARY_TIER)
+        if (settings.get(SlotText.BESTIARY_TIER)
                 && match(BESTIARY_FAMILY, title) != null) return family(slot);
-        if ((title.startsWith("Crop ") || title.startsWith("Greenhouse ")) && settings.get(SlotText.UPGRADE_TIER)
+        if (settings.get(SlotText.UPGRADE_TIER)
                 && match(UPGRADE_MENU, title) != null) return upgrade(slot);
-        if ((title.contains("Guide ➜") || title.endsWith("Power Stones Guide")) && settings.get(SlotText.GUIDE_MARKS)) {
+        if (settings.get(SlotText.GUIDE_MARKS)) {
             Matcher guide = match(GUIDE, title);
             if (guide != null) return guide(slot, guide.start("stones") >= 0);
         }
-        if ((title.endsWith("Classes") || title.endsWith("Catacombs")) && settings.get(SlotText.DUNGEON_LEVELS)
+        if (settings.get(SlotText.DUNGEON_LEVELS)
                 && match(DUNGEON_MENU, title) != null) return dungeon(slot);
         return Optional.empty();
     }
@@ -234,6 +235,7 @@ final class SlotLabels {
     }
 
     private static Matcher match(TextPattern pattern, String input) {
+        if (pattern.anchor().isPresent() && !input.contains(pattern.anchor().get())) return null;
         if (pattern.anchor().isPresent() && !input.contains(pattern.anchor().get())) return null;
         Matcher matcher = pattern.compiled().matcher(input.strip());
         return matcher.matches() ? matcher : null;

@@ -7,10 +7,12 @@ import java.util.List;
 public final class SearchPatterns {
     private SearchPatterns() {}
 
+    /** Source: Skyblocker LocalPlayerMixin.java; OBSERVED */
     public static final TextPattern PROMPT = TextPattern.of("menu.ah_search.prompt",
             "(?i)(?!.*\\b(?:price|amount)\\b).{0,24}\\b(?:query|search)\\b.{0,24}",
             "Enter query", "Search here");
+    /** Source: Skyblocker AbstractSignEditScreenMixin.java; OBSERVED */
     public static final TextPattern MARKS = TextPattern.of("menu.ah_search.marks",
-            " *(?:\\^ *)+", "^^^^^^^^", "^ ^ ^ ^");
+            " *(?:\\^ *)+", "^^^^^^", "^^^^^^^^^^^^^^^", "^^^^^^^^", "^ ^ ^ ^");
     public static final List<TextPattern> ALL = List.of(PROMPT, MARKS);
 }

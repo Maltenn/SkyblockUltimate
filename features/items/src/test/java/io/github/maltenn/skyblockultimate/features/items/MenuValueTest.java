@@ -111,4 +111,13 @@ class MenuValueTest {
         assertTrue(ItemSearch.parse("glass").matchesPlain("§7Glass Pane", List.of()));
         assertFalse(ItemSearch.parse(">1").matchesPlain("Glass Pane", List.of()));
     }
+
+    @Test
+    void fullSackAmountsAreConsistent() {
+        var full = "Stored: 60.5k/60.5k";
+        assertEquals(60480, MenuValue.count(item("COAL", "Coal", 1, full)));
+        assertEquals("100%", SlotText.sackFill(List.of(full)).orElseThrow().text().orElseThrow());
+        assertEquals(60500, MenuValue.count(item("COAL", "Coal", 1, "Stored: 60,500/60.5k")));
+        assertEquals(1, MenuValue.count(item("COAL", "Coal", 1, "Stored: 999999999999999B/20k")));
+    }
 }

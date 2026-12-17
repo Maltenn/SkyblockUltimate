@@ -9,26 +9,32 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 
-/** Unverified until both Custom Amount flows have been recorded. */
 final class BazaarMenus {
     enum Page { PRODUCT, INSTANT, ORDER_AMOUNT, ORDER_PRICE, NONE }
     record View(Page page, Optional<String> product) {}
     record InstantBuy(OptionalLong space, OptionalDouble price, int stack) {}
 
-    private static final TextPattern INSTANT = TextPattern.of("menu.items.bazaar_instant_buy",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern INSTANT = TextPattern.of("menu.items.bazaar_instant_buy",
             "(?<product>.+) ➜ Instant Buy", "Wheat ➜ Instant Buy");
-    private static final TextPattern ORDER = TextPattern.of("menu.items.bazaar_order_amount",
+    /** Source: SkyHanni BazaarApi.kt; OBSERVED */
+    static final TextPattern ORDER = TextPattern.of("menu.items.bazaar_order_amount",
             "How many do you want\\?", "How many do you want?");
-    private static final TextPattern PRICE = TextPattern.of("menu.items.bazaar_order_price",
+    /** Source: SkyHanni BazaarApi.kt; OBSERVED */
+    static final TextPattern PRICE = TextPattern.of("menu.items.bazaar_order_price",
             "How much do you want to pay\\?", "How much do you want to pay?");
-    private static final TextPattern CAP = TextPattern.of("items.bazaar_buy_up_to",
+    /** Source: Skyblocker BazaarMax.java; OBSERVED */
+    static final TextPattern CAP = TextPattern.of("items.bazaar_buy_up_to",
             "Buy up to (?<amount>[\\d,]+)x\\.?", "Buy up to 71,680x.");
-    private static final TextPattern AMOUNT = TextPattern.of("items.bazaar_lore_amount",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern AMOUNT = TextPattern.of("items.bazaar_lore_amount",
             "(?i)(?:Amount:\\s*)?(?<amount>[\\d,]+)\\s*x?", "Amount: 2,240x", "16");
-    private static final TextPattern TOTAL = TextPattern.of("items.bazaar_lore_price",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern TOTAL = TextPattern.of("items.bazaar_lore_price",
             "(?i)(?:(?:Total(?: Price| Cost)?|Price|Cost):\\s*)?(?<price>[\\d,]+(?:\\.\\d+)?)\\s*(?:coins?)?",
             "Price: 12,345.6 coins", "12,345.6 coins");
-    private static final TextPattern SIGN_PRICE = TextPattern.of("items.bazaar_sign_price",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern SIGN_PRICE = TextPattern.of("items.bazaar_sign_price",
             "(?i).*\\b(?:price|coins?|pay)\\b.*", "Enter price", "Coins per unit");
 
     private BazaarMenus() {}
@@ -98,15 +104,15 @@ final class BazaarMenus {
             String name = item.name().toLowerCase(Locale.ROOT);
             var amount = amount(item, AMOUNT);
             long count = amount.orElse(-1);
-            if (name.contains("fill") && name.contains("inventory")) {
+            if (ItemPatterns.INVENTORY.compiled().matcher(name).matches()) {
                 space = amount;
                 var total = total(item);
                 if (count > 0 && total.isPresent()) {
                     depth = OptionalDouble.of(total.getAsDouble() / count);
                 }
-            } else if (count == 1 && !name.contains("stack")) {
+            } else if (count == 1 && !ItemPatterns.STACK.compiled().matcher(name).matches()) {
                 one = total(item);
-            } else if (count == 16 || count == 64 || (count == 1 && name.contains("stack"))) {
+            } else if (count == 16 || count == 64 || (count == 1 && ItemPatterns.STACK.compiled().matcher(name).matches())) {
                 stack = (int) count;
             }
         }

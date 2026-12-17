@@ -10,7 +10,7 @@ final class WornReader {
     Optional<WornReading> read(Menu menu) {
         if (menu.items().isEmpty()) return Optional.empty();
         boolean equipment = menu.type().equals("equipment_and_stats");
-        boolean sets = equipment && menu.title().contains("Equipment Sets");
+        boolean sets = equipment && ItemPatterns.EQUIPMENT_SETS.compiled().matcher(menu.title()).matches();
         int selector = -1;
         if (sets) {
             for (var item : menu.items()) {

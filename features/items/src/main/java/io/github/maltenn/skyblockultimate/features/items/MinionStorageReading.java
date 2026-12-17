@@ -17,7 +17,8 @@ record MinionStorageReading(String name, int tier, Map<String, Long> stored, lon
             21, 22, 23, 24, 25,
             30, 31, 32, 33, 34,
             39, 40, 41, 42, 43);
-    private static final TextPattern LOCKED = TextPattern.of("menu.minion_storage.locked",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern LOCKED = TextPattern.of("menu.minion_storage.locked",
             "(?i)(?:Storage Slot )?Locked", "Locked", "Storage Slot Locked");
 
     MinionStorageReading {

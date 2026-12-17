@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
@@ -51,9 +50,7 @@ record MinionMenuReading(String name, int tier, Stats current, Stats next, Optio
                 }
             }
             var stats = new Stats(time, storage);
-            String label = slot.name().toLowerCase(Locale.ROOT);
-            if (requirement.isPresent() || label.contains("upgrade") || label.startsWith("next")
-                    || label.contains("quick craft")
+            if (requirement.isPresent() || ItemPatterns.MINION_UPGRADE.compiled().matcher(slot.name()).matches()
                     || slot.name().endsWith(" " + Format.roman(tier + 1))) {
                 next = next.plus(stats);
             } else {
@@ -66,7 +63,6 @@ record MinionMenuReading(String name, int tier, Stats current, Stats next, Optio
     private static Optional<Need> requirement(List<String> lines) {
         for (int i = 0; i < lines.size(); i++) {
             String line = lines.get(i).strip();
-            if (!line.startsWith("You ")) continue;
             for (int j = i; j < Math.min(lines.size(), i + 3); j++) {
                 if (j > i) line += " " + lines.get(j).strip();
                 var match = MinionPatterns.NEED_MORE.compiled().matcher(line);

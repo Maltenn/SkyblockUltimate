@@ -162,7 +162,7 @@ public final class Loadouts implements Feature, CompletionSource {
     private static Kind kind(Menu menu) {
         return switch (menu.type()) {
             case "wardrobe" -> ARMOR;
-            case "equipment_and_stats" -> menu.title().contains("Equipment Sets") ? EQUIPMENT : null;
+            case "equipment_and_stats" -> ItemPatterns.EQUIPMENT_SETS.compiled().matcher(menu.title()).matches() ? EQUIPMENT : null;
             case "loadouts" -> LOADOUTS;
             default -> null;
         };

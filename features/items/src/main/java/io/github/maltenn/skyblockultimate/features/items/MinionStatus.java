@@ -14,10 +14,10 @@ record MinionStatus(long placed, long slots, List<Entry> entries) {
     }
 
     static Optional<MinionStatus> read(TabWidget widget) {
-        String[] pair = widget.headerValue().split("/", -1);
-        if (!widget.name().equals("Minions") || pair.length != 2) return Optional.empty();
-        long placed = MinionPatterns.number(pair[0]);
-        long slots = MinionPatterns.number(pair[1]);
+        var pair = ItemPatterns.MINION_SLOTS.compiled().matcher(widget.headerValue());
+        if (!widget.name().equals("Minions") || !pair.matches()) return Optional.empty();
+        long placed = MinionPatterns.number(pair.group(1));
+        long slots = MinionPatterns.number(pair.group(2));
         if (placed < 0 || slots <= 0) return Optional.empty();
         List<Entry> entries = new ArrayList<>();
         for (String line : widget.lines()) {

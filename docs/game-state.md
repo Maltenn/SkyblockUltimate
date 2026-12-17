@@ -27,6 +27,7 @@ have an empty list. Scrub hover details as carefully as visible chat before shar
 
 Sack detail (#260) has observed text and still needs a local replay. Record a minute of farming or mining with `/sbu record`
 Sack detail (#260) still needs a live recording. Record a minute of farming or mining with `/sbu record`
+Sack detail (#260) has reference examples. The 26.4 hover layout still needs a recording. Record a minute of farming or mining with `/sbu record`
 to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, truncation and
 the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
 runes, trophy fish and enchanted books.
@@ -316,17 +317,17 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.collection` | verified | `Carrot Collection` |
 | `menu.bestiary` | verified | `Bestiary` |
 | `menu.crafted_minions` | verified | `(1/3) Crafted Minions` |
-| `menu.minion` | verified | `Cobblestone Minion I` |
-| `menu.minion.need_more` | unverified | `You need 64 more Enchanted Cobblestone.` |
-| `menu.minion.action_time` | unverified | `Time Between Actions: 12.5s` |
-| `menu.minion.max_storage` | unverified | `Max Storage: 1,024` |
-| `menu.crafted_minions.tier` | unverified | `✔ Tier I`, `✖ Tier XI` |
-| `tab.minions.entry` | unverified | `2x Snow Minion XI [BLOCKED]` |
-| `menu.minion_storage.locked` | unverified | `Locked`, `Storage Slot Locked` |
+| `menu.minion` | verified | `Cobblestone Minion I`, `Inferno Minion 1` (SkyHanni InfernoMinionFeatures.kt) |
+| `menu.minion.need_more` | observed | SkyHanni MinionUpgradeHelper.kt · `You need 64 more Enchanted Cobblestone.` |
+| `menu.minion.action_time` | unverified | no reference · `Time Between Actions: 12.5s` |
+| `menu.minion.max_storage` | unverified | no reference · `Max Storage: 1,024` |
+| `menu.crafted_minions.tier` | unverified | no reference · `✔ Tier I`, `✖ Tier XI` |
+| `tab.minions.entry` | unverified | no reference · `2x Snow Minion XI [BLOCKED]` |
+| `menu.minion_storage.locked` | unverified | no reference · `Locked`, `Storage Slot Locked` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
-| `menu.create_bin_auction` | unverified | `Create BIN Auction` |
-| `menu.create_auction` | unverified | `Create Auction` |
+| `menu.create_bin_auction` | observed | SkyHanni AuctionHouseCopyUnderbidPrice.kt · `Create BIN Auction` |
+| `menu.create_auction` | observed | SkyHanni HideNotClickableItemsFeature.kt · `Create Auction` |
 | `menu.auction_house` | verified | `Auction House` |
 | `menu.auctions_browser` | verified | `Auctions Browser` |
 | `menu.bank` | verified | `Personal Bank Account` |
@@ -337,7 +338,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.community_shop` | verified | `Community Shop` |
 | `menu.calendar` | verified | `Calendar and Events` |
 | `menu.fast_travel` | verified | `Fast Travel` |
-| `menu.sack` | unverified | `Large Mining Sack`, `Sack of Sacks` |
+| `menu.sack` | observed | SkyHanni SackApi.kt · `Large Mining Sack`, `Sack of Sacks` |
 | `autocomplete.warp` | unverified | `Command: /warp garden` |
 | `autocomplete.lock` | unverified | `Locked!`, `Click to warp!` |
 | `autocomplete.player` | unverified | `[123] [MVP+] Name` |
@@ -365,6 +366,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.thaumaturgy` | observed | SkyHanni MaxwellApi.kt · `Accessory Bag Thaumaturgy`, `(1/2) Accessory Bag Thaumaturgy` |
 | `menu.stats_tuning` | observed | SkyHanni MaxwellApi.kt · `Stats Tuning` |
 | `menu.equipment_and_stats` | verified | `(1/2) Equipment Sets` |
+| `menu.your_bags` | unverified | `Your Bags` |
+| `menu.thaumaturgy` | unverified | `Accessory Bag Thaumaturgy`, `(1/2) Accessory Bag Thaumaturgy` |
+| `menu.stats_tuning` | observed | SkyHanni MaxwellApi.kt · `Stats Tuning` |
+| `menu.equipment_and_stats` | verified | `(1/2) Equipment Sets`, `Stats & Equipment`, `Your Equipment` (SBO EquipmentReader.kt) |
 | `menu.profile_management` | verified | `Profile Management` |
 | `menu.skyblock_leveling` | verified | `SkyBlock Leveling` |
 | `menu.museum` | verified | `Your Museum` |
@@ -409,6 +414,48 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.dungeon.blaze_puzzle` | unverified | no reference — Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
 | `mob.dungeon.mimic` | unverified | no reference — Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
 | `menu.kuudra_rewards` | observed | SkyHanni InstanceChestAPI.kt — `Kuudra - Infernal Tier` |
+| `menu.npc_shop` | observed | Skyblocker ItemProtection.java · Container button or lore, e.g. `Sell Item`, `Sell Inventory`, `Click to buyback!` |
+| `menu.sell_all` | observed | Skyblocker ItemProtection.java · `Sell Inventory`, `Sell All` |
+| `menu.salvage` | observed | SkyHanni HideNotClickableItemsFeature.kt · `Salvage Items` |
+| `menu.craft_item` | observed | SkyHanni QuickCraftFeatures.kt · `Craft Item`. Record suggestion slots 16, 25 and 34. |
+| `menu.quick_crafting` | observed | SkyHanni QuickCraftFeatures.kt · `Quick Crafting`. In both menus verify SkyBlock IDs (otherwise price by name only) and whether icon counts equal output quantities. |
+| `menu.quick_craft_click` | observed | SkyHanni QuickCraftFeatures.kt · `Click to craft!` in lore, also accepts Ctrl or Cmd prefixes. |
+| `menu.quick_craft_empty` | observed | SkyHanni QuickCraftFeatures.kt · `Quick Crafting Slot` placeholder name. |
+| `menu.salvage_button` | unverified | no reference · `Salvage Items`, `Salvage Item!` |
+| `menu.player_trade` | observed | SkyHanni TradeValue.kt · `You       Player` (multiple spaces), `Trading with Player` |
+| `menu.protection_excluded` | unverified | no reference · `Rift Shop`, `Garden Visitor`. The Rift island is also excluded. |
+| `menu.visitor_offer_button` | observed | SkyHanni VisitorRewardWarning.kt · `Accept Offer`, `Refuse Offer` |
+| `menu.croesus` | verified | `Croesus` (plain title only). The prefix in `(1/3) Croesus` is unverified. |
+| `menu.vesuvius` | unverified | `Vesuvius`, `(2/2) Vesuvius` |
+| `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
+| `chat.dungeon.start`, `blood_open`, `blood_done` | unverified | Mort's map or Orb instructions, `The BLOOD DOOR has been opened!` or Watcher greeting, then `You have proven yourself. You may pass.` |
+| `chat.dungeon.wither_door_open` | unverified | `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |
+| `chat.dungeon.boss_entry`, `chat.dungeon.phase.*` | unverified | First boss dialogue on floors 1–7. Phase keys cover bonzo, scarf, guardians, professor, terracottas, giants, maxor, storm, terminals, goldor and necron. Examples include `[BOSS] Sadan: ENOUGH!` and `The Core entrance is opening!` |
+| `chat.dungeon.prince_killed` | unverified | `A Prince falls. +1 Bonus Score`. Record floor availability. |
+| `chat.dungeon.bat_killed` | unverified | `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
+| `chat.dungeon.mimic_hypixel` | unverified | `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
+| `chat.dungeon.party_bonus` | unverified | `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
+| `chat.dungeon.weirdos.npc` | unverified | Capture all three speakers and complete sentences, including punctuation. |
+| `chat.dungeon.weirdos.solved` | unverified | Confirm player and NPC in the “wasn't fooled” message. |
+| `chat.dungeon.weirdos.failed` | unverified | Confirm “was fooled” and whether the NPC identifies the opened chest. |
+| `chat.dungeon.weirdos.clause.self_holds` | unverified | `My chest has it` |
+| `chat.dungeon.weirdos.clause.self_not` | unverified | `It isn't in my chest` |
+| `chat.dungeon.weirdos.clause.other_holds` | unverified | `Mira has it in her chest` |
+| `chat.dungeon.weirdos.clause.other_not` | unverified | `It is not in Mira's chest` |
+| `chat.dungeon.weirdos.clause.none_hold` | unverified | `None of our chests have it` |
+| `chat.dungeon.weirdos.clause.other_truthful` | unverified | `Mira is truthful` |
+| `chat.dungeon.weirdos.clause.other_lying` | unverified | `Mira lies` |
+| `chat.dungeon.weirdos.clause.both_truthful` | unverified | `Both of them tell the truth` |
+| `chat.dungeon.weirdos.clause.all_truthful` | unverified | `All of us are truthful` |
+| `chat.dungeon.weirdos.clause.some_liar` | unverified | `At least one of them lies` |
+| `chat.dungeon.weirdos.clause.one_truthful` | unverified | `One of us is truthful` |
+| `chat.dungeon.weirdos.clause.self_truthful` | unverified | `I am truthful` |
+| `mob.dungeon.puzzle_blaze` | unverified | Synthetic stripped name `Blaze`. Check the level, health and glyph on the original tag. |
+| `tab.dungeon.blaze_puzzle` | unverified | Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
+| `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
+| `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
+| `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
+| `menu.croesus.*` (feature lore) | unverified | `No chests opened yet!`, `Infernal Tier`, `Chests expire in 1d 4h`, `Wither Essence x20`. See [Dungeons](dungeons.md#croesus-dungeonscroesus-216) |
 | `menu.party_finder` | verified | `Party Finder` |
 | `menu.contacts` | verified | `(1/4) Abiphone Flip+: Clockwork` |
 | `menu.composter` | verified | `Composter` |
@@ -419,7 +466,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.heart_of_the_mountain` | observed | `Heart of the Mountain` (SkyHanni HotmData.kt (inventory)) |
 | `menu.melody` | verified | `Melody ♫` |
 | `menu.harp` | verified | `Harp - Hymn to the Joy` |
-| `menu.loadouts` | verified | `(1/3) Loadouts` |
+| `menu.loadouts` | verified | `(1/3) Loadouts`, `(1/3) Loadout` (SBO LoadoutKeybinds.kt) |
 | `menu.confirm` | verified | `Confirm` |
 | `chat.profile.joined` | verified | `You are playing on profile: Banana` |
 | `chat.current_channel.switched` | observed | SkyHanni CurrentChatDisplay.kt · `You are now in the SKYBLOCK CO-OP channel`. Capture All, Party, Guild, Officer and co-op, including after tab clicks. Check persistence across relogs. |
@@ -463,6 +510,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.sacks.hover_row` | observed | ` +1,200 Enchanted Diamond (Mining Sack)` |
 | `chat.sacks.hover_more` | unverified | `and 2 other items` |
 | `chat.sacks.summary` | observed | SkyHanni SackApi.kt · `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
+| `chat.sacks.summary` | observed | Skyblocker SackMessagePrice.java · `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
 | `chat.sacks.hover_header` | observed | Skyblocker SackMessagePrice.java · `Added items:`, `Removed items:` |
 | `chat.sacks.hover_row` | observed | SkyHanni SackApi.kt · ` +1,200 Enchanted Diamond (Mining Sack)` |
 | `chat.sacks.hover_more` | observed | SkyHanni SackApi.kt · `and 2 other items` |
@@ -591,24 +639,24 @@ FishingTracker only counts inline doubles for now (follow-up after #267).
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `menu.items.bazaar_instant_buy` | unverified | `Wheat ➜ Instant Buy` |
-| `menu.items.bazaar_order_amount` | unverified | `How many do you want?` |
-| `menu.items.bazaar_order_price` | unverified | `How much do you want to pay?` |
-| `items.bazaar_buy_up_to` | unverified | `Buy up to 71,680x.` |
-| `items.bazaar_lore_amount` | unverified | `Amount: 2,240x` |
-| `items.bazaar_lore_price` | unverified | `Price: 12,345.6 coins` |
-| `items.bazaar_sign_price` | unverified | `Enter price`, `Coins per unit` |
+| `menu.items.bazaar_instant_buy` | unverified | no reference · `Wheat ➜ Instant Buy` |
+| `menu.items.bazaar_order_amount` | observed | SkyHanni BazaarApi.kt · `How many do you want?` |
+| `menu.items.bazaar_order_price` | observed | SkyHanni BazaarApi.kt · `How much do you want to pay?` |
+| `items.bazaar_buy_up_to` | observed | Skyblocker BazaarMax.java · `Buy up to 71,680x.` |
+| `items.bazaar_lore_amount` | unverified | no reference · `Amount: 2,240x` |
+| `items.bazaar_lore_price` | unverified | no reference · `Price: 12,345.6 coins` |
+| `items.bazaar_sign_price` | unverified | no reference · `Enter price`, `Coins per unit` |
 
-### Essence (all unverified)
+### Essence
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `items.essence_shop_title` | unverified | Wither Essence Shop, Crimson Essence Shop |
-| `items.essence_shop_owned` | unverified | Your Wither Essence: 2,275 |
-| `items.essence_cost_label` | unverified | Cost or Cost: |
-| `items.essence_cost` | unverified | 1,500 Wither Essence after the label, or Cost: 100 Forest Essence |
-| `items.essence_perk_done` | unverified | UNLOCKED, Maxed out! |
-| `items.essence_tab` | unverified | Wither: 1,234 under Essence |
+| `items.essence_shop_title` | observed | SkyHanni EssenceShopHelper.kt · Wither Essence Shop, Crimson Essence Shop |
+| `items.essence_shop_owned` | observed | SkyHanni EssenceShopHelper.kt · Your Wither Essence: 2,275 |
+| `items.essence_cost_label` | observed | Skyblocker EssenceShopPrice.java · Cost or Cost: |
+| `items.essence_cost` | observed | Skyblocker EssenceShopPrice.java · 1,500 Wither Essence after the label, or Cost: 100 Forest Essence |
+| `items.essence_perk_done` | observed | Skyblocker EssenceShopAdder.java · UNLOCKED, Maxed out! |
+| `items.essence_tab` | unverified | no reference · Wither: 1,234 under Essence |
 
 Record a shop opening with the header, available and completed perks, and the Essence widget.
 Capture a Kuudra item before and after prestige to check whether `upgrade_level` returns to zero.
@@ -894,6 +942,17 @@ domain catalogue. The lore keys are local to `everyday.auctions`.
 | `menu.auction.bidder` | unverified | no reference · `Bidder: [VIP+] Alex`, `Top bidder: You` |
 | `menu.auction.ends` | observed | Skyblocker ItemUtilsTest.java · `Ends in: 1m 10s` |
 | `menu.auction.status` | observed | SkyHanni AuctionsHighlighter.kt · `Status: Leading`, `You have been outbid!`, `Status: Expired!` |
+| `chat.auction.bid_placed` | unverified | `Bid of 1,000,000 coins placed for Hyperion!` |
+| `chat.auction.outbid` | unverified | `[Auction] [MVP++] Alex outbid you by 59,083 coins for Firedust Dagger CLICK` |
+| `chat.auction.sold` | unverified | `[Auction] Alex bought Atmospheric Filter for 2,650,000 coins CLICK` |
+| `chat.auction.collected` | unverified | `You collected 1,732,500 coins from selling [Lvl 18] Griffin to [VIP+] Alex in an auction!` |
+| `menu.your_bids` | unverified | `Your Bids`, `(1/2) Your Bids` |
+| `menu.manage_auctions` | observed | SkyHanni AuctionHouseCopyUnderbidPrice.kt · `Manage Auctions` |
+| `menu.auction_view` | observed | SkyHanni OwnInventoryData.kt · `Auction View`, `BIN Auction View` |
+| `menu.auction.price` | unverified | `Top bid: 1,000 coins`, `Your bid: 500 coins` |
+| `menu.auction.bidder` | unverified | `Bidder: [VIP+] Alex`, `Top bidder: You` |
+| `menu.auction.ends` | unverified | `Ends in: 1m 10s` |
+| `menu.auction.status` | unverified | `Status: Leading`, `You have been outbid!`, `Status: Expired!` |
 
 Record a bid, a counterbid, a sale and collection, plus both sides of a live and expired
 auction. Check rank prefixes, how the game marks your own bid, countdown rounding and any
@@ -920,19 +979,17 @@ in `FishingBaitTest`. Check them in the client as well as replaying menu facts.
 
 ## Wardrobe and loadouts (#337)
 
-The three menu titles are verified above. These feature-local patterns in `LoadoutPatterns`
-remain unverified. Tick 12363 in `2026-12-14-menus.jsonl.gz` supplies the page-one icon and
-hint examples. Selector, locked and unused examples are guesses. The data repository can
+The three menu titles are verified above. Tick 12363 in `2026-12-14-menus.jsonl.gz` supplies page-one icon and hint examples. Keys without a reference reader still need a playtest. The data repository can
 target the keys after domain catalogue registration. Until then the reader uses local defaults.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `menu.wardrobe.selector` | unverified | `Slot 1: Equipped`, `Slot 4: Ready`, `Slot 9: Empty`, `Slot 14: Locked` |
-| `menu.loadout.icon` | unverified | `Loadout 7` |
-| `menu.loadout.locked` | unverified | `Loadout 12 Locked` |
-| `menu.loadout.equip_hint` | unverified | `Left-click to equip!` |
-| `menu.loadout.edit_hint` | unverified | `Right-click to edit` |
-| `menu.loadout.unused` | unverified | `You must customize this loadout first!`, `This loadout has to be customized first.` |
+| `menu.wardrobe.selector` | observed | SkyHanni AbstractWardrobeApi.kt · `Slot 1: Equipped`, `Slot 4: Ready`, `Slot 9: Empty`, `Slot 14: Locked` |
+| `menu.loadout.icon` | unverified | no reference · `Loadout 7` |
+| `menu.loadout.locked` | observed | SBO LoadoutKeybinds.kt · `Loadout 12 Locked` |
+| `menu.loadout.equip_hint` | observed | SkyHanni LoadoutApi.kt · `Left-click to equip!` |
+| `menu.loadout.edit_hint` | unverified | no reference · `Right-click to edit` |
+| `menu.loadout.unused` | observed | SkyHanni LoadoutApi.kt · `You must customize this loadout first!`, `This loadout has to be customized first.` |
 
 Selectors supply `number` and `state`. Unknown states count as empty on panes and ready
 elsewhere. Both loadout names supply `number`. Helmet and pet come from `loreValue`.
@@ -948,9 +1005,9 @@ bottom-row item arrives. The editor at tick 12434 is excluded.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `menu.equipment.stats_title` | verified first title, alternate unverified | `Stats & Equipment`, `Your Equipment and Stats` |
-| `item.equipment.type_line` | verified first four, marked belt synthetic | `EPIC NECKLACE`, `MYTHIC CLOAK`, `EPIC BELT`, `LEGENDARY GLOVES`, `a LEGENDARY BELT a` |
-| `chat.equipment.equipped` | unverified | `You equipped a Molten Necklace!` |
+| `menu.equipment.stats_title` | verified | 2026-12-14-menus.jsonl.gz and SBO EquipmentReader.kt · `Stats & Equipment`, `Your Equipment and Stats` |
+| `item.equipment.type_line` | verified | 2026-12-14-menus.jsonl.gz (marked belt synthetic) · `EPIC NECKLACE`, `MYTHIC CLOAK`, `EPIC BELT`, `LEGENDARY GLOVES`, `a LEGENDARY BELT a` |
+| `chat.equipment.equipped` | observed | SBO EquipmentReader.kt · `You equipped a Molten Necklace!` |
 
 The type accepts a dungeon prefix and maps bracelets to the gloves slot. Equipment Sets
 reuses `menu.wardrobe.selector` above. The equipped column layout and chat timing need
@@ -970,10 +1027,10 @@ All four local patterns need verification on held items. Left-click hints do not
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `item.consume.right_click` | unverified | `Right-click to consume!`, `Right-click to drink!` |
-| `item.consume.on_use` | unverified | `Consumed on use` |
-| `item.consume.tag` | unverified | `Consumable` |
-| `item.consume.permanent` | unverified | `Consume this item to add its`, `Consume this item to permanently` |
+| `item.consume.right_click` | observed | SkyHanni ItemUtilsTest.kt · `Right-click to consume!`, `Right-click to drink!` |
+| `item.consume.on_use` | unverified | no reference · `Consumed on use` |
+| `item.consume.tag` | unverified | no reference · `Consumable` |
+| `item.consume.permanent` | unverified | no reference · `Consume this item to add its`, `Consume this item to permanently` |
 
 ## Not done yet
 
@@ -1087,8 +1144,8 @@ Synthetic examples matched against plain item lore and checked against custom da
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
-| `items.enchant_entry` | unverified | Item lore entry | `Sharpness VI`, `Ultimate Wise V`, `Bane of Arthropods 7`, `Compact VII 152,004`, `Champion IV 612.3k`, `Bobbin' Time III`, `Triple-Strike V` |
-| `items.enchant_line` | unverified | Item lore line | `Ultimate Wise V, Champion VI, Cleave V`, `Critical VI, Ender Slayer VI, Execute V`, `Sharpness VII` |
+| `items.enchant_entry` | observed | SkyHanni EnchantParser.kt · Item lore entry | `Sharpness VI`, `Ultimate Wise V`, `Bane of Arthropods 7`, `Compact VII 152,004`, `Champion IV 612.3k`, `Bobbin' Time III`, `Triple-Strike V` |
+| `items.enchant_line` | observed | SkyHanni EnchantParser.kt · Item lore line | `Ultimate Wise V, Champion VI, Cleave V`, `Critical VI, Ender Slayer VI, Execute V`, `Sharpness VII` |
 
 ## Heart of the Forest (#341)
 
@@ -1186,15 +1243,15 @@ Examples use plain text. See [recording checks](dungeons.md#personal-secrets-dun
 
 ## Player trade (#351)
 
-The existing `menu.player_trade` identifies the menu. These examples are synthetic.
+The existing `menu.player_trade` identifies the menu. The coin name and cancellation still need a capture.
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
-| `menu.trade.partner` | unverified | Title, optional rank | `You       Player`, `You          [MVP+] Player_2` |
-| `menu.trade.coins` | unverified | Offer without a SkyBlock id | `1.5M coins`, `250,000 coins`, `12k Coins` |
-| `menu.trade.coins_exact` | unverified | Matched coin item's lore | `1,500,000`, `(250,000)` |
-| `chat.trade.completed` | unverified | Chat, anchor `Trade completed` | `Trade completed with Player!`, `Trade completed with [VIP+] Player_2!` |
-| `chat.trade.cancelled` | unverified | Chat, anchor `cancelled the trade` | `You cancelled the trade!`, `Player cancelled the trade!` |
+| `menu.trade.partner` | observed | SkyHanni TradeValue.kt · Title, optional rank | `You       Player`, `You          [MVP+] Player_2` |
+| `menu.trade.coins` | unverified | no reference · Offer without a SkyBlock id | `1.5M coins`, `250,000 coins`, `12k Coins` |
+| `menu.trade.coins_exact` | observed | SkyHanni TradeValue.kt · Matched coin item's lore | `1,500,000`, `(250,000)` |
+| `chat.trade.completed` | observed | SkyHanni CarryTracker.kt · Chat, anchor `Trade completed` | `Trade completed with Player!`, `Trade completed with [VIP+] Player_2!` |
+| `chat.trade.cancelled` | unverified | no reference · Chat, anchor `cancelled the trade` | `You cancelled the trade!`, `Player cancelled the trade!` |
 ## Pickup log (#358)
 
 The log pairs inventory changes and menu shifts with sack hover rows. It reuses
@@ -1203,6 +1260,7 @@ The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.hover_header`. The summary and row are observed. The other two remain unverified. No new pattern is needed.
 `chat.sacks.hover_header`. The summary and row have reference coverage. No new pattern is needed.
 `chat.sacks.hover_header`. See the sack source rows above. No new pattern is needed.
+`chat.sacks.hover_header`. All four are observed. Capture the hover layout to verify it locally.
 See [the recording checklist](everyday.md#pickup-log-358).
 ## Commission route (#362)
 
@@ -1309,9 +1367,9 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.storage.overview` | unverified | `Storage` exactly. |
-| `menu.storage.ender_page` | unverified | `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
-| `menu.storage.backpack_page` | unverified | `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
+| `menu.storage.overview` | observed | Skyblocker BackpackPreview.java · `Storage` exactly. |
+| `menu.storage.ender_page` | observed | SkyHanni StorageApi.kt · `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
+| `menu.storage.backpack_page` | observed | SkyHanni StorageApi.kt · `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
 
 The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
 backpacks 27–44, locked and empty panes, and page navigation in slots 0–8.
@@ -1347,11 +1405,11 @@ need registration in the domain pattern catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.sacks.hub` | unverified | Whole title `Sacks` or `Sack of Sacks`. |
-| `menu.sacks.sack` | unverified | `Mining Sack` or `Large Enchanted Agronomy Sack (1/2)` gives `sack` and optional `page`, `pages`. |
-| `menu.sacks.stored` | unverified | `Stored: 1,234/20.1k` gives `have`, `cap` and optional `unit` (k or M). |
-| `menu.sacks.gem_name` | unverified | `Ruby Gemstones` or `Jade Gemstone` gives `gem`. |
-| `menu.sacks.gem_row` | unverified | `Rough: 1,234 (1.2k)` gives `quality` and `have`. The bracketed copy is optional. |
+| `menu.sacks.hub` | observed | Skyblocker SackOfSacksMenu.java · Whole title `Sacks` or `Sack of Sacks`. |
+| `menu.sacks.sack` | observed | SkyHanni SackApi.kt · `Mining Sack` or `Large Enchanted Agronomy Sack (1/2)` gives `sack` and optional `page`, `pages`. |
+| `menu.sacks.stored` | observed | SkyHanni SackDisplay.kt · `Stored: 60.5k/60.5k` gives `have` and `cap`, each with optional k, M or B. |
+| `menu.sacks.gem_name` | observed | SkyHanni SackApi.kt · `Ruby Gemstones` or ` Rough Jade Gemstone` gives `gem` and optional `grade`. |
+| `menu.sacks.gem_row` | observed | SkyHanni SackApi.kt · `Rough: 1,234 (1.2k)` gives `quality` and `have`. Filtered views use `Amount: 5,968` with the grade in the icon name. |
 
 The five keys live in `SackContentPatterns.ALL` in items. Remote corrections require registration in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
 
@@ -1455,22 +1513,22 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.items.bazaar_orders` | unverified | `Your Bazaar Orders`, `Co-op Bazaar Orders` or `(Co-op) Bazaar Orders`. |
-| `items.bazaar_order_name` | unverified | `BUY Wheat` or `SELL Enchanted Clay` gives side and product. |
-| `items.bazaar_order_amount` | unverified | `Order amount: 64x` or `Offer amount: 1,520x Clay`. |
-| `items.bazaar_order_filled` | unverified | `Filled: 1.2k/1.5k (80%)` or `Filled: 64/64 100%!`. The marker confirms completion. |
-| `items.bazaar_order_price` | unverified | `Price per unit: 5.3 coins`. |
-| `items.bazaar_order_claim` | unverified | `To claim: 12x Wheat` or `1,234.5 coins to claim!`. |
-| `items.bazaar_order_owner` | unverified | `Owner: BlueJay` or `Placed by: [VIP] Cloud9`. |
-| `items.bazaar_order_expiry` | unverified | `Expires in 6h 15m` or `Order expired!`. |
-| `chat.bazaar.setup` | unverified | `[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!` or Sell Offer with total. |
-| `chat.bazaar.filled` | unverified | `[Bazaar] Your Sell Offer for 8x Red Sand has been filled!` or Buy Order. |
-| `chat.bazaar.claimed_buy` | unverified | `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
-| `chat.bazaar.claimed_sell` | unverified | `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 coins each!` |
-| `chat.bazaar.cancelled_buy` | unverified | `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
-| `chat.bazaar.cancelled_sell` | unverified | `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
-| `chat.bazaar.flipped` | unverified | `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
-| `items.bazaar_top_order` | unverified | `• 1,023.4 coins each \| 2,140x in 8 orders`, `- 7.2 coins per unit · 96x from 1 offer` |
+| `menu.items.bazaar_orders` | observed | SkyHanni BazaarApi.kt · `Your Bazaar Orders`, `Co-op Bazaar Orders` or `(Co-op) Bazaar Orders`. |
+| `items.bazaar_order_name` | observed | SkyHanni BazaarOrderApi.kt · `BUY Wheat` or `SELL Enchanted Clay` gives side and product. |
+| `items.bazaar_order_amount` | observed | SkyHanni BazaarOrderApi.kt · `Order amount: 64x` or `Offer amount: 1,520x Clay`. |
+| `items.bazaar_order_filled` | observed | SkyHanni BazaarOrderApi.kt · `Filled: 1.2k/1.5k (80%)` or `Filled: 64/64 100%!`. The marker confirms completion. |
+| `items.bazaar_order_price` | observed | SkyHanni BazaarOrderApi.kt · `Price per unit: 5.3 coins`. |
+| `items.bazaar_order_claim` | observed | SkyHanni BazaarOrderApi.kt · `To claim: 12x Wheat` or `1,234.5 coins to claim!`. |
+| `items.bazaar_order_owner` | unverified | no reference · `Owner: BlueJay` or `Placed by: [VIP] Cloud9`. |
+| `items.bazaar_order_expiry` | observed | Skyblocker BazaarHelper.java · `Expires in 6h 15m` or `Order expired!`. |
+| `chat.bazaar.setup` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!` or Sell Offer with total. |
+| `chat.bazaar.filled` | unverified | no reference · `[Bazaar] Your Sell Offer for 8x Red Sand has been filled!` or Buy Order. |
+| `chat.bazaar.claimed_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
+| `chat.bazaar.claimed_sell` | unverified | no reference · `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 coins each!` |
+| `chat.bazaar.cancelled_buy` | observed | SkyHanni BazaarOrderApi.kt · `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
+| `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
+| `chat.bazaar.flipped` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
+| `items.bazaar_top_order` | observed | Skyblocker BazaarOrderTracker.java · `• 1,023.4 coins each \| 2,140x in 8 orders`, `- 7.2 coins per unit · 96x from 1 offer` |
 ## Quiz (#404)
 
 [Quiz](dungeons.md#quiz-dungeonsquiz-404) dispatch uses data-repo overrides. The arrival-time
@@ -1592,12 +1650,12 @@ the displayed title even when the menu type is unknown.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `menu.ah_compare.bin` | unverified | `Buy it now: 3,400,000 coins` |
-| `menu.ah_compare.bid` | unverified | `Starting bid: 500 coins`, `Top bid: 12,500 coins` |
-| `menu.ah_compare.view_price` | unverified | `Price: 45,000 coins` |
-| `menu.ah_compare.cost` | unverified | `Cost: 9,000 coins` (optional) |
-| `menu.ah_compare.search_title` | unverified | `Auctions: "bow"`, `Auctions: "aspect of the dr` |
-| `menu.ah_compare.confirm_title` | unverified | `Confirm Purchase` |
+| `menu.ah_compare.bin` | observed | SkyHanni AuctionsHighlighter.kt · `Buy it now: 3,400,000 coins` |
+| `menu.ah_compare.bid` | observed | SkyHanni AuctionsHighlighter.kt · `Starting bid: 500 coins`, `Top bid: 12,500 coins` |
+| `menu.ah_compare.view_price` | observed | Skyblocker AuctionViewScreen.java · `Price: 45,000 coins` |
+| `menu.ah_compare.cost` | unverified | no reference · `Cost: 9,000 coins` (optional) |
+| `menu.ah_compare.search_title` | observed | SkyHanni MagicalPowerDisplay.kt · `Auctions: "bow"`, `Auctions: "aspect of the dr` |
+| `menu.ah_compare.confirm_title` | observed | SkyHanni OwnInventoryData.kt · `Confirm Purchase` |
 
 ## Slot labels (#432)
 
@@ -1635,6 +1693,35 @@ domain catalogue and are not remotely correctable yet.
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | unverified | no reference · Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
 | `chat.prompt.requeue` | unverified | no reference · After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |
+| `item.slot_label.kuudra_key` | observed | Skyblocker ChestValue.java · `Kuudra Key`, `Infernal Kuudra Key` |
+| `item.slot_label.dungeon_potion` | observed | SkyHanni ItemDisplayOverlayFeatures.kt · `Dungeon III Potion`, `Dungeon VII Potion` |
+| `item.slot_label.rancher_speed` | observed | Skyblocker RancherBootsSpeedAdder.java · `Speed Cap: 400`, `Current Speed: 327` |
+| `item.slot_label.evolving_bonus` | observed | Skyblocker EvolvingItemAdder.java · `Current Intelligence Bonus: +12.5%`, `Current Bonus: 23` |
+| `item.slot_label.egg_distance` | unverified | no reference · `Blocks Walked: 950`, `Blocks Walked: 4,200` |
+| `item.slot_label.larva_harvests` | unverified | no reference · `Harvests Left: 1`, `Remaining Harvests: 4` |
+| `item.slot_label.vacuum_pests` | observed | SkyHanni ItemDisplayOverlayFeatures.kt and SkyHanni CurrencyApi.kt · `Vacuum Bag: 2,161  Pests`, `Pests in Bag: 1,234`, `Pests Stored: 39` |
+| `item.slot_label.listed` | observed | SkyHanni ItemDisplayOverlayFeatures.kt · `Seller: Alex`, `Trading with: Sam` |
+| `menu.slot_label.skyblock_level` | observed | SkyHanni ItemDisplayOverlayFeatures.kt · `SkyBlock Level: 42`, `Your SkyBlock Level: [310]` |
+| `menu.slot_label.bestiary_family` | observed | SkyHanni BestiaryApi.kt · `Bestiary ➜ Hub`, `(1/2) Fishing Bestiary ➜ Sea Creatures` |
+| `menu.slot_label.bestiary_complete` | observed | SkyHanni BestiaryApi.kt · `Overall Progress: 100%`, `Progress: 100.0%` |
+| `menu.slot_label.upgrade_menu` | observed | Skyblocker GardenUpgradesAdder.java · `Crop Upgrades`, `Greenhouse Upgrades` |
+| `menu.slot_label.upgrade_tier` | observed | Skyblocker GardenUpgradesAdder.java · `Current Tier: 3/5`, `Current Tier: 10/10` |
+| `menu.slot_label.tuning_stat` | observed | Skyblocker StatsTuningAdder.java · `Points: 4`, `Points Assigned: 35` |
+| `menu.slot_label.tuning_unassigned` | observed | Skyblocker StatsTuningAdder.java · `Unassigned Points: 3`, `Unassigned Tuning Points: 12` |
+| `menu.slot_label.guide` | observed | Skyblocker SkyblockGuideAdder.java · `Guide ➜ Farming`, `Power Stones Guide` |
+| `menu.slot_label.guide_mark` | observed | Skyblocker SkyblockGuideAdder.java · `✔ Craft a Pickaxe`, `✖ Reach Combat V` |
+| `menu.slot_label.stone_learned` | observed | Skyblocker PowerStonesGuideAdder.java · `Learned: Yes`, `Learned: Not Yet` |
+| `menu.slot_label.upgrades_tab` | unverified | no reference · `Account & Profile Upgrades`, `Account and Profile Upgrades` |
+| `menu.slot_label.upgrade_state` | observed | Skyblocker CommunityShopAdder.java · `MAXED!`, `Upgrading...` |
+| `menu.slot_label.dungeon_menu` | observed | Skyblocker CatacombsLevelAdder.java · `Dungeon Classes`, `The Catacombs` |
+| `menu.slot_label.class_level` | unverified | no reference · `[Lvl 30] Archer`, `[Lvl 22] Mage` |
+| `menu.slot_label.catacombs` | observed | Skyblocker CatacombsLevelAdder.java · `Catacombs XXX`, `The Catacombs Level: 24` |
+| `menu.slot_label.level_suffix` | observed | SkyHanni BestiaryApi.kt · `Zombie IX`, `Sea Walker 12` |
+| `menu.slot_label.bazaar_book` | unverified | no reference · `Sharpness V`, `Ultimate Wise IV` |
+| `chat.prompt.options` | unverified | Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
+| `chat.prompt.yes_no` | unverified | Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
+| `chat.prompt.call` | unverified | Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
+| `chat.prompt.requeue` | unverified | After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |
 ## Ice Fill (#423)
 
 | Pattern | Confidence | Expected text or form |
@@ -1769,8 +1856,8 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `menu.ah_search.prompt` | unverified | `Enter query`, `Search here` |
-| `menu.ah_search.marks` | unverified | `^^^^^^^^`, `^ ^ ^ ^` |
+| `menu.ah_search.prompt` | observed | Skyblocker LocalPlayerMixin.java · `Enter query`, `Search here` |
+| `menu.ah_search.marks` | observed | Skyblocker AbstractSignEditScreenMixin.java · `^^^^^^^^`, `^ ^ ^ ^` |
 
 ## Livid (#473)
 
@@ -2108,3 +2195,34 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `tab.weather.next` | unverified | no reference |
 | `sidebar.weather.cycle` | unverified | no reference |
 | `tab.skyblock_level_progress` | observed | SkyHanni TabWidget.kt |
+## Additional item patterns (2026-12-17)
+
+The tables use plain text after formatting removal. Observed means a reference reader supports the form. Some older examples remain as compatibility cases. Feature patterns use API `TextPattern` constants and document their sources in Javadoc. Only domain registrations receive catalogue overrides.
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.items.levelled` | observed | Skyblocker CollectionAdder.java | `Wheat IX` |
+| `menu.items.storage_title` | unverified | no reference | `Personal Vault` |
+| `menu.items.storage_icon` | unverified | no reference | `Ender Chest Page 2` |
+| `items.cookie.duration_part` | observed | SkyHanni TextHelperTest.kt | `10 months, 19 days` |
+| `items.cookie.inactive` | observed | SkyHanni BitsApi.kt | `Status: Not active!` |
+| `items.cookie.bits_cost` | observed | Skyblocker BitsHelper.java | `5,000 Bits` |
+| `items.fuel.drill` | observed | Skyblocker ItemUtils.java | `Fuel: 1,234/3k` |
+| `items.fuel.pick` | unverified | no reference | `Durability: 490/2,500` |
+| `menu.items.equipment_sets` | observed | Skyblocker WardrobeKeybinds.java | `(1/3) Equipment Sets` |
+| `menu.items.confirm_purchase_button` | observed | SkyHanni OwnInventoryData.kt | `Confirm` |
+| `menu.trade.lump_sum` | observed | SkyHanni TradeValue.kt | `Lump-sum amount` |
+| `menu.items.create_buy` | observed | Skyblocker BazaarOrderTracker.java | `Create Buy Order` |
+| `menu.items.create_sell` | observed | Skyblocker BazaarOrderTracker.java | `Create Sell Offer` |
+| `menu.items.navigation` | observed | Skyblocker WardrobeMenu.java | `Go Back` |
+| `items.wiki.bonus` | observed | Skyblocker EventCalendarLookup.java | `Bonus Fishing Festival` |
+| `items.wiki.election` | observed | Skyblocker EventCalendarLookup.java | `Election Over!` |
+| `items.bazaar.fill_inventory` | unverified | no reference | `Fill My Inventory` |
+| `items.bazaar.stack` | unverified | no reference | `Buy a Stack` |
+| `menu.loadout.label` | unverified | no reference | `Helmet: None` |
+| `menu.minion.upgrade` | unverified | no reference | `Next Tier` |
+| `tab.minions.slots` | unverified | no reference | `1/25` |
+| `items.wiki.pet` | observed | SkyHanni PetStoragePatterns.kt | `[Lvl 100] Griffin ✦` |
+| `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
+| `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
+| `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |

@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
@@ -112,7 +114,7 @@ public final class GameSession {
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
-        patterns.add(SackPatterns.SUMMARY, Confidence.OBSERVED, "SBO Pickuplog.kt");
+        patterns.add(SackPatterns.SUMMARY, Confidence.OBSERVED, "SBO Pickuplog.kt, Skyblocker SackMessagePrice.java");
         patterns.add(SackPatterns.ROW, Confidence.OBSERVED, "SkyHanni SackApi.kt");
         patterns.add(SackPatterns.MORE, Confidence.OBSERVED, "SkyHanni SackApi.kt");
         patterns.add(SackPatterns.HEADER, Confidence.OBSERVED, "Skyblocker SackMessagePrice.java");
@@ -130,10 +132,12 @@ public final class GameSession {
             }
         }
         patterns.add(MetalPatterns.FOUND, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
-        for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.item.EssencePatterns.ALL) {
-            patterns.add(pattern, Confidence.UNVERIFIED,
-                    "Essence shop and widget (unverified)");
-        }
+        patterns.add(EssencePatterns.TITLE, Confidence.OBSERVED, "SkyHanni EssenceShopHelper.kt");
+        patterns.add(EssencePatterns.HEADER, Confidence.OBSERVED, "SkyHanni EssenceShopHelper.kt");
+        patterns.add(EssencePatterns.COST, Confidence.OBSERVED, "Skyblocker EssenceShopPrice.java");
+        patterns.add(EssencePatterns.LABEL, Confidence.OBSERVED, "Skyblocker EssenceShopPrice.java");
+        patterns.add(EssencePatterns.DONE, Confidence.OBSERVED, "Skyblocker EssenceShopAdder.java");
+        patterns.add(EssencePatterns.TAB, Confidence.UNVERIFIED, "no reference");
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);

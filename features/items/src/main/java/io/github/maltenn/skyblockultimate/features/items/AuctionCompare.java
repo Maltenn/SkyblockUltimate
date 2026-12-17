@@ -275,7 +275,7 @@ public final class AuctionCompare implements Feature {
                 && i.name().equals(item.name())).findFirst();
         if (shown.isEmpty()) return Optional.empty();
         for (var button : menu.items()) {
-            if (!button.name().equals("Confirm")) continue;
+            if (!ItemPatterns.CONFIRM.compiled().matcher(button.name()).matches()) continue;
             for (String line : button.lore()) {
                 var match = COST.compiled().matcher(line.strip());
                 if (match.matches() && AuctionListing.coins(match) != listing.price()) return Optional.empty();
@@ -302,7 +302,7 @@ public final class AuctionCompare implements Feature {
         }
         if (!v.over()) return;
         for (var button : menu.items()) {
-            boolean buy = screen == Screen.CONFIRM ? button.name().equals("Confirm")
+            boolean buy = screen == Screen.CONFIRM ? ItemPatterns.CONFIRM.compiled().matcher(button.name()).matches()
                     : button.lore().stream().anyMatch(line -> VIEW_PRICE.compiled().matcher(line.strip()).matches());
             if (buy) marks.put(button.slot(), marks.get(listing.slot()));
         }

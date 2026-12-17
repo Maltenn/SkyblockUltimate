@@ -23,8 +23,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Value of what a storage menu holds (chests, backpacks, Ender Chest and storage pages, sacks,
@@ -40,9 +38,6 @@ public final class MenuValue implements Feature {
     public static final Setting<Boolean> EVERY_MENU = Setting.toggle("items.menu_value.every_menu", false);
 
     static final Set<String> STORAGE_TYPES = Set.of("minion", "accessory_bag", "wardrobe", "pets");
-    static final Pattern STORAGE_TITLE = Pattern.compile("(?i).*\\b(chest|backpack|sack|vault|storage)\\b.*");
-    /** Sack lore: {@code Stored: 1,234/20.1k}. Unverified wording, from other mods' tests. */
-    static final Pattern STORED = Pattern.compile("Stored: ([\\d,]+)/.*");
     static final int NAME_LIMIT = 22;
 
     /** One line of the panel: an item with its merged count and total value. */
@@ -88,7 +83,7 @@ public final class MenuValue implements Feature {
         if (menu.isEmpty()) {
             return false;
         }
-        return STORAGE_TYPES.contains(menu.get().type()) || STORAGE_TITLE.matcher(menu.get().title()).matches();
+        return STORAGE_TYPES.contains(menu.get().type()) || ItemPatterns.STORAGE_TITLE.compiled().matcher(menu.get().title()).matches();
     }
 
     /** Priced items merged by price key, most valuable first. */
@@ -118,12 +113,7 @@ public final class MenuValue implements Feature {
 
     /** The stack count, or for a sack entry the amount its lore says is stored. */
     static long count(SkyblockItem item) {
-        for (String line : item.lore()) {
-            Matcher stored = STORED.matcher(line.strip());
-            if (stored.matches()) {
-                return Long.parseLong(stored.group(1).replace(",", ""));
-            }
-        }
-        return Math.max(1, item.count());
+        var stored = SackReading.stored(item.lore());
+        return stored.isPresent() ? stored.get().amount() : Math.max(1, item.count());
     }
 }

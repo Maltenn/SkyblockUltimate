@@ -47,7 +47,7 @@ final class SackReading {
         List<Line> lines = new ArrayList<>();
         for (MenuItem item : menu.items()) {
             if (item.slot() >= menu.slots() || item.itemId().endsWith("_pane") || item.name().isBlank()
-                    || List.of("Go Back", "Close", "Next Page", "Previous Page").contains(item.name())) continue;
+                    || ItemPatterns.NAVIGATION.compiled().matcher(item.name()).matches()) continue;
             readItem(item, idForName, lines);
         }
         // Opening snapshots and unrecognised layouts must never empty a saved sack.
@@ -56,39 +56,60 @@ final class SackReading {
     }
 
     private static void readItem(MenuItem item, Function<String, Optional<String>> lookup, List<Line> lines) {
-        OptionalLong capacity = OptionalLong.empty();
-        boolean approx = false;
-        long amount = 0;
-        for (String text : item.lore()) {
-            var stored = SackContentPatterns.STORED.compiled().matcher(text.strip());
-            if (!stored.matches()) continue;
-            amount = number(stored.group("have"));
-            String unit = stored.group("unit");
-            BigDecimal value = new BigDecimal(stored.group("cap").replace(",", ""));
-            if (unit != null) value = value.movePointRight(unit.equals("k") ? 3 : 6);
-            if (value.signum() == 0 || value.compareTo(BigDecimal.valueOf(Long.MAX_VALUE)) > 0) break;
-            long cap = value.setScale(0, RoundingMode.HALF_UP).longValue();
-            if (cap == 0) break;
-            long exact = unit == null ? cap : snap(cap);
-            approx = exact == 0;
-            capacity = OptionalLong.of(approx ? cap : exact);
-            break;
-        }
+        Stored stored = stored(item.lore()).orElse(null);
+        OptionalLong capacity = stored == null ? OptionalLong.empty() : OptionalLong.of(stored.limit());
+        boolean approx = stored != null && stored.approx();
         var gem = SackContentPatterns.GEM_NAME.compiled().matcher(item.name());
         if (gem.matches()) {
             int before = lines.size();
             for (String text : item.lore()) {
                 var row = SackContentPatterns.GEM_ROW.compiled().matcher(text.strip());
                 if (!row.matches()) continue;
-                String base = row.group("quality") + " " + gem.group("gem");
+                String quality = row.group("quality") == null ? gem.group("grade") : row.group("quality");
+                if (quality == null) continue;
+                String base = quality + " " + gem.group("gem");
                 String id = base.toUpperCase(Locale.ROOT).replace(' ', '_') + "_GEM";
                 lines.add(new Line(id, base + " Gemstone", Optional.of(id), number(row.group("have")), capacity, approx));
             }
             if (before != lines.size()) return;
         }
-        if (capacity.isEmpty()) return;
+        if (stored == null) return;
         var id = item.skyblockId().filter(s -> !s.isBlank()).or(() -> lookup.apply(item.name()));
-        lines.add(new Line(key(item.name(), id), item.name(), id, amount, capacity, approx));
+        lines.add(new Line(key(item.name(), id), item.name(), id, stored.amount(), capacity, approx));
+    }
+
+    record Stored(long amount, long limit, boolean approx) {}
+
+    static Optional<Stored> stored(List<String> lore) {
+        for (String text : lore) {
+            var match = SackContentPatterns.STORED.compiled().matcher(text.strip());
+            if (!match.matches()) continue;
+            String count = match.group("have");
+            String limit = match.group("cap");
+            BigDecimal held = scaled(count);
+            BigDecimal value = scaled(limit);
+            BigDecimal max = BigDecimal.valueOf(Long.MAX_VALUE);
+            if (held.compareTo(max) > 0 || value.compareTo(max) > 0) continue;
+            long cap = value.setScale(0, RoundingMode.HALF_UP).longValue();
+            if (cap == 0) continue;
+            long exact = Character.isLetter(limit.charAt(limit.length() - 1)) ? snap(cap) : cap;
+            // A rounded full stack represents the snapped capacity. Never round an explicit count.
+            boolean full = Character.isLetter(count.charAt(count.length() - 1)) && held.compareTo(value) == 0;
+            long capacity = exact == 0 ? cap : exact;
+            return Optional.of(new Stored(full ? capacity : held.longValue(), capacity, exact == 0));
+        }
+        return Optional.empty();
+    }
+
+    private static BigDecimal scaled(String text) {
+        int power = switch (Character.toLowerCase(text.charAt(text.length() - 1))) {
+            case 'k' -> 3;
+            case 'm' -> 6;
+            case 'b' -> 9;
+            default -> 0;
+        };
+        String digits = power == 0 ? text : text.substring(0, text.length() - 1);
+        return new BigDecimal(digits.replace(",", "")).movePointRight(power);
     }
 
     private static long number(String text) {

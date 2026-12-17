@@ -18,7 +18,7 @@ import java.util.OptionalDouble;
  * green tint and orders someone has outbid (buy) or undercut (sell) a red one, with a tooltip line
  * saying which and the current best price.
  *
- * <p>Unverified wording: order items named {@code BUY <item>} / {@code SELL <item>} with lore lines
+ * <p>Observed order items named {@code BUY <item>} / {@code SELL <item>} with lore lines
  * {@code Order amount: 64x}, {@code Filled: 32/64 (50%)} and {@code Price per unit: 5.1 coins}, as
  * the reference mods read them; to be confirmed with a recording.
  */

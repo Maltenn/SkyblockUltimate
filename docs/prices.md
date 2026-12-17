@@ -4,6 +4,25 @@ How the mod reads SkyBlock items and prices them (milestone 2). Code: `api.item`
 `domain.item.ItemReader`, `core.price`, `core.item.{TooltipRegistry,SlotOverlayRegistry}`,
 `platform.item`; features in `features/items`.
 
+## Item text audit (2026-12-17)
+
+[Game-state tables](game-state.md#additional-item-patterns-2026-12-17) list the sources and
+confidence for item readers. Matching runs on plain text after formatting removal.
+`ItemPatternAuditTest` runs each key's examples separately. Live recordings are still needed
+for the rows marked **no reference**. The Hub playtest includes the menu, tooltip and chat
+checks, with an optional Private Island step for minion slots and upgrades.
+
+- Bazaar claims accept compact totals and unit prices such as `4.8M coins bought for 202k each`.
+  Refunded items exclude the cancellation text. The Auction House keeps inner search quotes.
+- Sack value, fill and contents use the same count. In `60.5k/60.5k` both numbers represent
+  the known 60,480 capacity. An explicit count takes precedence. A filtered gemstone icon
+  supplies the grade for an `Amount` line.
+- Slot labels use the second speed cap when present. Vacuum counts accept one pest or many
+  and hide in trade and listing previews. Guide and Bestiary titles take priority over the
+  generic arrow-shaped Bazaar title for slot labels.
+- Cookie durations accept short and written units. A displayed month counts as 30 days
+  for the estimate. Trade coin icons can use the exact lump-sum lore without a coin name.
+
 ## Reading items
 
 Hypixel keeps an item's identity in its custom data (`minecraft:custom_data`, the old
@@ -87,13 +106,13 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (8) |
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
-| `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount (unverified wording) | `menu_value.rows` (5), `.min_total`, `.every_menu` |
+| `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
 | `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
-Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, the `Cost` /
+Reference readers cover the Cookie Buff tab widget lines, the `Cost` /
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
@@ -496,7 +515,7 @@ only), `items.bazaar_max_cost` and `items.bazaar_unit_price` (one decimal).
 `items.bazaar_quantity` fires once per planned menu with `mode` (`instant` or `order`),
 `max`, `limit` and `cost`.
 
-**Unverified.** Record both buy titles and the order price title, instant choice slots,
+Record the instant buy title, sign prompts, instant choice slots,
 names, amounts, totals and unit prices, including whether totals already include the
 4% buffer. Check Custom Amount lore and its cap, 16-stack and unstackable examples,
 and Piggy purses. Capture both signs' four lines (debug log once per sign), first-line
@@ -805,7 +824,7 @@ the hotbar. The first provider to answer wins. Bars run from red at empty to gre
 Drills use `drill_fuel` first and read capacity and fallback fuel from `Fuel: 1,234/3k`, including
 plain numbers and decimal k/M amounts. Without capacity only the raw held count is available.
 Pickonimbus requires `pickonimbus_durability` and takes its maximum from `Durability: 500/2,000`
-or `Uses Remaining: 500/2k`, defaulting to 2,000. **Lore wording is unverified** pending a
+or `Uses Remaining: 500/2k`, defaulting to 2,000. **Pickonimbus lore wording is unverified** pending a
 recording. No other item had a reliable remaining uses or charges ratio.
 
 `items.held_fuel` (Long) and `items.held_fuel_percent` (Double, 0–100) clear when unknown.
@@ -1152,7 +1171,7 @@ stopped clicks this session and `items.quick_craft_last` gives the last name. Co
 the known output value in `items.quick_craft_kept_value`. Each stop fires `items.quick_craft_stopped`
 with `item`, `value` (−1 if unknown) and `reason`. Hook failures let the click through.
 
-**Unverified.** Record `Craft Item` (suggestions 16, 25, 34) and `Quick Crafting` to check
+Record `Craft Item` (suggestions 16, 25, 34) and `Quick Crafting` to check
 `Click to craft!`, the `Quick Crafting Slot` placeholder, whether icons have SkyBlock IDs and
 whether their counts equal the output quantity. Grid and result clicks stay untouched.
 
