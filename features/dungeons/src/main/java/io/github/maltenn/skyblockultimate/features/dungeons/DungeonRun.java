@@ -138,7 +138,13 @@ public final class DungeonRun implements Feature {
                 .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED,
                         DungeonSpecial.MIMIC_STATE, DungeonSpecial.PRINCE_KILLED, DungeonSpecial.BAT_KILLED,
                         DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING, ThreeWeirdos.STATE, ThreeWeirdos.CHEST,
-                        ThreeWeirdos.CANDIDATES, ThreeWeirdos.SHOW, TicTacToe.MOVE)
+                        ThreeWeirdos.CANDIDATES, ThreeWeirdos.SHOW, TicTacToe.MOVE,
+                        BlazeOrder.STATE, BlazeOrder.SHOW, BlazeOrder.DIRECTION, BlazeOrder.SOURCE,
+                        BlazeOrder.LEFT, BlazeOrder.TOTAL)
+                .preview(BlazeOrder.STATE, "active")
+                .preview(BlazeOrder.DIRECTION, "lowest_first")
+                .preview(BlazeOrder.LEFT, 6L)
+                .preview(BlazeOrder.TOTAL, 10L)
                 .preview(ThreeWeirdos.STATE, "solved")
                 .preview(ThreeWeirdos.CHEST, "Baxter")
                 .preview(ThreeWeirdos.SHOW, true)
@@ -205,6 +211,23 @@ public final class DungeonRun implements Feature {
                 complete ? Tone.SUCCESS : warning ? Tone.WARNING : Tone.NEUTRAL);
     }
 
+    private static Element blazeRow(ValueReader values, String state) {
+        return switch (state) {
+            case "failed" -> Ui.row("Blaze", "Failed", Tone.DANGER);
+            case "done" -> Ui.row("Blaze", "Done", Tone.SUCCESS);
+            case "searching" -> Ui.row("Blaze", "Find blazes", Tone.NEUTRAL);
+            case "mismatch" -> Ui.row("Blaze", "Check order", Tone.WARNING);
+            default -> {
+                String order = values.get(BlazeOrder.DIRECTION).orElse("unknown");
+                if (order.equals("unknown")) yield Ui.row("Blaze", "Order ?", Tone.WARNING);
+                boolean guess = state.equals("tie") || values.get(BlazeOrder.SOURCE).orElse("").startsWith("height");
+                String arrow = order.equals("lowest_first") ? "↑" : "↓";
+                yield Ui.row("Blaze", arrow + (guess ? "? " : " ") + values.get(BlazeOrder.LEFT).orElse(0L)
+                        + "/" + values.get(BlazeOrder.TOTAL).orElse(0L), guess ? Tone.WARNING : Tone.SUCCESS);
+            }
+        };
+    }
+
     static Element content(ValueReader values) {
         Optional<String> floor = values.get(FLOOR);
         // No title: the sidebar names the floor and shows the run time (density first). Score and
@@ -222,6 +245,8 @@ public final class DungeonRun implements Feature {
         values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Deaths", n.toString(), Tone.DANGER)));
         values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
         values.get(TicTacToe.MOVE).ifPresent(move -> rows.add(Ui.row("Tic Tac Toe", move.replace('_', ' '))));
+        values.get(BlazeOrder.STATE).filter(s -> values.get(BlazeOrder.SHOW).orElse(true))
+                .ifPresent(s -> rows.add(blazeRow(values, s)));
         if (values.get(ThreeWeirdos.SHOW).orElse(true)) {
             values.get(ThreeWeirdos.STATE).ifPresent(state -> rows.add(switch (state) {
                 case "solved" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CHEST).orElse("?"), Tone.SUCCESS);

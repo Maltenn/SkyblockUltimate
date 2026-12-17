@@ -1,6 +1,8 @@
 package io.github.maltenn.skyblockultimate.core.item;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
+import io.github.maltenn.skyblockultimate.api.item.LoreEdit;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
@@ -22,6 +24,49 @@ public final class TooltipRegistry implements Tooltips {
     private final ClientThread thread;
     private final ErrorSink errors;
     private final List<Entry> providers = new ArrayList<>();
+
+    private record Writer(Id owner, LoreRewriter rewriter) { }
+
+    private final List<Writer> writers = new ArrayList<>();
+    private final java.util.Set<Id> reported = new java.util.HashSet<>();
+
+    @Experimental
+    @Override
+    public Subscription rewriteLore(Id owner, LoreRewriter rewriter) {
+        thread.check("Tooltips.rewriteLore");
+        Writer writer = new Writer(Objects.requireNonNull(owner), Objects.requireNonNull(rewriter));
+        writers.add(writer);
+        return () -> writers.remove(writer);
+    }
+
+    @Experimental
+    public List<LoreEdit> loreEdits(SkyblockItem item, boolean shiftDown) {
+        thread.check("Tooltips.loreEdits");
+        if (writers.isEmpty()) return List.of();
+        List<LoreEdit> accepted = new ArrayList<>();
+        int size = item.lore().size();
+        for (Writer writer : List.copyOf(writers)) {
+            try {
+                var result = writer.rewriter().edit(item, shiftDown);
+                if (result.isEmpty()) continue;
+                LoreEdit edit = result.get();
+                if (edit.to() > size || edit.lines().size() > 80
+                        || edit.lines().stream().anyMatch(line -> line.original() >= size)
+                        || accepted.stream().anyMatch(other -> other.from() < edit.to() && edit.from() < other.to())) {
+                    if (reported.add(writer.owner())) {
+                        errors.report(writer.owner(), "lore for " + item.id(),
+                                new IllegalArgumentException("Invalid or overlapping lore edit"));
+                    }
+                    continue;
+                }
+                accepted.add(edit);
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(writer.owner(), "lore for " + item.id(), e);
+            }
+        }
+        accepted.sort(java.util.Comparator.comparingInt(LoreEdit::from).thenComparingInt(LoreEdit::to));
+        return List.copyOf(accepted);
+    }
 
     public TooltipRegistry(ClientThread thread, ErrorSink errors) {
         this.thread = Objects.requireNonNull(thread);
@@ -74,6 +119,6 @@ public final class TooltipRegistry implements Tooltips {
     }
 
     public boolean isEmpty() {
-        return providers.isEmpty();
+        return providers.isEmpty() && writers.isEmpty();
     }
 }

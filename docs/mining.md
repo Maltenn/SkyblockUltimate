@@ -25,6 +25,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
+| `mining.gem_profit` | Crystal Hollows, Dwarven Mines and mineshafts | [Gemstone profit](#gemstone-profit-348), active and live rates, Pristine share and sell tiers |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
 
@@ -37,6 +38,12 @@ Values (all in `/sbu values`, usable in rules and custom widgets): `mining.commi
 `mining.event_soon`. Triggers: `mining.commission_done` (`name`), `mining.forge_ready` (`item`),
 `mining.commission_target_changed` (`target`, `kind`, `commission`),
 `mining.commission_target_near` (`target`, `count`), `mining.event` (`name`, `state`), `mining.rare` (`what`).
+
+Gemstone values under `mining.gem_` include `profit`, `profit_per_hour`, `profit_live`, `profit_total`,
+`paused`, `rough`, `top`, `<type>`, `<type>_coins`, `pristine`, `pristine_per_hour`, `pristine_share`,
+`missed`, `per_block`, `price_source`, `sell_advice`, `unpriced` and `partial`. Triggers with that prefix
+are `pristine` (gem, count, optional value), `milestone` (coins) and `paused` (coins_per_hour, session).
+Fire `mining.gem_reset` to start a fresh session.
 
 Metal Detector values under `mining.metal_` include `state`, `distance` (metres), `readings`, `candidates`,
 `x`, `y`, `z` (chest block), `error`, `hint`, `found_session` and `last_seconds`. Triggers with the same
@@ -287,6 +294,59 @@ character and length, reward indentation, gemstone glyphs, `x2` vs `x 2`, powder
 HotM XP formats, and Resourceful wording and position before or after the header.
 List unresolved names from the `?` entries to check `idForName` and confirm Bazaar
 coverage for all three keys.
+
+## Gemstone profit (#348)
+
+The Gemstones card estimates what your mined gems would sell for now. It starts with the first
+detected gain in the Crystal Hollows, Dwarven Mines (including Glacite Tunnels) or a mineshaft.
+Hold a pickaxe, drill or gauntlet. A stained glass break, Pristine or credited gain also opens
+the guard for 15 seconds plus 30 seconds for delayed sack summaries. Set `guard_seconds` to zero
+or turn off `tool_guard` to count throughout these islands.
+
+Both `count_sacks` and `count_inventory` start on. The first inventory reading sets a baseline.
+Each type uses Rough equivalents (1 Rough, 80 per Flawed, 6,400 per Fine, 512,000 per Flawless),
+so moving stacks or crafting leaves income unchanged. A sack withdrawal offsets inventory income
+in either order within 60 seconds. Deposits cancel against recent inventory losses. Selling alone
+never reduces earnings. Matching uses quantities by gem, so unrelated movements of the same gem
+inside that minute can look like transfers. Travel keeps session counts and clears local history.
+
+Under `mining.gem_profit`, `price_source` selects Bazaar instant sell (default), `sell_order`
+(instant buy quote), `npc` or `best` (higher of NPC and instant sell). With `sell_tier=auto` each
+gem uses the highest coins per Rough, preferring the lower tier on ties. A fixed tier falls back
+through lower tiers. These are unit estimates even for incomplete crafts. Price updates and settings
+revalue session and profile counts. Optional `powder_coins` adds value from the powder tracker to
+session, active hourly and profile figures. It defaults to zero. Live rates cover gems only.
+
+### Values and rules
+
+The card shows session coins, coins per active hour after one minute, up to `hud_rows` leading gems
+(default three) and Pristine share. Hold details for the rolling rate, Rough count, optional powder
+and sell advice. `mining.gem_top` lists the three highest earners. Use lower-case gem names in rules,
+for example `mining.gem_aquamarine` for units and `mining.gem_aquamarine_coins` for value.
+`mining.gem_per_block` gives units per observed glass break when available.
+
+Pristine chat fires `mining.gem_pristine` with the gem, Flawed count and estimated value if priced.
+Only arriving items earn coins. Unmatched Flawed after 60 seconds increase `mining.gem_missed`.
+Missing or truncated hover data, misses and missing quotes flag Partial. `mining.gem_unpriced`
+lists omissions including “Perfect skipped”, or `?` when empty. Enable `pristine_alert` to ping at
+`pristine_min` Flawed. Set `milestone_every` above zero for coin crossings and enable `milestone_chat`
+for a chat alert. After a minute of activity, `mining.gem_paused` fires once per pause. The live
+rate covers `live_seconds` (60) and disappears after `pause_seconds` (30) without mining activity.
+Reset keeps profile totals and leaves the powder tracker intact.
+
+Chest and Crystal Loot Bundle gems can count too. Separating them belongs to treasure and Nucleus
+tracking. Perfect forging, expected Fortune and Pristine yields, fuel costs and subarea breakdowns
+are outside this feature. Use `items.sack_changes` for chat summaries per batch.
+
+### Not verified yet
+
+Use `/sbu record` in the Crystal Hollows. Mine with a Gemstone Sack for three minutes, hover two
+summaries including a long one with “and N other items”, then mine without the sack for one minute.
+Withdraw 64 Rough of one gem with `/gfs`, craft a Flawed with enough Rough, deposit manually and
+stop. Capture inventory changes, a Pristine line (wording, glyph and count format), the drill type
+and whether `BlockBroken` fires with the expected glass or pane id. Repeat in the Glacite Tunnels
+or a gemstone mineshaft to check Onyx, Aquamarine, Citrine and Peridot names. Both new patterns,
+conversion assumptions and transfer timing await this recording.
 
 ## Heart of the Mountain (#221)
 

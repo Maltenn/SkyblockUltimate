@@ -45,6 +45,13 @@ pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; 
 
 ## Tooltips and slot overlays
 
+`Tooltips.rewriteLore(owner, rewriter)` runs on the client thread during drawing. Return an
+optional `LoreEdit` over the half-open range `[from, to)` of `item.lore()`. Use `LoreLine.of`
+for coloured spans and `LoreLine.original(i)` to keep server styling. Keep callbacks fast.
+The first registration wins overlaps. Invalid edits and edits over 80 lines are skipped.
+The platform requires a consecutive plain-text match for the full lore after the title before
+applying edits in reverse order. Replacement lines stay in the body above the footer tray.
+
 `Tooltips.add(owner, item -> lines)` appends lines under SkyBlock item tooltips.
 `SlotOverlays.add(owner, (item, menu) -> decoration)` (and `addIcons(owner, (name, lore, menu) -> ...)`
 for menu icons that are not SkyBlock items, such as skills and collections) puts a short text (bottom right, or top left
@@ -58,6 +65,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
+| [Enchantment lore](#enchantment-lore-345) | Level colours, compact lines, stacking progress and Shift upgrade cost | `enchant_lore.*` |
 | `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
@@ -82,6 +90,61 @@ Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, t
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Enchantment lore (#345)
+
+On every SkyBlock island, hover gear or an enchanted book. The reader checks plain names
+against custom-data enchant IDs, including the ultimate prefix. A legacy name can claim a
+single unused ID at the same level. Ambiguous names stay blue. A blank line must end the
+block within 60 lines. Custom data determines grades even when the displayed numeral differs.
+
+Ultimate enchants are bold purple, maximum gold, above table green, table level blue and
+underleveled grey. Unknown grades stay blue. Local caps are unverified. A higher Bazaar
+book raises a cap, and a new ID can get a cap from the Bazaar alone. Efficiency starts with
+a cap of X on pickaxes, drills, gauntlets and shovels and V elsewhere.
+
+Stacking progress uses [our milestones](game/items-gear.md#enchantments) and the shown
+count or a single matching numeric attribute. If the count has passed the expected target,
+we show the first unmet milestone with the next displayed level. For example, Compact VII
+at 152,004 shows 152k / 500k to VIII. Confirm this discrepancy live.
+
+### Settings
+
+Under `items.enchant_lore`, `colors` and `bold_max` default on. With colours off, only
+ultimates stand out. The default `layout` is `compact` with up to 34 characters and
+`per_line` of 3 (1–4). A longer name stays intact. Choose `list` for individual lines or
+`game` to preserve grouping, order and descriptions and only recolour. The latter makes
+no edit with colours off. Set `descriptions` to `books` (default), `always` or `never`.
+`sort` accepts `best_first` (default), `game` or `a_z`. Both sorted modes put ultimates first.
+`stacking_progress` and `upgrade_cost` default on.
+
+Hold Shift for one estimate using one maximum-level Bazaar book per below-cap normal
+enchant, instant buy first and instant sell as fallback. Missing prices give `?`. The
+estimate excludes ultimate and stacking enchants, anvil costs and missing enchants.
+
+### Values
+
+Player rules can read these on held-item changes. All clear when the hand is empty.
+
+| Value | Meaning |
+| --- | --- |
+| `items.held_ultimate` | Shown name and numeral, or title-cased ID without lore. Absent without an ultimate |
+| `items.held_enchants_max` | Count graded maximum |
+| `items.held_enchants_below_max` | Below-cap normal enchants with known caps |
+| `items.held_enchant_cost_to_max` | Whole coins, absent if any required price or cap is unknown |
+
+### Not verified yet
+
+Run `/sbu record`, hover your best weapon, armour, a drill or pickaxe, a farming tool
+and two enchanted books in your inventory, then run `/sbu record stop`. Capture packed
+gear and gear with individual descriptions, an ultimate, a stacking count, Efficiency VI+
+on a pickaxe or drill, single- and multi-enchant books and a displayed name that differs
+from its ID. Compare the SkyBlock numeral settings and check the rewritten lines in the
+theme in game.
+
+Outside this feature are `/show` chat hovers, book slot abbreviations and ultimate markers,
+hiding vanilla enchant lines, custom grade colours, Bazaar menu icons, missing enchant
+lists by item type (future `items.upgrade_audit`) and Experimentation Table helpers.
 
 ## Wardrobe and loadouts (#337)
 

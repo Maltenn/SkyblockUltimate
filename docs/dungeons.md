@@ -218,6 +218,54 @@ and across runs. Check when map data arrives relative to the frames, who opens o
 reply speed and whether the AI makes mistakes. Confirm `Tic Tac Toe: [✦]`, the ✔ and ✖ variants
 and solved and failed chat wording.
 
+<a id="blaze-order-dungeonsblaze-issue"></a>
+
+## Blaze order (`dungeons.blaze`, #350)
+
+In Higher or Lower, green marks the next blaze. A white line leads to the one after it.
+The dungeon panel shows remaining/total with ↑ for lowest health first and ↓ for highest first.
+**Next ?** means a height guess. **Tie** means equal health keys make the order ambiguous.
+With no direction, check the orange **Lowest?** and **Highest?** ends. Only visible bodies
+get marks. Nothing shows through walls, aims, attacks, clicks, edits entities or sends chat.
+
+`mark_next`, `hud` and `warn_bow` default on. Holding Runaan's Bow or Hurricane Bow warns once
+per puzzle. Enable `numbers` for the remaining order or `chat` for one local direction hint.
+Set `order` to `lowest_first` or `highest_first` to override `auto`.
+
+The shared mob reader supplies max health (current if max is absent). Unreadable tags are
+skipped, so check the count. The largest group within 20 horizontal blocks of its centre
+qualifies with three blazes before tab or one while listed. A death counts immediately,
+as does one disappearance within 16 blocks while the rest remain visible. After three
+seconds without a Blaze failure, the first accepted end kill locks the order. Until then
+a placed chest above the column means highest first, below means lowest first. The nearby
+block scan reaches only a 12-block cube. A remembered chest beats the entry guess. A
+median more than three blocks above entry suggests lowest first, below suggests highest
+first. An accepted unexpected kill shows **Check order** and corrects the guess when
+possible. A middle kill leaves the order uncertain. DungeonCallouts owns failure titles.
+
+- `dungeon.blaze_state` gives `searching`, `active`, `tie`, `mismatch`, `done` or `failed`.
+  The last two stay until the run changes. `dungeon.blaze_hud` mirrors the panel switch.
+- `dungeon.blaze_direction` gives `lowest_first`, `highest_first` or `unknown`.
+  `dungeon.blaze_source` gives `setting`, `kill`, `chest`, `height` or `none`, with
+  `_conflict` on disagreement.
+- Read `dungeon.blaze_left`, `dungeon.blaze_total` (largest simultaneous count),
+  `dungeon.blaze_killed`, `dungeon.blaze_next_health` when known and
+  `dungeon.blaze_warning` (`multi_arrow` only while holding a listed bow).
+- Triggers under `dungeon.` include `blaze_found` once with `total`, `direction`, `source`,
+  `blaze_direction` with `direction`, `source` on a new known order, `blaze_killed` with
+  `left` and text `in_order` (`true`, `false`, `unknown`), `blaze_done` and `blaze_failed`.
+
+This feature excludes room recognition, maps, chest waypoints, Archer bouncing-arrow
+detection, party messages and other puzzles (Water Board, Creeper Beams, Boulder, Ice Path,
+Ice Fill, Teleport Maze and Quiz).
+
+**Unverified in game.** Use `/sbu record` in both chest variants. Pause five seconds at
+the door, look up and down the column, kill in order and stop recording. Ideally capture
+a separate wrong kill. Check level prefix, health format and heart glyph, stripped name
+`Blaze`, body visibility and movement, tab name and ✔/✖ changes, whether a normal or
+trapped chest appears before completion and where, entry height versus median, failure
+wording, bow IDs and whether every kill emits `MobDied`.
+
 ## Starts With terminal (`dungeons.terminal_text`, #324)
 
 In Goldor's room, look for green slots whose names start with the requested letter. Matching

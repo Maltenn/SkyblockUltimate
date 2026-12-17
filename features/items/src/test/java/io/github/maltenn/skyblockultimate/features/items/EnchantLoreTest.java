@@ -1,0 +1,98 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+
+class EnchantLoreTest {
+    private ReplayHarness harness;
+    private SkyblockItem sword;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        harness = ReplayHarness.withServices(folder, () -> Instant.EPOCH,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        sword = ItemReader.read(ItemReader.parseJson("""
+                {"id":"SWORD","enchantments":{"sharpness":7,"smite":5,"growth":4,"ultimate_wise":4,"compact":3}}
+                """), "Sword", List.of("Sharpness IV, Smite V, Growth IV, Ultimate Wise IV, Compact III",
+                "", "RARE SWORD"), 1).orElseThrow();
+    }
+
+    @Test
+    void customDataWinsAndSettingsInvalidate() {
+        var registry = harness.services().tooltips();
+        var edits = registry.loreEdits(sword, false);
+        assertEquals(1, edits.size());
+        var first = edits.getFirst();
+        assertSame(first, registry.loreEdits(sword, false).getFirst());
+        assertTrue(first.lines().stream().flatMap(line -> line.spans().stream())
+                .anyMatch(span -> span.equals(new LoreSpan("Sharpness IV", 0xFFAA00, true))));
+        harness.kernel().settings().set(EnchantLore.BOLD_MAX, false);
+        assertNotSame(first, registry.loreEdits(sword, false).getFirst());
+        harness.kernel().settings().set(Setting.toggle("items.enchant_lore.enabled", true), false);
+        harness.kernel().features().refresh();
+        assertTrue(registry.loreEdits(sword, false).isEmpty());
+    }
+
+    @Test
+    void shiftAndHeldValues() {
+        harness.prices().bazaar("ENCHANTMENT_SMITE_7", 41000000, 30).bazaar("ENCHANTMENT_GROWTH_7", 200000, 50);
+        var registry = harness.services().tooltips();
+        var line = new TooltipLine("To max: 2 enchants · 41.2M", TooltipLine.GRAY);
+        assertTrue(registry.lines(sword, true).contains(line));
+        assertFalse(registry.lines(sword, false).contains(line));
+        var values = harness.session().values();
+        var held = values.publish(SkyblockValues.HELD_ITEM);
+        held.set(sword);
+        assertEquals("Ultimate Wise IV", values.get(EnchantLore.ULTIMATE).orElseThrow());
+        assertEquals(1L, values.get(EnchantLore.MAX).orElseThrow());
+        assertEquals(2L, values.get(EnchantLore.BELOW).orElseThrow());
+        assertEquals(41200000L, values.get(EnchantLore.COST).orElseThrow());
+        held.clear();
+        assertTrue(values.get(EnchantLore.MAX).isEmpty());
+        assertTrue(values.get(EnchantLore.BELOW).isEmpty());
+        assertTrue(values.get(EnchantLore.COST).isEmpty());
+        assertTrue(values.get(EnchantLore.ULTIMATE).isEmpty());
+    }
+
+    @Test
+    void stackingAttributesInvalidateCachedCountsAndAmbiguityHidesProgress() {
+        var registry = harness.services().tooltips();
+        for (int count : List.of(200, 350)) {
+            var tool = ItemReader.read(Map.of("id", "DRILL", "enchantments", Map.of("compact", 2),
+                    "compact_blocks", count), "", List.of("Compact II", "", "RARE DRILL"), 1).orElseThrow();
+            var lines = registry.loreEdits(tool, false).getFirst().lines();
+            assertEquals("Compact II " + count, lines.getFirst().plain());
+            assertEquals("  " + count + " / 500 to III", lines.getLast().plain());
+        }
+        var ambiguous = ItemReader.read(Map.of("id", "DRILL", "enchantments", Map.of("compact", 2),
+                "compact_blocks", 200, "compact_count", 300), "", List.of("Compact II", "", "RARE DRILL"), 1)
+                .orElseThrow();
+        var lines = registry.loreEdits(ambiguous, false).getFirst().lines();
+        assertEquals(1, lines.size());
+        assertEquals("Compact II", lines.getFirst().plain());
+    }
+
+    @Test
+    void unknownPriceDoesNotBecomeZero() {
+        assertTrue(harness.services().tooltips().lines(sword, true)
+                .contains(new TooltipLine("To max: 2 enchants · ?", TooltipLine.GRAY)));
+        var values = harness.session().values();
+        values.publish(SkyblockValues.HELD_ITEM).set(sword);
+        assertTrue(values.get(EnchantLore.COST).isEmpty());
+    }
+}

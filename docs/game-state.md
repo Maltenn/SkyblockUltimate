@@ -30,6 +30,14 @@ to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, 
 the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
 runes, trophy fish and enchanted books.
 
+## Mob health bars (#347)
+
+`combat.health` reuses `mob.name` and `mob.spawned_by` from the shared four-tick mob read.
+No new text pattern is needed. The reader already supplies current and optional maximum
+health, level, ownership and body bounds. We match tag text to the original lines for placement
+and estimate missing maxima from nearby mobs of the same name and level. Starred names,
+private-use hearts and family consistency still need live recordings.
+
 ## How the readers work
 
 | Reader | Input fact | What it does |
@@ -197,6 +205,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.corpse_loot` | unverified | `  CORPSE LOOT!` header of a corpse reward message (mining.corpse_profit) |
 | `chat.mining.corpse_end` | unverified | the `▬▬▬▬▬▬▬▬` line that closes a corpse reward message |
 | `chat.mining.corpse_key_saved` | unverified | `LUCKY! Your Resourceful perk saved your key from being consumed!` |
+| `chat.mining.gem_pristine` | unverified | `PRISTINE! You found ❈ Flawed Amethyst Gemstone x12!` gives `gem` and `count` |
+| `item.mining.gem_name` | unverified | `Rough Ruby Gemstone` or `☘ Fine Jade Gemstone` gives `tier` and `gem` after an optional glyph |
 | `chat.mining.corpse_reward` | unverified | one reward line inside a corpse reward message |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
@@ -301,6 +311,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.dungeon.weirdos.clause.some_liar` | unverified | `At least one of them lies` |
 | `chat.dungeon.weirdos.clause.one_truthful` | unverified | `One of us is truthful` |
 | `chat.dungeon.weirdos.clause.self_truthful` | unverified | `I am truthful` |
+| `mob.dungeon.puzzle_blaze` | unverified | Synthetic stripped name `Blaze`. Check the level, health and glyph on the original tag. |
+| `tab.dungeon.blaze_puzzle` | unverified | Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
 | `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
 | `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
 | `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
@@ -842,6 +854,15 @@ requires four distinct tiers. A cross clears that tier, while a partial row chan
 
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
+## Enchantment lore (#345)
+
+Synthetic examples matched against plain item lore and checked against custom data.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `items.enchant_entry` | unverified | Item lore entry | `Sharpness VI`, `Ultimate Wise V`, `Bane of Arthropods 7`, `Compact VII 152,004`, `Champion IV 612.3k`, `Bobbin' Time III`, `Triple-Strike V` |
+| `items.enchant_line` | unverified | Item lore line | `Ultimate Wise V, Champion VI, Cleave V`, `Critical VI, Ender Slayer VI, Execute V`, `Sharpness VII` |
+
 ## Heart of the Forest (#341)
 
 The menu title is already verified. These examples are synthetic. The short
@@ -864,3 +885,15 @@ leading spaces and an optional `You have` before reset chat.
 | `menu.foraging.hotf_whispers` | unverified | Menu lore | `Forest Whispers: 25,271` |
 | `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
 | `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
+
+## Sweep (#349)
+
+Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `chat.foraging.sweep_details` | unverified | Chat, anchor `Sweep Details` | `Sweep Details: 142.5∮ Sweep`, `Sweep Details: 1,204∮ Sweep`, `Sweep Details: 88 Sweep` |
+| `chat.foraging.sweep_tree` | unverified | Chat, anchor `Toughness` | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
+| `chat.foraging.sweep_penalty` | unverified | Chat, anchor `% Sweep` | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
+| `tab.foraging.sweep` | unverified | Stats widget, guessed format | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
+| `menu.foraging.sweep_perk_level` | unverified | Heart of the Forest, Sweep lore fallback only | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |

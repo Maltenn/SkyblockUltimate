@@ -605,6 +605,48 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
   Setting `world.waypoints.beams`.
 - New value for everyone: `skyblock.island` (the Mod API's island id, such as `hub`).
 
+### Mob health bars (#347, `combat.health`)
+
+A ten-cell label appears below the name of each damaged mob with a visible body on any island.
+It never draws through walls or changes the original name. The nearest 12 within 16 blocks
+get labels, with the Target marked ▶ and given the first slot. Open `/sbu hud` to move or
+hide **Target**. Turning off `labels` still leaves the card and rules running.
+
+The card follows the nearest mob whose health fell within 12 blocks. It stays with that mob
+until another takes damage after 1.5 seconds of quiet, the target is missing for a second,
+dies, leaves range or goes six seconds without losing health. Other players' hits count too.
+The meter, health, five-second DPS and estimated seconds left describe the fight as a whole.
+Healing resets the rate. It takes at least 1.5 seconds of samples to show a rate.
+
+A displayed maximum wins. For current-only tags we borrow a maximum shown for the same
+name and level if it covers the current reading. Otherwise we use the highest health seen
+for that mob or family and mark the number with `~`. A first reading alone cannot tell us
+if a mob is damaged. Buffs and dungeon variants may make siblings differ. Changing islands
+clears the history.
+
+Settings under `combat.health` include `range` (4–48 blocks), `max` (1–40 labels),
+`target_range` (3–32, also limited by `range`), and `style` (`bar`, default `percent`, or
+`numbers`). `full` adds undamaged mobs. `own_boss` includes your slayer boss, already on
+the slayer card. `others` includes mobs tagged as someone else's. All three start off.
+`color_high` applies from 50%, `color_mid` from 25% and `color_low` below that.
+
+Rules can read `combat.health_bars` and the `combat.target_` values `name`, `level`,
+`health`, `max_health`, `max_exact`, `percent`, `distance` (blocks), `dps` and
+`time_to_kill` (seconds). Target values clear when the fight ends.
+
+- `combat.target_changed` gives name, level if shown, max_health and exact.
+- `combat.target_low` gives name and percent once below `low_percent` (1–99, default 0 disables).
+- `combat.target_killed` gives name, seconds since the first drop and max_health on a death
+  event or disappearance at 2% or less. This can be an inferred death and gives no kill credit.
+
+Deferred work includes a textured world bar (a future experimental
+`Shape.Bar(Vec3 position, float fraction, int fillArgb, int backArgb, float width, boolean throughWalls)`
+needs API and platform support), shortening or hiding vanilla numbers, boss phase splits and
+mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), compact damage
+numbers (`combat-damage`), summon health and soul warnings (`combat-summons`), shuriken and
+twilight markers, and crosshair targeting, which needs look direction.
+
+
 ## For developers
 
 Hold `Mobs.need()` and subscribe with `Mobs.watchBlocks(Set.of("minecraft:beacon"))` only for
@@ -670,6 +712,12 @@ shows real time during slow drain when the difference reaches ten seconds.
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
 ## Not done yet
+
+- **Mob health (#347)** needs `/sbu record` in the Hub and Crimson Isle with a current/max
+  mob, current-only mobs first seen full and damaged, a kill, a dungeon run with starred
+  mobs and a public fight with several players hitting one mob. Check missed `mob.name`
+  formats, family maxima and how often someone else's hit draws Target away. Screenshot
+  ■ and □ and the gap between name and head to tune `BELOW_TAG` and `ABOVE_BODY`.
 
 - **#306, unverified** — Record post-kill spacing, `Next LVL in`, number formatting, maxed
   text, whether tiers I and II print XP, and whether `LVL UP! ➜` comes before or after XP.

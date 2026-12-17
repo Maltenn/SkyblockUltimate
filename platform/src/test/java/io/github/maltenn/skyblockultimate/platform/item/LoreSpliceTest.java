@@ -1,0 +1,26 @@
+package io.github.maltenn.skyblockultimate.platform.item;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+
+class LoreSpliceTest {
+    @Test
+    void exactMatchAfterTitleAndReverseSplice() {
+        var lines = new ArrayList<>(List.of("a", "a", "b", "c", "tail"));
+        var lore = List.of("a", "b", "c");
+        assertEquals(1, LoreSplice.locate(lines, lore));
+        assertEquals(-1, LoreSplice.locate(lines, List.of("a", "a")));
+        assertEquals(-1, LoreSplice.locate(lines, List.of("a", "changed")));
+        assertEquals(-1, LoreSplice.locate(lines.subList(0, 3), lore));
+        assertEquals(-1, LoreSplice.locate(lines, List.of()));
+        var line = LoreLine.of(new LoreSpan("x", 0, false), new LoreSpan("y", 1, true));
+        assertTrue(LoreSplice.apply(lines, 1, List.of(
+                new LoreEdit(0, 2, List.of(LoreLine.original(2))),
+                new LoreEdit(2, 3, List.of(line, line)),
+                new LoreEdit(3, 3, List.of(LoreLine.original(0)))), lore::get, LoreLine::plain));
+        assertEquals(List.of("a", "c", "xy", "xy", "a", "tail"), lines);
+    }
+}

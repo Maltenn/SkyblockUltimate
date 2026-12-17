@@ -5,6 +5,7 @@
 | [Tree progress](#tree-progress-303) (`foraging.tree_progress`) | Galatea (`foraging_2`), Torrhus Canyon (`foraging_3`) | Progress, speed, estimated time left, shared cuts and completion alerts |
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
 | [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
+| [Sweep](#sweep-349) (`foraging.sweep`) | Hub, The Park, Galatea, Torrhus Canyon (including both raw modes), Garden and private island | Expected logs, next log, penalties, session and perk |
 
 ## Tree progress (303)
 
@@ -149,6 +150,70 @@ Separate follow-ups cover Lottery and Beekeeper rotations and reminders
 (`forage-lottery`), Early Bird trees remaining, whispers per hour, XP to the next
 tier and axe ability cooldowns.
 
+## Sweep (#349)
+
+Show Sweep in `/tablist` Stats to see estimates before cutting. The card also reads
+Sweep Details even when hidden. Within two seconds of details, tab must differ
+by more than one to win. Unknown Sweep stays blank with a setup hint. The
+last result stays on the card for ten seconds and in values until travel.
+Each penalty shows its own loss from consecutive log amounts. A throw and
+wrong style normally halve Sweep each. The server’s last amount wins.
+Start Fig at the trunk then cut branches. For Mangrove cut branches, trunk,
+then roots. The style cue repeats at most once every three seconds.
+
+The [documented curves](game/fishing-foraging-hunting.md) give clean logs
+of 3.21 ln(Sweep − 1.355) − 1.441 for Fig and 3.32 ln(Sweep − 40.986) − 6.589
+for Mangrove, floored at zero outside the domain or when negative. Classic
+woods cap at 35. The next whole log uses the inverse documented curve.
+Each profile remembers 40 distinct Sweep readings per tree rounded to tenths.
+Two agreeing samples confirm a curve. Until then a tilde marks documented
+estimates. An error over 0.25 logs (2% above 12 logs) flags the largest
+residual and switches to measured amounts, interpolation, then the curve
+shifted by mean error outside the samples. Helix needs an exact or bracketed
+sample because it has no documented curve.
+
+HotF Sweep adds one per level up to 50. We show the level beside Sweep
+and estimate the next cost in Forest Whispers as (level + 2)³. We read
+`foraging.hotf_perks` first and fall back to the Sweep menu item, saving
+the reading and time per profile. This bonus is already in the stat.
+
+### Values and rules
+
+Prefix each suffix below with `foraging.sweep_`. The current number is
+`foraging.sweep`. Missing numbers are absent, including next cost at cap.
+
+| Suffix | Meaning |
+| --- | --- |
+| `source`, `best`, `hotf`, `hotf_next_cost` | Details or tab, profile high, perk level and estimated whispers |
+| `expected_fig`, `expected_mangrove`, `expected_helix`, `next_fig`, `next_mangrove`, `curve` | Clean logs, next whole-log targets and per-type documented, confirmed, observed or unknown confidence with mismatch size |
+| `tree`, `toughness`, `logs_base`, `logs`, `penalty`, `tip` | Last tree, toughness, before and after logs, empty/throw/style/throw+style and server tip |
+| `swings_session`, `style_misses`, `throws`, `clean_percent`, `logs_avg`, `logs_lost` | Session across islands. Header-only readings count as swings but do not dilute the measured average or clean share (five measured swings required) |
+
+Rules can listen for `swing(tree, sweep, logs, penalty)`,
+`wrong_style(tree, tip, lost)`, `too_low(tree, sweep, needed)` below one clean
+log once per tree type per visit, and `changed(sweep, previous)` for a change
+of at least one, at most once per five seconds. Unknown trigger amounts use
+`?`. Settings under `foraging.sweep.` default to `hud`, `axe_only` and
+`style_alert` on, `low_alert` and `compact_chat` off. Compact mode replaces
+matched lines with one local summary and leaves other chat visible.
+
+### Not verified yet
+
+Record clean, thrown, wrong-style and combined hits on both Fig and Mangrove,
+a classic Hub or Park tree, Helix in Torrhus Canyon and Garden cleanup.
+Check whether Hypixel requires a chat option, the Stats line, the HotF Sweep
+icon and whether the game guarantees a first log (the formula gives 0.71
+at 50 Sweep on Mangrove). All patterns are synthetic.
+
+Run `/sbu record`, enable Sweep in `/tablist` Stats and on Galatea hit a
+Fig trunk, start another Fig at a branch, throw at a Fig and start Mangrove
+at a root. Swap one armour piece, open `/hotf`, hover Sweep and hit a Hub oak.
+
+Still open are equipment lore breakdowns, Tree Gift loot and modelling Missile
+and Precursor Drone. Sweep area highlights and thrown-axe landing previews need
+a client-thread block reader for the targeted position and ID plus bounded
+nearby ID lookups. Filled WorldShapes outlines should respect walls.
+
 ## Not done yet
 
 All [five patterns](game-state.md#foraging-trees-303) are **unverified**. Record two Fig
@@ -164,5 +229,4 @@ Capture sack names (Fig Log, Oak Log or Oak Wood), delivery to sacks versus inve
 on Galatea, summary intervals and the row limit before “and N other items”.
 Check action-bar Foraging XP per log in The Park and Galatea and how Tree Gift XP
 appears. Gift logs entering inventory during chopping count today. Check whether
-they do and whether to separate them. Sweep details, wrong-style warnings and
-dedicated Tree Gift loot tracking remain open.
+they do and whether to separate them. Dedicated Tree Gift loot tracking remains open.
