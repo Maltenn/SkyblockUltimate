@@ -1469,6 +1469,36 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     mod.hud().kernel(), mod.hud(), "card"));
             context.waitTicks(10);
             context.takeScreenshot("sbu-looks-" + look + "-settings");
+            // Round 7: the three levels of the settings list. Level 1, every area closed.
+            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                    mod.hud().kernel(), mod.hud(), "Garden"));
+            context.waitTicks(5);
+            context.computeOnClient(client -> {
+                // Level 1 from the top: Garden shut again and the list back at its start.
+                screen(client).page().toggleArea("garden");
+                screen(client).page().list().scrollTo(0);
+                return null;
+            });
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(10);
+            check(look + ": settings level 1 lists the areas closed", context.computeOnClient(client ->
+                    screen(client).page().area() == null));
+            context.takeScreenshot("sbu-r7-" + look + "-settings-1-areas");
+            // Level 2: Garden open, its features with their descriptions and switches; one hovered.
+            Rect gardenRow = context.computeOnClient(client -> screen(client).page().areaRow("garden").bounds());
+            clickGui(context, gardenRow.x() + 30, gardenRow.centerY());
+            context.waitTicks(10);
+            check(look + ": settings level 2 opens Garden", context.computeOnClient(client ->
+                    "garden".equals(screen(client).page().area())));
+            context.takeScreenshot("sbu-r7-" + look + "-settings-2-features");
+            // Level 3: one feature's settings under it, with its card in the preview window.
+            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                    mod.hud().kernel(), mod.hud(), "everyday.event_timers"));
+            context.getInput().setCursorPos(0, 0);
+            context.waitTicks(12);
+            check(look + ": settings level 3 opens a feature", context.computeOnClient(client ->
+                    "everyday.event_timers".equals(screen(client).page().openFeature())));
+            context.takeScreenshot("sbu-r7-" + look + "-settings-3-options");
             context.setScreen(() -> new HudEditorScreen(mod.hud()));
             context.waitTicks(10);
             double[] card = editorPoint(context, Id.of("everyday.event_timers"), 0.5f, 0.5f);
@@ -2603,11 +2633,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
         // Scrolling: one wheel notch down, then a switch that came into view flips only itself.
         Rect list = context.computeOnClient(client -> screen(client).page().list().bounds());
+        float scrollStart = context.computeOnClient(client -> screen(client).page().list().scroll());
         context.getInput().setCursorPos(list.centerX() * scale, list.centerY() * scale);
         context.waitTicks(1);
         context.getInput().scroll(-1);
         context.waitTicks(3);
-        float scrolled = context.computeOnClient(client -> screen(client).page().list().scroll());
+        float scrolled = context.computeOnClient(client -> screen(client).page().list().scroll()) - scrollStart;
         check("the wheel scrolls the list (" + scrolled + ")", scrolled > 0 && scrolled <= 64);
         float[] extra = context.computeOnClient(client -> {
             for (var c : screen(client).root().focusOrder()) {
@@ -2628,65 +2659,47 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
         context.takeScreenshot("sbu-gametest-settings-scrolled");
 
-        // Areas: a click on the sidebar switches; Appearance shows the preview card.
+        // Areas (round 7, level 1): a click on an area's heading opens it in place and closes the
+        // one that was open; Appearance shows the preview card.
         Rect appearance = context.computeOnClient(client -> {
-            for (var c : screen(client).page().areaItems()) {
-                if ("Appearance".equals(c.label())) {
-                    return c.bounds();
-                }
-            }
-            return null;
+            var row = screen(client).page().areaRow("appearance");
+            return row == null ? null : row.bounds();
         });
-        check("the sidebar lists Appearance", appearance != null);
+        check("the list has Appearance", appearance != null);
         if (appearance != null) {
-            clickGui(context, appearance.x() + 2, appearance.bottom() - 2);
-            check("a sidebar click switches the area",
+            clickGui(context, appearance.x() + 30, appearance.centerY());
+            context.waitTicks(8);
+            check("a click on an area's heading opens it",
                     "appearance".equals(context.computeOnClient(client -> screen(client).page().area())));
-            context.waitTicks(5);
             check("Appearance has a preview window from 640 gp wide (the first HUD card)",
                     context.computeOnClient(client -> screen(client).page().previewBounds().width()) == 150);
             context.takeScreenshot("sbu-gametest-settings-appearance-wide");
         }
 
-        // A feature with settings opens in place; the path line goes back.
-        String openable = context.computeOnClient(client -> {
-            var page = screen(client).page();
-            for (var c : page.areaItems()) {
-                if ("Dungeons".equals(c.label())) {
-                    return "Dungeons";
-                }
-            }
-            return null;
+        // Level 2 and 3: Dungeons lists its features; a feature row opens its settings under it,
+        // and a second click closes them.
+        Rect dungeons = context.computeOnClient(client -> {
+            var row = screen(client).page().areaRow("dungeons");
+            return row == null ? null : row.bounds();
         });
-        if (openable != null) {
-            Rect dungeons = context.computeOnClient(client -> {
-                for (var c : screen(client).page().areaItems()) {
-                    if ("Dungeons".equals(c.label())) {
-                        return c.bounds();
-                    }
-                }
-                return null;
-            });
-            clickGui(context, dungeons.centerX(), dungeons.centerY());
+        if (dungeons != null) {
+            clickGui(context, dungeons.x() + 30, dungeons.centerY());
+            context.waitTicks(8);
             Rect firstRow = context.computeOnClient(client -> {
-                var list2 = screen(client).page().list();
-                for (int i = 0; i < list2.count(); i++) {
-                    var row = list2.row(i);
-                    if (row != null && "Live score".equals(row.label())) {
-                        return row.bounds();
-                    }
-                }
-                return null;
+                var row = screen(client).page().featureRow("dungeons.score");
+                return row == null ? null : row.bounds();
             });
             check("Dungeons lists Live score", firstRow != null);
             if (firstRow != null) {
-                clickGui(context, firstRow.x() + 20, firstRow.y() + 8);
+                clickGui(context, firstRow.x() + 30, firstRow.y() + 8);
+                context.waitTicks(8);
                 check("a feature row opens its settings", "dungeons.score".equals(
                         context.computeOnClient(client -> screen(client).page().openFeature())));
                 context.takeScreenshot("sbu-gametest-settings-feature");
-                Rect path = context.computeOnClient(client -> screen(client).page().pathLine().bounds());
-                clickGui(context, path.x() + 10, path.centerY());
-                check("the path line goes back to the area",
+                Rect again = context.computeOnClient(client -> screen(client).page().featureRow("dungeons.score").bounds());
+                clickGui(context, again.x() + 30, again.y() + 8);
+                context.waitTicks(8);
+                check("a second click closes the feature's settings",
                         context.computeOnClient(client -> screen(client).page().openFeature()) == null);
             }
         }
@@ -2717,39 +2730,24 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return sheet.x() >= 16 && sheet.right() <= gw - 16 && page.previewBounds().width() == 0 && !page.narrow();
         }));
         context.takeScreenshot("sbu-gametest-settings-scale4");
-        // Narrow: below 420 gp the sidebar becomes an area picker (384 x 216, GUI scale 5 forced
-        // above the window's maximum, so the screen opens after the scale is set).
+        // Narrow: below 420 gp the sheet keeps 8 gp margins and the same list (384 x 216, GUI scale 5
+        // forced above the window's maximum, so the screen opens after the scale is set).
         context.setScreen(() -> null);
         setGuiScale(context, 5);
         context.setScreen(() -> new SettingsScreen(mod.hud().kernel(), mod.hud(), "appearance", gameTestModule()));
         context.waitTicks(10);
-        check("narrow screens get the area picker", context.computeOnClient(client -> screen(client).page().narrow()));
-        Rect picker = context.computeOnClient(client -> screen(client).page().areaPicker().bounds());
-        clickGui(context, picker.centerX(), picker.centerY());
+        check("narrow screens use the narrow sheet", context.computeOnClient(client -> screen(client).page().narrow()));
         context.takeScreenshot("sbu-gametest-settings-narrow");
-        Rect menuBox = context.computeOnClient(client -> screen(client).root().popup() instanceof Dropdown.Menu m
-                ? m.bounds() : null);
-        check("the area picker opens", menuBox != null);
-        if (menuBox != null) {
-            float screenH = context.computeOnClient(client -> (float) client.getWindow().getGuiScaledHeight());
-            check("the area menu stays on screen (" + menuBox + ")", menuBox.y() >= 0 && menuBox.bottom() <= screenH);
-            // The menu opens scrolled to the current area (the last); the real wheel brings the
-            // first area back into view.
-            double guiScale = context.computeOnClient(client -> client.getWindow().getGuiScale());
-            context.getInput().setCursorPos(menuBox.centerX() * guiScale, menuBox.centerY() * guiScale);
-            context.waitTicks(1);
-            for (int i = 0; i < 12; i++) {
-                context.getInput().scroll(1);
-            }
-            context.waitTicks(2);
-        }
-        Rect first = context.computeOnClient(client -> screen(client).root().popup() instanceof Dropdown.Menu m
-                && m.option(0).y() >= m.bounds().y() ? m.option(0) : null);
-        check("the wheel scrolls the area menu back to the first area", first != null);
-        if (first != null) {
-            clickGui(context, first.centerX(), first.centerY());
+        Rect everyday = context.computeOnClient(client -> {
+            var row = screen(client).page().areaRow("everyday");
+            return row == null ? null : row.bounds();
+        });
+        check("the narrow list reaches the first area", everyday != null);
+        if (everyday != null) {
+            clickGui(context, everyday.x() + 30, everyday.centerY());
+            context.waitTicks(8);
             String area = context.computeOnClient(client -> screen(client).page().area());
-            check("the area picker switches the area (" + area + ")", !"appearance".equals(area));
+            check("a narrow click opens the area (" + area + ")", "everyday".equals(area));
         }
 
         context.setScreen(() -> null);

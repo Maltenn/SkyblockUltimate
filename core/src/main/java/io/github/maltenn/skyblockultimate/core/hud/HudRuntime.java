@@ -464,7 +464,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
         float w = slot.size.width();
         float h = slot.size.height();
-        float radius = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+        float radius = Surfaces.hudRadius(theme);
         int accent = theme.color(ThemeTokens.ACCENT);
         painter.strokeRect(0, 0, w, h, 1, radius, (accent & 0xFFFFFF) | 0x99 << 24);
         if (slot.widget.click() == null) {
@@ -536,7 +536,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
             return;
         }
         Painter target = alpha >= 1 ? painter : fader.wrap(painter, alpha);
-        float r = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0)) * k;
+        float r = Surfaces.hudRadius(theme) * k;
         float w = right - left;
         float h = bottom - top;
         Surfaces.fill(target, theme, Surfaces.Kind.HUD, left, top, w, h, r, fill);

@@ -129,7 +129,10 @@ public final class Slider extends Component {
 
     private void measureValue(UiContext ctx) {
         var m = ctx.measurer();
-        valueWidth = Math.max(m.width(format(min), TextStyle.MEDIUM), m.width(format(max), TextStyle.MEDIUM));
+        // At least three digits wide, so sliders stacked in one list keep their tracks the same
+        // length whatever their range (round 7).
+        valueWidth = Math.max(m.width("000", TextStyle.MEDIUM),
+                Math.max(m.width(format(min), TextStyle.MEDIUM), m.width(format(max), TextStyle.MEDIUM)));
     }
 
     private void setFromX(float x) {

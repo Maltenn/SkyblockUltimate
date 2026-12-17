@@ -420,6 +420,14 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
 - **Canvas order:** the selected card is drawn last, so it is never under another card; cards are
   hit-tested and checked for overlap where they are drawn (held on screen at the edge).
 - **Shortcuts sheet** (`?` or F1): keycaps and every key, the only place long help text appears.
+- **Blocky (round 7, Marc: "I like how the blocky widgets look and want to use those instead in
+  Lite and Overhaul"):** HUD cards in Overhaul are square with a 1 px bevel inside (`hud_bevel_light`
+  top and left, `hud_bevel_dark` bottom and right) and a 1 px `hud_outline` outside, keeping the
+  smooth font, the lit fill and the grain (`hud_blocky` = 1). The editor draws its strip, selection
+  bar, drawer and switches from `Themes.blocky(theme)`: the same theme with no corner radius and
+  that bevel and outline on raised surfaces. Lite was blocky already; Classic is unchanged. The
+  selected card has no accent wash or glow any more: its ring and corner marks are the selection.
+  The drawer has its `Widgets` title back with the shown / total count.
 - **Canvas** (round 6, Marc: "small corner markers ... not the big squares"): no edge at rest;
   on hover four small L corner marks (5 gp, 1 gp thick, `text_secondary` over a dark underlay) say
   the card moves and resizes; the selection is a faint `accent_text` ring 2 px outside with
@@ -440,16 +448,25 @@ built: [ui-toolkit.md](ui-toolkit.md#settings-screen)):
 - **Sheet:** 448 × 238 centred at 480 × 270 (544 × 276 from 640 gp wide), the full
   `Surfaces.sheet` treatment, over the blurred world with the two drifting aurora glows in the
   margin. No title bar, header or footer: the close cross at the top right is the only chrome.
-- **Sidebar:** 88 gp, flush left, raised; the search field (the `/` hint in `text_disabled`, no
-  keycap box) and the area names only, no icons; the selected area in `text` Medium on
-  `surface_selected` with the drifting 2 gp signature bar. Below 420 gp it becomes an area picker.
-- **Content:** the area name in `accent_text` (inside a feature `Area › Feature`, the chevron a
-  drawn shape, the area part goes back), then the rows. Every in-row control is row-tall (16 gp):
-  switch, segmented choice (116 gp, one left edge), dropdown, slider with its value, text and
-  colour fields. The whole row is a target. Changed values show the drawn `↺` reset mark.
-- **Density first:** no description lines under rows and no captions. The description line at the
-  bottom shows only the hovered or focused row's one line; the quiet `Undo` appears there after
-  the first change. Section labels only where a list has more than one group.
+- **Three levels in one list (round 7, Marc: "a list of all the titles of the things you can edit
+  and then expands into what those things are and then those can expand into even more detail"):**
+  no sidebar. The search field and the close cross sit in a raised bar along the top; under it the
+  list opens on the **areas** (level 1: name in `text` Medium, a drawn chevron, `n of m on` in
+  `text_muted`). A click opens an area in place and closes the one before; its **features** follow
+  (level 2: name, one-line description under it in `text_muted`, the switch on the right). A click
+  on a feature row opens **its settings** under it (level 3), indented, with a 1 gp accent guide
+  line down the left of each open level. An area of one feature opens it at once. Search lists the
+  matches under a `Results` label, grouped by area name.
+- **Motion:** opening and closing grows and shrinks the rows (`duration_expand`, 200 ms, ease out),
+  the chevron turns, and the list scrolls the opened heading to the top when its block would not
+  fit. Lite (`duration_expand` 0) and reduced motion open at once, the chevron snaps.
+- **Keyboard:** Up and Down move through rows, Right or Enter opens, Left closes (from a setting,
+  it goes back to its feature), Escape clears the search, then closes the open feature, then the
+  screen. `/` and Ctrl+F focus the search; Down from the search goes into the open area.
+- **Rows:** every in-row control is row-tall (16 gp): switch, segmented choice (116 gp, one left
+  edge), dropdown, slider with its value, text and colour fields. The whole row is a target.
+  Changed values show the drawn `↺` reset mark. The description line at the bottom shows the
+  hovered or focused setting's one line; the quiet `Undo` appears there after the first change.
 - **Preview:** from 640 gp wide, a 150 gp window through the sheet with the open feature's HUD card
   at its real size. No card, no window (the rows keep the width).
 

@@ -73,6 +73,7 @@ public final class EditorChrome {
     /** The drawer's tab: on the drawer's right edge, at the screen's left edge while it is away. */
     static final float TAB_WIDTH = 14;
     static final float TAB_HEIGHT = 40;
+    private static final float TITLE_HEIGHT = 12;
     private static final float INDENT = 6;
     private static final float TOGGLE_ZONE = 24;
     /** Room for the "Auto" / "Pinned" mark before a row's switch (round 4). */
@@ -504,7 +505,10 @@ public final class EditorChrome {
         float bottom = meetsStrip && atBottom ? strip.y() - 4 : height - EDGE;
         float eased = slide;
         float x = Math.round(EDGE - (w + EDGE) * (1 - eased));
-        list = new Rect(x, top, w, Math.max(40, bottom - top));
+        // Round 7: the drawer ends a pad under its last whole row, no strip of empty panel below.
+        float head = 4 + TITLE_HEIGHT + 4;
+        int fit = Math.max(1, (int) Math.floor((bottom - top - head - 4) / ROW));
+        list = new Rect(x, top, w, Math.max(40, Math.min(bottom - top, head + fit * ROW + 4)));
 
         // The tab first: the drawer's own shadow falls over its root.
         float tabX = eased <= 0 ? 0 : list.right();
@@ -515,10 +519,11 @@ public final class EditorChrome {
             return;
         }
         float pad = 4;
-        // No "Widgets" title over the list (round 6): the drawer is the list, and each folded
-        // area keeps its own count.
-        float start = top + pad;
+        // Round 7: the "Widgets" title and the shown / total count are back (round 6 went too far:
+        // the drawer needs to say what it lists).
+        float start = top + pad + TITLE_HEIGHT + 4;
         int total = groups.stream().mapToInt(Group::rows).sum();
+        int shown = groups.stream().mapToInt(Group::shown).sum();
         listRows = Math.min(total, Math.max(1, (int) Math.floor((list.bottom() - start - pad) / ROW)));
         listFirst = Math.max(0, Math.min(total - listRows, listFirst));
         surfaces.add(list);
@@ -526,9 +531,14 @@ public final class EditorChrome {
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), top, list.width(), list.height(),
                 radius, opaque(theme.color(ThemeTokens.SURFACE)));
         Surfaces.signatureHighlight(out, theme, list.x(), top, list.width(), radius);
-        // A soft accent light pooled at the top: the drawer reads as lit from above.
-        out.radialLight(list.x() + list.width() * 0.3f, top, list.width() * 0.8f, 46,
-                withAlpha(theme.color(ThemeTokens.ACCENT), 0.10f));
+        Rect title = new Rect(list.x(), top + pad, list.width(), TITLE_HEIGHT);
+        float right = count(out, theme, title, shown, ids.size());
+        out.text(fit(t("widgets"), right - title.x() - 2 * PAD, TextStyle.MEDIUM), title.x() + PAD,
+                textY(title.y(), TITLE_HEIGHT, TextStyle.MEDIUM), TextStyle.MEDIUM,
+                theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+        // A hairline under the title, so the list reads as the drawer's body.
+        out.fillRect(list.x() + PAD, title.bottom() + 1, list.width() - 2 * PAD, 1, 0,
+                theme.color(ThemeTokens.STRIP_DIVIDER));
         boolean live = widgetList && eased >= 1;
 
         int index = -listFirst;
@@ -719,20 +729,13 @@ public final class EditorChrome {
         float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0);
         int fg;
         if (b.primary()) {
-            if (hover) {
-                glow(out, theme, r, radius);
-            }
             Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, r.x(), r.y(), r.width(), r.height(), radius,
                     theme.color(hover ? ThemeTokens.ACCENT_HOVER : ThemeTokens.ACCENT));
             fg = theme.color(ThemeTokens.TEXT_ON_ACCENT);
         } else {
             if (hover) {
-                glow(out, theme, r, radius);
                 Surfaces.fill(out, theme, Surfaces.Kind.HOVER, r.x(), r.y(), r.width(), r.height(), radius,
                         theme.color(ThemeTokens.SURFACE_HOVER));
-                int accent = theme.color(ThemeTokens.ACCENT);
-                out.strokeGradient(r.x(), r.y(), r.width(), r.height(), 1, radius, withAlpha(accent, 0.45f),
-                        withAlpha(accent, 0.30f), 1f);
             } else if (b.active()) {
                 Surfaces.fill(out, theme, Surfaces.Kind.SELECTED, r.x(), r.y(), r.width(), r.height(), radius,
                         theme.color(ThemeTokens.SURFACE_SELECTED));

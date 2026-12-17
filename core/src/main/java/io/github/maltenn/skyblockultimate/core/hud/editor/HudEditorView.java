@@ -26,7 +26,7 @@ import java.util.Set;
  * <p>States (docs/design-system.md, "Editor"): an idle widget has only a faint edge, the one under
  * the pointer small corner marks, the selection a faint ring two pixels outside with stronger accent
  * corner marks (round 6: they say "move and resize" without the old square handles), a name tag
- * (the position while dragging) and a soft accent wash and glow; only cards on the HUD now are drawn (round 5), hidden
+ * (the position while dragging), no wash or glow (round 7); only cards on the HUD now are drawn (round 5), hidden
  * and idle ones are only in the widget list (a selected one shows, a hidden one with a dashed edge); overlaps get a
  * warning tint where they meet, never a red frame; snap guides are thin accent lines.
  */
@@ -60,14 +60,13 @@ public final class HudEditorView {
         Map<Id, Rect> rects = editor.rects();
         Set<Id> selection = editor.selection();
         Id hovered = editor.hovered();
-        float radius = theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+        float radius = Surfaces.hudRadius(theme);
         int accent = theme.color(ThemeTokens.ACCENT);
         DrawList preview = new DrawList();
         // The selected cards are drawn last, so the card being worked on is never under another
         // (the same order widgetAt picks in).
         List<Id> order = new java.util.ArrayList<>(editor.widgets());
         order.sort(java.util.Comparator.comparing(selection::contains));
-        int glow = theme.color(ThemeTokens.GLOW);
         for (Id id : order) {
             Rect placed = rects.get(id);
             if (placed == null || !editor.onCanvas(id)) {
@@ -80,19 +79,14 @@ public final class HudEditorView {
             if (selected && editor.dragging()) {
                 // The dragged card lifts: the only shadow a HUD card ever shows (section 4.5.5).
                 Surfaces.dragShadow(out, theme, drawn.x(), drawn.y(), drawn.width(), drawn.height(), r);
-            } else if (selected && glow >>> 24 != 0) {
-                // The selected card sits in a soft indigo glow (round 3: the selection in the purple-blue family).
-                out.shadow(drawn.x(), drawn.y(), drawn.width(), drawn.height(), r, 6 * px, 0, glow);
             }
             preview.clear();
             editor.catalog().paintPreview(id, preview);
             out.pushTransform(drawn.x(), drawn.y(), entry.placement().scale());
             preview.replay(out);
             out.popTransform();
-            if (selected) {
-                // An accent wash over the selected card, under its ring.
-                out.fillRect(drawn.x(), drawn.y(), drawn.width(), drawn.height(), r, accent & 0x00FFFFFF | 0x1A000000);
-            }
+            // Round 7 (Marc: "a little ugly"): no accent wash and no glow on the selected card any
+            // more; its ring and corner marks say it is selected, and the card keeps its own look.
             if (entry.hidden()) {
                 dashed(drawn, px, theme.color(ThemeTokens.TEXT_SECONDARY), out);
             } else if (!selected && id.equals(hovered)) {
@@ -127,7 +121,7 @@ public final class HudEditorView {
         // stronger accent corner marks; a locked card keeps only the ring, since it cannot move.
         int gap = theme.color(ThemeTokens.FOCUS_GAP);
         int ring = theme.color(ThemeTokens.ACCENT_TEXT);
-        int faint = ring & 0x00FFFFFF | 0x47000000;
+        int faint = ring & 0x00FFFFFF | 0x73000000;
         for (Id id : selection) {
             Rect r = rects.get(id);
             if (r == null) {

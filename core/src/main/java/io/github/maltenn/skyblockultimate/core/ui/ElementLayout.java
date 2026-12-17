@@ -287,7 +287,7 @@ public final class ElementLayout {
             return theme.number(ThemeTokens.RADIUS_LARGE, 0);
         }
         if (r == BoxStyle.RADIUS_THEME_HUD) {
-            return theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+            return Surfaces.hudRadius(theme);
         }
         return theme.number(ThemeTokens.RADIUS, 0);
     }
