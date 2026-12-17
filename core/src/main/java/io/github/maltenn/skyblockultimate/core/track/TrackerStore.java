@@ -175,6 +175,12 @@ public final class TrackerStore implements Trackers {
         return folder.resolve(name + ".json");
     }
 
+    /**
+     * Active time before a rate shows. A minute left every card at "0/h" through a whole two-minute
+     * playtest step (2026-12-17); twenty seconds of activity already give a usable rate.
+     */
+    static final Duration RATE_AFTER = Duration.ofSeconds(20);
+
     /** Session state of one tracker. */
     private static final class Session {
         final Map<String, Double> amounts = new HashMap<>();
@@ -288,7 +294,7 @@ public final class TrackerStore implements Trackers {
         @Override
         public double perHour(String counter) {
             Duration active = activeTime();
-            if (active.compareTo(Duration.ofMinutes(1)) < 0) {
+            if (active.compareTo(RATE_AFTER) < 0) {
                 return 0;
             }
             return session(counter) * 3_600_000.0 / active.toMillis();

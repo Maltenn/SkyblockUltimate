@@ -34,7 +34,7 @@ class PerformanceTest {
 
         settings.set(PerformanceLimits.PRESET, "strong");
         harness.ticks(1);
-        assertTrue(limits.current().hideOtherPlayers(), "the hub is busy");
+        assertFalse(limits.current().hideOtherPlayers(), "no preset hides players");
         assertEquals(48, limits.current().nameTagDistance());
 
         harness.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));

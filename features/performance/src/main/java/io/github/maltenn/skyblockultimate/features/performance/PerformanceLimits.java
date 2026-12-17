@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  *
  * <p>Presets ({@code performance.preset}): {@code off} (default until measured), {@code light}
  * (hide decorative armor stands, cap damage numbers and ground items), {@code strong} (also limit
- * name tags, hide other players on busy islands, thin particles), {@code custom} (the settings
+ * name tags, thin particles more on busy islands; never hides players), {@code custom} (the settings
  * below). Busy islands: hub, Dungeon Hub, Crimson Isle, Dwarven Mines. Re-applied whenever a
  * setting or the island changes.
  */
@@ -67,7 +67,9 @@ public final class PerformanceLimits implements Feature {
         boolean busy = BUSY.contains(island);
         return switch (s.get(PRESET)) {
             case "light" -> new Limits(true, 0, 0, ALWAYS_KEEP, 30, 150, false, Set.of(), 100);
-            case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, busy, Set.of(), busy ? 50 : 75);
+            // No preset hides other players: in the playtest it made the whole hub look empty
+            // (2026-12-17). Hiding players stays an explicit choice (custom, performance.hide_players).
+            case "strong" -> new Limits(true, 48, 80, ALWAYS_KEEP, 15, 60, false, Set.of(), busy ? 50 : 75);
             case "custom" -> new Limits(s.get(DECORATIVE), (int) (long) s.get(NAME_TAG_DISTANCE),
                     (int) (long) s.get(MAX_NAME_TAGS), keep(s.get(KEEP_NAMES)), (int) (long) s.get(MAX_DAMAGE),
                     (int) (long) s.get(MAX_ITEMS), switch (s.get(HIDE_PLAYERS)) {

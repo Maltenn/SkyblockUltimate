@@ -141,18 +141,41 @@ public final class MenuExtras {
             case KEY_BACKSPACE -> search.backspace((event.modifiers() & MOD_CONTROL) != 0);
             case KEY_ENTER, KEY_KP_ENTER, KEY_TAB -> search.focus(false);
             default -> {
-                // Everything else is typing: keep it from the menu (inventory key, hotbar numbers).
+                // Typing comes from the key itself: in the 2026-12-17 playtest the character events
+                // never reached a container screen, so the box stayed empty. Letters, digits, space and
+                // a few marks cover item names; everything else is kept from the menu (inventory key,
+                // hotbar numbers) as before.
+                int typed = typedChar(key);
+                if (typed != 0 && (event.modifiers() & MOD_CONTROL) == 0) {
+                    search.type(typed);
+                }
             }
         }
         return false;
+    }
+
+    /** The character a key types in the search box (US layout, lower case), or 0. */
+    static int typedChar(int key) {
+        if (key >= 65 && key <= 90) {
+            return key + 32; // A..Z -> a..z
+        }
+        if (key >= 48 && key <= 57) {
+            return key; // 0..9
+        }
+        return switch (key) {
+            case 32 -> ' ';
+            case 39 -> '\'';
+            case 45 -> '-';
+            case 46 -> '.';
+            default -> 0;
+        };
     }
 
     private boolean allowChar(Screen screen, CharacterEvent event) {
         if (!boxShown || !searching() || !search.focused()) {
             return true;
         }
-        search.type(event.codepoint());
-        return false;
+        return false; // typed from the key press (allowKey), so a character event must not add it twice
     }
 
     private boolean allowClick(Screen screen, MouseButtonEvent event) {

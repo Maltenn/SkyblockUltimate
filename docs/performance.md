@@ -56,8 +56,9 @@ Pick a preset in game with `/sbu perf off|light|strong|custom`.
 | `particle_percent` | 100 | share of the other particles drawn |
 
 `light`: decorative stands, 30 damage numbers, 150 items. `strong`: plus name tags within 48
-blocks and at most 80, 15 damage numbers, 60 items, other players hidden and 50 % particles on
-busy islands (75 % elsewhere). Every preset keeps name tags containing `✯`, `[Lv`, `Slayer` or
+blocks and at most 80, 15 damage numbers, 60 items, and 50 % particles on busy islands (75 %
+elsewhere). No preset hides other players (2026-12-17: `strong` used to on busy islands, and in
+the playtest the hub looked empty); that is only `hide_players` under `custom`. Every preset keeps name tags containing `✯`, `[Lv`, `Slayer` or
 `Spawned by`, so mobs and slayer bosses stay visible.
 
 ## Next
@@ -153,7 +154,7 @@ with a recorded owner, starred mobs and matching mob names keep their entity IDs
 that read these exceptions cannot protect a body. Floating names have a separate range.
 
 Presets and fishing filters still apply. The strictest limit wins and keep lists combine.
-For example, a named friend can still be hidden by the strong preset’s player switch.
+For example, a named friend can still be hidden by the custom `hide_players` switch.
 Check `/sbu status` for hook health. A render failure restores drawing.
 
 ### Settings
