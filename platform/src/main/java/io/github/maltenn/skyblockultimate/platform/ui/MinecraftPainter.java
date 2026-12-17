@@ -487,6 +487,31 @@ public final class MinecraftPainter implements Painter {
         pose.popMatrix();
     }
 
+    /**
+     * Fine diagonal lines (rising to the right) {@code spacing} apart and {@code lineWidth} wide,
+     * clipped to the rectangle: a woven texture for fills such as the stat bars.
+     */
+    public void hatch(float x, float y, float width, float height, float spacing, float lineWidth, int argb) {
+        if (width <= 0 || height <= 0 || spacing <= 0 || lineWidth <= 0 || (argb >>> 24) == 0) {
+            return;
+        }
+        pushClip(x, y, width, height);
+        Matrix3x2fStack pose = graphics.pose();
+        float length = height * 1.5f;
+        try {
+            for (float s = -height; s < width; s += spacing) {
+                pose.pushMatrix();
+                pose.translate(x + s, y + height);
+                pose.rotate((float) (-Math.PI / 4));
+                pose.scale(length, lineWidth);
+                graphics.fill(0, 0, 1, 1, argb);
+                pose.popMatrix();
+            }
+        } finally {
+            popClip();
+        }
+    }
+
     @Override
     public void shadow(float x, float y, float width, float height, float radius, float spread, float offsetY,
             int argb) {

@@ -913,6 +913,10 @@ public final class HudEditor {
             if (others.contains(w.id())) {
                 return true;
             }
+            if (!catalog.widgets().contains(w.id())) {
+                // Placed below a widget that is not installed now (its feature is off): the chain ends.
+                return false;
+            }
             at = w.id();
         }
         return false;

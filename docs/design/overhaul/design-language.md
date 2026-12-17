@@ -1145,7 +1145,12 @@ vanilla's values.
 
 **Unchanged:**
 - Ranks, links, hover events, history and the scrolled position.
-- The player's chat width, scale, opacity, line spacing and fade timing.
+- The player's chat scale, opacity, line spacing and fade timing.
+- The chat width is the player's too, but starts narrower (round 6, Marc: the chat "takes almost
+  the whole screen width" with blank space beside the words): once, while the game's Chat Width
+  slider is still at its default (full, 320 gp), the mod sets it to **60 % (208 gp, about 40 % of a
+  1080p screen)** in every look and saves the game's options. A width the player chose is never
+  changed, and the slider in Chat Settings moves it freely afterwards.
 
 **Duplicates** (optional, default on): an identical message within 10 s collapses into the earlier
 line with a `×3` chip in `text_secondary` on `surface_raised`, 2 gp after the line's text.
@@ -1321,6 +1326,29 @@ and the **Health and mana style** setting are removed: one style, no choice to m
   after the bar's right end, outlined like the numbers.
 - **Lite and Classic** keep the vanilla hearts, hunger and armour rows (the Stat bars setting is
   off in both looks).
+
+*Round 6 (Marc: "too bright and cartoony and aren't textured; the text can be smaller but needs to
+be more visible with outlines or drop shadow; size is not the issue"; built 2026-12-17).* Four
+builds were compared in the game test (glass capsule-lite, hatched, segmented, round capsule); the
+**hatched** one was kept. Place, size, motion rules, absorption and overflow are unchanged. What
+replaces the round 5 build and numbers above:
+- **Shape:** nearly square corners (radius 1.5 gp), not the capsule.
+- **Track:** a near-black bezel (`#05060D`, 95 %), a recessed track darkest at the top
+  (`#05060C` to `#121427`) with 5 % grain, and a one-device-pixel rim (`#4A5088` at 44 %; gold past
+  the maximum, a muted red pulse when low).
+- **Fill:** its own deep, slightly desaturated colours instead of the pastel `danger` and `info`:
+  health `#AE3A47` / `#86222F` / `#551420`, mana `#4C78C8` / `#2E539E` / `#1B3166`, absorption gold
+  `#C9A04E` / `#A27A2E` / `#6B4C18` (top, middle at 45 %, bottom). On it: 10 % grain, a faint diagonal
+  weave (one device pixel every 2.5 gp, black 14 %), a glassy highlight over the top half (white
+  17 % fading out), a crisp light line along the top and a dark one along the bottom, and one
+  device pixel of light at the fill's leading edge.
+- **Motion, quieter:** the hit flash brightens 30 % (was 45 %), the trail is a pale muted ghost of
+  the fill (`#D9B4A6`, `#AABDE4` on mana, about 70 %) instead of near-white, the shimmer peaks at
+  35 % (was 63 %), the ambient sweep runs every 8 s at 11 %, the low-health glow is softer.
+- **Numbers:** Semibold **8** (was 10), white with `/max` mixed 45 % toward `#8E93B8`, under a
+  **crisp one-device-pixel dark outline** (eight directions, `#04050B`) and a **soft drop shadow**
+  (two faint copies two and three device pixels down). `/max` is placed from the whole string's
+  measured width, so no rounding gap opens before the slash.
 
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row becomes the mana bar (above); without mana it stays vanilla.
