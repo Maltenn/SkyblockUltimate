@@ -62,6 +62,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
+| `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
@@ -145,6 +146,53 @@ Record pets, single-enchantment books and starred, reforged items to check Fando
 (`X Pet`, `X Enchantment` vs `X`). Capture calendar and election labels and whether icons
 carry SkyBlock IDs. Check that Fandom's `Special:Search?query=...&scope=internal` returns
 results and whether the old official domain still responds.
+
+## Bazaar quantities (#331, `items.bazaar_quantity`)
+
+Enabled on every island. Open Buy Instantly or Create Buy Order to see the maximum,
+estimated cost, purse left and the limiting factor. Open Custom Amount and press Tab
+to fill a quantity. You always confirm with Done. The panel and sign switches start
+on and work independently. The product page stays unchanged.
+
+Only purse coins count. Set `reserve_k` in thousands (default 0, up to 1,000,000) to
+keep coins back. Divide the remaining coins by the unit price and round down. Costs
+round up to whole coins. A missing purse or price suppresses the plan.
+
+- **Instant buy** uses the fill-inventory total divided by its amount to include deeper
+  offers, then falls back to the one-item quote or the lowest sell offer. The quote
+  buffer `margin_percent` defaults to 4 (0–10). The fill amount sets the space limit.
+  Without it, space is about the empty slots in the last 36-slot snapshot times the
+  stack size, plus space in matching partial stacks. Non-SkyBlock items look empty.
+  Without either source, space is unknown. The stack button teaches the session the
+  product's stack size. Guessed defaults are 1 for enchantments and 64 otherwise.
+- **Buy orders** use the highest buy order plus 0.1 coin (`order_price=top_plus`) or
+  the highest order itself (`top`), without a buffer. The Custom Amount cap wins,
+  falling back to 71,680 or 256 for unstackables. Space does not limit orders.
+  The unnamed quantity page needs a product seen within 60 seconds with no intervening
+  unrelated menu. Check the final price yourself if you bid higher.
+
+`presets` defaults to `max,space,half,stack`. Space applies only to instant buys.
+Add whole numbers such as `160`. Set `budget_k` in thousands (0 disables it, up to
+10,000,000) to append a budget choice or place `budget` in the list. Each amount is
+capped at the maximum. Only the first six distinct positive amounts appear. The sign
+offer lasts up to ten seconds after closing the quantity page. Another menu, a context
+change, a price prompt or returning to inventory snapshots after use clears it.
+
+While a plan is open, rules can read `items.bazaar_max`, `items.bazaar_max_limit`
+(`purse`, `space` or `cap`), `items.bazaar_affordable`, `items.bazaar_space` (instant
+only), `items.bazaar_max_cost` and `items.bazaar_unit_price` (one decimal).
+`items.bazaar_quantity` fires once per planned menu with `mode` (`instant` or `order`),
+`max`, `limit` and `cost`.
+
+**Unverified.** Record both buy titles and the order price title, instant choice slots,
+names, amounts, totals and unit prices, including whether totals already include the
+4% buffer. Check Custom Amount lore and its cap, 16-stack and unstackable examples,
+and Piggy purses. Capture both signs' four lines (debug log once per sign), first-line
+Tab focus and server acceptance after Done. The [wiki UI](https://hypixel-skyblock.fandom.com/wiki/Bazaar/UI/Oddities)
+is a reference for the menu layout.
+
+Separate work covers sell quantities, order price suggestions, daily limits (`bz-limit`),
+cancelled orders (`bz-reorder`), clipboard amounts and typed shortcuts such as `max` or `2k`.
 
 ## Best way to sell (284)
 
@@ -289,6 +337,8 @@ provider with a suggestion wins. A suggestion has a short label and 1–15 digit
 `PriceSign` reads the messages through an optional accessor and Tab fills the focused vanilla
 edit box once per press. If access fails, providers get an empty list and Tab copies instead.
 There is no automatic clipboard write, submission or screen close.
+Providers can offer up to six choices, with Tab cycling forward and Shift+Tab going back.
+The label previews the next Tab choice and shows its position only for multiple choices.
 
 ## Item protection (`ItemGuard` service)
 

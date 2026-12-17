@@ -16,6 +16,11 @@ public interface SignSuggestions {
     @FunctionalInterface
     interface Provider {
         Optional<Suggestion> suggest(List<String> signLines);
+
+        /** Tab cycles through the returned suggestions in order. */
+        default List<Suggestion> suggestions(List<String> signLines) {
+            return suggest(signLines).map(List::of).orElse(List.of());
+        }
     }
 
     /** Up to fifteen digits for the line and a short display label. */

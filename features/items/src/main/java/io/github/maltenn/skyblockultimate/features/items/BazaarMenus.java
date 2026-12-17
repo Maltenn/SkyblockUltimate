@@ -1,0 +1,115 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
+
+/** Unverified until both Custom Amount flows have been recorded. */
+final class BazaarMenus {
+    enum Page { PRODUCT, INSTANT, ORDER_AMOUNT, ORDER_PRICE, NONE }
+    record View(Page page, Optional<String> product) {}
+    record InstantBuy(OptionalLong space, OptionalDouble price, int stack) {}
+
+    private static final TextPattern INSTANT = TextPattern.of("menu.items.bazaar_instant_buy",
+            "(?<product>.+) ➜ Instant Buy", "Wheat ➜ Instant Buy");
+    private static final TextPattern ORDER = TextPattern.of("menu.items.bazaar_order_amount",
+            "How many do you want\\?", "How many do you want?");
+    private static final TextPattern PRICE = TextPattern.of("menu.items.bazaar_order_price",
+            "How much do you want to pay\\?", "How much do you want to pay?");
+    private static final TextPattern CAP = TextPattern.of("items.bazaar_buy_up_to",
+            "Buy up to (?<amount>[\\d,]+)x\\.?", "Buy up to 71,680x.");
+    private static final TextPattern AMOUNT = TextPattern.of("items.bazaar_lore_amount",
+            "(?i)(?:Amount:\\s*)?(?<amount>[\\d,]+)\\s*x?", "Amount: 2,240x", "16");
+    private static final TextPattern TOTAL = TextPattern.of("items.bazaar_lore_price",
+            "(?i)(?:(?:Total(?: Price| Cost)?|Price|Cost):\\s*)?(?<price>[\\d,]+(?:\\.\\d+)?)\\s*(?:coins?)?",
+            "Price: 12,345.6 coins", "12,345.6 coins");
+    private static final TextPattern SIGN_PRICE = TextPattern.of("items.bazaar_sign_price",
+            "(?i).*\\b(?:price|coins?|pay)\\b.*", "Enter price", "Coins per unit");
+
+    private BazaarMenus() {}
+
+    static View view(Menu menu) {
+        var instant = INSTANT.compiled().matcher(menu.title());
+        if (instant.matches()) {
+            return new View(Page.INSTANT, Optional.of(instant.group("product")));
+        }
+        if (ORDER.compiled().matcher(menu.title()).matches()) {
+            return new View(Page.ORDER_AMOUNT, Optional.empty());
+        }
+        if (PRICE.compiled().matcher(menu.title()).matches()) {
+            return new View(Page.ORDER_PRICE, Optional.empty());
+        }
+        if (menu.type().equals("bazaar_item") && menu.titleDetail().isPresent()) {
+            return new View(Page.PRODUCT, menu.titleDetail());
+        }
+        return new View(Page.NONE, Optional.empty());
+    }
+
+    static boolean priceSign(List<String> lines) {
+        return lines.stream().anyMatch(line -> SIGN_PRICE.compiled().matcher(line).matches());
+    }
+
+    static OptionalLong cap(Menu menu) {
+        return menu.item("Custom Amount").map(item -> amount(item, CAP)).orElse(OptionalLong.empty());
+    }
+
+    private static OptionalLong amount(MenuItem item, TextPattern pattern) {
+        for (String line : item.lore()) {
+            var match = pattern.compiled().matcher(line.strip());
+            if (match.matches()) {
+                try {
+                    return OptionalLong.of(Integer.parseInt(match.group("amount").replace(",", "")));
+                } catch (NumberFormatException ignored) {
+                    // Malformed or too large for a menu quantity.
+                }
+            }
+        }
+        return OptionalLong.empty();
+    }
+
+    private static OptionalDouble total(MenuItem item) {
+        for (String line : item.lore()) {
+            var match = TOTAL.compiled().matcher(line.strip());
+            if (match.matches() && (line.contains(":") || line.toLowerCase(Locale.ROOT).contains("coin"))) {
+                try {
+                    double value = Double.parseDouble(match.group("price").replace(",", ""));
+                    if (value > 0 && Double.isFinite(value)) {
+                        return OptionalDouble.of(value);
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Skip malformed prices.
+                }
+            }
+        }
+        return OptionalDouble.empty();
+    }
+
+    static InstantBuy instant(Menu menu) {
+        OptionalLong space = OptionalLong.empty();
+        OptionalDouble depth = OptionalDouble.empty();
+        OptionalDouble one = OptionalDouble.empty();
+        int stack = 0;
+        for (MenuItem item : menu.items()) {
+            String name = item.name().toLowerCase(Locale.ROOT);
+            var amount = amount(item, AMOUNT);
+            long count = amount.orElse(-1);
+            if (name.contains("fill") && name.contains("inventory")) {
+                space = amount;
+                var total = total(item);
+                if (count > 0 && total.isPresent()) {
+                    depth = OptionalDouble.of(total.getAsDouble() / count);
+                }
+            } else if (count == 1 && !name.contains("stack")) {
+                one = total(item);
+            } else if (count == 16 || count == 64 || (count == 1 && name.contains("stack"))) {
+                stack = (int) count;
+            }
+        }
+        return new InstantBuy(space, depth.isPresent() ? depth : one, stack);
+    }
+}

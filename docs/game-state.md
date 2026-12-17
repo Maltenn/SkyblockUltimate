@@ -464,6 +464,18 @@ FishingTracker only counts inline doubles for now (follow-up after #267).
 | `chat.fishing.species.loch_emperor` | unverified | `The Loch Emperor arises from the depths.` |
 | `chat.fishing.species.nessie` | unverified | `You've caused a disturbance in the loch. Could it be... Nessie?` |
 
+### Bazaar quantities (#331)
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.items.bazaar_instant_buy` | unverified | `Wheat ➜ Instant Buy` |
+| `menu.items.bazaar_order_amount` | unverified | `How many do you want?` |
+| `menu.items.bazaar_order_price` | unverified | `How much do you want to pay?` |
+| `items.bazaar_buy_up_to` | unverified | `Buy up to 71,680x.` |
+| `items.bazaar_lore_amount` | unverified | `Amount: 2,240x` |
+| `items.bazaar_lore_price` | unverified | `Price: 12,345.6 coins` |
+| `items.bazaar_sign_price` | unverified | `Enter price`, `Coins per unit` |
+
 ### Essence (all unverified)
 
 | Key | Confidence | Example |
