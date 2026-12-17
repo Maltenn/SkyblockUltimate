@@ -50,8 +50,10 @@ public final class StyledText {
     /** {@code text} restyled with {@code look}. */
     static FormattedCharSequence restyle(FormattedCharSequence text, Look look) {
         int oversample = look.inter() == null ? 0 : UiFonts.guiScale();
-        boolean remap = VanillaStyle.remapColors();
-        if (!remap && look.inter() == null && look.defaultRgb() < 0 && !look.noShadow()) {
+        boolean tooltip = look.where() == ServerColors.Where.TOOLTIP;
+        // Lite's tooltips keep the game's own colours (round 7: "the plain Minecraft style").
+        boolean remap = VanillaStyle.remapColors() && !(tooltip && VanillaStyle.lite());
+        if (!remap && look.inter() == null && look.defaultRgb() < 0 && !look.noShadow() && !tooltip) {
             return text;
         }
         return sink -> text.accept((index, style, codepoint) ->
@@ -150,6 +152,11 @@ public final class StyledText {
         }
         if (look.noShadow()) {
             out = out.withoutShadow();
+        }
+        if (look.where() == ServerColors.Where.TOOLTIP && style.isItalic()) {
+            // Round 7 (Marc: the italic "looks really ugly"): Hypixel draws item names and lore
+            // upright; only a name the game marks as renamed comes out italic, so tooltips never are.
+            out = out.withItalic(false);
         }
         return out;
     }

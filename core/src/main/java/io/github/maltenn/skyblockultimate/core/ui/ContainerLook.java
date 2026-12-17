@@ -81,10 +81,40 @@ public final class ContainerLook {
         }
         Surfaces.bottomShade(out, theme, x, y, w, h, radius);
         if (Surfaces.pixel(theme)) {
+            pixelGrain(out, x, y, w, h);
             Surfaces.bevel(out, theme, x, y, w, h, false);
         }
         Surfaces.glassEdge(out, theme, x, y, w, h, radius);
     }
+
+    /**
+     * The pixel look's panel texture (round 7, Marc on Lite's chest menu: "needs some texture"): a
+     * sparse, fixed speckle of whole GUI pixels a step lighter or darker than the panel, like the
+     * grain in the game's own stone-grey GUI texture. The pattern is hashed from the pixel's place
+     * in the panel, so it never shimmers, and stays out of the outer two pixels (the bevel's).
+     */
+    public static void pixelGrain(Painter out, float x, float y, float w, float h) {
+        int cols = (int) w - 4;
+        int rows = (int) h - 4;
+        for (int row = 0; row < rows; row++) {
+            for (int col = 0; col < cols; col++) {
+                int hash = col * 0x27D4EB2D ^ row * 0x165667B1;
+                hash ^= hash >>> 15;
+                hash *= 0x2C1B3C6D;
+                hash ^= hash >>> 12;
+                int pick = hash & 0xFF;
+                if (pick < GRAIN_LIGHT) {
+                    out.fillRect(x + 2 + col, y + 2 + row, 1, 1, 0, 0x0AFFFFFF);
+                } else if (pick < GRAIN_LIGHT + GRAIN_DARK) {
+                    out.fillRect(x + 2 + col, y + 2 + row, 1, 1, 0, 0x1C000000);
+                }
+            }
+        }
+    }
+
+    /** Of 256, how many panel pixels the pixel grain lightens and darkens. */
+    private static final int GRAIN_LIGHT = 10;
+    private static final int GRAIN_DARK = 14;
 
     /** The supporting panel's two shadow layers: 26 % contact and 36 % ambient (section 4.5.5). */
     private static void supportShadow(Painter out, Theme theme, float x, float y, float w, float h, float radius) {

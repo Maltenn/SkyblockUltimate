@@ -889,13 +889,33 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         return stack;
     }
 
+    /**
+     * The SkyBlock Menu's skills button as Hypixel sends it: a green name and grey lore, no vanilla
+     * attribute lines. The name keeps the game's italic for a custom name (round 7: tooltips must
+     * draw it upright).
+     */
+    private static ItemStack skillsButton() {
+        ItemStack stack = new ItemStack(Items.DIAMOND_SWORD);
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Your Skills").withStyle(net.minecraft.ChatFormatting.GREEN));
+        stack.set(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+        stack.set(DataComponents.LORE, new ItemLore(List.of(
+                (Component) Component.literal("View your Skill progression and").withStyle(net.minecraft.ChatFormatting.GRAY),
+                Component.literal("rewards.").withStyle(net.minecraft.ChatFormatting.GRAY),
+                Component.empty(),
+                Component.literal("33.4 Skill Avg. ").withStyle(net.minecraft.ChatFormatting.GOLD)
+                        .append(Component.literal("(non-cosmetic)").withStyle(net.minecraft.ChatFormatting.DARK_GRAY)),
+                Component.empty(),
+                Component.literal("Click to view!").withStyle(net.minecraft.ChatFormatting.YELLOW))));
+        return stack;
+    }
+
     /** Slots of the fake SkyBlock Menu that hold buttons; every other slot is a filler pane. */
     private static final Map<Integer, ItemStack> BUTTONS = new java.util.LinkedHashMap<>();
 
     private static SimpleContainer skyblockMenu() {
         BUTTONS.clear();
         BUTTONS.put(13, named(Items.PLAYER_HEAD, "Your SkyBlock Profile"));
-        BUTTONS.put(19, named(Items.DIAMOND_SWORD, "Your Skills"));
+        BUTTONS.put(19, skillsButton());
         BUTTONS.put(20, named(Items.PAINTING, "Collections"));
         BUTTONS.put(21, named(Items.BOOK, "Recipe Book"));
         BUTTONS.put(22, named(Items.EXPERIENCE_BOTTLE, "SkyBlock Leveling"));
@@ -1358,10 +1378,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                     activeFeatures(mod))));
             boolean classic = "classic".equals(look);
             for (VanillaStyle.Area area : List.of(VanillaStyle.Area.TOOLTIPS, VanillaStyle.Area.CHAT,
-                    VanillaStyle.Area.TAB_LIST, VanillaStyle.Area.SCOREBOARD)) {
+                    VanillaStyle.Area.TAB_LIST)) {
                 check(look + ": " + area + (classic ? " is vanilla" : " is ours"),
                         context.computeOnClient(client -> VanillaStyle.on(area)) != classic);
             }
+            // Round 7: Lite keeps Hypixel's own scoreboard, as Classic does.
+            check(look + ": scoreboard " + ("overhaul".equals(look) ? "ours" : "vanilla"),
+                    context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.SCOREBOARD)) == "overhaul".equals(look));
             check(look + ": boss bar " + ("overhaul".equals(look) ? "ours" : "vanilla"),
                     context.computeOnClient(client -> VanillaStyle.on(VanillaStyle.Area.BOSS_BAR)) == "overhaul".equals(look));
 
@@ -2417,13 +2440,17 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(5);
+        // Round 7: Glass is Overhaul's own style.
         context.takeScreenshot("sbu-r6-scoreboard-overhaul-default");
-        // The Lite look: its own style (Pixel), then the flat card it replaced.
+        // The Lite look: the game's own scoreboard (round 7), then the flat card a player can still pick.
         context.computeOnClient(client -> {
             Looks.choose(settings, "lite");
             return null;
         });
+        long liteBefore = context.computeOnClient(client -> VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD));
         context.waitTicks(40);
+        check("Lite draws Hypixel's own scoreboard",
+                VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) == liteBefore);
         context.takeScreenshot("sbu-r6-scoreboard-lite-default");
         context.computeOnClient(client -> {
             settings.set(VanillaStyle.SCOREBOARD_STYLE, "card");

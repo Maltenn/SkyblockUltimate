@@ -43,8 +43,8 @@ public final class VanillaStyle {
     /** The server's website line and the lobby id on the scoreboard: hidden by default. */
     public static final Setting<Boolean> SCOREBOARD_SERVER = Setting.toggle("appearance.game_ui.scoreboard_server", false);
     /**
-     * How the scoreboard looks (round 6): {@code auto} picks the look's own (Overhaul: soft fade,
-     * Lite: pixel panel); the others are the round 6 study's variants, kept as a choice.
+     * How the scoreboard looks (round 6): {@code auto} picks the look's own (round 7: Overhaul glass,
+     * Lite the game's own scoreboard); the others are the round 6 study's variants, kept as a choice.
      */
     public static final Setting<String> SCOREBOARD_STYLE = Setting.choice("appearance.game_ui.scoreboard_style", "auto",
             "auto", "fade", "glass", "compact", "minimal", "strip", "pixel", "card");
@@ -99,7 +99,10 @@ public final class VanillaStyle {
             case TOOLTIPS -> settings.get(TOOLTIPS);
             case CHAT -> settings.get(CHAT);
             case TAB_LIST -> settings.get(TAB_LIST);
-            case SCOREBOARD -> settings.get(SCOREBOARD);
+            // Lite (round 7, Marc: "the right hand scoreboard should probably just be the Minecraft
+            // Hypixel one"): the game's own scoreboard unless the player picked a style.
+            case SCOREBOARD -> settings.get(SCOREBOARD)
+                    && !(lite() && "auto".equals(settings.get(SCOREBOARD_STYLE)));
             case BOSS_BAR -> settings.get(BOSS_BAR);
             case ACTION_BAR -> true;
         };

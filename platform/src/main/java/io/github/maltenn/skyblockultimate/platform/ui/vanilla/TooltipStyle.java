@@ -165,7 +165,7 @@ public final class TooltipStyle {
             }
             if (i == 0) {
                 FormattedCharSequence styled = StyledText.restyle(text, name);
-                if (rarityColor != 0 && VanillaStyle.remapColors()) {
+                if (rarityColor != 0 && VanillaStyle.remapColors() && !VanillaStyle.lite()) {
                     styled = recolor(styled, rarityColor);
                 }
                 rows.add(new Row(Kind.NAME, styled, null, null, font.width(styled), nameHeight));
@@ -259,25 +259,13 @@ public final class TooltipStyle {
         graphics.pose().pushMatrix();
         try {
             float radius = theme.number(ThemeTokens.RADIUS, 3);
-            Surfaces.floatShadow(painter, theme, x, y, boxWidth, boxHeight, radius);
-            Surfaces.fill(painter, theme, Surfaces.Kind.TOOLTIP, x, y, boxWidth, boxHeight, radius,
-                    theme.color(ThemeTokens.TOOLTIP_BACKGROUND));
-            if (rarityColor != 0) {
-                headerBand(painter, x, y, boxWidth, padTop + nameHeight + nameGap, rarityColor);
+            if (Surfaces.pixel(theme)) {
+                pixelFrame(painter, theme, x, y, boxWidth, boxHeight, rarityColor, trayHeight);
+            } else {
+                litBox(painter, theme, x, y, boxWidth, boxHeight, radius, rarityColor, trayHeight, padTop + nameHeight
+                        + nameGap);
             }
-            if (trayHeight > 0) {
-                int trayY = y + boxHeight - trayHeight;
-                painter.pushClip(x, trayY, boxWidth, trayHeight);
-                painter.fillGradient(x, trayY - radius, boxWidth, trayHeight + radius, radius, 0x38000000, 0x24000000,
-                        0.5f, 0x12000000);
-                painter.popClip();
-            }
-            Surfaces.glassEdge(painter, theme, x, y, boxWidth, boxHeight, radius);
-            if (rarityColor != 0) {
-                painter.pushClip(x, y, boxWidth, 2);
-                painter.fillRect(x, y, boxWidth, boxHeight, radius, rarityColor);
-                painter.popClip();
-            }
+
 
             int cy = y + padTop;
             int textX = x + padX;
@@ -286,8 +274,9 @@ public final class TooltipStyle {
                 switch (row.kind()) {
                     case NAME, LORE -> {
                         UiFonts.edge(graphics, font, row.text(), textX, cy + (smooth ? 1 : 0));
+                        // The game font keeps the game's shadow on every line, as vanilla's tooltip does.
                         graphics.text(font, row.text(), textX, cy + (smooth ? 1 : 0), -1,
-                                row.kind() == Kind.NAME && !smooth);
+                                !smooth && (row.kind() == Kind.NAME || Surfaces.pixel(theme)));
                     }
                     case IMAGE -> {
                         row.image().extractText(graphics, font, textX, cy);
@@ -316,11 +305,13 @@ public final class TooltipStyle {
                                 theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
                     } else {
                         UiFonts.edge(graphics, font, row.text(), textX, ty + (smooth ? 1 : 0));
-                        graphics.text(font, row.text(), textX, ty + (smooth ? 1 : 0), -1, false);
+                        boolean gameShadow = !smooth && Surfaces.pixel(theme);
+                        graphics.text(font, row.text(), textX, ty + (smooth ? 1 : 0), -1, gameShadow);
                         if (row.value() != null) {
                             int vw = font.width(row.value());
                             UiFonts.edge(graphics, font, row.value(), x + boxWidth - padX - vw, ty + (smooth ? 1 : 0));
-                            graphics.text(font, row.value(), x + boxWidth - padX - vw, ty + (smooth ? 1 : 0), -1, false);
+                            graphics.text(font, row.value(), x + boxWidth - padX - vw, ty + (smooth ? 1 : 0), -1,
+                                    gameShadow);
                         }
                     }
                     ty += lineHeight;
@@ -332,6 +323,75 @@ public final class TooltipStyle {
         }
         VanillaStyle.drawn(VanillaStyle.Area.TOOLTIPS);
         return true;
+    }
+
+    /** Overhaul's lit box: shadow, lit fill, the rarity header band and top edge, the footer tray, glass edge. */
+    private static void litBox(MinecraftPainter painter, Theme theme, int x, int y, int boxWidth, int boxHeight,
+            float radius, int rarityColor, int trayHeight, int bandHeight) {
+        Surfaces.floatShadow(painter, theme, x, y, boxWidth, boxHeight, radius);
+        Surfaces.fill(painter, theme, Surfaces.Kind.TOOLTIP, x, y, boxWidth, boxHeight, radius,
+                theme.color(ThemeTokens.TOOLTIP_BACKGROUND));
+        if (rarityColor != 0) {
+            headerBand(painter, x, y, boxWidth, bandHeight, rarityColor);
+        }
+        if (trayHeight > 0) {
+            int trayY = y + boxHeight - trayHeight;
+            painter.pushClip(x, trayY, boxWidth, trayHeight);
+            painter.fillGradient(x, trayY - radius, boxWidth, trayHeight + radius, radius, 0x38000000, 0x24000000,
+                    0.5f, 0x12000000);
+            painter.popClip();
+        }
+        Surfaces.glassEdge(painter, theme, x, y, boxWidth, boxHeight, radius);
+        if (rarityColor != 0) {
+            painter.pushClip(x, y, boxWidth, 2);
+            painter.fillRect(x, y, boxWidth, boxHeight, radius, rarityColor);
+            painter.popClip();
+        }
+    }
+
+    /**
+     * Lite's tooltip (round 7, Marc: "the frame looks really ugly with that bar on top"): the way
+     * Hypixel's own pack frames a tooltip, drawn in whole GUI pixels. A deep navy box with its corner
+     * pixels cut like the game's, one 1 px frame inset by a pixel in the rarity colour (indigo when
+     * there is none), a shade darker toward the foot, small stepped brackets in each corner, and no
+     * bar or band. Our footer rows sit under a 1 px rule in the frame's colour.
+     */
+    private static void pixelFrame(MinecraftPainter painter, Theme theme, int x, int y, int w, int h, int rarityColor,
+            int trayHeight) {
+        // Nearly opaque, so the items under the box do not ghost through the lore.
+        int fill = Colors.withAlpha(theme.color(ThemeTokens.TOOLTIP_BACKGROUND), 0xFA);
+        painter.fillRect(x + 1, y, w - 2, h, 0, fill);
+        painter.fillRect(x, y + 1, 1, h - 2, 0, fill);
+        painter.fillRect(x + w - 1, y + 1, 1, h - 2, 0, fill);
+        int top = rarityColor != 0 ? 0xFF000000 | rarityColor : theme.color(ThemeTokens.ACCENT);
+        int foot = Colors.mix(top, 0xFF000000, 0.35f);
+        float fx = x + 1;
+        float fy = y + 1;
+        float fw = w - 2;
+        float fh = h - 2;
+        painter.fillRect(fx, fy, fw, 1, 0, top);
+        painter.fillRect(fx, fy + fh - 1, fw, 1, 0, foot);
+        painter.fillGradient(fx, fy + 1, 1, fh - 2, 0, top, Colors.mix(top, foot, 0.5f), 0.5f, foot);
+        painter.fillGradient(fx + fw - 1, fy + 1, 1, fh - 2, 0, top, Colors.mix(top, foot, 0.5f), 0.5f, foot);
+        // Corner brackets: two pixels along each edge from a corner dot, one pixel inside the frame.
+        int mark = Colors.scaleAlpha(top, 0.75f);
+        int markFoot = Colors.scaleAlpha(foot, 0.75f);
+        float l = fx + 2;
+        float r = fx + fw - 3;
+        float t = fy + 2;
+        float b = fy + fh - 3;
+        painter.fillRect(l, t, 3, 1, 0, mark);
+        painter.fillRect(l, t + 1, 1, 2, 0, mark);
+        painter.fillRect(r - 2, t, 3, 1, 0, mark);
+        painter.fillRect(r, t + 1, 1, 2, 0, mark);
+        painter.fillRect(l, b, 3, 1, 0, markFoot);
+        painter.fillRect(l, b - 2, 1, 2, 0, markFoot);
+        painter.fillRect(r - 2, b, 3, 1, 0, markFoot);
+        painter.fillRect(r, b - 2, 1, 2, 0, markFoot);
+        if (trayHeight > 0) {
+            int trayY = y + h - trayHeight;
+            painter.fillRect(fx + 4, trayY, fw - 8, 1, 0, Colors.scaleAlpha(foot, 0.6f));
+        }
     }
 
     /**
