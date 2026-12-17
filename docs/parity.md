@@ -21,27 +21,20 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | item-storage-preview | Backpack and Ender Chest hover previews | #379 | 2026-12-17 11:30 |
-| 2 | dungeon-leap | Improved Spirit Leap player selector | #380 | 2026-12-17 11:29 |
-| 3 | crimson-miniboss | Crimson miniboss respawn timers | #381 | 2026-12-17 11:30 |
-| 4 | rift-enigma | Enigma Soul waypoints and checklist | #382 | 2026-12-17 11:31 |
-| 5 | qol-calculator | Chat and sign calculator | #383 | 2026-12-17 11:32 |
-| 6 | hunt-shards | Shard drops and acquisition tracker | #384 | 2026-12-17 11:32 |
-| 7 | diana-griffin | Incorrect Griffin pet warning |  |  |
-| 8 | item-sacks | Sack contents and capacity overview | #394 | 2026-12-17 11:50 |
-| 9 | bz-order-history | Persistent Bazaar order monitoring |  |  |
-| 10 | ah-compare | Highlight overpriced and underpriced listings |  |  |
-| 11 | dungeon-teammates | Party class and health indicators | #392 | 2026-12-17 11:49 |
-| 12 | item-slot-advanced | Specialized slot labels |  |  |
-| 13 | price-estimate | Estimated upgraded item value |  |  |
-| 14 | slayer-void-laser | Voidgloom laser phase countdown | #393 | 2026-12-17 11:49 |
-| 15 | dungeon-starred | Starred mob and dangerous enemy identification |  |  |
-| 16 | diana-markers | Distinct burrow markers, beams and direction lines |  |  |
-| 17 | rift-guide | Rift Guide objective highlights |  |  |
-| 18 | hunt-critters | Birries, Invisibug and Hideonleaf assistance | #395 |  |
-| 19 | hunt-box | Hunting box contents and value |  |  |
-| 20 | dungeon-trivia | Quiz answers |  |  |
-| 21 | item-equipment | Equipment slots alongside inventory |  |  |
+| 1 | hunt-critters | Birries, Invisibug and Hideonleaf assistance | #395 | 2026-12-17 12:05 |
+| 2 | dungeon-starred | Starred mob and dangerous enemy identification | #399 | 2026-12-17 12:09 |
+| 3 | diana-griffin | Incorrect Griffin pet warning | #400 | 2026-12-17 12:09 |
+| 4 | rift-guide | Rift Guide objective highlights | #401 | 2026-12-17 12:09 |
+| 5 | bz-order-history | Persistent Bazaar order monitoring |  |  |
+| 6 | ah-compare | Highlight overpriced and underpriced listings |  |  |
+| 7 | item-slot-advanced | Specialized slot labels |  |  |
+| 8 | price-estimate | Estimated upgraded item value |  |  |
+| 9 | diana-markers | Distinct burrow markers, beams and direction lines |  |  |
+| 10 | hunt-box | Hunting box contents and value |  |  |
+| 11 | dungeon-trivia | Quiz answers |  |  |
+| 12 | item-equipment | Equipment slots alongside inventory |  |  |
+| 13 | slayer-void-heads | Nukekubi head warnings |  |  |
+| 14 | dungeon-terminal-order | Terminal number order display |  |  |
 
 ## Milestones
 
@@ -57,6 +50,8 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 ## Log
 
 One line per manager run: date and time (Marc's time), what landed, what started.
+
+- 2026-12-17 12:15: landed batch #396 (Spirit Leap, Crimson minibosses, storage previews, shards, Enigma Souls; merged this run), batch #398 (calculator, dungeon teammates, Voidgloom laser) and #402 (sack contents); 104 merged in all. Started hunt-critters #395, dungeon-starred #399, diana-griffin #400, rift-guide #401 (4 running; items rows wait one run so no two workers share a module).
 
 - 2026-12-17 11:58: harvested dungeon-leap (#380), crimson-miniboss (#381), item-storage-preview (#379; experimental `MenuPanels.addHover` plus platform/item hover card), hunt-shards (#384) and rift-enigma (#382) into batch PR #396: local gate (full build with platform, 1481 JUnit tests, node tools 16, quest validation) and GitHub CI green (build, tools, link). **Not merged:** the merge command was refused by this session's permission check, so #396 waits for Marc to merge; issues stay open and worktrees stay until it is MERGED. Workers again left work uncommitted (manager committed); two customization.md conflicts, both rows kept. Started dungeon-teammates (#392) and item-sacks (#394) on worktrees branched from the #396 branch (they build on Spirit Leap and the hover api), slayer-void-laser (#393; small api/domain/platform riding read) from main; qol-calculator still running. hunt-critters (#395) brief written, held: it changes the same EntityCapture/MobState as the laser worker. Promoted hunt-box, dungeon-trivia, item-equipment to keep 10+ next. 95 merged (100 once #396 lands); next milestone at 103.
 - 2026-12-17 11:35: landed item-protect-use (#371; `ItemsTest` lock loop now excludes the new `USE` action, which belongs to the consumable guard), dungeon-keys (#372), kuudra-supplies (#373), hunt-lasso (#374), nav-chat (#375), farm-plot (#376) in batch PR #387: local gate (full build with platform, 1414 JUnit tests, node tools 16, quest validation) and GitHub CI green (build, tools, link). Workers again left work uncommitted (manager committed). Started item-storage-preview (#379; experimental `MenuPanels.addHover` plus a hover card in platform/item MenuExtras: check `:platform:build`), dungeon-leap (#380; display only, no clicks), crimson-miniboss (#381), rift-enigma (#382; ships an empty own-data soul list, learns finds, no coordinates from other mods), qol-calculator (#383; experimental `api.text.TextInputs` plus Fabric screen-event hints in platform/chat, no mixin: check `:platform:build`), hunt-shards (#384): briefs from six study agents. Promoted item-slot-advanced, price-estimate, slayer-void-laser, dungeon-starred, diana-markers, rift-guide, hunt-critters (high, M) to keep 12 rows next. 95 merged; milestone; next at 103.
@@ -165,7 +160,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
 | item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. |
-| item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Experimental MenuPanels.addHover; needs recording. |
+| item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | done | PR #396. Experimental MenuPanels.addHover; needs recording. |
 | item-compactor | Compactor and deletor content previews | SB | missing | med | M | todo | Inspect configured contents without opening each device. |
 | item-equipment | Equipment slots alongside inventory | SB | missing | high | M | next | Show current equipment alongside regular armor. |
 | item-wardrobe | Improved wardrobe interface | SH/SB | missing | high | L | todo | Clear set previews, active state and page navigation. |
@@ -174,7 +169,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-recipes | Searchable SkyBlock recipe book | SB | missing | high | L | todo | Includes forging, NPC purchases and Kat upgrades. |
 | item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | todo | Depends on normalized recipe data. |
 | item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | todo | Show intended placement area before use. |
-| item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | codex | #394. Worker on a worktree from the #396 branch (uses MenuPanels.addHover). |
+| item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | done | PR #402. Needs recording (menus, capacity). |
 | item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | todo | Show saved recipes, missing materials and prerequisites. |
 | item-quick-craft | Quick Craft confirmation | SH | missing | high | S | done | #272, PR #278. Needs recording. Prevent expensive accidental crafting selections. |
 | item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
@@ -245,8 +240,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | todo | Needs Spider Slayer encounter recordings. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
 | slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | done | #329, PR #336 (batch, local gate); also covers Nukekubi skulls (slayer-void-heads). Needs recording. |
-| slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | todo | Requires reliable encounter entity identification. |
-| slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | codex | #393. Experimental Mobs.riding plus EntityCapture vehicle read: check :platform:build. |
+| slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | next | Requires reliable encounter entity identification. |
+| slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | done | PR #398. Experimental Mobs.riding and api.world.Ride; needs recording. |
 | slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | done | #275, PR #279. Needs recording. Attunement exists. Matching dagger recommendation remains missing. |
 | slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | done | PR #377. Include countdown and urgent audio cue. |
 | slayer-vampire | Riftstalker mania, stake and Twinclaws | SH/SB | missing | high | L | todo | Requires separate Rift encounter state tracking. |
@@ -363,10 +358,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-plants | Lushlilac, Sea Lumies and Veilshroom identification | SB | missing | med | M | todo | Identify visible collectible plants and creatures. |
 | forage-honey | Honeyhive indicators and reminders | SH/SB | missing | med | M | todo | Track harvest opportunities and relevant locations. |
 | hunt-lasso | Lasso progress HUD | SH/SB | missing | high | M | done | #374, PR #387; needs recording. Show current capture progress and target. |
-| hunt-critters | Birries, Invisibug and Hideonleaf assistance | SH/SB | missing | high | M | next | #395 (claimed, brief written). Waits for slayer-void-laser: both change EntityCapture and MobState. Invisibug part is grey-rated, off by default, visible sparkles only. |
+| hunt-critters | Birries, Invisibug and Hideonleaf assistance | SH/SB | missing | high | M | codex | #395. Worker started 2026-12-17 12:05 from the #398 branch (after void-laser). |
 | hunt-capsule | Critter capsule helper | SB | missing | med | M | todo | Show capsule requirements and current progress. |
 | hunt-attributes | Attribute levels and shard collection overview | SH/SB | missing | high | L | todo | Track owned shards, missing levels and upgrade requirements. |
-| hunt-shards | Shard drops and acquisition tracker | SH/SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Needs recording; seven Bazaar ids unresolved. |
+| hunt-shards | Shard drops and acquisition tracker | SH/SB | missing | high | M | done | PR #396. Needs recording; seven Bazaar ids unresolved. |
 | hunt-fusion | Attribute fusion preview and requirements | SH | missing | med | M | todo | Show potential results and required ingredients. |
 | hunt-box | Hunting box contents and value | SH/SB | missing | high | M | next | Requires shard-specific pricing and box parsing; builds on hunt-shards. |
 | hunt-trap | Huntrap misclick protection | SH | missing | med | S | todo | Warn before unintended interactions. |
@@ -451,7 +446,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-ice | Ice Fill route | SB | missing | high | M | todo | Display valid path through all required tiles. |
 | dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | todo | Show valid push order and directions. |
 | dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | todo | Remember visited pads and observed destinations. |
-| dungeon-terminal-order | Terminal number order display | SB | missing | high | M | todo | Informational ordering only. |
+| dungeon-terminal-order | Terminal number order display | SB | missing | high | M | next | Informational ordering only. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | todo | Highlight matching items without controlling clicks. |
 | dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | done | #324, PR #335 (batch, local gate). Needs recording. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | todo | Calculate required tile changes. |
@@ -459,10 +454,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | todo | Preserve observed sequence for manual completion. |
 | dungeon-arrow | Arrow Align device guidance | SB | missing | high | M | todo | Determine desired arrow orientation. |
 | dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | todo | Requires device-specific world observations. |
-| dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Display only; needs recording. |
+| dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | done | PR #396. Display only; needs recording. |
 | dungeon-party | Improved dungeon party finder | SH/SB | missing | high | L | todo | Compare classes, levels and party requirements. |
-| dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | codex | #392. Worker on a worktree from the #396 branch (reuses LeapRoster). |
-| dungeon-starred | Starred mob and dangerous enemy identification | SH/SB | partial | high | M | next | Generic mob highlighting lacks dedicated dungeon classification. |
+| dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | done | PR #398. Needs recording (sidebar, revives). |
+| dungeon-starred | Starred mob and dangerous enemy identification | SH/SB | partial | high | M | codex | #399. Worker started 2026-12-17 12:09. |
 | dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | done | #372, PR #387; needs recording. Key pickup alerts exist without location guidance. |
 | dungeon-blood | Blood room spawn and camp timers | SH/SB | partial | high | M | todo | Blood completion callouts exist without predictive timings. |
 | dungeon-guardian | F3 Guardian health display | SB | missing | med | M | todo | Combine individual Guardian health into one panel. |
@@ -495,7 +490,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-volcano | Volcano explosivity and eruption information | SH | missing | med | S | todo | Show current state and approaching eruption. |
 | crimson-sulphur | Sulphur Skitter and geyser indicators | SH | missing | low | M | todo | Recognize visible environmental effects. |
 | crimson-matriarch | Matriarch encounter helper | SH | missing | med | M | todo | Track relevant encounter timing and objectives. |
-| crimson-miniboss | Crimson miniboss respawn timers | SH | missing | high | M | review | PR #396 (CI green, waiting for merge). Learned respawn windows; needs recording. |
+| crimson-miniboss | Crimson miniboss respawn timers | SH | missing | high | M | done | PR #396. Learned respawn windows; needs recording. |
 | crimson-rescue | Rescue mission waypoints | SH | missing | med | M | todo | Requires mission-specific location data. |
 | crimson-vanquisher | Vanquisher alerts and coordinate sharing | SH | missing | high | M | todo | Offer user-initiated sharing of observed spawns. |
 | crimson-ashfang | Ashfang orbs, souls and underling timers | SH | missing | high | L | todo | Distinguish blaze types and active mechanics. |
@@ -507,8 +502,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | rift-time | Remaining Rift time and warnings | SH | missing | high | S | done | #274, PR #280. Needs recording. Prioritize low-time alerts and readable real-time conversion. |
 | rift-motes | Motes item prices and earning rate | SH/SB | missing | high | M | todo | Requires separate Rift currency valuation. |
-| rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Soul position list ships empty: needs a wiki transcription or recording. |
-| rift-guide | Rift Guide objective highlights | SH | missing | high | M | next | Surface remaining objectives and relevant locations. |
+| rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | done | PR #396. Soul position list ships empty (#397); needs recording. |
+| rift-guide | Rift Guide objective highlights | SH | missing | high | M | codex | #401. Worker started 2026-12-17 12:09. |
 | rift-shy | Shy encounter warning | SH | missing | med | M | todo | Detect relevant encounter cues. |
 | rift-creatures | Larva, Odonata and Blobbercyst identification | SH | partial | med | M | todo | Generic mob selection lacks Rift-specific recognition. |
 | rift-crux | Crux Talisman progress and Volt warnings | SH | missing | high | M | todo | Track required kills and dangerous states. |
@@ -549,7 +544,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-mob-info | Mythological boss health and phase details | SBO | missing | high | M | todo | Include King hit phases and relevant status warnings. |
 | diana-kill-time | Rare mob fight timers | SBO | missing | med | M | todo | Track encounter durations by mob type. |
 | diana-sphinx | Sphinx question answer suggestions | SBO | missing | med | M | todo | Display answers for manual selection. |
-| diana-griffin | Incorrect Griffin pet warning | SH | missing | high | S | next | Requires active pet detection. |
+| diana-griffin | Incorrect Griffin pet warning | SH | missing | high | S | codex | #400. Worker started 2026-12-17 12:09. |
 | diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | todo | Combine sack, chat and pickup data with prices. |
 | diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | todo | Track mobs since Inquisitor and Inquisitors since Chimera. |
 | diana-magic-find | Magic Find history on drops | SBO | missing | med | M | todo | Show best observed Magic Find per reward. |
@@ -608,7 +603,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-hud-editor | Drag-and-drop HUD positioning | SH/SB/SBO | done | high | S | done | Existing editor supports contextual actions and stacked widgets. |
 | qol-sounds | Custom event sound library | SH/SB/SBO | partial | high | M | todo | Existing sound actions lack SBO's user-provided audio files. |
 | qol-disable | Temporarily disable all features | SBO | partial | med | S | todo | Individual feature switches exist. Dedicated global control needs verification. |
-| qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | codex | #383. Support arithmetic and SkyBlock quantity suffixes. |
+| qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | done | PR #398. Experimental api.text.TextInputs; needs recording (sign prompts). |
 | qol-radial | Radial menu for common destinations | SB | missing | high | M | todo | User-selected menu and command shortcuts. |
 | qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | todo | Configurable buttons for common SkyBlock menus. |
 | qol-profile | Player profile viewer | SB/SBO | missing | high | L | todo | Include skills, equipment, inventory and profile selection. |
