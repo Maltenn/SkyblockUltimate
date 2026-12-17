@@ -445,4 +445,40 @@ class HudRuntimeTest {
         layout.put(null, Id.of("test.hidden"), WidgetLayout.of(Placement.screen(Anchor.TOP_LEFT, 4, 4)));
         assertTrue(frame(null).stream().anyMatch(c -> c.contains("Extra")));
     }
+
+    @Test
+    void focusStacksOnlyTheFocusedCardsInOneColumnWithEveryLine() {
+        io.github.maltenn.skyblockultimate.api.ui.Element[] rows = new io.github.maltenn.skyblockultimate.api.ui.Element[6];
+        for (int i = 0; i < rows.length; i++) {
+            rows[i] = io.github.maltenn.skyblockultimate.api.ui.Ui.line("line" + i);
+        }
+        hud.add(HudWidget.builder("test.panel").system().show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS)
+                .placement(Placement.screen(Anchor.CENTER_LEFT, 4, 0))
+                .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(rows)).build());
+        for (String name : List.of("one", "two", "three")) {
+            hud.add(HudWidget.builder("test." + name).placement(Placement.screen(Anchor.TOP_LEFT, 0, 0))
+                    .content(v -> io.github.maltenn.skyblockultimate.api.ui.Ui.card(
+                            io.github.maltenn.skyblockultimate.api.ui.Ui.line(name + " a"),
+                            io.github.maltenn.skyblockultimate.api.ui.Ui.line(name + " b"),
+                            io.github.maltenn.skyblockultimate.api.ui.Ui.line(name + " c")))
+                    .build());
+        }
+        // A system card is never folded, even without focus.
+        assertTrue(String.join("\n", frame(null)).contains("line5"));
+
+        hud.setFocus(List.of(Id.of("test.panel"), Id.of("test.one"), Id.of("test.three")));
+        List<String> calls = frame(null);
+        String all = String.join("\n", calls);
+        assertTrue(all.contains("one c") && all.contains("three c"), all);
+        assertFalse(all.contains("two a"), all);
+        List<Float> tops = calls.stream().filter(c -> c.startsWith("transform "))
+                .map(c -> Float.parseFloat(c.split(" ")[1].split(",")[1])).toList();
+        assertEquals(3, tops.size(), calls.toString());
+        assertTrue(tops.get(0) < tops.get(1) && tops.get(1) < tops.get(2), tops.toString());
+        // In order, below each other: the panel's six lines end before the first card starts.
+        assertTrue(tops.get(1) - tops.get(0) > 6 * 8, tops.toString());
+
+        hud.setFocus(null);
+        assertTrue(String.join("\n", frame(null)).contains("two a"));
+    }
 }

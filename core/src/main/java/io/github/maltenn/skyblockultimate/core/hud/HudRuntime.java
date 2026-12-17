@@ -77,6 +77,15 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     /** While the details key is held: up to four lines and "+n more". */
     private final ElementLayout detailLayout;
     private boolean expanded;
+    /**
+     * Focus (the guided playtest): only these cards show, in this order, opened fully and stacked in
+     * one column at the top left; {@code null} when off.
+     */
+    private List<Id> focus;
+    private static final float COLUMN_MARGIN = 4;
+    private static final float COLUMN_GAP = 4;
+    /** Focused and system cards: every line, never folded. */
+    private final ElementLayout fullLayout;
     /** The card under the pointer in the open chat (round 5), or {@code null}. */
     private Id hovered;
     private boolean chatOpen;
@@ -132,6 +141,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
         this.detailLayout = new ElementLayout(measurer, Ui.MAX_ROWS, true);
         this.previewLayout = new ElementLayout(measurer);
+        this.fullLayout = new ElementLayout(measurer);
         this.theme = Objects.requireNonNull(theme);
         this.errors = Objects.requireNonNull(errors);
         this.clientThread = Objects.requireNonNull(clientThread);
@@ -192,6 +202,31 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     public boolean expanded() {
         return expanded;
+    }
+
+    /**
+     * Focus mode for the guided playtest: with a list, only those cards show (whether or not they are
+     * active), every line of them, stacked in list order in one column at the top left, so nothing
+     * overlaps; every other card is hidden. {@code null} ends it and the HUD is as before.
+     */
+    public void setFocus(List<Id> ids) {
+        List<Id> next = ids == null ? null : List.copyOf(new java.util.LinkedHashSet<>(ids));
+        if (Objects.equals(next, focus)) {
+            return;
+        }
+        focus = next;
+        for (Slot slot : order) {
+            slot.dirty = true;
+        }
+        placementsDirty = true;
+    }
+
+    public List<Id> focus() {
+        return focus;
+    }
+
+    private boolean focused(Slot slot) {
+        return focus != null && focus.contains(slot.widget.id());
     }
 
     /**
@@ -358,6 +393,9 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** True while a When-active card has had a change within the idle time, or must show anyway. */
     private boolean awake(Slot slot) {
+        if (focus != null) {
+            return focused(slot);
+        }
         return slot.show == Show.ALWAYS || expanded || slot.alert || slot.happening || clock == null
                 || slot.widget.id().equals(hovered)
                 || now() - slot.activeAt < HudWidget.IDLE_SECONDS * 1000.0;
@@ -610,13 +648,35 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         vanillaGui.forEach((k, v) -> vanilla.put(k, space.toLayout(v)));
         Rect screen = space.screen();
         Map<Id, Rect> rects = PlacementResolver.resolve(id -> entries.get(id).placement(), sizes, asleep, screen, vanilla);
+        if (focus != null) {
+            // Columns from the top left, in focus order: a card that would run off the bottom starts
+            // the next column, so nothing overlaps whatever the saved layout.
+            float x = screen.x() + COLUMN_MARGIN;
+            float y = screen.y() + COLUMN_MARGIN;
+            float columnWidth = 0;
+            for (Id id : focus) {
+                Slot slot = slots.get(id);
+                if (slot == null || hidden.contains(id)) {
+                    continue;
+                }
+                Size size = slot.size;
+                if (y > screen.y() + COLUMN_MARGIN && y + size.height() > screen.y() + screen.height() - COLUMN_MARGIN) {
+                    x += columnWidth + COLUMN_GAP;
+                    y = screen.y() + COLUMN_MARGIN;
+                    columnWidth = 0;
+                }
+                rects.put(id, new Rect(x, y, size.width(), size.height()));
+                y += size.height() + COLUMN_GAP;
+                columnWidth = Math.max(columnWidth, size.width());
+            }
+        }
         for (Slot slot : order) {
             Id id = slot.widget.id();
             Rect clamped = PlacementResolver.clamp(rects.get(id), screen);
-            slot.visible = !hidden.contains(id);
+            slot.visible = !hidden.contains(id) && (focus == null || focused(slot));
             slot.drawX = clamped.x();
             slot.drawY = clamped.y();
-            slot.scale = entries.get(id).placement().scale();
+            slot.scale = focused(slot) ? 1 : entries.get(id).placement().scale();
         }
         for (List<Slot> group : joined) {
             group.sort(java.util.Comparator.comparingDouble(s -> s.drawY));
@@ -634,7 +694,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (Slot slot : order) {
             Id id = slot.widget.id();
             Placement p = entries.get(id).placement();
-            if (!hidden.contains(id) && p.target() instanceof Placement.Target.Widget(Id above)
+            if (focus == null && !hidden.contains(id) && p.target() instanceof Placement.Target.Widget(Id above)
                     && slots.containsKey(above) && !hidden.contains(above) && stacked(p)
                     && p.scale() == entries.get(above).placement().scale()) {
                 parent.put(id, above);
@@ -877,7 +937,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 public <T> Optional<T> get(ValueKey<T> key) {
                     if (key.id().equals(HudWidget.EXPANDED.id())) {
                         readsExpanded = true;
-                        return Optional.of(key.type().cast(expanded));
+                        return Optional.of(key.type().cast(expanded || focused(Slot.this)));
                     }
                     if (key.id().equals(HudWidget.HOVERED.id())) {
                         return Optional.of(key.type().cast(widget.id().equals(hovered)));
@@ -895,7 +955,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
                 public Optional<Object> get(Id id) {
                     if (id.equals(HudWidget.EXPANDED.id())) {
                         readsExpanded = true;
-                        return Optional.of(expanded);
+                        return Optional.of(expanded || focused(Slot.this));
                     }
                     if (id.equals(HudWidget.HOVERED.id())) {
                         return Optional.of(widget.id().equals(hovered));
@@ -982,7 +1042,8 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         private void record(DrawList out) {
             out.clear();
             // Hovered in the open chat (round 5): open like the details key, up to four lines.
-            ElementLayout cards = expanded || widget.id().equals(hovered) ? detailLayout
+            ElementLayout cards = widget.system() || focused(this) ? fullLayout
+                    : expanded || widget.id().equals(hovered) ? detailLayout
                     : compactLayouts[widget.rows()];
             LayoutNode node = cards.layout(content, Constraints.UNBOUNDED);
             Size before = natural;

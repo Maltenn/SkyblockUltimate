@@ -5,9 +5,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
@@ -66,6 +68,7 @@ final class PlaytestHost {
     private final LongSupplier ticks;
     private final ValuePublisher<Integer> revision;
     private final MicRecorder mic = new MicRecorder();
+    private HudRuntime hud;
     private final ExecutorService writer = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "SkyblockUltimate playtest log");
         thread.setDaemon(true);
@@ -128,12 +131,13 @@ final class PlaytestHost {
         return PlaytestScript.builtIn();
     }
 
-    void register(Hud hud, KeyMapping.Category keys) {
+    void register(HudRuntime hud, KeyMapping.Category keys) {
+        this.hud = hud;
         hud.add(HudWidget.builder("sbu.playtest")
                 .system()
                 .show(Show.ALWAYS)
                 .rows(2)
-                .placement(Placement.screen(Anchor.CENTER_LEFT, 4, 0))
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 4))
                 .content(values -> values.get(REVISION).map(r -> panel()).orElse(Element.EMPTY))
                 .preview(REVISION, 0)
                 .build());
@@ -238,8 +242,8 @@ final class PlaytestHost {
         }
         announce();
         refresh();
-        return "Playtest started (" + playtest.length() + " steps). §f] §7next, §f[ §7back, §f\\ §7mark a moment, "
-                + "hold §fLeft Alt §7to see every card";
+        return "Playtest started (" + playtest.length() + " steps). The steps are on the left; §f] §7next, §f[ §7back, "
+                + "§f\\ §7mark a moment";
     }
 
     String stop(String reason) {
@@ -249,6 +253,7 @@ final class PlaytestHost {
         playtest.current().ifPresent(s -> write(PlaytestLog.left(System.currentTimeMillis(), ticks.getAsLong(),
                 s.id(), "stopped")));
         playtest.stop();
+        focus();
         switchBack();
         stopMic();
         write(PlaytestLog.end(System.currentTimeMillis(), ticks.getAsLong(), reason));
@@ -408,15 +413,40 @@ final class PlaytestHost {
     }
 
     private void announce() {
+        focus();
         playtest.current().ifPresent(step -> {
             write(PlaytestLog.step(System.currentTimeMillis(), ticks.getAsLong(), step, playtest.position(),
                     playtest.length()));
-            say("§9§l" + playtest.position() + "/" + playtest.length() + " " + step.title()
+            say("§9" + playtest.position() + "/" + playtest.length() + " " + step.title()
                     + (step.optional() ? " §7(if you can; ] skips)" : ""));
-            say("§7Where: §f" + step.where());
-            step.todo().forEach(t -> say("§7Do: §f" + t));
-            step.judge().forEach(j -> say("§7Check: §f" + j));
         });
+    }
+
+    /**
+     * Shows only this step's cards, every line, in one column under the playtest card (nothing
+     * overlaps), or the normal HUD again when no playtest runs.
+     */
+    private boolean hasCards(PlaytestScript.Step step) {
+        if (hud == null) {
+            return false;
+        }
+        List<Id> widgets = hud.widgets();
+        return step.enable().stream().anyMatch(id -> widgets.contains(Id.of(id)));
+    }
+
+    private void focus() {
+        if (hud == null) {
+            return;
+        }
+        Optional<PlaytestScript.Step> step = playtest.current();
+        if (!playtest.running()) {
+            hud.setFocus(null);
+            return;
+        }
+        List<Id> ids = new ArrayList<>();
+        ids.add(Id.of("sbu.playtest"));
+        step.ifPresent(s -> s.enable().forEach(id -> ids.add(Id.of(id))));
+        hud.setFocus(ids);
     }
 
     private Element panel() {
@@ -425,7 +455,7 @@ final class PlaytestHost {
         }
         Element chip = mic.isOn()
                 ? Ui.chip(mic.silent() ? "● mic silent" : "● mic", mic.silent() ? Tone.WARNING : Tone.DANGER)
-                : Ui.chip(playtest.position() + "/" + playtest.length(), Tone.ACCENT);
+                : Element.EMPTY;
         Optional<PlaytestScript.Step> step = playtest.current();
         List<Element> rows = new ArrayList<>();
         if (step.isEmpty()) {
@@ -436,10 +466,13 @@ final class PlaytestHost {
         String area = playtest.script().area(s.area()).map(PlaytestScript.Area::name).orElse(s.area());
         rows.add(Ui.flat(Span.of(s.title(), ThemeTokens.TEXT)));
         rows.add(Ui.flat(Span.of("at  ", ThemeTokens.TEXT_MUTED), Span.of(s.where(), ThemeTokens.TEXT)));
-        s.todo().forEach(t -> rows.add(Ui.flat(Span.of("do  ", ThemeTokens.TEXT_MUTED), Span.of(t, ThemeTokens.TEXT))));
+        for (int i = 0; i < s.todo().size(); i++) {
+            rows.add(Ui.flat(Span.of((i + 1) + "  ", ThemeTokens.ACCENT_TEXT), Span.of(s.todo().get(i), ThemeTokens.TEXT)));
+        }
         s.judge().forEach(j -> rows.add(Ui.flat(Span.of("check  ", ThemeTokens.TEXT_MUTED), Span.of(j, ThemeTokens.TEXT))));
-        rows.add(Ui.hint("]  next   [  back   \\  mark"));
-        return Ui.card(Ui.header(area, chip), rows);
+        rows.add(Ui.hint(hasCards(s) ? "Its cards are shown next to this one" : "No card: check it in the game"));
+        rows.add(Ui.hint("]  next    [  back    \\  mark"));
+        return Ui.card(Ui.header(area + "  " + playtest.position() + "/" + playtest.length(), chip), rows);
     }
 
     private void refresh() {
