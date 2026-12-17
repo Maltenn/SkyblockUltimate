@@ -1,0 +1,10 @@
+key,area,item,source,chance
+radioactive_vial,crimson,Radioactive Vial,lord_jawbus,0.5
+thunder_shard,crimson,Thunder Shard,thunder,2
+lord_jawbus_shard,crimson,Lord Jawbus Shard,lord_jawbus,2
+scuttler_shell,crimson,Scuttler Shell,fiery_scuttler,0.1
+chain_of_the_end_times,crimson,Chain of the End Times,ragnarok,2.5
+brimstone_handle,crimson,Brimstone Handle,ragnarok,2
+bobbin_scriptures,crimson,Bobbin' Scriptures,*,4
+carmine_dye,crimson,Carmine Dye,*,
+hollows_carmine_dye,hollows_lava,Carmine Dye,*,

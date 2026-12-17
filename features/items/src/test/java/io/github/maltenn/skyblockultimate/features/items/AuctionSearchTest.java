@@ -1,0 +1,189 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.*;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs.*;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.core.ui.*;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import static io.github.maltenn.skyblockultimate.features.items.AuctionSearch.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class AuctionSearchTest {
+    @TempDir Path folder;
+    private final Map<String, CompletionSource> commands = new HashMap<>();
+    private final List<Map<String, Object>> events = new ArrayList<>();
+    private ReplayHarness game;
+    private Settings settings;
+    private Instant now = Instant.EPOCH;
+    private int container;
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.kernel().services().register(CommandCompletions.class, (command, source) -> {
+            commands.put(command, source);
+            return () -> commands.remove(command);
+        });
+        settings = game.kernel().settings();
+        game.prices().name("H", "Hyperion").lowestBin("H", 1200);
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listen(Id.of("items.ah_search_done"), events::add);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void open(String title) {
+        game.accept(new Facts.MenuOpened(++container, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(container, List.of()));
+    }
+
+    private void close() {
+        game.accept(new Facts.MenuClosed(container));
+    }
+
+    private Optional<Hint> sign(String text) {
+        return hint(List.of(text, "^^^^", "Enter query", ""), 0);
+    }
+
+    private Optional<Hint> hint(List<String> lines, int index) {
+        return game.services().textInputs().hint(new Input(Kind.SIGN, lines.get(index), lines, index));
+    }
+
+    private String panel() {
+        var panels = game.services().menuPanels();
+        var menu = game.kernel().services().get(SkyblockState.class).menu();
+        panels.update(new MenuContents(menu, List.of()), Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(140, 60);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test
+    void onlyAuctionSearchSigns() {
+        settings.set(RECENT, "Bow;Hyperion");
+        assertTrue(sign("").isEmpty());
+        open("Auctions Browser");
+        now = now.plusSeconds(20);
+        assertEquals("Bow", sign("").orElseThrow().replacement().orElseThrow());
+        close();
+        assertEquals("Bow", sign("").orElseThrow().replacement().orElseThrow());
+        assertEquals("Hyperion", sign("#2").orElseThrow().replacement().orElseThrow());
+        assertTrue(hint(List.of("", "^^", "Enter amount", ""), 0).isEmpty());
+        assertTrue(game.services().textInputs().hint(new Input(Kind.CHAT, "#2", List.of(), -1)).isEmpty());
+        assertTrue(sign("hyperion").orElseThrow().replacement().isEmpty());
+        assertTrue(sign("hyperion").orElseThrow().label().contains("lowest BIN"));
+        now = now.plusSeconds(4);
+        assertTrue(sign("hyperion").isEmpty());
+        open("Auctions Browser");
+        close();
+        open("Bazaar");
+        close();
+        assertTrue(sign("").isEmpty());
+    }
+
+    @Test
+    void resultPublishesOnce() {
+        open("Auctions: \"hyperion\"");
+        assertEquals("hyperion", settings.get(RECENT));
+        var values = game.session().values();
+        assertEquals(Optional.of("hyperion"), values.get(ValueKey.of("items.ah_search_last", String.class)));
+        assertEquals(Optional.of(1L), values.get(ValueKey.of("items.ah_search_count", Long.class)));
+        assertEquals(List.of(Map.of("source", "title", "query", "hyperion", "item_id", "H",
+                "lowest_bin", 1200.0)), events);
+        close();
+        settings.set(HISTORY, 0L);
+        open("Auctions: \"Bow\"");
+        assertEquals("hyperion", settings.get(RECENT));
+        assertEquals(1, events.size());
+    }
+
+    @Test
+    void truncatedRequiresFreshMatchingDraft() {
+        open("Auctions: \"aspect of");
+        assertEquals("", settings.get(RECENT));
+        close();
+        sign("Aspect of End");
+        now = now.plusSeconds(9);
+        open("Auctions: \"aspect of");
+        assertEquals("Aspect of End", settings.get(RECENT));
+        assertEquals("sign", events.getFirst().get("source"));
+        close();
+        sign("Hyperion");
+        now = now.plusSeconds(11);
+        open("Auctions: \"Hyp");
+        assertEquals(1, events.size());
+    }
+
+    @Test
+    void continuationAndShortening() {
+        settings.set(SAVED, "Aspect of the End;Aspect of the Void");
+        open("Auctions Browser");
+        close();
+        assertTrue(sign("#1").orElseThrow().label().endsWith("shortened"));
+        var first = hint(List.of("#2", "", "^^^", "Search"), 0).orElseThrow();
+        assertTrue(first.label().endsWith("continues on line 2"));
+        assertEquals("Aspect of the", first.replacement().orElseThrow());
+        var lines = List.of("Aspect of the", "", "^^^", "Search");
+        hint(lines, 0);
+        assertEquals("Void", hint(lines, 1).orElseThrow().replacement().orElseThrow());
+        assertEquals("Bow ✪✪", sign("Bow 2*").orElseThrow().replacement().orElseThrow());
+    }
+
+    @Test
+    void learnedNamesAndLiveSettings() {
+        open("Auctions Browser");
+        game.accept(new Facts.MenuContents(container, List.of(
+                new SlotItem(12, "paper", "H", 1, GameText.of("Hyperion"), List.of()))));
+        close();
+        assertEquals("Hyperion", sign("hyp").orElseThrow().replacement().orElseThrow());
+        settings.set(NAMES, false);
+        assertTrue(sign("hyp").isEmpty());
+        settings.set(SAVED, "Hyperion");
+        assertTrue(sign("hyp").orElseThrow().label().contains("saved"));
+        settings.set(PRICES, false);
+        assertTrue(sign("Hyperion").isEmpty());
+        settings.set(SIGN, false);
+        assertTrue(sign("#1").isEmpty());
+    }
+
+    @Test
+    void panelCommandsAndDisable() {
+        settings.set(SAVED, "Hyperion;Aspect of the End");
+        open("Auctions Browser");
+        String card = panel();
+        assertTrue(card.contains("#1 Hyperion"), card);
+        assertTrue(card.contains(Format.coins(1200)), card);
+        var zero = new CompletionQuery("ahs", 0, "asp", List.of());
+        var one = new CompletionQuery("ahs", 1, "o", List.of("ASPECT"));
+        assertEquals("Aspect of the End", commands.get("ahs").candidates(zero).getLast().text());
+        assertEquals(List.of(new Completion("of the End", Optional.of("Saved"), 3, false)),
+                commands.get("ahs").candidates(one));
+        assertTrue(commands.containsKey("auctionsearch"));
+        close();
+        open("Bazaar");
+        assertFalse(panel().contains("Searches"));
+        close();
+        open("Auctions Browser");
+        settings.set(Setting.toggle("items.ah_search.enabled", true), false);
+        game.kernel().features().refresh();
+        assertFalse(panel().contains("Searches"));
+        assertTrue(sign("").isEmpty());
+        assertFalse(commands.containsKey("ahs"));
+        assertFalse(commands.containsKey("auctionsearch"));
+    }
+}

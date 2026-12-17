@@ -80,6 +80,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
+| [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 
@@ -158,6 +159,11 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `items.ah_compare_best_percent` (positive discount), `items.ah_compare_view` and
 `items.ah_compare_view_percent` (signed). They clear on close. Rules can use
 `items.ah_deal` for steals and `items.ah_overpriced` for BIN warnings at view and confirmation.
+
+[Auction search](prices.md#auction-search-472-itemsah_search) publishes
+`items.ah_search_last` (last remembered query) and `items.ah_search_count` (session total).
+Rules can use `items.ah_search_done` with `query`, `source` and, when known, `item_id` and
+`lowest_bin`. There is no HUD widget.
 
 Trade values include `trade.open`, `trade.partner`, `trade.give_value`, `trade.get_value` (both
 include coins), `trade.give_coins`, `trade.get_coins`, `trade.net`, `trade.net_percent` when giving
