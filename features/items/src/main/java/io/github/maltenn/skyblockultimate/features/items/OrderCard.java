@@ -1,0 +1,83 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.features.items.OrderBook.Rank;
+import io.github.maltenn.skyblockultimate.features.items.OrderBook.Tracked;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
+/** Immutable display snapshot so equal refreshes don't invalidate the HUD. */
+record OrderCard(List<Row> rows, long ready, long locked, long offers, String hint) {
+    record Row(String name, String detail, Tone tone) {}
+
+    static OrderCard preview() {
+        return new OrderCard(List.of(new Row("Wheat", "64/64 · Claim", Tone.SUCCESS),
+                new Row("Clay", "38% · Undercut", Tone.DANGER)), 1, 3400, 15200, "");
+    }
+
+    static OrderCard snapshot(OrderBook book, OrderBook.Totals totals, long now, long stale, long warn, long limit) {
+        var rows = book.orders.stream().sorted(Comparator.comparingInt((Tracked o) ->
+                        o.claimable > 0 ? 0 : o.rank == Rank.BEATEN ? 1 : o.stale(now, stale) ? 2 : 3)
+                .thenComparingLong(o -> o.placedAt)).limit(limit).map(o -> row(o, now, stale, warn)).toList();
+        String hint = book.unsure ? "Check Manage Orders" : book.lastSync < 0 ? "Not read yet · open Manage Orders" : "";
+        return new OrderCard(rows, totals.claimable(), totals.coins(), totals.offers(), hint);
+    }
+
+    private static Row row(Tracked o, long now, long stale, long warn) {
+        String fill = o.full || o.amount < 100 ? o.filled + "/" + o.amount
+                : Math.min(99, Math.round(100.0 * o.filled / o.amount)) + "%";
+        String state;
+        Tone tone;
+        if (o.claimable > 0) {
+            state = "Claim";
+            tone = Tone.SUCCESS;
+        } else if (o.expiring(now, warn)) {
+            state = (o.estimated ? "~" : "") + (o.expiresAt <= now ? "Expired" : "Expires soon");
+            tone = Tone.WARNING;
+        } else if (o.rank == Rank.BEATEN) {
+            state = o.buy ? "Outbid" : "Undercut";
+            tone = Tone.DANGER;
+        } else if (o.stale(now, stale)) {
+            state = "Stale";
+            tone = Tone.WARNING;
+        } else {
+            state = o.full ? "Filled" : o.rank == Rank.TIED ? "Tied" : o.buy ? "Buy" : "Sell";
+            tone = Tone.NEUTRAL;
+        }
+        return new Row(o.product, fill + " · " + state + (Double.isNaN(o.price) ? " @ ?" : ""), tone);
+    }
+
+    Element draw() {
+        List<Element> body = new ArrayList<>();
+        if (!hint.isEmpty()) body.add(Ui.hint(hint));
+        for (Row row : rows) body.add(Ui.row(row.name(), row.detail(), row.tone()));
+        body.add(Ui.row("In orders", Format.coins(locked) + " buy · " + Format.coins(offers) + " sell"));
+        return Ui.card(header(ready), body);
+    }
+
+    private static Element header(long ready) {
+        return Ui.header("Orders", Ui.chip(ready + " ready", ready > 0 ? Tone.SUCCESS : Tone.NEUTRAL));
+    }
+
+    static Element panel(OrderBook book, OrderBook.Totals totals, long now) {
+        long oldest = book.orders.stream().mapToLong(o -> o.placedAt).min().orElse(now);
+        List<Element> rows = new ArrayList<>();
+        rows.add(Ui.row("Open", Long.toString(totals.open())));
+        rows.add(Ui.row("Locked", Format.coins(totals.coins())));
+        rows.add(Ui.row("Offers", Format.coins(totals.offers())));
+        rows.add(Ui.row("Oldest", totals.open() == 0 ? "—" : age(now - oldest)));
+        rows.add(Ui.row("Beaten", Long.toString(totals.beaten()), totals.beaten() > 0 ? Tone.DANGER : Tone.NEUTRAL));
+        if (book.unsure) rows.add(Ui.hint("Check Manage Orders"));
+        return Ui.card(header(totals.claimable()), rows);
+    }
+
+    static String age(long millis) {
+        long minutes = Math.max(0, millis / 60000);
+        long hours = minutes / 60;
+        if (hours >= 24) return hours / 24 + "d " + hours % 24 + "h";
+        return hours > 0 ? hours + "h" : minutes + "m";
+    }
+}

@@ -1,0 +1,220 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.features.items.BazaarWatch.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class BazaarWatchTest {
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Values values;
+    private long now = 1000;
+    private final List<String> lines = new ArrayList<>();
+    private final List<String> events = new ArrayList<>();
+    private final List<Map<String, Object>> fields = new ArrayList<>();
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.prices().name("WHEAT", "Wheat");
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        values.observe(ValueKey.of("sbu.alert.line", String.class), text -> text.ifPresent(lines::add));
+        game.services().triggers().listenAll((id, data) -> {
+            if (id.value().startsWith("items.bazaar_order_")) {
+                events.add(id.value());
+                fields.add(data);
+            }
+        });
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        // HUD lines are values. The harness separately records chat, sounds and titles.
+        assertEquals(List.of(), game.alerts());
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void profile(int id) {
+        chat("You are playing on profile: " + (id == 1 ? "Apple" : "Banana"));
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void menu(boolean full) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Co-op Bazaar Orders"), 54));
+        var lore = new ArrayList<>(List.of(GameText.of("Order amount: 64x"), GameText.of("Price per unit: 5 coins")));
+        if (full) {
+            lore.add(GameText.of("Filled: 64/64 (100%)"));
+            lore.add(GameText.of("To claim: 64x Wheat"));
+        }
+        game.accept(new Facts.MenuContents(1, List.of(
+                new SlotItem(10, "minecraft:wheat", null, 1, GameText.of("BUY Wheat"), lore))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private long value(ValueKey<Long> key) {
+        return values.get(key).orElseThrow();
+    }
+
+    private void refresh(double top) {
+        game.prices().bazaar("WHEAT", 8, top);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+    }
+
+    @Test
+    void persistentAndIsolated() {
+        profile(1);
+        assertTrue(values.get(READ_HOURS).isEmpty());
+        menu(false);
+        assertEquals(1, value(OPEN));
+        assertEquals(320, value(COINS));
+        assertEquals(0, value(READ_HOURS));
+        game.services().flush();
+        healthy();
+        now += OrderBook.HOUR;
+        start();
+        profile(1);
+        assertEquals(1, value(READ_HOURS));
+        assertEquals(320, value(COINS));
+        profile(2);
+        assertEquals(0, value(OPEN));
+        assertTrue(values.get(READ_HOURS).isEmpty());
+        profile(1);
+        assertEquals(320, value(COINS));
+        game.kernel().settings().set(Setting.toggle("items.bazaar_watch.enabled", true), false);
+        game.kernel().features().refresh();
+        for (var key : List.of(OPEN, CLAIMABLE, OUTBID, STALE, COINS, OFFER_VALUE, READ_HOURS)) {
+            assertTrue(values.get(key).isEmpty());
+        }
+    }
+
+    @Test
+    void closedMenuEpisodesAndCooldown() {
+        profile(1);
+        menu(false);
+        refresh(5.3);
+        refresh(5.4);
+        assertEquals(List.of("Outbid · Wheat · top 5.3"), lines);
+        assertEquals(List.of("items.bazaar_order_outbid"), events);
+        assertEquals(Map.of("item", "Wheat", "side", "buy", "best", 5.3, "price", 5.0), fields.getFirst());
+        refresh(5);
+        assertEquals(0, value(OUTBID));
+        refresh(5.6);
+        assertEquals(1, lines.size());
+        refresh(4);
+        now += 600000;
+        refresh(5.7);
+        assertEquals(2, lines.size());
+        game.kernel().settings().set(ALERT_OUTBID, false);
+        refresh(5);
+        now += 600000;
+        refresh(6);
+        assertEquals(1, value(OUTBID));
+        assertEquals(2, lines.size());
+        assertEquals(4, events.size());
+    }
+
+    @Test
+    void fillThenMenuThenClaim() {
+        profile(1);
+        menu(false);
+        chat("[Bazaar] Your Buy Order for 64x Wheat was filled!");
+        menu(true);
+        assertEquals(List.of("Buy order filled · 64x Wheat"), lines);
+        assertEquals(List.of("items.bazaar_order_filled"), events);
+        assertEquals(1, value(CLAIMABLE));
+        assertEquals(0, value(COINS));
+        chat("[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!");
+        assertEquals(0, value(OPEN));
+        assertEquals("items.bazaar_order_claimed", events.getLast());
+    }
+
+    @Test
+    void menuOnlyFillAndJoinReminder() {
+        profile(1);
+        menu(false);
+        menu(true);
+        assertEquals(List.of("items.bazaar_order_filled"), events);
+        game.services().flush();
+        healthy();
+        lines.clear();
+        start();
+        profile(1);
+        assertEquals(List.of("Orders ready · 1"), lines);
+        game.ticks(100);
+        profile(2);
+        profile(1);
+        assertEquals(1, lines.size());
+        assertEquals(1, value(CLAIMABLE));
+    }
+
+    @Test
+    void pendingSellAndTimeout() {
+        chat("[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!");
+        now += 120001;
+        chat("[Bazaar] Sell Offer Setup! 8x Red Sand for 1,012.8 coins.");
+        profile(1);
+        assertEquals(1, value(OPEN));
+        assertEquals(1013, value(OFFER_VALUE));
+        chat("[Bazaar] Sell Offer Cancelled! Refunded 8x Red Sand!");
+        assertEquals(0, value(OPEN));
+    }
+
+    @Test
+    void tooltipOnlyInOrderList() {
+        profile(1);
+        chat("[Bazaar] Buy Order Setup! 1,500x Wheat for 7,500 coins!");
+        now += 52 * OrderBook.HOUR;
+        var item = BazaarOrdersTest.item("BUY", "Filled: 1.2k/1.5k (80%)");
+        var slot = new SlotItem(11, "minecraft:wheat", "WHEAT", 1, GameText.of(item.name()),
+                item.lore().stream().map(GameText::of).toList());
+        game.accept(new Facts.MenuOpened(2, GameText.of("Your Bazaar Orders"), 54));
+        assertEquals(1, value(OPEN));
+        game.accept(new Facts.MenuContents(2, List.of(slot)));
+        now += 3 * OrderBook.HOUR;
+        var tips = game.services().tooltips();
+        assertTrue(tips.lines(item).stream().anyMatch(t -> t.text().equals("Placed 2d 7h ago · last fill 3h ago")));
+        game.kernel().settings().set(TOOLTIP, false);
+        assertTrue(tips.lines(item).stream().noneMatch(t -> t.text().startsWith("Placed ")));
+        game.kernel().settings().set(TOOLTIP, true);
+        game.accept(new Facts.MenuClosed(2));
+        assertTrue(tips.lines(item).stream().noneMatch(t -> t.text().startsWith("Placed ")));
+    }
+
+    @Test
+    void timerWarningsOnce() {
+        profile(1);
+        menu(false);
+        game.kernel().settings().set(ALERT_STALE, true);
+        now += 25 * OrderBook.HOUR;
+        game.ticks(1200);
+        assertEquals(1, value(STALE));
+        now += 133 * OrderBook.HOUR;
+        game.ticks(2400);
+        assertEquals(List.of("items.bazaar_order_stale", "items.bazaar_order_expiring"), events);
+        assertEquals(2, lines.size());
+    }
+}

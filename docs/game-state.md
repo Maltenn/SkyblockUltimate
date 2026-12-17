@@ -1215,3 +1215,22 @@ The feature matches these keys locally. Live data overrides would require domain
 | `menu.hunting_box.search` | unverified | `Current Search: snake` indicates filtered contents. |
 
 These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
+## Bazaar orders (#403)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.items.bazaar_orders` | unverified | `Your Bazaar Orders`, `Co-op Bazaar Orders` or `(Co-op) Bazaar Orders`. |
+| `items.bazaar_order_name` | unverified | `BUY Wheat` or `SELL Enchanted Clay` gives side and product. |
+| `items.bazaar_order_amount` | unverified | `Order amount: 64x` or `Offer amount: 1,520x Clay`. |
+| `items.bazaar_order_filled` | unverified | `Filled: 1.2k/1.5k (80%)` or `Filled: 64/64 100%!`. The marker confirms completion. |
+| `items.bazaar_order_price` | unverified | `Price per unit: 5.3 coins`. |
+| `items.bazaar_order_claim` | unverified | `To claim: 12x Wheat` or `1,234.5 coins to claim!`. |
+| `items.bazaar_order_owner` | unverified | `Owner: BlueJay` or `Placed by: [VIP] Cloud9`. |
+| `items.bazaar_order_expiry` | unverified | `Expires in 6h 15m` or `Order expired!`. |
+| `chat.bazaar.setup` | unverified | `[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!` or Sell Offer with total. |
+| `chat.bazaar.filled` | unverified | `[Bazaar] Your Sell Offer for 8x Red Sand has been filled!` or Buy Order. |
+| `chat.bazaar.claimed_buy` | unverified | `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
+| `chat.bazaar.claimed_sell` | unverified | `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 coins each!` |
+| `chat.bazaar.cancelled_buy` | unverified | `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
+| `chat.bazaar.cancelled_sell` | unverified | `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
+| `chat.bazaar.flipped` | unverified | `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
