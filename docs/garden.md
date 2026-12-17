@@ -22,6 +22,7 @@ default, Bazaar sell order, NPC; a crop not on the Bazaar falls back to NPC). Cl
 | --- | --- | --- |
 | `garden.farming` | `Wheat 77k/h  Profit/h 462k` while you farm (from the held tool's crop counter over the last 30 s; profit at the chosen price source; gone 20 s after you stop) | none |
 | `garden.tool` | Crop icon and suggested tool after pests, or `Tool  Wrong crop` for a stalled counter | Title and ping, optional chat and generic tool hints |
+| `garden.sprays` | Current plot, repellent, spray recommendation, active plots in expiry order | Lead warnings, expiry title and ping, one return summary |
 | `garden.pests` | `Pests 8  plots 3, 5, 13` (or the cooldown when none are alive) | Title when the count reaches `garden.pests.alert_at` (default 4, 0 = off); chat when a pest trap is full or has no bait (`garden.pests.trap_alerts`) |
 | `garden.visitors` | `Visitors 3/5  next 4m 12s` | Title when the queue is full (`garden.visitors.full_alert`); chat per new visitor (`garden.visitors.arrival_alert`, off by default) |
 | `garden.composter` | `Composter 2h 5m  matter 12k, fuel 220k` | Title when it stops (`garden.composter.stop_alert`) |
@@ -37,6 +38,34 @@ Values for your own widgets and rules (`/sbu values`): `garden.pests`, `garden.p
 and the milestone values below. The platform also publishes
 `skyblock.held_item`, the SkyBlock item in your main hand. Triggers: `garden.pests` (`alive`, `plots`),
 `garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
+
+## Sprays and repellent (305)
+
+Hold the details key on the Garden card to check the current plot and Pest Repellent.
+The card shows the next plot to expire. Hover it with chat open for all plots in expiry order.
+A spray that just ended moves up for ten seconds. The tab timer corrects the estimate from
+chat for the plot you stand in. A Portable Washer clears sprays across the Garden.
+The estimate uses the Sprayonator in hand or one put away in the last five seconds
+(basic 30 minutes, Juicy 45, Salty 60, fallback 30). Timers save per known profile.
+Repellent normally lasts an hour. Regular halves spawns and MAX quarters them. MAX takes precedence.
+
+Under `garden.sprays`, set `aim` to `farming` (default, current crop then first contest crop),
+`contest` (first crop in the current or next contest), or a pest such as `Mite`.
+The suggestion includes every pest the material draws and the Bazaar buy price per item when known.
+Green means the current spray matches, amber means another material is active.
+Spraying raises spawn chance by 50% and weights the associated pests 12 times as heavily.
+Field Mouse has no known material. Moondew for Lunar Moth is tentative and may be trap bait only.
+
+- `hud` shows spray details and the ended row. `show_unsprayed` adds an empty plot row (off by default).
+- `warn_minutes` sets the lead for both timers (default 2, range 0–30, zero disables lead warnings).
+  `ended_alert` controls spray expiry chat, title and ping. `repellent_alert` controls repellent alerts.
+  `away_summary` lists plots that expired while away in one chat line. All three switches default on.
+- Values under `garden.` include `spray_material`, `spray_left`, `spray_pests`, `sprayed_plots` (count),
+  `spray_next_end`, `repellent_tier` (`regular` or `max`), `repellent_left`, `spray_target` (pest),
+  `spray_advice` (material) and `spray_advice_state` (`ok`, `wrong`, `none`). Times are seconds.
+  The raw `garden.spray` and `garden.repellent` values still come from `garden.pests`.
+- Rules can listen for `garden.spray_applied` (plot, material, minutes), `garden.spray_ending`
+  (plot, material, seconds), `garden.spray_ended` (plot, material) and `garden.repellent_ended` (tier).
 
 ## Wrong tool (#273)
 
@@ -167,6 +196,11 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
   `GardenTab.name` drops leading symbols.
 
 ## Not done yet
+
+- **Sprays and repellent (305), unverified.** Record the stripped spray chat with and without an
+  amount, active `Spray:` and `Repellent:` tab values, repellent chat and glyph, and Washer line.
+  Compare sidebar and chat names for a renamed plot. Check tool variant IDs and durations, material
+  item IDs and pest associations, whether Moondew can be sprayed and whether one use covers one plot.
 
 - **Wrong tool (#273), unverified.** Record live farming to check whether
   `ClientPlayerBlockBreakEvents.AFTER` fires for predicted crop breaks, the block IDs

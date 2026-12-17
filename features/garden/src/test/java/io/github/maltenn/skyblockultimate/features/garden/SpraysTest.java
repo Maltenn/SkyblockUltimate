@@ -1,0 +1,163 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class SpraysTest {
+    private Instant now = Instant.parse("2026-12-16T12:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini70CE", "SKYBLOCK", null, "garden", null));
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void plot(String name) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/16/26 mini70CE"), GameText.of("\u23e3 Plot - " + name))));
+    }
+
+    private void tab(String spray, String repellent) {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of("               Info", "Area: Garden", " Server: mini70CE", "Pests:", " Alive: 0",
+                        " Spray: " + spray, " Repellent: " + repellent).stream().map(GameText::of).toList()));
+    }
+
+    private void advance(int seconds) {
+        now = now.plusSeconds(seconds);
+        game.ticks(20);
+    }
+
+    private static String plain(Element e) {
+        return switch (e) {
+            case Element.Text text -> text.spans().stream().map(Span::text).collect(Collectors.joining());
+            case Element.Box box -> plain(box.child());
+            case Element.Flow flow -> flow.children().stream().map(SpraysTest::plain)
+                    .filter(s -> !s.isEmpty()).collect(Collectors.joining(" "));
+            default -> "";
+        };
+    }
+
+    @Test
+    void plotTimersAndRules() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.kernel().services().get(Triggers.class).listen(Id.of("garden.spray_ended"), events::add);
+        settings.set(Sprays.AIM, "Earthworm");
+        chat(SprayPatterns.SPRAYED.examples().getFirst());
+        plot("6");
+        assertEquals("Compost", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
+        assertEquals(1800L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
+        assertEquals("Mosquito, Earthworm", values.get(Sprays.SPRAY_PESTS).orElseThrow());
+        tab("Compost (5m)", "None");
+        assertEquals(300L, values.get(Sprays.SPRAY_LEFT).orElseThrow());
+        assertEquals("ok", values.get(Sprays.SPRAY_ADVICE_STATE).orElseThrow());
+        String panel = plain(GardenHud.content(values));
+        assertTrue(panel.contains("Spray Compost 5m"), panel);
+        assertTrue(panel.contains("Spray for Earthworm Compost"), panel);
+        advance(180);
+        advance(1);
+        assertEquals(1, game.alerts().stream().filter(s -> s.contains("Spray on Plot 6 (Compost) ends in 2m")).count());
+        advance(120);
+        advance(1);
+        assertEquals(1, game.alerts().stream().filter("title Spray ended"::equals).count());
+        assertEquals(List.of(Map.of("plot", "6", "material", "Compost")), events);
+        assertTrue(plain(GardenHud.content(values)).contains("Spray ended Plot 6"));
+        assertTrue(values.get(Sprays.SPRAY_LEFT).isEmpty());
+    }
+
+    @Test
+    void independentPlotsAndRepellent() {
+        chat(SprayPatterns.SPRAYED.examples().getFirst());
+        chat(SprayPatterns.SPRAYED.examples().getLast());
+        chat(SprayPatterns.DRANK.examples().getFirst());
+        assertEquals("max", values.get(Sprays.REPELLENT_TIER).orElseThrow());
+        assertEquals(3600L, values.get(Sprays.REPELLENT_LEFT).orElseThrow());
+        tab("None", "Max (59m)");
+        String overview = plain(GardenHud.content(values));
+        assertTrue(overview.contains("Plot 6  Compost 30m"), overview);
+        assertTrue(overview.contains("Plot 7  Plant Matter 30m"), overview);
+        plot("7");
+        assertEquals("Plant Matter", values.get(Sprays.SPRAY_MATERIAL).orElseThrow());
+        tab("None", "Max (12s)");
+        assertEquals(1L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow());
+        assertEquals(12L, values.get(Sprays.REPELLENT_LEFT).orElseThrow());
+        chat(SprayPatterns.WASHED.examples().getFirst());
+        assertEquals(0L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow());
+        advance(13);
+        assertTrue(game.alerts().contains("title Repellent ended"));
+    }
+
+    @Test
+    void lateProfileIdSwitchAndAwaySummary() {
+        String first = "Profile ID: 00000000-0000-0000-0000-000000000001";
+        chat("You are playing on profile: Banana");
+        chat(SprayPatterns.SPRAYED.examples().getFirst());
+        chat(first);
+        assertEquals(1L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow());
+        chat("You are playing on profile: Kiwi");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000002");
+        assertEquals(0L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow());
+        chat("You are playing on profile: Banana");
+        chat(first);
+        assertEquals(1L, values.get(Sprays.SPRAYED_PLOTS).orElseThrow());
+        for (int i = 0; i < 2; i++) {
+            game.accept(new Facts.Location("mini10", "SKYBLOCK", null, "hub", null));
+            advance(1801);
+            game.accept(new Facts.Location("mini70CE", "SKYBLOCK", null, "garden", null));
+        }
+        assertEquals(1, game.alerts().stream().filter(s -> s.contains("while away: Plot 6")).count());
+        assertEquals(List.of(), game.errors());
+    }
+
+    @Test
+    void quietSettings() {
+        settings.set(Sprays.HUD, false);
+        settings.set(Sprays.WARN_MINUTES, 0L);
+        settings.set(Sprays.ENDED_ALERT, false);
+        settings.set(Sprays.REPELLENT_ALERT, false);
+        plot("6");
+        tab("Compost (1m)", "Regular (58m)");
+        assertFalse(plain(GardenHud.content(values)).contains("Spray"));
+        advance(3601);
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+    }
+
+    @Test
+    void patternsMatchExamples() {
+        for (var pattern : List.of(SprayPatterns.SPRAYED, SprayPatterns.WASHED, SprayPatterns.DRANK,
+                SprayPatterns.SPRAY, SprayPatterns.REPELLENT, SprayPatterns.PLOT)) {
+            for (String example : pattern.examples()) assertTrue(pattern.compiled().matcher(example).matches(), example);
+        }
+    }
+}
