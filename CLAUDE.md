@@ -88,9 +88,9 @@ Read the last one before picking up anything the other side started.
   `sbu-feature-manager`) keeps up to 4 Codex workers building features from SkyHanni, Skyblocker and
   SBO, then reviews and merges them. Backlog and state: [docs/parity.md](docs/parity.md) (484
   features); playbook: [docs/guides/manager.md](docs/guides/manager.md). To take a row by hand, set
-  it to `lucas` or `marc` first so the manager skips it. **GitHub Actions minutes ran out on
-  2026-12-16:** the manager now batches one PR per run and merges on a local build and test gate;
-  CI on Marc's PC is prepared in [docs/guides/self-hosted-runner.md](docs/guides/self-hosted-runner.md) (not registered).
+  it to `lucas` or `marc` first so the manager skips it. The manager batches one PR per run and
+  merges when its local build and test gate and GitHub CI are green (the repo is public since 2026-12-17,
+  so Actions are free).
   **The repository is public since 2026-12-17** (issue #17; audit and after-steps in
   [docs/guides/going-public.md](docs/guides/going-public.md)), so CI runs free on GitHub's runners again.
   Landed so far: slayer RNG meter (#211), fishing profit (#212), active pet panel (#213), Glacite

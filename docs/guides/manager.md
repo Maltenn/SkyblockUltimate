@@ -39,17 +39,18 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      fix brief (same id reuses the worktree and branch). A second failure: set the row to
      `blocked` with the reason and move on.
    - Good: the feature joins this run's **one batch PR** (below). Do not open a PR per feature.
-   - **Batch PR (since 2026-12-16, Marc's GitHub Actions minutes ran out):** make the branch
+   - **Batch PR** (one PR per run keeps CI cheap and the board quiet): make the branch
      `manager/run-<yyyyMMdd-HHmm>` from origin/main and add each good feature as one squashed
      commit `Parity: <feature> (#<n>)` (`git merge --squash codex/<id>` then commit; resolve doc
-     conflicts by hand). On that branch run the **local gate**, which replaces CI:
+     conflicts by hand). On that branch run the **local gate** first:
      `.\gradlew.bat build --no-daemon` (whole project, platform included) and
      `node --test "tools/launcher/test/*.test.mjs" "tools/quests/test/*.test.mjs"` plus
      `node tools/quests/validate.mjs docs/progression/quests.example.json`. Push, open one PR with
      the repo template: attribution lines, one `Closes #<n>` line per feature, "Better than theirs"
      per feature, and "Verified locally:" with the commands and test counts. Merge it with
-     `gh pr merge --merge` (keeps one commit per feature) once the local gate is green; if a GitHub
-     check does run and is red, do not merge. Delete branches and worktrees only after `gh pr view`
+     `gh pr merge --merge` (keeps one commit per feature) once the local gate **and GitHub CI** are
+     green (the repository is public since 2026-12-17, so Actions minutes are free again; if CI
+     cannot start at all, the local gate alone is enough). Never merge red CI. Delete branches and worktrees only after `gh pr view`
      says MERGED. Then per feature: `node tools/todo.mjs done <n> "PR #<pr>"`, row `done` with the
      PR, `git worktree remove G:\sbu-manager\wt\<id>`. A red gate: drop the failing feature from the
      batch (fix or relaunch it), never skip or disable tests.
