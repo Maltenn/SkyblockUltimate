@@ -35,6 +35,7 @@ public final class MenuTypes {
             observed("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
             observed("your_skills", "Your Skills", "Your Skills"),
             wiki("skill", "(?<detail>\\w+) Skill", "Hunting Skill", "Farming Skill"),
+            wiki("chocolate_factory", "Chocolate Factory", "Chocolate Factory"),
             wiki("collections", "Collections", "Collections"),
             observed("collection_category", "(?<detail>\\w+) Collections", "Farming Collections", "Boss Collections"),
             observed("collection", "(?<detail>[\\w' ]+?) Collection(?: (?<tier>[IVXL]+))?",

@@ -198,6 +198,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.fairy_souls` | verified | `Fairy Souls: 11/267` |
 | `tab.bank` | verified | `Bank: 1.2B` |
 | `menu.skyblock_menu` | verified | `SkyBlock Menu` |
+| `menu.chocolate_factory` | unverified | `Chocolate Factory` |
 | `menu.your_skills` | verified | `Your Skills` |
 | `menu.skill` | verified | `Hunting Skill` |
 | `menu.collections` | verified | `Collections` |

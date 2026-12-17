@@ -195,6 +195,49 @@ hours_left or −1), `bits.empty` (exact), `bits.drain_before_cookie` (hours_lef
 more than 24 hours of buff remaining at projected depletion), `bits.waiting_no_cookie`
 (available) and `bits.pool_gained` (amount, source of cookie, fame_rank or menu).
 
+## Time Tower (#301)
+
+Open the Chocolate Factory with `/cf` on any SkyBlock island. Once the Time Tower's charge
+count is known, one row below Bits shows the active countdown, a full warning, or the charge
+count and next recharge. The reader finds the item by name, regardless of slot. The menu
+corrects predictions. Activation spends a charge and starts an hour of production boost.
+Expiry comes from chat or the countdown, whichever comes first.
+
+The default capacity is three, with one charge every eight hours. The menu supplies the
+capacity and remaining times. At capacity, recharging stops until a charge is used. The
+profile's `time_tower` tracker label stores deadlines and accumulated time at capacity.
+Returning after a restart catches up missed charges and counts each eight hours spent
+full as a wasted charge. These numbers are estimates between visits.
+
+Values share the prefix `everyday.time_tower_`. Only `known` is available before a reading.
+
+| Suffix | Meaning |
+| --- | --- |
+| `known` | Whether this profile has a charge reading |
+| `charges`, `max` | Available charges and capacity |
+| `next_charge`, `full_in` | Seconds to the next charge and to capacity. At capacity the first clears and the second is zero. Missing timers stay unknown. |
+| `active` | Seconds of boost remaining, zero when inactive |
+| `state` | `active`, `full`, `ready` or `charging`, in that order of precedence |
+| `wasted` | Wasted charges this session, including newly detected offline waste |
+
+Triggers use the same prefix. `activated` gives charges left. `expired` fires only with
+charges left. `charge` gives `charges` and `max` when a charge arrives while inactive.
+`full` gives `charges` when full and repeats while inactive. The factory menu mutes local
+charge and full alerts. An active boost silences all reminders.
+
+Under `everyday.time_tower`, `hud`, `title`, `sound` and `chat` default on.
+`full_alert` and `expired_alert` default on and use all three alert channels.
+`charge_alert` is chat only and defaults off. `full_repeat_minutes` defaults to 30
+and accepts 5–240. Muting alerts leaves rule triggers available.
+
+### Not verified yet
+
+- Record the Chocolate Factory title, Time Tower name and level, slot stability, charges,
+  next-charge lore and active and inactive status lines.
+- Capture the exact activation and expiry chat lines.
+- Check capacity, recharge interval and boost duration, including effects of upgrades,
+  Rift bonuses or mayor perks.
+
 ## Auctions
 
 **Bids** shows up to four bids with their top price and time left. It appears within ten
