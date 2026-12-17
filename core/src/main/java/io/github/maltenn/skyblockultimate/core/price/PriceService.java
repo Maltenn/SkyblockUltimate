@@ -108,6 +108,10 @@ public final class PriceService implements Prices {
         return lines;
     }
 
+    public Set<String> bazaarProducts() {
+        return java.util.Collections.unmodifiableSet(bazaar.table().keySet());
+    }
+
     @Override
     public OptionalDouble bazaarBuy(String productId) {
         double[] prices = bazaar.table().get(productId.toUpperCase(Locale.ROOT));
@@ -193,6 +197,11 @@ public final class PriceService implements Prices {
             price = npcSell(item.id());
         }
         return price;
+    }
+
+    @Override
+    public Optional<String> nameForId(String skyblockId) {
+        return catalog.get().name(skyblockId);
     }
 
     @Override

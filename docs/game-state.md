@@ -181,6 +181,14 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
 | `chat.mining.metal_found` | unverified | `You found Gemstone Powder with your Metal Detector!` |
+| `chat.mining.crystal_found_header` | unverified | `✦ CRYSTAL FOUND (1/5)` |
+| `chat.mining.crystal_found_name` | unverified | `Jade Crystal`, `Amethyst Crystal` |
+| `chat.mining.crystal_placed` | unverified | `✦ You placed the Sapphire Crystal! Keep exploring the Crystal Hollows to find the rest!` |
+| `chat.mining.crystal_keeper` | unverified | `[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!` |
+| `chat.mining.nucleus_bundle` | unverified | `You've earned a Crystal Loot Bundle!` |
+| `chat.mining.structure_npc` | unverified | King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold |
+| `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates |
+| `tab.mining.crystal_status` | unverified | Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` |
 | `chat.mining.compass_nothing` | unverified | `The Wishing Compass can't seem to locate anything!` |
 | `chat.mining.campfire` | unverified | `The warmth of the campfire reduced your ❄ Cold to 0!` |
 | `chat.mining.frozen` | unverified | ` ☠ You froze to death.` |
@@ -197,6 +205,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.gems` | verified | `Gems: 350` |
 | `tab.fairy_souls` | verified | `Fairy Souls: 11/267` |
 | `tab.bank` | verified | `Bank: 1.2B` |
+| `menu.terminal_starts_with` | unverified | `What starts with: 'S'?` |
 | `menu.skyblock_menu` | verified | `SkyBlock Menu` |
 | `menu.chocolate_factory` | unverified | `Chocolate Factory` |
 | `menu.your_skills` | verified | `Your Skills` |
@@ -209,6 +218,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.minion` | verified | `Cobblestone Minion I` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
+| `menu.create_bin_auction` | unverified | `Create BIN Auction` |
+| `menu.create_auction` | unverified | `Create Auction` |
 | `menu.auction_house` | verified | `Auction House` |
 | `menu.auctions_browser` | verified | `Auctions Browser` |
 | `menu.bank` | verified | `Personal Bank Account` |
@@ -219,6 +230,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.community_shop` | verified | `Community Shop` |
 | `menu.calendar` | verified | `Calendar and Events` |
 | `menu.fast_travel` | verified | `Fast Travel` |
+| `menu.sack` | unverified | `Large Mining Sack`, `Sack of Sacks` |
+| `autocomplete.warp` | unverified | `Command: /warp garden` |
+| `autocomplete.lock` | unverified | `Locked!`, `Click to warp!` |
+| `autocomplete.player` | unverified | `[123] [MVP+] Name` |
+| `autocomplete.stored` | unverified | `Stored: 1,024/20,160` |
+| `autocomplete.control` | unverified | `Go Back`, `Not Added` |
 | `menu.hub_selector` | verified | `SkyBlock Hub Selector` |
 | `menu.slayer_rng` | verified | `Slayer RNG Meter` |
 | `menu.slayer` | verified | `Slayer` |
@@ -341,6 +358,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.rift.collapsing` | unverified | `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.treasure_distance` | unverified | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
+| `actionbar.ability_used` | unverified | `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
+| `cooldowns.lore_ability` | unverified | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` |
+| `cooldowns.lore_mana` | unverified | `Mana Cost: 50` |
+| `cooldowns.lore_cooldown` | unverified | `Cooldown: 3s`, `Cooldown: 0.5s` |
+| `cooldowns.on_cooldown` | unverified | `This ability is on cooldown for 4s.` |
+| `cooldowns.charge` | unverified | `No more charges, next one in 1.5s!` |
 | `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |
@@ -537,6 +560,14 @@ visible body still makes a mob, without a box. Invisible bodies are never read (
 Features get `Mob` records (name, level, health, boss, "Spawned by", your own boss) and the
 `MobsUpdated` event. Details: [combat-fishing.md](combat-fishing.md).
 
+## Fishing clutter (#312)
+
+Three unverified local render patterns in `RenderPlan` use plain text. `fishing.chum.title`
+matches titles such as `Alex's Chum Bucket` and `Sam's Chumcap Bucket`. `fishing.chum.count`
+matches a line containing `/10 Chums`. `fishing.chum.bucket` matches the head or hand item
+`Empty Chum Bucket` or `Empty Chumcap Bucket`. These are local defaults outside the domain
+catalogue. Verify both variants and the stand positions in a crowded fishing spot.
+
 ## Fishing marker (#262)
 
 `world.fishing.bite_marker` is **unverified**. On a colour-stripped armor stand name, the
@@ -655,6 +686,11 @@ observed storage give partial counts. `FishingWatch` publishes `fishing.bobber_l
 in `FishingBaitTest`. Check them in the client as well as replaying menu facts.
 
 ## Not done yet
+
+Crystal Nucleus (#314) remains **unverified**. Record the Crystals widget layout and status words,
+the header and name indentation and line gap, placed, keeper, NPC and bundle messages and the party
+prefix. Check sidebar spellings including Khazad-dûm, area transitions at entrances versus centres,
+the Nucleus (513, 106, 524) and bounds X/Z 202–823, Y 31–188.
 
 - Typed readers per widget and per area (commissions, slayer quest, dungeon run, garden): they
   build on `TabWidget` and `Sidebar.sections()` and belong with the features that need them.

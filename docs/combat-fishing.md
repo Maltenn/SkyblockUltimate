@@ -8,6 +8,29 @@ repository without a mod update.
 
 ## For players
 
+### Kuudra arrow poison (#319, `combat.kuudra_poison`)
+
+On entering Kuudra's Hollow, the first inventory snapshot starts one supply check. It adds
+Toxic and Twilight Arrow Poison across your hotbar and storage and reads arrows from Quiver.
+Missing poison, fewer than 32 poison or fewer than 256 arrows prompt a chat breakdown, title
+and sound. Unknown arrows show as `?` on the card and never cause a warning. Hold the HUD
+details key to see the full breakdown.
+
+- Adjust `poison_min` (0–2048) and `arrow_min` (0–2880) independently. Zero still warns
+  for missing poison. The arrow threshold applies only in Kuudra and leaves Quiver's own alert alone.
+- The default `scope` is `kuudra`. Choose `bow_held` to also see the card and poison
+  warnings elsewhere with a bow held. Switching back to the bow won't repeat a warning.
+  Restocking to the threshold re-arms the low warning. Running out gives a separate warning.
+- Turn off `prerun_check` to skip the arrival check, or enable `prerun_summary` to get
+  the chat breakdown even when stocked. Toggle `title`, `sound` and `hud` separately.
+
+Rules can read `combat.arrow_poison`, `combat.arrow_poison_toxic`, `combat.arrow_poison_twilight`
+and `combat.arrow_poison_state` (`ok`, `low`, `missing`) after the first snapshot on any island.
+`combat.arrow_poison_low` fires on each warning with `poison`, `toxic`, `twilight`, `arrows`
+(-1 if unknown) and `state`. Every enabled arrival check fires `combat.kuudra_check` with
+the same fields plus `level` (`danger` for missing poison, `warning` for either low supply,
+`ok` otherwise).
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
@@ -486,6 +509,12 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
   main menu levels, tier locks and whether `Reward:` includes Aatrox. Verify Spider level 1
   (5 or 10), Vampire V (160 or 150), SLASHED Pricing and how Aatrox and Aura stack.
 
+- #319 (unverified) · Record a Kuudra join to confirm the island reads `kuudras_hollow`
+  instead of `crimson_isle` and time the first inventory snapshot relative to arrival.
+  Confirm `TOXIC_ARROW_POISON` and especially `TWILIGHT_ARROW_POISON` in the snapshot.
+  Check whether sacks or the quiver supply poison (currently inventory only), and measure
+  consumption per shot in Kuudra before estimating runs left.
+
 - #287 (unverified) · Record Broodmother's tab line, every stage and actual durations, plus
   the Protector widget through a stage reset. Capture Eyes placed and Dragon widgets and
   Dragon eye, egg, spawn and down chat.
@@ -514,3 +543,38 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
 - Drop lines, quest costs, miniboss names and
   boss phase tags are from the wiki and other mods' tests, unverified.
 - Name tag and "Spawned by" wording is unverified until a live recording with a slayer boss.
+
+## Fishing clutter (`fishing.clutter`, #312)
+
+Off by default on every island. Enable `fishing.clutter.enabled` to focus on your cast.
+With `when=fishing`, the filter starts when your bobber settles or `fishing.active` turns true.
+The tracker can stay active for three minutes after a catch or cast. Once both signals clear,
+`linger_seconds` keeps the filter on between casts (20 by default, 0 to 120).
+Choose `when=always` to keep it on throughout SkyBlock. `fishing.clutter_active` reports
+whether the feature holds a render limit.
+
+- `other_bobbers` hides other hooks and the lines drawn with them. A hook with unknown
+  ownership is hidden unless it is your player's current hook.
+- `chum` hides another player's Chum or Chumcap title and nearby counter and bucket.
+  Each plan checks all titles before pairing parts within half a block on each horizontal
+  axis. Your title and ambiguous parts near it stay visible regardless of render order.
+- `particles` drops listed effects beyond `particle_radius` (6 blocks, adjustable from 1 to 32)
+  from your hook, or from you between casts. Edit `particle_ids` to change the default
+  fishing, splash, bubble and bubble_pop effects.
+- `sounds` limits each listed sound to one play per `sound_gap_ms` (750 by default,
+  0 to 5000, with zero muting distant sounds). The same radius protects sounds near your
+  hook and near you, including casts and retrieves. Relative sounds always play.
+  `sound_ids` defaults to bobber splash, throw, retrieve and generic splash.
+
+All four switches start on. Both lists accept comma-separated namespaced ids. Distance is
+a proxy for ownership, so another player's effects inside the radius can still come through.
+The filter leaves your bite marker alone. Separate bite and performance settings still apply
+through the shared strictest-wins limits. Only local drawing and playback change. No entity
+is removed and no packet is sent. Check the optional hooks in `/sbu status`.
+
+**Unverified in game.** Record a crowded water and lava session. Check hook owners, both
+bucket titles, the `/10 Chums` line, Empty Chum and Empty Chumcap Bucket item names and
+which head or hand slot is used. Check particle ids including lava and flame and any overlap
+with bite or sea-creature cues. Check repeated sound ids and volumes, including the catch
+pling. Measure FPS with and without the filter at Backwater Bayou and Crimson Isle lava
+using the [performance procedure](performance.md).

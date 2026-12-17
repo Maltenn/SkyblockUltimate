@@ -285,6 +285,45 @@ scrolling, with roomy spacing, Space Grotesk, chat scaling and merged repeats. C
 separator characters and Windows/macOS modifier delivery, especially layouts where the OS takes Alt.
 The optional hook logs once if the first chat screen closes without an observed right click.
 If hit testing fails, the client logs it once and leaves the click alone.
+
+## Command autocomplete (#325)
+
+On SkyBlock, type a command and a space, then use vanilla chat suggestions and Tab to fill the
+argument. Try `/bz ench dia` for Enchanted Diamond. Only you send the line. Autocomplete sends no
+packets, registers no server commands and never rewrites your message. Server suggestions follow
+local matches, with duplicates removed. Other commands, including `/sbu`, keep their usual behaviour.
+
+| Command | Suggestions |
+| --- | --- |
+| `/warp`, `/travel` | Destinations and aliases with island and scroll hints. Open Fast Travel to teach the list about locks. Unlocked destinations move up and your current island moves down. Epic scrolls show the MVP+ requirement until seen unlocked. |
+| `/bz`, `/bazaar` | Bazaar search names with short buy and sell prices. |
+| `/gfs`, `/getfromsacks` | Items seen in sack deposits or storage menus, followed by possible Bazaar items. These are clues, not a live count. A trailing space offers 1, 64, 160 and 640. |
+| `/viewrecipe`, `/recipe` | Search by name or ID to fill an uppercase item ID. The catalog can include items without recipes. |
+| `/call` | Lowercase names from your contacts menu and previous calls. The list starts empty. |
+| `/msg`, `/w`, `/tell`, `/message`, `/visit`, `/pv`, `/invite`, `/trade`, `/duel` | Previous recipients and players seen in DMs, party, co-op, guild, officer chat and the island tab list. |
+| `/p`, `/party`, `/g`, `/guild`, `/f`, `/friend` | Party and guild subcommands, player names for invites, party management and friend adds. |
+
+Exact matches and full prefixes come first, followed by word starts in order, substrings and
+letters in sequence. Frequent and recent choices break ties. Item and Bazaar data come from
+Hypixel's keyless feeds. Warp names use the signed island data plus extra travel destinations.
+Cached data refreshes without rejoining. If chat opens before the first index is ready, type
+another character to see the refreshed list.
+
+In `/sbu settings`, `chat.autocomplete.enabled` defaults on. Under `chat.autocomplete`, turn off
+`fuzzy` for prefix matching, `tooltips` for plain suggestions, or `learn` to ignore saved usage and
+stop writing it. Menu, chat and tab observations are session context. With a known profile ID,
+local history in `config/skyblockultimate/completions.json` keeps up to 500 entries per command
+per profile, including recipient names, never DM bodies. Weight halves weekly. Toggle `warps`,
+`items`, `contacts` and `players` independently. All switches default on. `limit` defaults to 50
+local results and accepts 10–200. If the optional hook fails, vanilla chat remains available.
+Check the command suggestions hook in `/sbu status`.
+
+**Live check pending.** Record Hypixel's command tree, any red arguments and server suggestions
+to merge. Check names versus IDs, spaces and amount placement for `/bz` and `/gfs`, IDs for
+`/viewrecipe` and name spelling for `/call`. Capture locked and unlocked Fast Travel lore,
+Abiphone item names, sack menu titles and stored counts, and tab player levels and ranks.
+Verify that Fabric's `ClientSendMessageEvents.COMMAND` observes typed commands on 26.4.
+
 ## Active effects (#283)
 
 Enable the hidden **Active effects** card below Bits in the HUD editor. It stays quiet in the
@@ -332,3 +371,57 @@ Settings under `everyday.effects`:
 - Confirm bundled names, mixin names, stacking and whether mixins pause with God Potion off.
 - Check offline countdowns, especially mixins. Assume wall time for running timers including
   God Potion. Cookie is assumed to continue too and remains independently tracked.
+
+## Item ability cooldowns (308)
+
+Add **Item ability cooldowns** in the HUD editor. The card sits below Active effects on any
+SkyBlock island. Soonest comes first. Each meter fills as time passes, warns for the last
+three seconds and shows Ready for one second. Extra rows count toward `+N more`. The card
+updates every two ticks until the last row clears, then stops scheduling work.
+
+The action bar confirms mana uses. We match the ability name to the held item's lore, keeping
+each ability's costs and cooldown together. No known duration means no estimated timer.
+Plain right-clicks can start a no-mana ability with a lore cooldown. Soulflow is separate.
+Chat about cooldowns or depleted charges replaces the remaining time and can recover a
+missed use. We prefer a single active timer for the held item, then a unique eligible lore
+block. Ambiguous messages are skipped. Repeated clicks cannot restart a running timer.
+
+We assume lore includes visible reductions. A server correction with a known start or a
+confirmed repeat in the final half-second can reveal a different duration. We learn differences
+greater than 10% from lore. An earlier repeat is ignored as potential spam, and a late reuse
+cannot distinguish cooldown from time spent waiting. Dungeon observations use separate
+`dungeon/` names so Mage reductions do not replace outside lore. We do not calculate Mage
+or Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
+Leaving SkyBlock drops running timers.
+
+Rules read `cooldowns.active` (Long count), `cooldowns.next_name` (String, empty when idle)
+and `cooldowns.next_seconds_left` (Double, zero when idle). `cooldowns.state` is the immutable
+`api.item.AbilityCooldowns.COOLDOWNS` snapshot, updated on start, correction and expiry.
+`forItem(id)` returns the soonest entry with ability, item ID, start and ready times in
+milliseconds. `cooldowns.used` carries `ability`, `item`, `seconds` and `cooldowns.ready`
+carries `ability`, `item`. Display limits do not filter these. The optional mining row reads
+`mining.ability` and `mining.ability_left` and measures progress from the first observed
+remaining time. Mining owns its alerts. It contributes no item values or triggers.
+
+| Setting under `everyday.cooldowns` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | true | Track item cooldowns |
+| `title` | false | One-second ready title |
+| `sound` | true | Ready ping |
+| `alert_min_seconds` | 10 | Minimum total duration for title and sound (0–600) |
+| `min_seconds` | 1 | Minimum total duration to show (0–60) |
+| `max_rows` | 5 | Visible rows (1–10) |
+| `include_pickaxe` | true | Include the mining timer when available |
+| `click_detection` | true | Estimate no-mana uses from clicks |
+| `learned` | empty | Hidden `name=seconds;...` observations |
+
+### Unverified
+
+- Record whether the 2026 mana expenditure is a separate segment with `Mana`, the glyph or both.
+- Check `Ability:` and `Item Ability:`, leading symbols, activation spacing, decimal seconds
+  and whether lore already reflects reductions inside and outside Dungeons.
+- Verify seconds, punctuation and item coverage for `This ability is on cooldown for 4s.`
+  and `No more charges, next one in 1.5s!`.
+- Identify no-mana items and test refused clicks, which can still start a speculative timer.
+- Check whether `HELD_ITEM` updates before the mana segment after a hotbar swap.
+- Follow up separately on Ragnarok casting and cancellation phases.

@@ -38,7 +38,7 @@ public final class MiningHud implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
-                        WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET)
+                        WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND)
                 .preview(CommissionTarget.TARGET, "Goblin")
                 .preview(CommissionTarget.KIND, "mob")
                 .preview(CommissionTarget.NEAR, 3L)
@@ -96,6 +96,30 @@ public final class MiningHud implements Feature {
                 rows.add(Ui.row("Compass", values.get(WishingCompass.HINT).orElse("Tracing…"), Tone.WARNING));
             }
         });
+        if (values.get(CrystalNucleus.SHOW_HUD).orElse(true)) {
+            values.get(CrystalNucleus.FOUND).ifPresent(found -> {
+                rows.add(Ui.row("Nucleus", found + "/5", found == 5 ? Tone.SUCCESS : Tone.INFO));
+                rows.add(Ui.meter(found / 5f, Tone.INFO));
+                values.get(CrystalNucleus.MISSING).filter(s -> !s.isBlank()).ifPresent(names ->
+                        rows.add(Ui.row("Missing", names.replaceAll(", *", " · "), Tone.WARNING)));
+                values.get(CrystalNucleus.NEXT).filter(s -> !s.isBlank()).ifPresent(target ->
+                        rows.add(Ui.row("Next", target + values.get(CrystalNucleus.NEXT_DISTANCE)
+                                .map(m -> " · " + m + " m").orElse(""),
+                                target.equals("Nucleus") ? Tone.SUCCESS : Tone.INFO)));
+                if (values.get(HudWidget.EXPANDED).orElse(false)) {
+                    String[] lines = values.get(CrystalNucleus.DETAILS).orElse("").split("\n");
+                    for (Crystal c : Crystal.values()) {
+                        if (c.ordinal() >= lines.length || lines[c.ordinal()].isEmpty()) continue;
+                        String line = lines[c.ordinal()];
+                        rows.add(Ui.row(c.display, line, switch (line) {
+                            case "Placed" -> Tone.SUCCESS;
+                            case "Found" -> Tone.INFO;
+                            default -> Tone.WARNING;
+                        }));
+                    }
+                }
+            });
+        }
         values.get(Cold.LEVEL).filter(level -> level > 0).ifPresent(level -> {
             String eta = values.get(Cold.LEFT).map(s -> "  ~" + MiningTab.duration(s) + " to freeze").orElse("");
             rows.add(Ui.row("Cold", level + "/100" + eta, Tone.WARNING));

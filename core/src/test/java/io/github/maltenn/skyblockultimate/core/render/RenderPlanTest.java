@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.FishingFocus;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan.Kind;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan.Role;
@@ -13,6 +14,52 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RenderPlanTest {
+    private static Limits clutter(int radius, int gap) {
+        return new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false, true, true,
+                new FishingFocus(Set.of("splash"), radius, Set.of("throw"), gap));
+    }
+
+    @Test
+    void onlyLocalHookSurvives() {
+        Seen mine = new Seen(1, Kind.FISHING_HOOK, false, "", false, false, false, 2);
+        Seen other = new Seen(2, Kind.FISHING_HOOK, false, "", false, false, true, 2);
+        Seen unknown = new Seen(3, Kind.FISHING_HOOK, false, "", false, false, true, 3);
+        assertEquals(Set.of(2, 3), RenderPlan.hidden(List.of(mine, other, unknown), clutter(6, 750)));
+    }
+
+    private static Seen part(int id, String name, double x, double z, String... worn) {
+        return new Seen(id, Kind.ARMOR_STAND, true, name, !name.isEmpty(), worn.length > 0, false, 5,
+                x, z, List.of(worn));
+    }
+
+    @Test
+    void chumDependsOnOwnerAndBothCoordinatesRegardlessOfOrder() {
+        var stands = List.of(part(1, "2/10 \u00a7aChums", 1, 2), part(2, "", 1.5, 2.5, "Empty Chumcap Bucket"),
+                part(3, "Sam's Chumcap Bucket", 1, 2), part(4, "Alex's Chum Bucket", 2, 3),
+                part(5, "1/10 Chums", 2, 3), part(6, "", 2, 3, "Empty Chum Bucket"),
+                part(7, "9/10 Chums", 1, 2.51), part(8, "", 1, 2, "Helmet"));
+        assertEquals(Set.of(1, 3), RenderPlan.hidden(stands, clutter(6, 750), "Alex"));
+        assertEquals(Set.of(4, 5, 6), RenderPlan.hidden(stands, clutter(6, 750), "Sam"));
+        assertEquals(Set.of(1, 2, 3, 4, 5, 6), RenderPlan.hidden(stands, clutter(6, 750)));
+        assertTrue(RenderPlan.hidden(stands, Limits.NONE, "Alex").isEmpty());
+    }
+
+    @Test
+    void protectsLocalEffectsAndOnlyThinsListedRepeats() {
+        Limits limits = clutter(6, 750);
+        assertFalse(RenderPlan.drawFishingParticle("splash", 10, limits));
+        assertTrue(RenderPlan.drawFishingParticle("splash", 3, limits));
+        assertTrue(RenderPlan.drawFishingParticle("flame", 10, limits));
+        assertTrue(RenderPlan.drawFishingParticle("splash", 10, clutter(0, 750)));
+        assertFalse(RenderPlan.playSound("throw", 800, 100, false, limits));
+        assertTrue(RenderPlan.playSound("throw", 850, 100, false, limits));
+        assertTrue(RenderPlan.playSound("throw", 800, 100, true, limits));
+        assertTrue(RenderPlan.playSound("pling", 800, 100, false, limits));
+        assertTrue(RenderPlan.playSound("throw", 100, Long.MIN_VALUE, false, limits));
+        assertFalse(RenderPlan.playSound("throw", 900, 100, false, clutter(6, 0)));
+        assertTrue(RenderPlan.playSound("throw", 900, 100, true, clutter(6, 0)));
+    }
+
     private static Seen stand(int id, String name, double distance) {
         return new Seen(id, Kind.ARMOR_STAND, true, name, !name.isEmpty(), false, false, distance);
     }

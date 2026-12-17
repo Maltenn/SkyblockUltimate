@@ -35,6 +35,25 @@ final class CropMilestones {
         this.triggers = triggers;
     }
 
+    record Saved(Map<String, Long> counts, Map<String, Long> rates) {}
+
+    static Saved read(Tracker tracker) {
+        Map<String, Long> counts = new HashMap<>();
+        Map<String, Long> rates = new HashMap<>();
+        for (String crop : MilestoneTable.CROPS.keySet()) {
+            // Offset by one so that untouched counters (zero) mean unknown.
+            long saved = Math.round(tracker.total(crop));
+            if (saved > 0) {
+                counts.put(crop, saved - 1);
+            }
+            long speed = Math.round(tracker.total(crop + ".rate"));
+            if (speed > 0) {
+                rates.put(crop, speed);
+            }
+        }
+        return new Saved(counts, rates);
+    }
+
     void profile(boolean known) {
         // The profile id can arrive after the first Garden widget. Keep that session's
         // observations when attaching it, never across two identified profiles.
@@ -47,18 +66,14 @@ final class CropMilestones {
         }
         identified = known;
         if (known) {
+            Saved saved = read(tracker);
+            saved.rates().forEach(rates::putIfAbsent);
             for (String crop : MilestoneTable.CROPS.keySet()) {
-                // Offset by one so that untouched counters (zero) mean unknown.
-                long saved = Math.round(tracker.total(crop));
-                if (saved > 0 && !menuTotals.contains(crop)) {
-                    counts.merge(crop, saved - 1, Math::max);
+                if (saved.counts().containsKey(crop) && !menuTotals.contains(crop)) {
+                    counts.merge(crop, saved.counts().get(crop), Math::max);
                 }
                 if (counts.containsKey(crop)) {
                     save(crop, counts.get(crop) + 1);
-                }
-                long speed = Math.round(tracker.total(crop + ".rate"));
-                if (speed > 0) {
-                    rates.putIfAbsent(crop, speed);
                 }
                 if (rates.containsKey(crop)) {
                     save(crop + ".rate", rates.get(crop));
@@ -185,8 +200,7 @@ final class CropMilestones {
                 continue;
             }
             var progress = entry.getValue().progress(counts.get(crop));
-            // 20 base drops/s for wheat, scaled by the crop's first-tier requirement.
-            long rate = rates.getOrDefault(crop, 2400 * entry.getValue().total(1));
+            long rate = rates.getOrDefault(crop, CropRanking.defaultRate(entry.getValue()));
             double hours = (double) progress.remaining() / rate;
             if (hours > 0 && hours < fastest) {
                 fastest = hours;

@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -25,6 +26,7 @@ import io.github.maltenn.skyblockultimate.core.alert.ClientOutput;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
+import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
@@ -70,6 +72,7 @@ public final class StandardServices {
     private final SlotOverlayRegistry slotOverlays;
     private final ChatFilterRegistry chatFilter;
     private final MenuPanelRegistry menuPanels;
+    private final SignSuggestionRegistry signSuggestions;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
     private final RenderLimitRegistry renderLimits;
@@ -133,6 +136,8 @@ public final class StandardServices {
         services.register(ChatFilter.class, chatFilter);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
+        signSuggestions = new SignSuggestionRegistry(kernel.clientThread(), errors);
+        services.register(SignSuggestions.class, signSuggestions);
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
         services.register(ItemGuard.class, itemGuard);
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
@@ -203,6 +208,10 @@ public final class StandardServices {
 
     public SlotOverlayRegistry slotOverlays() {
         return slotOverlays;
+    }
+
+    public SignSuggestionRegistry signSuggestions() {
+        return signSuggestions;
     }
 
     public MenuPanelRegistry menuPanels() {

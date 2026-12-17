@@ -105,6 +105,7 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
         for (TextPattern pattern : java.util.List.of(SackPatterns.SUMMARY, SackPatterns.ROW,
                 SackPatterns.MORE, SackPatterns.HEADER)) {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
@@ -113,6 +114,10 @@ public final class GameSession {
         for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns.ALL) {
             patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
                     "Frozen corpse loot examples, pending recording");
+        }
+        for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns.ALL) {
+            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+                    "Crystal Nucleus examples, pending recording");
         }
         patterns.add(io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns.FOUND,
                 io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
@@ -146,6 +151,11 @@ public final class GameSession {
         });
         new PetReader(patterns, kernel.events(), chat, () -> tabList);
         kernel.services().register(SkyblockState.class, new SkyblockState() {
+            @Override
+            public void reportUnparsed(String source, String text) {
+                unparsed.add(source, text);
+            }
+
             @Override
             public Pattern compiled(TextPattern pattern) {
                 return patterns.compiled(pattern);
@@ -193,6 +203,7 @@ public final class GameSession {
                 if (location != null && !Objects.equals(location.serverName(), newLocation.serverName())) {
                     guard(MOBS, "mobs", mobs::clear);
                     guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
+                    guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
                 }
                 location = newLocation;
                 updateContext();
@@ -283,6 +294,7 @@ public final class GameSession {
             guard(MOBS, "mobs", mobs::clear);
             guard(SIDEBAR, "sidebar", sidebar::changeIsland);
             guard(TAB, "tab list", tab::changeIsland);
+            guard(TAB, "tab list", () -> tab.forgetWidget("Crystals"));
             guard(TAB, "tab list", () -> tab.forgetWidget("Commissions"));
         } else {
             profile.enterSkyblock();

@@ -58,7 +58,9 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
+| `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
+| `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
@@ -78,6 +80,71 @@ Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, t
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Auction listing price (302)
+
+On any island, open Create BIN Auction or Create Auction with one identifiable SkyBlock item.
+**List for** suggests a BIN price. **Start at** suggests a classic opening bid. Both use the
+current lowest BIN for the item's price key times the stack size. Missing data or a total at
+or below one coin gives no suggestion. A Bazaar product without a BIN shows its Bazaar sale
+total instead.
+
+The default `round` mode subtracts one coin and rounds down to three significant figures
+(1,234,567 becomes 1,230,000). Choose `one_coin` for just the subtraction. Prices stay between
+one coin and 50B, with a further cap of five times the stack's NPC sale value for Common items.
+The panel flags a lowest BIN more than `outlier_percent` (default 25, range 5–90) away from
+the three-day median of hourly lowest BINs. A cheap listing may sell quickly. The suggestion
+still undercuts it. An applied NPC cap takes priority over the market warning. Upgrade estimates
+use the same breakdown as Item Value and never raise the suggestion.
+
+**You keep** estimates proceeds at the suggested price, excluding duration fees. Assumed listing
+rates are 1% below 10M, 2% from 10M through 100M and 2.5% above for BIN, or 5% for classic.
+Claim tax is 1% above 1M, limited to the excess over 1M. The actual final bid may differ.
+`fees` hides this row when off. The `panel`, `fees` and `sign` switches default on and work independently.
+
+Rules can read `items.ah_undercut_price`, `items.ah_undercut_lowest_bin`, `items.ah_undercut_net`
+(whole-stack coins when known) and `items.ah_undercut_flag` (`ok`, `low_outlier`, `above_usual`,
+`npc_cap`, `no_data` or `bazaar_item`). They clear on close. Only the sign suggestion lasts
+another 30 seconds, ending early on another menu or context change. During that window any sign
+can show the offer. Check the sign before pressing Tab. Only the player confirms with Done.
+
+### Not done yet
+
+Record both menu titles, the listing slot (possibly 13) and its SkyBlock ID. Capture the sign
+lines (logged once at debug level), confirm Tab edits the correct line and check acceptance
+after Done. Verify per-unit lowest BINs for stackables, both listing fee schedules, the claim
+tax and the Common 5× NPC limit against live listings.
+
+## Wiki lookup (318)
+
+On any SkyBlock island, hover a stack in a menu or inventory and press **F4**. Rebind it in
+Minecraft's Controls. The shortcut stays quiet while inventory search has focus. If the hook
+fails, `/sbu status` shows `wiki key unavailable`. Use `/sbu wiki` for the main hand or
+`/sbu wiki Farmer's Boots` to look up a name. Turn off `menus` to skip icons without a SkyBlock
+ID. This leaves typed searches available.
+
+By default, **Page** and **Search** appear together in local chat with the URLs on hover.
+Choose `open=confirm` for Minecraft's confirmation screen for Page alone. A browser always
+requires a click. Repeat requests for the same title within one second are ignored.
+
+Page uses pet and enchanted book rules, then Hypixel's item list via `Prices.nameForId`,
+falling back to the display name. Search uses the display name cleaned of formatting,
+matching reforge, stars, counts and progress. Navigation and filler slots are ignored.
+Election entries point to Mayor and bonus events drop the Bonus prefix.
+
+The default destination is Fandom. The old official wiki (closed July 2026) remains an option
+for archives. For `custom`, set both HTTPS templates with fixed hosts, for example
+`https://example.org/wiki/{title}` and `https://example.org/search?q={query}`. Page titles
+use underscores and escaped punctuation. Search uses form encoding. If either template is
+invalid both links fall back to Fandom with one chat warning per activation.
+
+### Not done yet
+
+Verify F4, rebinding, search focus, chat clicks and return from confirmation in the dev client.
+Record pets, single-enchantment books and starred, reforged items to check Fandom titles
+(`X Pet`, `X Enchantment` vs `X`). Capture calendar and election labels and whether icons
+carry SkyBlock IDs. Check that Fandom's `Special:Search?query=...&scope=internal` returns
+results and whether the old official domain still responds.
 
 ## Best way to sell (284)
 
@@ -214,6 +281,14 @@ second, otherwise the cached draw list is replayed (`core.item.MenuPanelRegistry
 and also draws the search box. The search box is our own drawing (not a vanilla text field), takes
 the keyboard only while focused, so typing "e" never closes the menu; the query logic is
 `core.item.ItemSearch` and `MenuSearchState`.
+
+## Sign suggestions (`SignSuggestions` service)
+
+`SignSuggestions.add(owner, provider)` registers a local offer for a sign's lines. The first
+provider with a suggestion wins. A suggestion has a short label and 1–15 digits. On 26.4,
+`PriceSign` reads the messages through an optional accessor and Tab fills the focused vanilla
+edit box once per press. If access fails, providers get an empty list and Tab copies instead.
+There is no automatic clipboard write, submission or screen close.
 
 ## Item protection (`ItemGuard` service)
 

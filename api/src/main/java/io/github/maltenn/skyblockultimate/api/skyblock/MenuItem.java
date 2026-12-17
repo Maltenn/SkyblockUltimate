@@ -13,9 +13,15 @@ import java.util.Optional;
  * @param skyblockId SkyBlock item id, empty for menu buttons and panes
  * @param name display name without colour codes
  * @param lore lore lines without colour codes
+ * @param glint whether the item shows the enchantment glint (Hypixel marks done terminal items this way)
  */
 @Experimental
-public record MenuItem(int slot, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore) {
+public record MenuItem(int slot, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore,
+        boolean glint) {
+    public MenuItem(int slot, String itemId, Optional<String> skyblockId, int count, String name, List<String> lore) {
+        this(slot, itemId, skyblockId, count, name, lore, false);
+    }
+
     public MenuItem {
         Objects.requireNonNull(itemId, "itemId");
         Objects.requireNonNull(skyblockId, "skyblockId");

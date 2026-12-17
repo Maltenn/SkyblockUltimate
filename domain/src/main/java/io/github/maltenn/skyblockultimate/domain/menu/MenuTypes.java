@@ -32,6 +32,8 @@ public final class MenuTypes {
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
+            wiki("terminal_starts_with", "What starts with: '(?<detail>[A-Za-z])'\\?",
+                    "What starts with: 'A'?", "What starts with: 'S'?"),
             observed("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
             observed("your_skills", "Your Skills", "Your Skills"),
             wiki("skill", "(?<detail>\\w+) Skill", "Hunting Skill", "Farming Skill"),
@@ -45,6 +47,8 @@ public final class MenuTypes {
             wiki("minion", "(?<detail>[\\w ]+ Minion) (?<tier>[IVX]+)", "Cobblestone Minion I", "Snow Minion XI"),
             wiki("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
             wiki("bazaar_item", "(?<category>[^➜]+) ➜ (?<detail>.+)", "Farming ➜ Wheat"),
+            wiki("create_bin_auction", "Create BIN Auction", "Create BIN Auction"),
+            wiki("create_auction", "Create Auction", "Create Auction"),
             wiki("auction_house", "(?:Co-op )?Auction House", "Auction House", "Co-op Auction House"),
             wiki("auctions_browser", "Auctions Browser", "Auctions Browser"),
             wiki("your_bids", paged("Your Bids"), "Your Bids", "(1/2) Your Bids"),
@@ -58,6 +62,7 @@ public final class MenuTypes {
             wiki("community_shop", "Community Shop", "Community Shop"),
             wiki("calendar", "Calendar and Events", "Calendar and Events"),
             wiki("fast_travel", "Fast Travel", "Fast Travel"),
+            wiki("sack", "(?:.+ Sack|Sack of Sacks)", "Large Mining Sack", "Sack of Sacks"),
             wiki("hub_selector", "SkyBlock Hub Selector", "SkyBlock Hub Selector"),
             wiki("slayer_rng", "(?<detail>Slayer|[\\w ]+) RNG Meter", "Slayer RNG Meter", "Revenant Horror RNG Meter"),
             wiki("slayer", "Slayer", "Slayer"),

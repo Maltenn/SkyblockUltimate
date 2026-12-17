@@ -13,8 +13,14 @@ import java.util.Objects;
  * @param count stack size
  * @param name display name
  * @param lore lore lines, top to bottom
+ * @param glint whether the item shows the enchantment glint (Hypixel marks done terminal items this way)
  */
-public record SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore) {
+public record SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore,
+        boolean glint) {
+    public SlotItem(int slot, String itemId, String skyblockId, int count, GameText name, List<GameText> lore) {
+        this(slot, itemId, skyblockId, count, name, lore, false);
+    }
+
     public SlotItem {
         Objects.requireNonNull(itemId, "itemId");
         Objects.requireNonNull(name, "name");

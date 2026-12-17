@@ -63,7 +63,19 @@ public final class RenderLimitRegistry implements RenderLimits {
                 min(a.nameTagDistance(), b.nameTagDistance()), min(a.maxNameTags(), b.maxNameTags()), keep,
                 min(a.maxDamageNumbers(), b.maxDamageNumbers()), min(a.maxItems(), b.maxItems()),
                 a.hideOtherPlayers() || b.hideOtherPlayers(), particles,
-                Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker());
+                Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker(),
+                a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
+                merge(a.fishingFocus(), b.fishingFocus()));
+    }
+
+    private static FishingFocus merge(FishingFocus a, FishingFocus b) {
+        Set<String> particles = new HashSet<>(a.particles());
+        particles.addAll(b.particles());
+        Set<String> sounds = new HashSet<>(a.sounds());
+        sounds.addAll(b.sounds());
+        double radius = a.radius() == 0 || b.radius() == 0
+                ? Math.max(a.radius(), b.radius()) : Math.min(a.radius(), b.radius());
+        return new FishingFocus(particles, radius, sounds, Math.max(a.soundGapMs(), b.soundGapMs()));
     }
 
     /** The smaller limit, where 0 means none. */

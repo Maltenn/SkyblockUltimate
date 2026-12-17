@@ -99,6 +99,6 @@ public final class MenuState {
             lore.add(CleanText.clean(line.plain()));
         }
         return new MenuItem(slot.slot(), slot.itemId(), Optional.ofNullable(slot.skyblockId()), slot.count(),
-                CleanText.clean(slot.name().plain()).strip(), lore);
+                CleanText.clean(slot.name().plain()).strip(), lore, slot.glint());
     }
 }

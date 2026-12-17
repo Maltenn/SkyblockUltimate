@@ -21,6 +21,7 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
   `ParticleEngine.createParticle` drops filtered particles (the game already handles a `null`
   particle). Both are optional injections: if one fails to apply or throws, everything is drawn
   again and `/sbu status` says so.
+- [Fishing clutter](combat-fishing.md) adds bobber and chum limits, positional particles and an optional `SoundManager.play` hook for distant repeats. Missing sound hooks leave playback alone. Errors disable filtering and appear in `/sbu status`.
 - Only on SkyBlock. NPCs (version-2 UUIDs) are never treated as other players.
 
 | Role | How it is recognised |

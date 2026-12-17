@@ -272,7 +272,7 @@ public final class ActiveEffects implements Feature {
         if (settings.get(CHAT)) alerts.chat(e.name() + (change.ended() ? " ended" : " ends in " + time));
     }
 
-    private static String shortTime(long seconds) {
+    static String shortTime(long seconds) {
         if (seconds >= 86400) return seconds / 86400 + "d";
         if (seconds >= 3600) return seconds / 3600 + "h";
         if (seconds >= 60 && seconds % 60 == 0) return seconds / 60 + "m";

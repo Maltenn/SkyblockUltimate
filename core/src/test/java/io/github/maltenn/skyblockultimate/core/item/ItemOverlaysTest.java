@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
@@ -31,6 +33,32 @@ class ItemOverlaysTest {
     private static SkyblockItem item(String id) {
         return new SkyblockItem(id, Optional.empty(), id, List.of(), 1, Optional.empty(), "", false,
                 Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test
+    void menuSlotsCacheBySlotAndGlintUntilMenuChanges() {
+        var overlays = new SlotOverlayRegistry(thread, (owner, during, e) -> errors.add(owner.toString()));
+        overlays.addMenuSlots(Id.of("broken"), (item, menu) -> { throw new AssertionError(); });
+        var green = Optional.of(SlotDecoration.highlight(0x403adf86));
+        var dim = Optional.of(SlotDecoration.highlight(0x90000000));
+        var first = overlays.addMenuSlots(Id.of("first"), (item, menu) ->
+                item.slot() == 10 && !item.glint() ? green : Optional.empty());
+        overlays.addMenuSlots(Id.of("last"), (item, menu) -> dim);
+        var apple = new MenuItem(10, "minecraft:apple", Optional.empty(), 1, "Apple", List.of());
+        var other = new MenuItem(11, "minecraft:apple", Optional.empty(), 1, "Apple", List.of());
+        var done = new MenuItem(10, "minecraft:apple", Optional.empty(), 1, "Apple", List.of(), true);
+        var menu = new Menu("test", "Test", Optional.empty(), 45, List.of(apple, other));
+        assertTrue(overlays.hasMenuSlotProviders() && !overlays.isEmpty());
+        assertEquals(green, overlays.menuSlotDecoration(apple, menu));
+        assertEquals(green, overlays.menuSlotDecoration(apple, menu));
+        assertEquals(List.of("broken"), errors);
+        assertEquals(dim, overlays.menuSlotDecoration(other, menu));
+        assertEquals(dim, overlays.menuSlotDecoration(done, menu));
+        var next = new Menu("test", "Next", Optional.empty(), 45, List.of(apple));
+        assertEquals(green, overlays.menuSlotDecoration(apple, next));
+        assertEquals(4, errors.size());
+        first.close();
+        assertEquals(dim, overlays.menuSlotDecoration(apple, next));
     }
 
     @Test

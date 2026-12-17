@@ -35,7 +35,11 @@ import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
+import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
+import io.github.maltenn.skyblockultimate.platform.item.PriceSign;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
@@ -50,6 +54,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
+import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.WelcomeScreen;
 import io.github.maltenn.skyblockultimate.platform.ui.HudEditorScreen;
@@ -100,6 +105,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     static final String LOWEST_BIN = DATA_RELEASES + "/download/prices/lowest_bin.json";
     /** The inventory search feature ({@code features/items}); the platform draws its box. */
     static final Id SEARCH_FEATURE = Id.of("items.search");
+    private static final Id WIKI_FEATURE = Id.of("items.wiki");
     /** Same definition as {@code InventorySearch.KEEP_SECONDS}. */
     static final Setting<Long> SEARCH_KEEP = Setting.wholeNumber("items.search.keep_seconds", 10, 0, 300);
 
@@ -135,6 +141,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ElectionService election;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
+    private ItemKeys itemKeys;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
@@ -170,6 +177,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
                 (handler, client) -> client.execute(() -> {
                     ChatStyle.sessionEnded();
+                    CommandCompletion.disconnect();
                     StatBars.reset();
                 }));
         // The HUD service must exist before features activate, since they add widgets to it.
@@ -189,6 +197,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 problem -> LOG.warn("Skyblock Ultimate: {}", problem));
         services.setOutput(new PlayerOutput());
+        kernel.services().register(Links.class, new PlatformLinks());
         KeyMapping.Category keyCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         hudEditorKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_editor",
                 InputConstants.UNKNOWN.getValue(), keyCategory));
@@ -204,6 +213,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         new WorldShapeRenderer(services.worldShapes(), () -> session.context().onSkyblock()).register();
         startData();
         startItems();
+        itemKeys = new ItemKeys(itemHooks.bridge(), () -> session.context().onSkyblock()
+                && kernel.features().state(WIKI_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
+                kernel.events()::post);
+        itemKeys.register(keyCategory);
         services.setPlayerPosition(new ClientPosition());
         services.setParticles(new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock()));
         kernel.features().refresh();
@@ -227,6 +240,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
             kernel.features().shutdown();
             settingsFile.flush();
             services.flush();
+            CommandCompletion.flush();
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
@@ -280,6 +294,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("prices"), io, Clock.systemUTC(),
                 items::catalog, kernel.events()::post);
         kernel.services().register(Prices.class, prices);
+        new CommandCompletion(kernel, session, items, prices, () -> data == null ? GameData.EMPTY : data.data(),
+                FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io);
         kernel.services().register(ItemUpgrades.class, new CatalogItemUpgrades(items::catalog));
         election = new ElectionService(new HttpDataFetcher(PriceService.HYPIXEL_HOSTS, "SkyblockUltimate/" + version),
                 FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("election.json"),
@@ -310,6 +326,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
         menuExtras.register();
+        new PriceSign(services.signSuggestions(), () -> session.context().onSkyblock(),
+                () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
         RenderLimitHook.install(services.renderLimits(),
@@ -400,6 +418,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.tick(client);
         kernel.tick();
         settingsFile.tick();
+        CommandCompletion.tick();
         services.tick();
         if (menuExtras != null) {
             menuExtras.tick(client);
@@ -518,6 +537,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     ItemCatalogService items() {
         return items;
+    }
+
+    boolean wikiKeyAvailable() {
+        return itemKeys != null && itemKeys.available();
     }
 
     ItemHooks itemHooks() {

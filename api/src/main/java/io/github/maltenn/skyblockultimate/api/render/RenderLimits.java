@@ -27,6 +27,25 @@ public interface RenderLimits {
     }
 
     /**
+     * Positional fishing effects.
+     * @param particles particle ids to drop outside the radius
+     * @param radius protected distance in blocks from the bobber, zero disables filtering
+     * @param sounds sound ids to thin outside the radius
+     * @param soundGapMs minimum time between plays per id, zero mutes distant sounds
+     */
+    record FishingFocus(Set<String> particles, double radius, Set<String> sounds, int soundGapMs) {
+        public static final FishingFocus NONE = new FishingFocus(Set.of(), 0, Set.of(), 0);
+
+        public FishingFocus {
+            particles = Set.copyOf(particles);
+            sounds = Set.copyOf(sounds);
+            if (!Double.isFinite(radius) || radius < 0 || soundGapMs < 0) {
+                throw new IllegalArgumentException("Invalid fishing radius or sound gap");
+            }
+        }
+    }
+
+    /**
      * What not to draw. A count or distance of 0 means no limit.
      *
      * @param hideDecorativeStands invisible armor stands with no name and nothing worn (they draw nothing anyway)
@@ -39,10 +58,14 @@ public interface RenderLimits {
      * @param hiddenParticles particle type ids such as {@code minecraft:crit} that are not drawn
      * @param particlePercent share of the remaining particles that are drawn, 0 to 100
      * @param hideBiteMarker skip the selected fishing marker for this frame
+     * @param hideOtherBobbers skip other hooks and their lines
+     * @param hideChum skip other players' bucket stands and labels
+     * @param fishingFocus rules for distant fishing particles and sounds
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
-            int particlePercent, boolean hideBiteMarker) {
+            int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+            FishingFocus fishingFocus) {
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -53,7 +76,15 @@ public interface RenderLimits {
                     hideOtherPlayers, hiddenParticles, particlePercent, false);
         }
 
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent, boolean hideBiteMarker) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, false, false, FishingFocus.NONE);
+        }
+
         public Limits {
+            Objects.requireNonNull(fishingFocus, "fishingFocus");
             keepNames = keepNames.stream().map(n -> n.strip().toLowerCase(Locale.ROOT)).filter(n -> !n.isEmpty()).toList();
             hiddenParticles = Set.copyOf(Objects.requireNonNull(hiddenParticles, "hiddenParticles"));
             if (nameTagDistance < 0 || maxNameTags < 0 || maxDamageNumbers < 0 || maxItems < 0) {

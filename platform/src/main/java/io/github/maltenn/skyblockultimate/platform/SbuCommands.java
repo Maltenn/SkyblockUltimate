@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
@@ -36,6 +37,21 @@ final class SbuCommands {
     static LiteralArgumentBuilder<FabricClientCommandSource> build(SkyblockUltimateClient mod) {
         return ClientCommands.literal("sbu")
                 .then(ClientCommands.literal("status").executes(ctx -> status(ctx, mod)))
+                .then(ClientCommands.literal("wiki").executes(ctx -> {
+                    var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
+                    if (held.isEmpty()) {
+                        say(ctx, "Hold or hover an item");
+                        return 0;
+                    }
+                    var item = held.orElseThrow();
+                    mod.kernel().events().post(new ItemKeyPressed("wiki", held, item.name(), item.lore(),
+                            Optional.empty()));
+                    return 1;
+                }).then(ClientCommands.argument("name", StringArgumentType.greedyString()).executes(ctx -> {
+                    mod.kernel().events().post(new ItemKeyPressed("wiki", Optional.empty(),
+                            StringArgumentType.getString(ctx, "name"), List.of(), Optional.empty()));
+                    return 1;
+                })))
                 .then(ClientCommands.literal("protect").executes(ctx -> {
                     var held = mod.itemHooks().bridge().read(ctx.getSource().getPlayer().getMainHandItem());
                     if (held.isEmpty()) {
@@ -399,6 +415,8 @@ final class SbuCommands {
         say(ctx, "Action bar: " + session.actionBar().plain());
         say(ctx, "Facts: " + session.factsSeen() + " processed, " + mod.queue().dropped() + " dropped");
         say(ctx, "Hooks: " + CaptureHooks.watches());
+        var suggestions = io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion.HOOK;
+        say(ctx, suggestions.name() + " " + suggestions.status());
         say(ctx, "Settings: " + mod.settingsFile().file()
                 + (mod.settingsFile().hasUnsavedChanges() ? " (unsaved changes)" : ""));
         say(ctx, "HUD: " + mod.hud().runtime().widgets().size() + " widget(s), layout " + mod.hud().file()
@@ -407,6 +425,7 @@ final class SbuCommands {
         say(ctx, "Flares: " + mod.flareStatus());
         say(ctx, "Tic Tac Toe board reading: " + mod.boardStatus());
         say(ctx, "Items: " + mod.items().status());
+        if (!mod.wikiKeyAvailable()) say(ctx, "wiki key unavailable");
         say(ctx, "UI text: " + io.github.maltenn.skyblockultimate.platform.ui.UiFonts.status());
         say(ctx, "Menu look: " + io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.status());
         say(ctx, "Game menus: " + io.github.maltenn.skyblockultimate.platform.ui.VanillaSkin.status());
@@ -417,6 +436,8 @@ final class SbuCommands {
         say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
                 .entityHookApplied() ? "applied" : "missing") + ", particle hook "
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied() ? "applied" : "missing")
+                + ", sound hook "
+                + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.soundHookApplied() ? "applied" : "missing")
                 + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.hiddenCount() + " entities hidden"
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.failed() ? ", FAILED (off)" : ""));
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()

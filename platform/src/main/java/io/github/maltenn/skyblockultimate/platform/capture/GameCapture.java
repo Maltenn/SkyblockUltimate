@@ -222,7 +222,7 @@ public final class GameCapture {
                     skyblockId(stack),
                     stack.getCount(),
                     GameTexts.of(stack.getHoverName()),
-                    lore(stack)));
+                    lore(stack), stack.hasFoil()));
         }
         return new Facts.MenuContents(screen.getMenu().containerId, items);
     }

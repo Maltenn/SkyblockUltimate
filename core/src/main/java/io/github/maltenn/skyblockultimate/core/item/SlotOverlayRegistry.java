@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
@@ -66,6 +67,13 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         }
     };
     private Optional<Menu> cachedFor = Optional.empty();
+
+    private record MenuSlotEntry(Id owner, MenuSlotProvider provider) {
+    }
+
+    private final List<MenuSlotEntry> menuSlots = new ArrayList<>();
+    private final Map<MenuItem, Optional<SlotDecoration>> menuSlotCache = new LinkedHashMap<>();
+    private Menu slotMenu;
     private int ticks;
 
     public SlotOverlayRegistry(ClientThread thread, ErrorSink errors) {
@@ -92,6 +100,51 @@ public final class SlotOverlayRegistry implements SlotOverlays {
             providers.remove(entry);
             cache.clear();
         };
+    }
+
+    @Override
+    public Subscription addMenuSlots(Id owner, MenuSlotProvider provider) {
+        thread.check("SlotOverlays.addMenuSlots");
+        var entry = new MenuSlotEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        menuSlots.add(entry);
+        menuSlotCache.clear();
+        return () -> {
+            thread.check("SlotOverlays.removeMenuSlots");
+            menuSlots.remove(entry);
+            menuSlotCache.clear();
+        };
+    }
+
+    public boolean hasMenuSlotProviders() {
+        return !menuSlots.isEmpty();
+    }
+
+    public Optional<SlotDecoration> menuSlotDecoration(MenuItem item, Menu menu) {
+        if (menuSlots.isEmpty()) {
+            return Optional.empty();
+        }
+        if (slotMenu != menu) {
+            menuSlotCache.clear();
+            slotMenu = menu;
+        }
+        var cached = menuSlotCache.get(item);
+        if (cached != null) {
+            return cached;
+        }
+        Optional<SlotDecoration> result = Optional.empty();
+        for (var entry : List.copyOf(menuSlots)) {
+            try {
+                var answer = entry.provider().decorate(item, menu);
+                if (answer != null && answer.isPresent()) {
+                    result = answer;
+                    break;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "menu overlay for slot " + item.slot(), e);
+            }
+        }
+        menuSlotCache.put(item, result);
+        return result;
     }
 
     @Override
@@ -200,6 +253,8 @@ public final class SlotOverlayRegistry implements SlotOverlays {
         if (++ticks % CLEAR_EVERY_TICKS == 0) {
             barCache.clear();
             backgroundCache.clear();
+            menuSlotCache.clear();
+            slotMenu = null;
             cache.clear();
             iconCache.clear();
         }
@@ -270,6 +325,6 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     public boolean isEmpty() {
-        return providers.isEmpty() && iconProviders.isEmpty();
+        return providers.isEmpty() && iconProviders.isEmpty() && menuSlots.isEmpty();
     }
 }

@@ -1,0 +1,86 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+final class WikiTitles {
+    record WikiTarget(String title, String query) {}
+
+    // Unverified until we have live menu and pet captures.
+    private static final TextPattern PET = TextPattern.of("items.wiki.pet",
+            "\\[Lvl \\d+\\] (?:\\[[^]]+] )?(?<pet>.+)", "[Lvl 100] Golden Dragon", "[Lvl 1] [Skin] Bee");
+    private static final TextPattern PROGRESS = TextPattern.of("items.wiki.progress",
+            "(?<base>.*?) \\([^()]*\\)", "Wheat (1/10)");
+    private static final TextPattern COUNT = TextPattern.of("items.wiki.count",
+            "(?<base>.+) x\\d+", "Wheat x64");
+    private static final Set<String> FILLERS = Set.of("", "close", "go back", "next page", "previous page",
+            "filler", "glass pane");
+
+    private WikiTitles() {}
+
+    static String clean(ItemKeyPressed event) {
+        var text = new StringBuilder();
+        String name = event.name();
+        for (int i = 0; i < name.length(); i++) {
+            char c = name.charAt(i);
+            if (c == '§') {
+                i++;
+            } else if (c != '✪' && c != '★' && (c < '➊' || c > '➎')) {
+                if (!Character.isWhitespace(c)) text.append(c);
+                else if (!text.isEmpty() && text.charAt(text.length() - 1) != ' ') text.append(' ');
+            }
+        }
+        String result = text.toString().strip();
+        if (result.startsWith("✔ ") || result.startsWith("✖ ")) result = result.substring(2);
+        int space = result.indexOf(' ');
+        if (space > 0 && result.substring(0, space).equalsIgnoreCase(
+                event.item().flatMap(SkyblockItem::reforge).orElse(""))) {
+            result = result.substring(space + 1);
+        }
+        for (var pattern : new TextPattern[]{COUNT, PROGRESS, COUNT}) {
+            var match = pattern.compiled().matcher(result);
+            if (match.matches()) result = match.group("base");
+        }
+        return result;
+    }
+
+    static Optional<WikiTarget> resolve(ItemKeyPressed event, Function<String, Optional<String>> catalog) {
+        String query = clean(event);
+        String lower = query.toLowerCase(Locale.ROOT);
+        String id = event.item().map(SkyblockItem::id).orElse("");
+        if (FILLERS.contains(lower) || lower.endsWith(" glass pane") || id.equals("SKYBLOCK_MENU")
+                || id.equals("GLASS_PANE") || id.endsWith("STAINED_GLASS_PANE")) {
+            return Optional.empty();
+        }
+        var pet = PET.compiled().matcher(query);
+        String title;
+        if (pet.matches()) {
+            title = pet.group("pet") + " Pet";
+        } else if (event.item().flatMap(SkyblockItem::pet).isPresent()) {
+            title = query + " Pet";
+        } else if (id.equals("ENCHANTED_BOOK")) {
+            var keys = event.item().orElseThrow().enchantments().keySet();
+            title = keys.size() == 1 ? enchant(keys.iterator().next()) : "Enchanted Book";
+        } else if (!id.isEmpty()) {
+            title = catalog.apply(id).filter(s -> !s.isBlank()).orElse(query);
+        } else {
+            title = query.startsWith("Bonus ") ? query.substring(6) : query;
+            if (title.equals("Election Booth Opens") || title.equals("Election Over!")) title = "Mayor";
+        }
+        return Optional.of(new WikiTarget(title, query));
+    }
+
+    private static String enchant(String key) {
+        String name = key.startsWith("ultimate_") ? key.substring(9) : key;
+        return Arrays.stream(name.split("_")).filter(word -> !word.isEmpty())
+                .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))
+                .collect(Collectors.joining(" ")) + " Enchantment";
+    }
+}

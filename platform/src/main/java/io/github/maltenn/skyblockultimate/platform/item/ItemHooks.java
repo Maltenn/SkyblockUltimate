@@ -205,6 +205,15 @@ public final class ItemHooks {
             Font font = Minecraft.getInstance().font;
             for (SlotWidget widget : SlotWidgets.of(screen)) {
                 ItemStack stack = widget.slot().getItem();
+                if (menu.isPresent() && overlays.hasMenuSlotProviders()
+                        && !(widget.slot().container instanceof Inventory)) {
+                    var overlay = menu.get().item(widget.slot().index)
+                            .flatMap(slot -> overlays.menuSlotDecoration(slot, menu.get()));
+                    if (overlay.isPresent()) {
+                        draw(graphics, font, widget, stack.getCount(), overlay.get());
+                        continue;
+                    }
+                }
                 Optional<SkyblockItem> item = bridge.read(stack);
                 if (item.isEmpty()) {
                     if (!stack.isEmpty() && menu.isPresent() && overlays.hasIconProviders()) {

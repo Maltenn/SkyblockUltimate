@@ -205,6 +205,11 @@ public final class ItemCatalog {
         return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
     }
 
+    /** Immutable display names by SkyBlock id. */
+    public Map<String, String> names() {
+        return names;
+    }
+
     /** The item's display name without colour codes, for example {@code Aspect of the End}. */
     public Optional<String> name(String skyblockId) {
         return Optional.ofNullable(names.get(skyblockId.toUpperCase(Locale.ROOT)));
