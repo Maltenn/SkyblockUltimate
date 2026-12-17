@@ -479,6 +479,65 @@ Color, Lights On and Melody have separate rows. The progress HUD and
 `activated a terminal! (n/7)` tracking belong to `dungeon-terminal-hud`. Moving the local title
 into `MenuTypes` or `TerminalMenu.Kind` can wait until more terminals exist. No reset sound or chat.
 
+## Lights On terminal (`dungeons.terminal_lights`, #463)
+
+In Goldor's panes menu, click the green highlights. A darkened pane is already lit and
+isn't in the answer. The optional white number on the first target counts clicks left.
+This SAFE feature is on by default. It only decorates slots. It never handles or blocks
+clicks, hides or replaces stacks, or sends anything to the server.
+
+The local title pattern accepts `Correct all the panes!` with optional punctuation and
+trailing spaces. Inside the border, lime and glinting red panes count as lit. Other red
+panes need lighting. The board follows each server snapshot, including teammate changes,
+resets and reopens. A dropped click cannot advance the count.
+
+Initially each click is assumed to flip one pane. If two snapshots of the same layout
+differ by exactly one pane and all its present orthogonal neighbours (at least two
+changes), the session switches to cross mode. Merged updates can mimic this pattern.
+A lit pane can then be a target. The solver tries all solutions up to 4,096, preferring
+the fewest clicks and then lower slots. Above that limit it uses one valid solution.
+An impossible cross board gets single-pane marks for that snapshot only.
+
+### Values and triggers
+
+While a board is readable, `dungeon.terminal_lights_left` counts clicks in the answer,
+`dungeon.terminal_lights_total` counts panes and `dungeon.terminal_lights_rule` reports
+`single` or `cross`. All three clear when the board goes away.
+
+Every trigger includes `terminal = lights`.
+
+- `dungeon.terminal_opened` gives `left`, `total` and `rule` on the first readable board per open.
+- `dungeon.terminal_cleared` gives `total` and `seconds` since open once all panes appear lit, once per open.
+- `dungeon.terminal_reset` gives `done_before` when the lit count drops from positive to zero in the same menu.
+- `dungeon.terminal_rule_learned` gives `rule = cross` once per session.
+
+Closing alone signals neither a clear nor a reset.
+
+### Settings
+
+Under `dungeons.terminal_lights.`, changes apply immediately to the open menu.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `dim_done` | On | Darken lit panes outside the answer. |
+| `show_count` | Off | Put clicks left on the lowest target slot. |
+| `learn_rule` | On | Learn cross mode from snapshots. Off forces single mode. |
+| `floor7_only` | On | Allow F7, M7 and an unknown floor. |
+
+### Not verified yet
+
+Use `/sbu record` in F7/M7 phase 3 through a panes terminal. Check the exact title,
+menu height and border, unlit and lit item IDs, glint on lit panes, current pane count
+and shape, whether one click flips one pane or a cross, and whether clicking a lit pane
+unlights it. Check for reopens after each click, a final snapshot before close and
+`skyblock.island` reading `dungeon` in the boss room.
+
+The gate 2 Lights device uses in-world levers and lamps and needs separate block reads.
+Click handling and wrong-click blocking are excluded. The HUD and `activated a terminal! (n/7)`
+tracking belong to `dungeon-terminal-hud`, times to `dungeon-term-times` and practice to
+`dungeon-term-practice`. The title stays outside `MenuTypes` and `TerminalMenu.Kind`.
+The manager handles the `playtest.json` step.
+
 <a id="personal-secrets-dungeonssecrets-353"></a>
 
 ## Personal secrets (`dungeons.secrets`, #353)

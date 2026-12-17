@@ -1,0 +1,351 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.features.world.LandingBook.Access;
+import io.github.maltenn.skyblockultimate.features.world.LandingBook.Landing;
+import io.github.maltenn.skyblockultimate.features.world.WarpList.Warp;
+import java.time.InstantSource;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+/** Compares local routes. The player alone decides whether to submit the edited chat field. */
+@RegisterFeature(id = "world.warp_suggest")
+public final class WarpSuggest implements Feature {
+    private static final String PREFIX = "world.warp_suggest.";
+    public static final Setting<Boolean> USE_MARKERS = Setting.toggle(PREFIX + "use_markers", true);
+    public static final Setting<String> TARGET = Setting.text(PREFIX + "target", "");
+    public static final Setting<Long> TARGET_MINUTES = Setting.wholeNumber(PREFIX + "target_minutes", 5, 1, 60);
+    public static final Setting<Long> MIN_SAVING = Setting.wholeNumber(PREFIX + "min_saving", 50, 10, 500);
+    public static final Setting<Long> WARP_COST = Setting.wholeNumber(PREFIX + "warp_cost", 15, 0, 200);
+    public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", true);
+    public static final Setting<Long> REACHED = Setting.wholeNumber(PREFIX + "reached", 10, 2, 64);
+    public static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
+    public static final Setting<String> SKIP_ISLANDS = Setting.text(PREFIX + "skip_islands", "the_rift");
+    public static final Setting<String> LANDINGS = Setting.text(PREFIX + "landings", "");
+    public static final Setting<Boolean> CHAT_HINT = Setting.toggle(PREFIX + "chat_hint", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> HUD_LEARNING = Setting.toggle(PREFIX + "hud_learning", true);
+    public static final Setting<Boolean> NOTIFY = Setting.toggle(PREFIX + "notify", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    static final Setting<String> LEARNED = Setting.text(PREFIX + "learned", "");
+
+    static final ValueKey<String> SUGGESTION = ValueKey.of("world.warp_suggestion", String.class);
+    static final ValueKey<Long> SAVING = ValueKey.of("world.warp_saving", Long.class);
+    static final ValueKey<Long> DISTANCE = ValueKey.of("world.warp_target_distance", Long.class);
+    static final ValueKey<Long> KNOWN = ValueKey.of("world.warp_landings_known", Long.class);
+    static final Id SUGGESTED = Id.of("world.warp_suggested");
+    static final Id WARP_LEARNED = Id.of("world.warp_learned");
+
+    private static final class Visit {
+        final String island;
+        final long firstSeen;
+        final Set<String> announced = new HashSet<>();
+        boolean reached;
+
+        Visit(String island, long now) {
+            this.island = island;
+            firstSeen = now;
+        }
+    }
+
+    private final Map<Waypoint, Visit> visits = new IdentityHashMap<>();
+    private FeatureContext context;
+    private InstantSource clock;
+    private Settings settings;
+    private Waypoints waypoints;
+    private LandingBook book;
+    private ValuePublisher<String> suggestion;
+    private ValuePublisher<Long> saving, distance, known;
+    private Subscription learning, planning, widget;
+    private String island, widgetTarget, previous, lastShown;
+    private long shownAt;
+    private List<Landing> usable;
+    private boolean skipped, hasLanding;
+    private List<Waypoint> markers = List.of();
+    private Waypoint target, named;
+    private Vec3 player;
+    private TextInputs.Hint edit;
+    private Warp pending;
+    private long typedAt;
+    private Vec3 sample;
+    private boolean arrived;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        waypoints = context.service(Waypoints.class);
+        Values values = context.service(Values.class);
+        suggestion = context.own(values.publish(SUGGESTION));
+        saving = context.own(values.publish(SAVING));
+        distance = context.own(values.publish(DISTANCE));
+        known = context.own(values.publish(KNOWN));
+        book = LandingBook.decode(settings.get(LEARNED));
+        island = values.get(SkyblockValues.ISLAND).orElse("");
+        context.own(() -> {
+            stopLearning();
+            if (planning != null) planning.close();
+            if (widget != null) widget.close();
+        });
+        context.own(values.observe(SkyblockValues.ISLAND, next -> relocate(next.orElse(""))));
+        context.own(values.observe(SkyblockValues.SERVER, ignored ->
+                relocate(values.get(SkyblockValues.ISLAND).orElse(""))));
+        context.own(waypoints.onChange(this::waypointsChanged));
+        context.own(context.service(TextInputs.class).add(context.featureId(), this::hint));
+        context.on(MenuChanged.class, change -> change.menu().ifPresent(this::menu));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), WarpPatterns.LOCKED,
+                ignored -> refused()));
+        context.own(settings.onChange(LEARNED, text -> {
+            if (!text.equals(book.encode())) {
+                book = LandingBook.decode(text);
+                configure();
+            }
+        }));
+        for (var setting : List.of(USE_MARKERS, TARGET, TARGET_MINUTES, MIN_SAVING, WARP_COST, IGNORE_HEIGHT,
+                REACHED, IGNORE, SKIP_ISLANDS, LANDINGS, CHAT_HINT, HUD, HUD_LEARNING, NOTIFY, SOUND))
+            context.own(settings.onChange(setting, ignored -> configure()));
+        configure();
+    }
+
+    private Optional<TextInputs.Hint> hint(TextInputs.Input input) {
+        if (input.kind() != TextInputs.Kind.CHAT) return Optional.empty();
+        WarpInput parsed = WarpInput.parse(input.text());
+        if (parsed.id().isPresent()) {
+            pending = WarpList.BUNDLED.resolve(parsed.id().get()).orElseThrow();
+            typedAt = clock.millis();
+            sample = null;
+            arrived = false;
+            if (learning == null) learning = context.scheduler().every(2, this::learn);
+        } else if (pending != null && !arrived) stopLearning();
+        if (edit == null || parsed.prefix().isEmpty() || !previous.startsWith(parsed.prefix().get()))
+            return Optional.empty();
+        return Optional.of(edit);
+    }
+
+    private void stopLearning() {
+        if (learning != null) learning.close();
+        learning = null;
+        pending = null;
+        sample = null;
+        arrived = false;
+    }
+
+    private void relocate(String next) {
+        island = next;
+        if (pending != null) {
+            arrived = true;
+            sample = null;
+        }
+        player = null;
+        target = null;
+        previous = lastShown = null;
+        configure();
+    }
+
+    private void learn() {
+        if (clock.millis() - typedAt >= 8000) {
+            stopLearning();
+            return;
+        }
+        Vec3 feet = context.service(PlayerPosition.class).feet().orElse(null);
+        Vec3 before = sample;
+        sample = feet;
+        if (feet == null || before == null) return;
+        if (!arrived) {
+            arrived = WarpPlanner.distance(before, feet, true) >= 16;
+            return;
+        }
+        if (before.distanceTo(feet) >= .3) return;
+        Warp warp = pending;
+        stopLearning();
+        if (!island.equals(warp.island())) return;
+        int x = (int) Math.floor(before.x());
+        int y = (int) Math.floor(before.y());
+        int z = (int) Math.floor(before.z());
+        boolean replaced = book.learn(warp, x, y, z);
+        player = feet;
+        save();
+        context.service(Triggers.class).fire(WARP_LEARNED, Map.of("warp", warp.id(), "island", island,
+                "x", x, "y", y, "z", z, "replaced", replaced));
+    }
+
+    private void menu(Menu menu) {
+        if (!menu.type().equals("fast_travel") && !WarpPatterns.MENU_TITLE.compiled().matcher(menu.title()).matches())
+            return;
+        stopLearning();
+        for (var item : menu.items()) {
+            Warp warp = null;
+            boolean locked = false;
+            for (String line : item.lore()) {
+                var command = WarpPatterns.MENU_COMMAND.compiled().matcher(line.strip());
+                if (command.matches()) warp = WarpList.BUNDLED.resolve(command.group("id")).orElse(null);
+                if (WarpPatterns.MENU_LOCKED.compiled().matcher(line.strip()).matches()) locked = true;
+            }
+            if (warp != null) book.access(warp.id(), locked ? Access.LOCKED : Access.UNLOCKED);
+        }
+        save();
+    }
+
+    private void refused() {
+        stopLearning();
+        if (lastShown == null || clock.millis() - shownAt > 10000 || book.learned(lastShown)) return;
+        book.access(lastShown, Access.LOCKED);
+        lastShown = null;
+        save();
+    }
+
+    private void save() {
+        String text = book.encode();
+        if (!text.equals(settings.get(LEARNED))) settings.set(LEARNED, text);
+        configure();
+    }
+
+    private void configure() {
+        book.manual(settings.get(LANDINGS));
+        skipped = island.isBlank();
+        for (String name : settings.get(SKIP_ISLANDS).split(","))
+            if (name.strip().equalsIgnoreCase(island)) skipped = true;
+        Set<String> ignored = new HashSet<>();
+        for (String name : settings.get(IGNORE).split(","))
+            WarpList.BUNDLED.resolve(name).ifPresent(warp -> ignored.add(warp.id()));
+        hasLanding = WarpList.BUNDLED.on(island).stream().anyMatch(warp -> book.landing(warp.id()) != null);
+        usable = skipped ? List.of() : book.usable(island).stream().filter(p -> !ignored.contains(p.id())).toList();
+        known.set((long) usable.size());
+        waypointsChanged();
+    }
+
+    private void waypointsChanged() {
+        var saved = waypoints.savedOn(island);
+        var all = waypoints.on(island);
+        var identities = new IdentityHashMap<Waypoint, Boolean>();
+        for (Waypoint point : saved) identities.put(point, true);
+        markers = all.stream().filter(point -> !identities.containsKey(point)).toList();
+        named = saved.stream().filter(point -> point.name().equalsIgnoreCase(settings.get(TARGET).strip()))
+                .findFirst().orElse(null);
+        long now = clock.millis();
+        for (Waypoint marker : markers) identities.put(marker, true);
+        // A temporary can outlive a round trip. Never restart its age or revive a reached marker.
+        Map<String, List<Waypoint>> elsewhere = new HashMap<>();
+        visits.entrySet().removeIf(entry -> {
+            String origin = entry.getValue().island;
+            if (origin.equals(island)) return !identities.containsKey(entry.getKey());
+            return elsewhere.computeIfAbsent(origin, waypoints::on).stream().noneMatch(w -> w == entry.getKey());
+        });
+        for (Waypoint marker : markers) visits.computeIfAbsent(marker, ignored -> new Visit(island, now));
+        if (named != null) visits.computeIfAbsent(named, ignored -> new Visit(island, now));
+        plan();
+    }
+
+    private Waypoint choose(long now) {
+        if (skipped) return null;
+        if (settings.get(USE_MARKERS)) {
+            long age = settings.get(TARGET_MINUTES) * 60000;
+            for (Waypoint marker : markers.reversed()) {
+                Visit visit = visits.get(marker);
+                if (!visit.reached && now - visit.firstSeen < age) return marker;
+            }
+        }
+        return named != null && !visits.get(named).reached ? named : null;
+    }
+
+    private void tick() {
+        player = context.service(PlayerPosition.class).feet().orElse(null);
+        plan();
+    }
+
+    private void plan() {
+        long now = clock.millis();
+        Waypoint next = choose(now);
+        boolean horizontal = settings.get(IGNORE_HEIGHT);
+        while (next != null && player != null
+                && WarpPlanner.distance(player, next.center(), horizontal) <= settings.get(REACHED)) {
+            visits.get(next).reached = true;
+            next = choose(now);
+        }
+        if (target != next) previous = null;
+        target = next;
+        if (target == null) {
+            if (planning != null) planning.close();
+            planning = null;
+            player = null;
+        } else if (planning == null) {
+            planning = context.scheduler().every(10, this::tick);
+        }
+        if (target == null || player == null) distance.clear();
+        else distance.set(Math.round(WarpPlanner.distance(player, target.center(), horizontal)));
+        var rules = new WarpPlanner.Rules(horizontal, settings.get(WARP_COST), settings.get(MIN_SAVING));
+        var best = target == null ? null
+                : WarpPlanner.best(player, target.center(), usable, rules, previous).orElse(null);
+        if (best == null) {
+            previous = null;
+            edit = null;
+            suggestion.clear();
+            saving.clear();
+            widget(target != null && !hasLanding && settings.get(HUD_LEARNING) ? target.name() : null);
+            return;
+        }
+        previous = best.id();
+        long blocks = Math.round(best.saving());
+        long metres = Math.round(best.playerDistance());
+        suggestion.set(previous);
+        saving.set(blocks);
+        widget(target.name());
+        String command = "/warp " + previous;
+        String label = WarpList.BUNDLED.resolve(previous).orElseThrow().name() + " · saves " + blocks
+                + " m to " + target.name().replace('§', ' ').replace('\n', ' ').replace('\r', ' ');
+        edit = settings.get(CHAT_HINT) ? new TextInputs.Hint(label.substring(0, Math.min(80, label.length())),
+                Tone.SUCCESS, Optional.of(command)) : null;
+        lastShown = previous;
+        shownAt = now;
+        if (!visits.get(target).announced.add(previous)) return;
+        context.service(Triggers.class).fire(SUGGESTED, Map.of("warp", previous, "target", target.name(),
+                "saving", blocks, "distance", metres));
+        Alerts alerts = context.service(Alerts.class);
+        if (settings.get(NOTIFY)) alerts.line("Faster: " + command, 3);
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+    }
+
+    private void widget(String name) {
+        if (!settings.get(HUD)) name = null;
+        if (java.util.Objects.equals(widgetTarget, name)) return;
+        if (widget != null) widget.close();
+        widgetTarget = name;
+        widget = name == null ? null : context.service(Hud.class).add(HudWidget.builder("world.warp_suggest")
+                .name("Warp").happening(reader -> true).content(reader -> {
+                    String id = reader.get(SUGGESTION).orElse("");
+                    if (id.isEmpty()) return Ui.card("Warp", Ui.hint("Warp once to learn landings"));
+                    return Ui.card("Warp", Ui.row("/warp " + id, "−" + reader.get(SAVING).orElse(0L) + " m",
+                            Tone.SUCCESS), Ui.hint(widgetTarget + " · " + reader.get(DISTANCE).orElse(0L) + " m"));
+                }).preview(SUGGESTION, "castle").preview(SAVING, 180L).preview(DISTANCE, 215L).build());
+    }
+}

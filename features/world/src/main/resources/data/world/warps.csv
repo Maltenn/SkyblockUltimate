@@ -1,0 +1,45 @@
+id,aliases,island,name,epic
+home,island,private_island,Private Island,false
+hub,village,hub,Hub,false
+museum,,hub,Museum,false
+da,,hub,Dark Auction,true
+castle,,hub,Castle,true
+crypt,crypts,hub,Crypts,true
+elizabeth,,hub,Elizabeth,false
+taylor,,hub,Taylor,false
+wizard_tower,wizard wiz tower,hub,Wizard Tower,false
+carnival,,hub,Carnival,false
+stonks,,hub,Trade Center,false
+dungeon_hub,dungeons dhub dh,dungeon_hub,Dungeon Hub,false
+barn,,farming_islands,Barn,false
+desert,,farming_islands,Desert,false
+trapper,trap,farming_islands,Trapper,false
+glowing,,farming_islands,Glowing Mushroom Cave,false
+park,,the_park,The Park,false
+jungle,,the_park,Jungle,true
+howl,,the_park,Howling Cave,true
+galatea,,galatea,Galatea,false
+murkwater,murk loch,galatea,Murkwater Loch,false
+gold,,gold_mine,Gold Mine,false
+deep,,deep_caverns,Deep Caverns,false
+dwarves,mines dmines,dwarven_mines,Dwarven Mines,false
+forge,,dwarven_mines,Forge,false
+basecamp,base camp glacite tunnel tunnels gt,dwarven_mines,Base Camp,false
+crystals,hollows ch,crystal_hollows,Crystal Hollows,false
+nucleus,cn,crystal_hollows,Crystal Nucleus,false
+spider,,spiders_den,Spider's Den,false
+top,nest,spiders_den,Spider's Nest,true
+arachne,,spiders_den,Arachne,true
+end,,the_end,The End,false
+drag,,the_end,Dragon's Nest,false
+void,,the_end,Void,false
+isle,crimson nether,crimson_isle,Crimson Isle,false
+smold,,crimson_isle,Smoldering Tomb,false
+kuudra,skull,crimson_isle,Kuudra,false
+wasteland,,crimson_isle,Wasteland,false
+scarleton,,crimson_isle,Scarleton,false
+dragontail,,crimson_isle,Dragontail,false
+garden,,garden,The Garden,false
+jerry,winter workshop,jerrys_workshop,Jerry's Workshop,false
+rift,,the_rift,The Rift,false
+bayou,backwater,backwater_bayou,Backwater Bayou,false

@@ -1507,3 +1507,23 @@ locally against the parsed mob name.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `chat.dungeon.p3_progress` | unverified | Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
+
+## Lights On terminal (#463)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.dungeon.terminal_panes` | unverified | `Correct all the panes!` with optional exclamation mark and trailing spaces. |
+## Lootshare range (#465)
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `chat.fishing.loot_share` | unverified | `LOOT SHARE You received loot for assisting Finch!` accepts a header exclamation and optional rank before `player`. Excludes counted foraging shards. Check item wording and punctuation. |
+| `chat.fishing.lootshare_call` | unverified | `Party > [MVP+] Finch: Lootshare!` or `Party > Finch: LS`. Optional rank, short call at the start of the message, case-insensitive with space or hyphen variants. Check real party wording. |
+## Warp suggestions (#464)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `world.warp.menu_title` | unverified | Island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
+| `world.warp.menu_command` | unverified | Lore containing `/warp castle`, group `id` |
+| `world.warp.menu_locked` | unverified | Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
+| `world.warp.locked` | unverified | Refusal such as `You haven't unlocked this fast travel destination!` |

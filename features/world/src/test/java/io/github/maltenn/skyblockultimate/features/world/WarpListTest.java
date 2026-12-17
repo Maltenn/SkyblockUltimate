@@ -1,0 +1,32 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashSet;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+class WarpListTest {
+    @Test
+    void namesAreUniqueAndResolveOnTheirOwnIsland() {
+        var list = WarpList.BUNDLED;
+        assertEquals(44, list.all().size());
+        var names = new HashSet<String>();
+        for (var row : list.all()) {
+            assertTrue(names.add(row.id()));
+            assertEquals(row, list.resolve(row.id()).orElseThrow());
+            assertTrue(list.on(row.island()).contains(row));
+            for (String alias : row.aliases()) {
+                assertTrue(names.add(alias));
+                assertEquals(row, list.resolve(alias).orElseThrow());
+            }
+        }
+        assertTrue(list.resolve("Castle").orElseThrow().epic());
+        assertFalse(list.resolve("cn").orElseThrow().epic());
+        Map.of("hub", "hub", "castle", "hub", "forge", "dwarven_mines", "nucleus", "crystal_hollows",
+                "smold", "crimson_isle", "garden", "garden").forEach((id, island) ->
+                assertEquals(island, list.resolve(id).orElseThrow().island()));
+    }
+}

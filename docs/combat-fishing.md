@@ -866,6 +866,63 @@ tracking of Magma Slug babies or other split or summoned children, learned despa
 kill-history command or menu. It adds no common-creature labels or boxes. Existing Target
 labels and Rare boxes remain separate.
 
+### Lootshare range (#465, `fishing.lootshare`)
+
+On by default (SAFE). The Lootshare card below Fights shows the nearest damaged creature
+someone else caught, then the nearest other catch, then yours. Read the distance in blocks
+beside its name, the margin, health percent when known and the distance meter. Your own
+catch says “yours” because its loot does not depend on assisting. With several bodies the
+card counts how many are in range. A flat ring marks the estimated boundary at the creature’s
+feet. Only visible bodies get rings, never through walls or farther than 16 blocks outside
+the radius. The first draw deep inside can wait one tick. The edge label rounds down.
+
+The estimate uses 3D distance and a one-block buffer against repeated warnings. After an exit
+you must move more than one block back inside to re-enter. A damaged creature can trigger a
+leaving warning. Each tracked kill uses the last visible sample, even for a one-hit kill.
+The next LOOT SHARE line confirms the oldest waiting kill. With several simultaneous kills
+this is an estimate. Only an unconfirmed outside kill of someone else's creature counts as
+missed. A confirmed share beyond the estimate adds a farthest-share hint. Adjust the radius
+yourself after checking repeated results. A party call shows your local range or “no creature
+seen” at most every five seconds. Your own call can also alert. No chat or commands are sent.
+Dungeon, Kuudra and Kuudra's Hollow are excluded.
+
+#### Settings
+
+Under `fishing.lootshare.` the `radius` starts at 30 blocks (5–64). `min_rarity` starts at
+`legendary` and catalogue rares always qualify. Lower it to try other species. `helper` (off)
+keeps reading without a rod. `forget_minutes` sets the detector lifetime (6, 1–15), while
+distance samples expire after ten seconds unseen. `confirm_seconds` allows 5 seconds (1–15).
+
+`ring`, `edge_label`, `hud`, `left_alert`, `missed_alert` and `call_alert` start on.
+`sound` starts off. `rings` selects 1–3 circles of 48 lines each (default 1).
+`color_inside`, `color_edge` and `color_outside` accept RRGGBB or AARRGGBB. Empty uses green,
+amber within three blocks of the edge and translucent pale blue. Own catches use half-alpha green.
+
+#### Values and triggers
+
+The `fishing.` values are `lootshare_target`, `lootshare_distance` (tenths of a block),
+`lootshare_margin` (negative outside), `lootshare_in` (also true for yours), `lootshare_visible`,
+`lootshare_inside`, `lootshares_session`, `lootshare_missed_session` and `lootshare_farthest`.
+The tracker counts `shared` including `unmatched` lines, `missed` and `in_range_kills`.
+`/sbu tracker reset fishing_lootshare` clears the session and keeps the profile best `farthest`.
+
+`fishing.lootshare_left` carries species key, name and distance. `fishing.lootshare_result`
+adds `own`, `in_range` and `received`. `fishing.lootshare_received` gives `matched` and
+distance. `fishing.lootshare_called` gives `in_range`, distance and creature name. Unknown
+distances use -1 and missing names are empty. No player names are published.
+
+#### Not verified yet
+
+Use `/sbu record` with a party killing Thunder or Lord Jawbus once inside and once just
+outside 30 blocks. Check the exact LOOT SHARE punctuation, wording and possible item name,
+party call wording, whether `MobDied` fires, the actual radius, flat versus 3D measurement,
+feet versus centre, which rare species share and which lower rarities qualify.
+
+Separate work covers a deliberate key to post a call (`fish-share-key` / `nav-share`),
+immunity timers (`fish-health`), Diana damage (`diana-lootshare`), roster marks (`hud-party`)
+and hiding share lines (`chat-hide`). There is no per-species picker. RareHighlight,
+SeaCreatureFights and RareCreatures remain unchanged.
+
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
@@ -1822,6 +1879,77 @@ Separate work covers loot-share damage and status (`diana-lootshare`), fight tim
 Warnings include other players' mobs until `RareBook` exposes ownership. This feature
 excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
 to `MobReader` for trailing icons awaits the manager's review after recording.
+
+## Warp suggestions (`world.warp_suggest`, #464)
+
+Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh
+temporary waypoint on this island with the walk from each usable landing. That includes
+party coordinates from `world.chat_coords`. With no fresh marker it looks for your named
+saved waypoint, ignoring case. Markers are tracked by identity from first sight until
+closed. Reaching one retires it. This feature adds no world shapes.
+
+The card shows the command, blocks saved and distance to the target. Type `/warp`,
+`/travel` or a matching prefix such as `/warp ca`. Enter fills in the suggested command
+locally. Once the field already reads `/warp castle`, for example, Enter sends it as
+usual. The feature never sends chat or commands.
+
+### How landings are learned
+
+No coordinates ship with the feature. The last complete warp command seen in the chat
+field is a guess at what you sent. This includes aliases and the shortcuts `/hub`, `/is`,
+`/warpforge` and `/savethejerrys`. For up to eight seconds, samples two ticks apart look
+for a horizontal jump of at least 16 blocks or an island or server change. On the expected
+island, the first of two positions less than 0.3 blocks apart gives the landing block.
+Abandoned input can be mistaken for a warp if an unrelated teleport happens in that window.
+
+The first observation counts as unlocked. Observations within four blocks confirm it.
+Moving a stored landing takes two agreeing observations elsewhere. Fast Travel and island
+warp menus update access from command and lock lore. Menu clicks cannot teach coordinates
+because the clicked destination is invisible to the feature. A refusal within ten seconds
+of a suggestion locks it unless a learned landing proves earlier use. Epic scrolls need
+MVP+. Manual entries take precedence over learned coordinates and still respect locks.
+
+### Settings
+
+All settings use `world.warp_suggest.` as the prefix.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `use_markers`, `target_minutes` | on, 5 | Prefer temporary markers for 1–60 minutes, while they exist |
+| `target` | empty | Saved waypoint name for fallback |
+| `reached` | 10 | Arrival radius in blocks (2–64) |
+| `ignore_height` | on | Compare horizontal distances, including arrival |
+| `min_saving`, `warp_cost` | 50, 15 | Require 10–500 blocks saved after adding 0–200 blocks to the landing route |
+| `ignore`, `skip_islands` | empty, `the_rift` | Comma-separated warp ids or aliases, and island ids respectively |
+| `landings` | empty | Separate `id x y z` entries with semicolons. Invalid entries are ignored |
+| `chat_hint` | on | Offer a local chat-field edit |
+| `hud`, `hud_learning` | on, on | Show the card and a learning hint when a target has no known landings on its island |
+| `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
+
+The hidden `learned` setting stores observations and access. The shortest walk wins,
+with alphabetical ids breaking ties. A still-eligible suggestion changes only when
+another saves at least ten more blocks. Routes update every ten ticks while targeting.
+
+### Values and triggers
+
+`world.warp_suggestion` is the suggested id and `world.warp_saving` is the net saving.
+`world.warp_target_distance` is the direct distance in blocks. `world.warp_landings_known`
+counts usable landings here. `world.warp_suggested` fires once per target and warp with
+`warp`, `target`, `saving`, `distance`. `world.warp_learned` reports each stable observation
+with `warp`, `island`, `x`, `y`, `z`, and `replaced` (true only for a confirmed move).
+
+### Not verified yet
+
+Record whether the last provider call before Enter on 26.4 contains the submitted text,
+actual landing spots, whether a Hub-to-Castle jump clears 16 blocks, refusal wording,
+sub-menu titles and lock lore. Try the 50-block margin flying in the Hub and walking
+in the Mines.
+
+Outside #464 are Diana guesses (`diana-spade`, `diana-arrow`), nearby burrows (within
+particle range and no coordinates in their values), flight or terrain timing, cross-island
+targets and teleport pads (`nav-telepad`). Links support HTTPS only, so there is no
+clickable command line. A key that sends a warp is excluded by design. Any later seed
+data must come from our own recordings.
 
 ## Not done yet
 
