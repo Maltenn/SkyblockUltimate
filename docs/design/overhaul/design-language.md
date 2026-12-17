@@ -1350,6 +1350,40 @@ replaces the round 5 build and numbers above:
   (two faint copies two and three device pixels down). `/max` is placed from the whole string's
   measured width, so no rounding gap opens before the slash.
 
+*Round 7 (Marc: "Still ugly and flow out of their borders or something is going on above mana, and
+the text also looks weirdly placed"; built 2026-12-17).* What was wrong, measured in the game test
+at GUI scales 2, 3 and 4: the bezel was drawn one gp outside the 81 gp row, so both bars stuck out
+past the hotbar's edges, and its bottom touched the XP bar; the "something above mana" was the
+overflow mana line, a 2 gp gradient stroke floating 3 gp above the bar; the low-health glow spilled
+red around the frame; the numbers sat about 1.25 gp below the bar's centre (the text top assumed
+digits start 0.025 of the size below the line's top, they start 0.19 below) and filled nearly the
+whole well; `+N` hung outside the column; the hatch read as cheap. Three builds were compared
+zoomed in (a thin gauge with the numbers above, a 9 gp bar with the numbers inside, a 3 gp rail
+notched every 10 %); the **thin gauge** was kept, in the spirit of the resource gauges of
+FFXIV and Guild Wars 2, an original take:
+- **Place:** each bar stays in its 81 gp half of the hotbar's column (health from the hotbar's left
+  edge, mana to its right edge, 20 gp apart around the XP level). The bar is **4 gp** high, its
+  bottom 1 gp above the vanilla rows' bottom, so 2 gp of air stay above the XP bar. Every edge is
+  snapped to the device pixel grid; nothing is drawn outside the bar's box but a faint 1.5 gp
+  ground shadow.
+- **Frame:** a one-device-pixel near-black outline with its four corner pixels left out (a crisp
+  chamfer, no anti-aliased radius), around a recessed indigo well (`#080914` to `#161A33`, 4 %
+  grain) whose lower lip catches a faint indigo light (gold past the maximum).
+- **Fill:** the round 6 colours, lit from above, with 8 % grain, a soft glassy top half, a crisp
+  light line along the top and a dark one along the bottom; **no hatch** or other pattern. The
+  leading edge keeps one device pixel of light.
+- **Numbers above the bar:** Semibold 8, health from the bar's left edge, mana to its right edge,
+  the digits' bottom 1.5 gp above the bar, placed from Space Grotesk's measured digit box (digits
+  start 0.19 of the size below the line's top and are 0.66 of it tall); the one-device-pixel
+  outline and one soft shadow copy two device pixels down.
+- **Overflow mana:** no line above the bar any more; `+N` in `accent_text` before the mana
+  numbers (`+780  858/858`), inside the column.
+- **Low health:** the well itself breathes a muted red (no glow outside the bar) and the number
+  turns pale red.
+- **Absorption:** unchanged (gold band past a light seam at the maximum, numbers in light gold).
+- **Test:** `gradlew :platform:runClientGameTest -PsbuBars` runs only the bars, every state at GUI
+  scales 2, 3 and 4 (`sbu-bars-<state>-scale<n>.png`).
+
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row becomes the mana bar (above); without mana it stays vanilla.
 - The XP bar becomes a 2 gp meter on `bar_track` with the accent gradient across its fill and the
@@ -1382,10 +1416,22 @@ sidebar.
   clipped to the well: 48 gp a block, the neck at the well's centre and the hair clear of its top. The model
   is the nearest loaded player of that name, or the nameless player standing at its name hologram
   (Hypixel NPCs), re-read every frame so its armour, held item and idle arm sway show; a default
-  skin chosen by the name until it loads. **Life:** the body turned 18° toward the text, the head a
-  further 8° with a slow 9 s drift and nod, and a 4.2 s breath (the bust rises 0.012 blocks);
-  reduced motion holds the pose. **Light, per look:** Overhaul puts a soft accent glow behind the
-  head and a top-lit wash in the well, then fades the body into the well over the bottom 16 gp and
+  skin chosen by the name until it loads. **Life (round 7, Marc: "30-40 idle animations ... so it
+  doesn't get repetitive, without causing lag"):** the body rests turned 18° toward the text, the
+  head a further 8°. On top, `core.dialogue.PortraitIdle`: a breath whose rate (3.7 to 4.8 s) and
+  depth are set per NPC and drift, and one small motion at a time from **38**: glances (at the
+  text, left, right, down, far away, quick side glances, look back), nods (single, slow, agreeing,
+  small bow), tilts, shrug, sigh, deep and tired breaths, weight shifts, lean in and back, arm
+  sways, ponder, proud chin, curious, listen, settle and more. Each is a few keyed poses over six
+  channels (head yaw, pitch, body yaw, a lean of the whole bust, the arms' swing, the lift), eased
+  with smoothstep, 0.8 to 4.4 s long, with 0.5 to 2.2 s of rest between. A random seeded by the
+  NPC's name picks the next, never one of the last 8; a new line starts a reaction (toward the
+  text, a nod, a lean in, a small bow), blended in over 280 ms from wherever the pose was. No
+  allocation per frame, only a few sines; the time adds the time since the last tick, so it is
+  smooth at any frame rate. Reduced motion holds the resting pose. **Light, per look:** Overhaul
+  puts an accent glow behind the head (round 7, Marc: too faint; now a wide accent bloom and a
+  lighter core just larger than the head, clipped to the well, so it rims even a dark skin)
+  and a top-lit wash in the well, then fades the body into the well over the bottom 16 gp and
   lights the well's sides with a thin accent rim; Lite steps the same backdrop and fade in 2 gp
   bands with a 1 gp accent floor line (Minecraft's pixel look); the vanilla theme keeps the plain
   dark well of the inventory preview. Classic keeps NPC lines in chat, so no portrait.
@@ -1985,6 +2031,20 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-17, round 7 mocks** ([feedback-round7.md](feedback-round7.md); mocks `r7-pause`,
+`r7-tooltips`, `r7-logo`).
+
+- **Coin:** Hypixel's own SkyBlock coin replaces our coin studies everywhere: the texture itself
+  in Lite (whole-number scale, nearest neighbour), a faceted trace in its six colours in Overhaul
+  (`mocks/r7-symbols.js`). Level emblem: B Hex.
+- **Tooltips (9.6):** stat value 16 and name 14 (lead stat 20 / 14), the name a step brighter;
+  no hatch lines in the header band; max-level enchants scroll a smooth chroma rainbow (equal
+  lightness hues, 4 s, each line a step along), the ultimate keeps its foil; auction items show
+  **Est. value** ([estimated-value.md](estimated-value.md)) and Shift shows its breakdown in place
+  of the lore.
+- **Logo:** a placeholder mark from the quick-join island symbol's geometry; the brief for the
+  artist is [logo-brief.md](logo-brief.md).
 
 **2026-12-15, round 4: chat and action bar** ([feedback-round4.md](feedback-round4.md)).
 

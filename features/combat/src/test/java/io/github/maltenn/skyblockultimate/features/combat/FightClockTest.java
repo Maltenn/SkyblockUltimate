@@ -1,0 +1,107 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class FightClockTest {
+    private final FightClock clock = new FightClock();
+    private static final String REV = "Revenant Horror IV";
+
+    private void quest(String boss, String progress, long now) {
+        clock.sidebar(Optional.of(new SlayerTracker.Quest(boss, progress, Optional.empty())), now);
+    }
+
+    private void arm(String boss) {
+        quest(boss, "1/10 Kills", 0);
+    }
+
+    @Test
+    void sidebarEdgeAndImmediateAutoSlayer() {
+        arm(REV);
+        quest(REV, SlayerTracker.SLAY, 1000);
+        assertTrue(clock.running(1000).orElseThrow().clean());
+        assertEquals(312, clock.slain(1312).orElseThrow().millis());
+        quest(REV, "2/10 Kills", 1313);
+        clock.ownBoss(2, Optional.empty(), 1400);
+        quest(REV, SlayerTracker.SLAY, 2400);
+        var next = clock.slain(2550).orElseThrow();
+        assertTrue(next.clean());
+        assertEquals(1150, next.millis());
+        assertTrue(clock.slain(2551).isEmpty());
+    }
+
+    @Test
+    void alreadyFightingOrSeenBeforeProgressIsOnlyAnEstimate() {
+        quest(REV, SlayerTracker.SLAY, 5);
+        assertFalse(clock.running(6).orElseThrow().clean());
+        clock.ownBoss(1, Optional.of("03:00"), 7);
+        assertFalse(clock.slain(8).orElseThrow().clean());
+        for (int delay : new int[]{2000, 2001}) {
+            quest(REV, "", 10);
+            clock.ownBoss(1, Optional.empty(), 20);
+            quest(REV, SlayerTracker.SLAY, 20 + delay);
+            var result = clock.slain(3020).orElseThrow();
+            assertFalse(result.clean());
+            assertEquals(delay == 2000 ? 3000 : 999, result.millis());
+        }
+    }
+
+    private boolean timed(String boss, String timer) {
+        arm(boss);
+        clock.ownBoss(1, Optional.empty(), 100);
+        clock.ownBoss(1, Optional.of(timer), 200);
+        clock.ownBoss(1, Optional.of("0:09"), 300);
+        return clock.slain(400).orElseThrow().clean();
+    }
+
+    @Test
+    void firstReadableTagOnlyAndKnownLengthsOnly() {
+        assertFalse(timed(REV, "02:10"));
+        assertTrue(timed(REV, "02:58"));
+        assertTrue(timed("Tarantula Broodfather V", "02:55"));
+        assertFalse(timed("Sven Packmaster IV", "03:54"));
+        assertTrue(timed("Voidgloom Seraph IV", "03:55"));
+        assertTrue(timed("Inferno Demonlord IV", "0:09"));
+        assertTrue(timed("Riftstalker Bloodfiend IV", "0:09"));
+    }
+
+    @Test
+    void deathOnlyRefinesChatForTheLatestBodyWithinThreeSeconds() {
+        for (int delay : new int[]{3000, 3001}) {
+            arm("Tarantula Broodfather V");
+            clock.ownBoss(1, Optional.empty(), 100);
+            clock.bossDied(1, 300);
+            clock.ownBoss(2, Optional.empty(), 400);
+            clock.bossDied(2, 500);
+            clock.bossDied(3, 600);
+            assertEquals(delay == 3000 ? 400 : 3401, clock.slain(500 + delay).orElseThrow().millis());
+        }
+        arm(REV);
+        clock.ownBoss(1, Optional.empty(), 100);
+        clock.bossDied(1, 200);
+        clock.ownBoss(2, Optional.empty(), 300);
+        assertEquals(300, clock.slain(400).orElseThrow().millis());
+    }
+
+    @Test
+    void cancellationsAndMissingSidebarGrace() {
+        arm(REV);
+        assertTrue(clock.slain(1).isEmpty());
+        for (int i = 0; i < 4; i++) {
+            arm(REV);
+            quest(REV, SlayerTracker.SLAY, 100);
+            switch (i) {
+                case 0 -> clock.failed(101);
+                case 1 -> clock.reset();
+                case 2 -> quest("Revenant Horror III", "1/10 Kills", 101);
+                case 3 -> {
+                    clock.sidebar(Optional.empty(), 101);
+                    assertTrue(clock.running(5101).isPresent());
+                }
+            }
+            assertTrue(clock.slain(6101).isEmpty());
+        }
+    }
+}

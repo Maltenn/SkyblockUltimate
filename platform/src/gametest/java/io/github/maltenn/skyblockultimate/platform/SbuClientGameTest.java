@@ -95,6 +95,10 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             smallWindow(context, mod);
             return;
         }
+        if (Boolean.getBoolean("sbu.gametest.bars")) {
+            barsOnly(context);
+            return;
+        }
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
@@ -234,6 +238,47 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         if (!failures.isEmpty()) {
             throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
         }
+    }
+
+    /**
+     * {@code gradlew :platform:runClientGameTest -PsbuBars}: the health and mana bars alone (round 7),
+     * every state at GUI scales 2, 3 and 4, for judging them zoomed in without the whole run.
+     */
+    private void barsOnly(ClientGameTestContext context) {
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            context.waitTicks(60);
+            context.computeOnClient(client -> {
+                client.gui.hud.getChat().clearMessages(false);
+                return null;
+            });
+            // An XP level, so the level number between the bars is in the shots.
+            world.getServer().runCommand("experience set @a 30 levels");
+            world.getServer().runCommand("experience set @a 60 points");
+            int before = context.computeOnClient(client -> client.options.guiScale().get());
+            for (int scale : new int[] {2, 3, 4}) {
+                guiScale(context, scale);
+                statBars(context, world, "-scale" + scale);
+            }
+            context.runOnClient(client -> {
+                client.options.guiScale().set(before);
+                client.resizeGui();
+            });
+        }
+        write();
+        if (!failures.isEmpty()) {
+            throw new AssertionError("Skyblock Ultimate game test failed: " + failures);
+        }
+    }
+
+    private static void guiScale(ClientGameTestContext context, int scale) {
+        context.runOnClient(client -> {
+            client.options.guiScale().set(scale);
+            client.resizeGui();
+            if (client.getWindow().getGuiScale() != scale) {
+                client.getWindow().setGuiScale(scale);
+            }
+        });
+        context.waitTicks(5);
     }
 
     /**
@@ -1691,7 +1736,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the action bar draws on its backing", !ActionBarStyle.report().equals(before)
                 && ActionBarStyle.report().contains("Defense"));
         context.takeScreenshot("sbu-chat-actionbar");
-        statBars(context, world);
+        statBars(context, world, "");
         check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
                 && !VanillaStyle.broken(VanillaStyle.Area.ACTION_BAR));
     }
@@ -1702,7 +1747,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * armour row is hidden; a second hit restarts the damage trail's hold; with the setting off (the
      * Lite look) the vanilla hearts, hunger and armour rows stay; anything unread keeps vanilla.
      */
-    private void statBars(ClientGameTestContext context, TestSingleplayerContext world) {
+    private void statBars(ClientGameTestContext context, TestSingleplayerContext world, String suffix) {
         context.computeOnClient(client -> {
             mod().session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
                     "gametest", "SKYBLOCK", null, "hub", "Hub"));
@@ -1735,11 +1780,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the stats and defence leave the action bar text and the rest stays",
                 ActionBarStyle.report().contains("Combat") && !ActionBarStyle.report().contains("858")
                         && !ActionBarStyle.report().contains("7,065") && !ActionBarStyle.report().contains("1,092"));
-        context.takeScreenshot("sbu-bars-full");
+        context.takeScreenshot("sbu-bars-full" + suffix);
 
         world.getServer().runCommand("title @a actionbar \"§67,440/7,065\ue010     §b858/858\ue003\"");
         context.waitTicks(20);
-        context.takeScreenshot("sbu-bars-absorption");
+        context.takeScreenshot("sbu-bars-absorption" + suffix);
 
         // Two hits close together: the second restarts the trail's hold, so the trail still shows
         // everything lost since full health.
@@ -1751,15 +1796,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         report.add("stat bars hit: " + (StatBars.healthHits() - hitsBefore) + " hits, trail showing "
                 + StatBars.healthTrailShowing());
         check("each hit restarts the damage trail", StatBars.healthHits() - hitsBefore >= 2);
-        context.takeScreenshot("sbu-bars-damage");
+        context.takeScreenshot("sbu-bars-damage" + suffix);
         world.getServer().runCommand("title @a actionbar \"§c1,240/7,065\ue010     §b96/858\ue003\"");
         context.waitTicks(30);
         report.add("stat bars low: " + StatBars.report());
         check("the bars follow a drop", StatBars.report().startsWith("health 1240/7065"));
-        context.takeScreenshot("sbu-bars-low");
+        context.takeScreenshot("sbu-bars-low" + suffix);
         world.getServer().runCommand("title @a actionbar \"§c3,050/7,065\ue010     §b410/858\ue003\"");
         context.waitTicks(6);
-        context.takeScreenshot("sbu-bars-heal");
+        context.takeScreenshot("sbu-bars-heal" + suffix);
 
         // The Lite look keeps vanilla hearts, hunger and armour (Marc, round 5).
         context.computeOnClient(client -> {
@@ -1773,7 +1818,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.waitTicks(5);
         check("with stat bars off the vanilla hearts and armour come back",
                 StatBars.healthFrames() == liteHealth && StatBars.armorHidden() == liteArmor);
-        context.takeScreenshot("sbu-bars-lite");
+        context.takeScreenshot("sbu-bars-lite" + suffix);
         context.computeOnClient(client -> {
             mod().kernel().settings().reset(ChatStyle.STAT_BARS);
             return null;
@@ -1928,6 +1973,38 @@ public final class SbuClientGameTest implements FabricClientGameTest {
     }
 
     /**
+     * The bust's idle life (round 7, Marc: "30-40 idle animations ... so it doesn't get
+     * repetitive"): twelve frames over six seconds of one long line, then Enter moves on and the
+     * NPC reacts to its new line. The frames become a contact sheet for review.
+     */
+    private void npcPortraitIdle(ClientGameTestContext context, TestSingleplayerContext world,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host, String name) {
+        context.waitTicks(3);
+        for (String line : List.of(
+                "§e[NPC] §a" + name + "§f: Funny thing about the wheat out east. It grows back faster every year, and"
+                        + " nobody in the village can tell me why. Some say it is the rain.",
+                "§e[NPC] §a" + name + "§f: Others say it is the old well. I think it is the pests, feeding the soil.")) {
+            world.getServer().runCommand("tellraw @a \"" + line + "\"");
+        }
+        context.waitTicks(10);
+        check("the idle NPC's lines open the box", context.computeOnClient(client -> host.model().open()));
+        for (int frame = 1; frame <= 12; frame++) {
+            context.takeScreenshot(String.format(java.util.Locale.ROOT, "sbu-dialogue-idle-%02d", frame));
+            if (frame == 7) { // finish line 1, then line 2: the NPC reacts to it
+                context.getInput().pressKey(InputConstants.KEY_RETURN);
+                context.waitTicks(1);
+                context.getInput().pressKey(InputConstants.KEY_RETURN);
+                context.waitTicks(9);
+            } else {
+                context.waitTicks(10);
+            }
+        }
+        String status = context.computeOnClient(client -> host.status());
+        report.add("dialogue idle: " + status);
+        check("the bust plays several different idle motions", status.matches(".*idle \\d+ motions, ([3-9]|\\d\\d+) distinct.*"));
+    }
+
+    /**
      * The portrait's bust (round 6): a Hypixel-shaped NPC, a nameless player model with a real
      * skin under a name hologram, talks; the box shows its 3D model cropped to head and upper body,
      * at GUI scale 3 and 2, on lines 1 and 3, in Overhaul, Lite and the vanilla theme; the Classic
@@ -2020,6 +2097,11 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-dialogue-portrait-classic");
         context.computeOnClient(client -> {
             settings.reset(Appearance.LOOK);
+            host.model().reset();
+            return null;
+        });
+        npcPortraitIdle(context, world, host, name);
+        context.computeOnClient(client -> {
             host.model().reset();
             client.level.removeEntity((int) at[3], net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
             return null;

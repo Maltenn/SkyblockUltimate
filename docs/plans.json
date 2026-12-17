@@ -185,6 +185,15 @@
       "watch": [
         "docs/game/guides/README.md"
       ]
+    },
+    {
+      "id": "estimated-value",
+      "title": "Estimated value in item tooltips",
+      "file": "docs/design/overhaul/estimated-value.md",
+      "summary": "Auction items show what this copy is likely worth from what was done to it (clean base price plus recomb, stars, enchants, books, gems, reforge, scrolls, Art of War), each part at a tunable resale weight, instead of an average price. Shift shows the breakdown. Build plan, price sources, weights, confidence and tests.",
+      "watch": [
+        "docs/design/overhaul/estimated-value.md"
+      ]
     }
   ]
 }

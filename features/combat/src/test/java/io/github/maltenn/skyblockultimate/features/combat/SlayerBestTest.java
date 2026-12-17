@@ -1,0 +1,251 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.OptionalLong;
+import java.util.Set;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class SlayerBestTest {
+    private static final Id CARD = Id.of("combat.slayer_best");
+    private static final Id SLAYER = Id.of("combat.slayer");
+    private static final Id HEADS = Id.of("combat.void_heads");
+    private static final String KILL = "NICE! SLAYER BOSS SLAIN!";
+    private static final String PROGRESS = "12/100 Combat XP";
+    private static final Setting<Boolean> ENABLED = Setting.toggle("combat.slayer_best.enabled", true);
+    @TempDir Path folder;
+    private Instant now = Instant.parse("2026-12-14T12:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+
+    private void start(String island) {
+        var ids = island.equals("the_end") ? Set.of(SLAYER, CARD, HEADS) : Set.of(SLAYER, CARD);
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
+                module.features().stream().filter(f -> ids.contains(f.id())).toList()));
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
+        game.kernel().settings().set(SlayerTracker.SPAWN_ALERT, false);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void sidebar(String progress) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
+                GameText.of("Revenant Horror IV"), GameText.of(progress))));
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false, List.of()));
+    }
+
+    private List<Map<String, Object>> listen(String trigger) {
+        List<Map<String, Object>> events = new ArrayList<>();
+        game.services().triggers().listen(Id.of("slayer.fight_" + trigger), events::add);
+        return events;
+    }
+
+    private static Facts.SeenEntity tag(int id, String name, double y) {
+        return new Facts.SeenEntity(id, Facts.SeenEntity.NAME_TAG, name, 10, y, 10, 0.5, 1.975);
+    }
+
+    private void boss(String player, String timer) {
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new Facts.SeenEntity(20, Facts.SeenEntity.MOB, null, 10, 64, 10, 0.6, 2.9),
+                tag(21, "☠ Revenant Horror 1M❤", 67.4), tag(22, timer, 67.1),
+                tag(23, "Spawned by: " + player, 66.8))));
+    }
+
+    private void fight(long millis) {
+        chat("SLAYER QUEST STARTED!");
+        sidebar(PROGRESS);
+        now = now.plusSeconds(20);
+        sidebar(SlayerTracker.SLAY);
+        now = now.plusMillis(millis);
+        chat(KILL);
+    }
+
+    @Test
+    void questAndFightTimesAreIndependent() {
+        start("hub");
+        var starts = listen("started");
+        var ends = listen("ended");
+        var records = listen("record");
+        chat("SLAYER QUEST STARTED!");
+        sidebar(PROGRESS);
+        boss("Other", "02:10");
+        assertTrue(starts.isEmpty());
+        now = now.plusSeconds(20);
+        boss("Me", "03:00");
+        assertEquals(List.of(Map.of("boss", "Revenant Horror", "tier", 4, "clean", true)), starts);
+        now = now.plusSeconds(1);
+        sidebar(SlayerTracker.SLAY);
+        now = now.plusMillis(40200);
+        game.ticks(4);
+        assertEquals(41.2, values.get(SlayerBest.FIGHT_SECONDS).orElseThrow());
+        game.kernel().events().post(new MobDied(20, "Revenant Horror", OptionalLong.empty(), List.of(), true));
+        now = now.plusMillis(300);
+        chat(KILL);
+        assertEquals(41.2, values.get(SlayerBest.FIGHT_LAST).orElseThrow());
+        assertTrue(values.get(SlayerBest.FIGHT_SECONDS).isEmpty());
+        assertEquals(61L, values.get(SlayerTracker.AVERAGE).orElseThrow());
+        assertEquals(41.2, ends.getFirst().get("seconds"));
+        assertEquals(false, ends.getFirst().get("record"));
+        assertTrue(records.isEmpty());
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+
+        fight(34500);
+        assertEquals(true, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
+        assertEquals(-6.7, values.get(SlayerBest.FIGHT_DELTA).orElseThrow());
+        assertEquals(41.2, records.getFirst().get("previous"));
+        assertTrue(game.alerts().contains("title New best 34.5s"));
+        assertTrue(game.alerts().contains("sound LEVEL_UP"));
+        assertTrue(game.alerts().stream().anyMatch(a -> a.endsWith("Revenant Horror IV 34.5s, new best (−6.7s)")));
+        assertTrue(game.hovers().getFirst().contains("41.2s · 2026-12-14"));
+        int alerts = game.alerts().size();
+        fight(44100);
+        assertEquals(alerts, game.alerts().size());
+        assertEquals("Fight 44.1s · best 34.5s (+9.6s)", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals(false, values.get(SlayerBest.FIGHT_RECORD).orElseThrow());
+        assertEquals(1, records.size());
+        assertEquals(3, starts.size());
+        sidebar(PROGRESS);
+        assertEquals(39.9, values.get(SlayerBest.FIGHT_AVERAGE).orElseThrow());
+    }
+
+    @Test
+    void joiningOrEnablingMidFightNeverEarnsARecord() {
+        start("hub");
+        fight(41000);
+        sidebar(PROGRESS);
+        sidebar(SlayerTracker.SLAY);
+        game.kernel().settings().set(ENABLED, false);
+        game.kernel().features().refresh();
+        assertFalse(game.hud().widgets().contains(CARD));
+        assertTrue(values.published().stream().noneMatch(id -> id.value().startsWith("slayer.fight_")));
+        game.kernel().settings().set(ENABLED, true);
+        game.kernel().features().refresh();
+        assertFalse(values.get(SlayerBest.FIGHT_CLEAN).orElseThrow());
+        now = now.plusSeconds(2);
+        chat(KILL);
+        assertTrue(values.get(SlayerBest.FIGHT_DELTA).isEmpty());
+        assertEquals("Fight ~2s · not from spawn", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        sidebar(PROGRESS);
+        assertEquals(41.0, values.get(SlayerBest.FIGHT_BEST).orElseThrow());
+        assertEquals(41.0, values.get(SlayerBest.FIGHT_AVERAGE).orElseThrow());
+    }
+
+    @Test
+    void profileIdSwitchesTheActualTracker() {
+        start("hub");
+        String first = "Profile ID: 11111111-1111-1111-1111-111111111111";
+        chat("You are playing on profile: Apple");
+        chat(first);
+        fight(12300);
+        sidebar(PROGRESS);
+        chat("You are playing on profile: Banana");
+        assertTrue(values.get(SlayerBest.FIGHT_BEST).isEmpty());
+        chat("Profile ID: 22222222-2222-2222-2222-222222222222");
+        sidebar("13/100 Combat XP");
+        assertTrue(values.get(SlayerBest.FIGHT_BEST).isEmpty());
+        fight(9000);
+        chat("You are playing on profile: Apple");
+        chat(first);
+        sidebar(PROGRESS);
+        assertEquals(12.3, values.get(SlayerBest.FIGHT_BEST).orElseThrow());
+    }
+
+    @Test
+    void firstAndIdenticalResultsGetTheFullIdleWindow() {
+        start("hub");
+        for (int i = 0; i < 2; i++) {
+            fight(1200);
+            assertTrue(frame().containsKey(CARD));
+            assertTrue(game.hud().happening(CARD));
+            game.ticks(HudWidget.IDLE_SECONDS * 20);
+            frame();
+            assertFalse(game.hud().happening(CARD));
+        }
+    }
+
+    @Test
+    void settingsAndCancellationApplyDuringPlay() {
+        start("hub");
+        var settings = game.kernel().settings();
+        settings.set(SlayerBest.ANNOUNCE_FIRST, true);
+        fight(5000);
+        assertEquals(1, game.alerts().size());
+        assertTrue(game.alerts().getFirst().endsWith("Revenant Horror IV 5.0s, first fight"));
+        settings.set(SlayerBest.ANNOUNCE, false);
+        fight(4000);
+        settings.set(SlayerBest.EVERY_KILL, false);
+        fight(6000);
+        assertEquals(1, game.alerts().size());
+        assertTrue(values.get(Id.of("sbu.alert.line")).isEmpty());
+        settings.set(SlayerBest.ANNOUNCE, true);
+        settings.set(SlayerBest.SOUND, false);
+        fight(3000);
+        assertTrue(game.alerts().contains("title New best 3.0s"));
+        assertFalse(game.alerts().contains("sound LEVEL_UP"));
+        sidebar(PROGRESS);
+        boss("Me", "02:10");
+        assertFalse(values.get(SlayerBest.FIGHT_CLEAN).orElseThrow());
+        chat("SLAYER QUEST FAILED!");
+        assertTrue(values.get(SlayerBest.FIGHT_SECONDS).isEmpty());
+        sidebar("13/100 Combat XP");
+        sidebar(SlayerTracker.SLAY);
+        assertTrue(frame().containsKey(CARD));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of()));
+        now = now.plusSeconds(6);
+        game.ticks(4);
+        assertTrue(values.get(SlayerBest.FIGHT_SECONDS).isEmpty());
+        chat(KILL);
+        assertEquals(3.0, values.get(SlayerBest.FIGHT_LAST).orElseThrow());
+    }
+
+    private Map<Id, Rect> frame() {
+        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1),
+                Map.of(VanillaElement.SIDEBAR, new Rect(900, 100, 280, 200)), null);
+        return game.hud().drawnRects();
+    }
+
+    @Test
+    void measuresStackWithAndWithoutHeads() {
+        start("the_end");
+        game.hud().preview(Set.of(CARD, HEADS, SLAYER));
+        var rects = frame();
+        assertTrue(rects.keySet().containsAll(Set.of(CARD, HEADS, SLAYER)), rects.toString());
+        assertTrue(rects.get(SLAYER).bottom() <= rects.get(HEADS).y(), rects.toString());
+        assertTrue(rects.get(HEADS).bottom() <= rects.get(CARD).y(), rects.toString());
+        game.kernel().settings().set(Setting.toggle("combat.void_heads.enabled", true), false);
+        game.kernel().features().refresh();
+        var pair = frame();
+        assertTrue(pair.get(SLAYER).bottom() <= pair.get(CARD).y(), pair.toString());
+        game.kernel().settings().set(SlayerBest.HUD, false);
+        assertFalse(frame().containsKey(CARD));
+    }
+}

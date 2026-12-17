@@ -866,3 +866,57 @@ and one with a Griffin, and capture a chain finish. Let Autopet swap if possible
 compare its delay with `grace`. Check both burrow messages, tab Pet rarity, spade names
 and the proposed ids `ANCESTRAL_SPADE`, `ARCHAIC_SPADE` and `DEIFIC_SPADE`. Record a
 right-click outside the ritual to confirm the inactive reply.
+
+## SkyBlock XP (#415)
+
+`everyday.skyblock_xp` is on by default on SkyBlock, rated SAFE. A collection rush can
+leave one line in local chat, for example `+14 SkyBlock XP · Collections ×3, Fairy Souls · 59/100`.
+Hover for each individual gain, session XP and XP left to level. Repeated action bars count
+once while the segment stays unchanged. After it disappears, even an identical gain counts
+immediately. Nothing is sent to the server.
+
+The card below the skill tracker wakes on session XP changes. It shows level progress,
+session XP and the two largest sources. After a minute of tracker activity it can show
+XP/hour and estimated time to level. Rates refresh on events. Open HUD details for folded rows.
+Each level takes 100 XP. The next unlock shows XP left to the Community Shop (3), Garden
+and Wardrobe (5), auto-pickup (6), Bazaar (7), level ranking (10), Wizard Portal (12),
+Book of Progression (25), then prefix colours every 40 levels through 480.
+
+### Settings
+
+All keys start with `everyday.skyblock_xp.`.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `chat` | `grouped` | One line per burst, `each` for each gain, `level_up` for level-ups alone or `off` for silence in chat. |
+| `group_seconds` | 3 | Wait 1–30 seconds after the last gain. A burst lasts at most 20 seconds. |
+| `min_xp` | 0 | Minimum single gain to start a line (0–1000). Smaller gains count and join a qualifying burst. |
+| `hover` | on | Show the breakdown on hover. |
+| `level_title` | on | Show a three-second level title even with chat off. |
+| `sound` | off | Play the local level-up chime. |
+| `hud` | on | Show the activity card. |
+| `next_unlock` | on | Include the next unlock on the card. |
+
+### Values and rules
+
+Under `skyblock_xp.`, read `last`, `last_reason`, `session`, `per_hour`, `progress` (0–99),
+`to_next`, `level_ups` this session and `next_unlock`. Unknown progress, distance and unlock
+are cleared. The level itself is the existing `skyblock.level`. A profile change discards
+pending chat and resets the session. The tracker keeps totals per profile and source.
+
+- `skyblock_xp.gained` fires immediately for each gain with `gained`, `reason`, `session`
+  and, when shown, `progress` and `needed`. Tab updates alone never fire it.
+- `skyblock_xp.level_up` carries `session_levels` and, when known, `level`. A fraction
+  wrapping and the tab reporting the same level count once.
+
+This feature leaves the vanilla XP bar and scoreboard alone. It does not read SkyBlock
+Leveling, Ways to Level Up or chat level-up messages. Finding the cheapest next XP is
+separate work. There is no cross-session history beyond tracker totals.
+
+### Not verified yet
+
+Use `/sbu record` while handing five Fairy Souls to Tia, reaching a collection tier or
+adding an Abiphone contact. Check the exact segment text and position, whether the reason
+always appears, how long it stays and whether simultaneous gains appear separately or
+as one sum. Capture the SB Level line under Profile and check for a server chat message
+on level-up for a possible future reader.

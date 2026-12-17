@@ -1,0 +1,145 @@
+# Skyblock Ultimate logo brief
+
+## 1. Product and audience
+
+Skyblock Ultimate is a free, open-source client mod that brings Hypixel SkyBlock tools into one interface.
+Our open-source launcher installs the same mod and will later offer a paid client with extra modules and services.
+
+Most players are roughly 13–25, play on PC and spend time on Discord. They see the logo on the
+title screen, in the launcher, as our Discord server icon, on skyblockultimate.com, in mod lists
+such as Modrinth and on YouTube thumbnails.
+
+## 2. The block that became an island
+
+In SkyBlock you start with one block in open air and grow an island into an empire.
+Draw the moment that first block becomes a place. The square top gives us “block”.
+The taper underneath and the empty space around it give us “sky”.
+Keep the top broad enough to build on. Let the eye travel up from the tip to that open surface.
+
+“Ultimate” means one complete mod. Think of a keystone holding many pieces together.
+Each facet should share an edge with the next so the whole island reads as one solid piece.
+
+## 3. Four sketch directions
+
+### A “Island Block”
+
+Start here. Refine the placeholder in [r7-logo](mocks/r7-logo.html) (rough sketches of all four on `?concepts`) into an isometric block
+with a lit top face and a faceted shard underneath. Marc liked the small duotone island on the
+Hypixel quick-join button. Borrow its stepped underside to show where the block becomes an island.
+That step could make the outline ours even in black. A straight taper risks looking like a gem or map pin.
+
+### B “Monogram SU”
+
+Interlock the S and U along one shared edge. Let their outer strokes form the hexagonal outline
+of a block. The two initials become one object, much as the tools fit together in one mod.
+It could work as a compact stamp on a launcher icon. Watch the bend of the S at 16 px.
+If the gap closes, both letters disappear into a maze.
+
+### C “Keystone”
+
+Draw an upright crystal with broad shoulders and a narrow foot. Cut a small floating island
+out of its heart. The outer stone holds the world together. Its heraldic shape could feel
+at home among MMO emblems on the title screen. If the island fills in at small sizes,
+all that remains is a generic loot crystal.
+
+### D “Ascend”
+
+Carve an upward chevron out of the block. Let the two edges of the opening climb towards
+the centre of the top face. The eye follows the same path as a player gaining levels.
+One bold cut could carry that idea at icon size. If the arrow dominates, it may read as
+an upload button. Keep enough of the block around it to recognise the island.
+
+## 4. Shape and placement
+
+- Start in solid black at 16 px. Keep one connected silhouette. Leave essential cutouts open.
+- Use the 2:1 isometric grid Minecraft players recognise. Run two pixels across for every pixel
+  up or down on receding edges. Keep uprights vertical.
+- Use at most three value steps. Light the top, give one side a middle value and put the other in shade.
+- Find the optical centre by eye. A long tip puts most of the weight high. Lower the mark slightly
+  if it looks top-heavy beside the type or inside a circle.
+- **Horizontal lockup** — Place the mark left of the two lines of type. Align its visual centre
+  with the centre of both lines together. Use this on the title screen and website.
+- **Stacked lockup** — Centre the mark above the name on the launcher splash. Leave enough air
+  beneath the point that it never touches a letter.
+- **Mark only** — Drop the lettering for favicons, server icons and mod lists.
+
+## 5. Colour
+
+Use the [indigo palette](design-language.md). The flat accent is `#7c74ff`. The ramp runs
+from blue `#5b8cff` to violet `#a66bff`. Use `#edeeff` for type on the `#0a0b1e` background.
+Treat these as a palette to choose from. Limit the logo itself to three colours.
+
+Keep the small mark flat. At title size, reserve the ramp for a brief reflection across the top.
+Supply a one-colour mark that works in any ink. Show white on indigo and indigo on white.
+Check both Discord themes. On a bright, busy YouTube thumbnail, give the white mark a solid
+indigo field so the point stays visible against the sky.
+
+## 6. Wordmark
+
+Hand-draw a geometric grotesk related to Space Grotesk, our UI font. Try echoing the angle
+of the island in the arms of the K. Make **SKYBLOCK** dominant. Set **ULTIMATE** smaller
+underneath with wide letter spacing. Check the gap between the words at actual title size.
+Draw a compact lowercase alternative, “skyblock ultimate”, for small UI spaces.
+Reserve pixel lettering for the Lite look and in-game easter eggs.
+
+## 7. Size tests
+
+Show each proof at its intended size. Include a still with all effects switched off.
+
+| Use | Target | What to check |
+| --- | --- | --- |
+| Favicon and in-game icon | 16 × 16 px | Snap edges to the pixel grid by hand. Keep the tip and key openings clear in solid black. |
+| Mod list | 32 and 48 px square | Place beside other mods. Can a player find it again without reading the name? |
+| Discord and Modrinth | 128 and 512 px square | Keep the whole mark inside a centred circle 80% of the canvas width. Check the round crop and square original. |
+| Title screen | About 96 px tall | Test the horizontal lockup over bright and dark parts of the panorama, before and during the sheen. |
+| Launcher splash | Full window and smallest supported window | Check the stacked version stays centred and ULTIMATE remains legible. |
+| Social banner | 1500 × 500 px | Keep the name and mark together near the centre. Let only the background run off the edges. |
+
+## 8. Motion
+
+Play once on the launcher splash and title screen. Aim for 1.1 seconds total, always under 1.2.
+The block lands and settles by 0.3 seconds. Its underside draws down into the island shard
+by 0.7 seconds. A narrow sheen crosses the top face and clears by 1.1 seconds.
+Hold the finished mark. With reduced motion, show that still immediately.
+
+## 9. Artist handoff
+
+- `master.svg` with the mark, custom lettering as paths, both lockups and the lowercase alternative.
+- `icon-16.png` and `icon-32.png`, each tuned by hand, plus `icon-48.png` and `favicon.ico`.
+- `mono.svg`, `white-on-indigo.svg` and `indigo-on-white.svg`.
+- `lite.png`, a pixel-art redraw of the same silhouette.
+- `discord-128.png`, `discord-512.png` and matching square Modrinth exports.
+- `social-banner.png` at 1500 × 500 px.
+- `reveal.json` (Lottie) or a transparent PNG frame sheet with frame dimensions and timing.
+  Include `still.svg` for reduced motion.
+- `construction.pdf` showing the grid, optical centre, clear space, colour values, lockup spacing,
+  crop circle and the edits made at 16 px.
+
+## 10. Dos and don'ts
+
+**Do** draw an original symbol we can own. Prove it works in one colour at 16 px first.
+
+**Don't** use any of the following.
+
+- Hypixel's name, logo or brand colours in the mark.
+- Mojang or Minecraft logos, the grass block texture or the Minecraft pixel font for the main wordmark.
+- Other mods' logos or close lookalikes, including SkyHanni, Skyblocker and SBO.
+- Mascots, swords, crowns, hairline strokes or more than three colours.
+- Generic gradients and glow that give the work an AI-generated look.
+
+## 11. Brand and rights
+
+Follow the [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines).
+This is an unofficial product, unaffiliated with and unapproved by Mojang or Microsoft.
+Neither the name nor the artwork may imply Hypixel endorsement. We need full rights to the
+finished work, including modification, redistribution and commercial use across both products.
+Deliver the editable master directly to us. Only final exports go in the public LGPL repository.
+
+## 12. Review
+
+1. **Roughs, round one** — Show all four directions in black, enlarged and at 16 px.
+2. **Roughs, round two** — Vary the strongest outlines. Show each in a Discord server list
+   and beside the wordmark on the title mock. Marc picks one direction after this round.
+3. **Refinement** — Finish the geometry, lettering, colour and motion for that direction.
+   Repeat the three tests before export. Can we recognise it at 16 px? Can we pick it out
+   in a row of round Discord icons? Can we read both words over the moving title scene?

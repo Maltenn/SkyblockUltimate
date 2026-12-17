@@ -438,6 +438,45 @@ the boss room. Record correct and wrong clicks to check for glint, item replacem
 other changes. Capture whether the menu closes itself before zero is visible and any completion
 line such as `activated a terminal! (n/7)` for a future terminal HUD.
 
+## Order terminal (`dungeons.terminal_order`, #414)
+
+On by default (SAFE). In Goldor's `Click in order!` menu the strongest green marks the lowest
+unfinished stack size. Fainter greens show the following numbers. All stacks and numbers stay
+visible. The feature never clicks, blocks input or sends anything.
+
+Each menu update replaces the board. Inside the border, red panes are unfinished and lime or
+glinting red panes are done. Only positive stack sizes count. Tied targets all light up. Even a
+partial or reopened board guides from the panes visible now, so the total can change as items arrive.
+
+### Values and triggers
+
+- `dungeon.terminal_order_next` is the next number, absent when finished.
+  `dungeon.terminal_order_left` counts unfinished panes and `dungeon.terminal_order_total` counts
+  all recognized panes. All three clear when the board goes away.
+- Order shares `dungeon.terminal_opened` and `dungeon.terminal_cleared` with Starts With.
+  Both fire once per menu with `terminal = order` and `total`. Opened includes `left` on the
+  first readable board. Cleared includes `seconds` since opening when zero remain.
+- `dungeon.terminal_reset` carries `terminal = order` and `done_before` when the completed count
+  drops from positive to zero in the same open menu. Closing alone never signals a reset or clear.
+
+### Settings
+
+Under `dungeons.terminal_order.`, `ahead` shows 0 to 4 distinct numbers after the target
+(default 2). `dim_done` darkens completed panes (off by default). `floor7_only` defaults on
+and allows F7, M7 or an unknown floor. Changes update the open menu immediately.
+
+### Not verified yet
+
+Use `/sbu record` during F7 or M7 phase 3. Check the exact title including trailing spaces or
+symbols, rows and border, both pane ids, colour changes and glint, whether stack size always
+gives the number, and today's pane count. Capture a wrong click to see whether contents reset,
+the screen closes or both. Check for a reopen after each click and confirm `skyblock.island`
+reads `dungeon` in the boss room.
+
+Color, Lights On and Melody have separate rows. The progress HUD and
+`activated a terminal! (n/7)` tracking belong to `dungeon-terminal-hud`. Moving the local title
+into `MenuTypes` or `TerminalMenu.Kind` can wait until more terminals exist. No reset sound or chat.
+
 <a id="personal-secrets-dungeonssecrets-353"></a>
 
 ## Personal secrets (`dungeons.secrets`, #353)
@@ -694,4 +733,4 @@ jump warning and changes to `combat.boss_highlight`.
 
 ## Next (part 2)
 
-Remaining puzzles, F7 terminals other than Starts With, room detection and the map.
+Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

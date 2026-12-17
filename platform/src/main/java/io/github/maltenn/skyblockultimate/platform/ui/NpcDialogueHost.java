@@ -11,6 +11,7 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import io.github.maltenn.skyblockultimate.core.dialogue.DialogueView;
 import io.github.maltenn.skyblockultimate.core.dialogue.NpcDialogue;
+import io.github.maltenn.skyblockultimate.core.dialogue.PortraitIdle;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
@@ -35,9 +36,11 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -121,6 +124,13 @@ public final class NpcDialogueHost {
     private boolean portraitFound;
     private long portraitTick;
     private long frames;
+    /** The bust's idle life, one per speaker (round 7), and the line it last reacted to. */
+    private PortraitIdle idle;
+    private String idleFor;
+    private int idleLine;
+    private final Quaternionf bustCamera = new Quaternionf();
+    private final Quaternionf bustRotation = new Quaternionf();
+    private final Vector3f bustTranslation = new Vector3f();
     private int failures;
     private static boolean keyHookApplied;
 
@@ -408,14 +418,16 @@ public final class NpcDialogueHost {
         if (state == null) {
             return;
         }
-        var pose = DialogueView.PortraitPose.at(clock, motion);
+        PortraitIdle pose = idle(motion);
         if (state instanceof LivingEntityRenderState living) {
             // Toward the text on the right: as the inventory preview turns toward a mouse there.
             living.bodyRot = 180 - pose.bodyYaw();
             living.yRot = -pose.headYaw();
             living.xRot = pose.headPitch();
-            living.walkAnimationSpeed = 0;
+            // The arms: the walk swing at phase 0 puts the right arm back by the speed (radians)
+            // and the left forward, so a small signed speed is an arm sway; the legs are faded out.
             living.walkAnimationPos = 0;
+            living.walkAnimationSpeed = pose.arm() * Mth.DEG_TO_RAD;
             living.hasRedOverlay = false;
             living.deathTime = 0;
             living.pose = Pose.STANDING;
@@ -429,11 +441,38 @@ public final class NpcDialogueHost {
         var p = layout.portrait();
         int x0 = Math.round(p.x());
         int y0 = Math.round(p.y() + rise);
-        Quaternionf camera = new Quaternionf();
-        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
-        Vector3f translation = new Vector3f(0, BUST_CENTRE + pose.lift(), 0);
-        graphics.entity(state, BUST_SCALE, translation, rotation, camera, x0, y0, x0 + Math.round(p.width()),
-                y0 + Math.round(p.height()));
+        if (state instanceof HumanoidRenderState humanoid) {
+            humanoid.speedValue = 1;
+        }
+        // The lean rolls the whole bust about its feet: a weight shift, a tilt toward a thought.
+        bustCamera.identity();
+        bustRotation.identity().rotateZ((float) Math.PI + pose.lean() * Mth.DEG_TO_RAD);
+        bustTranslation.set(0, BUST_CENTRE + pose.lift(), 0);
+        graphics.entity(state, BUST_SCALE, bustTranslation, bustRotation, bustCamera, x0, y0,
+                x0 + Math.round(p.width()), y0 + Math.round(p.height()));
+    }
+
+    /**
+     * The idle pose for this frame: one {@link PortraitIdle} per speaker, seeded by the name so
+     * each NPC keeps its own rhythm, reacting when a new line starts. The clock moves per tick, so
+     * the frame's time adds the time since the last tick: the motion is smooth at any frame rate.
+     */
+    private PortraitIdle idle(boolean motion) {
+        double now = clock + Math.min((System.nanoTime() - lastNanos) / 1e6, 250);
+        String speaker = model.speaker();
+        if (idle == null || !speaker.equals(idleFor)) {
+            idle = new PortraitIdle(PortraitIdle.seedFor(speaker));
+            idleFor = speaker;
+            idleLine = 0;
+        }
+        if (model.number() != idleLine) {
+            idleLine = model.number();
+            if (motion) {
+                idle.react(now);
+            }
+        }
+        idle.update(now, motion);
+        return idle;
     }
 
     /**
@@ -584,6 +623,7 @@ public final class NpcDialogueHost {
 
     public String status() {
         return (active ? "on" : "off") + ", key hook " + (keyHookApplied ? "applied" : "missing") + ", "
-                + (model.open() ? model.speaker() + " " + model.number() + "/" + model.count() : "closed");
+                + (model.open() ? model.speaker() + " " + model.number() + "/" + model.count() : "closed")
+                + (idle == null ? "" : ", idle " + idle.played() + " motions, " + idle.distinct() + " distinct");
     }
 }
