@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.BlockBursts;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
@@ -65,6 +66,16 @@ public final class RenderLimitHook {
     private static volatile Map<ParticleType<?>, String> particleIds = Map.of();
     private static long dropped;
     private static long thinned;
+    private static long particlesSeen;
+    private static long particlesDropped;
+    private static long blockEffectsDropped;
+    private static boolean blockFailed;
+
+    public interface BlockEffectsApplied {}
+
+    public static boolean blockEffectsHookApplied() {
+        return !blockFailed && BlockEffectsApplied.class.isAssignableFrom(ClientLevel.class);
+    }
 
     public static Stats stats() {
         return failed || registry == null ? Stats.NONE : registry.stats();
@@ -73,7 +84,8 @@ public final class RenderLimitHook {
     private static void report(Minecraft client, int near, int hooks, boolean inGame) {
         boolean available = !failed && entityHookApplied() && particleHookApplied() && soundHookApplied();
         registry.report(new Stats(near, hooks, hidden.size(), inGame ? dropped : 0, inGame ? thinned : 0,
-                inGame ? client.getFps() : 0, available));
+                inGame ? client.getFps() : 0, available, inGame ? particlesSeen : 0, inGame ? particlesDropped : 0,
+                inGame ? blockEffectsDropped : 0, blockEffectsHookApplied()));
     }
 
     private RenderLimitHook() {
@@ -119,7 +131,7 @@ public final class RenderLimitHook {
             Limits now = inGame ? registry.current() : Limits.NONE;
             // Resolve ids once so a particle never needs to build an identifier string.
             if (particleIds.isEmpty() && (now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
-                    || !now.hiddenParticles().isEmpty() || now.particlePercent() < 100)) {
+                    || !now.hiddenParticles().isEmpty() || now.particlePercent() < 100 || now.particles().active())) {
                 Map<ParticleType<?>, String> ids = new IdentityHashMap<>();
                 for (var type : BuiltInRegistries.PARTICLE_TYPE) {
                     ids.put(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
@@ -256,10 +268,11 @@ public final class RenderLimitHook {
             boolean positioned = !Double.isNaN(x);
             boolean fishing = positioned && focus.radius() > 0 && !focus.particles().isEmpty();
             boolean nearby = positioned && hooks.length > 0 && now.otherHooks().particleRadius() > 0;
-            boolean general = !now.hiddenParticles().isEmpty() || now.particlePercent() < 100;
+            boolean general = !now.hiddenParticles().isEmpty() || now.particlePercent() < 100 || now.particles().active();
             if (failed || !(fishing || nearby || general)) {
                 return true;
             }
+            if (general) particlesSeen++;
             String type = particleIds.getOrDefault(options.getType(), "");
             if (nearby && now.otherHooks().particles().contains(type)) {
                 double nearest = Double.POSITIVE_INFINITY;
@@ -276,11 +289,53 @@ public final class RenderLimitHook {
                 dropped++;
                 return false;
             }
-            return !general || RenderPlan.drawParticle(type, now, ThreadLocalRandom.current().nextDouble());
+            if (!general) return true;
+            var rules = now.particles();
+            double near = positioned && (rules.keepNear() > 0 || rules.farDistance() > 0)
+                    ? nearDistance(x, y, z) : Double.NaN;
+            if (RenderPlan.drawParticle(type, near, now, ThreadLocalRandom.current().nextDouble())) return true;
+            particlesDropped++;
+            return false;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return true;
         }
+    }
+
+    private static double nearDistance(double x, double y, double z) {
+        var player = Minecraft.getInstance().player;
+        return player == null ? Double.NaN
+                : Math.min(Math.sqrt(player.distanceToSqr(x, y, z)), FishingWatch.focusDistance(x, y, z));
+    }
+
+    public static boolean mayBlockBurst(double x, double y, double z) {
+        if (blockFailed) return true;
+        try {
+            Limits now = limits;
+            double near = now.particles().blockBursts() == BlockBursts.OTHERS ? nearDistance(x, y, z) : 0;
+            if (Double.isNaN(near) || RenderPlan.drawBlockBurst(near, now)) return true;
+            blockEffectsDropped++;
+            return false;
+        } catch (RuntimeException | LinkageError e) {
+            return failBlocks(e);
+        }
+    }
+
+    public static boolean mayCrack() {
+        if (blockFailed) return true;
+        try {
+            if (RenderPlan.drawCrack(limits)) return true;
+            blockEffectsDropped++;
+            return false;
+        } catch (RuntimeException | LinkageError e) {
+            return failBlocks(e);
+        }
+    }
+
+    private static boolean failBlocks(Throwable error) {
+        blockFailed = true;
+        LOG.error("Block effect limits failed, drawing all block effects", error);
+        return true;
     }
 
     public static boolean filteringSounds() {

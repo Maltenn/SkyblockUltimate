@@ -143,6 +143,11 @@ public final class WorldSignals implements Particles {
     }
 
     @Override
+    public Set<String> watched() {
+        return Set.copyOf(watched.keySet());
+    }
+
+    @Override
     public Subscription watch(Set<String> types) {
         return watch(watched, types);
     }

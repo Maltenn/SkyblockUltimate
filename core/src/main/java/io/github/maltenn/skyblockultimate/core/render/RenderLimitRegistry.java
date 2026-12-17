@@ -3,6 +3,7 @@ package io.github.maltenn.skyblockultimate.core.render;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -77,7 +78,25 @@ public final class RenderLimitRegistry implements RenderLimits {
                 Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker(),
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
                 merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
-                merge(a.distances(), b.distances()));
+                merge(a.distances(), b.distances()), merge(a.particles(), b.particles()));
+    }
+
+    private static ParticleRules merge(ParticleRules a, ParticleRules b) {
+        if (!a.active()) return b;
+        if (!b.active()) return a;
+        var shares = new HashMap<>(a.percent());
+        b.percent().forEach((id, share) -> shares.merge(id, share, Math::min));
+        // Safety exception: one feature's exemption beats another's general hiding rule.
+        var keep = new HashSet<>(a.neverHide());
+        keep.addAll(b.neverHide());
+        return new ParticleRules(shares, keep, Math.min(a.keepNear(), b.keepNear()),
+                min(a.farDistance(), b.farDistance()),
+                a.blockBursts().ordinal() > b.blockBursts().ordinal() ? a.blockBursts() : b.blockBursts(),
+                a.hideCracks() || b.hideCracks());
+    }
+
+    private static double min(double a, double b) {
+        return a == 0 || b == 0 ? Math.max(a, b) : Math.min(a, b);
     }
 
     private static Distances merge(Distances a, Distances b) {

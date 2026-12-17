@@ -135,6 +135,11 @@ public final class StandardServices {
             }
 
             @Override
+            public Set<String> watched() {
+                return particles == null ? Set.of() : particles.watched();
+            }
+
+            @Override
             public Subscription watch(Set<String> types) {
                 return particles == null ? () -> {} : particles.watch(types);
             }

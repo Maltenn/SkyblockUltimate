@@ -6,6 +6,7 @@
     "AbstractContainerScreenInvoker",
     "AbstractContainerScreenMixin",
     "AbstractSignEditScreenAccessor",
+    "BlockEffectsMixin",
     "BossHealthOverlayAccessor",
     "BossHealthOverlayMixin",
     "BossHealthOverlayStyleMixin",

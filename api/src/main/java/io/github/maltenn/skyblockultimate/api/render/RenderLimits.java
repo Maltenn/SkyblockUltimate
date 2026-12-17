@@ -2,8 +2,11 @@ package io.github.maltenn.skyblockultimate.api.render;
 
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -21,10 +24,17 @@ public interface RenderLimits {
     /** The limits in force now, merged over every open handle. */
     Limits current();
 
-    /** Most recent client plan, with cumulative fishing counters since startup. */
+    /** Most recent client plan, with cumulative particle and sound counters since startup. */
     @Experimental
     record Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
-            long soundsThinned, int fps, boolean available) {
+            long soundsThinned, int fps, boolean available, long particlesSeen, long particlesDropped,
+            long blockEffectsDropped, boolean blockHook) {
+        public Stats(int otherHooksNear, int otherHooksHidden, int entitiesHidden, long fishingParticlesDropped,
+                long soundsThinned, int fps, boolean available) {
+            this(otherHooksNear, otherHooksHidden, entitiesHidden, fishingParticlesDropped, soundsThinned,
+                    fps, available, 0, 0, 0, false);
+        }
+
         public static final int CROWD_RADIUS = 24;
         public static final Stats NONE = new Stats(0, 0, 0, 0, 0, 0, false);
     }
@@ -77,6 +87,44 @@ public interface RenderLimits {
         }
     }
 
+    @Experimental
+    enum BlockBursts { KEEP, OTHERS, ALL }
+
+    /** Shares drawn per type. Safety exemptions override all general particle limits. */
+    @Experimental
+    record ParticleRules(Map<String, Integer> percent, Set<String> neverHide, double keepNear,
+            double farDistance, BlockBursts blockBursts, boolean hideCracks) {
+        public static final ParticleRules NONE = new ParticleRules(Map.of(), Set.of(), 0, 0, BlockBursts.KEEP, false);
+
+        public ParticleRules {
+            if (percent == null || neverHide == null || blockBursts == null || !Double.isFinite(keepNear)
+                    || keepNear < 0 || !Double.isFinite(farDistance) || farDistance < 0) {
+                throw new IllegalArgumentException("Invalid particle rules");
+            }
+            var shares = new HashMap<String, Integer>();
+            percent.forEach((type, share) -> {
+                if (share == null || share < 0 || share > 100) {
+                    throw new IllegalArgumentException("Particle share must be 0 to 100");
+                }
+                shares.merge(id(type), share, Math::min);
+            });
+            var protectedIds = new HashSet<String>();
+            for (String type : neverHide) protectedIds.add(id(type));
+            percent = Map.copyOf(shares);
+            neverHide = Set.copyOf(protectedIds);
+        }
+
+        private static String id(String type) {
+            if (type == null || type.isBlank()) throw new IllegalArgumentException("Missing particle id");
+            String name = type.strip().toLowerCase(Locale.ROOT);
+            return name.contains(":") ? name : "minecraft:" + name;
+        }
+
+        public boolean active() {
+            return !equals(NONE);
+        }
+    }
+
     /** Changed limits of one feature. */
     interface Handle extends Subscription {
         void set(Limits limits);
@@ -119,11 +167,12 @@ public interface RenderLimits {
      * @param fishingFocus rules for distant fishing particles and sounds
      * @param otherHooks crowd monitoring and hook-specific rules
      * @param distances drawing distances and exceptions by entity category
+     * @param particles general particle and block effect rules
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
-            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances) {
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances, ParticleRules particles) {
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -159,7 +208,17 @@ public interface RenderLimits {
                     fishingFocus, otherHooks, Distances.NONE);
         }
 
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+                FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, distances, ParticleRules.NONE);
+        }
+
         public Limits {
+            Objects.requireNonNull(particles, "particles");
             Objects.requireNonNull(distances, "distances");
             Objects.requireNonNull(otherHooks, "otherHooks");
             Objects.requireNonNull(fishingFocus, "fishingFocus");

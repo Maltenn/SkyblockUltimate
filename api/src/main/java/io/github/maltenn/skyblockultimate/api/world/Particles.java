@@ -9,5 +9,10 @@ import java.util.Set;
 public interface Particles {
     Subscription watch(Set<String> types);
 
+    /** Types some feature is watching now. */
+    default Set<String> watched() {
+        return Set.of();
+    }
+
     boolean available();
 }

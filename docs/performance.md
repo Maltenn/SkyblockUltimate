@@ -22,6 +22,7 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
   `ParticleEngine.createParticle` drops filtered particles (the game already handles a `null`
   particle). Both are optional injections: if one fails to apply or throws, everything is drawn
   again and `/sbu status` says so.
+- Optional `BlockEffectsMixin` intercepts `ClientLevel.addDestroyBlockEffect` and the private `addBreakingParticles` helper. These client effects bypass `createParticle`. The caller still handles sound. Failure leaves block effects visible independently of entity and fishing limits.
 - [Fishing clutter](combat-fishing.md) adds bobber and chum limits, positional particles and an optional `SoundManager.play` hook for distant repeats. Missing sound hooks leave playback alone. Errors disable filtering and appear in `/sbu status`.
 - Only on SkyBlock. NPCs (version-2 UUIDs) are never treated as other players.
 
@@ -199,3 +200,119 @@ outside Dungeons and Kuudra (needs a party-members value), pairing tags with hid
 in the render plan, mob exceptions beyond 48 blocks, island profiles from the data repository,
 dead entities (`perf-dead`), armour layers (`perf-armor`), stale entities (`perf-ghost`),
 distance changes to the existing presets and a HUD card.
+
+## Particle filter (#457, `performance.particles`)
+
+**SAFE, off by default** on all SkyBlock islands until measured in game. Filtering skips
+client particle creation. Nothing changes on the server and no command is sent. Packets
+identify a type and position but no owner. Distance to you or your own bobber is a proxy
+for your effects. It cannot identify a distant ability as yours.
+
+### Categories and profiles
+
+These are **unverified starting percentages kept**, balanced / strong. The nine groups
+describe appearance. The ids come from the vanilla 26.4 registry, checked with `javap`.
+The named examples do not establish which effects Hypixel uses.
+
+| Custom setting | Examples | Busy | Combat | Garden | Other |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `explosions` | Explosion, emitter, flash | 60/30 | 90/75 | 80/50 | 85/55 |
+| `smoke_fire` | Smoke, flames, lava pops, ash | 50/20 | 80/50 | 65/30 | 75/40 |
+| `hits` | Crit, damage indicator, sweep | 50/20 | 85/60 | 75/40 | 80/50 |
+| `spells` | Witch, enchant, portal, end rod, dragon breath | 70/40 | 100/100 | 90/70 | 95/75 |
+| `dust` | Coloured dust, transitions, dust plume | 60/30 | 100/100 | 85/60 | 90/70 |
+| `puffs` | Poof, cloud | 60/25 | 80/50 | 60/25 | 75/40 |
+| `hearts_notes` | Heart, note, villager reactions | 75/40 | 90/60 | 80/45 | 85/50 |
+| `ambient` | Drips, spores, leaves, fireflies, rain | 20/5 | 30/10 | 20/5 | 40/15 |
+| `blocks` | Server block, block crumble, dust pillar, falling dust, item | 75/40 | 100/85 | 30/5 | 90/60 |
+
+Busy covers `hub`, `dungeon_hub`, `crimson_isle`, `dwarven_mines` and `mining_3`.
+Combat covers `dungeon`, `kuudra` and `kuudras_hollow`. Its presets keep spells and dust
+at full strength for possible boss warnings. Garden covers `garden`. Other includes
+unknown islands. Custom shares apply on every island.
+
+### Settings
+
+Prefix each name with `performance.particles.`. All numeric defaults need field testing.
+
+| Name | Default | Behaviour |
+| --- | --- | --- |
+| `enabled` | false | Enable the filter on SkyBlock |
+| `preset` | balanced | balanced, strong or custom |
+| Nine category settings above | 100 each | Custom only, 0–100% kept |
+| `keep_near` | 4 | 0–16 blocks from the closer of you and your hook. Zero disables near protection for ordinary particles |
+| `far_distance` | 0 | Off at zero, otherwise 16–128 blocks. Values 1–15 count as 16. Beyond this, even uncategorised types can be hidden |
+| `far_where` | busy | Busy only, or everywhere including combat |
+| `block_bursts` | profile | keep, others (outside the near radius), all (even nearby), or profile. Profile keeps bursts outside the Garden. On the Garden it hides others in balanced and custom, all in strong or a storm |
+| `cracks` | false | Hide client mining cracks at any distance |
+| `never_hide` | empty | Comma-separated ids. Bare names use `minecraft:`. Case and blank entries are ignored |
+| `protect_watched` | true | Add types watched by active helpers such as Diana, Wishing Compass, pests and Invisibugs |
+| `storm` | true | Take the lower of the selected and strong share per category during a storm |
+| `storm_rate` | 1500 | 200–20000 particles/s. Stay at or above this rate for one second to enter |
+| `storm_linger` | 10 | 0–60 seconds continuously below the threshold to leave |
+
+Watchers see particles before filtering. Fishing rules run first and retain their own
+counters. Within general limits, the combined safety list wins even over another feature's
+hidden ids. Nearby particles skip this filter's distance and share checks. Existing
+`performance.limits` hidden ids and global percentages still apply there and in combat.
+Both percentages use the same random draw, so the stricter share wins. Unknown distances
+skip both distance tests. Client block effects have separate controls.
+
+Every ten ticks the feature checks the profile, watched types and storm state. It rebuilds
+only on changes or settings edits. The render path uses cached type ids, hash lookups,
+distance when needed and one draw, with no new per-particle entity scan. The optional
+block hook fails open independently. Check `/sbu status` for hook markers and cumulative
+drops. The marker reports the mixin class, so verify both injections in game.
+
+### Values and triggers
+
+The hidden **Particles** card shows the profile (warning tone in a storm), drops/s and
+share, block effects/s, protected type count and relevant missing hooks. It sits below
+Fishing focus. Values use the prefix `performance.particles_`.
+
+- `active` means this feature has rules applied. `profile` is busy, combat, garden or other.
+  `storm` indicates the stronger table and `protected` counts distinct watched and manual exemptions.
+- `seen_per_second`, `dropped_per_second` and `share_dropped` use cumulative counters
+  over up to five seconds. Seen counts all creation attempts while general limits are
+  active, including those later filtered by fishing. Drops count the combined general
+  rules only. The percentage clears with no attempts. Counter decreases reset the window.
+- `block_effects_per_second` counts skipped bursts and crack calls, each as one effect.
+  `available` covers the existing entity, particle and sound hooks. `block_hook` reports
+  the independent block hook. `needs_block` updates the card when a setting requires it.
+
+`performance.particles_storm` fires once with `rate` and `island`.
+`performance.particles_calm` reports `seconds` and `peak_rate`. Neither emits chat, alerts or sounds.
+
+### Replay benchmark
+
+**Decision cost and share dropped only. FPS remains unmeasured.** On 2026-12-17, Windows 11,
+Ryzen 7 9800X3D, Microsoft OpenJDK 25.0.1, `ParticleStormBenchmarkTest` replayed 1,000,000
+synthetic attempts (seed 457) under each rule set. Each cell gives ns/decision and % dropped.
+
+| Scene | None | Balanced-like | Strong-like |
+| --- | ---: | ---: | ---: |
+| Hub, 400k abilities and cues at 2–40 blocks | 3.17 / 0.00% | 14.24 / 34.05% | 13.51 / 59.61% |
+| Garden, 300k attempts, 80% server blocks at 2–12 | 3.52 / 0.00% | 13.74 / 48.06% | 9.72 / 66.92% |
+| Dungeon boss, 300k attempts including explosions and dust at 2–30 | 3.32 / 0.00% | 13.44 / 3.72% | 12.91 / 9.29% |
+
+The test supplies literal maps, precomputed distances and draws. It protects hearts and
+the nearest four blocks, checks weighted drop predictions within 0.5 percentage points
+and requires zero drops with no rules. After three warm-ups it times the decision loop
+with `System.nanoTime` and checks a loose 2 µs mean ceiling. Timing varies. This excludes
+the Minecraft hooks, distance calculation, actual particle creation and rendering.
+
+### Not verified yet
+
+- Identify live ids for Hyperion-style explosions, armour trails, mage beams, farming,
+  Dwarven Mines and Dungeon boss effects. Separate server block particles from client bursts.
+  Check for spell and dust telegraphs and confirm the four-block radius preserves local effects.
+- Log live rates in a busy hub, while farming and during a boss fight to tune the storm threshold.
+  Check that both `BlockEffectsMixin` injections apply in the shipped jar and cracks can be
+  hidden while the breaking sound still plays.
+- `/sbu record` cannot capture particles today. Manually compare off, balanced and strong
+  with fixed position and view in the hub square, Garden while farming, Dungeon Hub and
+  a boss fight. Keep other limits constant. Write FPS here before changing the default or verdict.
+
+Outside #457 are kill, named boss or item timing rules, proximity to a known head or mob,
+fireworks (`createFireworks` bypasses the hook), data-repository profiles, a built-in FPS
+A/B trial, changes to the existing light or strong limits, `slayer-cleanup` and other area hiders.

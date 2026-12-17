@@ -268,8 +268,32 @@ public final class RenderPlan {
         }
     }
 
-    /** Whether to draw a particle: hidden types never, the rest at {@code particlePercent}. */
+    public static boolean drawBlockBurst(double near, Limits limits) {
+        return switch (limits.particles().blockBursts()) {
+            case KEEP -> true;
+            case OTHERS -> near <= limits.particles().keepNear();
+            case ALL -> false;
+        };
+    }
+
+    public static boolean drawCrack(Limits limits) {
+        return !limits.particles().hideCracks();
+    }
+
+    /** Without a position, only type and share rules apply. */
     public static boolean drawParticle(String type, Limits limits, double random) {
+        return drawParticle(type, Double.NaN, limits, random);
+    }
+
+    /** Both shares use the same draw so the smaller wins without compounding. */
+    public static boolean drawParticle(String type, double near, Limits limits, double random) {
+        var rules = limits.particles();
+        if (rules.neverHide().contains(type)) return true;
+        if (!(rules.keepNear() > 0 && near <= rules.keepNear())) {
+            if (rules.farDistance() > 0 && near > rules.farDistance()) return false;
+            Integer share = rules.percent().get(type);
+            if (share != null && (share == 0 || random * 100 >= share)) return false;
+        }
         if (limits.hiddenParticles().contains(type)) {
             return false;
         }

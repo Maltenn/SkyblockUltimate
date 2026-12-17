@@ -23,6 +23,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
+| `mining.treasure_chests` | Crystal Hollows and Dwarven Mines | Personal chest countdowns, expiry warnings and powder per chest |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
@@ -470,6 +471,86 @@ Check whether all three lines arrive in order on every island, the gap between
 header and buff, and the roll time against the computed day boundary. Capture
 the `/hotm` marker, bullet, wrapped lines, disabled and locked forms. Verify
 where the bonus applies, especially in Glacite Tunnels and Mineshafts.
+
+## Treasure chests (#458)
+
+The Mining card shows **Chests 2 · 41s** when two treasure chests are still locked
+and the first is due to disappear in 41 seconds. Each timer starts at your discovery
+message. A chest block alone never starts a timer, even if other players are mining
+beside you. The feature is rated SAFE and enabled by default.
+
+For three seconds after a find, the placed-block scan looks for a chest where you
+just mined. An exact match wins, then a block within one block of the newest matching
+break. The history holds up to 64 breaks from the last ten seconds. With no match,
+a single candidate within six blocks gets a guessed marker. That guess can be wrong
+in a busy lobby. Ambiguous finds and failed block reads keep their timers without
+markers. This feature releases the scan as soon as the last timer ends.
+
+If a block disappears within 11 blocks, the tracker waits three seconds for an
+opening header. Without one, a disappearance before 25 seconds counts as an opening
+with unknown rewards. Later disappearances count as expiries and teach the tracker
+the age at disappearance, excluding the chat wait. Out of range, a missing chest
+is lost until seen again. Lost and unlocated timers expire on the estimate and
+never teach the tracker. Changing worlds clears active timers.
+
+Reward chat ends at a separator, the next header or a three-second deadline. Only
+treasure rewards contribute to powder per chest. Structure loot has its own count.
+The Powders tab tracker continues to measure overall gains independently.
+
+### Settings
+
+Under `mining.treasure_chests` in `/sbu settings`:
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | on | Show the Chests row while a timer is running |
+| `outline`, `label` | both on | Blue outline and seconds above each visible chest, amber at half time and red near expiry |
+| `through_walls` | off | Allow only markers matched to your own breaks to show through walls |
+| `max_marked` | 6 | Nearest markers first, from 1 to 20 |
+| `lifetime` | 60 | Fallback seconds, 20 to 180. The [mining notes](game/mining.md) estimate about a minute |
+| `learn` | on | Use the median of the last ten observed expiries on this profile once at least three are available |
+| `ending` | 10 | Warn once per chest with a local line at 0 to 30 seconds remaining. Zero disables warnings |
+| `alert_range` | 24 | Warning radius from 4 to 64 blocks. Lost and unlocated chests always qualify |
+| `sound` | on | Ping with the expiry warning |
+| `found_alert` | off | Add a local line with the estimated lifetime on discovery |
+| `count_loot` | on | Count structure loot separately |
+
+### Values and triggers
+
+All values use the prefix `mining.chests_`.
+
+- `open` includes lost timers. `next` is seconds to the earliest expiry and
+  `nearest` is distance in metres to one decimal. Each clears without a candidate.
+  `ending` marks the warning threshold and `show` controls the card row.
+- `lifetime` gives seconds in use and `lifetime_learned` says whether the median applies.
+- `found_session`, `session`, `expired_session` and `loot_session` count finds,
+  openings, expiries and structure loot respectively. `per_hour` uses tracker active time.
+- `powder_session` adds all treasure powder kinds. `powder_per_chest` divides by
+  openings with reward blocks and stays absent until the first one.
+
+Rules can listen for `mining.chest_found` with `guessed`, `lifetime` and optional
+`x`, `y`, `z` once matching finishes. `mining.chest_lost` gives `seconds_left`.
+`mining.chest_ending` gives `seconds` and `distance` (−1 if unknown).
+`mining.chest_expired` gives `age` and `learned` (whether this supplied a sample).
+`mining.chest_opened` gives `seconds_left`, `powder` and comma-separated `kinds`
+after rewards. `mining.chest_loot` gives `powder` separately. Fire
+`mining.chests_reset` to clear session counters while keeping lifetime samples.
+
+Everything stays local. There is no lock-spot highlight, lock counter, aiming,
+clicking, sound muting, pricing, gemstone profit split, Great Explorer chance
+estimate, structure waypoint or separate widget. `mining.gem_profit` and the
+everyday chat filter are unchanged. The manager handles the `/sbu playtest` step.
+
+### Not verified yet
+
+Use `/sbu record` in the Crystal Hollows. Mine until two chests spawn, open one
+and stand nearby while the other expires. Walk away from a third and collect a
+structure loot chest. Capture the discovery line, both headers, reward formats
+and closing separator. Check whether hard stone and gemstone breaks emit
+`BlockBroken`, whether the chest appears at that block or one away, and whether
+its id is `minecraft:chest` or a trapped chest. Check how quickly opening removes
+the block and whether chat arrives first. Repeat nearby expiries to measure the
+median. Treasure spawns in the Dwarven Mines and Glacite Tunnels remain unconfirmed.
 
 ## Powder planner (#237)
 
