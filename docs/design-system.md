@@ -344,7 +344,7 @@ Garden card's click cycles the price its `Profit/h` counts at: Bazaar insta-sell
 Bazaar sell order, NPC (`garden.farming.price_source`).
 
 ![Round 5: the Garden card hovered in the open chat, Sell order chosen](design/overhaul/round5/hud-hover.png)
-![Round 5: the Overhaul scoreboard card](design/overhaul/round5/sidebar-overhaul.png)
+![Round 6: the scoreboard styles, Overhaul picks Fade and Lite picks Pixel](design/overhaul/round6/scoreboard-styles.png)
 
 ## When active
 
