@@ -1174,3 +1174,14 @@ requires registration in the domain catalogue.
 | --- | --- | --- |
 | `chat.diana.burrow_dug` | unverified | `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain! (4/4)`. The counter supplies optional `index` and `length`. |
 | `chat.diana.ritual_inactive` | unverified | A spade reply such as `The Mythological Ritual is not currently active!` or `You can only use this during the Mythological Ritual!` |
+
+## Rift Guide (#401)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.rift.guide` | unverified | `Rift Guide` with optional `category` on either side of a separator. Enigma Souls pages are excluded. |
+| `menu.rift.guide_nav` | unverified | `Back to Rift Guide` or a link in lore, optionally naming a `category`. |
+| `menu.rift.guide_done` | unverified | `✓ Objective Complete!` or `Status: Completed` anywhere in lore. |
+| `menu.rift.guide_missing` | unverified | `Status: Incomplete` or `✗ Not yet complete`. Last status wins. |
+| `menu.rift.guide_progress` | unverified | `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
+| `menu.rift.guide_label` | unverified | `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |

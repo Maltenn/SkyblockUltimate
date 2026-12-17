@@ -1078,6 +1078,57 @@ Check all three chat lines, titles, zone source, names and status lore. Compare 
 the orb to test eight blocks. Check `rift` activation in the Wizard Tower and Mirrorverse,
 sidebar sub-areas against Guide zones for binding, and five labels at 10 and 100 m.
 
+## Rift Guide (#401)
+
+`world.rift_guide` is on by default in the Rift. Open the Guide at the Wizard on the
+top floor of the Rift Wizard Tower or type `/riftguide` yourself. The feature only reads
+menus you open. It never clicks, opens menus or sends anything to the server.
+
+The main page supplies chapter counts. Open a chapter to replace its count with the
+individual objectives shown. Each later visit replaces that chapter's checklist.
+Percentage-only chapters show the percentage left until exact counts are available.
+Totals include only known counts. Progress stays on the current profile after closing
+the Guide. A title or a link back to the Guide in any slot identifies a page. The last
+status found anywhere in the lore wins.
+
+The card shows overall progress, chapters with the most left and how many objectives
+name your current sidebar area. The next suggestion favours that zone, then the chapter
+with the fewest unfinished objectives, breaking ties in Guide order. Open the Guide
+to sync a new profile or refresh a reading more than a day old. Hold the HUD details
+key for more rows. If a page number appears, open chat and click the HUD card to
+cycle through the remaining rows locally.
+
+World waypoints need a position list. This version uses zone names only. Mirrorverse,
+Shen, Wizardman, Montezuma and Timecharms solvers are separate work. Enigma Soul pages
+belong to `world.enigma_souls`. Progression and mod-level rewards remain Lucas's area.
+
+### Settings
+
+Under `world.rift_guide.`, `menu_marks` and `hud` default on. Missing objectives get
+a tint and `!`. Chapter icons show the remaining count. Set `color` to `RRGGBB` or
+`AARRGGBB`, or leave it empty for the default. `hud_rows` limits chapter rows to
+1–8 (default 3). `alert` shows one local summary per sync with new completions and
+`sound` plays one ping. Both default off.
+
+### Values and triggers
+
+After the first sync, `world.rift_guide_done`, `world.rift_guide_total`,
+`world.rift_guide_left` and `world.rift_guide_categories_left` report counts.
+`world.rift_guide_left_here` requires a known objective in the area and
+`world.rift_guide_next` requires a known unfinished objective.
+
+`world.rift_guide_objective_done` fires for each previously missing objective now
+complete with `category`, `name`, `zone` (empty if unknown), `done` and `total`.
+First readings and profile loads produce no objective events.
+`world.rift_guide_complete` supplies `total` when remaining work drops to zero.
+
+### Not verified yet
+
+Use `/sbu record` in the Rift. Open the main page and two chapters, including one
+partly done. Finish an objective and reopen its page. Check titles and title detail,
+the back item, status wording and lore positions, the main progress format, zone
+mentions, activation in the Wizard Tower and that Enigma pages stay untouched.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
