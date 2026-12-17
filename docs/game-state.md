@@ -1219,6 +1219,14 @@ requires registration in the domain catalogue.
 | `menu.rift.guide_progress` | unverified | `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
 | `menu.rift.guide_label` | unverified | `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |
 
+## Crux Talisman (#447)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `lore.rift.crux_progress` | unverified | `IV Shadow : 17 / 90 kills` gives `tier`, `kind`, `current`, `needed`. Optional decimal, Roman I–X or dash tier, optional kills suffix and comma grouping. |
+| `lore.rift.crux_maxed` | unverified | `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
+| `lore.rift.crux_bonuses` | unverified | `Total Bonuses:` ends the progress rows. The colon is optional. |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.

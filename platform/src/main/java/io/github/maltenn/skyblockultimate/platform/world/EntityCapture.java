@@ -53,7 +53,8 @@ public final class EntityCapture {
     private final List<Facts.SeenEntity> unloaded = new ArrayList<>();
 
     private final Function<String, Optional<String>> resolver;
-    private final Map<Integer, Optional<String>> hashes = new HashMap<>();
+    private record HeadTexture(String value, Optional<String> hash) {}
+    private final Map<Integer, HeadTexture> hashes = new HashMap<>();
     private ClientLevel world;
     private boolean readHeads = true;
     private boolean readMaps = true;
@@ -157,10 +158,14 @@ public final class EntityCapture {
             if (profile == null) {
                 return;
             }
-            var hash = hashes.computeIfAbsent(stand.getId(), ignored ->
-                    profile.partialProfile().properties().get("textures").stream()
-                            .findFirst().flatMap(property -> ItemCatalog.textureHash(property.value())));
-            hash.ifPresent(texture -> seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.HEAD,
+            String value = profile.partialProfile().properties().get("textures").stream()
+                    .findFirst().map(property -> property.value()).orElse("");
+            HeadTexture cached = hashes.get(stand.getId());
+            if (cached == null || !cached.value().equals(value)) {
+                cached = new HeadTexture(value, ItemCatalog.textureHash(value));
+                hashes.put(stand.getId(), cached);
+            }
+            cached.hash().ifPresent(texture -> seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.HEAD,
                     resolver.apply(texture).orElse("texture:" + texture), stand.getX(), stand.getY(), stand.getZ(),
                     stand.getBbWidth(), stand.getBbHeight(), texture, (long) stand.tickCount)));
         } catch (LinkageError | RuntimeException unavailable) {

@@ -1429,6 +1429,85 @@ partly done. Finish an objective and reopen its page. Check titles and title det
 the back item, status wording and lore positions, the main progress format, zone
 mentions, activation in the Wizard Tower and that Enigma pages stay untouched.
 
+## Crux Talisman and Volts (#447)
+
+Both features are SAFE, on by default and active only in the Rift. They display information
+and play local alerts. They never click, open a menu, move the player or send anything.
+
+**Crux** reads the first matching accessory in each inventory snapshot or player-opened menu.
+The name or SkyBlock id must contain `crux` and the lore must include a progress or maxed
+line. A crafting drop such as Scribe Crux alone cannot replace the book. Changed lore replaces
+the estimates. Identical lore leaves them intact. Each profile remembers confirmed counts,
+the sync time and the kind last killed in each sidebar area, even with the accessory put away.
+
+The card shows maxed kinds, the local kind's remaining kills and the closest unfinished
+tiers first. A tilde marks estimates from deaths credited by a recent player hit. At the
+threshold a single hint asks you to check the accessory. Only lore confirms a tier.
+The meter averages each kind's fraction, with maxed kinds worth 100%. For example, 42/50
+contributes 84%. SkyHanni's inventory scan runs every two seconds and treats that count
+as 42%. Our event-driven reader also works in bags and storage when the menu shows lore.
+
+**Volt** pairs a name tag with one nearby head up to 1.5 blocks away horizontally and
+0–3.5 blocks below. On each entity update the stand's current texture identifies the mood.
+A swap starts a new episode even outside the strike radius. Entering during a charge
+gives the same one-time title and bell as starting inside it. The ring turns from amber
+to red inside. Nearby outlines, the 32-segment ring and the countdown respect walls.
+The HUD tracks the nearest Volt within 20 blocks and the nearest available countdown.
+SkyHanni uses fixed textures and timing and starts its timer only on an in-range swap.
+Here the scan runs on entity updates, with no per-frame entity search. Skyblocker and
+SBO have no equivalent Crux or Volt helper in the versions reviewed.
+
+Strike sounds vote for the closest paired Volt within the radius plus four blocks.
+A recent swap allows a delayed sound to identify the previous texture for two seconds.
+Two votes and a unique lead identify a charging texture. A tie suspends the inference.
+The countdown uses the median of up to ten observed episodes per texture. Votes and durations
+stay with the profile. Manual mappings take priority. Sound-based guesses can be wrong,
+especially with several Volts or unrelated lightning nearby.
+
+### Settings
+
+- `world.rift_crux.` has `hud`, `estimate` and `alert` on, `sound` off and `hud_rows` at 4 (1–8).
+- `world.rift_volt.` has `names` set to `Volt`, `radius` to 8 blocks (3–20) and
+  `charge_seconds` to 10 (2–30). Both numbers are unverified starting guesses.
+  `textures` starts empty. Use `charging=<hash>, hostile=<hash>, friendly=<hash>`
+  and repeat a state for additional hashes. `strike_sounds` defaults to
+  `minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact`.
+  `learn`, `guess`, `title`, `sound`, `ring`, `outline`, `countdown` and `hud` start on.
+  Until a charging texture is known, `guess` gives only a nearby mood-change line.
+
+### Values and triggers
+
+All names below use the `world.` prefix.
+
+- `crux_overall` is a percentage to one decimal. `crux_kinds` and `crux_maxed` count kinds.
+  `crux_next` and `crux_next_left` identify the closest tier. `crux_here_left` clears in unknown areas.
+- `crux_tier_likely` (`kind`, `tier`) is an estimate. `crux_tier_up` (`kind`, `tier`, `left_next`)
+  and `crux_maxed` (`kinds`) require a change from a previously synced book.
+- `volt_nearby`, `volt_nearest_state`, `volt_nearest_distance`, `volt_charging_in_range`,
+  `volt_strike_seconds` and `volt_strikes_session` clear when no Volt is nearby. Distance
+  and seconds use one decimal. The counter counts matching sounds heard inside the radius
+  during this session. Thunder and impact may both count for one bolt.
+- `volt_charging` (`distance`, `seconds`, `guessed`) fires once per charge inside the radius.
+  `volt_state` (`from`, `to`, `distance`) reports a texture swap. `volt_strike` (`distance`, `inside`)
+  reports a matching sound. `volt_learned` (`texture`, `votes`) reports a new inferred texture.
+
+### Not verified yet
+
+Use `/sbu record` in Dreadfarm. Hit a Volt, observe charges inside and outside the radius,
+then kill crux mobs in two zones with the accessory in inventory and open its menu.
+
+- Check the accessory id, tier marks, kind names, counts, maxed wording and bonus heading.
+  Confirm where the accessory sits, which bags and menus expose it, how soon lore updates
+  after a kill and whether chat announces a tier.
+- Check death event names for Shy, Shadow, Volt, Scribe and Frozille. A stand-based Volt
+  may produce no death event.
+- Confirm an unnamed body, a separate tag, tag offsets and swaps on the same stand.
+  Measure all three textures, strike radius and charge duration. Listen for thunder and impact.
+
+Separate work covers Shy look-away alerts (`rift-shy`), Larva, Odonata and Blobbercyst
+highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card and Motes
+values (`rift-motes`). Default textures await our own recording and a data repository update.
+
 ## Diana burrows (#405)
 
 `world.diana_burrows` is SAFE and on by default. In the Hub during the Mythological
