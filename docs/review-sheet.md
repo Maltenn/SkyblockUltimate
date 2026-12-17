@@ -28,16 +28,6 @@ Progression rules, what Ultimate+ costs and includes, ghost guide, closed beta, 
 
 Links: [Meeting topics 2](https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1), [#130](https://github.com/Maltenn/SkyblockUltimate/issues/130), [#93](https://github.com/Maltenn/SkyblockUltimate/issues/93)
 
-### 3. Register the client's Microsoft app and apply for Mojang review
-
-*Marc · 2 min*
-
-Mojang reviews new launchers by hand with no stated wait, so the clock only starts once you apply. The email, Microsoft account and app are set up (2026-12-17); the form is filled in.
-
-**Recommended:** Check the answers in marc-steps §1, press Submit, comment the date on #80.
-
-Links: [#80](https://github.com/Maltenn/SkyblockUltimate/issues/80), [marc-steps §1](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
-
 ### 4. One live recording session
 
 *Marc or Lucas · 1 to 2 h*
