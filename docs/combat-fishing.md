@@ -1559,6 +1559,77 @@ and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and
 (`diana-history`) and spawn chances (`diana-rates`). This feature excludes rewriting or hiding
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
 
+## Diana mob info (#440)
+
+`world.diana_info` is SAFE and on by default. It reads visible name tags in the Hub while
+`mayor.perk.mythological_ritual.active` is true or unknown. It shares #429's creature catalogue
+and #417's extra rare names. The card favours the nearest rare in range, then the nearest
+common creature. It shows health, a meter and one warning or a count of other nearby fights.
+Labels sit 0.75 blocks above the tag, respect walls and show at most two status details.
+Leaving the Hub, switching servers or disabling the ritual or feature clears the fights.
+Everything stays local. Nothing is sent to the server.
+
+### Phases and warnings
+
+- A bare hit counter needs the King's tag id or a King within 1.5 blocks horizontally and
+  3 vertically. A counter naming King Minos can start a fight. Unrelated named counters are
+  ignored. The card keeps the King's last health and switches the meter to hits completed
+  since the first count in this phase. The label numbers phases from the second onward.
+  A local notice announces when the King is vulnerable again.
+- A Sphinx without health shows **Question**. Zero health ends a fight. Missing tags lose
+  their labels immediately and the tracker forgets them after five seconds.
+- A missing shuriken warning names the rare and waits two seconds for its mark to load.
+  Low health trips once when health falls across either enabled threshold. Finding a mob
+  already low can show the warning without firing a notice.
+- Right-clicking your Fire Freeze Staff starts an estimate at your feet. After five seconds,
+  eligible rares within five blocks horizontally and five vertically get a ten-second countdown.
+  The local cooldown is ten seconds. **Freeze again** fires with five seconds remaining.
+  A click alone cannot confirm that the server accepted the cast.
+
+### Settings
+
+All settings start with `world.diana_info.` and apply immediately.
+
+| Settings | Defaults and effect |
+| --- | --- |
+| `hud`, `labels`, `range` | Card and labels on, 32 blocks (8–64). |
+| `phases`, `alert_phase` | Track King counters and announce phase changes, both on. |
+| `shuriken`, `shuriken_alert`, `shuriken_range` | Warning and notice on, 16 blocks (4–64). |
+| `shuriken_kinds` | `minos_inquisitor,sphinx,manticore,king_minos`. |
+| `low_percent`, `low_health` | 0–99 percent and 0–1,000,000,000 HP. Both default to 0 (off). |
+| `low_alert`, `low_title`, `sound` | Low notice, title instead of line and ping for enabled notices all off. |
+| `freeze`, `freeze_alert`, `freeze_skip` | Countdown and reminder on. Comma-separated immune kinds default to `manticore`. |
+| `color_hits`, `color_frozen`, `color_warning` | RRGGBB or AARRGGBB. Empty or invalid uses 7DCFFF, 89DDFF and FF9E64 respectively. |
+
+### Values and triggers
+
+The focus publishes `diana.info_name`, `diana.info_kind` (rare kind or catalogue key),
+`diana.info_health`, `diana.info_max_health`, `diana.info_percent`, `diana.info_phase`
+(`fight`, `hits` or `question`), `diana.info_hits` (counter only), `diana.info_phase_number`,
+`diana.info_shuriken` (rare only), `diana.info_frozen_seconds` (while frozen) and
+`diana.info_nearby` (including the focus). Unknown health values are absent. All clear
+when no fight is in range.
+
+Rules can listen for `diana.phase_started` (kind, name, phase, hits, number),
+`diana.phase_ended` (kind, phase, seconds), `diana.low_health` (kind, health, max, percent),
+`diana.no_shuriken` (kind, distance) and `diana.freeze_ending` (kind, seconds_left).
+No trigger includes coordinates. Muting notices leaves rules active.
+
+### Not verified yet
+
+Use `/sbu record` through King Minos and Sphinx fights during a ritual. Check the exact
+tag form and type icon, status icons after the heart and whether `mob.name` still matches.
+Capture each King's phase count, hit totals, counter text, entity id and whether the name
+remains. Check the Sphinx question tag and the shuriken glyph with and without a resource
+pack. Measure Fire Freeze timing, radius and affected kinds. Compare label height with
+the vanilla tag and `world.diana_rare`.
+
+Separate work covers loot-share damage and status (`diana-lootshare`), fight timers
+(`diana-kill-time`), Sphinx answers (`diana-sphinx`) and coordinates (`diana-share`).
+Warnings include other players' mobs until `RareBook` exposes ownership. This feature
+excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
+to `MobReader` for trailing icons awaits the manager's review after recording.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival

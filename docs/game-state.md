@@ -1458,3 +1458,11 @@ locally against the parsed mob name.
 | --- | --- | --- |
 | `chat.combat.vanquisher_spawning` | unverified | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. |
 | `mob.combat.vanquisher` | unverified | Whole parsed mob name `Vanquisher`, case sensitive. |
+## Diana mob info (#440)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.diana.tag` | unverified | Optional level and icons, tiered name, optional health and maximum, heart and trailing icons, e.g. `[Lv300] ✿ Empyrean King Minos 42M/100M❤ ★`. |
+| `mob.diana.hits` | unverified | A counter such as `75 Hits` or `King Minos 30 Hits`, optionally with level and icons. |
+| `mob.diana.shuriken` | unverified | Star-like mark among leading or trailing icons, e.g. `★`. Check resource packs. |
+| `mob.diana.type_icon` | unverified | Flower-like leading icon, e.g. `✿`. Check for a private-use glyph. |
