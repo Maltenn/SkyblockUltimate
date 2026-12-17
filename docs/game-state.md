@@ -1319,3 +1319,9 @@ they identify real members, leaving one outsider. All examples await a room reco
 The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 `minecraft:enchanted_hit` for Start, `minecraft:crit` for Mob,
 `minecraft:dripping_lava` for Treasure and `minecraft:large_smoke` for removal.
+
+## Order terminal (#414)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.dungeon.terminal_order` | unverified | `Click in order!` with optional exclamation mark and optional trailing space. |
