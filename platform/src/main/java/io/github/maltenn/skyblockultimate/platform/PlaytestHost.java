@@ -5,9 +5,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.core.hud.HudRuntime;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
@@ -66,7 +68,7 @@ final class PlaytestHost {
     private final LongSupplier ticks;
     private final ValuePublisher<Integer> revision;
     private final MicRecorder mic = new MicRecorder();
-    private io.github.maltenn.skyblockultimate.core.hud.HudRuntime hud;
+    private HudRuntime hud;
     private final ExecutorService writer = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "SkyblockUltimate playtest log");
         thread.setDaemon(true);
@@ -129,7 +131,7 @@ final class PlaytestHost {
         return PlaytestScript.builtIn();
     }
 
-    void register(io.github.maltenn.skyblockultimate.core.hud.HudRuntime hud, KeyMapping.Category keys) {
+    void register(HudRuntime hud, KeyMapping.Category keys) {
         this.hud = hud;
         hud.add(HudWidget.builder("sbu.playtest")
                 .system()
@@ -433,9 +435,9 @@ final class PlaytestHost {
             hud.setFocus(null);
             return;
         }
-        List<io.github.maltenn.skyblockultimate.api.Id> ids = new ArrayList<>();
-        ids.add(io.github.maltenn.skyblockultimate.api.Id.of("sbu.playtest"));
-        step.ifPresent(s -> s.enable().forEach(id -> ids.add(io.github.maltenn.skyblockultimate.api.Id.of(id))));
+        List<Id> ids = new ArrayList<>();
+        ids.add(Id.of("sbu.playtest"));
+        step.ifPresent(s -> s.enable().forEach(id -> ids.add(Id.of(id))));
         hud.setFocus(ids);
     }
 
