@@ -1628,3 +1628,5 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.saver.spirit` | unverified | Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
 | `chat.saver.phoenix` | unverified | Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
 | `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |
+| `chat.dungeon.f7.storm_defeated` | unverified | Storm says he stood no chance or his son died by your hands |
+| `chat.dungeon.f7.necron_intro` | unverified | Necron opens with “Finally, I heard so much about you” |

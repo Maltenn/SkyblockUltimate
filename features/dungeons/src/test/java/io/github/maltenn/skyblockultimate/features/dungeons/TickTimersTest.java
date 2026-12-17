@@ -1,0 +1,234 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.TickTimers.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class TickTimersTest {
+    private static final String GREETING = "[BOSS] Storm: Pathetic Maxor, just like expected.";
+    private static final String DEATH = "[BOSS] Storm: I should have known that I stood no chance.";
+    private static final String GOLD = "[BOSS] Goldor: Who dares trespass into my domain?";
+    private static final String INTRO = "[BOSS] Necron: Finally, I heard so much about you. The Eye likes you very much.";
+    private static final String LATE = "[BOSS] Necron: You went further than any human before, congratulations.";
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private long now, world;
+
+    @BeforeEach
+    void setup(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var id = Id.of("dungeons.tick_timers");
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> f.id().equals(id)).toList());
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
+        floor("F7");
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    private void floor(String floor) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("The Catacombs (" + floor + ")"))));
+    }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+
+    private List<Map<String, Object>> listen(String event) {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("dungeon.tick_" + event), events::add);
+        return events;
+    }
+
+    private void advance(long millis) {
+        now += millis;
+        game.ticks(1);
+    }
+
+    private void network(int rate) {
+        now += 1000;
+        world += rate;
+        long at = now + 500000;
+        game.accept(new Facts.Network(at, 1000, null, null, null, null, null, world, at, List.of(), null, 0));
+        game.ticks(1);
+    }
+
+    @Test
+    void entireFight() {
+        var starts = listen("phase_start");
+        var ends = listen("phase_end");
+        var cycles = listen("cycle");
+        var done = listen("countdown_done");
+        network(20);
+        network(20);
+        chat(GREETING);
+        assertEquals("storm", values.get(PHASE).orElseThrow());
+        assertEquals(Map.of("phase", "storm", "estimated", false, "floor", "F7"), starts.getFirst());
+        network(20);
+        network(20);
+        assertEquals(List.of(Map.of("phase", "storm", "index", 1L), Map.of("phase", "storm", "index", 2L)), cycles);
+        chat(DEATH);
+        assertEquals("goldor_start", values.get(PHASE).orElseThrow());
+        assertEquals(Map.of("phase", "storm", "ticks", 40L, "real_seconds", 2.0,
+                "lag", 0.0, "source", "server"), ends.getFirst());
+        network(20);
+        chat("[BOSS] Storm: At least my son died by your hands.");
+        chat(GOLD);
+        for (int i = 0; i < 4; i++) network(20);
+        assertEquals("goldor", values.get(PHASE).orElseThrow());
+        assertEquals(0L, values.get(COUNT).orElseThrow());
+        assertEquals(List.of("title Goldor ticking", "sound PING"), game.alerts());
+        for (int i = 0; i < 3; i++) network(20);
+        assertEquals(Map.of("phase", "goldor", "index", 1L), cycles.getLast());
+        chat("The Core entrance is opening!");
+        assertTrue(values.get(PHASE).isEmpty());
+        assertEquals("goldor", ends.getLast().get("phase"));
+        chat(INTRO);
+        assertEquals("necron_start", values.get(PHASE).orElseThrow());
+        network(20);
+        chat(LATE);
+        network(20);
+        network(20);
+        assertEquals(2, done.size());
+        assertEquals(4, ends.size());
+        assertEquals(List.of("title Goldor ticking", "sound PING", "title Necron", "sound PING"), game.alerts());
+        advance(2999);
+        assertNotSame(Element.EMPTY, content(values));
+        advance(1);
+        assertSame(Element.EMPTY, content(values));
+        chat(LATE);
+        assertTrue(values.get(PHASE).isEmpty());
+        chat(" ☠ Defeated Necron in 6m 23s");
+        assertTrue(values.get(LAG_RUN).isEmpty());
+    }
+
+    @Test
+    void halfSpeedCountdownAndRunLag() {
+        network(10);
+        network(10);
+        chat(DEATH);
+        for (int i = 0; i < 5; i++) network(10);
+        assertEquals(50L, values.get(NEXT).orElseThrow());
+        assertEquals(2.5, values.get(LAG).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+        for (int i = 0; i < 5; i++) network(10);
+        assertEquals("goldor", values.get(PHASE).orElseThrow());
+        assertEquals(5.0, values.get(LAG_RUN).orElseThrow());
+        network(10);
+        assertEquals(.5, values.get(LAG).orElseThrow());
+        chat("The Core entrance is opening!");
+        assertEquals(5.5, values.get(LAG_RUN).orElseThrow());
+    }
+
+    @Test
+    void fallbackClientAndOptionalSounds() {
+        floor("M7");
+        var starts = listen("phase_start");
+        settings.set(WARN_TICKS, 10L);
+        settings.set(GOLDOR_WARN_SOUND, true);
+        chat(GOLD);
+        assertEquals(Map.of("phase", "goldor", "estimated", true, "floor", "M7"), starts.getFirst());
+        assertEquals("client", values.get(SOURCE).orElseThrow());
+        assertTrue(values.get(LAG).isEmpty());
+        advance(2500);
+        advance(100);
+        assertEquals(List.of("sound PING"), game.alerts());
+        advance(400);
+        advance(2500);
+        assertEquals(List.of("sound PING", "sound PING"), game.alerts());
+        settings.set(CYCLE_SOUND, true);
+        advance(500);
+        assertEquals(3, game.alerts().size());
+        chat(LATE);
+        assertEquals("necron_start", starts.getLast().get("phase"));
+        assertEquals(true, starts.getLast().get("estimated"));
+    }
+
+    @Test
+    void hiddenCardAndSilentLine() {
+        settings.set(HUD, false);
+        settings.set(TITLE, false);
+        settings.set(SOUND, false);
+        chat(INTRO);
+        assertSame(Element.EMPTY, content(values));
+        assertEquals(60L, values.get(NEXT).orElseThrow());
+        advance(3000);
+        assertEquals("Necron", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void wrongFloorPlayerChatAndIndividualSwitches() {
+        floor("F5");
+        chat(GREETING);
+        assertTrue(values.get(PHASE).isEmpty());
+        floor("F7");
+        chat("Party > [MVP+] Bob: I should have known that I stood no chance.");
+        assertTrue(values.get(PHASE).isEmpty());
+        settings.set(STORM, false);
+        chat(GREETING);
+        assertTrue(values.get(PHASE).isEmpty());
+        chat(DEATH);
+        settings.set(GOLDOR, false);
+        assertTrue(values.get(PHASE).isEmpty());
+        settings.set(NECRON, false);
+        chat(INTRO);
+        assertTrue(values.get(PHASE).isEmpty());
+    }
+
+    @Test
+    void islandChange() {
+        chat(INTRO);
+        game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "hub", null));
+        cleared();
+    }
+
+    @Test
+    void disableMidPhase() {
+        network(20);
+        chat(GREETING);
+        network(20);
+        chat(DEATH);
+        settings.set(Setting.toggle("dungeons.tick_timers.enabled", true), false);
+        game.kernel().features().refresh();
+        cleared();
+    }
+
+    @Test
+    void freshSession() {
+        chat(DEATH);
+        network(20);
+        cleared();
+    }
+
+    private void cleared() {
+        advance(6000);
+        for (var key : List.of(PHASE, NEXT, COUNT, SOURCE, CYCLES, LAG, LAG_RUN)) {
+            assertTrue(values.get(key).isEmpty());
+        }
+        assertSame(Element.EMPTY, content(values));
+        assertTrue(game.alerts().isEmpty());
+    }
+}
