@@ -196,6 +196,11 @@ public final class PriceService implements Prices {
     }
 
     @Override
+    public Optional<String> nameForId(String skyblockId) {
+        return catalog.get().name(skyblockId);
+    }
+
+    @Override
     public Optional<String> idForName(String displayName) {
         return catalog.get().idForName(displayName);
     }

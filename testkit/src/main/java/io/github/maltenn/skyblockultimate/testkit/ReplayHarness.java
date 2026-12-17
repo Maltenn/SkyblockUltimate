@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.testkit;
 
+import io.github.maltenn.skyblockultimate.api.link.Links;
+
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
@@ -41,6 +43,7 @@ public final class ReplayHarness {
     private final List<String> alerts = new ArrayList<>();
     private final List<String> hovers = new ArrayList<>();
     private final FixedPrices prices = new FixedPrices();
+    private final RecordingLinks links = new RecordingLinks();
     private Optional<Election.Snapshot> election = Optional.empty();
     private final HudRuntime hud;
     private final StandardServices standard;
@@ -100,6 +103,7 @@ public final class ReplayHarness {
             });
             session.values().observe(AlertCenter.TITLE, title -> title.ifPresent(t -> alerts.add("title " + t)));
             kernel.services().register(Prices.class, prices);
+            kernel.services().register(Links.class, links);
             kernel.services().register(Election.class, () -> election);
         } else {
             hud = null;
@@ -169,6 +173,10 @@ public final class ReplayHarness {
     /** Alerts shown so far, as {@code title ...}, {@code chat ...} and {@code sound ...}. */
     public List<String> alerts() {
         return List.copyOf(alerts);
+    }
+
+    public RecordingLinks links() {
+        return links;
     }
 
     public List<String> hovers() {

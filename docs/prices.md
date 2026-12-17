@@ -58,6 +58,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 
 | Feature | Shows | Settings (`items.*`) |
 | --- | --- | --- |
+| `items.wiki` | F4 on a hovered item, `/sbu wiki` for the held item or `/sbu wiki <name>` | `wiki.destination`, `.custom_page`, `.custom_search`, `.open`, `.menus` |
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
@@ -78,6 +79,37 @@ Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, t
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Wiki lookup (318)
+
+On any SkyBlock island, hover a stack in a menu or inventory and press **F4**. Rebind it in
+Minecraft's Controls. The shortcut stays quiet while inventory search has focus. If the hook
+fails, `/sbu status` shows `wiki key unavailable`. Use `/sbu wiki` for the main hand or
+`/sbu wiki Farmer's Boots` to look up a name. Turn off `menus` to skip icons without a SkyBlock
+ID. This leaves typed searches available.
+
+By default, **Page** and **Search** appear together in local chat with the URLs on hover.
+Choose `open=confirm` for Minecraft's confirmation screen for Page alone. A browser always
+requires a click. Repeat requests for the same title within one second are ignored.
+
+Page uses pet and enchanted book rules, then Hypixel's item list via `Prices.nameForId`,
+falling back to the display name. Search uses the display name cleaned of formatting,
+matching reforge, stars, counts and progress. Navigation and filler slots are ignored.
+Election entries point to Mayor and bonus events drop the Bonus prefix.
+
+The default destination is Fandom. The old official wiki (closed July 2026) remains an option
+for archives. For `custom`, set both HTTPS templates with fixed hosts, for example
+`https://example.org/wiki/{title}` and `https://example.org/search?q={query}`. Page titles
+use underscores and escaped punctuation. Search uses form encoding. If either template is
+invalid both links fall back to Fandom with one chat warning per activation.
+
+### Not done yet
+
+Verify F4, rebinding, search focus, chat clicks and return from confirmation in the dev client.
+Record pets, single-enchantment books and starred, reforged items to check Fandom titles
+(`X Pet`, `X Enchantment` vs `X`). Capture calendar and election labels and whether icons
+carry SkyBlock IDs. Check that Fandom's `Special:Search?query=...&scope=internal` returns
+results and whether the old official domain still responds.
 
 ## Best way to sell (284)
 
