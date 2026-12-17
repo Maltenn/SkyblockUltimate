@@ -60,6 +60,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
 | [Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) | Chosen sack counts, changes, rates, goals, low stock and value | `items.sack_pins` with `hud`, `items`, `fill`, `rows`, `detail`, `price`, `window_minutes`, `flash_seconds`, `goal_alert`, `low_alert`, `sound` |
+| [Sack watch](prices.md#sack-watch-538-itemssack_watch) | Alerts when chosen sack items are gained, every N, a stored total or a stall | `items.sack_watch` with `items`, `alert`, `sound`, `cooldown_seconds`, `min_gain`, `window_minutes` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
 | [Minion storage XP and production](prices.md#minion-storage-xp-and-production-514-itemsminion_storage) | Learned storage and stack XP, actions, items, coins and XP per hour, time until full | `items.minion_storage` with `panel`, `hover`, `xp_rate`, `items_per_action`, `price`, `window_ms`, `full_alert` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
@@ -158,6 +159,12 @@ and `full`, and `items.sack_full` with `item`, `item_id`, `sack`, `amount` and `
 `items.sack_pins_count`, `items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
 `items.sack_pins_text` and `items.sack_pins_last_change`. Rules receive `items.sack_pin_changed`,
 `items.sack_pin_goal` and `items.sack_pin_low` on summary changes and threshold crossings.
+
+[Sack watch](prices.md#sack-watch-538-itemssack_watch) publishes `items.sack_watch_last`,
+`items.sack_watch_session`, `items.sack_watch_text`, `items.sack_watch_count`, `items.sack_watch_errors`
+and `items.sack_watch_unseen`. Rules receive `items.sack_watch_gain` on every watched net gain,
+even during cooldown or with alerts off. Threshold events are `items.sack_watch_every`,
+`items.sack_watch_total` and `items.sack_watch_stall`.
 
 [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) publishes `items.bazaar_fill_estimated`,
 `items.bazaar_fill_likely_filled`, `items.bazaar_fill_filling`, `items.bazaar_fill_queued`,
