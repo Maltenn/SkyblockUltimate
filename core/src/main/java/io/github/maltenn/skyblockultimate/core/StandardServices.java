@@ -41,6 +41,7 @@ import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.world.Sounds;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.Set;
 import java.util.Optional;
@@ -70,6 +71,7 @@ public final class StandardServices {
     private final TrackerStore trackers;
     private Particles particles;
     private Sounds sounds;
+    private BlockChanges blockChanges;
     private PlayerPosition position;
     private InventoryQuery inventory = match -> false;
     private final QuiverStore quivers;
@@ -148,6 +150,17 @@ public final class StandardServices {
                 return sounds == null ? () -> {} : sounds.watch(types);
             }
         });
+        services.register(BlockChanges.class, new BlockChanges() {
+            @Override
+            public boolean available() {
+                return blockChanges != null && blockChanges.available();
+            }
+
+            @Override
+            public Subscription watch(Set<String> types) {
+                return blockChanges == null ? () -> {} : blockChanges.watch(types);
+            }
+        });
         services.register(InventoryQuery.class, match -> inventory.contains(match));
         quivers = new QuiverStore(configDir.resolve("quivers.json"), io, problems);
         services.register(QuiverHistory.class, quivers);
@@ -203,6 +216,10 @@ public final class StandardServices {
 
     public void setSounds(Sounds source) {
         sounds = Objects.requireNonNull(source);
+    }
+
+    public void setBlockChanges(BlockChanges source) {
+        blockChanges = Objects.requireNonNull(source);
     }
 
     public void setInventory(InventoryQuery query) {

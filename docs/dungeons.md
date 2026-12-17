@@ -856,6 +856,60 @@ to check whether it resets.
 Outside this work are room recognition and the map (`dungeon-map`), Ice Path
 (silverfish), Boulder, party sharing, automatic movement, key presses and sounds.
 
+## Simon Says (`dungeons.simon_says`, #446)
+
+Enabled by default, SAFE and display only. Goldor's greeting arms the reader on F7 or M7
+(or while the floor is unknown). On a confirmed seventh floor a terminal, lever or device
+progress line can substitute for a missed greeting. The Core opening, leaving the dungeon,
+a profile change, a new run or 30 seconds after Done releases the watch and clears the values.
+
+The board learns a vertical 4×4 area from obsidian and sea lantern transitions. Returning
+stone buttons establish the side facing the player and refine the bounds. Columns A–D run
+left to right, rows 1–4 top to bottom. Until orientation is known the card uses step numbers.
+Watch the showing, then press the numbered buttons by hand. Green marks the next press,
+amber the later ones. Marks respect walls. Your presses advance the display. A nearby start
+button clears the sequence. A wrong press leaves progress intact and can give a local warning.
+
+The experimental `BlockChanges.watch` subscription requests sea lanterns and stone buttons.
+`BlockChanged` reports server changes on the client thread when either vanilla id is watched,
+with the old and new ids, integer corner and time. Chunk loads and state-only changes are
+excluded. Flashes count when they light. If the hook is unavailable, a `~` on Stage indicates
+four-tick polling. Simultaneous detections are sorted by cell name and flagged Unsure.
+`BlockUsed` reports one local right-click on a block with any item or empty hand, including
+the id, corner and time. It cannot confirm server acceptance.
+
+Each showing should replay the last sequence plus one flash. Repaired means the previous
+order filled gaps in a compatible partial showing. We cannot infer an unseen new step.
+Conflicting observations are kept and flagged Unsure. Five correct final presses finish
+the device locally. After 20 seconds without another showing at stage five we infer completion
+by someone else. Done stays on the card for five seconds.
+
+### Values and rules
+
+- `dungeon.simon_state` is `waiting`, `showing`, `input` or `done`. `dungeon.simon_timing` is `event` or `polled`.
+- `dungeon.simon_stage`, `dungeon.simon_progress` and `dungeon.simon_left` give sequence length, correct own presses and remaining steps.
+- `dungeon.simon_next` gives the next cell during input. `dungeon.simon_sequence` lists cells separated by spaces.
+- Triggers are `dungeon.simon_stage` (stage, repaired, uncertain, timing), `dungeon.simon_wrong` (stage, expected, pressed) and `dungeon.simon_done` (seconds since the first showing, stages, by_you).
+
+### Settings
+
+Under `dungeons.simon_says.`, `hud`, `marks`, `numbers`, `fill` and `alert_wrong` default on.
+`ahead` outlines 1–5 buttons (default 2). Numbers cover every remaining step.
+`sound` adds a ping to the local warning and defaults off. `color_next` and `color_later`
+accept RRGGBB or AARRGGBB. Leave them empty for the defaults.
+
+### Not verified yet
+
+Check a live run for obsidian, sea lantern and stone button ids, single-block updates reaching
+the hook, full replays and repeated cells, flash length and gaps versus polling, button removal
+and return, start button location, wrong-press restart, right-click delivery to `BlockUsed`
+and possible left-click use. Confirm `chat.dungeon.p3_progress`, button-face alignment and
+the block change hook line in `/sbu status`.
+
+Outside #446 are blocking or cancelling wrong presses, automatic presses or other player
+actions, Lights, Arrow Path, Sharpshooter, block facts in `/sbu record`, teammate presses
+(Hypixel sends no updates for them), party sharing and device timers or personal bests.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

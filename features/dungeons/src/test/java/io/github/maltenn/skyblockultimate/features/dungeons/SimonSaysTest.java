@@ -1,0 +1,189 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+import static io.github.maltenn.skyblockultimate.features.dungeons.SimonSays.*;
+import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.*;
+import java.util.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+
+class SimonSaysTest {
+    private static final String LIGHT = "minecraft:sea_lantern", BUTTON = "minecraft:stone_button";
+    private static final String GREETING = "[BOSS] Goldor: Who dares trespass into my domain?";
+    private final Set<String> watched = new HashSet<>();
+    private final Vec3 a = new Vec3(0,0,0), b = a.add(1,0,0), c = a.add(2,0,0);
+    private ReplayHarness game;
+    private Values values;
+    private long now;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> f.id().equals(Id.of("dungeons.simon_says"))).toList());
+        game = ReplayHarness.withServices(folder, (InstantSource) () -> Instant.ofEpochMilli(now), only);
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
+        floor("F7");
+    }
+
+    private void floor(String floor) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("The Catacombs (" + floor + ")"), GameText.of("Time Elapsed: 1m"))));
+    }
+
+    private void source() {
+        game.services().setBlockChanges(new BlockChanges() {
+            public boolean available() { return true; }
+            public Subscription watch(Set<String> ids) {
+                watched.addAll(ids);
+                return watched::clear;
+            }
+        });
+    }
+
+    private void show(Vec3... cells) {
+        var events = game.kernel().events();
+        events.post(new BlockChanged(BUTTON, "minecraft:air", a.add(0,0,1), now));
+        for (var cell : cells) events.post(new BlockChanged("minecraft:obsidian", LIGHT, cell, now));
+        for (var cell : cells) events.post(new BlockChanged(LIGHT, "minecraft:obsidian", cell, now));
+        events.post(new BlockChanged("minecraft:air", BUTTON, a.add(0,0,1), now));
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void press(Vec3 cell) {
+        game.kernel().events().post(new BlockUsed(BUTTON, cell.add(0,0,1), now));
+    }
+
+    private void mark(Vec3 cell) {
+        var shapes = game.services().worldShapes().shapes();
+        for (var shape : shapes) {
+            if (shape instanceof Shape.Outline o) assertFalse(o.throughWalls());
+            else assertFalse(assertInstanceOf(Shape.Label.class, shape).throughWalls());
+        }
+        var first = assertInstanceOf(Shape.Outline.class, shapes.getFirst());
+        assertEquals(0xFF9ECE6A, first.argb());
+        assertEquals(cell.z() + 1, first.box().min().z(), .001);
+        assertEquals(cell.x() + .3, first.box().min().x(), .001);
+    }
+
+    private List<Map<String, Object>> listen(String suffix) {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("dungeon.simon_" + suffix), events::add);
+        return events;
+    }
+
+    @Test
+    void live() {
+        source();
+        var stages = listen("stage");
+        var wrong = listen("wrong");
+        assertTrue(watched.isEmpty());
+        game.accept(chat(GREETING));
+        assertEquals(Set.of(LIGHT, BUTTON), watched);
+        assertFalse(game.session().mobs().wanted());
+        show(a);
+        press(a);
+        assertEquals("Watch", values.get(CARD).orElseThrow().label());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        show(a,b);
+        assertEquals(2, stages.size());
+        assertEquals(2L, values.get(STAGE).orElseThrow());
+        assertEquals("A1 B1", values.get(SEQUENCE).orElseThrow());
+        assertEquals("A1", values.get(NEXT).orElseThrow());
+        mark(a);
+        press(a);
+        mark(b);
+        assertEquals(1L, values.get(LEFT).orElseThrow());
+        press(a);
+        assertEquals("B1", wrong.getFirst().get("expected"));
+        assertEquals("Simon Says: off sequence", values.get(
+                io.github.maltenn.skyblockultimate.api.value.ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertTrue(game.alerts().isEmpty());
+        show(a,c);
+        assertEquals(true, stages.getLast().get("repaired"));
+        assertEquals("A1 B1 C1", values.get(SEQUENCE).orElseThrow());
+        game.accept(chat("The Core entrance is opening!"));
+        assertTrue(watched.isEmpty());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        assertTrue(values.get(STATE).isEmpty());
+        assertTrue(values.get(CARD).isEmpty());
+    }
+
+    @Test
+    void settingsAndOwnCompletion() {
+        source();
+        var done = listen("done");
+        game.accept(chat(GREETING));
+        show(a,b,c,b,a);
+        var settings = game.kernel().services().get(Settings.class);
+        settings.set(MARKS, false);
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        settings.set(COLOR_NEXT, "112233");
+        settings.set(MARKS, true);
+        assertEquals(0xFF112233, assertInstanceOf(Shape.Outline.class,
+                game.services().worldShapes().shapes().getFirst()).argb());
+        for (var cell : List.of(a,b,c,b,a)) press(cell);
+        assertEquals(true, done.getFirst().get("by_you"));
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    @Test
+    void quietCompletion() {
+        source();
+        var done = listen("done");
+        floor("M7");
+        game.accept(chat("Bob completed a device! (1/7)"));
+        show(a,b,c,b,a);
+        now = 20_000;
+        game.ticks(5);
+        assertEquals(false, done.getFirst().get("by_you"));
+        assertEquals("Done", values.get(CARD).orElseThrow().label());
+        now += 5000;
+        game.ticks(5);
+        assertTrue(values.get(CARD).isEmpty());
+        now += 25_000;
+        game.ticks(5);
+        assertTrue(watched.isEmpty());
+    }
+
+    @Test
+    void fallback() {
+        game.accept(chat(GREETING));
+        assertEquals("polled", values.get(TIMING).orElseThrow());
+        assertTrue(game.session().mobs().wanted());
+        assertEquals(Set.of(LIGHT, BUTTON), game.session().mobs().watchedBlocks());
+        game.accept(chat("The Core entrance is opening!"));
+        assertFalse(game.session().mobs().wanted());
+    }
+
+    @Test
+    void gates() {
+        source();
+        floor("F5");
+        game.accept(chat(GREETING));
+        assertTrue(watched.isEmpty());
+        floor("F7");
+        game.kernel().services().get(Settings.class).set(Setting.toggle("dungeons.simon_says.enabled", true), false);
+        game.kernel().features().refresh();
+        game.accept(chat(GREETING));
+        show(a);
+        assertTrue(watched.isEmpty());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+}

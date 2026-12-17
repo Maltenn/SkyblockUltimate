@@ -15,6 +15,7 @@
     "ChatFocusedAccessMixin",
     "ChatScreenMixin",
     "ClientCommonNetworkMixin",
+    "ClientLevelMixin",
     "ClientNetworkTimingMixin",
     "ClientPacketListenerMixin",
     "ClientTextTooltipAccessor",

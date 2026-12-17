@@ -1487,3 +1487,9 @@ locally against the parsed mob name.
 | `mob.diana.hits` | unverified | A counter such as `75 Hits` or `King Minos 30 Hits`, optionally with level and icons. |
 | `mob.diana.shuriken` | unverified | Star-like mark among leading or trailing icons, e.g. `★`. Check resource packs. |
 | `mob.diana.type_icon` | unverified | Flower-like leading icon, e.g. `✿`. Check for a private-use glyph. |
+
+## Simon Says (#446)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.dungeon.p3_progress` | unverified | Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
