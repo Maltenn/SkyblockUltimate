@@ -80,6 +80,11 @@ only during a DM and stops at zero. `chat_channel.party_size` requires a readabl
 and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `accessory.power_changed`,
 `accessory.tuning_point_gained` and `accessory.tuning_unassigned`.
 
+Trade values include `trade.open`, `trade.partner`, `trade.give_value`, `trade.get_value` (both
+include coins), `trade.give_coins`, `trade.get_coins`, `trade.net`, `trade.net_percent` when giving
+something, `trade.unpriced` and `trade.changed_seconds` since their last change. Only
+`trade.session_count` and `trade.session_net` remain after close. Both reset on profile change.
+
 Auction values include `auctions.leading` (count), `auctions.next_end_seconds` (nearest known
 active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin increase).
 `auctions.outbid` counts distinct outbid notices this session and `auctions.sold_coins` adds
@@ -134,6 +139,11 @@ Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `se
 Slayer profit triggers include `slayer.drop` (`item`, `count`, `value`), `slayer.sack_loot`
 (`item`, `count`, `value`, `family`, `tier`), `slayer.quest_profit` (`family`, `tier`, `profit`,
 `fee`, `seconds`) after settlement and `slayer.profit_goal` (`profit`) once per session.
+
+Trade triggers all supply `partner`. Use `trade.opened` once per menu, `trade.changed` for
+`side` (`you` or `them`), `added`, `removed`, `value_change` and `coins_change`, `trade.bad_deal`
+for `net` and `percent` on entering a large loss, and `trade.completed` for `give`, `get`,
+`net` and `unpriced` when chat confirms the trade within five seconds of close.
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`
 (`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,
