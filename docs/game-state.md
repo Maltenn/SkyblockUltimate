@@ -961,3 +961,9 @@ The existing `menu.player_trade` identifies the menu. These examples are synthet
 | `menu.trade.coins_exact` | unverified | Matched coin item's lore | `1,500,000`, `(250,000)` |
 | `chat.trade.completed` | unverified | Chat, anchor `Trade completed` | `Trade completed with Player!`, `Trade completed with [VIP+] Player_2!` |
 | `chat.trade.cancelled` | unverified | Chat, anchor `cancelled the trade` | `You cancelled the trade!`, `Player cancelled the trade!` |
+## Pickup log (#358)
+
+The log pairs inventory changes and menu shifts with sack hover rows. It reuses
+`chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
+`chat.sacks.hover_header`. All four remain `unverified`. No new pattern is needed.
+See [the recording checklist](everyday.md#pickup-log-358).

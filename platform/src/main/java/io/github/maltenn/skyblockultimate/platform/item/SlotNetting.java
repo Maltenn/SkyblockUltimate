@@ -1,0 +1,87 @@
+package io.github.maltenn.skyblockultimate.platform.item;
+
+import io.github.maltenn.skyblockultimate.api.event.Event;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+/** Retain the last unobstructed view, including worn equipment for move detection only. */
+final class SlotNetting {
+    static final int SIZE = 41;
+    private final SkyblockItem[] previous = new SkyblockItem[SIZE];
+    private final Map<String, Integer> net = new HashMap<>();
+    private final Map<String, SkyblockItem> added = new HashMap<>();
+    private final Map<String, SkyblockItem> removed = new HashMap<>();
+    private Object player;
+    private boolean paused;
+    private boolean watching;
+
+    void reset() {
+        if (player != null) Arrays.fill(previous, null);
+        player = null;
+        paused = false;
+    }
+
+    void pause() {
+        paused = true;
+    }
+
+    void refreshSnapshot() {
+        watching = false;
+    }
+
+    void update(Object owner, SkyblockItem[] slots, Function<SkyblockItem, String> priceKey,
+                boolean snapshots, Consumer<Event> post) {
+        boolean changed = !watching || player != owner || paused;
+        watching = snapshots;
+        for (int i = 0; i < SIZE; i++) {
+            SkyblockItem old = previous[i];
+            SkyblockItem item = slots[i];
+            if (old == item) continue;
+            previous[i] = item;
+            if (i < 36) changed = true;
+            if (player != owner) continue;
+            if (old != null) {
+                String key = priceKey.apply(old);
+                net.merge(key, -old.count(), Integer::sum);
+                removed.put(key, old);
+            }
+            if (item != null) {
+                String key = priceKey.apply(item);
+                net.merge(key, item.count(), Integer::sum);
+                added.put(key, item);
+            }
+        }
+        player = owner;
+        if (snapshots && changed) {
+            Map<Integer, SkyblockItem> items = new HashMap<>();
+            for (int i = 0; i < 36; i++) {
+                if (slots[i] != null) items.put(i, slots[i]);
+            }
+            post.accept(new InventorySnapshot(items));
+        }
+        if (paused) {
+            paused = false;
+            net.values().removeIf(count -> count == 0);
+            if (!net.isEmpty()) post.accept(new InventoryShifted(net));
+        } else if (!net.isEmpty()) {
+            net.forEach((key, count) -> {
+                if (count > 0) {
+                    SkyblockItem item = added.get(key);
+                    post.accept(new ItemGained(item.id(), key, item.name(), count));
+                } else if (count < 0) {
+                    SkyblockItem item = removed.get(key);
+                    post.accept(new ItemLost(item.id(), key, item.name(), -count));
+                }
+            });
+        }
+        if (!added.isEmpty() || !removed.isEmpty()) {
+            net.clear();
+            added.clear();
+            removed.clear();
+        }
+    }
+}

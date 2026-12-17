@@ -5,6 +5,8 @@ import net.minecraft.world.item.ItemStack;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.ItemGained;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
+import io.github.maltenn.skyblockultimate.api.item.InventoryShifted;
 import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
 import io.github.maltenn.skyblockultimate.platform.item.InventoryWatch;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
@@ -437,8 +439,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         if (itemHooks != null) {
             boolean snapshots = kernel.events().hasSubscribers(InventorySnapshot.class);
             inventoryWatch.tick(client, session.context().onSkyblock()
-                            && (snapshots || kernel.events().hasSubscribers(ItemGained.class)),
-                    itemHooks.bridge(), prices, kernel.events()::post, snapshots, kernel.events()::post);
+                            && (snapshots || kernel.events().hasSubscribers(ItemGained.class)
+                            || kernel.events().hasSubscribers(ItemLost.class)
+                            || kernel.events().hasSubscribers(InventoryShifted.class)),
+                    itemHooks.bridge(), prices, kernel.events()::post, snapshots);
         }
         publishHeldItem(client);
         guide.tick(recorder.isRecording());
