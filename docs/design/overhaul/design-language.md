@@ -1587,6 +1587,17 @@ clamped to 80 on load, and a one-time notice says so.
 
 ### 9.12 Our settings screen (`/sbu settings`)
 
+> **Round 7 (2026-12-17) replaces the sidebar** (Marc: "the main menu should have a list of all
+> the titles of the things you can edit and then expands into what those things are and then those
+> can expand into even more detail and customization"). One list, three levels opening in place:
+> areas (name, chevron, `n of m on`), features (name, one-line description, switch), the feature's
+> settings (indented, with a 1 gp accent guide line). The search field and close cross sit in a
+> raised bar along the top; the area names and the `Results` label are the titles (round 6's
+> removal of the path line went too far). Rows grow open over `duration_expand` (200 ms, ease out)
+> in Overhaul; Lite and reduced motion open at once. The sheet sizes, the rows, the controls and
+> the preview window below are unchanged; the sidebar and path line below are history. Built in
+> `core.setting.SettingsPage`; [design-system.md](../../design-system.md#settings-screen).
+
 **Geometry at 480 × 270:**
 - A centred **448 × 238 sheet** (`surface`, `radius_large`, padding 8) with the 4.5 sheet
   treatment: lighting, bottom shade, glass edge, two-layer shadow, 3 % grain, the key light and
@@ -1661,6 +1672,14 @@ rows), all of the chrome is these four elements:
 **The bug Marc hit.** The rebuild follows 6.1 exactly, and the game test in 6.1 is the gate.
 
 ### 9.13 HUD editor
+
+> **Round 7 (2026-12-17), blocky** (Marc: "clear now but a little ugly. I also like how the
+> blocky widgets look and want to use those instead in Lite and Overhaul"). Read as Lite's square
+> card recipe: no corner radius, a 1 px bevel inside (light top and left, dark bottom and right),
+> a 1 px dark outline. Overhaul's HUD cards take it (`hud_blocky`) and keep the smooth font, the
+> lit fill and the grain; the editor's strip, selection bar, drawer and switches are drawn from
+> `Themes.blocky(theme)`. Fewer layers on the selected card: no accent wash, no glow, one ring and
+> the corner marks. The drawer has its `Widgets` title and shown / total count back.
 
 **Opening:**
 - The editor shows `editor_scrim` over the live world, with no blur.
@@ -2047,6 +2066,15 @@ kerning or smooth text scaling turns out to matter.
 ---
 
 ## 17. Changelog
+
+**2026-12-17, round 7: titles, settings levels, blocky editor** ([feedback-round7.md](feedback-round7.md)).
+
+- **Titles back where they orient:** settings area names and `Results`, the editor drawer's
+  `Widgets` with its count, the Connection card header, and the plain
+  chest titles (`Chest`, `Large Chest`, ...). The mod's name stays off.
+- **Settings (9.12):** three levels in one list, opening in place with a grow animation.
+- **HUD editor (9.13):** blocky cards and chrome in Overhaul as in Lite; selection without wash
+  or glow.
 
 **2026-12-17, round 7 mocks** ([feedback-round7.md](feedback-round7.md); mocks `r7-pause`,
 `r7-tooltips`, `r7-logo`).

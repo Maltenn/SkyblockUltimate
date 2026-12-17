@@ -174,7 +174,8 @@ public final class HudEditorScreen extends net.minecraft.client.gui.screens.Scre
         if (dirty || sliding || recordedRevision != host.layout().revision() || toast > 0
                 || !editor.selection().equals(recordedSelection)) {
             recordedSelection = Set.copyOf(editor.selection());
-            Theme theme = host.runtime().theme();
+            // Round 7: the editor's own controls are blocky like the cards (Marc liked Lite's blocky widgets).
+            Theme theme = io.github.maltenn.skyblockultimate.core.ui.Themes.blocky(host.runtime().theme());
             view.clear();
             HudEditorView.paint(editor, theme, view, measurer);
             chrome.paint(editor, theme, view, width, height, mouseX, mouseY, showShortcuts, status, toast);

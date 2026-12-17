@@ -391,7 +391,7 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         float pad = theme.number(ThemeTokens.HUD_PADDING, 6);
         float h = measure.lineHeight(body) + 2 * theme.number(ThemeTokens.HUD_PADDING_V, 4);
         float w = Math.round(measure.width(label, body) + 12 + measure.width(value, body) + 2 * pad);
-        float r = theme.number(ThemeTokens.RADIUS_HUD, 0);
+        float r = Surfaces.hudRadius(theme);
         Surfaces.fill(out, theme, Surfaces.Kind.HUD, x, y, w, h, r, theme.color(ThemeTokens.HUD_BACKGROUND));
         Surfaces.hudEdge(out, theme, x, y, w, h, r, theme.color(ThemeTokens.HUD_BORDER));
         TextShadow shadow = pixel ? TextShadow.SHADOW : TextShadow.NONE;

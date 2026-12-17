@@ -150,6 +150,15 @@ public final class ThemeTokens {
     public static final ColorRef BEVEL_DARK = ColorRef.token("bevel_dark");
     /** The 1 px outline just outside a pixel-look panel, card or tooltip. Transparent in the smooth themes. */
     public static final ColorRef PIXEL_OUTLINE = ColorRef.token("pixel_outline");
+    /**
+     * The blocky HUD of a smooth theme (round 7, Marc liked Lite's "blocky widgets" for Overhaul
+     * too): the bevel inside a HUD card, lighter top and left, darker bottom and right ...
+     */
+    public static final ColorRef HUD_BEVEL_LIGHT = ColorRef.token("hud_bevel_light");
+    /** ... and the darker bottom and right edge of that bevel. */
+    public static final ColorRef HUD_BEVEL_DARK = ColorRef.token("hud_bevel_dark");
+    /** The 1 px dark outline just outside a blocky HUD card. */
+    public static final ColorRef HUD_OUTLINE = ColorRef.token("hud_outline");
     /** Between groups in a toolbar strip. */
     public static final ColorRef STRIP_DIVIDER = ColorRef.token("strip_divider");
     /** The two additive aurora glows behind the title and settings screens (section 7.1). */
@@ -239,6 +248,14 @@ public final class ThemeTokens {
      * whole-pixel edges; 0 (the default) draws them smooth.
      */
     public static final String PIXEL = "pixel";
+    /**
+     * 1 draws HUD cards blocky in a smooth theme (round 7): square corners, the {@code hud_bevel}
+     * inside and the {@code hud_outline} outside, keeping the theme's font, light and grain. The
+     * HUD editor then draws its own controls the same way.
+     */
+    public static final String HUD_BLOCKY = "hud_blocky";
+    /** 1 draws every surface of a smooth theme blocky (the HUD editor's own theme, round 7). */
+    public static final String BLOCKY = "blocky";
     /** 1 draws Minecraft's text shadow on filled surfaces too; 0 (modern) keeps text flat there. */
     public static final String SURFACE_TEXT_SHADOW = "surface_text_shadow";
     /** Toggle knob, tab underline, screen and HUD card fade-in, in milliseconds; 0 with reduced motion. */
@@ -247,6 +264,11 @@ public final class ThemeTokens {
     public static final String DURATION_FAST = "duration_fast";
     /** HUD neighbours settling into freed space, a meter fill easing, in milliseconds. */
     public static final String DURATION_SLOW = "duration_slow";
+    /**
+     * A settings group growing open or shut (round 7), in milliseconds; 0 opens at once (the pixel
+     * look and Classic, like the game's own menus).
+     */
+    public static final String DURATION_EXPAND = "duration_expand";
     /** Screen close fade, a HUD card disappearing, in milliseconds. */
     public static final String DURATION_EXIT = "duration_exit";
     /** Pointer dwell before optional help, in milliseconds. Not shortened by reduced motion. */

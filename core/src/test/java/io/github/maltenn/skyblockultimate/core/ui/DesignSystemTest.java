@@ -103,13 +103,12 @@ class DesignSystemTest {
     @Test
     void panelsTakeTheirRadiusAndShadowFromTheTheme() {
         List<String> modern = paint(Element.panel(Element.text("Hi")), Themes.MODERN);
-        float r = Themes.MODERN.number(ThemeTokens.RADIUS_HUD, 0);
-        // The lit fill first (no shadow on the HUD, design-language.md 4.5.5), its top highlight in
-        // three pieces (fading ends), then the edge: hud_border and the glass tint over it.
-        assertTrue(modern.get(0).startsWith("fill 0.0,0.0 ") && modern.get(0).contains(" r" + r + " "), modern.get(0));
-        // Round 3: and the bottom shade, also in three pieces.
-        assertEquals(7, modern.stream().filter(c -> c.startsWith("fill")).count(), modern.toString());
-        assertEquals(2, modern.stream().filter(c -> c.equals("stroke r" + r)).count(), modern.toString());
+        // Round 7, blocky HUD cards in Overhaul: square. The lit fill first (no shadow on the HUD,
+        // design-language.md 4.5.5), then the 1 px bevel inside (light top and left, dark bottom
+        // and right) in place of the fading highlight and bottom shade, then the dark outline.
+        assertTrue(modern.get(0).startsWith("fill 0.0,0.0 ") && modern.get(0).contains(" r0.0 "), modern.get(0));
+        assertEquals(5, modern.stream().filter(c -> c.startsWith("fill")).count(), modern.toString());
+        assertEquals(1, modern.stream().filter(c -> c.equals("stroke r0.0")).count(), modern.toString());
         // Vanilla: square, no shadow (transparent), no hairline (transparent).
         List<String> vanilla = paint(Element.panel(Element.text("Hi")), Themes.VANILLA);
         assertEquals(1, vanilla.stream().filter(c -> c.startsWith("fill") || c.startsWith("stroke")).count());
@@ -118,7 +117,8 @@ class DesignSystemTest {
 
     @Test
     void themeRadiusSentinelsResolve() {
-        assertEquals(4, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.MODERN));
+        // Round 7: Overhaul's HUD cards are blocky (square) whatever radius_hud says.
+        assertEquals(0, ElementLayout.radius(BoxStyle.HUD_PANEL, Themes.MODERN));
         assertEquals(2, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_SMALL), Themes.MODERN));
         assertEquals(5, ElementLayout.radius(BoxStyle.NONE.withRadius(BoxStyle.RADIUS_THEME_LARGE), Themes.MODERN));
         assertEquals(3, ElementLayout.radius(BoxStyle.NONE.withRadius(3), Themes.MODERN));

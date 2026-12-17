@@ -104,7 +104,12 @@ public final class Surfaces {
         if (kind != Kind.HUD || h >= theme.number(ThemeTokens.GRAIN_HUD_MIN_HEIGHT, 24)) {
             out.grain(x, y, w, h, radius, theme.number(kind.grain, 0) / 1000f);
         }
-        if (pixel(theme)) {
+        boolean hudOnly = kind == Kind.HUD && !blocky(theme) && hudBlocky(theme);
+        boolean bevelled = blocky(theme) || hudOnly;
+        if (hudOnly) {
+            bevel(out, x, y, w, h, false, theme.color(ThemeTokens.HUD_BEVEL_LIGHT),
+                    theme.color(ThemeTokens.HUD_BEVEL_DARK));
+        } else if (bevelled) {
             bevel(out, theme, x, y, w, h, kind == Kind.SUNKEN);
         }
         if (kind == Kind.SUNKEN) {
@@ -112,9 +117,12 @@ public final class Surfaces {
                 innerShadow(out, theme, x, y, w, radius);
             }
             line(out, theme, x, y + h - 1, w, radius, theme.color(ThemeTokens.LIP_SUNKEN));
-        } else {
-            line(out, theme, x, y, w, radius, theme.color(kind.light));
-            if (kind == Kind.HUD) {
+        } else if (!bevelled || !pixel(theme) && kind != Kind.HUD) {
+            // A blocky HUD card's bevel is its highlight and shade; other blocky surfaces of a
+            // smooth theme keep the fading top highlight over the bevel.
+            line(out, theme, x + (bevelled ? 1 : 0), y + (bevelled ? 1 : 0), w - (bevelled ? 2 : 0), radius,
+                    theme.color(kind.light));
+            if (kind == Kind.HUD && !bevelled) {
                 // Round 3, more shading: HUD cards get the sheet's bottom shade too, so they read as lit objects.
                 bottomShade(out, theme, x, y, w, h, radius);
             }
@@ -127,6 +135,24 @@ public final class Surfaces {
     }
 
     /**
+     * True when every surface is drawn blocky: the pixel look, or a smooth theme made blocky for
+     * the HUD editor ({@code Themes.blocky}, round 7): square, bevelled, outlined, smooth text.
+     */
+    public static boolean blocky(Theme theme) {
+        return pixel(theme) || theme.number(ThemeTokens.BLOCKY, 0) >= 1;
+    }
+
+    /** True when HUD cards are drawn blocky (round 7: Overhaul and Lite; not Classic). */
+    public static boolean hudBlocky(Theme theme) {
+        return blocky(theme) || theme.number(ThemeTokens.HUD_BLOCKY, 0) >= 1;
+    }
+
+    /** The corner radius of a HUD card: square when the HUD is blocky. */
+    public static float hudRadius(Theme theme) {
+        return hudBlocky(theme) ? 0 : theme.number(ThemeTokens.RADIUS_HUD, theme.number(ThemeTokens.RADIUS, 0));
+    }
+
+    /**
      * The game's GUI bevel in whole pixels: {@code bevel_light} along the top and left inside edge,
      * {@code bevel_dark} along the bottom and right; swapped for a sunken well, which reads pressed
      * in like an inventory slot. The corners belong to the edge they start (top-left light, bottom-right
@@ -136,8 +162,14 @@ public final class Surfaces {
         if (w < 3 || h < 3) {
             return;
         }
-        int light = theme.color(ThemeTokens.BEVEL_LIGHT);
-        int dark = theme.color(ThemeTokens.BEVEL_DARK);
+        bevel(out, x, y, w, h, sunken, theme.color(ThemeTokens.BEVEL_LIGHT), theme.color(ThemeTokens.BEVEL_DARK));
+    }
+
+    /** {@link #bevel(Painter, Theme, float, float, float, float, boolean)} in the given colours. */
+    public static void bevel(Painter out, float x, float y, float w, float h, boolean sunken, int light, int dark) {
+        if (w < 3 || h < 3) {
+            return;
+        }
         int first = sunken ? dark : light;
         int second = sunken ? light : dark;
         if (first >>> 24 != 0) {
@@ -210,7 +242,7 @@ public final class Surfaces {
      * of the height. A theme without it (vanilla) draws the flat {@code border} instead.
      */
     public static void glassEdge(Painter out, Theme theme, float x, float y, float w, float h, float radius) {
-        if (pixel(theme)) {
+        if (blocky(theme)) {
             pixelOutline(out, theme, x, y, w, h);
             return;
         }
@@ -225,9 +257,16 @@ public final class Surfaces {
 
     /** The edge of a HUD card: {@code hud_border} with the glass tint (12 % to 2 %) over it. */
     public static void hudEdge(Painter out, Theme theme, float x, float y, float w, float h, float radius, int base) {
-        if (pixel(theme)) {
+        if (blocky(theme)) {
             if (base >>> 24 != 0) {
                 pixelOutline(out, theme, x, y, w, h);
+            }
+            return;
+        }
+        if (hudBlocky(theme)) {
+            int outline = theme.color(ThemeTokens.HUD_OUTLINE);
+            if (base >>> 24 != 0 && outline >>> 24 != 0) {
+                out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, outline);
             }
             return;
         }

@@ -107,6 +107,22 @@ public final class ScrollList extends Component {
         relayout();
     }
 
+    /**
+     * Reads every row's height again without dropping the row components, for rows that grow or
+     * shrink over a few frames (an expanding group); the focus and hover stay where they are.
+     */
+    public void refreshHeights() {
+        offsets = new float[count + 1];
+        for (int i = 0; i < count; i++) {
+            offsets[i + 1] = offsets[i] + (float) Math.max(0, heights.applyAsDouble(i));
+        }
+        scroll = clampScroll(scroll);
+        if (context != null) {
+            arrange(context);
+        }
+        repaint();
+    }
+
     public int count() {
         return count;
     }

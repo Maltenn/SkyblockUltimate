@@ -40,9 +40,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The settings screen without Minecraft (design-language.md 9.12 and the 6.1 click gate): areas,
- * rows clickable anywhere, every control kind clicked at its centre and edges, scrolling, search,
- * feature pages, undo, the popup layer and the narrow and wide layouts.
+ * The settings screen without Minecraft (design-language.md 9.12 and the 6.1 click gate): the three
+ * levels (areas, features, settings) opening in place, rows clickable anywhere, every control kind
+ * clicked at its centre and edges, scrolling, search, undo, the popup layer, the narrow and wide
+ * layouts and the open animation.
  */
 class SettingsPageTest {
     private static final Setting<String> PRESET = Setting.choice("performance.limits.preset", "off", "off", "light", "strong");
@@ -78,7 +79,7 @@ class SettingsPageTest {
                 new ModuleDescriptor(Id.of("look"), Set.of(), List.of(feature("look.style", THEME, ACCENT, SHOW, OPACITY,
                         COLOR, MOTION))),
                 new ModuleDescriptor(Id.of("performance"), Set.of(), List.of(feature("performance.limits", PRESET)))));
-        // Enough features for the garden list to scroll.
+        // Enough features for the mining area to scroll.
         List<FeatureDescriptor> many = new ArrayList<>();
         for (int i = 0; i < 24; i++) {
             many.add(feature("mining.f" + i, Setting.toggle("mining.f" + i + ".x", false)));
@@ -86,9 +87,12 @@ class SettingsPageTest {
         modules.add(new ModuleDescriptor(Id.of("mining"), Set.of(), many));
         catalog = new SettingsCatalog(modules, (key, fallback) -> switch (key) {
             case "setting.look.style.motion.desc" -> "Slow colour drift on meters.";
+            case "feature.garden.pests.desc" -> "Pests alive and the next spray.";
             case "module.look" -> "Look";
             default -> fallback;
         });
+        // The logic tests run without the open animation; animationGrowsRowsOpen runs with it.
+        clock.setReducedMotion(true);
     }
 
     private UiRoot open(SettingsPage page, float width, float height) {
@@ -110,6 +114,11 @@ class SettingsPageTest {
         root.render(new RecordingPainter());
     }
 
+    private static void click(UiRoot root, Component c) {
+        root.layout();
+        click(root, c.bounds().centerX(), c.bounds().centerY());
+    }
+
     private static KeyEvent key(Key k) {
         return new KeyEvent(k, Modifiers.NONE);
     }
@@ -120,6 +129,20 @@ class SettingsPageTest {
         for (Component c : root.focusOrder()) {
             if (type.isInstance(c) && seen++ == skip) {
                 return (C) c;
+            }
+        }
+        return null;
+    }
+
+    /** The control labelled {@code label} in any live row of the list. */
+    private static Component control(SettingsPage page, String label) {
+        for (int i = 0; i < page.list().count(); i++) {
+            Component row = page.list().row(i);
+            for (Component c : row.children()) {
+                if (label.equals(c.label())) {
+                    page.list().reveal(i);
+                    return c;
+                }
             }
         }
         return null;
@@ -138,60 +161,76 @@ class SettingsPageTest {
     }
 
     @Test
-    void opensOnTheFirstAreaAndSwitchesAreas() {
+    void opensOnTheListOfAreasAndEachOpensInPlace() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
         UiRoot root = open(page, 480, 270);
-        assertEquals("garden", page.area());
-        assertEquals(List.of("garden", "look", "performance", "mining").size(), page.areaItems().size());
-        // Geometry of 9.12: a 448 x 238 sheet centred at 480 x 270, no preview, no picker.
+        // Level 1: only the areas, nothing open.
+        assertNull(page.area());
+        assertTrue(page.rows().isEmpty());
         assertEquals(new Rect(16, 16, 448, 238), page.sheetBounds());
         assertEquals(Rect.EMPTY, page.previewBounds());
         assertFalse(page.narrow());
         assertNull(root.focused(), "the search field is not focused without a query");
+        for (String module : List.of("garden", "mining", "performance", "look")) {
+            assertNotNull(page.areaRow(module), module);
+        }
+        assertEquals("Look", page.areaRow("look").label());
 
-        // Sidebar order: listed areas first (garden, mining, performance), then the rest.
-        Component third = page.areaItems().get(2);
-        click(root, third.bounds().centerX(), third.bounds().centerY());
+        // Level 2: a click on Garden lists its three features (name, description, switch).
+        click(root, page.areaRow("garden"));
+        assertEquals("garden", page.area());
+        assertEquals(3, page.rows().size());
+        assertNull(page.openFeature());
+
+        // Another area closes the first; a click on the open one closes it.
+        click(root, page.areaRow("performance"));
         assertEquals("performance", page.area());
-        assertEquals(third.label(), labelOf(page.area()));
-    }
-
-    private String labelOf(String module) {
-        return catalog.areas().stream().filter(a -> a.module().equals(module)).findFirst().orElseThrow().label();
+        // An area with one feature opens it too: its settings show at once (level 3).
+        assertEquals("performance.limits", page.openFeature());
+        assertEquals(2, page.rows().size());
+        click(root, page.areaRow("performance"));
+        assertNull(page.area());
+        assertTrue(page.rows().isEmpty());
     }
 
     @Test
-    void featureRowsOpenInPlaceAndThePathGoesBack() {
+    void featureRowsOpenTheirSettingsUnderThem() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
         UiRoot root = open(page, 480, 270);
         assertEquals("garden", page.area());
         assertNull(root.focused(), "an area name opens the area, not a search");
-        Toggle pests = find(root, Toggle.class, 0);
+        Toggle pests = (Toggle) control(page, "Pests");
+        root.render(new RecordingPainter());
         Rect row = rowOf(pests);
-        // The switch is its own target: one change, the page stays.
+        // The switch is its own target: one change, the row stays closed.
         click(root, pests.bounds().centerX(), pests.bounds().centerY());
         assertFalse(store.get(Setting.toggle("garden.pests.enabled", true)));
         assertEquals(1, refreshed.get());
         assertNull(page.openFeature());
-        // The rest of the row opens the feature.
-        click(root, row.x() + 20, row.y() + 8);
+        // The rest of the row opens the feature's settings under it.
+        click(root, row.x() + 30, pests.bounds().centerY());
         assertEquals("garden.pests", page.openFeature());
-        assertEquals(2, page.rows().size());
-        // Its options are disabled while the feature is off, with the reason as the description.
-        assertNull(find(root, Toggle.class, 0), "disabled switches leave the focus order");
-        Toggle alert = (Toggle) page.list().row(1).children().get(0);
+        assertEquals(5, page.rows().size(), "three features and the two settings of the open one");
+        // Its settings are disabled while the feature is off, with the reason as the description.
+        Toggle alert = (Toggle) control(page, "Alert");
+        root.render(new RecordingPainter());
         assertFalse(alert.enabled());
         click(root, alert.bounds().centerX(), alert.bounds().centerY());
         assertTrue(store.get(PEST_ALERT), "a disabled row does not react");
         assertTrue(page.description().startsWith("Off while"), page.description());
-        // Back with the path line's area part, then Escape from a feature.
-        Rect path = page.pathLine().bounds();
-        click(root, path.x() + 8, path.centerY());
+        // A feature row's description is on the row itself, not repeated in the description line.
+        Toggle again = (Toggle) control(page, "Pests");
+        root.render(new RecordingPainter());
+        root.pointerMove(new PointerEvent(rowOf(again).x() + 30, again.bounds().centerY(), -1, 0));
+        assertEquals("", page.description());
+        // A second click on the open feature closes it; Escape closes an open feature too.
+        click(root, rowOf(again).x() + 30, again.bounds().centerY());
         assertNull(page.openFeature());
+        assertEquals("garden", page.area(), "the area stays open");
         page.openFeature("garden.contest");
         assertTrue(root.key(key(Key.ESCAPE)));
         assertNull(page.openFeature());
-        assertFalse(root.key(key(Key.ESCAPE)), "Escape at the top level is left to the screen, which closes");
+        assertFalse(root.key(key(Key.ESCAPE)), "Escape with no feature open is left to the screen, which closes");
     }
 
     @Test
@@ -210,7 +249,8 @@ class SettingsPageTest {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "look");
         UiRoot root = open(page, 480, 270);
         assertEquals("look", page.area());
-        // Six options: a section label with the feature's master switch, no separate feature row.
+        assertEquals("look.style", page.openFeature(), "an area of one feature opens it");
+        // The feature's switch and its six settings.
         assertEquals(7, page.rows().size());
 
         // Segmented choice (2 and 3 options): each segment chooses itself at its centre and edges.
@@ -235,7 +275,8 @@ class SettingsPageTest {
         // A click on the row's label goes to the next option (the whole row is a target).
         Segmented theme = find(root, Segmented.class, 0);
         Rect themeRow = rowOf(theme);
-        for (float[] p : points(new Rect(themeRow.x(), themeRow.y(), theme.bounds().x() - 20 - themeRow.x(), 16))) {
+        float labelX = themeRow.x() + 40;
+        for (float[] p : points(new Rect(labelX, theme.bounds().y(), theme.bounds().x() - 20 - labelX, 16))) {
             String before = store.get(THEME);
             click(root, p[0], p[1]);
             assertFalse(before.equals(store.get(THEME)), "row label click at " + p[0] + "," + p[1]);
@@ -288,8 +329,9 @@ class SettingsPageTest {
         root.key(key(Key.BACKSPACE));
         assertEquals("#7C74F0", store.get(COLOR), "an incomplete colour is not stored");
 
-        // Master switch in the section label row.
+        // The feature's own switch, on its row above its settings.
         Toggle master = find(root, Toggle.class, 0);
+        assertEquals("Style", master.label());
         click(root, master.bounds().centerX(), master.bounds().centerY());
         assertFalse(store.get(Setting.toggle("look.style.enabled", true)));
 
@@ -306,8 +348,7 @@ class SettingsPageTest {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "look");
         UiRoot root = open(page, 480, 270);
         Slider opacity = find(root, Slider.class, 0);
-        Rect row = rowOf(opacity);
-        click(root, opacity.bounds().x() - 10, row.y() + 8);
+        click(root, opacity.bounds().x() - 10, opacity.bounds().centerY());
         assertEquals(92L, store.get(OPACITY));
         page.undo();
         assertEquals(85L, store.get(OPACITY));
@@ -319,8 +360,10 @@ class SettingsPageTest {
         UiRoot root = open(page, 480, 270);
         Rect list = page.list().bounds();
         assertTrue(page.list().contentHeight() > list.height());
+        float start = page.list().scroll();
+        assertTrue(start > 0, "opening Mining scrolls its heading to the top");
         assertTrue(root.scroll(list.centerX(), list.centerY(), -1));
-        float scrolled = page.list().scroll();
+        float scrolled = page.list().scroll() - start;
         assertTrue(scrolled > 0 && scrolled <= 64, "one notch is three rows: " + scrolled);
         root.render(new RecordingPainter());
         // A point just outside the list never reaches a row, even one cut by the list's edge.
@@ -339,22 +382,16 @@ class SettingsPageTest {
         assertNotNull(first);
         String id = first.label();
         click(root, first.bounds().centerX(), first.bounds().centerY());
-        long on = 0;
-        for (int i = 0; i < 24; i++) {
-            if (store.get(Setting.toggle("mining.f" + i + ".enabled", true))) {
-                on++;
-            }
-        }
-        assertEquals(23, on, "one click changed exactly one switch (" + id + ")");
+        assertEquals(23, countOn(), "one click changed exactly one switch (" + id + ")");
         // With the scrollbar showing, the switch's right edge is still the switch: the scrollbar
         // has its own gutter right of the rows.
         root.pointerMove(new PointerEvent(first.bounds().right() - 2, first.bounds().centerY(), -1, 0));
         assertTrue(page.list().scrollbarShown());
         assertTrue(first.bounds().right() <= list.right() - SettingsPage.GUTTER);
         click(root, first.bounds().right() - 2, first.bounds().centerY());
-        assertEquals(on + 1, countOn(), "the right edge flipped the switch back");
+        assertEquals(24, countOn(), "the right edge flipped the switch back");
         root.scroll(list.centerX(), list.centerY(), 1);
-        assertEquals(0, page.list().scroll());
+        assertEquals(start, page.list().scroll());
     }
 
     @Test
@@ -391,12 +428,12 @@ class SettingsPageTest {
     }
 
     @Test
-    void keyboardMovesThroughRowsAndActivates() {
+    void keyboardMovesThroughRowsOpensAndCloses() {
         SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "performance");
         UiRoot root = open(page, 480, 270);
         root.focus(page.searchField());
         root.key(key(Key.DOWN));
-        assertTrue(root.focused() instanceof Toggle, "Down from the search goes into the list");
+        assertTrue(root.focused() instanceof Toggle, "Down from the search goes into the open area");
         root.key(key(Key.DOWN));
         assertTrue(root.focused() instanceof Segmented);
         root.key(key(Key.ENTER));
@@ -404,53 +441,39 @@ class SettingsPageTest {
         root.key(key(Key.UP));
         root.key(key(Key.SPACE));
         assertFalse(store.get(Setting.toggle("performance.limits.enabled", true)));
+        // Left on a feature closes its settings, Left again closes the area and focuses its heading.
+        root.key(key(Key.LEFT));
+        assertNull(page.openFeature());
+        root.key(key(Key.LEFT));
+        assertNull(page.area());
+        assertEquals("Performance", root.focused().label());
+        // Right (and Enter) open the focused area.
+        root.key(key(Key.RIGHT));
+        assertEquals("performance", page.area());
     }
 
     @Test
-    void narrowScreensGetAnAreaPickerAndWideOnesAPreview() {
+    void narrowScreensKeepTheListAndWideOnesAPreview() {
         SettingsPage narrow = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
         UiRoot root = open(narrow, 320, 240);
         assertTrue(narrow.narrow());
         assertEquals(new Rect(8, 8, 304, 224), narrow.sheetBounds());
-        Dropdown picker = narrow.areaPicker();
-        click(root, picker.bounds().centerX(), picker.bounds().centerY());
-        assertTrue(picker.isOpen());
-        Rect option = ((Dropdown.Menu) picker.menu()).option(2);
-        click(root, option.centerX(), option.centerY());
-        assertEquals(catalog.areas().get(2).module(), narrow.area());
-
-        // On a screen too short for every area the picker's menu stays on screen and scrolls, so
-        // the last area is still reachable by the mouse.
-        SettingsPage tiny = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
-        UiRoot tinyRoot = open(tiny, 320, 60);
-        Dropdown tinyPicker = tiny.areaPicker();
-        click(tinyRoot, tinyPicker.bounds().centerX(), tinyPicker.bounds().centerY());
-        Dropdown.Menu menu = (Dropdown.Menu) tinyPicker.menu();
-        assertTrue(menu.bounds().bottom() <= 60 && menu.bounds().y() >= 0, "menu off screen: " + menu.bounds());
-        int last = menu.count() - 1;
-        for (int i = 0; i < 20; i++) {
-            tinyRoot.scroll(menu.bounds().centerX(), menu.bounds().centerY(), -1);
-        }
-        Rect lastRow = menu.option(last);
-        assertTrue(lastRow.bottom() <= menu.bounds().bottom(), "last option not scrolled in: " + lastRow);
-        click(tinyRoot, lastRow.centerX(), lastRow.centerY());
-        assertEquals(catalog.areas().get(last).module(), tiny.area());
-
-        // On a short screen every area still fits inside the sheet.
-        SettingsPage shortPage = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
-        open(shortPage, 427, 200);
-        Rect sheetRect = shortPage.sheetBounds();
-        for (Component item : shortPage.areaItems()) {
-            assertTrue(item.bounds().bottom() <= sheetRect.bottom(), "area item outside the sheet: " + item.label());
-        }
+        click(root, narrow.areaRow("mining"));
+        assertEquals("mining", narrow.area());
 
         // Wide, but no HUD card for the area: no empty window, the content keeps the width.
-        SettingsPage bare = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        SettingsPage bare = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
         open(bare, 640, 360);
         assertEquals(Rect.EMPTY, bare.previewBounds());
 
-        SettingsPage wide = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
-        wide.setPreviews(cardFor(wide.area()));
+        // Nothing open, nothing to preview.
+        SettingsPage closed = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        closed.setPreviews(cardFor("garden"));
+        open(closed, 640, 360);
+        assertEquals(Rect.EMPTY, closed.previewBounds());
+
+        SettingsPage wide = new SettingsPage(catalog, store, refreshed::incrementAndGet, "garden");
+        wide.setPreviews(cardFor("garden"));
         open(wide, 640, 360);
         assertEquals(new Rect(48, 42, 544, 276), wide.sheetBounds());
         Rect preview = wide.previewBounds();
@@ -459,6 +482,47 @@ class SettingsPageTest {
         // The rows end a gutter before the preview; the list's scrollbar sits in that gutter.
         assertTrue(preview.x() >= wide.list().bounds().right());
         assertTrue(preview.x() - (wide.list().bounds().right() - SettingsPage.GUTTER) >= 8);
+    }
+
+    @Test
+    void animationGrowsRowsOpenAndShut() {
+        clock.setReducedMotion(false);
+        SettingsPage page = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot root = open(page, 480, 270);
+        float closedHeight = page.list().contentHeight();
+        click(root, page.areaRow("garden"));
+        assertEquals("garden", page.area(), "the model changes at once");
+        assertTrue(page.animating());
+        assertEquals(closedHeight, page.list().contentHeight(), 0.01f, "the new rows start closed");
+        clock.advanceMillis(100);
+        root.render(new RecordingPainter());
+        float half = page.list().contentHeight();
+        assertTrue(half > closedHeight, "the rows grow: " + half);
+        clock.advanceMillis(100);
+        root.render(new RecordingPainter());
+        clock.advanceMillis(100);
+        root.render(new RecordingPainter());
+        assertFalse(page.animating());
+        float openHeight = page.list().contentHeight();
+        assertTrue(openHeight > half);
+        // Shut: the rows shrink away, then leave the list.
+        click(root, page.areaRow("garden"));
+        assertNull(page.area());
+        assertTrue(page.animating());
+        for (int i = 0; i < 3; i++) {
+            clock.advanceMillis(100);
+            root.render(new RecordingPainter());
+        }
+        assertFalse(page.animating());
+        assertEquals(closedHeight, page.list().contentHeight(), 0.01f);
+        // The pixel look opens at once.
+        SettingsPage lite = new SettingsPage(catalog, store, refreshed::incrementAndGet, "");
+        UiRoot liteRoot = new UiRoot(lite.root(), new UiContext(new FixedWidthMeasurer(5, 9), Themes.LITE, clock,
+                new Clipboard.Memory()));
+        liteRoot.resize(new Rect(0, 0, 480, 270));
+        liteRoot.render(new RecordingPainter());
+        click(liteRoot, lite.areaRow("garden"));
+        assertFalse(lite.animating());
     }
 
     /** One HUD card linked to the area's module, for the preview window. */
