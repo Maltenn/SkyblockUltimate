@@ -1,0 +1,534 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
+import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.function.Predicate;
+
+@RegisterFeature(id = "garden.pest_finder", islands = {"garden"})
+public final class PestFinder implements Feature {
+    public static final ValueKey<String> PLOT = ValueKey.of("garden.plot", String.class);
+    public static final ValueKey<Long> PLOT_PESTS = ValueKey.of("garden.plot_pests", Long.class);
+    public static final ValueKey<Long> INFESTED = ValueKey.of("garden.infested_plots", Long.class);
+    public static final ValueKey<String> NEXT_PLOT = ValueKey.of("garden.pest_next_plot", String.class);
+    public static final ValueKey<Long> NEXT_DISTANCE = ValueKey.of("garden.pest_next_distance", Long.class);
+    public static final ValueKey<Long> NEXT_COUNT = ValueKey.of("garden.pest_next_count", Long.class);
+    public static final ValueKey<Boolean> NEXT_EXACT = ValueKey.of("garden.pest_next_exact", Boolean.class);
+    public static final ValueKey<Long> VISIBLE = ValueKey.of("garden.pests_visible", Long.class);
+    public static final ValueKey<Double> NEAREST = ValueKey.of("garden.pest_nearest_distance", Double.class);
+    public static final ValueKey<String> GUESS_PLOT = ValueKey.of("garden.pest_guess_plot", String.class);
+    public static final ValueKey<Long> GUESS_DISTANCE = ValueKey.of("garden.pest_guess_distance", Long.class);
+    public static final ValueKey<String> GUESS_KIND = ValueKey.of("garden.pest_guess_kind", String.class);
+    public static final ValueKey<String> LAYOUT = ValueKey.of("garden.plot_layout", String.class);
+
+    private static final String PREFIX = "garden.pest_finder.";
+    public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);
+    public static final Setting<String> SHOW_WHEN = Setting.choice(PREFIX + "show_when", "always", "always", "vacuum");
+    public static final Setting<Long> VACUUM_SECONDS = Setting.wholeNumber(PREFIX + "vacuum_seconds", 10, 0, 60);
+    public static final Setting<Boolean> THROUGH_WALLS = Setting.toggle(PREFIX + "through_walls", false);
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
+    public static final Setting<Boolean> HIDE_CURRENT = Setting.toggle(PREFIX + "hide_current", true);
+    public static final Setting<Long> MAX_MARKERS = Setting.wholeNumber(PREFIX + "max_markers", 8, 1, 24);
+    public static final Setting<String> PLOT_COLOR = Setting.text(PREFIX + "plot_color", "FFFF5555");
+    public static final Setting<Boolean> PEST_OUTLINES = Setting.toggle(PREFIX + "pest_outlines", true);
+    public static final Setting<String> PEST_COLOR = Setting.text(PREFIX + "pest_color", "FFFFAA00");
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<Long> GUESS_SECONDS = Setting.wholeNumber(PREFIX + "guess_seconds", 20, 5, 60);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", false);
+    public static final Setting<Boolean> CLEAR_TITLE = Setting.toggle(PREFIX + "clear_title", false);
+
+    // 2026-12-14 recording, after private-use icons are removed.
+    static final TextPattern SIDEBAR = TextPattern.of("sidebar.garden.plot_pests",
+            "(?:Plot - (?<plot>.+?)|The Garden)  ?x(?<count>\\d+)", "Plot - 14  x1", "The Garden  x8");
+    static final TextPattern CONFIGURE = TextPattern.of("menu.garden.configure_plots",
+            "Configure Plots", "Configure Plots");
+    static final TextPattern LORE = TextPattern.of("menu.garden.plot_pests",
+            "This plot has (?<count>\\d+)  ?Pests?!", "This plot has 1  Pest!", "This plot has 2  Pests!");
+    static final String TRAIL_PARTICLE = "minecraft:angry_villager"; // Unverified.
+    private static final int FLOOR_Y = 66; // Unverified.
+    private static final Predicate<String> SPECIES = name -> name.equalsIgnoreCase("Field Mouse")
+            || SprayTable.target(name, false).isPresent();
+
+    // Like CrystalNucleus, keep only plain data across island activations, scoped to this session.
+    private record Session(String profile, PlotGrid grid) {}
+    private static final Map<Values, Session> SESSIONS = new WeakHashMap<>();
+    private final Map<String, PlotCounts.Reading> menu = new HashMap<>();
+    private PlotGrid grid;
+    private Values values;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private InstantSource clock;
+    private Mobs mobs;
+    private PlayerPosition position;
+    private Particles particles;
+    private WorldShapes.Handle shapes;
+    private List<Shape> drawn = List.of();
+    private Subscription scanning, watching;
+    private TrailSolver trail = new TrailSolver();
+    private TrailSolver.Guess guess;
+    private long guessedAt, cleared;
+    private Long putAway;
+    private boolean vacuum;
+    private Set<String> previous = Set.of();
+    private String server;
+    private String current = "";
+    private int sidebarCount;
+    private boolean pendingLearn;
+    private ValuePublisher<String> plot;
+    private ValuePublisher<Long> plotPests;
+    private ValuePublisher<Long> infested;
+    private ValuePublisher<String> nextPlot;
+    private ValuePublisher<Long> nextDistance;
+    private ValuePublisher<Long> nextCount;
+    private ValuePublisher<Boolean> nextExact;
+    private ValuePublisher<Long> visible;
+    private ValuePublisher<Double> nearest;
+    private ValuePublisher<String> guessPlot;
+    private ValuePublisher<Long> guessDistance;
+    private ValuePublisher<String> guessKind;
+    private ValuePublisher<String> layout;
+
+    @Override
+    public void activate(FeatureContext ctx) {
+        values = ctx.service(Values.class);
+        settings = ctx.service(Settings.class);
+        alerts = ctx.service(Alerts.class);
+        triggers = ctx.service(Triggers.class);
+        clock = ctx.service(InstantSource.class);
+        mobs = ctx.service(Mobs.class);
+        position = ctx.service(PlayerPosition.class);
+        particles = ctx.service(Particles.class);
+        shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        plot = ctx.own(values.publish(PLOT));
+        plotPests = ctx.own(values.publish(PLOT_PESTS));
+        infested = ctx.own(values.publish(INFESTED));
+        nextPlot = ctx.own(values.publish(NEXT_PLOT));
+        nextDistance = ctx.own(values.publish(NEXT_DISTANCE));
+        nextCount = ctx.own(values.publish(NEXT_COUNT));
+        nextExact = ctx.own(values.publish(NEXT_EXACT));
+        visible = ctx.own(values.publish(VISIBLE));
+        nearest = ctx.own(values.publish(NEAREST));
+        guessPlot = ctx.own(values.publish(GUESS_PLOT));
+        guessDistance = ctx.own(values.publish(GUESS_DISTANCE));
+        guessKind = ctx.own(values.publish(GUESS_KIND));
+        layout = ctx.own(values.publish(LAYOUT));
+        ctx.own((Subscription) this::stop);
+        profile(values.get(SkyblockValues.PROFILE_ID));
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, this::profile));
+        server = values.get(SkyblockValues.SERVER).orElse("");
+        ctx.own(values.observe(SkyblockValues.SERVER, id -> {
+            if (!server.isEmpty()) reset();
+            server = id.orElse("");
+        }));
+        ctx.on(SidebarChanged.class, e -> sidebar(e.sidebar()));
+        ctx.on(MobsUpdated.class, e -> {
+            if (e.self().isEmpty() && mobs.player().isEmpty()) reset();
+        });
+        // A new world may have the same alive total and plot list. Resume on fresh tab data
+        // even when publishing the same values did not notify observers.
+        ctx.on(TabWidgetChanged.class, e -> {
+            if (scanning == null && e.name().equals("Pests") && e.widget().isPresent()) {
+                alive(values.get(Pests.ALIVE));
+            }
+        });
+        ctx.on(MenuChanged.class, e -> e.menu().ifPresent(this::readMenu));
+        ctx.on(ParticleSeen.class, this::particle);
+        ctx.own(values.observe(Pests.ALIVE, this::alive));
+        ctx.own(values.observe(Pests.PLOTS, ignored -> {
+            if (scanning == null) alive(values.get(Pests.ALIVE));
+            refresh();
+        }));
+        ctx.own(values.observe(SkyblockValues.HELD_ITEM, ignored -> held()));
+        ctx.own(settings.onChange(GUESS, ignored -> watches()));
+        sidebar(ctx.service(SkyblockState.class).sidebar());
+        held();
+        ctx.scheduler().every(5, this::refresh);
+    }
+
+    private void profile(Optional<String> id) {
+        String key = id.orElse("");
+        Session session = SESSIONS.get(values);
+        if (session == null || !session.profile.equals(key)) {
+            session = new Session(key, new PlotGrid());
+            SESSIONS.put(values, session);
+        }
+        grid = session.grid;
+        layout.set(grid.layout());
+        reset();
+        alive(values.get(Pests.ALIVE));
+    }
+
+    private void reset() {
+        stop();
+        menu.clear();
+        current = "";
+        pendingLearn = false;
+        sidebarCount = 0;
+        cleared = 0;
+        previous = Set.of();
+        putAway = null;
+        clearValues();
+    }
+
+    private void stop() {
+        if (scanning != null) scanning.close();
+        scanning = null;
+        watches();
+        trail = new TrailSolver();
+        guess = null;
+    }
+
+    private void clearValues() {
+        setShapes(List.of());
+        plot.clear();
+        plotPests.clear();
+        infested.clear();
+        visible.clear();
+        nearest.clear();
+        clearNext();
+        clearGuess();
+    }
+
+    private void alive(Optional<Long> total) {
+        if (total.orElse(0L) > 0) {
+            if (scanning == null) scanning = mobs.need();
+            watches();
+            return;
+        }
+        boolean announce = scanning != null && total.isPresent();
+        stop();
+        clearValues();
+        if (announce) {
+            changes(Set.of(), List.of());
+            triggers.fire(Id.of("garden.pests_clear"), Map.of("plots_cleared", cleared));
+            if (settings.get(CLEAR_TITLE)) {
+                alerts.title("Garden clear", 1.5);
+                alerts.sound(Alerts.Sound.PING);
+            }
+        }
+        previous = Set.of();
+        cleared = 0;
+        menu.clear();
+    }
+
+    private void held() {
+        boolean holding = values.get(SkyblockValues.HELD_ITEM).filter(i -> i.id().contains("VACUUM")).isPresent();
+        if (vacuum && !holding) putAway = clock.millis();
+        vacuum = holding;
+        watches();
+    }
+
+    private void watches() {
+        if (vacuum && scanning != null && settings.get(GUESS) && particles.available()) {
+            if (watching == null) watching = particles.watch(Set.of(TRAIL_PARTICLE));
+        } else if (watching != null) {
+            watching.close();
+            watching = null;
+            if (!settings.get(GUESS)) trail = new TrailSolver();
+        }
+    }
+
+    private Optional<Vec3> feet() {
+        return position.feet().or(mobs::player);
+    }
+
+    private void sidebar(Sidebar board) {
+        var area = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
+        current = area.matches() ? area.group("plot").strip() : "";
+        sidebarCount = 0;
+        for (String line : board.lines()) {
+            var match = SIDEBAR.compiled().matcher(line);
+            if (match.matches()) {
+                if (current.equals(match.group("plot"))) sidebarCount = count(match.group("count"));
+                break;
+            }
+        }
+        pendingLearn = !current.isEmpty();
+        if (pendingLearn) position.feet().ifPresent(this::learn);
+    }
+
+    private static int count(String raw) {
+        return (int) Math.min(8, GardenTab.number(raw).orElse(0));
+    }
+
+    private void learn(Vec3 p) {
+        String before = grid.layout();
+        grid.learn(current, p.x(), p.z());
+        pendingLearn = false;
+        check(before);
+    }
+
+    private void check(String before) {
+        layout.set(grid.layout());
+        if (!before.equals(grid.layout()) && grid.layout().equals("corrected")) {
+            System.getLogger(PestFinder.class.getName()).log(System.Logger.Level.INFO,
+                    "Garden plot layout differs from the table. Using learned cells.");
+        }
+    }
+
+    private void readMenu(Menu screen) {
+        if (!CONFIGURE.compiled().matcher(screen.title()).matches()) return;
+        String before = grid.layout();
+        for (var item : screen.items()) {
+            var match = SprayPatterns.PLOT.compiled().matcher(item.name());
+            if (!match.matches()) continue;
+            String name = match.group("plot").strip();
+            var cell = new PlotGrid.Cell(item.slot() % 9 - 2, item.slot() / 9);
+            if (cell.col() < 0 || cell.col() > 4 || cell.row() > 4 || cell.equals(new PlotGrid.Cell(2, 2))) continue;
+            grid.learn(name, cell);
+            menu.remove(name);
+            for (String line : item.lore()) {
+                var lore = LORE.compiled().matcher(line.strip());
+                if (lore.matches()) {
+                    menu.put(name, new PlotCounts.Reading(count(lore.group("count")), clock.millis()));
+                    break;
+                }
+            }
+        }
+        check(before);
+    }
+
+    /** Tab numbers can name the same cells as custom sidebar and menu names. */
+    private String tabName(String name, Set<String> plots) {
+        if (plots.contains(name) || name.isEmpty()) return name;
+        var cell = grid.cell(name);
+        if (cell.isEmpty()) return name;
+        for (String candidate : plots) if (cell.equals(grid.cell(candidate))) return candidate;
+        return name;
+    }
+
+    private void changes(Set<String> plots, List<PlotCounts.Count> counts) {
+        if (previous.equals(plots)) return;
+        for (String old : previous) {
+            if (!plots.contains(old)) {
+                cleared++;
+                triggers.fire(Id.of("garden.pest_plot_cleared"), Map.of("plot", old));
+                menu.keySet().removeIf(name -> tabName(name, previous).equals(old));
+            }
+        }
+        for (var count : counts) {
+            if (!previous.contains(count.plot())) {
+                triggers.fire(Id.of("garden.pest_plot_infested"),
+                        Map.of("plot", count.plot(), "pests", (long) count.pests()));
+            }
+        }
+        previous = plots;
+    }
+
+    private record Target(PlotCounts.Count count, double distance) {
+        String name() { return count.plot(); }
+    }
+
+    private void refresh() {
+        if (scanning == null) return;
+        long now = clock.millis();
+        Vec3 player = feet().orElse(null);
+        if (player != null && pendingLearn && !current.isEmpty()) learn(player);
+        Set<String> plots = PlotCounts.parse(values.get(Pests.PLOTS).orElse(""));
+        int total = (int) Math.min(8, values.get(Pests.ALIVE).orElse(0L));
+        String here = current;
+        if (here.isEmpty() && player != null) here = grid.plotAt(player.x(), player.z()).orElse("");
+        if (here.isEmpty()) {
+            plot.clear();
+            plotPests.clear();
+        } else {
+            plot.set(here);
+            plotPests.set((long) sidebarCount);
+        }
+        String standing = tabName(here, plots);
+        infested.set((long) plots.size());
+        List<Mob> pests = mobs.nearby().stream().filter(m -> SPECIES.test(m.name())).limit(total).toList();
+        visible.set((long) pests.size());
+        Optional<Vec3> closest = player == null ? Optional.empty() : pests.stream().map(Mob::position)
+                .min(Comparator.comparingDouble(player::distanceTo));
+        closest.ifPresentOrElse(p -> nearest.set(Math.round(player.distanceTo(p) * 10) / 10.0), nearest::clear);
+
+        Map<String, Integer> seen = new HashMap<>();
+        for (Mob mob : pests) {
+            grid.plotAt(mob.position().x(), mob.position().z())
+                    .ifPresent(name -> seen.merge(tabName(name, plots), 1, Integer::sum));
+        }
+        Map<String, PlotCounts.Reading> readings = new HashMap<>();
+        menu.forEach((name, reading) -> readings.put(tabName(name, plots), reading));
+        Set<String> covered = new HashSet<>();
+        if (player != null) {
+            for (String name : plots) {
+                if (grid.cell(name).filter(c -> c.covered(player, 40)).isPresent()) covered.add(name);
+            }
+        }
+        var counts = PlotCounts.resolve(plots, total, standing, sidebarCount, seen, covered, readings, now);
+        changes(plots, counts);
+        List<Target> route = new ArrayList<>();
+        for (var count : counts) {
+            grid.cell(count.plot()).ifPresent(cell -> route.add(new Target(count,
+                    player == null ? Double.POSITIVE_INFINITY : cell.distance(player))));
+        }
+        route.sort(Comparator.comparingDouble(Target::distance)
+                .thenComparingInt(t -> -t.count.pests()));
+        Target next = player == null ? null : route.stream().filter(t -> !t.name().equals(standing))
+                .findFirst().orElse(null);
+        if (next == null) {
+            clearNext();
+        } else {
+            nextPlot.set(next.name());
+            nextDistance.set(Math.round(next.distance));
+            nextCount.set((long) next.count.pests());
+            nextExact.set(next.count.exact());
+        }
+        updateGuess(now, player, plots, pests);
+        draw(now, route, next, standing, pests, closest);
+    }
+
+    private void clearNext() {
+        nextPlot.clear();
+        nextDistance.clear();
+        nextCount.clear();
+        nextExact.clear();
+    }
+
+    private void particle(ParticleSeen event) {
+        if (watching == null || !TRAIL_PARTICLE.equals(event.type())) return;
+        if (trail.ended(event.atMillis())) refresh();
+        feet().ifPresent(p -> {
+            if (trail.accept(event, p)) clearGuess();
+        });
+    }
+
+    private void clearGuess() {
+        guess = null;
+        guessPlot.clear();
+        guessKind.clear();
+        guessDistance.clear();
+    }
+
+    private void updateGuess(long now, Vec3 player, Set<String> plots, List<Mob> pests) {
+        boolean fresh = trail.ended(now);
+        if (fresh) {
+            guess = trail.finish(grid, plots, pests.stream().map(Mob::position).toList()).orElse(null);
+            guessedAt = now;
+        }
+        if (guess == null || player == null || !settings.get(GUESS)
+                || now - guessedAt >= 1000 * settings.get(GUESS_SECONDS)
+                || player.distanceTo(guess.point()) <= 4 || !plots.contains(tabName(guess.plot(), plots))) {
+            clearGuess();
+            return;
+        }
+        String kind = guess.plotOnly() ? "plot" : "spot";
+        long distance = Math.round(player.distanceTo(guess.point()));
+        guessPlot.set(guess.plot());
+        guessKind.set(kind);
+        guessDistance.set(distance);
+        if (fresh) triggers.fire(Id.of("garden.pest_guess"),
+                Map.of("plot", guess.plot(), "kind", kind, "distance", distance));
+    }
+
+    private void draw(long now, List<Target> route, Target next, String standing, List<Mob> pests,
+            Optional<Vec3> closest) {
+        List<Shape> output = new ArrayList<>();
+        int color = color(settings.get(PEST_COLOR), 0xffffaa00);
+        boolean show = settings.get(SHOW_WHEN).equals("always") || vacuum
+                || putAway != null && now - putAway < 1000 * settings.get(VACUUM_SECONDS);
+        if (settings.get(MARKERS) && show) {
+            int red = color(settings.get(PLOT_COLOR), 0xffff5555);
+            boolean walls = settings.get(THROUGH_WALLS);
+            long remaining = settings.get(MAX_MARKERS);
+            for (Target target : route) {
+                if (settings.get(HIDE_CURRENT) && target.name().equals(standing)) continue;
+                if (remaining-- == 0) break;
+                plotMarker(output, target, target == next, red, walls);
+            }
+        }
+        if (settings.get(PEST_OUTLINES)) {
+            for (Mob mob : pests) {
+                Box box = mob.box().orElseGet(() -> Box.around(mob.position(), 0.8, 0.8)).grow(0.1);
+                output.add(new Shape.Outline(box, color, false, false));
+                Vec3 top = new Vec3(box.center().x(), box.max().y() + 0.4, box.center().z());
+                output.add(new Shape.Label(top, mob.name(), color, false, false));
+            }
+        }
+        if (guess != null) {
+            Vec3 point = guess.point();
+            output.add(new Shape.Beam(point, color));
+            output.add(new Shape.Outline(Box.around(point, 1, 1), color, false, false));
+            output.add(new Shape.Label(point.add(0, 1.5, 0),
+                    guess.plotOnly() ? "Pest · plot " + guess.plot() : "Pest", color, false, true));
+        }
+        if (settings.get(LINE)) {
+            Vec3 destination = guess != null ? guess.point() : closest.orElseGet(() ->
+                    next == null ? null : grid.centre(next.name(), FLOOR_Y));
+            if (destination != null) mobs.player().ifPresent(p ->
+                    output.add(new Shape.Line(p.add(0, 1.62, 0), destination, color, false)));
+        }
+        setShapes(output);
+    }
+
+    private void setShapes(List<Shape> output) {
+        if (drawn.equals(output)) return;
+        drawn = List.copyOf(output);
+        shapes.set(drawn);
+    }
+
+    private void plotMarker(List<Shape> output, Target t, boolean next, int color, boolean walls) {
+        Vec3 base = grid.centre(t.name(), FLOOR_Y);
+        if (settings.get(OUTLINE)) {
+            output.add(new Shape.Outline(grid.box(t.name(), FLOOR_Y, 12), color, false, walls));
+        }
+        if (settings.get(BEAM)) {
+            // Beam has no depth override. A filled column keeps guide lines depth-tested.
+            if (walls) output.add(new Shape.Outline(Box.around(base, 0.3, 320 - FLOOR_Y), color, true, true));
+            else output.add(new Shape.Beam(base, color));
+        }
+        String text = (next ? "Next · " : "") + "Plot " + t.name() + " · " + t.count.pests()
+                + (t.count.exact() ? "" : "+");
+        int brighter = (color & 0xff000000) | ((color & 0xfefefe) >>> 1) + 0x808080;
+        output.add(new Shape.Label(base.add(0, 8, 0), text, next ? brighter : color, walls, true));
+    }
+
+    private static int color(String raw, int fallback) {
+        if (raw.length() != 6 && raw.length() != 8) return fallback;
+        try {
+            return Integer.parseUnsignedInt(raw.length() == 6 ? "FF" + raw : raw, 16);
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+}

@@ -47,7 +47,7 @@ public final class GardenHud implements Feature {
                 // Round 4: on screen while farming, while pests are alive and during a contest
                 // the player farms in; a new pest or visitor shows it for a moment.
                 .happening(GardenHud::happening)
-                .activity(Pests.ALIVE, Visitors.COUNT, FarmingTool.STATE)
+                .activity(Pests.ALIVE, PestFinder.GUESS_PLOT, Visitors.COUNT, FarmingTool.STATE)
                 .preview(FarmingTool.STATE, "ok")
                 .preview(FarmingTool.NEEDED, "Melon Dicer")
                 .preview(FarmingTool.CROP_ICON, "melon_slice")
@@ -158,9 +158,17 @@ public final class GardenHud implements Feature {
             lines.add(Ui.row("Visitors", n + "/" + Visitors.MAX, n >= Visitors.MAX ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Visitors.NEXT).filter(t -> n < Visitors.MAX).ifPresent(t -> lines.add(Ui.row("Next visitor", t)));
         });
-        pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
+        values.get(PestFinder.NEXT_PLOT).ifPresentOrElse(name -> {
+            long distance = values.get(PestFinder.NEXT_DISTANCE).orElse(0L);
+            String count = values.get(PestFinder.NEXT_COUNT).orElse(1L)
+                    + (values.get(PestFinder.NEXT_EXACT).orElse(false) ? "" : "+");
+            lines.add(Ui.row("Next", "Plot " + name + " · " + count + " · "
+                    + (distance == 0 ? "here" : distance + " m"), Tone.WARNING));
+        }, () -> pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Plots", p)),
-                        () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest", t)))));
+                        () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest", t))))));
+        values.get(PestFinder.GUESS_PLOT).ifPresent(name -> lines.add(Ui.row("Pest",
+                "Plot " + name + " · " + values.get(PestFinder.GUESS_DISTANCE).orElse(0L) + " m", Tone.INFO)));
         // A standalone content reader has no HUD key state and shows the whole card.
         if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {

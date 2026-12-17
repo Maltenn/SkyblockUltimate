@@ -39,6 +39,45 @@ and the milestone values below. The platform also publishes
 `skyblock.held_item`, the SkyBlock item in your main hand. Triggers: `garden.pests` (`alive`, `plots`),
 `garden.visitor_arrived` (`name`), `garden.contest_soon` (`crops`, `minutes`).
 
+## Pest finder (#333, `garden.pest_finder`)
+
+With the Pests tab widget visible, follow **Next** to the nearest infested plot outside
+your own. The card measures distance to the edge, with the larger count breaking ties.
+World labels measure to the marker at the centre. The current plot loses its marker
+by default so you can see individual pest outlines. Without a route the card keeps
+the original Plots list. No warp or other command is sent.
+
+The tab list decides which plots are infested. A plain count is exact and `2+` means
+at least two. The sidebar takes priority, then a complete view of the cell, then
+Configure Plots lore less than a minute old. A 40-block view cannot actually cover
+all four corners of a 96-block plot, so sightings normally give a lower bound.
+The last unknown plot gets the remaining total. Conflicting readings reserve one
+per listed plot before allocating extras, capped at the alive total. Clearing a
+plot drops its cached reading. The grid checks names against the menu and positions
+at least three blocks inside a cell. Learned cells last for this profile and session.
+
+Hold a Vacuum to trace nearby particles. After 400 ms of silence, a trail reaching
+eight blocks gives a spot. A shorter one points to the first infested cell along
+the fitted direction within 300 blocks. A pest within six blocks of the estimate
+refines it. The Pest row and marker expire after 20 seconds, on approach within
+four blocks, on a new trail or when the plot clears.
+
+Under `garden.pest_finder`, use `markers`, `outline`, `beam`, `hide_current` and
+`max_markers` (8 by default). Set `show_when` to `vacuum` for held time plus
+`vacuum_seconds` (10 by default), or keep `always`. Only fixed plot markers can
+show `through_walls` (off by default). Pest outlines, guesses and the optional
+guide line always respect walls. Other controls are `pest_outlines`, `guess`,
+`guess_seconds`, `line`, `clear_title` (title and ping), `plot_color` and
+`pest_color` (RRGGBB or AARRGGBB).
+
+Rule values under `garden.` are `plot`, `plot_pests`, `infested_plots`,
+`pest_next_plot`, `pest_next_distance`, `pest_next_count`, `pest_next_exact`,
+`pests_visible`, `pest_nearest_distance`, `pest_guess_plot`, `pest_guess_distance`,
+`pest_guess_kind` (spot or plot) and `plot_layout` (table, confirmed or corrected).
+Triggers under the same prefix are `pest_plot_infested` (plot, pests),
+`pest_plot_cleared` (plot), `pests_clear` (plots_cleared since the previous zero)
+and `pest_guess` (plot, distance, kind).
+
 ## Sprays and repellent (305)
 
 Hold the details key on the Garden card to check the current plot and Pest Repellent.
@@ -238,8 +277,12 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
   drop IDs, whether `ItemGained` sees drops with sacks enabled, the Farming XP action bar line,
   whether `mined_crops` counts only the tool's own crop and how often the held counter updates.
 
-- Pest plot highlight: plot borders need the plot grid (24 plots of 96x96 around the barn) and the
-  plot numbering.
+- Pest finder needs a position recording in several numbered plots to check the grid,
+  floor height (currently 66), pest species tags, health text and hit boxes. Recheck
+  sidebar xN inside and outside plots and Configure Plots lore after renaming a plot.
+  The December 14 menu already shows CLEARED in plot 5's slot. Check how custom names
+  appear in the tab list and sidebar. Record Vacuum item IDs and tracker particle type
+  (currently a guess of `minecraft:angry_villager`), length and endpoint relative to a pest.
 - The contest widget during a contest, the Greenhouse and the fortune calculator.
 - Record the milestone tab, menu names and lore, tool IDs, counter units and the day/night
   flower switch on Hypixel. Milestone tests use synthetic inputs.
