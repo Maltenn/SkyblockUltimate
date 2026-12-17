@@ -25,9 +25,9 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 2 | hud-cooldowns | Item ability cooldown panel | #308 | 2026-12-16 19:20 (PR #320) |
 | 3 | farm-best-crop | Recommend next milestone crop | #313 | 2026-12-16 19:24 (PR #321) |
 | 4 | fish-clutter | Hide other rods and distracting fishing effects | #312 | 2026-12-16 19:25 (PR #322) |
-| 5 | mine-nucleus | Crystal Nucleus locations and progress | #314 | 2026-12-16 19:25 |
-| 6 | kuudra-poison | Low or missing arrow poison warnings | #319 | 2026-12-16 19:29 |
-| 7 | item-wiki | Open hovered item on a wiki | #318 | 2026-12-16 19:30 |
+| 5 | mine-nucleus | Crystal Nucleus locations and progress | #314 | 2026-12-16 19:25 (PR #326) |
+| 6 | kuudra-poison | Low or missing arrow poison warnings | #319 | 2026-12-16 19:29 (PR #327) |
+| 7 | item-wiki | Open hovered item on a wiki | #318 | 2026-12-16 19:30 (PR #328) |
 | 8 | bz-quantity | Quick quantities and affordable maximum |  |  |
 | 9 | item-loadouts | Wardrobe and loadout shortcuts |  |  |
 | 10 | item-enchant | Colored and compact enchantment lore |  |  |
@@ -37,7 +37,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 14 | farm-pest-waypoints | Infested plot and pest location markers |  |  |
 | 15 | mine-pity | Mineshaft pity and cave-in timer |  |  |
 | 16 | dungeon-terminal-text | Starts With terminal guidance | #324 | 2026-12-16 19:40 |
-| 17 | slayer-void-glyph | Yang Glyph warning and beacon marker |  |  |
+| 17 | slayer-void-glyph | Yang Glyph warning and beacon marker | #329 | 2026-12-16 19:51 |
 | 18 | slayer-profit | Net profit and profit per hour |  |  |
 | 19 | price-trade | Compare both sides of a player trade |  |  |
 | 20 | hud-ping | Connection ping and server TPS |  |  |
@@ -54,6 +54,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 One line per manager run: date and time (Marc's time), what landed, what started.
 
+- 2026-12-16 19:52: nothing landed: GitHub Actions still refuses every job (billing/spending limit). Harvested item-wiki (PR #328; full build with platform green locally). Started slayer-void-glyph (#329; brief from a study agent, adds a polling block read in platform, no mixin, and folds in Nukekubi skulls). 4 workers running; 7 PRs (#317 #320 #321 #322 #326 #327 #328) wait for CI. Queue still has 10+ rows.
 - 2026-12-16 19:45: nothing landed: GitHub Actions still refuses every job (billing/spending limit), so no PR can get green CI. Harvested mine-nucleus (PR #326) and kuudra-poison (PR #327; docs conflict in combat-fishing.md, both sides kept), both built green locally and wait for CI with #317, #320, #321, #322. Started dungeon-terminal-text (#324; small glint flag in platform capture), forage-rate (#323), chat-autocomplete (#325; optional chat suggestion mixin); item-wiki still running. Kept to 4 workers so the pile of unmerged PRs stays small. Promoted slayer-profit, price-trade, hud-ping.
 
 - 2026-12-16 19:40: landed hud-effects (#296), slayer-mini-highlight (#297), mine-corpse-profit (#298; CI caught the missing game-state.md rows for the corpse patterns, fixed), item-rarity (#299), fish-highlight (#300), hoppity-tower (#307), farm-spray (#309), forage-tree (#310, new features/foraging module), dungeon-tictactoe (#311), slayer-level (#316): ten merges, each after a rebase and fresh green CI. Started hoppity-tower, farm-spray, forage-tree, dungeon-tictactoe, slayer-level, ah-undercut, hud-cooldowns, fish-clutter, farm-best-crop, mine-nucleus, kuudra-poison, item-wiki (briefs studied by subagents). **Blocked:** from about 19:33 GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"), so PRs #317, #320, #321 and #322 wait for CI; nothing merged without it. Workers again left work uncommitted (manager committed). Promoted farm-pest-waypoints, mine-pity, dungeon-terminal-text, slayer-void-glyph.
@@ -173,7 +174,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | todo | Track books, rare rewards and attempts between drops. |
 | item-custom-look | Local item names, models and glint | SB | missing | low | L | todo | Per-item cosmetic overrides. |
 | item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | todo | Includes animated cosmetic options. |
-| item-wiki | Open hovered item on a wiki | SB | missing | high | S | codex | #318. items.wiki; api ItemKeyPressed and Links, optional platform key hook. |
+| item-wiki | Open hovered item on a wiki | SB | missing | high | S | review | #318, PR #328 (local build green), waiting for CI (Actions billing block). items.wiki; api ItemKeyPressed and Links, optional platform key hook. |
 
 ### Prices & bazaar/AH
 
@@ -232,7 +233,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-revenant | Revenant explosive attack countdown | SH | missing | med | M | todo | Requires reliable T5 attack timing. |
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | todo | Needs Spider Slayer encounter recordings. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
-| slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | next | Identify placed beacon and remaining response time. |
+| slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | codex | #329; also covers Nukekubi skulls (slayer-void-heads); small polling platform read for blocks, no mixin. Identify placed beacon and remaining response time. |
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | todo | Requires reliable encounter entity identification. |
 | slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | todo | Needs verified phase start and end signals. |
 | slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | done | #275, PR #279. Needs recording. Attunement exists. Matching dagger recommendation remains missing. |
