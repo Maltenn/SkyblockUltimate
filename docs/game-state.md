@@ -1156,3 +1156,14 @@ need registration in the domain pattern catalogue.
 | `menu.sacks.gem_row` | unverified | `Rough: 1,234 (1.2k)` gives `quality` and `have`. The bracketed copy is optional. |
 
 The five keys live in `SackContentPatterns.ALL` in items. Remote corrections require registration in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
+
+## Starred mobs (#399)
+
+These feature-local keys have examples for data corrections. Applying live overrides
+requires registration in the domain catalogue.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.dungeon.starred` | unverified | Leading ✯ on a raw tag, such as `[Lv90] ✯ Zombie Soldier 450k/500k❤`. Level and health optional. |
+| `mob.dungeon.miniboss` | unverified | Exact cleaned `name` of Lost Adventurer, Angry Archaeologist, Redstone Warrior, Shadow Assassin, King Midas or Frozen Adventurer. |
+| `mob.dungeon.fel` | unverified | Exact cleaned name `Fel` after waking, ignoring case. |
