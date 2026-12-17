@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 /** The vanilla editor owns the cursor, the local edit and the player's eventual confirmation. */
 public final class PriceSign {
     private static final int KEY_TAB = 258;
+    private static final int MOD_SHIFT = 1;
     private final SignSuggestionRegistry registry;
     private final BooleanSupplier onSkyblock;
     private final IntSupplier color;
@@ -33,16 +34,22 @@ public final class PriceSign {
                 return;
             }
             List<String> lines = read(sign);
-            registry.suggest(lines).ifPresent(answer -> {
+            List<Suggestion> answers = registry.suggestAll(lines);
+            if (!answers.isEmpty()) {
+                int count = answers.size();
+                int[] last = {-1};
                 // Recheck expiry and ownership before showing or applying a cached offer.
                 BooleanSupplier active = () -> onSkyblock.getAsBoolean()
-                        && registry.suggest(lines).filter(answer::equals).isPresent();
+                        && registry.suggestAll(lines).equals(answers);
                 boolean[] held = {false};
                 ScreenEvents.afterExtract(screen).register((current, graphics) -> {
                     if (active.getAsBoolean() && (copyOnly || sign.getFocused() instanceof EditBox)) {
                         int top = sign.children().stream().filter(EditBox.class::isInstance)
                                 .mapToInt(child -> ((EditBox) child).getY()).min().orElse(height / 2 - 30);
-                        graphics.centeredText(client.font, answer.label() + (copyOnly ? " · Tab copies" : " · Tab"),
+                        int next = (last[0] + 1) % count;
+                        String counter = count > 1 ? " " + (next + 1) + "/" + count : "";
+                        String label = answers.get(next).label() + (copyOnly ? " · Tab copies" : " · Tab");
+                        graphics.centeredText(client.font, label + counter,
                                 width / 2, Math.max(2, top - 24), color.getAsInt());
                     }
                 });
@@ -53,7 +60,8 @@ public final class PriceSign {
                     return true;
                 });
                 ScreenKeyboardEvents.allowKeyPress(screen).register((current, event) -> {
-                    if (event.key() != KEY_TAB || event.modifiers() != 0) {
+                    boolean reverse = count > 1 && event.modifiers() == MOD_SHIFT;
+                    if (event.key() != KEY_TAB || (event.modifiers() != 0 && !reverse)) {
                         return true;
                     }
                     if (held[0]) {
@@ -63,6 +71,9 @@ public final class PriceSign {
                         return true;
                     }
                     held[0] = true;
+                    int index = reverse ? Math.floorMod(Math.max(0, last[0]) - 1, count)
+                            : (last[0] + 1) % count;
+                    Suggestion answer = answers.get(index);
                     if (copyOnly || !fill(sign, answer)) {
                         try {
                             client.keyboardHandler.setClipboard(answer.text());
@@ -71,9 +82,10 @@ public final class PriceSign {
                             return true;
                         }
                     }
+                    last[0] = index;
                     return false;
                 });
-            });
+            }
         });
     }
 

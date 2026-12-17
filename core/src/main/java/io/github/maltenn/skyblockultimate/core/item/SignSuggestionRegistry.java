@@ -31,17 +31,21 @@ public final class SignSuggestionRegistry implements SignSuggestions {
     }
 
     public Optional<Suggestion> suggest(List<String> lines) {
+        return suggestAll(lines).stream().findFirst();
+    }
+
+    public List<Suggestion> suggestAll(List<String> lines) {
         List<String> snapshot = List.copyOf(lines);
         for (Entry entry : List.copyOf(providers)) {
             try {
-                Optional<Suggestion> result = entry.provider().suggest(snapshot);
-                if (result.isPresent()) {
-                    return result;
+                List<Suggestion> result = entry.provider().suggestions(snapshot);
+                if (!result.isEmpty()) {
+                    return List.copyOf(result.subList(0, Math.min(6, result.size())));
                 }
             } catch (RuntimeException | LinkageError | AssertionError e) {
                 errors.report(entry.owner(), "sign suggestion", e);
             }
         }
-        return Optional.empty();
+        return List.of();
     }
 }

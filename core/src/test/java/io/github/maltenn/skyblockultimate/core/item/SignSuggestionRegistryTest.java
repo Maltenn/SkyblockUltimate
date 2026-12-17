@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Provider;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import java.util.ArrayList;
@@ -30,6 +31,34 @@ class SignSuggestionRegistryTest {
         assertEquals(List.of(failure), errors);
         subscription.close();
         assertEquals(second, registry.suggest(List.of()).orElseThrow());
+    }
+
+    @Test
+    void firstListWinsAndIsBounded() {
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var failures = new ArrayList<Id>();
+        var registry = new SignSuggestionRegistry(thread, (id, during, error) -> failures.add(id));
+        Id owner = Id.of("test.list");
+        Id broken = Id.of("test.broken");
+        registry.add(broken, lines -> { throw new IllegalStateException(); });
+        var answers = java.util.stream.IntStream.rangeClosed(1, 7)
+                .mapToObj(i -> new Suggestion(Integer.toString(i), "Choice")).toList();
+        var subscription = registry.add(owner, new Provider() {
+            public Optional<Suggestion> suggest(List<String> lines) {
+                return Optional.empty();
+            }
+
+            public List<Suggestion> suggestions(List<String> lines) {
+                return answers;
+            }
+        });
+        registry.add(owner, lines -> Optional.of(answers.getLast()));
+        assertEquals(answers.subList(0, 6), registry.suggestAll(List.of()));
+        assertEquals(List.of(broken), failures);
+        assertEquals(answers.getFirst(), registry.suggest(List.of()).orElseThrow());
+        subscription.close();
+        assertEquals(List.of(answers.getLast()), registry.suggestAll(List.of()));
     }
 
     @Test

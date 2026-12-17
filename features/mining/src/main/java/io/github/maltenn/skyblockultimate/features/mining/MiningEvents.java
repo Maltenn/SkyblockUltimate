@@ -52,6 +52,10 @@ public final class MiningEvents implements Feature {
     record Rare(TextPattern pattern, String title, Alerts.Sound sound) {
     }
 
+    static final TextPattern MINESHAFT_PORTAL = TextPattern.anchored("chat.mining.mineshaft",
+            "A mineshaft portal spawned nearby!", "\\s*MINESHAFT! A mineshaft portal spawned nearby!\\s*",
+            "MINESHAFT! A mineshaft portal spawned nearby!");
+
     static final List<Rare> RARES = List.of(
             new Rare(TextPattern.anchored("chat.mining.golden_goblin", "Goblin has spawned!",
                     "\\s*A (?<kind>Golden|Diamond) Goblin has spawned!\\s*",
@@ -63,9 +67,7 @@ public final class MiningEvents implements Feature {
             new Rare(TextPattern.anchored("chat.mining.powder_ghast", "Find the Powder Ghast near the",
                     "\\s*Find the Powder Ghast near the (?<where>.+?)!\\s*", "Find the Powder Ghast near the Forge Basin!"),
                     "Powder Ghast \u00B7 {where}", Alerts.Sound.BELL),
-            new Rare(TextPattern.anchored("chat.mining.mineshaft", "A mineshaft portal spawned nearby!",
-                    "\\s*MINESHAFT! A mineshaft portal spawned nearby!\\s*", "MINESHAFT! A mineshaft portal spawned nearby!"),
-                    "Mineshaft", Alerts.Sound.BELL),
+            new Rare(MINESHAFT_PORTAL, "Mineshaft", Alerts.Sound.BELL),
             new Rare(TextPattern.anchored("chat.mining.worm", "sound of something approaching",
                     "\\s*You hear the sound of something approaching\\.\\.\\.\\s*",
                     "You hear the sound of something approaching..."), "Worm or Scatha", Alerts.Sound.WARNING));
