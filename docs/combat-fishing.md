@@ -323,8 +323,20 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
     `slayer.rng.drop` and `slayer.rng.xp`. A title, sound and trigger fire once on reaching
     90% (`slayer.rng.near`) and full (`slayer.rng.full`), with fields `type`, `drop`, `percent`.
     Jumping straight to full gives only the full alert.
-- **Miniboss alert** (`combat.slayer_minibosses`): a title with the miniboss's name and a ping,
-  once per miniboss, only during your quest. Trigger `slayer.miniboss` (`name`).
+- **Miniboss alert and highlight (#293, `combat.slayer_minibosses`)** checks your current slayer
+  and tier. Tiers I and II and all Riftstalker quests stay quiet. Your spawn message gives a
+  title and ping even without a visible mob. The nearest matching body first seen within three
+  seconds either side of that message gets your blue outline (`own_color`). Turn on `others`
+  to include other players' minibosses in aqua (`color`) and hear their alerts too. A loose
+  name tag without a body can still give the original one-time alert, but gets no outline.
+  - Outlines never show through walls. Up to eight appear, yours first and then nearest.
+    Set `range` from 4 to 64 blocks (default 24). Toggle `box`, `title` and `sound` independently.
+  - Use `slayer.minibosses_near` (before the cap), `slayer.miniboss_nearest` (name),
+    `slayer.miniboss_distance` (whole blocks when known) and `slayer.miniboss_own` (any yours)
+    in `/sbu widget` and rules. The slayer card stays the same.
+  - `slayer.miniboss` fires once with `name`, `type`, `tier` and `own`. With `others` on, a sighting
+    can fire before chat confirms ownership. The outline and values then update without a repeat.
+    `slayer.miniboss_killed` gives `name`, `type`, `own` and `seconds_alive` since first sighting.
 - **Boss phase** shows Voidgloom's hit shield (`12 hits`) from its name tags using `slayer.boss_phase`.
 - **Blaze daggers (#275, `combat.blaze_daggers`)** adds Shield and Dagger rows to the slayer
   card on the Crimson Isle. Your tagged Inferno Demonlord takes priority, then the nearest
@@ -362,6 +374,7 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 - #287 · `AreaBosses` feeds keyed tab and chat matches and a 20-tick clock into the per-server `BossClock`. No particles, coordinates, mob tracking or warp commands.
 
+- `MinibossRoster` maps `slayer.boss` to cumulative tier lists. Only a nonempty roster requests `Mobs.need()`.
 - While a feature holds `Mobs.need()`, read `nameTags()`, `heads()` and `player()` together on
   `MobsUpdated`. The event carries `self()` for matching ownership.
 
@@ -422,6 +435,10 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
   Time Calling and Crystal separately. Magma Boss is excluded because the old Blazing
   Fortress signal is gone.
 
+- **#293, unverified** — Record each slayer's tags as `Mob.name` reads them, the first tier of
+  each miniboss and which rider or mount box belongs to Primordial Jockey. Check the exact
+  `SLAYER MINI-BOSS <name> has spawned!` wording, whether only the spawner gets it and the
+  delay between chat and the name tag.
 - Fairy soul waypoints need the fairy soul locations as a data set in SkyblockUltimate-Data.
 - Boss helpers (Voidgloom hits) and a damage indicator.
 - Record the shield and hit glyph, immunity, demon ownership tags (`Spawned by`), both chat
