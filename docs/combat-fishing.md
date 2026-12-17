@@ -175,6 +175,63 @@ before using `api.world.Sounds`. This feature excludes a safe-direction arrow, s
 detection from chat or the stomach, Infernal lair tentacle paths, safe spots and pearl markers
 (`kuudra-safe`), and build and stun helpers (`kuudra-build`).
 
+### Kuudra build (#477, `combat.kuudra_build`)
+
+The **Ballista** card follows the build phase in Kuudra's Hollow. Sneak and punch unfinished
+piles to build. The card shows overall progress, unfinished/visible piles, helpers, positive
+progress per second over the last ten seconds, time to completion and nearest unfinished pile.
+A dash means unknown. The rate needs at least 1.5 seconds of samples. Losses can delay completion.
+
+We assume the shared 48-block armor stand scan sees a numeric progress line stacked with each
+prompt, a completion word or disappearing tags at finished piles, and a separate total above the
+ballista, possibly with a helper count. We group lines within 1.5 blocks horizontally and three
+vertically and use the lowest position. The highest duplicate total wins. Without a total,
+`~` marks the rounded-down mean of visible known percentages, counting finished piles as 100.
+At least one numeric pile reading is required. Changes in visible piles can move the estimate
+and cause alerts. Without a phase from Kuudra supplies, a numeric tag keeps tracking active
+for three seconds. The card lingers for three seconds after completion.
+
+#### Settings
+
+Enabled by default, rated SAFE. All settings use the `combat.kuudra_build.` prefix.
+
+- `markers` (on) labels and outlines up to 16 unfinished piles within `marker_range` (32 blocks,
+  4–48). Each shows its own percentage or **Build** for a prompt alone, never through walls.
+  `beam` (off) adds one beam at the nearest. `color_low` (`FFFF8A65`) and `color_high`
+  (`FF6EE7B7`) set the AARRGGBB ramp from zero to 100.
+- `tags` defaults to `keep`. Experimental `compact` shortens numeric tags and leaves prompts alone.
+  `hide` removes matching build lines from rendering. Both leave entities and readers untouched.
+- `stun_percent` (0 off, up to 100) counts down to **Go stun** for the player heading to the
+  stomach. The title and optional `sound` (on) fire once at Burning or higher or if tier is unknown.
+- `drop_alert` (5 points, 0 off, up to 50) warns of lost progress, at most once every three seconds.
+  A drop may be a slam or mob damage. `done_alert` (on) announces completion at 100% or on
+  entering fuel from build. `hud` (on) controls the card. All alerts are local. Nothing clicks
+  or sends anything to the server.
+
+#### Values and triggers
+
+Under `combat.kuudra_build_`, widgets can read `percent`, `estimate` (boolean), `helpers`,
+`piles_left`, `piles_total`, `rate` (%/s), `eta` (seconds) and `pile_distance` (metres).
+Rate and distance use one decimal. Unknown readings clear. The `combat.kuudra_build` trigger
+carries `kind`, `percent`, `delta` (loss in points, otherwise zero) and `tier` (-1 unknown).
+`step` reports 25, 50, 75 and 100 once each, including skipped thresholds. `stun` accompanies the
+title. `drop` reports each qualifying new low even during the line cooldown. `done` fires once
+even with the completion alert off.
+
+#### Not verified yet
+
+Use `/sbu record` through build at Basic and Burning+. Check exact pile lines, prompt order,
+numeric percentages versus coloured bars, completion text versus disappearance, total tag existence,
+position and helper wording, marker offset from blocks, slam loss and the sidebar as a second source.
+Check `compact` and `hide` in game. The three keyed patterns are local and use their built-in
+expressions. Live corrections from the data repository would need catalogue support.
+
+Sidebar, title and boss bar readings need a recording and domain reader. Colour-only bars need
+spans in the read API. Players aren't readable as mobs, so there are no occupancy or free-pile
+hints. This excludes stunner roles and perks, stomach pods and stun detection, fresh tools timers
+(`kuudra-fresh`), crate priority (`kuudra-crate-priority`), safe spots and pearls (`kuudra-safe`)
+and party sharing of build progress.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
