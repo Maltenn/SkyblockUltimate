@@ -25,12 +25,12 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | audit-garden | Pattern audit: features/garden | #521 | 2026-12-17 16:44 |
-| 2 | audit-mining | Pattern audit: features/mining | #522 | 2026-12-17 16:44 |
-| 3 | audit-foraging | Pattern audit: features/foraging | #523 | 2026-12-17 16:44 |
-| 4 | audit-domain | Pattern audit: domain readers | #525 | 2026-12-17 16:50 |
-| 5 | audit-combat | Pattern audit: features/combat | #526 | 2026-12-17 16:50 |
-| 6 | audit-dungeons | Pattern audit: features/dungeons | #527 | 2026-12-17 16:50 |
+| 1 | audit-domain | Pattern audit: domain readers | #525 | 2026-12-17 16:50 |
+| 2 | audit-everyday | Pattern audit: features/everyday | #528 | 2026-12-17 17:03 |
+| 3 | audit-items | Pattern audit: features/items | #529 | 2026-12-17 17:03 |
+| 4 | audit-fishing | Pattern audit: features/fishing | #530 | 2026-12-17 17:03 |
+| 5 | audit-world | Pattern audit: features/world | #531 | 2026-12-17 17:05 |
+| 6 | — | (slot free: new features wait until the audits land) |  |  |
 | 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
 | 8 | dungeon-teleport | Teleport Maze destination tracking |  |  |
 | 9 | dungeon-creeper | Creeper Beams matching guidance |  |  |
@@ -61,6 +61,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 17:45: landed the first five pattern audits: garden #521 (51 patterns, 27 fixed), mining #522 (75, 18 groups fixed), foraging #523 (62, 25 fixed), dungeons #527 (191, 160 with a reference, 31 playtest steps) in batch PR #532 (local gate 2880 JUnit tests, CI green), and combat #526 (96, 36 fixed, 27 playtest steps) in PR #533 (gate 2985 tests, CI green). Manager fixes: Three Weirdos clue examples now all six Skyblocker lines; merge resolutions kept the greedy sack hover row (`Duplex I` books) and both mining and End tab headers. Started audit-everyday #528, audit-items #529, audit-fishing #530, audit-world #531 (all ten audits now started; audit-domain #525 still running). Slot 6 left free on purpose: new features wait for the audits. No usage limits.
 - 2026-12-17 16:52: landed dungeon-boulder #512, nav-ordered #513, qol-minion-storage #514, hud-full-inv #515, combat-fire-freeze #516, fish-golden #517 (batch PR #524, local gate 2477 JUnit tests + 16 node tests + quest validation, CI green; game text spot-checked against SkyHanni, Skyblocker and SBO per rule 14). Started the pattern audits ahead of new features: audit-garden #521, audit-mining #522, audit-foraging #523, then audit-domain #525, audit-combat #526, audit-dungeons #527 once the batch merged (6 of 6 slots). Audit briefs add one manager note: feature modules record the source as a Javadoc line on each TextPattern constant and in docs/game-state.md, no new confidence api from parallel workers. Still to run: audit-everyday, audit-items, audit-fishing, audit-world. 172 merged; next milestone 175.
 - 2026-12-17 16:35: landed dungeon-tick-timers #496, hud-timer #497, bz-fill-estimate #498, qol-hotkey-context #499, qol-update #500 (batch PR #518, local gate 2386 JUnit tests + 16 node tests + quest validation, CI green; no merge conflicts); started dungeon-boulder #512 (adds experimental wide block reads in api/platform), nav-ordered #513, qol-minion-storage #514, hud-full-inv #515, combat-fire-freeze #516, fish-golden #517 (6 of 6 slots, one per module); promoted dungeon-arrow, rift-dance, nav-share, qol-diagnostics (high value, M) to keep 10 queued. 166 merged; milestone 165 passed.
 - 2026-12-17 16:10: landed dungeon-invincibility #488, hud-sack-pins #490, combat-ragnarock #491, hud-sb-level #492 (batch PR #495, local gate 2298 tests + 16 node tests + CI green); started dungeon-tick-timers #496, hud-timer #497, bz-fill-estimate #498, qol-hotkey-context #499, qol-update #500 (5 of 6 slots: hud-full-inv and qol-minion-storage share busy modules); promoted nav-ordered, nav-import, diana-share. Api gaps opened as issues: Bazaar order-book depth, feature /sbu commands, server heartbeat event.
