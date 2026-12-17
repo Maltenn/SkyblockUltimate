@@ -68,6 +68,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Confirmation prompts](everyday.md#confirmation-prompts-422) | Question or caller, choices and seconds left. Click to dismiss. | `everyday.chat_confirm` with `.hud`, `.title`, `.sound`, `.window_seconds`, `.remind_seconds`, `.yes_no`, `.options`, `.calls`, `.requeue` and `.ignore` |
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
+| [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).

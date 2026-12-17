@@ -544,6 +544,61 @@ quest-complete endings need recorded wording. Slayer profit's **Fight/h** still 
 quest average. Party or guild sharing, history graphs and timers for Arachne, area bosses,
 dungeons and Kuudra are outside this feature.
 
+#### Slayer rewards and Maddox (#430, `combat.slayer_rewards`)
+
+When chat points you to Maddox, the **Maddox** card remembers the Slayer line on this
+profile across sessions. Follow the green **!** in Slayer, then the highlighted **Boss
+Leveling Rewards** icon, then each highlighted level. A hint means at least one reward.
+Opening the populated level menu replaces the estimate with the number of claim prompts,
+including zero. A level-up subtracts one if possible. An empty opening frame changes nothing.
+
+Returning to the Hub gives one reminder per waiting line per session. Entering the Rift
+also checks Vampire. After a kill, failure or cancellation the card counts seconds without
+a quest. A new quest in chat or fresh sidebar progress cancels the reminder, giving
+Auto-Slayer time to restart. Dungeons and Kuudra suppress the quest reminder.
+
+With a Batphone or Abiphone in your inventory the hint suggests calling Maddox. A call
+or unanswered attempt starts a 20-second estimate. The card shows the countdown, then
+**Phone ready** while another row remains. With no phone or no reception, visit Maddox
+in the Hub tavern basement. A dead zone lasts until the island changes. In the Rift look
+for Maddox in Stillgore Château.
+
+Use `/sbu key` to bind `call maddox` yourself. This SAFE feature only shows local guidance.
+It never sends chat or commands, including on click, or calls automatically. It sees the
+Abiphone item only, without checking contacts. Wrong-quest and grinding-without-a-quest
+warnings belong to `slayer-wrong`. Bestiary and other rewards, a waypoint to Maddox and
+Slayer XP tracking (`combat.slayer_level`) are outside this feature.
+
+##### Settings
+
+Under `combat.slayer_rewards.`, the feature, `hud`, `menu_marks`, `claim_reminder` and
+`quest_reminder` default on. `on_kill` and `on_fail` also default on, with cancellations
+under `on_fail`. `delay_seconds` defaults to 4 (0–30). `sound` adds a ping to the quest
+reminder and defaults off. `color` takes `RRGGBB` with default opacity or `AARRGGBB`.
+Empty or invalid text uses `6060D394`.
+
+##### Values and triggers
+
+| Value | Meaning |
+| --- | --- |
+| `slayer.rewards_pending` | Number of lines with unclaimed rewards |
+| `slayer.rewards_lines` | Lines in order, e.g. `zombie,wolf`. Absent when empty |
+| `slayer.no_quest_seconds` | Seconds since an unanswered quest end. Absent before one or during a quest |
+| `slayer.phone_seconds` | Seconds left, zero when ready. Absent before the first observed call |
+
+`slayer.rewards_unclaimed` fires once when a line becomes pending (`type`, `source` and
+`levels` for an exact menu count). `slayer.rewards_claimed` fires when it clears (`type`).
+`slayer.no_quest` accompanies a reminder with `reason` (`slain`, `failed` or `cancelled`),
+`boss`, `island` and `rewards` (whether that boss line has a reward).
+
+##### Not verified yet
+
+Record a threshold kill, another kill before claiming, and the claim itself. Check the
+hint wording and frequency, whether level-up chat arrives at the kill or the claim,
+the level menu title, the claim prompt and whether the boss icon also carries one.
+Capture cancellation, answered and failed calls, reception errors and the actual phone
+cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.

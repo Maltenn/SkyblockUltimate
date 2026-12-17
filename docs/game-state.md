@@ -1414,3 +1414,17 @@ domain catalogue and are not remotely correctable yet.
 ## Diana creature counts (#429)
 
 Reuses `chat.diana.creature_dug`. Check tier words on common creatures and whether any line comes from a dig that isn't yours.
+## Slayer rewards (#430)
+
+`combat.slayer_rewards` listens to keyed chat patterns and matches the two local menu
+patterns directly against titles and lore, including menus of unknown type.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.combat.slayer_claim_hint` | unverified | `➜ Talk to Maddox to claim your Wolf Slayer XP!` |
+| `chat.combat.slayer_cancelled` | unverified | `SLAYER QUEST CANCELLED!` |
+| `chat.combat.maddox_phone` | unverified | `[NPC] Maddox: ✆ Hello?` |
+| `chat.combat.maddox_no_answer` | unverified | `✆ No answer.`, `It's too late now, the phone line is off! Call again!` |
+| `chat.combat.maddox_no_reception` | unverified | `There is no reception in here!` |
+| `menu.combat.slayer_level_rewards` | unverified | `Wolf Slayer LVL Rewards` |
+| `menu.combat.slayer_reward_claimable` | unverified | `Click to claim!` |
