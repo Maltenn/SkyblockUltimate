@@ -20,7 +20,7 @@ class EnigmaPatternsTest {
         for (String line : EnigmaPatterns.ITEM.examples()) {
             var item = EnigmaPatterns.ITEM.compiled().matcher(line);
             assertTrue(item.matches());
-            assertEquals("Tough Bark", item.group("name"));
+            assertEquals(line.contains("Woods Flower Pot") ? "Woods Flower Pot" : "Tough Bark", item.group("name"));
         }
         for (String line : EnigmaPatterns.DONE.examples()) assertFalse(EnigmaPatterns.MISSING.compiled().matcher(line).matches());
         for (String line : EnigmaPatterns.MISSING.examples()) assertFalse(EnigmaPatterns.DONE.compiled().matcher(line).matches());

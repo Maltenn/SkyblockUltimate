@@ -1,0 +1,35 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
+
+class WorldPatternExamplesTest {
+    @TestFactory
+    Stream<DynamicTest> examplesByKey() {
+        return Stream.of(
+                BurrowPatterns.ALL.stream(), ChatCoordPatterns.ALL.stream(), CruxPatterns.ALL.stream(),
+                EnigmaPatterns.ALL.stream(), InfoPatterns.ALL.stream(), MotesPatterns.ALL.stream(),
+                RarePatterns.ALL.stream(), RiftGuidePatterns.ALL.stream(), WarpPatterns.ALL.stream(),
+                Stream.of(EffigyPatterns.TIME, EffigyPatterns.RESPAWN, EffigyPatterns.STANDING, EffigyPatterns.SIDEBAR,
+                        RiftTime.COLLAPSE, NucleusPatterns.SHARE, ChatCoordPatterns.FORMAT, ChatCoordPatterns.SPACE,
+                        ChatCoordPatterns.EDGE, ChatCoordPatterns.INQUISITOR, ChatCoordPatterns.SBO,
+                        BurrowPatterns.SPADE, RarePatterns.GRIFFIN, CruxPatterns.ITEM,
+                        CruxPatterns.WORD, CruxPatterns.VOLT, RiftGuidePatterns.ZONE,
+                        RiftGuidePatterns.CLOSE, RiftGuidePatterns.ROOT))
+                .flatMap(stream -> stream).map(WorldPatternExamplesTest::check);
+    }
+
+    private static DynamicTest check(TextPattern pattern) {
+        return DynamicTest.dynamicTest(pattern.key().toString(), () -> {
+            for (String example : pattern.examples()) {
+                pattern.anchor().ifPresent(anchor -> assertTrue(example.contains(anchor), example));
+                assertTrue(pattern.compiled().matcher(example).matches(), example);
+            }
+        });
+    }
+}

@@ -13,6 +13,8 @@ class WarpPatternsTest {
             assertTrue(pattern.examples().size() >= 2);
             for (String example : pattern.examples()) assertTrue(pattern.compiled().matcher(example).matches());
         }
+        assertTrue(WarpPatterns.MENU_TITLE.compiled().matcher("fast travel").matches());
+        assertTrue(WarpPatterns.MENU_TITLE.compiled().matcher("Jerry's Workshop (Winter) Warps").matches());
         var title = WarpPatterns.MENU_TITLE.compiled().matcher("Spider's Den Warps");
         assertTrue(title.matches());
         assertEquals("Spider's Den", title.group("island"));

@@ -33,6 +33,8 @@ class CruxBookTest {
         assertEquals("Shadow", book.next(Optional.empty()).orElseThrow().name());
         assertEquals("Volt", book.next(Optional.of("Volt")).orElseThrow().name());
         assertFalse(book.kill("Revolt"));
+        assertFalse(book.kill("Voltage"));
+        assertFalse(book.kill("Volt_1"));
         assertTrue(book.kill("Wild VOLT"));
         assertEquals(7, CruxBook.left(book.kind("Volt")));
         book.learnArea("Dreadfarm", "Volt");

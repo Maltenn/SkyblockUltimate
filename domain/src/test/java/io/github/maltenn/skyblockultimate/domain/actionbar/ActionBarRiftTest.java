@@ -26,6 +26,10 @@ class ActionBarRiftTest {
         assertEquals(1000L, values.get(SkyblockValues.HEALTH).orElseThrow());
         assertEquals(55L, values.get(SkyblockValues.MANA).orElseThrow());
         assertEquals(452L, values.get(SkyblockValues.RIFT_SECONDS).orElseThrow());
+        bar.accept("71m31sф Left     ⏣ Wizard Tower     209/209✎ Mana");
+        assertEquals(4291L, values.get(SkyblockValues.RIFT_SECONDS).orElseThrow());
+        bar.accept("1,000sф Left");
+        assertEquals(1000L, values.get(SkyblockValues.RIFT_SECONDS).orElseThrow());
         bar.accept("45s\uE020 Left");
         assertEquals(45L, values.get(SkyblockValues.RIFT_SECONDS).orElseThrow());
         bar.accept("7m 32sф Left");

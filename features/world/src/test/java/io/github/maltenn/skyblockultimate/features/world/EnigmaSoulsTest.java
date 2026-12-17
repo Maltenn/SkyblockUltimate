@@ -129,6 +129,16 @@ class EnigmaSoulsTest {
     }
 
     @Test
+    void zoneFromGuideLinkAndTrailingYet() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Rift Guide ➜ Enigma Souls"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slot(1, "To Rift Guide ➜ Wyld Woods", ""),
+                slot(2, "Enigma: Tough Bark", "✖ Not completed yet!"),
+                slot(3, "Enigma: Woods Flower Pot", "✖ Not completed yet!"))));
+        assertEquals(2L, values.get(EnigmaSouls.ZONE_LEFT).orElseThrow());
+    }
+
+    @Test
     void guideChecklistAndMarks() {
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("⏣ Wyld Woods"))));
         assertEquals("Wyld Woods", values.get(SkyblockValues.AREA).orElse("empty"));

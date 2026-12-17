@@ -161,6 +161,18 @@ class RiftMotesTest {
     }
 
     @Test
+    void orbWithAndWithoutTimeAndWithPackGlyph() {
+        board("Motes: 100");
+        for (String text : List.of("§5§lORB! §r§dPicked up §r§5+10 Motes§r§d!",
+                "§5§lORB! §r§dPicked up §r§5+25 Motes§r§d, recovered §r§a+2ф Rift Time§r§d!",
+                "ORB! Picked up +25 Motes, recovered +2\uE020 Rift Time!")) {
+            harness.accept(new Facts.Chat(new GameText(text.replaceAll("§.", ""), text), false));
+        }
+        board("Motes: 160");
+        assertEquals(60L, get(RiftMotes.ORBS));
+    }
+
+    @Test
     void fractionalSidebarAndOrbEndOneVisit() {
         board("Motes: 2,868,062.5 (+10)");
         harness.accept(new Facts.Chat(GameText.of("You picked up 25 Motes and 2s of Rift Time!"), false));
@@ -185,7 +197,8 @@ class RiftMotesTest {
         board("Motes: 100");
         open("Motes Grubber");
         for (int total : List.of(1000, 1100)) {
-            var widget = new TabWidget("Rift Info", "Rift Info:", List.of("Lifetime Motes: " + total), true);
+            String heading = total == 1000 ? "Rift Info" : "Good to know";
+            var widget = new TabWidget(heading, heading + ":", List.of(" Lifetime Motes: " + total), true);
             harness.kernel().events().post(new TabWidgetChanged(widget.name(), Optional.of(widget)));
         }
         board("Motes: 175");

@@ -14,6 +14,7 @@ class ChatCoordPatternsTest {
             for (String line : pattern.examples()) assertTrue(pattern.compiled().matcher(line).matches(), line);
         }
         for (String prefix : List.of("Party > [MVP+] Alice", "Guild > [VIP] Alice [Rank]", "Officer > Alice",
+                "Guild > ⚔ [MVP++] Alice", "[42] ♫ [✌] [Buddy ツ] [MVP+] Alice",
                 "Co-op > Alice", "From Alice", "From [MVP+] Alice", "[287] ♲ [MVP+] Alice", "[12] Alice")) {
             String line = prefix + ": 12 70 -30";
             var matches = ChatCoordPatterns.ALL.stream().map(p -> p.compiled().matcher(line))
@@ -24,6 +25,18 @@ class ChatCoordPatternsTest {
             assertEquals("Alice", match.group("sender"));
             assertEquals("12 70 -30", match.group("message"));
         }
+    }
+
+    @Test
+    void levelHiddenRequiresAxesAndRejectsNonPlayers() {
+        for (String prefix : List.of("Alice", "[MVP++] Alice")) {
+            var match = ChatCoordPatterns.PUBLIC.compiled().matcher(prefix + ": x: 12, y: 70, z: -30");
+            assertTrue(match.matches());
+            assertEquals("Alice", match.group("sender"));
+        }
+        for (String prefix : List.of("Server", "[NPC] Alice", "[BOSS] Alice", "To Alice"))
+            assertTrue(ChatCoordPatterns.ALL.stream().noneMatch(p ->
+                    p.compiled().matcher(prefix + ": x: 12, y: 70, z: -30").matches()));
     }
 
     @Test

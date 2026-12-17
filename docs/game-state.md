@@ -61,7 +61,7 @@ Rules they follow:
 
 ## The action bar
 
-The unverified Rift segment supplies `skyblock.rift_seconds` until three consecutive bars omit it, with `RiftTimeRepeated` marking unchanged readings so a pause can be distinguished from silence.
+The observed Rift segment supplies `skyblock.rift_seconds` until three consecutive bars omit it, with `RiftTimeRepeated` marking unchanged readings so a pause can be distinguished from silence.
 
 `actionbar/ActionBarState` splits the action bar at runs of two or more spaces and matches each
 segment. Since late 2026 the stat icons are private-use glyphs from Hypixel's resource pack
@@ -179,7 +179,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.purse` | verified | `Purse: 1,234,567` |
 | `sidebar.bits` | verified | `Bits: 140,965` |
 | `sidebar.copper` | verified | `Brass: 260` |
-| `sidebar.motes` | verified | `Motes: 2,868,062.5 (+10)` |
+| `sidebar.motes` | verified | SkyHanni ScoreboardPattern.kt — `Motes: 2,868,062.5 (+10)` |
 | `sidebar.north_stars` | verified | `North Stars: 1,539` |
 | `sidebar.objective` | verified | `Objective` |
 | `sidebar.footer` | verified | `www.hypixel.net` |
@@ -213,7 +213,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.crystal_keeper` | unverified | `[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!` |
 | `chat.mining.nucleus_bundle` | unverified | `You've earned a Crystal Loot Bundle!` |
 | `chat.mining.structure_npc` | unverified | King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold |
-| `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates |
+| `chat.mining.coords_share` | unverified | no reference — `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates |
 | `tab.mining.crystal_status` | unverified | Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` |
 | `chat.mining.compass_nothing` | unverified | `The Wishing Compass can't seem to locate anything!` |
 | `chat.mining.campfire` | unverified | `The warmth of the campfire reduced your ❄ Cold to 0!` |
@@ -301,6 +301,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
 | `tab.known_widget` | verified | `Skills` (SkyHanni TabWidget.kt) |
+| `tab.known_widget` | verified | `Skills`, plus Good to know (SkyHanni TabWidget.kt) |
 | `tab.area` | verified | `Area: Hub` |
 | `tab.profile` | verified | `Profile: Banana` |
 | `tab.skyblock_level` | verified | `SB Level: [302] 45/100 XP` |
@@ -339,6 +340,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.calendar` | verified | `Calendar and Events` |
 | `menu.fast_travel` | verified | `Fast Travel` |
 | `menu.sack` | observed | SkyHanni SackApi.kt · `Large Mining Sack`, `Sack of Sacks` |
+| `menu.fast_travel` | verified | `Fast Travel` (Skyblocker FastTravelMenu.java) |
+| `menu.sack` | unverified | `Large Mining Sack`, `Sack of Sacks` |
 | `autocomplete.warp` | unverified | `Command: /warp garden` |
 | `autocomplete.lock` | unverified | `Locked!`, `Click to warp!` |
 | `autocomplete.player` | unverified | `[123] [MVP+] Name` |
@@ -519,8 +522,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.fishing.loot` | observed | SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt · `GOOD CATCH! You found a Fish Bait.`, U+E025 coin, pet and shard catches |
 | `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | `924\ue008` |
-| `actionbar.rift_time` | unverified | `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
-| `chat.rift.collapsing` | unverified | `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
+| `actionbar.rift_time` | observed | Skyblocker StatusBarTracker.java — `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
+| `chat.rift.collapsing` | unverified | no reference — `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.treasure_distance` | observed | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) (SkyHanni MetalDetectorSolver.kt) |
 | `actionbar.ability_used` | unverified | `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
@@ -1380,9 +1383,14 @@ The coordinate scanner stays in code because players choose the body format.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.world.channel_message` | unverified | `Guild > [VIP] Carol [Officer]: x: 12, y: 70, z: -30` captures `channel` for Party, Guild, Officer and Co-op. |
-| `chat.world.private_message` | unverified | `From [MVP+] Alice: 12 70 -30` (incoming only). |
-| `chat.world.public_message` | unverified | `[287] ♲ [MVP+] Alice: 12 70 -30` requires the level, with optional emblem and rank. Opt-in only. |
+| `chat.world.channel_message` | observed | SkyHanni PlayerChatManager.kt, SkyHanni RareMobWaypointShare.kt, SkyHanni VanquisherWaypointShare.kt — `Guild > [VIP] Carol [Officer]: x: 12, y: 70, z: -30` captures `channel` for Party, Guild, Officer and Co-op. |
+| `chat.world.private_message` | observed | SkyHanni PlayerChatManager.kt — `From [MVP+] Alice: 12 70 -30` (incoming only). |
+| `chat.world.coord_format` | unverified | no reference — Strip legacy colours in player notes. |
+| `chat.world.coord_space` | unverified | no reference — Collapse whitespace. |
+| `chat.world.coord_edge` | unverified | no reference — Trim surrounding separators and at. |
+| `chat.world.public_message` | observed | SkyHanni PlayerChatManager.kt, SkyHanni VanquisherWaypointShare.kt, SBO WaypointManager.kt — `[287] ♲ [MVP+] Alice: 12 70 -30` allows emblems and ranks. With levels hidden, use labelled axes or an Inquisitor share. Opt-in only. |
+| `chat.world.inquisitor_coords` | observed | SkyHanni RareMobWaypointShare.kt — Named Inquisitor shares with an area and explicit Coords label. |
+| `chat.world.sbo_coords` | observed | SBO WaypointManager.kt — Strip the [SBO] prefix from labelled shares. |
 ## Spirit Leap (#380)
 
 Synthetic examples pending a [dungeon recording](dungeons.md#spirit-leap-dungeonsleap-380).
@@ -1432,13 +1440,13 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.rift.soul_found` | unverified | `SOUL! You unlocked an Enigma Soul!` |
-| `chat.rift.soul_count` | unverified | `You have found 31/52 Souls in the Rift Dimension!` gives `found` and `total`. |
-| `chat.rift.soul_already` | unverified | `You have already found this Enigma Soul!` |
-| `menu.rift.enigma_souls` | unverified | `Wyld Woods ➜ Enigma Souls` with optional `zone`. |
-| `menu.rift.soul_item` | unverified | `✔ Enigma Soul: Tough Bark` gives `name`. |
-| `menu.rift.soul_done` | unverified | `✔ Completed!` anywhere in the lore. |
-| `menu.rift.soul_missing` | unverified | `✖ Not completed` anywhere in the lore. |
+| `chat.rift.soul_found` | observed | SkyHanni EnigmaSoulWaypoints.kt — `SOUL! You unlocked an Enigma Soul!` |
+| `chat.rift.soul_count` | unverified | no reference — `You have found 31/52 Souls in the Rift Dimension!` gives `found` and `total`. |
+| `chat.rift.soul_already` | observed | SkyHanni EnigmaSoulWaypoints.kt — `You have already found this Enigma Soul!` |
+| `menu.rift.enigma_souls` | observed | SkyHanni EnigmaSoulWaypoints.kt — `Wyld Woods ➜ Enigma Souls` with optional `zone`. |
+| `menu.rift.soul_item` | observed | SkyHanni EnigmaSoulWaypoints.kt — `✔ Enigma: Tough Bark` gives `name`. |
+| `menu.rift.soul_done` | unverified | no reference — `✔ Completed!` anywhere in the lore. |
+| `menu.rift.soul_missing` | observed | SkyHanni EnigmaSoulWaypoints.kt — `✖ Not completed yet!` anywhere in the lore. |
 
 The import string and CSV are local formats defined by SBU.
 
@@ -1487,37 +1495,46 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.rift.guide` | unverified | `Rift Guide` with optional `category` on either side of a separator. Enigma Souls pages are excluded. |
-| `menu.rift.guide_nav` | unverified | `Back to Rift Guide` or a link in lore, optionally naming a `category`. |
-| `menu.rift.guide_done` | unverified | `✓ Objective Complete!` or `Status: Completed` anywhere in lore. |
-| `menu.rift.guide_missing` | unverified | `Status: Incomplete` or `✗ Not yet complete`. Last status wins. |
-| `menu.rift.guide_progress` | unverified | `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
-| `menu.rift.guide_label` | unverified | `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |
+| `menu.rift.guide` | unverified | no reference — `Rift Guide` with optional `category` on either side of a separator. Enigma Souls pages are excluded. |
+| `menu.rift.guide_nav` | observed | SkyHanni EnigmaSoulWaypoints.kt — `To Rift Guide ➜ Wyld Woods` or a link in lore, optionally naming a `category`. |
+| `menu.rift.guide_done` | unverified | no reference — `✓ Objective Complete!` or `Status: Completed` anywhere in lore. |
+| `menu.rift.guide_missing` | observed | SkyHanni HighlightRiftGuide.kt — `✖ Not completed yet!` or `✗ Not yet complete`. Last status wins. |
+| `menu.rift.guide_progress` | unverified | no reference — `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
+| `menu.rift.guide_label` | unverified | no reference — `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |
+| `menu.rift.guide_zone` | unverified | no reference — Accent-insensitive chapter and navigation zone names. |
+| `menu.rift.guide_close` | unverified | no reference — Ignore Close. |
+| `menu.rift.guide_root` | unverified | no reference — Ignore a generic Rift Guide title detail. |
 
 ## Crux Talisman (#447)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `lore.rift.crux_progress` | unverified | `IV Shadow : 17 / 90 kills` gives `tier`, `kind`, `current`, `needed`. Optional decimal, Roman I–X or dash tier, optional kills suffix and comma grouping. |
-| `lore.rift.crux_maxed` | unverified | `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
-| `lore.rift.crux_bonuses` | unverified | `Total Bonuses:` ends the progress rows. The colon is optional. |
+| `lore.rift.crux_progress` | observed | SkyHanni CruxTalismanDisplay.kt — `IV Shadow : 17 / 90 kills` gives `tier`, `kind`, `current`, `needed`. Optional decimal, Roman I–X or dash tier, optional kills suffix and comma grouping. |
+| `lore.rift.crux_maxed` | observed | SkyHanni CruxTalismanDisplay.kt — `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
+| `lore.rift.crux_bonuses` | observed | SkyHanni CruxTalismanDisplay.kt — `Total Bonuses:` ends the progress rows. The colon is optional. |
+| `item.rift.crux` | unverified | no reference — Accessory display name fallback when the ID is unavailable. |
+| `mob.rift.volt` | unverified | no reference — Default Volt name. Custom names still use the configured list. |
+| `mob.rift.crux_word` | unverified | no reference — Look for the longest whole mob name learned from lore. |
 
 ## Rift Motes (#474)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `lore.rift.motes_sell` | unverified | `Sell price: 1,284.5 Motes` gives the assumed stack `amount` inside the Grubber menu. |
-| `chat.rift.motes_orb` | unverified | `You picked up 25 Motes and 2s of Rift Time!` gives the Motes `amount`. |
-| `menu.rift.motes_grubber` | unverified | `Motes Grubber` or `The Motes Grubber` opens the sale window. |
-| `tab.rift.lifetime_motes` | unverified | `Lifetime Motes: 1,208,480.5` under Rift Info gives the cumulative `amount`. |
+| `lore.rift.motes_sell` | observed | Skyblocker McGrubberUpdater.java — Bare amount or `Sell price: 1,284.5 Motes` gives the assumed stack `amount` inside the Grubber menu. |
+| `chat.rift.motes_orb` | observed | SkyHanni RiftMotesOrb.kt, Skyblocker McGrubberUpdater.java — ORB! Picked up +10 Motes! or a recovery suffix with ф or U+E020. `You picked up 25 Motes and 2s of Rift Time!` gives the Motes `amount`. |
+| `menu.rift.motes_grubber` | observed | Skyblocker McGrubberUpdater.java — `Motes Grubber` or `The Motes Grubber` opens the sale window. |
+| `tab.rift.lifetime_motes` | observed | SkyHanni MotesSession.kt — `Lifetime Motes: 1,208,480.5` under Good to know or Rift Info gives the cumulative `amount`. |
+| `tab.rift.motes_widget` | observed | SkyHanni TabWidget.kt — Good to know: or Rift Info. |
+| `sidebar.rift.motes_present` | observed | SkyHanni ScoreboardPattern.kt — Motes: line present. The verified sidebar.motes reader supplies the value. |
 
 ## Blood Effigies (#483)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `world.rift.effigy_respawn` | unverified | `Respawn 14m59s (or click!)` gives `time`. A missing countdown uses the configured estimate. |
-| `world.rift.effigy_standing` | unverified | `Break it!` marks the nearby effigy as standing. |
-| `sidebar.rift.effigies` | unverified | `Effigies: ⧯⧯⧯⧯⧯⧯` gives `glyphs`. Only presence is used because the sidebar loses colour. |
+| `world.rift.effigy_respawn` | observed | SkyHanni RiftBloodEffigies.kt — `Respawn 14m59s (or click!)` gives `time`. A missing countdown uses the configured estimate. |
+| `world.rift.effigy_time` | observed | SkyHanni RiftBloodEffigies.kt — 14m59s or 1s inside the respawn tag. |
+| `world.rift.effigy_standing` | observed | SkyHanni RiftBloodEffigies.kt — `Break it!` marks the nearby effigy as standing. |
+| `sidebar.rift.effigies` | observed | SkyHanni RiftBloodEffigies.kt — `Effigies: ⧯⧯⧯⧯⧯⧯` gives `glyphs`. Only presence is used because the sidebar loses colour. |
 
 ## Island Beacon (#408)
 
@@ -1661,7 +1678,8 @@ they identify real members, leaving one outsider. All examples await a room reco
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.diana.markers_dug` | unverified | `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
+| `chat.diana.markers_dug` | observed | SkyHanni GriffinBurrowHelper.kt — `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
+| `item.diana.spade` | unverified | no reference — Name fallback for unknown spade IDs. |
 
 The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 `minecraft:enchanted_hit` for Start, `minecraft:crit` for Mob,
@@ -1684,8 +1702,9 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `mob.diana.rare` | unverified | Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
-| `chat.diana.creature_dug` | unverified | Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
+| `mob.diana.rare` | observed | SkyHanni DianaApi.kt — Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
+| `chat.diana.creature_dug` | observed | SkyHanni GriffinBurrowHelper.kt — Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
+| `pet.diana.griffin` | observed | SkyHanni DianaApi.kt, SkyHanni CurrentPetApi.kt — Griffin in the pet display name. |
 ## Slayer fight timer (#416)
 ## Confirmation prompts (#422)
 
@@ -1835,10 +1854,10 @@ locally against the parsed mob name.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `mob.diana.tag` | unverified | Optional level and icons, tiered name, optional health and maximum, heart and trailing icons, e.g. `[Lv300] ✿ Empyrean King Minos 42M/100M❤ ★`. |
-| `mob.diana.hits` | unverified | A counter such as `75 Hits` or `King Minos 30 Hits`, optionally with level and icons. |
-| `mob.diana.shuriken` | unverified | Star-like mark among leading or trailing icons, e.g. `★`. Check resource packs. |
-| `mob.diana.type_icon` | unverified | Flower-like leading icon, e.g. `✿`. Check for a private-use glyph. |
+| `mob.diana.tag` | observed | SBO DianaMobDetect.kt — Optional level and icons, tiered name, optional health and maximum, heart and trailing icons, e.g. `[Lv300] ✿ Empyrean King Minos 42M/100M❤ ★`. |
+| `mob.diana.hits` | observed | SBO DianaMobDetect.kt — A counter such as `75 Hits` or `King Minos 30 Hits`, optionally with level and icons. |
+| `mob.diana.shuriken` | observed | SBO DianaMobDetect.kt — Leading or trailing ✯ or U+E01A, plus legacy alternatives. |
+| `mob.diana.type_icon` | observed | SBO DianaMobDetect.kt — Flower-like leading icon, e.g. `✿`. The pack uses U+E07E. |
 
 ## Simon Says (#446)
 
@@ -1869,10 +1888,10 @@ locally against the parsed mob name.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `world.warp.menu_title` | unverified | Island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
-| `world.warp.menu_command` | unverified | Lore containing `/warp castle`, group `id` |
-| `world.warp.menu_locked` | unverified | Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
-| `world.warp.locked` | unverified | Refusal such as `You haven't unlocked this fast travel destination!` |
+| `world.warp.menu_title` | observed | Skyblocker FastTravelMenu.java — Fast Travel or an island sub-menu such as `Hub Warps` or `Dwarven Mines Warps`, group `island` |
+| `world.warp.menu_command` | unverified | no reference — Lore containing `/warp castle`, group `id` |
+| `world.warp.menu_locked` | unverified | no reference — Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
+| `world.warp.locked` | observed | SkyHanni BurrowWarpHelper.kt — Refusal such as `You haven't unlocked this fast travel destination!` |
 ## Item upgrade fields (#462)
 
 All mappings are **unverified**. `items.value` reads the existing item view, with no new text

@@ -82,6 +82,7 @@ public final class RiftVolt implements Feature {
     private WorldShapes.Handle shapes;
     private Subscription sounds, widget;
     private Set<String> names, soundIds;
+    private boolean defaultNames;
     private ValuePublisher<Long> nearby, inRange, strikes;
     private ValuePublisher<String> state;
     private ValuePublisher<Double> distance, seconds;
@@ -134,6 +135,7 @@ public final class RiftVolt implements Feature {
         close();
         radius = settings.get(RADIUS);
         names = tokens(settings.get(NAMES));
+        defaultNames = names.equals(tokens(NAMES.defaultValue()));
         soundIds = tokens(settings.get(STRIKE_SOUNDS));
         sounds = context.service(Sounds.class).watch(soundIds);
         watch.configure(settings.get(TEXTURES), radius, settings.get(CHARGE_SECONDS),
@@ -163,7 +165,9 @@ public final class RiftVolt implements Feature {
 
     private void scan() {
         List<Mob> tags = mobs.nearby().stream()
-                .filter(mob -> names.contains(mob.name().toLowerCase(Locale.ROOT))).toList();
+                .filter(mob -> defaultNames
+                        ? CruxPatterns.VOLT.compiled().matcher(mob.name()).matches()
+                        : names.contains(mob.name().toLowerCase(Locale.ROOT))).toList();
         if (tags.isEmpty() || mobs.player().isEmpty()) {
             if (present) {
                 present = false;

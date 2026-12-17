@@ -129,7 +129,7 @@ public final class DianaCreatures implements Feature {
     private Optional<String> griffin() {
         if (!settings.get(GATE)) return Optional.empty();
         return values.get(GRIFFIN).or(() -> values.get(PET)
-                .filter(name -> name.toLowerCase(Locale.ROOT).contains("griffin"))
+                .filter(name -> RarePatterns.GRIFFIN.compiled().matcher(name).matches())
                 .flatMap(ignored -> values.get(RARITY)));
     }
 

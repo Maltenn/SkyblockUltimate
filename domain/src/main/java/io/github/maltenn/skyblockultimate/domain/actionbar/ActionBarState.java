@@ -68,8 +68,8 @@ public final class ActionBarState {
             "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)");
 
     public static final TextPattern RIFT_TIME = TextPattern.of("actionbar.rift_time",
-            "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d{1,2})s[ф\\x{e020}](?: Left)?",
-            "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф");
+            "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d+(?:,\\d{3})*)s[ф\\x{e020}](?: Left)?",
+            "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф", "71m31sф Left", "1,000sф Left");
 
     private final PublishedValues values;
     private long lastRift = -1;
@@ -93,7 +93,7 @@ public final class ActionBarState {
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
-        catalog.add(RIFT_TIME, Confidence.UNVERIFIED, "Reference mod formats, pending Rift recording");
+        catalog.add(RIFT_TIME, Confidence.OBSERVED, "Skyblocker StatusBarTracker.java");
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */

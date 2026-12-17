@@ -1,20 +1,26 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 /** Scan a player's message, giving explicit axes priority over any unlabelled numbers. */
 record CoordinateParser(boolean allowBare) {
     static final int MAX_HORIZONTAL = 10_000;
-    private static final Pattern FORMAT = Pattern.compile("§.?");
-    private static final Pattern SPACE = Pattern.compile("\\s+");
-    private static final Pattern EDGE = Pattern.compile("(?i)^(?:[ |:,@-]|at\\b)+|(?:[ |:,@-]|\\bat)+$");
 
     record Found(int x, int y, int z, String note) {}
     private record NumberAt(int block, int end) {}
 
     Optional<Found> parse(String message) {
-        String text = SPACE.matcher(FORMAT.matcher(message).replaceAll("").replace('\u00a0', ' ')).replaceAll(" ");
+        String text = ChatCoordPatterns.SPACE.compiled().matcher(
+                ChatCoordPatterns.FORMAT.compiled().matcher(message).replaceAll("").replace('\u00a0', ' ')).replaceAll(" ");
+        var sbo = ChatCoordPatterns.SBO.compiled().matcher(text);
+        if (sbo.matches()) text = sbo.group("body");
+        var spawn = ChatCoordPatterns.INQUISITOR.compiled().matcher(text);
+        if (spawn.matches()) {
+            // Treat the explicit Coords label like axes, including small numbers near the origin.
+            var point = triple("x:" + spawn.group("x") + " y:" + spawn.group("y") + " z:" + spawn.group("z"), 0, true);
+            if (point == null) return Optional.empty();
+            return Optional.of(new Found(point.x, point.y, point.z, "Minos Inquisitor " + spawn.group("area").strip()));
+        }
         for (int i = 0; i < text.length(); i++) {
             if (Character.toLowerCase(text.charAt(i)) != 'x' || Character.isLetterOrDigit(at(text, i - 1))) continue;
             Found found = triple(text, i, true);
@@ -72,7 +78,7 @@ record CoordinateParser(boolean allowBare) {
     }
 
     private static String trim(String part) {
-        return EDGE.matcher(part).replaceAll("");
+        return ChatCoordPatterns.EDGE.compiled().matcher(part).replaceAll("");
     }
 
     private static int separator(String s, int i, boolean labelled) {

@@ -10,8 +10,6 @@ final class SpadeCheck {
         String id = item.id().toUpperCase(Locale.ROOT);
         if (!id.endsWith("_SPADE")) return false;
         if (id.equals("ANCESTRAL_SPADE") || id.equals("ARCHAIC_SPADE") || id.equals("DEIFIC_SPADE")) return true;
-        String name = item.name().toLowerCase(Locale.ROOT);
-        return name.contains("spade") && (name.contains("ancestral") || name.contains("archaic")
-                || name.contains("deific"));
+        return BurrowPatterns.SPADE.compiled().matcher(item.name()).matches();
     }
 }

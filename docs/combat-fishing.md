@@ -1581,7 +1581,8 @@ Disabling the feature or leaving SkyBlock clears everything.
 #### Formats
 
 The [keyed chat patterns](game-state.md#chat-coordinates-375) identify the channel and player.
-Public chat requires a bracketed level. NPC, boss and outgoing private messages are excluded.
+With levels hidden, public shares need labelled axes (including [SBO]) or the Inquisitor Coords line. Emblems, guest ranks and guild
+tags stay out of the sender name. NPC, boss and outgoing private messages are excluded.
 The player-written body uses a scanner in code. Try `x: 12, y: 70, z: -30 | Hub`,
 `X:12 Y:70 Z:-30`, `x=12 y=70 z=-30`, `boss here 12 70 -30`, `(12, 70, -30)` or
 `[12 70 -30]`. Decimal coordinates round down to the block, so `-12.5` becomes `-13`.
@@ -1777,7 +1778,7 @@ shows real time during slow drain when the difference reaches ten seconds.
   `change` (signed seconds, left), `paused`, `resumed` and `collapsing` (final chat warning
   once per visit).
 
-**Unverified.** Record feature activation on `rift`, the exact glyph (U+E020 or ф), spacing,
+**Live checks.** Skyblocker reads both time glyphs. Record feature activation on `rift`, the exact glyph (U+E020 or ф), spacing,
 `Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
@@ -2007,7 +2008,7 @@ estimate. Prices and bonuses are saved per profile once a second when changed.
 The Motes HUD shows balance, visit earnings, rate after one minute, spending, inventory value,
 sources and any nonzero bonus. The first balance sets the baseline. A gap over 30 seconds
 sets a fresh baseline, and changing profile starts a fresh visit. A lifetime reading in
-Rift Info within ten seconds lets the mod compare gross gains with balance changes to
+Good to know (also Rift Info) within ten seconds lets the mod compare gross gains with balance changes to
 infer spending. Otherwise it counts rises as earnings and drops as spending, so simultaneous
 gains and costs can cancel out. Orb messages count up to the amount earned. Gains at the
 Grubber and for three seconds after closing count as sales. Remaining gains count as other.
@@ -2039,10 +2040,11 @@ learned prices in the data repository and planning slayer costs in Motes.
 Use `/sbu record` in the Rift. Open the Motes Grubber and hover several single items and
 stacks to check wording, slots and whether the price is per item or stack. Compare list
 prices with payouts without burgers. Pick up an orb, sell a stack, buy something to capture
-a balance drop and open tab with Rift Info to check the lifetime line. Check a transferred
+a balance drop and open tab with Good to know to check the lifetime line. Check a transferred
 hub item's custom-data flag against the provisional `rift_transferred` key. The sidebar
-balance pattern is verified, including fractions. The four [new patterns](game-state.md#rift-motes-474)
-are unverified.
+balance pattern is verified, including fractions. The [Motes patterns](game-state.md#rift-motes-474)
+cover bare Grubber prices and orb pickups with or without time recovery. Only balance changes
+count toward earnings, so a pickup message alone cannot inflate the total.
 
 ## Blood Effigies (#483)
 
@@ -2097,6 +2099,17 @@ The plain sidebar loses the glyph colours that rivals use to identify individual
 A future API could add styled spans alongside plain lines, like item `LoreSpan`. This version
 leaves out colour reading, routes, Vampire Slayer mechanics (Twinclaws, Mania and Steak Stake),
 healing melons (`rift-melon`), the +2 Rift Damage buff timer and party sharing.
+
+## World text checks (2026-12-17)
+
+The [pattern tables](game-state.md) identify the reference for each plain-text match.
+The Enigma page can get its zone from “To Rift Guide ➜ Wyld Woods”. Both Guide readers
+recognise “✖ Not completed yet!”. Record completion lore, Guide counts, collapse warnings,
+Crux display names, spade names and warp lore using the playtest checklist.
+
+Diana counters accept four- and eight-step chains. Rare drops and coin digs stay out of
+creature counts. The mob reader understands both legacy ✿ and ✯ and the pack equivalents
+U+E07E and U+E01A. The fight tracker ignores named hit counters from mobs other than King Minos.
 
 ## Diana burrows (#405)
 

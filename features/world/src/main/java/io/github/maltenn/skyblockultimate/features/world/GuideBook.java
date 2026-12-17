@@ -13,10 +13,10 @@ import java.util.StringJoiner;
 
 /** A profile's Guide in menu order. A percentage has no implied objective count. */
 final class GuideBook {
-    private static final List<String> ZONES = List.of("Wyld Woods", "Black Lagoon", "West Village",
+    static final List<String> ZONES = List.of("Wyld Woods", "Black Lagoon", "West Village",
             "Dreadfarm", "Mirrorverse", "Village Plaza", "Living Cave", "Colosseum",
             "Stillgore Château", "Mountaintop", "Wizard Tower", "Rift Gallery");
-    private static final List<String> FOLDED_ZONES = ZONES.stream().map(GuideBook::fold).toList();
+    static final List<String> FOLDED_ZONES = ZONES.stream().map(GuideBook::fold).toList();
 
     record Objective(String category, String name, boolean done, Optional<String> zone) {}
     record Progress(int done, int total, double percent) {
@@ -49,17 +49,18 @@ final class GuideBook {
     }
 
     static Optional<String> zone(String text) {
+        return zone(text, false);
+    }
+
+    static Optional<String> zone(String text, boolean suffixOnly) {
         String plain = fold(text);
-        int first = Integer.MAX_VALUE;
-        String result = null;
-        for (int i = 0; i < ZONES.size(); i++) {
-            int index = plain.indexOf(FOLDED_ZONES.get(i));
-            if (index >= 0 && index < first) {
-                first = index;
-                result = ZONES.get(i);
+        var match = RiftGuidePatterns.ZONE.compiled().matcher(plain);
+        while (match.find()) {
+            if (!suffixOnly || match.end() == plain.length()) {
+                return Optional.of(ZONES.get(FOLDED_ZONES.indexOf(match.group())));
             }
         }
-        return Optional.ofNullable(result);
+        return Optional.empty();
     }
 
     void overview(Map<String, Progress> progress, long now) {

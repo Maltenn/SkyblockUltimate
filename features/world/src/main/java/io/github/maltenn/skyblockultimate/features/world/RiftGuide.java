@@ -134,7 +134,7 @@ public final class RiftGuide implements Feature {
         Map<String, Progress> overview = new LinkedHashMap<>();
         Map<Integer, String> categorySlots = new HashMap<>();
         for (MenuItem item : menu.items()) {
-            if (item.itemId().endsWith("glass_pane") || item.name().equalsIgnoreCase("Close")) continue;
+            if (item.itemId().endsWith("glass_pane") || RiftGuidePatterns.CLOSE.compiled().matcher(item.name()).matches()) continue;
             String name = label(item.name());
             var nav = RiftGuidePatterns.NAV.compiled().matcher(name);
             boolean navigation = nav.matches();
@@ -185,7 +185,7 @@ public final class RiftGuide implements Feature {
         if (!entries.isEmpty()) {
             String fallback = !guide ? menu.title() : "Rift Guide";
             String chapter = menu.titleDetail().map(RiftGuide::label)
-                    .filter(s -> !s.isBlank() && !s.equalsIgnoreCase("Rift Guide"))
+                    .filter(s -> !s.isBlank() && !RiftGuidePatterns.ROOT.compiled().matcher(s).matches())
                     .orElse(label(category != null ? category : navCategory != null ? navCategory : fallback));
             if (chapter.isBlank()) chapter = "Rift Guide";
             List<Objective> items = new ArrayList<>();

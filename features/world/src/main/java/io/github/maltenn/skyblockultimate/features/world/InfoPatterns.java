@@ -3,7 +3,6 @@ package io.github.maltenn.skyblockultimate.features.world;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
-/** Provisional plain-text tag forms and glyphs, pending a ritual recording. */
 public final class InfoPatterns {
     private InfoPatterns() {}
 
@@ -14,22 +13,27 @@ public final class InfoPatterns {
     private static final String SUFFIX = "(?<after>" + ICONS + ")";
 
     // Bare names are ambiguous with NPCs. Allow known rares (especially the Sphinx question).
+    /** Source: SBO DianaMobDetect.kt; OBSERVED */
     public static final TextPattern TAG = TextPattern.of("mob.diana.tag",
             "(?=\\[Lv|[\\p{S}\\p{Co}]|.*[❤♥]|" + RarePatterns.MOB.regex() + "$)"
                     + PREFIX + "(?<name>" + NAME + ")"
                     + "(?: +(?<health>" + NUMBER + ")(?: */ *(?<max>" + NUMBER + "))? *[❤♥])?"
                     + SUFFIX,
             "[Lv250] ✿ Empyrean King Minos 42M/100M❤ ★", "Siamese Lynxes 250k/1M❤",
+            "[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 100M/100M❤ \uE01A",
             "[Lv95] ❀ Sphinx", "Manticore 1.5M❤");
 
+    /** Source: SBO DianaMobDetect.kt; OBSERVED */
     public static final TextPattern HITS = TextPattern.of("mob.diana.hits",
             PREFIX + "(?:(?<name>" + NAME + ") +(?:[-:·] +)?)?(?<hits>\\d+) +(?i:Hits?)" + SUFFIX,
             "75 Hits", "King Minos - 20 Hits", "[Lv500] ✿ Ancient King Minos 1 Hit ★");
 
+    /** Source: SBO DianaMobDetect.kt; OBSERVED */
     public static final TextPattern SHURIKEN = TextPattern.of("mob.diana.shuriken",
-            ".*[★✯✦✪].*", "★", " ✯", "✿ ✦");
+            ".*[★✯✦✪\uE01A].*", "\uE01A", "★", " ✯", "✿ ✦");
+    /** Source: SBO DianaMobDetect.kt; OBSERVED */
     public static final TextPattern TYPE_ICON = TextPattern.of("mob.diana.type_icon",
-            ".*[✿❀❁].*", "✿", "❀ ", "❁ ★");
+            ".*[✿❀❁\uE07E].*", "\uE07E", "✿", "❀ ", "❁ ★");
 
     public static final List<TextPattern> ALL = List.of(TAG, HITS, SHURIKEN, TYPE_ICON);
 }

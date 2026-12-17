@@ -41,7 +41,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -76,8 +75,6 @@ public final class EnigmaSouls implements Feature {
     static final Id ALL_FOUND = Id.of("world.enigma_all_found");
     private static final int PURPLE = 0xFFBB9AF7;
     private static final int DIM = 0x80A9B1D6;
-    private static final List<String> ZONES = List.of("Wyld Woods", "Black Lagoon", "West Village", "Dreadfarm",
-            "Village Plaza", "Living Cave", "Colosseum", "Stillgore Château", "Mountaintop");
 
     private record Registration(Waypoint waypoint, Subscription handle) {}
     private record Item(String name, boolean done) {}
@@ -227,8 +224,10 @@ public final class EnigmaSouls implements Feature {
 
     private static String navigationZone(Menu menu) {
         for (MenuItem item : menu.items()) {
-            String text = item.name().toLowerCase(Locale.ROOT);
-            for (String zone : ZONES) if (text.endsWith(zone.toLowerCase(Locale.ROOT))) return zone;
+            var nav = RiftGuidePatterns.NAV.compiled().matcher(item.name());
+            if (nav.matches() && nav.group("category") != null) return nav.group("category");
+            var zone = GuideBook.zone(item.name(), true);
+            if (zone.isPresent()) return zone.get();
         }
         return "";
     }
@@ -237,17 +236,10 @@ public final class EnigmaSouls implements Feature {
         var title = EnigmaPatterns.TITLE.compiled().matcher(menu.title());
         if (!title.matches()) return;
         // The generic Bazaar arrow title also matches these pages and reports "Enigma Souls" as detail.
-        String zone = menu.titleDetail().filter(s -> !s.isBlank() && !s.equalsIgnoreCase("Enigma Souls"))
+        String zone = menu.titleDetail().filter(s -> !s.isBlank() && !EnigmaPatterns.TITLE.compiled().matcher(s).matches())
                 .orElse(title.group("zone"));
-        if (zone == null || zone.equalsIgnoreCase("Rift Guide")) zone = navigationZone(menu);
-        else {
-            for (String knownZone : ZONES) {
-                if (zone.toLowerCase(Locale.ROOT).endsWith(knownZone.toLowerCase(Locale.ROOT))) {
-                    zone = knownZone;
-                    break;
-                }
-            }
-        }
+        if (zone == null || RiftGuidePatterns.ROOT.compiled().matcher(zone).matches()) zone = navigationZone(menu);
+        zone = GuideBook.zone(zone, true).orElse(zone);
         Map<String, Boolean> page = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
         for (MenuItem slot : menu.items()) item(slot).ifPresent(i -> page.put(i.name, i.done));
         if (page.isEmpty()) return;

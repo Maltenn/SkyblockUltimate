@@ -21,6 +21,18 @@ class CoordinateParserTest {
     }
 
     @Test
+    void namedSharesAreExplicitAndKeepBounds() {
+        var explicit = new CoordinateParser(false);
+        String prefix = "A MINOS INQUISITOR has spawned near [Foraging Island ] at Coords ";
+        assertEquals(new Found(1, 2, -3, "Minos Inquisitor Foraging Island"),
+                explicit.parse(prefix + "1 2 -3").orElseThrow());
+        assertTrue(explicit.parse(prefix + "1 320 -3").isEmpty());
+        assertEquals(new Found(12, 70, -30, "Hub"),
+                explicit.parse("[SBO] x: 12, y: 70, z: -30 | Hub").orElseThrow());
+        assertEquals(new Found(2, 4, -7, ""), explicit.parse("x: 2.3, y: 4.5, z: -6.7").orElseThrow());
+    }
+
+    @Test
     void handlesWrappersFormattingNotesAndFlooring() {
         for (String input : List.of("12 70 -30", "12, 70, -30", "(12, 70, -30)", "[12 70 -30]")) {
             assertEquals(new Found(12, 70, -30, ""), parser.parse(input).orElseThrow());
