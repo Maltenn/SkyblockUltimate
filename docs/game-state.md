@@ -2033,6 +2033,8 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.fuel.drill` | observed | Skyblocker ItemUtils.java | `Fuel: 1,234/3k` |
 | `items.fuel.pick` | unverified | no reference | `Durability: 490/2,500` |
 | `menu.items.equipment_sets` | observed | Skyblocker WardrobeKeybinds.java | `(1/3) Equipment Sets` |
+| `menu.ophelia` | OBSERVED | Skyblocker SellableItemsHighlighter.java | `Ophelia` |
+| `item.healing_viii_splash` | OBSERVED | Skyblocker SellableItemsHighlighter.java | `Healing VIII Splash Potion` |
 | `menu.items.confirm_purchase_button` | observed | SkyHanni OwnInventoryData.kt | `Confirm` |
 | `menu.trade.lump_sum` | observed | SkyHanni TradeValue.kt | `Lump-sum amount` |
 | `menu.items.create_buy` | observed | Skyblocker BazaarOrderTracker.java | `Create Buy Order` |

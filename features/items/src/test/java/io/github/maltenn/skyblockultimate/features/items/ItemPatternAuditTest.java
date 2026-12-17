@@ -28,7 +28,7 @@ class ItemPatternAuditTest {
                 EnchantBlock.class, EquipmentPatterns.class, FillPatterns.class,
                 ItemPatterns.class, LoadoutPatterns.class, MinionPatterns.class,
                 MinionStorageReading.class, OrderPatterns.class, SackContentPatterns.class,
-                SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,
+                SalvagePatterns.class, SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,
                 TradePatterns.class, WikiTitles.class)) {
             for (var field : holder.getDeclaredFields()) {
                 if (field.getType() == TextPattern.class) patterns.add((TextPattern) field.get(null));

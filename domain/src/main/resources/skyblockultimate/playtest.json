@@ -199,7 +199,9 @@
           "id": "protect",
           "title": "Item protection",
           "todo": [
+            "Open Salvage Items with dungeon gear inside",
             "Inspect the salvage button without confirming",
+            "Open Ophelia's shop with dungeon junk",
             "Talk to the Farm Merchant in the Hub",
             "In his shop, click a valuable item",
             "Close, hold a valuable item, press Q",
@@ -207,16 +209,19 @@
             "Inspect salvage and Rift or visitor buttons without buying"
           ],
           "judge": [
+            "Cheap gear green, good rolls red",
             "The sale is blocked, with a reason",
             "The drop is blocked"
           ],
           "features": [
+            "dungeon-salvage",
             "item-protect-sell",
             "item-protect-drop",
             "item-protect-use",
             "price-npc"
           ],
           "enable": [
+            "items.dungeon_salvage",
             "items.protection",
             "items.protect_use"
           ]
