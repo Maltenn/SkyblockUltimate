@@ -601,3 +601,57 @@ real lag in a full Hub or a Dungeon boss phase. Finish with `/sbu record stop` a
 Check for one heartbeat per tick and increasing ids, world-time packets every 20 ticks with
 normal counter progress on islands, in lobbies, in dungeons and in Limbo, how accurate and
 frequent own tab latency updates are, and the gap and counter jump during a warp.
+
+## Pickup log (#358)
+
+**Pickups** appears below Coins per hour anywhere in SkyBlock. Use the HUD editor to
+switch it on or off. Signed quantities merge by item and direction, newest first.
+Each line shows known coin value and marks sack contributions. Gain rates per minute
+use the first and latest gain after three gains or a minute between gains. The header
+totals visible rows. The footer shows net session coins and coins per active hour.
+
+Under `everyday.pickup_log`, `lifetime` defaults to 8 seconds after the last change (2–60)
+and `rows` to 8 (1–20). `sacks`, `removed` (loss rows and triggers) and `session` (footer)
+start on. Choose `market` (default) or `npc` for `price`. Set `min_value` to filter by absolute
+row value (default 0). Hidden rows still count. `ignore` takes comma-separated IDs and
+starts with the menu star, `SKYBLOCK_MENU`.
+
+The watch nets moves, splits, armor and offhand swaps across slots 0–40 each tick.
+A screen contributes only a net shift for matching sack transfers, keeping crafting,
+storage and Bazaar activity out of the list. A new player object starts a fresh baseline.
+Activation and island, server or profile changes start a three-second reload grace period.
+
+Opposite inventory changes within ten seconds cancel up to the smaller quantity.
+Items can go directly to sacks. Their chat summary can arrive about 30 seconds later,
+even when another feature hides it. Only readable hover rows count. Unknown names stay
+as text without an icon or price. Sack deposits offset inventory or menu losses, and
+withdrawals including `/gfs` offset gains. Matching keeps up to 256 pending changes for
+35 seconds. Unrelated opposite changes can cancel, and a late, truncated or unrecognized
+message can leave an unmatched transfer.
+
+### Values and rules
+
+`pickup.last_item`, `pickup.last_item_id`, `pickup.last_count` and `pickup.last_value`
+describe the last surviving change at receipt. Count and coins are signed.
+`pickup.window_value`, `pickup.session_value`, `pickup.value_per_hour`,
+`pickup.session_items` (gained quantity) and `pickup.panel` reflect corrections.
+Profile changes clear the values.
+
+`pickup.item` fires for each surviving gain, `pickup.lost` for losses with `removed` on
+and `pickup.valuable` for one gain reaching `alert_value` (default 0 disables it,
+maximum 1 billion). Each carries `item_id`, `item`, `count`, `value` and `source`
+(`inventory` or `sacks`). Inventory changes fire immediately. Drops and withdrawals
+can appear until matched. Corrections adjust live rows and session totals even when
+the original row has expired. They cannot retract triggers already fired.
+
+Outside #358 are hunting-box shards, purse changes (CoinTracker handles coins),
+individual pickups during screens, draggable columns and merging with `items.sack_changes`.
+
+### Not verified yet
+
+Use `/sbu record` for mob drops with and without a matching sack, a drop and re-pick,
+a hotbar armor swap, an offhand swap, inventory-grid crafting, a Bazaar buy, a sack-menu
+insert, `/gfs`, a lobby switch and an island warp. Compare the HUD and totals against
+real drops. Check for false entries after reconciliation, sack delays against `SACK_MS`,
+lobby reloads against `WARMUP_MS`, 26.4 equipment reads on Hypixel and hover name
+resolution through `idForName`.

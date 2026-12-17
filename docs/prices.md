@@ -82,6 +82,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
 | `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator, stars and prestige). Pets excluded. The menu value panel uses the same estimate | `items.value.stars` (on) |
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
+| [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount (unverified wording) | `menu_value.rows` (5), `.min_total`, `.every_menu` |
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
@@ -552,3 +553,64 @@ with `item`, `value` (−1 if unknown) and `reason`. Hook failures let the click
 whether their counts equal the output quantity. Grid and result clicks stay untouched.
 
 TODO: Add slot dimming and tooltip hints when menu-aware icon overlays are available.
+
+## Trade value (#351)
+
+On any SkyBlock island, the trade panel shows your offer, their offer and the difference
+in coins and as a percentage of what you give. Each side lists its largest stacks and coins.
+An exact amount in coin lore takes priority over the short name. Estimates match tooltips
+and storage, including enchantments, gemstones, potato books, Art of War, Recombobulator
+and, with `items.value.stars`, stars and prestige.
+
+A total ending in `+` is incomplete. A leading `~` marks an uncertain net. Missing prices get
+a count, names and gold `?` marks. The verdict is informational if missing value could reverse
+the outcome. Otherwise gains and break-even use success, small losses warning and large losses
+danger. NPC-only prices may understate value. The panel flags the largest lowest BIN deviation
+per side against the three-day median in either direction. A dip or inflated listing can distort
+the estimate, so the panel warns without replacing the price. Missing update times and prices
+over 30 minutes old get a hint.
+
+The first full snapshot sets the baseline. Changes compare price keys, stack counts and coins,
+ignoring slot moves and price refreshes. A swap with identical keys and counts can escape detection.
+Recent changes show additions, removals and prices. Their added items get red `!` marks.
+A drop of at least the minimum loss on their side gives a 1.5-second title and ping at most
+once every three seconds. Unmatched items show `Reading trade...`. Partial snapshots cannot
+fire change or loss triggers or replace the last full quote used for completion.
+
+This is display and sound only. Confirm blocking or delays, tracking the other player's acceptance,
+personal lowball targets, breakdown tooltips in the panel and cross-session history are out of scope.
+
+### Values and triggers
+
+While open, `trade.open` and `trade.partner` identify the trade. `trade.give_value` and
+`trade.get_value` include `trade.give_coins` and `trade.get_coins`. `trade.net` is get minus give.
+`trade.net_percent` needs a positive give amount. `trade.unpriced` counts unpriced stacks.
+`trade.changed_seconds` starts at the first change to their side.
+
+- `trade.opened` supplies `partner` once per menu.
+- `trade.changed` supplies `partner`, `side` (`you` or `them`), `added` and `removed` (up to three
+  names each), signed `value_change` including coins and `coins_change`.
+- `trade.bad_deal` supplies `partner`, `net` and `percent` when a loss reaches both thresholds.
+  It rearms after recovery.
+- `trade.completed` supplies `partner`, `give`, `get`, `net` and `unpriced` from the last full
+  snapshot once chat and close arrive within five seconds of each other, in either order.
+  Cancellation discards the quote. The session log totals `trade.session_count` and
+  `trade.session_net` reset on profile change.
+
+### Settings
+
+Under `items.trade_value`, `enabled`, `mark_slots`, `avg_check` and `alert` default to on.
+`rows` defaults to 3 per side (0–8), `avg_percent` to 30 (5–90), `warn_percent` to 10 (0–100,
+zero uses only the coin minimum), `warn_min_loss` to 1,000,000 coins (minimum zero), and
+`change_seconds` to 10 (2–60).
+
+### Not verified yet
+
+Use `/sbu record` with a friend. Start empty, add a Bazaar stack, upgraded weapon or armour,
+a pet and coins on both sides (1.5M and an odd exact amount). Have the friend remove an item
+and add coins after inspection, then complete. Cancel a second trade. Check the title, rank and
+partner, four rows of four columns per side, divider and button row, coin name and lore, and
+completion and cancellation wording and timing around close. Check that every offer retains
+its SkyBlock id and full custom data including enchantments and gems. Verify screen order against
+menu slot order, especially duplicate ids and names. Assignment prefers the first unused matching
+id and name, then the first unused matching id.

@@ -18,6 +18,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
+| [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |
 | Skill XP per hour | One line: the skill trained last and its XP per hour; time to the next level and XP this session with the details key. Fades 10 s after the last XP gain | reset with `/sbu tracker reset skills` |
 | [Sea creature species](combat-fishing.md#sea-creature-species-276) | Session leaders and categories, rare drought and profile collection | `/sbu tracker reset sea_creature_species` clears session counts and rates, keeping profile totals |
@@ -80,6 +81,11 @@ only during a DM and stops at zero. `chat_channel.party_size` requires a readabl
 and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `accessory.power_changed`,
 `accessory.tuning_point_gained` and `accessory.tuning_unassigned`.
 
+Trade values include `trade.open`, `trade.partner`, `trade.give_value`, `trade.get_value` (both
+include coins), `trade.give_coins`, `trade.get_coins`, `trade.net`, `trade.net_percent` when giving
+something, `trade.unpriced` and `trade.changed_seconds` since their last change. Only
+`trade.session_count` and `trade.session_net` remain after close. Both reset on profile change.
+
 Auction values include `auctions.leading` (count), `auctions.next_end_seconds` (nearest known
 active bid end), `auctions.last_outbid_item` and `auctions.last_outbid_by` (coin increase).
 `auctions.outbid` counts distinct outbid notices this session and `auctions.sold_coins` adds
@@ -131,9 +137,20 @@ Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `se
 `server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.level_up` and
 `pet.max_level` (`name`, `level`, `previous`).
 
+Pickup rules can listen for `pickup.item`, `pickup.lost` (with `removed` on) and
+`pickup.valuable` (one gain reaching a positive `alert_value`). Use `item_id`, `item`,
+signed `count` and `value`, or `source` (`inventory` or `sacks`). For a Recombobulator
+alert, filter `pickup.item` with `item_id == "RECOMBOBULATOR_3000"`. A later sack
+transfer or re-pick can correct totals after a rule has fired.
+
 Slayer profit triggers include `slayer.drop` (`item`, `count`, `value`), `slayer.sack_loot`
 (`item`, `count`, `value`, `family`, `tier`), `slayer.quest_profit` (`family`, `tier`, `profit`,
 `fee`, `seconds`) after settlement and `slayer.profit_goal` (`profit`) once per session.
+
+Trade triggers all supply `partner`. Use `trade.opened` once per menu, `trade.changed` for
+`side` (`you` or `them`), `added`, `removed`, `value_change` and `coins_change`, `trade.bad_deal`
+for `net` and `percent` on entering a large loss, and `trade.completed` for `give`, `get`,
+`net` and `unpriced` when chat confirms the trade within five seconds of close.
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`
 (`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,

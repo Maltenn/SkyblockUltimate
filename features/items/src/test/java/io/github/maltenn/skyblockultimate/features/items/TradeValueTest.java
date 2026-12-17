@@ -1,0 +1,154 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import static io.github.maltenn.skyblockultimate.features.items.TradeSlotsTest.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class TradeValueTest {
+    @TempDir Path folder;
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private final ElementLayout layout = new ElementLayout(new FixedWidthMeasurer());
+    private final Map<String, List<Map<String, Object>>> events = new HashMap<>();
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.prices().lowestBin("A", 10000000).lowestBin("B", 12000000);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        chat("You are playing on profile: Apple");
+        game.services().triggers().listenAll((id, fields) ->
+                events.computeIfAbsent(id.value(), ignored -> new ArrayList<>()).add(fields));
+    }
+
+    @AfterEach
+    void healthy() { assertTrue(game.errors().isEmpty(), game.errors().toString()); }
+
+    private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
+
+    private <T> Optional<T> value(String key, Class<T> type) {
+        return game.session().values().get(ValueKey.of("trade." + key, type));
+    }
+
+    private Size draw(Menu menu, List<SkyblockItem> items) {
+        return game.services().menuPanels().update(new MenuContents(Optional.of(menu), items), Themes.MODERN, layout);
+    }
+
+    private Menu offer(String other) {
+        var slots = new ArrayList<>(List.of(new SlotItem(0, "paper", "A", 1, GameText.of("A"), List.of()),
+                new SlotItem(6, "paper", null, 1, GameText.of("1M coins"), List.of())));
+        var items = new ArrayList<>(List.of(item("A", "A", 1)));
+        if (other != null) {
+            slots.add(new SlotItem(5, "paper", other, 1, GameText.of(other), List.of()));
+            items.add(item(other, other, 1));
+        }
+        game.accept(new Facts.MenuContents(1, slots));
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        assertEquals("player_trade", menu.type());
+        assertTrue(draw(menu, items).height() > 0);
+        return menu;
+    }
+
+    private void open() { game.accept(new Facts.MenuOpened(1, GameText.of("You       Player"), 45)); }
+
+    @Test
+    void throughMenuAndChat() {
+        var outside = new Menu("unknown", "Outside", Optional.empty(), 45, List.of());
+        assertEquals(Size.ZERO, draw(outside, List.of(item("A", "A", 1))));
+        assertEquals(Size.ZERO, draw(menu(), List.of()));
+        open();
+        offer("B");
+        assertEquals(List.of(Map.of("partner", "Player")), events.get("trade.opened"));
+        assertTrue(value("open", Boolean.class).orElseThrow());
+        assertEquals("Player", value("partner", String.class).orElseThrow());
+        assertEquals(10000000d, value("give_value", Double.class).orElseThrow());
+        assertEquals(13000000d, value("get_value", Double.class).orElseThrow());
+        assertEquals(3000000d, value("net", Double.class).orElseThrow());
+        assertEquals(30d, value("net_percent", Double.class).orElseThrow());
+        assertEquals(1000000L, value("get_coins", Long.class).orElseThrow());
+        assertEquals(0L, value("give_coins", Long.class).orElseThrow());
+        assertTrue(value("changed_seconds", Long.class).isEmpty());
+        offer(null);
+        assertEquals(Map.of("side", "them", "partner", "Player", "removed", "B", "added", "",
+                "value_change", -12000000d, "coins_change", 0L), events.get("trade.changed").getFirst());
+        assertEquals(Map.of("partner", "Player", "net", -9000000d, "percent", -90d),
+                events.get("trade.bad_deal").getFirst());
+        assertEquals(0L, value("changed_seconds", Long.class).orElseThrow());
+        var added = offer("B");
+        var overlays = game.services().slotOverlays();
+        var slot = added.item(5).orElseThrow();
+        assertEquals(SlotDecoration.text("!", SlotText.RED), overlays.menuSlotDecoration(slot, added).orElseThrow());
+        assertTrue(overlays.menuSlotDecoration(slot, outside).isEmpty());
+        offer(null);
+        assertEquals(1, Collections.frequency(game.alerts(), "sound PING"));
+        assertTrue(game.alerts().contains("title Trade changed: -12M"));
+        now = now.plusSeconds(3);
+        offer("B");
+        offer(null);
+        assertEquals(2, Collections.frequency(game.alerts(), "sound PING"));
+        game.accept(new Facts.MenuClosed(1));
+        for (String key : List.of("give_value", "get_value", "net", "net_percent")) assertTrue(value(key, Double.class).isEmpty());
+        for (String key : List.of("give_coins", "get_coins", "changed_seconds", "unpriced")) assertTrue(value(key, Long.class).isEmpty());
+        assertTrue(value("open", Boolean.class).isEmpty());
+        assertTrue(value("partner", String.class).isEmpty());
+        chat("Trade completed with [VIP+] Player!");
+        assertEquals(List.of(Map.of("partner", "Player", "give", 10000000d, "get", 1000000d,
+                "net", -9000000d, "unpriced", 0L)), events.get("trade.completed"));
+        open();
+        var missing = offer("X");
+        assertEquals(1L, value("unpriced", Long.class).orElseThrow());
+        assertEquals(SlotDecoration.text("?", SlotText.GOLD),
+                overlays.menuSlotDecoration(missing.item(5).orElseThrow(), missing).orElseThrow());
+        chat("Trade completed with Player!");
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals(2L, value("session_count", Long.class).orElseThrow());
+        assertEquals(-18000000d, value("session_net", Double.class).orElseThrow());
+        chat("You are playing on profile: Banana");
+        assertEquals(0L, value("session_count", Long.class).orElseThrow());
+        assertEquals(0d, value("session_net", Double.class).orElseThrow());
+    }
+
+    @Test
+    void verdicts() {
+        check(12000000, "+2M (+20%)", Tone.SUCCESS);
+        check(9500000, "-500k (-5%)", Tone.WARNING);
+        check(9000000, "-1M (-10%)", Tone.DANGER);
+        var settings = game.kernel().services().get(Settings.class);
+        var watch = new TradeWatch();
+        watch.open("Player");
+        var initial = TradeQuote.of(menu(slot(0, null, "10M coins")), List.of(), game.prices(), null);
+        watch.accept(initial, now);
+        var quote = TradeQuote.of(menu(slot(0, null, "10M coins"), slot(5, "X", "Rare")),
+                List.of(item("X", "Rare", 1)), game.prices(), null);
+        watch.accept(quote, now);
+        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value("~-10M (-100%)", Tone.INFO)), List.of(
+                Ui.row("You give", "10M", Tone.NEUTRAL), Ui.row("Coins", "10M"), Ui.row("You get", "0+", Tone.NEUTRAL),
+                Ui.chip("Changed 3s ago", Tone.DANGER), Ui.hint("+Rare ?"), Ui.itemRow("X", "Rare", "?"),
+                Ui.chip("1 unpriced", Tone.WARNING), Ui.hint("Rare"), Ui.hint("Prices missing update time"))),
+                TradeValue.content(quote, watch, settings, game.prices(), now.plusSeconds(3)));
+    }
+
+    private void check(int coins, String label, Tone tone) {
+        var q = TradeQuote.of(menu(slot(0, null, "10M coins"), slot(5, null, coins + " coins")), List.of(), game.prices(), null);
+        assertEquals(Ui.card(Ui.header(null, "Trade", Ui.value(label, tone)), List.of(
+                Ui.row("You give", "10M", Tone.NEUTRAL), Ui.row("Coins", "10M"),
+                Ui.row("You get", Format.coins(coins), Tone.NEUTRAL), Ui.row("Coins", Format.coins(coins)))),
+                TradeValue.content(q, new TradeWatch(), game.kernel().services().get(Settings.class), game.prices(), now));
+    }
+}

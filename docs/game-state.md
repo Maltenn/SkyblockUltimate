@@ -949,3 +949,21 @@ All examples are synthetic plain text. See [recording checks](dungeons.md#person
 | `tab.dungeon.party_size` | unverified | `Party (3)` with one to five members. |
 | `tab.dungeon.party_member` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
 | `mob.dungeon.secret_bat` | unverified | `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |
+
+## Player trade (#351)
+
+The existing `menu.player_trade` identifies the menu. These examples are synthetic.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `menu.trade.partner` | unverified | Title, optional rank | `You       Player`, `You          [MVP+] Player_2` |
+| `menu.trade.coins` | unverified | Offer without a SkyBlock id | `1.5M coins`, `250,000 coins`, `12k Coins` |
+| `menu.trade.coins_exact` | unverified | Matched coin item's lore | `1,500,000`, `(250,000)` |
+| `chat.trade.completed` | unverified | Chat, anchor `Trade completed` | `Trade completed with Player!`, `Trade completed with [VIP+] Player_2!` |
+| `chat.trade.cancelled` | unverified | Chat, anchor `cancelled the trade` | `You cancelled the trade!`, `Player cancelled the trade!` |
+## Pickup log (#358)
+
+The log pairs inventory changes and menu shifts with sack hover rows. It reuses
+`chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
+`chat.sacks.hover_header`. All four remain `unverified`. No new pattern is needed.
+See [the recording checklist](everyday.md#pickup-log-358).

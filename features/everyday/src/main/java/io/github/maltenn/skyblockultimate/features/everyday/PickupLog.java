@@ -1,0 +1,169 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+@RegisterFeature(id = "everyday.pickup_log")
+public final class PickupLog implements Feature {
+    private static final String ID = "everyday.pickup_log";
+    static final Setting<Long> LIFETIME = Setting.wholeNumber(ID + ".lifetime", 8, 2, 60);
+    static final Setting<Long> ROWS = Setting.wholeNumber(ID + ".rows", 8, 1, 20);
+    static final Setting<Boolean> SACKS = Setting.toggle(ID + ".sacks", true);
+    static final Setting<Boolean> REMOVED = Setting.toggle(ID + ".removed", true);
+    static final Setting<Boolean> SESSION = Setting.toggle(ID + ".session", true);
+    static final Setting<String> PRICE = Setting.choice(ID + ".price", "market", "market", "npc");
+    static final Setting<Long> MIN_VALUE = Setting.wholeNumber(ID + ".min_value", 0, 0, 1_000_000_000);
+    static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(ID + ".alert_value", 0, 0, 1_000_000_000);
+    static final Setting<String> IGNORE = Setting.text(ID + ".ignore", "SKYBLOCK_MENU");
+
+    static final ValueKey<String> LAST_ITEM = ValueKey.of("pickup.last_item", String.class);
+    static final ValueKey<String> LAST_ID = ValueKey.of("pickup.last_item_id", String.class);
+    static final ValueKey<Long> LAST_COUNT = ValueKey.of("pickup.last_count", Long.class);
+    static final ValueKey<Double> LAST_VALUE = ValueKey.of("pickup.last_value", Double.class);
+    static final ValueKey<Double> WINDOW = ValueKey.of("pickup.window_value", Double.class);
+    static final ValueKey<Double> TOTAL = ValueKey.of("pickup.session_value", Double.class);
+    static final ValueKey<Double> RATE = ValueKey.of("pickup.value_per_hour", Double.class);
+    static final ValueKey<Long> ITEMS = ValueKey.of("pickup.session_items", Long.class);
+    static final ValueKey<PickupDisplay.Panel> PANEL = ValueKey.of("pickup.panel", PickupDisplay.Panel.class);
+
+    private ValuePublisher<String> lastItem, lastId;
+    private ValuePublisher<Long> lastCount, items;
+    private ValuePublisher<Double> lastValue, window, total, rate;
+    private ValuePublisher<PickupDisplay.Panel> panel;
+    private Settings settings;
+    private InstantSource clock;
+    private PickupBook book;
+    private Prices prices;
+    private Tracker tracker;
+    private Triggers triggers;
+    private Set<String> ignored;
+    private boolean active;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        for (var setting : List.of(LIFETIME, ROWS, SACKS, REMOVED, SESSION, PRICE, MIN_VALUE, ALERT_VALUE)) {
+            settings.get(setting);
+        }
+        ignore(settings.get(IGNORE));
+        context.own(settings.onChange(IGNORE, this::ignore));
+        clock = context.service(InstantSource.class);
+        prices = context.service(Prices.class);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        triggers = context.service(Triggers.class);
+        Values values = context.service(Values.class);
+        lastItem = context.own(values.publish(LAST_ITEM));
+        lastId = context.own(values.publish(LAST_ID));
+        lastCount = context.own(values.publish(LAST_COUNT));
+        lastValue = context.own(values.publish(LAST_VALUE));
+        window = context.own(values.publish(WINDOW));
+        total = context.own(values.publish(TOTAL));
+        rate = context.own(values.publish(RATE));
+        items = context.own(values.publish(ITEMS));
+        panel = context.own(values.publish(PANEL));
+        book = new PickupBook(clock.millis());
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> travel()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> travel()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        context.on(ProfileChanged.class, ignored -> reset());
+        context.on(ItemGained.class, e -> change(e.priceKey(), e.id(), e.name(), e.count(), PickupBook.Source.INVENTORY));
+        context.on(ItemLost.class, e -> change(e.priceKey(), e.id(), e.name(), -e.count(), PickupBook.Source.INVENTORY));
+        context.on(InventoryShifted.class, e -> e.net().forEach((key, n) ->
+                change(key, key, "", n, PickupBook.Source.SHIFT)));
+        SkyblockState state = context.service(SkyblockState.class);
+        context.on(ChatReceived.class, chat -> {
+            if (!settings.get(SACKS)) return;
+            for (var row : SackRows.parse(chat, state::compiled).rows()) {
+                var id = prices.idForName(row.name());
+                change(id.orElse(row.name()), id.orElse(""), row.name(), row.delta(), PickupBook.Source.SACK);
+            }
+        });
+        context.scheduler().every(20, this::refresh);
+        context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Pickups")
+                .placement(Placement.below(Id.of("everyday.coin_tracker"), 4))
+                .show(Show.WHEN_ACTIVE).happening(v -> v.get(PANEL).map(p -> !p.rows().isEmpty()).orElse(false))
+                .activity(PANEL).content(PickupDisplay::content).preview(PANEL, PickupDisplay.preview()).build()));
+    }
+
+    private void ignore(String csv) {
+        ignored = Arrays.stream(csv.toUpperCase(Locale.ROOT).split(",")).map(String::strip)
+                .filter(s -> !s.isEmpty()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private void travel() {
+        book.travel(clock.millis());
+        refresh();
+    }
+
+    private void reset() {
+        book = new PickupBook(clock.millis());
+        tracker.resetSession();
+        active = false;
+        for (var publisher : List.of(lastItem, lastId, lastCount, lastValue, window, total, rate, items, panel)) {
+            publisher.clear();
+        }
+    }
+
+    private long lifetime() {
+        return settings.get(LIFETIME) * 1000;
+    }
+
+    private void change(String key, String id, String name, long delta, PickupBook.Source source) {
+        double price = 0;
+        if (!id.isEmpty() && source != PickupBook.Source.SHIFT) {
+            price = settings.get(PRICE).equals("npc") ? prices.npcSell(id).orElse(0)
+                    : prices.valueOf(key).orElseGet(() -> prices.npcSell(id).orElse(0));
+        }
+        var result = book.accept(clock.millis(), new PickupBook.Change(key, id, name, delta, source, price),
+                lifetime(), ignored);
+        long count = result.remaining();
+        tracker.add("items", result.gainedDelta());
+        tracker.add("net", result.valueDelta());
+        if (count == 0) {
+            if (source != PickupBook.Source.SHIFT) refresh();
+            return;
+        }
+        active = true;
+        double value = price * count;
+        lastItem.set(name);
+        lastId.set(id);
+        lastCount.set(count);
+        lastValue.set(value);
+        refresh();
+        if (count < 0 && !settings.get(REMOVED)) return;
+        Map<String, Object> fields = Map.of("item_id", id, "item", name, "count", count, "value", value,
+                "source", source == PickupBook.Source.SACK ? "sacks" : "inventory");
+        triggers.fire(Id.of(count > 0 ? "pickup.item" : "pickup.lost"), fields);
+        long threshold = settings.get(ALERT_VALUE);
+        if (count > 0 && threshold > 0 && value >= threshold) triggers.fire(Id.of("pickup.valuable"), fields);
+    }
+
+    private void refresh() {
+        if (!active) return;
+        var rows = book.rows(clock.millis(), lifetime(), settings.get(ROWS).intValue(),
+                settings.get(REMOVED), settings.get(MIN_VALUE));
+        var view = new PickupDisplay.Panel(rows, settings.get(SESSION), tracker.session("net"), tracker.perHour("net"));
+        items.set(Math.round(tracker.session("items")));
+        total.set(view.total());
+        rate.set(view.hourly());
+        window.set(view.window());
+        panel.set(view);
+    }
+}

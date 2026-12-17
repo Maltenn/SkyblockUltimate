@@ -1,0 +1,124 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.event.Event;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class PickupLogTest {
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness replay;
+    private Values values;
+    private Settings settings;
+    private final List<String> fired = new ArrayList<>();
+    private final List<Map<String, Object>> fields = new ArrayList<>();
+
+    @BeforeEach void start(@TempDir Path folder) {
+        replay = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        replay.accept(new Facts.HypixelHello("PRODUCTION"));
+        replay.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        replay.prices().name("COAL", "Coal").npc("COAL", 10);
+        var services = replay.kernel().services();
+        settings = services.get(Settings.class);
+        values = services.get(Values.class);
+        services.get(Triggers.class).listenAll((id, data) -> {
+            if (id.toString().startsWith("pickup.")) {
+                fired.add(id.toString());
+                fields.add(data);
+            }
+        });
+        now = now.plusSeconds(3);
+    }
+
+    @AfterEach void healthy() {
+        assertEquals(List.of(), replay.errors());
+    }
+
+    private void post(Event event) {
+        replay.kernel().events().post(event);
+    }
+
+    private void sack(String amount) {
+        post(new ChatReceived("[Sacks] " + amount + " items. (Last 30s.)",
+                List.of(amount + " Coal (Mining Sack)")));
+    }
+
+    @Test void valuesTriggersAndCard() {
+        settings.set(PickupLog.ALERT_VALUE, 30L);
+        settings.set(PickupLog.SESSION, false);
+        assertEquals(Ui.card("Pickups", Ui.hint("Pick something up")), PickupDisplay.content(values));
+        post(new ItemGained("COAL", "COAL", "Coal", 3));
+        assertEquals("Coal", values.get(PickupLog.LAST_ITEM).orElseThrow());
+        assertEquals("COAL", values.get(PickupLog.LAST_ID).orElseThrow());
+        assertEquals(3L, values.get(PickupLog.LAST_COUNT).orElseThrow());
+        assertEquals(30, values.get(PickupLog.LAST_VALUE).orElseThrow());
+        assertEquals(30, values.get(PickupLog.TOTAL).orElseThrow());
+        assertEquals(3, values.get(PickupLog.ITEMS).orElseThrow());
+        post(new ItemLost("DIRT", "DIRT", "Dirt", 12));
+        assertEquals(List.of("pickup.item", "pickup.valuable", "pickup.lost"), fired);
+        assertEquals(Map.of("item_id", "COAL", "item", "Coal", "count", 3L, "value", 30.0,
+                "source", "inventory"), fields.getFirst());
+        assertEquals(fields.getFirst(), fields.get(1));
+        assertEquals(-12L, fields.getLast().get("count"));
+        assertEquals(Ui.card(Ui.header("Pickups", Ui.value("30", Tone.SUCCESS)), List.of(
+                Ui.itemRow("DIRT", "Dirt", Span.of("-12", Tone.DANGER.text())),
+                Ui.itemRow("COAL", "Coal", Span.of("+3 · 30", Tone.SUCCESS.text())))), PickupDisplay.content(values));
+        now = now.plusSeconds(8);
+        replay.ticks(20);
+        assertEquals(0, values.get(PickupLog.WINDOW).orElseThrow());
+        assertEquals(Ui.card("Pickups", Ui.hint("Pick something up")), PickupDisplay.content(values));
+    }
+
+    @Test void delayedTransfersAndSettings() {
+        post(new InventoryShifted(Map.of("COAL", -4)));
+        sack("+4");
+        assertTrue(fired.isEmpty());
+        post(new ItemGained("COAL", "COAL", "Coal", 5));
+        now = now.plusSeconds(25);
+        sack("-5");
+        assertEquals(0, values.get(PickupLog.TOTAL).orElseThrow());
+        assertEquals(0, values.get(PickupLog.ITEMS).orElseThrow());
+        settings.set(PickupLog.SACKS, false);
+        sack("+8");
+        settings.set(PickupLog.REMOVED, false);
+        post(new ItemLost("COAL", "COAL", "Coal", 2));
+        assertTrue(values.get(PickupLog.PANEL).orElseThrow().rows().isEmpty());
+        assertEquals(-20, values.get(PickupLog.TOTAL).orElseThrow());
+        assertEquals(List.of("pickup.item"), fired);
+        settings.set(PickupLog.SACKS, true);
+        sack("+6");
+        assertEquals(4L, fields.getLast().get("count"));
+        assertEquals("sacks", fields.getLast().get("source"));
+        assertEquals(40, values.get(PickupLog.WINDOW).orElseThrow());
+    }
+
+    @Test void travelAndProfile() {
+        sack("+2");
+        replay.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "garden", null));
+        sack("+5");
+        assertEquals(2, values.get(PickupLog.ITEMS).orElseThrow());
+        now = now.plusSeconds(3);
+        sack("+4");
+        assertEquals(6, values.get(PickupLog.ITEMS).orElseThrow());
+        post(new ProfileChanged(Optional.of("Apple"), "Pear"));
+        sack("+7");
+        replay.ticks(20);
+        assertTrue(values.get(PickupLog.PANEL).isEmpty());
+        assertTrue(values.get(PickupLog.LAST_ITEM).isEmpty());
+        assertTrue(values.get(PickupLog.TOTAL).isEmpty());
+    }
+}
