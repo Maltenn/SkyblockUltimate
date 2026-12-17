@@ -86,7 +86,7 @@ pets, accessories and collections) come from content added between April and Oct
 | Task | 0.27.2 max (MCW) | After 0.28 | How we got it |
 | --- | --- | --- | --- |
 | Fast Travels Unlocked | 360 | about 405 | 3 new scrolls (two Park caves, one Moonglade Marsh cave) at 15 each |
-| Fairy Souls | 570 | 580 or 590 | 7 new souls (3 Golemforge, 4 Deep Caverns); +10 per full group of 5, so it depends on how many souls were left over before |
+| Fairy Souls | 570 | 590 (Minecraft Wiki count) | The Minecraft Wiki now counts 295 souls (6 added in 0.28: 3 Golemforge, 1 Deep Caverns, 1 Hub, 1 Moonglade Marsh), so 59 full groups of 5 = 590. The 0.28 patch note says 4 Deep Caverns souls, which would make 298 and still 590 (59 groups, 3 left over). See [fairy-souls.md](fairy-souls.md) |
 | Slayer bosses: Sven Packmaster | 150 (tiers I-IV) | likely 225 | Tier V added; first-kill XP for a fifth tier is 75 for the other slayers that have one (Fandom), not confirmed for Sven |
 | Collections | 3,172 | unknown, probably lower | Iron Ingot, Gold Ingot, Lapis Lazuli, Cobblestone and Coal cut to 9 tiers (-4 per tier removed); Sand raised to 9; new Copper Ingot collection with at least 9 tiers (+36). The old tier counts and whether players keep XP for removed tiers are not in the notes |
 | Accessory Bag | 2,184 | unchanged rule | 0.27.3 stopped giving XP for Jacobus slot purchases; 1 XP per Accessory Power still stands on the task page |
@@ -231,7 +231,7 @@ Our reading of the table: cost is a rough guess of effort, not measured.
 - **0.28 maximums:** the task page was re-read on 2026-12-16 and still shows 0.27.2 figures. Check the
   "0.28 maximums" table against the wiki once it is updated, or in game (Ways to Level Up shows each
   task's max). Open there: the old tier counts of the five cut mining collections, whether XP for removed
-  tiers is kept, Copper Ingot's tier count, Sven Tier V first-kill XP, and the new fairy soul total.
+  tiers is kept, Copper Ingot's tier count and Sven Tier V first-kill XP. (Fairy souls: 590 either way, organizer 2026-12-17.)
 - **Accessory Power vs Magical Power:** the MCW task page now says "Accessory Power" while still
   labelled 0.27.2; the 0.27.3 alpha notes speak of enrichments giving Accessory Power. Likely a rename
   in 0.27.3; confirm in game.

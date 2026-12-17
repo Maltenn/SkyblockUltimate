@@ -61,17 +61,17 @@ quests need first.
 | Every Abiphone contact | [abiphone-contacts.md](abiphone-contacts.md) | high | draft (0.27.3 and 0.28 changes added; Fandom and in-game checks still open) | 2026-12-16 |
 | Raising SkyBlock Level fast (every XP source) | [skyblock-level.md](skyblock-level.md) | high | draft (0.28 re-read: wiki task page not yet updated, 0.28 maximums worked out from patch notes) | 2026-12-16 |
 | First day: from new profile to first minion upgrades | [first-day.md](first-day.md) | high | draft (0.28 rules; no video or Fandom read) | 2026-12-16 |
-| Fairy souls: all of them, by island and route | [fairy-souls.md](fairy-souls.md) | high | draft (295 per Minecraft Wiki after 0.28; Deep Caverns count disputed; no Fandom or video) | 2026-12-17 |
+| Fairy souls: all of them, by island and route | [fairy-souls.md](fairy-souls.md) | high | draft (295 per Minecraft Wiki after 0.28; Deep Caverns count disputed; 2026-12-15 fishing-soul bug fix added; no Fandom or video) | 2026-12-17 |
 | Unlocking every island and Fast Travel scroll (0.28: Dwarven Mines open after Deep Caverns Chapter IV; new Park and Moonglade scrolls) | | high | todo | |
 | Skills 0 to 50 the cheapest way, each skill | | high | todo | |
 | Collections that unlock key recipes | | medium | todo | |
 | Slayers: first boss of each, gear and order (0.28: Wolf Slayer Tier V) | | high | todo | |
 | Dungeons: entry to F7, class picks, gear by floor | | high | todo | |
-| Mining Remastered: Golemforge and Deep Caverns chapters (0.28) | | high | todo | |
+| Mining Remastered: Golemforge and Deep Caverns chapters (0.28; 2026-12-15 fixed a Golemforge Chapter I softlock, some chapter quests, Eleanor's Slippers obtainable again) | | high | todo | |
 | Heart of the Mountain and powder, best path | | medium | todo | |
 | Commissions and Dwarven Mines progression | | medium | todo | |
-| Crystal Hollows: Nucleus run and gemstones | | medium | todo | |
-| Glacite Tunnels, mineshafts and fossils | | medium | todo | |
+| Crystal Hollows: Nucleus run and gemstones (alpha 2026-12-16, not live: vanilla ores insta-mine client-side) | | medium | todo | |
+| Glacite Tunnels, mineshafts and fossils (alpha 2026-12-16, not live: Hard Stone and vanilla ores insta-mine client-side in mineshafts) | | medium | todo | |
 | Garden: levels, visitors, milestones, pests | | high | todo | |
 | Jacob's contests: medals and brackets | | medium | todo | |
 | Fishing: rods, sea creatures and trophy fish | | medium | todo | |
@@ -90,4 +90,5 @@ quests need first.
 | Making money at each stage | | high | todo | |
 | Galatea, foraging and Hunting (shards, attributes) | | medium | todo | |
 | Bingo profiles | | low | todo | |
+| Private Island building with the latest Minecraft blocks (alpha 2026-12-16, Builder's "Experimental" tab; write once live) | | low | todo | |
 | Quests from NPCs across islands (one per island) | | medium | todo | |
