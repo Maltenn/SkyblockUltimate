@@ -1000,3 +1000,15 @@ Synthetic examples pending the [Galatea recording](foraging.md#moonglade-beacon-
 | `menu.foraging.beacon_pitch` | unverified | `Current pitch: Normal`. Compare with both rows' notes. |
 | `menu.foraging.beacon_pause` | unverified | `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
 | `tab.foraging.beacon_cooldown` | unverified | Guessed format in Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |
+
+## Lasso (#374)
+
+The [lasso HUD](foraging.md#lasso-374) reads the stamina bar structurally. Its plain name
+is 8–64 spaces. The read-only styled tag observer merges adjacent spans of equal colour
+and follows the shrinking one of two runs. One run means full on first sight and empty
+thereafter. Blank names have no position in the mob feed. The visible cue does.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `foraging.lasso.reel` | unverified | `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
+| `foraging.lasso.caught` | unverified | `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!` (guessed wording, confirm with a recording). Extra proof only. |
