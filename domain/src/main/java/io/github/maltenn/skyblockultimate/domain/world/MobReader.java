@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.TreePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
@@ -58,6 +59,8 @@ public final class MobReader {
     public static void register(PatternCatalog catalog) {
         catalog.add(DeployablePatterns.TIMER, Confidence.UNVERIFIED, SOURCE);
         catalog.add(DeployablePatterns.OWNER, Confidence.UNVERIFIED, "guess until an owner line is recorded");
+        catalog.add(TreePatterns.PROGRESS, Confidence.UNVERIFIED, "foraging tree tag, capture all three species");
+        catalog.add(TreePatterns.CUTTERS, Confidence.UNVERIFIED, "guess until a shared cut is recorded");
         catalog.add(NAME, Confidence.UNVERIFIED, SOURCE);
         catalog.add(SPAWNED_BY, Confidence.UNVERIFIED, SOURCE);
     }

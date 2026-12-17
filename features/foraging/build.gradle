@@ -1,0 +1,6 @@
+// Foraging on Galatea and Torrhus Canyon.
+dependencies {
+    implementation project(':api')
+    annotationProcessor project(':processor')
+    testImplementation project(':testkit')
+}

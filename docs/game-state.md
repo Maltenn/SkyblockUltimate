@@ -674,3 +674,22 @@ All examples are synthetic and unverified. See [Active effects](everyday.md#acti
 | `effects.god_potion` | `GULP! God Potion grants you powers for 28h 48m!` |
 | `effects.gained` | `You drank an Agility Potion for 3m!` or `BUFF! You have gained Agility IV!` with optional TAB hint |
 | `effects.cleared`, `effects.expired` | `You cleared all of your active effects!` or `Your Pest Repellent effect has expired!` |
+
+## Foraging trees (#303)
+
+[Tree progress](foraging.md) reads visible tags and plain chat on Galatea and Torrhus Canyon.
+
+| Pattern | Confidence | Source and anchor | Expected plain text |
+| --- | --- | --- | --- |
+| `foraging.tree.progress` | unverified | Name tag, `TREE` | `FIG TREE 88%`, `MANGROVE TREE 5%`, `HELIX TREE 100%` |
+| `foraging.tree.cutters` | unverified | Adjacent name tag | `Alex`, `3 players`, `1 player` (guess) |
+| `foraging.tree.gift` | unverified | Chat, `TREE GIFT` | `TREE GIFT` with optional surrounding spaces |
+| `foraging.tree.share` | unverified | Chat, `You helped cut` | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
+| `foraging.tree.timber` | unverified | Chat, `TIMBER!` | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
+
+Record two Fig trees and one Mangrove, including one shared cut and one walk-away.
+Check colour-free tags for all three types, especially the Helix name in Torrhus Canyon.
+Measure cutter offsets and check for a bare name, `Cut by: <name>` or a player count.
+Look for other players' tags within 48 blocks, a final 100% reading and how long tags
+linger. Capture the gift separator, leading spaces, share and TIMBER spelling. Compare
+shares above and below 10% to check whether every fell produces a gift.
