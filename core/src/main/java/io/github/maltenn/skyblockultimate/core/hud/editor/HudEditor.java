@@ -914,9 +914,6 @@ public final class HudEditor {
                 return true;
             }
             at = w.id();
-            if (!catalog.widgets().contains(at)) {
-                return false; // placed after a widget that is not installed (its feature is off)
-            }
         }
         return false;
     }

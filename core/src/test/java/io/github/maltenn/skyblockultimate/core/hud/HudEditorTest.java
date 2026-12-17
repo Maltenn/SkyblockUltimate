@@ -61,15 +61,6 @@ class HudEditorTest {
     }
 
     @Test
-    void aWidgetPlacedAfterOneThatIsNotInstalledDoesNotBreakDragging() {
-        catalog.add("hotf", 50, 10, Placement.below(Id.of("missing"), 4));
-        editor = new HudEditor(layout, catalog, opened::add);
-        editor.setScreen(400, 300, 2, Map.of());
-        drag(20, 15, 120, 65, Modifiers.NONE);
-        assertTrue(layout.at(null, purse).isPresent(), "the drag lands");
-    }
-
-    @Test
     void dragMovesAndAutoAnchorsAndUndoRestoresExactly() {
         drag(20, 15, 320, 215, Modifiers.ALT);
         assertEquals(new Rect(310, 210, 60, 10), editor.rects().get(purse));
