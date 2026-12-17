@@ -1440,3 +1440,15 @@ patterns directly against titles and lore, including menus of unknown type.
 | `chat.combat.maddox_no_reception` | unverified | `There is no reception in here!` |
 | `menu.combat.slayer_level_rewards` | unverified | `Wolf Slayer LVL Rewards` |
 | `menu.combat.slayer_reward_claimable` | unverified | `Click to claim!` |
+
+## Blood room (#438)
+
+The feature reuses the Blood open, spawn end and clear patterns. The Watcher tag is matched
+locally against the parsed mob name.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.dungeon.blood_summon` | unverified | `[BOSS] The Watcher: Go, fight!` |
+| `chat.dungeon.blood_move` | unverified | `[BOSS] The Watcher: Let's see how you can handle this.` |
+| `chat.dungeon.blood_failed` | unverified | `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
+| `mob.dungeon.watcher` | unverified | `The Watcher` |
