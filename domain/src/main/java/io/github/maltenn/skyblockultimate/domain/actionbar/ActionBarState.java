@@ -88,7 +88,7 @@ public final class ActionBarState {
     public static void register(PatternCatalog catalog) {
         catalog.add(SKYBLOCK_XP, Confidence.UNVERIFIED, "Synthetic, pending recording");
         catalog.add(ABILITY_USED, Confidence.UNVERIFIED, "Reference mod format, pending recording");
-        catalog.add(TREASURE, Confidence.UNVERIFIED, "Reference mod examples, pending recording");
+        catalog.add(TREASURE, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }

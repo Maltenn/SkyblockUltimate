@@ -129,6 +129,14 @@ class CrystalNucleusTest {
     }
 
     @Test
+    void observedBundleBannerClearsTheRun() {
+        for (Crystal c : Crystal.values()) chat(HEADER, c.display + " Crystal");
+        chat("  CRYSTAL NUCLEUS LOOT BUNDLE");
+        assertEquals(1L, values.get(CrystalNucleus.RUNS).orElseThrow());
+        assertEquals(0L, values.get(CrystalNucleus.FOUND).orElseThrow());
+    }
+
+    @Test
     void readyThenBundle() {
         List<Id> fired = new ArrayList<>();
         harness.services().triggers().listenAll((id, fields) -> fired.add(id));

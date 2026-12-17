@@ -67,8 +67,10 @@ public final class GemProfit implements Feature {
     public static final Setting<Long> PRISTINE_MIN = Setting.wholeNumber(PREFIX + "pristine_min", 1, 1, 1000);
     public static final Setting<Long> HUD_ROWS = Setting.wholeNumber(PREFIX + "hud_rows", 3, 0, 8);
 
+    /** Source: SkyHanni GemstoneMoneyPerHour.kt; OBSERVED */
     static final TextPattern PROC = TextPattern.anchored("chat.mining.gem_pristine", "PRISTINE!",
             "^PRISTINE! You found " + Gem.GLYPH + "Flawed " + Gem.NAME + " x(?<count>\\d[\\d,]{0,12})!",
+            "PRISTINE! You found ☘ Flawed Jade Gemstone x20!", "PRISTINE! You found ❈ Flawed Amethyst Gemstone x16!",
             "PRISTINE! You found ❈ Flawed Amethyst Gemstone x12!", "PRISTINE! You found Flawed Topaz Gemstone x3!");
 
     public static final ValueKey<Long> PROFIT = ValueKey.of("mining.gem_profit", Long.class);

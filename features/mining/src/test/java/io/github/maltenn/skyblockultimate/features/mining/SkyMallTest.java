@@ -29,6 +29,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class SkyMallTest {
+    @Test
+    void readsWrappedGoblinBullet() {
+        menu("Your Current Effect", "■ 10x chance to find Golden and", "Diamond Goblins.", "ENABLED");
+        assertEquals("goblins", get(SkyMall.BUFF));
+    }
+
     private static final String HEADER = "New day! Your Sky Mall buff changed!";
     private static final String LOTTERY = "New day! Your Lottery buff changed!";
     private static final String RARE = "New buff: Gain 5x Titanium drops.";

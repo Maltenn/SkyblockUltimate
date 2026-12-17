@@ -7,7 +7,12 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 @Experimental
 public final class MetalPatterns {
     public static final TextPattern FOUND = TextPattern.anchored("chat.mining.metal_found", "Metal Detector",
-            "You found .+ with your Metal Detector!", "You found Gemstone Powder with your Metal Detector!");
+            "You found .+ with your Metal Detector!", "You found Gemstone Powder with your Metal Detector!",
+            "You found Gemstone Powder x147 with your Metal Detector!",
+            "You found ☘ Flawed Jade Gemstone x4 with your Metal Detector!",
+            "You found ☘ Flawed Jade Gemstone x2 with your Metal Detector!",
+            "You found Scavenged Diamond Axe with your Metal Detector!",
+            "You found Scavenged Emerald Hammer with your Metal Detector!");
 
     private MetalPatterns() {}
 }

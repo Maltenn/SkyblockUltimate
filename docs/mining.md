@@ -3,10 +3,27 @@
 Written 2026-12-14. Code: `features/mining` (module `mining`). Game knowledge: [game/mining.md](game/mining.md).
 Issue #151 (part 1), roadmap area 7 (#32).
 
-Nothing here has been seen on the live server yet. The tab widget formats (`Commissions`, `Powders`,
-`Forges`, `Pickaxe Ability`) and the ability chat lines come from other mods' tests and the wiki;
-the event and rare-moment lines are the wiki's own transcripts. A recording in the Dwarven Mines and
-Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or correct them.
+## Text audit (2026-12-17)
+
+The [pattern table](game-state.md) records the source of each reader. Observed means a
+reference mod reads that text. A local Hypixel recording is still needed to verify it.
+The shared catalogue retains its verified widget list and adds `Pity` and `Pickaxe Ability`
+from SkyHanni’s `TabWidget.kt`. Feature patterns carry their sources beside the constants.
+
+- Both portal listeners accept `WOW! You found a Glacite Mineshaft portal!`. The Nucleus
+  resets on `CRYSTAL NUCLEUS LOOT BUNDLE`. Older replay messages remain supported.
+- Chest blocks start with `CHEST LOCKPICKED` or `LOOT CHEST COLLECTED`. Four-space
+  reward rows can omit the count. Gem icons are stripped and `FTX 3070` stays one item.
+- Sky Mall reads the square bullet under `Your Current Effect`, including a two-line
+  goblin roll. HotM accepts progress after the level and a wrapped `Mountain!` requirement.
+- Commission names and tags follow SkyHanni’s `HighlightMiningCommissionMobs.kt` and
+  `MiningCommissionsBlocksColor.kt`. The route uses the same commission rows. Great
+  Glacite Lake counts as a tunnel area, following `MiningApi.kt`.
+
+The mining steps in `/sbu playtest` cover the remaining unsourced text. Record the
+ability widget, 20-second warning, Fallen Star and Powder Ghast in `commissions`,
+tier, spent tokens and upgrade prices in `hotm`, a party structure share in `hollows`
+and any Pity menu title in `glacite`. The tab fraction itself is observed.
 
 ## Features
 
@@ -77,7 +94,7 @@ to forget this lobby's locations and clear progress.
 
 ### Not done yet
 
-All inputs are **unverified**. Record a full run with the Crystals widget enabled to confirm
+Party shares remain **unverified**. Record a full run with the Crystals widget enabled to confirm
 its lines and status words, header and name spacing and separation, placement, keeper, NPC
 and bundle wording, and the party prefix. Check each sidebar name (especially Khazad-dûm),
 where the area switches between entrance and centre, and the Nucleus at (513, 106, 524).
@@ -95,7 +112,7 @@ mob reads. Island, server and profile switches discard the old widget until a fr
 
 Settings under `mining.commission_target` apply to all open kill commissions. With `highlight`
 on (default), the feature requests mob reads only while a kill is open. It matches name parts
-without case or health requirements. The nearest 30 matching bodies get outlines and the
+without regard to case. A plain Team Treasurite tag with 1,000,000 max health identifies Corleone. The nearest 30 matching bodies get outlines and the
 nearest 10 get progress labels like `Goblin Slayer 64%`. Neither shows through walls.
 `labels` defaults on and `color` defaults to ARGB `FFFFD54F`, also used for invalid input.
 
@@ -104,8 +121,7 @@ the nearest match and reports the total. `near_sound` adds a ping (off by defaul
 Both share `repeat_seconds`, default 30, range 5–600.
 
 **Not done yet.** Block outlines need a new optional read-only platform signal, such as
-a nearby block ID query in `api.world`. Blocks are named on the card only. All commission
-names and tags are unverified. Record the Glacite Tunnels and mineshaft commissions, Goblin
+a nearby block ID query in `api.world`. Blocks are named on the card only. Some aliases still need a recording. Record the Glacite Tunnels and mineshaft commissions, Goblin
 and Weakling, Golden Goblin, Goblin Raid, Ice Walker versus Glacite Walker, the Treasure
 Hoarder spelling, Star and Crystal Sentry, Automaton, Yog, Thyst, Sludge, Team Treasurite
 and Corleone. Check that each tag gives `MobReader` a mob with a body box.
@@ -173,7 +189,7 @@ blocks saves its offset from the nearest seen Keeper in the profile's `mining_me
 Finding treasure clears markers and keeps session statistics. Changing servers, leaving the
 island or changing to a known non-Divan area clears the session.
 
-**Unverified.** Record the action bar (`TREASURE: 79.2m`, including glyphs and spacing), the
+Record the observed action bar (`TREASURE: 79.2m`, including glyphs and spacing), the
 `You found … with your Metal Detector!` line, the exact area and Keeper of Diamond, Lapis,
 Emerald and Gold names in `Mobs`. Check feet versus eyes, corner versus centre, the assumed
 one-block offset above the chest and whether 0.2 blocks over ten ticks covers server lag.
@@ -332,7 +348,7 @@ above `valuable` (default 1,000,000 coins) for `mining.corpse_valuable` (`item`,
 sound and title independently. Fire `mining.corpse_reset` to clear this session and
 keep profile totals.
 
-**Unverified** — Record several shafts to check header spacing on both ends, separator
+Record several shafts to check header spacing on both ends, separator
 character and length, reward indentation, gemstone glyphs, `x2` vs `x 2`, powder and
 HotM XP formats, and Resourceful wording and position before or after the header.
 List unresolved names from the `?` entries to check `idForName` and confirm Bazaar
@@ -388,8 +404,8 @@ summaries including a long one with “and N other items”, then mine without t
 Withdraw 64 Rough of one gem with `/gfs`, craft a Flawed with enough Rough, deposit manually and
 stop. Capture inventory changes, a Pristine line (wording, glyph and count format), the drill type
 and whether `BlockBroken` fires with the expected glass or pane id. Repeat in the Glacite Tunnels
-or a gemstone mineshaft to check Onyx, Aquamarine, Citrine and Peridot names. Both new patterns,
-conversion assumptions and transfer timing await this recording.
+or a gemstone mineshaft to check Onyx, Aquamarine, Citrine and Peridot names. The patterns are observed.
+Conversion assumptions and transfer timing await this recording.
 
 ## Heart of the Mountain (#221)
 
@@ -577,8 +593,8 @@ except at instant speed where the result is one. The minimum for n ≥ 4 ticks i
 four. Each tick is 50 ms. The server controls the break and ping may add 1–2 ticks.
 
 Ids omit `minecraft:`. Mines means the five mining locations above, deep means the
-Dwarven Mines, Hollows and mineshafts. Glacite areas mean a Dwarven area containing
-“Glacite” or any mineshaft. The card marks unverified mappings with `~`. Docs means
+Dwarven Mines, Hollows and mineshafts. Glacite areas mean
+“Glacite Tunnels”, “Great Glacite Lake” or any mineshaft. The card marks unverified mappings with `~`. Docs means
 the appearance has supporting notes, still awaiting a live check. Instant is a speed
 multiplier on strength. Derived entries extrapolate the ore rule.
 

@@ -32,7 +32,7 @@ final class BlockTable {
         // Specific Glacite variants precede the ordinary cobblestone fallback.
         for (Row row : INDEX.getOrDefault(vanillaId, List.of())) {
             if (row.islands().contains(island) && (!row.glacite() || island.equals("mineshaft")
-                    || area.toLowerCase(Locale.ROOT).contains("glacite"))) return Optional.of(row);
+                    || MiningPatterns.GLACITE.compiled().matcher(area).matches())) return Optional.of(row);
         }
         return Optional.empty();
     }

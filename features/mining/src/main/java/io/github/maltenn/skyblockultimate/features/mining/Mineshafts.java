@@ -21,7 +21,6 @@ import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import java.time.InstantSource;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -187,7 +186,7 @@ public final class Mineshafts implements Feature {
             update();
         }));
         context.on(BlockBroken.class, ignored -> {
-            if (settings.get(COUNT_BREAKS) && tunnels() && area().equals("Glacite Tunnels")) breaks.set(++seen);
+            if (settings.get(COUNT_BREAKS) && tunnels() && MiningPatterns.GLACITE.compiled().matcher(area()).matches()) breaks.set(++seen);
         });
         MiningTab.watch(context, "Pity", tab -> {
             widget = tab.isPresent();
@@ -195,7 +194,7 @@ public final class Mineshafts implements Feature {
             update();
         });
         context.on(MenuChanged.class, e -> e.menu()
-                .filter(menu -> menu.title().toLowerCase(Locale.ROOT).contains("pity"))
+                .filter(menu -> MiningPatterns.PITY_MENU.compiled().matcher(menu.title()).matches())
                 .ifPresent(menu -> read(menu.items().stream().flatMap(item -> item.lore().stream()).toList())));
         context.scheduler().every(20, this::update);
     }
@@ -308,7 +307,8 @@ public final class Mineshafts implements Feature {
 
     private boolean tunnels() {
         return MiningTab.DWARVEN_MINES.equals(island)
-                && (area().equals("Glacite Tunnels") || area().equals("Dwarven Base Camp"));
+                && (MiningPatterns.GLACITE.compiled().matcher(area()).matches()
+                || MiningPatterns.CAMP.compiled().matcher(area()).matches());
     }
 
     private int rank(String name) {

@@ -696,7 +696,9 @@
           "todo": [
             "Press Tab: read your commissions",
             "Go to one commission's area",
-            "Mine for a minute, use ability"
+            "Mine for a minute, use ability",
+            "Check ability status in Tab",
+            "Record event warnings, Fallen Star and Powder Ghast if seen"
           ],
           "judge": [
             "Commission card = tab list",
@@ -730,7 +732,8 @@
           "todo": [
             "Open the SkyBlock menu",
             "Click Heart of the Mountain",
-            "Hover two perks"
+            "Hover two perks",
+            "Check tier, spent tokens and upgrade prices"
           ],
           "judge": [
             "Perk levels match the tree",
@@ -770,7 +773,8 @@
           "todo": [
             "Enter the Crystal Hollows",
             "Mine gemstones for a minute",
-            "Use a Wishing Compass"
+            "Use a Wishing Compass",
+            "Record a party structure coordinate share"
           ],
           "judge": [
             "Nucleus card tracks crystals",
@@ -820,6 +824,7 @@
           "todo": [
             "Go into the Glacite Tunnels",
             "Stay until Cold climbs",
+            "Check Pity in Tab and any Pity menu lore",
             "Enter a mineshaft if one opens"
           ],
           "judge": [

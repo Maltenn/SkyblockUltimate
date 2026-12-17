@@ -25,7 +25,7 @@ import java.util.Optional;
  * the wiki's base cooldown is used.
  *
  * <p>Publishes {@code mining.ability} and {@code mining.ability_left} (seconds, 0 when ready).
- * Unverified wording: both chat lines and the widget.
+ * The cooldown widget still needs a recording.
  */
 @RegisterFeature(id = "mining.ability", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
         MiningTab.MINESHAFT})
@@ -42,11 +42,13 @@ public final class PickaxeAbility implements Feature {
     private static final String NAMES = "Mining Speed Boost|Pickobulus|Tunnel Vision|Maniac Miner|Gemstone Infusion"
             + "|Sheer Force|Anomalous Desire|Vein Seeker|Hazardous Miner";
 
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern USED = TextPattern.anchored("chat.mining.ability_used", "Pickaxe Ability!",
             "You used your (?<ability>" + NAMES + ") Pickaxe Ability!",
-            "You used your Mining Speed Boost Pickaxe Ability!");
+            "You used your Pickobulus Pickaxe Ability!", "You used your Mining Speed Boost Pickaxe Ability!");
+    /** Source: SkyHanni ChatFilter.kt; OBSERVED */
     static final TextPattern READY = TextPattern.anchored("chat.mining.ability_ready", "is now available!",
-            "(?<ability>" + NAMES + ") is now available!", "Pickobulus is now available!");
+            "(?<ability>" + NAMES + ") is now available!", "Mining Speed Boost is now available!", "Pickobulus is now available!");
 
     private String ability;
     private long usedAt = -1;
@@ -122,12 +124,10 @@ public final class PickaxeAbility implements Feature {
     static Optional<Reading> fromWidget(TabWidget widget) {
         for (String raw : widget.lines()) {
             String line = raw.strip();
-            int colon = line.indexOf(':');
-            if (colon <= 0) {
-                continue;
-            }
-            String name = line.substring(0, colon).strip();
-            String state = line.substring(colon + 1).strip();
+            var match = MiningPatterns.ABILITY.compiled().matcher(line);
+            if (!match.matches()) continue;
+            String name = match.group("name").strip();
+            String state = match.group("state").strip();
             if (state.equalsIgnoreCase("Available") || state.equalsIgnoreCase("Ready")) {
                 return Optional.of(new Reading(name, 0));
             }

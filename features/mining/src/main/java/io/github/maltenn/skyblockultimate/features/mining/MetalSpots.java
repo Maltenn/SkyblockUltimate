@@ -12,6 +12,7 @@ import java.util.regex.Pattern;
 /** Tracker labels are key-addressed, so keep a bounded index on the same profile. */
 final class MetalSpots {
     private static final int LIMIT = 200;
+    // Private tracker serialization, never matched against game text.
     private static final Pattern KEY = Pattern.compile("(Diamond|Gold|Emerald|Lapis)\\|(-?\\d{1,4}),(-?\\d{1,4}),(-?\\d{1,4})");
     private final Tracker tracker;
 
@@ -25,17 +26,14 @@ final class MetalSpots {
         Anchor result = null;
         double closest = Double.POSITIVE_INFINITY;
         for (Mob mob : mobs) {
-            switch (mob.name()) {
-                case "Keeper of Diamond", "Keeper of Gold", "Keeper of Emerald", "Keeper of Lapis" -> {
-                    Vec3 p = mob.position();
-                    double distance = p.distanceTo(feet);
-                    if (distance >= closest) continue;
-                    closest = distance;
-                    result = new Anchor(mob.name().substring("Keeper of ".length()),
-                            new Vec3(Math.floor(p.x()), Math.floor(p.y()), Math.floor(p.z())));
-                }
-                default -> { }
-            }
+            var keeper = MiningPatterns.KEEPER.compiled().matcher(mob.name());
+            if (!keeper.matches()) continue;
+            Vec3 p = mob.position();
+            double distance = p.distanceTo(feet);
+            if (distance >= closest) continue;
+            closest = distance;
+            result = new Anchor(keeper.group("gem"),
+                    new Vec3(Math.floor(p.x()), Math.floor(p.y()), Math.floor(p.z())));
         }
         return result;
     }

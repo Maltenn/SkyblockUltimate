@@ -30,7 +30,7 @@ final class ChestReward {
         if (now >= deadline || key.equals(ChestPatterns.END.key())) return finish();
         if (key.equals(ChestPatterns.REWARD.key())) {
             String name = line.group("item").strip();
-            long count = MiningTab.number(line.group("amount")).orElse(0);
+            long count = line.group("amount") == null ? 1 : MiningTab.number(line.group("amount")).orElse(0);
             if (count > 0 && count <= Integer.MAX_VALUE && !name.isEmpty()) {
                 String[] words = name.toLowerCase(Locale.ROOT).split("\\s+");
                 if (words.length >= 2 && words[words.length - 1].equals("powder")) {

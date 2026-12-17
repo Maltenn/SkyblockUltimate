@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Forge timers (roadmap area 7, feature 3) from the tab list's {@code Forges} widget, on every
@@ -37,7 +36,7 @@ import java.util.regex.Pattern;
  * <p>Publishes {@code mining.forge} (one line per slot, {@code Refined Diamond: 2h 5m} or
  * {@code Refined Mithril: Ready}), {@code mining.forge_ready} (slots ready) and
  * {@code mining.forge_next} (seconds until the next one); fires {@code mining.forge_ready}
- * (field {@code item}). The widget's line format is unverified.
+ * (field {@code item}). See MiningPatterns for tab syntax.
  */
 @RegisterFeature(id = "mining.forge")
 public final class Forge implements Feature {
@@ -47,11 +46,6 @@ public final class Forge implements Feature {
     public static final Setting<Boolean> READY_ALERT = Setting.toggle("mining.forge.ready_alert", true);
     /** Saved slots, {@code slot|item|ready epoch second|alerted} joined by {@code ;}. Not shown in settings. */
     static final Setting<String> SAVED = Setting.text("mining.forge.saved", "");
-
-    /** {@code 1) Refined Diamond: 2h 5m}, {@code Slot 2: Refined Mithril Ready!}, {@code 3) EMPTY}. */
-    static final Pattern LINE = Pattern.compile(
-            "(?:Slot\\s*)?#?(?<slot>\\d+)[).:]?\\s+(?<item>.+?)(?::\\s*|\\s+)(?<time>Ready!?|READY|COMPLETED?|(?:\\d+[dhms]\\s*)+)");
-    static final Pattern FREE = Pattern.compile("(?:Slot\\s*)?#?(?<slot>\\d+)[).:]?\\s+(?:EMPTY|Empty|LOCKED|Locked|Unused)\\.?");
 
     /** One busy slot. */
     record Slot(String item, long readyAt, boolean alerted) {
@@ -120,12 +114,12 @@ public final class Forge implements Feature {
         boolean changed = false;
         for (String raw : widget.lines()) {
             String line = raw.strip();
-            Matcher free = FREE.matcher(line);
+            Matcher free = MiningPatterns.FREE.compiled().matcher(line);
             if (free.matches()) {
                 changed |= slots.remove(Integer.parseInt(free.group("slot"))) != null;
                 continue;
             }
-            Matcher m = LINE.matcher(line);
+            Matcher m = MiningPatterns.FORGE.compiled().matcher(line);
             if (!m.matches()) {
                 continue;
             }

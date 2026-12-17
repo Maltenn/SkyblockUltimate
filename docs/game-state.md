@@ -25,7 +25,7 @@ list of plain ShowText strings with legacy codes and adjacent repeats removed, c
 entries of 4,000 characters each. Old recordings, signed player chat, action bars and failed reads
 have an empty list. Scrub hover details as carefully as visible chat before sharing a recording.
 
-Sack detail (#260) is **unverified**. Record a minute of farming or mining with `/sbu record`
+Sack detail (#260) has observed text and still needs a local replay. Record a minute of farming or mining with `/sbu record`
 to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, truncation and
 the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
 runes, trophy fish and enchanted books.
@@ -230,9 +230,75 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.chest_loot` | unverified | `LOOT CHEST COLLECTED!` starts separate structure rewards |
 | `chat.mining.chest_reward` | unverified | `+1,234 Gemstone Powder` or `Fine Ruby x2` gives `amount` and `item` |
 | `chat.mining.chest_end` | unverified | `────────────` closes the current reward block |
+| `area.mining.glacite` | observed | `Glacite Tunnels` and `Great Glacite Lake` (SkyHanni MiningApi.kt) |
+| `area.mining.camp` | observed | `Dwarven Base Camp` (SkyHanni MiningApi.kt) |
+| `tab.mining.powder` | observed | `Mithril: 99,918` and `Gemstone: 37,670` (SkyHanni HotmData.kt) |
+| `tab.mining.collector` | observed | `Glacite Collector` and `Onyx Gemstone Collector` (SkyHanni TunnelsMaps.kt and MiningCommissionsBlocksColor.kt) |
+| `mining.sky_mall_kind` | observed | Six mining roll categories (Skyblocker SkyMallFilter.java) |
+| `tab.mining.commission` | observed | `Goblin Slayer: 40%` (Skyblocker CommsWidget.java) |
+| `tab.mining.forge` | observed | `1) Refined Diamond: 2h 5m` (Skyblocker ForgeWidget.java) |
+| `tab.mining.forge_free` | observed | `2) LOCKED` (Skyblocker ForgeWidget.java) |
+| `mining.number` | observed | `99,918` (SkyHanni HotmData.kt) |
+| `mining.duration` | observed | `30m 2s` (Skyblocker ForgeWidget.java) |
+| `mining.color` | observed | `§b` (SkyHanni MiningApi.kt (legacy formatting)) |
+| `menu.mining.pity` | unverified | `Pity` (no reference) |
+| `mob.mining.keeper` | observed | `Keeper of Diamond` (Skyblocker MetalDetector.java) |
+| `tab.mining.kings_scent` | observed | `King's Scent I` (Skyblocker WishingCompassSolver.java) |
+| `menu.mining.sky_mall_bullet` | observed | `■ Gain +100⸕ Mining Speed.` (SkyHanni HotxPatterns.kt) |
+| `tab.mining.ability` | unverified | `Pickobulus: 1m 2s` (no reference) |
+| `menu.mining.hotm_tokens` | observed | `Token of the Mountain: 15` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_spent` | unverified | `Tokens Spent: 9` (no reference) |
+| `menu.mining.hotm_refund` | observed | `- 4 Token of the Mountain` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_tier` | unverified | `Tier 7` (no reference) |
+| `chat.mining.hotm_reset` | observed | `Reset your Heart of the Mountain! Your Perks and Abilities have been reset.` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_level` | observed | `Level 1/50 (0 0%):skull:` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_enabled` | observed | `ENABLED` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_selected` | observed | `SELECTED` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_disabled` | observed | `Click to select!` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_locked` | observed | `Mountain!` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_cost` | observed | `Cost` (SkyHanni HotmData.kt) |
+| `menu.mining.hotm_price` | unverified | `1,234 Mithril Powder` (no reference) |
+| `chat.mining.event_soon` | unverified | `⚑ The Goblin Raid event starts in 20 seconds!` (no reference) |
+| `chat.mining.event_started` | observed | `2X POWDER STARTED!` (SkyHanni MiningEventsApi.kt) |
+| `chat.mining.event_ended` | observed | `GOBLIN RAID ENDED!` (SkyHanni MiningEventsApi.kt) |
+| `chat.mining.golden_goblin` | observed | `A Diamond Goblin has spawned!` (SkyHanni MiningNotifications.kt) |
+| `chat.mining.fallen_star` | unverified | `✯ A Fallen Star has crashed at Royal Mines! Nearby ore and Powder drops are amplified!` (no reference) |
+| `chat.mining.powder_ghast` | unverified | `Find the Powder Ghast near the Forge Basin!` (no reference) |
+| `chat.mining.worm` | observed | `You hear the sound of something approaching...` (SBO PartyEventHints.kt) |
+| `chat.mining.ability_used` | observed | `You used your Pickobulus Pickaxe Ability!` (SkyHanni ChatFilter.kt) |
+| `chat.mining.ability_ready` | observed | `Mining Speed Boost is now available!` (SkyHanni ChatFilter.kt) |
+| `tab.mining.mineshaft_pity` | observed | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore (SkyHanni MineshaftPityDisplay.kt) |
+| `chat.mining.mineshaft` | observed | `WOW! You found a Glacite Mineshaft portal!` shared by Mining Events and Mineshafts (SkyHanni MiningNotifications.kt) |
+| `sidebar.mining.cold` | observed | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) (SkyHanni MiningApi.kt) |
+| `chat.mining.metal_found` | observed | `You found Gemstone Powder with your Metal Detector!` (SkyHanni MetalDetectorSolver.kt) |
+| `chat.mining.crystal_found_header` | observed | `✦ CRYSTAL FOUND (1/5)` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.crystal_found_name` | observed | `Jade Crystal`, `Amethyst Crystal` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.crystal_placed` | observed | `✦ You placed the Sapphire Crystal! Keep exploring the Crystal Hollows to find the rest!` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.crystal_keeper` | observed | `[NPC] Keeper of Lapis: You found all of the items! Behold... the Jade Crystal!` (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.nucleus_bundle` | observed | `  CRYSTAL NUCLEUS LOOT BUNDLE` (SkyHanni CrystalNucleusApi.kt) |
+| `chat.mining.structure_npc` | observed | King Yolkar, Kalhuiki Door Guardian, Keepers of Lapis, Diamond, Emerald and Gold (SkyHanni CrystalNucleusChatFilter.kt) |
+| `chat.mining.coords_share` | unverified | `Party > [MVP+] name: Khazad-dum 734 64 712`, also labelled coordinates (no reference) |
+| `tab.mining.crystal_status` | observed | Crystals widget values such as `✔ Placed`, `✖ Not Found`, `✔ Found` (Skyblocker WishingCompassSolver.java) |
+| `chat.mining.compass_nothing` | observed | `The Wishing Compass can't seem to locate anything!` (Skyblocker WishingCompassSolver.java) |
+| `chat.mining.campfire` | observed | `The warmth of the campfire reduced your ❄ Cold to 0!` (SkyHanni MiningApi.kt) |
+| `chat.mining.frozen` | observed | ` ☠ You froze to death.` (SkyHanni MiningApi.kt) |
+| `chat.mining.corpse_loot` | observed | `  LAPIS CORPSE LOOT!` header of a corpse reward message (mining.corpse_profit) (SkyHanni CorpseLoot.kt) |
+| `chat.mining.corpse_end` | observed | the `▬▬▬▬▬▬▬▬` line that closes a corpse reward message (SkyHanni CorpseLoot.kt) |
+| `chat.mining.corpse_key_saved` | observed | `LUCKY! Your Resourceful perk saved your key from being consumed!` (SkyHanni CorpseLoot.kt) |
+| `chat.mining.gem_pristine` | observed | `PRISTINE! You found ❈ Flawed Amethyst Gemstone x12!` gives `gem` and `count` (SkyHanni GemstoneMoneyPerHour.kt) |
+| `item.mining.gem_name` | observed | `Rough Ruby Gemstone` or `☘ Fine Jade Gemstone` gives `tier` and `gem` after an optional glyph (SkyHanni SackApi.kt) |
+| `chat.mining.corpse_reward` | observed | one reward line inside a corpse reward message (SkyHanni CorpseLoot.kt) |
+| `chat.mining.sky_mall_new_day` | observed | `New day! Your Sky Mall buff changed!` or `New day! Your Lottery buff changed!` gives `perk` (SkyHanni ChatFilter.kt) |
+| `chat.mining.sky_mall_buff` | observed | `New buff: Gain +100 ⸕ Mining Speed.` gives `text` for the preceding perk (Skyblocker SkyMallFilter.java) |
+| `menu.mining.sky_mall_current` | observed | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` (SkyHanni HotxPatterns.kt) |
+| `chat.mining.chest_found` | observed | `You uncovered a treasure chest!` starts one timer (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_opened` | observed | `CHEST LOCKPICKED` starts treasure rewards (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_loot` | observed | `LOOT CHEST COLLECTED!` starts separate structure rewards (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_reward` | observed | `+1,234 Gemstone Powder` or `Fine Ruby x2` gives `amount` and `item` (SkyHanni PowderMiningChatFilter.kt) |
+| `chat.mining.chest_end` | observed | `────────────` closes the current reward block (SkyHanni PowderMiningChatFilter.kt) |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
-| `tab.known_widget` | verified | `Skills` |
+| `tab.known_widget` | verified | `Skills` (SkyHanni TabWidget.kt) |
 | `tab.area` | verified | `Area: Hub` |
 | `tab.profile` | verified | `Profile: Banana` |
 | `tab.skyblock_level` | verified | `SB Level: [302] 45/100 XP` |
@@ -353,7 +419,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.garden_upgrades` | verified | `Garden Upgrades` |
 | `menu.crop_milestones` | observed | `Crop Milestones` (SkyHanni GardenCropMilestoneInventory.kt) |
 | `menu.heart_of_the_forest` | verified | `Heart of the Forest` |
-| `menu.heart_of_the_mountain` | unverified | `Heart of the Mountain` |
+| `menu.heart_of_the_mountain` | observed | `Heart of the Mountain` (SkyHanni HotmData.kt (inventory)) |
 | `menu.melody` | verified | `Melody ♫` |
 | `menu.harp` | verified | `Harp - Hymn to the Joy` |
 | `menu.loadouts` | verified | `(1/3) Loadouts` |
@@ -388,10 +454,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.fold.ads` | observed | in public chat only: `visit me`, `/visit Name`, `lowballing`, `selling` |
 | `chat.fold.sky_mall` | observed | `New day! Your Sky Mall buff changed!`, `New day! Your Lottery buff changed!` (live) |
 | `chat.fold.sacks` | verified | `[Sacks] +1 item. (Last 20s.)` (live), `[Sacks] +12 items, -3 items. (Last 30s.)` |
-| `chat.sacks.summary` | unverified | `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
-| `chat.sacks.hover_header` | unverified | `Added items:`, `Removed items:` |
-| `chat.sacks.hover_row` | unverified | ` +1,200 Enchanted Diamond (Mining Sack)` |
-| `chat.sacks.hover_more` | unverified | `and 2 other items` |
+| `chat.sacks.summary` | observed | `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts (SBO Pickuplog.kt) |
+| `chat.sacks.hover_header` | observed | `Added items:`, `Removed items:` (Skyblocker SackMessagePrice.java) |
+| `chat.sacks.hover_row` | observed | ` +1,200 Enchanted Diamond (Mining Sack)` (SkyHanni SackApi.kt) |
+| `chat.sacks.hover_more` | observed | `and 2 other items` (SkyHanni SackApi.kt) |
 | `chat.fold.travel` | unverified | `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | unverified | `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
 | `chat.fishing.loot` | unverified | `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
@@ -400,7 +466,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.rift_time` | unverified | `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
 | `chat.rift.collapsing` | unverified | `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
-| `actionbar.treasure_distance` | unverified | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
+| `actionbar.treasure_distance` | observed | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) (SkyHanni MetalDetectorSolver.kt) |
 | `actionbar.ability_used` | unverified | `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | unverified | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` |
 | `cooldowns.lore_mana` | unverified | `Mana Cost: 50` |
@@ -897,7 +963,7 @@ All four local patterns need verification on held items. Left-click hints do not
 
 ## Not done yet
 
-Crystal Nucleus (#314) remains **unverified**. Record the Crystals widget layout and status words,
+Crystal Nucleus (#314) still needs a local replay, especially for party shares. Record the Crystals widget layout and status words,
 the header and name indentation and line gap, placed, keeper, NPC and bundle messages and the party
 prefix. Check sidebar spellings including Khazad-dûm, area transitions at entrances versus centres,
 the Nucleus (513, 106, 524) and bounds X/Z 202–823, Y 31–188.
@@ -1105,11 +1171,11 @@ The existing `menu.player_trade` identifies the menu. These examples are synthet
 
 The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
-`chat.sacks.hover_header`. All four remain `unverified`. No new pattern is needed.
+`chat.sacks.hover_header`. All four are `observed`. No new pattern is needed.
 See [the recording checklist](everyday.md#pickup-log-358).
 ## Commission route (#362)
 
-No new text pattern. `CommissionTargets.open` supplies open jobs and `Commissions.LINE`
+No new text pattern. `CommissionTargets.open` supplies open jobs and `MiningPatterns.COMMISSION`
 identifies DONE rows in the existing widget. Sidebar areas come from `SkyblockValues.AREA`.
 The words in `CommissionPlaces` map already parsed names to destinations. These associations
 and the [route coordinates](mining.md#commission-route-362) still need live recordings.
@@ -1656,8 +1722,8 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 
 | Pattern or read | Confidence | Expected text or form |
 | --- | --- | --- |
-| `tab.mining.speed` | unverified | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side |
-| `item.mining.breaking_power` | unverified | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` |
+| `tab.mining.speed` | observed | Stats line such as `Mining Speed: ⸕1,234` or `Mining Speed: 1234`, optional glyph on either side (Skyblocker BlockBreakPrediction.java) |
+| `item.mining.breaking_power` | observed | Held tool lore such as `Breaking Power 9` or `Breaking Power: 7` (Skyblocker BlockBreakPrediction.java) |
 | `PlayerPosition.target()` | unverified | Vanilla crosshair block registry id and integer corner within reach. Check server reach and the [block mappings](mining.md#block-table). |
 
 ## Fishing areas (#475)

@@ -28,7 +28,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
-/** /hotm works on every island. Menu and reset wording are unverified. */
+/** /hotm works on every island. The spent and tier labels still need a recording. */
 @RegisterFeature(id = "mining.hotm")
 public final class Hotm implements Feature {
     public static final Setting<Boolean> DISABLED_HIGHLIGHT = Setting.toggle("mining.hotm.disabled_highlight", true);
@@ -42,17 +42,22 @@ public final class Hotm implements Feature {
     private static final String TYPE = "heart_of_the_mountain";
     private static final String HEART = "Heart of the Mountain";
     private static final List<String> LABELS = List.of("ability", "tokens", "spent", "tier");
-    private static final TextPattern AVAILABLE = TextPattern.of("menu.mining.hotm_tokens",
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern AVAILABLE = TextPattern.of("menu.mining.hotm_tokens",
             "(?:Tokens?(?: of the Mountain)?(?: Available)?|Available Tokens?): (?<n>\\d{1,3})",
-            "Token of the Mountain: 3");
-    private static final TextPattern USED = TextPattern.of("menu.mining.hotm_spent",
+            "Token of the Mountain: 15", "Token of the Mountain: 3");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern USED = TextPattern.of("menu.mining.hotm_spent",
             "(?:Tokens?(?: of the Mountain)? Spent|Spent Tokens?(?: of the Mountain)?): (?<n>\\d{1,3})",
             "Tokens Spent: 9");
-    private static final TextPattern REFUND = TextPattern.of("menu.mining.hotm_refund",
-            "-\\s*(?<n>\\d{1,3}) Tokens? of the Mountain", "- 9 Token of the Mountain");
-    private static final TextPattern RANK = TextPattern.of("menu.mining.hotm_tier",
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern REFUND = TextPattern.of("menu.mining.hotm_refund",
+            "\\s*-\\s*(?<n>\\d{1,3}) Tokens? of the Mountain", "  - 4 Token of the Mountain", "- 9 Token of the Mountain");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern RANK = TextPattern.of("menu.mining.hotm_tier",
             "(?:Heart of the Mountain )?(?:Tier|Level):? (?<n>\\d{1,3})(?:/\\d+)?", "Tier 7");
-    private static final TextPattern RESET = TextPattern.anchored("chat.mining.hotm_reset", HEART,
+    /** Source: SkyHanni HotmData.kt; OBSERVED */
+    static final TextPattern RESET = TextPattern.anchored("chat.mining.hotm_reset", HEART,
             "Reset your Heart of the Mountain! Your Perks and Abilities have been reset\\.",
             "Reset your Heart of the Mountain! Your Perks and Abilities have been reset.");
 

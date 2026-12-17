@@ -29,9 +29,9 @@ final class CommissionPlaces {
             "Glacite", "Tungsten", "Umber");
 
     static Optional<String> gem(String commission) {
-        String name = commission.toLowerCase(Locale.ROOT);
-        return GEMS.stream().filter(g -> name.contains(g.toLowerCase(Locale.ROOT)) && name.contains("collector")
-                && !name.contains("scrap")).findFirst();
+        var match = MiningPatterns.COLLECTOR.compiled().matcher(commission.strip());
+        if (!match.matches()) return Optional.empty();
+        return GEMS.stream().filter(g -> g.equalsIgnoreCase(match.group("ore"))).findFirst();
     }
 
     static Optional<String> placeFor(Target target, String island) {

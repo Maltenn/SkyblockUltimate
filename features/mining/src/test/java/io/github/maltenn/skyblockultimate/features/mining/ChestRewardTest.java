@@ -20,6 +20,21 @@ class ChestRewardTest {
     }
 
     @Test
+    void indentedLootRetainsModelNumbersAndStripsGemIcons() {
+        feed("  CHEST LOCKPICKED ");
+        feed("  REWARDS");
+        feed("    FTX 3070");
+        feed("    Pickonimbus 2000");
+        feed("    Goblin Egg");
+        feed("    ⸕ Rough Amber Gemstone x24");
+        feed("    Mithril Powder x153");
+        var reward = feed("▬".repeat(64)).orElseThrow();
+        assertEquals(List.of("FTX 3070 x1", "Pickonimbus 2000 x1", "Goblin Egg x1", "Rough Amber Gemstone x24"),
+                reward.items());
+        assertEquals(Map.of("mithril", 153L), reward.powder());
+    }
+
+    @Test
     void separatesRewardBlocks() {
         feed("TREASURE CHEST OPENED!");
         feed("+1,234 Gemstone Powder");

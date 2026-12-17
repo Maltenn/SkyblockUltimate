@@ -3,23 +3,29 @@ package io.github.maltenn.skyblockultimate.features.mining;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
-/** Synthetic examples only. Verify all five forms against a Hollows recording. */
 final class ChestPatterns {
+    /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     static final TextPattern FOUND = TextPattern.of("chat.mining.chest_found",
             "(?i)\\s*(?:you(?: have)? )?(?:uncovered|found|discovered) (?:a |the )?(?:treasure|powder) chest!?\\s*",
             "You uncovered a treasure chest!", "You have discovered Powder Chest");
+    /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     static final TextPattern OPENED = TextPattern.anchored("chat.mining.chest_opened", "CHEST",
             "\\s*(?:(?:TREASURE|POWDER) CHEST(?: (?:LOCKPICKED|OPENED|UNLOCKED))?|CHEST LOCKPICKED)!?\\s*",
-            "  TREASURE CHEST OPENED!  ", "POWDER CHEST LOCKPICKED");
+            "  CHEST LOCKPICKED ", "  TREASURE CHEST OPENED!  ", "POWDER CHEST LOCKPICKED");
+    /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     static final TextPattern LOOT = TextPattern.anchored("chat.mining.chest_loot", "LOOT",
-            "\\s*LOOT CHEST(?: COLLECTED| OPENED)?!?\\s*", " LOOT CHEST COLLECTED! ");
-    // Capture the quantity once in either position, then consume it by reference around the item.
+            "\\s*LOOT CHEST(?: COLLECTED| OPENED)?!?\\s*", "  LOOT CHEST COLLECTED ", " LOOT CHEST COLLECTED! ");
+    // Only indented loot may omit its quantity. Keep model numbers like FTX 3070 intact.
+    /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     static final TextPattern REWARD = TextPattern.of("chat.mining.chest_reward",
-            "\\s*[+•·▪-]?\\s*(?=(?:\\p{L}.*? [xX])?(?<amount>\\d{1,15}(?:,\\d{3}){0,4})(?:\\s|$))"
-                    + "(?:\\k<amount>\\s+)?(?<item>\\p{L}.*?)(?: [xX]\\k<amount>)?\\s*",
+            "(?:\\s*[+•·▪-]?\\s*(?=(?:[^\\d].*? [xX])?(?<amount>\\d{1,15}(?:,\\d{3}){0,4})(?:\\s|$))"
+                    + "| {4}(?!REWARDS\\b|.*CHEST\\b))"
+                    + "(?:\\k<amount>\\s+)?(?:[^\\p{L}\\d\\s]\uFE0F? )?(?<item>\\p{L}[^:!]*?)(?: [xX]\\k<amount>)?\\s*",
+            "    Goblin Egg", "    ⸕ Rough Amber Gemstone x24", "    FTX 3070",
             "+1,234 Gemstone Powder", "Glacite Powder x32", "• 2 Fine Ruby");
+    /** Source: SkyHanni PowderMiningChatFilter.kt; OBSERVED */
     static final TextPattern END = TextPattern.of("chat.mining.chest_end",
-            "\\s*[-=─━–—▬|]{10,}\\s*", "────────────────");
+            "\\s*[-=─━–—▬|]{10,}\\s*", "────────────────", "▬".repeat(64));
     static final List<TextPattern> ALL = List.of(FOUND, OPENED, LOOT, REWARD, END);
 
     private ChestPatterns() {}

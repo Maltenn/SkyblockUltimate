@@ -30,6 +30,7 @@ import java.util.regex.Pattern;
         MiningTab.MINESHAFT})
 public final class MiningHud implements Feature {
     /** A published commission line: {@code Goblin Slayer: 40% ~3m 10s} or {@code Mithril Miner: DONE}. */
+    // Internal rows written by Commissions, including our ETA. Tab parsing lives in MiningPatterns.
     private static final Pattern COMMISSION = Pattern.compile("(?<name>.+?): (?:(?<done>DONE)|(?<pct>\\d+)%(?: ~(?<eta>.+))?)");
 
     @Override

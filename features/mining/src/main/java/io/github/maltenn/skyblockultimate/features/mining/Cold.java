@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 
-/** Glacite cold. All three text patterns await a live recording (unverified). */
+/** Glacite cold. See MiningApi.kt for the observed messages. */
 @RegisterFeature(id = "mining.cold", islands = {MiningTab.DWARVEN_MINES, MiningTab.MINESHAFT})
 public final class Cold implements Feature {
     public static final ValueKey<Long> LEVEL = ValueKey.of("mining.cold", Long.class);
@@ -34,12 +34,16 @@ public final class Cold implements Feature {
     private static final Id WARNING = Id.of("mining.cold_warning");
     private static final Id RESET = Id.of("mining.cold_reset");
 
+    /** Source: SkyHanni MiningApi.kt; OBSERVED */
     static final TextPattern LINE = TextPattern.of("sidebar.mining.cold",
             "\\s*Cold\\s*:\\s*-?\\s*(?<level>100|\\d{1,2})\\s*[❄❅]\\s*",
-            "Cold: -15❄", "Cold: -3 ❅", "Cold:100❄");
+            "Cold: -1❄", "Cold: -3❄", "Cold: -15❄", "Cold: -3 ❅", "Cold:100❄");
+    /** Source: SkyHanni MiningApi.kt; OBSERVED */
     static final TextPattern CAMPFIRE = TextPattern.anchored("chat.mining.campfire", "campfire",
             "\\s*The warmth of the campfire reduced your [❄❅\uE006]\\s*Cold to 0!\\s*",
+            "The warmth of the campfire reduced your \uE006 Cold to 0!",
             "The warmth of the campfire reduced your ❄ Cold to 0!");
+    /** Source: SkyHanni MiningApi.kt; OBSERVED */
     static final TextPattern FROZEN = TextPattern.anchored("chat.mining.frozen", "froze",
             "\\s*☠\\s*You froze to death\\.\\s*", " ☠ You froze to death.");
 
@@ -77,7 +81,7 @@ public final class Cold implements Feature {
             }
         });
         context.on(AreaChanged.class, e -> {
-            if (e.current().equals("Dwarven Base Camp")) {
+            if (MiningPatterns.CAMP.compiled().matcher(e.current()).matches()) {
                 reset();
             }
         });

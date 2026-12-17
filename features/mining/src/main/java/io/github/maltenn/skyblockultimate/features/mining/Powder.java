@@ -22,7 +22,7 @@ import java.util.Map;
  *
  * <p>Publishes {@code mining.powder_<type>}, {@code mining.powder_<type>_session} and
  * {@code mining.powder_<type>_per_hour} for {@code mithril}, {@code gemstone} and {@code glacite}.
- * The widget's line format ({@code Mithril: 1,234,567}) is unverified.
+ * Source: SkyHanni HotmData.kt; OBSERVED ({@code Mithril: 99,918}).
  */
 @RegisterFeature(id = "mining.powder", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS,
         MiningTab.MINESHAFT})
@@ -115,11 +115,14 @@ public final class Powder implements Feature {
     /** Reads the widget; returns the gain of each powder since the last reading (0 for the first). */
     Map<Type, Long> read(TabWidget widget) {
         Map<Type, Long> gains = new EnumMap<>(Type.class);
-        for (Type type : Type.values()) {
-            widget.value(type.label()).ifPresent(text -> MiningTab.number(text).ifPresent(n -> {
+        for (String line : widget.lines()) {
+            var match = MiningPatterns.POWDER.compiled().matcher(line);
+            if (!match.matches()) continue;
+            Type type = Type.valueOf(match.group("type").toUpperCase(Locale.ROOT));
+            MiningTab.number(match.group("amount")).ifPresent(n -> {
                 Long old = last.put(type, n);
                 gains.put(type, old == null ? 0 : n - old);
-            }));
+            });
         }
         return gains;
     }

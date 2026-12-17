@@ -9,7 +9,6 @@ import java.util.Optional;
 import java.util.OptionalLong;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Small helpers for the mining tab-list widgets and numbers. */
 final class MiningTab {
@@ -17,10 +16,6 @@ final class MiningTab {
     static final String DWARVEN_MINES = "mining_3";
     static final String CRYSTAL_HOLLOWS = "crystal_hollows";
     static final String MINESHAFT = "mineshaft";
-
-    private static final Pattern NUMBER = Pattern.compile("([\\d.,]+)\\s*([kKmMbB]?)");
-    private static final Pattern DURATION = Pattern.compile(
-            "(?:(\\d+)d)?\\s*(?:(\\d+)h)?\\s*(?:(\\d+)m)?\\s*(?:(\\d+)s)?");
 
     private MiningTab() {
     }
@@ -37,7 +32,7 @@ final class MiningTab {
 
     /** {@code 1,234,567}, {@code 2.5k}, {@code 1.2M} as a number; empty when the text has none. */
     static OptionalLong number(String text) {
-        Matcher m = NUMBER.matcher(text);
+        Matcher m = MiningPatterns.NUMBER.compiled().matcher(text);
         if (!m.find()) {
             return OptionalLong.empty();
         }
@@ -57,7 +52,7 @@ final class MiningTab {
 
     /** {@code 1d 2h}, {@code 2h 5m}, {@code 45s}, {@code 30m 2s} as seconds; empty when not a duration. */
     static OptionalLong seconds(String text) {
-        Matcher m = DURATION.matcher(text.strip());
+        Matcher m = MiningPatterns.DURATION.compiled().matcher(text.strip());
         if (!m.matches() || (m.group(1) == null && m.group(2) == null && m.group(3) == null && m.group(4) == null)) {
             return OptionalLong.empty();
         }
