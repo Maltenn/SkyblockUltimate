@@ -98,6 +98,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
+| [Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) | Lava clock, spawn window, recast deadline, hooks, reel cue, despawn and wait history | `fishing.golden_fish.hud`, `.earliest_minutes`, `.latest_minutes`, `.gold_bait_level`, `.bait_step_seconds`, `.recast_limit_seconds`, `.recast_warn_seconds`, `.despawn_seconds`, `.despawn_warn_seconds`, `.spawn_alert`, `.weak_alert`, `.window_alert`, `.title`, `.sound`, `.stranded` and `.keep_on_server` |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
@@ -249,6 +250,13 @@ and `combat.fire_freeze_professor_now` even with alerts muted.
 `fishing.barn_seconds`, `fishing.barn_despawn_seconds`, `fishing.barn_last_cycle_seconds`,
 `fishing.barn_last_cleared` and `fishing.barn_cycles`. Rules can use `fishing.barn_alarm`
 and `fishing.barn_cleared`.
+
+[Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) publishes
+`fishing.golden_state`, `fishing.golden_seconds`, `fishing.golden_earliest_in`, `fishing.golden_latest_in`,
+`fishing.golden_window_share`, `fishing.golden_cast_left`, `fishing.golden_hooks`, `fishing.golden_despawn_in`,
+`fishing.golden_eligible`, `fishing.golden_problem`, `fishing.golden_caught`, `fishing.golden_last_wait`
+and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishing.golden_spawned`,
+`fishing.golden_weak`, `fishing.golden_ended` and `fishing.golden_lost`.
 
 [Timers](everyday.md#timers-497) publish `timers.a_state`, `timers.a_name`, `timers.a_seconds`,
 `timers.a_last_tenths`, `timers.a_best_tenths` and `timers.a_runs` for A, with matching keys

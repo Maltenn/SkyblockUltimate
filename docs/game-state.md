@@ -1640,3 +1640,12 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | unverified | Storm says he stood no chance or his son died by your hands |
 | `chat.dungeon.f7.necron_intro` | unverified | Necron opens with “Finally, I heard so much about you” |
+
+## Golden Fish (#517)
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.fishing.golden_spawn` | unverified | You spot a Golden Fish surface from beneath the lava! (optional trailing space) |
+| `chat.fishing.golden_hooked` | unverified | The Golden Fish escapes your hook but looks weakened. |
+| `chat.fishing.golden_weak` | unverified | The Golden Fish is weak! |
+| `chat.fishing.golden_gone` | unverified | The Golden Fish swims back beneath the lava... (one to three dots) |

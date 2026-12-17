@@ -2690,3 +2690,72 @@ pling. Measure FPS with and without the filter at Backwater Bayou and Crimson Is
 using the [performance procedure](performance.md).
 
 [Fishing crowds](performance.md#fishing-crowds-354-performancefishing) adds crowd detection, named hooks and nearest-hook particle filtering through the same strictest-wins limits.
+
+## Golden Fish timer (`fishing.golden_fish`, #517)
+
+### How the clock works
+
+Enabled by default and rated SAFE. Your first bobber landing in lava starts the clock on
+the Crimson Isle or, optionally, your Stranded private island. Each lava landing refreshes
+the recast deadline. Water leaves it unchanged. The card flags a water landing, and leaving
+an allowed island during a run resets the clock and briefly explains why if the HUD is on.
+
+By default the window opens at 8:00 and ends at 12:00. At 10:00 the meter shows 50% of
+the time window elapsed. **The spawn probability is unknown.** We do not know whether the
+reported increase from 0% to 100% refers to each second's roll or the overall chance.
+After 12:00 the card warns that the wait has passed the usual window. Enter Gold Bait
+manually to subtract the same time from both ends. Neither can fall below zero, and the
+end cannot precede the start.
+
+Spawn chat starts a despawn estimate. Each hook message adds a hook and refreshes the
+countdown. Only the weak message gives the reel-in cue. The countdown reaching zero does
+not prove an escape. The departure message or a Golden Fish trophy catch restarts the
+clock and recast deadline. Trophy Collection handles catch alerts. The details show
+session catches, the latest measured wait, the mean of up to five recent waits and any
+bait reduction. A spawn with no known start still gets alerts and a countdown but adds
+no sample. Changing profile clears the session history.
+
+**What we lack.** This is chat and bobber driven. The fish is an unnamed armour stand
+wearing a skull. `api.world.Mobs` only exposes named mobs, so there is no entity view for
+the fish and no tag or highlight like SkyHanni's. That needs a separate API ticket.
+Nothing is drawn in the world or sent to the server. Automatic Gold Bait attribute
+reading, saving the clock across sessions and cross-session wait history are out of scope.
+
+### Settings
+
+All keys start with `fishing.golden_fish.` and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | auto | On allowed islands, auto shows a running clock or fish, always includes idle and off hides the card |
+| `earliest_minutes`, `latest_minutes` | 8, 12 | Each accepts 1 to 30 minutes before bait adjustment |
+| `gold_bait_level`, `bait_step_seconds` | 0, 30 | Level 0 to 10, saving 0 to 120 seconds per level |
+| `recast_limit_seconds`, `recast_warn_seconds` | 180, 20 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
+| `despawn_seconds`, `despawn_warn_seconds` | 60, 10 | Estimate 10 to 300, warning 0 to 60. Zero disables the warning |
+| `spawn_alert`, `weak_alert`, `window_alert` | on, on, off | Arrival, reel-in and window opening |
+| `title`, `sound` | on, on | Turn titles off for short lines. Sound controls the bell, ping and recast warning |
+| `stranded` | on | Include lava on a Stranded private island |
+| `keep_on_server` | off | Keep the current clock on server changes while still on an allowed island |
+
+### Values and triggers
+
+Use the prefix `fishing.golden_` for every name below. Durations are seconds. Unknown
+measurements and inactive countdowns are absent.
+
+- `state` is `idle`, `waiting`, `window`, `overdue`, `spawned` or `weak`. `seconds` measures time since start.
+- `earliest_in`, `latest_in`, `window_share` (0 to 100) and `cast_left` track the wait.
+  `hooks` and `despawn_in` describe the surfaced fish.
+- `eligible` means a running clock or surfaced fish on an allowed island. `problem` is
+  `off_island`, `water`, `no_cast`, `recast` or the empty string.
+- `caught`, `last_wait` and `average_wait` summarize this session.
+- Triggers are `window` (earliest), `spawned` (wait), `weak` (hooks), `ended` (reason
+  caught or escaped, hooks, wait) and `lost` (elapsed). Unknown trigger waits use -1.
+
+### Not verified yet
+
+Use `/sbu record` on the Crimson Isle for a lava session from first cast through spawn,
+hooks, weak and catch. Record another fish left to escape and a pause of over three
+minutes between casts. Confirm all four chat lines, compare measured waits against
+8 and 12 minutes, and check the recast limit, the one-minute despawn and whether each
+hook resets it. Check the 30 seconds per Gold Bait level and repeat on a Stranded island.
+Whether the server keeps the clock across a server change is unknown, so we reset by default.
