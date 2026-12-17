@@ -724,6 +724,27 @@ observed storage give partial counts. `FishingWatch` publishes `fishing.bobber_l
 `water` or `lava` at first contact and clears it on removal. These platform signals are synthetic
 in `FishingBaitTest`. Check them in the client as well as replaying menu facts.
 
+## Wardrobe and loadouts (#337)
+
+The three menu titles are verified above. These feature-local patterns in `LoadoutPatterns`
+remain unverified. Tick 12363 in `2026-12-14-menus.jsonl.gz` supplies the page-one icon and
+hint examples. Selector, locked and unused examples are guesses. The data repository can
+target the keys after domain catalogue registration. Until then the reader uses local defaults.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.wardrobe.selector` | unverified | `Slot 1: Equipped`, `Slot 4: Ready`, `Slot 9: Empty`, `Slot 14: Locked` |
+| `menu.loadout.icon` | unverified | `Loadout 7` |
+| `menu.loadout.locked` | unverified | `Loadout 12 Locked` |
+| `menu.loadout.equip_hint` | unverified | `Left-click to equip!` |
+| `menu.loadout.edit_hint` | unverified | `Right-click to edit` |
+| `menu.loadout.unused` | unverified | `You must customize this loadout first!`, `This loadout has to be customized first.` |
+
+Selectors supply `number` and `state`. Unknown states count as empty on panes and ready
+elsewhere. Both loadout names supply `number`. Helmet and pet come from `loreValue`.
+An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
+demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+
 ## Not done yet
 
 Crystal Nucleus (#314) remains **unverified**. Record the Crystals widget layout and status words,

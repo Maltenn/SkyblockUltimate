@@ -75,12 +75,85 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator, stars and prestige). Pets excluded. The menu value panel uses the same estimate | `items.value.stars` (on) |
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount (unverified wording) | `menu_value.rows` (5), `.min_total`, `.every_menu` |
+| [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 
 Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, the `Cost` /
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
 `Filled: 32/64`, `Price per unit: 5.1 coins`). Order items only get a status if they carry the
 product's SkyBlock id.
+
+## Wardrobe and loadouts (#337)
+
+Open Armor Sets, Equipment Sets or Loadouts on any SkyBlock island. Visit each page once.
+`items.loadouts` remembers each set by the number in its name and takes the page from the
+menu title. The list beside the menu includes other pages (`p2` means page 2). Armor and
+equipment labels use the top piece in the column. Loadouts show the helmet and pet without
+the pet level. Labels stop at 40 characters. The separate storage value panel still prices
+the wardrobe.
+
+The equipped set is tinted and favourites have gold numbers. Locked and uncustomized slots
+get no number. The Loadout HUD shows the last known armor number and piece, then the loadout
+number and pet (or its label). It wakes after slot changes and on the HUD details key.
+These are last-seen readings per profile, retained across restarts. A change outside these
+menus can leave them out of date.
+
+Type `/wd ` or `/wardrobe ` to see page suggestions, initially 1–3. Each tooltip lists up to
+three labels and a count of remaining sets. The equipped page ranks first, then pages with
+favourites. The armor panel also suggests the first favourite on another page. Direct page
+opening still needs a live check.
+
+### Values and triggers
+
+Values stay absent until known. Slots, pages and counts are whole numbers. Known counts
+exclude locked sets. Labels and the pet name are text.
+
+| Menu | Values | Trigger |
+| --- | --- | --- |
+| Armor Sets | `wardrobe.slot`, `wardrobe.label`, `wardrobe.page`, `wardrobe.known` | `wardrobe.changed` |
+| Equipment Sets | `equipment_set.slot`, `equipment_set.label` | `equipment_set.changed` |
+| Loadouts | `loadout.slot`, `loadout.label`, `loadout.pet`, `loadout.known` | `loadout.changed` |
+
+Each trigger carries `from`, `to` and `label`. Loadouts also carries `pet`. A rule could show
+a slayer card when `to` is 7. Only a change between two known numbers fires. Learning the
+first number, restoring a profile and the first reading of each menu after a switch are silent.
+
+### Settings
+
+Under `items.loadouts`, `numbers`, `highlight_equipped`, `panel`, `complete` and `hud` default
+to on. `panel_rows` defaults to 12 (4–27), with a count for omitted rows. Set
+`favourites.armor`, `favourites.equipment` and `favourites.loadouts` to comma-separated
+absolute numbers such as `1,4,12`. They start empty. Invalid entries are ignored.
+
+### Keys
+
+Run `/sbu key set 1 wd`, then bind **Command key 1** in Options → Controls → Skyblock Ultimate.
+Press it with screens closed to open the wardrobe. Each press sends one command. Use
+`/sbu key list` to check the binding and `/sbu key clear 1` to remove it. Pick any of the
+ten command keys by replacing 1 with its number. Select the set yourself in the menu.
+
+### Not verified yet
+
+- Capture every Armor Sets and Equipment Sets page to confirm selector names, states and
+  the four pieces above each selector.
+- All nine icons in our first Loadouts capture offer equip and edit. An edit hint without
+  the equip hint is an **unverified inference** for equipped. Check lore, glint and name.
+- Capture locked and uncustomized wording, and confirm numbering by name on Loadouts pages 2 and 3.
+- Check `/wd <page>` and `/wardrobe <page>` after the redesign, and whether `/loadouts` or an
+  equipment command takes a page. Watch for a chat line confirming each swap.
+
+Use `/sbu record`, open `/wd`, visit all three pages, equip a different set and reopen.
+Visit all Loadouts pages, equip one and reopen. Visit both Equipment Sets pages and try
+`/wd 2`. See the [pattern list](game-state.md#wardrobe-and-loadouts-337).
+
+**Outside this run.** In-menu number keys need feature-owned Controls bindings and a
+consumable menu key event so the hotbar stays put. A click service would need to check
+the open title and allow one left click per press with about a 200 ms cooldown, subject
+to [Hypixel rules review](research/hypixel-rules.md). Features also lack a command sender
+limited to one command per press. Inventory snapshots omit armor slots 36–39, so worn gear
+cannot confirm the selection outside these menus. A replacement wardrobe, additional
+set valuation and equipment beside the inventory remain separate work.
+
 
 ## Auction listing price (302)
 
