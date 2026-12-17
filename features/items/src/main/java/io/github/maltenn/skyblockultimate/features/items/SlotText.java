@@ -33,6 +33,23 @@ public final class SlotText implements Feature {
     public static final Setting<Boolean> SACK_FILL = Setting.toggle("items.slot_text.sack_fill", true);
     public static final Setting<Boolean> SKILL_LEVEL = Setting.toggle("items.slot_text.skill_level", true);
     public static final Setting<Boolean> COLLECTION_TIER = Setting.toggle("items.slot_text.collection_tier", true);
+    public static final Setting<Boolean> MASTER_STAR = Setting.toggle("items.slot_text.master_star", true);
+    public static final Setting<Boolean> MASTER_SKULL = Setting.toggle("items.slot_text.master_skull", true);
+    public static final Setting<Boolean> KUUDRA_KEY = Setting.toggle("items.slot_text.kuudra_key", true);
+    public static final Setting<Boolean> DUNGEON_POTION = Setting.toggle("items.slot_text.dungeon_potion", true);
+    public static final Setting<Boolean> RANCHERS_SPEED = Setting.toggle("items.slot_text.ranchers_speed", true);
+    public static final Setting<Long> RANCHERS_CAP = Setting.wholeNumber("items.slot_text.ranchers_cap", 400, 100, 1000);
+    public static final Setting<Boolean> EVOLVING = Setting.toggle("items.slot_text.evolving", true);
+    public static final Setting<Boolean> PREHISTORIC_EGG = Setting.toggle("items.slot_text.prehistoric_egg", true);
+    public static final Setting<Boolean> LARVA_HOOK = Setting.toggle("items.slot_text.larva_hook", true);
+    public static final Setting<Boolean> VACUUM_PESTS = Setting.toggle("items.slot_text.vacuum_pests", true);
+    public static final Setting<Boolean> SKYBLOCK_LEVEL = Setting.toggle("items.slot_text.skyblock_level", true);
+    public static final Setting<Boolean> BESTIARY_TIER = Setting.toggle("items.slot_text.bestiary_tier", true);
+    public static final Setting<Boolean> UPGRADE_TIER = Setting.toggle("items.slot_text.upgrade_tier", true);
+    public static final Setting<Boolean> STATS_TUNING = Setting.toggle("items.slot_text.stats_tuning", true);
+    public static final Setting<Boolean> GUIDE_MARKS = Setting.toggle("items.slot_text.guide_marks", true);
+    public static final Setting<Boolean> COMMUNITY_UPGRADES = Setting.toggle("items.slot_text.community_upgrades", false);
+    public static final Setting<Boolean> DUNGEON_LEVELS = Setting.toggle("items.slot_text.dungeon_levels", true);
 
     static final int GOLD = 0xFFAA00;
     static final int RED = 0xFF5555;
@@ -59,6 +76,9 @@ public final class SlotText implements Feature {
             return decorate(item, settings);
         }));
         context.own(overlays.addIcons(context.featureId(), (name, lore, menu) -> icon(name, lore, menu, settings)));
+        var labels = context.own(new SlotLabelRegistration(() -> overlays.addMenuSlots(context.featureId(),
+                (slot, menu) -> SlotLabels.menu(slot, menu, settings))));
+        labels.watch(context, settings);
     }
 
     static Optional<SlotDecoration> decorate(SkyblockItem item, Settings settings) {
@@ -99,7 +119,7 @@ public final class SlotText implements Feature {
                 return Optional.of(SlotDecoration.text(Integer.toString(year.get().intValue()), WHITE));
             }
         }
-        return Optional.empty();
+        return SlotLabels.item(item, settings);
     }
 
     /** Skill levels in Your Skills, collection tiers in a collection category, sack fill. */

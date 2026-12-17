@@ -1358,3 +1358,36 @@ the displayed title even when the menu type is unknown.
 | `menu.ah_compare.cost` | unverified | `Cost: 9,000 coins` (optional) |
 | `menu.ah_compare.search_title` | unverified | `Auctions: "bow"`, `Auctions: "aspect of the dr` |
 | `menu.ah_compare.confirm_title` | unverified | `Confirm Purchase` |
+
+## Slot labels (#432)
+
+These feature-local keys use the compiled patterns in `SlotLabelPatterns`. They are outside the
+domain catalogue and are not remotely correctable yet.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `item.slot_label.kuudra_key` | unverified | `Kuudra Key`, `Infernal Kuudra Key` |
+| `item.slot_label.dungeon_potion` | unverified | `Dungeon III Potion`, `Dungeon VII Potion` |
+| `item.slot_label.rancher_speed` | unverified | `Speed Cap: 400`, `Current Speed: 327` |
+| `item.slot_label.evolving_bonus` | unverified | `Current Intelligence Bonus: +12.5%`, `Current Bonus: 23` |
+| `item.slot_label.egg_distance` | unverified | `Blocks Walked: 950`, `Blocks Walked: 4,200` |
+| `item.slot_label.larva_harvests` | unverified | `Harvests Left: 1`, `Remaining Harvests: 4` |
+| `item.slot_label.vacuum_pests` | unverified | `Pests in Bag: 1,234`, `Pests Stored: 39` |
+| `item.slot_label.listed` | unverified | `Seller: Alex`, `Trading with: Sam` |
+| `menu.slot_label.skyblock_level` | unverified | `SkyBlock Level: 42`, `Your SkyBlock Level: [310]` |
+| `menu.slot_label.bestiary_family` | unverified | `Bestiary ➜ Hub`, `(1/2) Fishing Bestiary ➜ Sea Creatures` |
+| `menu.slot_label.bestiary_complete` | unverified | `Overall Progress: 100%`, `Progress: 100.0%` |
+| `menu.slot_label.upgrade_menu` | unverified | `Crop Upgrades`, `Greenhouse Upgrades` |
+| `menu.slot_label.upgrade_tier` | unverified | `Current Tier: 3/5`, `Current Tier: 10/10` |
+| `menu.slot_label.tuning_stat` | unverified | `Points: 4`, `Points Assigned: 35` |
+| `menu.slot_label.tuning_unassigned` | unverified | `Unassigned Points: 3`, `Unassigned Tuning Points: 12` |
+| `menu.slot_label.guide` | unverified | `Guide ➜ Farming`, `Power Stones Guide` |
+| `menu.slot_label.guide_mark` | unverified | `✔ Craft a Pickaxe`, `✖ Reach Combat V` |
+| `menu.slot_label.stone_learned` | unverified | `Learned: Yes`, `Learned: Not Yet` |
+| `menu.slot_label.upgrades_tab` | unverified | `Account & Profile Upgrades`, `Account and Profile Upgrades` |
+| `menu.slot_label.upgrade_state` | unverified | `MAXED!`, `Upgrading...` |
+| `menu.slot_label.dungeon_menu` | unverified | `Dungeon Classes`, `The Catacombs` |
+| `menu.slot_label.class_level` | unverified | `[Lvl 30] Archer`, `[Lvl 22] Mage` |
+| `menu.slot_label.catacombs` | unverified | `Catacombs XXX`, `The Catacombs Level: 24` |
+| `menu.slot_label.level_suffix` | unverified | `Zombie IX`, `Sea Walker 12` |
+| `menu.slot_label.bazaar_book` | unverified | `Sharpness V`, `Ultimate Wise IV` |

@@ -74,7 +74,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
-| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
+| `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. | `quick_craft.min_value`, `.unknown`, `.min_rarity`, `.allow` |
@@ -973,3 +973,54 @@ completion and cancellation wording and timing around close. Check that every of
 its SkyBlock id and full custom data including enchantments and gems. Verify screen order against
 menu slot order, especially duplicate ids and names. Assignment prefers the first unused matching
 id and name, then the first unused matching id.
+
+<a id="specialized-slot-labels-issue"></a>
+
+## Specialized slot labels (#432)
+
+`items.slot_text` remains SAFE and on by default. It draws one short label in the bottom-right
+corner and never sends anything to the server. Existing item labels still win. Menu labels
+apply only to the menu's own slots and can cover an item label there.
+
+### Kinds and colours
+
+| Item or menu | What the label means |
+| --- | --- |
+| Master Star / Master Skull | Star number 1–5 in red, skull tier in aqua |
+| Kuudra Key | Basic through Infernal show 1–5 in white, aqua, green, gold and red respectively |
+| Dungeon potion | White for I–II, aqua for III–V and gold for VI–VII, in digits |
+| Rancher's Boots | Green at or below your cap, red above it. The cap is yours to set regardless of pets or gear |
+| Evolving item | Green current bonus without the sign or percent symbol. The lore identifies it, so a new item with the same wording works too |
+| Prehistoric Egg | Blocks walked in white, for example `4.2k` |
+| Larva Hook | Harvests left in red for 0–1, gold for 2–3 and green for 4 or more |
+| Garden vacuum | White below Phillip's limit, gold `40+` from 40 to 999, compact gold count from 1,000. Auction and trade markers suppress it |
+| SkyBlock Menu | SkyBlock level in aqua |
+| Bestiary / Garden upgrades | Family or upgrade tier in white, gold at completion. Locked grey dye families stay blank |
+| Stats Tuning | Assigned points in white, unassigned points in gold. Zero stays blank |
+| SkyBlock Guide / Power Stones Guide | Green ✔ for completed or learned, red ✖ otherwise when an explicit mark or learned line is present |
+| Community Shop | Account upgrade level in white, gold `Max`, aqua `...` while upgrading or green ✔ to claim. The current menu must have a lime pane directly below the account tab |
+| Dungeon Classes / Catacombs | Class and Catacombs levels in white |
+| Bazaar | Enchanted book level in aqua using the existing book format. BUY and SELL orders are excluded |
+
+### Settings
+
+Under `items.slot_text.`, the item switches are `master_star`, `master_skull`, `kuudra_key`,
+`dungeon_potion`, `ranchers_speed`, `evolving`, `prehistoric_egg`, `larva_hook` and `vacuum_pests`.
+Menu switches are `skyblock_level`, `bestiary_tier`, `upgrade_tier`, `stats_tuning`, `guide_marks`,
+`community_upgrades` and `dungeon_levels`. Bazaar books share `book_level`. Only `community_upgrades`
+defaults off pending tab verification. Set `ranchers_cap` from 100 to 1,000 (default 400).
+Menu changes take effect immediately. Item and icon caches refresh within 20 ticks.
+
+A second corner or position setting needs a SlotDecoration API change. This run excludes chips,
+edition numbers, dungeon head floors, dungeon item quality, Bingo goal ranks and autopet chooser
+levels. Essence amounts belong to `items.essence`. HotM, HotF and crop milestones already have
+their own modules. The manager owns the Prices and items comparison summary.
+
+### Not verified yet
+
+Record `ranchers_speed` and `blocks_walked`, the item IDs, and the exact lore on Rancher's Boots,
+evolving items, the egg, Larva Hook and vacuums including auction and trade markers. Confirm the
+titles, slots and marker items for Bestiary, guides, Garden upgrades, Stats Tuning, dungeon menus
+and Community Shop, especially the selected tab and final upgrade line. Check whether the SkyBlock
+Menu leveling icon and Bazaar books carry SkyBlock IDs. Check ✔ and ✖ in the actual slot font.
+The replay fixtures use synthetic examples.
