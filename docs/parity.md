@@ -25,23 +25,21 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | audit-domain | Pattern audit: domain readers | #525 | 2026-12-17 16:50 |
-| 2 | audit-everyday | Pattern audit: features/everyday | #528 | 2026-12-17 17:03 |
-| 3 | audit-items | Pattern audit: features/items | #529 | 2026-12-17 17:03 |
-| 4 | audit-fishing | Pattern audit: features/fishing | #530 | 2026-12-17 17:03 |
-| 5 | audit-world | Pattern audit: features/world | #531 | 2026-12-17 17:05 |
-| 6 | — | (slot free: new features wait until the audits land) |  |  |
-| 7 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 8 | dungeon-teleport | Teleport Maze destination tracking |  |  |
-| 9 | dungeon-creeper | Creeper Beams matching guidance |  |  |
-| 10 | dungeon-silverfish | Silverfish movement solution |  |  |
-| 11 | dungeon-salvage | Salvage and sellable item identification |  |  |
-| 12 | diana-share | Share rare mythological mob coordinates |  |  |
-| 13 | nav-import | Import and export waypoint formats |  |  |
-| 14 | dungeon-arrow | Arrow Align device guidance |  |  |
-| 15 | rift-dance | Dance Room timing and action prompts |  |  |
-| 16 | nav-share | Share personal waypoints and coordinates |  |  |
-| 17 | qol-diagnostics | User-facing status and diagnostics report |  |  |
+| 1 | audit-domain-port | Pattern audit: domain readers, ported onto main after #534 | #525 | 2026-12-17 17:25 |
+| 2 | — | (slots free: new features start next run, after the domain audit lands) |  |  |
+| 3 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
+| 4 | dungeon-teleport | Teleport Maze destination tracking |  |  |
+| 5 | dungeon-creeper | Creeper Beams matching guidance |  |  |
+| 6 | dungeon-silverfish | Silverfish movement solution |  |  |
+| 7 | dungeon-salvage | Salvage and sellable item identification |  |  |
+| 8 | diana-share | Share rare mythological mob coordinates |  |  |
+| 9 | nav-import | Import and export waypoint formats |  |  |
+| 10 | dungeon-arrow | Arrow Align device guidance |  |  |
+| 11 | rift-dance | Dance Room timing and action prompts |  |  |
+| 12 | nav-share | Share personal waypoints and coordinates |  |  |
+| 13 | qol-diagnostics | User-facing status and diagnostics report |  |  |
+| 14 | chat-sack-watch | Alert when chosen sack items are gained |  |  |
+| 15 | item-dungeon-quality | Dungeon item quality percentage |  |  |
 
 ## Milestones
 
@@ -61,7 +59,8 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
-- 2026-12-17 17:45: landed the first five pattern audits: garden #521 (51 patterns, 27 fixed), mining #522 (75, 18 groups fixed), foraging #523 (62, 25 fixed), dungeons #527 (191, 160 with a reference, 31 playtest steps) in batch PR #532 (local gate 2880 JUnit tests, CI green), and combat #526 (96, 36 fixed, 27 playtest steps) in PR #533 (gate 2985 tests, CI green). Manager fixes: Three Weirdos clue examples now all six Skyblocker lines; merge resolutions kept the greedy sack hover row (`Duplex I` books) and both mining and End tab headers. Started audit-everyday #528, audit-items #529, audit-fishing #530, audit-world #531 (all ten audits now started; audit-domain #525 still running). Slot 6 left free on purpose: new features wait for the audits. No usage limits.
+- 2026-12-17 17:28: landed four pattern audits in batch PR #534: everyday #528 (132 feature-local patterns, 110 observed, 22 with playtest steps), items #529 (159: 82 matched, 40 fixed, 37 unverified), fishing #530 (147: 136 observed, 11 unverified; 20 sea creatures added, 89 total), world #531 (59 checked); local gate (whole build, node 16/16, quest validation) and GitHub CI green. Branches started before #532/#533, so shared-file conflicts (SackPatterns, ActionBarState, MenuTypes, GameSession, ChatPatterns, TabPatterns, playtest.json) were resolved by union, keeping the stronger confidence. audit-domain (#525) conflicted too heavily to hand-merge; started audit-domain-port to re-apply it on top. Promoted chat-sack-watch and item-dungeon-quality (S, keeps 12 rows next).
+- 2026-12-17 17:12: landed the first five pattern audits: garden #521 (51 patterns, 27 fixed), mining #522 (75, 18 groups fixed), foraging #523 (62, 25 fixed), dungeons #527 (191, 160 with a reference, 31 playtest steps) in batch PR #532 (local gate 2880 JUnit tests, CI green), and combat #526 (96, 36 fixed, 27 playtest steps) in PR #533 (gate 2985 tests, CI green). Manager fixes: Three Weirdos clue examples now all six Skyblocker lines; merge resolutions kept the greedy sack hover row (`Duplex I` books) and both mining and End tab headers. Started audit-everyday #528, audit-items #529, audit-fishing #530, audit-world #531 (all ten audits now started; audit-domain #525 still running). Slot 6 left free on purpose: new features wait for the audits. No usage limits.
 - 2026-12-17 16:52: landed dungeon-boulder #512, nav-ordered #513, qol-minion-storage #514, hud-full-inv #515, combat-fire-freeze #516, fish-golden #517 (batch PR #524, local gate 2477 JUnit tests + 16 node tests + quest validation, CI green; game text spot-checked against SkyHanni, Skyblocker and SBO per rule 14). Started the pattern audits ahead of new features: audit-garden #521, audit-mining #522, audit-foraging #523, then audit-domain #525, audit-combat #526, audit-dungeons #527 once the batch merged (6 of 6 slots). Audit briefs add one manager note: feature modules record the source as a Javadoc line on each TextPattern constant and in docs/game-state.md, no new confidence api from parallel workers. Still to run: audit-everyday, audit-items, audit-fishing, audit-world. 172 merged; next milestone 175.
 - 2026-12-17 16:35: landed dungeon-tick-timers #496, hud-timer #497, bz-fill-estimate #498, qol-hotkey-context #499, qol-update #500 (batch PR #518, local gate 2386 JUnit tests + 16 node tests + quest validation, CI green; no merge conflicts); started dungeon-boulder #512 (adds experimental wide block reads in api/platform), nav-ordered #513, qol-minion-storage #514, hud-full-inv #515, combat-fire-freeze #516, fish-golden #517 (6 of 6 slots, one per module); promoted dungeon-arrow, rift-dance, nav-share, qol-diagnostics (high value, M) to keep 10 queued. 166 merged; milestone 165 passed.
 - 2026-12-17 16:10: landed dungeon-invincibility #488, hud-sack-pins #490, combat-ragnarock #491, hud-sb-level #492 (batch PR #495, local gate 2298 tests + 16 node tests + CI green); started dungeon-tick-timers #496, hud-timer #497, bz-fill-estimate #498, qol-hotkey-context #499, qol-update #500 (5 of 6 slots: hud-full-inv and qol-minion-storage share busy modules); promoted nav-ordered, nav-import, diana-share. Api gaps opened as issues: Bazaar order-book depth, feature /sbu commands, server heartbeat event.
@@ -171,7 +170,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | todo | Persistent checklists with reusable task templates. |
 | chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | SO/SS | missing | med | S | todo | From tab or name data the client already has; local display only. |
 | chat-bridge | Guild Discord-bridge message formatting | SO | missing | med | S | todo | Show bridge-bot messages as "Discord > name: text"; bot name is a setting. |
-| chat-sack-watch | Alert when chosen sack items are gained | SO | partial | med | S | todo | chat-sacks reader exists; add a per-item watch list. |
+| chat-sack-watch | Alert when chosen sack items are gained | SO | partial | med | S | next | chat-sacks reader exists; add a per-item watch list. |
 | chat-prefix-icons | Compact icon prefixes for Party, Guild, Friend, Co-op and NPC | SO | missing | low | S | todo | Keep the original text for copying. |
 | chat-markdown | Markdown styling in chat | SO | missing | low | S | todo | Bold, italic, strike in displayed messages only. |
 | chat-timestamps | Timestamps beside chat messages | SS | missing | low | S | todo | Format choice; off by default. |
@@ -199,7 +198,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-tuning | Accessory tuning point overview | SH/SB | missing | med | M | todo | Show assigned and unspent tuning points. |
 | item-accessories | Missing accessory and upgrade helper | SB | missing | high | L | todo | Prioritize affordable Magical Power improvements. Beyond this: docs/mods/SkyOcean.md. |
 | item-pet-xp | Pet XP and level progress tooltip | SH | missing | high | S | done | PR #239 (#227). Shared api PetLeveling; next level, to max, overflow, active-pet XP/h and ETA. Needs in-game check. |
-| item-dungeon-quality | Dungeon item quality percentage | SH/SB | missing | med | S | todo | Distinguish item quality from dungeon stars. |
+| item-dungeon-quality | Dungeon item quality percentage | SH/SB | missing | med | S | next | Distinguish item quality from dungeon stars. |
 | item-obtained | Obtained date and item age | SB | missing | low | S | todo | Convert item timestamps into readable dates. |
 | item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | todo | Detect unusual colors and display exact hex values. |
 | item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | todo | Show remaining actions and expected completion. |
