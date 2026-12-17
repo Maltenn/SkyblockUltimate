@@ -426,6 +426,14 @@ final class PlaytestHost {
      * Shows only this step's cards, every line, in one column under the playtest card (nothing
      * overlaps), or the normal HUD again when no playtest runs.
      */
+    private boolean hasCards(PlaytestScript.Step step) {
+        if (hud == null) {
+            return false;
+        }
+        List<Id> widgets = hud.widgets();
+        return step.enable().stream().anyMatch(id -> widgets.contains(Id.of(id)));
+    }
+
     private void focus() {
         if (hud == null) {
             return;
@@ -462,7 +470,7 @@ final class PlaytestHost {
             rows.add(Ui.flat(Span.of((i + 1) + "  ", ThemeTokens.ACCENT_TEXT), Span.of(s.todo().get(i), ThemeTokens.TEXT)));
         }
         s.judge().forEach(j -> rows.add(Ui.flat(Span.of("check  ", ThemeTokens.TEXT_MUTED), Span.of(j, ThemeTokens.TEXT))));
-        rows.add(Ui.hint("Cards to check are below this one"));
+        rows.add(Ui.hint(hasCards(s) ? "Its cards are shown next to this one" : "No card: check it in the game"));
         rows.add(Ui.hint("]  next    [  back    \\  mark"));
         return Ui.card(Ui.header(area + "  " + playtest.position() + "/" + playtest.length(), chip), rows);
     }
