@@ -501,6 +501,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         return data;
     }
 
+    String boardStatus() {
+        return entities.mapsAvailable() ? "available" : "unavailable";
+    }
+
     String flareStatus() {
         if (!entities.headsAvailable()) {
             return "unavailable (head reader)";

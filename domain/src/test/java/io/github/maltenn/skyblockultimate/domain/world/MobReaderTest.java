@@ -85,6 +85,25 @@ class MobReaderTest {
     }
 
     @Test
+    void boardPiecesNeverSupplyBodiesAndResetWithTheScan() {
+        var kernel = new io.github.maltenn.skyblockultimate.core.Kernel(List.of(),
+                (owner, during, error) -> { throw new AssertionError(error); });
+        var state = new MobState(reader, kernel.events());
+        var need = state.need();
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(1, SeenEntity.MAP_FRAME, "map:abc", 1, 64, 0, 0, 0),
+                new SeenEntity(0, SeenEntity.BUTTON, null, 2, 64, 0, 0, 0),
+                tag(3, "Decoration", 1, 65, 0), tag(4, "Decoration", 2, 65, 0))));
+        assertTrue(state.nearby().isEmpty());
+        assertEquals("map:abc", state.mapFrames().getFirst().picture());
+        assertEquals(1, state.mapFrames().getFirst().block().x());
+        assertEquals(2, state.buttons().getFirst().x());
+        need.close();
+        assertTrue(state.mapFrames().isEmpty());
+        assertTrue(state.buttons().isEmpty());
+    }
+
+    @Test
     void findsYourOwnSlayerBoss() {
         List<Mob> mobs = read(
                 body(20, 10, 64, 10, 0.6, 2.9),

@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.world;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
+import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
 import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
@@ -29,6 +30,8 @@ public final class MobState implements Mobs {
 
     private List<NameTag> tags = List.of();
     private List<HeadStand> heads = List.of();
+    private List<MapFrame> frames = List.of();
+    private List<Vec3> buttons = List.of();
     private Optional<Vec3> player = Optional.empty();
 
     @Override
@@ -46,7 +49,19 @@ public final class MobState implements Mobs {
         return player;
     }
 
+    @Override
+    public List<MapFrame> mapFrames() {
+        return frames;
+    }
+
+    @Override
+    public List<Vec3> buttons() {
+        return buttons;
+    }
+
     private void reset() {
+        frames = List.of();
+        buttons = List.of();
         nearby = List.of();
         tags = List.of();
         heads = List.of();
@@ -89,11 +104,19 @@ public final class MobState implements Mobs {
         }
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
+        var maps = new ArrayList<MapFrame>();
+        var switches = new ArrayList<Vec3>();
         for (var e : seen.entities()) {
+            if (Facts.SeenEntity.BUTTON.equals(e.kind())) {
+                switches.add(new Vec3(e.x(), e.y(), e.z()));
+                continue;
+            }
             if (e.name() == null || e.name().isBlank()) {
                 continue;
             }
-            if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
+            if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
+                maps.add(new MapFrame(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+            } else if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
                 names.add(new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.HEAD.equals(e.kind())) {
                 boolean unknown = e.name().startsWith("texture:");
@@ -102,6 +125,8 @@ public final class MobState implements Mobs {
                         new Vec3(e.x(), e.y(), e.z()), e.age() == null ? OptionalLong.empty() : OptionalLong.of(e.age())));
             }
         }
+        frames = List.copyOf(maps);
+        buttons = List.copyOf(switches);
         tags = List.copyOf(names);
         heads = List.copyOf(skulls);
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
@@ -117,6 +142,9 @@ public final class MobState implements Mobs {
         var dead = new HashSet<Integer>();
         var present = new HashSet<Integer>();
         for (var entity : seen.entities()) {
+            if (Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
+                continue;
+            }
             (Facts.SeenEntity.DEAD.equals(entity.kind()) ? dead : present).add(entity.id());
         }
         var player = new Vec3(seen.x(), seen.y(), seen.z());

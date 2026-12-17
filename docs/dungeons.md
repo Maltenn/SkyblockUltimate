@@ -183,6 +183,41 @@ row only recognized bodies get marks. Confirm the chest side in each rotation. F
 one block south of the outer pair the guess is one block east of each NPC, rotated with the row.
 No world block reading or room recognition is required.
 
+## Tic Tac Toe (`dungeons.tictactoe`, #304)
+
+The filled green outline marks the recommended button. The dungeon panel names the cell from
+your side of the wall. The label shows **Win**, **Draw** or **Lost** under perfect play, or
+**Block** for a move that stops an immediate line without winning immediately. Turn off
+`label` (on by default) to hide it. Enable `alternatives` for white outlines on equally good
+moves or `through_walls` to see marks through blocks. Both default off. The feature only shows
+information. It never clicks, presses buttons, edits the world or sends chat.
+
+While watching before the boss, the shared entity scan fingerprints loaded map colours with
+CRC32. With 1–9 loaded frames it checks a 5×5 square on each wall for up to 64 distinct buttons.
+A failed optional read disables board capture for the session and appears in `/sbu status`.
+The nearest complete 3×3 grid wins. A frame takes priority over a button. The larger picture
+group must lead by one for your turn. Its identity sticks to that board until the puzzle ends.
+Missing cells, conflicting counts, the AI's turn and finished games get no hint. A completed
+or failed tab entry, a named failure in chat or the boss cue stops watching even if frames remain.
+
+Full minimax prefers the quickest win and slowest loss. Among equal moves it favours the most
+losing replies for the AI, then the fewest winning replies, then centre, corners, edges and
+reading order. Rule values clear when the board disappears.
+
+- `dungeon.tictactoe_state` gives `your_move`, `waiting`, `won`, `lost`, `draw` or `unknown`.
+- `dungeon.tictactoe_move` names the suggested cell (such as `top_left` or `center`) only on your turn.
+- `dungeon.tictactoe_outcome` gives `win`, `draw` or `loss` when sides are known. Equal counts
+  on first sight mean `waiting` with no reliable outcome yet.
+- `dungeon.tictactoe_your_move` fires once per new playable position with `move` and `outcome`.
+  There is no default alert.
+
+**Unverified in game.** Use `/sbu record` for a win attempt and ideally a failure, then add a
+scrubbed replay test. Check the frame and empty button blocks share a wall plane with unit spacing,
+that other decorations never make a false grid, and that each mark has a stable picture within
+and across runs. Check when map data arrives relative to the frames, who opens on each floor,
+reply speed and whether the AI makes mistakes. Confirm `Tic Tac Toe: [✦]`, the ✔ and ✖ variants
+and solved and failed chat wording.
+
 ## Next (part 2)
 
-Other puzzle solvers (some need block reading), F7 terminal highlights, room detection and the map.
+Remaining puzzles, F7 terminals, room detection and the map.
