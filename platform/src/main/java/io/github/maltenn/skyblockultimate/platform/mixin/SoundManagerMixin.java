@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.mixin;
 
+import io.github.maltenn.skyblockultimate.platform.WorldSignals;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundEngine;
@@ -14,6 +15,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class SoundManagerMixin implements RenderLimitHook.Applied {
     @Inject(method = "play", at = @At("HEAD"), cancellable = true, require = 0)
     private void sbu$play(SoundInstance sound, CallbackInfoReturnable<SoundEngine.PlayResult> result) {
+        try {
+            WorldSignals.observeSound(sound);
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            WorldSignals.disableSound(e);
+        }
         try {
             if (RenderLimitHook.filteringSounds() && !sound.isRelative()
                     && !RenderLimitHook.mayPlay(sound.getIdentifier().toString(), sound.getX(), sound.getY(), sound.getZ())) {

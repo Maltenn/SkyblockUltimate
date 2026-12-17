@@ -39,6 +39,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
+| [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 

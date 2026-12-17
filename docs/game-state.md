@@ -981,3 +981,15 @@ No new text pattern. `CommissionTargets.open` supplies open jobs and `Commission
 identifies DONE rows in the existing widget. Sidebar areas come from `SkyblockValues.AREA`.
 The words in `CommissionPlaces` map already parsed names to destinations. These associations
 and the [route coordinates](mining.md#commission-route-362) still need live recordings.
+## Moonglade Beacon (#361)
+
+Synthetic examples pending the [Galatea recording](foraging.md#moonglade-beacon-361).
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `menu.foraging.beacon_tune` | unverified | `Tune Frequency` or `Upgrade Signal Strength`. Check glint and row order. |
+| `menu.foraging.beacon_color` | unverified | `Current color: Light Blue`, `Current color: Red`. Compare with your pane. |
+| `menu.foraging.beacon_speed` | unverified | `Current speed: 3`. Check range and wrap. |
+| `menu.foraging.beacon_pitch` | unverified | `Current pitch: Normal`. Compare with both rows' notes. |
+| `menu.foraging.beacon_pause` | unverified | `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
+| `tab.foraging.beacon_cooldown` | unverified | Guessed format in Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |
