@@ -1,0 +1,319 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.dungeons.MobClass.Classified;
+import io.github.maltenn.skyblockultimate.features.dungeons.MobClass.Kind;
+import io.github.maltenn.skyblockultimate.features.dungeons.MobClass.Rules;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+@RegisterFeature(id = "dungeons.starred", islands = {"dungeon"})
+public final class StarredMobs implements Feature {
+    public static final Setting<Boolean> OUTLINE = Setting.toggle("dungeons.starred.outline", true);
+    public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.starred.labels", true);
+    public static final Setting<Boolean> MINIBOSSES = Setting.toggle("dungeons.starred.minibosses", true);
+    public static final Setting<Boolean> FELS = Setting.toggle("dungeons.starred.fels", true);
+    public static final Setting<Long> RANGE = Setting.wholeNumber("dungeons.starred.range", 24, 4, 64);
+    public static final Setting<String> DANGER_NAMES = Setting.text("dungeons.starred.danger_names", "");
+    public static final Setting<Long> DANGER_HEALTH = Setting.wholeNumber("dungeons.starred.danger_health", 0, 0, 1_000_000_000);
+    public static final Setting<Boolean> LAST_HINT = Setting.toggle("dungeons.starred.last_hint", true);
+    public static final Setting<Boolean> HUD = Setting.toggle("dungeons.starred.hud", true);
+    public static final Setting<Boolean> ALERT_MINIBOSS = Setting.toggle("dungeons.starred.alert_miniboss", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.starred.sound", false);
+    public static final Setting<String> COLOR_STARRED = Setting.text("dungeons.starred.color_starred", "");
+    public static final Setting<String> COLOR_MINIBOSS = Setting.text("dungeons.starred.color_miniboss", "");
+    public static final Setting<String> COLOR_FEL = Setting.text("dungeons.starred.color_fel", "");
+    public static final Setting<String> COLOR_DANGER = Setting.text("dungeons.starred.color_danger", "");
+
+    public static final ValueKey<Long> STARRED_NEAR = ValueKey.of("dungeon.starred_near", Long.class);
+    public static final ValueKey<Boolean> STARRED_LAST = ValueKey.of("dungeon.starred_last", Boolean.class);
+    public static final ValueKey<String> MINIBOSS_NEAR = ValueKey.of("dungeon.miniboss_near", String.class);
+    public static final ValueKey<Long> STARRED_KILLS = ValueKey.of("dungeon.starred_kills", Long.class);
+    public static final ValueKey<Long> MINIBOSS_KILLS = ValueKey.of("dungeon.miniboss_kills", Long.class);
+    static final ValueKey<Card> CARD = ValueKey.of("dungeon.starred_card", Card.class);
+
+    private final RunClock clock = new RunClock();
+    private final RoomCount room = new RoomCount();
+    private final Set<Integer> announced = new HashSet<>();
+    private final Map<Integer, Classified> cache = new HashMap<>();
+    private List<Mob> current = List.of();
+    private Map<Integer, Marker> drawn = Map.of();
+    private Subscription demand;
+    private String floor;
+    private long dangerKills;
+    private Rules rules;
+    private Settings settings;
+    private Mobs mobs;
+    private InstantSource time;
+    private Alerts alerts;
+    private Triggers triggers;
+    private WorldShapes.Handle shapes;
+    private ValuePublisher<Long> near;
+    private ValuePublisher<Boolean> last;
+    private ValuePublisher<String> boss;
+    private ValuePublisher<Long> stars;
+    private ValuePublisher<Long> bosses;
+    private ValuePublisher<Card> card;
+
+    @Override
+    public void activate(FeatureContext context) {
+        mobs = context.service(Mobs.class);
+        demand = mobs.need();
+        context.own(this::stopReading);
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        settings = context.service(Settings.class);
+        time = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        Values values = context.service(Values.class);
+        near = context.own(values.publish(STARRED_NEAR));
+        last = context.own(values.publish(STARRED_LAST));
+        boss = context.own(values.publish(MINIBOSS_NEAR));
+        stars = context.own(values.publish(STARRED_KILLS));
+        bosses = context.own(values.publish(MINIBOSS_KILLS));
+        card = context.own(values.publish(CARD));
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.starred").name("Starred")
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 120)).show(Show.ALWAYS)
+                .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .preview(CARD, new Card(1, true, "Shadow Assassin 1.2M", 9, 2)).build()));
+
+        rules = readRules();
+        for (Setting<?> setting : List.of(OUTLINE, LABELS, MINIBOSSES, FELS, RANGE, DANGER_NAMES, DANGER_HEALTH,
+                LAST_HINT, HUD, COLOR_STARRED, COLOR_MINIBOSS, COLOR_FEL, COLOR_DANGER)) {
+            context.own(settings.onChange(setting, ignored -> {
+                Rules next = readRules();
+                if (!next.equals(rules)) cache.clear();
+                rules = next;
+                refresh();
+            }));
+        }
+        floor = values.get(DungeonRun.FLOOR).orElse(null);
+        context.own(values.observe(DungeonRun.FLOOR, value -> value.ifPresent(next -> {
+            if (floor != null && !floor.equals(next)) reset();
+            floor = next;
+            if (demand == null && next.equals(clock.floor())) demand = mobs.need();
+        })));
+        context.on(SidebarChanged.class, event -> sidebar(event.sidebar()));
+        context.on(MobsUpdated.class, event -> {
+            current = event.mobs();
+            refresh();
+        });
+        context.on(MobDied.class, this::died);
+        sidebar(context.service(SkyblockState.class).sidebar());
+    }
+
+    private Rules readRules() {
+        return new Rules(settings.get(DANGER_NAMES), settings.get(DANGER_HEALTH));
+    }
+
+    private void sidebar(Sidebar side) {
+        boolean active = clock.started();
+        String previous = clock.floor();
+        boolean restarted = clock.update(DungeonText.lines(side));
+        // Drop the old world's read on a floor transition. Resume on floor confirmation
+        // or the next stable sidebar if the score feature is disabled.
+        if (previous != null && !previous.equals(clock.floor())) {
+            stopReading();
+            floor = clock.floor();
+        } else if (demand == null && clock.started()) demand = mobs.need();
+        if (restarted) reset();
+        else if (active != clock.started()) refresh();
+    }
+
+    private void stopReading() {
+        if (demand != null) demand.close();
+        demand = null;
+    }
+
+    private void reset() {
+        room.reset();
+        dangerKills = 0;
+        announced.clear();
+        current = List.of();
+        refresh();
+    }
+
+    private void died(MobDied death) {
+        long now = time.millis();
+        boolean wasLast = room.lastBeforeDeath(death.id(), now);
+        Kind kind = room.onDied(death.id(), now);
+        if (kind == Kind.NONE) return;
+        current = current.stream().filter(m -> m.id() != death.id()).toList();
+        refresh();
+        long kills = switch (kind) {
+            case STARRED -> room.starredKills();
+            case MINIBOSS -> room.minibossKills();
+            case FEL -> room.felKills();
+            case DANGER -> ++dangerKills;
+            case NONE -> throw new IllegalStateException();
+        };
+        triggers.fire(Id.of("dungeon.starred_killed"), Map.of("kind", kind.name().toLowerCase(Locale.ROOT),
+                "name", death.name(), "kills", kills, "last", wasLast));
+    }
+
+    private Classified classify(Mob mob) {
+        var old = cache.get(mob.id());
+        Kind kind = old != null && old.mob().lines().equals(mob.lines())
+                ? old.kind() : MobClass.classify(mob, rules);
+        var entry = new Classified(mob, kind);
+        cache.put(mob.id(), entry);
+        return entry;
+    }
+
+    private void refresh() {
+        Vec3 player = mobs.player().orElse(null);
+        double range = settings.get(RANGE);
+        var entries = new ArrayList<Classified>();
+        var ids = new HashSet<Integer>();
+        if (player != null) {
+            for (Mob mob : current) {
+                ids.add(mob.id());
+                entries.add(classify(mob));
+            }
+        }
+        cache.keySet().retainAll(ids);
+        room.update(entries, player, range, time.millis());
+        boolean hint = settings.get(LAST_HINT) && room.lastStarredNear();
+        boolean outline = settings.get(OUTLINE);
+        boolean labels = settings.get(LABELS);
+        var markers = new HashMap<Integer, Marker>();
+        Mob nearest = null;
+        for (var entry : entries) {
+            Mob mob = entry.mob();
+            Kind kind = entry.kind();
+            if (kind == Kind.NONE || kind == Kind.FEL && !settings.get(FELS)) continue;
+            if (kind == Kind.MINIBOSS) {
+                if (!settings.get(MINIBOSSES)) continue;
+                double distance = mob.position().distanceTo(player);
+                if (distance <= range) {
+                    if (nearest == null) nearest = mob; // MobsUpdated is nearest first.
+                    if (announced.add(mob.id())) announce(mob, distance);
+                }
+            }
+            if (mob.box().isPresent() && (outline || labels)) {
+                String text = labels ? label(mob, kind, hint && room.last(mob.id())) : "";
+                markers.put(mob.id(), new Marker(mob.box().get(), color(kind), outline, text));
+            }
+        }
+        draw(markers);
+        near.set((long) room.starredNear());
+        last.set(room.lastStarredNear());
+        stars.set(room.starredKills());
+        bosses.set(room.minibossKills());
+        if (nearest == null) boss.clear();
+        else boss.set(nearest.name());
+        if (clock.started() && settings.get(HUD)) {
+            card.set(new Card(room.starredNear(), hint, nearest == null ? "" : label(nearest, Kind.MINIBOSS, false),
+                    room.starredKills(), room.minibossKills()));
+        } else card.clear();
+    }
+
+    private void announce(Mob mob, double distance) {
+        if (settings.get(ALERT_MINIBOSS)) {
+            alerts.line(mob.name() + " nearby", 2);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        }
+        Map<String, Object> fields = new HashMap<>();
+        fields.put("name", mob.name());
+        fields.put("distance", distance);
+        mob.health().ifPresent(hp -> fields.put("health", hp));
+        triggers.fire(Id.of("dungeon.miniboss_seen"), Map.copyOf(fields));
+    }
+
+    private record Marker(Box box, int color, boolean outline, String label) {}
+
+    private void draw(Map<Integer, Marker> markers) {
+        if (drawn.equals(markers)) return;
+        drawn = markers;
+        var next = new ArrayList<Shape>();
+        for (Marker m : markers.values()) {
+            Box box = m.box();
+            if (m.outline()) next.add(new Shape.Outline(box.grow(0.05), m.color(), false, false));
+            if (!m.label().isEmpty()) {
+                var top = new Vec3(box.center().x(), box.max().y() + 0.6, box.center().z());
+                next.add(new Shape.Label(top, m.label(), m.color(), false, false));
+            }
+        }
+        shapes.set(next);
+    }
+
+    private int color(Kind kind) {
+        return switch (kind) {
+            case STARRED -> parse(settings.get(COLOR_STARRED), 0xFFE0AF68);
+            case MINIBOSS -> parse(settings.get(COLOR_MINIBOSS), 0xFFF7768E);
+            case FEL -> parse(settings.get(COLOR_FEL), 0xFFBB9AF7);
+            case DANGER -> parse(settings.get(COLOR_DANGER), 0xFFFF9E64);
+            case NONE -> 0;
+        };
+    }
+
+    private static int parse(String text, int fallback) {
+        if (text.length() != 6 && text.length() != 8) return fallback;
+        int result = text.length() == 6 ? 255 : 0;
+        for (int i = 0; i < text.length(); i++) {
+            int digit = Character.digit(text.charAt(i), 16);
+            if (digit < 0) return fallback;
+            result = result * 16 + digit;
+        }
+        return result;
+    }
+
+    private static String label(Mob mob, Kind kind, boolean last) {
+        if (last) return "Last ✯";
+        String name = kind == Kind.STARRED ? "✯" : mob.name();
+        if (mob.health().isEmpty()) return name;
+        long hp = mob.health().getAsLong();
+        long unit = hp >= 1_000_000 ? 1_000_000 : hp >= 1000 ? 1000 : 1;
+        if (unit == 1) return name + " " + hp;
+        double amount = Math.round(hp * 10.0 / unit) / 10.0;
+        String number = amount == (long) amount ? Long.toString((long) amount) : Double.toString(amount);
+        return name + " " + number + (unit == 1000 ? "k" : "M");
+    }
+
+    record Card(int count, boolean hint, String nearest, long stars, long bosses) {
+        Element render() {
+            Tone tone = nearest.isEmpty() ? Tone.ACCENT : Tone.WARNING;
+            var rows = new ArrayList<Element>();
+            if (hint) rows.add(Ui.chip("Last ✯", tone));
+            if (!nearest.isEmpty()) rows.add(Ui.value(nearest, tone));
+            rows.add(Ui.row("Kills", stars + " ✯ · " + bosses + " mini", tone));
+            return Ui.card(Ui.header("Starred", Ui.value(count + " nearby", tone)), rows);
+        }
+    }
+}

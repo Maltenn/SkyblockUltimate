@@ -1,0 +1,24 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+
+/** Synthetic examples until we record a ritual and an off-season spade use. */
+final class GriffinPatterns {
+    static final TextPattern DUG = TextPattern.anchored("chat.diana.burrow_dug", "urrow",
+            "(?i)^You (?:have )?(?:dug (?:up |out )?|finished (?:the )?|completed (?:the )?)"
+                    + "(?:a |an |the |your )?(?:last |final )?(?:griffin )?burrow(?: chain)?[!.]*"
+                    + "(?:\\s*\\(\\s*(?<index>\\d{1,3})\\s*/\\s*(?<length>\\d{1,3})\\s*\\))?[!.]*$",
+            "You dug out a Griffin Burrow! (1/4)", "You finished the Griffin Burrow chain! (4/4)",
+            "You completed a burrow chain!");
+    static final TextPattern INACTIVE = TextPattern.anchored("chat.diana.ritual_inactive", "itual",
+            "(?i)^(?:(?:the )?mythological ritual (?:is not|isn't) (?:currently )?active"
+                    + "|(?:there is |there's )?no mythological ritual (?:is )?(?:currently )?active"
+                    + "|you can only use (?:this|the [a-z]+ spade) (?:during (?:the )?mythological ritual"
+                    + "|while (?:the )?mythological ritual is active))(?: right now)?[!.]*$",
+            "The Mythological Ritual is not currently active!", "No Mythological Ritual is active!",
+            "You can only use this during the Mythological Ritual!");
+    static final List<TextPattern> ALL = List.of(DUG, INACTIVE);
+
+    private GriffinPatterns() {}
+}

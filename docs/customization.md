@@ -46,11 +46,15 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
 | [Lasso](foraging.md#lasso-374) | Target, progress to REEL, time left and catches | `foraging.lasso.enabled` |
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
+| [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
+| [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
+| [Griffin pet check](everyday.md#griffin-pet-check-400) | Hub burrow readiness, summoned pet, rarity and minimum | `everyday.griffin_check` with `.hud`, `.hud_always`, `.min_rarity`, `.extra_spades`, `.warn_on_ready`, `.grace`, `.cooldown`, `.title` and `.sound` |
+| [Rift Guide](combat-fishing.md#rift-guide-401) | Rift objectives done, chapters left, current zone and next objective | `world.rift_guide` with `.menu_marks`, `.hud`, `.hud_rows`, `.alert`, `.sound` and `.color` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -218,6 +222,7 @@ for `net` and `percent` on entering a large loss, and `trade.completed` for `giv
 
 Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`, `z`, `note`, `merged`, `distance` with -1 for unknown) and `world.chat_marker_reached` (`sender`, `x`, `y`, `z`).
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
+Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`
 (`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,

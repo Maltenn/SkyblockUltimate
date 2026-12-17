@@ -1055,6 +1055,16 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | `foraging.shards.sent` | unverified | `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
 | `foraging.shards.fusion` | unverified | `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
 
+## Critters (#395)
+
+| Signal | Confidence | Notes |
+| --- | --- | --- |
+| Tadpole body | unverified | Check Birries in Galatea ponds and Moonglade Marsh. |
+| Green shulker | unverified | Check Hideonleaf in the Galatea canopy and whether sites repeat. |
+| Yellow shulker | unverified | Check Hideonsun in Torrhus Canyon. |
+| Crit particle | unverified | Check the minecraft:crit rate near Invisibugs and nearby fights on Galatea. |
+| Optional name tag | unverified | Check whether any of the three visible kinds also has a SkyBlock mob name. |
+
 ## Chat coordinates (#375)
 
 These keyed patterns identify whole player lines. All capture `sender` and `message`.
@@ -1146,3 +1156,32 @@ need registration in the domain pattern catalogue.
 | `menu.sacks.gem_row` | unverified | `Rough: 1,234 (1.2k)` gives `quality` and `have`. The bracketed copy is optional. |
 
 The five keys live in `SackContentPatterns.ALL` in items. Remote corrections require registration in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
+
+## Starred mobs (#399)
+
+These feature-local keys have examples for data corrections. Applying live overrides
+requires registration in the domain catalogue.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.dungeon.starred` | unverified | Leading ✯ on a raw tag, such as `[Lv90] ✯ Zombie Soldier 450k/500k❤`. Level and health optional. |
+| `mob.dungeon.miniboss` | unverified | Exact cleaned `name` of Lost Adventurer, Angry Archaeologist, Redstone Warrior, Shadow Assassin, King Midas or Frozen Adventurer. |
+| `mob.dungeon.fel` | unverified | Exact cleaned name `Fel` after waking, ignoring case. |
+
+## Griffin pet check (#400)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.diana.burrow_dug` | unverified | `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain! (4/4)`. The counter supplies optional `index` and `length`. |
+| `chat.diana.ritual_inactive` | unverified | A spade reply such as `The Mythological Ritual is not currently active!` or `You can only use this during the Mythological Ritual!` |
+
+## Rift Guide (#401)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.rift.guide` | unverified | `Rift Guide` with optional `category` on either side of a separator. Enigma Souls pages are excluded. |
+| `menu.rift.guide_nav` | unverified | `Back to Rift Guide` or a link in lore, optionally naming a `category`. |
+| `menu.rift.guide_done` | unverified | `✓ Objective Complete!` or `Status: Completed` anywhere in lore. |
+| `menu.rift.guide_missing` | unverified | `Status: Incomplete` or `✗ Not yet complete`. Last status wins. |
+| `menu.rift.guide_progress` | unverified | `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
+| `menu.rift.guide_label` | unverified | `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |

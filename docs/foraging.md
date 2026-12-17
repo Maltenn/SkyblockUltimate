@@ -9,6 +9,8 @@
 | [Moonglade Beacon](#moonglade-beacon-361) (`foraging.beacon`) | Galatea including raw mode `foraging_2` | Live dial guidance, cooldown and ready cue |
 | [Lasso](#lasso-374) (`foraging.lasso`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Target, progress to REEL, time left and catches |
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
+| [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
+| [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 
 ## Tree progress (303)
 
@@ -417,6 +419,87 @@ Separate work covers Hunting Box stock and value, attributes and syphon needs
 (`hunt-box`, `hunt-attributes`), syphon and level tracking, fusion recipes and previews
 (`hunt-fusion`), goals and SkyShards imports. Pickup logging and fishing profit are
 unchanged. There is no reliable attempt count for drop chances or Magic Find odds.
+
+## Critters (395)
+
+Critters is SAFE and on by default. Look for Birries in Galatea ponds and Moonglade Marsh,
+Hideonleaf in the canopy and Hideonsun in Torrhus Canyon. The current guesses are a tadpole,
+a green shulker and a yellow shulker respectively. A matching SkyBlock mob name also works.
+The [signals](game-state.md#critters-395) still need a recording.
+
+Live outlines and names respect depth. A live critter never gets a beam. The card shows the
+nearest of each kind with distance and, when facing is available, an eight-way direction arrow.
+A local line announces a new sighting at most once per kind every ten seconds. An entity ID
+becomes new again after 30 seconds out of the read.
+
+Under `foraging.critters.`, switch `birries`, `hideonleaf` and `hideonsun` independently.
+`range` starts at 32 blocks (8–48). `labels` and `alert` start on, `sound` off. For custom
+colours set `color` to pairs such as `birries=7AA2F7,hideonleaf=9ECE6A`.
+
+### Spots
+
+With `spots` on, each new sighting teaches a place shared across profiles. Sightings within
+four blocks merge. The most recent 200 places per island and kind survive a restart.
+When no enabled critter is in range, the card points to the nearest unchecked place.
+Only these fixed places can show through walls. Set `spot_markers` (3, from 0 to 10),
+`spot_range` (200 blocks, from 32 to 500) and `spot_beam` (on) to adjust the markers.
+
+Walk within five blocks to check a place. If no critter of that kind is within six blocks
+of it, the suggestion disappears for `recheck_seconds` (120, from 10 to 1800). A catch
+checks the closest place of that kind within eight blocks. Checks last for the session only.
+
+### Invisibug (395)
+
+This GREY feature is off by default. It marks only the visible sparkles on Galatea and
+never reads an invisible entity. It does nothing when particle capture is unavailable.
+Crit sparkles near visible creatures, players, name tags, head stands or you are ignored.
+Other sparkles join a trail within 1.5 blocks of its tip. A depth-tested filled box follows
+the latest point after three sparkles in two seconds and disappears after 1.5 seconds
+without another point. At most 12 trails and 200 particle checks per second are kept.
+
+Under `foraging.invisibug.`, adjust `min_particles` (1–10), `labels` (on), `alert` and
+`sound` (off) or `color` (RRGGBB). Confirmed trails add a distance to the Critters card.
+
+### Values and rules
+
+The following names use the `foraging.` prefix.
+
+| Values | Meaning |
+| --- | --- |
+| `critters_nearby`, `critter_nearest`, `critter_nearest_distance` | Visible count, nearest name and distance in blocks |
+| `critter_spots_known`, `critter_next_spot_distance` | Learned places here and distance to the first suggestion |
+| `critters_caught_session`, `critters_caught_total` | Session and lifetime shard counts for this profile |
+| `invisibugs_nearby`, `invisibug_nearest_distance` | Confirmed trails and nearest sparkle distance |
+| `critter_card` | Critters widget content while showing a target, a place or a catch in the last ten seconds |
+
+`critter_seen` fires with `kind`, whole-block `x`, `y`, `z` and `distance`.
+`invisibug_seen` fires once per confirmed trail with the same coordinates and distance.
+`critter_caught` supplies `kind`, `count` and that kind's `session` amount.
+The `foraging_critters` tracker keeps `all` and `caught_<kind>` for Birries, Hideonleaf
+and Hideonsun. Counts require [Shards](#shards-384) to be on. They use the amounts in
+`foraging.shard_gained` and can include multiple shards per catch. No extra chat parser runs.
+
+### Not verified yet
+
+Enable `foraging.invisibug` first. Use `/sbu record` near a Galatea pond with Birries,
+a Hideonleaf in the canopy and an Invisibug. Catch one of each with the usual tools.
+Repeat with a Hideonsun in Torrhus Canyon.
+Capture video alongside the fact recording for sparkle timing, false marks and leaf visibility.
+The recorder saves body facts. Particle events go straight to the event bus and do not appear
+in the replay file.
+
+- Check the tadpole type, both shulker colours and any name tags.
+- Check whether `minecraft:crit` is the only visible Invisibug signal and count sparkles
+  per second. Include nearby players fighting to test false marks.
+- Check depth-tested outline readability among leaves and whether Hideonleaf sites repeat.
+- Verify Birries, Hideonleaf, Hideonsun and Invisibug in shard lines. Correct wording in
+  the data repository or this guide.
+
+This release learns places locally. There is no pathfinding API or bundled spawn list.
+A curated list could follow in SkyblockUltimate-Data. Separate work covers Mossybit,
+Shellwise, Coralot, Safari and Hideyho (`hunt-safari`), capsules (`hunt-capsule`) and
+catch flavour filtering in everyday. There is no glow, entity recolouring, through-wall
+mob highlighting or automation of lassos, nets or hits.
 
 ## Not done yet
 

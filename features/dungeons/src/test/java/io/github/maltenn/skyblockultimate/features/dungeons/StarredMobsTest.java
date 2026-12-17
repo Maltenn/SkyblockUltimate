@@ -1,0 +1,174 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.StarredMobs.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class StarredMobsTest {
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+
+    @BeforeEach
+    void setup(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> f.id().equals(Id.of("dungeons.starred"))).toList());
+        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH), only);
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("m77CK", "SKYBLOCK", null, "dungeon", null));
+        start(10);
+    }
+
+    private void start(int seconds) {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
+                GameText.of("The Catacombs (F7)"), GameText.of("Time Elapsed: " + seconds + "s"))));
+        game.ticks(5);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private List<Map<String, Object>> listen(String key) {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of(key), events::add);
+        return events;
+    }
+
+    private void scan(int x, SeenEntity... rows) {
+        game.accept(new Facts.Entities("Me", x, 64, 0, List.of(rows)));
+    }
+
+    private SeenEntity body(int id) {
+        return new SeenEntity(id, SeenEntity.MOB, "", id * 3, 64, 0, .6, 2);
+    }
+
+    private SeenEntity tag(int id) {
+        return new SeenEntity(id + 10, SeenEntity.NAME_TAG, "[Lv90] ✯ Zombie 450k/500k❤", id * 3, 66, 0, .5, 1);
+    }
+
+    private SeenEntity dead(int id) {
+        return new SeenEntity(id, SeenEntity.DEAD, "", id * 3, 64, 0, 0, 0);
+    }
+
+    private List<Shape> shapes() {
+        return game.services().worldShapes().shapes();
+    }
+
+    @Test
+    void visibleOnlyAndLiveSettings() {
+        scan(0, body(1), tag(1));
+        assertEquals(2, shapes().size());
+        var outline = assertInstanceOf(Shape.Outline.class, shapes().getFirst());
+        assertFalse(outline.throughWalls());
+        assertFalse(outline.filled());
+        assertEquals(0xffe0af68, outline.argb());
+        var label = assertInstanceOf(Shape.Label.class, shapes().getLast());
+        assertEquals("✯ 450k", label.text());
+        assertFalse(label.throughWalls());
+        assertFalse(label.showDistance());
+        assertEquals(66.6, label.position().y());
+        settings.set(OUTLINE, false);
+        assertEquals(List.of(label), shapes());
+        settings.set(COLOR_STARRED, "112233");
+        assertEquals(0xff112233, ((Shape.Label) shapes().getFirst()).argb());
+        settings.set(Setting.toggle("dungeons.starred.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(shapes().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+        assertTrue(values.get(CARD).isEmpty());
+    }
+
+    @Test
+    void floorTransitionWithoutScoreFeature() {
+        scan(0, body(1), tag(1));
+        var next = new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
+                GameText.of("The Catacombs (F5)"), GameText.of("Time Elapsed: 2s")));
+        game.accept(next);
+        assertTrue(shapes().isEmpty());
+        assertFalse(game.session().mobs().wanted());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
+                GameText.of("The Catacombs (F5)"), GameText.of("Time Elapsed: 3s"))));
+        assertTrue(game.session().mobs().wanted());
+        scan(0, body(1), tag(1));
+        assertEquals(1L, values.get(STARRED_NEAR).orElseThrow());
+    }
+
+    @Test
+    void islandScope() {
+        scan(0, body(1), tag(1));
+        game.accept(new Facts.Location("hub", "SKYBLOCK", null, "hub", null));
+        scan(0, body(1), tag(1));
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(STARRED_NEAR).isEmpty());
+    }
+
+    @Test
+    void looseTagAlertsOnce() {
+        var events = listen("dungeon.miniboss_seen");
+        settings.set(SOUND, true);
+        var boss = new SeenEntity(8, SeenEntity.NAME_TAG, "☠ Shadow Assassin 1.2M❤", 3, 64, 0, .5, 1);
+        scan(50, boss);
+        assertTrue(events.isEmpty());
+        scan(0, boss);
+        assertTrue(shapes().isEmpty());
+        assertEquals("Shadow Assassin", values.get(MINIBOSS_NEAR).orElseThrow());
+        assertEquals("Shadow Assassin 1.2M", values.get(CARD).orElseThrow().nearest());
+        assertEquals("Shadow Assassin nearby", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        scan(50, boss);
+        assertTrue(values.get(MINIBOSS_NEAR).isEmpty());
+        scan(0, boss);
+        assertEquals(List.of("sound PING"), game.alerts());
+        assertEquals(List.of(Map.of("name", "Shadow Assassin", "health", 1200000L, "distance", 3.0)), events);
+    }
+
+    @Test
+    void deathsAndRestarts() {
+        var events = listen("dungeon.starred_killed");
+        scan(0, body(1), tag(1), body(2), tag(2));
+        scan(0, dead(1), body(2), tag(2));
+        assertEquals(1L, values.get(STARRED_NEAR).orElseThrow());
+        assertTrue(values.get(STARRED_LAST).orElseThrow());
+        assertEquals("Last ✯", ((Shape.Label) shapes().getLast()).text());
+        scan(0, dead(2));
+        assertEquals(2, events.size());
+        assertEquals(Map.of("name", "Zombie", "kind", "starred", "kills", 2L, "last", true), events.getLast());
+        assertEquals(2L, values.get(STARRED_KILLS).orElseThrow());
+        assertFalse(values.get(STARRED_LAST).orElseThrow());
+        start(1);
+        assertEquals(0L, values.get(STARRED_KILLS).orElseThrow());
+        scan(0, body(1), tag(1));
+        assertFalse(values.get(STARRED_LAST).orElseThrow());
+        try (var floor = values.publish(DungeonRun.FLOOR)) {
+            floor.set("F7");
+            scan(0, body(1), tag(1));
+            scan(0, dead(1));
+            floor.set("F6");
+            assertEquals(0L, values.get(STARRED_KILLS).orElseThrow());
+        }
+    }
+}

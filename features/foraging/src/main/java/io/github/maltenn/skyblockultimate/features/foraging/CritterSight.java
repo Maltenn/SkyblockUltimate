@@ -1,0 +1,44 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.*;
+
+final class CritterSight {
+    static final long FORGET_MS = 30_000;
+    record Sighting(int id, CritterKind kind, Vec3 position, Optional<Box> box) {}
+
+    private final Map<Integer, Long> last = new HashMap<>();
+    private final Map<Integer, Sighting> visible = new LinkedHashMap<>();
+
+    List<Sighting> update(List<Sighting> current, long now) {
+        last.values().removeIf(time -> now - time >= FORGET_MS);
+        visible.clear();
+        var fresh = new ArrayList<Sighting>();
+        // Prefer the measured box. Two adjacent real bodies must stay distinct.
+        for (var s : current) {
+            if (s.box().isPresent()) visible.putIfAbsent(s.id(), s);
+        }
+        for (var s : current) {
+            if (s.box().isEmpty() && visible.values().stream().noneMatch(b -> b.box().isPresent()
+                    && b.kind() == s.kind() && b.position().distanceTo(s.position()) <= 1)) {
+                visible.putIfAbsent(s.id(), s);
+            }
+        }
+        for (var s : visible.values()) {
+            if (last.put(s.id(), now) == null) fresh.add(s);
+        }
+        return fresh;
+    }
+
+    List<Sighting> visible() { return List.copyOf(visible.values()); }
+
+    Optional<Sighting> nearest(Vec3 feet) {
+        return visible.values().stream().min(Comparator.comparingDouble(s -> s.position().distanceTo(feet)));
+    }
+
+    Optional<Sighting> nearest(Vec3 feet, CritterKind kind) {
+        return visible.values().stream().filter(s -> s.kind() == kind)
+                .min(Comparator.comparingDouble(s -> s.position().distanceTo(feet)));
+    }
+}

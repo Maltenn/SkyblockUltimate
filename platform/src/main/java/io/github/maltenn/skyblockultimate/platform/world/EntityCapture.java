@@ -30,6 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 
@@ -186,6 +187,22 @@ public final class EntityCapture {
         }
     }
 
+    private void captureBody(LivingEntity living, Set<String> types, List<Facts.SeenEntity> seen) {
+        try {
+            String type = BuiltInRegistries.ENTITY_TYPE.getKey(living.getType()).toString();
+            if (!types.contains(type)) return;
+            String variant = living instanceof Shulker shulker
+                    ? shulker.getVariant().map(dye -> dye.getSerializedName()).orElse(null) : null;
+            seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.BODY, type,
+                    living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight(),
+                    variant, (long) living.tickCount));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.bodiesAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Visible body types unavailable this session", failure);
+        }
+    }
+
     private static boolean deadBody(Entity entity) {
         return entity instanceof LivingEntity living && !(entity instanceof ArmorStand)
                 && !(entity instanceof Player) && !entity.isInvisible() && living.getHealth() <= 0;
@@ -217,6 +234,7 @@ public final class EntityCapture {
         List<Facts.SeenEntity> seen = new ArrayList<>(unloaded);
         unloaded.clear();
         var ids = mobs.watchedBlocks();
+        var types = mobs.watchedBodies();
         var pictures = new ArrayList<Picture>();
         var pending = new HashSet<BlockPos>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -249,6 +267,7 @@ public final class EntityCapture {
                         living instanceof Player ? Facts.SeenEntity.PLAYER : Facts.SeenEntity.MOB,
                         name == null ? null : GameTexts.of(name).plain(),
                         living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight()));
+                if (!types.isEmpty() && mobs.bodiesAvailable()) captureBody(living, types, seen);
                 if (mobs.ridingAvailable()) captureRide(living, seen);
             } else if (readMaps && !(entity instanceof LivingEntity)) {
                 captureMap(level, entity, pictures, pending);

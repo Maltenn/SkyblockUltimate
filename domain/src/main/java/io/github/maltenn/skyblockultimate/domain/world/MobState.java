@@ -2,6 +2,8 @@ package io.github.maltenn.skyblockultimate.domain.world;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
+import io.github.maltenn.skyblockultimate.api.world.BodySeen;
+import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
@@ -70,6 +72,41 @@ public final class MobState implements Mobs {
 
     public void blocksAvailable(boolean available) {
         this.available = available;
+    }
+
+    private final Map<String, Integer> bodyWatches = new HashMap<>();
+    private List<BodySeen> bodies = List.of();
+    private boolean bodiesAvailable = true;
+
+    @Override
+    public Subscription watchBodies(Set<String> typeIds) {
+        var ids = new HashSet<>(Set.copyOf(typeIds));
+        ids.forEach(id -> bodyWatches.merge(id, 1, Integer::sum));
+        return () -> {
+            if (ids.isEmpty()) return;
+            ids.forEach(id -> bodyWatches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
+            ids.clear();
+            bodies = bodies.stream().filter(b -> bodyWatches.containsKey(b.type())).toList();
+        };
+    }
+
+    public Set<String> watchedBodies() {
+        return bodyWatches.isEmpty() ? Set.of() : Set.copyOf(bodyWatches.keySet());
+    }
+
+    @Override
+    public List<BodySeen> bodies() {
+        return bodies;
+    }
+
+    @Override
+    public boolean bodiesAvailable() {
+        return bodiesAvailable;
+    }
+
+    public void bodiesAvailable(boolean available) {
+        bodiesAvailable = available;
+        if (!available) bodies = List.of();
     }
 
     private static BlockSeen.Holder holder(String kind) {
@@ -143,6 +180,7 @@ public final class MobState implements Mobs {
     }
 
     private void reset() {
+        bodies = List.of();
         rides.clear();
         blocks = List.of();
         frames = List.of();
@@ -188,6 +226,7 @@ public final class MobState implements Mobs {
             return;
         }
         var found = new ArrayList<BlockSeen>();
+        var visible = new ArrayList<BodySeen>();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
         var maps = new ArrayList<MapFrame>();
@@ -205,6 +244,10 @@ public final class MobState implements Mobs {
             if (holder != null) {
                 found.add(new BlockSeen(e.name(), new Vec3(e.x(), e.y(), e.z()), holder,
                         holder == BlockSeen.Holder.PLACED ? OptionalInt.empty() : OptionalInt.of(e.id())));
+            } else if (Facts.SeenEntity.BODY.equals(e.kind()) && bodiesAvailable && bodyWatches.containsKey(e.name())) {
+                var feet = new Vec3(e.x(), e.y(), e.z());
+                visible.add(new BodySeen(e.id(), e.name(), Objects.requireNonNullElse(e.texture(), ""),
+                        feet, Box.around(feet, e.width(), e.height())));
             } else if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
                 maps.add(new MapFrame(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
@@ -225,6 +268,8 @@ public final class MobState implements Mobs {
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
         found.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
         blocks = List.copyOf(found);
+        visible.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
+        bodies = List.copyOf(visible);
         List<Mob> previous = nearby;
         nearby = List.copyOf(reader.read(seen));
         if (!previous.isEmpty()) {
@@ -238,6 +283,7 @@ public final class MobState implements Mobs {
         var present = new HashSet<Integer>();
         for (var entity : seen.entities()) {
             if (Facts.SeenEntity.RIDE.equals(entity.kind())) continue;
+            if (Facts.SeenEntity.BODY.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;
             }

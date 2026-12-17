@@ -553,6 +553,63 @@ entity API and platform support. Spirit Leap positions remain open. Map markers
 Catacombs levels. This feature never opens menus, clicks, sends party chat or makes
 automatic callouts to the server.
 
+## Starred mobs (`dungeons.starred`, #399)
+
+On by default, rated SAFE. The Starred card shows the number of nearby starred mobs,
+the nearest miniboss in range with its current health, and starred and miniboss kills
+this run. A warning colour marks a nearby miniboss. Its first approach gives a local
+two-second notice once per entity ID. Nothing goes to the server.
+
+**Last ✯** means exactly one star remains in the current read within range and a
+different starred mob died less than 60 seconds ago inside that same radius around
+you. Walking away from a group or spotting a lone mob alone is insufficient. The
+last star in a normal room or a miniboss can yield a Wither or Blood key and blessings.
+The radius can cross room boundaries or miss distant mobs, so the hint cannot
+guarantee a drop or a room clear.
+
+Tag names take priority in this order — Lost Adventurer, Angry Archaeologist,
+Redstone Warrior, Shadow Assassin, King Midas and Frozen Adventurer all count as
+minibosses, then comes Fel, then the leading ✯ in the raw tag, then your danger
+rules. Each mob counts once. A visible tag alone can count and give a miniboss
+notice. Only a reported body gets an outline or health label. Neither draws
+through walls and there is no glow. Mimic, Prince and bat notices stay with
+`dungeons.special`.
+
+### Values and rules
+
+- `dungeon.starred_near` and `dungeon.starred_last` give the current count and hint
+  condition. `dungeon.miniboss_near` is the closest name and clears when none is near.
+- `dungeon.starred_kills` and `dungeon.miniboss_kills` count observed deaths regardless
+  of who landed the hit. Missing IDs expire after 10 seconds. Leaving the island,
+  changing floors or restarting Time Elapsed resets the run.
+- `dungeon.starred_killed` gives `kind`, `name`, `kills` for that kind and `last`
+  immediately before death. Kinds are `starred`, `miniboss`, `fel` and `danger`.
+- `dungeon.miniboss_seen` gives `name`, `distance` in blocks and `health` when known.
+
+### Settings
+
+Under `dungeons.starred.`, `outline`, `labels`, `minibosses`, `fels`, `last_hint`,
+`hud` and `alert_miniboss` start on. The optional notice `sound` starts off.
+`range` defaults to 24 blocks (4–64) for counts, the nearest miniboss and notices.
+`danger_names` takes comma-separated exact names ignoring case. `danger_health`
+matches known maximum health at or above the threshold (0 disables it, up to
+1,000,000,000). Both start inactive. Set `color_starred`, `color_miniboss`,
+`color_fel` or `color_danger` to RRGGBB or AARRGGBB. Empty or invalid entries
+use gold, pink, violet and orange respectively.
+
+### Not verified yet
+
+Use `/sbu record` through a full F3+ run. Check the star glyph and placement,
+each miniboss name and ✯ or ☠ prefix (possible second outline from
+`combat.boss_highlight`), the Shadow Assassin tag during invisibility, the
+Fel tag after waking, whether dungeon deaths produce `MobDied`, and how well
+24 blocks fits actual rooms.
+
+Dormant Fel heads and untagged bats need a recorded skin hash and an untagged
+body read respectively. Also outside this work are a crosshair line, room counts
+from `dungeon-map`, Livid finder, boss-phase mobs, a sound-based Shadow Assassin
+jump warning and changes to `combat.boss_highlight`.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With, room detection and the map.

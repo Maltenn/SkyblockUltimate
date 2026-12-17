@@ -765,3 +765,61 @@ insert, `/gfs`, a lobby switch and an island warp. Compare the HUD and totals ag
 real drops. Check for false entries after reconciliation, sack delays against `SACK_MS`,
 lobby reloads against `WARMUP_MS`, 26.4 equipment reads on Hypixel and hover name
 resolution through `idForName`.
+
+## Griffin pet check (#400)
+
+`everyday.griffin_check` is on by default in the Hub. Legendary is the default target because
+it unlocks the full creature pool, including the Sphinx and Minos Inquisitor. Mythic passes too.
+The card shows your pet and minimum while a ritual spade is in your hotbar (ready) or in
+your hand (digging). A burrow keeps you digging for 60 seconds and confirms the ritual for
+10 minutes. An inactive spade reply clears that evidence.
+
+The mayor perk covers Diana as mayor, minister and Jerry’s borrowed mayor. With the mayor
+panel off, the election snapshot still covers mayor and minister. An unread Jerry turn or
+missing election permits checks only while digging. The last pet comes from profile history,
+then tab, Pets menu or pet chat updates it. An unknown pet or unknown Griffin rarity gives
+only a menu hint. Explicit dismissal, another pet or insufficient rarity can trigger a local
+line, title and ping. Nothing sends a message or command to the server.
+
+SkyHanni accepts any Griffin and repeats chat while the spade is held. Skyblocker offers
+burrow waypoints and SBO checks gear in a menu. Here the live rarity check waits for
+Autopet, warns once per problem and repeats only after the cooldown if it persists.
+
+This check excludes burrow guesses and waypoints, a Diana tracker, other loadout checks,
+Autopet rule reading and other event pets such as Hoppity’s Rabbit or Year of the Pig pets.
+
+### Settings
+
+All settings use the `everyday.griffin_check.` prefix and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `min_rarity` | `LEGENDARY` | Minimum rarity name. Invalid names fall back to Legendary. |
+| `extra_spades` | empty | Comma-separated item ids in addition to Ancestral, Archaic and Deific spades. |
+| `grace` | 3 | Seconds to wait for Autopet on a new problem, pet change or first dig (0–15). |
+| `cooldown` | 60 | Seconds between reminders for the same problem (10–600). |
+| `warn_on_ready` | off | Allow alerts with the spade in the hotbar alone. |
+| `title`, `sound` | both on | Independently enable the two-second Griffin title and ping. |
+| `hud`, `hud_always` | on, off | Show the card while checking. The second switch keeps it visible even when the Griffin passes. |
+
+### Values and triggers
+
+| Value | Meaning |
+| --- | --- |
+| `diana.ritual_active` | Boolean, absent when unknown. |
+| `diana.spade_held` | Whether a ritual spade is selected. |
+| `diana.griffin_ok` | Whether the pet meets the minimum, absent if unknown. |
+| `diana.griffin_rarity` | Uppercase summoned Griffin rarity, absent if unavailable. |
+| `diana.pet_verdict` | `idle`, `ok`, `no_pet`, `wrong_pet`, `low_rarity` or `unknown_pet`. |
+
+Each alert fires `diana.wrong_pet` with `verdict`, `pet`, `rarity` and `stage` (`ready` or
+`digging`). A correction while digging fires `diana.griffin_ok` with `pet` and `rarity`.
+`diana.burrow_dug` fires for each dig or finish line with numeric `index` and `length` when shown.
+
+### Not verified yet
+
+Run `/sbu record` in the Hub during the ritual. Dig two burrows, one with another pet
+and one with a Griffin, and capture a chain finish. Let Autopet swap if possible and
+compare its delay with `grace`. Check both burrow messages, tab Pet rarity, spade names
+and the proposed ids `ANCESTRAL_SPADE`, `ARCHAIC_SPADE` and `DEIFIC_SPADE`. Record a
+right-click outside the ritual to confirm the inactive reply.
