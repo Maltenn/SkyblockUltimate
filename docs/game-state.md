@@ -1012,3 +1012,13 @@ thereafter. Blank names have no position in the mob feed. The visible cue does.
 | --- | --- | --- |
 | `foraging.lasso.reel` | unverified | `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
 | `foraging.lasso.caught` | unverified | `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!` (guessed wording, confirm with a recording). Extra proof only. |
+## Chat coordinates (#375)
+
+These keyed patterns identify whole player lines. All capture `sender` and `message`.
+The coordinate scanner stays in code because players choose the body format.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.world.channel_message` | unverified | `Guild > [VIP] Carol [Officer]: x: 12, y: 70, z: -30` captures `channel` for Party, Guild, Officer and Co-op. |
+| `chat.world.private_message` | unverified | `From [MVP+] Alice: 12 70 -30` (incoming only). |
+| `chat.world.public_message` | unverified | `[287] ♲ [MVP+] Alice: 12 70 -30` requires the level, with optional emblem and rank. Opt-in only. |

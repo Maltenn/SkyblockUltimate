@@ -672,8 +672,75 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
   block you stand on, on the island you are on; `/sbu waypoint list` and
   `/sbu waypoint remove <name>`. Each waypoint shows a beam, a box and its name with the distance,
   through walls (they mark places, not entities). Kept in `config/skyblockultimate/waypoints.json`.
-  Setting `world.waypoints.beams`.
+  Setting `world.waypoints.beams`. Coordinates shared in chat become temporary markers: see Chat coordinates (#375).
 - New value for everyone: `skyblock.island` (the Mod API's island id, such as `hub`).
+
+### Chat coordinates (#375, `world.chat_coords`)
+
+On by default across SkyBlock. A trusted share marks the block on your current island with
+an outline, a beam and a label showing the sender, optional note and distance. The channel
+sets the colour. These places appear in `/sbu waypoint list` and are never saved to disk.
+Everything stays local. The feature sends no messages or commands.
+
+Each sender gets one destination. Calls within three blocks of one another on the same island
+refresh the first marker and keep its position, channel and note. Labels show `Alice + Bob`
+or `Alice +2` for three callers, clipped to 32 characters including an ellipsis if needed.
+A saved waypoint or another feature's temporary marker within three blocks takes priority.
+Mining handles named Crystal Hollows structure shares matched by `chat.mining.coords_share`.
+
+Markers keep counting down while you're away and reappear on return, even on another server
+for the same island. Leaving `dungeon`, `kuudra` or `mineshaft` discards that instance's markers.
+Disabling the feature or leaving SkyBlock clears everything.
+
+#### Formats
+
+The [keyed chat patterns](game-state.md#chat-coordinates-375) identify the channel and player.
+Public chat requires a bracketed level. NPC, boss and outgoing private messages are excluded.
+The player-written body uses a scanner in code. Try `x: 12, y: 70, z: -30 | Hub`,
+`X:12 Y:70 Z:-30`, `x=12 y=70 z=-30`, `boss here 12 70 -30`, `(12, 70, -30)` or
+`[12 70 -30]`. Decimal coordinates round down to the block, so `-12.5` becomes `-13`.
+The first labelled triple wins. Otherwise there must be just one bare triple.
+
+Bare commas require a following space to avoid prices like `1,250,000`. Longer runs,
+three numbers all below 10 in magnitude and suffixes like `25k` are rejected. All formats
+require Y from -64 to 319 and X and Z within ±10,000. If ordinary numbers in chat still look
+like places, turn off `bare`.
+
+#### Settings
+
+Under `world.chat_coords.`, changes take effect immediately.
+
+- `party`, `coop` and incoming `private` are on. `guild`, `officer` and `public` are opt-in.
+  `ignore` starts empty and accepts comma-separated names, ignoring case. `bare` starts on.
+- `seconds` defaults to 180 (15–1800) from the last share. Markers fade to 25% opacity over
+  the last ten seconds. `max_markers` defaults to 6 (1–20) across islands. The least recently
+  refreshed marker goes first.
+- `clear_on_arrival` is on. After three seconds, coming within four blocks horizontally and
+  six vertically clears the marker, including your own shares.
+- `beam` is on. `notify` (a three-second local line with distance when known) and `sound`
+  (a local ping) are off.
+
+#### Values and triggers
+
+`world.chat_markers` counts all live markers. On the current island, `world.chat_marker`
+shows the newest label and `world.chat_marker_distance` gives metres to the nearest marker
+to one decimal. Both clear when none are visible. Distance also clears without a position.
+`world.chat_marker_added` supplies `sender`, `channel`, `x`, `y`, `z`, `note`, `merged` and
+`distance` (-1 if unknown), including merges. `world.chat_marker_reached` supplies the first
+`sender` and `x`, `y`, `z` only on arrival.
+
+#### Not verified yet
+
+Use `/sbu record` with party, guild and co-op members posting labelled and bare coordinates
+and notes, an incoming private share and a minute of busy public Hub chat. Check Co-op spelling,
+guild rank placement, party levels, public emblems and false positives with `bare` on.
+Check whether local mod output reaches `ChatPatterns` and confirm it never creates markers.
+Verify the `kuudra` and `mineshaft` island ids and inspect labels and fading at 10, 50 and 200 m.
+
+Outside #375 are sending your coordinates and clicking to keep or hide a share (`nav-share`,
+which needs local chat actions in the API), a manual clear subcommand for `/sbu waypoint`
+(platform work), ground snapping (needs block queries), inferring another island from a note,
+Diana or rare-mob special cases and route imports (`nav-import`).
 
 ### Mob health bars (#347, `combat.health`)
 

@@ -179,6 +179,8 @@ Trade triggers all supply `partner`. Use `trade.opened` once per menu, `trade.ch
 for `net` and `percent` on entering a large loss, and `trade.completed` for `give`, `get`,
 `net` and `unpriced` when chat confirms the trade within five seconds of close.
 
+Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`, `z`, `note`, `merged`, `distance` with -1 for unknown) and `world.chat_marker_reached` (`sender`, `x`, `y`, `z`).
+
 Auction triggers work even with individual notices muted. They are `auction.outbid`
 (`item`, `bidder`, `by`, `top_bid` with 0 for unknown), `auction.ending_soon` (`item`,
 `seconds`, `leading`), `auction.sold` (`item`, `buyer`, `coins`) and `auction.collected`
