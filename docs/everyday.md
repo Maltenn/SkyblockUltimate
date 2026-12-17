@@ -42,6 +42,51 @@ minutes left) and `mayor.jerry_rotated` (zero-based `step`). Initial readings ar
 /sbu rule add vote trigger election.closing_soon do sound ping
 ```
 
+## Hidden Jerries (#332)
+
+`everyday.jerry.enabled` defaults on across SkyBlock, including the Private Island. During
+Jerrypocalypse, gathering or killing mobs can reveal a Hidden Jerry. The card below Mayor
+counts down from the announcement, then shows Ready for two minutes. Pin it to see Waiting
+when the mayor is unknown. A recent Golden replaces the session line for one minute.
+
+A matching line overrides missing or stale mayor data until another non-Jerry mayor is named.
+Lines less than five seconds apart count once. A confirmed inactive perk hides the card and
+silences alerts while detection continues. With no mayor information or live evidence, a saved
+spawn less than 30 minutes old can still show the timer. Only an active perk or live find arms
+notifications. Expiry while offline never produces a catch-up alert.
+
+Each profile saves the spawn time, colour totals, shortest gap and learned duration. With
+learning enabled, a gap of at least 60 seconds and at most 24 hours can shorten the current
+estimate, even across restarts. Longer waits never increase it. Timing assumes wall-clock
+seconds. We cannot check any minimum profile playtime requirement.
+
+| Rule value | Meaning |
+| --- | --- |
+| `jerry.state` | `off`, `unknown`, `cooldown` or `ready` |
+| `jerry.cooldown_left` | Seconds left, zero when ready, absent when off or unknown |
+| `jerry.ready` | True in the ready state |
+| `jerry.since_last`, `jerry.last_colour` | Seconds since the last find and its colour (green, blue, purple, golden), absent before the first |
+| `jerry.cooldown`, `jerry.cooldown_learned` | Seconds in use and whether learning shortened them |
+| `jerry.session`, `jerry.total`, `jerry.golden` | Session count, saved profile count and session Golden count |
+| `jerry.per_hour` | Tracker rate rounded to one decimal |
+
+Rules receive `jerry.found` with `colour`, `gap_seconds` (−1 for the first) and `session`,
+`jerry.golden` with `session`, and `jerry.ready` once on expiry with `since_seconds`.
+
+Under `everyday.jerry`, `cooldown_seconds` defaults to 360 (60–1800). `learn`, `hud`,
+`ready_title`, `ready_sound` and `golden_alert` start on. `ready_chat` and `found_sound` start off.
+
+### Not verified yet
+
+During a Jerry term, use `/sbu record` while chopping logs for 20 minutes. Check
+
+- Exact lines for each colour, alternate wording, duplicate announcements and any hover text.
+- Actual cooldown, offline time, server switches and whether profiles share an account timer.
+- Announcements across islands, especially the Private Island and Garden, and Golden rarity.
+
+Separate work covers the visible Jerry box and line (`event-jerry-marker`), Jerry Box value
+or profit, Season of Jerry and Jerry's Workshop timers.
+
 ## Active pet
 
 Enable the Pet widget in SkyBlock's tab settings for regular XP updates. Open `/pets` on the

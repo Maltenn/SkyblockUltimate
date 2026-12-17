@@ -590,6 +590,16 @@ whether the countdown and `!!!` share an entity ID or a stand respawns, and sepa
 from neighbouring markers on crowded Crimson Isle and Backwater Bayou casts. Compare
 bite disappearance and hook removal tick by tick (roughly 50 ms resolution).
 
+## Hidden Jerries (#332)
+
+| Key | Plain chat examples | Confidence |
+| --- | --- | --- |
+| `chat.jerry.found` | `☺ There is a Green Jerry!`, `☺ You found a Golden Jerry!`, `☺ Some Jerry was hiding, but now it's a Blue Jerry!`, `☺ A Purple Jerry appeared!` | unverified |
+
+The [Hidden Jerry timer](everyday.md#hidden-jerries-332) requires the initial smiley and space
+and captures `colour` before the whole word Jerry. No hover or formatting is required.
+Record a Jerry term to check the synthetic examples and the five-second duplicate window.
+
 ## Mayor and election (#218)
 
 The [Everyday card](everyday.md#mayor-and-election) uses these **unverified** feature-local
