@@ -1156,6 +1156,86 @@ Picking pins by key or click needs a menu slot key API. Per-change chat notifica
 belong to `chat-sack-watch`. Combining inventory, storage or other sources, sharing
 presets and keeping separate pins per island are outside this feature.
 
+## Sack watch (#538, `items.sack_watch`)
+
+Set **Sack watch → Items** in `/sbu settings`. The feature starts enabled with an empty list.
+It reads the same summary hovers as Sack changes and works when that feature is off.
+Alerts stay local. The watch never opens a sack, clicks or sends a message.
+
+```text
+Enchanted Carrot +10k; ENCHANTED_DIAMOND =1.5k; Cropie quiet +5; *Gemstone <20k/h
+```
+
+Separate up to 16 entries with semicolons or commas. Thousands commas stay in numbers.
+Use positive whole counts or decimal k, m and b amounts that resolve to whole counts.
+The first spelling wins for duplicates. A bad modifier leaves the other settings intact.
+Matching ignores case and prefers an exact SkyBlock ID, then an exact display name, then
+the first matching wildcard. Only `*` expands. `Coal` skips Enchanted Coal, and names work
+even when prices have no ID. Wildcard matches have separate thresholds and cooldowns.
+
+Each summary nets additions and removals for the same item. Only positive results count.
+Plain gains alert by default. Combine these modifiers in any order.
+
+- `+10k` marks each 10,000 gained this session. One batch reports the highest multiple crossed.
+- `=1.5k` marks a rise from below 1,500 stored to at least that much. The read-only mirror
+  starts from saved Sack contents and updates from menus and summaries. Menu readings are
+  silent. Open the sack once for a baseline. A lower bound (≥) can cross a goal, and ~
+  marks a doubtful total. Missing or truncated hovers count as unseen once per summary.
+  Only visible rows contribute gains.
+- `<20k/h` warns once when the rate falls below 20,000 per hour after reaching that pace.
+  Recover to that pace to re-arm. The rate uses gains in the window divided by the time
+  from first to last gain, with at least 60 seconds between them. An empty window is zero.
+  Checks run on summaries and every 20 ticks. An unknown island pauses checks. Changing
+  islands clears rate history. Changing profiles or disabling clears the session.
+- `quiet` keeps threshold alerts and rules while muting ordinary gains for that item.
+
+One alert lists up to three items, largest gain first, then `+N more`. Chat hover gives the
+full list with session and stored amounts. Same-tick messages merge. Ordinary alerts are
+at least five seconds apart globally. Each item's cooldown holds and sums further gains
+for the next summary after it expires (`+8 since last`). Thresholds bypass the cooldown.
+
+### Settings
+
+All keys start with `items.sack_watch.`. Changes apply immediately. Entries that stay
+on the list keep their session counts.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `items` | empty | Watch list above |
+| `alert` | `toast` | `toast`, `line`, `title`, `chat` or `off`. Off keeps values and rules active and mutes sound. |
+| `sound` | `ping` | `ping`, `bell`, `rare` or `off`. Crossings use a level-up sound and stalls a warning unless muted. |
+| `cooldown_seconds` | 60 | 0–900 per item. Zero allows every summary subject to the global limit. |
+| `min_gain` | 1 | 1–1,000,000 for ordinary gains, including held amounts |
+| `window_minutes` | 10 | 1–60 for rates |
+
+### Values and rules
+
+Use `items.sack_watch_text` for per-entry session gains and rates in `/sbu widget`.
+`items.sack_watch_last` holds the latest merged message. Under the same `items.sack_watch_`
+prefix, `session` sums gains, `count` counts entries, `errors` counts invalid modifiers and
+`unseen` counts summaries with missing detail while watching.
+
+Each `/sbu rule` event includes `item` and `item_id` (empty if unknown).
+
+| Trigger | Additional fields |
+| --- | --- |
+| `items.sack_watch_gain` | `delta`, `session`, `stored` (−1 if unknown), `certain` on every gain, including held gains |
+| `items.sack_watch_every` | `step`, `session` |
+| `items.sack_watch_total` | `amount`, `goal`, `certain` |
+| `items.sack_watch_stall` | `per_hour`, `floor` |
+
+### Not verified yet
+
+Use `/sbu record` for a few minutes of farming or mining with a watch list on 26.4.
+Check one versus two hover components, the Added items header, the wording and timing of
+truncation, actual gaps against the Last Ns window and names unresolved by prices.
+Compare manual inventory inserts and `/gfs` with drop rows. Manual gains can look like drops
+until an inventory movement API can distinguish them.
+
+### Not in this run
+
+Removal watches, per-island lists, click-to-pick items (needs a menu key API) and party sharing.
+
 ## Quick craft (#272)
 
 `items.quick_craft.enabled` controls suggestions independently of item locks. The guard checks

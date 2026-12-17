@@ -1071,6 +1071,73 @@ or fails.
 Outside this work are room recognition and the map (`dungeon-map`), party
 sharing, sounds and titles, automatic presses, key presses and other puzzles.
 
+## Creeper Beams (`dungeons.creeper`, #539)
+
+While the puzzle is open in tab, follow matching numbers at both ends
+of each beam. The nearest unfinished endpoint determines which beam
+lights up next. The HUD counts completed pairs against the current plan.
+All marks respect walls. This SAFE feature only reads client observations.
+It never aims, shoots, clicks, moves you or sends anything to the server.
+
+The nearest creeper standing on a sea lantern or prismarine supplies the
+centre of its bounding box. Its support block is excluded. Without a visible
+creeper, the solver looks for a cluster where at least three segments cross.
+A `?` marks a tentative centre or a greedy plan. There are no room templates,
+fixed heights or assumed beam counts.
+
+Only segments at least four blocks long passing within 0.9 blocks of the
+centre qualify, with the centre projected between 5% and 95% along them.
+After reserving completed pairs, the solver maximizes the number of disjoint
+pairs, then minimizes total squared miss. Above 24 candidate endpoints it
+uses a tentative greedy plan. One prismarine block alone can still be a target.
+Two newly dark endpoints can confirm an unexpected pair. The rest are
+matched again as readings change. Simultaneous links can be ambiguous.
+
+After ten stable scans with a centre, the wide block read stops. Block
+changes still update remembered targets outside scan range. An unknown
+change or moving over eight blocks from the last full read restarts it.
+The top of the scan is only 12 blocks above the player. An unmatched
+upward line can warn of a missing high partner. Moving higher may help.
+
+### Values and rules
+
+| Value | Meaning |
+| --- | --- |
+| `dungeon.creeper_state` | `waiting`, `reading`, `no_creeper`, `plan` or `done` |
+| `dungeon.creeper_beams_done` | Completed pairs |
+| `dungeon.creeper_beams_total` | Current matched pairs, including completed ones |
+| `dungeon.creeper_exact` | Body centre and exact matching, even if the scan is incomplete |
+| `dungeon.creeper_out_of_reach` | Unpaired targets with no candidate whose ray exits through the top |
+
+`dungeon.creeper_found` gives `beams` and `exact` on the first plan.
+`dungeon.creeper_beam` gives `done` and `left` per new completion.
+`dungeon.creeper_off_plan` gives `left` after an unexpected link.
+Tab completion fires `dungeon.creeper_done` with `seconds` since the first
+plan and observed completed `beams`, then only the done state remains.
+
+### Settings
+
+Under `dungeons.creeper.`, `enabled`, `hud` and `marks` start on. Turn on
+`show_done` for faint outlines of completed endpoints. `color_next` and
+`color_later` accept RRGGBB or AARRGGBB. Empty or invalid values use
+9ECE6A and 7AA2F7 respectively. Changes apply immediately.
+
+### Not verified yet
+
+Start `/sbu record` at the door and link one beam. Check tab name and
+states, creeper visibility, type id, box and supporting block. Confirm
+lantern and prismarine ids, counts, heights above the floor, decoys,
+initial prismarine and whether the scan sees every target from the floor.
+Check bow versus click, both resulting blocks, whether a wrong link is
+possible or reversible and how many beams solve the puzzle.
+
+### Not in this run
+
+Room recognition and the map (`dungeon-map`), party sharing, sounds,
+titles, aim help, automatic shooting and other puzzles are outside this
+feature. If the recording shows higher targets, follow up with a taller
+wide-read overload while keeping the current clamp.
+
 ## Simon Says (`dungeons.simon_says`, #446)
 
 Enabled by default, SAFE and display only. Goldor's greeting arms the reader on F7 or M7

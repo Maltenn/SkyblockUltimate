@@ -1,0 +1,316 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.items.WatchBook.Gain;
+import io.github.maltenn.skyblockultimate.features.items.WatchBook.Notice;
+import java.time.InstantSource;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.StringJoiner;
+
+@RegisterFeature(id = "items.sack_watch")
+public final class SackWatch implements Feature {
+    private static final String ID = "items.sack_watch";
+    public static final Setting<String> ITEMS = Setting.text(ID + ".items", "");
+    public static final Setting<String> ALERT = Setting.choice(ID + ".alert", "toast", "toast", "line", "title", "chat", "off");
+    public static final Setting<String> SOUND = Setting.choice(ID + ".sound", "ping", "ping", "off", "bell", "rare");
+    public static final Setting<Long> COOLDOWN = Setting.wholeNumber(ID + ".cooldown_seconds", 60, 0, 900);
+    public static final Setting<Long> MIN_GAIN = Setting.wholeNumber(ID + ".min_gain", 1, 1, 1_000_000);
+    public static final Setting<Long> WINDOW = Setting.wholeNumber(ID + ".window_minutes", 10, 1, 60);
+
+    static final ValueKey<String> LAST = ValueKey.of(ID + "_last", String.class);
+    static final ValueKey<String> TEXT = ValueKey.of(ID + "_text", String.class);
+    static final ValueKey<Long> SESSION = ValueKey.of(ID + "_session", Long.class);
+    static final ValueKey<Long> COUNT = ValueKey.of(ID + "_count", Long.class);
+    static final ValueKey<Long> ERRORS = ValueKey.of(ID + "_errors", Long.class);
+    static final ValueKey<Long> UNSEEN = ValueKey.of(ID + "_unseen", Long.class);
+
+    private ValuePublisher<String> last, text;
+    private ValuePublisher<Long> session, count, errors, unseen;
+    private Settings settings;
+    private Prices prices;
+    private Alerts alerts;
+    private Triggers triggers;
+    private InstantSource clock;
+    private Scheduler scheduler;
+    private Tracker saved;
+    private SkyblockState state;
+    private String profile, island;
+    private TextMatch summary;
+    private WatchList list;
+    private WatchBook.Options options;
+    private SackBook mirror = new SackBook();
+    private final WatchBook watches = new WatchBook();
+    private final Map<String, Notice> pending = new LinkedHashMap<>();
+    private long missed, nextGain;
+    private boolean scheduled;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        clock = context.service(InstantSource.class);
+        scheduler = context.scheduler();
+        state = context.service(SkyblockState.class);
+        saved = context.service(Trackers.class).tracker(Id.of("items.sack_contents"));
+        Values values = context.service(Values.class);
+        last = context.own(values.publish(LAST));
+        text = context.own(values.publish(TEXT));
+        session = context.own(values.publish(SESSION));
+        count = context.own(values.publish(COUNT));
+        errors = context.own(values.publish(ERRORS));
+        unseen = context.own(values.publish(UNSEEN));
+
+        configure();
+        context.own(settings.onChange(ITEMS, ignored -> configure()));
+        for (var setting : List.of(COOLDOWN, MIN_GAIN, WINDOW)) {
+            context.own(settings.onChange(setting, ignored -> updateOptions()));
+        }
+        settings.get(ALERT);
+        settings.get(SOUND);
+        context.on(ProfileChanged.class, e -> {
+            if (e.previous().isPresent()) reset(null);
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresentOrElse(this::identify, () -> reset(null))));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.own(values.observe(SkyblockValues.ISLAND, id -> location(id.orElse(null))));
+        location(values.get(SkyblockValues.ISLAND).orElse(null));
+        context.own(triggers.listen(Id.of("items.sacks_forget"), ignored -> {
+            mirror = new SackBook();
+            pending.clear();
+            publish();
+        }));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), SackPatterns.SUMMARY, m -> summary = m));
+        context.on(ChatReceived.class, this::receive);
+        context.on(MenuChanged.class, e -> e.menu().ifPresent(this::menu));
+        scheduler.every(20, () -> {
+            if (profile == null || list.entries().isEmpty()) return;
+            long now = clock.millis();
+            // Between summaries the rate can change only when a sample leaves the window.
+            if (watches.due(now)) {
+                var stalls = watches.tick(now);
+                publish();
+                queue(stalls);
+            }
+            if (!scheduled && !pending.isEmpty()) flush();
+        });
+    }
+
+    private void location(String current) {
+        watches.active(current != null);
+        if (current != null) {
+            if (!current.equals(island)) {
+                watches.islandChanged();
+                publish();
+            }
+            island = current;
+        }
+        pending.values().removeIf(n -> n.floor() > 0);
+    }
+
+    private void configure() {
+        boolean wasEmpty = list == null || list.entries().isEmpty();
+        list = WatchList.parse(settings.get(ITEMS));
+        pending.values().removeIf(n -> list.resolve(n.item().id(), n.item().name()) == null);
+        last.clear();
+        if (list.entries().isEmpty()) reset(profile);
+        updateOptions();
+        if (wasEmpty && !list.entries().isEmpty() && profile != null) restore();
+    }
+
+    private void updateOptions() {
+        options = new WatchBook.Options(settings.get(COOLDOWN), settings.get(MIN_GAIN), settings.get(WINDOW));
+        watches.configure(list, options);
+        if (profile != null) queue(watches.tick(clock.millis()));
+        publish();
+    }
+
+    private void reset(String id) {
+        profile = id;
+        summary = null;
+        watches.reset();
+        mirror = new SackBook();
+        missed = nextGain = 0;
+        pending.clear();
+        last.clear();
+        publish();
+    }
+
+    private void identify(String id) {
+        if (id.equals(profile)) return;
+        reset(id);
+        if (!list.entries().isEmpty()) restore();
+    }
+
+    private void restore() {
+        SackCodec.decodeMeta(saved.label("sacks").orElse(""), saved.label("meta").orElse("0")).ifPresent(meta -> {
+            for (String slug : meta.slugs()) {
+                saved.label("sack." + slug).flatMap(s -> SackCodec.decode(slug, s))
+                        .ifPresent(data -> mirror.restore(slug, data.sack(), data.entries()));
+            }
+            mirror.lastUnaccountedMillis = meta.lastUnaccountedMillis();
+        });
+        state.menu().ifPresent(this::menu);
+        publish();
+    }
+
+    private void menu(Menu menu) {
+        if (profile == null || list.entries().isEmpty()) return;
+        SackReading.read(menu, prices::idForName).ifPresent(reading -> {
+            mirror.apply(reading, clock.millis());
+            publish();
+        });
+    }
+
+    private Gain reading(String name, String id, long delta) {
+        var entry = mirror.find(id).or(() -> mirror.findName(name)).orElse(null);
+        if (entry == null) return new Gain(name, id, delta, -1, "");
+        String prefix = mirror.inDoubt(entry) ? "~" : entry.certainty() == SackBook.Certainty.LOWER_BOUND ? "≥" : "";
+        return new Gain(name, id, delta, entry.amount(), prefix);
+    }
+
+    private void receive(ChatReceived event) {
+        TextMatch match = summary;
+        summary = null;
+        if (profile == null || list.entries().isEmpty() || match == null || !match.text().equals(event.text())) return;
+        var hover = SackMessage.readable(event.hover()) ? event.hover() : List.<String>of();
+        var message = SackMessage.parse(match, hover, prices, "market");
+        long now = clock.millis();
+        mirror.apply(message, now);
+        var rows = message.rows().stream().map(r -> reading(r.name(), r.id(), r.delta())).toList();
+        var result = watches.onSummary(rows, now, options,
+                hover.isEmpty() || message.moreAdded() > 0 || message.moreRemoved() > 0);
+        if (result.uncertain()) missed++;
+        publish();
+        for (var change : result.gains()) {
+            Gain g = change.item();
+            triggers.fire(Id.of(ID + "_gain"), Map.of("item", g.name(), "item_id", g.id(), "delta", g.delta(),
+                    "session", change.session(), "stored", g.stored(), "certain", g.certain()));
+            if (change.step() > 0) triggers.fire(Id.of(ID + "_every"), Map.of("item", g.name(), "item_id", g.id(),
+                    "step", change.step(), "session", change.session()));
+            if (change.goal() > 0) triggers.fire(Id.of(ID + "_total"), Map.of("item", g.name(), "item_id", g.id(),
+                    "goal", change.goal(), "amount", g.stored(), "certain", g.certain()));
+        }
+        queue(result.notices());
+    }
+
+    private void publish() {
+        count.set((long) list.entries().size());
+        errors.set((long) list.errors());
+        unseen.set(missed);
+        var lines = new StringJoiner(" · ");
+        long total = 0;
+        for (var watch : list.entries()) {
+            var status = watches.status(watch);
+            total += status.session();
+            String q = watch.query();
+            String line = q + " +" + Format.shortNumber(status.session());
+            if (!Double.isNaN(status.rate())) line += " · " + Format.shortNumber(status.rate()) + "/h";
+            if (watch.total().isPresent() && reading(q, q.toUpperCase(Locale.ROOT), 0).stored() < 0
+                    && (!watch.wildcard() || status.session() == 0)) line += " · open its sack once";
+            lines.add(line);
+        }
+        session.set(total);
+        text.set(lines.toString());
+    }
+
+    // Wait one tick so split messages share one card. The timer drains any global backlog.
+    private void queue(List<Notice> notices) {
+        if (notices.isEmpty()) return;
+        for (var n : notices) {
+            Gain g = n.item();
+            if (n.floor() > 0) triggers.fire(Id.of(ID + "_stall"), Map.of("item", g.name(), "item_id", g.id(),
+                    "per_hour", n.rate(), "floor", n.floor()));
+            pending.merge(g.key(), n, SackWatch::merge);
+        }
+        if (!scheduled) {
+            scheduled = true;
+            scheduler.after(1, this::flush);
+        }
+    }
+
+    private static Notice merge(Notice a, Notice b) {
+        return new Notice(a.item().combine(b.item()), b.session(), a.plain() + b.plain(), a.held() || b.held(),
+                Math.max(a.multiple(), b.multiple()), Math.max(a.goal(), b.goal()),
+                b.floor() > 0 ? b.rate() : a.rate(), Math.max(a.floor(), b.floor()));
+    }
+
+    private static long size(Notice n) {
+        return Math.max(n.plain(), n.item().delta());
+    }
+
+    private static String label(Notice n) {
+        String name = n.item().name();
+        if (n.held() || (n.plain() > 0 && n.multiple() == 0 && n.goal() == 0)) {
+            String amount = n.plain() > 9999 ? Format.shortNumber(n.plain()) : SackCard.number(n.plain());
+            name = "+" + amount + (n.held() ? " since last " : " ") + name;
+        }
+        if (n.multiple() > 0) name += " · " + Format.shortNumber(n.multiple()) + " gained";
+        if (n.goal() > 0) name += " · " + n.item().prefix() + Format.shortNumber(n.item().stored()) + " stored";
+        if (n.floor() > 0) name += " slowed · " + Format.shortNumber(n.rate()) + "/h";
+        return name;
+    }
+
+    private void flush() {
+        scheduled = false;
+        if (pending.isEmpty()) return;
+        long now = clock.millis();
+        boolean stall = pending.values().stream().anyMatch(n -> n.floor() > 0);
+        boolean crossing = pending.values().stream().anyMatch(n -> n.multiple() > 0 || n.goal() > 0);
+        if (!stall && !crossing && now < nextGain) return;
+        var batch = pending.values().stream().sorted(Comparator.comparingLong(SackWatch::size).reversed()).toList();
+        pending.clear();
+        if (batch.stream().anyMatch(n -> n.plain() > 0)) nextGain = now + 5000;
+        var line = new StringJoiner(" · ");
+        batch.stream().limit(3).map(SackWatch::label).forEach(line::add);
+        if (batch.size() > 3) line.add("+" + (batch.size() - 3) + " more");
+        String message = line.toString();
+        last.set(message);
+        switch (settings.get(ALERT)) {
+            case "off" -> { return; }
+            case "title" -> alerts.title(message, 3);
+            case "line" -> alerts.line(message, 3);
+            case "chat" -> {
+                var detail = new StringJoiner("\n");
+                for (var n : batch) {
+                    Gain item = reading(n.item().name(), n.item().id(), 0);
+                    String stored = item.stored() < 0 ? "?" : item.prefix() + SackCard.number(item.stored());
+                    detail.add(item.name() + " · +" + SackCard.number(n.session()) + " session · " + stored + " stored");
+                }
+                alerts.chat(message, detail.toString());
+            }
+            default -> alerts.toast("Sacks", message, 3);
+        }
+        String sound = settings.get(SOUND);
+        if (!sound.equals("off")) alerts.sound(stall ? Alerts.Sound.WARNING : crossing ? Alerts.Sound.LEVEL_UP
+                : Alerts.Sound.valueOf(sound.toUpperCase(Locale.ROOT)));
+    }
+}
