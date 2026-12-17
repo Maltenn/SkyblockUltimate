@@ -1055,6 +1055,16 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 | `foraging.shards.sent` | unverified | `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
 | `foraging.shards.fusion` | unverified | `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
 
+## Critters (#395)
+
+| Signal | Confidence | Notes |
+| --- | --- | --- |
+| Tadpole body | unverified | Check Birries in Galatea ponds and Moonglade Marsh. |
+| Green shulker | unverified | Check Hideonleaf in the Galatea canopy and whether sites repeat. |
+| Yellow shulker | unverified | Check Hideonsun in Torrhus Canyon. |
+| Crit particle | unverified | Check the minecraft:crit rate near Invisibugs and nearby fights on Galatea. |
+| Optional name tag | unverified | Check whether any of the three visible kinds also has a SkyBlock mob name. |
+
 ## Chat coordinates (#375)
 
 These keyed patterns identify whole player lines. All capture `sender` and `message`.

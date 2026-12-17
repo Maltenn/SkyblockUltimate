@@ -1,0 +1,313 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import java.time.InstantSource;
+import java.util.*;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.features.foraging.CritterSight.Sighting;
+import io.github.maltenn.skyblockultimate.features.foraging.CritterSpots.Spot;
+
+@RegisterFeature(id = "foraging.critters", islands = {"galatea", "foraging_2", "torrhus_canyon", "foraging_3"})
+public final class Critters implements Feature {
+    private static final String PREFIX = "foraging.critters.";
+    /** Mark Birries in Galatea ponds. */
+    public static final Setting<Boolean> BIRRIES = Setting.toggle(PREFIX + "birries", true);
+    /** Mark green Hideonleaf on Galatea. */
+    public static final Setting<Boolean> HIDEONLEAF = Setting.toggle(PREFIX + "hideonleaf", true);
+    /** Mark yellow Hideonsun in Torrhus Canyon. */
+    public static final Setting<Boolean> HIDEONSUN = Setting.toggle(PREFIX + "hideonsun", true);
+    /** Maximum distance to a live critter in blocks. */
+    public static final Setting<Long> RANGE = Setting.wholeNumber(PREFIX + "range", 32, 8, 48);
+    /** Show live names and distances. */
+    public static final Setting<Boolean> LABELS = Setting.toggle(PREFIX + "labels", true);
+    /** Announce new sightings locally. */
+    public static final Setting<Boolean> ALERT = Setting.toggle(PREFIX + "alert", true);
+    /** Ping with sighting alerts. */
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", false);
+    /** Remember sightings and suggest places to check. */
+    public static final Setting<Boolean> SPOTS = Setting.toggle(PREFIX + "spots", true);
+    /** Maximum number of places to mark. */
+    public static final Setting<Long> SPOT_MARKERS = Setting.wholeNumber(PREFIX + "spot_markers", 3, 0, 10);
+    /** Search distance for learned places in blocks. */
+    public static final Setting<Long> SPOT_RANGE = Setting.wholeNumber(PREFIX + "spot_range", 200, 32, 500);
+    /** Draw beams over suggested places. */
+    public static final Setting<Boolean> SPOT_BEAM = Setting.toggle(PREFIX + "spot_beam", true);
+    /** Seconds to skip a checked place. */
+    public static final Setting<Long> RECHECK_SECONDS = Setting.wholeNumber(PREFIX + "recheck_seconds", 120, 10, 1800);
+    /** Comma-separated kind=RRGGBB colours. */
+    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "");
+    static final Setting<String> SPOTS_DATA = Setting.text(PREFIX + "spots_data", "");
+
+    public static final ValueKey<Long> NEARBY = ValueKey.of("foraging.critters_nearby", Long.class);
+    public static final ValueKey<String> NEAREST = ValueKey.of("foraging.critter_nearest", String.class);
+    public static final ValueKey<Double> DISTANCE = ValueKey.of("foraging.critter_nearest_distance", Double.class);
+    public static final ValueKey<Long> KNOWN = ValueKey.of("foraging.critter_spots_known", Long.class);
+    public static final ValueKey<Double> NEXT = ValueKey.of("foraging.critter_next_spot_distance", Double.class);
+    public static final ValueKey<Long> SESSION = ValueKey.of("foraging.critters_caught_session", Long.class);
+    public static final ValueKey<Long> TOTAL = ValueKey.of("foraging.critters_caught_total", Long.class);
+
+    private final CritterSpots spots = new CritterSpots();
+    private final Set<CritterKind> enabled = EnumSet.noneOf(CritterKind.class);
+    private final Map<CritterKind, Long> alerted = new EnumMap<>(CritterKind.class);
+    private final Map<CritterKind, Integer> colors = new EnumMap<>(CritterKind.class);
+    private CritterSight sight = new CritterSight();
+    private String island = "";
+    private Subscription watch;
+    private boolean dirty;
+    private long lastSave = -10_000;
+    private long caughtUntil;
+    private Settings settings;
+    private Values values;
+    private Mobs mobs;
+    private PlayerPosition player;
+    private InstantSource clock;
+    private WorldShapes.Handle shapes;
+    private Tracker tracker;
+    private Alerts alerts;
+    private Triggers triggers;
+    private ValuePublisher<Long> nearby, known, session, total;
+    private ValuePublisher<String> nearest;
+    private ValuePublisher<Double> distance, next;
+    private ValuePublisher<CritterCard> card;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        mobs = context.service(Mobs.class);
+        player = context.service(PlayerPosition.class);
+        clock = context.service(InstantSource.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("foraging_critters"));
+        context.own(mobs.need());
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        nearby = context.own(values.publish(NEARBY));
+        known = context.own(values.publish(KNOWN));
+        session = context.own(values.publish(SESSION));
+        total = context.own(values.publish(TOTAL));
+        nearest = context.own(values.publish(NEAREST));
+        distance = context.own(values.publish(DISTANCE));
+        next = context.own(values.publish(NEXT));
+        card = context.own(values.publish(CritterCard.KEY));
+        context.own(context.service(Hud.class).add(CritterCard.widget()));
+        spots.decode(settings.get(SPOTS_DATA));
+        parseColors(settings.get(COLOR));
+        context.own(() -> {
+            if (watch != null) watch.close();
+            save();
+        });
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> changeIsland()));
+        context.own(values.observe(Invisibugs.DISTANCE, ignored -> redraw(clock.millis())));
+        for (var setting : List.of(BIRRIES, HIDEONLEAF, HIDEONSUN)) {
+            context.own(settings.onChange(setting, ignored -> {
+                subscribe();
+                read();
+            }));
+        }
+        context.own(settings.onChange(RANGE, ignored -> read()));
+        for (var setting : List.of(LABELS, SPOTS, SPOT_BEAM)) {
+            context.own(settings.onChange(setting, ignored -> redraw(clock.millis())));
+        }
+        for (var setting : List.of(SPOT_MARKERS, SPOT_RANGE, RECHECK_SECONDS)) {
+            context.own(settings.onChange(setting, ignored -> redraw(clock.millis())));
+        }
+        context.own(settings.onChange(COLOR, text -> {
+            parseColors(text);
+            redraw(clock.millis());
+        }));
+        context.own(triggers.listen(Id.of("foraging.shard_gained"), this::caught));
+        context.on(MobsUpdated.class, ignored -> read());
+        changeIsland();
+    }
+
+    private void changeIsland() {
+        island = values.get(SkyblockValues.ISLAND).orElse("");
+        sight = new CritterSight();
+        alerted.clear();
+        subscribe();
+        redraw(clock.millis());
+    }
+
+    private void subscribe() {
+        enabled.clear();
+        if (settings.get(BIRRIES)) enabled.add(CritterKind.BIRRIES);
+        if (settings.get(HIDEONLEAF)) enabled.add(CritterKind.HIDEONLEAF);
+        if (settings.get(HIDEONSUN)) enabled.add(CritterKind.HIDEONSUN);
+        enabled.removeIf(kind -> !kind.livesOn(island));
+        var old = watch;
+        watch = mobs.watchBodies(CritterKind.typeIds(enabled));
+        if (old != null) old.close();
+    }
+
+    private Optional<Vec3> feet() {
+        return player.feet().or(mobs::player);
+    }
+
+    private void read() {
+        long now = clock.millis();
+        var current = new ArrayList<Sighting>();
+        var feet = feet();
+        if (feet.isPresent()) {
+            Vec3 here = feet.get();
+            long range = settings.get(RANGE);
+            for (var body : mobs.bodies()) {
+                if (body.position().distanceTo(here) > range) continue;
+                CritterKind.of(body, island).filter(enabled::contains).ifPresent(kind ->
+                        current.add(new Sighting(body.id(), kind, body.position(), Optional.of(body.box()))));
+            }
+            for (var mob : mobs.nearby()) {
+                if (mob.position().distanceTo(here) > range) continue;
+                CritterKind.byName(mob.name(), island).filter(enabled::contains).ifPresent(kind ->
+                        current.add(new Sighting(mob.id(), kind, mob.position(), mob.box())));
+            }
+        }
+        var fresh = sight.update(current, now);
+        if (feet.isPresent()) fresh.stream().sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet.get())))
+                .forEach(s -> seen(s, feet.get(), now));
+        if (settings.get(SPOTS) && feet.isPresent()) {
+            var visible = sight.visible();
+            spots.check(island, feet.get(), spot -> visible.stream().anyMatch(s ->
+                    s.kind() == spot.kind() && s.position().distanceTo(spot.position()) <= 6), now);
+        }
+        redraw(now);
+        if (dirty && now - lastSave >= 10_000) save();
+    }
+
+    private void seen(Sighting s, Vec3 feet, long now) {
+        var kind = s.kind();
+        var p = s.position();
+        double d = p.distanceTo(feet);
+        triggers.fire(Id.of("foraging.critter_seen"), Map.of("kind", kind.id(), "x", (long) Math.floor(p.x()),
+                "y", (long) Math.floor(p.y()), "z", (long) Math.floor(p.z()), "distance", rounded(d)));
+        if (settings.get(ALERT) && now - alerted.getOrDefault(kind, -10_000L) >= 10_000) {
+            alerted.put(kind, now);
+            alerts.line(kind.display() + " · " + Math.round(d) + "m", 3);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        }
+        if (settings.get(SPOTS)) {
+            spots.learn(island, kind, p, now);
+            dirty = true;
+        }
+    }
+
+    private void save() {
+        if (!dirty) return;
+        String data = spots.encode();
+        if (!data.equals(settings.get(SPOTS_DATA))) settings.set(SPOTS_DATA, data);
+        lastSave = clock.millis();
+        dirty = false;
+    }
+
+    private void caught(Map<String, Object> fields) {
+        if (!(fields.get("name") instanceof String name) || !(fields.get("count") instanceof Number amount)
+                || amount.longValue() <= 0) return;
+        CritterKind.byName(name).ifPresent(kind -> {
+            long now = clock.millis();
+            String key = "caught_" + kind.id();
+            tracker.add(key, amount.longValue());
+            tracker.add("all", amount.longValue());
+            caughtUntil = now + 10_000;
+            feet().ifPresent(p -> spots.caught(island, kind, p, now));
+            triggers.fire(Id.of("foraging.critter_caught"), Map.of("kind", kind.id(),
+                    "count", amount.longValue(), "session", (long) tracker.session(key)));
+            redraw(now);
+        });
+    }
+
+    private void parseColors(String text) {
+        colors.clear();
+        for (String pair : text.split(",")) {
+            String[] parts = pair.split("=", -1);
+            if (parts.length != 2 || !parts[1].strip().matches("[a-fA-F0-9]{6}")) continue;
+            CritterKind.byName(parts[0]).ifPresent(k -> colors.put(k, 0xFF000000 | Integer.parseInt(parts[1].strip(), 16)));
+        }
+    }
+
+    private static double rounded(double d) { return Math.round(d * 10) / 10.0; }
+
+    private void redraw(long now) {
+        var marks = new ArrayList<Shape>();
+        var rows = new ArrayList<CritterCard.Row>();
+        var here = feet();
+        var visible = sight.visible();
+        long count = visible.size();
+        long learned = spots.count(island);
+        long caught = (long) tracker.session("all");
+        nearby.set(count);
+        known.set(learned);
+        session.set(caught);
+        total.set((long) tracker.total("all"));
+        if (here.isPresent() && count > 0) {
+            Vec3 feet = here.get();
+            var first = sight.nearest(feet).orElseThrow();
+            nearest.set(first.kind().display());
+            distance.set(rounded(first.position().distanceTo(feet)));
+            next.clear();
+            for (var s : visible) mark(s, marks);
+            var look = player.look();
+            enabled.stream().map(kind -> sight.nearest(feet, kind)).flatMap(Optional::stream)
+                    .sorted(Comparator.comparingDouble(s -> s.position().distanceTo(feet)))
+                    .forEach(s -> rows.add(new CritterCard.Row(s.kind().display(),
+                            CritterCard.direction(feet, s.position(), look))));
+        } else {
+            nearest.clear();
+            distance.clear();
+            var places = here.isPresent() && settings.get(SPOTS)
+                    ? spots.next(island, here.get(), enabled, settings.get(SPOT_MARKERS).intValue(),
+                            settings.get(SPOT_RANGE), settings.get(RECHECK_SECONDS) * 1000, now)
+                    : List.<Spot>of();
+            if (places.isEmpty()) next.clear();
+            else {
+                Vec3 feet = here.orElseThrow();
+                Spot first = places.getFirst();
+                next.set(rounded(first.position().distanceTo(feet)));
+                rows.add(new CritterCard.Row("Next spot", first.kind().display() + " · "
+                        + CritterCard.direction(feet, first.position(), player.look())));
+                for (Spot spot : places) mark(spot, marks);
+            }
+        }
+        shapes.set(marks);
+        if (rows.isEmpty() && now >= caughtUntil && values.get(Invisibugs.DISTANCE).isEmpty()) card.clear();
+        else card.set(new CritterCard(count, List.copyOf(rows), hint(caught, learned)));
+    }
+
+    private String hint(long caught, long learned) {
+        if (caught == 0) return learned == 0 ? "" : learned + " spots learned";
+        StringBuilder hint = new StringBuilder("Caught " + caught);
+        for (var kind : CritterKind.values()) {
+            long number = (long) tracker.session("caught_" + kind.id());
+            if (number > 0) hint.append(" · ").append(number).append(" ").append(kind.display());
+        }
+        return hint.toString();
+    }
+
+    private void mark(Sighting s, List<Shape> marks) {
+        int color = colors.getOrDefault(s.kind(), s.kind().argb());
+        Box box = s.box().orElseGet(() -> Box.around(s.position(), .6, .6));
+        marks.add(new Shape.Outline(box, color, false, false));
+        if (settings.get(LABELS)) {
+            Vec3 top = new Vec3(box.center().x(), box.max().y() + .5, box.center().z());
+            marks.add(new Shape.Label(top, s.kind().display(), color, false, true));
+        }
+    }
+
+    private void mark(Spot s, List<Shape> marks) {
+        int color = colors.getOrDefault(s.kind(), s.kind().argb());
+        Box box = Box.block(s.x(), s.y(), s.z());
+        marks.add(new Shape.Outline(box, (color & 0xFFFFFF) | 0x80000000, false, true));
+        if (settings.get(SPOT_BEAM)) marks.add(new Shape.Beam(box.center(), color));
+        marks.add(new Shape.Label(box.center().add(0, 1, 0), s.kind().display() + " spot", color, true, true));
+    }
+}

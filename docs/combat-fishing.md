@@ -946,6 +946,11 @@ blocks within 12 on each axis (at most 15,625 reads), unnamed stand helmets and 
 independently. Each failed path logs once and stops for the session. Check `blocksAvailable()`
 before inferring disappearance from missing placed blocks. No packet hook is involved.
 
+Hold `Mobs.need()` and subscribe with `Mobs.watchBodies(Set.of("minecraft:shulker"))`.
+Requests are reference-counted. Close yours when finished. While `bodiesAvailable()` is true,
+`bodies()` gives the watched living bodies nearest first, with vanilla type id and variant
+(shulker dye colour or empty). Invisible entities and armour stands are never reported.
+
 - #287 · `AreaBosses` feeds keyed tab and chat matches and a 20-tick clock into the per-server `BossClock`. No particles, coordinates, mob tracking or warp commands.
 - #294 shares the catalog and keyed catch dispatcher. `RareCreatures` relinks missing IDs within two blocks and one second, treats health below 2% as a kill, and drops unseen creatures after five continuous seconds within 20 blocks. Island, server and profile changes clear all tracks and claims.
 

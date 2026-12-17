@@ -37,6 +37,25 @@ public interface Mobs {
         return false;
     }
 
+    /** Watch vanilla types while holding {@link #need()}. Only visible living entities qualify,
+     * never invisible entities or armour stands. Close to release the request. */
+    @Experimental
+    default Subscription watchBodies(Set<String> typeIds) {
+        return () -> {};
+    }
+
+    /** Watched visible living bodies, nearest first, only while someone holds {@link #need()}. */
+    @Experimental
+    default List<BodySeen> bodies() {
+        return List.of();
+    }
+
+    /** Whether visible living body types can be read. */
+    @Experimental
+    default boolean bodiesAvailable() {
+        return false;
+    }
+
     /** All names including non-mobs. Filled only while someone holds {@link #need()}. */
     default List<NameTag> nameTags() {
         return List.of();
