@@ -177,6 +177,24 @@ public final class EntityCapture {
         }
     }
 
+    private void captureFrame(Entity entity, Set<String> watched, List<Facts.SeenEntity> seen) {
+        try {
+            if (!(entity instanceof ItemFrame frame)) return;
+            var stack = frame.getItem();
+            if (stack.isEmpty() || stack.is(Items.FILLED_MAP)) return;
+            String item = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+            if (!watched.contains(item)) return;
+            BlockPos pos = frame.getPos();
+            String data = frame.getRotation() + ":" + frame.getDirection().getSerializedName();
+            seen.add(new Facts.SeenEntity(frame.getId(), Facts.SeenEntity.ITEM_FRAME, item,
+                    pos.getX(), pos.getY(), pos.getZ(), 0, 0, data, null));
+        } catch (RuntimeException | LinkageError failure) {
+            mobs.framedItemsAvailable(false);
+            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                    "Framed items unavailable this session", failure);
+        }
+    }
+
     private void captureRide(LivingEntity living, List<Facts.SeenEntity> seen) {
         try {
             Entity seat = living.getVehicle();
@@ -241,6 +259,7 @@ public final class EntityCapture {
         unloaded.clear();
         var ids = mobs.watchedBlocks();
         var types = mobs.watchedBodies();
+        var frameItems = mobs.watchedFrames();
         var pictures = new ArrayList<Picture>();
         var pending = new HashSet<BlockPos>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -297,8 +316,9 @@ public final class EntityCapture {
                         living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight()));
                 if (!types.isEmpty() && mobs.bodiesAvailable()) captureBody(living, types, seen);
                 if (mobs.ridingAvailable()) captureRide(living, seen);
-            } else if (readMaps && !(entity instanceof LivingEntity)) {
-                captureMap(level, entity, pictures, pending);
+            } else if (!(entity instanceof LivingEntity)) {
+                if (readMaps) captureMap(level, entity, pictures, pending);
+                if (!frameItems.isEmpty() && mobs.framedItemsAvailable()) captureFrame(entity, frameItems, seen);
             }
         }
         if (!ids.isEmpty()) blocks.placed(level, player.blockPosition(), ids, seen, mobs, mobs.wideReach());

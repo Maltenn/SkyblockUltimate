@@ -89,6 +89,24 @@ public interface Mobs {
         return List.of();
     }
 
+    /** Read frames holding these vanilla item ids while holding {@link #need()}. Close to release. */
+    @Experimental
+    default Subscription watchFrames(Set<String> itemIds) {
+        return () -> {};
+    }
+
+    /** Watched framed items from the latest read, nearest first. */
+    @Experimental
+    default List<FramedItem> framedItems() {
+        return List.of();
+    }
+
+    /** Whether framed items can be read this session. */
+    @Experimental
+    default boolean framedItemsAvailable() {
+        return false;
+    }
+
     /** Item frames with loaded map pictures in the latest scan. */
     default List<MapFrame> mapFrames() {
         return List.of();

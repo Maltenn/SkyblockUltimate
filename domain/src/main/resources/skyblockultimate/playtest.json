@@ -1347,21 +1347,25 @@
           "todo": [
             "Do a Starts With terminal and record decorated item names",
             "Capture Necron’s opening dialogue",
-            "Do a Color or Same Color terminal"
+            "Do a Color or Same Color terminal",
+            "Look at Arrow Align and compare the click numbers"
           ],
           "judge": [
             "The right items are marked",
-            "The right items or click counts are marked"
+            "The right items or click counts are marked",
+            "Arrow Align numbers reach zero when solved"
           ],
           "features": [
             "dungeon-terminal-text",
-            "dungeon-terminal-color"
+            "dungeon-terminal-color",
+            "dungeon-arrow"
           ],
           "enable": [
             "dungeons.terminal_text",
             "dungeons.terminal_order",
             "dungeons.terminal_color",
-            "dungeons.terminal_same_color"
+            "dungeons.terminal_same_color",
+            "dungeons.arrow_align"
           ],
           "optional": true
         }
