@@ -1404,3 +1404,10 @@ domain catalogue and are not remotely correctable yet.
 | `minecraft:ice` | unverified | Placed floor before walking |
 | `minecraft:packed_ice` | unverified | Placed floor after walking |
 | `minecraft:air` | unverified | Empty walking level above an unobstructed floor tile |
+## Totem of Corruption (#424)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `fishing.totem.name` | unverified | Standalone `Totem of Corruption` name tag |
+| `fishing.totem.remaining` | unverified | `2m 05s`, `38s` or `Time Remaining: 1m 42s` with `minutes` and/or `seconds` |
+| `fishing.totem.owner` | unverified | `Owner: Alex` or `Placed by: River_7` with a 1–16 character `owner` |

@@ -1451,6 +1451,70 @@ streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
   boss phase tags are from the wiki and other mods' tests, unverified.
 - Name tag and "Spawned by" wording is unverified until a live recording with a slayer boss.
 
+## Totem of Corruption (`fishing.totem`, #424)
+
+Enabled by default across SkyBlock, rated SAFE. A placed totem may corrupt sea creatures
+caught in its area, making them tougher and adding drops such as Corrupted Fragments.
+The card counts **your sea creature catches inside your own totem**. It cannot confirm corruption.
+All alerts and drawing are local. Nothing is sent to the server.
+
+We look for visible name tags and pair the closest timer and owner within 0.6 blocks
+horizontally and 3 vertically. Idle scans are periodic. While tracking, we keep reading
+entities and update the countdown every second. An incomplete stack keeps its last known
+details. The meter uses the largest time seen for that placement, so arriving late can
+make it look full. Without an owner line we tentatively claim a new totem first seen
+within four blocks near full time. An explicit name takes precedence.
+
+Your totem comes first, then the nearest in range, then the nearest outside. Other
+live placements contribute to the nearby count. Beyond 24 blocks a known timer keeps
+running until expiry and its record is dropped five seconds later if still missing.
+Closer in, two missing reads end it, or one if at most three seconds remain. Changing
+island, server or profile clears the state.
+
+### Settings
+
+All keys start with `fishing.totem.`.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | on | Show the Totem card. |
+| `own_only` | on | Only select your own totem. |
+| `range` | 16 | Effect radius in blocks, adjustable from 4 to 32. |
+| `ring` | on | Draw a 48-segment ground circle. |
+| `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack within 24 blocks and never show through walls. |
+| `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
+| `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
+| `warn_sound` | on | Play a warning sound with the expiry title. |
+| `range_warning` | on | Show “Outside your totem” after two seconds outside. Re-entry rearms it with a 30-second cooldown between titles. |
+
+### Values and triggers
+
+The selected placement publishes `fishing.totem_seconds` when known, `fishing.totem_owner`,
+`fishing.totem_own`, `fishing.totem_in_range`, `fishing.totem_distance` (rounded blocks),
+`fishing.totem_catches` and `fishing.totem_count` (all live placements). All clear when
+nothing is selected. Catches use increases in `fishing.caught_session`. Resets rebase the
+counter and the row hides when the tracker is unavailable or the totem belongs to someone else.
+
+| Trigger | Fields |
+| --- | --- |
+| `fishing.totem_placed` | `own`, `owner`, `seconds` on the first timed read |
+| `fishing.totem_expiring` | `seconds`, `own` |
+| `fishing.totem_left_range` | `distance` |
+| `fishing.totem_expired` | `own`, `owner`, `catches` |
+
+### Not verified yet
+
+Use `/sbu record` while placing your own totem and standing near another player's.
+Check all three lines’ exact wording, order and spacing, seconds-only text near expiry,
+full duration, radius (16 blocks?), whether other players’ totems corrupt your catches,
+the feet offset (1.5 below the lowest line), the icon id (`TOTEM_OF_CORRUPTION` is in
+the local item cache), tag read distance and how the lines disappear at expiry.
+
+Particle hiding needs a future API for suppressing particles near a point. Current
+limits discard particles beyond a radius from the hook. Body detection via `Mobs.heads()`,
+confirmed corrupted-only counts (need a recorded tag), replacement reminders and
+integration with `combat.deployables` are outside this feature.
+
 ## Fishing clutter (`fishing.clutter`, #312)
 
 Off by default on every island. Enable `fishing.clutter.enabled` to focus on your cast.
