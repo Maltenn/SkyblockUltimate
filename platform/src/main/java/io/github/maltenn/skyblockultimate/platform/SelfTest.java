@@ -176,6 +176,7 @@ final class SelfTest {
         check("render limit hooks applied (entities, particles)",
                 io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.entityHookApplied()
                         && io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied());
+        check("name tag text", io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.applied());
         check("alerts, trackers and triggers registered",
                 mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.alert.Alerts.class) != null
                         && mod.kernel().services().get(io.github.maltenn.skyblockultimate.api.track.Trackers.class) != null

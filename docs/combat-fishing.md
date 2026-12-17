@@ -642,12 +642,48 @@ Rules can read `combat.health_bars` and the `combat.target_` values `name`, `lev
 Deferred work includes a textured world bar (a future experimental
 `Shape.Bar(Vec3 position, float fraction, int fillArgb, int backArgb, float width, boolean throughWalls)`
 needs API and platform support), shortening or hiding vanilla numbers, boss phase splits and
-mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), compact damage
-numbers (`combat-damage`), summon health and soul warnings (`combat-summons`), shuriken and
+mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), summon health and soul warnings (`combat-summons`), shuriken and
 twilight markers, and crosshair targeting, which needs look direction.
 
 
+### Damage numbers (#355, `combat.damage`)
+
+On every SkyBlock island, including dungeons, Kuudra and the Rift, `compact` (on) turns
+`1,234,567` into `1.23M` only while drawing. Readers, other mods, recordings and the performance
+cap still get the original name. Set `digits` to 2–5 significant digits (default 3). Rounding
+carries across k/M/B/T, so 999,950 becomes 1M. Numbers below `min` (default 1,000, range
+0–1,000,000) keep their appearance and stay out of merges to protect small numeric holograms.
+`crit_style` defaults to `game`, sampling the original digit and comma colours and bold styles
+across the shorter number. `plain` uses the first digit's style. Both preserve the two frame
+stars and any trailing source symbol in their own colours.
+
+Optional `merge` (off pending recordings) groups hits within 0.8 blocks horizontally and one
+vertically of the first hit for one second. Only the newest shows the compact sum and count
+(e.g. `6k ×3`), with the count in the source or digit colour. With merging on, individual hits
+also compact. Groups update every four ticks, so a new hit may appear alone for up to three ticks.
+
+The **Damage** card sits below Target and can be switched in the HUD editor. It counts original
+splash ids once within `dps_range` (8 blocks, adjustable from 2 to 32), including small hits.
+Nearby players' hits and numeric holograms may count too. This measures nearby splashes across
+mobs. Target measures one mob's health drops. The card disappears after five quiet seconds.
+
+- Rules can read `combat.damage_dps` (sum divided by five, or by elapsed seconds
+  while the first hit is one to five seconds old), `combat.damage_hits` and `combat.damage_crit_percent` (at least five hits). Changing
+  islands clears this window. `combat.damage_last` is the largest new hit in the latest read.
+- `combat.damage_biggest` and `combat.damage_session` give the session high and total.
+  `combat.damage_best` stores the profile high, including hits seen before profile identification.
+- `combat.damage_big_hit` supplies `amount` and `crit` at or above `big_hit` (0 disables it by
+  default, maximum one trillion). The `combat.damage_best` trigger supplies `amount` and
+  `previous` only when a live hit beats an existing profile record.
+
+Outside #355 are area or boss-room hiding, per-mob attribution and lootshare thresholds,
+healing numbers, rewriting other tags including #347 health text, and textured world bars.
+
 ## For developers
+
+- `NameTagText.add` registers an owned client-thread display rewriter. First edit wins. Call
+  `Handle.refresh()` when decisions change. `/sbu status` reports missing or failed hooks,
+  which leave vanilla text intact. No entity changes or server traffic.
 
 Hold `Mobs.need()` and subscribe with `Mobs.watchBlocks(Set.of("minecraft:beacon"))` only for
 the fight. Close the subscription when the boss leaves. Requests share reference counts.
@@ -712,6 +748,13 @@ shows real time during slow drain when the difference reaches ten seconds.
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
 ## Not done yet
+
+- **Damage numbers (#355)** need `/sbu record` for normal and crit hits on Hub mobs, multi-hit
+  or ferocity attacks, a multi-target ability, a dungeon run and a public lobby with others
+  fighting beside you. Check frames and suffixes, lifespan and missed four-tick reads, other
+  players' hits, burst timing and spread, and numeric holograms needing a higher minimum.
+  Capture screenshots of a compact crit and merged burst to check colour parts and clean
+  hiding with a null name. Recordings contain plain text only.
 
 - **Mob health (#347)** needs `/sbu record` in the Hub and Crimson Isle with a current/max
   mob, current-only mobs first seen full and damaged, a kill, a dungeon run with starred

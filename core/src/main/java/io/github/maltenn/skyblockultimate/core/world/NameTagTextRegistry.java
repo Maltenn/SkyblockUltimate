@@ -1,0 +1,87 @@
+package io.github.maltenn.skyblockultimate.core.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ErrorSink;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+
+public final class NameTagTextRegistry implements NameTagText {
+    private final ClientThread thread;
+    private final ErrorSink errors;
+    private final Set<Id> reported = new HashSet<>();
+    private final List<Entry> entries = new ArrayList<>();
+    private long version;
+
+    public NameTagTextRegistry(ClientThread thread, ErrorSink errors) {
+        this.thread = thread;
+        this.errors = errors;
+    }
+
+    private final class Entry implements Handle {
+        final Id owner;
+        final Rewriter writer;
+
+        Entry(Id owner, Rewriter writer) {
+            this.owner = Objects.requireNonNull(owner);
+            this.writer = Objects.requireNonNull(writer);
+        }
+
+        @Override
+        public void close() {
+            thread.check("NameTagText.close");
+            if (entries.remove(this)) {
+                version++;
+            }
+        }
+
+        @Override
+        public void refresh() {
+            thread.check("NameTagText.refresh");
+            version++;
+        }
+    }
+
+    @Override
+    public Handle add(Id owner, Rewriter writer) {
+        thread.check("NameTagText.add");
+        Entry entry = new Entry(owner, writer);
+        entries.add(entry);
+        version++;
+        return entry;
+    }
+
+    public boolean empty() {
+        return entries.isEmpty();
+    }
+
+    public int size() {
+        return entries.size();
+    }
+
+    public long version() {
+        return version;
+    }
+
+    public Optional<Edit> edit(Tag tag) {
+        thread.check("NameTagText.edit");
+        for (Entry entry : entries) {
+            try {
+                var edit = entry.writer.rewrite(tag);
+                if (edit.isPresent()) {
+                    return edit;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                if (reported.add(entry.owner)) {
+                    errors.report(entry.owner, "name tag", e);
+                }
+            }
+        }
+        return Optional.empty();
+    }
+}

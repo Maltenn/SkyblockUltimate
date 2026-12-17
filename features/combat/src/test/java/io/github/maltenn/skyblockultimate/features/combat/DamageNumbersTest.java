@@ -1,0 +1,126 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+import static io.github.maltenn.skyblockultimate.features.combat.DamageNumbers.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.*;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.io.TempDir;
+
+class DamageNumbersTest {
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().services().get(Settings.class);
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("hub");
+    }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, island, null));
+    }
+
+    private void profile(int id) {
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b1" + id), false));
+    }
+
+    private void read(int first, String... names) {
+        List<SeenEntity> tags = new ArrayList<>();
+        for (String name : names) {
+            tags.add(new SeenEntity(first++, SeenEntity.NAME_TAG, name, 2, 65, 0, 0.5, 2));
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, tags));
+    }
+
+    private Optional<Edit> edit(int id, String text) {
+        return game.services().nameTagText().edit(new Tag(id, text, List.of(new Span(text, 1, false))));
+    }
+
+    @Test
+    void drawsAndMergesWithoutChangingCounts() {
+        assertEquals(List.of(new Span("1.23M", 1, false)), edit(1, "1,234,567").orElseThrow().spans());
+        assertTrue(edit(2, "999").isEmpty());
+        assertTrue(edit(3, "[Lv90] Zombie 2,000/2,000❤").isEmpty());
+        settings.set(COMPACT, false);
+        assertTrue(edit(1, "1,234,567").isEmpty());
+        settings.set(MERGE, true);
+        read(1, "1000", "2000", "3000");
+        assertTrue(edit(1, "1000").orElseThrow().hidden());
+        assertTrue(edit(2, "2000").orElseThrow().hidden());
+        assertEquals("6k ×3", edit(3, "3000").orElseThrow().spans().getFirst().text());
+        assertEquals(3L, values.get(HITS).orElseThrow());
+        assertEquals(6000L, values.get(SESSION).orElseThrow());
+        settings.set(MERGE, false);
+        assertTrue(edit(1, "1000").isEmpty());
+    }
+
+    @Test
+    void delayedProfileAndRecords() {
+        List<Map<String, Object>> big = new ArrayList<>();
+        List<Map<String, Object>> records = new ArrayList<>();
+        game.services().triggers().listen(Id.of("combat.damage_big_hit"), big::add);
+        game.services().triggers().listen(Id.of("combat.damage_best"), records::add);
+        settings.set(BIG_HIT, 2000L);
+        read(1, "1000");
+        assertTrue(values.get(BEST).isEmpty());
+        profile(6);
+        assertEquals(1000L, values.get(BEST).orElseThrow());
+        assertTrue(records.isEmpty());
+        read(1, "1000", "✯2000✯");
+        assertEquals(2000L, values.get(LAST).orElseThrow());
+        read(1, "1000", "✯2000✯");
+        assertTrue(values.get(LAST).isEmpty());
+        assertEquals(List.of(Map.of("amount", 2000L, "crit", true)), big);
+        assertEquals(List.of(Map.of("amount", 2000L, "previous", 1000L)), records);
+        profile(7);
+        assertTrue(values.get(BEST).isEmpty());
+        read(3, "1200");
+        profile(6);
+        assertEquals(2000L, values.get(BEST).orElseThrow());
+        assertEquals(1, records.size());
+    }
+
+    @Test
+    void cardAndWindow() {
+        assertEquals(Ui.hint("Hit something"), content(values));
+        profile(6);
+        read(1, "✧1000✧", "✧1000✧", "✧1000✧", "1000", "2000");
+        assertEquals(Ui.card(Ui.header("Damage", Ui.value("1.2k/s", Tone.INFO)), List.of(
+                Ui.row("Crit", "60%", Tone.WARNING), Ui.row("Biggest", "2k", Tone.NEUTRAL),
+                Ui.row("Best", "2k", Tone.SUCCESS))), content(values));
+        now = now.plusSeconds(5);
+        read(1);
+        assertTrue(values.get(DPS).isEmpty());
+        assertTrue(values.get(CRIT_PERCENT).isEmpty());
+        assertTrue(values.get(HITS).isEmpty());
+        read(8, "123");
+        assertTrue(values.get(DPS).isPresent());
+        location("dungeon");
+        assertTrue(values.get(DPS).isEmpty());
+        assertEquals(6123L, values.get(SESSION).orElseThrow());
+        assertEquals(2000L, values.get(BIGGEST).orElseThrow());
+    }
+}

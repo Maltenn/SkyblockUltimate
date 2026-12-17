@@ -33,6 +33,8 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
 | Ground item | an item entity |
 | Other player | a player with a version-4 UUID who is not you |
 
+The cap still decides which numbers are drawn, and `combat.damage` changes only the text of those drawn because a capped stand never reaches the rewriter.
+
 ## Settings (`performance.*`)
 
 Pick a preset in game with `/sbu perf off|light|strong|custom`.

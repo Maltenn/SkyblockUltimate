@@ -927,3 +927,14 @@ real lag in a full Hub or a Dungeon boss phase. Finish with `/sbu record stop` a
 Check for one heartbeat per tick and increasing ids, world-time packets every 20 ticks with
 normal counter progress on islands, in lobbies, in dungeons and in Limbo, how accurate and
 frequent own tab latency updates are, and the gap and counter jump during a warp.
+
+## Damage numbers (#355)
+
+| Key | Confidence | Source | Synthetic examples |
+| --- | --- | --- | --- |
+| `combat.damage_splash` | unverified | Visible floating name, matching optional star pair, integer with optional thousands commas and one optional source glyph | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` |
+
+A hit may produce a drifting invisible armour stand for about a second. Normal text may be
+grey, crits may run from white through yellow to red, and abilities may have distinct colours.
+Check these with screenshots alongside the [recording checklist](combat-fishing.md#not-done-yet).
+A nearby number alone cannot identify the attacker.

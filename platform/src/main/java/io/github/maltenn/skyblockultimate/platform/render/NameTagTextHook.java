@@ -1,0 +1,108 @@
+package io.github.maltenn.skyblockultimate.platform.render;
+
+import io.github.maltenn.skyblockultimate.api.world.NameTagText.*;
+import io.github.maltenn.skyblockultimate.core.world.NameTagTextRegistry;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.BooleanSupplier;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import org.slf4j.LoggerFactory;
+
+public final class NameTagTextHook {
+    public interface Applied {}
+
+    private static NameTagTextRegistry registry;
+    private static BooleanSupplier active;
+    private static NameTagCache<Component> cache;
+    private static boolean failed;
+
+    private NameTagTextHook() {}
+
+    public static void install(NameTagTextRegistry service, BooleanSupplier onSkyblock) {
+        registry = service;
+        active = onSkyblock;
+        cache = new NameTagCache<>(new Components(), service::edit);
+    }
+
+    public static boolean applied() {
+        return Applied.class.isAssignableFrom(EntityRenderer.class);
+    }
+
+    public static String status() {
+        return "name tag text: " + (failed ? "failed" : applied() ? "applied" : "missing")
+                + ", rewriters " + (registry == null ? 0 : registry.size());
+    }
+
+    public static Component draw(Entity entity, Component original) {
+        try {
+            if (failed || original == null || registry == null || registry.empty()
+                    || !(entity instanceof ArmorStand stand) || !stand.isInvisible() || !active.getAsBoolean()) {
+                return original;
+            }
+            return cache.lookup(stand.level(), registry.version(), stand.getId(), stand.getCustomName(), original);
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return original;
+        }
+    }
+
+    public static void fail(Throwable error) {
+        if (!failed) {
+            failed = true;
+            cache = null;
+            LoggerFactory.getLogger("skyblockultimate").error("Name tag rewrite failed, keeping originals", error);
+        }
+    }
+
+    private static final class Components implements NameTagCache.Codec<Component>,
+            FormattedText.ContentConsumer<Boolean> {
+        // Compare against the cached string without constructing a new one every frame.
+        private String expected;
+        private int offset;
+
+        @Override
+        public boolean matches(Component original, String plain) {
+            expected = plain;
+            offset = 0;
+            return original.visitUnbounded(this).isEmpty() && offset == plain.length();
+        }
+
+        @Override
+        public Optional<Boolean> accept(String text) {
+            if (!expected.startsWith(text, offset)) {
+                return Optional.of(false);
+            }
+            offset += text.length();
+            return Optional.empty();
+        }
+
+        @Override
+        public Tag flatten(int id, Component original) {
+            List<Span> spans = new ArrayList<>();
+            StringBuilder plain = new StringBuilder();
+            original.visit((style, text) -> {
+                var color = style.getColor();
+                spans.add(new Span(text, color == null ? 0xffffff : color.getValue(), style.isBold()));
+                plain.append(text);
+                return Optional.empty();
+            }, Boolean.TRUE, Style.EMPTY);
+            return new Tag(id, plain.toString(), spans);
+        }
+
+        @Override
+        public Component build(List<Span> spans) {
+            var result = Component.empty();
+            for (Span span : spans) {
+                result.append(Component.literal(span.text())
+                        .withStyle(Style.EMPTY.withColor(span.rgb()).withBold(span.bold())));
+            }
+            return result;
+        }
+    }
+}
