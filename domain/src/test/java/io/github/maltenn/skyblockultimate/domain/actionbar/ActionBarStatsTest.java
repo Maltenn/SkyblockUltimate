@@ -47,8 +47,18 @@ class ActionBarStatsTest {
     @Test
     void nothingToReadIsNone() {
         assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "Skyblock Ultimate game test"));
-        assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "1450/1450❤     612❈ Defense"));
         assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "   "));
+        assertSame(ActionBarState.Stats.NONE, ActionBarState.stats(catalog, "1450/1450     612 Defense"));
+    }
+
+    @Test
+    void readsLegacyStatsAndLeavesAbilityTextAlone() {
+        var stats = ActionBarState.stats(catalog, "1450/1450❤     612❈ Defense");
+        assertEquals(1450, stats.health());
+        assertEquals(612, stats.defense());
+        String bar = "2259/2259❤     -20 Mana (Instant Transmission)     549/2676✎ Mana";
+        assertEquals(List.of("2259/2259❤", "549/2676✎ Mana"),
+                ActionBarState.stats(catalog, bar).spans().stream().map(span -> slice(bar, span)).toList());
     }
 
     private static String slice(String plain, ActionBarState.Span span) {

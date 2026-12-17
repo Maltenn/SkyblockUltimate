@@ -13,7 +13,7 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.GameText;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
 import java.util.function.Supplier;
@@ -22,7 +22,7 @@ import java.util.regex.Matcher;
 /** Read only changed widgets and explicitly active slots. An absent widget or another page says nothing. */
 public final class PetReader {
     private static final Id OWNER = Id.of("domain.pet");
-    private static final String LEVEL = "\\[Lvl (?<level>[1-9]\\d{0,2})] ";
+    private static final String LEVEL = "\\[Lvl (?<level>[1-9]\\d{0,2}(?:,\\d{3}){0,2})] ";
     private static final String NAME = "(?:\\[\\d+✦] )?(?<name>[\\p{L}0-9.'’ &-]{1,64}?)(?: ✦)?";
     private static final String PET = "(?:" + LEVEL + ")?" + NAME + "!";
     private static final TextPattern AUTO = TextPattern.anchored("chat.pet.autopet", "Autopet equipped your ",
@@ -33,18 +33,19 @@ public final class PetReader {
             "You despawned your " + PET, "You despawned your Rabbit!");
     private static final TextPattern LABEL = TextPattern.of("pet.label", LEVEL + NAME,
             "[Lvl 100] Ghoul", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 9] T-Rex ✦");
+    private static final TextPattern HEADER = TextPattern.of("tab.pet.header", "(?i)Pet", "Pet");
     private static final TextPattern NONE = TextPattern.of("tab.pet.none",
-            "(?:None|No (?:active )?[Pp]et(?: equipped| summoned)?[.!]?)", "None", "No pet summoned!");
-    private static final TextPattern ACTIVE = TextPattern.of("menu.pet.active", "Click to despawn!", "Click to despawn!");
-    private static final TextPattern ITEM = TextPattern.of("pet.item", "Held Item: (?<item>.+)", "Held Item: Exp Share");
+            "(?:None|No (?:active )?[Pp]et(?: equipped| summoned| selected)?[.!]?)", "None", "No pet selected", "No pet summoned!");
+    private static final TextPattern ACTIVE = TextPattern.of("menu.pet.active", "Click to despawn!?", "Click to despawn!", "Click to despawn");
+    private static final TextPattern ITEM = TextPattern.of("pet.item", "(?:Equip: .+ )?Held Item: (?<item>.+)", "Held Item: Exp Share", "Equip: [Lvl 200] Rose Dragon Held Item: Poignant Lucky Clover");
     private static final TextPattern TIER = TextPattern.of("pet.rarity",
             "(?<tier>[A-Z ]+) PET", "LEGENDARY PET");
     private static final TextPattern MAX = TextPattern.of("pet.max", "MAX LEVEL", "MAX LEVEL");
-    private static final String NUMBER = "[0-9][0-9,]{0,15}(?:\\.\\d{1,6})?[kKmM]?";
+    private static final String NUMBER = "[0-9][0-9,]{0,15}(?:\\.\\d{1,6})?[kKmMbB]?";
     private static final String PERCENT = "(?<percent>\\d{1,3}(?:\\.\\d+)?)%";
     private static final TextPattern XP = TextPattern.of("pet.xp",
-            "(?<xp>" + NUMBER + ")/(?<need>" + NUMBER + ")(?: XP)?(?: \\(" + PERCENT + "\\))?",
-            "2,877.5/9.7k XP (29.7%)", "303.5/670");
+            "[▸ ]*\\+?(?<xp>" + NUMBER + ")(?:/(?<need>" + NUMBER + ")(?: XP)?| XP)(?: \\(" + PERCENT + "\\))?",
+            "2,877.5/9.7k XP (29.7%)", "303.5/670", "+163,119,730.2 XP", "▸▸ 0/660", "931,886.2/1.4M XP (67.2%)");
     private static final TextPattern PROGRESS = TextPattern.of("pet.progress",
             "(?:Progress to Level \\d+: )?" + PERCENT, "Progress to Level 8: 45.3%", "45.3%");
 
@@ -54,18 +55,21 @@ public final class PetReader {
     public PetReader(PatternCatalog patterns, SimpleEventBus events, ChatPatterns chat, Supplier<Facts.TabList> tab) {
         this.patterns = patterns;
         this.events = events;
-        for (TextPattern pattern : List.of(AUTO, SUMMON, DESPAWN, LABEL, NONE, ACTIVE, ITEM, TIER, MAX, XP, PROGRESS)) {
-            patterns.add(pattern, Confidence.UNVERIFIED, "Active pet panel #202");
-        }
+        patterns.observed("Skyblocker AutopetFilterTest.java", AUTO);
+        patterns.observed("SkyHanni CurrentPetApi.kt", SUMMON);
+        patterns.observed("SkyHanni TabWidget.kt", HEADER);
+        patterns.observed("SBO PetReader.kt", DESPAWN, NONE, ACTIVE);
+        patterns.observed("SkyHanni PetStoragePatterns.kt", LABEL, ITEM, MAX, XP, PROGRESS);
+        patterns.unverified(TIER);
         for (TextPattern pattern : List.of(AUTO, SUMMON, DESPAWN)) {
             chat.on(OWNER, pattern, match -> {
                 String level = match.group("level");
-                events.post(PetReading.identity(match.group("name"), level == null ? 0 : Integer.parseInt(level),
+                events.post(PetReading.identity(match.group("name"), level == null ? 0 : Integer.parseInt(level.replace(",", "")),
                         pattern == DESPAWN));
             });
         }
         events.subscribe(OWNER, TabWidgetChanged.class, EventPriority.NORMAL, change -> {
-            if ("Pet".equalsIgnoreCase(change.name())) {
+            if (match(HEADER, change.name()).matches()) {
                 change.widget().ifPresent(widget -> readTab(widget, tab.get()));
             }
         });
@@ -143,8 +147,8 @@ public final class PetReader {
             Matcher held = match(ITEM, line);
             Matcher rarity = match(TIER, line);
             if (fraction.matches()) {
-                xp = amount(fraction.group("xp"));
-                required = amount(fraction.group("need"));
+                xp = CleanText.amount(fraction.group("xp"));
+                required = fraction.group("need") == null ? -1 : CleanText.amount(fraction.group("need"));
                 if (fraction.group("percent") != null) {
                     percent = Double.parseDouble(fraction.group("percent"));
                 }
@@ -158,16 +162,7 @@ public final class PetReader {
                 max = true;
             }
         }
-        events.post(new PetReading(label.group("name"), Integer.parseInt(label.group("level")), tier,
+        events.post(new PetReading(label.group("name"), Integer.parseInt(label.group("level").replace(",", "")), tier,
                 xp, required, percent, item, max, false));
-    }
-
-    private static double amount(String raw) {
-        String number = raw.replace(",", "");
-        return switch (number.charAt(number.length() - 1)) {
-            case 'k', 'K' -> Double.parseDouble(number.substring(0, number.length() - 1)) * 1_000;
-            case 'm', 'M' -> Double.parseDouble(number.substring(0, number.length() - 1)) * 1_000_000;
-            default -> Double.parseDouble(number);
-        };
     }
 }

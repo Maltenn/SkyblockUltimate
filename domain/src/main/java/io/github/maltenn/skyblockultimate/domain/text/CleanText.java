@@ -43,6 +43,20 @@ public final class CleanText {
         return out.toString().stripTrailing();
     }
 
+    /** A validated decimal capture with optional grouping and compact magnitude. */
+    public static double amount(String raw) {
+        String digits = raw.replace(",", "");
+        if (digits.isEmpty()) throw new NumberFormatException("Empty amount");
+        double factor = switch (Character.toLowerCase(digits.charAt(digits.length() - 1))) {
+            case 'k' -> 1e3;
+            case 'm' -> 1e6;
+            case 'b' -> 1e9;
+            default -> 1;
+        };
+        if (factor != 1) digits = digits.substring(0, digits.length() - 1);
+        return Double.parseDouble(digits) * factor;
+    }
+
     /** A whole number written with thousands separators, or null if it is not one. */
     public static Long number(String digits) {
         if (digits == null) {

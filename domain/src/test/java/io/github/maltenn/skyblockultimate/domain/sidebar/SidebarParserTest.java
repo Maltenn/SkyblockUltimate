@@ -104,6 +104,17 @@ class SidebarParserTest {
     }
 
     @Test
+    void weatherAndSignedChangesDoNotDisplaceAreaOrObjective() {
+        ParsedSidebar read = parse("Summer 12", "§e8:50am☔", "Village", "Piggy: 1,234.5 (-12.5)",
+                "Quest", "Talk to the Banker");
+        assertEquals(Optional.of("8:50am"), read.time());
+        assertEquals(Optional.of("Village"), read.area());
+        assertEquals(Optional.of(1234L), read.purse());
+        assertEquals(Optional.of("Talk to the Banker"), read.objective());
+        assertTrue(read.sidebar().unparsed().isEmpty());
+    }
+
+    @Test
     void anEmptyOrStrangeSidebarIsNotAnError() {
         ParsedSidebar read = parse();
         assertTrue(read.sidebar().lines().isEmpty());

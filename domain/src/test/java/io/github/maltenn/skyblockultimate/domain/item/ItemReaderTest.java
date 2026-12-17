@@ -11,6 +11,16 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class ItemReaderTest {
+    @Test
+    void rarityIgnoresShinyPrefixAndShardId() {
+        var armor = ItemReader.read(Map.of("id", "X"), "X",
+                List.of("a SHINY MYTHIC DUNGEON CHESTPLATE a"), 1).orElseThrow();
+        assertEquals(Rarity.MYTHIC, armor.rarity().orElseThrow());
+        assertEquals("DUNGEON CHESTPLATE", armor.type());
+        var shard = ItemReader.read(Map.of("id", "X"), "X", List.of("COMMON COMBAT SHARD (ID C9)"), 1).orElseThrow();
+        assertEquals("COMBAT SHARD", shard.type());
+    }
+
     /** Custom data as the platform hands it over: JSON from the item's NBT. */
     private static final String HYPERION = """
             {"id":"HYPERION","uuid":"7f1d","modifier":"heroic","rarity_upgrades":1,"upgrade_level":7,

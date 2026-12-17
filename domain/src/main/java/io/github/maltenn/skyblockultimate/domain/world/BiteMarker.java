@@ -2,7 +2,7 @@ package io.github.maltenn.skyblockultimate.domain.world;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
 import java.util.Optional;
@@ -14,8 +14,7 @@ import java.util.regex.Pattern;
 /** Select the nearest marker that belongs unambiguously to our hook. */
 public final class BiteMarker {
     public static final TextPattern MARKER = TextPattern.of("world.fishing.bite_marker",
-            "(?<alert>!!!)|(?<seconds>\\d{1,2}\\.\\d)", "!!!", "1.2", "0.5");
-    private static final Pattern COLOR = Pattern.compile("§.");
+            "(?<alert>!!!)|(?<seconds>\\d{1,2}(?:\\.\\d+)?)", "!!!", "1.2", "0.5", "1", "0.55");
 
     public record Candidate(int id, double x, double y, double z, String name) {}
     public record Match(int id, long tenths) {}
@@ -23,7 +22,7 @@ public final class BiteMarker {
     private BiteMarker() {}
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(MARKER, Confidence.UNVERIFIED, "Fishing marker awaiting a live recording");
+        catalog.observed("SkyHanni FishingHookDisplay.kt", MARKER);
     }
 
     public static OptionalLong parse(String name) {
@@ -31,7 +30,7 @@ public final class BiteMarker {
     }
 
     private static OptionalLong parse(String name, Pattern pattern) {
-        Matcher match = pattern.matcher(COLOR.matcher(name).replaceAll(""));
+        Matcher match = pattern.matcher(CleanText.clean(name));
         if (!match.matches()) {
             return OptionalLong.empty();
         }

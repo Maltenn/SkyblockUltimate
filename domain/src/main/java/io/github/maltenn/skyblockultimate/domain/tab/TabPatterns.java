@@ -1,8 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.tab;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
-import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 /**
@@ -11,13 +9,13 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
  * extended there when Hypixel adds a widget.
  */
 public final class TabPatterns {
-    private static final String REFERENCE = "reference-mod pattern tests";
+    private static final String REFERENCE = "SkyHanni TabWidget.kt";
 
     /** Column headers that start a list of player names. */
     public static final TextPattern PLAYERS_HEADER = TextPattern.of(
             "tab.players_header",
-            "(?:Players|Guests|Coop) \\((?<count>\\d+)\\)",
-            "Players (24)", "Guests (1)", "Coop (3)");
+            "Island|(?:Players|Guests|Coop) \\((?<count>\\d+)\\)",
+            "Island", "Players (24)", "Guests (1)", "Coop (3)");
     /** Column headers above the widget columns; they carry no information. */
     public static final TextPattern INFO_HEADER = TextPattern.of(
             "tab.info_header",
@@ -29,13 +27,16 @@ public final class TabPatterns {
             "(?:Area|Dungeon|Server|Gems|Fairy Souls|Profile|SB Level|Bank|Interest|Soulflow|Pet|Pet Training"
                     + "|Pet Sitter|Kat|Fire Sales|Election|Event|Skills|Stats|Island|Minions|Island closes in"
                     + "|North Stars|Collection|Jacob's Contest|Slayer|Daily Quests|Active Effects|Bestiary"
-                    + "|Essence|Forges|Timers|Opened Rooms|Party|Trapper|Commissions|Powders|Crystals|Pity|Pickaxe Ability"
-                    + "|Unclaimed chests|Rain|Broodmother|Eyes placed|Protector|Dragon|Dragon spawned!|Egg respawning!|Volcano|(?:Mage |Barbarian )?Reputation"
-                    + "|Faction Quests|Trophy Fish|Good to know|Rift Info|Shen's Auction|Composter|Garden Level|Brass|Copper"
+                    + "|Essence|Forges|Timers|Opened Rooms|Party|Trapper|Commissions|Powders|Crystals"
+                    + "|Unclaimed chests|Rain|Thunder|Dragon spawned!|Egg respawning!|Broodmother|Eyes placed|Protector|Dragon|Volcano|(?:Mage |Barbarian )?Reputation"
+                    + "|Faction Quests|Trophy Fish|Rift Info|Shen's Auction|Composter|Garden Level|Brass|Copper"
                     + "|Sowdust|Pests|Pest Traps|Full Traps|No Bait|Visitors|Crop Milestones|Crystal"
-                    + "|Frozen Corpses|Scrap|Event Trackers|Agatha's Contest|Miria's Contest|Moonglade Beacon"
-                    + "|Salts|Forest Whispers|Cookie Buff|Dungeons|Bingo|Shards|Tracker Mobs)",
-            "Good to know", "Area", "Skills", "Commissions", "Pity", "Pickaxe Ability", "Jacob's Contest", "Dragon spawned!", "Egg respawning!");
+                    + "|Frozen Corpses|Scrap|Event Trackers|Agatha's Contest|Miria's Contest|\\w+ Beacon"
+                    + "|Salts|\\w+ Whispers|Cookie Buff|Dungeons|Bingo|Shards|Tracker Mobs"
+                    + "|Good to know|Shen|Advertisement|Puzzles|Player Stats|Shard Traps|Starborn Temple|Pity|Pickaxe Ability"
+                    + "|Dungeon (?:Stats|Buffs|Deaths|Downed|Puzzles|Discoveries|Player [1-5]))",
+            "Good to know", "Pity", "Dragon spawned!", "Egg respawning!",
+            "Thunder", "Puzzles", "Pickaxe Ability", "Dungeon Deaths", "Dungeon Player 1", "Area", "Skills", "Commissions", "Jacob's Contest");
 
     public static final TextPattern AREA = TextPattern.of(
             "tab.area",
@@ -43,8 +44,8 @@ public final class TabPatterns {
             "Area: Hub", "Dungeon: Catacombs", "Area: Private Island");
     public static final TextPattern PROFILE = TextPattern.of(
             "tab.profile",
-            "Profile: (?<profile>[\\w ]+?)(?: [♲Ⓑ☀ ]+)?",
-            "Profile: Banana", "Profile: Banana ♲", "Profile: Pomegranate Ⓑ");
+            "Profile: (?<profile>[\\w ]+?)[♲Ⓑ☀ ]*",
+            "Profile: Banana♲", "Profile: Banana", "Profile: Banana ♲", "Profile: Pomegranate Ⓑ");
     public static final TextPattern SKYBLOCK_LEVEL = TextPattern.of(
             "tab.skyblock_level",
             "SB Level: \\[(?<level>\\d+)\\](?: .*)?",
@@ -66,10 +67,7 @@ public final class TabPatterns {
     }
 
     public static void register(PatternCatalog catalog) {
-        for (TextPattern pattern : new TextPattern[] {
-                PLAYERS_HEADER, INFO_HEADER, KNOWN_WIDGET, AREA, PROFILE, SKYBLOCK_LEVEL, GEMS, FAIRY_SOULS, BANK}) {
-            String key = pattern.key().value();
-            catalog.add(pattern, LiveEvidence.confidence(key, Confidence.OBSERVED), LiveEvidence.source(key, REFERENCE));
-        }
+        catalog.observed(REFERENCE, PLAYERS_HEADER, INFO_HEADER, KNOWN_WIDGET, AREA, PROFILE,
+                SKYBLOCK_LEVEL, GEMS, FAIRY_SOULS, BANK);
     }
 }

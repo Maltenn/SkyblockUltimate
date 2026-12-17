@@ -22,5 +22,5 @@ public final class FishingPatterns {
             "GOOD CATCH! You found a Light Bait.", "GOOD CATCH! You found a Hot Bait.",
             "GOOD CATCH! You found a Spooky Bait.", "\uE025 GOOD CATCH! You caught Water Snake Shard x3!",
             "\uE025 GREAT CATCH! You caught Giant Water Bug Shard x3!",
-            "\uE025 GOOD CATCH! You caught a Water Snake Shard!");
+            "\uE025 GOOD CATCH! You caught a Water Snake Shard!", "OUTSTANDING CATCH! You caught a [Lvl 1] Squid!");
 }

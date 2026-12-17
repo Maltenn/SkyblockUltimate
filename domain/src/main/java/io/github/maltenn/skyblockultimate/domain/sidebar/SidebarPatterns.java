@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.domain.sidebar;
 
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.text.Confidence;
-import io.github.maltenn.skyblockultimate.domain.text.LiveEvidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 
 /**
@@ -15,7 +14,7 @@ import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
  * recordings contains it (docs/game-state.md).
  */
 public final class SidebarPatterns {
-    private static final String REFERENCE = "reference-mod pattern tests";
+    private static final String REFERENCE = "SkyHanni ScoreboardPattern.kt";
 
     public static final TextPattern SERVER = TextPattern.of(
             "sidebar.server",
@@ -23,12 +22,12 @@ public final class SidebarPatterns {
             "12/14/26 m1A", "11/15/24 m10DH", "01/02/27 M24B");
     public static final TextPattern DATE = TextPattern.of(
             "sidebar.date",
-            "(?<season>(?:Early |Late )?(?:Spring|Summer|Autumn|Winter)) (?<day>\\d{1,2})(?:st|nd|rd|th)",
-            "Late Winter 14th", "Early Spring 13th", "Summer 1st", "Autumn 22nd", "Spring 3rd");
+            "(?<season>(?:Early |Late )?(?:Spring|Summer|Autumn|Winter)) (?<day>\\d{1,2})(?:st|nd|rd|th)?",
+            "Summer 12", "Late Winter 14th", "Early Spring 13th", "Summer 1st", "Autumn 22nd", "Spring 3rd");
     public static final TextPattern TIME = TextPattern.of(
             "sidebar.time",
-            "(?<time>\\d{1,2}:\\d{2} ?(?:am|pm))(?: [☀☽])?",
-            "8:50am", "5:50am ☽", "10:40pm ☀");
+            "(?<time>\\d{1,2}:\\d{2} ?(?:am|pm))(?: ?[☀☽⚡☔])?",
+            "1:00pm ⚡", "8:50am☔", "8:50am", "5:50am ☽", "10:40pm ☀");
     public static final TextPattern AREA = TextPattern.of(
             "sidebar.area",
             "[⏣ф] (?<area>.+)",
@@ -45,11 +44,11 @@ public final class SidebarPatterns {
     public static final TextPattern PROFILE_MODE = TextPattern.of(
             "sidebar.profile_mode",
             "(?:[♲☀Ⓑ] (?<mode>Ironman|Stranded|Bingo)|SKYBLOCK ♲)",
-            "♲ Ironman", "☀ Stranded", "Ⓑ Bingo");
+            "SKYBLOCK ♲", "♲ Ironman", "☀ Stranded", "Ⓑ Bingo");
     public static final TextPattern PURSE = TextPattern.of(
             "sidebar.purse",
-            "(?:Purse|Piggy): (?<coins>[\\d,]+)(?:\\.\\d+)?(?: \\(\\+[\\d,.]+\\))?",
-            "Purse: 1,234,567", "Piggy: 950", "Purse: 1,234.5", "Purse: 423,085,776 (+5)");
+            "(?:Purse|Piggy): (?<coins>[\\d,]+)(?:\\.\\d+)?(?: ?\\([+-][\\d,.]+\\))?",
+            "Piggy: 1,234.5 (-12.5)", "Purse: 1,234,567", "Piggy: 950", "Purse: 1,234.5", "Purse: 423,085,776 (+5)");
     public static final TextPattern BITS = TextPattern.of(
             "sidebar.bits",
             "Bits: (?<bits>[\\d,]+)(?: \\(\\+[\\d,]+\\))?",
@@ -68,21 +67,21 @@ public final class SidebarPatterns {
             "North Stars: 1,539");
     public static final TextPattern OBJECTIVE = TextPattern.of(
             "sidebar.objective",
-            "Objective(?: [⬇⬆⬈⬊])?",
-            "Objective", "Objective ⬇");
+            "(?:Objective|Quest)(?: [⬇⬆⬈⬊])?",
+            "Quest", "Objective", "Objective ⬇");
     public static final TextPattern FOOTER = TextPattern.of(
             "sidebar.footer",
             "(?:www|alpha)\\.hypixel\\.net",
             "www.hypixel.net", "alpha.hypixel.net");
 
+    static final TextPattern PLAIN_TITLE = TextPattern.of("sidebar.plain_title", "SKYBLOCK", "SKYBLOCK");
+
     private SidebarPatterns() {
     }
 
     public static void register(PatternCatalog catalog) {
-        for (TextPattern pattern : new TextPattern[] {
-                SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE, PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER}) {
-            String key = pattern.key().value();
-            catalog.add(pattern, LiveEvidence.confidence(key, Confidence.OBSERVED), LiveEvidence.source(key, REFERENCE));
-        }
+        catalog.observed("SBO World.kt", PLAIN_TITLE);
+        catalog.observed(REFERENCE, SERVER, DATE, TIME, AREA, AREA_AFTER_TIME, PROFILE_MODE,
+                PURSE, BITS, COPPER, MOTES, NORTH_STARS, OBJECTIVE, FOOTER);
     }
 }

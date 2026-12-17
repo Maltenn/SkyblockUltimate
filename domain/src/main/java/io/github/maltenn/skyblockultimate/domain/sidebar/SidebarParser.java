@@ -27,6 +27,10 @@ public final class SidebarParser {
         this.catalog = Objects.requireNonNull(catalog);
     }
 
+    boolean plainTitle(String title) {
+        return matches(SidebarPatterns.PLAIN_TITLE, title) != null;
+    }
+
     public ParsedSidebar parse(Facts.Scoreboard fact) {
         ParsedSidebar.Builder out = new ParsedSidebar.Builder();
         List<String> lines = new ArrayList<>(fact.lines().size());
@@ -75,9 +79,9 @@ public final class SidebarParser {
             sections.add(section);
         }
         String title = CleanText.clean(fact.title().plain()).strip();
-        if (out.profileMode == null && title.equals("SKYBLOCK ♲")
-                && matches(SidebarPatterns.PROFILE_MODE, title) != null) {
-            out.profileMode = "Ironman";
+        Matcher mode = matches(SidebarPatterns.PROFILE_MODE, title);
+        if (out.profileMode == null && mode != null) {
+            out.profileMode = Objects.requireNonNullElse(mode.group("mode"), "Ironman");
         }
         return out.build(new Sidebar(title, lines, sections, unparsed));
     }

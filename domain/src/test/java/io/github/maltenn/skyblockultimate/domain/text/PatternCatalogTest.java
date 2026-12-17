@@ -8,15 +8,55 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.core.Kernel;
+import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.menu.MenuTypes;
 import io.github.maltenn.skyblockultimate.domain.profile.ProfileState;
+import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.domain.sidebar.SidebarPatterns;
 import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestFactory;
 
 class PatternCatalogTest {
+    @TestFactory
+    Stream<DynamicTest> sharedReaderExamples() throws IOException {
+        Map<String, List<String>> examples = new HashMap<>();
+        try (var input = getClass().getResourceAsStream("/reader-examples.tsv")) {
+            for (String line : new String(input.readAllBytes(), StandardCharsets.UTF_8).lines().toList()) {
+                String[] row = line.split("\t", 2);
+                examples.computeIfAbsent(row[0], ignored -> new ArrayList<>()).add(row[1]);
+            }
+        }
+        var kernel = new Kernel(List.of(), (owner, stage, error) -> { throw new AssertionError(error); });
+        var session = new GameSession(kernel, new ChatDispatcher(kernel.clientThread(), kernel.features()));
+        var catalog = session.patterns();
+        for (String key : examples.keySet()) {
+            assertTrue(catalog.contains(Id.of(key)), key);
+        }
+        return catalog.entries().stream().map(entry -> DynamicTest.dynamicTest(entry.declared().key().value(), () -> {
+            var pattern = entry.declared();
+            switch (entry.confidence()) {
+                case UNVERIFIED -> assertEquals("no reference", entry.source());
+                case OBSERVED -> assertTrue(entry.source().matches("(SkyHanni|Skyblocker|SBO) .+[.](kt|java).*"), entry.source());
+                case VERIFIED -> assertTrue(entry.source().contains("live recording"));
+            }
+            var cases = new ArrayList<>(pattern.examples());
+            cases.addAll(examples.getOrDefault(pattern.key().value(), List.of()));
+            for (String example : cases) {
+                assertTrue(catalog.compiled(pattern).matcher(example).matches(), example);
+            }
+        }));
+    }
+
     private static final TextPattern COINS = TextPattern.of("test.coins", "Coins: (?<n>\\d+)", "Coins: 5");
 
     @Test
