@@ -1199,3 +1199,19 @@ The feature matches these keys locally. Live data overrides would require domain
 | `menu.island_beacon.stat_menu` | unverified | `Profile Stat Upgrades` with optional Beacon prefix |
 | `menu.island_beacon.stat_active` | unverified | `Currently selected!` or `Status: Active` marks the item |
 | `menu.island_beacon.tier` | unverified | `Beacon IV` in title or item name gives `tier` |
+## Hunting Box (#406)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.hunting_box.title` | unverified | `Hunting Box` with optional `(2/5)` before or `[2/5]` after gives `page`, `pages`. |
+| `menu.hunting_box.name` | unverified | `Water Snake Shard x12` gives creature `name`. The suffix and quantity are optional. |
+| `menu.hunting_box.owned` | unverified | `Owned: 1,204 Shards` gives `count`. |
+| `menu.hunting_box.syphon` | unverified | `Syphon 2 more shards to level up!` gives `need` and `goal` (level up or unlock). |
+| `menu.hunting_box.attribute` | unverified | `Forest Wisdom VII (Foraging)` gives `attribute`, optional roman `level` and `skill`. |
+| `menu.hunting_box.requires` | unverified | `Requires Hunting Level 15!` indicates a lock with optional `level`. |
+| `menu.hunting_box.maxed` | unverified | `MAX LEVEL` or `Attribute maxed out!` indicates level X. |
+| `menu.hunting_box.code` | unverified | `C12` or `Shard ID: L4` gives rarity `letter`. |
+| `menu.hunting_box.rarity` | unverified | `UNCOMMON SHARD` or `LEGENDARY` gives `rarity`. |
+| `menu.hunting_box.search` | unverified | `Current Search: snake` indicates filtered contents. |
+
+These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
