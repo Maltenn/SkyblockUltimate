@@ -1302,7 +1302,8 @@
           "title": "Puzzles",
           "where": "Inside a dungeon",
           "todo": [
-            "Check Blaze, Boulder, Ice Fill and Quiz in tab",
+            "Check Blaze, Boulder, Creeper, Ice Fill and Quiz in tab",
+            "In a Creeper Beams room, link one beam",
             "Check Three Weirdos and Tic Tac Toe in tab",
             "Capture a Gold Mine question and options if offered",
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
@@ -1316,6 +1317,7 @@
             "dungeon-three-weirdos",
             "dungeon-blaze",
             "dungeon-trivia",
+            "dungeon-creeper",
             "dungeon-tictactoe"
           ],
           "enable": [

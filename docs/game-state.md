@@ -1668,6 +1668,12 @@ domain catalogue and are not remotely correctable yet.
 | --- | --- | --- |
 | `tab.dungeon.boulder_puzzle` | unverified | no reference — `Boulder` in the dungeon puzzle list |
 
+## Creeper Beams (#539)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.creeper_puzzle` | unverified (no reference) | `Creeper Beams` in the dungeon puzzle list |
+
 ## Totem of Corruption (#424)
 
 | Pattern | Confidence | Expected text or form |
