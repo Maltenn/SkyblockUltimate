@@ -189,6 +189,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` |
 | `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` |
 | `mob.combat.kuudra_build_spot` | unverified | `Sneak and punch to build!` |
+| `mob.combat.kuudra_dropship` | unverified | `Dropship`, `Kuudra Dropship` (whole mob name, case-insensitive) |
 | `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
 | `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
