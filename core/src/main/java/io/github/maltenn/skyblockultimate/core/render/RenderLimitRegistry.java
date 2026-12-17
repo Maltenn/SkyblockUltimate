@@ -18,6 +18,17 @@ public final class RenderLimitRegistry implements RenderLimits {
     private final Set<Entry> entries = new LinkedHashSet<>();
     private Limits merged = Limits.NONE;
     private long version;
+    private Stats stats = Stats.NONE;
+
+    public void report(Stats report) {
+        thread.check("RenderLimits.report");
+        stats = Objects.requireNonNull(report);
+    }
+
+    @Override
+    public Stats stats() {
+        return stats;
+    }
 
     public RenderLimitRegistry(ClientThread thread) {
         this.thread = Objects.requireNonNull(thread);
@@ -65,7 +76,15 @@ public final class RenderLimitRegistry implements RenderLimits {
                 a.hideOtherPlayers() || b.hideOtherPlayers(), particles,
                 Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker(),
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
-                merge(a.fishingFocus(), b.fishingFocus()));
+                merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()));
+    }
+
+    private static OtherHooks merge(OtherHooks a, OtherHooks b) {
+        Set<String> owners = new HashSet<>(a.keepOwners());
+        owners.addAll(b.keepOwners());
+        Set<String> ids = new HashSet<>(a.particles());
+        ids.addAll(b.particles());
+        return new OtherHooks(a.watch() || b.watch(), owners, Math.max(a.particleRadius(), b.particleRadius()), ids);
     }
 
     private static FishingFocus merge(FishingFocus a, FishingFocus b) {

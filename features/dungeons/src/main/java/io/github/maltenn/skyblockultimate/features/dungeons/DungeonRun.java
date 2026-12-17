@@ -140,7 +140,12 @@ public final class DungeonRun implements Feature {
                         DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING, ThreeWeirdos.STATE, ThreeWeirdos.CHEST,
                         ThreeWeirdos.CANDIDATES, ThreeWeirdos.SHOW, TicTacToe.MOVE,
                         BlazeOrder.STATE, BlazeOrder.SHOW, BlazeOrder.DIRECTION, BlazeOrder.SOURCE,
-                        BlazeOrder.LEFT, BlazeOrder.TOTAL)
+                        BlazeOrder.LEFT, BlazeOrder.TOTAL, PersonalSecrets.MY_SECRETS, PersonalSecrets.MY_SOURCE,
+                        PersonalSecrets.MY_SHARE, PersonalSecrets.PARTY_SIZE, PersonalSecrets.SHOW)
+                .preview(PersonalSecrets.MY_SECRETS, 14L)
+                .preview(PersonalSecrets.MY_SOURCE, "estimate")
+                .preview(PersonalSecrets.MY_SHARE, 37L)
+                .preview(PersonalSecrets.PARTY_SIZE, 5L)
                 .preview(BlazeOrder.STATE, "active")
                 .preview(BlazeOrder.DIRECTION, "lowest_first")
                 .preview(BlazeOrder.LEFT, 6L)
@@ -237,6 +242,14 @@ public final class DungeonRun implements Feature {
                 n >= 300 ? Tone.SUCCESS : Tone.NEUTRAL)));
         values.get(SECRETS_NEEDED).ifPresent(n -> rows.add(n == 0 ? Ui.row("Secrets", "Done", Tone.SUCCESS)
                 : Ui.row("Secrets", "+" + n, Tone.WARNING)));
+        values.get(PersonalSecrets.MY_SECRETS).filter(n -> values.get(PersonalSecrets.SHOW).orElse(true)).ifPresent(n -> {
+            String prefix = values.get(PersonalSecrets.MY_SOURCE).orElse("").equals("hypixel") ? "" : "~";
+            String share = values.get(PersonalSecrets.MY_SHARE).map(p -> " · " + p + "%").orElse("");
+            long party = values.get(PersonalSecrets.PARTY_SIZE).orElse(1L);
+            boolean fair = party > 1 && values.get(PersonalSecrets.TEAM).map(total -> n * party >= total)
+                    .orElseGet(() -> values.get(PersonalSecrets.MY_SHARE).orElse(0L) * party >= 100);
+            rows.add(Ui.row("Mine", prefix + n + share, fair ? Tone.SUCCESS : Tone.NEUTRAL));
+        });
         values.get(CRYPTS).ifPresent(n -> rows.add(Ui.row("Crypts", Math.min(n, 5) + "/5",
                 n >= 5 ? Tone.SUCCESS : Tone.NEUTRAL)));
         if (floor.isPresent() && values.get(DungeonSpecial.BONUS_POINTS).isPresent()) {

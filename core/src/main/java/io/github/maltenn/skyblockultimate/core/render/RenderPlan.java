@@ -41,7 +41,7 @@ public final class RenderPlan {
      * One loaded entity.
      *
      * @param id the client's entity id
-     * @param name the custom name, or empty
+     * @param name the custom name, lower-case hook owner, or empty
      * @param nameVisible whether the custom name floats above it
      * @param wearsSomething armor stands: anything in an equipment slot
      * @param realPlayer players: a real player rather than an NPC, and not the local player. For hooks, foreign or unknown owner
@@ -102,7 +102,11 @@ public final class RenderPlan {
             byRole.computeIfAbsent(role, r -> new ArrayList<>()).add(e);
         }
         if (limits.hideOtherBobbers()) {
-            byRole.getOrDefault(Role.OTHER_BOBBER, List.of()).forEach(e -> hidden.add(e.id()));
+            for (Seen hook : byRole.getOrDefault(Role.OTHER_BOBBER, List.of())) {
+                if (hook.name().isEmpty() || !limits.otherHooks().keepOwners().contains(hook.name())) {
+                    hidden.add(hook.id());
+                }
+            }
         }
         byRole.getOrDefault(Role.CHUM, List.of()).forEach(e -> hidden.add(e.id()));
         if (limits.hideDecorativeStands()) {
@@ -174,6 +178,22 @@ public final class RenderPlan {
             }
         }
         return false;
+    }
+
+    public static int otherHooksNear(List<Seen> seen, double radius) {
+        int count = 0;
+        for (Seen e : seen) {
+            if (e.kind() == Kind.FISHING_HOOK && e.realPlayer() && e.distance() <= radius) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    public static boolean dropHookParticle(String type, double toHiddenHook, double toOwnHook, Limits limits) {
+        var rule = limits.otherHooks();
+        return rule.particleRadius() > 0 && toHiddenHook <= rule.particleRadius()
+                && toHiddenHook < toOwnHook && rule.particles().contains(type);
     }
 
     public static boolean drawFishingParticle(String type, double distanceToOwnBobber, Limits limits) {

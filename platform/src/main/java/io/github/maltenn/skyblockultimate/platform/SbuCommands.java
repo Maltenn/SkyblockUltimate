@@ -433,12 +433,15 @@ final class SbuCommands {
         say(ctx, io.github.maltenn.skyblockultimate.platform.item.ItemHooks.backgroundStatus());
         say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()
                 ? "applied" : "missing, protection is off"));
+        say(ctx, io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.status());
         say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
                 .entityHookApplied() ? "applied" : "missing") + ", particle hook "
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied() ? "applied" : "missing")
                 + ", sound hook "
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.soundHookApplied() ? "applied" : "missing")
                 + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.hiddenCount() + " entities hidden"
+                + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.stats().otherHooksHidden() + " hooks hidden"
+                + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.stats().fishingParticlesDropped() + " fishing particles dropped"
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.failed() ? ", FAILED (off)" : ""));
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()
                 + (mod.hud().vanilla().failures() > 0 ? ", " + mod.hud().vanilla().failures() + " failed measurement(s)" : ""));

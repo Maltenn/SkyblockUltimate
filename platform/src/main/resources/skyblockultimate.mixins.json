@@ -22,6 +22,7 @@
     "ContainerScreenMixin",
     "EffectsInInventoryMixin",
     "EntityRenderDispatcherMixin",
+    "EntityRendererNameMixin",
     "GuiGraphicsExtractorMixin",
     "GuiMessageMixin",
     "HudMixin",

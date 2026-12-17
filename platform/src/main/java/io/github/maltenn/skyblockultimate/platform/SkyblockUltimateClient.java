@@ -85,6 +85,7 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.resources.Identifier;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook;
 import io.github.maltenn.skyblockultimate.platform.world.EntityCapture;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
@@ -337,6 +338,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
+        NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());
         RenderLimitHook.install(services.renderLimits(),
                 () -> session.context().onSkyblock());
     }

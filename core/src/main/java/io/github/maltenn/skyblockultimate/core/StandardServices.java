@@ -15,6 +15,8 @@ import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.world.NameTagText;
+import io.github.maltenn.skyblockultimate.core.world.NameTagTextRegistry;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetHistory;
 import io.github.maltenn.skyblockultimate.core.storage.PetStore;
@@ -68,6 +70,7 @@ public final class StandardServices {
 
     private final PetStore pets;
     private final CustomContent custom;
+    private final NameTagTextRegistry nameTagText;
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
     private final ChatFilterRegistry chatFilter;
@@ -128,6 +131,8 @@ public final class StandardServices {
                 trackers.setProfile(id);
             }
         });
+        nameTagText = new NameTagTextRegistry(kernel.clientThread(), errors);
+        services.register(NameTagText.class, nameTagText);
         tooltips = new TooltipRegistry(kernel.clientThread(), errors);
         services.register(Tooltips.class, tooltips);
         slotOverlays = new SlotOverlayRegistry(kernel.clientThread(), errors);
@@ -200,6 +205,10 @@ public final class StandardServices {
 
     public TrackerStore trackers() {
         return trackers;
+    }
+
+    public NameTagTextRegistry nameTagText() {
+        return nameTagText;
     }
 
     public TooltipRegistry tooltips() {

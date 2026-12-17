@@ -132,6 +132,69 @@ Farming XP or crop observations. Island, server and profile changes reset the se
 `garden.tool_wrong` carries `crop`, `held`, `needed` and `source`. Going from a wrong or missing
 tool to the matching one fires `garden.tool_fixed` with `crop` and `seconds` spent wrong.
 
+## Blocks per second (#352, `garden.bps`)
+
+The separate **Blocks/s** card measures your local crop breaks. A cane or cactus column
+and a two-tall flower should each count once per hit. Grass, leaves and stems never count.
+Breaking the same position again within a second counts only as a ghost, even with other
+hits in between (last 64 positions). A local break is a prediction. The server can reject it.
+Baby crops count because the event carries no growth stage.
+
+Current speed uses the last five seconds, shortening the window at the start and showing
+the first reading after one second. It falls while you stand still. **Run** divides the
+intervals between hits by the time from first to last hit, starting at two seconds.
+**Peak** is the fastest full ten seconds this session. A five-second pause ends a run.
+The meter compares the run with 20 blocks/s (one instant break per client tick). Lag or
+a slow tool can cost hits. **Missed** estimates the shortfall over the run, rounded to
+the nearest block. More than 21 hits in a second flags possible double counting. Readings
+on the card stop at 20 and suspect runs cannot set records.
+
+**Drops/block** divides the gain in `farmed_cultivating` (otherwise `mined_crops`) by
+the matching block count between readings. It needs 50 blocks of the tool's crop.
+Changing tools, a falling counter or another crop restarts the comparison. This measures
+actual yield including any fortune and drop bonuses the counter records.
+
+### Values and rules
+
+Hide the card in the HUD editor to keep tracking. `garden.bps.enabled` switches the
+feature. Under `garden.bps`, set `window` (5 s, 2–15), `run_gap` (5 s, 2–30),
+`best_seconds` (60 s, 10–600), `low_alert` (0 off, up to 20 blocks/s) and
+`low_title` (off by default).
+
+- `garden.bps`, `garden.bps_run`, `garden.bps_peak`, `garden.bps_cap_percent`,
+  `garden.bps_missed`, `garden.bps_run_seconds`, `garden.blocks_run` and
+  `garden.drops_per_block` describe the lane. Speed clears when the run and window
+  have both expired. Island, server and profile changes discard the live run.
+- `garden.bps_crop` and `garden.bps_crop_icon` follow the most common crop.
+  Mixed runs count every crop hit. `garden.bps_best` shows that crop's profile record,
+  `garden.bps_bests` lists all records alphabetically and `garden.bps_new_best`
+  names a new winner for ten seconds. `garden.blocks_session` and `garden.bps_ghosts`
+  survive the end of a run.
+- `garden.bps_state` is `idle`, `ok`, `suspect` or `no_signal`. Ten seconds of positive
+  `garden.crops_per_second` without a break hides speed and fires `garden.bps_no_signal`
+  (`crop`) once per visit. Cactus can show the warning immediately. The tool rate can
+  linger after stopping, so this warning alone cannot prove a missing callback.
+- `garden.bps_run_end` reports `crop`, `blocks`, `seconds`, `bps` and that run's `peak`
+  after at least ten seconds. `garden.bps_best` reports `crop`, `bps` and `previous`
+  when a qualifying run beats its record with at least 90% of hits on one crop.
+- `garden.bps_low` reports `crop`, `bps` and `threshold` after three seconds below the
+  threshold during active farming, from ten seconds into a run, at most every 30 seconds.
+
+### Not verified yet
+
+Use `/sbu record` for a full lane each of wheat, sugar cane, melon, pumpkin, cocoa,
+mushroom and cactus with the right tool. Then use a wrong tool for 20 s and stand still
+for 10 s. Check the [wrong tool](#wrong-tool-273) callback question against every hit,
+especially carved pumpkin, Wild Rose, Moonflower and mushroom IDs. Check the Cactus
+Knife, one hit per cane or cactus column, normal ghost counts, the five-second gap
+across a warp pad and counter update frequency and fortune gains. Compare blocks in
+a measured lane divided by stopwatch time with the displayed speed.
+
+If the Cactus Knife only removes blocks on the server, a future optional block-update
+hook could publish `BlockChanged(from, to, position, atMillis)` within eight blocks
+while subscribed, with a `HookWatch` fallback. This feature adds no such hook, growth
+stage check, milestone or best-crop estimate, speed or angle advice, or shared Garden row.
+
 ## Composter cost (#249)
 
 Open **Composter** or **Composter Upgrades** for a read-only ranking by coins per 1,000
@@ -261,6 +324,9 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
 
 ## Not done yet
 
+- **Blocks/s (#352)** needs the [lane recording](#blocks-per-second-352-gardenbps)
+  with seven crops, a wrong tool and an idle period. Verify predicted hits and IDs,
+  Cactus Knife and columns, ghosts, warp gaps, counter yield and timing against a stopwatch.
 - **Best crop (#313) needs a live recording.** Verify the assumed Garden XP reward of 10 ×
   the new tier through tier 30 and 300 thereafter. Check that all 13 crops, including
   Moonflower and Wild Rose, award XP. Confirm the #205 tab percentages and menu names and

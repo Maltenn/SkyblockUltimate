@@ -886,6 +886,16 @@ leading spaces and an optional `You have` before reset chat.
 | `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
 | `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
 
+## Garden blocks per second (#352)
+
+No new text pattern. The local `BlockBroken` IDs below are **unverified** on Hypixel.
+With the `minecraft:` namespace they are `wheat`, `carrots`, `potatoes`, `sugar_cane`,
+`nether_wart`, `melon`, `pumpkin`, `carved_pumpkin`, `cactus`, `cocoa`, `red_mushroom`,
+`brown_mushroom`, `sunflower` (Moonflower when `garden.crop` says so) and `rose_bush`
+(Wild Rose). Confirm the actual IDs, one callback per predicted hit including columns
+and whether Cactus Knife breaks reach the client. The event lacks growth stage and
+server confirmation. See the [lane checks](garden.md#blocks-per-second-352-gardenbps).
+
 ## Sweep (#349)
 
 Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.
@@ -917,3 +927,25 @@ real lag in a full Hub or a Dungeon boss phase. Finish with `/sbu record stop` a
 Check for one heartbeat per tick and increasing ids, world-time packets every 20 ticks with
 normal counter progress on islands, in lobbies, in dungeons and in Limbo, how accurate and
 frequent own tab latency updates are, and the gap and counter jump during a warp.
+
+## Damage numbers (#355)
+
+| Key | Confidence | Source | Synthetic examples |
+| --- | --- | --- | --- |
+| `combat.damage_splash` | unverified | Visible floating name, matching optional star pair, integer with optional thousands commas and one optional source glyph | `12,345`, `987`, `✧1,234,567✧`, `✯98,765,432✯`, `5,000❤`, `✧45,210✧♞` |
+
+A hit may produce a drifting invisible armour stand for about a second. Normal text may be
+grey, crits may run from white through yellow to red, and abilities may have distinct colours.
+Check these with screenshots alongside the [recording checklist](combat-fishing.md#not-done-yet).
+A nearby number alone cannot identify the attacker.
+## Personal secrets (#353)
+
+All examples are synthetic plain text. See [recording checks](dungeons.md#personal-secrets-dungeonssecrets-353).
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `chat.dungeon.summary_secrets` | unverified | Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
+| `chat.dungeon.chest_searched` | unverified | `This chest has already been searched!` after reopening a looted chest. |
+| `tab.dungeon.party_size` | unverified | `Party (3)` with one to five members. |
+| `tab.dungeon.party_member` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
+| `mob.dungeon.secret_bat` | unverified | `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |

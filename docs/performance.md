@@ -14,6 +14,7 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
 ## How it works
 
 - `api.render.RenderLimits`: features hand in `Limits`; when several do, the strictest of each wins.
+- `OtherHooks` adds crowd watching, owner exceptions and positional particle filtering. `Stats` reports hook and entity counts, fishing drops, thinned sounds, FPS and hook health.
 - `core.render.RenderPlan`: sorts loaded entities into roles (decorative stand, name tag, damage
   number, ground item, other player) and picks the ids not to draw; nearest ones are kept under a cap.
 - `platform.render.RenderLimitHook` re-plans four times a second; the mixin on
@@ -31,6 +32,8 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
 | Damage number | a name tag that is only digits and symbols (`✧12,345✧`) |
 | Ground item | an item entity |
 | Other player | a player with a version-4 UUID who is not you |
+
+The cap still decides which numbers are drawn, and `combat.damage` changes only the text of those drawn because a capped stand never reaches the rewriter.
 
 ## Settings (`performance.*`)
 
@@ -58,3 +61,66 @@ busy islands (75 % elsewhere). Every preset keeps name tags containing `✯`, `[
 
 Measure (above); particle rules per island from the data repository; pets of hidden players;
 our own overlays' level of detail; shareable presets as packs.
+
+## Fishing crowds (#354, `performance.fishing`)
+
+Off by default. Enable it anywhere on SkyBlock. The **Fishing focus** card is also hidden by
+default and can be pinned in `/sbu hud`. It shows the reason, hidden and nearby hooks, fishing
+particles dropped per second, sounds thinned and the last FPS comparison.
+
+Every ten ticks, `when=auto` checks for at least `crowd_fishing` other hooks while your hook
+is out (default 1), or `crowd` otherwise (default 4). Both settings accept 1–40. Kept and
+unknown owners count within 24 blocks. `fishing` requires your hook and uses the fishing
+threshold. `always` ignores counts. A condition must hold for one second to start. The filter
+stays on for `linger_seconds` after it stops holding (20 by default, 0–120).
+
+- `bobbers` hides other hooks and their lines together. Put friends in `keep_players` as
+  comma-separated names (empty by default, case ignored). Unknown owners cannot match.
+  `chum` hides other players’ bucket stands and labels. Both switches start on. Your own hook,
+  line, bite marker and chum are left alone by this feature.
+- `hook_particle_radius` defaults to 2 blocks (0–6, zero disables). For each listed particle,
+  compare the nearest hidden hook among the 64 closest to you with your hook, or your position
+  between casts. Drop it only within the radius and strictly closer to the hidden hook.
+  This catches a neighbour’s splash even inside your usual protected radius. A kept hook
+  cannot cause drops, though overlapping effects can still be misattributed.
+- `particle_ids` defaults to `minecraft:fishing,minecraft:splash,minecraft:bubble,minecraft:bubble_pop`.
+  Bare ids use the Minecraft namespace. Lava effects need confirmation.
+- Shared limits use the strictest settings, with owner exceptions combined. Counts include
+  [Fishing clutter](combat-fishing.md) and the presets. Sounds use Fishing clutter’s distance
+  rule alone. Nothing leaves the world or goes to the server. Check `/sbu status` for missing
+  hooks, hidden hooks and cumulative drops. Errors disable filtering and restore drawing.
+
+### Values and rules
+
+All names below start with `performance.fishing_`.
+
+- `active` is the current filtering switch. `reason` is `off`, `fishing`, `crowded`, `always`
+  or `measuring`. `available` reports whether all three platform hooks are healthy.
+- `hooks_near` counts nearby other hooks and `hooks_hidden` counts all hidden hooks.
+  `particles_per_second` uses five seconds of counter changes. `sounds_thinned` counts
+  suppressed plays since activation. `fps_on`, `fps_off` and signed percent `fps_gain`
+  appear only after a completed trial.
+- `on` supplies `reason` and `hooks`. `off` supplies active `seconds` and `hidden_peak`.
+  Only the normal decision fires these. Trial switches are silent. `measured` fires once
+  with `fps_on`, `fps_off`, `gain` and `hooks`.
+
+Turn on `measure` (default off) in a steady crowd. At or above `crowd` it alternates 30 seconds
+on with 30 seconds off. It skips the first three seconds of each phase and rejects samples whose hook count
+differs by more than 30% from the median accepted count. Falling below the threshold restarts the trial.
+After at least 60 sampled seconds each way, it reports the percentage change from off to on
+and turns measurement off. Keep your view steady. Other features’ limits remain in force,
+so this field measurement can include their effects and differs from the replay benchmark.
+
+Outside #354 are held rod items and other equipment (`perf-armor`), automatic party detection
+(which needs a party-members value), per-hook sounds, sea creature transparency, flay and
+totem effects, and particle rules from the data repository.
+
+### Not verified yet
+
+Use `/sbu record` at a crowded Hub or Backwater Bayou pond and Crimson Isle lava with 10+
+players. Enable `performance.fishing` and `measure`, fish for three minutes at each spot,
+then repeat standing in the crowd without casting. Re-enable measurement for each run.
+Take screenshots with filtering on and off. Check how often `getPlayerOwner()` is unknown,
+which wake, splash and bubble ids appear in water and lava, whether effects land within
+two blocks of their hook, and whether a named party member beside you keeps their hook.
+Record FPS on, off and gain beside the preset results here. No live numbers yet.
