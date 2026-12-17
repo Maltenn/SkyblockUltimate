@@ -460,6 +460,73 @@ its exact text and the delay to the catch. FishingTracker still only doubles inl
 and lacks the extra wiki lines, so totals may differ. Follow up after #267.
 TODO for platform after #267 — add `hud.fishing.species` (“Species”) to the language file.
 
+### Trophy fish collection (#340, `fishing.trophy_collection`)
+
+The Crimson Isle fishing card shows the next Odger rank, the easiest missing fish by base
+chance (special conditions last), and the nearest guarantee among fish already caught. Green
+letters mark caught tiers and the warning colour marks the tier to aim for. The card appears
+while fishing is active or the bobber is in lava. The full 18 × 4 grid beside Trophy Fish
+also works through the Abiphone. The panel appears on menus with a Fillet Trophy Fish button too.
+
+The [catalogue](../features/fishing/src/main/resources/data/fishing/trophy_fish.csv) uses the
+[fishing snapshot](game/fishing-foraging-hunting.md). Novice needs 15 species at any tier.
+Adept, Expert and Master need 18 at Silver+, Gold+ and Diamond respectively. A higher tier
+qualifies without filling lower cells. Each rank upgrades Hunter Armor, Odger's Tooth and the
+sack. Novice unlocks Thunder, Adept unlocks Lord Jawbus and Master adds Diamond the Fish.
+Gold pity is catch 100 of a species without Gold and Diamond pity is catch 600 without Diamond.
+
+The profile tracker seeds known counters from `trophy_fish` once (`seeded=v1`), then counts
+shared catch messages independently. Odger replaces each complete four-tier row, even downward.
+Incomplete rows and grey dye leave history intact. A successful read records `synced_at` in
+epoch milliseconds. A conflicting reward count takes precedence on the card for that rank
+and shows **Check Odger**. Opening rewards alone does not refresh the collection timestamp.
+
+**Move bait and AH sales to storage before filleting.** Collection credit survives removing
+the item. Odger may consume the entire inventory of trophies. Keep Obfuscated 1 or 2 while
+the next fish in that chain still needs the target rank's tier or better. Otherwise compare
+lowest BIN with Magmafish instant sell, before fees. Only fish recommended for filleting
+contribute to the Magmafish and coin totals. A missing Bazaar quote leaves coins absent.
+Hover anywhere for one fish, or hold Shift for the stack. Inventory marks distinguish bait
+and sales near Odger. The panel uses the latest inventory snapshot, which refreshes outside menus.
+
+**Settings** under `fishing.trophy_collection` default to on for `hud`, `rank_alert`,
+`keep_bait`, `slot_marks`, `fillet_tooltip` and `menu_panel`. Set `rows` to 1–6 (default 3),
+`sell_margin` to 0–500% (20%, strictly exceeded), and `stale_hint_days` to 1–60 (7).
+Never synced also prompts a visit. `catch_line` defaults to `count` for running tier counts.
+`compact` hides duplicate Bronze lines without losing catches and `off` leaves chat alone.
+
+**Rule values** use the `trophy.` prefix.
+
+| Values | Meaning |
+| --- | --- |
+| `cells`, `fish_found`, `total`, `session_new`, `last_new` | Filled cells, species, profile catches, new cells caught this session and latest new fish/tier |
+| `rank`, `next_rank`, `next_progress`, `next_goal`, `next_missing` | Earned rank and next target with up to `rows` names. Next fields are absent at Master |
+| `odger_rank`, `odger_progress`, `mismatch` | Last observed rank and count, and whether a current comparison disagrees |
+| `pity`, `pity_left` | Guarantee description and remaining catches |
+| `duplicates_held`, `keep_held`, `sell_held`, `fillet_magmafish`, `fillet_coins` | Item counts by recommendation and projected fillet proceeds |
+| `synced`, `synced_minutes`, `stale` | Profile read status, minutes since last read if known, and reminder status |
+| `hud_enabled`, `tier_masks` | Display switch and one hex digit per catalogue row with Bronze through Diamond in bits 0–3 |
+
+**Triggers** are `trophy.new_tier` (fish, tier, cells, new_fish), `trophy.duplicate` (fish,
+tier, count), `trophy.rank_ready` (rank, progress, goal) only on a qualifying catch,
+`trophy.complete` on reaching 72 cells, and `trophy.synced` (changed fish count) once per
+changed menu opening. Rank alerts give a title and level-up sound, completion a rare sound.
+The original tracker owns first-tier and Diamond titles.
+
+**Not verified yet**
+
+- Record both possible Trophy Fish titles, Odger's main menu, marks and tier lore, hidden fish,
+  reward items and Caught lines. Check Diamond of all 18 against the snapshot's all-tiers Master rule.
+- Check inventory names and IDs, `MAGMA_FISH`, each tier's yield, and whether bulk filleting
+  includes Obfuscated bait. Check the Obfuscated and Steaming-Hot Flounder chat spellings.
+  The shared catch pattern currently accepts Steaming Hot Flounder with spaces only.
+- On the Crimson Isle start `/sbu record`, open Odger's Trophy Fish and rewards, hover several
+  fish, catch a few trophies, store anything valuable, then fillet.
+- Separate work covers API or viewer import (no profile service), an Odger waypoint, Golden
+  Fish timer, geyser and Sulphur Skitter help, Trophy Fish Chance, quest-aware keeps and
+  undiscovered slot marks. Check FishingProfit's trophy ID prefix and FishingTracker's
+  first-catch titles against pre-mod history separately.
+
 ### Command keys (platform, `/sbu key`)
 
 Ten keys, unbound at first, each sending one command per press.

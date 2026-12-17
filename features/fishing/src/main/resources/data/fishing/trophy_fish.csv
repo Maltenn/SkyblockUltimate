@@ -1,0 +1,19 @@
+key,name,id_base,rarity,base_chance,fillet_bronze,fillet_silver,fillet_gold,fillet_diamond,how
+blobfish,Blobfish,BLOBFISH,common,25,4,8,12,16,Any Crimson lava
+flyfish,Flyfish,FLYFISH,uncommon,8,32,48,64,96,"Blazing Volcano, bobber 8+ blocks below"
+golden_fish,Golden Fish,GOLDEN_FISH,legendary,-1,400,700,1000,1300,8+ min of fishing
+gusher,Gusher,GUSHER,common,20,32,48,64,96,7-16 min after eruption
+karate_fish,Karate Fish,KARATE_FISH,epic,2,40,60,80,120,Cast into the Dojo
+lavahorse,Lavahorse,LAVAHORSE,rare,4,12,16,20,24,Any Crimson lava
+mana_ray,Mana Ray,MANA_RAY,rare,-1,40,60,80,120,"Mana 1,200+"
+moldfin,Moldfin,MOLDFIN,epic,2,32,48,64,96,Mystic Marsh or Scarleton
+skeleton_fish,Skeleton Fish,SKELETON_FISH,epic,2,32,48,64,96,Burning Desert or Dragontail
+slugfish,Slugfish,SLUGFISH,uncommon,15,40,60,80,120,Wait 20s before reeling (10s with Slug)
+soul_fish,Soul Fish,SOUL_FISH,epic,2,32,48,64,96,Cast into Stronghold
+steaming_hot_flounder,Steaming-Hot Flounder,STEAMING_HOT_FLOUNDER,common,20,20,28,40,60,Cast within 2 blocks of a Blazing Volcano geyser
+sulphur_skitter,Sulphur Skitter,SULPHUR_SKITTER,common,30,40,60,80,120,Stand within 4 blocks of Sulphur Ore
+vanille,Vanille,VANILLE,rare,8,80,120,160,240,"Starter Lava Rod, no enchants"
+volcanic_stonefish,Volcanic Stonefish,VOLCANIC_STONEFISH,rare,3,20,28,40,60,Cast into Blazing Volcano
+obfuscated_1,Obfuscated 1,OBFUSCATED_1,common,25,16,24,32,48,Use Corrupted Bait
+obfuscated_2,Obfuscated 2,OBFUSCATED_2,uncommon,20,40,60,80,120,bait: Obfuscated 1
+obfuscated_3,Obfuscated 3,OBFUSCATED_3,rare,10,400,700,1000,1300,bait: Obfuscated 2

@@ -828,3 +828,17 @@ expressions. It cannot resolve remote overrides through the chat subscriber API.
 | `chat.filter.ads` | unverified | Public player prefix and message containing an ad keyword |
 
 See [the recording checklist](everyday.md#chat-filter-339) for wording and line boundaries.
+## Trophy fish collection (#340)
+
+Synthetic Odger examples. Reuse `chat.fishing.trophy_fish` for catches. A complete row
+requires four distinct tiers. A cross clears that tier, while a partial row changes nothing.
+
+| Key | Confidence | Source | Examples and groups |
+| --- | --- | --- | --- |
+| `menu.fishing.trophy_fish` | unverified | Whole menu title | `Trophy Fish`, `Trophy Fishing` |
+| `menu.fishing.trophy_tier` | unverified | Stripped fish lore | `Bronze ✔ (12)`, `Diamond ✖`, `Gold ✔ (1,204)` give `tier` and optional `count` |
+| `menu.fishing.trophy_rank` | unverified | Reward name | `Novice Trophy Fisher`, `Master Trophy Fisher` give `rank` |
+| `menu.fishing.trophy_rank_caught` | unverified | Reward lore | `Caught 0 / 15`, `Caught 14 / 18` give `caught` and `goal` |
+
+Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
+Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
