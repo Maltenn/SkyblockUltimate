@@ -496,6 +496,10 @@ final class SbuCommands {
                 + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.hiddenCount() + " entities hidden"
                 + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.stats().otherHooksHidden() + " hooks hidden"
                 + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.stats().fishingParticlesDropped() + " fishing particles dropped"
+                + ", block effects hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
+                        .blockEffectsHookApplied() ? "applied" : "missing")
+                + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.stats().particlesDropped() + " particles dropped"
+                + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.stats().blockEffectsDropped() + " block effects dropped"
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.failed() ? ", FAILED (off)" : ""));
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()
                 + (mod.hud().vanilla().failures() > 0 ? ", " + mod.hud().vanilla().failures() + " failed measurement(s)" : ""));
