@@ -28,17 +28,20 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 5 | qol-calculator | Chat and sign calculator | #383 | 2026-12-17 11:32 |
 | 6 | hunt-shards | Shard drops and acquisition tracker | #384 | 2026-12-17 11:32 |
 | 7 | diana-griffin | Incorrect Griffin pet warning |  |  |
-| 8 | item-sacks | Sack contents and capacity overview |  |  |
+| 8 | item-sacks | Sack contents and capacity overview | #394 | 2026-12-17 11:50 |
 | 9 | bz-order-history | Persistent Bazaar order monitoring |  |  |
 | 10 | ah-compare | Highlight overpriced and underpriced listings |  |  |
-| 11 | dungeon-teammates | Party class and health indicators |  |  |
+| 11 | dungeon-teammates | Party class and health indicators | #392 | 2026-12-17 11:49 |
 | 12 | item-slot-advanced | Specialized slot labels |  |  |
 | 13 | price-estimate | Estimated upgraded item value |  |  |
-| 14 | slayer-void-laser | Voidgloom laser phase countdown |  |  |
+| 14 | slayer-void-laser | Voidgloom laser phase countdown | #393 | 2026-12-17 11:49 |
 | 15 | dungeon-starred | Starred mob and dangerous enemy identification |  |  |
 | 16 | diana-markers | Distinct burrow markers, beams and direction lines |  |  |
 | 17 | rift-guide | Rift Guide objective highlights |  |  |
-| 18 | hunt-critters | Birries, Invisibug and Hideonleaf assistance |  |  |
+| 18 | hunt-critters | Birries, Invisibug and Hideonleaf assistance | #395 |  |
+| 19 | hunt-box | Hunting box contents and value |  |  |
+| 20 | dungeon-trivia | Quiz answers |  |  |
+| 21 | item-equipment | Equipment slots alongside inventory |  |  |
 
 ## Milestones
 
@@ -55,6 +58,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 One line per manager run: date and time (Marc's time), what landed, what started.
 
+- 2026-12-17 11:58: harvested dungeon-leap (#380), crimson-miniboss (#381), item-storage-preview (#379; experimental `MenuPanels.addHover` plus platform/item hover card), hunt-shards (#384) and rift-enigma (#382) into batch PR #396: local gate (full build with platform, 1481 JUnit tests, node tools 16, quest validation) and GitHub CI green (build, tools, link). **Not merged:** the merge command was refused by this session's permission check, so #396 waits for Marc to merge; issues stay open and worktrees stay until it is MERGED. Workers again left work uncommitted (manager committed); two customization.md conflicts, both rows kept. Started dungeon-teammates (#392) and item-sacks (#394) on worktrees branched from the #396 branch (they build on Spirit Leap and the hover api), slayer-void-laser (#393; small api/domain/platform riding read) from main; qol-calculator still running. hunt-critters (#395) brief written, held: it changes the same EntityCapture/MobState as the laser worker. Promoted hunt-box, dungeon-trivia, item-equipment to keep 10+ next. 95 merged (100 once #396 lands); next milestone at 103.
 - 2026-12-17 11:35: landed item-protect-use (#371; `ItemsTest` lock loop now excludes the new `USE` action, which belongs to the consumable guard), dungeon-keys (#372), kuudra-supplies (#373), hunt-lasso (#374), nav-chat (#375), farm-plot (#376) in batch PR #387: local gate (full build with platform, 1414 JUnit tests, node tools 16, quest validation) and GitHub CI green (build, tools, link). Workers again left work uncommitted (manager committed). Started item-storage-preview (#379; experimental `MenuPanels.addHover` plus a hover card in platform/item MenuExtras: check `:platform:build`), dungeon-leap (#380; display only, no clicks), crimson-miniboss (#381), rift-enigma (#382; ships an empty own-data soul list, learns finds, no coordinates from other mods), qol-calculator (#383; experimental `api.text.TextInputs` plus Fabric screen-event hints in platform/chat, no mixin: check `:platform:build`), hunt-shards (#384): briefs from six study agents. Promoted item-slot-advanced, price-estimate, slayer-void-laser, dungeon-starred, diana-markers, rift-guide, hunt-critters (high, M) to keep 12 rows next. 95 merged; milestone; next at 103.
 - 2026-12-17 11:15: landed mine-commission-route (#362), farm-speed (#360; experimental `Look`, `look()` and `walkSpeed()` reads), slayer-blaze-fire (#363), forage-beacon (#361; experimental api.world `Sounds`/`SoundHeard` on the existing sound mixin), item-cooldown (#365), chat-routing (#366; `ChatFilterCountsTest` expectation 24 to 48 for the new per-category destination options) in batch PR #377: local gate (full build with platform, 1319 JUnit tests, node tools 16, quest validation) and, for the first time since the billing block, GitHub CI green (build, tools, link). Workers again left work uncommitted (manager committed; a PowerShell BOM in one test file broke the first gate and was stripped). Started item-protect-use (#371; one api `ItemGuard.Action.USE` plus use callbacks in platform: check `:platform:build` at harvest), dungeon-keys (#372), kuudra-supplies (#373; two exact platform edits for invisible Giants: check `:platform:build`), hunt-lasso (#374), nav-chat (#375), farm-plot (#376): briefs from six study agents. Promoted nav-chat, farm-plot, qol-calculator, diana-griffin, crimson-miniboss, rift-enigma to keep 10 rows next. 89 merged; next milestone at 93.
 - 2026-12-16 21:45: landed dungeon-blaze (#350), mine-gem-profit (#348), combat-health (#347), forage-sweep (#349), item-enchant (#345; adds experimental `Tooltips.rewriteLore` in api/core plus a tooltip splice in platform/item) in batch PR #356 (1161 JUnit tests), and hud-ping (#346; two optional read-only packet mixins with HookWatch, sends no packets) in batch PR #357 (1173 JUnit tests); both merged on the local gate (full build with platform, node tools 16, quest validation) because GitHub Actions still refuses every job for billing (checked: zero steps ran). Workers again left work uncommitted (manager committed; a stray platform/logs/latest.log was kept out). Started price-trade (#351), farm-bps (#352), dungeon-secret-personal (#353), perf-fishing (#354; additive api.render OtherHooks, no mixin), combat-damage (#355; new experimental api.world NameTagText plus an optional name-tag mixin): briefs from five study agents. Then landed farm-bps (#352), perf-fishing (#354; additive api.render OtherHooks, no mixin), combat-damage (#355; experimental api.world NameTagText plus one optional fail-open name-tag mixin), dungeon-secret-personal (#353) in batch PR #359 (1230 JUnit tests; one customization.md conflict, both rows kept), same local gate and same billing block. Then landed price-trade (#351) and hud-pickup-log (#358; InventoryWatch netting moved into a tested SlotNetting, additive ItemLost/InventoryShifted events) in batch PR #364 (1250 JUnit tests), same gate and billing block. Started farm-speed (#360; additive look/walk-speed reads on PlayerPosition), forage-beacon (#361; small api.world Sounds service on the existing sound mixin), mine-commission-route (#362), slayer-blaze-fire (#363), item-cooldown (#365), chat-routing (#366). 6 workers running at the end. Started hud-pickup-log (#358; splits InventoryWatch netting into a tested SlotNetting class and adds ItemLost/InventoryShifted events: check the six inventory-based features at harvest). Promoted forage-beacon, mine-commission-route, slayer-blaze-fire, ah-compare, chat-routing plus dungeon-keys, dungeon-leap, bz-order-history, kuudra-supplies, hunt-lasso, dungeon-teammates to keep 10 rows next. Merged the duplicated Dungeons rows in better-than.md into one.
@@ -161,16 +165,16 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
 | item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. |
-| item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | codex | #379. Requires persistent container-content cache. |
+| item-storage-preview | Backpack and Ender Chest hover previews | SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Experimental MenuPanels.addHover; needs recording. |
 | item-compactor | Compactor and deletor content previews | SB | missing | med | M | todo | Inspect configured contents without opening each device. |
-| item-equipment | Equipment slots alongside inventory | SB | missing | high | M | todo | Show current equipment alongside regular armor. |
+| item-equipment | Equipment slots alongside inventory | SB | missing | high | M | next | Show current equipment alongside regular armor. |
 | item-wardrobe | Improved wardrobe interface | SH/SB | missing | high | L | todo | Clear set previews, active state and page navigation. |
 | item-loadouts | Wardrobe and loadout shortcuts | SH/SB/SBO | missing | high | S | done | #337, PR #344. Needs recording. User-initiated shortcuts to relevant menus. |
 | item-crafting | Improved crafting interface | SB | missing | med | L | todo | Clear ingredient requirements and recipe selection. |
 | item-recipes | Searchable SkyBlock recipe book | SB | missing | high | L | todo | Includes forging, NPC purchases and Kat upgrades. |
 | item-recipe-integration | REI and JEI recipe integration | SB | missing | med | M | todo | Depends on normalized recipe data. |
 | item-wand-preview | Builder's Wand placement preview | SB | missing | med | M | todo | Show intended placement area before use. |
-| item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | next | Menu valuation and fill labels exist. Persistent contents are missing. |
+| item-sacks | Sack contents and capacity overview | SH/SB | partial | high | M | codex | #394. Worker on a worktree from the #396 branch (uses MenuPanels.addHover). |
 | item-supercraft | Supercraft ingredient reminders and presets | SH/SB | missing | med | M | todo | Show saved recipes, missing materials and prerequisites. |
 | item-quick-craft | Quick Craft confirmation | SH | missing | high | S | done | #272, PR #278. Needs recording. Prevent expensive accidental crafting selections. |
 | item-menu-focus | Dim irrelevant or unavailable menu items | SH | partial | med | M | todo | Search dims nonmatches. Missing context-aware menu rules. |
@@ -242,7 +246,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
 | slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | done | #329, PR #336 (batch, local gate); also covers Nukekubi skulls (slayer-void-heads). Needs recording. |
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | todo | Requires reliable encounter entity identification. |
-| slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | next | Needs verified phase start and end signals. |
+| slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | codex | #393. Experimental Mobs.riding plus EntityCapture vehicle read: check :platform:build. |
 | slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | done | #275, PR #279. Needs recording. Attunement exists. Matching dagger recommendation remains missing. |
 | slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | done | PR #377. Include countdown and urgent audio cue. |
 | slayer-vampire | Riftstalker mania, stake and Twinclaws | SH/SB | missing | high | L | todo | Requires separate Rift encounter state tracking. |
@@ -359,12 +363,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-plants | Lushlilac, Sea Lumies and Veilshroom identification | SB | missing | med | M | todo | Identify visible collectible plants and creatures. |
 | forage-honey | Honeyhive indicators and reminders | SH/SB | missing | med | M | todo | Track harvest opportunities and relevant locations. |
 | hunt-lasso | Lasso progress HUD | SH/SB | missing | high | M | done | #374, PR #387; needs recording. Show current capture progress and target. |
-| hunt-critters | Birries, Invisibug and Hideonleaf assistance | SH/SB | missing | high | M | next | Recognize visible creature-specific indicators. |
+| hunt-critters | Birries, Invisibug and Hideonleaf assistance | SH/SB | missing | high | M | next | #395 (claimed, brief written). Waits for slayer-void-laser: both change EntityCapture and MobState. Invisibug part is grey-rated, off by default, visible sparkles only. |
 | hunt-capsule | Critter capsule helper | SB | missing | med | M | todo | Show capsule requirements and current progress. |
 | hunt-attributes | Attribute levels and shard collection overview | SH/SB | missing | high | L | todo | Track owned shards, missing levels and upgrade requirements. |
-| hunt-shards | Shard drops and acquisition tracker | SH/SB | missing | high | M | codex | #384. Track observed drops and acquisition rates. |
+| hunt-shards | Shard drops and acquisition tracker | SH/SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Needs recording; seven Bazaar ids unresolved. |
 | hunt-fusion | Attribute fusion preview and requirements | SH | missing | med | M | todo | Show potential results and required ingredients. |
-| hunt-box | Hunting box contents and value | SH/SB | missing | high | M | todo | Requires shard-specific pricing and box parsing. |
+| hunt-box | Hunting box contents and value | SH/SB | missing | high | M | next | Requires shard-specific pricing and box parsing; builds on hunt-shards. |
 | hunt-trap | Huntrap misclick protection | SH | missing | med | S | todo | Warn before unintended interactions. |
 | hunt-safari | Safari creature and Hideyho helper | SH/SB | missing | med | M | todo | Track event targets and visible creature indicators. |
 | hunt-phantom | Mute repetitive phantom sounds | SH/SB | missing | med | S | todo | Context-specific sound filtering. |
@@ -440,7 +444,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | done | PR #265 (#263); needs recording. Infer correct chest from NPC statements. |
 | dungeon-blaze | Blaze puzzle order | SB | missing | high | M | done | #350, PR #356; needs recording. Sort observed health values by required order. |
 | dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | todo | Identify matching beam endpoints geometrically. |
-| dungeon-trivia | Quiz answers | SB | missing | high | M | todo | Maintain answer data and dynamic calendar questions. |
+| dungeon-trivia | Quiz answers | SB | missing | high | M | next | Maintain answer data and dynamic calendar questions. |
 | dungeon-tictactoe | Tic-Tac-Toe next move | SB | missing | high | M | done | PR #311 (#304). map_frame/button entity kinds, minimax solver; needs recording. |
 | dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. |
 | dungeon-silverfish | Silverfish movement solution | SB | missing | high | M | todo | Derive path from observed board layout. |
@@ -455,9 +459,9 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | todo | Preserve observed sequence for manual completion. |
 | dungeon-arrow | Arrow Align device guidance | SB | missing | high | M | todo | Determine desired arrow orientation. |
 | dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | todo | Requires device-specific world observations. |
-| dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | codex | #380. Show class, name and useful status prominently. |
+| dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Display only; needs recording. |
 | dungeon-party | Improved dungeon party finder | SH/SB | missing | high | L | todo | Compare classes, levels and party requirements. |
-| dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | next | Use available party information and visible player indicators. |
+| dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | codex | #392. Worker on a worktree from the #396 branch (reuses LeapRoster). |
 | dungeon-starred | Starred mob and dangerous enemy identification | SH/SB | partial | high | M | next | Generic mob highlighting lacks dedicated dungeon classification. |
 | dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | done | #372, PR #387; needs recording. Key pickup alerts exist without location guidance. |
 | dungeon-blood | Blood room spawn and camp timers | SH/SB | partial | high | M | todo | Blood completion callouts exist without predictive timings. |
@@ -491,7 +495,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-volcano | Volcano explosivity and eruption information | SH | missing | med | S | todo | Show current state and approaching eruption. |
 | crimson-sulphur | Sulphur Skitter and geyser indicators | SH | missing | low | M | todo | Recognize visible environmental effects. |
 | crimson-matriarch | Matriarch encounter helper | SH | missing | med | M | todo | Track relevant encounter timing and objectives. |
-| crimson-miniboss | Crimson miniboss respawn timers | SH | missing | high | M | codex | #381. Per-boss timers and availability notifications. |
+| crimson-miniboss | Crimson miniboss respawn timers | SH | missing | high | M | review | PR #396 (CI green, waiting for merge). Learned respawn windows; needs recording. |
 | crimson-rescue | Rescue mission waypoints | SH | missing | med | M | todo | Requires mission-specific location data. |
 | crimson-vanquisher | Vanquisher alerts and coordinate sharing | SH | missing | high | M | todo | Offer user-initiated sharing of observed spawns. |
 | crimson-ashfang | Ashfang orbs, souls and underling timers | SH | missing | high | L | todo | Distinguish blaze types and active mechanics. |
@@ -503,7 +507,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | rift-time | Remaining Rift time and warnings | SH | missing | high | S | done | #274, PR #280. Needs recording. Prioritize low-time alerts and readable real-time conversion. |
 | rift-motes | Motes item prices and earning rate | SH/SB | missing | high | M | todo | Requires separate Rift currency valuation. |
-| rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | codex | #382. Needs location data and completion tracking. |
+| rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | review | PR #396 (CI green, waiting for merge). Soul position list ships empty: needs a wiki transcription or recording. |
 | rift-guide | Rift Guide objective highlights | SH | missing | high | M | next | Surface remaining objectives and relevant locations. |
 | rift-shy | Shy encounter warning | SH | missing | med | M | todo | Detect relevant encounter cues. |
 | rift-creatures | Larva, Odonata and Blobbercyst identification | SH | partial | med | M | todo | Generic mob selection lacks Rift-specific recognition. |
