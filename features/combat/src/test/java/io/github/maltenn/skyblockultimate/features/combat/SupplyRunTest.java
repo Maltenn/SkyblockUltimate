@@ -106,4 +106,16 @@ class SupplyRunTest {
             }
         }
     }
+
+    @Test
+    void ellesPhaseAnnouncements() {
+        for (var phase : List.of(KuudraPatterns.SUPPLIES, KuudraPatterns.READY, KuudraPatterns.LAIR, KuudraPatterns.END)) {
+            var chat = KuudraPatterns.ELLE.compiled().matcher("[NPC] Elle: " + phase.examples().getFirst());
+            assertTrue(chat.matches());
+            run.elle(chat.group("text"));
+            assertEquals(phase == KuudraPatterns.SUPPLIES ? SupplyRun.Phase.SUPPLIES
+                    : phase == KuudraPatterns.READY ? SupplyRun.Phase.FUEL
+                    : phase == KuudraPatterns.LAIR ? SupplyRun.Phase.BOSS : SupplyRun.Phase.DONE, run.snapshot().phase());
+        }
+    }
 }

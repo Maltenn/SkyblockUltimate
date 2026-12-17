@@ -52,9 +52,9 @@ public final class SlayerMinibosses implements Feature {
             .flatMap(kind -> MinibossRoster.names(kind, 5).stream()).collect(Collectors.toUnmodifiableSet());
     static final int MAX = 8;
     private static final long WINDOW_MS = 3000;
-    // Unverified wording and recipient until a live recording.
+    /** Source: Skyblocker SlayerMinibossSpawnFilter.java; OBSERVED */
     static final TextPattern SPAWN = TextPattern.anchored("chat.combat.slayer_miniboss_spawned", "SLAYER MINI-BOSS",
-            "^\\s*SLAYER MINI-BOSS (?<name>[A-Za-z ]+?) has spawned!\\s*$",
+            "^\\s*SLAYER MINI-BOSS (?<name>[^:]+?) has spawned!\\s*$",
             "SLAYER MINI-BOSS Voidcrazed Maniac has spawned!", "SLAYER MINI-BOSS Revenant Sycophant has spawned!");
 
     private record Spawn(String name, long at) {}

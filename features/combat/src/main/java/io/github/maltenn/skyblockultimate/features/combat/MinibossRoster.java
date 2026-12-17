@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
-/** Unverified wiki names and first tiers. Check against live tags before treating them as definitive. */
+/** Names from SkyHanni SlayerType.kt. First tiers still need a recording. */
 final class MinibossRoster {
     private static final List<String> TIERS = List.of("I", "II", "III", "IV", "V");
 

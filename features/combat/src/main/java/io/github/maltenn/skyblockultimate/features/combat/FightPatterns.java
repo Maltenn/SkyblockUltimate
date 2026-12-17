@@ -5,8 +5,31 @@ import java.util.List;
 import java.util.Optional;
 
 final class FightPatterns {
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern TIMER = TextPattern.of("name.combat.slayer_fight_timer",
             "[0-9]{1,2}:[0-5][0-9]", "02:41", "0:09", "10:00");
+
+    /** Source: SkyHanni SlayerApi.kt; OBSERVED */
+    static final TextPattern SLAY = TextPattern.of("sidebar.combat.slayer_fight", SlayerTracker.SLAY, SlayerTracker.SLAY);
+    /** Source: SkyHanni SlayerApi.kt; OBSERVED */
+    static final TextPattern QUEST = TextPattern.of("sidebar.combat.slayer_quest",
+            "Slayer Quest", "Slayer Quest");
+    /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
+    static final TextPattern BOSS_LINE = TextPattern.of("sidebar.combat.slayer_boss",
+            "(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)", "Revenant Horror V", "Voidgloom Seraph II",
+            "Atoned Horror V", "Conjoined Brood V", "Bloodfiend IV");
+    /** Source: SkyHanni DamageIndicatorManager.kt; OBSERVED */
+    static final TextPattern HITS = TextPattern.of("mob.combat.slayer_hits",
+            "^(?:.* )?(\\d+) Hits?\\b", "1 Hit", "100 Hits",
+            "[Lv655]  Voidgloom Seraph IV 94 Hits", "[Lv655]  Voidgloom Seraph IV 33 Hits");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern PLAYER = TextPattern.of("mob.combat.player_candidate",
+            "[a-zA-Z0-9]{1,16}|\\[.*|.*_.*", "Alex42", "[VIP] Alex", "Some_Name");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern SINGLE_MOB = TextPattern.of("mob.combat.single_word",
+            "[A-Z][a-z]+", "Revenant", "Zealot");
+    /** Source: SkyHanni MobFilter.kt; OBSERVED */
+    static final TextPattern SKULL = TextPattern.of("mob.combat.slayer_skull", ".*☠.*", "☠ Revenant Champion");
 
     private FightPatterns() {}
 

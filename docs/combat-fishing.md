@@ -1,10 +1,22 @@
 # Milestone 3: slayer, sea creatures, command keys, highlights and waypoints
 
 Built 2026-12-14. Everything here is display only or one command per key press, as Hypixel allows
-([hypixel-rules.md](research/hypixel-rules.md)). All chat and sidebar wording is **unverified**
-(taken from the wiki and the reference mods' public pattern lists); a live `/sbu record` of a slayer
-quest and a rare catch will confirm or correct it, and each pattern can be fixed from the data
-repository without a mod update.
+([hypixel-rules.md](research/hypixel-rules.md)). The [combat pattern audit](game-state.md#combat-pattern-audit)
+lists the reference file and recording status for every combat text key.
+
+## Combat text audit (2026-12-17)
+
+- Slayer keeps the same quest history for Atoned Horror, Conjoined Brood and Bloodfiend.
+  An owner tag such as `Ernor's SLAYER BOSS` and a tiered `94 Hits` shield identify the
+  same player and boss through the health transition. The sidebar accepts kills or Combat XP.
+- RNG storage and menu progress accept grouped and abbreviated XP. Auto-Slayer bank costs
+  include `Took 1.9k coins from your bank for auto-slayer...`. A Magic Find bonus can omit
+  the percent sign without becoming part of the priced item.
+- The eighth eye can say `Brace yourselves!`. Dragon state also comes from the tab list.
+  Elle’s four phase messages, including the final POW! line, drive the Kuudra tracker.
+- Reference evidence covers wording. Record the remaining menu, phone, ability, owner,
+  Zealot, timer and Kuudra details with the steps in the audit table. The comparison
+  verdicts stay unchanged until those checks are complete.
 
 ## For players
 
@@ -1664,8 +1676,8 @@ cap still get the original name. Set `digits` to 2–5 significant digits (defau
 carries across k/M/B/T, so 999,950 becomes 1M. Numbers below `min` (default 1,000, range
 0–1,000,000) keep their appearance and stay out of merges to protect small numeric holograms.
 `crit_style` defaults to `game`, sampling the original digit and comma colours and bold styles
-across the shorter number. `plain` uses the first digit's style. Both preserve the two frame
-stars and any trailing source symbol in their own colours.
+across the shorter number. `plain` uses the first digit's style. Both preserve independent opening and closing
+stars and stacked source symbols. The parser accepts grouped integers and compact k/M/B amounts.
 
 Optional `merge` (off pending recordings) groups hits within 0.8 blocks horizontally and one
 vertically of the first hit for one second. Only the newest shows the compact sum and count
@@ -2581,14 +2593,13 @@ without a crosshair-following line, which would need a camera API.
   warnings and `Attuned:` lore before and after a flip. Check when `HELD_ITEM` refreshes.
   Verify the Firedust line (`FIREDUST_DAGGER`, `BURSTFIRE_DAGGER`, `HEARTFIRE_DAGGER`)
   and Twilight line (`MAWDUST_DAGGER`, `BURSTMAW_DAGGER`, `HEARTMAW_DAGGER`) IDs.
-- **Unverified RNG patterns.** Record a boss menu with and without a selected drop, then a kill
+- **RNG recording.** Record a boss menu with and without a selected drop, then a kill
   and a reset. Check `menu.combat.slayer_rng` (boss title), its `_selected`, `_progress` and
   `_none` lore keys (`SELECTED`, `Slayer XP: 0/7,977`, explicit no-selection message) and
   `chat.combat.slayer_rng` (`RNG Meter - 500 Stored XP`). Chat uses the sidebar boss, including
   the 15 seconds after the quest disappears. Refresh the menu after a selection change.
-- Drop lines, quest costs, miniboss names and
-  boss phase tags are from the wiki and other mods' tests, unverified.
-- Name tag and "Spawned by" wording is unverified until a live recording with a slayer boss.
+- Record drop lines, quest costs, miniboss names and boss phases together to check their timing.
+- Record both possessive owner tags and the older "Spawned by" fallback during a slayer fight.
 
 ## Totem of Corruption (`fishing.totem`, #424)
 

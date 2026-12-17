@@ -228,4 +228,17 @@ class AreaBossesTest {
         chat("\u2604 DylanIsSpeed placed an Arachne Crystal! Something is awakening!");
         assertEquals(40, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
     }
+
+    @Test
+    void lastEyeAndStandaloneDragonWidgets() {
+        location("combat_3");
+        chat("☬ You placed a Summoning Eye! Brace yourselves! (8/8)");
+        assertEquals("spawning", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
+        tab("Dragon spawned!");
+        assertEquals("alive", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
+        tab("Dragon: (Wise)");
+        assertEquals("Wise", values.get(AreaBosses.KIND).orElseThrow());
+        tab("Egg respawning!");
+        assertEquals("down", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
+    }
 }

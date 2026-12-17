@@ -31,4 +31,10 @@ class SplashPaintTest {
         String text = "12345678901234567";
         assertEquals(List.of(new Span(text, 0, false)), paint(text, text, false));
     }
+
+    @Test
+    void asymmetricCritKeepsOriginalGlyphs() {
+        assertEquals("✧1.2k✯✷ﬗ", paint("✧1200✯✷ﬗ", "1.2k", false).stream()
+                .map(Span::text).collect(java.util.stream.Collectors.joining()));
+    }
 }

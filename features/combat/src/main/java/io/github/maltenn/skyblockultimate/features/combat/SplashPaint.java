@@ -9,9 +9,9 @@ import java.util.List;
 final class SplashPaint {
     static List<Span> paint(Tag tag, Splash splash, String number, boolean plain, int count) {
         int first = splash.frame().length();
-        int end = tag.plain().length() - first - splash.suffix().length();
+        int end = tag.plain().length() - splash.close().length() - splash.suffix().length();
         List<Span> result = new ArrayList<>();
-        if (splash.crit()) {
+        if (!splash.frame().isEmpty()) {
             append(result, splash.frame(), style(tag, 0));
         }
         Span digit = style(tag, first);
@@ -20,13 +20,13 @@ final class SplashPaint {
             Span sample = style(tag, first + offset);
             append(result, number.substring(i, i + 1), plain ? digit : sample);
         }
-        if (splash.crit()) {
-            append(result, splash.frame(), style(tag, end));
+        if (!splash.close().isEmpty()) {
+            append(result, splash.close(), style(tag, end));
         }
         Span tail = digit;
-        if (!splash.suffix().isEmpty()) {
-            tail = style(tag, tag.plain().length() - 1);
-            append(result, splash.suffix(), tail);
+        for (int i = end + splash.close().length(); i < tag.plain().length(); i++) {
+            tail = style(tag, i);
+            append(result, tag.plain().substring(i, i + 1), tail);
         }
         if (count > 1) {
             append(result, " ×" + count, tail);

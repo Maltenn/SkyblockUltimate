@@ -24,22 +24,29 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 
-/** Unverified Maddox titles and lore. Only explicit lock text excludes a tier. */
+/** Maddox lore needs a recording. Only explicit lock text excludes a tier. */
 final class SlayerLevelMenus implements Tooltips.ShiftProvider {
-    private static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_boss",
-            "Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend",
-            "Revenant Horror");
-    private static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_level_progress",
+    /** Source: SkyHanni SlayerType.kt, Skyblocker SlayerType.java; OBSERVED */
+    static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_boss",
+            "Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord"
+                    + "|(?:Riftstalker )?Bloodfiend|Atoned Horror|Conjoined Brood",
+            "Revenant Horror", "Atoned Horror", "Conjoined Brood", "Bloodfiend");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_level_progress",
             SlayerLevel.WORD + " Slayer XP to LVL (?<next>\\d): (?<xp>" + SlayerLevel.NUMBER
                     + ")\\s*/\\s*(?<goal>" + SlayerLevel.NUMBER + ")", "Zombie Slayer XP to LVL 8: 276,544/400,000");
-    private static final TextPattern MAX = TextPattern.of("menu.combat.slayer_level_maxed",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern MAX = TextPattern.of("menu.combat.slayer_level_maxed",
             ".*LVL MAXED OUT.*|.*Max level reached.*", "LVL MAXED OUT!", "Max level reached");
-    private static final TextPattern REWARD = TextPattern.of("menu.combat.slayer_tier_reward",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern REWARD = TextPattern.of("menu.combat.slayer_tier_reward",
             "Reward: (?<xp>" + SlayerLevel.NUMBER + ") " + SlayerLevel.WORD + " Slayer XP.*",
             "Reward: 500 Zombie Slayer XP + Boss drops");
-    private static final TextPattern LEVEL = TextPattern.of("menu.combat.slayer_line_level",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern LEVEL = TextPattern.of("menu.combat.slayer_line_level",
             SlayerLevel.WORD + " Slayer: LVL (?<level>\\d)", "Zombie Slayer: LVL 7");
-    private static final TextPattern LOCK = TextPattern.of("menu.combat.slayer_tier_locked",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern LOCK = TextPattern.of("menu.combat.slayer_tier_locked",
             "(?i)(?:Requires .*|Locked!?|Slay .+!)", "Requires Combat Level XXV!", "LOCKED");
 
     private final SlayerLevel feature;
@@ -92,7 +99,7 @@ final class SlayerLevelMenus implements Tooltips.ShiftProvider {
             Tier tier = Tier.parse(item.name());
             if (tier != null && tier.line() == line) {
                 readTier(tier, item);
-            } else if (item.name().contains("Boss Leveling Rewards")) {
+            } else if (RewardPatterns.BUTTON.compiled().matcher(item.name()).matches()) {
                 for (String lore : item.lore()) {
                     String text = lore.strip();
                     if (MAX.compiled().matcher(text).matches()) {

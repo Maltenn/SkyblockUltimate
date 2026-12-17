@@ -17,7 +17,6 @@ import java.time.InstantSource;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Your own slayer boss (roadmap area 9, features 3 and 5): a box around it, drawn only where you
@@ -32,7 +31,7 @@ public final class BossHighlight implements Feature {
     public static final ValueKey<String> TIMER = ValueKey.of("slayer.boss_timer", String.class);
     /**
      * What the boss needs from you right now, from its name tags: Voidgloom's hit shield
-     * ({@code 12 hits}) or Inferno Demonlord's attunement ({@code ASHEN}). Unverified wording.
+     * ({@code 12 hits}) or Inferno Demonlord's attunement ({@code ASHEN}).
      */
     public static final ValueKey<String> PHASE = ValueKey.of("slayer.boss_phase", String.class);
     /** Your damage per second on the boss over the last {@link DamageRate#WINDOW}. */
@@ -41,11 +40,6 @@ public final class BossHighlight implements Feature {
     public static final ValueKey<Long> TIME_TO_KILL = ValueKey.of("slayer.boss_time_to_kill", Long.class);
     public static final Setting<Boolean> BOX = Setting.toggle("combat.boss_highlight.box", true);
     public static final Setting<String> COLOR = Setting.text("combat.boss_highlight.color", "FFFF5555");
-
-    /** The countdown tag under a slayer boss, such as {@code 03:59}. */
-    private static final Pattern TIMER_LINE = Pattern.compile("\\d{1,2}:\\d{2}");
-    private static final Pattern HITS = Pattern.compile("(\\d+) Hits?\\b");
-    private static final Pattern ATTUNEMENT = Pattern.compile("\\b(ASHEN|SPIRIT|CRYSTAL|AURIC)\\b");
 
     @Override
     public void activate(FeatureContext context) {
@@ -88,8 +82,7 @@ public final class BossHighlight implements Feature {
                 });
             }
             mob.maxHealth().ifPresentOrElse(maxHealth::set, maxHealth::clear);
-            mob.lines().stream().filter(l -> TIMER_LINE.matcher(l).matches()).findFirst()
-                    .ifPresentOrElse(timer::set, timer::clear);
+            FightPatterns.timer(mob.lines()).ifPresentOrElse(timer::set, timer::clear);
             phase(mob.lines()).ifPresentOrElse(phase::set, phase::clear);
             if (settings.get(BOX) && mob.box().isPresent()) {
                 // Never through walls: the highlight shows only what you can already see.
@@ -103,13 +96,13 @@ public final class BossHighlight implements Feature {
     /** The boss's current demand from its tags: {@code 12 hits} or an attunement word. */
     static Optional<String> phase(List<String> lines) {
         for (String line : lines) {
-            Matcher hits = HITS.matcher(line);
+            Matcher hits = FightPatterns.HITS.compiled().matcher(line);
             if (hits.find()) {
                 return Optional.of(hits.group(1) + " hits");
             }
-            Matcher attunement = ATTUNEMENT.matcher(line);
+            Matcher attunement = BlazeDaggers.SHIELD.compiled().matcher(line);
             if (attunement.find()) {
-                return Optional.of(attunement.group(1));
+                return Optional.of(attunement.group("attunement"));
             }
         }
         return Optional.empty();

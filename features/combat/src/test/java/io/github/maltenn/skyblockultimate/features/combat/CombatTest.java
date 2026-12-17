@@ -456,4 +456,26 @@ class CombatTest {
         harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
         assertEquals(Optional.empty(), values.get(BossHighlight.DPS));
     }
+
+    @Test
+    void tieredHitShieldAndPossessiveOwner() {
+        harness.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                tag(21, "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", 67.4),
+                tag(23, "Me's SLAYER BOSS", 66.8))));
+        assertEquals("94 hits", values.get(BossHighlight.PHASE).orElseThrow());
+        assertEquals("Voidgloom Seraph", harness.session().mobs().ownBoss().orElseThrow().name());
+    }
+
+    @Test
+    void compactRngAndRenamedBossesKeepTheirQuestKeys() {
+        harness.accept(sidebar("Slayer Quest", "Atoned Horror V", "(1,000/10k) Combat XP"));
+        assertEquals(Optional.of("Revenant Horror V"), values.get(SlayerTracker.BOSS));
+        assertEquals(Optional.of(9000L), values.get(SlayerTracker.XP_LEFT));
+        meterMenu("Revenant Horror RNG Meter", "Slayer XP: 1.5k/2M");
+        assertEquals(Optional.of("1,500/2,000,000 XP"), values.get(SlayerRng.XP));
+        harness.accept(sidebar("Slayer Quest", "Conjoined Brood V"));
+        assertEquals(Optional.of("Tarantula Broodfather V"), values.get(SlayerTracker.BOSS));
+        harness.accept(sidebar("Slayer Quest", "Bloodfiend IV"));
+        assertEquals(Optional.of("Riftstalker Bloodfiend IV"), values.get(SlayerTracker.BOSS));
+    }
 }

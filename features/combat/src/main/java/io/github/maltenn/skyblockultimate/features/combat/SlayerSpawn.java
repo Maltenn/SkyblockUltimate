@@ -156,7 +156,7 @@ final class SlayerSpawn {
         }
         // A partial or missing sidebar hides the estimates without starting a new quest.
         if (quest.isEmpty() || quest.get().amount().isEmpty()) {
-            if (quest.isPresent() && quest.get().progress().equals(SlayerTracker.SLAY)) {
+            if (quest.isPresent() && SlayerTracker.fighting(quest.get().progress())) {
                 reset();
             } else {
                 hide();

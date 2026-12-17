@@ -58,38 +58,62 @@ public final class AreaBosses implements Feature {
     public static final ValueKey<String> ARACHNE_STATE = ValueKey.of("area_boss.arachne_state", String.class);
     public static final ValueKey<String> NEXT = ValueKey.of("area_boss.next", String.class);
 
-    // Unverified wording. Keep full-line matches so player chat cannot simulate announcements.
+    /** Source: SkyHanni SpidersDenApi.kt; OBSERVED */
     static final TextPattern BROOD_TAB = TextPattern.of("tab.combat.broodmother",
             "(?:Broodmother: *)?(?<stage>Slain|Dormant|Soon|Awakening|Imminent|Alive)!?",
-            "Broodmother: Awakening", "Broodmother: Alive!");
+            "Broodmother: Soon", "Broodmother: Awakening", "Broodmother: Alive!");
+    /** Source: SkyHanni TabWidget.kt; OBSERVED */
     static final TextPattern PROTECTOR_TAB = TextPattern.of("tab.combat.protector",
             "(?:Protector: *)?(?:Stage:? *)?(?<stage>[1-5]|Imminent|Awakening|Summoned|Alive)(?:/5)?!?",
             "Stage: 3", "Protector: Imminent", "Summoned");
+    /** Source: SkyHanni TabWidget.kt; OBSERVED */
+    static final TextPattern EGG_STATE = TextPattern.of("tab.combat.dragon_state",
+            "(?<alive>Dragon spawned!)|Egg respawning!", "Dragon spawned!", "Egg respawning!");
+    /** Source: SkyHanni TabWidget.kt; OBSERVED */
     static final TextPattern EYES_TAB = TextPattern.of("tab.combat.dragon_eyes",
-            "(?:Eyes placed: *)?(?<eyes>[0-8])/8", "Eyes placed: 6/8");
+            "(?:Eyes placed: *)?(?<eyes>[0-8])(?:/8)?", "Eyes placed: 6/8");
     private static final String TYPE = "(?<kind>Strong|Wise|Old|Protector|Unstable|Young|Superior)";
+    /** Source: SkyHanni TabWidget.kt; OBSERVED */
     static final TextPattern DRAGON_TAB = TextPattern.of("tab.combat.dragon",
-            "(?:Dragon: *)?(?:Alive!?|" + TYPE + "(?: Dragon)?(?: Alive!?)?)", "Dragon: Alive!", "Dragon: Wise Dragon");
-    private static final String PLAYER = "(?:\\[[^\\]]{1,16}] )*[\\w]{1,16}";
+            "(?:Dragon: *)?(?:Alive!?|(?=\\([^()]+\\)|[^()]+$)\\(?" + TYPE
+                    + "(?: Dragon)?\\)?(?: Alive!?)?)",
+            "Dragon: Alive!", "Dragon: Wise Dragon", "Dragon: (Wise)");
+    private static final String PLAYER = "(?:\\[[^\\]]{1,16}] )*[\\w]{1,22}";
+    /** Source: SkyHanni DragonFeatures.kt; OBSERVED */
     static final TextPattern EYE = TextPattern.anchored("chat.combat.dragon_eye_placed", "placed a Summoning Eye",
-            "\\s*☬ " + PLAYER + " placed a Summoning Eye! \\((?<eyes>[1-8])/8\\)\\s*",
+            "\\s*☬ " + PLAYER + " placed a Summoning Eye! (?:Brace yourselves! (?=\\(8/8\\)))?\\((?<eyes>[1-8])/8\\)\\s*",
+            "☬ You placed a Summoning Eye! (2/8)", "☬ You placed a Summoning Eye! Brace yourselves! (8/8)",
             "☬ Alex placed a Summoning Eye! (6/8)");
+    /** Source: SkyHanni DragonFeatures.kt; OBSERVED */
     static final TextPattern EGG = TextPattern.anchored("chat.combat.dragon_egg", "Dragon Egg",
             "\\s*☬ The Dragon Egg has spawned!\\s*", "☬ The Dragon Egg has spawned!");
+    /** Source: SkyHanni DragonFeatures.kt; OBSERVED */
     static final TextPattern SPAWN = TextPattern.anchored("chat.combat.dragon_spawned", "Dragon has spawned",
-            "\\s*☬ The " + TYPE + " Dragon has spawned!\\s*", "☬ The Strong Dragon has spawned!");
+            "\\s*☬ The " + TYPE + " Dragon has spawned!\\s*", "☬ The Strong Dragon has spawned!", "☬ The Protector Dragon has spawned!",
+            "☬ The Young Dragon has spawned!", "☬ The Old Dragon has spawned!");
+    /** Source: SkyHanni DragonFeatures.kt; OBSERVED */
     static final TextPattern DOWN = TextPattern.anchored("chat.combat.dragon_down", "DRAGON DOWN!",
-            "\\s*(?:STRONG|WISE|OLD|PROTECTOR|UNSTABLE|YOUNG|SUPERIOR) DRAGON DOWN!\\s*", "STRONG DRAGON DOWN!");
+            "\\s*(?:STRONG|WISE|OLD|PROTECTOR|UNSTABLE|YOUNG|SUPERIOR) DRAGON DOWN!\\s*", "STRONG DRAGON DOWN!", "                      PROTECTOR DRAGON DOWN!", "                           OLD DRAGON DOWN!");
     private static final String SUMMONER = "\\s*(?:[☬☄☠] )?" + PLAYER + " placed an? Arachne";
-    static final TextPattern CALLING = TextPattern.anchored("chat.combat.arachne_calling", "Calling!",
-            SUMMONER + "'s Calling! (?:\\(4/4\\) )?Something is awakening!(?: \\(4/4\\))?\\s*",
+    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    static final TextPattern CALLING = TextPattern.anchored("chat.combat.arachne_calling", "placed",
+            "(?i)" + SUMMONER + "'s Calling! (?:\\(4/4\\) )?Something is awakening!(?: \\(4/4\\))?\\s*",
+            "☄ littlegremlins placed an Arachne's Calling! Something is awakening! (4/4)",
+            "☄ littlegremlins placed an arachne's calling! something is awakening! (4/4)",
             "Alex placed an Arachne's Calling! Something is awakening!");
-    static final TextPattern CRYSTAL = TextPattern.anchored("chat.combat.arachne_crystal", "Arachne Crystal",
-            SUMMONER + " Crystal! Something is awakening!\\s*", "Alex placed an Arachne Crystal! Something is awakening!");
+    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
+    static final TextPattern CRYSTAL = TextPattern.anchored("chat.combat.arachne_crystal", "placed",
+            "(?i)" + SUMMONER + " Crystal! Something is awakening!\\s*", "☄ SultanHakeem placed an Arachne Crystal! Something is awakening!",
+            "☄ littlegremlins placed an arachne crystal! something is awakening!",
+            "Alex placed an Arachne Crystal! Something is awakening!");
+    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
     static final TextPattern BOSS = TextPattern.anchored("chat.combat.arachne_spawned", "[BOSS] Arachne:",
-            "\\s*\\[BOSS] Arachne:.*", "[BOSS] Arachne: Welcome!");
+            "\\s*\\[BOSS] Arachne:.*", "[BOSS] Arachne: Welcome!",
+            "[BOSS] Arachne: The Era of Spiders begins now.", "[BOSS] Arachne: Ahhhh...A Calling...",
+            "[BOSS] Arachne: A befitting welcome!", "[BOSS] Arachne: With your sacrifice.");
+    /** Source: SkyHanni ArachneChatMessageHider.kt; OBSERVED */
     static final TextPattern DEAD = TextPattern.anchored("chat.combat.arachne_down", "ARACHNE DOWN!",
-            "\\s*ARACHNE DOWN!\\s*", "ARACHNE DOWN!");
+            "\\s*ARACHNE DOWN!\\s*", "ARACHNE DOWN!", "                              ARACHNE DOWN!");
 
     private BossClock clock = new BossClock();
     private InstantSource time;
@@ -166,6 +190,13 @@ public final class AreaBosses implements Feature {
 
     private void tab(TabWidget widget) {
         String island = values.get(SkyblockValues.ISLAND).orElse("");
+        if (island.equals("combat_3")) {
+            var state = EGG_STATE.compiled().matcher(widget.header());
+            if (state.matches()) {
+                update(now -> state.group("alive") != null ? clock.dragonSpawn("", now, true) : clock.dragonDown(now));
+                return;
+            }
+        }
         TextPattern pattern = switch (widget.name()) {
             case "Broodmother" -> island.equals("combat_1") ? BROOD_TAB : null;
             case "Protector" -> island.equals("combat_3") ? PROTECTOR_TAB : null;

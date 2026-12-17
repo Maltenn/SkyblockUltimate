@@ -52,9 +52,13 @@ public final class SlayerProfit implements Feature {
     /** Mayor Aatrox's "Slashed Pricing" halves quest costs. */
     public static final Setting<Boolean> HALF_PRICE = Setting.toggle("combat.slayer_profit.half_price", false);
 
+    /** Source: Skyblocker RareDropSpecialEffects.java and SkyBlockIcons.java, SkyHanni RareDropMessages.kt; OBSERVED */
     public static final TextPattern DROP = TextPattern.of("chat.combat.slayer_drop",
-            "(?<rarity>RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS) DROP! +\\(?(?:(?<count>\\d+)x )?"
-                    + "(?<item>[^()]+?)\\)?(?: \\(\\+[\\d,]+% ✯ Magic Find\\))?",
+            "(?<rarity>RARE|VERY RARE|CRAZY RARE|INSANE|PRAY TO RNGESUS) DROP! +\\(?"
+                    + "(?:(?<count>[1-9]\\d{0,11}|[1-9]\\d{0,2}(?:,\\d{3}){1,3})x )?"
+                    + "(?<item>[^():]+?(?: \\([^()+:]+\\))?)\\)?(?: \\(\\+[\\d,]+%? ?[✯\uE01A] Magic Find\\))?",
+            "RARE DROP! Enchanted Book", "RARE DROP! Enchanted Book (+208 ✯ Magic Find)",
+            "RARE DROP! Enchanted Book (+208% ✯ Magic Find)", "RARE DROP! Foul Flesh (+208%\uE01A Magic Find)",
             "RARE DROP! (Revenant Viscera) (+124% ✯ Magic Find)",
             "VERY RARE DROP! (2x Foul Flesh)",
             "CRAZY RARE DROP! (Scythe Blade) (+250% ✯ Magic Find)",
@@ -93,9 +97,12 @@ public final class SlayerProfit implements Feature {
     public static final Setting<Boolean> BREAKDOWN =
             Setting.toggle("combat.slayer_profit.breakdown", true);
 
+    /** Source: SkyHanni SlayerProfitTracker.kt; OBSERVED */
     public static final TextPattern BANK = TextPattern.anchored("chat.combat.slayer_autoslayer_bank",
-            "coins were taken from your bank", "^ *(?<coins>[0-9]{1,6}(?:,[0-9]{3}|\\.[0-9]{1,3}[kK]|[kK])?)"
-                    + " coins were taken from your bank for Auto-Slayer\\. *$",
+            "from your bank", "\\s*(?:Took (?=\\S+ coins from)|(?=\\S+ coins were))(?<coins>" + SlayerTracker.NUMBER
+                    + ") (?:coins from your bank for auto-slayer\\.\\.\\.|"
+                    + "coins were taken from your bank for Auto-Slayer\\.)\\s*",
+            "Took 1.9k coins from your bank for auto-slayer...",
             "25,000 coins were taken from your bank for Auto-Slayer.",
             "1.9k coins were taken from your bank for Auto-Slayer.");
 
@@ -198,10 +205,7 @@ public final class SlayerProfit implements Feature {
     }
 
     static long bankCoins(String text) {
-        String number = text.replace(",", "");
-        return number.endsWith("k") || number.endsWith("K")
-                ? Math.round(Double.parseDouble(number.substring(0, number.length() - 1)) * 1000)
-                : Long.parseLong(number);
+        return SlayerTracker.amount(text);
     }
 
     private void reset() {
@@ -453,7 +457,7 @@ public final class SlayerProfit implements Feature {
 
     static Drop drop(TextMatch m, Prices prices) {
         String item = m.group("item").strip();
-        long count = m.group("count") == null ? 1 : Long.parseLong(m.group("count"));
+        long count = m.group("count") == null ? 1 : Long.parseLong(m.group("count").replace(",", ""));
         OptionalDouble each = prices.idForName(item).map(prices::valueOf).orElse(OptionalDouble.empty());
         return new Drop(item, count, each.isPresent() ? OptionalDouble.of(each.getAsDouble() * count) : OptionalDouble.empty());
     }

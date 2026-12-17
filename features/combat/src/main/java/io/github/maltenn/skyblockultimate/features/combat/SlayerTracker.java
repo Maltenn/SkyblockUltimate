@@ -39,7 +39,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Slayer HUD and tracker (roadmap area 9, features 1 and 2): the current quest from the sidebar's
@@ -50,9 +49,6 @@ import java.util.regex.Pattern;
  * {@code 1,234/2,400 Combat XP} or {@code Slay the boss!}), {@code slayer.bosses_session},
  * {@code slayer.bosses_per_hour}, {@code slayer.average_seconds}; fires the triggers
  * {@code slayer.boss_spawned} and {@code slayer.boss_slain} (fields {@code boss}, {@code seconds}).
- *
- * <p>Unverified wording, from the wiki and the reference mods: the sidebar lines and the chat
- * lines below.
  */
 @RegisterFeature(id = "combat.slayer")
 public final class SlayerTracker implements Feature {
@@ -87,26 +83,29 @@ public final class SlayerTracker implements Feature {
     public static final Setting<Long> SPAWN_SOON_KILLS =
             Setting.wholeNumber("combat.slayer.spawn_soon_kills", 2, 0, 100);
 
+    /** Source: SkyHanni SlayerApi.kt; OBSERVED */
     public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
             "SLAYER QUEST STARTED!", "\\s*SLAYER QUEST STARTED!\\s*", "  SLAYER QUEST STARTED!");
     /**
      * The boss died. Live chat (2026-12-17 recording, Revenant Horror V and Voidgloom Seraph II)
      * shows only "SLAYER QUEST COMPLETE!" when the quest completes at once, with no "SLAIN" line,
      * so both count; a quest counts once even if both lines arrive.
+     * Source: Skyblocker SlayerManager.java; OBSERVED
      */
     public static final TextPattern SLAIN = TextPattern.anchored("chat.combat.slayer_boss_slain",
-            "SLAYER ", "\\s*(?:NICE! SLAYER BOSS SLAIN!|SLAYER QUEST COMPLETE!)\\s*",
+            "SLAYER ", "\\s*(?:(?<slain>NICE! SLAYER BOSS SLAIN!)|SLAYER QUEST COMPLETE!)\\s*",
             "  NICE! SLAYER BOSS SLAIN!", "  SLAYER QUEST COMPLETE!");
+    /** Source: SkyHanni SlayerApi.kt; OBSERVED */
     public static final TextPattern FAILED = TextPattern.anchored("chat.combat.slayer_failed",
             "SLAYER QUEST FAILED!", "\\s*SLAYER QUEST FAILED!\\s*", "  SLAYER QUEST FAILED!");
 
-    static final String QUEST_LINE = "Slayer Quest";
-    private static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})(?:\\.\\d{1,6})?[kKmM]?";
+    static final String NUMBER = "(?:\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})(?:\\.\\d{1,6})?[kKmM]?";
+    /** Source: SkyHanni SlayerBossSpawnSoon.kt; OBSERVED */
     static final TextPattern SLAYER_PROGRESS = TextPattern.of("sidebar.combat.slayer_progress",
-            "\\(?(?<current>" + NUMBER + ")\\s*/\\s*(?<total>" + NUMBER + ")\\)?\\s+(?<unit>Combat XP|Kills)",
-            "(1,200/2,400) Combat XP", "(4.2k/4.8k) Combat XP", "38/40 Kills");
-    private static final Pattern BOSS_LINE = Pattern.compile("^(?<boss>[A-Za-z' ]+?) (?<tier>[IVX]+)$");
+            "(?=\\(.*\\)|[^()]+$)\\(?(?<current>" + NUMBER + ")\\s*/\\s*(?<total>" + NUMBER + ")\\)?\\s+(?<unit>Combat XP|Kills)",
+            "(1,200/2,400) Combat XP", "(4.2k/4.8k) Combat XP", "38/40 Kills", "(0/4.8k) Combat XP", "(1,000/10k) Combat XP");
     static final String SLAY = "Slay the boss!";
+
     static final String KILLS = "kills";
     static final String SECONDS = "seconds";
     /** Kills with a known quest start, the ones the average time counts. */
@@ -124,7 +123,11 @@ public final class SlayerTracker implements Feature {
     record Progress(long current, long total, boolean kills) {
     }
 
-    private static long amount(String text) {
+    static boolean fighting(String line) {
+        return line != null && FightPatterns.SLAY.compiled().matcher(line).matches();
+    }
+
+    static long amount(String text) {
         int places = switch (text.charAt(text.length() - 1)) {
             case 'k', 'K' -> 3;
             case 'm', 'M' -> 6;
@@ -179,7 +182,7 @@ public final class SlayerTracker implements Feature {
             if (questStart == null) {
                 questStart = clock.instant();
             }
-            boolean up = quest.get().progress().equals(SLAY);
+            boolean up = fighting(quest.get().progress());
             if (up && !bossUp) {
                 triggers.fire(Id.of("slayer.boss_spawned"), Map.of("boss", quest.get().boss()));
                 if (settings.get(SPAWN_ALERT)) {
@@ -204,7 +207,7 @@ public final class SlayerTracker implements Feature {
                 counted = false; // the claim line after a "SLAIN" line: same boss
                 return;
             }
-            counted = m.text().contains("SLAIN");
+            counted = m.group("slain") != null;
             spawn.reset();
             long seconds = questStart == null ? 0 : Duration.between(questStart, clock.instant()).toSeconds();
             tracker.add(KILLS, 1);
@@ -266,27 +269,25 @@ public final class SlayerTracker implements Feature {
     static Optional<Quest> quest(Sidebar sidebar) {
         List<String> lines = sidebar.lines();
         for (int i = 0; i + 1 < lines.size(); i++) {
-            if (!lines.get(i).strip().equals(QUEST_LINE)) {
+            if (!FightPatterns.QUEST.compiled().matcher(lines.get(i).strip()).matches()) {
                 continue;
             }
-            Matcher boss = BOSS_LINE.matcher(lines.get(i + 1).strip());
+            Matcher boss = FightPatterns.BOSS_LINE.compiled().matcher(lines.get(i + 1).strip());
             if (!boss.matches()) {
                 return Optional.empty();
             }
             String progress = i + 2 < lines.size() ? lines.get(i + 2).strip() : "";
             Matcher match = SLAYER_PROGRESS.compiled().matcher(progress);
             Optional<Progress> parsed = Optional.empty();
-            if (match.matches() && progress.startsWith("(") == progress.contains(")")) {
+            if (match.matches()) {
                 long current = amount(match.group("current"));
                 long total = amount(match.group("total"));
                 if (total > 0 && current <= total) {
                     parsed = Optional.of(new Progress(current, total, match.group("unit").equals("Kills")));
                 }
+                progress = progress.replace("(", "").replace(")", "");
             }
-            if (progress.startsWith("(") && progress.contains(")")) {
-                progress = progress.substring(1).replace(")", "");
-            }
-            return Optional.of(new Quest(boss.group("boss") + " " + boss.group("tier"), progress, parsed));
+            return Optional.of(new Quest(SlayerLevels.canonical(boss.group("boss")) + " " + boss.group("tier"), progress, parsed));
         }
         return Optional.empty();
     }

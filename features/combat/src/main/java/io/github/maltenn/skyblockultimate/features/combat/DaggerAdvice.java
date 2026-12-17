@@ -9,8 +9,9 @@ import java.util.regex.Matcher;
 
 /** Decides from observed item data only. A missing mode never implies a successful flip. */
 final class DaggerAdvice {
+    /** Source: SkyHanni BlazeSlayerDaggerHelper.kt; OBSERVED */
     static final TextPattern ATTUNED = TextPattern.of("item.combat.dagger_attuned",
-            "(?i)Attuned: (?<attunement>Ashen|Auric|Spirit|Crystal)", "Attuned: Spirit");
+            "(?i).*\\bAttuned: (?<attunement>Ashen|Auric|Spirit|Crystal)\\b.*", "Attuned: Spirit");
 
     enum Attunement {
         ASHEN(DaggerLine.FIREDUST), AURIC(DaggerLine.FIREDUST),

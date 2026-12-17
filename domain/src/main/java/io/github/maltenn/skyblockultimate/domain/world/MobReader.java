@@ -29,21 +29,34 @@ import java.util.regex.Matcher;
  * to the body right under it; a tag with a name pattern but no visible body still makes a mob,
  * without a box.
  *
- * <p>Unverified wording (wiki and the reference mods' public patterns) until a live recording.
+ * <p>Observed name tags still need a local recording.
  */
 public final class MobReader {
     // Divan keepers can be standalone tags without a level or health.
     private static final List<String> KEEPERS = List.of("Keeper of Diamond", "Keeper of Lapis",
             "Keeper of Emerald", "Keeper of Gold");
-    private static final String SOURCE = "game knowledge (wiki, reference mods); not yet in a live recording";
+    private static final String SOURCE = "SkyHanni MobFilter.kt";
 
     /** A mob's name tag: level, icons, name, then health with a heart (or Hypixel's heart glyph). */
     public static final TextPattern NAME = TextPattern.of("mob.name",
-            "(?:\\[Lv(?<level>\\d+)\\] )?(?<icons>(?:[^\\p{L}\\p{N}\\[\\s]+ )*)(?<name>[\\p{L}][^❤]*?)"
-                    + "(?: (?<health>[\\d.,]+[kMB]?)(?:/(?<max>[\\d.,]+[kMB]?))?(?:❤|[\\x{e000}-\\x{f8ff}]))?",
-            "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror");
+            // The F5 intro animation is a label, not a living boss (SkyHanni MobFilter.kt).
+            "(?!﴾ Livid 7M❤ ﴿$)(?:﴾ )?(?:\\[Lv(?<level>\\d{1,8})] +)?(?<icons>(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
+                    + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
+                    + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) [IV]+)?"
+                    + " (?:[0-9]+ Hits?|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
+                    + "[❤\\x{e000}-\\x{f8ff}](?: ҉)?))?(?: ﴿)?",
+            "[Lv90] Zombie 2,000/2,000❤", "☠ Voidgloom Seraph 15M❤", "[Lv1] Yeti 1.5M/2M❤", "Revenant Horror",
+            "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", "[Lv655] ☠ Voidgloom Seraph IV 143.2M/210M❤",
+            "[Lv396] ☠ Tarantula Broodfather V 6.3M/10M❤", "[Lv377] ☠ Atoned Horror 4.1M/10M❤",
+            "[Lv396] ☠ Conjoined Brood 12.4M/20M❤", "Bloodfiend III 312/1,800❤ ҉",
+            "Wither Husk 500M", "[Lv10] ⚓♃ Sea Guardian 4,250/5,000", "﴾ Storm ﴿",
+            "﴾ [Lv200] aMage Outlawa 70M/70M ﴿", "﴾ [Lv500] Magma Boss █████████████████████████ ﴿",
+            "﴾ [Lv200] Bladesoul 50M/50M ﴿", "﴾ [Lv300] Arachne 20,000/20,000 ﴿",
+            "﴾ [Lv500] Arachne 100k/100k ﴿", "﴾ [Lv200] Barbarian Duke X 70M/70M ﴿",
+            "﴾ [Lv100] Endstone Protector 4.6M/5M ﴿", "﴾ [Lv400] Thunder 29M/35M ﴿");
     public static final TextPattern SPAWNED_BY = TextPattern.of("mob.spawned_by",
-            "Spawned by: (?<player>\\w{1,16})", "Spawned by: Player", "Spawned by: Some_Name12");
+            "(?:Spawned by: |(?=\\w+'s? SLAYER BOSS$))(?<player>\\w{1,16})(?:'s? SLAYER BOSS)?",
+            "Spawned by: Player", "Spawned by: Some_Name12", "Ernor's SLAYER BOSS", "cutelybarks' SLAYER BOSS");
 
     /** How far a tag may sit from the middle of a body, sideways, beyond half its width. */
     private static final double SIDEWAYS = 0.4;
@@ -57,12 +70,12 @@ public final class MobReader {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(DeployablePatterns.TIMER, Confidence.UNVERIFIED, SOURCE);
-        catalog.add(DeployablePatterns.OWNER, Confidence.UNVERIFIED, "guess until an owner line is recorded");
+        catalog.add(DeployablePatterns.TIMER, Confidence.OBSERVED, "SkyHanni Deployable.kt");
+        catalog.add(DeployablePatterns.OWNER, Confidence.UNVERIFIED, "no reference");
         catalog.add(TreePatterns.PROGRESS, Confidence.OBSERVED, "SkyHanni TreeProgressDisplay.kt");
         catalog.add(TreePatterns.CUTTERS, Confidence.OBSERVED, "Skyblocker TreeBreakProgressHud.java");
-        catalog.add(NAME, Confidence.UNVERIFIED, SOURCE);
-        catalog.add(SPAWNED_BY, Confidence.UNVERIFIED, SOURCE);
+        catalog.add(NAME, Confidence.OBSERVED, SOURCE);
+        catalog.add(SPAWNED_BY, Confidence.OBSERVED, SOURCE);
     }
 
     /** The mobs in one read, nearest first. */

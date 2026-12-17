@@ -2,7 +2,6 @@ package io.github.maltenn.skyblockultimate.features.combat;
 
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import java.util.Optional;
-import java.util.regex.Pattern;
 
 final class RagnarockLore {
     enum Source { LORE_FLAT, LORE_PERCENT, ESTIMATE }
@@ -16,12 +15,6 @@ final class RagnarockLore {
         }
     }
 
-    private static final String NUMBER = "(\\d+(?:,\\d{3})*(?:\\.\\d+)?)";
-    private static final Pattern STAT = Pattern.compile("(?i)^\\s*Strength:\\s*([+-]?)" + NUMBER);
-    private static final Pattern HEADER = Pattern.compile("(?i)\\bAbility\\s*:\\s*(\\w+)");
-    private static final Pattern GAIN = Pattern.compile("(?i)(\\+?)" + NUMBER
-            + "\\s*(%?)[^\\d%.!?]{0,80}\\bStrength\\b");
-
     private RagnarockLore() {}
 
     static Optional<Gain> read(SkyblockItem item, double fallbackPercent) {
@@ -33,21 +26,21 @@ final class RagnarockLore {
         boolean reading = false;
         var block = new StringBuilder();
         for (String line : item.lore()) {
-            var attribute = STAT.matcher(line);
+            var attribute = RagnarockPatterns.STAT.compiled().matcher(line);
             if (Double.isNaN(stat) && attribute.find()) {
                 stat = number(attribute.group(1) + attribute.group(2));
                 continue;
             }
-            var header = HEADER.matcher(line);
+            var header = RagnarockPatterns.HEADER.compiled().matcher(line);
             if (header.find()) {
                 if (reading) break;
-                reading = header.group(1).equalsIgnoreCase("Ragnarok");
+                reading = header.group("axe") != null;
                 if (reading) block.append(line.substring(header.end()));
             } else if (reading) {
                 block.append(' ').append(line);
             }
         }
-        var gain = GAIN.matcher(block);
+        var gain = RagnarockPatterns.GAIN.compiled().matcher(block);
         while (gain.find()) {
             if (!gain.group(3).isEmpty()) {
                 return new Reading(stat, percent(stat, number(gain.group(2)), Source.LORE_PERCENT));

@@ -33,7 +33,18 @@ enum SlayerLevels {
                 : new int[]{0, first, second, third, fourth, 5000, 20000, 100000, 400000, 1000000};
     }
 
+    // Preserve the stored quest keys when the server displays a boss variant.
+    static String canonical(String name) {
+        return switch (name) {
+            case "Atoned Horror" -> ZOMBIE.boss;
+            case "Conjoined Brood" -> SPIDER.boss;
+            case "Bloodfiend" -> VAMPIRE.boss;
+            default -> name;
+        };
+    }
+
     static SlayerLevels fromBoss(String boss) {
+        boss = canonical(boss);
         for (var line : values()) {
             if (line.boss.equals(boss)) return line;
         }

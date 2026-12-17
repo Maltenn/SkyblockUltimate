@@ -37,6 +37,7 @@ import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.tab.TabListParser;
 import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
 import io.github.maltenn.skyblockultimate.domain.tab.TabState;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;

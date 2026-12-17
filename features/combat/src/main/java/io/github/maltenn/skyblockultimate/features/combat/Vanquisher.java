@@ -310,7 +310,7 @@ public final class Vanquisher implements Feature {
 
     private void received(Map<String, Object> fields) {
         if (!onIsland() || !(fields.get("note") instanceof String note)
-                || !note.toLowerCase(Locale.ROOT).contains("vanquisher")
+                || !VanquisherPatterns.NOTE.compiled().matcher(note).matches()
                 || !(fields.get("sender") instanceof String sender) || sender.isBlank()
                 || sender.equalsIgnoreCase(self) || !(fields.get("channel") instanceof String channel)) return;
         long now = time.millis();

@@ -22,7 +22,7 @@ final class QuestGap {
     boolean open() { return end != null; }
 
     void sidebar(String progress, Instant now) {
-        if (!progress.isBlank() && !progress.equals(SlayerTracker.SLAY)) started(now);
+        if (!progress.isBlank() && !SlayerTracker.fighting(progress)) started(now);
     }
 
     Optional<End> due(Instant now, long delay) {

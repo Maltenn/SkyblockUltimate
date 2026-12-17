@@ -45,12 +45,16 @@ public final class BlazeDaggers implements Feature {
     public static final ValueKey<Long> WRONG_HITS = ValueKey.of("slayer.blaze_wrong_hits", Long.class);
 
     private static final String MODE = "(?<attunement>ASHEN|AURIC|SPIRIT|CRYSTAL)";
+    /** Source: Skyblocker AttunementColors.java, SkyHanni DamageIndicatorManager.kt; OBSERVED */
     static final TextPattern SHIELD = TextPattern.of("mob.combat.hellion_shield",
             "\\b" + MODE + "\\b(?: ♨(?<hits>\\d+))?", "ASHEN ♨8", "SPIRIT ♨3", "CRYSTAL");
+    /** Source: Skyblocker AttunementColors.java; OBSERVED */
     static final TextPattern IMMUNE = TextPattern.of("mob.combat.hellion_immune", "\\bIMMUNE\\b", "IMMUNE");
+    /** Source: SkyHanni BlazeSlayerDaggerHelper.kt; OBSERVED */
     static final TextPattern STRIKE = TextPattern.anchored("chat.combat.hellion_strike_with", "Strike using",
             "Strike using the " + MODE + " attunement on your dagger!",
-            "Strike using the ASHEN attunement on your dagger!");
+            "Strike using the ASHEN attunement on your dagger!", "Strike using the SPIRIT attunement on your dagger!");
+    /** Source: SkyHanni BlazeSlayerDaggerHelper.kt; OBSERVED */
     static final TextPattern REDUCED = TextPattern.anchored("chat.combat.hellion_reduced", "Hellion Shield",
             "Your hit was reduced by Hellion Shield!", "Your hit was reduced by Hellion Shield!");
 
