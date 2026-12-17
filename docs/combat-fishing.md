@@ -159,6 +159,46 @@ Rules can read `slayer.void_glyph_state`, `slayer.void_glyph_seconds`, `slayer.v
 `glyph` (state carried/thrown/placed, seconds, distance), `glyph_cleared` (seconds_left, cleared),
 `glyph_missed` (missed, lifetime), `skulls` (count on first appearance) and `skulls_clear` (last gone).
 
+#### Fire pillars and pits (#363, `combat.blaze_fire`)
+
+On the Crimson Isle the **Fire** card follows an Inferno Demonlord quest. For a T2+ pillar,
+left-click until the hit count reaches zero. The usual target is eight hits in seven seconds.
+The card reads hits from the tag, so a Wisp helping with hits should count too. Each new
+whole-second reading starts a clock that advances at most one second. Repeated tags and changes
+to hits alone keep that clock running. The card prioritizes your most urgent pillar by time
+left, then other players' pillars if enabled, then pits.
+
+Ownership is an estimate. A tag within `link_range` (16 blocks) of your boss counts as yours.
+We keep its last position for four seconds during demons, then use half range around you.
+Other players' pillars are silent unless `others` is on, including outside a quest. Only your
+pillar gets a visible-only outline (`marker`, `marker_color`, `urgent_color`). The first warning
+is followed by pings from `warn_at` (5 seconds). A second warning sounds at two seconds or
+earlier if you need more than `pace_hits` (3 hits per second). Use `title`, `sound` and `urgent`
+to adjust alerts. Zero hits ends the warning immediately. A missing tag counts as broken above
+one second and missed otherwise if hits remained. Session counts are estimates.
+
+For T3 and T4, [Fandom's Inferno Demonlord guide](https://hypixel-skyblock.fandom.com/wiki/Inferno_Demonlord)
+puts DDR Apocalypse at one third health (15M of 45M and 50M of 150M). Up to five pits appear
+repeatedly and ignite after 1.5 seconds. With `pits` enabled, a drop through `pit_percents`
+(default 33, a shared comma list of whole percentages from 1 to 99) warns once per crossing
+when both boss health values are available. Healing more than five percentage points above
+the threshold re-arms it. Health alone cannot locate pits or detect later waves below it.
+
+The guide mentions orange terracotta. Until a recording confirms the block, `pit_blocks` is
+empty. Adding comma-separated block IDs enables red outlines for nearby placed blocks and
+a fresh warning when new ones appear within eight blocks. Move before `pit_lead` (15 tenths)
+expires. During the next six seconds, standing in a detected pit for over half a second
+repeats the warning at most once a second. All outlines respect walls. All advice is local.
+The player aims, clicks and switches items.
+
+Rules read `slayer.fire_pillar_seconds`, `slayer.fire_pillar_hits`, `slayer.fire_pillar_distance`,
+`slayer.fire_pillar_own`, `slayer.fire_pillar_behind`, `slayer.fire_pillars_broken`,
+`slayer.fire_pillars_missed`, `slayer.fire_pits`, `slayer.fire_pits_seconds` (zero while burning)
+and `slayer.fire_in_pit`. Triggers under `slayer.fire_` are `pillar` (seconds, hits, own, distance),
+`pillar_urgent` (seconds, hits, reason of time or pace), `pillar_broken` (seconds_left),
+`pillar_missed` (hits_left), `pits` (source of health or blocks, percent for health) and
+`in_pit` (once per wave).
+
 #### Slayer level (#306)
 
 **Slayer level** (`combat.slayer_level`) tracks Zombie, Spider, Wolf, Enderman, Blaze and
@@ -748,6 +788,15 @@ shows real time during slow drain when the difference reaches ten seconds.
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
 ## Not done yet
+
+- **Fire (#363)** needs `/sbu record` through T2 and T3/T4 with another nearby Demonlord.
+  Check the plain pillar text, singular `hit`, duplicate 7s updates, landing distance
+  (`link_range`), boss tag loss during demons, DDR thresholds by tier, the block or particle
+  for each pit (`DEFAULT_PIT_BLOCKS`) and any chat for either attack. Take a screenshot to
+  measure `PILLAR_HEIGHT` and `TAG_GAP`.
+- No signal yet for the 3.5-second fireball wind-up. Per-pit outlines need known block IDs.
+  Vanilla tag changes, Immolate warnings, sound or particle suppression and a Slayer card
+  row are outside #363. Fire has its own card.
 
 - **Damage numbers (#355)** need `/sbu record` for normal and crit hits on Hub mobs, multi-hit
   or ferocity attacks, a multi-target ability, a dungeon run and a public lobby with others

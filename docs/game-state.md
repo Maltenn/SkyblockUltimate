@@ -184,6 +184,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
 | `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
 | `mob.combat.hellion_immune` | unverified | `IMMUNE` |
+| `mob.combat.fire_pillar` | unverified | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |
 | `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
 | `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
