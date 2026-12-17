@@ -52,10 +52,13 @@ That is about **2.25 hours** for the required steps (54 steps in all) and **3.75
 2. **Nothing to set up:** starting a run turns on every feature its steps test, as a temporary
    override on top of your settings. Nothing is saved, and `/sbu playtest stop` (or closing the
    game) puts your own settings back. A feature the remote kill switch turned off stays off.
-   Each step says exactly where to go and what to do. Hold **Left Alt** to see every card.
-3. The card on the left shows the step: what to do (**do**) and what to verify (**check**:
-   does the mod's number or warning match the game?). How things look is not part of the
-   playtest; the visual overhaul covers that. Chat prints the same with more room. Talk freely the whole time: what looks wrong,
+   Each step says exactly where to go and what to do.
+3. The steps panel stays open at the top left the whole run, so you can play while reading it:
+   numbered things to do, then what to verify (**check**: does the mod's number or warning match
+   the game?). During a run the HUD shows only that panel and the cards the current step tests,
+   fully open and side by side in columns, never on top of each other; no key to hold. The rest
+   of the HUD comes back when the run stops. Chat only gets the step title. How things look is
+   not part of the playtest; the visual overhaul covers that. Talk freely the whole time: what looks wrong,
    what you would change, what feels great.
 4. Keys, rebindable in Controls under Skyblock Ultimate:
 
@@ -126,7 +129,8 @@ recording still has other players' names: handle it as in [recording.md](recordi
   warnings, what a feature finds), never opinions on looks; `PlaytestTest` fails on an unknown row or on a line longer than
   60 characters. When a feature lands that needs a live check, add it to a step.
 - Code: `domain.playtest` (`PlaytestScript`, `Playtest`, `PlaytestLog`), `platform/PlaytestHost`
-  (card, keys, marker file) and `platform/MicRecorder` (Java Sound API, header rewritten every
+  (panel, keys, marker file; it sets `HudRuntime.setFocus` to the panel plus the step's `enable` ids,
+  which shows only those cards, never folded, in non-overlapping columns from the top left) and `platform/MicRecorder` (Java Sound API, header rewritten every
   3 seconds so a crash still leaves a playable file). The report tool is `tools/playtest/report.py`,
   standard library only, with `faster-whisper` or `openai-whisper` used when installed. Tests:
   `python -m unittest discover tools/playtest/test`.
