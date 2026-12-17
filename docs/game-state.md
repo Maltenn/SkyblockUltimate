@@ -1252,6 +1252,14 @@ requires registration in the domain catalogue.
 | `menu.rift.motes_grubber` | unverified | `Motes Grubber` or `The Motes Grubber` opens the sale window. |
 | `tab.rift.lifetime_motes` | unverified | `Lifetime Motes: 1,208,480.5` under Rift Info gives the cumulative `amount`. |
 
+## Blood Effigies (#483)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `world.rift.effigy_respawn` | unverified | `Respawn 14m59s (or click!)` gives `time`. A missing countdown uses the configured estimate. |
+| `world.rift.effigy_standing` | unverified | `Break it!` marks the nearby effigy as standing. |
+| `sidebar.rift.effigies` | unverified | `Effigies: ⧯⧯⧯⧯⧯⧯` gives `glyphs`. Only presence is used because the sidebar loses colour. |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.

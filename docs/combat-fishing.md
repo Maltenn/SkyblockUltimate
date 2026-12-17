@@ -1921,6 +1921,60 @@ hub item's custom-data flag against the provisional `rift_transferred` key. The 
 balance pattern is verified, including fractions. The four [new patterns](game-state.md#rift-motes-474)
 are unverified.
 
+## Blood Effigies (#483)
+
+`world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
+shows how many of the six effigies were last seen standing. Each row shows **Break**,
+a countdown, **Back?** when the timer expires, or a dash for unknown. The card also appears
+when the Effigies sidebar line is present or a timer is running elsewhere in the Rift.
+Leaving sight keeps the countdown running. Changing island or server clears observations
+and timers but keeps positions. Everything is local. The feature never clicks or sends anything.
+
+### Data sourcing
+
+We read nearby name tags in Stillgore or within 64 blocks of a known effigy. We estimate the
+base two blocks below the tag and round down to block coordinates. The nearest match within
+six blocks horizontally and eight vertically wins. New discoveries fill free numbers in order
+and persist as `x,y,z` triples separated by semicolons in the hidden `learned` setting.
+Numbers are local until a catalogue establishes them.
+
+`data/world/blood_effigies.csv` ships empty. Its indexed rows take priority over discoveries.
+Future data updates can supply positions from our own recording (`RECORDED`) or an attributed
+wiki transcription. Never use another mod's coordinates. The feature reads the bundled copy.
+
+### Settings
+
+Under `world.rift_effigies.`, `hud`, `markers` and the local back `alert` start on.
+`sound` adds a ping to that alert. `soon_seconds` warns once when crossing 60 seconds by
+default (0 disables it, maximum 600). A missing countdown uses `respawn_minutes` (20, range 1–60).
+`forget` clears only learned positions and switches itself off.
+
+Markers appear only in Stillgore. Outlines and distance labels respect walls. Optional
+`beam` for standing effigies and `hide_broken` both start off. The AARRGGBB defaults are
+`color_standing` FFFF687A, `color_broken` 80A9B1D6, `color_due` FFFFCD65 and `color_unknown` 80FFFFFF.
+
+### Values and triggers
+
+`world.effigies_known` counts positions. `world.effigies_standing` and `world.effigies_broken`
+count observed states. `world.effigy_next_index` and `world.effigy_next_seconds` clear when
+no countdown remains. These values are integers. `world.effigies_line` reports sidebar presence.
+
+- `world.effigy_learned` gives `index`, `x`, `y`, `z`.
+- `world.effigy_broken` gives `index` and `respawn_seconds` (including the configured estimate).
+- `world.effigy_back` gives `index` and `seen`. True means a standing tag confirmed the return.
+  False means the timer expired. Later confirmation does not repeat the alert or trigger.
+
+### Not verified yet
+
+Run `/sbu record` in the Château while breaking effigies. Check the exact standing and broken
+texts, number of tags per effigy, height above the block, read range, countdown format, actual
+respawn interval and sidebar wording. Use the capture to populate the CSV.
+
+The plain sidebar loses the glyph colours that rivals use to identify individual states.
+A future API could add styled spans alongside plain lines, like item `LoreSpan`. This version
+leaves out colour reading, routes, Vampire Slayer mechanics (Twinclaws, Mania and Steak Stake),
+healing melons (`rift-melon`), the +2 Rift Damage buff timer and party sharing.
+
 ## Diana burrows (#405)
 
 `world.diana_burrows` is SAFE and on by default. In the Hub during the Mythological
