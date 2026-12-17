@@ -184,6 +184,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.compass_nothing` | unverified | `The Wishing Compass can't seem to locate anything!` |
 | `chat.mining.campfire` | unverified | `The warmth of the campfire reduced your ❄ Cold to 0!` |
 | `chat.mining.frozen` | unverified | ` ☠ You froze to death.` |
+| `chat.mining.corpse_loot` | unverified | `  CORPSE LOOT!` header of a corpse reward message (mining.corpse_profit) |
+| `chat.mining.corpse_end` | unverified | the `▬▬▬▬▬▬▬▬` line that closes a corpse reward message |
+| `chat.mining.corpse_key_saved` | unverified | `LUCKY! Your Resourceful perk saved your key from being consumed!` |
+| `chat.mining.corpse_reward` | unverified | one reward line inside a corpse reward message |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
 | `tab.known_widget` | verified | `Skills` |
