@@ -1238,6 +1238,12 @@ setting to show them.
 
 **Opt-out.** **Vanilla scoreboard** turns the whole card off.
 
+**Style (round 6).** Marc found the round 5 card "really ugly" and asked for more transparent or
+smaller styles. The same rows are drawn in one of seven styles (setting **Scoreboard style**,
+`appearance.game_ui.scoreboard_style`); **Look's own** (the default) gives Overhaul **Fade** (no
+card: right-aligned at the screen edge on a soft dark fade) and Lite **Pixel** (square, game font,
+indigo pixel frame). Study, sheet and reasons: [r6-scoreboard.md](r6-scoreboard.md).
+
 ### 9.10 Boss bar and action bar
 
 **Boss bar:**

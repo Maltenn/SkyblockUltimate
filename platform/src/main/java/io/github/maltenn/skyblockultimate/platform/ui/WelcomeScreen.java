@@ -322,8 +322,8 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         float chestY = well.y() + 8;
         chest(out, graphics, theme, chestX, chestY, eased);
         float cardY = chestY + 78 + 8;
-        caption(out, theme, "HUD", chestX, cardY);
-        card(out, theme, chestX, cardY + 11, 176, well.bottom() - cardY - 15);
+        // No "HUD" caption over the card (round 6): the card says what it is.
+        card(out, theme, chestX, cardY + 4, 176, well.bottom() - cardY - 8);
     }
 
     /** The first installed preferred card, drawn by the HUD runtime with its preview values. */
@@ -554,10 +554,6 @@ public final class WelcomeScreen extends net.minecraft.client.gui.screens.Screen
         float w = measure.width(text, TextStyle.CHIP);
         out.text(text, cx - w / 2, cy - 4, TextStyle.CHIP,
                 theme.color(on ? ThemeTokens.TEXT_ON_ACCENT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
-    }
-
-    private void caption(Painter out, Theme theme, String text, float x, float y) {
-        out.text(text, x, y, TextStyle.CAPTION, theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
     }
 
     private void centred(Painter out, String text, float cx, float y, TextStyle style, int argb) {

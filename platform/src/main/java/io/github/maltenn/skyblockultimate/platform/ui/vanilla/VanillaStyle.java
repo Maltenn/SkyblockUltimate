@@ -42,6 +42,12 @@ public final class VanillaStyle {
     public static final Setting<Boolean> SCOREBOARD_TITLE = Setting.toggle("appearance.game_ui.scoreboard_title", false);
     /** The server's website line and the lobby id on the scoreboard: hidden by default. */
     public static final Setting<Boolean> SCOREBOARD_SERVER = Setting.toggle("appearance.game_ui.scoreboard_server", false);
+    /**
+     * How the scoreboard looks (round 6): {@code auto} picks the look's own (Overhaul: soft fade,
+     * Lite: pixel panel); the others are the round 6 study's variants, kept as a choice.
+     */
+    public static final Setting<String> SCOREBOARD_STYLE = Setting.choice("appearance.game_ui.scoreboard_style", "auto",
+            "auto", "fade", "glass", "compact", "minimal", "strip", "pixel", "card");
     public static final Setting<Boolean> BOSS_BAR = Setting.toggle("appearance.game_ui.boss_bar", true);
     /**
      * The potion effect icons on the HUD and the effect boxes beside the inventory (round 5, Marc:
@@ -53,7 +59,7 @@ public final class VanillaStyle {
 
     static final Id FEATURE = Id.of("appearance.game_ui");
     private static final List<Setting<?>> SETTINGS = List.of(TOOLTIPS, CHAT, TAB_LIST, TAB_HEADER, SCOREBOARD,
-            SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
+            SCOREBOARD_STYLE, SCOREBOARD_TITLE, SCOREBOARD_SERVER, BOSS_BAR, POTION_EFFECTS, ORIGINAL_COLORS);
 
     /** The areas, each switched by its setting and off for the session after a failure. */
     public enum Area {
@@ -120,6 +126,11 @@ public final class VanillaStyle {
      */
     static boolean lite() {
         return settings != null && "lite".equals(settings.get(Appearance.THEME));
+    }
+
+    /** The scoreboard style the player chose ({@code auto} before the settings load). */
+    static String scoreboardStyle() {
+        return settings == null ? "auto" : settings.get(SCOREBOARD_STYLE);
     }
 
     static boolean setting(Setting<Boolean> setting) {

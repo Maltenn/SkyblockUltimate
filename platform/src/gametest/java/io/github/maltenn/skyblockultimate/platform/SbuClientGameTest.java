@@ -308,6 +308,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("title @a clear"); // the measuring title is not part of the HUD
         context.computeOnClient(client -> {
             settings.set(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES, 0L);
+            // The test pauses the game between steps, which the connection card reads as a server
+            // stall: its card is happening here, never in play. It is not one of the default cards.
+            settings.set(io.github.maltenn.skyblockultimate.features.everyday.ConnectionMonitor.HUD, false);
             mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
                     "gametest", "SKYBLOCK", null, "garden", "Garden"));
             return null;
@@ -1166,6 +1169,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-gametest-ui-hud");
         world.getServer().runCommand("effect clear @a"); // the effects' swirl particles off the scoreboard shots
         sidebarLooks(context);
+        scoreboardStyles(context, world);
 
         // The tooltip: open the inventory and put the real pointer on the sword's slot.
         context.setScreen(() -> new net.minecraft.client.gui.screens.inventory.InventoryScreen(
@@ -2134,6 +2138,71 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         context.waitTicks(5);
+    }
+
+    /**
+     * Round 6: every scoreboard style over a busy background (sky, horizon, leaves, stone and wool
+     * at the right of the view), at 1920 x 1080, for the comparison sheet in
+     * docs/design/overhaul/r6-scoreboard.md; then the Lite look's own style and its flat card.
+     */
+    private void scoreboardStyles(ClientGameTestContext context, TestSingleplayerContext world) {
+        var settings = mod().kernel().settings();
+        context.computeOnClient(client -> {
+            var hud = mod().hud();
+            if (hud.runtime().widgets().contains(CLOCK)) {
+                hud.layout().put(null, CLOCK, hud.runtime().defaultLayout(CLOCK).withHidden(true));
+            }
+            return null;
+        });
+        // Something busy behind the right edge: a hedge, a stone wall and bright wool above the horizon.
+        List<String> scene = List.of(
+                "execute at @p run fill ^-4 ^-1 ^7 ^-16 ^1 ^9 minecraft:oak_leaves",
+                "execute at @p run fill ^-9 ^2 ^10 ^-18 ^5 ^11 minecraft:stone_bricks",
+                "execute at @p run fill ^-13 ^6 ^12 ^-20 ^7 ^12 minecraft:yellow_wool",
+                "execute at @p run fill ^-6 ^2 ^9 ^-8 ^3 ^9 minecraft:glowstone");
+        for (String command : scene) {
+            world.getServer().runCommand(command);
+        }
+        context.waitTicks(10);
+        List<String> styles = List.of("card", "fade", "glass", "compact", "minimal", "strip", "pixel");
+        for (String style : styles) {
+            long before = context.computeOnClient(client -> {
+                settings.set(VanillaStyle.SCOREBOARD_STYLE, style);
+                return VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD);
+            });
+            context.waitTicks(5);
+            check("scoreboard style " + style + " draws", VanillaStyle.frames(VanillaStyle.Area.SCOREBOARD) > before);
+            context.takeScreenshot("sbu-r6-scoreboard-" + style);
+        }
+        context.computeOnClient(client -> {
+            settings.reset(VanillaStyle.SCOREBOARD_STYLE);
+            return null;
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-r6-scoreboard-overhaul-default");
+        // The Lite look: its own style (Pixel), then the flat card it replaced.
+        context.computeOnClient(client -> {
+            Looks.choose(settings, "lite");
+            return null;
+        });
+        context.waitTicks(40);
+        context.takeScreenshot("sbu-r6-scoreboard-lite-default");
+        context.computeOnClient(client -> {
+            settings.set(VanillaStyle.SCOREBOARD_STYLE, "card");
+            return null;
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-r6-scoreboard-lite-card");
+        context.computeOnClient(client -> {
+            settings.reset(VanillaStyle.SCOREBOARD_STYLE);
+            Looks.choose(settings, "overhaul");
+            mod().hud().layout().put(null, CLOCK, null);
+            return null;
+        });
+        for (String command : scene) {
+            world.getServer().runCommand(command.replaceAll("minecraft:[a-z_]+$", "minecraft:air"));
+        }
+        context.waitTicks(40);
     }
 
     /** Moves the real cursor to a GUI point and clicks the left button. */

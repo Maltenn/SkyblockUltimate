@@ -72,7 +72,6 @@ public final class EditorChrome {
     /** The drawer's tab: on the drawer's right edge, at the screen's left edge while it is away. */
     static final float TAB_WIDTH = 14;
     static final float TAB_HEIGHT = 40;
-    private static final float TITLE_HEIGHT = 12;
     private static final float INDENT = 6;
     private static final float TOGGLE_ZONE = 24;
     /** Room for the "Auto" / "Pinned" mark before a row's switch (round 4). */
@@ -482,9 +481,10 @@ public final class EditorChrome {
             return;
         }
         float pad = 4;
-        float start = top + pad + TITLE_HEIGHT + 4;
+        // No "Widgets" title over the list (round 6): the drawer is the list, and each folded
+        // area keeps its own count.
+        float start = top + pad;
         int total = groups.stream().mapToInt(Group::rows).sum();
-        int shown = groups.stream().mapToInt(Group::shown).sum();
         listRows = Math.min(total, Math.max(1, (int) Math.floor((list.bottom() - start - pad) / ROW)));
         listFirst = Math.max(0, Math.min(total - listRows, listFirst));
         surfaces.add(list);
@@ -492,14 +492,9 @@ public final class EditorChrome {
         Surfaces.floating(out, theme, Surfaces.Kind.SURFACE, list.x(), top, list.width(), list.height(),
                 radius, opaque(theme.color(ThemeTokens.SURFACE)));
         Surfaces.signatureHighlight(out, theme, list.x(), top, list.width(), radius);
-        // A soft accent light pooled under the title: the drawer reads as lit from above.
+        // A soft accent light pooled at the top: the drawer reads as lit from above.
         out.radialLight(list.x() + list.width() * 0.3f, top, list.width() * 0.8f, 46,
                 withAlpha(theme.color(ThemeTokens.ACCENT), 0.10f));
-        Rect title = new Rect(list.x(), top + pad, list.width(), TITLE_HEIGHT);
-        float right = count(out, theme, title, shown, ids.size());
-        out.text(fit(t("widgets"), right - title.x() - 2 * PAD, TextStyle.MEDIUM), title.x() + PAD,
-                textY(title.y(), TITLE_HEIGHT, TextStyle.MEDIUM), TextStyle.MEDIUM,
-                theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
         boolean live = widgetList && eased >= 1;
 
         int index = -listFirst;
