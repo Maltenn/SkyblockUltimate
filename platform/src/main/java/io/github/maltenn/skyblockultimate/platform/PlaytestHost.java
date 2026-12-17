@@ -6,6 +6,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
@@ -82,11 +84,11 @@ final class PlaytestHost {
     private KeyMapping backKey;
     private KeyMapping markKey;
 
-    private final io.github.maltenn.skyblockultimate.core.Kernel kernel;
+    private final Kernel kernel;
     /** Feature switches this run turned on (as temporary overrides, never saved), to undo at the end. */
-    private final List<io.github.maltenn.skyblockultimate.api.setting.Setting<Boolean>> switchedOn = new ArrayList<>();
+    private final List<Setting<Boolean>> switchedOn = new ArrayList<>();
 
-    PlaytestHost(io.github.maltenn.skyblockultimate.core.Kernel kernel, Values values, Path configDir, Executor io,
+    PlaytestHost(Kernel kernel, Values values, Path configDir, Executor io,
                  FactRecorder recorder, LongSupplier ticks) {
         this.kernel = kernel;
         this.progressFile = configDir.resolve("playtest.json");
@@ -275,7 +277,7 @@ final class PlaytestHost {
         var settings = kernel.settings();
         int count = 0;
         for (String id : playtest.enables()) {
-            var toggle = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(id + ".enabled", true);
+            var toggle = Setting.toggle(id + ".enabled", true);
             if (settings.isOverridden(toggle)) {
                 continue;
             }
