@@ -42,6 +42,9 @@ Before picking up anything the other side started, or a `/sbu record` recording,
 
 ## Standing rules
 
+- **Game text from proven sources (Marc, 2026-12-17).** Check every chat, sidebar, tab, menu, lore
+  or name-tag pattern against a reference mod that reads the same text live; use their examples and
+  variants, register it in the catalogue as `OBSERVED` with the source. Details: CLAUDE.md rule 14.
 - **Better, not equal (Marc).** The goal is to own this market: every feature must beat the best
   version in SkyHanni, Skyblocker and SBO, not just match it. Check theirs first (docs/mods/), say
   in the PR what ours does better, and keep [docs/better-than.md](docs/better-than.md) current.

@@ -33,6 +33,18 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    - Check the rules: features import no `net.minecraft`/Fabric; nothing copied from `sources/`
      (compare suspicious blocks; SkyHanni is ideas only); no UI theme or styling changes; no
      progression; tests exist and are meaningful; docs updated.
+   - **Game text check (Marc, 2026-12-17, after his live playtest found broken features):** every
+     new pattern for chat, action bar, sidebar, tab list, menu titles, lore or name tags is in the
+     pattern catalogue with a source naming the reference mod and file or key it was checked
+     against (`Confidence.OBSERVED`), and its examples are the reference mod's example strings,
+     with every variant they handle. Grep the diff for `Pattern.compile` in `features/`: game
+     text there is a reject. `UNVERIFIED` is allowed only with source "no reference" and a
+     playtest step (`domain/src/main/resources/skyblockultimate/playtest.json`). Open the
+     reference file yourself for at least one pattern per feature and compare.
+   - **Input check:** a change to key binds, text fields, signs, screen clicks or chat input must
+     come with a client game test, and the batch gate then also runs
+     `.\gradlew.bat :platform:runClientGameTest --no-daemon` (it opens a game window; run it in
+     the background and wait). A panel beside a menu must not cover the item tooltip.
    - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
    - Small problems: fix them yourself in the worktree. Bigger ones: relaunch the worker with a
@@ -60,7 +72,10 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    - Make or reuse the issue (`node tools/todo.mjs new "Parity: <feature>" --body ...`) and claim
      it with `--agent "Codex (manager)"`.
    - Study theirs before writing the brief: the docs/mods section, then the actual files in
-     `sources/` (spend real effort here, a subagent per feature is fine). The brief names their
+     `sources/` (spend real effort here, a subagent per feature is fine). The brief lists **the
+     exact reference files and pattern keys that read each piece of game text**, with their
+     example strings and the variants they handle (number formats, plural forms, other quest
+     lines), and their edge cases (for example XP-based slayer quests, Zealot Bruisers). It names their
      approach, what is weak about it, what ours does better, the classes and tests to add, the
      values/triggers to publish (so players can build widgets and rules on them), and what needs a
      recording to verify.
@@ -81,6 +96,13 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
 
 - Never touch the visual overhaul (`platform/ui`, themes, `docs/design/`) or progression.
 - Never work on an issue assigned to a person.
-- Rows that need the live server (new text patterns) still land, marked `unverified` in their
-  pattern confidence, and the row says "needs recording".
+- Game text follows the reference mods (above); a row whose text no reference mod reads still
+  lands with `UNVERIFIED` and a playtest step, and the row says "needs recording".
+- **Pattern audit (2026-12-17), before any new feature:** one worker per module re-checks the
+  game text of every merged feature in it against the reference mods and fixes mismatches. Ids:
+  `audit-domain`, `audit-everyday`, `audit-items`, `audit-combat`, `audit-dungeons`,
+  `audit-fishing`, `audit-mining`, `audit-garden`, `audit-foraging`, `audit-world`. Their briefs
+  are ready in `G:\sbu-manager\briefs\<id>.md`; use them as they are, open one issue
+  "Pattern audit: <module>" each, and log them in parity.md. Same one-worker-per-module rule;
+  the batch PR says how many patterns were checked, fixed and moved to OBSERVED.
 - Decompiled or downloaded code never enters a commit, a doc, a brief that is committed, or an issue.
