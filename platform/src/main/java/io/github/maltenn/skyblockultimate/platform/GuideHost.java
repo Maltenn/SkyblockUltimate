@@ -51,6 +51,7 @@ final class GuideHost {
     private int counter;
     private boolean shownByPlayer;
     private boolean visible;
+    private java.util.function.Consumer<RecordingGuide.Item> onCaptured = item -> { };
 
     GuideHost(PatternCatalog patterns, Values values, Path configDir, Executor io) {
         this.file = configDir.resolve("recording_guide.json");
@@ -131,10 +132,16 @@ final class GuideHost {
             int left = guide.remaining().size();
             for (RecordingGuide.Item item : ticked) {
                 say("§a✔ Captured: §f" + item.hint() + " §7(" + left + " left)");
+                onCaptured.accept(item);
             }
             save();
             refresh();
         }
+    }
+
+    /** Also told about every item ticked off (the playtest keeps them with the step). */
+    void onCaptured(java.util.function.Consumer<RecordingGuide.Item> listener) {
+        this.onCaptured = listener;
     }
 
     boolean toggle() {

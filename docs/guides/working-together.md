@@ -70,6 +70,26 @@ assistant) does this, with the recording issue claimed (#48 or its follow-up):
 If a recording came in through `#dev-chat` and the other side has not claimed it within a day, the
 assistant of whoever sees it first claims the issue and processes it.
 
+## Playtest reports (`/sbu playtest` results)
+
+A playtest ([playtest.md](playtest.md)) leaves a `<time>.report.md` (and `.report.json`) next to the
+recording: per step, what the player said (transcribed locally), moments they marked and what the
+recording captured. Whoever processes it:
+
+1. **Recording first:** the `.jsonl` of the same session is an ordinary recording; process it as in
+   "Recordings" above.
+2. **Read every step's remarks** and sort each into: a bug, a tweak (looks, wording, defaults), a
+   question for the other person, or praise. A mark with no words means "look here": check what the
+   recording shows at that time.
+3. **Act:** small tweaks in code the player owns or asked for go straight into a branch and PR
+   (rule 11 and 12 still apply); bigger ones become issues (`todo.mjs new`, with the step id and
+   feature ids). Ask before changing something the other person decided. A spoken "this is great"
+   on a feature counts as a pass: note it on its parity row's issue.
+4. **Keep the words private:** the repository is public. Paraphrase feedback in issues and PRs; never
+   commit or paste the transcript, the report files or the `.wav`.
+5. **Report back** in the thread or `#dev-chat`: what was fixed, what became an issue, and which
+   steps still need a session (the report's "Not visited" list).
+
 ## When the two disagree or collide
 
 - Two branches changed the same file: the second to merge pulls main into their branch and resolves;

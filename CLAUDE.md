@@ -104,6 +104,13 @@ Read the last one before picking up anything the other side started.
   is [docs/design/overhaul/design-language.md](docs/design/overhaul/design-language.md) (it wins
   over design-system.md where they differ); build order in its section 13, mocks in `mocks/`.
 
+- **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area>|next|back|skip|mark|mic on|stop]`
+  walks a player through every feature that needs a live check (route in
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 58 steps in 11 areas, about 2.5 h
+  required), records as `/sbu record` does, and with the opt-in microphone files spoken feedback per
+  step through `tools/playtest/report.py` (local Whisper). Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
+  New features that need a live check get a step there.
+
 - #48 local replay added three scrubbed sessions and 30 newly verified keys. See docs/game-state.md for remaining gaps.
 
 Foundation done; first features built (December 2026). Milestone A, "Everyday HUD": SkyBlock clock

@@ -123,6 +123,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private SettingsPersistence settingsFile;
     private HudHost hud;
     private GuideHost guide;
+    private PlaytestHost playtest;
     private NoticeHost notices;
     private StandardServices services;
     private KeyMapping hudEditorKey;
@@ -247,9 +248,14 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
 
         recorder = new FactRecorder(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("recordings"));
+        playtest = new PlaytestHost(session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
+                recorder, () -> tick);
+        playtest.register(hud.runtime(), keyCategory);
+        guide.onCaptured(playtest::captured);
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
         ClientLifecycleEvents.CLIENT_STARTED.register(client -> ChatStyle.clientStarted());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            playtest.shutdown();
             kernel.features().shutdown();
             settingsFile.flush();
             services.flush();
@@ -450,7 +456,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     itemHooks.bridge(), prices, kernel.events()::post, snapshots);
         }
         publishHeldItem(client);
-        guide.tick(recorder.isRecording());
+        // The playtest card says what to do and where; the checklist would sit on top of it.
+        guide.tick(recorder.isRecording() && !playtest.running());
+        playtest.tick();
         notices.tick();
         commandKeys.tick(client);
         hud.runtime().setExpanded(hudDetailsKey.isDown() && client.gui.screen() == null);
@@ -528,6 +536,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     GuideHost guide() {
         return guide;
+    }
+
+    PlaytestHost playtest() {
+        return playtest;
     }
 
     GameSession session() {

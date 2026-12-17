@@ -139,6 +139,7 @@ final class SbuCommands {
                         .then(ClientCommands.literal("reset")
                                 .then(ClientCommands.argument("tracker", StringArgumentType.word())
                                         .executes(ctx -> resetTracker(ctx, mod)))))
+                .then(playtestCommands(mod))
                 .then(ClientCommands.literal("guide").executes(ctx -> toggleGuide(ctx, mod))
                         .then(ClientCommands.literal("list").executes(ctx -> listGuide(ctx, mod)))
                         .then(ClientCommands.literal("reset").executes(ctx -> {
@@ -195,6 +196,54 @@ final class SbuCommands {
                                     say(ctx, "Key " + n + " cleared");
                                     return 1;
                                 })));
+    }
+
+    /** The guided playtest (docs/guides/playtest.md). Guidance only: nothing is sent to the server. */
+    private static LiteralArgumentBuilder<FabricClientCommandSource> playtestCommands(SkyblockUltimateClient mod) {
+        return ClientCommands.literal("playtest")
+                .executes(ctx -> {
+                    say(ctx, "Guided playtest: walks you through what needs testing, one step at a time.");
+                    mod.playtest().overview().forEach(line -> say(ctx, line));
+                    say(ctx, "Microphone: " + (mod.playtest().micWanted() ? "§con" : "off")
+                            + "§r  (/sbu playtest mic on|off; records to a file on this PC only)");
+                    return 1;
+                })
+                .then(ClientCommands.literal("start")
+                        .executes(ctx -> reply(ctx, mod.playtest().start("")))
+                        .then(ClientCommands.argument("area", StringArgumentType.word())
+                                .suggests((ctx, builder) -> {
+                                    mod.playtest().playtest().script().areas().forEach(a -> builder.suggest(a.id()));
+                                    return builder.buildFuture();
+                                })
+                                .executes(ctx -> reply(ctx, mod.playtest().start(StringArgumentType.getString(ctx, "area"))))))
+                .then(ClientCommands.literal("stop").executes(ctx -> reply(ctx, mod.playtest().stop("player"))))
+                .then(ClientCommands.literal("next").executes(ctx -> step(ctx, mod, () -> mod.playtest().next(true))))
+                .then(ClientCommands.literal("skip").executes(ctx -> step(ctx, mod, () -> mod.playtest().next(false))))
+                .then(ClientCommands.literal("back").executes(ctx -> step(ctx, mod, () -> mod.playtest().back())))
+                .then(ClientCommands.literal("mark").executes(ctx -> step(ctx, mod, () -> mod.playtest().mark("")))
+                        .then(ClientCommands.argument("note", StringArgumentType.greedyString())
+                                .executes(ctx -> step(ctx, mod,
+                                        () -> mod.playtest().mark(StringArgumentType.getString(ctx, "note"))))))
+                .then(ClientCommands.literal("mic")
+                        .then(ClientCommands.literal("on").executes(ctx -> reply(ctx, mod.playtest().setMic(true))))
+                        .then(ClientCommands.literal("off").executes(ctx -> reply(ctx, mod.playtest().setMic(false)))))
+                .then(ClientCommands.literal("reset").executes(ctx -> {
+                    mod.playtest().reset();
+                    return reply(ctx, "Playtest progress cleared");
+                }));
+    }
+
+    private static int step(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, Runnable action) {
+        if (!mod.playtest().running()) {
+            return reply(ctx, "No playtest running. /sbu playtest start [area]");
+        }
+        action.run();
+        return 1;
+    }
+
+    private static int reply(CommandContext<FabricClientCommandSource> ctx, String text) {
+        say(ctx, text);
+        return 1;
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> waypointCommands(SkyblockUltimateClient mod) {
@@ -452,6 +501,9 @@ final class SbuCommands {
                 + mod.services().trackers().profile());
         say(ctx, mod.services().chatFilter().status());
         say(ctx, "Recording: " + (mod.recorder().isRecording() ? mod.recorder().file() : "off"));
+        say(ctx, "Playtest: " + (mod.playtest().running() ? mod.playtest().logFile() : "off")
+                + ", microphone " + (mod.playtest().mic().isOn() ? "recording to " + mod.playtest().mic().file()
+                : mod.playtest().micWanted() ? "on for the next playtest" : "off"));
         say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
                 + mod.guide().guide().total() + " still to capture");
         return 1;
