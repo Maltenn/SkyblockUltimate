@@ -1556,3 +1556,12 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
 | `chat.fishing.area_drop` | unverified | `VERY RARE DROP! (2x Radioactive Vial) (+120% ✯ Magic Find)` or `PET DROP! Baby Yeti`. Reads `kind`, optional `count` and `item`. Check private-use icon, brackets, shard and dye wording and whether lootshare repeats this line. Only items listed for the resolved area count. |
+
+## Auction search (#472)
+
+These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.search_title`.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.ah_search.prompt` | unverified | `Enter query`, `Search here` |
+| `menu.ah_search.marks` | unverified | `^^^^^^^^`, `^ ^ ^ ^` |

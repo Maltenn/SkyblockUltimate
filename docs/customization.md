@@ -160,6 +160,11 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `items.ah_compare_view_percent` (signed). They clear on close. Rules can use
 `items.ah_deal` for steals and `items.ah_overpriced` for BIN warnings at view and confirmation.
 
+[Auction search](prices.md#auction-search-472-itemsah_search) publishes
+`items.ah_search_last` (last remembered query) and `items.ah_search_count` (session total).
+Rules can use `items.ah_search_done` with `query`, `source` and, when known, `item_id` and
+`lowest_bin`. There is no HUD widget.
+
 Trade values include `trade.open`, `trade.partner`, `trade.give_value`, `trade.get_value` (both
 include coins), `trade.give_coins`, `trade.get_coins`, `trade.net`, `trade.net_percent` when giving
 something, `trade.unpriced` and `trade.changed_seconds` since their last change. Only

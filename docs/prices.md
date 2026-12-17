@@ -369,6 +369,62 @@ search overlay (`ah-search`), external history links (`ah-history-link`), per-it
 in the card, pet level pricing, next-bid button comparisons, Cosmetics Browser, Your Bids
 and Dark Auction. Purchase blocking, delays and automatic clicks are permanently excluded.
 
+## Auction search (#472, `items.ah_search`)
+
+### In the sign
+
+Open Search in the Auctions Browser. The vanilla sign stays open so other sign helpers
+can still work. One hint below it offers a search. Enter fills only the focused line
+locally. Check the text and use Done yourself. For a known item, the hint shows its
+lowest BIN when available. The feature never sends a sign, chat or command, clicks a
+menu, opens the Auction House or opens any screen.
+
+Try `Bow 5*` for five ✪ marks, or `l100 Cat` for `[Lvl 100] Cat`. A final word from
+`1*` to `10*` adds stars, with 6–10 using five ✪ and one of ➊ through ➎. Start with
+`lvl` or `l` and a level from 1 to 200. A leading word `null` quotes the whole search.
+
+The hint estimates 15 characters per line and splits at words where possible. When
+it says “continues on line 2”, move there and press Enter again. “Shortened” means
+only a prefix fits, which may still match the name. Pixel width decides the real limit.
+
+### Saved and recent
+
+In `/sbu settings`, put searches in `saved` separated by semicolons. The Searches
+card beside Auction House menus numbers saved searches first, then recent searches
+without duplicates. Type `#1` through `#9` in the sign. The card shows available lowest
+BIN prices. The same searches and learned names appear as chat completions for
+`/auctionsearch` and `/ahs`. You send the command.
+
+History comes from the result title, so searches made any way count. A cut-off title
+needs a matching sign draft from the last ten seconds. Each stored entry holds up to
+40 characters. Edit `saved` and `recent` to pin or remove entries. There are no sign
+buttons or clickable overlay, profile or device sync, Bazaar, Museum, Forge or other
+search signs, or special auction menus such as Ironman.
+
+### Settings
+
+Safe and on by default in SkyBlock. Under `items.ah_search.`, all switches default on.
+`sign` enables hints, `prefill` offers the first entry on an empty sign, and `shorthand`
+controls stars, pet levels and quoting. `names` learns up to 3,000 item names from
+menus and inventory in memory. `prices` shows lowest BIN, `commands` offers chat
+completions and `panel` shows the card. `panel_rows` defaults to 6 (1–9).
+`history` defaults to 8 (0–20, zero stops recording). `saved` and `recent` start empty.
+
+### Values and triggers
+
+`items.ah_search_last` keeps the last remembered query and `items.ah_search_count`
+counts searches remembered this session. `items.ah_search_done` carries `query`,
+`source` (`sign` for a recovered draft, otherwise `title`), and `item_id` and
+`lowest_bin` when known.
+
+### Not verified yet
+
+Record the four sign lines, which lines the server reads, whether it prefills the
+previous search, and whether the menu close arrives before or after the first hint.
+Check that Enter does not also confirm. Capture long and quoted result titles, test
+whether `/ahs` exists, whether stars and pet levels find listings and whether a leading
+`null` really needs quotes.
+
 ## Wiki lookup (318)
 
 On any SkyBlock island, hover a stack in a menu or inventory and press **F4**. Rebind it in
