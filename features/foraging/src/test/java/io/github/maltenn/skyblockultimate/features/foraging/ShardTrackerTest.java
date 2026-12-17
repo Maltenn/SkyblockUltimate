@@ -1,0 +1,200 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static io.github.maltenn.skyblockultimate.features.foraging.ShardTracker.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ShardTrackerTest {
+    private static final String HUNT = "You caught x2 Cinderbat Shards!";
+    private static final String FISH = "GOOD CATCH! You caught a Water Snake Shard!";
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private Tracker tracker;
+    private final List<Map<String, Object>> gains = new ArrayList<>();
+    private final List<Map<String, Object>> transfers = new ArrayList<>();
+
+    @BeforeEach void start(@TempDir Path folder) {
+        var modules = new GeneratedModule().modules().stream().map(m -> new ModuleDescriptor(m.id(),
+                m.dependsOn(), m.features().stream().filter(f -> f.id().equals(Id.of("foraging.shards"))).toList()));
+        game = ReplayHarness.withServices(folder, () -> now, modules.toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().services().get(Settings.class);
+        values = game.kernel().services().get(Values.class);
+        tracker = game.kernel().services().get(Trackers.class).tracker(Id.of("foraging_shards"));
+        game.services().triggers().listen(Id.of("foraging.shard_gained"), gains::add);
+        game.services().triggers().listen(Id.of("foraging.shard_sent"), transfers::add);
+        game.prices().bazaar("SHARD_CINDER_BAT", 60_000, 50_000).bazaar("SHARD_WATER_SNAKE", 12000, 10000);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "foraging_2", null));
+    }
+
+    @AfterEach void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void toggle(boolean on) {
+        settings.set(Setting.toggle("foraging.shards.enabled", true), on);
+        game.kernel().features().refresh();
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private <T> T get(ValueKey<T> key) {
+        return values.get(key).orElseThrow();
+    }
+
+    @Test void islandsAndPrices() {
+        assertEquals(Element.EMPTY, ShardCard.render(values));
+        assertTrue(ShardCard.render(ShardCard.widget().previewReader()).toString().contains("1.2M"));
+        chat(HUNT);
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        chat(FISH);
+        chat("LOOT SHARE You received 3 Beetle Shards for assisting Blue!");
+        assertEquals(6L, get(SESSION));
+        assertEquals(6L, get(TOTAL));
+        assertEquals(3L, get(KINDS));
+        assertEquals(2, tracker.session("src_hunt"));
+        assertEquals(1, tracker.session("src_fishing"));
+        assertEquals(3, tracker.total("src_loot_share"));
+        assertEquals(110000L, get(COINS));
+        assertEquals(3L, get(UNPRICED));
+        assertEquals(-1L, gains.getLast().get("value"));
+        assertTrue(values.get(LAST_VALUE).isEmpty());
+        assertEquals("Cinderbat", get(TOP));
+        settings.set(SORT, "recent");
+        assertEquals("Beetle", get(TOP));
+        settings.set(SORT, "value");
+        String card = ShardCard.render(values).toString();
+        assertTrue(card.contains("110k+") && card.contains("?") && card.contains("loot share"), card);
+        settings.set(PRICE_SOURCE, "sell_order");
+        assertEquals(132000L, get(COINS));
+        game.prices().bazaar("SHARD_CINDER_BAT", 70000, 50000);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertEquals(152000L, get(COINS));
+        settings.set(PRICE_SOURCE, "none");
+        assertTrue(values.get(COINS).isEmpty());
+        assertTrue(values.get(UNPRICED).isEmpty());
+        assertFalse(ShardCard.render(values).toString().contains("?"));
+        assertEquals(3, gains.size());
+        settings.set(SORT, "count");
+        settings.set(ROWS, 1L);
+        settings.set(LIFETIME_ROW, false);
+        assertEquals("Beetle", get(TOP));
+        assertEquals(1, get(ShardCard.KEY).rows().size());
+        assertFalse(ShardCard.render(values).toString().contains("total"));
+    }
+
+    @Test void triggersRatesRestoreAndReset() {
+        chat(HUNT);
+        chat("CAPTURE! You caught a Cinderbat and gained 2x Cinderbat Shard!");
+        assertEquals(List.of(Map.of("name", "Cinderbat", "id", "SHARD_CINDER_BAT", "source", "hunt",
+                "count", 2L, "value", 100000L, "first_ever", true, "session_count", 2L, "total", 2L)), gains);
+        now = now.plusSeconds(59);
+        chat(HUNT);
+        assertTrue(values.get(RATE).isEmpty());
+        assertTrue(values.get(COINS_RATE).isEmpty());
+        now = now.plusSeconds(1);
+        chat(HUNT);
+        assertEquals(false, gains.getLast().get("first_ever"));
+        assertEquals(3, gains.size());
+        assertEquals(360.0, get(RATE));
+        assertEquals(360.0, get(ShardCard.KEY).rows().getFirst().hourly());
+        assertEquals(18000000L, get(COINS_RATE));
+        assertEquals(2.0, get(PER_CATCH));
+        assertEquals(30.0, get(GAP));
+        assertNotEquals(Element.EMPTY, ShardCard.render(values));
+        toggle(false);
+        assertEquals(Element.EMPTY, ShardCard.render(values));
+        assertTrue(values.get(TOTAL).isEmpty());
+        assertTrue(values.get(SESSION).isEmpty());
+        toggle(true);
+        assertEquals(6L, get(TOTAL));
+        assertEquals(6L, get(SESSION));
+        assertEquals(300000L, get(COINS));
+        assertEquals(30.0, get(GAP));
+        game.services().triggers().fire(Id.of("foraging.shards_reset"), Map.of());
+        assertEquals(0L, get(SESSION));
+        assertEquals(6L, get(TOTAL));
+        assertTrue(values.get(LAST).isEmpty());
+        assertEquals(Element.EMPTY, ShardCard.render(values));
+        chat(HUNT);
+        assertEquals(false, gains.getLast().get("first_ever"));
+        assertTrue(values.get(GAP).isEmpty());
+    }
+
+    @Test void sourceControls() {
+        String fusion = "FUSION! You obtained Cinderbat Shard x2!";
+        String sent = "You sent 6 Cinderbat Shards to your Hunting Box.";
+        chat(sent);
+        assertEquals(6L, get(SENT));
+        assertEquals(List.of(Map.of("name", "Cinderbat", "id", "SHARD_CINDER_BAT", "count", 6L)), transfers);
+        settings.set(TRACK_SENT, false);
+        chat(sent);
+        assertEquals(1, transfers.size());
+        settings.set(Setting.toggle("foraging.shards.hunt", true), false);
+        chat(HUNT);
+        settings.set(IGNORE, "Mossybit, water SNAKE ");
+        chat(FISH);
+        chat(fusion);
+        assertTrue(gains.isEmpty());
+        assertEquals(0L, get(SESSION));
+        settings.set(COUNT_FUSION, true);
+        chat(fusion);
+        assertEquals(2L, get(SESSION));
+        assertEquals("fusion", get(LAST_SOURCE));
+        assertTrue(values.get(PER_CATCH).isEmpty());
+    }
+
+    @Test void localAlert() {
+        var line = ValueKey.of("sbu.alert.line", String.class);
+        settings.set(ALERT_VALUE, 100000L);
+        settings.set(ALERT_SOUND, true);
+        chat(FISH);
+        assertTrue(values.get(line).isEmpty());
+        chat(HUNT);
+        assertEquals("Cinderbat Shard ×2 · 100k", get(line));
+        assertEquals(1L, get(ValueKey.of("sbu.alert.line_count", Long.class)));
+        assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test void profiles() {
+        String first = "Profile ID: 11111111-1111-1111-1111-111111111111";
+        chat(first);
+        chat(HUNT);
+        chat("Profile ID: 22222222-2222-2222-2222-222222222222");
+        assertEquals(0L, get(TOTAL));
+        assertTrue(values.get(LAST).isEmpty());
+        chat(HUNT);
+        assertEquals(true, gains.getLast().get("first_ever"));
+        chat(first);
+        assertEquals(2L, get(TOTAL));
+        assertEquals(0L, get(SESSION));
+        chat(HUNT);
+        assertEquals(false, gains.getLast().get("first_ever"));
+    }
+}

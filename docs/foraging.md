@@ -8,6 +8,7 @@
 | [Sweep](#sweep-349) (`foraging.sweep`) | Hub, The Park, Galatea, Torrhus Canyon (including both raw modes), Garden and private island | Expected logs, next log, penalties, session and perk |
 | [Moonglade Beacon](#moonglade-beacon-361) (`foraging.beacon`) | Galatea including raw mode `foraging_2` | Live dial guidance, cooldown and ready cue |
 | [Lasso](#lasso-374) (`foraging.lasso`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Target, progress to REEL, time left and catches |
+| [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
 
 ## Tree progress (303)
 
@@ -335,6 +336,87 @@ Check styled spans and local clicks separately if the recording omits them.
 Confirm the [capture wording](game-state.md#lasso-374) and correct
 `foraging.lasso.caught` in the data repo. The tag matcher uses the bundled
 `foraging.lasso.reel` expression until the domain catalogue supports its overrides.
+
+## Shards (384)
+
+The Shards card counts [chat rewards](game-state.md#shards-384) anywhere on SkyBlock,
+even with no tool in hand. Most shards go straight to the Hunting Box. Inventory copies
+share the item ID `ATTRIBUTE_SHARD`, so the tracker uses the creature name in chat.
+It never clicks, opens a menu or sends anything. All settings below start with
+`foraging.shards.` and take effect immediately.
+
+### Sources
+
+Each of these switches starts on. Turning one off skips future lines for that source.
+
+| Switch | Counts |
+| --- | --- |
+| `hunt` | Lasso, net and other plain hunting catches |
+| `fishing` | GOOD or GREAT CATCH shard rewards |
+| `loot_share` | Assists and another player's catches |
+| `charm` | Charmed creatures, including Diana |
+| `capture` | Captured creatures and hidden creature rewards |
+| `floor` | Shards found on the ground |
+| `boss` | Contribution rewards |
+| `track_sent` | Transfers into the Hunting Box, separately from gains |
+
+`count_fusion` starts off because fusion converts shards. Enable it to include outputs
+as their own source. `ignore` takes comma-separated names without the Shard suffix,
+ignores case and starts empty. If consecutive drops have the same name and quantity
+but different sources within one second, only the first counts. Two catches from
+the same source both count. Transfers and fusion stay outside this check.
+
+### Values and rules
+
+`price_source` defaults to `insta_sell`. Choose `sell_order` for the instant-buy quote
+or `none` to hide coins. The card revalues the session at current Bazaar prices.
+Product IDs use `SHARD_` and the upper-case name with underscores, with ten exceptions
+checked against the Bazaar list and menu. A missing quote shows `?` and the subtotal
+ends in `+`. Set `alert_value` to a minimum gain in coins (0 disables it, up to
+1,000,000,000) for a local three-second line. `alert_sound` adds a ping and starts off.
+
+`sort` ranks by `value` (default), `count` or `recent`. `rows` selects 1–8 shards
+(default 3). The HUD folds extra rows after two lines or four with details held.
+Details also shows each visible shard's hourly rate. The latest gain hint includes
+the shard's lifetime count when `lifetime_row` is on (default). The newest row is
+accented for three seconds, checked when the HUD rebuilds.
+
+The `foraging_shards` tracker stores session and lifetime counts per profile for
+each product and source. Published values use the `foraging.` prefix.
+
+| Values | Meaning |
+| --- | --- |
+| `shards_session`, `shards_total`, `shard_kinds_session`, `shards_sent_session` | Gains this session, lifetime gains, distinct kinds this session and separate box transfers this session |
+| `shards_per_hour`, `shard_coins_per_hour` | Rates after one active minute. Gaps longer than three minutes are excluded. |
+| `shard_coins_session`, `shard_unpriced_session` | Current subtotal and number of individual shards without a price |
+| `shards_per_catch` | Hunt and capture shards divided by hunt and capture events |
+| `shard_last`, `shard_last_count`, `shard_last_source`, `shard_last_value` | Latest gain's name, quantity, source ID and whole coins when known |
+| `shard_last_gap_seconds`, `shard_top` | Mean elapsed seconds between that shard's gain events after two or more, and the first ranked name |
+
+`foraging.shard_gained` supplies `name`, `id`, `count`, `source`, `value` (−1 if unknown),
+`session_count`, `total` and `first_ever` for that shard. `foraging.shard_sent` supplies
+`name`, `id` and `count`. Fire `foraging.shards_reset` without fields to clear the
+session and keep profile totals.
+
+### Not verified yet
+
+Run `/sbu record` for three lasso catches and one net catch on Galatea, including a
+multi-shard catch. Capture a fishing shard such as Water Snake, a party member's loot
+share, a Diana charm, a hidden creature such as Hideyho, a forest floor drop, a boss
+contribution, a Bazaar purchase sent to the Hunting Box and one fusion. Check each
+line, including `LASSO!`, the icon before GOOD CATCH, punctuation after LOOT SHARE
+and count placement. Does a lasso produce CAPTURE, You caught or both? Check the
+one-second duplicate window and look for inventory gains without chat. Correct
+wording in the data repo.
+
+Open the Bazaar shard page for each unresolved name to verify its ID. Beetle, Bogged,
+Earthworm, Field Mouse, Inferno Demonlord, Inkling and Packrat use the ordinary rule
+until confirmed. No guessed mappings.
+
+Separate work covers Hunting Box stock and value, attributes and syphon needs
+(`hunt-box`, `hunt-attributes`), syphon and level tracking, fusion recipes and previews
+(`hunt-fusion`), goals and SkyShards imports. Pickup logging and fishing profit are
+unchanged. There is no reliable attempt count for drop chances or Magic Find odds.
 
 ## Not done yet
 

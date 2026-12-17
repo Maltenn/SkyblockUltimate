@@ -1036,6 +1036,25 @@ thereafter. Blank names have no position in the mob feed. The visible cue does.
 | --- | --- | --- |
 | `foraging.lasso.reel` | unverified | `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
 | `foraging.lasso.caught` | unverified | `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!` (guessed wording, confirm with a recording). Extra proof only. |
+
+## Shards (#384)
+
+The [Shards card](foraging.md#shards-384) matches whole plain chat lines independently of
+lasso and fishing. The `name` group omits the shard suffix. Where a quantity can appear,
+`count` holds just the digits and separators. A missing quantity means one.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `foraging.shards.hunt` | unverified | `LASSO! You caught x2 Hideonleaf Shards!` Check the prefix and leading x. |
+| `foraging.shards.fishing` | unverified | `GREAT CATCH! You caught Water Snake Shard x3!` Check GOOD, icon and trailing count. |
+| `foraging.shards.loot_share` | unverified | `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Check punctuation and the alternative ending with a player catching a creature. |
+| `foraging.shards.charm` | unverified | `CHARM! You charmed the Haggard and received 1 Haggard Shard!` Check singular wording. |
+| `foraging.shards.capture` | unverified | `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Check pronoun and caught/gained variant. |
+| `foraging.shards.floor` | unverified | `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
+| `foraging.shards.boss` | unverified | `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
+| `foraging.shards.sent` | unverified | `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
+| `foraging.shards.fusion` | unverified | `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
+
 ## Chat coordinates (#375)
 
 These keyed patterns identify whole player lines. All capture `sender` and `message`.

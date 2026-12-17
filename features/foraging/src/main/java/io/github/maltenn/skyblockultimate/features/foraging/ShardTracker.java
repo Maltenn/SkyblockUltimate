@@ -1,0 +1,291 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Gain;
+import io.github.maltenn.skyblockultimate.features.foraging.ShardLines.Source;
+import java.time.InstantSource;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.OptionalDouble;
+
+@RegisterFeature(id = "foraging.shards")
+public final class ShardTracker implements Feature {
+    private static final String PREFIX = "foraging.shards.";
+    static final Setting<Boolean> COUNT_FUSION = Setting.toggle(PREFIX + "count_fusion", false);
+    static final Setting<Boolean> TRACK_SENT = Setting.toggle(PREFIX + "track_sent", true);
+    static final Setting<String> PRICE_SOURCE = Setting.choice(PREFIX + "price_source", "insta_sell",
+            "insta_sell", "sell_order", "none");
+    static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);
+    static final Setting<String> SORT = Setting.choice(PREFIX + "sort", "value", "value", "count", "recent");
+    static final Setting<Boolean> LIFETIME_ROW = Setting.toggle(PREFIX + "lifetime_row", true);
+    static final Setting<String> IGNORE = Setting.text(PREFIX + "ignore", "");
+    static final Setting<Long> ALERT_VALUE = Setting.wholeNumber(PREFIX + "alert_value", 0, 0, 1_000_000_000);
+    static final Setting<Boolean> ALERT_SOUND = Setting.toggle(PREFIX + "alert_sound", false);
+
+    public static final ValueKey<Long> SESSION = ValueKey.of("foraging.shards_session", Long.class);
+    public static final ValueKey<Long> TOTAL = ValueKey.of("foraging.shards_total", Long.class);
+    public static final ValueKey<Double> RATE = ValueKey.of("foraging.shards_per_hour", Double.class);
+    public static final ValueKey<Long> COINS = ValueKey.of("foraging.shard_coins_session", Long.class);
+    public static final ValueKey<Long> COINS_RATE = ValueKey.of("foraging.shard_coins_per_hour", Long.class);
+    public static final ValueKey<Long> UNPRICED = ValueKey.of("foraging.shard_unpriced_session", Long.class);
+    public static final ValueKey<Long> KINDS = ValueKey.of("foraging.shard_kinds_session", Long.class);
+    public static final ValueKey<Double> PER_CATCH = ValueKey.of("foraging.shards_per_catch", Double.class);
+    public static final ValueKey<String> LAST = ValueKey.of("foraging.shard_last", String.class);
+    public static final ValueKey<Long> LAST_COUNT = ValueKey.of("foraging.shard_last_count", Long.class);
+    public static final ValueKey<String> LAST_SOURCE = ValueKey.of("foraging.shard_last_source", String.class);
+    public static final ValueKey<Long> LAST_VALUE = ValueKey.of("foraging.shard_last_value", Long.class);
+    public static final ValueKey<Double> GAP = ValueKey.of("foraging.shard_last_gap_seconds", Double.class);
+    public static final ValueKey<String> TOP = ValueKey.of("foraging.shard_top", String.class);
+    public static final ValueKey<Long> SENT = ValueKey.of("foraging.shards_sent_session", Long.class);
+
+    private final ShardBook book = new ShardBook();
+    private final Map<String, OptionalDouble> quotes = new HashMap<>();
+    private Settings settings;
+    private Tracker tracker;
+    private Prices prices;
+    private Triggers triggers;
+    private Alerts alerts;
+    private InstantSource clock;
+    private ValuePublisher<ShardCard> card;
+    private ValuePublisher<Long> session;
+    private ValuePublisher<Long> total;
+    private ValuePublisher<Double> rate;
+    private ValuePublisher<Long> coins;
+    private ValuePublisher<Long> coinsRate;
+    private ValuePublisher<Long> unpriced;
+    private ValuePublisher<Long> kinds;
+    private ValuePublisher<Double> perCatch;
+    private ValuePublisher<String> last;
+    private ValuePublisher<Long> lastCount;
+    private ValuePublisher<String> lastSource;
+    private ValuePublisher<Long> lastValue;
+    private ValuePublisher<Double> gap;
+    private ValuePublisher<String> top;
+    private ValuePublisher<Long> sent;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("foraging_shards"));
+        prices = context.service(Prices.class);
+        triggers = context.service(Triggers.class);
+        alerts = context.service(Alerts.class);
+        clock = context.service(InstantSource.class);
+        var values = context.service(Values.class);
+        card = context.own(values.publish(ShardCard.KEY));
+        session = context.own(values.publish(SESSION));
+        total = context.own(values.publish(TOTAL));
+        rate = context.own(values.publish(RATE));
+        coins = context.own(values.publish(COINS));
+        coinsRate = context.own(values.publish(COINS_RATE));
+        unpriced = context.own(values.publish(UNPRICED));
+        kinds = context.own(values.publish(KINDS));
+        perCatch = context.own(values.publish(PER_CATCH));
+        last = context.own(values.publish(LAST));
+        lastCount = context.own(values.publish(LAST_COUNT));
+        lastSource = context.own(values.publish(LAST_SOURCE));
+        lastValue = context.own(values.publish(LAST_VALUE));
+        gap = context.own(values.publish(GAP));
+        top = context.own(values.publish(TOP));
+        sent = context.own(values.publish(SENT));
+
+        var chat = context.service(ChatPatterns.class);
+        for (Source source : Source.values()) {
+            var enabled = switch (source) {
+                case SENT -> TRACK_SENT;
+                case FUSION -> COUNT_FUSION;
+                default -> Setting.toggle(PREFIX + source.id(), true);
+            };
+            settings.get(enabled);
+            context.own(chat.on(context.featureId(), source.pattern(), match -> {
+                if (settings.get(enabled)) ShardLines.read(source, match).ifPresent(this::accept);
+            }));
+        }
+        settings.get(IGNORE);
+        settings.get(ALERT_VALUE);
+        settings.get(ALERT_SOUND);
+        settings.get(ROWS);
+        settings.get(SORT);
+        settings.get(LIFETIME_ROW);
+        for (var setting : List.of(ROWS, SORT, LIFETIME_ROW)) {
+            context.own(settings.onChange(setting, ignored -> publishCard()));
+        }
+        context.own(settings.onChange(PRICE_SOURCE, ignored -> publish()));
+        context.on(PricesUpdated.class, ignored -> publish());
+        context.on(ProfileChanged.class, ignored -> restore());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> restore()));
+        context.own(triggers.listen(Id.of("foraging.shards_reset"), ignored -> {
+            tracker.resetSession();
+            restore();
+        }));
+        restore();
+        context.own(context.service(Hud.class).add(ShardCard.widget()));
+    }
+
+    private static String key(String id) {
+        return id.toLowerCase(Locale.ROOT);
+    }
+
+    private void accept(Gain gain) {
+        if (Arrays.stream(settings.get(IGNORE).split(",")).anyMatch(s -> s.strip().equalsIgnoreCase(gain.name()))) return;
+        long now = clock.millis();
+        if (!book.add(gain, now)) return;
+        String id = ShardIds.productId(gain.name());
+        String suffix = key(id);
+        long count = gain.count();
+        if (gain.source() == Source.SENT) {
+            tracker.add("sent", count);
+            sent.set((long) tracker.session("sent"));
+            triggers.fire(Id.of("foraging.shard_sent"), Map.of("name", gain.name(), "id", id, "count", count));
+            return;
+        }
+
+        String known = tracker.label("known").orElse("");
+        boolean first = !("," + known + ",").contains("," + id + ",");
+        if (first) tracker.setLabel("known", known.isEmpty() ? id : known + "," + id);
+        tracker.setLabel("name_" + suffix, gain.name());
+        // Only consult timing labels alongside nonzero session counters, never across a reset.
+        if (tracker.session("n_" + suffix) == 0) tracker.setLabel("first_" + suffix, Long.toString(now));
+        tracker.setLabel("last_" + suffix, Long.toString(now));
+        tracker.setLabel("latest", id + "," + gain.source().id() + "," + count);
+        tracker.add("all", count);
+        tracker.add("src_" + gain.source().id(), count);
+        tracker.add("n_" + suffix, count);
+        tracker.add("events_" + suffix, 1);
+        if (gain.source().catchEvent()) tracker.add("catches", 1);
+        publish();
+        long value = worth(id, count);
+        triggers.fire(Id.of("foraging.shard_gained"), Map.of("name", gain.name(), "id", id,
+                "count", count, "source", gain.source().id(), "value", value,
+                "session_count", (long) tracker.session("n_" + suffix),
+                "total", (long) tracker.total("n_" + suffix), "first_ever", first));
+        long threshold = settings.get(ALERT_VALUE);
+        if (threshold > 0 && value >= threshold) {
+            alerts.line(ShardCard.alert(gain, value), 3);
+            if (settings.get(ALERT_SOUND)) alerts.sound(Alerts.Sound.PING);
+        }
+    }
+
+    private void restore() {
+        book.clear();
+        var counts = new EnumMap<Source, Long>(Source.class);
+        for (Source source : Source.values()) {
+            counts.put(source, (long) tracker.session(source == Source.SENT ? "sent" : "src_" + source.id()));
+        }
+        book.restoreCounts(counts, (long) tracker.session("catches"));
+        String[] latest = tracker.label("latest").orElse("").split(",");
+        for (String counter : tracker.sessionCounters()) {
+            if (!counter.startsWith("n_")) continue;
+            String suffix = counter.substring(2);
+            String id = suffix.toUpperCase(Locale.ROOT);
+            String name = tracker.label("name_" + suffix).orElse(id);
+            long start = tracker.label("first_" + suffix).map(Long::parseLong).orElse(0L);
+            long end = tracker.label("last_" + suffix).map(Long::parseLong).orElse(0L);
+            Gain newest = latest.length == 3 && latest[0].equals(id)
+                    ? new Gain(name, Integer.parseInt(latest[2]), Source.valueOf(latest[1].toUpperCase(Locale.ROOT))) : null;
+            book.restore(new ShardBook.Entry(name, id, (long) tracker.session(counter), start, end,
+                    (long) tracker.session("events_" + suffix)), newest);
+        }
+        publish();
+    }
+
+    private long worth(String id, long count) {
+        var price = quotes.get(id);
+        return price.isPresent() ? Math.round(count * price.getAsDouble()) : -1;
+    }
+
+    private void publish() {
+        long amount = (long) tracker.session("all");
+        session.set(amount);
+        total.set((long) tracker.total("all"));
+        kinds.set((long) book.entries().size());
+        sent.set(book.count(Source.SENT));
+        long active = tracker.activeTime().toMillis();
+        if (active >= 60_000 && amount > 0) rate.set(Math.round(tracker.perHour("all") * 10) / 10.0);
+        else rate.clear();
+        book.perCatch().ifPresentOrElse(v -> perCatch.set(Math.round(v * 100) / 100.0), perCatch::clear);
+
+        quotes.clear();
+        String mode = settings.get(PRICE_SOURCE);
+        double sum = 0;
+        long missing = 0;
+        for (var entry : book.entries()) {
+            var price = switch (mode) {
+                case "none" -> OptionalDouble.empty();
+                case "sell_order" -> prices.bazaarBuy(entry.id());
+                default -> prices.bazaarSell(entry.id());
+            };
+            quotes.put(entry.id(), price);
+            if (price.isEmpty()) missing += entry.count();
+            else sum += entry.value(price);
+        }
+        if (amount > 0 && !mode.equals("none")) {
+            coins.set(Math.round(sum));
+            unpriced.set(missing);
+            if (active >= 60_000) coinsRate.set(Math.round(sum * 3_600_000 / active));
+            else coinsRate.clear();
+        } else {
+            coins.clear();
+            coinsRate.clear();
+            unpriced.clear();
+        }
+        Gain gain = book.last();
+        if (gain == null) {
+            last.clear();
+            lastCount.clear();
+            lastSource.clear();
+            lastValue.clear();
+            gap.clear();
+        } else {
+            String id = ShardIds.productId(gain.name());
+            last.set(gain.name());
+            lastCount.set((long) gain.count());
+            lastSource.set(gain.source().id());
+            long value = worth(id, gain.count());
+            if (value >= 0) lastValue.set(value);
+            else lastValue.clear();
+            book.averageGapSeconds(id).ifPresentOrElse(gap::set, gap::clear);
+        }
+        publishCard();
+    }
+
+    private void publishCard() {
+        if (book.entries().isEmpty()) {
+            card.clear();
+            top.clear();
+            return;
+        }
+        var sort = ShardBook.Sort.valueOf(settings.get(SORT).toUpperCase(Locale.ROOT));
+        boolean rates = tracker.activeTime().toSeconds() >= 60;
+        var rows = book.top(settings.get(ROWS).intValue(), sort, quotes::get).stream()
+                .map(e -> new ShardCard.Row(e.name(), e.count(), worth(e.id(), e.count()),
+                        rates ? tracker.perHour("n_" + key(e.id())) : null)).toList();
+        top.set(rows.getFirst().name());
+        Long lifetime = settings.get(LIFETIME_ROW) && book.last() != null
+                ? (long) tracker.total("n_" + key(ShardIds.productId(book.last().name()))) : null;
+        long newest = book.entries().stream().mapToLong(ShardBook.Entry::last).max().orElse(0);
+        card.set(new ShardCard(rows, lifetime, newest + 3000, clock));
+    }
+}
