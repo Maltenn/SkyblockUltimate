@@ -91,6 +91,8 @@ Read the last one before picking up anything the other side started.
   it to `lucas` or `marc` first so the manager skips it. **GitHub Actions minutes ran out on
   2026-12-16:** the manager now batches one PR per run and merges on a local build and test gate;
   CI on Marc's PC is prepared in [docs/guides/self-hosted-runner.md](docs/guides/self-hosted-runner.md) (not registered).
+  **The repository is public since 2026-12-17** (issue #17; audit and after-steps in
+  [docs/guides/going-public.md](docs/guides/going-public.md)), so CI runs free on GitHub's runners again.
   Landed so far: slayer RNG meter (#211), fishing profit (#212), active pet panel (#213), Glacite
   cold (#222), crop milestones (#223), drill fuel bars (#224), Croesus chests (#225), slayer spawn-soon (#230), HotM perks (#231), visitor
   offer value (#232), mayor and election (#233), quiver (#238), pet XP tooltip (#239), dungeon splits (#240), Zealots (#241), auction outbid (#242), NPC sale protection (#243), HotM costs (#245), fishing bait (#252), slayer kills

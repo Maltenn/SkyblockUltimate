@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   link:
-    runs-on: ${{ vars.SBU_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.SBU_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4

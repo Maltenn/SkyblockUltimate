@@ -39,10 +39,9 @@ or pay for more minutes.
 ## Care
 
 - Jobs run on the PC with the runner service's account. Only Marc and Lucas can push to this
-  private repository, and pull requests from forks do not get the runner; keep it that way. When
-  the repository goes public, either remove the runner or require approval for outside
-  contributors' workflows (Settings > Actions > General), because a public PR could otherwise run
-  code on the PC.
+  private repository. Pull requests from forks never get the runner: the `runs-on` lines send them
+  to GitHub's runners. Once the repository is public, Actions on GitHub's runners are free, so the
+  runner is not needed at all ([going-public.md](going-public.md)).
 - The PC must be on for CI to run; when it is off, jobs wait in the queue.
 - `launcher.yml`, `launcher-content.yml` and `test-build.yml` stay on GitHub's runners: they run
   rarely (launcher changes, test builds by hand).
