@@ -43,6 +43,12 @@ class ActionBarSkyblockXpTest {
         assertTrue(skills.isEmpty());
         bar.accept("+3 Mining (45.2%)");
         assertEquals(1, skills.size());
+        bar.accept("+10 Combat (123/1.5M)");
+        assertEquals(1_499_877d, skills.getLast().remaining().orElseThrow());
+        bar.accept("+5 Foraging (0/2k)");
+        assertEquals(2_000d, skills.getLast().needed().orElseThrow());
+        bar.accept("+5 Mining (1,234/1.2b)");
+        assertEquals(1_200_000_000d, skills.getLast().needed().orElseThrow());
         bar.accept(text);
         bar.leaveSkyblock();
         bar.accept(text);

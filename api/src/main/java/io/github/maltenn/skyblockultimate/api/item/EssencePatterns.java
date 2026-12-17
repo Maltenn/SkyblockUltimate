@@ -9,7 +9,7 @@ import java.util.List;
 public final class EssencePatterns {
     private EssencePatterns() {}
 
-    private static final String TYPE = "(?<type>\\w+)";
+    private static final String TYPE = "(?<type>\\w+(?: \\w+)*)";
     private static final String AMOUNT = "(?<amount>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})";
     public static final TextPattern TITLE = TextPattern.of("items.essence_shop_title", TYPE + " Essence Shop",
             "Gold Essence Shop", "Wither Essence Shop", "Crimson Essence Shop");
@@ -22,7 +22,7 @@ public final class EssencePatterns {
             "Cost 1,500 Wither Essence", "1,500 Wither Essence", "Cost: 100 Forest Essence");
     public static final TextPattern LABEL = TextPattern.of("items.essence_cost_label", "Cost:?", "Cost", "Cost:");
     public static final TextPattern DONE = TextPattern.of("items.essence_perk_done",
-            "(?i)(?:already )?(?:unlocked|maxed(?: out)?|max level)(?:[!.])?", "UNLOCKED", "Maxed out!");
+            "(?i)(?:.* UNLOCKED|(?:already )?(?:unlocked|maxed(?: out)?|max level))(?:[!.])?", "UNLOCKED", "Maxed out!");
 
     public static final List<TextPattern> ALL = List.of(TITLE, HEADER, TAB, COST, LABEL, DONE);
 }

@@ -11,6 +11,7 @@
           "id": "hud",
           "title": "Everyday HUD values",
           "todo": [
+            "Check the rarity line in Pets",
             "Stand in the Hub village",
             "Look at the cards for 3 s",
             "Press Tab to open the tab list"
@@ -115,6 +116,7 @@
           "title": "Auction House",
           "where": "Hub, Auction House",
           "todo": [
+            "Capture any bid or sale notice during play",
             "Walk to the Auction House",
             "Talk to an Auction Master",
             "Click Auctions Browser",
@@ -197,6 +199,7 @@
           "id": "protect",
           "title": "Item protection",
           "todo": [
+            "Inspect the salvage button without confirming",
             "Talk to the Farm Merchant in the Hub",
             "In his shop, click a valuable item",
             "Close, hold a valuable item, press Q",
@@ -249,6 +252,7 @@
           "title": "Wardrobe, pets, accessories",
           "where": "Anywhere",
           "todo": [
+            "Check contacts and locked and unlocked warp lore",
             "Type /wardrobe and hover a set",
             "Type /pets and hover your pet",
             "Type /accessories",
@@ -363,6 +367,7 @@
           "id": "chat",
           "title": "Chat tools",
           "todo": [
+            "Record friend and guild invites and any warning",
             "Press T and type =2.5m/4",
             "Do not send it: watch the answer",
             "Clear, type /warp and a space, press Tab",
@@ -441,6 +446,7 @@
           "id": "trade",
           "title": "Player trade",
           "todo": [
+            "Capture the incoming trade request",
             "Right-click a friend to trade",
             "Both put in an item",
             "Preview a coin offer and cancel without accepting"
@@ -548,6 +554,7 @@
           "title": "Slayer boss fight",
           "where": "Where your quest's mobs live",
           "todo": [
+            "Record the boss owner tag",
             "Kill the quest's mobs",
             "Keep going until the boss spawns",
             "Record mob names, skulls and boss timer",
@@ -605,6 +612,7 @@
           "id": "deployables",
           "title": "Deployables",
           "todo": [
+            "Look for the owner above the timer",
             "Place a flare, orb or Power Orb",
             "Wait until it runs out",
             "Look for the owner above the timer"
@@ -865,6 +873,7 @@
           "id": "hotm",
           "title": "Heart of the Mountain",
           "todo": [
+            "Check the Essence tab and shop cost label",
             "Open the SkyBlock menu",
             "Click Heart of the Mountain",
             "Hover two perks",
@@ -906,6 +915,7 @@
           "title": "Crystal Hollows",
           "where": "Crystal Hollows",
           "todo": [
+            "Capture shared coordinates, crystal states and loot",
             "Enter the Crystal Hollows",
             "Mine gemstones for a minute",
             "Use a Wishing Compass",
@@ -991,6 +1001,7 @@
           "id": "trees",
           "title": "Cut trees",
           "todo": [
+            "Record a shared tree and its cutter count",
             "Go to Galatea",
             "Cut down one big tree",
             "Hover the sack summary to show log names"
@@ -1055,6 +1066,7 @@
             "Use a lasso on a creature",
             "Look for Birries or Hideonleaf",
             "Check the held Hunting Toolkit name if available",
+            "Open your Hunting Box",
             "Hunting Box: check a maxed shard for its code and rarity"
           ],
           "judge": [
@@ -1247,6 +1259,7 @@
           "todo": [
             "Join or start any floor",
             "Play the run normally",
+            "Use a Spirit Leap if you have one",
             "Record Spirit Leap head colours and teleport chat",
             "Capture a revive, Bat, Mimic and final secrets count",
             "Capture a Watcher loss and wrong Livid dialogue on F5",
@@ -1292,7 +1305,9 @@
             "Check Blaze, Boulder, Ice Fill and Quiz in tab",
             "Check Three Weirdos and Tic Tac Toe in tab",
             "Capture a Gold Mine question and options if offered",
-            "Record truth, lie and Also clues and Blaze or Weirdos fails"
+            "Record truth, lie and Also clues and Blaze or Weirdos fails",
+            "Record Three Weirdos clues and the result",
+            "Do any puzzle room you meet"
           ],
           "judge": [
             "The solver's answer was correct"
@@ -1405,12 +1420,14 @@
           "id": "time",
           "title": "Rift time",
           "todo": [
+            "Inspect a Rift shop without selling",
             "Enter the Rift",
             "Walk around for a minute",
             "Record the warning as Rift Time runs out"
           ],
           "judge": [
             "Rift time card matches the action bar",
+            "Compare with the sidebar timer if visible",
             "Low time warning fires"
           ],
           "features": [
@@ -1440,6 +1457,7 @@
             "Compare chapter names, counts and completion lore",
             "Check the Close button and chapter links",
             "Compare checked and missing Enigma items",
+            "Look for an Enigma Soul",
             "Collect a soul and record the chat total"
           ],
           "judge": [

@@ -24,6 +24,12 @@ class ChatClassifierTest {
     }
 
     @Test
+    void stashIsNotAPrivateSender() {
+        assertFalse(ChatPatterns.PRIVATE_FROM.compiled().matcher("From stash: 5 items").matches());
+        assertTrue(ChatPatterns.PRIVATE_FROM.compiled().matcher("From [MVP+] stash: hi").matches());
+    }
+
+    @Test
     void registersEveryKey() {
         assertEquals(Set.of("chat.channel.party", "chat.channel.coop", "chat.channel.guild", "chat.channel.officer",
                 "chat.channel.private_from", "chat.channel.private_to", "chat.channel.public", "chat.channel.npc",

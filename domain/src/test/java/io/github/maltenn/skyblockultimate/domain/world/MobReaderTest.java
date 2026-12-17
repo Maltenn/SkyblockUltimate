@@ -69,6 +69,42 @@ class MobReaderTest {
     }
 
     @Test
+    void bracketedBossAndHitShieldAreNotPartOfTheName() {
+        var boss = read(tag(1, "﴾ [Lv400] Thunder 29M/35M ﴿", 1, 66, 0)).getFirst();
+        assertEquals("Thunder", boss.name());
+        assertEquals(OptionalLong.of(29_000_000), boss.health());
+        assertTrue(boss.boss());
+        var loose = read(new SeenEntity(3, SeenEntity.PLAYER, null, 1, 64, 0, .6, 2),
+                tag(4, "﴾ Storm ﴿", 1, 66, 0));
+        assertTrue(loose.isEmpty());
+        var shield = read(tag(2, "[Lv655] ☠ Voidgloom Seraph IV 94 Hits", 1, 66, 0),
+                tag(3, "Me's SLAYER BOSS", 1, 65.5, 0)).getFirst();
+        assertTrue(shield.ownedByPlayer());
+        assertEquals("Voidgloom Seraph", shield.name());
+        assertEquals("[Lv655] ☠ Voidgloom Seraph IV 94 Hits", shield.lines().getFirst());
+        assertTrue(shield.boss());
+        assertTrue(shield.health().isEmpty());
+    }
+
+    @Test
+    void possessiveOwnerAlsoExposesTheSharedPlayerCapture() {
+        var owner = MobReader.SPAWNED_BY.compiled().matcher("cutelybarks' SLAYER BOSS");
+        assertTrue(owner.matches());
+        assertEquals("cutelybarks", owner.group("owner"));
+        assertEquals(owner.group("owner"), owner.group("player"));
+        assertFalse(MobReader.SPAWNED_BY.compiled().matcher("Spawned by: Me's SLAYER BOSS").matches());
+    }
+
+    @Test
+    void runeAndMixedCaseHealthKeepTheirValues() {
+        var zombie = read(tag(1, "[Lv1] Zombie ᛤ 2.1K/3k❤", 1, 66, 0)).getFirst();
+        assertEquals("Zombie", zombie.name());
+        assertEquals(OptionalLong.of(2100), zombie.health());
+        assertEquals(OptionalLong.of(3000), zombie.maxHealth());
+        assertFalse(zombie.boss());
+    }
+
+    @Test
     void headDoesNotBecomeTheBodyOfALooseTag() {
         var head = new SeenEntity(5, SeenEntity.HEAD, "SOS_FLARE", 0, 64, 0, 1, 2);
         var mob = read(head, tag(6, "[Lv55] Zealot 13,000❤", 0, 66, 0)).getFirst();

@@ -25,6 +25,20 @@ import java.util.regex.Pattern;
  * <p>Used on the client thread only.
  */
 public final class PatternCatalog {
+    /** Register related defaults with the same evidence, preserving stronger replay evidence. */
+    public void observed(String source, TextPattern... patterns) {
+        for (TextPattern pattern : patterns) {
+            String key = pattern.key().value();
+            add(pattern, LiveEvidence.confidence(key, Confidence.OBSERVED), LiveEvidence.source(key, source));
+        }
+    }
+
+    public void unverified(TextPattern... patterns) {
+        for (TextPattern pattern : patterns) {
+            add(pattern, Confidence.UNVERIFIED, "no reference");
+        }
+    }
+
     /** A built-in pattern and what we know about it. */
     public record Entry(TextPattern declared, Confidence confidence, String source) {
         public Entry {

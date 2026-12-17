@@ -8,13 +8,12 @@ import io.github.maltenn.skyblockultimate.api.world.TreePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.CleanText;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -29,18 +28,19 @@ import java.util.regex.Matcher;
  * to the body right under it; a tag with a name pattern but no visible body still makes a mob,
  * without a box.
  *
- * <p>Observed name tags still need a local recording.
+ * <p>See the catalogue for evidence per tag.
  */
 public final class MobReader {
     // Divan keepers can be standalone tags without a level or health.
-    private static final List<String> KEEPERS = List.of("Keeper of Diamond", "Keeper of Lapis",
+    private static final TextPattern KEEPER = TextPattern.of("mob.keeper",
+            "Keeper of (?:Diamond|Lapis|Emerald|Gold)", "Keeper of Diamond", "Keeper of Lapis",
             "Keeper of Emerald", "Keeper of Gold");
-    private static final String SOURCE = "SkyHanni MobFilter.kt";
 
     /** A mob's name tag: level, icons, name, then health with a heart (or Hypixel's heart glyph). */
     public static final TextPattern NAME = TextPattern.of("mob.name",
             // The F5 intro animation is a label, not a living boss (SkyHanni MobFilter.kt).
-            "(?!﴾ Livid 7M❤ ﴿$)(?:﴾ )?(?:\\[Lv(?<level>\\d{1,8})] +)?(?<icons>(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
+            "(?!﴾ Livid 7M❤ ﴿$)(?<bracket>﴾ )?(?:\\[Lv(?<level>\\d{1,9})] +)?"
+                    + "(?<icons>(?<skull>(?=[^\\p{L}\\p{N}]*☠))?(?:[^\\p{L}\\p{N}\\[\\s]+ )*)"
                     + "(?:a(?=Mage Outlawa ))?(?<name>[\\p{L}][^❤]*?)(?:(?<=Mage Outlaw)a)?"
                     + "(?: ᛤ)?(?:(?:(?<=Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) [IV]+)?"
                     + " (?:[0-9]+ Hits?|█+|(?<health>[\\d.,]+[kKmMbB]?)(?:/(?<max>[\\d.,]+[kKmMbB]?))?"
@@ -53,10 +53,11 @@ public final class MobReader {
             "﴾ [Lv200] aMage Outlawa 70M/70M ﴿", "﴾ [Lv500] Magma Boss █████████████████████████ ﴿",
             "﴾ [Lv200] Bladesoul 50M/50M ﴿", "﴾ [Lv300] Arachne 20,000/20,000 ﴿",
             "﴾ [Lv500] Arachne 100k/100k ﴿", "﴾ [Lv200] Barbarian Duke X 70M/70M ﴿",
-            "﴾ [Lv100] Endstone Protector 4.6M/5M ﴿", "﴾ [Lv400] Thunder 29M/35M ﴿");
+            "﴾ [Lv100] Endstone Protector 4.6M/5M ﴿", "﴾ [Lv400] Thunder 29M/35M ﴿",
+            "[Lv1] Zombie ᛤ 2.1K/3k❤");
     public static final TextPattern SPAWNED_BY = TextPattern.of("mob.spawned_by",
-            "(?:Spawned by: |(?=\\w+'s? SLAYER BOSS$))(?<player>\\w{1,16})(?:'s? SLAYER BOSS)?",
-            "Spawned by: Player", "Spawned by: Some_Name12", "Ernor's SLAYER BOSS", "cutelybarks' SLAYER BOSS");
+            "(?:Spawned by: (?=\\w{1,16}$)|(?=(?<owner>\\w{1,16})'s? SLAYER BOSS$))(?<player>\\w{1,16})(?:'s? SLAYER BOSS)?",
+            "Ernor's SLAYER BOSS", "cutelybarks' SLAYER BOSS", "Spawned by: Player", "Spawned by: Some_Name12");
 
     /** How far a tag may sit from the middle of a body, sideways, beyond half its width. */
     private static final double SIDEWAYS = 0.4;
@@ -70,12 +71,12 @@ public final class MobReader {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(DeployablePatterns.TIMER, Confidence.OBSERVED, "SkyHanni Deployable.kt");
-        catalog.add(DeployablePatterns.OWNER, Confidence.UNVERIFIED, "no reference");
-        catalog.add(TreePatterns.PROGRESS, Confidence.OBSERVED, "SkyHanni TreeProgressDisplay.kt");
-        catalog.add(TreePatterns.CUTTERS, Confidence.OBSERVED, "Skyblocker TreeBreakProgressHud.java");
-        catalog.add(NAME, Confidence.OBSERVED, SOURCE);
-        catalog.add(SPAWNED_BY, Confidence.OBSERVED, SOURCE);
+        catalog.observed("SkyHanni Deployable.kt", DeployablePatterns.TIMER);
+        catalog.observed("SkyHanni TreeProgressDisplay.kt", TreePatterns.PROGRESS);
+        catalog.observed("Skyblocker MetalDetector.java", KEEPER);
+        catalog.observed("SkyHanni MobFilter.kt", NAME, SPAWNED_BY);
+        catalog.observed("Skyblocker TreeBreakProgressHud.java", TreePatterns.CUTTERS);
+        catalog.unverified(DeployablePatterns.OWNER);
     }
 
     /** The mobs in one read, nearest first. */
@@ -100,6 +101,14 @@ public final class MobReader {
         List<SeenEntity> loose = new ArrayList<>();
         for (SeenEntity tag : tags) {
             SeenEntity body = bodyUnder(tag, bodies);
+            // A decorated boss label alone cannot identify a nearby player as its body.
+            // Keep the tag available for text edits without drawing a box around that player.
+            if (body != null && SeenEntity.PLAYER.equals(body.kind())) {
+                Matcher label = patterns.compiled(NAME).matcher(tag.name().strip());
+                if (label.matches() && label.group("bracket") != null && label.group("level") == null) {
+                    continue; // MobState still publishes the raw tag.
+                }
+            }
             if (body == null) {
                 loose.add(tag);
             } else {
@@ -138,7 +147,7 @@ public final class MobReader {
             Vec3 feet = new Vec3(lowest.x(), lowest.y(), lowest.z());
             mob(top.id(), stack, feet, Optional.empty(), seen.self())
                     .filter(m -> m.health().isPresent() || m.level().isPresent() || m.boss()
-                            || KEEPERS.contains(m.name()))
+                            || patterns.compiled(KEEPER).matcher(m.name()).matches())
                     .ifPresent(m -> {
                         mobs.add(m);
                         captureColor(m.id(), top, colors);
@@ -199,7 +208,7 @@ public final class MobReader {
         }
         OptionalInt level = name.group("level") == null ? OptionalInt.empty()
                 : OptionalInt.of(Integer.parseInt(name.group("level")));
-        boolean boss = name.group("icons") != null && name.group("icons").contains("☠");
+        boolean boss = name.group("skull") != null || name.group("bracket") != null;
         boolean own = spawnedBy.isPresent() && spawnedBy.get().equalsIgnoreCase(self);
         return Optional.of(new Mob(id, name.group("name").strip(), level, number(name.group("health")),
                 number(name.group("max")), boss, spawnedBy, own, lines, feet, box));
@@ -216,18 +225,8 @@ public final class MobReader {
         if (text == null || text.isEmpty()) {
             return OptionalLong.empty();
         }
-        String t = text.replace(",", "");
-        double factor = switch (t.toUpperCase(Locale.ROOT).charAt(t.length() - 1)) {
-            case 'K' -> 1e3;
-            case 'M' -> 1e6;
-            case 'B' -> 1e9;
-            default -> 1;
-        };
-        if (factor != 1) {
-            t = t.substring(0, t.length() - 1);
-        }
         try {
-            return OptionalLong.of(Math.round(Double.parseDouble(t) * factor));
+            return OptionalLong.of(Math.round(CleanText.amount(text)));
         } catch (NumberFormatException e) {
             return OptionalLong.empty();
         }

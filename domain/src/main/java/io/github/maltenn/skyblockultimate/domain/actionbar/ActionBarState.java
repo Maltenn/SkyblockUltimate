@@ -34,20 +34,20 @@ public final class ActionBarState {
     private static final Pattern SEGMENTS = Pattern.compile(" {2,}");
 
     public static final TextPattern TREASURE = TextPattern.of(
-            "actionbar.treasure_distance", "TREASURE: (?<distance>\\d+(?:\\.\\d)?)m",
-            "TREASURE: 79.2m", "TREASURE: 5m");
+            "actionbar.treasure_distance", "TREASURE: (?<distance>\\d+(?:\\.\\d?)?)m",
+            "TREASURE: 79.2m", "TREASURE: 5.m", "TREASURE: 0.0m", "TREASURE: 5m");
     public static final TextPattern HEALTH = TextPattern.of(
             "actionbar.health",
-            "(?<current>[\\d,]+)/(?<max>[\\d,]+)\\x{e010}",
-            "5,580/5,205", "395/3,143");
+            "(?<current>[\\d,]+)/(?<max>[\\d,]+)[❤\\x{e010}](?:\\+[\\d,]+[▁-█])?",
+            "2484/2484❤+120▄", "934/1086❤", "5,580/5,205", "395/3,143");
     public static final TextPattern DEFENSE = TextPattern.of(
             "actionbar.defense",
-            "(?<defense>[\\d,]+)\\x{e008}",
-            "924", "173");
+            "(?<defense>[\\d,]+)[❈\\x{e008}](?: Defense)?",
+            "159❈ Defense", "924", "173");
     public static final TextPattern MANA = TextPattern.of(
             "actionbar.mana",
-            "(?<current>[\\d,]+)/(?<max>[\\d,]+)\\x{e003}(?: (?<overflow>[\\d,]+)\\x{e017})?",
-            "747/747 400", "568/568");
+            "(?<current>[\\d,]+)/(?<max>[\\d,]+)[✎\\x{e003}](?: ?Mana| ?(?<overflow>[\\d,]+)[ʬ\\x{e017}])?",
+            "562/516✎Mana", "562/516✎ Mana", "548/548✎ 200ʬ", "747/747 400", "568/568");
     // Pending a glyph-bar recording: the mana icon may follow or replace the word.
     public static final TextPattern ABILITY_USED = TextPattern.of("actionbar.ability_used",
             "-(?<mana>[\\d,]+)(?: Mana(?: ?\\x{e003})?| ?\\x{e003}) \\((?<ability>[^)]{1,40})\\)",
@@ -56,20 +56,20 @@ public final class ActionBarState {
     public static final TextPattern SKYBLOCK_XP = TextPattern.of(
             "actionbar.skyblock_xp",
             "\\+(?<gained>\\d{1,3}(?:,\\d{3}){1,2}|\\d{1,9}) SkyBlock XP"
-                    + "(?: \\((?<reason>(?!\\d+/\\d+\\))[^()\\[\\]]{1,40})\\))?"
-                    + "(?: \\((?<progress>\\d{1,2})/(?<needed>100)\\))?",
-            "+5 SkyBlock XP (Fairy Souls) (45/100)", "+1,000 SkyBlock XP (Collections) (0/100)",
+                    + "(?: \\((?<reason>(?!\\d+/\\d+\\))[^()]{1,128})\\))?"
+                    + "(?: \\((?<progress>\\d{1,9})/(?<needed>\\d{1,9})\\))?",
+            "+3 SkyBlock XP (Collections) (100/100)", "+5 SkyBlock XP (Fairy Souls) (45/100)", "+1,000 SkyBlock XP (Collections) (0/100)",
             "+2 SkyBlock XP (Pet Score)", "+1 SkyBlock XP (9/100)");
     public static final TextPattern SKILL_XP = TextPattern.of(
             "actionbar.skill_xp",
             "\\+(?<gained>[\\d,.]+) (?<skill>Farming|Mining|Combat|Foraging|Fishing|Enchanting|Alchemy|Taming"
-                    + "|Carpentry|Runecrafting|Social|Hunting|Catacombs) \\((?:(?<progress>[\\d,.]+)/(?<needed>[\\d,.]+)"
+                    + "|Carpentry|Runecrafting|Social|Hunting|Catacombs) \\((?:(?<progress>[\\d,.]+)/(?<needed>[\\d,.]+[kKmMbB]?)"
                     + "|(?<percent>[\\d.]+)%)\\)",
-            "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)");
+            "+1.1 Mining (48.39%)", "+10 Combat (123/1.5M)", "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)");
 
     public static final TextPattern RIFT_TIME = TextPattern.of("actionbar.rift_time",
             "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d+(?:,\\d{3})*)s[ф\\x{e020}](?: Left)?",
-            "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф", "71m31sф Left", "1,000sф Left");
+            "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф", "71m31sф Left", "1,000sф Left", "1,200sф Left");
 
     private final PublishedValues values;
     private long lastRift = -1;
@@ -87,13 +87,13 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(SKYBLOCK_XP, Confidence.OBSERVED, "SkyHanni ActionBarStatsData.kt");
-        catalog.add(ABILITY_USED, Confidence.OBSERVED, "Skyblocker StatusBarTracker.java");
-        catalog.add(TREASURE, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
+        catalog.observed("SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java", SKYBLOCK_XP);
+        catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", ABILITY_USED);
+        catalog.observed("SkyHanni MetalDetectorSolver.kt", TREASURE);
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
-        catalog.add(RIFT_TIME, Confidence.OBSERVED, "Skyblocker StatusBarTracker.java");
+        catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", RIFT_TIME);
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
@@ -115,7 +115,7 @@ public final class ActionBarState {
                 String overflow = m.group("overflow");
                 setNumber(SkyblockValues.OVERFLOW_MANA, overflow == null ? "0" : overflow);
             } else if ((m = match(TREASURE, segment)) != null) {
-                events.post(new TreasureDistance(decimal(m.group("distance"))));
+                events.post(new TreasureDistance(CleanText.amount(m.group("distance"))));
             } else if ((m = match(RIFT_TIME, segment)) != null) {
                 long minutes = m.group("minutes") == null ? 0 : numberOr(m.group("minutes"));
                 long seconds = numberOr(m.group("seconds"));
@@ -143,7 +143,7 @@ public final class ActionBarState {
                 sawSkill = true;
                 if (!segment.equals(lastSkillSegment)) {
                     lastSkillSegment = segment;
-                    events.post(new SkillXpGained(m.group("skill"), decimal(m.group("gained")),
+                    events.post(new SkillXpGained(m.group("skill"), CleanText.amount(m.group("gained")),
                             optional(m.group("progress")), optional(m.group("needed")), optional(m.group("percent"))));
                 }
             }
@@ -280,16 +280,12 @@ public final class ActionBarState {
         }
     }
 
-    private static double decimal(String digits) {
-        return Double.parseDouble(digits.replace(",", ""));
-    }
-
     private static OptionalLong optionalLong(String digits) {
         long value = digits == null ? -1 : numberOr(digits);
         return value < 0 ? OptionalLong.empty() : OptionalLong.of(value);
     }
 
     private static OptionalDouble optional(String digits) {
-        return digits == null ? OptionalDouble.empty() : OptionalDouble.of(decimal(digits));
+        return digits == null ? OptionalDouble.empty() : OptionalDouble.of(CleanText.amount(digits));
     }
 }

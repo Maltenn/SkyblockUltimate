@@ -6,7 +6,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatPatterns;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +25,7 @@ public final class CompletionLearner {
             "\\s*(?:\\[[^]]+\\]\\s*|\\p{S}\\s*)*(?<player>[a-zA-Z0-9_]{1,16})(?:\\s+.*)?",
             "[123] [MVP+] Name", "[VIP] Name", "Name");
     private static final TextPattern STORED = TextPattern.of("autocomplete.stored",
-            "(?i)(?:Stored|Amount): +(?<amount>[0-9,]+).*", "Stored: 1,024/20,160", "Amount: 0");
+            "(?i)(?:Stored|Amount): +(?<amount>[0-9,]+(?:\\.\\d+)?[kKmMbB]?).*", "Stored: 1,024/20,160", "Amount: 0", "Stored: 1.5M/2B");
     private static final TextPattern CONTROL = TextPattern.of("autocomplete.control",
             "(?i)(?:Close|Go Back|Next Page|Previous Page|Sort.*|Filter.*|Search.*|Contacts Directory|Settings|Do Not Disturb|Speed Dial|Snake|Tic Tac Toe|Not Added.*|.*not in your contacts.*)",
             "Close", "Go Back", "Not Added", "Sort by Name");
@@ -34,9 +33,9 @@ public final class CompletionLearner {
             ChatPatterns.PARTY, ChatPatterns.COOP, ChatPatterns.GUILD, ChatPatterns.OFFICER);
 
     public static void register(PatternCatalog catalog) {
-        for (var pattern : List.of(WARP, LOCK, PLAYER, STORED, CONTROL)) {
-            catalog.add(pattern, Confidence.UNVERIFIED, "Command autocomplete examples pending recording");
-        }
+        catalog.observed("SkyHanni AdvancedPlayerList.kt", PLAYER);
+        catalog.observed("SkyHanni SackApi.kt", STORED);
+        catalog.unverified(WARP, LOCK, CONTROL);
     }
 
     private final PatternCatalog patterns;

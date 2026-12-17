@@ -2,16 +2,14 @@ package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
-import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
-import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
-import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -39,7 +37,6 @@ import io.github.maltenn.skyblockultimate.domain.state.PublishedValues;
 import io.github.maltenn.skyblockultimate.domain.tab.TabListParser;
 import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
 import io.github.maltenn.skyblockultimate.domain.tab.TabState;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;
@@ -114,30 +111,20 @@ public final class GameSession {
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
-        patterns.add(SackPatterns.SUMMARY, Confidence.OBSERVED, "SBO Pickuplog.kt, Skyblocker SackMessagePrice.java");
-        patterns.add(SackPatterns.ROW, Confidence.OBSERVED, "SkyHanni SackApi.kt");
-        patterns.add(SackPatterns.MORE, Confidence.OBSERVED, "SkyHanni SackApi.kt");
-        patterns.add(SackPatterns.HEADER, Confidence.OBSERVED, "Skyblocker SackMessagePrice.java");
-        for (TextPattern pattern : CorpsePatterns.ALL) {
-            patterns.add(pattern, Confidence.OBSERVED, "SkyHanni CorpseLoot.kt");
-        }
-        for (TextPattern pattern : NucleusPatterns.ALL) {
-            if (pattern == NucleusPatterns.SHARE) {
-                patterns.add(pattern, Confidence.UNVERIFIED, "no reference");
-            } else {
-                String source = pattern == NucleusPatterns.BUNDLE ? "SkyHanni CrystalNucleusApi.kt"
-                        : pattern == NucleusPatterns.STATUS ? "Skyblocker WishingCompassSolver.java"
-                        : "SkyHanni CrystalNucleusChatFilter.kt";
-                patterns.add(pattern, Confidence.OBSERVED, source);
-            }
-        }
-        patterns.add(MetalPatterns.FOUND, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
-        patterns.add(EssencePatterns.TITLE, Confidence.OBSERVED, "SkyHanni EssenceShopHelper.kt");
-        patterns.add(EssencePatterns.HEADER, Confidence.OBSERVED, "SkyHanni EssenceShopHelper.kt");
-        patterns.add(EssencePatterns.COST, Confidence.OBSERVED, "Skyblocker EssenceShopPrice.java");
-        patterns.add(EssencePatterns.LABEL, Confidence.OBSERVED, "Skyblocker EssenceShopPrice.java");
-        patterns.add(EssencePatterns.DONE, Confidence.OBSERVED, "Skyblocker EssenceShopAdder.java");
-        patterns.add(EssencePatterns.TAB, Confidence.UNVERIFIED, "no reference");
+        patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
+        patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
+        patterns.observed("Skyblocker SackMessagePrice.java", SackPatterns.HEADER);
+        patterns.observed("SkyHanni CorpseLoot.kt", CorpsePatterns.ALL.toArray(TextPattern[]::new));
+        patterns.observed("SkyHanni CrystalNucleusChatFilter.kt", NucleusPatterns.HEADER, NucleusPatterns.NAME,
+                NucleusPatterns.PLACED, NucleusPatterns.KEEPER, NucleusPatterns.NPC);
+        patterns.observed("SkyHanni MetalDetectorSolver.kt", MetalPatterns.FOUND);
+        patterns.observed("SkyHanni CrystalNucleusApi.kt", NucleusPatterns.BUNDLE);
+        patterns.observed("Skyblocker WishingCompassSolver.java", NucleusPatterns.STATUS);
+        patterns.unverified(NucleusPatterns.SHARE);
+        patterns.observed("SkyHanni EssenceShopHelper.kt", EssencePatterns.TITLE, EssencePatterns.HEADER);
+        patterns.observed("Skyblocker EssenceShopPrice.java", EssencePatterns.COST, EssencePatterns.LABEL);
+        patterns.observed("Skyblocker EssenceShopAdder.java / SkyHanni EssenceShopHelper.kt", EssencePatterns.DONE);
+        patterns.unverified(EssencePatterns.TAB);
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());
         this.sidebar = new SidebarState(
                 new SidebarParser(patterns), new PublishedValues(values), kernel.events(), unparsed);

@@ -45,7 +45,7 @@ public final class SidebarState {
         values.setIfPresent(SkyblockValues.SERVER, read.server());
         values.setIfPresent(SkyblockValues.DATE, read.date());
         values.setIfPresent(SkyblockValues.TIME, read.time());
-        if (read.profileMode().isEmpty() && read.sidebar().title().equals("SKYBLOCK")) {
+        if (read.profileMode().isEmpty() && parser.plainTitle(read.sidebar().title())) {
             values.clear(SkyblockValues.PROFILE_MODE);
         } else {
             values.setIfPresent(SkyblockValues.PROFILE_MODE, read.profileMode());

@@ -5,7 +5,6 @@ import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
-import io.github.maltenn.skyblockultimate.domain.text.Confidence;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
 import java.util.Map;
@@ -42,13 +41,12 @@ public final class GuardMenus {
     }
 
     static void registerButtons(PatternCatalog catalog) {
-        catalog.add(SHOP, Confidence.OBSERVED, "Skyblocker ItemProtection.java");
-        catalog.add(ALL, Confidence.OBSERVED, "Skyblocker ItemProtection.java");
-        catalog.add(OFFER, Confidence.OBSERVED, "SkyHanni VisitorRewardWarning.kt");
-        catalog.add(CRAFT_EMPTY, Confidence.OBSERVED, "SkyHanni QuickCraftFeatures.kt");
-        catalog.add(ItemReader.CRAFT_CLICK, Confidence.OBSERVED, "SkyHanni QuickCraftFeatures.kt");
-        catalog.add(SALVAGE_BUTTON, Confidence.UNVERIFIED, "no reference");
-        catalog.add(EXCLUDED, Confidence.UNVERIFIED, "no reference");
+        catalog.observed("Skyblocker ItemProtection.java", SHOP, ALL);
+        catalog.observed("SkyHanni VisitorRewardWarning.kt, VisitorListener.kt", OFFER);
+        catalog.observed("SkyHanni QuickCraftFeatures.kt", ItemReader.CRAFT_CLICK, CRAFT_EMPTY);
+        catalog.observed("SkyHanni UtilsPatterns.kt", ItemReader.RARITY_LINE);
+        catalog.observed("SkyHanni PetStoragePatterns.kt", ItemReader.PET_LEVEL);
+        catalog.unverified(SALVAGE_BUTTON, EXCLUDED);
     }
 
     public static Optional<Action> classify(PatternCatalog catalog, String island, String title, List<Icon> icons) {

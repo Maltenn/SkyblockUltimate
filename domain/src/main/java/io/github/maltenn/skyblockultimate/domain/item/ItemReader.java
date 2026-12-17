@@ -15,7 +15,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * Reads a {@link SkyblockItem} from an item's custom data (Hypixel's {@code ExtraAttributes},
@@ -41,10 +40,12 @@ public final class ItemReader {
      * The rarity line: an optional obfuscated character on each side when recombobulated
      * ({@code a LEGENDARY DUNGEON SWORD a}), the rarity, then the item type.
      */
-    private static final Pattern RARITY_LINE = Pattern.compile(
-            "^(?:\\S )?(VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)"
-                    + "(?: ([A-Z][A-Z ]*?))?(?: \\S)?$");
-    private static final Pattern PET_LEVEL = Pattern.compile("^\\[Lvl (\\d+)]");
+    public static final TextPattern RARITY_LINE = TextPattern.of("item.rarity_line",
+            "^(?:Rarity: )?(?:\\S )?(?:SHINY )?(?<rarity>VERY SPECIAL|COMMON|UNCOMMON|RARE|EPIC|LEGENDARY|MYTHIC|DIVINE|SPECIAL|ULTIMATE|ADMIN)"
+                    + "(?: (?<type>[A-Z][A-Z ]*?))?(?: \\S)?(?: \\(ID \\w\\d+\\))?$",
+            "a SHINY MYTHIC DUNGEON CHESTPLATE a", "Rarity: RARE", "COMMON COMBAT SHARD (ID C9)");
+    public static final TextPattern PET_LEVEL = TextPattern.of("item.pet_level",
+            "^\\[Lvl (?<level>\\d{1,3}(?:,\\d{3}){0,2})].*", "[Lvl 200] [122✦] Golden Dragon");
 
     private ItemReader() {
     }
@@ -72,10 +73,10 @@ public final class ItemReader {
             if (line.isEmpty()) {
                 continue;
             }
-            Matcher matcher = RARITY_LINE.matcher(line);
+            Matcher matcher = RARITY_LINE.compiled().matcher(line);
             if (matcher.matches()) {
-                rarity = Rarity.parse(matcher.group(1));
-                type = matcher.group(2) == null ? "" : matcher.group(2).strip();
+                rarity = Rarity.parse(matcher.group("rarity"));
+                type = matcher.group("type") == null ? "" : matcher.group("type").strip();
             } else if (CRAFT_CLICK.compiled().matcher(line).matches()) {
                 continue;
             }
@@ -166,11 +167,11 @@ public final class ItemReader {
         if (rarity.isEmpty()) {
             return Optional.empty();
         }
-        Matcher level = PET_LEVEL.matcher(name.strip());
+        Matcher level = PET_LEVEL.compiled().matcher(name.strip());
         return Optional.of(new PetInfo(
                 type,
                 rarity.get(),
-                level.find() ? OptionalInt.of(Integer.parseInt(level.group(1))) : OptionalInt.empty(),
+                level.matches() ? OptionalInt.of(Integer.parseInt(level.group("level").replace(",", ""))) : OptionalInt.empty(),
                 info.get("exp") instanceof Number exp ? exp.doubleValue() : 0,
                 nonBlank(info.get("heldItem")),
                 nonBlank(info.get("skin"))));
