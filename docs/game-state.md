@@ -1545,6 +1545,14 @@ locally against the parsed mob name.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `menu.dungeon.terminal_panes` | unverified | `Correct all the panes!` with optional exclamation mark and trailing spaces. |
+
+## Color terminals (#482)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.dungeon.terminal_color` | unverified | `Select all the LIGHT BLUE items!` with uppercase words in `colour`, single spaces, optional exclamation mark and trailing spaces. Check SILVER versus LIGHT GRAY. |
+| `menu.dungeon.terminal_same_color` | unverified | `Change all to same color!` with optional exclamation mark and trailing spaces. |
+
 ## Lootshare range (#465)
 
 | Key | Confidence | Example and checks |

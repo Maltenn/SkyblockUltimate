@@ -538,6 +538,82 @@ tracking belong to `dungeon-terminal-hud`, times to `dungeon-term-times` and pra
 `dungeon-term-practice`. The title stays outside `MenuTypes` and `TerminalMenu.Kind`.
 The manager handles the `playtest.json` step.
 
+## Color terminals (`dungeons.terminal_color`, `dungeons.terminal_same_color`, #482)
+
+Both SAFE helpers are on by default in dungeons. They only decorate slots. They never
+click, block or rewrite clicks, hide or replace stacks, or send anything to the server.
+Each server snapshot supplies the title and progress, including teammate changes, resets
+and reopens. Both helpers skip the outer ring at any chest height, even for BLACK.
+
+For `Select all the LIGHT BLUE items!`, click the green highlights. Other readable
+colours are dimmed. Glinting items count as done and stay unmarked. Unknown items also
+stay unmarked. The longest matching vanilla colour prefix distinguishes light blue from
+blue and light gray from gray. SILVER means light gray. Only item ids count. The reader
+recognises dye, wool, stained glass and panes, terracotta, concrete and powder, carpet,
+candles, beds, banners and shulker boxes, plus bone meal, lapis lazuli, cocoa beans and ink sacs.
+
+For `Change all to same color!`, white counts on green mean left clicks. Amber counts
+such as `1R` mean right clicks. Dark panes are already on target. The assumed forward
+cycle is red, orange, yellow, green, blue, then red again. A right click goes back one
+step. The helper compares all five totals, breaking ties by most panes already on target
+and then earliest colour in the cycle. Three red, two green and two blue panes take
+five clicks to reach blue, compared with six to reach red.
+
+### Values and triggers
+
+These values clear when the board goes away.
+
+| Value | Meaning |
+| --- | --- |
+| `dungeon.terminal_color_target` | Requested colour, e.g. `light_blue`. |
+| `dungeon.terminal_color_left` | Highlighted items remaining. |
+| `dungeon.terminal_color_total` | Remaining plus glinting items. |
+| `dungeon.terminal_color_unknown` | Unreadable inner items. |
+| `dungeon.terminal_same_target` | Cheapest colour. |
+| `dungeon.terminal_same_clicks` | Total clicks remaining. |
+| `dungeon.terminal_same_left` | Panes still needing clicks. |
+| `dungeon.terminal_same_total` | Recognised cycle panes. |
+
+Each trigger carries `terminal = color` or `terminal = same_color`.
+
+- `dungeon.terminal_opened` gives `colour` and `total` on the first readable board per
+  open, plus `left` for Color or `clicks` for Same Color.
+- `dungeon.terminal_cleared` gives `total` and `seconds` since open the first time
+  a readable board has zero left.
+- `dungeon.terminal_reset` gives `done_before` when progress drops from positive to zero
+  in the same menu. Color counts glints. Same Color checks for the loss of every pane
+  of the previous target colour before choosing a new target.
+
+Closing alone signals neither a clear nor a reset.
+
+### Settings
+
+Changes apply immediately to the open menu.
+
+| Feature | Setting | Default | Effect |
+| --- | --- | --- | --- |
+| Color | `dim_others` | On | Darken other readable colours. |
+| Same Color | `both_ways` | On | Use the shorter direction. Off recalculates the target and counts using left clicks only. |
+| Same Color | `show_button` | On | Append R to amber counts. |
+| Same Color | `dim_done` | On | Darken panes already on target. |
+| Each separately | `floor7_only` | On | Allow F7, M7 and an unknown floor. |
+
+### Not verified yet
+
+Use `/sbu record` in F7/M7 phase 3 through both terminals. Check exact titles, spacing,
+`!`, trailing spaces, all colour words (especially SILVER versus LIGHT GRAY), menu heights
+and border ids. Check which item families appear on Color and whether clicked items glint.
+A `dungeon.terminal_color_unknown` above zero flags a missing family. On Same Color check
+pane ids, grid size, cycle order and whether right clicks step back. Check whether a wrong
+click resets or closes the menu, whether each click reopens it, whether a final snapshot
+arrives before close and whether `skyblock.island` reads `dungeon` in the boss room.
+
+Separate work covers Melody (`dungeon-terminal-melody`), the HUD and
+`activated a terminal! (n/7)` (`dungeon-terminal-hud`), times (`dungeon-term-times`) and
+practice (`dungeon-term-practice`). Click blocking and prediction are excluded. These titles
+stay outside `MenuTypes` and `TerminalMenu.Kind`.
+The manager handles the `playtest.json` step.
+
 <a id="personal-secrets-dungeonssecrets-353"></a>
 
 ## Personal secrets (`dungeons.secrets`, #353)
