@@ -1,0 +1,166 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class ActiveEffectsTest {
+    @TempDir Path folder;
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Values values;
+    private final List<String> events = new ArrayList<>();
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        island("hub");
+        game.services().triggers().listenAll((id, fields) -> {
+            if (id.value().startsWith("effects.")) events.add(id.value());
+        });
+        profile("Apple", 1);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void island(String island) {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, island, null));
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void advance(int seconds) {
+        now = now.plusSeconds(seconds);
+        game.ticks(20);
+    }
+
+    private SlotItem item(int slot, String name, String time) {
+        return new SlotItem(slot, "minecraft:potion", null, 1, GameText.of(name),
+                List.of(GameText.of("Remaining: " + time)));
+    }
+
+    @Test
+    void tabThenExactMenuAndJump() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("You have 1 non-god effect."),
+                List.of(GameText.of("Info"), GameText.of("Active Effects:"), GameText.of(" God Potion: 4d"),
+                        GameText.of(" Pest Repellent 12:34"))));
+        advance(1);
+        assertEquals(1L, values.get(ActiveEffects.COUNT).orElseThrow());
+        assertEquals(753L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        assertEquals(Element.EMPTY, ActiveEffects.content(values));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Active Effects"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(item(1, "God Potion", "4d 3h"),
+                item(2, "Pest Repellent", "1m 10s"))));
+        assertEquals(70L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        advance(50);
+        advance(1);
+        assertEquals("expiring", values.get(ActiveEffects.STATE).orElseThrow());
+        assertEquals(List.of("effects.expiring"), events);
+        assertEquals(List.of("title Pest Repellent 20s", "sound WARNING"), game.alerts());
+        assertNotEquals(Element.EMPTY, ActiveEffects.content(values));
+        advance(19);
+        assertEquals(List.of("effects.expiring", "effects.ended"), events);
+    }
+
+    @Test
+    void quietSwitchesAndGodEnd() {
+        game.kernel().settings().set(ActiveEffects.TITLE, false);
+        game.kernel().settings().set(ActiveEffects.SOUND, false);
+        chat("GULP! God Potion grants you powers for 30s!");
+        advance(30);
+        assertEquals(List.of("effects.expiring", "effects.ended", "effects.god_ended"), events);
+        assertTrue(game.alerts().isEmpty());
+        assertEquals("god_off", values.get(ActiveEffects.STATE).orElseThrow());
+    }
+
+    @Test
+    void explicitExpiryAndClear() {
+        chat("God Potion grants you powers for 2d!");
+        chat("You drank an Agility Potion for 3m!");
+        chat("Your Agility effect has expired!");
+        chat("You cleared all of your active effects!");
+        assertEquals(List.of("effects.ended", "effects.ended", "effects.god_ended"), events);
+        assertEquals(List.of("title God Potion 0s", "sound WARNING"), game.alerts());
+    }
+
+    @Test
+    void profileAndIncompleteFooter() {
+        chat("God Potion grants you powers for 2d!");
+        profile("Pear", 2);
+        assertTrue(values.get(ActiveEffects.GOD_SECONDS).isEmpty());
+        advance(90);
+        profile("Apple", 1);
+        assertEquals(172710L, values.get(ActiveEffects.GOD_SECONDS).orElseThrow());
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.of("You have 2 non-god effects."),
+                List.of(GameText.of("Info"))));
+        advance(1);
+        assertEquals("incomplete", values.get(ActiveEffects.STATE).orElseThrow());
+        assertNotEquals(Element.EMPTY, ActiveEffects.content(values));
+    }
+
+    @Test
+    void changeOfSidebarServerWithdrawsOldTimers() {
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m1A"))));
+        chat("God Potion grants you powers for 2d!");
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/14/26 m2B"))));
+        assertTrue(values.get(ActiveEffects.GOD_SECONDS).isEmpty());
+        assertEquals("idle", values.get(ActiveEffects.STATE).orElseThrow());
+    }
+
+    @Test
+    void hiddenMixinWarnsIndependentlyAndOnlyOnce() {
+        chat("God Potion grants you powers for 2d!");
+        chat("BUFF! You have gained Hot Chocolate for 75s! Press TAB or type /effects to view your active effects!");
+        advance(20);
+        assertEquals(Element.EMPTY, ActiveEffects.content(values));
+        assertEquals(List.of("title Hot Chocolate 55s", "sound WARNING"), game.alerts());
+        game.kernel().settings().set(ActiveEffects.SHOW_MIXINS, true);
+        advance(1);
+        assertNotEquals(Element.EMPTY, ActiveEffects.content(values));
+        assertEquals(2, game.alerts().size());
+    }
+
+    @Test
+    void suppressedIslands() {
+        chat("God Potion grants you powers for 70s!");
+        for (String island : List.of("rift", "dungeon")) {
+            island(island);
+            chat("You drank a Spelunker Potion for 15s!");
+            advance(50);
+            assertEquals(Element.EMPTY, ActiveEffects.content(values));
+            assertTrue(game.alerts().isEmpty());
+            assertTrue(events.isEmpty());
+        }
+        island("hub");
+        advance(1);
+        assertTrue(game.alerts().isEmpty());
+    }
+}

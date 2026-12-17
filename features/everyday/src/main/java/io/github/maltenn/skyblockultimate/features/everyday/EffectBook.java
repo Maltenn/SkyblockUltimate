@@ -1,0 +1,144 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** Absolute deadlines except for suspended mixins, whose time is a remaining duration. */
+final class EffectBook {
+    static final String GOD = "God Potion";
+    private static final Set<String> BUNDLE = Set.of("Speed", "Strength", "Haste", "Jump Boost",
+            "Regeneration", "Night Vision", "Fire Resistance", "Water Breathing", "Resistance",
+            "Critical", "Magic Find", "Pet Luck", "Experience", "Rabbit", "Archery");
+    private static final Set<String> MIXINS = Set.of("Hot Chocolate", "Zombie Brain", "Spider Egg", "Deepterror",
+            "Wolf Fur", "Spirit", "End Portal Fumes", "Gabagoey");
+    private final Map<String, Timer> timers = new LinkedHashMap<>();
+    private final List<Change> changes = new ArrayList<>();
+    long warnSeconds = 60;
+
+    private record Timer(long deadline, String source, long observed, boolean warned, boolean paused) {}
+    record Effect(String name, long seconds, String group) {}
+    record Change(Effect effect, boolean ended, boolean warned) {}
+
+    static String group(String name) {
+        if (name.equals(GOD) || BUNDLE.contains(name)) return "god";
+        return MIXINS.contains(name) || name.endsWith(" Mixin") ? "mixin" : "other";
+    }
+
+    private static boolean track(String name) {
+        return !name.isBlank() && !BUNDLE.contains(name) && !name.equals("Cookie Buff")
+                && !name.equals("Booster Cookie");
+    }
+
+    void read(EffectPatterns.Reading reading, String source, long now) {
+        if (reading.full()) {
+            List.copyOf(timers.keySet()).stream().filter(n -> !reading.times().containsKey(n))
+                    .forEach(this::remove);
+        }
+        reading.times().forEach((name, seconds) -> set(name, seconds, source, now));
+        suspend(now);
+    }
+
+    void set(String name, long seconds, String source, long now) {
+        if (!track(name)) return;
+        Timer old = timers.get(name);
+        long deadline = now + seconds * 1000;
+        if (old != null && source.equals("tab")) {
+            if (!old.source.equals("tab") && now - old.observed < 60000) return;
+            long rounding = seconds >= 3600 ? 3600000 : 60000;
+            if (old.source.equals("menu") && old.deadline - deadline > rounding) return;
+        }
+        boolean paused = group(name).equals("mixin") && !timers.containsKey(GOD);
+        boolean warned = old != null && old.warned && !source.equals("chat");
+        timers.put(name, new Timer(paused ? seconds * 1000 : deadline, source, now, warned, paused));
+        if (name.equals(GOD)) suspend(now);
+    }
+
+    void add(String name, long seconds, long now) {
+        Timer old = timers.get(name);
+        long left = old == null ? 0 : remaining(old, now);
+        set(name, left + seconds, "chat", now);
+    }
+
+    void remove(String name) {
+        Timer timer = timers.remove(name);
+        if (timer != null) changes.add(new Change(new Effect(name, 0, group(name)), true, timer.warned));
+    }
+
+    void clear() {
+        List.copyOf(timers.keySet()).forEach(this::remove);
+    }
+
+    private void suspend(long now) {
+        boolean pause = !timers.containsKey(GOD);
+        timers.replaceAll((name, t) -> {
+            if (t.paused == pause || !group(name).equals("mixin")) return t;
+            return new Timer(pause ? Math.max(0, t.deadline - now) : now + t.deadline,
+                    t.source, t.observed, t.warned, pause);
+        });
+    }
+
+    private static long remaining(Timer t, long now) {
+        return Math.max(0, (t.deadline - (t.paused ? 0 : now) + 999) / 1000);
+    }
+
+    List<Effect> active(long now) {
+        return timers.entrySet().stream().filter(e -> !e.getValue().paused)
+                .map(e -> new Effect(e.getKey(), remaining(e.getValue(), now), group(e.getKey())))
+                .sorted(Comparator.comparingLong(Effect::seconds)).toList();
+    }
+
+    List<Change> tick(long now) {
+        return tick(now, warnSeconds);
+    }
+
+    /** Skip stale endings after time away, keeping live warnings eligible. */
+    void age(long now) {
+        tick(now, 0);
+    }
+
+    private List<Change> tick(long now, long threshold) {
+        Timer god = timers.get(GOD);
+        if (god == null) suspend(now);
+        for (Effect e : active(now)) {
+            Timer t = timers.get(e.name);
+            if (god != null && god.deadline <= now && e.group.equals("mixin") && t.deadline > god.deadline) continue;
+            if (e.seconds == 0) remove(e.name);
+            else if (!t.warned && e.seconds <= threshold) {
+                changes.add(new Change(e, false, false));
+                timers.put(e.name, new Timer(t.deadline, t.source, t.observed, true, false));
+            }
+        }
+        if (god != null && god.deadline <= now) suspend(god.deadline);
+        List<Change> result = List.copyOf(changes);
+        changes.clear();
+        return result;
+    }
+
+    String save() {
+        StringBuilder out = new StringBuilder();
+        timers.forEach((name, t) -> out.append(t.deadline).append(',').append(t.source).append(',')
+                .append(t.observed).append(',').append(t.warned).append(',').append(t.paused)
+                .append(',').append(name).append('\n'));
+        return out.toString();
+    }
+
+    void load(String saved, long now) {
+        timers.clear();
+        changes.clear();
+        for (String row : saved.lines().toList()) {
+            String[] fields = row.split(",", 6);
+            if (fields.length != 6) continue;
+            try {
+                timers.put(fields[5], new Timer(Long.parseLong(fields[0]), fields[1], Long.parseLong(fields[2]),
+                        Boolean.parseBoolean(fields[3]), Boolean.parseBoolean(fields[4])));
+            } catch (NumberFormatException ignored) {
+                // Skip a damaged row without losing the rest of the profile.
+            }
+        }
+        age(now);
+    }
+}
