@@ -9,33 +9,51 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** Unverified until rod, bag and sack recordings are available. */
 final class BaitReadings {
     private static final Set<String> EXCLUDED = Set.of("PEST_BAIT", "PEST_TRAP_BAIT", "GARDEN_BAIT",
             "MOUSE_BAIT", "RAT_BAIT");
-    private static final TextPattern SELECTED = TextPattern.of("item.fishing.selected_bait",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern SELECTED = TextPattern.of("item.fishing.selected_bait",
             "(?i)(?:(?:Selected|Active) )?Bait: (?<name>[a-z0-9' -]+ Bait|None|No Bait)",
             "Selected Bait: Fish Bait", "Bait: None");
-    private static final TextPattern REMAINING = TextPattern.of("item.fishing.bait_remaining",
-            "Bait Remaining: (?<n>[0-9,]{1,13})", "Bait Remaining: 1,024");
-    private static final TextPattern STORAGE = TextPattern.of("menu.fishing.bait_storage",
-            "(?i)(?<bag>(?:Bait|Fishing) Bag)|(?:Small |Medium |Large )?(?:Fishing |Bait )?Sacks?",
-            "Bait Bag", "Large Fishing Sack", "Bait Sack");
-    private static final TextPattern STORED = TextPattern.of("menu.fishing.bait_stored",
-            "(?:Stored|Amount|Bait Remaining): (?<n>[0-9,]{1,13})(?: ?/ ?[0-9,]+)?",
-            "Stored: 200/20,160", "Amount: 45");
+    /** Source: SkyHanni FishingApi.kt; OBSERVED */
+    static final TextPattern REMAINING = TextPattern.of("item.fishing.bait_remaining",
+            "Bait Remaining: (?<n>[0-9,]{1,13})", "Bait Remaining: 49", "Bait Remaining: 1,024");
+    /** Source: SkyHanni SackApi.kt, OldSkyblockMenu.kt; OBSERVED */
+    static final TextPattern STORAGE = TextPattern.of("menu.fishing.bait_storage",
+            "(?i)(?<bag>(?:Bait|Fishing) Bag)|(?:[a-z]+ )*Sacks?",
+            "Bait Bag", "Fishing Bag", "Fishing Sack", "Enchanted Agronomy Sack", "Large Fishing Sack", "Bait Sack");
 
+    /** Source: SkyHanni SackApi.kt; OBSERVED */
+    static final TextPattern STORED = TextPattern.of("menu.fishing.bait_stored",
+            "(?:(?:Stored|Amount|Bait Remaining|I{1,3}): *|(?=[^/]+/))(?<n>" + FishingCounts.NUMBER + ")(?: */ *" + FishingCounts.NUMBER + ")?",
+            "Stored: 28,183/60.5k", "Stored: 0/60.5k", "Stored: 200/20,160", "Amount: 45");
+
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern FESTIVAL = TextPattern.of("sidebar.fishing.festival",
             "(?:Event: )?Fishing Festival(?: .*)?", "Fishing Festival", "Event: Fishing Festival 12m");
 
+    /** Source: SBO PartyEventHints.kt; OBSERVED */
+    static final TextPattern ROD = TextPattern.of("item.fishing.rod_type",
+            ".*FISHING (?:ROD|WEAPON).*", "FISHING ROD", "LEGENDARY FISHING WEAPON");
+
     private BaitReadings() {}
 
+    /** Source: SkyHanni FishingApi.kt; OBSERVED */
+    private static final Set<String> TROPHY_BAIT = Set.of(
+            "OBFUSCATED_FISH_1_BRONZE", "OBFUSCATED_FISH_1_SILVER", "OBFUSCATED_FISH_1_GOLD", "OBFUSCATED_FISH_1_DIAMOND",
+            "OBFUSCATED_FISH_2_BRONZE", "OBFUSCATED_FISH_2_SILVER", "OBFUSCATED_FISH_2_GOLD", "OBFUSCATED_FISH_2_DIAMOND");
+
     static boolean bait(String id) {
-        return id.endsWith("_BAIT") && !EXCLUDED.contains(id);
+        return TROPHY_BAIT.contains(id) || id.endsWith("_BAIT") && !EXCLUDED.contains(id);
+    }
+
+    static boolean bait(SkyblockItem item) {
+        return bait(item.id()) || ("BAIT".equals(item.type()) && !EXCLUDED.contains(item.id()));
     }
 
     static boolean rod(SkyblockItem item) {
-        return item != null && (item.type().endsWith("FISHING ROD") || item.type().endsWith("FISHING WEAPON")
+        return item != null && (ROD.compiled().matcher(item.type()).matches()
                 || item.id().endsWith("_ROD") || item.id().startsWith("ROD_OF_"));
     }
 
@@ -47,7 +65,7 @@ final class BaitReadings {
                 String name = match.group("name");
                 if (name.equalsIgnoreCase("None") || name.equalsIgnoreCase("No Bait")) return "";
                 for (var item : slots.values()) {
-                    if (bait(item.id()) && item.name().equalsIgnoreCase(name)) return item.id();
+                    if (bait(item) && item.name().equalsIgnoreCase(name)) return item.id();
                 }
                 String id = name.toUpperCase(Locale.ROOT).replace(' ', '_');
                 if (bait(id)) return id;
@@ -55,7 +73,7 @@ final class BaitReadings {
         }
         for (int i = -1; i < 8; i++) {
             var item = slots.get(i == -1 ? 8 : i);
-            if (item != null && bait(item.id())) return item.id();
+            if (item != null && bait(item)) return item.id();
         }
         return "";
     }
@@ -69,12 +87,12 @@ final class BaitReadings {
         return name.toString().strip();
     }
 
-    private static long number(TextPattern pattern, List<String> lines) {
+    static long number(TextPattern pattern, List<String> lines) {
         for (String line : lines) {
             var match = pattern.compiled().matcher(line.strip());
             if (match.matches()) {
-                String digits = match.group("n").replace(",", "");
-                if (!digits.isEmpty()) return Long.parseLong(digits);
+                long parsed = FishingCounts.parse(match.group("n"));
+                if (parsed >= 0) return parsed;
             }
         }
         return -1;

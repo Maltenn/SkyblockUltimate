@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
@@ -57,15 +56,17 @@ public final class SeaCreatureSpecies implements Feature {
     public static final ValueKey<Long> DOUBLE_HOOKS = ValueKey.of("fishing.species_double_hooks", Long.class);
     public static final ValueKey<String> DROUGHT = ValueKey.of("fishing.species_drought", String.class);
 
+    /** Source: SkyHanni SeaCreatureManager.kt, Skyblocker SeaCreatureTracker.java; OBSERVED */
     static final TextPattern DOUBLE_HOOK = TextPattern.anchored("chat.fishing.double_hook", "Double Hook!",
-            "(?:It's a )?Double Hook!(?: (?:Wow|Nice|Yay|Woohoo)!)?",
-            "Double Hook!", "It's a Double Hook!", "Double Hook! Nice!");
-    private static final Set<String> TITLED = SeaCreatureAlerts.CREATURES.stream()
-            .map(SeaCreatureAlerts.Creature::name).collect(Collectors.toUnmodifiableSet());
+            "(?:It's a )?Double Hook!(?: (?:Wow|Nice|Yay|Woohoo|Woot woot)!)?",
+            "Double Hook!", "It's a Double Hook!", "Double Hook! Nice!",
+            "It's a Double Hook! Woot woot!", "Double Hook! Woot woot!");
+    /**
+     * Source: Skyblocker SeaCreature.java; OBSERVED
+     * Sea Guardian, Night Squid and Sea Emperor — Source: no reference; UNVERIFIED
+     */
     static final Map<Species, TextPattern> PATTERNS = SeaCreatureCatalog.all().stream()
             .collect(Collectors.toUnmodifiableMap(Function.identity(), SeaCreatureSpecies::pattern));
-    private static final Set<String> MESSAGES = SeaCreatureCatalog.all().stream()
-            .flatMap(s -> s.messages().stream()).collect(Collectors.toUnmodifiableSet());
 
     private final SpeciesCounter counter = new SpeciesCounter();
     private Tracker tracker;
@@ -89,11 +90,15 @@ public final class SeaCreatureSpecies implements Feature {
     private ValuePublisher<String> drought;
 
     private static TextPattern pattern(Species species) {
+        return pattern("chat.fishing.species.", species);
+    }
+
+    static TextPattern pattern(String prefix, Species species) {
         List<String> messages = species.messages();
         String regex = messages.stream().map(Pattern::quote).collect(Collectors.joining("|"));
         List<String> examples = new ArrayList<>(messages);
         examples.add("Double Hook! " + messages.getFirst());
-        return TextPattern.anchored("chat.fishing.species." + species.key(), anchor(messages),
+        return TextPattern.anchored(prefix + species.key(), anchor(messages),
                 "(?<double>Double Hook! )?(?:" + regex + ")", examples.toArray(String[]::new));
     }
 
@@ -158,14 +163,19 @@ public final class SeaCreatureSpecies implements Feature {
     static void listen(FeatureContext context, SpeciesCounter counter, InstantSource clock,
             BiConsumer<Species, Boolean> caught) {
         ChatPatterns chat = context.service(ChatPatterns.class);
+        pair(context, counter, clock);
+        PATTERNS.forEach((species, pattern) -> context.own(chat.on(context.featureId(), pattern,
+                match -> caught.accept(species, match.group("double") != null))));
+    }
+
+    static void pair(FeatureContext context, SpeciesCounter counter, InstantSource clock) {
+        ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), DOUBLE_HOOK, m -> counter.arm(clock.instant())));
         context.own(chat.on(context.featureId(), FishingTracker.TROPHY, m -> counter.cancel()));
         context.own(chat.on(context.featureId(), FishingPatterns.CATCH, m -> {
             // "You caught a Sea Walker." also matches the generic loot pattern.
-            if (!MESSAGES.contains(m.text())) counter.cancel();
+            if (SeaCreatureCatalog.catchName(m.text()).isEmpty()) counter.cancel();
         }));
-        PATTERNS.forEach((species, pattern) -> context.own(chat.on(context.featureId(), pattern,
-                match -> caught.accept(species, match.group("double") != null))));
     }
 
     private void caught(Species species, boolean inline) {
@@ -192,7 +202,7 @@ public final class SeaCreatureSpecies implements Feature {
         if (first) {
             triggers.fire(Id.of("fishing.species_first"), Map.of("species", species.key(),
                     "name", species.name(), "category", species.category()));
-            if (settings.get(FIRST_ALERT) && !TITLED.contains(species.name())) {
+            if (settings.get(FIRST_ALERT) && !species.rare()) {
                 alerts.title("New: " + species.name(), 3);
                 alerts.sound(Alerts.Sound.LEVEL_UP);
             }

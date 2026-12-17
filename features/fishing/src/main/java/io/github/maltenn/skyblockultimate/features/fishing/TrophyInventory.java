@@ -35,13 +35,16 @@ final class TrophyInventory {
         this.book = book;
     }
 
+    /** Source: Skyblocker TrophySpecialEffects.java, SkyHanni FishingApi.kt; OBSERVED */
     private static Map<String, Variant> variants() {
         Map<String, Variant> variants = new HashMap<>();
         for (Fish fish : TrophyCatalog.all()) {
             for (TrophyTier tier : TrophyTier.values()) {
                 Variant variant = new Variant(fish, tier);
                 variants.put(fish.idBase() + "_" + tier, variant);
-                variants.put(fish.name().toUpperCase(Locale.ROOT) + " " + tier, variant);
+                variants.put(fish.idBase().replace("OBFUSCATED_", "OBFUSCATED_FISH_")
+                        .replace("LAVAHORSE", "LAVA_HORSE") + "_" + tier, variant);
+                variants.put(fish.key().replace("_", "").toUpperCase(Locale.ROOT) + tier, variant);
             }
         }
         return Map.copyOf(variants);
@@ -49,7 +52,8 @@ final class TrophyInventory {
 
     private static Variant identify(SkyblockItem item) {
         Variant variant = VARIANTS.get(item.id());
-        return variant != null ? variant : VARIANTS.get(item.name().strip().toUpperCase(Locale.ROOT));
+        return variant != null ? variant : VARIANTS.get(item.name().strip().toUpperCase(Locale.ROOT)
+                .replace(" ", "").replace("-", ""));
     }
 
     void inventory(InventorySnapshot snapshot) {

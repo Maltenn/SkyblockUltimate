@@ -45,7 +45,7 @@ import java.util.Map;
  * <p>Publishes {@code fishing.caught_session}, {@code fishing.caught_per_hour},
  * {@code fishing.since_rare}, {@code fishing.last_rare}, {@code fishing.trophy_total},
  * {@code fishing.trophy_last}; fires {@code fishing.trophy} (fields {@code fish}, {@code tier},
- * {@code first}). Unverified wording: the catch messages, from the wiki and other mods' tests.
+ * {@code first}).
  */
 @RegisterFeature(id = "fishing.tracker")
 public final class FishingTracker implements Feature {
@@ -69,8 +69,8 @@ public final class FishingTracker implements Feature {
     static final String CAUGHT = "caught";
     static final String SINCE = "since_rare";
 
-    /** Common catch messages; the rare ones are {@link SeaCreatureAlerts#CREATURES}. */
-    static final List<String> COMMON = List.of(
+    // Preserve the grouping of the original five override keys when adding alternate wording.
+    private static final List<String> ORIGINAL = List.of(
             "A Squid appeared.",
             "You caught a Sea Walker.",
             "You stumbled upon a Sea Guardian.",
@@ -111,12 +111,22 @@ public final class FishingTracker implements Feature {
             "A Lava Blaze has surfaced from the depths!",
             "A Lava Pigman arose from the depths!");
 
-    /** The common messages in groups of {@link #GROUP}, one pattern each (patterns are capped in length). */
+    static final List<String> COMMON = java.util.stream.Stream.concat(ORIGINAL.stream(),
+            SeaCreatureCatalog.all().stream().filter(s -> !s.rare())
+                    .flatMap(s -> s.messages().stream()).filter(message -> !ORIGINAL.contains(message))).toList();
+
+    /**
+     * Source: Skyblocker SeaCreature.java; OBSERVED
+     * Sea Guardian and Night Squid — Source: no reference; UNVERIFIED
+     */
     static final List<TextPattern> COMMON_CATCHES = commonPatterns();
     static final int GROUP = 8;
 
+    /** Source: SkyHanni TrophyFishMessages.kt; OBSERVED */
     static final TextPattern TROPHY = TextPattern.anchored("chat.fishing.trophy_fish", "TROPHY FISH!",
-            "TROPHY FISH! You caught an? (?<fish>[A-Za-z0-9' ]+?) (?<tier>BRONZE|SILVER|GOLD|DIAMOND)\\.",
+            "(?:\uE02A )?TROPHY FISH! You caught (?:an? )?(?<fish>[A-Za-z0-9_'-][A-Za-z0-9_' -]*?) "
+                    + "(?<tier>BRONZE|SILVER|GOLD|DIAMOND)[!.]",
+            "\uE02A TROPHY FISH! You caught Blobfish BRONZE!", "\uE02A TROPHY FISH! You caught Lavahorse SILVER!",
             "TROPHY FISH! You caught a Moldfin SILVER.", "TROPHY FISH! You caught an Obfuscated 1 DIAMOND.");
 
     private Instant lastCatch;
@@ -127,7 +137,7 @@ public final class FishingTracker implements Feature {
             List<String> group = COMMON.subList(from, Math.min(from + GROUP, COMMON.size()));
             String alternatives = String.join("|", group.stream().map(java.util.regex.Pattern::quote).toList());
             patterns.add(TextPattern.of("chat.fishing.common_catch_" + (from / GROUP + 1),
-                    "(?<double>Double Hook! )?(?:" + alternatives + ")", group.get(0), "Double Hook! " + group.get(group.size() - 1)));
+                    "(?<double>Double Hook! )?(?:" + alternatives + ")", group.toArray(String[]::new)));
         }
         return List.copyOf(patterns);
     }
@@ -150,12 +160,10 @@ public final class FishingTracker implements Feature {
         ValuePublisher<String> trophyLast = context.own(values.publish(TROPHY_LAST));
         ValuePublisher<Boolean> active = context.own(values.publish(ACTIVE));
         lastCatch = null;
-        // A new catalog row can precede the tracker's legacy catch lists. Wake mob readers
-        // even on a first cast with no bobber sample, without changing session counters.
-        SeaCreatureSpecies.PATTERNS.values().forEach(pattern -> context.own(chat.on(context.featureId(), pattern, m -> {
-            lastCatch = clock.instant();
-            active.set(true);
-        })));
+        SpeciesCounter counter = new SpeciesCounter();
+        SeaCreatureSpecies.pair(context, counter, clock);
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> counter.cancel()));
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> counter.cancel()));
         FishingProfit loot = new FishingProfit(context, () -> {
             lastCatch = clock.instant();
             active.set(true);
@@ -170,8 +178,8 @@ public final class FishingTracker implements Feature {
             active.set(lastCatch != null && Duration.between(lastCatch, clock.instant()).compareTo(IDLE) < 0);
         };
         java.util.function.Consumer<TextMatch> common = m -> {
-            int n = m.group("double") != null ? 2 : 1;
-            loot.creature(m.text(), n);
+            int n = counter.count(clock.instant(), m.group("double") != null, true);
+            loot.creature(SeaCreatureCatalog.catchName(m.text()), n);
             creatures.add(CAUGHT, n);
             creatures.add(SINCE, n);
             lastCatch = clock.instant();
@@ -182,7 +190,7 @@ public final class FishingTracker implements Feature {
         }
         for (SeaCreatureAlerts.Creature creature : SeaCreatureAlerts.CREATURES) {
             context.own(chat.on(context.featureId(), creature.pattern(), m -> {
-                int n = m.text().startsWith("Double Hook!") ? 2 : 1;
+                int n = counter.count(clock.instant(), m.group("double") != null, true);
                 loot.creature(creature.name(), n);
                 creatures.add(CAUGHT, n);
                 creatures.add(SINCE, -creatures.total(SINCE));
@@ -195,7 +203,8 @@ public final class FishingTracker implements Feature {
             loot.window();
             String fish = m.group("fish");
             String tier = m.group("tier");
-            String key = fish.toLowerCase(Locale.ROOT).replace(' ', '_') + "." + tier.toLowerCase(Locale.ROOT);
+            String key = TrophyCatalog.byName(fish).map(TrophyCatalog.Fish::key)
+                    .orElseGet(() -> fish.toLowerCase(Locale.ROOT).replace(' ', '_')) + "." + tier.toLowerCase(Locale.ROOT);
             boolean first = trophies.total(key) == 0;
             trophies.add(key, 1);
             trophies.add("total", 1);

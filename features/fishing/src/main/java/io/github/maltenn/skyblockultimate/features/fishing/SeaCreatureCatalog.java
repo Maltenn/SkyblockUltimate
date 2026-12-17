@@ -24,10 +24,27 @@ final class SeaCreatureCatalog {
     }
 
     private static final List<String> CATEGORIES = List.of("water", "crimson", "hollows", "bayou", "oasis",
-            "galatea", "winter", "spooky", "festival", "hotspot", "other");
+            "galatea", "winter", "spooky", "festival", "hotspot", "atoll", "canyon", "other");
     static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary", "mythic");
     private static final Map<String, Species> INDEX = load();
     private static final List<Species> ALL = List.copyOf(INDEX.values());
+
+    private static final Map<String, String> NAMES = catchNames();
+
+    private static Map<String, String> catchNames() {
+        Map<String, String> names = new LinkedHashMap<>();
+        for (Species species : ALL) {
+            for (String line : species.messages()) {
+                names.put(line, species.name());
+                names.put("Double Hook! " + line, species.name());
+            }
+        }
+        return Map.copyOf(names);
+    }
+
+    static String catchName(String line) {
+        return NAMES.getOrDefault(line, "");
+    }
 
     private SeaCreatureCatalog() {
     }

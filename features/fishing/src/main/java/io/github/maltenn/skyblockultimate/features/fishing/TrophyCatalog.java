@@ -31,8 +31,10 @@ final class TrophyCatalog {
         return ALL.stream().filter(f -> f.key().equals(key)).findFirst();
     }
 
+    /** Source: SkyHanni TrophyFishApi.kt, Skyblocker TrophySpecialEffects.java; OBSERVED */
     static Optional<Fish> byName(String name) {
-        return byKey(name.strip().toLowerCase(Locale.ROOT).replace(' ', '_').replace('-', '_'));
+        String compact = name.strip().toLowerCase(Locale.ROOT).replace(" ", "").replace("-", "").replace("_", "");
+        return ALL.stream().filter(f -> f.key().replace("_", "").equals(compact)).findFirst();
     }
 
     private static List<Fish> load() {

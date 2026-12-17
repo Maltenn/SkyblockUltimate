@@ -690,7 +690,7 @@
           "id": "cast",
           "title": "Fish a few catches",
           "todo": [
-            "Hold a fishing rod with bait",
+            "Hold a rod with bait and check selected bait lore",
             "Cast into the water",
             "Reel in when it bites, five times"
           ],
@@ -740,7 +740,8 @@
           "id": "rare",
           "title": "Rare sea creature",
           "todo": [
-            "Keep fishing until a rare spawns"
+            "Keep fishing until a rare spawns",
+            "Record Sea Guardian, Night Squid and Sea Emperor chat/tags"
           ],
           "judge": [
             "Alert fires once",
@@ -759,12 +760,38 @@
           "optional": true
         },
         {
+          "id": "festival",
+          "title": "Festival, cap and lootshare",
+          "todo": [
+            "Use Shark Bait at Fishing Festival and record the sidebar",
+            "Fish up to the personal cap and capture any limit message",
+            "Record a party LS call and assistance after the kill"
+          ],
+          "judge": [
+            "Shark Bait has no festival warning",
+            "Cap warning matches your active creatures",
+            "Party call and loot credit match the encounter"
+          ],
+          "features": [
+            "fish-bait",
+            "fish-barn",
+            "fish-lootshare"
+          ],
+          "enable": [
+            "fishing.bait",
+            "fishing.barn_timer",
+            "fishing.lootshare"
+          ],
+          "optional": true
+        },
+        {
           "id": "trophy",
           "title": "Trophy fish",
           "where": "Crimson Isle",
           "todo": [
             "Lava fish on the Crimson Isle",
-            "Then talk to Odger"
+            "Talk to Odger and inspect Fillet Trophy Fish",
+            "Hover rewards for Trophy Fisher names and Caught totals"
           ],
           "judge": [
             "Trophy counts match Odger"

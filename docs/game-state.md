@@ -516,7 +516,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.sacks.hover_more` | observed | SkyHanni SackApi.kt · `and 2 other items` |
 | `chat.fold.travel` | unverified | `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | unverified | `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
-| `chat.fishing.loot` | unverified | `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
+| `chat.fishing.loot` | observed | SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt · `GOOD CATCH! You found a Fish Bait.`, U+E025 coin, pet and shard catches |
 | `actionbar.health` | verified | `5,580/5,205\ue010` (health and maximum, with Hypixel's glyph) |
 | `actionbar.defense` | verified | `924\ue008` |
 | `actionbar.rift_time` | unverified | `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
@@ -550,90 +550,141 @@ the Mines of Divan area text, Keeper names and positions from `Mobs`, and distan
 
 ### Sea creature species (#276)
 
-Every line, alternate and category is **unverified**. The [catalogue](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv)
-combines existing catches with the [Fandom snapshot](game/fishing-foraging-hunting.md)
-and the [water list](https://hypixel-skyblock.fandom.com/wiki/Sea_Creatures/List/Water),
-[sea creature list](https://hypixel-skyblock.fandom.com/wiki/Sea_Creatures/List) and
-[fishing page](https://hypixel-skyblock.fandom.com/wiki/Fishing). Each species accepts
-the exact messages in its row, optionally prefixed with `Double Hook! `.
-Record every species, including the wiki additions, and check spooky, winter and festival
-wording during events. Confirm whether a separate Double Hook line exists, its exact wording
-and cheer, and the delay before the catch. The one-second window is provisional.
-FishingTracker only counts inline doubles for now (follow-up after #267).
+The [creature catalogue](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv)
+retains earlier [wiki](game/fishing-foraging-hunting.md) variants alongside the reference lines.
+Confidence applies to the example shown. Legacy alternatives and the inline Double Hook prefix
+still need a recording. Session totals and species share the same one-second pairing window.
+Common catch groups have eight messages each, including alternate spellings.
+The same names are used for parsed mob tags (Skyblocker SeaCreatureTracker.java).
+Rare alerts use the same messages under `chat.fishing.<species>` without the species segment.
 
-| Key | Confidence | Example |
-| --- | --- | --- |
-| `chat.fishing.double_hook` | unverified | `Double Hook!`, `It's a Double Hook! Nice!` |
-| `chat.fishing.species.squid` | unverified | `A Squid appeared.` |
-| `chat.fishing.species.sea_walker` | unverified | `You caught a Sea Walker.` |
-| `chat.fishing.species.sea_guardian` | unverified | `You stumbled upon a Sea Guardian.` |
-| `chat.fishing.species.sea_witch` | unverified | `It looks like you've disrupted the Sea Witch's brewing session. Watch out, she's furious!` |
-| `chat.fishing.species.sea_archer` | unverified | `You reeled in a Sea Archer.` |
-| `chat.fishing.species.rider_of_the_deep` | unverified | `The Rider of the Deep has emerged.` |
-| `chat.fishing.species.catfish` | unverified | `Huh? A Catfish!` |
-| `chat.fishing.species.carrot_king` | unverified | `Is this even a fish? It's the Carrot King!` |
-| `chat.fishing.species.sea_leech` | unverified | `Gross! A Sea Leech!` |
-| `chat.fishing.species.guardian_defender` | unverified | `You've discovered a Guardian Defender of the sea.` |
-| `chat.fishing.species.deep_sea_protector` | unverified | `You have awoken the Deep Sea Protector, prepare for a battle!` |
-| `chat.fishing.species.night_squid` | unverified | `A Night Squid appeared.` |
-| `chat.fishing.species.magma_slug` | unverified | `From beneath the lava appears a Magma Slug.` |
-| `chat.fishing.species.moogma` | unverified | `You hear a faint Moo from the lava... A Moogma appears.` |
-| `chat.fishing.species.lava_leech` | unverified | `A small but fearsome Lava Leech emerges.` |
-| `chat.fishing.species.pyroclastic_worm` | unverified | `You feel the heat radiating as a Pyroclastic Worm surfaces.` |
-| `chat.fishing.species.lava_flame` | unverified | `A Lava Flame flies out from beneath the lava.` |
-| `chat.fishing.species.fire_eel` | unverified | `A Fire Eel slithers out from the depths.` |
-| `chat.fishing.species.taurus` | unverified | `Taurus and his steed emerge.` |
-| `chat.fishing.species.frozen_steve` | unverified | `A Frozen Steve has been caught!` |
-| `chat.fishing.species.frosty` | unverified | `It's a snowman! He looks harmless.` |
-| `chat.fishing.species.grinch` | unverified | `The Grinch stole Jerry's Gifts...get them back!` |
-| `chat.fishing.species.nurse_shark` | unverified | `A tiny fin emerges from the water, you've caught a Nurse Shark.` |
-| `chat.fishing.species.blue_shark` | unverified | `You spot a fin as blue as the water it came from, it's a Blue Shark.` |
-| `chat.fishing.species.tiger_shark` | unverified | `A striped beast bounds from the depths, the wild Tiger Shark!` |
-| `chat.fishing.species.scarecrow` | unverified | `Phew! It's only a Scarecrow.` |
-| `chat.fishing.species.nightmare` | unverified | `You hear trotting from beneath the waves, you caught a Nightmare.` |
-| `chat.fishing.species.werewolf` | unverified | `It must be a full moon, a Werewolf appears.` |
-| `chat.fishing.species.trash_gobbler` | unverified | `A Trash Gobbler is attracted to the trash you're fishing.` |
-| `chat.fishing.species.dumpster_diver` | unverified | `A Dumpster Diver has emerged from the swamp!` |
-| `chat.fishing.species.banshee` | unverified | `A Banshee screams from the depths!` |
-| `chat.fishing.species.oasis_rabbit` | unverified | `An Oasis Rabbit appears from the water.` |
-| `chat.fishing.species.oasis_sheep` | unverified | `An Oasis Sheep appears from the water.` |
-| `chat.fishing.species.water_worm` | unverified | `A Water Worm surfaces!` |
-| `chat.fishing.species.poisoned_water_worm` | unverified | `A Poisoned Water Worm surfaces!` |
-| `chat.fishing.species.flaming_worm` | unverified | `A Flaming Worm surfaces from the depths!` |
-| `chat.fishing.species.lava_blaze` | unverified | `A Lava Blaze has surfaced from the depths!` |
-| `chat.fishing.species.lava_pigman` | unverified | `A Lava Pigman arose from the depths!` |
-| `chat.fishing.species.water_hydra` | unverified | `The Water Hydra has come to test your strength.` |
-| `chat.fishing.species.sea_emperor` | unverified | `The Sea Emperor arises from the depths.` |
-| `chat.fishing.species.great_white_shark` | unverified | `Hide no longer, a Great White Shark has tracked your scent to the shore.` |
-| `chat.fishing.species.phantom_fisher` | unverified | `The spirit of a long lost Phantom Fisher has come to haunt you.` |
-| `chat.fishing.species.grim_reaper` | unverified | `This can't be! The manifestation of death himself!` |
-| `chat.fishing.species.yeti` | unverified | `What is this creature!?` |
-| `chat.fishing.species.reindrake` | unverified | `A Reindrake forms from the depths.` |
-| `chat.fishing.species.thunder` | unverified | `You hear a massive rumble as Thunder emerges.` |
-| `chat.fishing.species.lord_jawbus` | unverified | `You have angered a legendary creature... Lord Jawbus has arrived.` |
-| `chat.fishing.species.plhlegblast` | unverified | `WOAH! A Plhlegblast appeared.` |
-| `chat.fishing.species.ragnarok` | unverified | `The sky darkens and the air thickens. The end times are upon us: Ragnarok is here.` |
-| `chat.fishing.species.abyssal_miner` | unverified | `An Abyssal Miner breaks out of the water!` |
-| `chat.fishing.species.fiery_scuttler` | unverified | `A Fiery Scuttler inconspicuously waddles up to you, friends in tow.` |
-| `chat.fishing.species.agarimoo` | unverified | `Your Chumcap Bucket trembles, it's an Agarimoo.` |
-| `chat.fishing.species.nutcracker` | unverified | `You found a forgotten Nutcracker laying beneath the ice.` |
-| `chat.fishing.species.bayou_sludge` | unverified | `A swampy mass of slime emerges, the Bayou Sludge!` |
-| `chat.fishing.species.alligator` | unverified | `A long snout breaks the surface of the water. It's an Alligator!` |
-| `chat.fishing.species.titanoboa` | unverified | `A massive Titanoboa surfaces. It's body stretches as far as the eye can see.` |
-| `chat.fishing.species.frog_man` | unverified | `Is it a frog? Is it a man? Well, yes, sorta, IT'S FROG MAN!!!!!!` |
-| `chat.fishing.species.snapping_turtle` | unverified | `A Snapping Turtle is coming your way, and it's ANGRY!` |
-| `chat.fishing.species.blue_ringed_octopus` | unverified | `A garish set of tentacles arise. It's a Blue Ringed Octopus!` |
-| `chat.fishing.species.wiki_tiki` | unverified | `The water bubbles and froths. A massive form emerges- you have disturbed the Wiki Tiki! You shall pay the price.` |
-| `chat.fishing.species.fried_chicken` | unverified | `Smells of burning. Must be a Fried Chicken.` |
-| `chat.fishing.species.fireproof_witch` | unverified | `Trouble's brewing, it's a Fireproof Witch!.` |
-| `chat.fishing.species.stridersurfer` | unverified | `You caught a Stridersurfer.` |
-| `chat.fishing.species.bogged` | unverified | `You've hooked a Bogged!` |
-| `chat.fishing.species.wetwing` | unverified | `Look! A Wetwing emerges!` |
-| `chat.fishing.species.tadgang` | unverified | `A gang of Liltads!` |
-| `chat.fishing.species.ent` | unverified | `You've hooked an Ent, as ancient as the forest itself.` |
-| `chat.fishing.species.loch_emperor` | unverified | `The Loch Emperor arises from the depths.` |
-| `chat.fishing.species.nessie` | unverified | `You've caused a disturbance in the loch. Could it be... Nessie?` |
-| `chat.fishing.creature_cap` | unverified | `You have reached your Sea Creature limit!`, `You already have the maximum number of sea creatures alive!` |
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `chat.fishing.double_hook` | observed | SkyHanni SeaCreatureManager.kt, Skyblocker SeaCreatureTracker.java | `It's a Double Hook! Woot woot!`, `Double Hook!` |
+| `chat.fishing.trophy_fish` | observed | SkyHanni TrophyFishMessages.kt | U+E02A then `TROPHY FISH! You caught Lavahorse SILVER!` |
+| `chat.fishing.common_catch_1` | observed | Skyblocker SeaCreature.java | `A Squid appeared.` |
+| `chat.fishing.common_catch_2` | observed | Skyblocker SeaCreature.java | `Gross! A Sea Leech!` |
+| `chat.fishing.common_catch_3` | observed | Skyblocker SeaCreature.java | `A Lava Flame flies out from beneath the lava.` |
+| `chat.fishing.common_catch_4` | observed | Skyblocker SeaCreature.java | `You spot a fin as blue as the water it came from, it's a Blue Shark.` |
+| `chat.fishing.common_catch_5` | observed | Skyblocker SeaCreature.java | `An Oasis Rabbit appears from the water.` |
+| `chat.fishing.common_catch_6` | observed | Skyblocker SeaCreature.java | `Frozen Steve fell into the pond long ago, never to resurface...until now!` |
+| `chat.fishing.common_catch_7` | observed | Skyblocker SeaCreature.java | `The Trash Gobbler is hungry for you!` |
+| `chat.fishing.common_catch_8` | observed | Skyblocker SeaCreature.java | `Smells of burning. Must be a Fried Chicken.` |
+| `chat.fishing.common_catch_9` | observed | Skyblocker SeaCreature.java | `An inquisitive Atoll Croaker takes the bait!` |
+| `chat.fishing.common_catch_10` | observed | Skyblocker SeaCreature.java | `You feel a burning sensation as you reel in a Volcanic Snail!` |
+| `chat.fishing.water_hydra` | observed | Skyblocker SeaCreature.java | `The Water Hydra has come to test your strength.` |
+| `chat.fishing.great_white_shark` | observed | Skyblocker SeaCreature.java | `Hide no longer, a Great White Shark has tracked your scent and thirsts for your blood!` |
+| `chat.fishing.phantom_fisher` | observed | Skyblocker SeaCreature.java | `The spirit of a long lost Phantom Fisher has come to haunt you.` |
+| `chat.fishing.grim_reaper` | observed | Skyblocker SeaCreature.java | `This can't be! The manifestation of death himself!` |
+| `chat.fishing.yeti` | observed | Skyblocker SeaCreature.java | `What is this creature!?` |
+| `chat.fishing.reindrake` | observed | Skyblocker SeaCreature.java | `A Reindrake forms from the depths.` |
+| `chat.fishing.thunder` | observed | Skyblocker SeaCreature.java | `You hear a massive rumble as Thunder emerges.` |
+| `chat.fishing.lord_jawbus` | observed | Skyblocker SeaCreature.java | `You have angered a legendary creature... Lord Jawbus has arrived.` |
+| `chat.fishing.plhlegblast` | observed | Skyblocker SeaCreature.java | `WOAH! A Plhlegblast appeared.` |
+| `chat.fishing.ragnarok` | observed | Skyblocker SeaCreature.java | `The sky darkens and the air thickens. The end times are upon us: Ragnarok is here.` |
+| `chat.fishing.abyssal_miner` | observed | Skyblocker SeaCreature.java | `An Abyssal Miner breaks out of the water!` |
+| `chat.fishing.fiery_scuttler` | observed | Skyblocker SeaCreature.java | `A Fiery Scuttler inconspicuously waddles up to you, friends in tow.` |
+| `chat.fishing.alligator` | observed | Skyblocker SeaCreature.java | `A long snout breaks the surface of the water. It's an Alligator!` |
+| `chat.fishing.titanoboa` | observed | Skyblocker SeaCreature.java | `A massive Titanoboa surfaces. It's body stretches as far as the eye can see.` |
+| `chat.fishing.blue_ringed_octopus` | observed | Skyblocker SeaCreature.java | `A garish set of tentacles arise. It's a Blue Ringed Octopus!` |
+| `chat.fishing.wiki_tiki` | observed | Skyblocker SeaCreature.java | `The water bubbles and froths. A massive form emerges- you have disturbed the Wiki Tiki! You shall pay the price.` |
+| `chat.fishing.loch_emperor` | observed | Skyblocker SeaCreature.java | `The Loch Emperor arises from the depths.` |
+| `chat.fishing.nessie` | observed | Skyblocker SeaCreature.java | `You've caused a disturbance in the loch. Could it be... Nessie?` |
+| `chat.fishing.puddle_jumper` | observed | Skyblocker SeaCreature.java | `A Puddle Jumper is preparing for liftoff—cast your rod into it and hold on tight!` |
+| `chat.fishing.frog_prince` | observed | Skyblocker SeaCreature.java | `Bow down before the Frog Prince... or pay the hefty price!` |
+| `chat.fishing.silkbreeze` | observed | Skyblocker SeaCreature.java | `Something zips through the air - it's a Silkbreeze!` |
+| `chat.fishing.giant_isopod` | observed | Skyblocker SeaCreature.java | `A Giant Isopod was dredged up from the depths!` |
+| `chat.fishing.sea_emperor` | unverified | no reference | `The Sea Emperor arises from the depths.` |
+| `chat.fishing.species.squid` | observed | Skyblocker SeaCreature.java | `A Squid appeared.` |
+| `chat.fishing.species.sea_walker` | observed | Skyblocker SeaCreature.java | `You caught a Sea Walker.` |
+| `chat.fishing.species.sea_guardian` | unverified | no reference | `You stumbled upon a Sea Guardian.` |
+| `chat.fishing.species.sea_witch` | observed | Skyblocker SeaCreature.java | `It looks like you've disrupted the Sea Witch's brewing session. Watch out, she's furious!` |
+| `chat.fishing.species.sea_archer` | observed | Skyblocker SeaCreature.java | `You reeled in a Sea Archer.` |
+| `chat.fishing.species.rider_of_the_deep` | observed | Skyblocker SeaCreature.java | `The Rider of the Deep has emerged.` |
+| `chat.fishing.species.catfish` | observed | Skyblocker SeaCreature.java | `Huh? A Catfish!` |
+| `chat.fishing.species.carrot_king` | observed | Skyblocker SeaCreature.java | `Is this even a fish? It's the Carrot King!` |
+| `chat.fishing.species.sea_leech` | observed | Skyblocker SeaCreature.java | `Gross! A Sea Leech!` |
+| `chat.fishing.species.guardian_defender` | observed | Skyblocker SeaCreature.java | `You've discovered a Guardian Defender of the sea.` |
+| `chat.fishing.species.deep_sea_protector` | observed | Skyblocker SeaCreature.java | `You have awoken the Deep Sea Protector, prepare for a battle!` |
+| `chat.fishing.species.night_squid` | unverified | no reference | `A Night Squid appeared.` |
+| `chat.fishing.species.magma_slug` | observed | Skyblocker SeaCreature.java | `From beneath the lava appears a Magma Slug.` |
+| `chat.fishing.species.moogma` | observed | Skyblocker SeaCreature.java | `You hear a faint Moo from the lava... A Moogma appears.` |
+| `chat.fishing.species.lava_leech` | observed | Skyblocker SeaCreature.java | `A small but fearsome Lava Leech emerges.` |
+| `chat.fishing.species.pyroclastic_worm` | observed | Skyblocker SeaCreature.java | `You feel the heat radiating as a Pyroclastic Worm surfaces.` |
+| `chat.fishing.species.lava_flame` | observed | Skyblocker SeaCreature.java | `A Lava Flame flies out from beneath the lava.` |
+| `chat.fishing.species.fire_eel` | observed | Skyblocker SeaCreature.java | `A Fire Eel slithers out from the depths.` |
+| `chat.fishing.species.taurus` | observed | Skyblocker SeaCreature.java | `Taurus and his steed emerge.` |
+| `chat.fishing.species.frozen_steve` | observed | Skyblocker SeaCreature.java | `Frozen Steve fell into the pond long ago, never to resurface...until now!` |
+| `chat.fishing.species.frosty` | observed | Skyblocker SeaCreature.java | `It's a snowman! He looks harmless.` |
+| `chat.fishing.species.grinch` | observed | Skyblocker SeaCreature.java | `The Grinch stole Jerry's Gifts...get them back!` |
+| `chat.fishing.species.nurse_shark` | observed | Skyblocker SeaCreature.java | `A tiny fin emerges from the water, you've caught a Nurse Shark.` |
+| `chat.fishing.species.blue_shark` | observed | Skyblocker SeaCreature.java | `You spot a fin as blue as the water it came from, it's a Blue Shark.` |
+| `chat.fishing.species.tiger_shark` | observed | Skyblocker SeaCreature.java | `A striped beast bounds from the depths, the wild Tiger Shark!` |
+| `chat.fishing.species.scarecrow` | observed | Skyblocker SeaCreature.java | `Phew! It's only a Scarecrow.` |
+| `chat.fishing.species.nightmare` | observed | Skyblocker SeaCreature.java | `You hear trotting from beneath the waves, you caught a Nightmare.` |
+| `chat.fishing.species.werewolf` | observed | Skyblocker SeaCreature.java | `It must be a full moon, a Werewolf appears.` |
+| `chat.fishing.species.trash_gobbler` | observed | Skyblocker SeaCreature.java | `The Trash Gobbler is hungry for you!` |
+| `chat.fishing.species.dumpster_diver` | observed | Skyblocker SeaCreature.java | `A Dumpster Diver has emerged from the swamp!` |
+| `chat.fishing.species.banshee` | observed | Skyblocker SeaCreature.java | `The desolate wail of a Banshee breaks the silence.` |
+| `chat.fishing.species.oasis_rabbit` | observed | Skyblocker SeaCreature.java | `An Oasis Rabbit appears from the water.` |
+| `chat.fishing.species.oasis_sheep` | observed | Skyblocker SeaCreature.java | `An Oasis Sheep appears from the water.` |
+| `chat.fishing.species.water_worm` | observed | Skyblocker SeaCreature.java | `A Water Worm surfaces!` |
+| `chat.fishing.species.poisoned_water_worm` | observed | Skyblocker SeaCreature.java | `A Poisoned Water Worm surfaces!` |
+| `chat.fishing.species.flaming_worm` | observed | Skyblocker SeaCreature.java | `A Flaming Worm surfaces from the depths!` |
+| `chat.fishing.species.lava_blaze` | observed | Skyblocker SeaCreature.java | `A Lava Blaze has surfaced from the depths!` |
+| `chat.fishing.species.lava_pigman` | observed | Skyblocker SeaCreature.java | `A Lava Pigman arose from the depths!` |
+| `chat.fishing.species.water_hydra` | observed | Skyblocker SeaCreature.java | `The Water Hydra has come to test your strength.` |
+| `chat.fishing.species.sea_emperor` | unverified | no reference | `The Sea Emperor arises from the depths.` |
+| `chat.fishing.species.great_white_shark` | observed | Skyblocker SeaCreature.java | `Hide no longer, a Great White Shark has tracked your scent and thirsts for your blood!` |
+| `chat.fishing.species.phantom_fisher` | observed | Skyblocker SeaCreature.java | `The spirit of a long lost Phantom Fisher has come to haunt you.` |
+| `chat.fishing.species.grim_reaper` | observed | Skyblocker SeaCreature.java | `This can't be! The manifestation of death himself!` |
+| `chat.fishing.species.yeti` | observed | Skyblocker SeaCreature.java | `What is this creature!?` |
+| `chat.fishing.species.reindrake` | observed | Skyblocker SeaCreature.java | `A Reindrake forms from the depths.` |
+| `chat.fishing.species.thunder` | observed | Skyblocker SeaCreature.java | `You hear a massive rumble as Thunder emerges.` |
+| `chat.fishing.species.lord_jawbus` | observed | Skyblocker SeaCreature.java | `You have angered a legendary creature... Lord Jawbus has arrived.` |
+| `chat.fishing.species.plhlegblast` | observed | Skyblocker SeaCreature.java | `WOAH! A Plhlegblast appeared.` |
+| `chat.fishing.species.ragnarok` | observed | Skyblocker SeaCreature.java | `The sky darkens and the air thickens. The end times are upon us: Ragnarok is here.` |
+| `chat.fishing.species.abyssal_miner` | observed | Skyblocker SeaCreature.java | `An Abyssal Miner breaks out of the water!` |
+| `chat.fishing.species.fiery_scuttler` | observed | Skyblocker SeaCreature.java | `A Fiery Scuttler inconspicuously waddles up to you, friends in tow.` |
+| `chat.fishing.species.agarimoo` | observed | Skyblocker SeaCreature.java | `Your Chumcap Bucket trembles, it's an Agarimoo.` |
+| `chat.fishing.species.nutcracker` | observed | Skyblocker SeaCreature.java | `You found a forgotten Nutcracker laying beneath the ice.` |
+| `chat.fishing.species.bayou_sludge` | observed | Skyblocker SeaCreature.java | `A swampy mass of slime emerges, the Bayou Sludge!` |
+| `chat.fishing.species.alligator` | observed | Skyblocker SeaCreature.java | `A long snout breaks the surface of the water. It's an Alligator!` |
+| `chat.fishing.species.titanoboa` | observed | Skyblocker SeaCreature.java | `A massive Titanoboa surfaces. It's body stretches as far as the eye can see.` |
+| `chat.fishing.species.frog_man` | observed | Skyblocker SeaCreature.java | `Is it a frog? Is it a man? Well, yes, sorta, IT'S FROG MAN!!!!!!` |
+| `chat.fishing.species.snapping_turtle` | observed | Skyblocker SeaCreature.java | `A Snapping Turtle is coming your way, and it's ANGRY!` |
+| `chat.fishing.species.blue_ringed_octopus` | observed | Skyblocker SeaCreature.java | `A garish set of tentacles arise. It's a Blue Ringed Octopus!` |
+| `chat.fishing.species.wiki_tiki` | observed | Skyblocker SeaCreature.java | `The water bubbles and froths. A massive form emerges- you have disturbed the Wiki Tiki! You shall pay the price.` |
+| `chat.fishing.species.fried_chicken` | observed | Skyblocker SeaCreature.java | `Smells of burning. Must be a Fried Chicken.` |
+| `chat.fishing.species.fireproof_witch` | observed | Skyblocker SeaCreature.java | `Trouble's brewing, it's a Fireproof Witch!` |
+| `chat.fishing.species.stridersurfer` | observed | Skyblocker SeaCreature.java | `You caught a Stridersurfer.` |
+| `chat.fishing.species.bogged` | observed | Skyblocker SeaCreature.java | `You've hooked a Bogged!` |
+| `chat.fishing.species.wetwing` | observed | Skyblocker SeaCreature.java | `Look! A Wetwing emerges!` |
+| `chat.fishing.species.tadgang` | observed | Skyblocker SeaCreature.java | `A gang of Liltads!` |
+| `chat.fishing.species.ent` | observed | Skyblocker SeaCreature.java | `You've hooked an Ent, as ancient as the forest itself.` |
+| `chat.fishing.species.loch_emperor` | observed | Skyblocker SeaCreature.java | `The Loch Emperor arises from the depths.` |
+| `chat.fishing.species.nessie` | observed | Skyblocker SeaCreature.java | `You've caused a disturbance in the loch. Could it be... Nessie?` |
+| `chat.fishing.species.atoll_croaker` | observed | Skyblocker SeaCreature.java | `An inquisitive Atoll Croaker takes the bait!` |
+| `chat.fishing.species.lotus_guardian` | observed | Skyblocker SeaCreature.java | `A Lotus Guardian emerges, ready to protect the Atoll.` |
+| `chat.fishing.species.gorf` | observed | Skyblocker SeaCreature.java | `What even is that?! A... gorF?` |
+| `chat.fishing.species.drowned_captain` | observed | Skyblocker SeaCreature.java | `A Drowned Captain takes hold of your bobber!` |
+| `chat.fishing.species.puddle_jumper` | observed | Skyblocker SeaCreature.java | `A Puddle Jumper is preparing for liftoff—cast your rod into it and hold on tight!` |
+| `chat.fishing.species.frog_prince` | observed | Skyblocker SeaCreature.java | `Bow down before the Frog Prince... or pay the hefty price!` |
+| `chat.fishing.species.haggard` | observed | Skyblocker SeaCreature.java | `A Haggard stumbles to the shore, ready for a fight!` |
+| `chat.fishing.species.brineling` | observed | Skyblocker SeaCreature.java | `A Brineling interrupts you with a stream of bubbles!` |
+| `chat.fishing.species.sprawl` | observed | Skyblocker SeaCreature.java | `A Sprawl emerges from the blue, and it's looking for you!` |
+| `chat.fishing.species.torrid` | observed | Skyblocker SeaCreature.java | `The laughter of a Torrid echoes through the air.` |
+| `chat.fishing.species.silkbreeze` | observed | Skyblocker SeaCreature.java | `Something zips through the air - it's a Silkbreeze!` |
+| `chat.fishing.species.giant_isopod` | observed | Skyblocker SeaCreature.java | `A Giant Isopod was dredged up from the depths!` |
+| `chat.fishing.species.volcanic_snail` | observed | Skyblocker SeaCreature.java | `You feel a burning sensation as you reel in a Volcanic Snail!` |
+| `chat.fishing.species.magma_pillar` | observed | Skyblocker SeaCreature.java | `A Magma Pillar rises from the lava.` |
+| `chat.fishing.species.jumpin_jack` | observed | Skyblocker SeaCreature.java | `Watch out! It's Jumpin' Jack.` |
+| `chat.fishing.species.inkling` | observed | Skyblocker SeaCreature.java | `You get an inkling that you've caught... an Inkling!` |
+| `chat.fishing.species.small_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Mithril Grubber.` |
+| `chat.fishing.species.medium_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Medium Mithril Grubber.` |
+| `chat.fishing.species.large_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Large Mithril Grubber.` |
+| `chat.fishing.species.bloated_mithril_grubber` | observed | Skyblocker SeaCreature.java | `A leech of the mines surfaces... you've caught a Bloated Mithril Grubber.` |
+| `chat.fishing.creature_cap` | unverified | no reference | `You have reached your Sea Creature limit!`, `You already have the maximum number of sea creatures alive!` |
 
 ### Bazaar quantities (#331)
 
@@ -960,16 +1011,16 @@ extensions after a late bid. [Bids](everyday.md#auctions) uses the latest visibl
 
 ## Fishing bait (#236)
 
-All five feature patterns in `BaitReadings` are **unverified**. Record rod and bait lore,
-bag and sack menus, festival sidebar and casts in both liquids to confirm the following examples.
+Record rod and bait lore, bag and sack menus and the festival sidebar. Live layout is still pending.
 
-| Key | Example |
-| --- | --- |
-| `item.fishing.selected_bait` | `Selected Bait: Fish Bait` or `Bait: None` |
-| `item.fishing.bait_remaining` | `Bait Remaining: 1,024` |
-| `menu.fishing.bait_storage` | `Bait Bag`, `Fishing Bag`, `Large Fishing Sack` |
-| `menu.fishing.bait_stored` | `Stored: 200/20,160` or `Amount: 45` |
-| `sidebar.fishing.festival` | `Event: Fishing Festival 12m` |
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `item.fishing.selected_bait` | unverified | no reference | `Selected Bait: Fish Bait`, `Bait: None` |
+| `item.fishing.bait_remaining` | observed | SkyHanni FishingApi.kt | `Bait Remaining: 49` |
+| `item.fishing.rod_type` | observed | SBO PartyEventHints.kt | `FISHING ROD`, also accepts fishing weapons |
+| `menu.fishing.bait_storage` | observed | SkyHanni SackApi.kt, OldSkyblockMenu.kt | `Fishing Bag`, `Fishing Sack` |
+| `menu.fishing.bait_stored` | observed | SkyHanni SackApi.kt | `Stored: 28,183/60.5k` |
+| `sidebar.fishing.festival` | unverified | no reference | `Event: Fishing Festival 12m` |
 
 `InventoryWatch` sends an optional `InventorySnapshot` of occupied SkyBlock slots on changes
 outside screens (hotbar 0–8, storage 9–35). Without snapshots, held stacks, pickup deltas and
@@ -1126,15 +1177,16 @@ expressions. It cannot resolve remote overrides through the chat subscriber API.
 See [the recording checklist](everyday.md#chat-filter-339) for wording and line boundaries.
 ## Trophy fish collection (#340)
 
-Synthetic Odger examples. Reuse `chat.fishing.trophy_fish` for catches. A complete row
+Odger menu and inventory names use SkyHanni TrophyFishApi.kt and Skyblocker TrophySpecialEffects.java. Reuse `chat.fishing.trophy_fish` for catches. A complete row
 requires four distinct tiers. A cross clears that tier, while a partial row changes nothing.
 
 | Key | Confidence | Source | Examples and groups |
 | --- | --- | --- | --- |
-| `menu.fishing.trophy_fish` | unverified | Whole menu title | `Trophy Fish`, `Trophy Fishing` |
-| `menu.fishing.trophy_tier` | unverified | Stripped fish lore | `Bronze ✔ (12)`, `Diamond ✖`, `Gold ✔ (1,204)` give `tier` and optional `count` |
-| `menu.fishing.trophy_rank` | unverified | Reward name | `Novice Trophy Fisher`, `Master Trophy Fisher` give `rank` |
-| `menu.fishing.trophy_rank_caught` | unverified | Reward lore | `Caught 0 / 15`, `Caught 14 / 18` give `caught` and `goal` |
+| `menu.fishing.trophy_fish` | observed | SkyHanni TrophyFishManager.kt | `Trophy Fish`, `Trophy Fishing` |
+| `menu.fishing.trophy_tier` | observed | SkyHanni TrophyFishManager.kt | `Bronze ✔ (12)`, `Diamond ✖`, `Gold ✔ (1,204)` give `tier` and optional `count` |
+| `menu.fishing.trophy_rank` | unverified | no reference | `Novice Trophy Fisher`, `Master Trophy Fisher` give `rank` |
+| `menu.fishing.trophy_rank_caught` | unverified | no reference | `Caught 0 / 15`, `Caught 14 / 18` give `caught` and `goal` |
+| `menu.fishing.fillet` | unverified | no reference | `Fillet Trophy Fish` |
 
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
@@ -1741,9 +1793,9 @@ domain catalogue and are not remotely correctable yet.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `fishing.totem.name` | unverified | Standalone `Totem of Corruption` name tag |
-| `fishing.totem.remaining` | unverified | `2m 05s`, `38s` or `Time Remaining: 1m 42s` with `minutes` and/or `seconds` |
-| `fishing.totem.owner` | unverified | `Owner: Alex` or `Placed by: River_7` with a 1–16 character `owner` |
+| `fishing.totem.name` | observed | SkyHanni TotemOfCorruption.kt · Standalone `Totem of Corruption` name tag |
+| `fishing.totem.remaining` | observed | SkyHanni TotemOfCorruption.kt · `Remaining: 2m 30s`, `Remaining: 5s` or `Time Remaining: 1m 42s` with `minutes` and/or `seconds` |
+| `fishing.totem.owner` | observed | SkyHanni TotemOfCorruption.kt · `Owner: Alex` or `Placed by: River_7` with a 1–16 character `owner` |
 ## Diana creature counts (#429)
 
 Reuses `chat.diana.creature_dug`. Check tier words on common creatures and whether any line comes from a dig that isn't yours.
@@ -1811,8 +1863,8 @@ locally against the parsed mob name.
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `chat.fishing.loot_share` | unverified | `LOOT SHARE You received loot for assisting Finch!` accepts a header exclamation and optional rank before `player`. Excludes counted foraging shards. Check item wording and punctuation. |
-| `chat.fishing.lootshare_call` | unverified | `Party > [MVP+] Finch: Lootshare!` or `Party > Finch: LS`. Optional rank, short call at the start of the message, case-insensitive with space or hyphen variants. Check real party wording. |
+| `chat.fishing.loot_share` | observed | SBO DianaState.kt · `LOOT SHARE You received loot for assisting Finch!` accepts a header exclamation and optional rank before `player`. Named loot and optional final exclamation supported. Excludes foraging shards. |
+| `chat.fishing.lootshare_call` | unverified | no reference · `Party > [MVP+] Finch: Lootshare!` or `Party > Finch: LS`. Optional rank, short call at the start of the message, case-insensitive with space or hyphen variants. Check real party wording. |
 ## Warp suggestions (#464)
 
 | Pattern | Confidence | Expected text or form |
@@ -1848,7 +1900,7 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `chat.fishing.area_drop` | unverified | `VERY RARE DROP! (2x Radioactive Vial) (+120% ✯ Magic Find)` or `PET DROP! Baby Yeti`. Reads `kind`, optional `count` and `item`. Check private-use icon, brackets, shard and dye wording and whether lootshare repeats this line. Only items listed for the resolved area count. |
+| `chat.fishing.area_drop` | observed | Skyblocker RareDropSpecialEffects.java, SkyHanni RareDropMessages.kt and GhostTracker.kt · `VERY RARE DROP! (2x Radioactive Vial) (+120% ✯ Magic Find)` or `PET DROP! Baby Yeti`. Reads `kind`, optional `count` and `item`. Check private-use icon, brackets, shard and dye wording and whether lootshare repeats this line. Only items listed for the resolved area count. |
 
 ## Auction search (#472)
 
@@ -2226,3 +2278,7 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
 | `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |
+| `chat.fishing.golden_spawn` | observed | SkyHanni GoldenFishTimer.kt · You spot a Golden Fish surface from beneath the lava! (optional trailing space) |
+| `chat.fishing.golden_hooked` | observed | SkyHanni GoldenFishTimer.kt · The Golden Fish escapes your hook but looks weakened. |
+| `chat.fishing.golden_weak` | observed | SkyHanni GoldenFishTimer.kt · The Golden Fish is weak! |
+| `chat.fishing.golden_gone` | observed | SkyHanni GoldenFishTimer.kt · The Golden Fish swims back beneath the lava... (one to three dots) |

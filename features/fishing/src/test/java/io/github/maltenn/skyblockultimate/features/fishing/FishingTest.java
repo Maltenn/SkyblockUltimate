@@ -98,6 +98,18 @@ class FishingTest {
     }
 
     @Test
+    void formattedTrophyUsesPlainTextAndSurvivesAnInterleavedDoubleHookNotice() {
+        var values = harness.kernel().services().get(Values.class);
+        chat("It's a Double Hook! Woot woot!");
+        chat("");
+        chat("A Reindrake forms from the depths.");
+        assertEquals(Optional.of(2L), values.get(FishingTracker.CAUGHT_SESSION));
+        harness.accept(new Facts.Chat(new GameText("\uE02A TROPHY FISH! You caught Blobfish BRONZE!",
+                "§6\uE02A §r§6§lTROPHY FISH! §r§fYou caught §r§fBlobfish §r§8§lBRONZE§r§f!"), false));
+        assertEquals(Optional.of("Blobfish BRONZE"), values.get(FishingTracker.TROPHY_LAST));
+    }
+
+    @Test
     void patternExamplesMatch() {
         List<io.github.maltenn.skyblockultimate.api.text.TextPattern> patterns = new ArrayList<>(FishingTracker.COMMON_CATCHES);
         patterns.add(FishingTracker.TROPHY);

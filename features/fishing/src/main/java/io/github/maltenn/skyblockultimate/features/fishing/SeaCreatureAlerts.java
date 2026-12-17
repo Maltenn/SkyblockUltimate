@@ -23,8 +23,6 @@ import java.util.Map;
  * caught, one chat pattern per creature so each can be corrected from the data repository. Keeps a
  * per-profile count of each rare catch ({@code fishing.rare_catches}) and fires
  * {@code fishing.rare_catch} with the field {@code creature}.
- *
- * <p>Unverified wording: the catch messages come from the wiki and the reference mods.
  */
 @RegisterFeature(id = "fishing.sea_creatures")
 public final class SeaCreatureAlerts implements Feature {
@@ -37,28 +35,14 @@ public final class SeaCreatureAlerts implements Feature {
     public record Creature(String name, TextPattern pattern) {
     }
 
-    public static final List<Creature> CREATURES = List.of(
-            creature("Water Hydra", "water_hydra", "The Water Hydra has come to test your strength."),
-            creature("Sea Emperor", "sea_emperor", "The Sea Emperor arises from the depths."),
-            creature("Great White Shark", "great_white_shark",
-                    "Hide no longer, a Great White Shark has tracked your scent to the shore."),
-            creature("Phantom Fisher", "phantom_fisher", "The spirit of a long lost Phantom Fisher has come to haunt you."),
-            creature("Grim Reaper", "grim_reaper", "This can't be! The manifestation of death himself!"),
-            creature("Yeti", "yeti", "What is this creature!?"),
-            creature("Reindrake", "reindrake", "A Reindrake forms from the depths."),
-            creature("Thunder", "thunder", "You hear a massive rumble as Thunder emerges."),
-            creature("Lord Jawbus", "lord_jawbus", "You have angered a legendary creature... Lord Jawbus has arrived."),
-            creature("Plhlegblast", "plhlegblast", "WOAH! A Plhlegblast appeared."),
-            creature("Ragnarok", "ragnarok", "The sky darkens and the air thickens. The end times are upon us: Ragnarok is here."),
-            creature("Abyssal Miner", "abyssal_miner", "An Abyssal Miner breaks out of the water!"),
-            creature("Fiery Scuttler", "fiery_scuttler", "A Fiery Scuttler inconspicuously waddles up to you, friends in tow."));
-
-    private static Creature creature(String name, String key, String message) {
-        String quoted = java.util.regex.Pattern.quote(message);
-        // "Double Hook!" can come in front when two creatures are caught at once.
-        return new Creature(name, TextPattern.anchored("chat.fishing." + key, message,
-                "(?:Double Hook! )?" + quoted, message, "Double Hook! " + message));
-    }
+    /**
+     * Source: Skyblocker SeaCreature.java; OBSERVED
+     * Sea Emperor — Source: no reference; UNVERIFIED
+     */
+    public static final List<Creature> CREATURES = SeaCreatureCatalog.all().stream()
+            .filter(SeaCreatureCatalog.Species::rare)
+            .map(s -> new Creature(s.name(), SeaCreatureSpecies.pattern("chat.fishing.", s)))
+            .toList();
 
     @Override
     public void activate(FeatureContext context) {

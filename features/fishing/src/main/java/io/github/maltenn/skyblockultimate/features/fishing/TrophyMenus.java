@@ -20,15 +20,24 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 final class TrophyMenus {
+    /** Source: SkyHanni TrophyFishManager.kt; OBSERVED */
     static final TextPattern TITLE = TextPattern.of("menu.fishing.trophy_fish",
             "Trophy Fish(?:ing)?", "Trophy Fish", "Trophy Fishing");
+    /** Source: SkyHanni TrophyFishManager.kt; OBSERVED */
     static final TextPattern TIER = TextPattern.of("menu.fishing.trophy_tier",
-            "(?i)(?<tier>bronze|silver|gold|diamond)\\s+(?:[✔✓]\\s*\\((?<count>[0-9]{1,9}|[0-9]{1,3}(?:,[0-9]{3}){1,2})\\)|[✖✗✘])",
-            "Bronze ✔ (12)", "Diamond ✖", "Gold ✔ (1,204)");
+            "(?i) *(?<tier>bronze|silver|gold|diamond)\\s+(?:[✔✓]\\s*\\((?<count>"
+                    + FishingCounts.NUMBER + ")\\)|[✖✗✘])",
+            "Gold ✔ (1)", "Bronze ✔ (12)", "Diamond ✖", "Gold ✔ (1,204)");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern RANK = TextPattern.of("menu.fishing.trophy_rank",
             "(?<rank>Novice|Adept|Expert|Master) Trophy Fisher", "Novice Trophy Fisher", "Master Trophy Fisher");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern CAUGHT = TextPattern.of("menu.fishing.trophy_rank_caught",
             "Caught\\s*(?<caught>[0-9]{1,2})\\s*/\\s*(?<goal>[0-9]{1,2})", "Caught 0 / 15", "Caught 14 / 18");
+
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern FILLET = TextPattern.of("menu.fishing.fillet",
+            "Fillet Trophy Fish", "Fillet Trophy Fish");
 
     record Progress(Rank rank, long caught, long goal) {
         boolean mismatch(TrophyCollection book) {
@@ -39,7 +48,8 @@ final class TrophyMenus {
     private TrophyMenus() {}
 
     static boolean relevant(Menu menu) {
-        return TITLE.compiled().matcher(menu.title()).matches() || menu.item("Fillet Trophy Fish").isPresent();
+        return TITLE.compiled().matcher(menu.title()).matches()
+                || menu.items().stream().anyMatch(item -> FILLET.compiled().matcher(item.name()).matches());
     }
 
     static Map<String, Map<TrophyTier, Long>> read(Menu menu) {
@@ -54,7 +64,8 @@ final class TrophyMenus {
                 var match = TIER.compiled().matcher(line.strip());
                 if (!match.matches()) continue;
                 String count = match.group("count");
-                row.put(TrophyTier.parse(match.group("tier")), count == null ? 0L : Long.parseLong(count.replace(",", "")));
+                long parsed = count == null ? 0 : FishingCounts.parse(count);
+                if (parsed >= 0) row.put(TrophyTier.parse(match.group("tier")), parsed);
             }
             if (row.size() == 4) result.put(fish.get().key(), row);
         }

@@ -2,7 +2,9 @@
 
 Built 2026-12-14. Everything here is display only or one command per key press, as Hypixel allows
 ([hypixel-rules.md](research/hypixel-rules.md)). The [combat pattern audit](game-state.md#combat-pattern-audit)
-lists the reference file and recording status for every combat text key.
+lists the reference file and recording status for every combat text key. Fishing text was checked
+against SkyHanni, Skyblocker and SBO on 2026-12-17; [the fishing pattern table](game-state.md#sea-creature-species-276)
+lists its sources. A live recording is still needed to verify wording and timing.
 
 ## Combat text audit (2026-12-17)
 
@@ -1013,9 +1015,8 @@ deaths arriving after that match can skew a sample.
 
 ### Rare sea creatures (`features/fishing`, feature `fishing.sea_creatures`)
 
-- A title and a bell when a rare sea creature is caught (also after "Double Hook!"): Water Hydra,
-  Sea Emperor, Great White Shark, Phantom Fisher, Grim Reaper, Yeti, Reindrake, Thunder, Lord
-  Jawbus, Plhlegblast, Ragnarok, Abyssal Miner, Fiery Scuttler. Settings
+- A title and a bell for each rare catch line, including Double Hook. The 23 rare rows in
+  [the catalogue](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv) share the settings
   `fishing.sea_creatures.title` and `fishing.sea_creatures.sound`.
 - Value `fishing.rare_catches` (per profile) and trigger `fishing.rare_catch` (field `creature`), so
   a rule can do more, for example post a party message.
@@ -1292,9 +1293,9 @@ disappearing and whether area weapons end every track within the three-second gr
   and no bobber timer, which the game shows over the bobber): `Caught 148  412/h` and
   `Since rare 37`; the last rare and, after any trophy fish, `Trophy 132 · Moldfin SILVER` show
   while the HUD details key is held. It fades after 10 s without a catch.
-- Sea creatures are counted from their catch messages (about 40 common ones in groups of 8,
-  patterns `chat.fishing.common_catch_<n>`, plus the rare ones), Double Hook counts two.
-- Trophy fish (`TROPHY FISH! You caught a Moldfin SILVER.`): counted per fish and tier, per profile
+- The session and species panels recognize the same 89 species. The session tracker uses
+  ten groups of common messages and one key per rare. Double Hook counts twice.
+- Trophy fish (`TROPHY FISH! You caught Lavahorse SILVER!`): counted per fish and tier, per profile
   (tracker `trophy_fish`); a title for the first catch of any fish in any tier ("New: Moldfin GOLD")
   and for every Diamond (setting `fishing.tracker.trophy_alerts`).
 - Values `fishing.caught_session`, `fishing.caught_per_hour`, `fishing.since_rare`,
@@ -1367,7 +1368,7 @@ for the catch counts, rare drought and trophies. Before any priced loot the coun
 - Widgets can use `fishing.profit`, `fishing.profit_per_hour`, `fishing.top` and
   `fishing.profit_total`. The `fishing.valuable_catch` trigger carries `item`, `count` and
   `value` when one reward exceeds `fishing.tracker.catch_value` (default 100,000 coins).
-- `chat.fishing.loot` (**unverified**) recognizes You caught, GOOD CATCH and GREAT CATCH
+- `chat.fishing.loot` recognizes You caught and You found in GOOD, GREAT and OUTSTANDING CATCH
   rewards, including items sent directly to sacks when the chat names them. The platform
   reports net inventory gains outside menus. The panel accepts known fishing items within
   two seconds of your bobber disappearing, a catch line or a sea creature death signal.
@@ -1395,7 +1396,7 @@ Double counts doubled catches. Trophy fish stay separate.
   `count_double` defaults on. Inline Double Hook or a standalone announcement up to one
   second before the next catch counts two, even if both signals appear. Another recognized
   catch consumes the announcement. `first_alert` defaults on for a new species title and
-  level-up sound. The 13 existing rare alerts retain their own title and sound controls.
+  level-up sound. The rare alerts retain their own title and sound controls.
 - `/sbu tracker reset sea_creature_species` clears this session. Profile counts, collection
   and droughts survive. Stable `species.<key>` counters support session, total and active
   hourly rates. Add alternate text to the same [CSV row](../features/fishing/src/main/resources/data/fishing/sea_creatures.csv)
@@ -1407,11 +1408,11 @@ Double counts doubled catches. Trophy fish stay separate.
   `first` and `since` (intervening creatures, −1 if unknown). `fishing.species_first`
   supplies `species`, `name` and `category` once per profile and species.
 
-**Unverified.** Record every catch and alternate, the species and categories from the
-[community wiki](https://hypixel-skyblock.fandom.com/wiki/Sea_Creatures/List), and any
-spooky, winter or festival wording changes. Check whether Double Hook arrives separately,
-its exact text and the delay to the catch. FishingTracker still only doubles inline catches
-and lacks the extra wiki lines, so totals may differ. Follow up after #267.
+The replay covers all 86 Skyblocker catch messages and retains earlier spellings. It also checks
+that a standalone “It's a Double Hook! Woot woot!” pairs once. Record the interval before the
+next catch, event variants and the three unconfirmed species (Sea Guardian, Night Squid and
+Sea Emperor). The guided route also checks selected bait lore, the festival sidebar, the cap
+notice, party lootshare calls and Odger's fillet button and rank rewards.
 TODO for platform after #267 — add `hud.fishing.species` (“Species”) to the language file.
 
 ### Trophy fish collection (#340, `fishing.trophy_collection`)
@@ -1473,7 +1474,7 @@ The original tracker owns first-tier and Diamond titles.
   reward items and Caught lines. Check Diamond of all 18 against the snapshot's all-tiers Master rule.
 - Check inventory names and IDs, `MAGMA_FISH`, each tier's yield, and whether bulk filleting
   includes Obfuscated bait. Check the Obfuscated and Steaming-Hot Flounder chat spellings.
-  The shared catch pattern currently accepts Steaming Hot Flounder with spaces only.
+  Spaced and hyphenated Flounder and Obfuscated names share counters, as do Lava Horse and Lavahorse.
 - On the Crimson Isle start `/sbu record`, open Odger's Trophy Fish and rewards, hover several
   fish, catch a few trophies, store anything valuable, then fillet.
 - Separate work covers API or viewer import (no profile service), an Odger waypoint, Golden

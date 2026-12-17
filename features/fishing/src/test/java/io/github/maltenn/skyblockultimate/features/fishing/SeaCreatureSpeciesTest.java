@@ -63,7 +63,20 @@ class SeaCreatureSpeciesTest {
         }
         assertEquals(SeaCreatureCatalog.all().size(), firsts.size());
         assertEquals(values.get(SeaCreatureSpecies.KNOWN), values.get(SeaCreatureSpecies.SEEN));
+        assertEquals(lines * 2L, values.get(FishingTracker.CAUGHT_SESSION).orElseThrow());
         assertEquals(lines * 2L, values.get(SeaCreatureSpecies.TOTAL).orElseThrow());
+    }
+
+    @Test
+    void referenceWordingReachesBothCountersAndRareAlertsOnce() {
+        chat("It's a Double Hook! Woot woot!");
+        chat("Frozen Steve fell into the pond long ago, never to resurface...until now!");
+        chat("Trouble's brewing, it's a Fireproof Witch!");
+        chat("Double Hook! Woot woot!");
+        chat("Hide no longer, a Great White Shark has tracked your scent and thirsts for your blood!");
+        assertEquals(5L, values.get(FishingTracker.CAUGHT_SESSION).orElseThrow());
+        assertEquals(5L, values.get(SeaCreatureSpecies.TOTAL).orElseThrow());
+        assertEquals(1L, values.get(SeaCreatureAlerts.RARE_CATCHES).orElseThrow());
     }
 
     @Test

@@ -17,12 +17,7 @@ class TrophyCatalogTest {
             for (int i = 1; i < 4; i++) assertTrue(fish.fillet().get(i) > fish.fillet().get(i - 1));
             String article = fish.name().startsWith("O") ? "an " : "a ";
             String line = "TROPHY FISH! You caught " + article + fish.name() + " BRONZE.";
-            // The shared grammar currently accepts spaces but not the wiki's hyphen.
             var match = FishingTracker.TROPHY.compiled().matcher(line);
-            if (!match.matches()) {
-                assertEquals("Steaming-Hot Flounder", fish.name());
-                match = FishingTracker.TROPHY.compiled().matcher(line.replace('-', ' '));
-            }
             assertTrue(match.matches());
             assertEquals(fish.name().replace('-', ' '), match.group("fish").replace('-', ' '));
             assertEquals(fish, TrophyCatalog.byName(match.group("fish")).orElseThrow());

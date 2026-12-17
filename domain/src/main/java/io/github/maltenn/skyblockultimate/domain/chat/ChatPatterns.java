@@ -158,8 +158,10 @@ public final class ChatPatterns {
         register(catalog, Confidence.OBSERVED, "SkyHanni PurseApi.kt", AuctionPatterns.COLLECTED);
         register(catalog, Confidence.UNVERIFIED, "no reference", AuctionPatterns.BID_PLACED);
         register(catalog, Confidence.UNVERIFIED, "game knowledge (unverified)",
-                io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CATCH,
                 NPC, PARTY_INVITE, TRADE_REQUEST, FRIEND_REQUEST, GUILD_INVITE, RARE_DROP, WARNING, TRAVEL, PRESENCE);
+        register(catalog, Confidence.OBSERVED,
+                "SkyHanni FishingProfitTracker.kt, ChatFilter.kt, RareDropMessages.kt, AttributeShardsData.kt",
+                io.github.maltenn.skyblockultimate.api.skyblock.FishingPatterns.CATCH);
         register(catalog, Confidence.VERIFIED, "live recording 2026-12-14 (testkit recordings/live)", SACKS);
     }
 
