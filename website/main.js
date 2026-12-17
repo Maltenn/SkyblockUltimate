@@ -14,18 +14,18 @@
   };
 
   const areas = [
-    ['hud', 'Everyday HUD', 'Event and mayor timers, coin and skill rates, a calculator in chat and signs, and commands that autocomplete by what you mean.'],
-    ['coin', 'Items and prices', 'Prices on every item, protection from selling to an NPC by mistake, outbid alerts, and previews of your backpacks and sacks.'],
-    ['sword', 'Combat and slayer', 'Kills left, spawn warnings, the RNG meter, profit per boss, miniboss highlights and ability cooldowns.'],
-    ['gate', 'Dungeons', 'Live score, splits, Spirit Leap selector, door keys, Mimic and Prince callouts, and puzzle helpers.'],
-    ['hook', 'Fishing', 'Bite alerts, rare sea creature calls, trophy fish collection, bait and profit per hour.'],
-    ['leaf', 'Garden and farming', 'Visitor offer value, pest plot markers, crop milestones, speed and angle advice for your farm.'],
-    ['pick', 'Mining', 'Heart of the Mountain perks and costs, commission routes, Glacite cold, corpse profit and the Metal Detector.'],
-    ['bolt', 'Performance', 'Frame savings that know SkyBlock: crowded fishing spots, damage numbers and busy hubs render lighter.'],
+    ['hud', 'Everyday HUD', 'Event timers, coin and skill rates, a calculator, smart commands.'],
+    ['coin', 'Items and prices', 'Prices on every item, sale protection, outbid alerts, storage previews.'],
+    ['sword', 'Combat and slayer', 'Kills left, spawn warnings, RNG meter, profit per boss.'],
+    ['gate', 'Dungeons', 'Live score, splits, Spirit Leap, callouts, puzzle helpers.'],
+    ['hook', 'Fishing', 'Bite alerts, rare sea creatures, trophy fish, profit per hour.'],
+    ['leaf', 'Garden and farming', 'Visitor value, pest markers, milestones, speed and angles.'],
+    ['pick', 'Mining', 'HotM perks, commission routes, Glacite cold, corpse profit.'],
+    ['bolt', 'Performance', 'Busy hubs, fishing crowds and damage numbers render lighter.'],
   ];
   document.getElementById('areas').innerHTML = areas.map(([k, h, p]) =>
     `<article class="area reveal"><div class="ic">${I[k]}</div><h3>${h}</h3><p>${p}</p></article>`).join('')
-    + `<article class="area reveal"><div class="ic">${icon('<path d="M12 5v14M5 12h14"/>')}</div><h3>And the rest</h3><p>The Rift, Kuudra, Diana, foraging and the Crimson Isle, with more every week.</p></article>`;
+    + `<article class="area reveal"><div class="ic">${icon('<path d="M12 5v14M5 12h14"/>')}</div><h3>And the rest</h3><p>Rift, Kuudra, Diana, foraging, Crimson Isle, and more weekly.</p></article>`;
 
   const mods = [['Skyblock Ultimate', 'Mod', 1], ['Fabric API', 'Required', 1], ['Sodium', 'Performance', 1], ['Lithium', 'Performance', 1], ['Iris', 'Shaders', 0]];
   document.getElementById('mods').innerHTML = mods.map(([n, t, on]) =>
@@ -46,12 +46,12 @@
     `<tr><td>${q}</td>${c.map(([k, t], i) => `<td${i ? '' : ' class="us"'}><span class="${k}">${t}</span></td>`).join('')}</tr>`).join('');
 
   const faqs = [
-    ['Is it allowed on Hypixel?', 'Hypixel allows mods that change what you see and don\'t play for you. Skyblock Ultimate is built to that line: no automation, nothing clicked or sent for you. Any third-party mod is still used at your own risk, and Hypixel has the final word.'],
-    ['Does it cost anything?', 'The mod is free, for good. Later, our launcher may offer optional extras, such as shared cosmetics, to fund development. Nothing the popular free mods offer will ever be paid.'],
-    ['Do I need your launcher?', 'No. The mod is a normal Fabric mod for Minecraft 26.4: use Prism, the Modrinth App, the official launcher or ours.'],
-    ['Does it work with my other mods?', 'It\'s made to sit beside performance mods like Sodium. While you switch over you can keep another SkyBlock mod installed; turn off the features that overlap.'],
-    ['Is it open source?', 'Yes. The mod and the launcher are both LGPL-3.0-or-later. Read every line on GitHub.'],
-    ['When is the beta?', 'Soon. Watch the GitHub repository and you\'ll hear the moment it opens.'],
+    ['Is it allowed on Hypixel?', 'It\'s built to Hypixel\'s rules: no automation, nothing done for you. Any third-party mod is still at your own risk.'],
+    ['Does it cost anything?', 'The mod is free, for good. The launcher may later add optional extras, like shared cosmetics.'],
+    ['Do I need your launcher?', 'No. It\'s a normal Fabric mod for 26.4. Use any launcher.'],
+    ['Does it work with my other mods?', 'Yes, including Sodium. Running another SkyBlock mod too? Turn off what overlaps.'],
+    ['Is it open source?', 'Yes. Mod and launcher, LGPL-3.0-or-later.'],
+    ['When is the beta?', 'Soon. Watch the repository on GitHub.'],
   ];
   document.getElementById('faqs').innerHTML = faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
 

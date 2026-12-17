@@ -34,3 +34,9 @@ Open `index.html` in a browser, or `npx serve website`.
 
 Every push to `main` then redeploys, and every pull request gets a preview URL. `_headers` sets
 security headers and long caching for the font.
+
+## Next (Marc, 2026-12-17)
+
+Wording trimmed after Marc's first look. Once the UI polish rounds settle, replace the drawn
+pictures with real in-game examples, and add short clips (GIF or video) that move one screen from
+vanilla to Lite to Overhaul. Only our own UI and vanilla visuals; no Hypixel pack art.
