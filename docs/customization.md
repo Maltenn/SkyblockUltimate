@@ -97,6 +97,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
+| [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
@@ -442,6 +443,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
+Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
 Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `minutes`, `orbs`, `sold`) and `world.motes_bonus_learned` (`percent`). Fire `world.motes_reset_learned` in the Rift to clear this profile’s learned prices and bonus.
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).

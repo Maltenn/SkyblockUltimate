@@ -2362,6 +2362,99 @@ targets and teleport pads (`nav-telepad`). Links support HTTPS only, so there is
 clickable command line. A key that sends a warp is excluded by design. Any later seed
 data must come from our own recordings.
 
+## Ordered routes (`world.ordered_route`, #513)
+
+Follow your saved waypoints on any island, from a mining loop to a Garden path or
+Rift parkour. The feature is SAFE and on by default. It only draws your own saved
+places and never sends chat or commands. Use rules for any sounds, titles or alerts.
+
+### Making a route
+
+Stand at each stop and run `/sbu waypoint add gem 1`, then `/sbu waypoint add gem 2`
+at the next spot. The saved block contains your feet. To move stop 3, run
+`/sbu waypoint remove gem 3` and add it again at the new spot. Everything stays in
+`config/skyblockultimate/waypoints.json`, separated by island. Temporary markers never count.
+
+Use a space, `#` or `:` before the number. `gem 1`, `gem#2` and `Gem: 3` belong together.
+Names ignore case and repeated spaces. Numbers alone form the unnamed **Route**.
+Use at least two distinct numbers from 1 to 999. The first waypoint added wins a
+duplicate number. Stops sort numerically, so gaps work. **Number in tens** to leave
+room for inserts. Stop 15 fits between 10 and 20, never between 1 and 2.
+
+### How it advances
+
+In auto mode the nearest stop within 24 blocks selects the route. Once selected,
+the route stays active. Each inactive route shows only its start and stop count.
+The active target has a numbered label, distance and beam. Lines connect the
+last reached block, the target and the numbered stops ahead. Switch the feature
+off to see all the original waypoint markers again.
+
+Every two ticks the walker checks the target and a few stops ahead. Landing on a
+later one counts the intervening stops as skipped. Every ten ticks it can also
+check the whole route. Stay near the same other stop for two consecutive checks
+to re-sync in either direction. A quick pass won't pull you off course.
+Islands without routes schedule no work.
+
+The clock starts at the first reach. After wrapping, reaching the first stop
+completes a lap. Turn looping off to finish at the end. A jump, restart or
+re-sync can resume a finished route. Reversing targets the neighbour of the last
+stop reached. The session remembers up to 16 island, lobby and route combinations
+using the sidebar server id. Returning restores the target, counters and timing.
+
+The card shows the target number, stop count, progress, distance and last lap.
+Hold the HUD details key for best lap, skipped stops and stops per minute over
+the latest ten reaches, available after three.
+
+### Settings
+
+Open `/sbu settings ordered_route`. All keys start with `world.ordered_route.`.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `route` | empty | Auto-pick nearby, or type a name. Use `route` for numbered-only stops. A missing name shows a warning |
+| `start` | `nearest` | Start at the nearest stop or `first` in the walking direction when no progress is saved |
+| `radius` | 3 | Arrival distance in blocks (1–16) |
+| `ignore_height` | off | Measure horizontally |
+| `catch_up` | 3 | Extra stops to check (0–10) |
+| `resync` | on | Recover after moving farther along or back |
+| `loop`, `reverse` | on, off | Wrap at the end or finish, and choose descending order |
+| `jump` | 0 | Target a number (1–999) or the next higher available number. Resets to 0 even if no target exists |
+| `ahead`, `behind` | 2, on | Show 0–5 following stops and outline the last reached block |
+| `beam`, `line` | on, on | Mark the target and connect visible stops |
+| `aim_line`, `sneak_aim` | off, on | Draw from eye height at the target to the following block. Use 1.27 blocks above feet when sneaking or 1.62 standing |
+| `hud` | on | Show the route card |
+| `color_target`, `color_ahead`, `color_behind` | `FF66FF99`, `FFFFD166`, `FF7AA2F7` | AARRGGBB or RRGGBB hex. Invalid colours use the defaults |
+
+### Values and triggers
+
+`ordered_route.routes` counts routes here, including zero. Under the same prefix,
+`name`, `stop` (target number), `stops`, `distance` (whole blocks), `lap`,
+`lap_seconds`, `best_lap_seconds`, `stops_per_minute`, `skipped` and `finished`
+describe the active walk. Unknown values clear, including target and distance at finish.
+
+- `world.ordered_route_reached` supplies `route`, `stop`, `stops`, `lap`, `skipped` on this move and `how` (`walk`, `catch_up`, `resync` or `jump`). A jump reports the selected target.
+- `world.ordered_route_lap` supplies `route`, `lap`, `seconds` and `best`.
+- `world.ordered_route_finished` supplies `route` and `seconds`.
+
+### Not verified yet
+
+Walk and etherwarp a 10+ stop Crystal Hollows route. Check radius 3, catch-up on
+landing, whether the saved feet block matches the landing or sits one higher,
+and whether the sneaking aim line points at the right place. Swap lobbies and
+return mid-route. Check readability with 40 stops, lines and `ahead` 2. Measure
+a 300-stop route with `/sbu perf`.
+
+### Not in this run
+
+Coleweight/Skytils import and export belong to `nav-import`. An importer can write
+`<route> <n>` waypoints through `Waypoints.put` and reuse `RouteBook.from`.
+`/sbu route load|skip|back` awaits the feature command API (#502). A skip key
+needs a feature key API because command keys can only send commands. Renumber
+by hand for inserts. Mineshaft coordinates change per shaft, so there is no
+per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
+and progress across restarts are separate work. Segment lines cover the path
+without a crosshair-following line, which would need a camera API.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
