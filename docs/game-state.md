@@ -185,9 +185,15 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
 | `mob.combat.hellion_immune` | unverified | `IMMUNE` |
 | `mob.combat.fire_pillar` | unverified | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |
+| `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` |
+| `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` |
+| `mob.combat.kuudra_build_spot` | unverified | `Sneak and punch to build!` |
 | `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
 | `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
+| `chat.combat.kuudra_elle` | unverified | `[NPC] Elle: My supplies fell into the lava!` |
+| `chat.combat.kuudra_supply_recovered` | unverified | `[MVP+] Alex recovered one of Elle's supplies! (3/6)` |
+| `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` |
 | `tab.mining.mineshaft_pity` | unverified | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore |
 | `chat.mining.mineshaft` | unverified | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
@@ -607,7 +613,7 @@ matches a line containing `/10 Chums`. `fishing.chum.bucket` matches the head or
 `Empty Chum Bucket` or `Empty Chumcap Bucket`. These are local defaults outside the domain
 catalogue. Verify both variants and the stand positions in a crowded fishing spot.
 With a block watch, the same fact can include `block` (id 0, integer corner), `worn_block`
-(unnamed armor stand helmet) and `carried_block` (Enderman hand). The latter two use the holder's
+(unnamed armor stand helmet) and `carried_block` (Enderman hand or the main or off hand of a Giant, up to 128 blocks away). The latter two use the holder's
 entity id and feet. All three store the vanilla block id in `name` and feed `Mobs.blocks()`,
 never mob matching. Older recordings simply lack these entries.
 

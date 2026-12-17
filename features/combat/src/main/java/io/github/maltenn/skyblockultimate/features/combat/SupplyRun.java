@@ -1,0 +1,143 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
+import io.github.maltenn.skyblockultimate.api.world.NameTag;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
+
+final class SupplyRun {
+    static final Set<String> PILE_BLOCKS = Set.of("minecraft:chest");
+    private static final Pattern WORD_BREAK = Pattern.compile("[^a-z']+");
+
+    enum Phase {
+        ARRIVAL, SUPPLIES, BUILD, FUEL, BOSS, DONE;
+
+        boolean hauling() {
+            return this == SUPPLIES || this == FUEL;
+        }
+    }
+
+    static final class Arena {
+        private final Map<Vec3, Boolean> open = new LinkedHashMap<>();
+        private Vec3 ballista;
+
+        private void learn(NameTag tag) {
+            Vec3 p = tag.position();
+            String text = tag.text();
+            if (ballista == null && KuudraPatterns.BUILD.compiled().matcher(text).matches()) {
+                ballista = rounded(p);
+            }
+            boolean filled = KuudraPatterns.DONE.compiled().matcher(text).matches();
+            if (!filled && !KuudraPatterns.OPEN.compiled().matcher(text).matches()) return;
+            Vec3 key = rounded(p);
+            for (Vec3 known : open.keySet()) {
+                if (known.distanceTo(key) <= 2) {
+                    open.put(known, !filled);
+                    return;
+                }
+            }
+            if (open.size() < 12) open.put(key, !filled);
+        }
+
+        private static Vec3 rounded(Vec3 p) {
+            return new Vec3(Math.round(p.x()), Math.round(p.y()), Math.round(p.z()));
+        }
+    }
+
+    record Snapshot(Phase phase, long delivered, long total, boolean carrying,
+                    List<Vec3> piles, List<Vec3> open, Optional<Vec3> ballista) {}
+
+    private final Arena arena;
+    private Phase phase = Phase.ARRIVAL;
+    private long delivered;
+    private long total = 6;
+    private Instant expires;
+    private Map<Integer, Vec3> piles = Map.of();
+    private Vec3 previousPlayer;
+
+    SupplyRun(Arena arena) {
+        this.arena = arena;
+        arena.open.replaceAll((spot, open) -> true);
+    }
+
+    Snapshot snapshot() {
+        var open = arena.open.entrySet().stream().filter(Map.Entry::getValue).map(Map.Entry::getKey).toList();
+        return new Snapshot(phase, delivered, total, expires != null, List.copyOf(piles.values()),
+                open, Optional.ofNullable(arena.ballista));
+    }
+
+    private void advance(Phase next) {
+        if (phase.ordinal() >= next.ordinal()) return;
+        phase = next;
+        expires = null;
+        piles = Map.of();
+        previousPlayer = null;
+    }
+
+    void elle(String line) {
+        String text = line.toLowerCase(Locale.ROOT);
+        var words = WORD_BREAK.splitAsStream(text).toList();
+        if (words.contains(KuudraPatterns.LAIR)) advance(Phase.BOSS);
+        else if (KuudraPatterns.END.stream().anyMatch(text::contains)) advance(Phase.DONE);
+        else if (words.contains(KuudraPatterns.BALLISTA) && KuudraPatterns.READY.stream().anyMatch(words::contains)
+                && KuudraPatterns.PENDING.stream().noneMatch(words::contains)) advance(Phase.FUEL);
+        else if (words.contains(KuudraPatterns.SUPPLIES) && words.contains(KuudraPatterns.LAVA)) advance(Phase.SUPPLIES);
+    }
+
+    void picked(Instant now) {
+        if (phase == Phase.ARRIVAL) advance(Phase.SUPPLIES);
+        if (phase.hauling()) expires = now.plusSeconds(60);
+    }
+
+    boolean recovered(String player, long count, long outOf, String self) {
+        boolean mine = player.equalsIgnoreCase(self);
+        if (phase == Phase.ARRIVAL) advance(Phase.SUPPLIES);
+        if (mine) {
+            expires = null;
+            previousPlayer = null;
+        }
+        if (phase == Phase.SUPPLIES && count >= delivered && count <= outOf) {
+            delivered = count;
+            total = outOf;
+            if (delivered == total) {
+                arena.open.replaceAll((spot, open) -> false);
+                advance(Phase.BUILD);
+            }
+        }
+        return mine;
+    }
+
+    void scan(List<BlockSeen> blocks, List<NameTag> tags, Vec3 player, Instant now) {
+        if (phase == Phase.BOSS || phase == Phase.DONE) return;
+        tags.forEach(arena::learn);
+        if (delivered == total) arena.open.replaceAll((spot, open) -> false);
+        Map<Integer, Vec3> seen = new LinkedHashMap<>();
+        for (var block : blocks) {
+            if (block.holder() == BlockSeen.Holder.CARRIED && PILE_BLOCKS.contains(block.block())) {
+                block.entity().ifPresent(id -> seen.putIfAbsent(id, block.position()));
+            }
+        }
+        if (!seen.isEmpty()) {
+            if (phase == Phase.ARRIVAL) advance(Phase.SUPPLIES);
+            else if (phase == Phase.BUILD) advance(Phase.FUEL);
+        }
+        if (expires != null && !now.isBefore(expires)) expires = null;
+        if (previousPlayer != null && expires == null) {
+            for (var old : piles.entrySet()) {
+                if (!seen.containsKey(old.getKey()) && old.getValue().distanceTo(previousPlayer) <= 4) {
+                    picked(now);
+                    break;
+                }
+            }
+        }
+        piles = seen;
+        previousPlayer = player;
+    }
+}

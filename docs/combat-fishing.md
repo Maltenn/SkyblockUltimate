@@ -31,6 +31,36 @@ and `combat.arrow_poison_state` (`ok`, `low`, `missing`) after the first snapsho
 the same fields plus `level` (`danger` for missing poison, `warning` for either low supply,
 `ok` otherwise).
 
+### Kuudra supplies (#373, `combat.kuudra_supplies`)
+
+In Kuudra's Hollow, follow the cyan beam to the nearest supply. Orange beams mark the
+others. Once you pick one up, the beams switch to the nearest open drop-off. Green labels
+show other open spots. Filled spots disappear. On your first run, get within 48 blocks of
+each spot so the mod can learn its tag. Later runs remember the spots until you quit the
+game and treat them as open until a tag or the final delivery says otherwise.
+
+The **Supplies** card shows the party count, phase, distance to the target and whether
+you're carrying. During build the markers disappear. The **Fuel** card counts visible
+cells. Carrying fuel points you to the first ballista build spot seen this session.
+A dash means there's no known target. All guidance is display only.
+
+- Under `combat.kuudra_supplies.`, set `show` to `nearest` for just the closest pile
+  (default `all`). Turn on `line` for a connecting line. Toggle `markers`, `drop_spots`,
+  `fuel` and `hud` separately. These four start on.
+- `alert_done` shows **Supplies done** once per run by default. There is no sound.
+  Set `color_pile`, `color_target` and `color_drop` in AARRGGBB hex. Defaults are
+  `FFFFAA00`, `FF55FFFF` and `FF55FF55`.
+- Pickup is an estimate if chat is silent. A pile disappearing within four blocks of
+  you counts, even if a teammate took it. Your delivery, a phase change or 60 seconds
+  clears the estimate. Markers sit at the Giant's feet and may be offset from the chest.
+
+Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `boss`, `done`),
+`combat.kuudra_supplies_done`, `combat.kuudra_supplies_total`, `combat.kuudra_piles`,
+`combat.kuudra_carrying` and `combat.kuudra_target_distance` (metres to one decimal,
+absent without a target). All clear on exit. The `combat.kuudra_phase` trigger reports
+`phase` on changes. `combat.kuudra_supply_recovered` reports `player`, `count`, `total`
+and `self` (true for your delivery) on each recovery line.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
@@ -721,6 +751,12 @@ healing numbers, rewriting other tags including #347 health text, and textured w
 
 ## For developers
 
+- #373 · While a block watch is active, `EntityCapture` checks live Giants within 128
+  blocks before filtering invisible or distant mobs. `BlockScan.held` emits one watched
+  `carried_block` at the feet, main hand first. No fact format change. During build the
+  chest watch closes, so the fallback for missed ballista announcements needs another
+  chest watcher or a replay supplying carried chests.
+
 - `NameTagText.add` registers an owned client-thread display rewriter. First edit wins. Call
   `Handle.refresh()` when decisions change. `/sbu status` reports missing or failed hooks,
   which leave vanilla text intact. No entity changes or server traffic.
@@ -788,6 +824,14 @@ shows real time during slow drain when the difference reaches ten seconds.
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
 ## Not done yet
+
+- #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
+  to the boss. Walk past every pile and drop-off. Confirm the island id, every Elle line
+  and phase keyword, recovery wording, whether a personal pickup line exists, and drop
+  and build tags before and after filling. Check Giant invisibility, the held block id
+  (`minecraft:chest` assumed), whether fuel uses Giants too and the chest-to-feet offset.
+  If over about three blocks, add holder yaw to `BlockSeen` in a later change to move
+  the marker. Check the sidebar objective for a cheaper phase signal.
 
 - **Fire (#363)** needs `/sbu record` through T2 and T3/T4 with another nearby Demonlord.
   Check the plain pillar text, singular `hit`, duplicate 7s updates, landing distance

@@ -28,6 +28,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 
@@ -41,6 +42,7 @@ public final class EntityCapture {
     private static final int EVERY = 4;
     /** Mobs farther away than this are not read. */
     private static final double RANGE = 48;
+    private static final double GIANT_RANGE = 128;
 
     private final FactQueue queue;
     private final MobState mobs;
@@ -201,6 +203,10 @@ public final class EntityCapture {
         var pictures = new ArrayList<Picture>();
         var pending = new HashSet<BlockPos>();
         for (Entity entity : level.entitiesForRendering()) {
+            if (!ids.isEmpty() && entity instanceof Giant giant && giant.isAlive()
+                    && entity.distanceToSqr(player) <= GIANT_RANGE * GIANT_RANGE) {
+                blocks.held(giant, ids, seen);
+            }
             if (entity == player || entity.distanceToSqr(player) > range) {
                 continue;
             }

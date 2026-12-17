@@ -20,6 +20,7 @@ final class BlockScan {
     private static final int RADIUS = 12;
     private boolean worn = true;
     private boolean carried = true;
+    private boolean held = true;
     private boolean placed = true;
 
     void placed(ClientLevel level, BlockPos center, Set<String> ids, List<SeenEntity> seen, MobState mobs) {
@@ -71,6 +72,22 @@ final class BlockScan {
         } catch (RuntimeException | LinkageError failure) {
             carried = false;
             warn("Carried", failure);
+        }
+    }
+
+    void held(LivingEntity mob, Set<String> ids, List<SeenEntity> seen) {
+        if (!held) return;
+        try {
+            int before = seen.size();
+            if (mob.getMainHandItem().getItem() instanceof BlockItem item) {
+                capture(mob, item.getBlock(), SeenEntity.CARRIED_BLOCK, ids, seen);
+            }
+            if (seen.size() == before && mob.getOffhandItem().getItem() instanceof BlockItem item) {
+                capture(mob, item.getBlock(), SeenEntity.CARRIED_BLOCK, ids, seen);
+            }
+        } catch (RuntimeException | LinkageError failure) {
+            held = false;
+            warn("Held", failure);
         }
     }
 
