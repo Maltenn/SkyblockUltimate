@@ -1167,3 +1167,10 @@ requires registration in the domain catalogue.
 | `mob.dungeon.starred` | unverified | Leading ✯ on a raw tag, such as `[Lv90] ✯ Zombie Soldier 450k/500k❤`. Level and health optional. |
 | `mob.dungeon.miniboss` | unverified | Exact cleaned `name` of Lost Adventurer, Angry Archaeologist, Redstone Warrior, Shadow Assassin, King Midas or Frozen Adventurer. |
 | `mob.dungeon.fel` | unverified | Exact cleaned name `Fel` after waking, ignoring case. |
+
+## Griffin pet check (#400)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.diana.burrow_dug` | unverified | `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain! (4/4)`. The counter supplies optional `index` and `length`. |
+| `chat.diana.ritual_inactive` | unverified | A spade reply such as `The Mythological Ritual is not currently active!` or `You can only use this during the Mythological Ritual!` |
