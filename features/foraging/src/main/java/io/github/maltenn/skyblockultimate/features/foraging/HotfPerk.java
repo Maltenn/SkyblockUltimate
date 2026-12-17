@@ -11,17 +11,28 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
     record Cost(long amount, String currency) {
     }
 
-    private static final TextPattern LEVEL = TextPattern.of("menu.foraging.hotf_level",
-            "Level (?<level>\\d{1,3})(?:/(?<max>\\d{1,3}))?(?: \\(\\+\\d+\\))?", "Level 3/50", "Level 50", "Level 2/5 (+1)");
-    private static final TextPattern ENABLED = TextPattern.of("menu.foraging.hotf_enabled", "ENABLED", "ENABLED");
-    private static final TextPattern SELECTED = TextPattern.of("menu.foraging.hotf_selected", "SELECTED!?", "SELECTED");
-    private static final TextPattern DISABLED = TextPattern.of("menu.foraging.hotf_disabled",
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern LEVEL = TextPattern.of("menu.foraging.hotf_level",
+            "Level (?<level>\\d{1,3})(?:/(?<max>\\d{1,3}))?(?:\\s+.*)?", "Level 3/50", "Level 50", "Level 2/5 (+1)",
+            "Level 21/50");
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern ENABLED = TextPattern.of("menu.foraging.hotf_enabled", "ENABLED", "ENABLED");
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern SELECTED = TextPattern.of("menu.foraging.hotf_selected", "SELECTED!?", "SELECTED");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern DISABLED = TextPattern.of("menu.foraging.hotf_disabled",
             "DISABLED|Click to select!", "DISABLED", "Click to select!");
-    private static final TextPattern LOCKED = TextPattern.of("menu.foraging.hotf_locked",
-            "Requires\\b.*|Click to unlock!|LOCKED", "Requires Tier 5", "Click to unlock!");
-    private static final TextPattern COST = TextPattern.of("menu.foraging.hotf_cost",
+    /** Source: SkyHanni HotfData.kt; OBSERVED */
+    static final TextPattern LOCKED = TextPattern.of("menu.foraging.hotf_locked",
+            "Requires\\b.*|(?<forest>.*Forest!)|Click to unlock!|LOCKED", "Requires Tier 5", "Click to unlock!",
+            "Forest!",
+            "Requires Strength Boost",
+            "Requires Damage Boost");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern COST = TextPattern.of("menu.foraging.hotf_cost",
             "Cost:?\\s*(?<price>.*)", "Cost", "Cost: 1,331 Forest Whispers");
-    private static final TextPattern PRICE = TextPattern.of("menu.foraging.hotf_price",
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern PRICE = TextPattern.of("menu.foraging.hotf_price",
             "(?<amount>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3}) (?<currency>Forest Whispers|Tokens? of the Forest)",
             "1,331 Forest Whispers", "1 Token of the Forest");
 
@@ -32,8 +43,8 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
         boolean selected = false;
         boolean awaitingPrice = false;
         Cost cost = null;
-        for (String raw : lore) {
-            String line = raw.strip();
+        for (int i = 0; i < lore.size(); i++) {
+            String line = lore.get(i).strip();
             if (line.isEmpty()) {
                 continue;
             }
@@ -42,6 +53,7 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
                 level = Integer.parseInt(rank.group("level"));
                 max = rank.group("max") == null ? level : Integer.parseInt(rank.group("max"));
             }
+            var lock = LOCKED.compiled().matcher(line);
             if (SELECTED.compiled().matcher(line).matches()) {
                 selected = true;
                 state = State.ENABLED;
@@ -49,7 +61,8 @@ record HotfPerk(String name, int level, int max, State state, boolean selected, 
                 state = State.ENABLED;
             } else if (DISABLED.compiled().matcher(line).matches()) {
                 state = State.DISABLED;
-            } else if (LOCKED.compiled().matcher(line).matches()) {
+            } else if (lock.matches() && !name.equals(HotfCosts.CENTER)
+                    && (lock.group("forest") == null || i == lore.size() - 1)) {
                 state = State.LOCKED;
             }
 

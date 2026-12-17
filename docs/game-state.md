@@ -458,6 +458,10 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.sacks.hover_header` | observed | `Added items:`, `Removed items:` (Skyblocker SackMessagePrice.java) |
 | `chat.sacks.hover_row` | observed | ` +1,200 Enchanted Diamond (Mining Sack)` (SkyHanni SackApi.kt) |
 | `chat.sacks.hover_more` | observed | `and 2 other items` (SkyHanni SackApi.kt) |
+| `chat.sacks.summary` | observed | SBO Pickuplog.kt. `[Sacks] +12 items, -3 items. (Last 30s.)` with added and removed counts |
+| `chat.sacks.hover_header` | unverified | `Added items:`, `Removed items:` |
+| `chat.sacks.hover_row` | observed | SkyHanni SackApi.kt. ` +1,200 Enchanted Diamond (Mining Sack)` |
+| `chat.sacks.hover_more` | unverified | `and 2 other items` |
 | `chat.fold.travel` | unverified | `Warping you to the Garden...`, `This menu has been throttled! Please slow down...` (seen live), spawn-point and visit notes |
 | `chat.fold.presence` | unverified | `Friend > Name joined.`, `Guild > Name left.`, `You earned 12 GEXP + 6 Event EXP from playing SkyBlock!` (seen live) |
 | `chat.fishing.loot` | unverified | `You caught a Raw Fish!`, `GOOD CATCH! You caught 4x Enchanted Raw Fish!`, `GREAT CATCH! You caught 133,431 Coins!` |
@@ -993,11 +997,25 @@ All examples are synthetic and unverified. See [Active effects](everyday.md#acti
 
 | Pattern | Confidence | Source and anchor | Expected plain text |
 | --- | --- | --- | --- |
-| `foraging.tree.progress` | unverified | Name tag, `TREE` | `FIG TREE 88%`, `MANGROVE TREE 5%`, `HELIX TREE 100%` |
-| `foraging.tree.cutters` | unverified | Adjacent name tag | `Alex`, `3 players`, `1 player` (guess) |
-| `foraging.tree.gift` | unverified | Chat, `TREE GIFT` | `TREE GIFT` with optional surrounding spaces |
-| `foraging.tree.share` | unverified | Chat, `You helped cut` | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
-| `foraging.tree.timber` | unverified | Chat, `TIMBER!` | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
+| `foraging.tree.progress` | observed | SkyHanni TreeProgressDisplay.kt | `FIG TREE 88%`, `MANGROVE TREE 5%`, `HELIX TREE 100%` |
+| `foraging.tree.cutters` | observed | Skyblocker TreeBreakProgressHud.java | `Alex`, `3 players`, `1 player` |
+| `foraging.tree.gift` | observed | SkyHanni ForagingTrackerLegacy.kt | `TREE GIFT` with optional surrounding spaces |
+| `foraging.tree.share` | observed | SkyHanni ForagingTrackerLegacy.kt | `You helped cut 100% of the Fig Tree.`, `You helped cut 15.2% of the Mangrove Tree.` |
+| `foraging.tree.timber` | observed | Skyblocker TreeFelledNotification.java | `TIMBER! You felled the entire Fig Tree!`, `TIMBER! You felled the entire Mangrove Tree!` |
+
+Additional plain labels used by the foraging readers follow. Observed rows include the reference format. Fallbacks such as prefixed lasso chat and countdown durations still need a recording.
+
+| Key | Confidence | Source | Label |
+| --- | --- | --- | --- |
+| `menu.hunting_box.owned_prefix` | observed | SBO ShardStock.kt | Owned: prefix identifies malformed counts to skip |
+| `menu.foraging.sweep_perk` | observed | SkyHanni HotfData.kt | Sweep |
+| `menu.foraging.hotf_heart` | observed | SkyHanni HotfData.kt | Heart of the Forest |
+| `menu.foraging.hotf_reset` | observed | SkyHanni HotfData.kt | Reset Heart of the Forest |
+| `menu.foraging.hotf_filler` | unverified | no reference | Tier 2, HotF Locked, navigation buttons |
+| `item.foraging.hunting_toolkit` | unverified | no reference | Hunting Toolkit in the held item name |
+| `foraging.critter.name` | observed | SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt | Birries, Hideonleaf, Hideonsun with optional shard suffix |
+| `foraging.wood.name` | unverified | no reference | Fig Log, Enchanted Oak Wood and other wood aliases |
+| `foraging.lasso.stamina` | observed | Skyblocker LassoHud.java | 20 spaces in two coloured runs, accepts 8–64 |
 
 Record two Fig trees and one Mangrove, including one shared cut and one walk-away.
 Check colour-free tags for all three types, especially the Helix name in Torrhus Canyon.
@@ -1064,26 +1082,26 @@ Synthetic examples matched against plain item lore and checked against custom da
 
 ## Heart of the Forest (#341)
 
-The menu title is already verified. These examples are synthetic. The short
+The menu title is already verified. SkyHanni reads the Forest Whispers header. The short
 `Whispers` label is a guess. Check the widget header and indented lines, plus
 leading spaces and an optional `You have` before reset chat.
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
-| `menu.foraging.hotf_level` | unverified | Menu lore | `Level 3/50, Level 50, Level 2/5 (+1)` |
-| `menu.foraging.hotf_enabled` | unverified | Menu lore | `ENABLED` |
-| `menu.foraging.hotf_selected` | unverified | Menu lore | `SELECTED, SELECTED!` |
-| `menu.foraging.hotf_disabled` | unverified | Menu lore | `DISABLED, Click to select!` |
-| `menu.foraging.hotf_locked` | unverified | Menu lore | `Requires Tier 5, Click to unlock!, LOCKED` |
-| `menu.foraging.hotf_cost` | unverified | Menu lore | `Cost, Cost: 1,331 Forest Whispers` |
-| `menu.foraging.hotf_price` | unverified | Menu lore | `1,331 Forest Whispers, 1 Token of the Forest` |
-| `menu.foraging.hotf_tokens` | unverified | Menu lore | `Token of the Forest: 3, Tokens of the Forest: 3` |
-| `menu.foraging.hotf_spent` | unverified | Menu lore | `Tokens Spent: 9` |
-| `menu.foraging.hotf_refund` | unverified | Menu lore | `- 9 Token of the Forest, - 114,060 Forest Whispers` |
-| `menu.foraging.hotf_tier` | unverified | Menu lore | `Tier 4, Tier 4/7` |
-| `menu.foraging.hotf_whispers` | unverified | Menu lore | `Forest Whispers: 25,271` |
-| `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
-| `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
+| `menu.foraging.hotf_level` | observed | SkyHanni HotfData.kt | `Level 3/50, Level 50, Level 2/5 (+1)` |
+| `menu.foraging.hotf_enabled` | observed | SkyHanni HotfData.kt | `ENABLED` |
+| `menu.foraging.hotf_selected` | observed | SkyHanni HotfData.kt | `SELECTED, SELECTED!` |
+| `menu.foraging.hotf_disabled` | unverified | no reference | `DISABLED, Click to select!` |
+| `menu.foraging.hotf_locked` | observed | SkyHanni HotfData.kt | `Forest!, Requires Strength Boost, Requires Tier 5, Click to unlock!, LOCKED` |
+| `menu.foraging.hotf_cost` | unverified | no reference | `Cost, Cost: 1,331 Forest Whispers` |
+| `menu.foraging.hotf_price` | unverified | no reference | `1,331 Forest Whispers, 1 Token of the Forest` |
+| `menu.foraging.hotf_tokens` | observed | SkyHanni HotfData.kt | `Token of the Forest: 3, Tokens of the Forest: 3` |
+| `menu.foraging.hotf_spent` | unverified | no reference | `Tokens Spent: 9` |
+| `menu.foraging.hotf_refund` | observed | SkyHanni HotfData.kt | `- 9 Token of the Forest, - 114,060 Forest Whispers` |
+| `menu.foraging.hotf_tier` | unverified | no reference | `Tier 4, Tier 4/7` |
+| `menu.foraging.hotf_whispers` | observed | SkyHanni HotfData.kt | `Forest Whispers: 25,271` |
+| `tab.foraging.whispers` | observed | SkyHanni TabWidget.kt | `Whispers: 25,271, Forest Whispers: 25,271` |
+| `chat.foraging.hotf_reset` | observed | SkyHanni HotfData.kt | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
 
 ## Garden blocks per second (#352)
 
@@ -1104,15 +1122,15 @@ server confirmation. See the [lane checks](garden.md#blocks-per-second-352-garde
 
 ## Sweep (#349)
 
-Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.
+Both ∮ and U+E023 are accepted. Match the indented Stats entry after the tab reader strips indentation.
 
 | Key | Confidence | Source | Examples |
 | --- | --- | --- | --- |
-| `chat.foraging.sweep_details` | unverified | Chat, anchor `Sweep Details` | `Sweep Details: 142.5∮ Sweep`, `Sweep Details: 1,204∮ Sweep`, `Sweep Details: 88 Sweep` |
-| `chat.foraging.sweep_tree` | unverified | Chat, anchor `Toughness` | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
-| `chat.foraging.sweep_penalty` | unverified | Chat, anchor `% Sweep` | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
-| `tab.foraging.sweep` | unverified | Stats widget, guessed format | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
-| `menu.foraging.sweep_perk_level` | unverified | Heart of the Forest, Sweep lore fallback only | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
+| `chat.foraging.sweep_details` | observed | SkyHanni CompactSweepDetails.kt, Skyblocker SweepDetailsListener.java | `Sweep Details: 142.5∮ Sweep`, `Sweep Details: 1,204∮ Sweep`, `Sweep Details: 88 Sweep` |
+| `chat.foraging.sweep_tree` | observed | SkyHanni CompactSweepDetails.kt | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
+| `chat.foraging.sweep_penalty` | observed | SkyHanni CompactSweepDetails.kt | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
+| `tab.foraging.sweep` | observed | Skyblocker SweepOverlay.java | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
+| `menu.foraging.sweep_perk_level` | observed | SkyHanni HotfData.kt | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
 ## Connection timing (#346)
 
 The `network` fact closes every 20 connected client ticks, roughly once a second. Arrival
@@ -1172,6 +1190,7 @@ The existing `menu.player_trade` identifies the menu. These examples are synthet
 The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
 `chat.sacks.hover_header`. All four are `observed`. No new pattern is needed.
+`chat.sacks.hover_header`. The summary and row are observed. The other two remain unverified. No new pattern is needed.
 See [the recording checklist](everyday.md#pickup-log-358).
 ## Commission route (#362)
 
@@ -1181,16 +1200,16 @@ The words in `CommissionPlaces` map already parsed names to destinations. These 
 and the [route coordinates](mining.md#commission-route-362) still need live recordings.
 ## Moonglade Beacon (#361)
 
-Synthetic examples pending the [Galatea recording](foraging.md#moonglade-beacon-361).
+Check the pause label and countdown in the [Galatea recording](foraging.md#moonglade-beacon-361).
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `menu.foraging.beacon_tune` | unverified | `Tune Frequency` or `Upgrade Signal Strength`. Check glint and row order. |
-| `menu.foraging.beacon_color` | unverified | `Current color: Light Blue`, `Current color: Red`. Compare with your pane. |
-| `menu.foraging.beacon_speed` | unverified | `Current speed: 3`. Check range and wrap. |
-| `menu.foraging.beacon_pitch` | unverified | `Current pitch: Normal`. Compare with both rows' notes. |
-| `menu.foraging.beacon_pause` | unverified | `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
-| `tab.foraging.beacon_cooldown` | unverified | Guessed format in Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |
+| `menu.foraging.beacon_tune` | observed | SkyHanni ForagingBeaconSolver.kt. `Tune Frequency` or `Upgrade Signal Strength`. Check glint and row order. |
+| `menu.foraging.beacon_color` | observed | SkyHanni ForagingBeaconSolver.kt. `Current color: Light Blue`, `Current color: Red`. Compare with your pane. |
+| `menu.foraging.beacon_speed` | observed | SkyHanni ForagingBeaconSolver.kt. `Current speed: 3`. Check range and wrap. |
+| `menu.foraging.beacon_pitch` | observed | SkyHanni ForagingBeaconSolver.kt. `Current pitch: Low` or `Current pitch: Normal`. Compare with both rows' notes. |
+| `menu.foraging.beacon_pause` | unverified | no reference. `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
+| `tab.foraging.beacon_cooldown` | observed | SkyHanni ForagingBeaconWarning.kt. In Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |
 
 ## Lasso (#374)
 
@@ -1201,8 +1220,8 @@ thereafter. Blank names have no position in the mob feed. The visible cue does.
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `foraging.lasso.reel` | unverified | `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
-| `foraging.lasso.caught` | unverified | `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!` (guessed wording, confirm with a recording). Extra proof only. |
+| `foraging.lasso.reel` | observed | SkyHanni LassoDisplay.kt. `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
+| `foraging.lasso.caught` | observed | SkyHanni AttributeShardsData.kt. `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!`. Extra proof only. |
 
 ## Shards (#384)
 
@@ -1212,15 +1231,15 @@ lasso and fishing. The `name` group omits the shard suffix. Where a quantity can
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `foraging.shards.hunt` | unverified | `LASSO! You caught x2 Hideonleaf Shards!` Check the prefix and leading x. |
-| `foraging.shards.fishing` | unverified | `GREAT CATCH! You caught Water Snake Shard x3!` Check GOOD, icon and trailing count. |
-| `foraging.shards.loot_share` | unverified | `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Check punctuation and the alternative ending with a player catching a creature. |
-| `foraging.shards.charm` | unverified | `CHARM! You charmed the Haggard and received 1 Haggard Shard!` Check singular wording. |
-| `foraging.shards.capture` | unverified | `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Check pronoun and caught/gained variant. |
-| `foraging.shards.floor` | unverified | `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
-| `foraging.shards.boss` | unverified | `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
-| `foraging.shards.sent` | unverified | `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
-| `foraging.shards.fusion` | unverified | `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
+| `foraging.shards.hunt` | observed | SkyHanni AttributeShardsData.kt. `LASSO! You caught x2 Hideonleaf Shards!` Also matches `You caught x2 Bal Shards!`. |
+| `foraging.shards.fishing` | observed | SkyHanni AttributeShardsData.kt. `GREAT CATCH! You caught Water Snake Shard x3!` Includes U+E025 and other catch qualities. |
+| `foraging.shards.loot_share` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `LOOT SHARE! You received 2x Birries Shards for assisting Finch!` Also accepts the from-player ending. |
+| `foraging.shards.charm` | observed | SkyHanni AttributeShardsData.kt, SBO Tracker.kt. `CHARM! You charmed the Haggard and received 1 Haggard Shard!` The reward can differ from the charmed creature. |
+| `foraging.shards.capture` | observed | SkyHanni AttributeShardsData.kt. `CAPTURE! You found the Hideyho, and as a reward they gave you 4x Hideyho Shard!` Also matches the caught/gained and he/she/it variants. |
+| `foraging.shards.floor` | observed | SkyHanni AttributeShardsData.kt. `FLOOR DROP! You found Mossybit Shard on the ground!` Check single drops. |
+| `foraging.shards.boss` | observed | SkyHanni AttributeShardsData.kt. `SHARD! Your contribution earned you the End Stone Protector Shard!` Check article. |
+| `foraging.shards.sent` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `You sent 6 Birries Shards to your Hunting Box.` Confirm transfers after a Bazaar buy. |
+| `foraging.shards.fusion` | observed | SkyHanni AttributeShardsData.kt. `FUSION! You obtained Cinderbat Shard x2! NEW!` Check the optional NEW marker. |
 
 ## Critters (#395)
 
@@ -1408,16 +1427,16 @@ These keys are feature-local. Live data overrides still need domain catalogue re
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.hunting_box.title` | unverified | `Hunting Box` with optional `(2/5)` before or `[2/5]` after gives `page`, `pages`. |
-| `menu.hunting_box.name` | unverified | `Water Snake Shard x12` gives creature `name`. The suffix and quantity are optional. |
-| `menu.hunting_box.owned` | unverified | `Owned: 1,204 Shards` gives `count`. |
-| `menu.hunting_box.syphon` | unverified | `Syphon 2 more shards to level up!` gives `need` and `goal` (level up or unlock). |
-| `menu.hunting_box.attribute` | unverified | `Forest Wisdom VII (Foraging)` gives `attribute`, optional roman `level` and `skill`. |
-| `menu.hunting_box.requires` | unverified | `Requires Hunting Level 15!` indicates a lock with optional `level`. |
-| `menu.hunting_box.maxed` | unverified | `MAX LEVEL` or `Attribute maxed out!` indicates level X. |
-| `menu.hunting_box.code` | unverified | `C12` or `Shard ID: L4` gives rarity `letter`. |
-| `menu.hunting_box.rarity` | unverified | `UNCOMMON SHARD` or `LEGENDARY` gives `rarity`. |
-| `menu.hunting_box.search` | unverified | `Current Search: snake` indicates filtered contents. |
+| `menu.hunting_box.title` | observed | SkyHanni AttributeShardsData.kt. `Hunting Box` with optional `(2/5)` before or `[2/5]` after gives `page`, `pages`. |
+| `menu.hunting_box.name` | observed | SBO ShardStock.kt. `Water Snake Shard x12` gives creature `name`. The suffix and quantity are optional. |
+| `menu.hunting_box.owned` | observed | SkyHanni AttributeShardsData.kt, SBO ShardStock.kt. `Owned: 1,204 Shards` gives `count`. |
+| `menu.hunting_box.syphon` | observed | SkyHanni AttributeShardsData.kt, Skyblocker HuntingBoxHelper.java. `Syphon 2 more shards to level up!` or `Syphon 2 more to level up!` gives `need` and `goal` (level up or unlock). |
+| `menu.hunting_box.attribute` | observed | SkyHanni AttributeShardsData.kt. `Forest Wisdom VII (Foraging)` gives `attribute`, optional roman `level` and `skill`. |
+| `menu.hunting_box.requires` | observed | Skyblocker HuntingBoxHelper.java. `Requires Hunting Level 15!` indicates a lock with optional `level`. |
+| `menu.hunting_box.maxed` | unverified | no reference. `MAX LEVEL` or `Attribute maxed out!` indicates level X. |
+| `menu.hunting_box.code` | unverified | no reference. `C12` or `Shard ID: L4` gives rarity `letter`. |
+| `menu.hunting_box.rarity` | unverified | no reference. `UNCOMMON SHARD` or `LEGENDARY` gives `rarity`. |
+| `menu.hunting_box.search` | observed | SkyHanni AttributeShardsData.kt. `Query: Voracious Spider` indicates filtered contents. |
 
 These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
 ## Bazaar orders (#403)

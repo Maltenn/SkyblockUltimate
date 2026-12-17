@@ -43,9 +43,11 @@ final class BoxReading {
                     owned = Long.parseLong(count.group("count").replace(",", ""));
                     continue;
                 }
-                if (line.regionMatches(true, 0, "Owned:", 0, 6)) invalid = true;
+                if (compiled.apply(OWNED_PREFIX).matcher(line).matches()) invalid = true;
                 if (compiled.apply(SEARCH).matcher(line).matches()) searching = true;
-                if (compiled.apply(REQUIRES).matcher(line).matches()) locked = true;
+                var requirement = compiled.apply(REQUIRES).matcher(line);
+                if (requirement.matches() && (requirement.group("other") == null
+                        || raw.equals(item.lore().getLast()))) locked = true;
                 if (compiled.apply(MAXED).matcher(line).matches()) level = 10;
                 var attr = compiled.apply(ATTRIBUTE).matcher(line);
                 if (attr.matches() && attr.group("level") != null && level != 10)

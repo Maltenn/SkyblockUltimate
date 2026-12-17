@@ -8,10 +8,7 @@ record LassoBar(int entityId, int left, int width) {
     static Optional<LassoBar> read(NameTagText.Tag tag) {
         String plain = tag.plain();
         int width = plain.length();
-        if (width < 8 || width > 64 || !plain.isBlank()) return Optional.empty();
-        for (int i = 0; i < width; i++) {
-            if (plain.charAt(i) != ' ') return Optional.empty();
-        }
+        if (!ForagingPatterns.STAMINA.compiled().matcher(plain).matches()) return Optional.empty();
         int runs = 0;
         int color = 0;
         int first = 0;

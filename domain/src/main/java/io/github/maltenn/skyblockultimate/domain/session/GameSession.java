@@ -130,7 +130,7 @@ public final class GameSession {
         }
         patterns.add(MetalPatterns.FOUND, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
         for (TextPattern pattern : io.github.maltenn.skyblockultimate.api.item.EssencePatterns.ALL) {
-            patterns.add(pattern, io.github.maltenn.skyblockultimate.domain.text.Confidence.UNVERIFIED,
+            patterns.add(pattern, Confidence.UNVERIFIED,
                     "Essence shop and widget (unverified)");
         }
         this.profile = new ProfileState(new PublishedValues(values), kernel.events());

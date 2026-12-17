@@ -856,7 +856,8 @@
           "title": "Cut trees",
           "todo": [
             "Go to Galatea",
-            "Cut down one big tree"
+            "Cut down one big tree",
+            "Hover the sack summary to show log names"
           ],
           "judge": [
             "Tree card tracks progress to 100%",
@@ -878,10 +879,11 @@
           "title": "Heart of the Forest",
           "todo": [
             "Open the SkyBlock menu",
-            "Click Heart of the Forest"
+            "Click Heart of the Forest",
+            "Hover the heart, a disabled perk and an upgrade with a price"
           ],
           "judge": [
-            "Perks and costs match the tree"
+            "Check tier, spent tokens, locks, disabled perks and costs"
           ],
           "features": [
             "forage-hotf"
@@ -896,7 +898,8 @@
           "where": "Galatea, Moonglade",
           "todo": [
             "Go to the Moonglade beacon",
-            "Start tuning it"
+            "Start tuning it",
+            "Pause and resume, then check the cooldown"
           ],
           "judge": [
             "Dial advice tunes it right"
@@ -915,7 +918,8 @@
           "todo": [
             "Use a lasso on a creature",
             "Look for Birries or Hideonleaf",
-            "Open your Hunting Box"
+            "Check the held Hunting Toolkit name if available",
+            "Hunting Box: check a maxed shard for its code and rarity"
           ],
           "judge": [
             "Lasso card shows progress",

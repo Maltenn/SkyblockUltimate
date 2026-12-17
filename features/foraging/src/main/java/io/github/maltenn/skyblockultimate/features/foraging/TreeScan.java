@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.foraging;
 
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
-import io.github.maltenn.skyblockultimate.api.world.TreePatterns;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.List;
 import java.util.Locale;
@@ -17,7 +16,6 @@ record TreeScan(Pattern progress, Pattern cutters) {
         double nearest = Double.MAX_VALUE;
         for (var tag : tags) {
             if (finished != null && tag.id() == finished) continue;
-            if (progress == TreePatterns.PROGRESS.compiled() && !tag.text().contains("TREE")) continue;
             var match = progress.matcher(tag.text());
             if (!match.matches()) continue;
             double distance = tag.position().distanceTo(player);

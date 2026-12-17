@@ -61,9 +61,9 @@ enum CritterKind {
     }
 
     static Optional<CritterKind> byName(String name) {
-        String text = name.strip().toLowerCase(Locale.ROOT);
-        if (text.endsWith(" shards")) text = text.substring(0, text.length() - 7);
-        else if (text.endsWith(" shard")) text = text.substring(0, text.length() - 6);
+        var match = ForagingPatterns.CRITTER.compiled().matcher(name.strip());
+        if (!match.matches()) return Optional.empty();
+        String text = match.group("kind").toLowerCase(Locale.ROOT);
         for (var kind : values()) {
             if (kind.id().equals(text)) return Optional.of(kind);
         }

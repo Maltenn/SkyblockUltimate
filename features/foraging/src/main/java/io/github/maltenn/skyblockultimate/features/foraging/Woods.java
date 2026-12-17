@@ -32,16 +32,14 @@ final class Woods {
             new Wood("helix", "Helix", "HELIX_LOG", "ENCHANTED_HELIX_LOG", 160, "HELIX_LOG"));
 
     private static final Map<String, Hit> IDS = new HashMap<>();
-    private static final Map<String, Hit> NAMES = new HashMap<>();
+    private static final Map<String, Wood> NAMES = new HashMap<>();
 
     static {
         for (Wood wood : ALL) {
+            NAMES.put(wood.name().toLowerCase(Locale.ROOT), wood);
             for (boolean enchanted : List.of(false, true)) {
                 Hit hit = new Hit(wood, enchanted);
                 IDS.put(enchanted ? wood.enchantedId() : wood.baseId(), hit);
-                String name = (enchanted ? "enchanted " : "") + wood.name().toLowerCase(Locale.ROOT);
-                NAMES.put(name + " log", hit);
-                NAMES.put(name + " wood", hit);
             }
         }
     }
@@ -51,7 +49,10 @@ final class Woods {
     }
 
     static Optional<Hit> byName(String name) {
-        return Optional.ofNullable(NAMES.get(name.strip().toLowerCase(Locale.ROOT)));
+        var match = ForagingPatterns.WOOD.compiled().matcher(name.strip());
+        if (!match.matches()) return Optional.empty();
+        Wood wood = NAMES.get(match.group("wood").toLowerCase(Locale.ROOT));
+        return Optional.of(new Hit(wood, match.group("enchanted") != null));
     }
 
     private Woods() {}

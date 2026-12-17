@@ -235,4 +235,18 @@ class SweepStatsTest {
         perks.set("Sweep: 50/50 enabled");
         assertTrue(values.get(SweepStats.HOTF_NEXT_COST).isEmpty());
     }
+
+    @Test
+    void privateIconInStatsAndFormattedChat() {
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, List.of(
+                GameText.of("Info"), GameText.of("Stats:"), GameText.of(" Sweep: \uE0231,204.5 (+10)"))));
+        assertEquals(1204.5, values.get(SweepStats.SWEEP).orElseThrow());
+        game.accept(new Facts.Chat(new GameText("Sweep Details: 442.76∮ Sweep",
+                "§6Sweep Details: §r§2442.76∮ Sweep"), false));
+        game.accept(new Facts.Chat(new GameText("  Fig Tree Toughness: 3.5 18.19 Logs",
+                "  §r§7Fig Tree Toughness: §r§63.5 §r§818.19 Logs"), false));
+        advance(1);
+        assertEquals(442.76, values.get(SweepStats.SWEEP).orElseThrow());
+        assertEquals(18.19, values.get(SweepStats.LOGS).orElseThrow());
+    }
 }

@@ -52,9 +52,11 @@ public final class SweepStats implements Feature {
     public static final Setting<Boolean> COMPACT_CHAT = Setting.toggle(ID + ".compact_chat", false);
     public static final Setting<Boolean> LOW_ALERT = Setting.toggle(ID + ".low_alert", false);
 
-    private static final TextPattern TAB = TextPattern.of("tab.foraging.sweep",
-            "Sweep:\\s*∮?\\s*(?<sweep>" + SweepBlock.NUMBER + ")\\s*∮?\\s*",
-            "Sweep: ∮142", "Sweep: 142.5", "Sweep: ∮1,204");
+    /** Source: Skyblocker SweepOverlay.java; OBSERVED */
+    static final TextPattern TAB = TextPattern.of("tab.foraging.sweep",
+            "(?:.*?\\s)?Sweep:\\s*[∮\uE023]*\\s*(?<sweep>" + SweepBlock.NUMBER
+                    + ")[∮\uE023]?(?:\\s+.*)?",
+            "Sweep: \uE023142", "Sweep: ∮142", "Sweep: 142.5", "Sweep: ∮1,204");
     static final ValueKey<String> PERKS = ValueKey.of("foraging.hotf_perks", String.class);
     private record View(boolean enabled, boolean axeOnly, SweepSwing recent, String classic) {}
 
@@ -172,7 +174,9 @@ public final class SweepStats implements Feature {
         context.own(values.observe(TreeProgress.TYPE, type -> type.ifPresent(this::checkLow)));
         context.on(MenuChanged.class, event -> event.menu()
                 .filter(menu -> menu.type().equals("heart_of_the_forest"))
-                .flatMap(menu -> menu.item("Sweep")).ifPresent(item -> {
+                .flatMap(menu -> menu.items().stream()
+                        .filter(item -> ForagingPatterns.SWEEP.compiled().matcher(item.name()).matches())
+                        .findFirst()).ifPresent(item -> {
                     if (publishedLevel().isEmpty()) {
                         SweepPerk.menu(item.lore()).ifPresent(this::remember);
                     }
