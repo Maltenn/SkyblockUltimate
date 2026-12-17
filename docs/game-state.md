@@ -1621,3 +1621,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.dungeon.livid_intro` | unverified | Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
 | `chat.dungeon.livid_found` | unverified | `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
 | `chat.dungeon.livid_wrong` | unverified | `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
+| `chat.saver.bonzo` | unverified | Your Bonzo's Mask saved your life! Optional star before the name |
+| `chat.saver.spirit` | unverified | Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
+| `chat.saver.phoenix` | unverified | Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
+| `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |
