@@ -17,7 +17,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
@@ -26,10 +25,12 @@ import java.util.function.Function;
  * The HUD editor's controls, drawn over the canvas (design-language.md section 9.13, the
  * hud-editor mock):
  * <ul>
- *   <li>one compact <b>strip</b>, 24 tall with a 2 px inset, centred at the top, in three groups
- *       split by hairlines: Undo, Redo | the scope chip and the coordinates | ?, Done;</li>
+ *   <li>one compact <b>strip</b>, 24 tall with a 2 px inset, centred at the top, in groups split
+ *       by hairlines, each control an icon and a word (round 6): Undo, Redo | the scope chip ("Garden
+ *       only", only while editing one island) | Keys, Done;</li>
  *   <li>a <b>selection bar</b> 4 px under the selected card after a drop (never while dragging):
- *       scale {@code - 100% +}, lock and hide;</li>
+ *       scale {@code - 100% +}, when shown, lock and hide, icons that name themselves in a small
+ *       label on hover;</li>
  *   <li>the <b>widget drawer</b> (round 5): a full-height panel that slides in from the left edge,
  *       a toggle per card. Its tab stays on its right edge, so when the drawer is away the tab
  *       waits at the screen's left edge; a click on the tab (or Tab) slides it in or out;</li>
@@ -98,6 +99,9 @@ public final class EditorChrome {
             Map.entry("undo", "Undo"),
             Map.entry("redo", "Redo"),
             Map.entry("shortcuts", "Shortcuts"),
+            Map.entry("keys", "Keys"),
+            Map.entry("scope_only", "%s only"),
+            Map.entry("scope_hint", "Click: edit everywhere"),
             Map.entry("done", "Done"),
             Map.entry("scale_down", "Smaller"),
             Map.entry("scale_up", "Larger"),
@@ -273,17 +277,19 @@ public final class EditorChrome {
         selectionBar = Rect.EMPTY;
         Rect work = selectionBounds(editor);
 
-        // ---- The strip: measure the three groups first, so it hugs its content.
+        // ---- The strip (round 6, Marc: "unclear what the top buttons do"): every control says
+        // what it does in a word next to its icon; the coordinates left it (the card's tag shows
+        // them while dragging). Undo, Redo | the scope chip, only when editing one island | Keys, Done.
         String doneLabel = t("done");
-        String scope = editor.scope() == null ? "" : shortContext(editor.scope());
-        float doneW = measurer.width(doneLabel, TextStyle.MEDIUM) + 2 * PAD;
-        float chipW = scope.isEmpty() ? 0 : measurer.width(scope, TextStyle.CHIP) + 2 * PAD;
-        // The coordinates get a slot of fixed width whenever a card is selected, so the strip never
-        // changes size during a drag; with no selection and no scope that group is left out.
-        float coordW = work != null ? measurer.width("8888, 8888", TextStyle.BODY) + 2 * PAD : 0;
-        boolean third = chipW > 0 || coordW > 0;
+        String scope = editor.scope() == null ? "" : t("scope_only").replace("%s", shortContext(editor.scope()));
+        float undoW = labelledWidth(t("undo"));
+        float redoW = labelledWidth(t("redo"));
+        float keysW = labelledWidth(t("keys"));
+        float doneW = Math.max(CONTROL + 16, measurer.width(doneLabel, TextStyle.MEDIUM) + 2 * PAD + 4);
+        float chipW = scope.isEmpty() ? 0 : measurer.width(scope, TextStyle.CHIP) + 2 * PAD + 4;
+        boolean third = chipW > 0;
         float divider = 2 * DIVIDER_AIR + 1;
-        float stripW = 2 * INSET + 2 * CONTROL + (third ? divider + chipW + coordW : 0) + divider + CONTROL + doneW;
+        float stripW = 2 * INSET + undoW + redoW + (third ? divider + chipW : 0) + divider + keysW + doneW;
         float stripX = Math.round((width - stripW) / 2);
         Rect topZone = new Rect(stripX, EDGE, stripW, STRIP_HEIGHT + 2 * RING);
         float bottomY = height - BOTTOM_RESERVE - STRIP_HEIGHT - EDGE;
@@ -305,28 +311,17 @@ public final class EditorChrome {
 
         float x = stripX + INSET;
         float cy = stripY + INSET;
-        x = control(out, theme, new Button(Action.UNDO, new Rect(x, cy, CONTROL, CONTROL), t("undo"), false,
+        x = control(out, theme, new Button(Action.UNDO, new Rect(x, cy, undoW, CONTROL), t("undo"), false,
                 editor.history().canUndo(), false, null), pointerX, pointerY, Icon.UNDO);
-        x = control(out, theme, new Button(Action.REDO, new Rect(x, cy, CONTROL, CONTROL), t("redo"), false,
+        x = control(out, theme, new Button(Action.REDO, new Rect(x, cy, redoW, CONTROL), t("redo"), false,
                 editor.history().canRedo(), false, null), pointerX, pointerY, Icon.REDO);
         if (third) {
             x = divider(out, theme, x, stripY);
-        }
-        if (!scope.isEmpty()) {
             x = chip(out, theme, new Button(Action.SCOPE, new Rect(x, cy, chipW, CONTROL), scope, false, true, true,
                     null), pointerX, pointerY);
         }
-        // The selection's position: text_muted while dragging, quieter (text_disabled) at rest.
-        if (work != null) {
-            String at = String.format(Locale.ROOT, "%d, %d", Math.round(editor.toLayoutX(work.x() + RING)),
-                    Math.round(editor.toLayoutY(work.y() + RING)));
-            float tw = measurer.width(at, TextStyle.BODY);
-            out.text(at, x + (coordW - tw) / 2, textY(cy, CONTROL, TextStyle.BODY), TextStyle.BODY,
-                    theme.color(editor.dragging() ? ThemeTokens.TEXT_MUTED : ThemeTokens.TEXT_DISABLED), TextShadow.NONE);
-        }
-        x += coordW;
         x = divider(out, theme, x, stripY);
-        x = control(out, theme, new Button(Action.SHORTCUTS, new Rect(x, cy, CONTROL, CONTROL), t("shortcuts"), false,
+        x = control(out, theme, new Button(Action.SHORTCUTS, new Rect(x, cy, keysW, CONTROL), t("keys"), false,
                 true, showShortcuts, null), pointerX, pointerY, Icon.HELP);
         control(out, theme, new Button(Action.DONE, new Rect(x, cy, doneW, CONTROL), doneLabel, true, true, false,
                 null), pointerX, pointerY, Icon.NONE);
@@ -353,10 +348,49 @@ public final class EditorChrome {
             out.append(faded(notes, noticeOpacity));
         }
 
+        hoverLabel(theme, out, width, height, pointerX, pointerY);
         if (showShortcuts) {
             shortcuts(theme, out, width, height);
         }
     }
+
+    /** The width of a strip control with an icon and a word: icon, 4 px, word, padding. */
+    private float labelledWidth(String label) {
+        return Math.round(PAD + Glyphs.SIZE + 4 + measurer.width(label, TextStyle.MEDIUM) + PAD);
+    }
+
+    /**
+     * A one-word label under the hovered icon-only control (over it when there is no room below),
+     * so every button says what it does without a permanent legend (round 6).
+     */
+    private void hoverLabel(Theme theme, DrawList out, float width, float height, float px, float py) {
+        Button hot = null;
+        for (int i = buttons.size() - 1; i >= 0; i--) {
+            Button b = buttons.get(i);
+            if (b.rect().contains(px, py) && ICON_ONLY.contains(b.action())) {
+                hot = b;
+                break;
+            }
+        }
+        if (hot == null || hot.label() == null || hot.label().isEmpty()) {
+            return;
+        }
+        Rect r = hot.rect();
+        float w = measurer.width(hot.label(), TextStyle.CAPTION) + 2 * 5;
+        float h = 13;
+        float lx = Math.round(Math.max(EDGE, Math.min(width - EDGE - w, r.centerX() - w / 2)));
+        float below = r.bottom() + 5;
+        float ly = below + h <= height - EDGE && !new Rect(lx, below, w, h).intersects(strip) ? below : r.y() - 5 - h;
+        float radius = theme.number(ThemeTokens.RADIUS_SMALL, 0);
+        Surfaces.floating(out, theme, Surfaces.Kind.TOOLTIP, lx, Math.round(ly), w, h, radius,
+                opaque(theme.color(ThemeTokens.TOOLTIP_BACKGROUND)));
+        out.text(hot.label(), lx + 5, textY(Math.round(ly), h, TextStyle.CAPTION), TextStyle.CAPTION,
+                theme.color(ThemeTokens.TEXT), TextShadow.NONE);
+    }
+
+    /** Controls drawn as an icon alone, which get a {@link #hoverLabel}. */
+    private static final java.util.Set<Action> ICON_ONLY = java.util.EnumSet.of(Action.SCALE_DOWN, Action.SCALE_UP,
+            Action.SHOW, Action.LOCK, Action.HIDE, Action.WIDGETS);
 
     private void selectionBar(HudEditor editor, Theme theme, DrawList out, Rect work, float width, float height,
                               float px, float py) {
@@ -707,8 +741,13 @@ public final class EditorChrome {
                     : b.active() ? theme.color(ThemeTokens.ACCENT_TEXT)
                     : theme.color(hover ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
         }
-        float gx = r.x() + (r.width() - Glyphs.SIZE) / 2;
+        boolean labelled = icon != Icon.NONE && r.width() > CONTROL + 4;
+        float gx = labelled ? r.x() + PAD : r.x() + (r.width() - Glyphs.SIZE) / 2;
         float gy = r.y() + (r.height() - Glyphs.SIZE) / 2;
+        if (labelled) {
+            out.text(b.label(), gx + Glyphs.SIZE + 4, textY(r.y(), r.height(), TextStyle.MEDIUM), TextStyle.MEDIUM, fg,
+                    TextShadow.NONE);
+        }
         switch (icon) {
             case UNDO -> Glyphs.undo(out, gx, gy, fg, false);
             case REDO -> Glyphs.undo(out, gx, gy, fg, true);

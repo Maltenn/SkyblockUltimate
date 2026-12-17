@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
 import java.util.HashMap;
@@ -102,8 +103,10 @@ public final class Appearance {
                 hud.clock().setReducedMotion(settings.get(REDUCE_MOTION));
                 hud.ambient().setEnabled(settings.get(AMBIENT_MOTION));
                 // Also re-measures every widget, so a font change takes effect at once.
-                hud.runtime().setTheme(theme(settings.get(THEME), settings.get(ACCENT), settings.get(CARD_OPACITY),
-                        settings.get(TEXT_ONLY)));
+                Theme chosen = theme(settings.get(THEME), settings.get(ACCENT), settings.get(CARD_OPACITY),
+                        settings.get(TEXT_ONLY));
+                UiFonts.setPixelShadow(Surfaces.pixel(chosen));
+                hud.runtime().setTheme(chosen);
             };
             apply.run();
             applyNow = apply;
@@ -117,6 +120,7 @@ public final class Appearance {
             context.own(() -> {
                 applyNow = null;
                 UiFonts.setGameFont(false);
+                UiFonts.setPixelShadow(false);
                 hud.clock().setReducedMotion(false);
                 hud.ambient().setEnabled(true);
                 hud.runtime().setTheme(Themes.MODERN);

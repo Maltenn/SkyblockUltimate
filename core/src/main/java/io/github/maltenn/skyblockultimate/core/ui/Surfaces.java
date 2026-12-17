@@ -104,6 +104,9 @@ public final class Surfaces {
         if (kind != Kind.HUD || h >= theme.number(ThemeTokens.GRAIN_HUD_MIN_HEIGHT, 24)) {
             out.grain(x, y, w, h, radius, theme.number(kind.grain, 0) / 1000f);
         }
+        if (pixel(theme)) {
+            bevel(out, theme, x, y, w, h, kind == Kind.SUNKEN);
+        }
         if (kind == Kind.SUNKEN) {
             if (h >= 12) {
                 innerShadow(out, theme, x, y, w, radius);
@@ -115,6 +118,43 @@ public final class Surfaces {
                 // Round 3, more shading: HUD cards get the sheet's bottom shade too, so they read as lit objects.
                 bottomShade(out, theme, x, y, w, h, radius);
             }
+        }
+    }
+
+    /** True when the theme draws the pixel way (Lite, round 6): bevels, outlines, square knobs. */
+    public static boolean pixel(Theme theme) {
+        return theme.number(ThemeTokens.PIXEL, 0) >= 1;
+    }
+
+    /**
+     * The game's GUI bevel in whole pixels: {@code bevel_light} along the top and left inside edge,
+     * {@code bevel_dark} along the bottom and right; swapped for a sunken well, which reads pressed
+     * in like an inventory slot. The corners belong to the edge they start (top-left light, bottom-right
+     * dark), as in the game's button textures.
+     */
+    public static void bevel(Painter out, Theme theme, float x, float y, float w, float h, boolean sunken) {
+        if (w < 3 || h < 3) {
+            return;
+        }
+        int light = theme.color(ThemeTokens.BEVEL_LIGHT);
+        int dark = theme.color(ThemeTokens.BEVEL_DARK);
+        int first = sunken ? dark : light;
+        int second = sunken ? light : dark;
+        if (first >>> 24 != 0) {
+            out.fillRect(x, y, w - 1, 1, 0, first);
+            out.fillRect(x, y + 1, 1, h - 2, 0, first);
+        }
+        if (second >>> 24 != 0) {
+            out.fillRect(x + 1, y + h - 1, w - 1, 1, 0, second);
+            out.fillRect(x + w - 1, y + 1, 1, h - 2, 0, second);
+        }
+    }
+
+    /** The 1 px {@code pixel_outline} just outside a pixel-look panel, card or tooltip. */
+    public static void pixelOutline(Painter out, Theme theme, float x, float y, float w, float h) {
+        int outline = theme.color(ThemeTokens.PIXEL_OUTLINE);
+        if (outline >>> 24 != 0) {
+            out.strokeRect(x - 1, y - 1, w + 2, h + 2, 1, 0, outline);
         }
     }
 
@@ -170,6 +210,10 @@ public final class Surfaces {
      * of the height. A theme without it (vanilla) draws the flat {@code border} instead.
      */
     public static void glassEdge(Painter out, Theme theme, float x, float y, float w, float h, float radius) {
+        if (pixel(theme)) {
+            pixelOutline(out, theme, x, y, w, h);
+            return;
+        }
         int top = theme.color(ThemeTokens.EDGE_TOP);
         int bottom = theme.color(ThemeTokens.EDGE_BOTTOM);
         if ((top | bottom) >>> 24 == 0) {
@@ -181,6 +225,12 @@ public final class Surfaces {
 
     /** The edge of a HUD card: {@code hud_border} with the glass tint (12 % to 2 %) over it. */
     public static void hudEdge(Painter out, Theme theme, float x, float y, float w, float h, float radius, int base) {
+        if (pixel(theme)) {
+            if (base >>> 24 != 0) {
+                pixelOutline(out, theme, x, y, w, h);
+            }
+            return;
+        }
         out.strokeRect(x, y, w, h, 1, radius, base);
         int top = theme.color(ThemeTokens.HUD_EDGE_TOP);
         int bottom = theme.color(ThemeTokens.HUD_EDGE_BOTTOM);

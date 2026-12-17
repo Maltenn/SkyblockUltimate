@@ -49,6 +49,7 @@ public final class UiFonts {
     static final int EDGE_RGB = 0x07061A;
 
     private static boolean gameFontChosen;
+    private static boolean pixelShadow;
     private static boolean available;
     private static long checkedAt; // 0: never checked (MIN_VALUE would overflow the subtraction)
 
@@ -58,6 +59,28 @@ public final class UiFonts {
     /** Appearance › Font: {@code true} for "Game font", {@code false} for "Smooth" (Space Grotesk, the default). */
     public static void setGameFont(boolean value) {
         gameFontChosen = value;
+    }
+
+    /**
+     * The pixel look (Lite, round 6): game-font text on our surfaces gets the game's own 1 px text
+     * shadow, as text on the game's GUI does, even where a surface asked for none.
+     */
+    public static void setPixelShadow(boolean value) {
+        pixelShadow = value;
+    }
+
+    /** Whether game-font text gets the game's shadow everywhere (see {@link #setPixelShadow}). */
+    public static boolean pixelShadow() {
+        return pixelShadow;
+    }
+
+    /**
+     * Whether text in this style is drawn bold in the game font. The pixel look bolds titles only
+     * (the game's own GUI is almost never bold); otherwise every weight above regular is bold.
+     */
+    public static boolean gameBold(io.github.maltenn.skyblockultimate.core.ui.TextStyle style) {
+        return pixelShadow ? style.weight() == io.github.maltenn.skyblockultimate.core.ui.TextStyle.Weight.SEMIBOLD
+                : style.gameBold();
     }
 
     /** Whether text is drawn in the smooth UI font now. */

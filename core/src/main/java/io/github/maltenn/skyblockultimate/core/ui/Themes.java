@@ -126,6 +126,7 @@ public final class Themes {
                 .color("button_edge_top", 0).color("button_edge_bottom", 0)
                 .color("contact_ring", 0).color("key_light", 0).color("chip_quiet", 0).color("strip_divider", 0)
                 .color("sheen", 0)
+                .color("bevel_light", 0).color("bevel_dark", 0).color("pixel_outline", 0).number("pixel", 0)
                 .number("rarity_floor", 0).number("rarity_floor_line", 0).number("support_highlight", 100)
                 .number("slot_hover_light", 0)
                 .color("aurora_a", 0).color("aurora_b", 0)
@@ -353,30 +354,44 @@ public final class Themes {
             .build();
 
     /**
-     * The Lite look (docs/themes.md section 2): {@code modern}'s palette, drawn calm. Every surface
-     * is its flat colour (no lighting gradient, glass edge, key light or grain), the signature
-     * gradient is the flat accent, shadows are at half strength and HUD cards at 85 %. The rarity
-     * floor in chest menus stays: it carries information, not decoration.
+     * The Lite look (docs/themes.md section 2; round 6, Marc: "lean into that Minecraft pixelated
+     * look"): {@code modern}'s indigo palette drawn the way the game draws its own GUI. Square
+     * corners, flat fills (no lighting gradient, glass edge, key light, grain or soft shadow), a
+     * 1 px bevel inside every raised surface and a pressed-in one on wells, a 1 px dark outline
+     * outside panels, cards and tooltips, and the game's text shadow; the platform pairs it with
+     * the game font. The signature gradient is the flat accent. The rarity floor in chest menus
+     * stays: it carries information, not decoration.
      */
     public static final Theme LITE = unlit(Theme.builder("lite").parent(MODERN),
-            0xFF090A18, 0xFF111328, 0xFF1A1D3A, 0xFF23274C, 0xFF2D325E, 0xFF7C74FF, 0xFF2D325E)
+            0xFF090A18, 0xFF15172F, 0xFF20234A, 0xFF2A2E5C, 0xFF333873, 0xFF7C74FF, 0xFF333873)
             // Flat wells need more depth than lit ones to read as slots: a darker sunken and an
             // opaque empty well.
             .color("surface_sunken", 0xFF090A18)
+            .color("surface", 0xFF15172F)
+            .color("surface_raised", 0xFF20234A)
+            .color("surface_hover", 0xFF2A2E5C)
+            .color("surface_selected", 0xFF333873)
+            .color("slot_hover", 0xFF333873)
             .color("slot_empty", 0xE6090A18)
             .color("accent_start", 0xFF7C74FF)
             .color("accent_end", 0xFF7C74FF)
-            .color("hud_background", 0xD9111328)
-            .color("tooltip_background", 0xF5111328)
-            // One quiet hairline where the lit themes have their glass edge, so flat cards still read
-            // as objects over a busy world.
-            .color("hud_edge_top", 0x14FFFFFF)
-            .color("edge_top", 0x0FFFFFFF)
-            .color("strip_divider", 0x12FFFFFF)
+            .color("hud_background", 0xD915172F)
+            .color("hud_border", 0xFF05060F)
+            .color("tooltip_background", 0xF2100F26)
+            .color("menu_background", 0xF515172F)
+            .color("bar_track", 0xFF090A18)
+            .color("strip_divider", 0x1FFFFFFF)
+            // The pixel recipe: bevels like the game's button and slot textures, tinted indigo.
+            .color("bevel_light", 0x4DC4C0FF)
+            .color("bevel_dark", 0x8C000000)
+            .color("pixel_outline", 0xF205060F)
+            .number("pixel", 1)
+            .number("radius", 0).number("radius_small", 0).number("radius_hud", 0).number("radius_large", 0)
+            .number("radius_toggle", 0)
+            .number("surface_text_shadow", 1)
+            .number("tracking_baked", 0).number("tracking_caps_extra", 0)
+            .number("hud_padding", 5).number("hud_padding_v", 4)
             .number("rarity_floor", 16).number("rarity_floor_line", 45).number("support_highlight", 60)
-            .number("shadow_contact_sheet", 15).number("shadow_alpha_sheet", 25)
-            .number("shadow_contact_support", 13).number("shadow_alpha_support", 18)
-            .number("shadow_alpha_float", 16).number("shadow_alpha_drag", 20).number("shadow_alpha_button", 14)
             .build();
 
     /** Every built-in theme. */

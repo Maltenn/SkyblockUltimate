@@ -213,9 +213,12 @@ The settings screen follows a change at once.
 **Looks** (issue #191, [themes.md](themes.md)): one choice over these settings. Choosing a look
 applies its preset from `assets/skyblockultimate/presets/appearance.json` (`platform/ui/Looks`,
 `core.setting.LookPreset`) as one change, so the HUD re-themes once. Overhaul is the defaults;
-**Lite** is the `lite` theme (`Themes.LITE`: `modern`'s palette with every surface flat, no
-grain, key light or glow, a flat accent, half-strength shadows, 85 % cards, one quiet hairline
-for the edge) with Minecraft's own screens, inventory, hearts and hunger, action bar and boss bar
+**Lite** is the `lite` theme (`Themes.LITE`, round 6: the pixel version of `modern`'s indigo
+palette, drawn the way the game draws its own GUI: the game font with its text shadow, square
+corners, flat fills with no grain, key light, glow or soft shadow, a 1 px bevel inside every
+raised surface (`bevel_light` top and left, `bevel_dark` bottom and right) and a pressed-in one on
+wells, a 1 px `pixel_outline` outside panels, cards and tooltips, and pixel switches and sliders;
+the theme number `pixel` turns the recipe on in `Surfaces`, `Toggle` and `Slider`) with Minecraft's own screens, inventory, hearts and hunger, action bar and boss bar
 left vanilla, and darker flat slot wells so empty slots still read; **Classic** is the `vanilla` theme, the
 game font and every vanilla surface. Two new per-surface switches: **Inventory look**
 (`appearance.surface.containers`: off keeps the inventory and plain chests vanilla while SkyBlock
@@ -235,8 +238,10 @@ The interactive widgets in `core.ui.widget` paint with the state colours of desi
 lit `surface_hover` and `text` under the pointer, `surface_selected` pressed, no border;
 **Toggle** an 18 × 10 pill (`radius_toggle`): off is a `surface_selected` track with a faint inner
 shade and a `text_muted` knob, on is the lit accent track with the round `knob_on` knob and its
-1 px soft drop; **Slider** a `surface_selected` track with a flat `accent` fill and a lit thumb with
-a 1 px shadow; **TextField** a deep `surface_sunken` well (inverted light, inner shadow, bottom
+1 px soft drop; **Slider** (round 6: smooth in Overhaul, pixel in Lite) a 4 gp pill track in
+`surface_selected` with a flat `accent` fill and a round white knob (10 gp, 11 when hot) with a
+soft shadow and an accent dot; in Lite a pressed-in 4 gp well with the accent in it and a square
+bevelled 6 × 12 handle that moves in whole pixels, like the game's option sliders; **TextField** a deep `surface_sunken` well (inverted light, inner shadow, bottom
 lip) with an `accent` line along the bottom and an `accent` caret when focused; **Choice** its
 value in `accent_text`; **Panel** lit by its background token; the settings sheet
 (`FillColumn`) is a full `Surfaces.sheet`. Disabled controls use `text_disabled` and sunken
@@ -412,8 +417,11 @@ Overhaul look (design-language.md 9.13, mock `docs/design/overhaul/mocks/hud-edi
 - **Canvas order:** the selected card is drawn last, so it is never under another card; cards are
   hit-tested and checked for overlap where they are drawn (held on screen at the edge).
 - **Shortcuts sheet** (`?` or F1): keycaps and every key, the only place long help text appears.
-- **Canvas:** no edge at rest, a 50 % hairline on hover, the selection a `focus_gap` ring then an
-  accent ring 2 px outside with four white handles and a name tag. A dragged card lifts with a
+- **Canvas** (round 6, Marc: "small corner markers ... not the big squares"): no edge at rest;
+  on hover four small L corner marks (5 gp, 1 gp thick, `text_secondary` over a dark underlay) say
+  the card moves and resizes; the selection is a faint `accent_text` ring 2 px outside with
+  stronger corner marks (7 gp, 2 gp thick; none on a locked card) and a name tag, which shows the
+  position while dragging. A dragged card lifts with a
   drag shadow. Only cards on the HUD now are drawn (round 5);
   an idle or hidden card shows only while picked in the drawer, idle ones with a small `Preview`
   pill, hidden ones with a dashed edge. Snap guides are the `guide` colour over a dark

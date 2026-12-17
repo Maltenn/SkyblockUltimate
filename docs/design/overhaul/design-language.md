@@ -1600,6 +1600,10 @@ rows), all of the chrome is these four elements:
   closes it) and opens the next time the way it was left. At the very first open it stays away
   and its tab breathes in the accent under a one-line hint, `Drag a card to move it · Tab:
   widgets`, which fades after 9 s or at the first drag and never shows again.
+- *Round 6 (Marc: "unclear what the top buttons do"):* every strip control is an icon and a
+  word (**Undo**, **Redo**, **Keys**, **Done**); the scope chip says `Garden only`; the
+  coordinates moved to the card's tag while dragging; the selection bar's icons name themselves
+  in a small tooltip-style label on hover. The rest of this list is the round 3 to 5 design.
 - The controls form three groups (Undo, Redo | scope chip, coordinates | ?, Done; round 3 had
   Widgets first),
   separated by 1 gp `strip_divider` lines (white 7 %, 10 gp tall, 2 gp of air each side), after
@@ -1634,8 +1638,8 @@ yet:* the search field and dragging a card out of the list.
 
 | State | Look |
 | --- | --- |
-| Hover | 1 gp `text_secondary` outline at 50 % |
-| Selected | *Round 3:* a 10 % `accent` wash over the card and the soft `glow` (6 gp falloff) around it, in the purple-blue family. 1 gp `focus_gap` + 1 gp `accent_text` outline (`focus_ring` is for keyboard focus only; ice white made the selection louder than Done). Four 4 × 4 handles, white with a 1 gp `accent_text` border and radius 1 (16 × 16 hit targets), shown only when not dragging. A name tag above in Body style (`text`) on `surface_raised` only when the card has no title row |
+| Hover | *Round 6:* four small L corner marks (5 gp, 1 gp thick) in `text_secondary`, no outline (was a 1 gp outline at 50 %) |
+| Selected | *Round 6:* the handles are gone: a faint `accent_text` ring and four 7 gp, 2 gp thick `accent_text` corner marks (the 16 × 16 corner hit targets stay). Before: *Round 3:* a 10 % `accent` wash over the card and the soft `glow` (6 gp falloff) around it, in the purple-blue family. 1 gp `focus_gap` + 1 gp `accent_text` outline (`focus_ring` is for keyboard focus only; ice white made the selection louder than Done). Four 4 × 4 handles, white with a 1 gp `accent_text` border and radius 1 (16 × 16 hit targets), shown only when not dragging. A name tag above in Body style (`text`) on `surface_raised` only when the card has no title row |
 | Selection bar | After a drop (never while dragging): a 20 gp `surface_raised` strip 4 gp under the selected card (above it when there is no room) with scale `−` 100% `+`, a lock glyph and a hide glyph, each a 20 × 20 icon button. There is no inspector panel; card opacity stays a global setting in `/sbu settings` |
 | Small card | When the handles would overlap, scale only through the selection bar |
 | Locked | A lock glyph shows; the card is still selectable |

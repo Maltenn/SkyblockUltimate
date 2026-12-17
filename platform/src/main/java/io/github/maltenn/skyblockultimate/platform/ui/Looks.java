@@ -47,9 +47,9 @@ public final class Looks {
     /** One line on what a look is, for the tour and the settings row. */
     public static String line(String look) {
         return switch (look) {
-            case "lite" -> "Our cards and tooltips, calm and flat. Minecraft stays Minecraft.";
-            case "classic" -> "SkyBlock as it looks today, with every feature.";
-            default -> "Everything restyled: the full MMO look.";
+            case "lite" -> "Our UI, pixel-crisp like Minecraft's own.";
+            case "classic" -> "SkyBlock as it is, every feature kept.";
+            default -> "Everything restyled, smooth and lit.";
         };
     }
 

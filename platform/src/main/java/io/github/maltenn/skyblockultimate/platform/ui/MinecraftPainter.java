@@ -186,6 +186,11 @@ public final class MinecraftPainter implements Painter {
             smoothText(text, x, y, style, argb, shadow);
             return;
         }
+        // Light text only: a game shadow under dark text (on an accent button) only muddies it.
+        if (shadow == TextShadow.NONE && UiFonts.pixelShadow()
+                && (argb >> 16 & 0xFF) + (argb >> 8 & 0xFF) + (argb & 0xFF) > 3 * 110) {
+            shadow = TextShadow.SHADOW;
+        }
         Matrix3x2fStack pose = graphics.pose();
         pose.pushMatrix();
         pose.translate(x, y);
@@ -193,7 +198,7 @@ public final class MinecraftPainter implements Painter {
         if (scale != 1) {
             pose.scale(scale);
         }
-        if (style.gameBold()) {
+        if (UiFonts.gameBold(style)) {
             Component component = Component.literal(text).withStyle(ChatFormatting.BOLD);
             if (shadow == TextShadow.OUTLINE) {
                 outline(component, argb, 1);

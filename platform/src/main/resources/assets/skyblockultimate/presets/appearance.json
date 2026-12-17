@@ -5,6 +5,7 @@
     "lite": {
       "settings": {
         "appearance.style.theme": "lite",
+        "appearance.style.font": "game",
         "appearance.style.ambient_motion": false,
         "appearance.style.vanilla_menus": false,
         "appearance.surface.containers": false,
