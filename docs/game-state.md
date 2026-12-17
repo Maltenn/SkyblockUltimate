@@ -542,6 +542,17 @@ Record all three menus including Bits and Fame Rank lore, inactive and active co
 consumption and rank-up chat, and timed purse gains with the buff active. Check stack lore,
 rank names and multipliers against live readings. The [wiki table](https://hypixelskyblock.minecraft.wiki/w/Booster_Cookie)
 provides provisional defaults until a profile's cookie yield can be measured.
+### Garden pest finder (#333)
+
+The Garden module checks cleaned lines from the 2026-12-14 recordings in
+`PestFinderTest`. Private-use icons leave extra spaces in sidebar and lore text.
+
+| Key | Confidence | Example | Recording |
+| --- | --- | --- | --- |
+| `sidebar.garden.plot_pests` | verified | `Plot - 14  x1`, `The Garden  x8` | guide-1 and menus |
+| `menu.garden.configure_plots` | verified | `Configure Plots` | menus |
+| `menu.garden.plot_pests` | verified | `This plot has 1  Pest!`, `This plot has 2  Pests!` | menus |
+
 ### Garden composter upgrades
 
 The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
