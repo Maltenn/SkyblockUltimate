@@ -920,6 +920,7 @@ adding an Abiphone contact. Check the exact segment text and position, whether t
 always appears, how long it stays and whether simultaneous gains appear separately or
 as one sum. Capture the SB Level line under Profile and check for a server chat message
 on level-up for a possible future reader.
+
 ## Confirmation prompts (#422)
 
 `everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A title and
