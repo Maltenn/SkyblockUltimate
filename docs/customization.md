@@ -30,6 +30,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Trophy fish collection](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection) | Odger ranks, missing tiers, pity and fillet advice | `/sbu tracker reset trophy_collection` clears session counts only, keeping the profile collection and sync time |
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
+| [Teammates](dungeons.md#teammates-dungeonsteammates-392) | Class, level, health, deaths and revives per teammate; missing classes before the start | `dungeons.teammates.enabled`, `.hud`, `.low_alert`, `.low_percent` |
 | Alerts | Big text for alerts and rules | |
 | Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
 | Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
@@ -132,6 +133,14 @@ the bite trigger and its clock tied to the actual marker.
 (ready count while open) and `dungeon.last_leap` (last target this run). Rules can use
 `dungeon.leap_menu_opened` (`ready`, `dead`, `offline`) and `dungeon.leaped` (`player`,
 `class`, `seconds`).
+
+[Teammates](dungeons.md#teammates-dungeonsteammates-392) supplies `dungeon.team_size`,
+`dungeon.team_alive`, `dungeon.team_dead`, `dungeon.team_low`, `dungeon.team_lowest`,
+`dungeon.team_lowest_percent`, `dungeon.team_deaths`, `dungeon.team_missing_classes`,
+`dungeon.team_my_class` and the HUD view `dungeon.team_card`. Rules can use
+`dungeon.teammate_low` (`player`, `class`, `health`, `percent`), `dungeon.teammate_died`
+(`player`, `class`, `deaths`, `seconds`, `self`) and `dungeon.teammate_revived`
+(`player`, `class`, `by`, `dead_seconds`, `self`).
 
 ### Rules
 
