@@ -125,6 +125,12 @@ only during a DM and stops at zero. `chat_channel.party_size` requires a readabl
 and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `accessory.power_changed`,
 `accessory.tuning_point_gained` and `accessory.tuning_unassigned`.
 
+[Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
+`items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,
+`items.ah_compare_best_percent` (positive discount), `items.ah_compare_view` and
+`items.ah_compare_view_percent` (signed). They clear on close. Rules can use
+`items.ah_deal` for steals and `items.ah_overpriced` for BIN warnings at view and confirmation.
+
 Trade values include `trade.open`, `trade.partner`, `trade.give_value`, `trade.get_value` (both
 include coins), `trade.give_coins`, `trade.get_coins`, `trade.net`, `trade.net_percent` when giving
 something, `trade.unpriced` and `trade.changed_seconds` since their last change. Only

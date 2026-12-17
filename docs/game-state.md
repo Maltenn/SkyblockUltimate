@@ -1345,3 +1345,16 @@ requires registration in the domain catalogue.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `name.combat.slayer_fight_timer` | unverified | Standalone countdown on your boss in minutes and seconds, such as `02:41`, `0:09` or `10:00`. |
+## Auction comparison (#413)
+
+These patterns are local to `items.ah_compare`. Search and purchase confirmation use
+the displayed title even when the menu type is unknown.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.ah_compare.bin` | unverified | `Buy it now: 3,400,000 coins` |
+| `menu.ah_compare.bid` | unverified | `Starting bid: 500 coins`, `Top bid: 12,500 coins` |
+| `menu.ah_compare.view_price` | unverified | `Price: 45,000 coins` |
+| `menu.ah_compare.cost` | unverified | `Cost: 9,000 coins` (optional) |
+| `menu.ah_compare.search_title` | unverified | `Auctions: "bow"`, `Auctions: "aspect of the dr` |
+| `menu.ah_compare.confirm_title` | unverified | `Confirm Purchase` |

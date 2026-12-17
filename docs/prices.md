@@ -256,6 +256,66 @@ lines (logged once at debug level), confirm Tab edits the correct line and check
 after Done. Verify per-unit lowest BINs for stackables, both listing fee schedules, the claim
 tax and the Common 5× NPC limit against live listings.
 
+## Auction comparison (#413, `items.ah_compare`)
+
+On by default across SkyBlock, including remote access with a Booster Cookie. In Auctions
+Browser and search results the card counts cheap and overpriced listings and shows the
+largest discount. Green marks cheap listings, orange and red mark high prices. Stronger
+colour means twice the configured threshold, independent of the rest of the page. Fair
+and unknown listings keep their normal slot text. Hover for one comparison line.
+
+The comparison uses whole stacks. Typical is the three-day median of hourly lowest BINs,
+falling back to one day and then the live lowest BIN. Below NPC sell value always counts
+as cheap. An NPC price alone cannot establish an upper market price. The overpricing
+threshold applies above the highest of typical, live lowest BIN and the upgrade estimate
+from Item Value. In Manage Auctions, any own BIN above the live lowest BIN shows the gap.
+Own classic listings are ignored.
+
+Auction View shows the price, typical, lowest BIN and any higher upgrade estimate.
+Classic bids can rise and pet prices group levels by tier. These, missing medians and
+unknown star costs get lighter marks with a reason and no overpriced alert or trigger.
+Old prices give an unknown verdict. Missing update time adds a hint and allows comparison.
+
+An overpriced BIN also marks the buy button. Confirm Purchase needs a BIN view within
+60 seconds and a matching item ID and name. A recognised confirmation cost must agree,
+otherwise the comparison is suppressed. Without a cost line it uses the remembered
+price. An overpriced confirmation marks the Confirm button and shows **Check before you
+confirm**. All warnings are local. This feature never sends anything to the server,
+blocks or delays a purchase, or clicks for you.
+
+### Values and triggers
+
+While listings are shown, `items.ah_compare_cheap` and `items.ah_compare_over` count both
+strengths. `items.ah_compare_best` and `items.ah_compare_best_percent` give the best deal's
+name and positive discount when available. View and confirmation add `items.ah_compare_view`
+(`steal`, `cheap`, `fair`, `over`, `far_over`, `unknown`) and signed
+`items.ah_compare_view_percent`. Values clear on close.
+
+- `items.ah_deal` fires once per steal per open menu with `item`, `item_id`, `price`,
+  `typical`, signed `percent`, `basis` and `kind` (`bin` or `bid`).
+- `items.ah_overpriced` fires once per certain overpriced BIN and stage with `item`,
+  `item_id`, `price`, `ceiling`, signed `percent` and `stage` (`view` or `confirm`).
+
+### Settings
+
+Under `items.ah_compare.`, `slots`, `percent_text`, `tooltip`, `panel`, `classic`, `pets`,
+`upgrades` and `own` default on. `cheap_percent` defaults to 15 (5–90), `over_percent`
+to 25 (5–500) and `max_age_hours` to 2 (1–48). `alert` shows a local title once per
+purchase stage by default. `sound` adds a ping and defaults off.
+
+### Not verified yet
+
+Use `/sbu record` while browsing two categories, searching, opening a BIN and a classic
+auction, reaching Confirm Purchase and backing out without buying, then opening Manage
+Auctions. Check price lore wording and order, whether it reaches `SkyblockItem.lore()`
+unchanged, search title truncation, item and button names and slots in both views and
+confirmation, the optional confirm cost, stack counts and pet price keys.
+
+Outside this feature are the replacement browser, sorting and filters (`ah-browser`),
+search overlay (`ah-search`), external history links (`ah-history-link`), per-item history
+in the card, pet level pricing, next-bid button comparisons, Cosmetics Browser, Your Bids
+and Dark Auction. Purchase blocking, delays and automatic clicks are permanently excluded.
+
 ## Wiki lookup (318)
 
 On any SkyBlock island, hover a stack in a menu or inventory and press **F4**. Rebind it in
