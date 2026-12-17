@@ -38,6 +38,7 @@ public final class MiningHud implements Feature {
                         Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, -8, 8, 1f))
                 .content(MiningHud::content)
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
+                        Mineshafts.PITY, Mineshafts.PORTAL, Mineshafts.CAVE_IN,
                         WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND)
                 .preview(CommissionTarget.TARGET, "Goblin")
                 .preview(CommissionTarget.KIND, "mob")
@@ -125,6 +126,44 @@ public final class MiningHud implements Feature {
             rows.add(Ui.row("Cold", level + "/100" + eta, Tone.WARNING));
             rows.add(Ui.meter(level / 100f, Tone.WARNING));
         });
+        values.get(Mineshafts.PORTAL).ifPresent(s -> rows.add(Ui.row("Portal", s + "s", Tone.WARNING)));
+        values.get(Mineshafts.CAVE_IN).ifPresent(seconds -> {
+            Tone tone = seconds == 0 ? Tone.NEUTRAL
+                    : seconds <= values.get(Mineshafts.WARN).orElse(15L) ? Tone.DANGER : Tone.WARNING;
+            rows.add(Ui.row("Entrance", seconds == 0 ? "Closed" : seconds + "s", tone));
+            values.get(Mineshafts.ELAPSED).ifPresent(s -> rows.add(Ui.row("In shaft", MiningTab.duration(s))));
+        });
+        if (values.get(Mineshafts.SHOW).orElse(true)) {
+            String state = values.get(Mineshafts.STATE).orElse("live");
+            if (state.equals("no_widget")) {
+                rows.add(Ui.hint("Turn on the Pity widget in /tab"));
+            } else values.get(Mineshafts.PITY).ifPresent(progress -> {
+                double percent = values.get(Mineshafts.PITY_PERCENT).orElse(0.0);
+                Tone tone = percent >= 90 ? Tone.SUCCESS : Tone.NEUTRAL;
+                rows.add(Ui.row("Pity", String.format(java.util.Locale.US, "%,d/%,d · %.0f%%",
+                        progress, values.get(Mineshafts.PITY_MAX).orElse(0L), percent), tone));
+                rows.add(Ui.meter((float) percent / 100, tone));
+                if (state.equals("stale")) {
+                    long age = values.get(Mineshafts.AGE).orElse(0L);
+                    String seen = age >= 3600 ? age / 3600 + "h" : age >= 60 ? age / 60 + "m" : age + "s";
+                    rows.add(Ui.hint("Pity seen " + seen + " ago"));
+                } else values.get(Mineshafts.CHANCE).ifPresent(chance -> {
+                    String odds = "1/" + Double.toString(chance).replaceFirst("\\.0$", "")
+                            + (values.get(Mineshafts.PARTIAL).orElse(false) ? "?" : "");
+                    String eta = values.get(Mineshafts.ETA).map(s -> " · ~"
+                            + MiningTab.duration(s).replaceFirst(" 0s$", "")).orElse("");
+                    rows.add(Ui.row("Shaft", odds + eta
+                            + (values.get(Mineshafts.VISION).orElse(false) ? " · Tunnel Vision" : "")));
+                });
+            });
+            if (!state.equals("no_widget") && values.get(HudWidget.EXPANDED).orElse(false)) {
+                values.get(Mineshafts.BLOCKS).ifPresent(lines -> lines.lines().forEach(line -> rows.add(Ui.hint(line))));
+                values.get(Mineshafts.TOTAL).ifPresent(total -> rows.add(Ui.row("Shafts",
+                        values.get(Mineshafts.SESSION).orElse(0L) + " today · " + total + " total")));
+                values.get(Mineshafts.AVERAGE).ifPresent(avg -> rows.add(Ui.row("Avg at spawn",
+                        String.format(java.util.Locale.US, "%,d", avg))));
+            }
+        }
         values.get(MiningEvents.SOON).ifPresent(e -> rows.add(Ui.row(e, "Soon", Tone.WARNING)));
         values.get(Commissions.LIST).filter(t -> !t.isBlank()).ifPresent(list -> {
             for (String line : list.split("\n")) {

@@ -23,6 +23,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
+| `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
 | `mining.ability` | mining islands | `You used your … Pickaxe Ability!` starts the countdown, `… is now available!` ends it and teaches the real cooldown (Sky Mall, fuel tanks and pets included); the `Pickaxe Ability` widget is read too. Short alert when ready |
 | `mining.events` | mining islands | `⚑ The … event starts in 20 seconds!` (alert), `… STARTED!` / `… ENDED!`, elapsed time. Rare alerts: Golden/Diamond Goblin, Fallen Star with the place, Powder Ghast with the place, mineshaft portal, Worm/Scatha |
@@ -158,6 +159,72 @@ handles skew trails, refines the fit and provides aim mode. SkyHanni and SBO hav
 **Unverified** until a live capture confirms particle identity, spacing and timing, the failure
 line, tab hints, zone boundaries and the Jungle Temple door offset. Record the visible trail
 and actual destination coordinates alongside chat. Ordinary fact replay lacks particle positions.
+
+## Mineshaft pity and cave-in (#334)
+
+On `mining_3`, turn on **Pity** in `/tab`. The mining card shows progress, a meter,
+estimated odds per block and time to the guarantee in the Glacite Tunnels and Dwarven Base Camp.
+Hold the details key for blocks left by class, session and lifetime shafts and average progress
+at spawn. A saved reading shows its age until the next observation. After ten seconds in either
+area without the widget, the setup hint takes priority. Opening a menu with “Pity” in its title
+also updates the counter from matching lore. Neither source needs client block breaks.
+
+The maximum comes from the fraction. In `auto`, the first change at least ten seconds from the
+baseline determines the direction per profile. Until then the numerator is treated as progress.
+Pace uses changes over ten minutes, skipping gaps over three minutes. ETA needs at least one
+minute of active observations. Island, server and profile changes clear the pace window.
+Each block estimate rounds remaining points divided by weight up. The default weights are
+`titanium=8, gemstone=4, tungsten=4, umber=4, glacite=4, mithril=2` from the Glacite Tunnels
+page. The Mineshafts page disagrees on gemstones and metals. Invalid entries are ignored,
+with defaults if none survive.
+
+The estimate is 1 in N, with N equal to remaining points divided by
+`1 + 0.0075 × Surveyor level + 0.10 if Core of the Mountain is at least 9` (minimum N of 1).
+Missing HotM ranks contribute zero and add a question mark. Tunnel Vision gets a label for
+30 seconds after use. Its uncertain bonus is excluded from the number.
+
+The existing portal chat match starts a countdown and resets progress. Mining Events still owns
+the spawn alert and Hypixel's message stays intact. Tracker `mining_mineshaft` saves the last
+progress, maximum, reading time, learned direction and last spawn per profile. Only fresh
+measurements contribute to the average. On island `mineshaft`, the entrance clock starts on
+first detection, keeps running through repeated observations of the same server and warns
+while friends can still warp in. Cold supplies the freeze estimate. Leaving, including death,
+records `mineshaft_seconds` and `mineshafts_entered`.
+
+Settings under `mining.mineshaft` include `pity` (card), `pity_alert`, `pity_steps` (50, 75, 90),
+`direction` (auto, progress or remaining), `weights`, `stale_minutes` (30, range 1–1440),
+`portal_seconds` (30, range 10–120), `portal_alert` (off), `cave_in`,
+`cave_in_seconds` (60, range 10–300), `cave_in_warn` (15, range 0–55, zero disables),
+`cave_in_alert`, `cave_in_chat` (off) and `count_breaks` (off). Other switches default on.
+
+| Values under `mining.` | Meaning |
+| --- | --- |
+| `mineshaft_pity`, `mineshaft_pity_max`, `mineshaft_pity_left`, `mineshaft_pity_percent` | Progress, maximum, remaining points and percent |
+| `mineshaft_pity_state`, `mineshaft_pity_direction`, `mineshaft_pity_age` | live/stale/no_widget, up/down/unknown, age in seconds when stale |
+| `mineshaft_pity_per_minute`, `mineshaft_pity_eta`, `mineshaft_blocks_left` | Points/min, ETA in seconds when available and one line per class |
+| `mineshaft_chance`, `mineshaft_chance_partial`, `mineshaft_tunnel_vision` | N to one decimal, missing rank flag and boost label flag |
+| `mineshaft_portal_seconds`, `mineshafts_session`, `mineshafts_total`, `mineshaft_average_at_spawn`, `mineshaft_since_last` | Active countdown, counts, known average and seconds since last spawn when known |
+| `mineshaft_cave_in`, `mineshaft_elapsed`, `mineshaft_time_left` | Seconds until closure (zero when closed), time inside and optional Cold estimate |
+| `mineshaft_breaks_seen`, `mineshaft_show_pity`, `mineshaft_warn_seconds` | Debug breaks, card visibility and warning threshold |
+
+| Trigger under `mining.` | When and fields |
+| --- | --- |
+| `mineshaft_pity` | Highest new step per jump, rearmed on spawn (`progress`, `max`, `percent`) |
+| `mineshaft_spawned` | Portal chat in the Dwarven Mines (`progress`, `known`, `session`, `total`). Ignore progress when known is false |
+| `mineshaft_portal_closing` | Ten seconds left (`seconds`) |
+| `mineshaft_cave_in` | Entrance warning or closure (`state` of warn or closed, `seconds`) |
+| `mineshaft_left` | Exit (`seconds`) |
+| `mineshaft_reset` | Fire to reset session counts only |
+
+**Unverified until recorded.** Capture the Pity header, fraction, direction, island availability,
+`/pity` title and lore, spawn chat and widget reset order, sidebar area names, weights, perk
+bonuses, portal lifetime and entrance closure timing. Check whether a lobby swap preserves
+the shaft server ID. Look for a closure title or chat line to key later and learn the duration.
+Record with `count_breaks` on to see whether `BlockBroken` fires in the Tunnels.
+
+Outside #334 are shaft type and counts since each type (record sidebar or instance ID first),
+corpse and entrance markers (`mine-mineshaft`), and independent block counting (needs a
+server-side block signal in platform).
 
 ## Glacite cold (#214)
 
