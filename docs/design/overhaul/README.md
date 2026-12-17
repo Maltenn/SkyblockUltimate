@@ -82,6 +82,26 @@ Nothing here is built yet, and the language still needs Marc's approval.
   `mocks/r6-heads.js`. Pet head skins are read at view time from the git-ignored
   `sources/hypixel-items/heads/` (texture URLs from Hypixel's public auction data, cached there,
   never committed).
+- **Round 7 mocks** (from [feedback-round7.md](feedback-round7.md); polish only, PNGs at 1920 × 1080):
+  `mocks/r7-pause` (level emblem B Hex, Marc's pick; the coin is now **Hypixel's own SkyBlock coin**;
+  `?symbols` (PNG `-symbols`) shows all nine official coin tiers and the gold coin in both looks
+  at every size, `?look=lite` (PNG `-lite`) the card in the Lite look with the game font),
+  `r7-tooltips` (stat value and name sizes closer, 16 / 14; no hatch lines across the header band;
+  max-level enchants scroll a smooth chroma rainbow, the ultimate keeps its foil; auction items
+  show **Est. value**, and Shift swaps the lore for the breakdown; `?page=6` puts a clean Hyperion
+  next to a hyper-maxed one; plan: [estimated-value.md](estimated-value.md)) and `r7-logo` (a
+  better placeholder mark built from the quick-join island symbol's geometry; `?concepts` (PNG
+  `-concepts`) has four rough directions; the artist brief: [logo-brief.md](logo-brief.md)).
+  **Coin source:** Hypixel's SkyBlock server resource pack (`sources/hypixel-pack/`, pack
+  description "Hypixel SkyBlock", `pack_format` 88) carries nine tiered coin textures,
+  `assets/hypixel_skyblock/textures/item/uncategorized/<1 to 100000000>_coin.png`, each 16 × 16
+  with a 9 × 10 coin in six colours. The gold one (`100_coin.png`) is the coin. A web search
+  (Hypixel forum patch notes, the community wikis) found no separate announcement of the new
+  texture, so the pack Hypixel sends today is the source of truth. Lite draws that texture,
+  whole-number scaled with nearest neighbour; Overhaul draws `hyCoin` in `mocks/r7-symbols.js`,
+  a facet-by-facet trace of the same coin in the same six colours (keyline, rim, groove, face, the
+  face's one highlight arc), so it stays sharp at 40 px. In the game both read the texture from
+  the pack Hypixel already sends; we never ship a copy.
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why
