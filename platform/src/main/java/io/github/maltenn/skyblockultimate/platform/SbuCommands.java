@@ -405,6 +405,7 @@ final class SbuCommands {
                 + ", " + mod.hud().frames() + " frames drawn");
         say(ctx, "Data: " + (mod.data() == null ? "not loaded" : mod.data().status()));
         say(ctx, "Flares: " + mod.flareStatus());
+        say(ctx, "Tic Tac Toe board reading: " + mod.boardStatus());
         say(ctx, "Items: " + mod.items().status());
         say(ctx, "UI text: " + io.github.maltenn.skyblockultimate.platform.ui.UiFonts.status());
         say(ctx, "Menu look: " + io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle.status());

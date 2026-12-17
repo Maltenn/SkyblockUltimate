@@ -7,20 +7,27 @@ import io.github.maltenn.skyblockultimate.domain.world.MobState;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.zip.CRC32;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 
@@ -44,6 +51,75 @@ public final class EntityCapture {
     private final Map<Integer, Optional<String>> hashes = new HashMap<>();
     private ClientLevel world;
     private boolean readHeads = true;
+    private boolean readMaps = true;
+
+    public boolean mapsAvailable() {
+        return readMaps;
+    }
+
+    private record Picture(Facts.SeenEntity fact, BlockPos block, Direction.Axis normal) {}
+
+    private void disableMaps(Throwable failure) {
+        readMaps = false;
+        System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                "Tic Tac Toe board reading unavailable this session", failure);
+    }
+
+    private void captureMap(ClientLevel level, Entity entity, List<Picture> pictures, Set<BlockPos> pending) {
+        try {
+            if (!(entity instanceof ItemFrame frame) || !frame.getItem().is(Items.FILLED_MAP)) {
+                return;
+            }
+            var id = frame.getItem().get(DataComponents.MAP_ID);
+            var data = id == null ? null : level.getMapData(id);
+            if (data == null) {
+                // A lingering button here must not stand in for an unread mark.
+                pending.add(frame.getPos());
+                return;
+            }
+            var crc = new CRC32();
+            crc.update(data.colors);
+            BlockPos pos = frame.getPos();
+            var fact = new Facts.SeenEntity(frame.getId(), Facts.SeenEntity.MAP_FRAME,
+                    "map:" + Long.toHexString(crc.getValue()), pos.getX(), pos.getY(), pos.getZ(), 0, 0);
+            pictures.add(new Picture(fact, pos, frame.getDirection().getAxis()));
+        } catch (LinkageError | RuntimeException failure) {
+            disableMaps(failure);
+        }
+    }
+
+    private void appendBoard(ClientLevel level, List<Picture> pictures, Set<BlockPos> checked,
+            List<Facts.SeenEntity> seen) {
+        try {
+            var board = new ArrayList<Facts.SeenEntity>();
+            pictures.forEach(p -> board.add(p.fact()));
+            if (pictures.size() <= 9) {
+                int buttons = 0;
+                search:
+                for (var picture : pictures) {
+                    if (picture.normal() == Direction.Axis.Y) {
+                        continue;
+                    }
+                    boolean alongX = picture.normal() == Direction.Axis.Z;
+                    for (int h = -2; h <= 2; h++) {
+                        for (int y = -2; y <= 2; y++) {
+                            var pos = picture.block().offset(alongX ? h : 0, y, alongX ? 0 : h);
+                            if (checked.add(pos) && level.getBlockState(pos).is(BlockTags.BUTTONS)) {
+                                board.add(new Facts.SeenEntity(0, Facts.SeenEntity.BUTTON, null,
+                                        pos.getX(), pos.getY(), pos.getZ(), 0, 0));
+                                if (++buttons == 64) {
+                                    break search;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            seen.addAll(board);
+        } catch (LinkageError | RuntimeException failure) {
+            disableMaps(failure);
+        }
+    }
 
     public EntityCapture(FactQueue queue, MobState mobs, Function<String, Optional<String>> resolver) {
         this.resolver = resolver;
@@ -120,6 +196,8 @@ public final class EntityCapture {
         double range = RANGE * RANGE;
         List<Facts.SeenEntity> seen = new ArrayList<>(unloaded);
         unloaded.clear();
+        var pictures = new ArrayList<Picture>();
+        var pending = new HashSet<BlockPos>();
         for (Entity entity : level.entitiesForRendering()) {
             if (entity == player || entity.distanceToSqr(player) > range) {
                 continue;
@@ -144,7 +222,12 @@ public final class EntityCapture {
                         living instanceof Player ? Facts.SeenEntity.PLAYER : Facts.SeenEntity.MOB,
                         name == null ? null : GameTexts.of(name).plain(),
                         living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight()));
+            } else if (readMaps && !(entity instanceof LivingEntity)) {
+                captureMap(level, entity, pictures, pending);
             }
+        }
+        if (readMaps && !pictures.isEmpty()) {
+            appendBoard(level, pictures, pending, seen);
         }
         queue.offer(new Facts.Entities(player.getName().getString(), player.getX(), player.getY(), player.getZ(),
                 seen));

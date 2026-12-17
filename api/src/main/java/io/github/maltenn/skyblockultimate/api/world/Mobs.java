@@ -31,6 +31,16 @@ public interface Mobs {
         return List.of();
     }
 
+    /** Item frames with loaded map pictures in the latest scan. */
+    default List<MapFrame> mapFrames() {
+        return List.of();
+    }
+
+    /** Button block positions near framed maps in the latest scan. */
+    default List<Vec3> buttons() {
+        return List.of();
+    }
+
     /** Position at the same read. Filled only while someone holds {@link #need()}. */
     default Optional<Vec3> player() {
         return Optional.empty();

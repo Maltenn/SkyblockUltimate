@@ -74,7 +74,8 @@ public final class MobReader {
                 if (e.name() != null && !e.name().isBlank()) {
                     tags.add(e);
                 }
-            } else if (!SeenEntity.DEAD.equals(e.kind()) && !SeenEntity.HEAD.equals(e.kind())) {
+            } else if (!SeenEntity.DEAD.equals(e.kind()) && !SeenEntity.HEAD.equals(e.kind())
+                    && !SeenEntity.MAP_FRAME.equals(e.kind()) && !SeenEntity.BUTTON.equals(e.kind())) {
                 bodies.add(e);
             }
         }

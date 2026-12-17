@@ -138,7 +138,7 @@ public final class DungeonRun implements Feature {
                 .activity(SCORE, SECRETS_NEEDED, CRYPTS, DEATHS, PUZZLES, Croesus.UNCLAIMED,
                         DungeonSpecial.MIMIC_STATE, DungeonSpecial.PRINCE_KILLED, DungeonSpecial.BAT_KILLED,
                         DungeonSpecial.BONUS_POINTS, DungeonSpecial.MISSING, ThreeWeirdos.STATE, ThreeWeirdos.CHEST,
-                        ThreeWeirdos.CANDIDATES, ThreeWeirdos.SHOW)
+                        ThreeWeirdos.CANDIDATES, ThreeWeirdos.SHOW, TicTacToe.MOVE)
                 .preview(ThreeWeirdos.STATE, "solved")
                 .preview(ThreeWeirdos.CHEST, "Baxter")
                 .preview(ThreeWeirdos.SHOW, true)
@@ -221,6 +221,7 @@ public final class DungeonRun implements Feature {
         }
         values.get(DEATHS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Deaths", n.toString(), Tone.DANGER)));
         values.get(PUZZLES).ifPresent(p -> rows.add(Ui.row("Puzzles", p)));
+        values.get(TicTacToe.MOVE).ifPresent(move -> rows.add(Ui.row("Tic Tac Toe", move.replace('_', ' '))));
         if (values.get(ThreeWeirdos.SHOW).orElse(true)) {
             values.get(ThreeWeirdos.STATE).ifPresent(state -> rows.add(switch (state) {
                 case "solved" -> Ui.row("Weirdos", values.get(ThreeWeirdos.CHEST).orElse("?"), Tone.SUCCESS);
