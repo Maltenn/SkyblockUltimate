@@ -1,0 +1,101 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+final class SoulCatalog {
+    static final Result BUNDLED = load();
+    enum Source { BUNDLED, IMPORTED, LEARNED }
+    record Result(List<Soul> souls, int skipped) {}
+
+    record Pos(int x, int y, int z) {
+        Pos {
+            if (x < -10000 || x > 10000 || z < -10000 || z > 10000 || y < -64 || y > 319)
+                throw new IllegalArgumentException("Outside import bounds");
+        }
+
+        static Pos parse(String text) {
+            String[] parts = split(text, ",", 3);
+            return new Pos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+        }
+
+        static Pos block(Vec3 feet) {
+            return new Pos((int) Math.floor(feet.x()), (int) Math.floor(feet.y()), (int) Math.floor(feet.z()));
+        }
+
+        Vec3 center() { return new Vec3(x + .5, y + .5, z + .5); }
+        String encode() { return x + "," + y + "," + z; }
+    }
+
+    record Soul(String zone, String name, Optional<Pos> pos, Source source) {
+        Soul {
+            zone = clean(zone);
+            name = clean(name);
+            if (name.isEmpty() && (source != Source.LEARNED || pos.isEmpty()))
+                throw new IllegalArgumentException("Missing name");
+        }
+
+        double distance(Vec3 feet) { return pos.orElseThrow().center().distanceTo(feet); }
+
+        String label() {
+            String text = name.isEmpty() ? (zone.isEmpty() ? "Soul" : "Soul near " + zone)
+                    : name.replaceFirst("(?i)(?: Soul)+$", "") + " Soul";
+            return text.length() <= 32 ? text : text.substring(0, 31) + "…";
+        }
+    }
+
+    static String clean(String text) {
+        String value = text.replaceAll("§.", "").replaceAll("^[\\s✔✓✖✗✘]+|[\\s✔✓✖✗✘]+$", "");
+        if (value.matches("(?s).*[|=;\\p{Cntrl}].*")) throw new IllegalArgumentException("Invalid field");
+        return value;
+    }
+
+    private static Result load() {
+        try (var stream = SoulCatalog.class.getResourceAsStream("/data/world/enigma_souls.csv")) {
+            if (stream != null) return csv(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
+        } catch (IOException ignored) {
+            // Imports and personal finds still work without the resource.
+        }
+        return new Result(List.of(), 1);
+    }
+
+    static Result csv(String text) { return parse(text, true); }
+    static Result imports(String text) { return parse(text.replace(';', '\n'), false); }
+
+    private static Result parse(String text, boolean csv) {
+        List<Soul> souls = new ArrayList<>();
+        int skipped = 0;
+        for (String line : text.lines().map(String::strip).toList()) {
+            if (line.isEmpty() || line.startsWith("#") || csv && line.equals("zone,name,x,y,z,source,note")) continue;
+            try {
+                if (csv) {
+                    String[] p = split(line, ",", 7);
+                    if (!Set.of("WIKI", "RECORDED").contains(p[5])) throw new IllegalArgumentException();
+                    String xyz = String.join(",", p[2], p[3], p[4]);
+                    souls.add(new Soul(p[0], p[1], xyz.equals(",,") ? Optional.empty() : Optional.of(Pos.parse(xyz)),
+                            Source.BUNDLED));
+                } else {
+                    String[] p = split(line, "=", 2);
+                    int slash = p[0].indexOf('/');
+                    String zone = slash < 0 ? "" : p[0].substring(0, slash);
+                    souls.add(new Soul(zone, p[0].substring(slash + 1), Optional.of(Pos.parse(p[1])), Source.IMPORTED));
+                }
+            } catch (IllegalArgumentException invalid) {
+                skipped++;
+            }
+        }
+        return new Result(List.copyOf(souls), skipped);
+    }
+
+    static String[] split(String text, String separator, int size) {
+        String[] fields = text.split(separator, -1);
+        if (fields.length != size) throw new IllegalArgumentException("Malformed row");
+        for (int i = 0; i < fields.length; i++) fields[i] = fields[i].strip();
+        return fields;
+    }
+}

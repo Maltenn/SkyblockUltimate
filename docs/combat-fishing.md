@@ -953,6 +953,78 @@ shows real time during slow drain when the difference reaches ten seconds.
 `Left`, times over an hour, paused visibility and grey text, Gunther's race, the collapse line,
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
+## Enigma Souls (#382)
+
+`world.enigma_souls` is on by default in the Rift. Open each zone's Enigma Souls page in
+the Rift Guide to sync that profile's checklist. Each page replaces the status of the names
+shown, including clearing mistaken finds. The HUD shows the larger of the named finds and
+the running chat count, the nearest missing destination and progress in the current zone.
+The total starts at 52 and follows the game's count. A new unlock updates the estimate
+immediately, before the count line arrives.
+
+A new or already-found message checks the closest missing block centre within eight blocks.
+With no match, the feature remembers where you stood, including for NPC grants. Without a
+player position only the count can advance. Places within three blocks merge. Reopen the
+Guide after a find to name it. One newly completed name and one unnamed find since the
+previous reading must agree on zone (any area if the page gives no zone). Ambiguous finds
+keep their location label. The Guide marks missing entries with `●` for mapped or `?` for
+unmapped. Found entries have no mark.
+
+Skyblocker starts with all 52 positions and infers finds by proximity. SkyHanni tracks
+Guide clicks for the session. SBO has no equivalent. Here the Guide corrects guesses per
+profile, positions carry across profiles, and the nearest named markers appear automatically.
+Temporary markers appear in `/sbu waypoint list` and prevent duplicate chat markers.
+All feedback is local. Nothing goes to the server.
+
+### Data sourcing
+
+`features/world/src/main/resources/data/world/enigma_souls.csv` ships with comments and
+the header `zone,name,x,y,z,source,note` only. A follow-up will transcribe the community
+[Fandom list](https://hypixel-skyblock.fandom.com/wiki/Enigma_Souls/List) by hand
+(`WIKI`, CC BY-SA, retain contributor attribution) or use `/sbu record` captures
+(`RECORDED`). Leave all three coordinates empty for a checklist-only name. Never copy
+another mod's data. The CSV and import syntax are SBU formats. Personal finds take
+precedence over imports, then bundled data. Until the list is filled, the Guide supplies
+names and finds or imports supply destinations.
+
+Moving the list into a `waypoints` data set in SkyblockUltimate-Data needs a future core
+DataService change. This release has no route or path, Guide click tracking (no menu click
+API), pre-find entity or head detection (needs orb recordings), bulk mark commands
+(platform work, use Guide sync), or export string. Montezuma pieces, Timecharms,
+the Buttons helper and other Rift helpers are separate work.
+
+### Settings
+
+All keys start with `world.enigma_souls.`.
+
+- `markers` and `beam` default on. `max_markers` defaults to 5 (1–52), nearest first.
+  `range` is 0–500 blocks with 0 for unlimited. `zone_only` defaults off and compares
+  the sidebar area with the zone. `show_found` defaults off and adds dim outlines within
+  30 blocks. `color` accepts `RRGGBB` or `AARRGGBB`. Empty uses the default purple.
+- `hud`, `menu_marks` and `alert` default on. `sound` defaults off.
+- Paste `[zone/]name=x,y,z` into `import`, separating entries with semicolons or newlines.
+  Example syntax with illustrative coordinates is `Wyld Woods/Tough Bark=10,70,-20; Some Soul=1,2,3`.
+  Spaces around parts are fine. Use integers, Y from -64 to 319 and X/Z from -10000
+  to 10000. Bad rows are skipped. Import clears after use. The internal `learned` setting
+  keeps imported and learned positions with separate source tags across profiles.
+
+### Values and triggers
+
+- `world.enigma_found`, `world.enigma_total`, `world.enigma_missing` and `world.enigma_known`
+  are counts. Known counts mapped places. `world.enigma_zone_left` is available for read zones.
+- `world.enigma_nearest` and `world.enigma_nearest_distance` (one decimal) clear when no
+  eligible destination or player position is available.
+- `world.enigma_soul_found` fires on a new unlock only, with `name` (empty if unknown),
+  `zone`, `found`, `total`, `learned` (new position) and `x`, `y`, `z` when available.
+  `world.enigma_all_found` supplies `total` on completion.
+
+### Not verified yet
+
+Use `/sbu record` for a new orb, an already-found click, an NPC grant and two Guide zones.
+Check all three chat lines, titles, zone source, names and status lore. Compare feet with
+the orb to test eight blocks. Check `rift` activation in the Wizard Tower and Mirrorverse,
+sidebar sub-areas against Guide zones for binding, and five labels at 10 and 100 m.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival

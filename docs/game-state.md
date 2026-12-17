@@ -1097,3 +1097,17 @@ The slot map lives in `StorageLayout`. Use the same recording to verify Ender Ch
 backpacks 27–44, locked and empty panes, and page navigation in slots 0–8.
 The three keys live in `StoragePatterns.ALL` in items. Remote corrections require registration
 in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
+
+## Enigma Souls (#382)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.soul_found` | unverified | `SOUL! You unlocked an Enigma Soul!` |
+| `chat.rift.soul_count` | unverified | `You have found 31/52 Souls in the Rift Dimension!` gives `found` and `total`. |
+| `chat.rift.soul_already` | unverified | `You have already found this Enigma Soul!` |
+| `menu.rift.enigma_souls` | unverified | `Wyld Woods ➜ Enigma Souls` with optional `zone`. |
+| `menu.rift.soul_item` | unverified | `✔ Enigma Soul: Tough Bark` gives `name`. |
+| `menu.rift.soul_done` | unverified | `✔ Completed!` anywhere in the lore. |
+| `menu.rift.soul_missing` | unverified | `✖ Not completed` anywhere in the lore. |
+
+The import string and CSV are local formats defined by SBU.
