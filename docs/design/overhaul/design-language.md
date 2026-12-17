@@ -1348,9 +1348,19 @@ sidebar.
   accent light from the portrait's side, and a 1 gp **accent edge along the top** that fades out
   to the right (Hades).
 - **Portrait:** a 64 gp raised frame that **breaks out 8 gp above the sheet** at the left, a lit
-  accent rim, a sunken well and a radial light; the NPC's head 56 gp inside (from the nearest
-  loaded player model of that name, or the one standing at its name hologram; a default skin
-  chosen by the name until it loads).
+  accent rim and a sunken well. *Round 6, Marc: "instead of a head, render the NPC's skin: upper
+  body and head."* The well (56 gp) shows the NPC's **3D player model as a bust**, head and upper
+  body, drawn with the game's own entity-in-GUI rendering (as the inventory's player preview) and
+  clipped to the well: 48 gp a block, the neck at the well's centre and the hair clear of its top. The model
+  is the nearest loaded player of that name, or the nameless player standing at its name hologram
+  (Hypixel NPCs), re-read every frame so its armour, held item and idle arm sway show; a default
+  skin chosen by the name until it loads. **Life:** the body turned 18° toward the text, the head a
+  further 8° with a slow 9 s drift and nod, and a 4.2 s breath (the bust rises 0.012 blocks);
+  reduced motion holds the pose. **Light, per look:** Overhaul puts a soft accent glow behind the
+  head and a top-lit wash in the well, then fades the body into the well over the bottom 16 gp and
+  lights the well's sides with a thin accent rim; Lite steps the same backdrop and fade in 2 gp
+  bands with a 1 gp accent floor line (Minecraft's pixel look); the vanilla theme keeps the plain
+  dark well of the inventory preview. Classic keeps NPC lines in chat, so no portrait.
 - **Name plate:** on the top edge over the text column, 15 gp tall, filled with the drifting
   signature gradient, a lit top lip and a soft shadow; the name in caps, Card title weight, in
   `text_on_accent` (Persona's energy, kept to one element).

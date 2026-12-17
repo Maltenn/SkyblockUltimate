@@ -14,6 +14,7 @@ import io.github.maltenn.skyblockultimate.core.dialogue.NpcDialogue;
 import io.github.maltenn.skyblockultimate.core.ui.AlphaPainter;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatClassifier;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
@@ -30,19 +31,25 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.PlayerSkin;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * The NPC dialogue box (issue #179) in the game: {@code [NPC] Name: text} chat lines on SkyBlock
- * become a box at the bottom of the screen with the NPC's head, the typed line and progress pips.
+ * become a box at the bottom of the screen with the NPC's bust (round 6, Marc: "render the NPC's
+ * skin: upper body and head"), the typed line and progress pips.
  * While it shows it covers the hotbar (round 5, Marc): the hotbar, hearts, armour, hunger, air,
  * XP bar, held-item name and action bar are hidden and come back when it closes. The
  * rebindable "Next line" key (default Enter) advances, Escape closes the whole dialogue, lines
@@ -77,6 +84,13 @@ public final class NpcDialogueHost {
             VanillaHudElements.INFO_BAR_FOREGROUND, VanillaHudElements.HELD_ITEM_TOOLTIP,
             VanillaHudElements.OVERLAY_MESSAGE);
     private static final int DAMAGE_TICKS = 100;
+    /** GUI pixels per block for the bust: head and upper body fill the portrait well. */
+    private static final float BUST_SCALE = 48;
+    /**
+     * The height on the model (blocks from the feet) put at the well's centre; the game's GUI
+     * entity rendering lifts it about 0.12 more, so the neck sits there and the hair clears the top.
+     */
+    private static final float BUST_CENTRE = 1.42f;
 
     private static NpcDialogueHost instance;
 
@@ -100,7 +114,10 @@ public final class NpcDialogueHost {
     private boolean jumpHeldAtOpen;
     private boolean wasOpen;
     private String portraitFor;
-    private PlayerSkin portrait;
+    /** The NPC's player entity in the world, while it is loaded; its own pose, armour and items show. */
+    private WeakReference<AbstractClientPlayer> portraitEntity = new WeakReference<>(null);
+    /** The stand-in when no entity is found: a default skin chosen by the name. */
+    private AvatarRenderState fallback;
     private boolean portraitFound;
     private long portraitTick;
     private long frames;
@@ -363,10 +380,16 @@ public final class NpcDialogueHost {
         }
         try {
             if (fade > AlphaPainter.ITEM_THRESHOLD) {
-                var p = layout.portrait();
-                int size = Math.round(DialogueView.FACE);
-                PlayerFaceExtractor.extractRenderState(graphics, portrait(client), Math.round(p.centerX() - size / 2f),
-                        Math.round(p.centerY() + rise - size / 2f), size);
+                bust(graphics, client, layout, rise, motion);
+                var painter = host.painter().begin(graphics);
+                try {
+                    var faded = alpha.wrap(painter, fade);
+                    faded.pushTransform(0, rise, 1);
+                    DialogueView.paintPortraitOverlay(faded, host.runtime().theme(), layout);
+                    faded.popTransform();
+                } finally {
+                    host.painter().end();
+                }
             }
             frames++;
         } catch (RuntimeException | LinkageError e) {
@@ -375,24 +398,109 @@ public final class NpcDialogueHost {
     }
 
     /**
-     * The speaking NPC's skin: a loaded player entity of that name, or the player entity standing
-     * at a name tag (Hypixel NPCs carry their name on a hologram above a nameless player model);
-     * otherwise a default skin chosen by the name. Looked up again a second later while not found.
+     * The NPC's 3D model in the portrait well, cropped to head and upper body: the game's own
+     * entity-in-GUI rendering (as the inventory's player preview), clipped to the well. The body
+     * turns a little toward the text, the head drifts and the bust breathes.
      */
-    private PlayerSkin portrait(Minecraft client) {
-        String speaker = model.speaker();
-        if (!speaker.equals(portraitFor) || (!portraitFound && ticks - portraitTick >= 20)) {
-            portraitFor = speaker;
-            portraitTick = ticks;
-            Optional<PlayerSkin> found = find(client, speaker);
-            portraitFound = found.isPresent();
-            portrait = found.orElseGet(() -> DefaultPlayerSkin.get(
-                    UUID.nameUUIDFromBytes(("sbu-npc:" + speaker).getBytes(StandardCharsets.UTF_8))));
+    private void bust(GuiGraphicsExtractor graphics, Minecraft client, DialogueView.Layout layout, float rise,
+            boolean motion) {
+        EntityRenderState state = portraitState(client);
+        if (state == null) {
+            return;
         }
-        return portrait;
+        var pose = DialogueView.PortraitPose.at(clock, motion);
+        if (state instanceof LivingEntityRenderState living) {
+            // Toward the text on the right: as the inventory preview turns toward a mouse there.
+            living.bodyRot = 180 - pose.bodyYaw();
+            living.yRot = -pose.headYaw();
+            living.xRot = pose.headPitch();
+            living.walkAnimationSpeed = 0;
+            living.walkAnimationPos = 0;
+            living.hasRedOverlay = false;
+            living.deathTime = 0;
+            living.pose = Pose.STANDING;
+            living.isUpsideDown = false;
+        }
+        state.nameTag = null;
+        state.scoreText = null;
+        state.outlineColor = 0;
+        state.displayFireAnimation = false;
+        state.shadowPieces.clear();
+        var p = layout.portrait();
+        int x0 = Math.round(p.x());
+        int y0 = Math.round(p.y() + rise);
+        Quaternionf camera = new Quaternionf();
+        Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
+        Vector3f translation = new Vector3f(0, BUST_CENTRE + pose.lift(), 0);
+        graphics.entity(state, BUST_SCALE, translation, rotation, camera, x0, y0, x0 + Math.round(p.width()),
+                y0 + Math.round(p.height()));
     }
 
-    static Optional<PlayerSkin> find(Minecraft client, String speaker) {
+    /**
+     * The render state of the speaking NPC: its player entity when loaded (re-read every frame, so
+     * its arms sway and it wears what it wears), else a default skin chosen by the name.
+     */
+    private EntityRenderState portraitState(Minecraft client) {
+        String speaker = model.speaker();
+        if (!speaker.equals(portraitFor) || (!portraitFound && ticks - portraitTick >= 20)
+                || (portraitFound && !alive(portraitEntity.get(), client))) {
+            portraitFor = speaker;
+            portraitTick = ticks;
+            Optional<AbstractClientPlayer> found = find(client, speaker);
+            portraitFound = found.isPresent();
+            portraitEntity = new WeakReference<>(found.orElse(null));
+            fallback = null;
+        }
+        float partial = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        AbstractClientPlayer entity = portraitEntity.get();
+        if (portraitFound && alive(entity, client)) {
+            EntityRenderState state = client.getEntityRenderDispatcher().extractEntity(entity, partial);
+            if (state instanceof LivingEntityRenderState living && living.scale > 0) {
+                living.boundingBoxWidth /= living.scale;
+                living.boundingBoxHeight /= living.scale;
+                living.eyeHeight /= living.scale;
+                living.scale = 1;
+            }
+            return state;
+        }
+        if (fallback == null) {
+            fallback = standIn(speaker);
+        }
+        fallback.ageInTicks = ticks + partial;
+        return fallback;
+    }
+
+    private static boolean alive(Entity entity, Minecraft client) {
+        return entity != null && !entity.isRemoved() && entity.level() == client.level;
+    }
+
+    /** A player model in a default skin chosen by the name, for an NPC whose entity is not loaded. */
+    static AvatarRenderState standIn(String speaker) {
+        PlayerSkin skin = DefaultPlayerSkin.get(
+                UUID.nameUUIDFromBytes(("sbu-npc:" + speaker).getBytes(StandardCharsets.UTF_8)));
+        AvatarRenderState state = new AvatarRenderState();
+        state.skin = skin;
+        state.boundingBoxWidth = 0.6f;
+        state.boundingBoxHeight = 1.8f;
+        state.eyeHeight = 1.62f;
+        state.scale = 1;
+        state.ageScale = 1;
+        state.lightCoords = 0xF000F0;
+        state.pose = Pose.STANDING;
+        state.showHat = true;
+        state.showJacket = true;
+        state.showLeftPants = true;
+        state.showRightPants = true;
+        state.showLeftSleeve = true;
+        state.showRightSleeve = true;
+        return state;
+    }
+
+    /**
+     * The speaking NPC's player entity: a loaded player of that name, or the player entity standing
+     * at a name tag (Hypixel NPCs carry their name on a hologram above a nameless player model).
+     */
+    static Optional<AbstractClientPlayer> find(Minecraft client, String speaker) {
         if (client.level == null || client.player == null || speaker.isEmpty()) {
             return Optional.empty();
         }
@@ -404,7 +512,7 @@ public final class NpcDialogueHost {
                 continue;
             }
             if (entity instanceof AbstractClientPlayer player && speaker.equals(plain(player.getName().getString()))) {
-                return Optional.of(player.getSkin());
+                return Optional.of(player);
             }
             if (entity.hasCustomName() && speaker.equals(plain(entity.getCustomName().getString()))) {
                 double d = entity.distanceToSqr(me);
@@ -430,7 +538,7 @@ public final class NpcDialogueHost {
                 }
             }
         }
-        return Optional.ofNullable(nearest).map(AbstractClientPlayer::getSkin);
+        return Optional.ofNullable(nearest);
     }
 
     private static String plain(String text) {
