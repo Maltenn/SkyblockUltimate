@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.Optional;
 
 /**
@@ -16,6 +17,21 @@ import java.util.Optional;
 @Experimental
 public interface SlotOverlays {
     Subscription add(Id owner, Provider provider);
+
+    /**
+     * Slot-aware decorations for the menu's own slots only, excluding player inventory.
+     * Asked before add and addIcons for each slot. First answer wins.
+     */
+    @Experimental
+    default Subscription addMenuSlots(Id owner, MenuSlotProvider provider) {
+        return () -> { };
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface MenuSlotProvider {
+        Optional<SlotDecoration> decorate(MenuItem item, Menu menu);
+    }
 
     /** Safety indicators take precedence over ordinary slot text. */
     default Subscription addFirst(Id owner, Provider provider) {

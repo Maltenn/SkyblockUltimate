@@ -25,6 +25,15 @@ class MenuTypesTest {
     }
 
     @Test
+    void terminalLetters() {
+        for (String letter : List.of("A", "S")) {
+            var match = recognise("What starts with: '" + letter + "'?").orElseThrow();
+            assertEquals("terminal_starts_with", match.type());
+            assertEquals(Optional.of(letter), match.detail());
+        }
+    }
+
+    @Test
     void recognisesTitlesAndTheirVaryingPart() {
         assertEquals("create_bin_auction", recognise("Create BIN Auction").orElseThrow().type());
         assertEquals("create_auction", recognise("Create Auction").orElseThrow().type());

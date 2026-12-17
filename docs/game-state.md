@@ -205,6 +205,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.gems` | verified | `Gems: 350` |
 | `tab.fairy_souls` | verified | `Fairy Souls: 11/267` |
 | `tab.bank` | verified | `Bank: 1.2B` |
+| `menu.terminal_starts_with` | unverified | `What starts with: 'S'?` |
 | `menu.skyblock_menu` | verified | `SkyBlock Menu` |
 | `menu.chocolate_factory` | unverified | `Chocolate Factory` |
 | `menu.your_skills` | verified | `Your Skills` |

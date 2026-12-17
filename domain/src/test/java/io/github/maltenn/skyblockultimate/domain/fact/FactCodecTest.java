@@ -8,6 +8,21 @@ import org.junit.jupiter.api.Test;
 
 class FactCodecTest {
     @Test
+    void oldMenuItemsDefaultToNoGlint() {
+        var old = FactCodec.decode("""
+                {"tick":1,"type":"menu_contents","fact":{"containerId":3,"items":[{"slot":10,"itemId":"minecraft:stone","count":1,"name":{"plain":"Stone","formatted":"Stone"},"lore":[]}]}}
+                """);
+        assertEquals(false, ((Facts.MenuContents) old.fact()).items().getFirst().glint());
+    }
+
+    @Test
+    void menuGlintSurvivesReplay() {
+        var stone = new SlotItem(10, "minecraft:stone", null, 1, GameText.of("Stone"), List.of(), true);
+        var current = new TimedFact(2, new Facts.MenuContents(3, List.of(stone)));
+        assertEquals(current, FactCodec.decode(FactCodec.encode(current)));
+    }
+
+    @Test
     void chatHoverIsOptionalInOldRecordings() {
         TimedFact old = FactCodec.decode("""
                 {"tick":1,"type":"chat","fact":{"text":{"plain":"Hi","formatted":"Hi"},"actionBar":false}}

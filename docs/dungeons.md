@@ -218,6 +218,29 @@ and across runs. Check when map data arrives relative to the frames, who opens o
 reply speed and whether the AI makes mistakes. Confirm `Tic Tac Toe: [✦]`, the ✔ and ✖ variants
 and solved and failed chat wording.
 
+## Starts With terminal (`dungeons.terminal_text`, #324)
+
+In Goldor's room, look for green slots whose names start with the requested letter. Matching
+ignores case, formatting and leading symbols. Each stack counts once. The shared `TerminalMenu`
+reader uses the menu height to exclude the outer ring. Starts With skips panes and treats a
+glint as completed, so reopening a puzzle picks up the progress visible in the new snapshot.
+The mod never clicks, blocks clicks, hides items or replaces stacks.
+
+Both settings default to on. `dim_others` darkens other unfinished items. `floor7_only` accepts
+F7, M7 and an unknown floor in dungeons. There is no default HUD, chat, title or sound.
+
+- While the board is visible, `dungeon.terminal` is `starts_with`, `dungeon.terminal_letter` is the
+  uppercase letter and `dungeon.terminal_left` counts remaining matching slots.
+- `dungeon.terminal_opened` fires once when contents arrive with `terminal`, `letter` and `left`.
+  `dungeon.terminal_cleared` fires on the first visible zero with `terminal`, `letter` and `seconds`
+  since opening. Closing alone does not confirm completion.
+
+**Needs a live recording.** Check the title and straight versus curly quotes, six rows and pane
+border, name prefixes and formatting, and whether `skyblock.island` or mode reads `dungeon` in
+the boss room. Record correct and wrong clicks to check for glint, item replacement, panes or
+other changes. Capture whether the menu closes itself before zero is visible and any completion
+line such as `activated a terminal! (n/7)` for a future terminal HUD.
+
 ## Next (part 2)
 
-Remaining puzzles, F7 terminals, room detection and the map.
+Remaining puzzles, F7 terminals other than Starts With, room detection and the map.

@@ -32,6 +32,8 @@ public final class MenuTypes {
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
+            wiki("terminal_starts_with", "What starts with: '(?<detail>[A-Za-z])'\\?",
+                    "What starts with: 'A'?", "What starts with: 'S'?"),
             observed("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
             observed("your_skills", "Your Skills", "Your Skills"),
             wiki("skill", "(?<detail>\\w+) Skill", "Hunting Skill", "Farming Skill"),
