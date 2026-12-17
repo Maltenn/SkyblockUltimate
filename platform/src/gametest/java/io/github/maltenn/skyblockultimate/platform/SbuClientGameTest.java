@@ -1390,6 +1390,38 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             context.takeScreenshot("sbu-looks-" + look + "-tour");
             context.setScreen(() -> null);
             context.waitTicks(3);
+
+            // Round 6: the settings sheet (a slider and switches) and the HUD editor, a card
+            // hovered and then selected with a selection-bar icon hovered, in this look.
+            context.setScreen(() -> new io.github.maltenn.skyblockultimate.platform.ui.SettingsScreen(
+                    mod.hud().kernel(), mod.hud(), "card"));
+            context.waitTicks(10);
+            context.takeScreenshot("sbu-looks-" + look + "-settings");
+            context.setScreen(() -> new HudEditorScreen(mod.hud()));
+            context.waitTicks(10);
+            double[] card = editorPoint(context, Id.of("everyday.event_timers"), 0.5f, 0.5f);
+            check(look + ": the editor shows the clock card", card != null);
+            if (card != null) {
+                // Two moves: the game ignores the first pointer move after a screen opens.
+                context.getInput().setCursorPos(card[0] - 4, card[1]);
+                context.waitTicks(2);
+                context.getInput().setCursorPos(card[0], card[1]);
+                context.waitTicks(4);
+                check(look + ": hovering a card marks it", context.computeOnClient(client ->
+                        editorScreen(client) != null && editorScreen(client).editor().hovered() != null));
+                context.takeScreenshot("sbu-looks-" + look + "-editor-hover");
+                context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitTicks(3);
+                double[] lock = chromeButton(context,
+                        io.github.maltenn.skyblockultimate.core.hud.editor.EditorChrome.Action.LOCK);
+                if (lock != null) {
+                    context.getInput().setCursorPos(lock[0], lock[1]);
+                }
+                context.waitTicks(4);
+                context.takeScreenshot("sbu-looks-" + look + "-editor-selected");
+            }
+            context.setScreen(() -> null);
+            context.waitTicks(3);
         }
         context.computeOnClient(client -> {
             Looks.choose(settings, "overhaul");

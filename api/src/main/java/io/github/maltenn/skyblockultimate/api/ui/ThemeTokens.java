@@ -141,6 +141,15 @@ public final class ThemeTokens {
     public static final ColorRef SHEEN = ColorRef.token("sheen");
     /** The quiet chip fill over SURFACE_RAISED (HUD editor scope chip). */
     public static final ColorRef CHIP_QUIET = ColorRef.token("chip_quiet");
+    /**
+     * The pixel bevel of the Lite look (round 6): 1 px lighter on the top and left inside edge of a
+     * raised surface, 1 px darker on the bottom and right (swapped on sunken wells), like the
+     * game's own GUI textures. Transparent in the smooth themes.
+     */
+    public static final ColorRef BEVEL_LIGHT = ColorRef.token("bevel_light");
+    public static final ColorRef BEVEL_DARK = ColorRef.token("bevel_dark");
+    /** The 1 px outline just outside a pixel-look panel, card or tooltip. Transparent in the smooth themes. */
+    public static final ColorRef PIXEL_OUTLINE = ColorRef.token("pixel_outline");
     /** Between groups in a toolbar strip. */
     public static final ColorRef STRIP_DIVIDER = ColorRef.token("strip_divider");
     /** The two additive aurora glows behind the title and settings screens (section 7.1). */
@@ -225,6 +234,11 @@ public final class ThemeTokens {
     public static final String HUD_PADDING_V = "hud_padding_v";
     /** The lowest HUD card opacity in percent the player may choose (the contrast floor). */
     public static final String HUD_OPACITY_MIN = "hud_opacity_min";
+    /**
+     * 1 draws every control the pixel way (Lite, round 6): bevels, square knobs, stepped tracks and
+     * whole-pixel edges; 0 (the default) draws them smooth.
+     */
+    public static final String PIXEL = "pixel";
     /** 1 draws Minecraft's text shadow on filled surfaces too; 0 (modern) keeps text flat there. */
     public static final String SURFACE_TEXT_SHADOW = "surface_text_shadow";
     /** Toggle knob, tab underline, screen and HUD card fade-in, in milliseconds; 0 with reduced motion. */

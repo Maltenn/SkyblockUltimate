@@ -29,12 +29,12 @@ player's changes layer), [design-system.md](design-system.md) (what is built), a
 
 | | **Overhaul** | **Lite** | **Classic** |
 | --- | --- | --- | --- |
-| Who it is for | Players who want SkyBlock to feel like a modern MMO | Players who like our cards and tooltips but want Minecraft to still look like Minecraft | Players who want SkyBlock as it looks today plus our QoL |
+| Who it is for | Players who want SkyBlock to feel like a modern MMO | Players who like our cards and tooltips but want Minecraft to still look like Minecraft (round 6: the pixel version) | Players who want SkyBlock as it looks today plus our QoL |
 | Theme (`core` `Themes`) | `MODERN` | `LITE` (new, derived from `MODERN`) | `VANILLA` |
-| Our UI font | Space Grotesk (smooth; round 5) | Space Grotesk (smooth) | Game font |
+| Our UI font | Space Grotesk (smooth; round 5) | Game font (round 6) | Game font |
 | Vanilla screens restyled | All | None | None |
 | Motion | Full (7.1 ambient, transitions) | Transitions only, no ambient colour | None beyond fades the game itself does |
-| One line | Everything restyled: the full purple-blue MMO look | Our own UI in a calm version of the look; vanilla Minecraft kept | The SkyBlock look plus every QoL feature; our widgets dressed like vanilla |
+| One line | Everything restyled: the full purple-blue MMO look, smooth and lit | Our own UI, pixel-crisp in indigo like the game's own GUI; vanilla Minecraft kept | The SkyBlock look plus every QoL feature; our widgets dressed like vanilla |
 
 `LITE` is `MODERN` with `Theme.derive` changes, not a new palette: grain peaks 0, the signature
 gradient drawn flat (`accent`), no key light, shadows at half strength, `hud_background` at 85 %,
@@ -67,7 +67,7 @@ Setting names are the real ones where they exist; *new* marks a setting this pla
 | **Our settings screen** | Full sheet, sounds, transitions (9.12, settings-feel.md) | Same layout in `LITE`, no ambient, quieter sounds | Same layout in `VANILLA`: square, game font, vanilla button sounds | follows `theme` and `font` |
 | **HUD editor** | Full (9.13) | `LITE` | `VANILLA` | follows `theme` |
 | **NPC dialogue box** | Full (r5-npc-dialogue, at the bottom over the hotbar) | `LITE` box | Off (vanilla chat lines); the Enter / Escape keys still work | *new* `appearance.surface.npc_dialogue` |
-| **Fonts** | Space Grotesk for everything we draw, plus smooth chat | Space Grotesk on our cards, tooltip names, settings and editor; game font in chat, action bar and vanilla screens | Game font everywhere | `appearance.style.font`, `appearance.chat.smooth_font` |
+| **Fonts** | Space Grotesk for everything we draw, plus smooth chat | Game font everywhere (round 6; was Space Grotesk on our own surfaces) | Game font everywhere | `appearance.style.font`, `appearance.chat.smooth_font` |
 | **Ambient motion** | On | Off | Off | `appearance.style.ambient_motion` |
 
 Rules behind the table:
@@ -258,6 +258,20 @@ can mix per surface. That is the answer to "people shouldn't feel forced into th
   resets the surfaces a look controls, including ones the player set by hand), Advanced mode's
   per-surface rows, and mapping updating players to a look (the tour shows a player with the
   vanilla theme as Classic).
+- **Round 6 (Marc: Lite "too close to Overhaul"; "lean into that Minecraft pixelated look for
+  the light version, much smoother for Overhaul"):** `LITE` became the pixel version. It keeps
+  the indigo palette but draws like the game's GUI textures: the game font with its shadow (the
+  Lite preset sets `appearance.style.font` to `game`), square corners, flat fills, a 1 px bevel
+  inside every raised surface and a pressed-in one on wells and switch tracks, a 1 px dark outline
+  outside panels, cards and tooltips, no soft shadows, square bevelled switch knobs and slider
+  handles that move in whole pixels. One recipe in `core.ui.Surfaces` (`pixel`, `bevel`,
+  `pixelOutline`, switched by the theme number `pixel`) reaches every surface Lite styles: HUD
+  cards, tooltips, chest menus, tab list, scoreboard, settings, the HUD editor, the NPC box and the
+  tour. Overhaul's slider became smooth (pill track, round knob). This replaces the earlier rule
+  of one smooth font in Lite. The tour's look step now shows the three looks side by side, each
+  column the same small scene (a menu with a hovered slot, a HUD card, the item's tooltip) drawn
+  in that look's own theme and font; a click on a column picks it, and the world behind changes.
+  No step title; one short line per look.
 - **Game test:** the tour opens by itself once, a real click on its Lite tab and the arrow keys
   apply Lite and Classic, and for each look the HUD, tooltip, chest menu, open chat and the tour
   are screenshot (`sbu-looks-*.png`) with checks that Classic restyles no vanilla surface, Lite

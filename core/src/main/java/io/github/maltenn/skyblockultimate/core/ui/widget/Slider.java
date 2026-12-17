@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.ui.Constraints;
 import io.github.maltenn.skyblockultimate.core.ui.Colors;
 import io.github.maltenn.skyblockultimate.core.ui.DrawList;
+import io.github.maltenn.skyblockultimate.core.ui.Surfaces;
+import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.core.ui.TextStyle;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.core.ui.input.KeyEvent;
@@ -132,8 +134,9 @@ public final class Slider extends Component {
 
     private void setFromX(float x) {
         Rect b = track();
-        float thumb = 4;
-        double t = b.width() <= thumb ? 0 : (x - b.x() - thumb / 2) / (b.width() - thumb);
+        // The knob's centre travels inside the track by half the knob each side (4 px).
+        float inset = 4;
+        double t = b.width() <= 2 * inset ? 0 : (x - b.x() - inset) / (b.width() - 2 * inset);
         setValue(min + Math.max(0, Math.min(1, t)) * (max - min));
     }
 
@@ -155,6 +158,76 @@ public final class Slider extends Component {
         return true;
     }
 
+    /**
+     * The smooth slider (Overhaul, round 6: no pixel edges next to smooth text): a 4 px pill track,
+     * the flat accent fill and a round lit knob with a soft shadow, a little larger when hot.
+     */
+    private void paintSmooth(DrawList out, Theme theme, Rect b, float t, boolean on, boolean hot) {
+        float knob = hot && on ? 11 : 10;
+        float trackH = 4;
+        float trackY = b.y() + (b.height() - trackH) / 2;
+        float inset = 4;
+        float left = b.x() + inset;
+        float width = Math.max(1, b.width() - 2 * inset);
+        float cx = left + t * width;
+        float cy = b.y() + b.height() / 2;
+        out.fillRect(left - 2, trackY, width + 4, trackH, trackH / 2,
+                theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN));
+        if (cx - left + 2 > 0.5f) {
+            out.fillRect(left - 2, trackY, cx - left + 2, trackH, trackH / 2,
+                    theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED));
+        }
+        float kx = cx - knob / 2;
+        float ky = cy - knob / 2;
+        if (on) {
+            int glow = theme.color(ThemeTokens.GLOW);
+            if (hot && glow >>> 24 != 0) {
+                out.shadow(kx, ky, knob, knob, knob / 2, 4, 0, glow);
+            }
+            out.shadow(kx, ky, knob, knob, knob / 2, 2, 1, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x59000000);
+        }
+        int face = on ? 0xFFF4F4FF : theme.color(ThemeTokens.TEXT_DISABLED);
+        out.fillGradient(kx, ky, knob, knob, knob / 2, face, Colors.mix(face, 0xFF000000, 0.04f), 0.5f,
+                Colors.mix(face, 0xFF000000, 0.14f));
+        if (on) {
+            out.fillRect(cx - 1.5f, cy - 1.5f, 3, 3, 1.5f, theme.color(ThemeTokens.ACCENT));
+        }
+        if (focusVisible()) {
+            Marks.focusRing(out, theme, kx, ky, knob, knob, knob / 2);
+        }
+    }
+
+    /**
+     * The pixel slider (Lite, round 6): a pressed-in 4 px well with the accent in it and a square
+     * bevelled handle that moves a whole pixel at a time, like the game's own option sliders.
+     */
+    private void paintPixel(DrawList out, Theme theme, Rect b, float t, boolean on, boolean hot) {
+        float knobW = 6;
+        float knobH = Math.min(12, b.height());
+        float trackH = 4;
+        float trackY = Math.round(b.y() + (b.height() - trackH) / 2);
+        float x = Math.round(b.x());
+        float w = Math.round(b.width());
+        out.fillRect(x, trackY, w, trackH, 0, theme.color(ThemeTokens.SURFACE_SUNKEN));
+        float kx = Math.round(x + 1 + t * (w - knobW - 2));
+        if (on && kx > x) {
+            out.fillRect(x, trackY, kx - x + knobW / 2, trackH, 0, theme.color(ThemeTokens.ACCENT));
+        }
+        Surfaces.bevel(out, theme, x, trackY, w, trackH, true);
+        float ky = Math.round(b.y() + (b.height() - knobH) / 2);
+        int face = theme.color(!on ? ThemeTokens.SURFACE_SELECTED : hot ? ThemeTokens.SURFACE_HOVER
+                : ThemeTokens.SURFACE_RAISED);
+        if (on && hot) {
+            face = Colors.mix(face, theme.color(ThemeTokens.ACCENT), 0.35f);
+        }
+        out.strokeRect(kx - 1, ky - 1, knobW + 2, knobH + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+        out.fillRect(kx, ky, knobW, knobH, 0, face);
+        Surfaces.bevel(out, theme, kx, ky, knobW, knobH, false);
+        if (focusVisible()) {
+            Marks.focusRing(out, theme, kx - 1, ky - 1, knobW + 2, knobH + 2, 0);
+        }
+    }
+
     @Override
     public void paint(DrawList out, UiContext ctx) {
         if (showValue) {
@@ -163,31 +236,12 @@ public final class Slider extends Component {
         Rect b = track();
         var theme = ctx.theme();
         float t = (float) ((value - min) / (max - min));
-        float trackY = Math.round(b.y() + b.height() / 2) - 1;
-        // design-language.md 6.2: flat accent fill (never the gradient) on a quiet track with a
-        // faint inner shade.
         boolean on = enabled();
-        out.fillRect(b.x(), trackY, b.width(), 2, 1,
-                theme.color(on ? ThemeTokens.SURFACE_SELECTED : ThemeTokens.SURFACE_SUNKEN));
-        out.fillRect(b.x(), trackY, b.width(), 0.5f, 0, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x33000000);
-        float thumbW = 4;
-        float thumbH = Math.min(10, b.height());
-        float knobX = b.x() + t * (b.width() - thumbW);
-        out.fillRect(b.x(), trackY, knobX - b.x() + thumbW / 2, 2, 1,
-                theme.color(on ? ThemeTokens.ACCENT : ThemeTokens.SURFACE_SELECTED));
-        float knobY = Math.round(b.y() + (b.height() - thumbH) / 2);
-        float small = theme.number(ThemeTokens.RADIUS_SMALL, 0);
-        // Round 2: the thumb is lit, with a 1 px shadow under it.
-        if (on) {
-            out.shadow(knobX, knobY, thumbW, thumbH, small, 1, 1,
-                    theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x4D000000);
-        }
         boolean hot = isHovered() || isFocused() || parent() != null && parent().hoverWithin();
-        int thumb = theme.color(!on ? ThemeTokens.TEXT_DISABLED : hot ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY);
-        out.fillGradient(knobX, knobY, thumbW, thumbH, small, Colors.mix(thumb, 0xFFFFFFFF, 0.35f), thumb, 0.45f,
-                Colors.mix(thumb, 0xFF000000, 0.12f));
-        if (focusVisible()) {
-            Marks.focusRing(out, theme, knobX, knobY, thumbW, thumbH, small);
+        if (Surfaces.pixel(theme)) {
+            paintPixel(out, theme, b, t, on, hot);
+        } else {
+            paintSmooth(out, theme, b, t, on, hot);
         }
         if (showValue) {
             Rect all = bounds();

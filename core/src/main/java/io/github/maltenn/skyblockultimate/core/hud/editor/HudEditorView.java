@@ -1,7 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.hud.editor;
 
 import io.github.maltenn.skyblockultimate.api.Id;
-import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -25,8 +24,9 @@ import java.util.Set;
  * each input event, not every frame; the controls on top are {@link EditorChrome}.
  *
  * <p>States (docs/design-system.md, "Editor"): an idle widget has only a faint edge, the one under
- * the pointer a clear one, the selection a focus ring two pixels outside with corner handles and a
- * name tag and a soft accent wash and glow; only cards on the HUD now are drawn (round 5), hidden
+ * the pointer small corner marks, the selection a faint ring two pixels outside with stronger accent
+ * corner marks (round 6: they say "move and resize" without the old square handles), a name tag
+ * (the position while dragging) and a soft accent wash and glow; only cards on the HUD now are drawn (round 5), hidden
  * and idle ones are only in the widget list (a selected one shows, a hidden one with a dashed edge); overlaps get a
  * warning tint where they meet, never a red frame; snap guides are thin accent lines.
  */
@@ -34,6 +34,9 @@ public final class HudEditorView {
     /** Distance of the selection ring outside the widget. */
     static final float RING_GAP = 2;
     static final float HANDLE = 4;
+    /** Corner mark length on a hovered card and on the selection, in GUI pixels (round 6). */
+    static final float CORNER_HOVER = 5;
+    static final float CORNER_SELECTED = 7;
 
     private HudEditorView() {
     }
@@ -93,10 +96,9 @@ public final class HudEditorView {
             if (entry.hidden()) {
                 dashed(drawn, px, theme.color(ThemeTokens.TEXT_SECONDARY), out);
             } else if (!selected && id.equals(hovered)) {
-                // Hover: a 1 px text_secondary outline at 50 % (section 9.13).
-                int edge = theme.color(ThemeTokens.TEXT_SECONDARY) & 0x00FFFFFF | 0x80000000;
-                out.strokeRect(drawn.x() - px, drawn.y() - px, drawn.width() + 2 * px, drawn.height() + 2 * px, px,
-                        radius + px, edge);
+                // Hover (round 6): four small corner marks, quiet, saying "this moves and resizes".
+                corners(drawn, px, CORNER_HOVER, 1, theme.color(ThemeTokens.TEXT_SECONDARY) & 0x00FFFFFF | 0xA6000000,
+                        theme.color(ThemeTokens.FOCUS_GAP) & 0x00FFFFFF | 0x59000000, out);
             }
             if (selected && !editor.catalog().live(id) && !editor.dragging()) {
                 pill(measurer, drawn, px, screen, theme, out);
@@ -121,40 +123,29 @@ public final class HudEditorView {
                 out.fillRect(meet.x(), meet.y(), meet.width(), meet.height(), 0, tint);
             }
         }
-        // Selection (section 9.13): a 1 px focus_gap, then a 1 px accent_text ring (focus_ring is
-        // for keyboard focus only); handles when exactly one unlocked card is selected and still.
+        // Selection (round 6, Marc: small corner markers, not the big squares): a faint ring and
+        // stronger accent corner marks; a locked card keeps only the ring, since it cannot move.
         int gap = theme.color(ThemeTokens.FOCUS_GAP);
         int ring = theme.color(ThemeTokens.ACCENT_TEXT);
+        int faint = ring & 0x00FFFFFF | 0x47000000;
         for (Id id : selection) {
             Rect r = rects.get(id);
             if (r == null) {
                 continue;
             }
             Rect drawn = PlacementResolver.clamp(r, screen);
-            out.strokeRect(drawn.x() - px, drawn.y() - px, drawn.width() + 2 * px, drawn.height() + 2 * px, px,
-                    radius + px, gap);
             float g = RING_GAP * px;
-            out.strokeRect(drawn.x() - g, drawn.y() - g, drawn.width() + 2 * g, drawn.height() + 2 * g, px,
-                    radius + g, ring);
+            Rect around = new Rect(drawn.x() - g, drawn.y() - g, drawn.width() + 2 * g, drawn.height() + 2 * g);
+            out.strokeRect(around.x(), around.y(), around.width(), around.height(), px, radius + g, faint);
+            if (!editor.entry(id).locked()) {
+                corners(around, px, CORNER_SELECTED, 2, ring, gap & 0x00FFFFFF | 0x8C000000, out);
+            }
         }
         if (selection.size() == 1) {
             Id only = selection.iterator().next();
             Rect r = rects.get(only);
-            WidgetLayout entry = editor.entry(only);
-            if (r != null && !editor.dragging()) {
-                Rect drawn = PlacementResolver.clamp(r, screen);
-                float g = (RING_GAP - 0.5f) * px;
-                Rect around = new Rect(drawn.x() - g, drawn.y() - g, drawn.width() + 2 * g, drawn.height() + 2 * g);
-                if (!entry.locked() && Math.min(drawn.width(), drawn.height()) * view >= 4 * HANDLE) {
-                    float h = HANDLE * px;
-                    for (Anchor a : new Anchor[] {Anchor.TOP_LEFT, Anchor.TOP_RIGHT, Anchor.BOTTOM_LEFT, Anchor.BOTTOM_RIGHT}) {
-                        float cx = a.xIn(around);
-                        float cy = a.yIn(around);
-                        out.fillRect(cx - h / 2 - px, cy - h / 2 - px, h + 2 * px, h + 2 * px, 1.5f * px, ring);
-                        out.fillRect(cx - h / 2, cy - h / 2, h, h, px, theme.color(ThemeTokens.KNOB_ON));
-                    }
-                }
-                tag(editor, only, measurer, drawn, px, screen, theme, out);
+            if (r != null) {
+                tag(editor, only, measurer, PlacementResolver.clamp(r, screen), px, screen, theme, out);
             }
         }
         // Snap guides: 1 px guide segments over a dark underlay one device pixel wider each side,
@@ -188,7 +179,10 @@ public final class HudEditorView {
      */
     private static void tag(HudEditor editor, Id only, TextMeasurer measurer, Rect drawn, float px, Rect screen, Theme theme,
                             DrawList out) {
-        String name = editor.catalog().name(only);
+        // While dragging, the tag shows where the card is (round 6: the strip no longer does).
+        String name = editor.dragging()
+                ? Math.round(drawn.x()) + ", " + Math.round(drawn.y())
+                : editor.catalog().name(only);
         float pad = 4 * px;
         float h = 13 * px;
         float w = width(measurer, name, TextStyle.BODY) * px + 2 * pad;
@@ -236,6 +230,33 @@ public final class HudEditorView {
 
     private static float width(TextMeasurer measurer, String text, TextStyle style) {
         return measurer != null ? measurer.width(text, style) : text.length() * 6;
+    }
+
+    /**
+     * Four L-shaped corner marks just outside a rectangle, {@code length} GUI pixels along each edge
+     * and {@code thickness} thick, over a dark underlay one pixel wider so they read over the sky.
+     */
+    private static void corners(Rect r, float px, float length, float thickness, int argb, int under, DrawList out) {
+        float l = length * px;
+        float t = thickness * px;
+        float x0 = r.x() - t;
+        float y0 = r.y() - t;
+        float x1 = r.right();
+        float y1 = r.bottom();
+        float[][] marks = {
+            {x0, y0, l, t}, {x0, y0, t, l},
+            {x1 + t - l, y0, l, t}, {x1, y0, t, l},
+            {x0, y1, l, t}, {x0, y1 + t - l, t, l},
+            {x1 + t - l, y1, l, t}, {x1, y1 + t - l, t, l},
+        };
+        if (under >>> 24 != 0) {
+            for (float[] m : marks) {
+                out.fillRect(m[0] - px, m[1] - px, m[2] + 2 * px, m[3] + 2 * px, 0, under);
+            }
+        }
+        for (float[] m : marks) {
+            out.fillRect(m[0], m[1], m[2], m[3], 0, argb);
+        }
     }
 
     /** A dashed hairline around a rectangle: 3 on, 2 off. */

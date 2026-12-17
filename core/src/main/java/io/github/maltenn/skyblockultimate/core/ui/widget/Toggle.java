@@ -123,6 +123,23 @@ public final class Toggle extends Component {
         return knob != null && !knob.isDone();
     }
 
+    /**
+     * The pixel switch (Lite, round 6): a pressed-in well, accent when on, and a square bevelled
+     * knob that steps a whole pixel at a time, like a vanilla button.
+     */
+    private void paintPixel(DrawList out, io.github.maltenn.skyblockultimate.core.ui.Theme theme, float x, float y,
+                            ColorRef track, ColorRef knobColor) {
+        boolean lit = on && enabled();
+        out.fillRect(x, y, TRACK_W, TRACK_H, 0, theme.color(track));
+        Surfaces.bevel(out, theme, x, y, TRACK_W, TRACK_H, true);
+        float size = TRACK_H - 2;
+        float kx = Math.round(x + 1 + knob.value() * (TRACK_W - size - 2));
+        int face = lit ? 0xFFE9E8FF : theme.color(knobColor);
+        out.fillRect(kx, y + 1, size, size, 0, face);
+        Surfaces.bevel(out, theme, kx, y + 1, size, size, false);
+        out.strokeRect(kx - 1, y, size + 2, size + 2, 1, 0, theme.color(ThemeTokens.PIXEL_OUTLINE));
+    }
+
     @Override
     public void paint(DrawList out, UiContext ctx) {
         if (knob == null) {
@@ -138,19 +155,23 @@ public final class Toggle extends Component {
         ColorRef knobColor = !enabled() ? ThemeTokens.TEXT_DISABLED
                 : on ? ThemeTokens.KNOB_ON : hot() ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED;
         float radius = Math.min(TRACK_H / 2, theme.number(ThemeTokens.RADIUS_TOGGLE, TRACK_H / 2));
-        if (on && enabled()) {
+        if (Surfaces.pixel(theme)) {
+            paintPixel(out, theme, b.x(), Math.round(ty), track, knobColor);
+        } else if (on && enabled()) {
             Surfaces.fill(out, theme, Surfaces.Kind.ACCENT, b.x(), ty, TRACK_W, TRACK_H, radius, theme.color(track));
         } else {
             out.fillRect(b.x(), ty, TRACK_W, TRACK_H, radius, theme.color(track));
             Surfaces.innerShadow(out, theme, b.x(), ty, TRACK_W, radius);
         }
-        float k = knob.value();
-        float kx = b.x() + KNOB_INSET + k * (TRACK_W - KNOB - 2 * KNOB_INSET);
-        float ky = ty + KNOB_INSET;
-        if (on && enabled()) {
-            out.shadow(kx, ky, KNOB, KNOB, KNOB / 2, 1, 1, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x4D000000);
+        if (!Surfaces.pixel(theme)) {
+            float k = knob.value();
+            float kx = b.x() + KNOB_INSET + k * (TRACK_W - KNOB - 2 * KNOB_INSET);
+            float ky = ty + KNOB_INSET;
+            if (on && enabled()) {
+                out.shadow(kx, ky, KNOB, KNOB, KNOB / 2, 1, 1, theme.color(ThemeTokens.SHADOW) & 0x00FFFFFF | 0x4D000000);
+            }
+            out.fillRect(kx, ky, KNOB, KNOB, KNOB / 2, theme.color(knobColor));
         }
-        out.fillRect(kx, ky, KNOB, KNOB, KNOB / 2, theme.color(knobColor));
         if (focusVisible()) {
             out.strokeRect(b.x() - 1, ty - 1, TRACK_W + 2, TRACK_H + 2, 1, radius + 1, theme.color(ThemeTokens.FOCUS_GAP));
             out.strokeRect(b.x() - 2, ty - 2, TRACK_W + 4, TRACK_H + 4, 1, radius + 2, theme.color(ThemeTokens.FOCUS_RING));
