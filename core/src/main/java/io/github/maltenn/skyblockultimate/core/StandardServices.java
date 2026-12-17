@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
 import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
@@ -29,6 +30,7 @@ import io.github.maltenn.skyblockultimate.core.custom.CustomContent;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
+import io.github.maltenn.skyblockultimate.core.text.TextInputRegistry;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.text.ChatFilterRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
@@ -80,6 +82,7 @@ public final class StandardServices {
     private final ChatFilterRegistry chatFilter;
     private final MenuPanelRegistry menuPanels;
     private final SignSuggestionRegistry signSuggestions;
+    private final TextInputRegistry textInputs;
     private final ItemGuardRegistry itemGuard;
     private final WorldShapeRegistry worldShapes;
     private final RenderLimitRegistry renderLimits;
@@ -168,6 +171,8 @@ public final class StandardServices {
         services.register(MenuPanels.class, menuPanels);
         signSuggestions = new SignSuggestionRegistry(kernel.clientThread(), errors);
         services.register(SignSuggestions.class, signSuggestions);
+        textInputs = new TextInputRegistry(kernel.clientThread(), errors);
+        services.register(TextInputs.class, textInputs);
         itemGuard = new ItemGuardRegistry(kernel.clientThread(), errors, clock);
         services.register(ItemGuard.class, itemGuard);
         worldShapes = new WorldShapeRegistry(kernel.clientThread());
@@ -250,6 +255,10 @@ public final class StandardServices {
 
     public SignSuggestionRegistry signSuggestions() {
         return signSuggestions;
+    }
+
+    public TextInputRegistry textInputs() {
+        return textInputs;
     }
 
     public MenuPanelRegistry menuPanels() {

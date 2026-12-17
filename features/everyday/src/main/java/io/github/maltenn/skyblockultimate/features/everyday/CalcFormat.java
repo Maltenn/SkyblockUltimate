@@ -1,0 +1,60 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.text.TextInputs.Hint;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.Locale;
+import java.util.Optional;
+
+final class CalcFormat {
+    private CalcFormat() {}
+
+    static String number(double value) {
+        return new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(rounded(value));
+    }
+
+    private static BigDecimal rounded(double value) {
+        return BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
+    }
+
+    static String equation(String expression, double value) {
+        return expression + " = " + number(value);
+    }
+
+    static Hint chat(String expression, double value, String mode, boolean abbreviated) {
+        String replacement = switch (mode) {
+            case "result" -> rounded(value).toPlainString();
+            case "equation" -> equation(expression, value);
+            default -> "";
+        };
+        return success(value, replacement, abbreviated);
+    }
+
+    static Hint sign(double value, String mode, boolean abbreviated) {
+        if (value < 0 || value > 999_999_999_999_999L) return warning("out of range");
+        long whole = switch (mode) {
+            case "up" -> (long) Math.ceil(value);
+            case "nearest" -> Math.round(value);
+            default -> (long) Math.floor(value);
+        };
+        return success(value, Long.toString(whole), abbreviated);
+    }
+
+    static Hint warning(String reason) {
+        return new Hint("? " + reason.replace('§', '?').replace('\n', ' ').replace('\r', ' '),
+                Tone.WARNING, Optional.empty());
+    }
+
+    private static Hint success(double value, String replacement, boolean abbreviated) {
+        String label = "= " + number(value);
+        if (abbreviated && Math.abs(value) >= 10_000) label += " (" + Format.shortNumber(value) + ")";
+        Optional<String> edit = Optional.of(replacement).filter(s -> !s.isEmpty() && s.length() <= 256
+                && s.indexOf('§') < 0 && s.indexOf('\n') < 0 && s.indexOf('\r') < 0);
+        if (edit.isPresent()) label += " · Enter";
+        if (label.length() > 80) return warning("too large");
+        return new Hint(label, Tone.SUCCESS, edit);
+    }
+}

@@ -341,6 +341,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         menuExtras.register();
         new PriceSign(services.signSuggestions(), () -> session.context().onSkyblock(),
                 () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
+        new io.github.maltenn.skyblockultimate.platform.chat.InputHints(services.textInputs(),
+                tone -> hud.runtime().theme().color(tone.text())).register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
         NameTagTextHook.install(services.nameTagText(), () -> session.context().onSkyblock());

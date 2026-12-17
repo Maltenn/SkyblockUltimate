@@ -146,6 +146,8 @@ the bite trigger and its clock tied to the actual marker.
 /sbu rule list | remove <name> | on <name> | off <name>
 ```
 
+The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
+
 - **When**: `chat "text"` (contains, any case), `matches "regex"` (named and numbered groups
   become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.
 - **If** (optional): a condition over values and the trigger's fields: `== != < <= > >=`,
@@ -231,6 +233,7 @@ Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`;
   its type; the HUD tracks these reads like typed ones.
 - **Tests**: `ReplayHarness.withServices(folder, clock, modules...)` runs feature modules through
   the real wiring; `harness.alerts()` lists titles, chat lines and sounds shown.
+- **TextInputs** offers live chat and sign hints with optional local edits on Enter.
 
 ## Not done yet
 

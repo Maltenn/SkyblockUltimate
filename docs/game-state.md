@@ -1111,3 +1111,15 @@ in the domain pattern catalogue, which currently has no registration hook for fe
 | `menu.rift.soul_missing` | unverified | `✖ Not completed` anywhere in the lore. |
 
 The import string and CSV are local formats defined by SBU.
+
+## Calculator signs (#383)
+
+Check lines 2–4. Require both the marker and a number prompt. Search prompts take priority.
+These feature-local keys use their declared examples and expressions. Live data overrides
+need registration in the domain pattern catalogue.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `sign.everyday.number_marker` | unverified | Six or more carets on a line, such as `^^^^^^^^^^^^^^^`. |
+| `sign.everyday.number_prompt` | unverified | Amount, price, bid, quantity or how many, as in `Enter bid amount`. |
+| `sign.everyday.search_prompt` | unverified | Query, search or name, as in `Enter query` or `Item name`. Excludes the sign. |
