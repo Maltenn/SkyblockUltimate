@@ -5,6 +5,10 @@ must be seen once on the live server before we mark it **verified**. `/sbu recor
 the game shows while you play, and the `/sbu guide` checklist tells you what is still missing and
 where to find it. One careful session (about an hour) covers almost everything. Issue #48.
 
+**Testing features and giving feedback by voice?** Use the guided playtest instead
+([playtest.md](playtest.md), `/sbu playtest`): it runs this recording for you and adds a step-by-step
+route through every feature with spoken notes.
+
 ## 1. Install the test build (10 minutes, once)
 
 1. Get the newest **test build** from GitHub releases:

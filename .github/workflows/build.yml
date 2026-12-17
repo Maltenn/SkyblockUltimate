@@ -39,3 +39,8 @@ jobs:
         run: node --test tools/quests/test/*.test.mjs
       - name: Example quest data is valid
         run: node tools/quests/validate.mjs docs/progression/quests.example.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playtest report tool
+        run: python -m unittest discover tools/playtest/test

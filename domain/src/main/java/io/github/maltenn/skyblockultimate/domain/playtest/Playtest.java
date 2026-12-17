@@ -1,0 +1,139 @@
+package io.github.maltenn.skyblockultimate.domain.playtest;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+/**
+ * Where the player is in the playtest route. A run covers one area or the whole route; it starts
+ * at the first step not done yet, so a route can be split over several sessions and people. Steps
+ * done are kept between sessions ({@link #done()}).
+ */
+public final class Playtest {
+    private final PlaytestScript script;
+    private final Set<String> done = new LinkedHashSet<>();
+    private List<PlaytestScript.Step> queue = List.of();
+    private String scope = "";
+    private int index;
+    private boolean running;
+
+    public Playtest(PlaytestScript script, Collection<String> alreadyDone) {
+        this.script = script;
+        Set<String> known = new LinkedHashSet<>();
+        script.steps().forEach(s -> known.add(s.id()));
+        alreadyDone.stream().filter(known::contains).forEach(done::add);
+    }
+
+    public PlaytestScript script() {
+        return script;
+    }
+
+    /**
+     * Starts a run over one area (by id) or, with an empty id, over the whole route, at its first step
+     * not done yet (the first step when all are done). Returns false for an unknown area.
+     */
+    public boolean start(String areaId) {
+        List<PlaytestScript.Step> steps;
+        if (areaId == null || areaId.isBlank()) {
+            steps = script.steps();
+            scope = "";
+        } else {
+            Optional<PlaytestScript.Area> area = script.area(areaId);
+            if (area.isEmpty()) {
+                return false;
+            }
+            steps = area.get().steps();
+            scope = area.get().id();
+        }
+        queue = steps;
+        index = 0;
+        while (index < queue.size() && done.contains(queue.get(index).id())) {
+            index++;
+        }
+        if (index == queue.size()) {
+            index = 0;
+        }
+        running = true;
+        return true;
+    }
+
+    public void stop() {
+        running = false;
+    }
+
+    public boolean running() {
+        return running;
+    }
+
+    /** The area id of this run, or empty for the whole route. */
+    public String scope() {
+        return scope;
+    }
+
+    /** The current step; empty when not running or past the last step. */
+    public Optional<PlaytestScript.Step> current() {
+        return running && index < queue.size() ? Optional.of(queue.get(index)) : Optional.empty();
+    }
+
+    /** 1-based position in this run, and the run's length. */
+    public int position() {
+        return Math.min(index, queue.size()) + 1;
+    }
+
+    public int length() {
+        return queue.size();
+    }
+
+    /** True when the run went past its last step. */
+    public boolean finished() {
+        return running && index >= queue.size();
+    }
+
+    /** Marks the current step done and moves on. Returns the new step, empty at the end. */
+    public Optional<PlaytestScript.Step> next() {
+        current().ifPresent(s -> done.add(s.id()));
+        return advance();
+    }
+
+    /** Moves on without marking the current step done. */
+    public Optional<PlaytestScript.Step> skip() {
+        return advance();
+    }
+
+    /** Goes one step back (the step keeps its done mark until the player moves past it again). */
+    public Optional<PlaytestScript.Step> back() {
+        if (running && index > 0) {
+            index--;
+        }
+        return current();
+    }
+
+    private Optional<PlaytestScript.Step> advance() {
+        if (running && index < queue.size()) {
+            index++;
+        }
+        return current();
+    }
+
+    public boolean isDone(String stepId) {
+        return done.contains(stepId);
+    }
+
+    /** Step ids done so far, to save between sessions. */
+    public List<String> done() {
+        return new ArrayList<>(done);
+    }
+
+    /** Steps done in an area, and its step count. */
+    public int doneIn(PlaytestScript.Area area) {
+        return (int) area.steps().stream().filter(s -> done.contains(s.id())).count();
+    }
+
+    public void reset() {
+        done.clear();
+        index = 0;
+    }
+}
