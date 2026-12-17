@@ -268,8 +268,22 @@ public final class EntityCapture {
             if (entity instanceof ArmorStand stand) {
                 Component name = stand.getCustomName();
                 if (name != null && stand.isCustomNameVisible()) {
+                    String texture = null;
+                    if (mobs.tagColorsAvailable()) {
+                        try {
+                            var color = GameTexts.leadColor(name);
+                            if (color.isPresent()) {
+                                texture = "color:" + java.util.HexFormat.of().toHexDigits(color.getAsInt(), 6);
+                            }
+                        } catch (RuntimeException | LinkageError failure) {
+                            mobs.tagColorsAvailable(false);
+                            System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                                    "Name-tag colours unavailable this session", failure);
+                        }
+                    }
                     seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, GameTexts.of(name).plain(),
-                            stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(), (long) stand.tickCount));
+                            stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(),
+                            texture, (long) stand.tickCount));
                 } else {
                     if (!ids.isEmpty()) blocks.worn(stand, ids, seen);
                     if (readHeads) captureHead(stand, seen);

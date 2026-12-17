@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 
 /**
@@ -93,6 +94,22 @@ public interface Mobs {
     /** Position at the same read. Filled only while someone holds {@link #need()}. */
     default Optional<Vec3> player() {
         return Optional.empty();
+    }
+
+    /**
+     * Colour (0xRRGGBB) of the first non-blank character on the mob's top tag line in the
+     * latest read. Empty for an unknown mob, an uncoloured character or unavailable colours.
+     * Filled only while someone holds {@link #need()}.
+     */
+    @Experimental
+    default OptionalInt tagColor(int mobId) {
+        return OptionalInt.empty();
+    }
+
+    /** Whether name-tag colours can be read this session. */
+    @Experimental
+    default boolean tagColorsAvailable() {
+        return false;
     }
 
     /** What the mob with this id is riding in the latest read. Filled only while someone holds {@link #need()}. */

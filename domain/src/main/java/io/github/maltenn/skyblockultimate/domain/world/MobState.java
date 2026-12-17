@@ -173,6 +173,24 @@ public final class MobState implements Mobs {
         return buttons;
     }
 
+    private final Map<Integer, Integer> colors = new HashMap<>();
+    private boolean tagColorsAvailable = true;
+
+    @Override
+    public OptionalInt tagColor(int mobId) {
+        Integer rgb = tagColorsAvailable ? colors.get(mobId) : null;
+        return rgb == null ? OptionalInt.empty() : OptionalInt.of(rgb);
+    }
+
+    @Override
+    public boolean tagColorsAvailable() {
+        return tagColorsAvailable;
+    }
+
+    public void tagColorsAvailable(boolean available) {
+        tagColorsAvailable = available;
+    }
+
     private final Map<Integer, Ride> rides = new HashMap<>();
     private boolean ridingAvailable = true;
 
@@ -202,6 +220,7 @@ public final class MobState implements Mobs {
     }
 
     private void reset() {
+        colors.clear();
         above.clear();
         bodies = List.of();
         rides.clear();
@@ -302,7 +321,8 @@ public final class MobState implements Mobs {
         visible.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
         bodies = List.copyOf(visible);
         List<Mob> previous = nearby;
-        nearby = List.copyOf(reader.read(seen));
+        colors.clear();
+        nearby = List.copyOf(reader.read(seen, colors));
         if (!previous.isEmpty()) {
             deaths(previous, seen);
         }

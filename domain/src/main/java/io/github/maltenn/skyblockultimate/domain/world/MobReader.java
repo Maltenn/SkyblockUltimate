@@ -67,6 +67,11 @@ public final class MobReader {
 
     /** The mobs in one read, nearest first. */
     public List<Mob> read(Facts.Entities seen) {
+        return read(seen, new HashMap<>());
+    }
+
+    /** Adds available top-line colours to colors under the resulting mob ids. */
+    public List<Mob> read(Facts.Entities seen, Map<Integer, Integer> colors) {
         List<SeenEntity> bodies = new ArrayList<>();
         List<SeenEntity> tags = new ArrayList<>();
         for (SeenEntity e : seen.entities()) {
@@ -94,7 +99,10 @@ public final class MobReader {
             if (own != null) {
                 Vec3 feet = new Vec3(body.x(), body.y(), body.z());
                 mob(body.id(), own, feet, Optional.of(Box.around(feet, body.width(), body.height())), seen.self())
-                        .ifPresent(mobs::add);
+                        .ifPresent(m -> {
+                            mobs.add(m);
+                            captureColor(m.id(), own.getFirst(), colors);
+                        });
             }
         }
         // Tags with no body under them: stack the ones above each other, and keep stacks with a name.
@@ -118,11 +126,24 @@ public final class MobReader {
             mob(top.id(), stack, feet, Optional.empty(), seen.self())
                     .filter(m -> m.health().isPresent() || m.level().isPresent() || m.boss()
                             || KEEPERS.contains(m.name()))
-                    .ifPresent(mobs::add);
+                    .ifPresent(m -> {
+                        mobs.add(m);
+                        captureColor(m.id(), top, colors);
+                    });
         }
         Vec3 player = new Vec3(seen.x(), seen.y(), seen.z());
         mobs.sort(Comparator.comparingDouble(m -> m.position().distanceTo(player)));
         return mobs;
+    }
+
+    private static void captureColor(int id, SeenEntity top, Map<Integer, Integer> colors) {
+        String key = top.texture();
+        if (key == null || key.length() != 12 || !key.startsWith("color:")) return;
+        try {
+            colors.put(id, java.util.HexFormat.fromHexDigits(key, 6, 12));
+        } catch (IllegalArgumentException ignored) {
+            // Malformed optional detail in a recording.
+        }
     }
 
     private static SeenEntity bodyUnder(SeenEntity tag, List<SeenEntity> bodies) {
@@ -145,9 +166,8 @@ public final class MobReader {
     }
 
     private Optional<Mob> mob(int id, List<SeenEntity> tags, Vec3 feet, Optional<Box> box, String self) {
-        List<SeenEntity> ordered = new ArrayList<>(tags);
-        ordered.sort(Comparator.comparingDouble(SeenEntity::y).reversed());
-        List<String> lines = ordered.stream().map(t -> t.name().strip()).toList();
+        tags.sort(Comparator.comparingDouble(SeenEntity::y).reversed());
+        List<String> lines = tags.stream().map(t -> t.name().strip()).toList();
         Optional<String> spawnedBy = Optional.empty();
         Matcher name = null;
         for (String line : lines) {

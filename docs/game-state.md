@@ -1574,3 +1574,12 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | --- | --- | --- |
 | `menu.ah_search.prompt` | unverified | `Enter query`, `Search here` |
 | `menu.ah_search.marks` | unverified | `^^^^^^^^`, `^ ^ ^ ^` |
+
+## Livid (#473)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.dungeon.livid` | unverified | Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
+| `chat.dungeon.livid_intro` | unverified | Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
+| `chat.dungeon.livid_found` | unverified | `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
+| `chat.dungeon.livid_wrong` | unverified | `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
