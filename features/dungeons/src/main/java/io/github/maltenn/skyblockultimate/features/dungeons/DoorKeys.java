@@ -1,0 +1,235 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.Sidebar;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.dungeons.DoorScan.Door;
+import io.github.maltenn.skyblockultimate.features.dungeons.DoorScan.Kind;
+import io.github.maltenn.skyblockultimate.features.dungeons.KeyStands.KeyStand;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+@RegisterFeature(id = "dungeons.door_keys", islands = {"dungeon"})
+public final class DoorKeys implements Feature {
+    private static final int NEAR = 5;
+    public static final Setting<Boolean> DOORS = Setting.toggle("dungeons.door_keys.doors", true);
+    public static final Setting<Boolean> KEYS = Setting.toggle("dungeons.door_keys.keys", true);
+    public static final Setting<Boolean> LABELS = Setting.toggle("dungeons.door_keys.labels", true);
+    public static final Setting<Boolean> GUIDE_LINE = Setting.toggle("dungeons.door_keys.guide_line", true);
+    public static final Setting<Long> GUIDE_RANGE = Setting.wholeNumber("dungeons.door_keys.guide_range", 48, 8, 128);
+    public static final Setting<String> COLOR_READY = Setting.text("dungeons.door_keys.color_ready", "5B8CFF");
+    public static final Setting<String> COLOR_LOCKED = Setting.text("dungeons.door_keys.color_locked", "FFB347");
+    public static final Setting<String> COLOR_KEY = Setting.text("dungeons.door_keys.color_key", "C38CFF");
+
+    public static final ValueKey<Long> WITHER_KEYS = ValueKey.of("dungeon.wither_keys", Long.class);
+    public static final ValueKey<Boolean> BLOOD_KEY = ValueKey.of("dungeon.blood_key", Boolean.class);
+    public static final ValueKey<String> KEY_STEP = ValueKey.of("dungeon.key_step", String.class);
+    public static final ValueKey<Long> DOORS_KNOWN = ValueKey.of("dungeon.doors_known", Long.class);
+    public static final ValueKey<String> NEAREST_DOOR = ValueKey.of("dungeon.nearest_door", String.class);
+    public static final ValueKey<Double> NEAREST_DOOR_DISTANCE = ValueKey.of("dungeon.nearest_door_distance", Double.class);
+
+    private final RunClock clock = new RunClock();
+    private final List<Door> approached = new ArrayList<>();
+    private DoorBook book = new DoorBook();
+    private KeyLedger ledger = new KeyLedger();
+    private List<KeyStand> stands = List.of();
+    private boolean finished;
+    private boolean fresh;
+    private boolean previousAvailable;
+    private Subscription polling;
+    private Subscription watching;
+    private Mobs mobs;
+    private Scheduler scheduler;
+    private Settings settings;
+    private Triggers triggers;
+    private InstantSource time;
+    private WorldShapes.Handle handle;
+    private DoorGuide previous;
+    private List<Shape> drawn = List.of();
+    private ValuePublisher<Long> wither;
+    private ValuePublisher<Boolean> blood;
+    private ValuePublisher<String> step;
+    private ValuePublisher<Long> known;
+    private ValuePublisher<String> nearest;
+    private ValuePublisher<Double> distance;
+
+    @Override
+    public void activate(FeatureContext context) {
+        mobs = context.service(Mobs.class);
+        scheduler = context.scheduler();
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        time = context.service(InstantSource.class);
+        handle = context.own(context.service(WorldShapes.class).add(List.of()));
+        Values values = context.service(Values.class);
+        wither = context.own(values.publish(WITHER_KEYS));
+        blood = context.own(values.publish(BLOOD_KEY));
+        step = context.own(values.publish(KEY_STEP));
+        known = context.own(values.publish(DOORS_KNOWN));
+        nearest = context.own(values.publish(NEAREST_DOOR));
+        distance = context.own(values.publish(NEAREST_DOOR_DISTANCE));
+
+        context.own(this::reset);
+        context.on(ProfileChanged.class, change -> reset());
+        context.on(SidebarChanged.class, change -> sidebar(change.sidebar()));
+        context.on(MobsUpdated.class, update -> fresh = watching != null);
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        Id me = context.featureId();
+        context.own(chat.on(me, DungeonCallouts.KEY_OBTAINED, m -> pickup(m.group("key"), m.group("player"))));
+        context.own(chat.on(me, DungeonCallouts.KEY_PICKED, m -> pickup(m.group("key"), "")));
+        context.own(chat.on(me, DoorPatterns.WITHER_DOOR_OPEN, m -> opened(Kind.WITHER, m.group("player"))));
+        context.own(chat.on(me, SplitCues.OPEN, m -> opened(Kind.BLOOD, "")));
+        context.own(chat.on(me, SplitCues.ENTRY, m -> finish()));
+        // A partial recording or reconnect can miss both earlier cues.
+        context.own(chat.on(me, DungeonStats.TEAM_SCORE, m -> finish()));
+        sidebar(context.service(SkyblockState.class).sidebar());
+    }
+
+    private void sidebar(Sidebar sidebar) {
+        if (clock.update(DungeonText.lines(sidebar))) reset();
+        if (!clock.started()) {
+            stop();
+        } else if (!finished && polling == null) {
+            polling = scheduler.every(5, this::poll);
+            publishKeys();
+            step.set("explore");
+        }
+    }
+
+    private void pickup(String key, String player) {
+        if (polling == null) return;
+        ledger.obtained(key.equals("Blood") ? Kind.BLOOD : Kind.WITHER, player, time.millis());
+        publishKeys();
+    }
+
+    private void publishKeys() {
+        wither.set(ledger.witherKeys());
+        blood.set(ledger.bloodKey());
+    }
+
+    private static String name(Kind kind) {
+        return kind == Kind.BLOOD ? "blood" : "wither";
+    }
+
+    private void opened(Kind kind, String player) {
+        if (polling == null) return;
+        ledger.doorOpened(kind);
+        book.opened(kind);
+        publishKeys();
+        triggers.fire(Id.of("dungeon.door_opened"), Map.of("door", name(kind), "player", player));
+        if (kind == Kind.BLOOD) finish();
+    }
+
+    private void finish() {
+        if (polling == null) return;
+        finished = true;
+        stop();
+        step.set("done");
+    }
+
+    private void stop() {
+        if (polling == null) return;
+        polling.close();
+        polling = null;
+        if (watching != null) {
+            watching.close();
+            watching = null;
+        }
+        previous = null;
+        fresh = false;
+        stands = List.of();
+        draw(List.of());
+        known.clear();
+        nearest.clear();
+        distance.clear();
+    }
+
+    private void reset() {
+        stop();
+        finished = false;
+        book = new DoorBook();
+        ledger = new KeyLedger();
+        approached.clear();
+        wither.clear();
+        blood.clear();
+        step.clear();
+    }
+
+    private DoorGuide.Options options() {
+        return new DoorGuide.Options(settings.get(DOORS), settings.get(KEYS), settings.get(LABELS),
+                settings.get(GUIDE_LINE), settings.get(GUIDE_RANGE), settings.get(COLOR_READY),
+                settings.get(COLOR_LOCKED), settings.get(COLOR_KEY));
+    }
+
+    private void poll() {
+        // Acquire on the first scheduled poll, as in PersonalSecrets.
+        if (watching == null) {
+            var demand = mobs.need();
+            var blocks = mobs.watchBlocks(Set.of(DoorScan.COAL, DoorScan.RED));
+            watching = () -> {
+                blocks.close();
+                demand.close();
+            };
+        }
+        var player = mobs.player().orElse(null);
+        if (player == null) return;
+        boolean available = mobs.blocksAvailable();
+        if (fresh) {
+            fresh = false;
+            book.update(available ? DoorScan.find(mobs.blocks()) : List.of(), player, available);
+            stands = KeyStands.find(mobs.nameTags());
+        }
+        var guide = new DoorGuide(available ? book.locked() : List.of(), stands, ledger.witherKeys(),
+                ledger.bloodKey(), player, options(), finished);
+        if (guide.equals(previous) && previousAvailable == available) return;
+        previousAvailable = available;
+        previous = guide;
+        draw(guide.shapes());
+        step.set(guide.step());
+        if (available) known.set((long) guide.doors().size());
+        else known.clear();
+        if (guide.doors().isEmpty()) {
+            nearest.clear();
+            distance.clear();
+            return;
+        }
+        Door closest = book.nearest(player).orElseThrow();
+        nearest.set(name(closest.kind()));
+        distance.set(Math.round(10 * player.distanceTo(closest.box().center())) / 10.0);
+        for (Door door : guide.doors()) {
+            if (player.distanceTo(door.box().center()) <= NEAR && approached.stream().noneMatch(door::overlaps)) {
+                approached.add(door);
+                triggers.fire(Id.of("dungeon.door_near"), Map.of("door", name(door.kind()),
+                        "has_key", Boolean.toString(guide.ready(door.kind()))));
+            }
+        }
+    }
+
+    private void draw(List<Shape> shapes) {
+        if (!shapes.equals(drawn)) {
+            drawn = shapes;
+            handle.set(shapes);
+        }
+    }
+}

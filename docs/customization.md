@@ -109,6 +109,11 @@ The triggers are `fishing.bite` (`liquid`, `wait_tenths`), `fishing.reeled`
 (`liquid`, `reaction_ms`) and `fishing.bite_missed` (`liquid`). An early alert leaves
 the bite trigger and its clock tied to the actual marker.
 
+[Dungeon doors and keys](dungeons.md#doors-and-keys-dungeonsdoor_keys-372) supply
+`dungeon.wither_keys`, `dungeon.blood_key`, `dungeon.key_step`, `dungeon.doors_known`,
+`dungeon.nearest_door` and `dungeon.nearest_door_distance`. Rules can use
+`dungeon.door_opened` (`door`, `player`) and `dungeon.door_near` (`door`, `has_key`).
+
 ### Rules
 
 ```

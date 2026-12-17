@@ -80,6 +80,73 @@ Disabling the feature removes the row and special points. Muting alerts keeps tr
 
 Each has a switch: `dungeons.callouts.keys`, `.blood`, `.puzzles`, `.deaths`.
 
+Where the keys go: see [Doors and keys](#doors-and-keys-dungeonsdoor_keys-372).
+
+## Doors and keys (`dungeons.door_keys`, #372)
+
+Blue means anyone on the team can open the door. Amber means you need the matching key.
+Violet marks a dropped key. Walk over it to pick it up, then right-click a door to spend it.
+The optional line points to the nearest door you can open, even if another door is closer.
+Doors can show through walls because the dungeon map shows them. Floor keys never do.
+
+Every five ticks the guide checks nearby blocks in a cube extending 12 blocks from your feet.
+It looks for connected coal (Wither) or red terracotta (Blood) walls 3–5 blocks wide and tall,
+1–2 thick and at least 60% full. It remembers up to 32 doors, keeping the closest. A complete
+nearby scan can remove an opened door even if chat missed it. A Wither opening line removes
+a door immediately only when exactly one Wither door is within eight blocks. Chat supplies
+the team counts, so missed lines can still leave the colours wrong. If block reads fail,
+door marks, the line and door values including `dungeon.doors_known` disappear. Pickup tracking,
+floor key marks and the next step still work.
+
+Guidance starts with the run timer and stops at Blood open (including the Watcher's greeting)
+or boss entry. The final score also stops a scan if earlier cues were missed. Counts and
+`done` remain until a new run, profile change, departure or disabling the feature.
+
+### Values and rules
+
+| Value | Meaning |
+| --- | --- |
+| `dungeon.wither_keys` | Number of Wither keys held by the team |
+| `dungeon.blood_key` | Whether the team holds the Blood key |
+| `dungeon.key_step` | While guiding, in priority order, `open_blood_door`, `open_wither_door`, `pick_up_key`, `find_key` or `explore`. Ends at `done`. |
+| `dungeon.doors_known` | Located doors still locked |
+| `dungeon.nearest_door` | Closest locked door, `wither` or `blood`, absent if none |
+| `dungeon.nearest_door_distance` | Blocks to that door's centre to one decimal, absent if none |
+
+`dungeon.door_opened` supplies `door` (`wither` or `blood`) and `player` (empty for Blood).
+`dungeon.door_near` fires once per door per run within five blocks of its centre, with
+`door` and `has_key` (`true` or `false`). To alert `No key` when `has_key=false`, use
+
+```
+/sbu rule add nokey trigger dungeon.door_near if has_key == "false" do title "No key"
+```
+
+### Settings
+
+Under `dungeons.door_keys.`, `enabled`, `doors`, `keys`, `labels` (door text) and `guide_line`
+default on. `guide_range` defaults to 48 blocks (8–128). Use six hex digits for `color_ready`
+(`5B8CFF`), `color_locked` (`FFB347`) and `color_key` (`C38CFF`). Invalid colours use their
+defaults. Display changes apply at the next poll.
+
+**Not in this run.** Unvisited doors and keys have no map reader. The `dungeon-map` follow-up
+needs hotbar map pixels from the platform and an `@Experimental` API. Build your own HUD with
+`/sbu widget` using the values above. The score panel stays with `dungeons.score` and pickup
+titles, sounds and `dungeon.key` stay with Callouts. No party sharing, automated chat, clicks,
+door opening, pickups, pathing or movement. Entrance and Master Mode use the same blocks and lines.
+
+### Not verified yet
+
+Use `/sbu record` for a whole floor through Blood open, solo and in a party. Stand beside
+both door types before and after opening. Pick up both keys yourself and watch a teammate pick one up.
+
+- Check coal and red terracotta IDs, dimensions, thickness and whether blocks vanish immediately
+  or animate. Tune `DoorScan` and check puzzle rooms (especially water), Trap and Fairy for false matches.
+- Compare personal and teammate chat. Do both pickup lines appear or only one? The 1,500 ms
+  same-kind window can merge two fast pickups. Tune or remove `DEDUPE_MILLIS` after recording.
+- Confirm ranked and unranked `opened a WITHER door!` wording, key tag text and height.
+- Look for a direct count in tab or sidebar to replace chat estimates. Check how the 12-block
+  scan feels in large rooms.
+
 ## Run stats (`dungeons.stats`)
 
 On `Team Score: 287 (S)` at the end of a run: counts the run in tracker `dungeons` (`runs`,
