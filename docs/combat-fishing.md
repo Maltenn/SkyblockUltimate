@@ -8,6 +8,29 @@ repository without a mod update.
 
 ## For players
 
+### Kuudra arrow poison (#319, `combat.kuudra_poison`)
+
+On entering Kuudra's Hollow, the first inventory snapshot starts one supply check. It adds
+Toxic and Twilight Arrow Poison across your hotbar and storage and reads arrows from Quiver.
+Missing poison, fewer than 32 poison or fewer than 256 arrows prompt a chat breakdown, title
+and sound. Unknown arrows show as `?` on the card and never cause a warning. Hold the HUD
+details key to see the full breakdown.
+
+- Adjust `poison_min` (0–2048) and `arrow_min` (0–2880) independently. Zero still warns
+  for missing poison. The arrow threshold applies only in Kuudra and leaves Quiver's own alert alone.
+- The default `scope` is `kuudra`. Choose `bow_held` to also see the card and poison
+  warnings elsewhere with a bow held. Switching back to the bow won't repeat a warning.
+  Restocking to the threshold re-arms the low warning. Running out gives a separate warning.
+- Turn off `prerun_check` to skip the arrival check, or enable `prerun_summary` to get
+  the chat breakdown even when stocked. Toggle `title`, `sound` and `hud` separately.
+
+Rules can read `combat.arrow_poison`, `combat.arrow_poison_toxic`, `combat.arrow_poison_twilight`
+and `combat.arrow_poison_state` (`ok`, `low`, `missing`) after the first snapshot on any island.
+`combat.arrow_poison_low` fires on each warning with `poison`, `toxic`, `twilight`, `arrows`
+(-1 if unknown) and `state`. Every enabled arrival check fires `combat.kuudra_check` with
+the same fields plus `level` (`danger` for missing poison, `warning` for either low supply,
+`ok` otherwise).
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
@@ -485,6 +508,12 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
   Check the boss title, Boss Leveling Rewards lore (cumulative or within-level, maxed wording),
   main menu levels, tier locks and whether `Reward:` includes Aatrox. Verify Spider level 1
   (5 or 10), Vampire V (160 or 150), SLASHED Pricing and how Aatrox and Aura stack.
+
+- #319 (unverified) · Record a Kuudra join to confirm the island reads `kuudras_hollow`
+  instead of `crimson_isle` and time the first inventory snapshot relative to arrival.
+  Confirm `TOXIC_ARROW_POISON` and especially `TWILIGHT_ARROW_POISON` in the snapshot.
+  Check whether sacks or the quiver supply poison (currently inventory only), and measure
+  consumption per shot in Kuudra before estimating runs left.
 
 - #287 (unverified) · Record Broodmother's tab line, every stage and actual durations, plus
   the Protector widget through a stage reset. Capture Eyes placed and Dragon widgets and
