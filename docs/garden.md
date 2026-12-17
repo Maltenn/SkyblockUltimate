@@ -132,11 +132,65 @@ floor at Y 66. Stand in a renamed plot to check whether the sidebar shows its na
 Capture Configure Plots with an unmet requirement and again immediately after buying a plot.
 Check the Greenhouse height and whether builds commonly exceed the default 12-block walls.
 
-Out of scope for this run are a build-limit line (height unknown), Greenhouse tools,
-prices and compost costs (`farm-plot-cost`), lane reminders (`farm-lane` can use
+For prices and Compost costs see [Plot costs](#plot-costs-437-gardenplot_cost) below.
+Out of scope for borders are a build-limit line (height unknown), Greenhouse tools,
+lane reminders (`farm-lane` can use
 `garden.plot_edge`) and sharing one book with PestFinder. A key toggle needs an
 `@Experimental` feature key API and platform support. An inventory map needs a screen
 widget API, and click-to-teleport sends a command that needs Marc's decision.
+
+## Plot costs (#437, `garden.plot_cost`)
+
+Open **Configure Plots** from the Desk to see the next price on each locked plot.
+Amber means a missing Garden level, blue means short of Compost and green means ready
+according to the last menu reading. Hover for the level, rewards, price comparison and
+the price after this purchase. Hold Shift for the Compost equivalent and own cost on
+the tooltip line. The Plots panel shows progress, Farming Fortune earned and left,
+the cheapest next group by Compost and the cost to finish all 24. This Garden-only
+helper is SAFE and on by default. It never clicks, buys or sends anything.
+
+The [buying order](game/farming-garden.md#the-desk-and-plots) depends on how many
+plots you own in each group. Four buttons offering eight bundles each represent
+one next purchase. In the recorded menu, group D needs 8 + 10 + 12 + 15 bundles and
+group C needs 7 more, or 8,320 Compost in all. A changed price replaces just the next
+purchase for its group and flags the totals as estimated. Unknown items keep their
+names and suppress totals that cannot be calculated. Bundle pricing tries the selected
+Bazaar side for `COMPOST_BUNDLE`, then lowest BIN, then 160 times the Compost price.
+The Composter comparison uses `garden.composter_cost_per_compost` when available.
+
+### Values and rules
+
+The last complete menu is saved per profile and repriced even after closing it.
+`garden.plots_locked` counts locked plots. `garden.plots_unlocked` still comes from
+plot borders. `garden.plot_next_group` (`a` through `d`), `garden.plot_next_compost`
+and `garden.plot_next_cost` describe the cheapest next unlock. `garden.plots_left_compost`
+and `garden.plots_left_cost` cover all remaining purchases. Coin values are absent when
+unpriced. `garden.plot_ready` means at least one plot looked ready at the last read.
+`garden.plots_estimated` flags a table discrepancy.
+
+`garden.plot_unlocked` fires once per observed locked-to-open or greenhouse change
+with `plot` (number), `name`, `group`, table cost in `compost` and `estimated` for
+a discrepancy in the previous reading. Multiple purchases between reads use grid order.
+
+### Settings
+
+Under `garden.plot_cost.`, `price_source` defaults to `buy` (instant buy).
+`order` estimates a buy order from instant sell. `compare_composter`, `hover`,
+`panel`, `tooltip` and `tint` default on. `slot_text` defaults to `coins` and also
+accepts `compost` or `off`. Set `color_level`, `color_compost` and `color_ready`
+to RRGGBB or AARRGGBB, or leave empty for defaults. There is no HUD widget.
+
+### Not verified yet
+
+Record Configure Plots below a required level, with an early plain Compost cost,
+when a plot is affordable and immediately after buying one. Check the bundle ID and
+whether bundles trade on the Bazaar or auction house. The bundle size of 160 is
+inferred from the 12,103 Compost total and still needs confirmation.
+
+This feature does not track Garden Sack or Composter output for off-menu affordability,
+tint pests, sprays, current plots or pasting in this menu, or price Greenhouse slots
+in Ethereal Vines. Inventory maps, teleport or purchase clicks and plot prices in the
+data repository are outside this work.
 
 ## Sprays and repellent (305)
 

@@ -584,6 +584,18 @@ Configure Plots uses the existing menu title and `sidebar.garden.plot` name patt
 | `menu.garden.plot_cost` | verified | `Cost:` | menus |
 | `menu.garden.plot_greenhouse` | verified | `Greenhouse Plot` | menus |
 
+### Garden plot costs (#437)
+
+| Key | Confidence | Example | Recording |
+| --- | --- | --- | --- |
+| `menu.garden.plot_cost_item` | verified | `Compost Bundle x8`, `Compost Bundle x7` | menus |
+| `menu.garden.plot_cost_item` | unverified | `Compost x64`, `Compost x1,000` | — |
+| `menu.garden.plot_requirement` | verified | `✔ Garden Level 7`, `✔ Garden Level 5` | menus |
+| `menu.garden.plot_requirement` | unverified | `✖ Garden Level III` | — |
+| `menu.garden.plot_short` | verified | `You need more Compost to unlock this!` | menus |
+| `menu.garden.plot_short` | unverified | `You need more Compost Bundles to unlock this plot!` | — |
+| `menu.garden.plot_ready` | unverified | `Click to unlock!`, `Click to unlock this plot!` | — |
+
 ### Garden composter upgrades
 
 The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
