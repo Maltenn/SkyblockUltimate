@@ -1527,3 +1527,18 @@ locally against the parsed mob name.
 | `world.warp.menu_command` | unverified | Lore containing `/warp castle`, group `id` |
 | `world.warp.menu_locked` | unverified | Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
 | `world.warp.locked` | unverified | Refusal such as `You haven't unlocked this fast travel destination!` |
+## Item upgrade fields (#462)
+
+All mappings are **unverified**. `items.value` reads the existing item view, with no new text
+patterns. The first present alias in `data/items/value_upgrades.tsv` wins. Check the following
+shapes against the [recording checklist](prices.md#estimated-value-parts-itemsvalue-issue).
+
+| Custom data | Expected form |
+| --- | --- |
+| `modifier`, `enchantments` | Lower-case reforge id in `reforge_stones.tsv`, enchant id to actual level including stacking progress and Efficiency |
+| `art_of_peace`, `jalapeno_book`, `wood_singularity`, `ethermerge`, `stats_book`, `divan_powder_coating` | Applied flag or positive count |
+| `farming_for_dummies`, `bookworm_book`, `polarvoid`, `mana_disintegrator`, `transmission_tuner` | Number or numeric string, capped per upgrade |
+| `ability_scroll`, `power_ability_scroll` | List of distinct blade scroll ids and one power scroll id |
+| `drill_part_engine`, `drill_part_fuel_tank`, `drill_part_upgrade_module`, `rod_parts` | Installed ids, rod slot to id map or individual hook, line and sinker fields |
+| `talisman_enrichment` | Stat suffix for `TALISMAN_ENRICHMENT_{value}` |
+| `dye_item`, `skin`, `runes` | Cosmetic ids and rune name to level map |

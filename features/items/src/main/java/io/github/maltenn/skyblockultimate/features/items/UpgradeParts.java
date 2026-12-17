@@ -1,0 +1,136 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.OptionalDouble;
+
+/** Reads only installed upgrades. A missing catalog name is still a part, with no quote. */
+final class UpgradeParts {
+    private UpgradeParts() {}
+
+    record Result(List<Part> parts) {
+        double coins(String group) {
+            double total = 0;
+            for (Part part : parts) {
+                if (part.group().equals(group)) total += part.coins();
+            }
+            return total;
+        }
+
+        double coins() {
+            return parts.stream().filter(p -> !p.group().equals("cosmetic")).mapToDouble(Part::coins).sum();
+        }
+
+        int unpriced() {
+            return (int) parts.stream().filter(p -> !p.priced() && !p.group().equals("cosmetic")).count();
+        }
+    }
+
+    private static final Result EMPTY = new Result(List.of());
+
+    static Result of(SkyblockItem item, Prices prices) {
+        if (item.pet().isPresent()) return EMPTY;
+        List<Part> parts = new ArrayList<>();
+        item.reforge().ifPresent(mod -> ReforgeStones.stone(mod).ifPresent(stone ->
+                parts.add(part("reforge", Part.name(mod) + " (" + stone + ")",
+                        ReforgeStones.stoneId(mod, prices).orElse(""), 1, prices))));
+        int level = item.enchantments().getOrDefault("efficiency", 0);
+        if (level > 5 && (item.type().endsWith("PICKAXE") || item.type().endsWith("DRILL"))) {
+            parts.add(part("mods", "Silex", prices.idForName("Silex").orElse(""), Math.min(5, level - 5), prices));
+        }
+        if (!item.attributes().isEmpty()) {
+            for (var row : UpgradeTable.load().rows()) {
+                Object value = row.value(item);
+                if (value != null) read(row, value, prices, parts);
+            }
+        }
+        return parts.isEmpty() ? EMPTY : new Result(List.copyOf(parts));
+    }
+
+    private static Part part(String group, String label, String id, int count, Prices prices) {
+        return new Part(group, label, id, count, id.isEmpty() ? OptionalDouble.empty() : prices.valueOf(id));
+    }
+
+    private static void read(UpgradeTable.Row row, Object value, Prices prices, List<Part> parts) {
+        switch (row.read()) {
+            case "count", "flag" -> {
+                int count = number(value, row.read().equals("flag"));
+                if (count <= 0) return;
+                if (row.max() > 0) count = Math.min(count, row.max());
+                String id = row.item().startsWith("id:") ? row.item().substring(3)
+                        : prices.idForName(row.item()).orElse("");
+                parts.add(part(row.group(), row.label(), id, count, prices));
+            }
+            case "rune" -> {
+                if (!(value instanceof Map<?, ?> runes)) return;
+                for (var entry : runes.entrySet()) {
+                    int level = number(entry.getValue(), false);
+                    String name = key(entry.getKey());
+                    if (level <= 0 || name.isEmpty()) continue;
+                    String rune = name.endsWith("_RUNE") ? name : name + "_RUNE";
+                    parts.add(part(row.group(), Part.name(rune) + " " + Format.roman(level),
+                            rune + ";" + level, 1, prices));
+                }
+            }
+            case "item_ids", "map_item_ids" -> {
+                Iterable<?> values;
+                if (value instanceof Map<?, ?> map) values = map.values();
+                else if (value instanceof List<?> list) values = list;
+                else values = List.of(value);
+                var ids = new LinkedHashSet<String>();
+                for (Object candidate : values) {
+                    String id = key(candidate);
+                    if (id.isEmpty() || !ids.add(id)) continue;
+                    parts.add(part(row.group(), Part.name(id), id, 1, prices));
+                    if (ids.size() == row.max()) break;
+                }
+            }
+            case "item_id", "template" -> {
+                String key = key(value);
+                if (key.isEmpty()) return;
+                String id = row.read().equals("template") ? row.item().replace("{value}", key) : key;
+                parts.add(part(row.group(), Part.name(id), id, 1, prices));
+            }
+            default -> throw new IllegalStateException(row.read());
+        }
+    }
+
+    private static String key(Object value) {
+        if (!(value instanceof String text)) return "";
+        String id = text.strip().toUpperCase(Locale.ROOT);
+        if (id.equals("FALSE") || id.equals("TRUE") || id.equals("NONE")) return "";
+        boolean letter = false;
+        for (int i = 0; i < id.length(); i++) {
+            char c = id.charAt(i);
+            if (c >= 'A' && c <= 'Z') letter = true;
+            else if (c != '_' && c != '-' && !Character.isDigit(c)) return "";
+        }
+        return letter ? id : "";
+    }
+
+    private static int number(Object value, boolean flag) {
+        if (Boolean.TRUE.equals(value)) return 1;
+        if (value instanceof Number n) {
+            double d = n.doubleValue();
+            return Double.isFinite(d) && d == Math.rint(d) ? (int) d : 0;
+        }
+        if (value instanceof String s) {
+            String text = s.strip();
+            if (text.isEmpty() || text.equalsIgnoreCase("false")) return 0;
+            try {
+                return Integer.parseInt(text);
+            } catch (NumberFormatException other) {
+                return flag || text.equalsIgnoreCase("true") ? 1 : 0;
+            }
+        }
+        if (flag && (value instanceof List<?> l && !l.isEmpty() || value instanceof Map<?, ?> m && !m.isEmpty())) {
+            return 1;
+        }
+        return 0;
+    }
+}

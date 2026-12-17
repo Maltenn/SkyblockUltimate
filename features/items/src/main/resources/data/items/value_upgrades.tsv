@@ -1,0 +1,27 @@
+# Unverified fields and value shapes. Check with /sbu record before treating as confirmed.
+# group	label	fields	read	item	max	applies
+mods	Art of Peace	art_of_peace|art_of_peace_count	flag	The Art of Peace	1	HELMET|CHESTPLATE|LEGGINGS|BOOTS
+mods	Farming for Dummies	farming_for_dummies|farming_for_dummies_count	count	Farming for Dummies	5
+mods	Bookworm	bookworm_book|bookworm_book_count|bookworm|bookworm_count	count	Bookworm's Favorite Book	5	VACUUM
+mods	Polarvoid	polarvoid|polarvoid_count|polarvoid_book|polarvoid_book_count	count	Polarvoid Book	5	DRILL
+mods	Jalapeno	jalapeno_book|jalapeno_book_count	flag	Jalapeno Book	1
+mods	Mana Disintegrator	mana_disintegrator|mana_disintegrator_count	count	Mana Disintegrator	10
+mods	Wood Singularity	wood_singularity|wood_singularity_count	flag	Wood Singularity	1
+mods	Transmission Tuner	transmission_tuner|transmission_tuner_count|transmission_tuners|tuned_transmission	count	Transmission Tuner	4
+mods	Etherwarp Conduit	ethermerge|etherwarp	flag	Etherwarp Conduit	1
+mods	Etherwarp Merger	ethermerge|etherwarp	flag	Etherwarp Merger	1
+mods	Book of Stats	stats_book|book_of_stats|stats_book_count	flag	Book of Stats	1
+mods	Divan coating	divan_powder_coating|powder_coating|divan_powder_coating_count	flag	Divan Powder Coating	1
+scrolls	Necron	ability_scroll|ability_scrolls	item_ids	id:{value}	3
+scrolls	Power	power_ability_scroll|power_scroll	item_id	id:{value}	1
+parts	Engine	drill_part_engine|drill_engine	item_id	id:{value}	1	DRILL
+parts	Tank	drill_part_fuel_tank|drill_part_tank|drill_fuel_tank	item_id	id:{value}	1	DRILL
+parts	Module	drill_part_upgrade_module|drill_part_module|drill_module	item_id	id:{value}	1	DRILL
+parts	Rod	rod_parts|fishing_rod_parts	map_item_ids	id:{value}	0	ROD|FISHING WEAPON
+parts	Hook	rod_part_hook|fishing_rod_part_hook	item_id	id:{value}	1	ROD|FISHING WEAPON
+parts	Line	rod_part_line|fishing_rod_part_line	item_id	id:{value}	1	ROD|FISHING WEAPON
+parts	Sinker	rod_part_sinker|fishing_rod_part_sinker	item_id	id:{value}	1	ROD|FISHING WEAPON
+accessory	Enrichment	talisman_enrichment|enrichment	template	TALISMAN_ENRICHMENT_{value}	1	ACCESSORY
+cosmetic	Dye	dye_item|dye	item_id	id:{value}	1
+cosmetic	Skin	skin|helmet_skin	item_id	id:{value}	1
+cosmetic	Rune	runes|rune	rune	id:{value}	0
