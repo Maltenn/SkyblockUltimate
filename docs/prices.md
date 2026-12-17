@@ -88,6 +88,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | [`items.loadouts`](#wardrobe-and-loadouts-337) | Numbered sets, equipped highlight, cross-page list, wardrobe page completion and Loadout HUD | `numbers`, `highlight_equipped`, `panel`, `panel_rows`, `complete`, `hud`, `favourites.*` |
 | `items.search` | Search box above every menu, or left of it level with the title when a six-row menu leaves no room above (Ctrl+F or click; right-click clears): slots that do not match fade out, matches get a blue outline, the box shows the match count. Words match name, lore, id and reforge; `-word` excludes; `>1m`, `<=500k` filter by stack value. The query stays across menus and clears `keep_seconds` (10) after the last menu closed | `search.keep_seconds` |
 | `items.storage_preview` | Hover a backpack or Ender Chest page in Storage for its last contents, age, free slots and base value | `storage_preview.require_shift`, `storage_preview.value`, `storage_preview.stale_hours` |
+| `items.sack_contents` | Remember amounts and capacity per profile, preview sacks, filter the HUD and complete `/gfs` | `sack_contents.price`, `rows`, `sort`, `filter`, `near_full_percent`, `stale_hours`, `hover`, `require_shift`, `panel`, `tooltip`, `gfs`, `full_alert`, `full_sound` |
 
 Unverified wording (needs an `/sbu record`): the Cookie Buff tab widget lines, the `Cost` /
 `N Bits` lore in the Bits shop, and Bazaar order items (`BUY <item>` / `SELL <item>`, lore
@@ -643,6 +644,78 @@ The per-profile tracker counts messages and saves added, removed and net values 
 separate hover siblings, added/removed headers, row wording, “other items” and the trailing
 “This message can be disabled” note. Check gemstone, rune, trophy fish and enchanted book names
 against `idForName`. Scrub all chat and hover text before sharing.
+
+## Sack contents (#394)
+
+Open a sack to remember its contents on the current profile. On the sack list, hover a sack
+for its top items, fill and last reading. The panel beside the list sorts sacks by known value
+and flags unread icons. Inside a sack, the existing slot percentages and menu value remain in
+charge. The separate [sack changes](#sack-changes-260) feature measures flows.
+
+Outside contents pages, item tooltips show **In sacks** for positive amounts. Local suggestions
+for `/gfs` and `/getfromsacks` favour held items, show amounts and offer the stored count as the
+second argument. Accepting a suggestion only fills the player's chat box.
+
+### Certainty and age
+
+A plain count is an exact menu reading. **↻** means tracked by chat since the reading,
+**≥** means a lower bound learned from chat alone and **~** marks doubt. A withdrawal below
+zero clamps the count to zero and puts it in doubt. Truncated summaries count the omitted
+items. Summaries without readable rows count all additions and removals as unknown. Every
+sack read before such a gap stays in doubt until reopened, even after a restart. The unknown
+count is for this session. Age measures time since the last menu reading, never since a chat
+change. HUD age updates with the snapshot and hover age when the card is built.
+
+Fill uses only entries with known capacity. Compact capacities within 1% of one, two or three
+identical [sack tiers](game/economy-minions.md#sacks) snap to the exact capacity. **≈** marks
+other compact estimates. Gemstone qualities have separate counts. Items use the menu ID,
+then a price lookup by name, then a local name key. A missing price shows **?** and leaves
+a **+** on the known total.
+
+### Settings
+
+Under `items.sack_contents`, add the hidden **Sack contents** card in `/sbu hud`. It works
+throughout SkyBlock. The details key expands the list.
+
+- `price` defaults to `market` (Bazaar sell, lowest BIN, then NPC). Choose `insta_sell` for
+  Bazaar sell, `sell_order` for Bazaar buy or `npc` for NPC sell alone.
+- `rows` defaults to 5 (1–12). `sort` defaults to `value`, with `amount`, `fill` and `name` available.
+  The HUD `filter` starts empty. Combine words in the name or ID, exclusions like `-enchanted`,
+  `sack:mining`, `full` and stack values such as `>1m` or `<=500k`. Comparisons accept
+  `>`, `>=`, `<`, `<=` and k, m or b. All terms must match.
+- `near_full_percent` defaults to 90 (50–100). `stale_hours` defaults to 24 (1–720).
+- `hover`, `panel`, `tooltip` and `gfs` start on. `require_shift` starts off.
+- `full_alert` starts on and `full_sound` off. A chat change crossing into full gives a local
+  line at most once per item per ten minutes. Menu readings are silent.
+
+### Values and triggers
+
+The `items.sacks_` values are `value` (known coins), `items` (total units), `kinds` (positive
+counts), `unpriced` (held kinds without a price), `full`, `near_full` (excluding full), `known`
+(sacks read), `oldest_hours` (one decimal), `unaccounted`, `top` (highest value item) and
+`filtered_value` (all matching stacks before the row limit).
+
+`items.sack_read` gives `sack`, `items` (held kinds), `value` (whole coins) and `full` (count).
+`items.sack_full` gives `item`, `item_id` (empty if unknown), `sack`, `amount` and `capacity`
+on a chat crossing. `items.sacks_forget` takes no fields and clears this profile's saved sacks.
+
+### Not verified yet
+
+Use `/sbu record` while opening `/sacks`, the Sack of Sacks, a Small or Medium plain sack,
+a Large Enchanted sack with multiple pages if available and the Gemstone Sack. Compare list
+titles, icon names, contents titles and page suffixes. Check item IDs, exact `Stored:` and
+gemstone lore, rounding versus truncation, and rune and trophy fish layouts. Farm or mine for
+a minute to capture summaries including `and N other items`. Compare hover sack names and
+size words with the titles. Withdraw with `/gfs` and use “Sell Sacks Now” to see whether each
+prints a summary. Correct wording in keyed patterns or the data repository.
+
+### Not done yet
+
+A scrolling searchable browser needs a screen API and could join `item-storage`. Special
+rune and trophy fish layouts beyond plain `Stored:`, enchanted book or pet sacks, and
+membership never seen in a menu or hover are outside this feature. Sharing counts with
+visitors, slayer, pickup log or Bazaar helpers needs a later API. The feature never sends
+or queues commands, clicks items or opens sacks.
 
 ## Quick craft (#272)
 

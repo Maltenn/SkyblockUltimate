@@ -1,0 +1,129 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.features.items.SackContents.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.command.Completion;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+record SackCard(String coins, String stored, List<Element> rows, String hint) {
+    static final ValueKey<SackCard> KEY = ValueKey.of("items.sacks_card", SackCard.class);
+    private static final String OPEN = "Open it once to remember it";
+
+    static HudWidget widget() {
+        return HudWidget.builder("items.sack_contents").name("Sack contents")
+                .hiddenByDefault().show(Show.WHEN_ACTIVE).activity(VALUE, FULL)
+                .placement(Placement.below(Id.of("items.loadouts"), 4)).content(SackCard::render)
+                .preview(VALUE, 1200000.0).preview(ITEMS, 48200L).preview(KINDS, 61L).preview(UNPRICED, 1L)
+                .preview(FULL, 1L).preview(NEAR_FULL, 2L).preview(KNOWN, 5L).preview(OLDEST, 3.0)
+                .preview(UNACCOUNTED, 0L).preview(TOP, "Coal").preview(FILTERED, 1200000.0)
+                .preview(KEY, new SackCard("1.2M+", "48.2k items · 61 kinds",
+                        List.of(Ui.itemRow("COAL", "Coal ×20,160", "100% · 121k")), "1 full · oldest 3h"))
+                .build();
+    }
+
+    static Element render(ValueReader values) {
+        var card = values.get(KEY).orElse(null);
+        if (card == null) return Ui.card("Sack contents", Ui.hint("Open /sacks to read your sacks"));
+        List<Element> body = new ArrayList<>();
+        body.add(Ui.row("Stored", card.stored));
+        body.addAll(card.rows);
+        body.add(Ui.hint(card.hint));
+        return Ui.card(Ui.header("Sack contents", Ui.value(card.coins, Tone.SUCCESS)), body);
+    }
+
+    static String coins(SackBook.Totals totals) {
+        return Format.coins(totals.value()) + (totals.unpriced() > 0 ? "+" : "");
+    }
+
+    static String age(long millis) {
+        if (millis < 60000) return millis / 1000 + "s";
+        if (millis < 3600000) return millis / 60000 + "m";
+        return millis / 3600000 + "h";
+    }
+
+    static String number(long amount) {
+        return String.format(Locale.US, "%,d", amount);
+    }
+
+    private static String amount(SackBook book, SackBook.Entry e) {
+        String prefix = book.inDoubt(e) ? "~" : switch (e.certainty()) {
+            case LOWER_BOUND -> "≥";
+            case TRACKED -> "↻";
+            default -> "";
+        };
+        return prefix + number(e.amount());
+    }
+
+    private static String percent(double fill) {
+        return fill < 0 ? "?" : Math.round(fill * 100) + "%";
+    }
+
+    private static String fill(SackBook.Entry e) {
+        return (e.approx() ? "≈" : "") + percent(e.fill());
+    }
+
+    static TooltipLine tooltip(SackBook book, SackBook.Entry e) {
+        return new TooltipLine("In sacks: " + amount(book, e) + (e.capacity().isPresent() ? " (" + fill(e) + ")" : ""),
+                TooltipLine.GRAY);
+    }
+
+    static Completion completion(SackBook book, SackBook.Entry e, String sack) {
+        boolean empty = e.amount() == 0;
+        String tip = amount(book, e) + " · " + fill(e) + " · " + sack;
+        return new Completion(e.name(), Optional.of(tip), empty ? -1 : 2, empty);
+    }
+
+    static List<Element> rows(SackBook book, List<SackBook.Entry> items, Map<String, Double> prices, long limit) {
+        return items.stream().limit(limit).map(e -> {
+            String price = prices.containsKey(e.key()) ? Format.coins(prices.get(e.key())) : "?";
+            return Ui.itemRow(e.id().orElse("minecraft:chest"), e.name() + " ×" + amount(book, e),
+                    fill(e) + " · " + price);
+        }).toList();
+    }
+
+    static SackCard hud(SackBook.Totals total, List<Element> rows, long oldest, long known) {
+        return new SackCard(coins(total), Format.shortNumber(total.count()) + " items · " + total.kinds() + " kinds",
+                rows, total.full() + " full · " + (known == 0 ? "unread" : "oldest " + age(oldest)));
+    }
+
+    static Element hover(String name, SackBook.Group group, List<Element> rows, int more,
+                         boolean doubt, long near, long stale) {
+        if (group == null || !group.sack().read()) return Ui.card(name, Ui.hint(OPEN));
+        var total = group.totals();
+        List<Element> body = new ArrayList<>();
+        Tone tone = total.full() > 0 ? Tone.DANGER : total.fill() * 100 >= near ? Tone.WARNING : Tone.ACCENT;
+        if (total.fill() >= 0) body.add(Ui.meter((float) Math.min(1, total.fill()), tone));
+        body.addAll(rows);
+        if (more > 0) body.add(Ui.hint("+" + more + " more"));
+        String hint = "read " + age(group.ageMillis()) + " ago" + (doubt ? " · ~ in doubt" : "");
+        body.add(group.ageMillis() >= stale * 3600000 ? Ui.chip(hint, Tone.WARNING) : Ui.hint(hint));
+        return Ui.card(Ui.header(group.sack().name(), Ui.value(coins(total), Tone.SUCCESS)), body);
+    }
+
+    static Element panel(SackBook.Totals total, List<SackBook.Group> groups, List<String> unread, long missing) {
+        List<Element> body = new ArrayList<>();
+        for (var group : groups) {
+            var t = group.totals();
+            body.add(Ui.row(group.sack().name(), percent(t.fill()) + " · " + coins(t),
+                    t.full() > 0 ? Tone.DANGER : Tone.NEUTRAL));
+        }
+        for (String name : unread) body.add(Ui.hint(name + " · unread"));
+        if (missing > 0) body.add(Ui.hint(missing + " changes unknown · reopen sacks"));
+        if (body.isEmpty()) body.add(Ui.hint("Open a sack to remember it"));
+        return Ui.card(Ui.header("Sacks", Ui.value(coins(total), Tone.SUCCESS)), body);
+    }
+}

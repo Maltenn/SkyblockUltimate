@@ -50,6 +50,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
+| [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -90,6 +91,12 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 `items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
 cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot
 with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
+
+[Sack contents](prices.md#sack-contents-394) publishes `items.sacks_value`, `items.sacks_items`,
+`items.sacks_kinds`, `items.sacks_unpriced`, `items.sacks_full`, `items.sacks_near_full`,
+`items.sacks_known`, `items.sacks_oldest_hours`, `items.sacks_unaccounted`, `items.sacks_top`
+and `items.sacks_filtered_value`. Rules receive `items.sack_read` with `sack`, `items`, `value`
+and `full`, and `items.sack_full` with `item`, `item_id`, `sack`, `amount` and `capacity`.
 
 Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
 `chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.

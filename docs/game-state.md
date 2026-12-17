@@ -1135,3 +1135,14 @@ need registration in the domain pattern catalogue.
 | `sign.everyday.number_marker` | unverified | Six or more carets on a line, such as `^^^^^^^^^^^^^^^`. |
 | `sign.everyday.number_prompt` | unverified | Amount, price, bid, quantity or how many, as in `Enter bid amount`. |
 | `sign.everyday.search_prompt` | unverified | Query, search or name, as in `Enter query` or `Item name`. Excludes the sign. |
+## Sack contents (#394)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.sacks.hub` | unverified | Whole title `Sacks` or `Sack of Sacks`. |
+| `menu.sacks.sack` | unverified | `Mining Sack` or `Large Enchanted Agronomy Sack (1/2)` gives `sack` and optional `page`, `pages`. |
+| `menu.sacks.stored` | unverified | `Stored: 1,234/20.1k` gives `have`, `cap` and optional `unit` (k or M). |
+| `menu.sacks.gem_name` | unverified | `Ruby Gemstones` or `Jade Gemstone` gives `gem`. |
+| `menu.sacks.gem_row` | unverified | `Rough: 1,234 (1.2k)` gives `quality` and `have`. The bracketed copy is optional. |
+
+The five keys live in `SackContentPatterns.ALL` in items. Remote corrections require registration in the domain pattern catalogue, which currently has no registration hook for feature-local titles.
