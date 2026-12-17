@@ -1673,6 +1673,11 @@ domain catalogue and are not remotely correctable yet.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `tab.dungeon.creeper_puzzle` | unverified (no reference) | `Creeper Beams` in the dungeon puzzle list |
+## Ice Path (#540)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.silverfish_puzzle` | unverified (no reference) | `Ice Path` in the dungeon puzzle list |
 
 ## Totem of Corruption (#424)
 
@@ -1724,6 +1729,14 @@ locally against the parsed mob name.
 | `mob.diana.hits` | observed | SBO DianaMobDetect.kt — A counter such as `75 Hits` or `King Minos 30 Hits`, optionally with level and icons. |
 | `mob.diana.shuriken` | observed | SBO DianaMobDetect.kt — Leading or trailing ✯ or U+E01A, plus legacy alternatives. |
 | `mob.diana.type_icon` | observed | SBO DianaMobDetect.kt — Flower-like leading icon, e.g. `✿`. The pack uses U+E07E. |
+
+## Diana sharing (#542)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.diana.share_note` | observed | SkyHanni RareMobWaypointShare.kt, SBO WaypointManager.kt — `Minos Inquisitor spawned at [ ⏣ Mountain ]!` |
+| `chat.diana.share_dead` | observed | SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt — `[SBO] Minos Inquisitor died ~k3pq` |
+| `chat.diana.player_death` | observed | SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form) — `☠ Alice was killed by Minos Inquisitor.` Hub wording awaits a recording. |
 
 ## Simon Says (#446)
 

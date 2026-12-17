@@ -1302,8 +1302,9 @@
           "title": "Puzzles",
           "where": "Inside a dungeon",
           "todo": [
-            "Check Blaze, Boulder, Creeper, Ice Fill and Quiz in tab",
+            "Tab: Blaze, Boulder, Creeper, Ice Fill, Ice Path and Quiz",
             "In a Creeper Beams room, link one beam",
+            "In an Ice Path room, push the silverfish once",
             "Check Three Weirdos and Tic Tac Toe in tab",
             "Capture a Gold Mine question and options if offered",
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
@@ -1318,6 +1319,7 @@
             "dungeon-blaze",
             "dungeon-trivia",
             "dungeon-creeper",
+            "dungeon-silverfish",
             "dungeon-tictactoe"
           ],
           "enable": [
@@ -1490,21 +1492,26 @@
           "todo": [
             "Check spade names and Griffin pet text in tab",
             "Use the Ancestral Spade",
-            "Follow the burrow markers"
+            "Follow the burrow markers",
+            "Share a rare mob with !inq in party"
           ],
           "judge": [
             "Markers lead to burrows",
-            "Warns with the wrong pet"
+            "Warns with the wrong pet",
+            "Shared rare mobs show a label"
           ],
           "features": [
             "diana-markers",
-            "diana-griffin"
+            "diana-griffin",
+            "diana-share"
           ],
           "enable": [
             "world.diana_burrows",
             "world.diana_info",
             "world.diana_mobs",
             "world.diana_rare",
+            "world.diana_share",
+            "world.chat_coords",
             "everyday.griffin_check"
           ],
           "optional": true

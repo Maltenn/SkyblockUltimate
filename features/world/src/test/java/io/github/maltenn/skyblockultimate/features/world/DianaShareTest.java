@@ -1,0 +1,187 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static io.github.maltenn.skyblockultimate.features.world.DianaShare.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class DianaShareTest {
+    private static final String BOB = "Party > Bob: x: 84, y: 64, z: 0 | Minos Inquisitor";
+    private static final String DIG = "Oi! You dug out a Minos Inquisitor!";
+    private final List<String> events = new ArrayList<>();
+    private final List<Map<String, Object>> data = new ArrayList<>();
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private long now;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), new GeneratedModule().modules().getFirst());
+        settings = game.kernel().settings();
+        values = game.kernel().services().get(Values.class);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return true; }
+            public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 64, 0)); }
+        });
+        for (String event : List.of("ready", "filled", "sent", "received", "cleared"))
+            game.services().triggers().listen(Id.of("diana.share_" + event), fields -> {
+                events.add(event);
+                data.add(fields);
+            });
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(data.stream().noneMatch(m -> m.containsKey("x") || m.containsKey("y") || m.containsKey("z")));
+        // ReplayHarness exposes local alerts only. No command or coordinate message may appear there.
+        assertTrue(game.alerts().stream().noneMatch(a -> a.startsWith("command ") || a.startsWith("chat /")
+                || a.contains("x: ") || a.contains("dead!")));
+    }
+
+    private void chat(String line) { game.accept(new Facts.Chat(GameText.of(line), false)); }
+
+    private Optional<TextInputs.Hint> hint(String text) {
+        return game.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.CHAT, text, List.of(), -1));
+    }
+
+    @Test
+    void editableOfferAndEcho() {
+        assertTrue(hint("!inq").orElseThrow().replacement().isEmpty());
+        chat(DIG);
+        assertTrue(game.alerts().contains("chat [SBU] Minos Inquisitor! Type !inq in chat to share it."),
+                game.alerts().toString());
+        assertEquals(List.of("ready"), events);
+        assertTrue(hint("!inq").orElseThrow().label().contains("approx."));
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                new SeenEntity(1, SeenEntity.MOB, "", 3, 64, 0, .6, 2),
+                new SeenEntity(2, SeenEntity.NAME_TAG, "[Lv90] Minos Inquisitor 12.4M/40M❤", 3, 66, 0, .5, 1))));
+        assertEquals(3L, values.get(TARGET_DISTANCE).orElseThrow());
+        assertEquals("minos_inquisitor", values.get(TARGET).orElseThrow());
+        String line = hint("/pc !inq").orElseThrow().replacement().orElseThrow();
+        assertEquals("/pc x: 3, y: 64, z: 0 | Minos Inquisitor", line);
+        assertTrue(hint(line).isEmpty());
+        assertEquals(List.of("ready", "filled"), events);
+        assertEquals(Tone.WARNING, hint("/pc !inq").orElseThrow().tone());
+        chat("Party > Me: " + line.substring(4));
+        chat("Party > Me: " + line.substring(4));
+        assertEquals(List.of("ready", "filled", "sent"), events);
+        assertEquals(Map.of("kind", "minos_inquisitor", "channel", "party"), data.getLast());
+        assertEquals(0L, values.get(RECEIVED).orElseThrow());
+        settings.set(SHARE, false);
+        assertTrue(hint("!inq").isEmpty());
+        assertTrue(values.get(TARGET).isEmpty());
+    }
+
+    @Test
+    void sharedPointAndCleanup() {
+        chat(BOB);
+        assertTrue(game.alerts().contains("title Inquisitor from Bob"));
+        assertTrue(game.alerts().contains("sound RARE"));
+        assertEquals(List.of("received"), events);
+        assertEquals(1L, values.get(RECEIVED).orElseThrow());
+        assertEquals("Minos Inquisitor · Bob", values.get(NEAREST).orElseThrow());
+        assertEquals(84L, values.get(NEAREST_DISTANCE).orElseThrow());
+        assertEquals(60L, values.get(NEAREST_SECONDS).orElseThrow());
+        assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s -> s instanceof Shape.Label l
+                && l.position().equals(new Vec3(84.5, 66.8, .5)) && l.throughWalls() && !l.showDistance()
+                && l.text().equals("Minos Inquisitor · Bob · 60s")));
+        var widget = widget();
+        assertNotEquals(Element.EMPTY, widget.content().apply(values));
+        settings.set(HUD, false);
+        assertEquals(Element.EMPTY, widget.content().apply(values));
+        assertNotEquals(Element.EMPTY, widget.content().apply(widget.previewReader()));
+        assertEquals(1L, values.get(RECEIVED).orElseThrow());
+        chat("Party > Bob: Inquisitor dead!");
+        assertEquals("dead", data.getLast().get("reason"));
+        chat(BOB);
+        chat("☠ Bob was killed by Minos Inquisitor.");
+        assertEquals("died", data.getLast().get("reason"));
+        chat(BOB);
+        now = 61000;
+        game.ticks(11);
+        assertEquals("expired", data.getLast().get("reason"));
+        assertTrue(values.get(NEAREST).isEmpty());
+        assertEquals(0L, values.get(RECEIVED).orElseThrow());
+    }
+
+    @Test
+    void formatsAndSenderSpecificRemoval() {
+        chat("Party > Alice: [SBO] x: 84, y: 64, z: 0 | Minos Inquisitor");
+        chat("Party > Bob: A MINOS INQUISITOR has spawned near [Foraging Island ] at Coords 92 64 0");
+        assertEquals("Minos Inquisitor · Alice + Bob", values.get(NEAREST).orElseThrow());
+        chat("Party > Alice: [SBO] Sphinx died");
+        assertEquals("Minos Inquisitor · Alice + Bob", values.get(NEAREST).orElseThrow());
+        chat("Party > Alice: [SBO] Took 1m 12s to kill the Minos Inquisitor!");
+        assertEquals("Minos Inquisitor · Bob", values.get(NEAREST).orElseThrow());
+        chat("Party > Bob: Rare Diana Mob dead!");
+        assertTrue(values.get(NEAREST).isEmpty());
+        chat("Party > Bob: 52 64 0 Sphinx");
+        assertEquals("Sphinx · Bob", values.get(NEAREST).orElseThrow());
+        settings.set(RECEIVE, false);
+        chat(BOB);
+        assertEquals(0L, values.get(RECEIVED).orElseThrow());
+    }
+
+    @Test
+    void arrivalUsesActualReads() {
+        chat("Party > Bob: x: 15, y: 64, z: 0 | King Minos");
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        now = 5000;
+        game.accept(new Facts.Entities("Me", 0, 64, 0, List.of()));
+        assertEquals("not_found", data.getLast().get("reason"));
+        assertTrue(values.get(NEAREST).isEmpty());
+    }
+
+    @Test
+    void scopeAndSettings() {
+        var ritual = values.publish(ValueKey.of("mayor.perk.mythological_ritual.active", Boolean.class));
+        settings.set(TOKEN, "!rare");
+        chat(DIG);
+        chat(BOB);
+        assertTrue(hint("!inq").isEmpty());
+        assertTrue(hint("!rare").orElseThrow().replacement().isPresent());
+        ritual.set(false);
+        assertEquals("left_island", data.getLast().get("reason"));
+        assertTrue(values.get(TARGET).isEmpty());
+        assertTrue(values.get(RECEIVED).isEmpty());
+        events.clear();
+        chat(DIG);
+        chat(BOB);
+        assertTrue(hint("!rare").isEmpty());
+        ritual.set(true);
+        game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "garden", null));
+        chat(DIG);
+        chat(BOB);
+        assertTrue(events.isEmpty());
+        assertTrue(values.get(RECEIVED).isEmpty());
+        assertTrue(hint("!rare").isEmpty());
+    }
+}

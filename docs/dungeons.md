@@ -1138,6 +1138,73 @@ titles, aim help, automatic shooting and other puzzles are outside this
 feature. If the recording shows higher targets, follow up with a taller
 wide-read overload while keeping the current clamp.
 
+## Ice Path (`dungeons.silverfish`, #540)
+
+While Ice Path is open in the dungeon tab, follow the bright line to see
+where the silverfish should slide. Stand on the square marked `hit` and
+hit it yourself. For example, stand south to send it north. A wall behind
+the fish changes the label to `hit ?`. Later stops have numbers and
+fainter lines. All marks respect walls.
+
+The nearest visible silverfish standing on ice selects the floor height.
+The reader follows connected ice and packed ice in four directions and
+takes the bounding rectangle. Holes and any non-air block standing on the
+floor are walls. This needs no room recognition, fixed coordinates or
+assumed board size. The wide scan reaches 24 blocks horizontally and
+three vertically outside the normal scan.
+
+Adjacent open border cells form a gate. With several gates the solver
+picks the one farthest from the first player position seen after opening
+and marks it `?`. Without obstacle data it treats all ice as free and
+marks any plan `?`. No route with missing obstacle data means
+`unreadable`. No visible fish means no marks.
+
+Each push slides to the last free cell. Breadth-first search minimizes
+pushes, then total cells slid, then breaks ties north, east, south, west.
+A change of cell keeps the old marks and shows Sliding. Two consecutive
+reads in the same cell confirm a stop. The expected stop advances the
+plan. A teammate’s push or a wrong hit that ends elsewhere starts a new
+search. The client only sees movement, so it cannot identify the hitter.
+
+### Values and rules
+
+All names below use the prefix `dungeon.silverfish_`.
+
+| Value | Meaning |
+| --- | --- |
+| `state` | `waiting`, `reading`, `plan`, `sliding`, `no_route`, `no_exit`, `unreadable` or `done` |
+| `pushes_left` | Remaining pushes in the plan |
+| `next` | Slide direction in world axes, north (−z), east (+x), south (+z) or west (−x) |
+| `exact` | One gate and readable obstacles |
+
+`found(pushes, exact)` fires on the first plan. `push(left, on_plan)`
+reports an expected stop and `off_plan(left)` reports a deviation.
+`done(seconds, pushes)` reports time since the first plan and observed
+pushes when the fish stops at the exit or the tab shows success.
+Failure, run changes, departure and disabling clear the read.
+
+### Settings
+
+`dungeons.silverfish.enabled`, `.hud`, `.marks`, `.full_path` and
+`.hit_marks` default on. Set `.color_next` and `.color_later` to RRGGBB
+or AARRGGBB. Empty uses 9ECE6A and 7AA2F7 respectively.
+
+### Not verified yet
+
+Start `/sbu record` at the door and push once. Check the tab name and
+states, floor and wall ids, board dimensions, silverfish type id, box
+and visibility. Check where the gate is, whether the entrance also makes
+a gap and whether the 24-block scan covers the board from the door.
+We assume the fish must stop on the gate. If crossing it suffices,
+switch `PASS_THROUGH`. Check whether the fish disappears and a chest
+appears on solve.
+
+### Not in this run
+
+Room recognition and the map (`dungeon-map`), hit chat lines (need
+reference-backed patterns), party sharing, sounds, titles, hit, aim or
+movement assistance beyond drawing, and other puzzles are outside #540.
+
 ## Simon Says (`dungeons.simon_says`, #446)
 
 Enabled by default, SAFE and display only. Goldor's greeting arms the reader on F7 or M7
