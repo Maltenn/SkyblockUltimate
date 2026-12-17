@@ -25,6 +25,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Loadout](prices.md#wardrobe-and-loadouts-337) | Last equipped armor set and loadout by profile. Appears after changes and on the HUD details key | `items.loadouts.hud`, `items.loadouts.favourites.*` |
 | [Trophy fish collection](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection) | Odger ranks, missing tiers, pity and fillet advice | `/sbu tracker reset trophy_collection` clears session counts only, keeping the profile collection and sync time |
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
+| [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
 | Alerts | Big text for alerts and rules | |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |

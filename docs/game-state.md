@@ -938,3 +938,14 @@ A hit may produce a drifting invisible armour stand for about a second. Normal t
 grey, crits may run from white through yellow to red, and abilities may have distinct colours.
 Check these with screenshots alongside the [recording checklist](combat-fishing.md#not-done-yet).
 A nearby number alone cannot identify the attacker.
+## Personal secrets (#353)
+
+All examples are synthetic plain text. See [recording checks](dungeons.md#personal-secrets-dungeonssecrets-353).
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `chat.dungeon.summary_secrets` | unverified | Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
+| `chat.dungeon.chest_searched` | unverified | `This chest has already been searched!` after reopening a looted chest. |
+| `tab.dungeon.party_size` | unverified | `Party (3)` with one to five members. |
+| `tab.dungeon.party_member` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
+| `mob.dungeon.secret_bat` | unverified | `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |

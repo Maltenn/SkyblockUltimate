@@ -289,6 +289,81 @@ the boss room. Record correct and wrong clicks to check for glint, item replacem
 other changes. Capture whether the menu closes itself before zero is visible and any completion
 line such as `activated a terminal! (n/7)` for a future terminal HUD.
 
+<a id="personal-secrets-dungeonssecrets-353"></a>
+
+## Personal secrets (`dungeons.secrets`, #353)
+
+The dungeon panel shows **Mine** just below Secrets. `~14 · 37%` means an estimated
+14 of the team's finds. The percentage disappears at zero. The row turns positive at
+an equal share or better in a party and stays neutral otherwise. The party header wins
+over counting members. Dead players still count, empty slots do not. Solo is the fallback.
+
+Every five ticks during a run we check for a changed tab list. The first count sets a
+baseline, so joining late gives nobody credit for earlier finds. A decrease sets a new
+baseline without undoing credits. Each increase uses the oldest recent local clues first,
+one per secret, with at most 16 clues waiting for up to three seconds. Remaining finds
+count for everyone else together. The tab percentage measures floor progress separately.
+
+[Secrets](game/dungeons.md#secrets) include both halves of a double chest, dropped items,
+Wither Essence skulls and bats. We check the direction of a SkyBlock item use against
+nearby placed chests, trapped chests, player heads and optionally levers. A searched-chest
+message cancels the newest pending chest click. A tagged bat death requires a recent hit
+by you. Levers only suggest a possible pickup. They are not secrets themselves. Item
+pickups have no direct signal, and a teammate's find after your click can look like yours.
+
+Team Score stops scanning and starts a five-second wait for a personal summary.
+With `SUMMARY_IS_PERSONAL = true`, a matching line settles your count up to the tab total,
+removes the tilde and attributes the remainder to the party. This works even if Team
+Score was missed. On timeout or leaving after Team Score we save the estimate. A reset
+or exit without either end line saves nothing. The tracker stores the latest 20 counts
+per profile and floor (newest first), best ever, and run and secret totals overall and
+by floor. Estimates also enter history. The first run sets a best silently.
+
+Enabled by default. Under `dungeons.secrets`, `hud`, `summary_chat` and `count_levers`
+default on. The optional local line looks like `Secrets: you 14 of 38 (37%) · F7 avg 11.2`
+with `· new best` on improvement. `pb_alert` defaults off and plays a level-up sound
+on improvement. Nothing is sent to the server or party. No API key, lookup or proxy.
+
+### Values and rules
+
+All IDs below start with `dungeon.`.
+
+| Values | Meaning |
+| --- | --- |
+| `secrets_found`, `my_secrets`, `others_secrets` | Tab total, yours and everyone else's combined. Live attribution starts at the baseline. |
+| `my_secrets_source`, `my_secrets_hud` | `estimate` or `hypixel`, and the row switch. |
+| `party_size`, `my_secrets_share`, `my_secrets_fair` | Party size, your rounded percent of a positive team total, and team total divided by party size to one decimal. |
+| `my_secrets_last`, `my_secrets_estimate_error` | Latest finished run on this profile and settled count minus estimate. Error is absent after an estimate-only finish. |
+| `my_secrets_best`, `my_secrets_avg`, `my_secrets_session` | Current floor best and rolling mean to one decimal, plus session secrets across floors. |
+
+Run values clear on reset or exit. Tracker history survives exit and feeds the values
+again on activation. `dungeon.secret_found` fires once per increase unit with running
+`team`, text `mine` (`true` or `false`) and `kind` (`click_chest`, `click_trapped_chest`,
+`click_essence`, `click_lever`, `bat` or `unknown`). Settlement does not replay finds.
+`dungeon.my_secrets_final` fires once with `floor`, `secrets`, `team`, `party`, `share`
+(zero for no finds), `source` and text `best` (`true` or `false`).
+
+Individual teammate counts need party sync (`dungeon-secret-sync`) under the no-API
+decision. A room counter would need a keyed action-bar pattern in `ActionBarState`
+publishing room found and total values. Pickup evidence needs a platform event for an
+item entity you collect. Treasure Hunter lifetime totals from the achievements menu,
+a chime (`dungeon-secret-chime`), waypoints and room detection are separate work.
+
+### Not verified yet
+
+Use `/sbu record` through the entire results block solo and in a party of at least two,
+ideally five. Open several chests holding a weapon, pick up an item, click an essence
+skull, kill a bat, reopen a teammate's chest and flip a lever. Stand still while
+teammates find secrets too.
+
+- Measure the delay to tab `Secrets Found: n` and teammate finds inside the three seconds
+  after your clicks to tune `EVIDENCE_WINDOW_MS`. Check the header, levels, ranks,
+  emblems, `DEAD` and `EMPTY`.
+- Compare the exact summary line with the tab and known personal finds. Check whether
+  it exists, whose number it shows, the record suffix and whether failed runs include it.
+- Confirm searched-chest wording, whether bats have tags and emit `MobDied`, and whether
+  holding a weapon when opening a chest produces `ItemUsed`.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With, room detection and the map.
