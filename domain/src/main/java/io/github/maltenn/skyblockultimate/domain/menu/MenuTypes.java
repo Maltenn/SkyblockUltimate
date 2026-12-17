@@ -45,6 +45,8 @@ public final class MenuTypes {
             wiki("minion", "(?<detail>[\\w ]+ Minion) (?<tier>[IVX]+)", "Cobblestone Minion I", "Snow Minion XI"),
             wiki("bazaar_category", "Bazaar ➜ (?<detail>.+)", "Bazaar ➜ Farming"),
             wiki("bazaar_item", "(?<category>[^➜]+) ➜ (?<detail>.+)", "Farming ➜ Wheat"),
+            wiki("create_bin_auction", "Create BIN Auction", "Create BIN Auction"),
+            wiki("create_auction", "Create Auction", "Create Auction"),
             wiki("auction_house", "(?:Co-op )?Auction House", "Auction House", "Co-op Auction House"),
             wiki("auctions_browser", "Auctions Browser", "Auctions Browser"),
             wiki("your_bids", paged("Your Bids"), "Your Bids", "(1/2) Your Bids"),

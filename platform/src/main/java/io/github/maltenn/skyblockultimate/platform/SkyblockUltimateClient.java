@@ -36,6 +36,8 @@ import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
+import io.github.maltenn.skyblockultimate.platform.item.PriceSign;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
@@ -310,6 +312,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);
         menuExtras.register();
+        new PriceSign(services.signSuggestions(), () -> session.context().onSkyblock(),
+                () -> hud.runtime().theme().color(Tone.ACCENT.text())).register();
         ItemGuardHook.install(services.itemGuard(), itemHooks.bridge(), session,
                 text -> services.alerts().chat(text));
         RenderLimitHook.install(services.renderLimits(),

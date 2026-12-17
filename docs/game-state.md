@@ -209,6 +209,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.minion` | verified | `Cobblestone Minion I` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
+| `menu.create_bin_auction` | unverified | `Create BIN Auction` |
+| `menu.create_auction` | unverified | `Create Auction` |
 | `menu.auction_house` | verified | `Auction House` |
 | `menu.auctions_browser` | verified | `Auctions Browser` |
 | `menu.bank` | verified | `Personal Bank Account` |

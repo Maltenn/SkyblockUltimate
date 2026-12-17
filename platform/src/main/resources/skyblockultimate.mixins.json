@@ -5,6 +5,7 @@
   "client": [
     "AbstractContainerScreenInvoker",
     "AbstractContainerScreenMixin",
+    "AbstractSignEditScreenAccessor",
     "BossHealthOverlayAccessor",
     "BossHealthOverlayMixin",
     "BossHealthOverlayStyleMixin",
