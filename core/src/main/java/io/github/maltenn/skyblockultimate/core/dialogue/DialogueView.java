@@ -25,7 +25,8 @@ import java.util.Locale;
  * the top edge in the signature gradient (Persona's energy, kept quiet); the typed line with a
  * caret; progress pips instead of {@code 2/4}; and the keys as key caps, {@code Enter ›} and
  * {@code Esc ×}, instead of words. Only the caret, the chevron, the plate's drift and the opening
- * rise move; text never moves. The NPC's head is drawn by the platform into {@link Layout#portrait()}.
+ * rise move; text never moves. The platform draws the NPC's bust (its 3D skin, head and upper
+ * body) into {@link Layout#portrait()}, then {@link #paintPortraitOverlay} over it.
  */
 public final class DialogueView {
     public static final float MAX_WIDTH = 332;
@@ -109,7 +110,7 @@ public final class DialogueView {
         Rect p = l.portrait();
         Surfaces.fill(out, theme, Surfaces.Kind.SUNKEN, p.x() - 1, p.y() - 1, p.width() + 2, p.height() + 2,
                 Math.max(0, fr - 2), sunken);
-        out.radialLight(p.centerX(), p.bottom() - 8, 40, 30, Colors.withAlpha(accent, 0x48));
+        portraitBackdrop(out, theme, p, accent, sunken);
 
         // The name plate on the top edge: the signature gradient, the name in caps on it.
         String name = dialogue.speaker().toUpperCase(Locale.ROOT);
@@ -171,6 +172,99 @@ public final class DialogueView {
         }
         keyCap(out, theme, measure, keyLabel, x, rowY);
         return l;
+    }
+
+    /** How the theme draws the portrait: lit (Overhaul), flat pixel steps (Lite), or vanilla's plain well. */
+    enum PortraitStyle {
+        LIT, PIXEL, VANILLA;
+
+        static PortraitStyle of(Theme theme) {
+            if (theme.number(ThemeTokens.RADIUS, 4) <= 0) {
+                return VANILLA;
+            }
+            return (theme.color(ThemeTokens.KEY_LIGHT) >>> 24) != 0 ? LIT : PIXEL;
+        }
+    }
+
+    /**
+     * The backdrop behind the NPC's bust: a soft accent glow behind the head (lit) or a lighter
+     * band stepped in two-pixel rows (Lite), so the figure separates from the well. Vanilla keeps
+     * the plain dark well of its inventory preview.
+     */
+    private static void portraitBackdrop(Painter out, Theme theme, Rect p, int accent, int sunken) {
+        switch (PortraitStyle.of(theme)) {
+            case LIT -> {
+                out.fillGradient(p.x(), p.y(), p.width(), p.height(), 0, Colors.withAlpha(accent, 0x38),
+                        Colors.withAlpha(accent, 0x18), 0.55f, Colors.withAlpha(sunken, 0));
+                out.radialLight(p.centerX() + 4, p.y() + p.height() * 0.34f, 34, 28, Colors.withAlpha(accent, 0x90));
+            }
+            case PIXEL -> {
+                float band = Math.round(p.height() * 0.6f / 2) * 2;
+                for (int i = 0; i < 4; i++) {
+                    float h = band - i * 8;
+                    out.fillRect(p.x(), p.y() + (band - h) / 2, p.width(), h, 0, Colors.withAlpha(accent, 0x0E));
+                }
+            }
+            case VANILLA -> {
+            }
+        }
+    }
+
+    /**
+     * Drawn over the NPC's bust, inside the portrait well: the body fades into the well at the
+     * bottom (a bust, not a cut-off figure), and a thin accent rim lights the well's sides from
+     * behind (lit); Lite steps the same fade in two-pixel rows; vanilla adds nothing.
+     */
+    public static void paintPortraitOverlay(Painter out, Theme theme, Layout layout) {
+        Rect p = layout.portrait();
+        int accent = theme.color(ThemeTokens.ACCENT);
+        int sunken = Colors.withAlpha(theme.color(ThemeTokens.SURFACE_SUNKEN), 0xFF);
+        switch (PortraitStyle.of(theme)) {
+            case LIT -> {
+                float fadeH = 16;
+                out.fillGradient(p.x(), p.bottom() - fadeH, p.width(), fadeH, 0, Colors.withAlpha(sunken, 0),
+                        Colors.withAlpha(sunken, 0x90), 0.6f, Colors.withAlpha(sunken, 0xF0));
+                out.fillGradient(p.x(), p.y(), 1, p.height(), 0, Colors.withAlpha(accent, 0),
+                        Colors.withAlpha(accent, 0xA0), 0.4f, Colors.withAlpha(accent, 0));
+                out.fillGradient(p.right() - 1, p.y(), 1, p.height(), 0, Colors.withAlpha(accent, 0),
+                        Colors.withAlpha(accent, 0xA0), 0.4f, Colors.withAlpha(accent, 0));
+                out.fillRect(p.x(), p.y(), p.width(), 1, 0, 0x14FFFFFF);
+            }
+            case PIXEL -> {
+                int[] alphas = {0x50, 0x90, 0xD0};
+                for (int i = 0; i < alphas.length; i++) {
+                    out.fillRect(p.x(), p.bottom() - 6 + i * 2, p.width(), 2, 0, Colors.withAlpha(sunken, alphas[i]));
+                }
+                out.fillRect(p.x(), p.bottom() - 1, p.width(), 1, 0, Colors.withAlpha(accent, 0x90));
+            }
+            case VANILLA -> {
+            }
+        }
+    }
+
+    /**
+     * The NPC's pose in the portrait at {@code now} (UI milliseconds): a slow breath and a small
+     * drift of the head toward the text. With {@code motion} false the pose holds still.
+     *
+     * @param lift how far the bust rises on the in-breath, in blocks
+     * @param bodyYaw the body's turn toward the text, in degrees
+     * @param headYaw the head's extra turn, in degrees
+     * @param headPitch the head's tilt, in degrees (positive looks down)
+     */
+    public record PortraitPose(float lift, float bodyYaw, float headYaw, float headPitch) {
+        /** Milliseconds for one breath, and for one drift of the head. */
+        static final double BREATH_MS = 4200;
+        static final double LOOK_MS = 9000;
+
+        public static PortraitPose at(double now, boolean motion) {
+            if (!motion) {
+                return new PortraitPose(0, 18, 8, 4);
+            }
+            double breath = Math.sin(now / BREATH_MS * 2 * Math.PI);
+            double look = Math.sin(now / LOOK_MS * 2 * Math.PI);
+            double nod = Math.sin(now / LOOK_MS * 2 * Math.PI * 1.7 + 1.1);
+            return new PortraitPose((float) (breath * 0.012), 18, (float) (8 + look * 5), (float) (4 + nod * 2.5));
+        }
     }
 
     private static void progress(Painter out, Theme theme, TextMeasurer measure, NpcDialogue dialogue, float x, float cy) {

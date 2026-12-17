@@ -1875,6 +1875,110 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             mod().kernel().features().refresh();
             return null;
         });
+        context.waitTicks(2);
+        npcPortrait(context, world, host);
+    }
+
+    /**
+     * The portrait's bust (round 6): a Hypixel-shaped NPC, a nameless player model with a real
+     * skin under a name hologram, talks; the box shows its 3D model cropped to head and upper body,
+     * at GUI scale 3 and 2, on lines 1 and 3, in Overhaul, Lite and the vanilla theme; the Classic
+     * look keeps the lines in chat.
+     */
+    private void npcPortrait(ClientGameTestContext context, TestSingleplayerContext world,
+            io.github.maltenn.skyblockultimate.platform.ui.NpcDialogueHost host) {
+        var settings = mod().kernel().settings();
+        String name = "Farmhand Ezra";
+        // The NPC: a client-side player model in a default skin that is not Steve, four blocks in
+        // front of the player and turned toward them, and a name hologram over it from the server.
+        double[] at = context.computeOnClient(client -> {
+            var me = client.player;
+            var look = me.getLookAngle();
+            double x = Math.floor(me.getX() + look.x * 4) + 0.5;
+            double z = Math.floor(me.getZ() + look.z * 4) + 0.5;
+            java.util.UUID id = java.util.UUID.nameUUIDFromBytes("sbu-test-npc".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            for (int i = 0; i < 64; i++) {
+                java.util.UUID candidate = java.util.UUID.nameUUIDFromBytes(("sbu-test-npc" + i)
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                String skin = net.minecraft.client.resources.DefaultPlayerSkin.get(candidate).toString();
+                if (skin.contains("efe") || skin.contains("makena")) {
+                    id = candidate;
+                    break;
+                }
+            }
+            var npc = new net.minecraft.client.player.RemotePlayer(client.level,
+                    new com.mojang.authlib.GameProfile(id, "npc_7f3a1c"));
+            float yaw = me.getYRot() + 180;
+            npc.snapTo(x, me.getY(), z, yaw, 0);
+            npc.setYHeadRot(yaw);
+            npc.setYBodyRot(yaw);
+            npc.setId(-0x5B0);
+            client.level.addEntity(npc);
+            report.add("portrait NPC skin: " + npc.getSkin());
+            return new double[] {x, me.getY(), z, npc.getId()};
+        });
+        world.getServer().runCommand(String.format(java.util.Locale.ROOT,
+                "summon minecraft:armor_stand %.2f %.2f %.2f {CustomName:\"%s\",CustomNameVisible:1b,Invisible:1b,"
+                        + "NoGravity:1b,Marker:1b,Tags:[\"sbu_npc_tag\"]}", at[0], at[1] + 1.95, at[2], name));
+        context.waitTicks(5);
+        int before = context.computeOnClient(client -> client.options.guiScale().get());
+        setGuiScale(context, 3);
+        for (String line : List.of(
+                "§e[NPC] §a" + name + "§f: Oh, a new face! You must be the one Jon sent.",
+                "§e[NPC] §a" + name + "§f: The wheat out east is ready, but the pests got there first.",
+                "§e[NPC] §a" + name + "§f: Clear them out and the harvest is yours to keep.",
+                "§e[NPC] §a" + name + "§f: Good luck out there!")) {
+            world.getServer().runCommand("tellraw @a \"" + line + "\"");
+        }
+        context.waitTicks(16); // line 1 partly typed
+        check("the NPC's lines open the box", context.computeOnClient(client -> host.model().open()
+                && name.equals(host.model().speaker())));
+        check("the portrait finds the NPC's player model under its name hologram",
+                context.computeOnClient(client -> host.portraitFound()));
+        context.takeScreenshot("sbu-dialogue-portrait-line1-scale3");
+        for (int i = 0; i < 4; i++) { // finish line 1, line 2, finish line 2, line 3
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.waitTicks(1);
+        }
+        context.waitTicks(60); // line 3 typed out; the bust breathes on
+        check("Enter moves on to line 3", context.computeOnClient(client -> host.model().number() == 3));
+        context.takeScreenshot("sbu-dialogue-portrait-line3-scale3");
+        setGuiScale(context, 2);
+        context.takeScreenshot("sbu-dialogue-portrait-line3-scale2");
+        setGuiScale(context, 3);
+        context.computeOnClient(client -> {
+            settings.set(Appearance.LOOK, "lite");
+            return null;
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-dialogue-portrait-lite");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.LOOK);
+            settings.set(Appearance.THEME, "vanilla");
+            return null;
+        });
+        context.waitTicks(5);
+        context.takeScreenshot("sbu-dialogue-portrait-vanilla-theme");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.THEME);
+            host.model().reset();
+            settings.set(Appearance.LOOK, "classic");
+            return null;
+        });
+        context.waitTicks(3);
+        world.getServer().runCommand("tellraw @a \"§e[NPC] §aGardener Ivy§f: Classic keeps me in the chat.\"");
+        context.waitTicks(5);
+        check("Classic keeps NPC lines in chat", !context.computeOnClient(client -> host.model().open()));
+        context.takeScreenshot("sbu-dialogue-portrait-classic");
+        context.computeOnClient(client -> {
+            settings.reset(Appearance.LOOK);
+            host.model().reset();
+            client.level.removeEntity((int) at[3], net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            return null;
+        });
+        world.getServer().runCommand("kill @e[tag=sbu_npc_tag]");
+        setGuiScale(context, before);
+        context.waitTicks(5);
     }
 
     /** The font of a laid-out line's first visible character, for the Space Grotesk check. */

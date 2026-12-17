@@ -164,4 +164,29 @@ class NpcDialogueTest {
         DialogueView.paint(painter, Themes.MODERN, new FixedWidthMeasurer(), d, 480, 270, "Enter", 10_000, true);
         assertTrue(texts.containsAll(List.of("Enter", "Esc")), texts.toString());
     }
+
+    @Test
+    void theBustBreathesAndLooksTowardTheTextAndHoldsStillWithReducedMotion() {
+        var still = DialogueView.PortraitPose.at(1234, false);
+        assertEquals(still, DialogueView.PortraitPose.at(98765, false), "reduced motion: one pose");
+        assertEquals(0, still.lift());
+        assertTrue(still.bodyYaw() > 0 && still.headYaw() > 0, "turned toward the text");
+        float low = Float.MAX_VALUE;
+        float high = -Float.MAX_VALUE;
+        for (double t = 0; t < 10_000; t += 50) {
+            var pose = DialogueView.PortraitPose.at(t, true);
+            low = Math.min(low, pose.lift());
+            high = Math.max(high, pose.lift());
+            assertTrue(Math.abs(pose.headYaw() - still.headYaw()) <= 5.01f, "the head drifts only a little");
+        }
+        assertTrue(high > 0.01f && low < -0.01f, "it breathes");
+        assertTrue(high < 0.02f, "a breath, not a bounce");
+    }
+
+    @Test
+    void thePortraitLightFollowsTheLook() {
+        assertEquals(DialogueView.PortraitStyle.LIT, DialogueView.PortraitStyle.of(Themes.MODERN));
+        assertEquals(DialogueView.PortraitStyle.PIXEL, DialogueView.PortraitStyle.of(Themes.LITE));
+        assertEquals(DialogueView.PortraitStyle.VANILLA, DialogueView.PortraitStyle.of(Themes.VANILLA));
+    }
 }
