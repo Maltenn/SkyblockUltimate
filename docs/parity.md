@@ -22,25 +22,25 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
 | 1 | price-trade | Compare both sides of a player trade | #351 | 2026-12-16 21:10 |
-| 2 | farm-bps | Actual blocks broken per second | #352 | 2026-12-16 21:10 |
-| 3 | dungeon-secret-personal | Per-player secrets found | #353 | 2026-12-16 21:10 |
-| 4 | perf-fishing | Reduce other players' fishing effects | #354 | 2026-12-16 21:10 |
-| 5 | combat-damage | Compact outgoing damage numbers | #355 | 2026-12-16 21:10 |
-| 6 | item-cooldown | Ability cooldown directly on item slots |  |  |
-| 7 | hud-pickup-log | Recent item pickups and quantities |  |  |
+| 2 | hud-pickup-log | Recent item pickups and quantities | #358 | 2026-12-16 21:20 |
+| 3 | farm-speed | Recommended farming speed and angles | #360 | 2026-12-16 21:35 |
+| 4 | forage-beacon | Moonglade beacon tuning solver | #361 | 2026-12-16 21:35 |
+| 5 | mine-commission-route | Commission location labels and waypoints | #362 | 2026-12-16 21:35 |
+| 6 | slayer-blaze-fire | Fire pillar and fire pit warnings | #363 | 2026-12-16 21:35 |
+| 7 | item-cooldown | Ability cooldown directly on item slots |  |  |
 | 8 | item-protect-use | Protect valuable consumables |  |  |
 | 9 | item-storage-preview | Backpack and Ender Chest hover previews |  |  |
 | 10 | item-sacks | Sack contents and capacity overview |  |  |
-| 11 | farm-speed | Recommended farming speed and angles |  |  |
-| 12 | forage-beacon | Moonglade beacon tuning solver |  |  |
-| 13 | mine-commission-route | Commission location labels and waypoints |  |  |
-| 14 | slayer-blaze-fire | Fire pillar and fire pit warnings |  |  |
-| 15 | ah-compare | Highlight overpriced and underpriced listings |  |  |
-| 16 | chat-routing | Redirect messages to action bar or toast |  |  |
+| 11 | ah-compare | Highlight overpriced and underpriced listings |  |  |
+| 12 | chat-routing | Redirect messages to action bar or toast |  |  |
+| 13 | dungeon-keys | Wither doors, Blood doors and key guidance |  |  |
+| 14 | dungeon-leap | Improved Spirit Leap player selector |  |  |
+| 15 | bz-order-history | Persistent Bazaar order monitoring |  |  |
+| 16 | kuudra-supplies | Supply and fuel cell location guidance |  |  |
 
 ## Milestones
 
-- 2026-12-16 21:15: 77 parity features merged since the manager started; this run added the Blaze puzzle order, gemstone profit, mob health bars with a Target card, Sweep statistics, enchantment lore (new lore-rewrite api) and the connection monitor (ping, server TPS, stall diagnosis). All still need a live recording to verify their text patterns.
+- 2026-12-16 21:30: 81 parity features merged since the manager started; this run added real blocks per second, fishing-crowd render savings, compact damage numbers (new name-tag text api), personal dungeon secrets, the Blaze puzzle order, gemstone profit, mob health bars with a Target card, Sweep statistics, enchantment lore (new lore-rewrite api) and the connection monitor (ping, server TPS, stall diagnosis). All still need a live recording to verify their text patterns.
 - 2026-12-16 20:20: 62 parity features merged since the manager started; this run added the auction listing price, ability cooldowns, next milestone crop, fishing clutter hiding, Crystal Nucleus, Kuudra arrow poison, item wiki, the Starts With terminal, wood rates, command autocomplete and the Yang Glyph marker. First run with batch PRs and a local build gate while GitHub Actions minutes are used up. All still need a live recording to verify their text patterns.
 - 2026-12-16 19:40: 51 parity features merged since the manager started; this run added active effects, miniboss highlights, corpse profit, rarity backgrounds, rare sea creature highlights, the Time Tower, spray advice, foraging tree progress (new foraging module), the Tic-Tac-Toe solver and slayer levels. All still need a live recording to verify their text patterns.
 
@@ -52,7 +52,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 One line per manager run: date and time (Marc's time), what landed, what started.
 
-- 2026-12-16 21:15: landed dungeon-blaze (#350), mine-gem-profit (#348), combat-health (#347), forage-sweep (#349), item-enchant (#345; adds experimental `Tooltips.rewriteLore` in api/core plus a tooltip splice in platform/item) in batch PR #356 (1161 JUnit tests), and hud-ping (#346; two optional read-only packet mixins with HookWatch, sends no packets) in batch PR #357 (1173 JUnit tests); both merged on the local gate (full build with platform, node tools 16, quest validation) because GitHub Actions still refuses every job for billing (checked: zero steps ran). Workers again left work uncommitted (manager committed; a stray platform/logs/latest.log was kept out). Started price-trade (#351), farm-bps (#352), dungeon-secret-personal (#353), perf-fishing (#354; additive api.render OtherHooks, no mixin), combat-damage (#355; new experimental api.world NameTagText plus an optional name-tag mixin): briefs from five study agents. Promoted forage-beacon, mine-commission-route, slayer-blaze-fire, ah-compare, chat-routing to keep 11 rows next. Merged the duplicated Dungeons rows in better-than.md into one.
+- 2026-12-16 21:40: landed dungeon-blaze (#350), mine-gem-profit (#348), combat-health (#347), forage-sweep (#349), item-enchant (#345; adds experimental `Tooltips.rewriteLore` in api/core plus a tooltip splice in platform/item) in batch PR #356 (1161 JUnit tests), and hud-ping (#346; two optional read-only packet mixins with HookWatch, sends no packets) in batch PR #357 (1173 JUnit tests); both merged on the local gate (full build with platform, node tools 16, quest validation) because GitHub Actions still refuses every job for billing (checked: zero steps ran). Workers again left work uncommitted (manager committed; a stray platform/logs/latest.log was kept out). Started price-trade (#351), farm-bps (#352), dungeon-secret-personal (#353), perf-fishing (#354; additive api.render OtherHooks, no mixin), combat-damage (#355; new experimental api.world NameTagText plus an optional name-tag mixin): briefs from five study agents. Then landed farm-bps (#352), perf-fishing (#354; additive api.render OtherHooks, no mixin), combat-damage (#355; experimental api.world NameTagText plus one optional fail-open name-tag mixin), dungeon-secret-personal (#353) in batch PR #359 (1230 JUnit tests; one customization.md conflict, both rows kept), same local gate and same billing block. Started farm-speed (#360), forage-beacon (#361), mine-commission-route (#362), slayer-blaze-fire (#363). Started hud-pickup-log (#358; splits InventoryWatch netting into a tested SlotNetting class and adds ItemLost/InventoryShifted events: check the six inventory-based features at harvest). Promoted forage-beacon, mine-commission-route, slayer-blaze-fire, ah-compare, chat-routing plus dungeon-keys, dungeon-leap, bz-order-history, kuudra-supplies to keep 10 rows next. Merged the duplicated Dungeons rows in better-than.md into one.
 - 2026-12-16 20:53: landed item-loadouts (#337), slayer-profit (#338), chat-categories (#339), fish-trophy-collection (#340), forage-hotf (#341) in batch PR #344, merged on the local gate (full build with platform; items 106, combat 123, everyday 125, fishing 75, foraging 37 tests, node tools 16, quest validation) because GitHub Actions still refuses every job for billing (no step ran). Workers again left work uncommitted (manager committed); one docs/customization.md conflict resolved by hand; removed a duplicated Foraging row in better-than.md. Started item-enchant (#345; additive api/core/platform tooltip lore-rewrite hook), hud-ping (#346; new network fact plus two optional platform mixins with HookWatch; sends nothing to the server, so exact ping without F3 waits on Marc's call about sending our own ping requests), combat-health (#347), mine-gem-profit (#348), forage-sweep (#349), dungeon-blaze (#350): 6 workers, briefs from study subagents. Promoted farm-bps, farm-speed, dungeon-secret-personal, perf-fishing (high, M) to keep 10+ queued. 71 merged; next milestone at 72.
 - 2026-12-16 20:30: landed event-jerry (#332), mine-pity (#334), bz-quantity (#331; additive sign-suggestion list in api/core/platform item) in batch PR #342, and farm-pest-waypoints (#333) in batch PR #343; both merged on the local gate (full build with platform, 1024 and 1038 JUnit tests, node tools tests, quest validation) because GitHub Actions still refuses every job for billing (no step ran). Workers again left work uncommitted (manager committed). Started item-loadouts (#337; menu clicks and keybinds need an api change, listed as not in this run), slayer-profit (#338), chat-categories (#339), fish-trophy-collection (#340; brief notes a possible FishingProfit trophy id bug), forage-hotf (#341): 5 workers, briefs from study subagents. Promoted combat-health, mine-gem-profit, forage-sweep (high, M) to keep 10+ queued. 66 merged; next milestone at 72.
 - 2026-12-16 20:20: landed ah-undercut (#302), hud-cooldowns (#308), farm-best-crop (#313), fish-clutter (#312), mine-nucleus (#314), kuudra-poison (#319), item-wiki (#318), dungeon-terminal-text (#324), forage-rate (#323), chat-autocomplete (#325) in batch PR #335 (one conflict in prices.md, both sides kept), and slayer-void-glyph (#329) in batch PR #336 after a clean rebase. First run under the batch-PR playbook: GitHub Actions still refuses every job (billing), so each batch merged on the local gate (full build with platform, 971 and 984 JUnit tests, node tools tests, quest validation); the refused GitHub checks ran no step. Old single PRs #317 #320 #321 #322 #326 #327 #328 closed as superseded. Started bz-quantity (#331; small additive sign-suggestion change in platform/item), event-jerry (#332), farm-pest-waypoints (#333; through-walls plot markers default off), mine-pity (#334). Workers again left work uncommitted (manager committed). Promoted item-cooldown, hud-pickup-log, item-protect-use, item-storage-preview, chat-categories, item-sacks (high, M) to keep 10+ queued.
@@ -98,7 +98,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-bits | Available Bits and earning status | SH/SB | partial | high | S | done | PR #255 (#246). Labelled estimates, self-calibrating Bits per Cookie, play-hours left. Needs recording. |
 | hud-quiver | Arrow quantity and low-quiver warnings | SH/SB | missing | high | M | done | PR #238 (#226). Slot 9 lore as truth, rolling rate, minutes left, refill hysteresis, quiver.low trigger. Needs recording. |
 | hud-legion | Nearby Legion and Bobbin' Time bonuses | SH/SBO | missing | med | M | todo | Show active nearby-player bonuses. |
-| hud-pickup-log | Recent item pickups and quantities | SB/SBO | missing | high | M | next | Requires reliable inventory-difference tracking. |
+| hud-pickup-log | Recent item pickups and quantities | SB/SBO | missing | high | M | codex | #358. Requires reliable inventory-difference tracking. |
 | hud-cooldowns | Item ability cooldown panel | SH/SB | partial | high | M | done | #308, PR #335 (batch, local gate). Needs recording. |
 | hud-mayor | Mayor perks and election progress | SH/SB | missing | high | M | done | PR #233 (#218). Needs a recording of the Election tab and the Jerry Calendar. |
 | hud-fire-sale | Upcoming Fire Sale information | SB | missing | low | S | todo | Dedicated tab widget. |
@@ -196,7 +196,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-bits | Coins earned per Bit | SH/SB | done | high | S | done | Existing Bits shop tooltips compare market values. |
 | price-ironman | NPC-only valuation mode | SBO | partial | med | S | todo | NPC prices exist without a unified Ironman valuation preference. |
 | bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
-| bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | todo | Current implementation evaluates the open order menu. |
+| bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | next | Current implementation evaluates the open order menu. |
 | bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | done | PR #288. Tooltip and Bazaar panel recommend instant sale, offer or NPC after tax; needs recording. |
 | bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | done | PR #342 (#331). Needs recording. Calculate valid amounts using available purse and inventory space. |
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | todo | Preserve previous quantity and price for manual re-entry. |
@@ -239,7 +239,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | todo | Requires reliable encounter entity identification. |
 | slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | todo | Needs verified phase start and end signals. |
 | slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | done | #275, PR #279. Needs recording. Attunement exists. Matching dagger recommendation remains missing. |
-| slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | next | Include countdown and urgent audio cue. |
+| slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | codex | #363. Include countdown and urgent audio cue. |
 | slayer-vampire | Riftstalker mania, stake and Twinclaws | SH/SB | missing | high | L | todo | Requires separate Rift encounter state tracking. |
 | slayer-cleanup | Boss-specific sound and visual cleanup | SH/SB | missing | med | M | todo | Suppress irrelevant particles, sounds and distracting labels. |
 
@@ -250,7 +250,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-highlight | Highlight selected visible mobs | SH/SB | done | high | S | done | Configurable name matching and visible-only boxes. |
 | combat-health | General mob health bars | SH/SB | partial | high | M | done | #347, PR #356; needs recording. Dedicated damage display currently focuses on Slayer bosses. |
 | combat-boss-timers | Area boss spawn and respawn timers | SH | missing | high | M | done | PR #291. One card for Broodmother, Protector, Dragon, Arachne with spawn windows; needs recording. |
-| combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | codex | #355. Performance limits cap numbers without compacting individual values. |
+| combat-damage | Compact outgoing damage numbers | SH/SB | partial | high | M | done | #355, PR #359; needs recording. Performance limits cap numbers without compacting individual values. |
 | combat-ferocity | Ferocity and armor stack display | SH | missing | med | M | todo | Track temporary combat bonuses. |
 | combat-deployables | Deployable duration and replacement reminders | SH | missing | high | M | done | PR #269 (#261); needs recording. Include flares, orbs and overlapping effects. |
 | combat-fire-freeze | Fire Freeze duration indicator | SH/SB/SBO | missing | med | M | todo | Display observed freeze duration and expiry. |
@@ -303,7 +303,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | mine-commissions | Commission progress and completion ETA | SH/SB | done | high | S | done | Uses personal progress rate to estimate completion. |
 | mine-commission-target | Commission mob and block identification | SH/SB | partial | high | M | done | PR #289. Commission-aware mob outlines and block names; needs recording. |
-| mine-commission-route | Commission location labels and waypoints | SB | missing | high | M | next | Requires commission-to-location data. |
+| mine-commission-route | Commission location labels and waypoints | SB | missing | high | M | codex | #362. Requires commission-to-location data. |
 | mine-powder | Powder balances, gains and hourly rates | SH/SB | done | high | S | done | Spending does not reduce earned powder totals. |
 | mine-forge | Persistent Forge timers and completion alerts | SB | done | high | S | done | Continues counting across islands and restarts. |
 | mine-ability | Pickaxe ability cooldown | SB | done | high | S | done | Learns cooldown from observed usage cycles. |
@@ -346,7 +346,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-tree | Tree breaking progress and completion alert | SH/SB | missing | high | M | done | PR #310 (#303). New module features/foraging (foraging.tree_progress); needs recording. |
 | forage-sweep | Sweep area and detailed statistics | SB | missing | high | M | done | #349, PR #356; needs recording. Show expected coverage and sweep results. |
 | forage-clean | Reduce tree visual obstruction | SH | missing | med | M | todo | Improve visibility during active foraging. |
-| forage-beacon | Moonglade beacon tuning solver | SH/SB | missing | high | M | next | Interpret observed tuning clues. |
+| forage-beacon | Moonglade beacon tuning solver | SH/SB | missing | high | M | codex | #361. Interpret observed tuning clues. |
 | forage-hotf | Heart of the Forest perk information | SH/SB | missing | high | M | done | #341, PR #344. Needs recording. Include perk levels, active state and upgrade costs. |
 | forage-lottery | Forest lottery information | SH | missing | low | S | todo | Track eligibility and relevant timing. |
 | forage-terracotta | Terracotta puzzle guidance | SB | missing | med | M | todo | Requires puzzle recordings and solution logic. |
@@ -371,12 +371,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 |---|---|---|---|---|---|---|---|
 | farm-rate | Crop collection per second and hour | SH/SB | done | high | S | done | Uses held farming tool counters. |
 | farm-profit | Farming coins per hour | SH/SB | done | high | S | done | Chooses the better NPC or Bazaar value. |
-| farm-bps | Actual blocks broken per second | SH/SB | partial | high | M | codex | #352. Crop counter rates do not establish physical blocks broken. |
+| farm-bps | Actual blocks broken per second | SH/SB | partial | high | M | done | #352, PR #359; needs recording. Crop counter rates do not establish physical blocks broken. |
 | farm-skill | Farming XP and leveling speed | SH/SB | done | high | S | done | Covered by general skill tracking. |
 | farm-milestones | Crop milestone progress and ETA | SH/SB | missing | high | M | done | PR #223 (#205). Tier, meter, crops left, ETA, fastest-crop hint with labelled estimates. Needs recording. |
 | farm-best-crop | Recommend next milestone crop | SH | missing | high | M | done | #313, PR #335 (batch, local gate). Needs recording. |
 | farm-fortune | True Farming Fortune and per-crop breakdown | SH | missing | high | L | todo | Requires detailed equipment, pet, tool and upgrade calculations. |
-| farm-speed | Recommended farming speed and angles | SH/SB | missing | high | M | next | Crop-specific speed, yaw and pitch guidance. |
+| farm-speed | Recommended farming speed and angles | SH/SB | missing | high | M | codex | #360. Crop-specific speed, yaw and pitch guidance. |
 | farm-direction | Live yaw and pitch display | SH/SB | missing | med | S | todo | Expose player rotation as reusable HUD values. |
 | farm-lane | Lane-end and direction reminders | SH | missing | med | M | todo | Use movement observations for informational alerts only. |
 | farm-tool | Wrong farming tool warning | SH | missing | high | M | done | #273, PR #282. Needs recording. Compare targeted crop with equipped tool. |
@@ -427,7 +427,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-rooms | Automatic room identification | SB | missing | high | L | todo | Requires independently sourced room templates and rotation matching. |
 | dungeon-secret-waypoints | Room-specific secret waypoints | SB | missing | high | L | todo | Depends on accurate room identification and secret data. |
 | dungeon-secret-sync | Party room and secret synchronization | SB | missing | high | L | todo | Requires optional network service and validated shared state. |
-| dungeon-secret-personal | Per-player secrets found | SB | missing | high | M | codex | #353. Track individual discoveries separately from team totals. |
+| dungeon-secret-personal | Per-player secrets found | SB | missing | high | M | done | #353, PR #359; needs recording. Track individual discoveries separately from team totals. |
 | dungeon-secret-chime | Secret discovery sound | SH | missing | med | S | todo | Needs reliable secret collection signals. |
 | dungeon-room-preview | Room browser and practice previews | SB | missing | med | L | todo | Depends on reusable room model and secret data. |
 | dungeon-rare-room | Rare room alerts | SB | missing | med | S | todo | Depends on room recognition. |
@@ -450,11 +450,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | todo | Preserve observed sequence for manual completion. |
 | dungeon-arrow | Arrow Align device guidance | SB | missing | high | M | todo | Determine desired arrow orientation. |
 | dungeon-target | Target Practice and Lights On device guidance | SB | missing | med | M | todo | Requires device-specific world observations. |
-| dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | todo | Show class, name and useful status prominently. |
+| dungeon-leap | Improved Spirit Leap player selector | SH/SB | missing | high | M | next | Show class, name and useful status prominently. |
 | dungeon-party | Improved dungeon party finder | SH/SB | missing | high | L | todo | Compare classes, levels and party requirements. |
 | dungeon-teammates | Party class and health indicators | SH/SB | missing | high | M | todo | Use available party information and visible player indicators. |
 | dungeon-starred | Starred mob and dangerous enemy identification | SH/SB | partial | high | M | todo | Generic mob highlighting lacks dedicated dungeon classification. |
-| dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | todo | Key pickup alerts exist without location guidance. |
+| dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | next | Key pickup alerts exist without location guidance. |
 | dungeon-blood | Blood room spawn and camp timers | SH/SB | partial | high | M | todo | Blood completion callouts exist without predictive timings. |
 | dungeon-guardian | F3 Guardian health display | SB | missing | med | M | todo | Combine individual Guardian health into one panel. |
 | dungeon-livid | Correct Livid identification | SH/SB | missing | high | M | todo | Match encounter color signals with visible boss variants. |
@@ -472,7 +472,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
 | kuudra-phase | Kuudra phase and objective HUD | SB | missing | high | L | todo | Requires tier-specific encounter state. |
-| kuudra-supplies | Supply and fuel cell location guidance | SB | missing | high | M | todo | Include supply piles and delivery locations. |
+| kuudra-supplies | Supply and fuel cell location guidance | SB | missing | high | M | next | Include supply piles and delivery locations. |
 | kuudra-safe | Safe position and pearl destination markers | SB | missing | high | M | todo | Requires verified arena coordinates. |
 | kuudra-poison | Low or missing arrow poison warnings | SB | missing | high | S | done | #319, PR #335 (batch, local gate). Needs recording. |
 | kuudra-danger | Kuudra danger and attack warnings | SB | missing | high | M | todo | Requires encounter recordings and attack signals. |
@@ -640,7 +640,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | perf-players | Reduce crowd rendering in busy areas | SH | done | high | S | done | Strong preset supports busy-island player suppression. |
 | perf-armor | Hide unnecessary player armor layers | SH | missing | med | M | todo | Reduce equipment rendering while preserving player visibility. |
 | perf-ghost | Clean up stale visual entities | SH | missing | med | M | todo | Requires safe identification of obsolete client-side entities. |
-| perf-fishing | Reduce other players' fishing effects | SH/SB | missing | high | M | codex | #354. Context-aware rod, bobber and particle suppression. |
+| perf-fishing | Reduce other players' fishing effects | SH/SB | missing | high | M | done | #354, PR #359; needs recording. Context-aware rod, bobber and particle suppression. |
 | perf-dungeon | Suppress excess post-boss dungeon effects | SH | partial | med | M | todo | General limits exist without dungeon completion detection for rendering. |
 | perf-chunks | Cache previously observed Hub terrain | SBO | missing | med | L | todo | SBO maintains terrain data for distant burrow calculations. |
 | perf-shaders | Explicit Iris shader compatibility | SB | missing | med | L | todo | Requires shader-specific testing of custom HUD and world rendering. |
