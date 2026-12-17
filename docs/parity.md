@@ -25,10 +25,10 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | fish-area-trackers | Per-area rare catch and drop tracker | #475 | 2026-12-17 15:09 |
-| 2 | rift-motes | Motes item prices and earning rate | #474 | 2026-12-17 15:10 |
-| 3 | dungeon-livid | Correct Livid identification | #473 | 2026-12-17 15:10 |
-| 4 | ah-search | Search overlay and saved searches | #472 | 2026-12-17 15:10 |
+| 1 | rift-motes | Motes item prices and earning rate | #474 | 2026-12-17 15:10 |
+| 2 | dungeon-livid | Correct Livid identification | #473 | 2026-12-17 15:10 |
+| 3 | kuudra-build | Ballista build progress and unfinished piles | #477 | 2026-12-17 15:20 |
+| 4 | hud-weather | Weather forecast, timers and alerts per island | #478 | 2026-12-17 15:21 |
 | 5 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
 | 6 | qol-minion | Minion status and upgrade requirements |  |  |
 | 7 | fish-barn | Barn fishing creature timer |  |  |
@@ -37,8 +37,9 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 10 | dungeon-boulder | Boulder puzzle solution |  |  |
 | 11 | rift-effigy | Blood Effigy locations and status |  |  |
 | 12 | dungeon-teleport | Teleport Maze destination tracking |  |  |
-| 13 | kuudra-build | Ballista build progress and unfinished piles |  |  |
-| 14 | dungeon-tick-timers | F7 Storm, Goldor and Necron tick timers |  |  |
+| 13 | nav-etherwarp | Etherwarp landing preview |  |  |
+| 14 | hud-sack-pins | Pinned sack item counts |  |  |
+| 15 | hud-full-inv | Full inventory warning at a chosen empty-slot count |  |  |
 
 ## Milestones
 
@@ -56,6 +57,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 15:40: landed fish-area-trackers #475 and ah-search #472 (batch PR #479, local gate 2139 tests + CI green); started kuudra-build #477 and hud-weather #478 (6 running); promoted nav-etherwarp, hud-sack-pins and hud-full-inv to keep 10 queued. 149 merged.
 - 2026-12-17 15:14: landed item-equipment #445, dungeon-simon #446, rift-crux #447, kuudra-health #448 (batch PR #461, local gate 2000 tests + CI green); mine-treasure #458, perf-particles #457 (PR #466, 2032 tests); dungeon-terminal-lights #463, fish-lootshare #465, nav-warp #464 (PR #470, 2070 tests); price-estimate #462 (PR #471, 2085 tests); kuudra-danger #468, mine-breakpoints #467 (PR #476, 2116 tests); all CI green. Started fish-area-trackers #475, rift-motes #474, dungeon-livid #473, ah-search #472 (4 running; all six slots were used during the run). Promoted fish-area-trackers, dungeon-invincibility, mine-breakpoints, dungeon-boulder, rift-effigy, dungeon-teleport, kuudra-build, dungeon-tick-timers (high value, effort M) to keep 10+ next; removed a stale duplicate perf-particles row. 147 merged; milestones 135 and 145 passed, next at 155.
 - 2026-12-17 19:50: (study thread, not a manager run) added 133 rows from Coleweight, Feesh, Odin, SkyOcean and Skysoft; 14 are `skip` (automatic chat, menu clicks, auto sprint, ESP, auto requeue). Mod docs in docs/mods/.
 - 2026-12-17 14:48: nothing to harvest (item-equipment #445, dungeon-simon #446, rift-crux #447, kuudra-health #448 still running). Filled the two idle slots: mine-treasure (#458; chat lines plus the existing chest block scan, no api or platform change) and perf-particles (#457; additive `RenderLimits.ParticleRules`, optional `BlockEffectsMixin` for block bursts and cracks, off by default; the study brief's conditional test against sources/ was removed before launch). Promoted rift-motes, kuudra-danger, dungeon-terminal-color to keep 10 next. 133 merged; next milestone at 135.
@@ -125,13 +127,13 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | done | #346, PR #357; needs recording. Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
 | hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
-| hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | todo | Thunderstorm, Tropical Rain, Blizzard and other weather from the tab list; forecast of next intensities, start/end alerts, one click to warp. As a widget plus rule trigger. |
-| hud-sack-pins | Pinned sack item counts | SO/SS | missing | med | S | todo | Player picks items from item-sacks data; live counts, flash on [Sacks] changes. |
+| hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | codex | #478. Started 2026-12-17 15:21. `everyday.weather`: tab list first, sidebar fallback; forecast labelled tab/rule/learned; warp only as a chat-field hint. |
+| hud-sack-pins | Pinned sack item counts | SO/SS | missing | med | S | next | Player picks items from item-sacks data; live counts, flash on [Sacks] changes. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-queue | Server queue position and wait estimate | SO | missing | low | S | todo | Estimate from the rate of position changes in the queue title. |
 | hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | todo | Command-driven start, pause, reset; title at zero; optional personal best per named timer. |
 | hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | todo | Reuse the chat-xp reader; fall back to vanilla XP when unknown. |
 | hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | todo | Use the Mod API party packet; never send /party list on its own (Skysoft does). |
-| hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | todo | Title and sound with hysteresis; ignore sack-bound pickups. |
+| hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | next | Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | missing | low | M | todo | Read-only display through the Hud service. |
 | hud-real-time | Local real-time clock | SS | missing | low | S | todo | Simple widget. |
 
@@ -253,7 +255,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-materials | Shopping list for crafting materials | SH | missing | high | L | todo | Expand recipes into purchasable ingredients and quantities. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | bz-refresh | Bazaar price refresh countdown | SH | missing | low | S | todo | Show age and expected next refresh. |
 | ah-browser | Improved auction browser and filters | SB | missing | high | L | todo | Rich listing cards with sorting and market comparisons. |
-| ah-search | Search overlay and saved searches | SB | partial | high | M | codex | #472. Started 2026-12-17 15:10. Keeps the vanilla sign; hints fill text the player confirms; no api change. |
+| ah-search | Search overlay and saved searches | SB | partial | high | M | done | PR #479 (#472). Saved and recent searches, shorthand, lowest BIN hints; vanilla sign kept. Needs recording. |
 | ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | done | PR #426. #413. Worker started 2026-12-17 13:10. |
 | ah-outbid | Auction outbid notifications | SH | missing | high | S | done | PR #242. Item, bidder and increase, estimated top bid vs lowest BIN, dedupe, leading reminders, Bids card. Needs recording. |
 | ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | done | #302, PR #335 (batch, local gate). Needs recording. |
@@ -355,7 +357,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-totem | Fishing totem duration | SH | missing | med | S | done | PR #435 (#424). |
 | fish-thunder | Thunder Sparks identification | SH | missing | med | M | todo | Highlight visible collectible sparks. |
 | fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | done | #312, PR #335 (batch, local gate). Needs recording. Beyond this: docs/mods/Feesh.md. |
-| fish-area-trackers | Per-area rare catch and drop tracker | Feesh | partial | high | M | codex | #475. Started 2026-12-17 15:09. One card per fishing area; no api change; Torrhus and Lotus Atoll generic only. |
+| fish-area-trackers | Per-area rare catch and drop tracker | Feesh | partial | high | M | done | PR #479 (#475). One card per fishing area; Torrhus and Lotus Atoll generic until recorded. Needs recording. |
 | fish-treasure | Treasure fishing tracker | Feesh | missing | med | S | todo | Good/Great/Outstanding counts, Treasure Dye drops, streaks. |
 | fish-ready-check | "Ready to fish" check: bag, bait, armor and rod | Feesh | missing | med | S | todo | One warning on the first cast: Fishing Bag or Bait Sack off, no fishing armor, casting a Grappling Hook or whip. |
 | fish-consumables | Moby-Duck and Salt timers and progress | Feesh | missing | med | S | todo | Expiry in the active-effects panel, Moby-Duck evolution % in the slot. |
@@ -609,7 +611,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-vanquisher | Vanquisher alerts and coordinate sharing | SH | missing | high | M | done | #439, PR #454. Kill estimates wait on mob hit attribution. Needs recording. |
 | crimson-ashfang | Ashfang orbs, souls and underling timers | SH | missing | high | L | todo | Distinguish blaze types and active mechanics. |
 | crimson-hitboxes | Exe, Wai and Zee target indicators | SH | missing | low | M | todo | Improve identification of visible targets. |
-| kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | next | Build %, unfinished pile markers, stun % alert. Promoted 2026-12-17 15:14 to keep 10 queued. |
+| kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | codex | #477. Started 2026-12-17 15:20. Build % from pile name tags, rate and time to done, stun alert; NameTagText hide; no api change. |
 | kuudra-crate-priority | Supply crate priority by pre spot | Odin | missing | med | M | todo | Display only; Odin's automatic party alert excluded. |
 | kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | todo | Supplies, build, stun and kill per tier; share the dungeon-splits engine. |
 | kuudra-fresh | Party Fresh Tools timers | Odin | missing | low | S | todo | From party messages; never send our own automatically. |
@@ -715,7 +717,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-trevor | Trevor hunt and pelt animal guidance | SH/SB | partial | med | M | todo | Generic mob selection exists without active hunt state. |
 | nav-barn | Treasure Hunter and Hungry Hiker clues | SB | missing | med | M | todo | Map daily hints to destinations or requested items. |
 | nav-mushrooms | Glowing Mushroom identification | SB | missing | low | M | todo | Highlight visible collectible mushrooms. |
-| nav-etherwarp | Etherwarp landing preview | Odin | missing | high | M | todo | Target block outline, fail colour when the warp would fail. Visual only. |
+| nav-etherwarp | Etherwarp landing preview | Odin | missing | high | M | next | Target block outline, fail colour when the warp would fail. Visual only. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | nav-route-tools | Route optimiser and structure-check route | CW | missing | low | M | todo | Nearest-neighbour reorder of an imported route and a structure-check route, on our own route format. |
 | nav-line | Guide line to typed coordinates | CW | missing | med | S | todo | Command draws a line to x [y] z; clears on arrival. |
 
