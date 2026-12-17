@@ -159,6 +159,30 @@ deaths arriving after that match can skew a sample.
 - Value `fishing.rare_catches` (per profile) and trigger `fishing.rare_catch` (field `creature`), so
   a rule can do more, for example post a party message.
 
+### Rare sea creature highlight (#294, `fishing.rare_highlight`)
+
+- On by default while fishing, and stays active while creatures are tracked. Skips Dungeons
+  and Kuudra. Every species marked rare in the catch catalog qualifies. Lower `min_rarity`
+  from `legendary` to include more species. Raising it never excludes a marked rare.
+- Each visible body gets a box with its name, health and estimated time left. Yours stand
+  out at full brightness. Others have half opacity and an “· other” label. Neither boxes nor
+  labels show through walls. The **Rare** card lists up to four, yours first, then nearest.
+- Ownership is an estimate. After your catch line, the nearest new matching creature within
+  12 blocks and 1.5 seconds counts as yours (two for Double Hook). A crowded spot can fool
+  this check. Other catches get one nearby title and bell after 1.5 seconds. Your catch
+  alerts still come from `fishing.sea_creatures`.
+- The clock starts when first seen. The six-minute estimate is unverified, especially for
+  creatures already nearby. Set `despawn_minutes` from 1 to 15. Your creatures get one
+  warning with a minute left. Timers can continue out of sight, but boxes disappear immediately.
+- Under `fishing.rare_highlight`, toggle `box`, `label`, `others` (drawing only), `others_title`,
+  `others_sound` and `despawn_alert` separately. `max` limits boxes to 10 by default (1–30).
+  Set `color_mythic` (pink), `color_legendary` (gold) and `color_epic` (purple, also used for
+  lower tiers) in RRGGBB or AARRGGBB hex.
+- Rules can read `fishing.rare_nearby`, `fishing.rare_own`, `fishing.rare_nearest` and
+  `fishing.rare_despawn_seconds` (earliest of yours). All three triggers carry `species` and
+  `name`. `fishing.rare_seen` adds `rarity` and `own`, `fishing.rare_despawn_soon` adds `seconds`,
+  and `fishing.rare_gone` adds `own`, `seconds_alive` and `reason` (`killed`, `gone` or `despawned`).
+
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
@@ -373,6 +397,7 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 ## For developers
 
 - #287 · `AreaBosses` feeds keyed tab and chat matches and a 20-tick clock into the per-server `BossClock`. No particles, coordinates, mob tracking or warp commands.
+- #294 shares the catalog and keyed catch dispatcher. `RareCreatures` relinks missing IDs within two blocks and one second, treats health below 2% as a kill, and drops unseen creatures after five continuous seconds within 20 blocks. Island, server and profile changes clear all tracks and claims.
 
 - `MinibossRoster` maps `slayer.boss` to cumulative tier lists. Only a nonempty roster requests `Mobs.need()`.
 - While a feature holds `Mobs.need()`, read `nameTags()`, `heads()` and `player()` together on
@@ -434,6 +459,9 @@ and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorve
 - #287 (unverified) · Record both Arachne summon messages, first boss line and down line.
   Time Calling and Crystal separately. Magma Boss is excluded because the old Blazing
   Fortress signal is gone.
+- #294 needs live recordings of every rare name tag, especially The Loch Emperor, Wiki Tiki
+  and Water Hydra's second phase. Measure catch-to-spawn delay and player distance, check
+  entity ID changes, time each species' actual despawn and compare a kill with a despawn.
 
 - **#293, unverified** — Record each slayer's tags as `Mob.name` reads them, the first tier of
   each miniboss and which rider or mount box belongs to Primordial Jockey. Check the exact

@@ -25,7 +25,7 @@ final class SeaCreatureCatalog {
 
     private static final List<String> CATEGORIES = List.of("water", "crimson", "hollows", "bayou", "oasis",
             "galatea", "winter", "spooky", "festival", "hotspot", "other");
-    private static final Set<String> RARITIES = Set.of("common", "uncommon", "rare", "epic", "legendary", "mythic");
+    static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary", "mythic");
     private static final Map<String, Species> INDEX = load();
     private static final List<Species> ALL = List.copyOf(INDEX.values());
 

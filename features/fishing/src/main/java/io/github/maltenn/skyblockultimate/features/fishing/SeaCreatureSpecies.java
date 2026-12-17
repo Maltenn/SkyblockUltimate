@@ -32,6 +32,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -131,15 +132,7 @@ public final class SeaCreatureSpecies implements Feature {
         known.set((long) SeaCreatureCatalog.all().size());
         settings.get(FIRST_ALERT);
         settings.get(COUNT_DOUBLE);
-        ChatPatterns chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), DOUBLE_HOOK, m -> counter.arm(clock.instant())));
-        context.own(chat.on(context.featureId(), FishingTracker.TROPHY, m -> counter.cancel()));
-        context.own(chat.on(context.featureId(), FishingPatterns.CATCH, m -> {
-            // "You caught a Sea Walker." also matches the generic loot pattern.
-            if (!MESSAGES.contains(m.text())) counter.cancel();
-        }));
-        PATTERNS.forEach((species, pattern) -> context.own(chat.on(context.featureId(), pattern,
-                match -> caught(species, match.group("double") != null))));
+        listen(context, counter, clock, this::caught);
         context.own(settings.onChange(ROWS, ignored -> publish()));
         context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> {
             counter.cancel();
@@ -159,6 +152,20 @@ public final class SeaCreatureSpecies implements Feature {
         });
         publish();
         context.own(context.service(Hud.class).add(widget()));
+    }
+
+    // Each subscriber owns its pairing state. The dispatcher shares the actual match by key.
+    static void listen(FeatureContext context, SpeciesCounter counter, InstantSource clock,
+            BiConsumer<Species, Boolean> caught) {
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), DOUBLE_HOOK, m -> counter.arm(clock.instant())));
+        context.own(chat.on(context.featureId(), FishingTracker.TROPHY, m -> counter.cancel()));
+        context.own(chat.on(context.featureId(), FishingPatterns.CATCH, m -> {
+            // "You caught a Sea Walker." also matches the generic loot pattern.
+            if (!MESSAGES.contains(m.text())) counter.cancel();
+        }));
+        PATTERNS.forEach((species, pattern) -> context.own(chat.on(context.featureId(), pattern,
+                match -> caught.accept(species, match.group("double") != null))));
     }
 
     private void caught(Species species, boolean inline) {

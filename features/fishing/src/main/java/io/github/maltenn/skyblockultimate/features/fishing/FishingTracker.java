@@ -150,6 +150,12 @@ public final class FishingTracker implements Feature {
         ValuePublisher<String> trophyLast = context.own(values.publish(TROPHY_LAST));
         ValuePublisher<Boolean> active = context.own(values.publish(ACTIVE));
         lastCatch = null;
+        // A new catalog row can precede the tracker's legacy catch lists. Wake mob readers
+        // even on a first cast with no bobber sample, without changing session counters.
+        SeaCreatureSpecies.PATTERNS.values().forEach(pattern -> context.own(chat.on(context.featureId(), pattern, m -> {
+            lastCatch = clock.instant();
+            active.set(true);
+        })));
         FishingProfit loot = new FishingProfit(context, () -> {
             lastCatch = clock.instant();
             active.set(true);
