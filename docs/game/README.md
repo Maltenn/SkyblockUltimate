@@ -40,7 +40,8 @@ feature ideas for a mod, and open questions.
 Step-by-step guides (how to do things, in what order, and when each fact last changed) live in
 [guides/](guides/README.md), with a coverage list (topics, status, priority) and a research log.
 Written so far: [Abiphone contacts](guides/abiphone-contacts.md), [SkyBlock Level](guides/skyblock-level.md),
-[first day](guides/first-day.md) and [fairy souls](guides/fairy-souls.md). Sources there include the second community wiki,
+[first day](guides/first-day.md), [fairy souls](guides/fairy-souls.md) and
+[islands and travel scrolls](guides/islands-and-travel-scrolls.md). Sources there include the second community wiki,
 <https://hypixelskyblock.minecraft.wiki/>.
 
 ## Cross-cutting findings for the mod
