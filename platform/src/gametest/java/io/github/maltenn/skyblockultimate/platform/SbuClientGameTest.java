@@ -102,6 +102,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         titleScreen(context, mod);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
+            context.runOnClient(client -> {
+                client.getConnection().sendCommand("sbu diagnostics copy");
+                String reportText = client.keyboardHandler.getClipboard();
+                check("diagnostics copied full report", reportText.startsWith("Skyblock Ultimate")
+                        && reportText.contains("== Versions =="));
+                check("diagnostics hid account name", !reportText.contains(client.getUser().getName()));
+            });
             for (String command : List.of(
                     "bossbar add sbu:test \"SBU test boss\"",
                     "bossbar set sbu:test players @a",

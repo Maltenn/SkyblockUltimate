@@ -661,6 +661,7 @@ final class SbuCommands {
                 : mod.playtest().micWanted() ? "on for the next playtest" : "off"));
         say(ctx, "Recording guide: " + mod.guide().guide().remaining().size() + " of "
                 + mod.guide().guide().total() + " still to capture");
+        say(ctx, "Shareable report: /sbu diagnostics");
         return 1;
     }
 

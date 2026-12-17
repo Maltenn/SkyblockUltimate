@@ -137,7 +137,8 @@ States: `REGISTERED -> ENABLED -> ACTIVE -> ENABLED -> DISABLED`, plus `FAILED`.
 - An exception inside a feature is caught at the boundary, reported once with a copyable report,
   and counted. After repeated failures the feature moves to `FAILED` and is switched off for the
   session with a notice (circuit breaker). One broken feature never takes the game or other
-  features down.
+  features down. `FeatureManager.health()` and `onFailure` feed the shareable
+  [`/sbu diagnostics` report](guides/diagnostics.md) and the one-time failure notice.
 - Registration is **compile-time**: an annotation processor finds `@Feature` classes, validates
   handler signatures, scopes and setting ids, and generates the module index and direct-dispatch
   code. No classpath scanning and no reflection at runtime. A mistake fails the build.

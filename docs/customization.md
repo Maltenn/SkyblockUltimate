@@ -126,6 +126,7 @@ a break does not lower your rate.
 /sbu widget remove widget1
 /sbu values            (every value you can use, with its current value)
 /sbu values event      (only names containing "event")
+/sbu diagnostics       (show mod health and copy a scrubbed report)
 ```
 
 ` | ` separates lines. A placeholder is `{name}` or `{name:format}`; formats: `short` (1.2M),
@@ -238,6 +239,10 @@ the bite trigger and its clock tied to the actual marker.
 `fishing.lootshares_session`, `fishing.lootshare_missed_session` and `fishing.lootshare_farthest`.
 Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
 and `fishing.lootshare_called`.
+
+[Diagnostics](guides/diagnostics.md) publishes `sbu.failed_features` (Long), the number of
+failed features this session. The `sbu.feature_failed` trigger supplies `feature` (the ID)
+and `during` (the operation that failed).
 
 [Mod updates](data-repo.md#mod-updates) publish `sbu.update_state`, `sbu.update_running`,
 `sbu.update_channel`, `sbu.update_latest` (when offered) and `sbu.update_important` (compatible
