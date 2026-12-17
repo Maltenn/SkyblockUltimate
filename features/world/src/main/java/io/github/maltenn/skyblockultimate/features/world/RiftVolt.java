@@ -1,0 +1,282 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Mob;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.world.VoltWatch.State;
+import io.github.maltenn.skyblockultimate.features.world.VoltWatch.Volt;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+/** Local, line-of-sight markers and warnings for paired Volt bodies. */
+@RegisterFeature(id = "world.rift_volt", islands = {RiftTime.ISLAND})
+public final class RiftVolt implements Feature {
+    private static final String PREFIX = "world.rift_volt.";
+    public static final Setting<String> NAMES = Setting.text(PREFIX + "names", "Volt");
+    public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 8, 3, 20);
+    public static final Setting<Long> CHARGE_SECONDS = Setting.wholeNumber(PREFIX + "charge_seconds", 10, 2, 30);
+    public static final Setting<String> TEXTURES = Setting.text(PREFIX + "textures", "");
+    public static final Setting<String> STRIKE_SOUNDS = Setting.text(PREFIX + "strike_sounds",
+            "minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact");
+    public static final Setting<Boolean> LEARN = Setting.toggle(PREFIX + "learn", true);
+    public static final Setting<Boolean> GUESS = Setting.toggle(PREFIX + "guess", true);
+    public static final Setting<Boolean> TITLE = Setting.toggle(PREFIX + "title", true);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> RING = Setting.toggle(PREFIX + "ring", true);
+    public static final Setting<Boolean> OUTLINE = Setting.toggle(PREFIX + "outline", true);
+    public static final Setting<Boolean> COUNTDOWN = Setting.toggle(PREFIX + "countdown", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+
+    static final ValueKey<Long> NEARBY = ValueKey.of("world.volt_nearby", Long.class);
+    static final ValueKey<String> STATE = ValueKey.of("world.volt_nearest_state", String.class);
+    static final ValueKey<Double> DISTANCE = ValueKey.of("world.volt_nearest_distance", Double.class);
+    static final ValueKey<Long> IN_RANGE = ValueKey.of("world.volt_charging_in_range", Long.class);
+    static final ValueKey<Double> SECONDS = ValueKey.of("world.volt_strike_seconds", Double.class);
+    static final ValueKey<Long> STRIKES = ValueKey.of("world.volt_strikes_session", Long.class);
+    static final Id CHARGING = Id.of("world.volt_charging");
+    static final Id TRANSITION = Id.of("world.volt_state");
+    static final Id STRIKE = Id.of("world.volt_strike");
+    static final Id LEARNED = Id.of("world.volt_learned");
+
+    private final VoltWatch watch = new VoltWatch();
+    private FeatureContext context;
+    private Settings settings;
+    private InstantSource clock;
+    private Tracker tracker;
+    private Mobs mobs;
+    private Triggers triggers;
+    private Alerts alerts;
+    private WorldShapes.Handle shapes;
+    private Subscription sounds, widget;
+    private Set<String> names, soundIds;
+    private ValuePublisher<Long> nearby, inRange, strikes;
+    private ValuePublisher<String> state;
+    private ValuePublisher<Double> distance, seconds;
+    private long count, radius;
+    private boolean present, near;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        tracker = context.service(Trackers.class).tracker(Id.of("world_rift_volt"));
+        triggers = context.service(Triggers.class);
+        alerts = context.service(Alerts.class);
+        mobs = context.service(Mobs.class);
+        context.own(mobs.need());
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        Values values = context.service(Values.class);
+        nearby = context.own(values.publish(NEARBY));
+        state = context.own(values.publish(STATE));
+        distance = context.own(values.publish(DISTANCE));
+        inRange = context.own(values.publish(IN_RANGE));
+        seconds = context.own(values.publish(SECONDS));
+        strikes = context.own(values.publish(STRIKES));
+        context.own(this::close);
+        load();
+        refresh();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> load()));
+        for (var setting : List.of(NAMES, RADIUS, CHARGE_SECONDS, TEXTURES, STRIKE_SOUNDS, LEARN, GUESS,
+                TITLE, SOUND, RING, OUTLINE, COUNTDOWN, HUD))
+            context.own(settings.onChange(setting, ignored -> refresh()));
+        context.on(MobsUpdated.class, ignored -> scan());
+        context.on(SoundHeard.class, this::heard);
+    }
+
+    private void close() {
+        if (sounds != null) sounds.close();
+        if (widget != null) widget.close();
+        sounds = widget = null;
+    }
+
+    private static Set<String> tokens(String text) {
+        Set<String> result = new HashSet<>();
+        for (String token : text.toLowerCase(Locale.ROOT).split("[,;]"))
+            if (!token.isBlank()) result.add(token.strip());
+        return Set.copyOf(result);
+    }
+
+    private void refresh() {
+        close();
+        radius = settings.get(RADIUS);
+        names = tokens(settings.get(NAMES));
+        soundIds = tokens(settings.get(STRIKE_SOUNDS));
+        sounds = context.service(Sounds.class).watch(soundIds);
+        watch.configure(settings.get(TEXTURES), radius, settings.get(CHARGE_SECONDS),
+                settings.get(LEARN), settings.get(GUESS));
+        if (settings.get(HUD)) {
+            widget = context.service(Hud.class).add(HudWidget.builder("world.rift_volt").name("Volt")
+                    .show(Show.WHEN_ACTIVE).happening(r -> r.get(NEARBY).orElse(0L) > 0)
+                    .content(this::card).preview(NEARBY, 1L).preview(STATE, "charging").preview(DISTANCE, 5.2)
+                    .preview(IN_RANGE, 1L).preview(SECONDS, 3.4).preview(STRIKES, 2L).build());
+        }
+        if (present) scan();
+    }
+
+    private void load() {
+        watch.restore(tracker.label("volt_learned").orElse(""));
+        count = 0;
+        present = false;
+        clear();
+        shapes.set(List.of());
+    }
+
+    private void save() {
+        if (!watch.dirty()) return;
+        String label = watch.label();
+        if (!tracker.label("volt_learned").orElse("").equals(label)) tracker.setLabel("volt_learned", label);
+    }
+
+    private void scan() {
+        List<Mob> tags = mobs.nearby().stream()
+                .filter(mob -> names.contains(mob.name().toLowerCase(Locale.ROOT))).toList();
+        if (tags.isEmpty() || mobs.player().isEmpty()) {
+            if (present) {
+                present = false;
+                shapes.set(List.of());
+                clear();
+            }
+            return;
+        }
+        present = true;
+        var reading = watch.read(tags, mobs.heads(), mobs.player().orElseThrow(), clock.millis());
+        save();
+        publish(reading.volts());
+        List<Shape> markers = new ArrayList<>();
+        for (Volt volt : reading.volts()) {
+            for (var change : reading.transitions()) {
+                if (change.headId() == volt.headId())
+                    triggers.fire(TRANSITION, Map.of("from", word(change.from()), "to", word(change.to()),
+                            "distance", volt.distance()));
+            }
+            if (volt.guessed()) alerts.line("Volt changed mood nearby", 2);
+            if (watch.firstWarning(volt)) {
+                double left = volt.chargeLeftSeconds().orElse(0);
+                if (settings.get(TITLE)) alerts.title("Volt charging" + (left > 0 ? " " + time(left) : ""), 1.5);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.BELL);
+                triggers.fire(CHARGING, Map.of("distance", volt.distance(), "seconds", left, "guessed", volt.guessed()));
+            }
+            draw(volt, markers);
+        }
+        shapes.set(markers);
+    }
+
+    private void heard(SoundHeard event) {
+        if (!present || !soundIds.contains(event.id())) return;
+        Vec3 offset = event.position();
+        Vec3 source = event.relative() ? mobs.player().orElseThrow().add(offset.x(), offset.y(), offset.z()) : offset;
+        watch.strike(source, event.atMillis()).ifPresent(hit -> {
+            boolean inside = hit.volt().distance() <= radius;
+            if (inside) strikes.set(++count);
+            triggers.fire(STRIKE, Map.of("distance", hit.volt().distance(), "inside", inside));
+            if (hit.learned()) triggers.fire(LEARNED, Map.of("texture", hit.texture(), "votes", (long) hit.votes()));
+            save();
+        });
+    }
+
+    private static String word(State mood) { return mood.name().toLowerCase(Locale.ROOT); }
+    private static String time(double left) { return String.format(Locale.ROOT, "%.1fs", left); }
+    private static double tenth(double value) { return Math.round(value * 10) / 10.0; }
+
+    private void clear() {
+        near = false;
+        nearby.clear();
+        state.clear();
+        distance.clear();
+        inRange.clear();
+        seconds.clear();
+        strikes.clear();
+    }
+
+    private void publish(List<Volt> volts) {
+        long total = volts.stream().filter(v -> v.distance() <= 20).count();
+        if (total == 0) {
+            if (near) clear();
+            return;
+        }
+        near = true;
+        Volt first = volts.getFirst();
+        nearby.set(total);
+        state.set(word(first.state()));
+        distance.set(tenth(first.distance()));
+        inRange.set(volts.stream().filter(v -> v.state() == State.CHARGING && v.distance() <= radius).count());
+        volts.stream().filter(v -> v.distance() <= 20 && v.chargeLeftSeconds().isPresent()).findFirst()
+                .ifPresentOrElse(v -> seconds.set(tenth(v.chargeLeftSeconds().getAsDouble())), seconds::clear);
+        strikes.set(count);
+    }
+
+    private void draw(Volt volt, List<Shape> markers) {
+        Vec3 head = volt.position();
+        int color = switch (volt.state()) {
+            case FRIENDLY -> 0x7655DA83;
+            case HOSTILE -> 0x7AF25155;
+            case CHARGING -> 0x80BCDFFF;
+            case UNKNOWN -> 0x709DA5AA;
+        };
+        if (settings.get(OUTLINE) && volt.distance() <= 20)
+            markers.add(new Shape.Outline(Box.around(head.add(0, -.35, 0), .7, .7), color, false, false));
+        if (volt.state() != State.CHARGING || volt.distance() > radius + 10) return;
+        if (settings.get(COUNTDOWN)) volt.chargeLeftSeconds().ifPresent(left ->
+                markers.add(new Shape.Label(head.add(0, 1, 0), "Strike " + time(left), color, false, false)));
+        if (!settings.get(RING)) return;
+        Vec3 center = head.add(0, -1.5, 0);
+        int tint = volt.distance() <= radius ? 0x68FF6047 : 0x61FFC65A;
+        Vec3 start = center.add(radius, 0, 0);
+        Vec3 last = start;
+        for (int i = 1; i <= 32; i++) {
+            double angle = i * Math.PI / 16;
+            Vec3 end = i == 32 ? start : center.add(radius * Math.cos(angle), 0, radius * Math.sin(angle));
+            markers.add(new Shape.Line(last, end, tint, false));
+            last = end;
+        }
+    }
+
+    private Element card(ValueReader reader) {
+        String mood = reader.get(STATE).orElse("unknown");
+        Tone tone = switch (mood) {
+            case "charging" -> reader.get(IN_RANGE).orElse(0L) > 0 ? Tone.DANGER : Tone.WARNING;
+            case "hostile" -> Tone.WARNING;
+            case "friendly" -> Tone.SUCCESS;
+            default -> Tone.NEUTRAL;
+        };
+        List<Element> rows = new ArrayList<>();
+        reader.get(DISTANCE).ifPresent(d -> rows.add(Ui.row("Distance", d + " m", tone)));
+        reader.get(SECONDS).ifPresent(s -> rows.add(Ui.row("Strike", time(s), tone)));
+        reader.get(STRIKES).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Strikes today", n.toString(), tone)));
+        return Ui.card(Ui.header("Volt", Ui.value(mood, tone)), rows);
+    }
+}

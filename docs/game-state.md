@@ -182,6 +182,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.objective` | verified | `Objective` |
 | `sidebar.footer` | verified | `www.hypixel.net` |
 | `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
+| `sidebar.combat.kuudra_tier` | unverified | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) |
 | `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
 | `mob.combat.hellion_immune` | unverified | `IMMUNE` |
 | `mob.combat.fire_pillar` | unverified | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |
@@ -790,6 +791,24 @@ Selectors supply `number` and `state`. Unknown states count as empty on panes an
 elsewhere. Both loadout names supply `number`. Helmet and pet come from `loreValue`.
 An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
 demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+
+## Equipment beside the inventory (#445)
+
+`EquipmentPatterns` keeps these keys local. The stats title and four type lines come from
+`2026-12-14-menus.jsonl.gz` (ticks 1305, 1494 and 2646). The first contents at 1305
+stop at slot 32. Missing kinds stay unknown or retain their previous reading until a
+bottom-row item arrives. The editor at tick 12434 is excluded.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.equipment.stats_title` | verified first title, alternate unverified | `Stats & Equipment`, `Your Equipment and Stats` |
+| `item.equipment.type_line` | verified first four, marked belt synthetic | `EPIC NECKLACE`, `MYTHIC CLOAK`, `EPIC BELT`, `LEGENDARY GLOVES`, `a LEGENDARY BELT a` |
+| `chat.equipment.equipped` | unverified | `You equipped a Molten Necklace!` |
+
+The type accepts a dungeon prefix and maps bracelets to the gloves slot. Equipment Sets
+reuses `menu.wardrobe.selector` above. The equipped column layout and chat timing need
+[live checks](prices.md#equipment-beside-the-inventory-445-itemsequipment).
+
 ## Slayer profit (#338)
 
 | Key | Confidence | Synthetic examples |
@@ -1201,6 +1220,14 @@ requires registration in the domain catalogue.
 | `menu.rift.guide_progress` | unverified | `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
 | `menu.rift.guide_label` | unverified | `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |
 
+## Crux Talisman (#447)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `lore.rift.crux_progress` | unverified | `IV Shadow : 17 / 90 kills` gives `tier`, `kind`, `current`, `needed`. Optional decimal, Roman I–X or dash tier, optional kills suffix and comma grouping. |
+| `lore.rift.crux_maxed` | unverified | `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
+| `lore.rift.crux_bonuses` | unverified | `Total Bonuses:` ends the progress rows. The colon is optional. |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
@@ -1469,3 +1496,9 @@ locally against the parsed mob name.
 | `mob.diana.hits` | unverified | A counter such as `75 Hits` or `King Minos 30 Hits`, optionally with level and icons. |
 | `mob.diana.shuriken` | unverified | Star-like mark among leading or trailing icons, e.g. `★`. Check resource packs. |
 | `mob.diana.type_icon` | unverified | Flower-like leading icon, e.g. `✿`. Check for a private-use glyph. |
+
+## Simon Says (#446)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.dungeon.p3_progress` | unverified | Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |

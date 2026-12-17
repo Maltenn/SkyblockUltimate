@@ -7,6 +7,8 @@ final class KuudraPatterns {
     private KuudraPatterns() {}
 
     // Unverified. A full run recording will decide these keywords and tag variants.
+    static final TextPattern TIER = TextPattern.of("sidebar.combat.kuudra_tier",
+            ".*\\(T(?<tier>[1-5])\\).*", "Kuudra's Hollow (T5)");
     static final List<String> READY = List.of("ready", "finished", "complete", "completed");
     static final List<String> PENDING = List.of("not", "isn't", "almost", "nearly", "when", "until");
     static final List<String> END = List.of("defeated kuudra", "kuudra is dead", "kuudra has fallen");

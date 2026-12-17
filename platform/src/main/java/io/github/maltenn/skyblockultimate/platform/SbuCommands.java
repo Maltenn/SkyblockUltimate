@@ -487,6 +487,7 @@ final class SbuCommands {
         say(ctx, "Item use guard: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.useHookApplied()
                 ? "registered" : "missing, use guard is off"));
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.status());
+        say(ctx, "Block change hook: " + (WorldSignals.blockHookApplied() ? "applied" : "missing"));
         say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
                 .entityHookApplied() ? "applied" : "missing") + ", particle hook "
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied() ? "applied" : "missing")

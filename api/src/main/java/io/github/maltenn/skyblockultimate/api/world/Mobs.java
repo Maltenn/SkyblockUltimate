@@ -51,7 +51,8 @@ public interface Mobs {
     }
 
     /** Watch vanilla types while holding {@link #need()}. Only visible living entities qualify,
-     * never invisible entities or armour stands. Close to release the request. */
+     * never invisible entities or armour stands. Watched bodies at least 4 blocks wide are also
+     * read up to 128 blocks away. Close to release the request. */
     @Experimental
     default Subscription watchBodies(Set<String> typeIds) {
         return () -> {};

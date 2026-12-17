@@ -61,6 +61,59 @@ absent without a target). All clear on exit. The `combat.kuudra_phase` trigger r
 `phase` on changes. `combat.kuudra_supply_recovered` reports `player`, `count`, `total`
 and `self` (true for your delivery) on each recovery line.
 
+### Kuudra health (#448, `combat.kuudra_health`)
+
+On by default in Kuudra's Hollow (SAFE). The outline and label follow one visible Magma
+Cube and never show through walls. Only bodies already rendered by the client qualify,
+up to 128 blocks away. We start with the widest cube at least eight blocks wide, break
+ties by distance and keep that body while it qualifies, even if a larger cube appears.
+This tolerates small size changes. The feature sends nothing and clicks nothing.
+
+The Kuudra card below Supplies shows percentage, a meter, current and maximum health,
+recent DPS and estimated seconds left when known. The maximum is the larger of the
+client attribute and the highest reading this run. A `~` marks an estimate from the peak.
+Joining late can overstate the percentage. A body without health data gets only an outline.
+When the body disappears, shapes vanish immediately and the card says “Out of sight”.
+The last readings expire after ten seconds. A failed reader shows “Body reading unavailable”.
+
+The card reads `combat.kuudra_phase` from Supplies. It shows Supplies, Build, DPS during
+`fuel`, Lair during `boss`, Done or `-` on arrival or without phase data. The sidebar
+supplies the tier when known. Returning to `arrival` or changing islands resets the run.
+
+#### Settings
+
+Under `combat.kuudra_health.`, `box`, `label` and `hud` default on. The outline
+`color` is AARRGGBB (default `FFFF55FF`). Label `style` is `percent` by default
+or `numbers` for current/max. Set `alert_percent` to 1–99 for one local title per run
+at or below that percentage. Zero disables it (default). Try 25 as an Infernal lair cue.
+
+#### Values and triggers
+
+Widgets and rules can read these values. All clear on exit.
+
+- `combat.kuudra_boss_health`, `combat.kuudra_boss_max_health`, `combat.kuudra_boss_dps`
+  and `combat.kuudra_boss_time_to_kill` are whole numbers (time in seconds).
+- `combat.kuudra_boss_max_exact` indicates whether the client maximum covers the run peak.
+  `combat.kuudra_boss_percent` and `combat.kuudra_boss_distance` (metres to the box centre)
+  have one decimal place. `combat.kuudra_boss_seen` reports the current scan and
+  `combat.kuudra_tier` is 1–5 when known.
+- `combat.kuudra_boss_spotted` fires once per run with `distance` and `tier`.
+  `combat.kuudra_boss_step` fires once each at 75, 50, 25 and 10 percent, including
+  skipped steps, with `percent` (the step), `health` and `tier`. Both use -1 for unknown tier.
+
+#### Not verified yet
+
+Record a full run at each tier. Check body width and helper cubes (size and visibility),
+client health and max clamping, whether health falls from a fixed starting value per phase,
+and whether the Infernal lair resets or rescales it. Check visibility while submerged and
+from the ballista platform, the sidebar tier text and the outline and label placement.
+The width threshold, colours and milestone choices are provisional.
+
+Outside this feature are true HP multipliers by tier and lair scaling, chat or stomach
+detection of stun and submerge, tentacle and danger warnings (`kuudra-danger`), safe spots
+and pearl markers (`kuudra-safe`), records and profit (`kuudra-records`, `kuudra-profit`)
+and boss bar reading.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
@@ -1428,6 +1481,85 @@ Use `/sbu record` in the Rift. Open the main page and two chapters, including on
 partly done. Finish an objective and reopen its page. Check titles and title detail,
 the back item, status wording and lore positions, the main progress format, zone
 mentions, activation in the Wizard Tower and that Enigma pages stay untouched.
+
+## Crux Talisman and Volts (#447)
+
+Both features are SAFE, on by default and active only in the Rift. They display information
+and play local alerts. They never click, open a menu, move the player or send anything.
+
+**Crux** reads the first matching accessory in each inventory snapshot or player-opened menu.
+The name or SkyBlock id must contain `crux` and the lore must include a progress or maxed
+line. A crafting drop such as Scribe Crux alone cannot replace the book. Changed lore replaces
+the estimates. Identical lore leaves them intact. Each profile remembers confirmed counts,
+the sync time and the kind last killed in each sidebar area, even with the accessory put away.
+
+The card shows maxed kinds, the local kind's remaining kills and the closest unfinished
+tiers first. A tilde marks estimates from deaths credited by a recent player hit. At the
+threshold a single hint asks you to check the accessory. Only lore confirms a tier.
+The meter averages each kind's fraction, with maxed kinds worth 100%. For example, 42/50
+contributes 84%. SkyHanni's inventory scan runs every two seconds and treats that count
+as 42%. Our event-driven reader also works in bags and storage when the menu shows lore.
+
+**Volt** pairs a name tag with one nearby head up to 1.5 blocks away horizontally and
+0–3.5 blocks below. On each entity update the stand's current texture identifies the mood.
+A swap starts a new episode even outside the strike radius. Entering during a charge
+gives the same one-time title and bell as starting inside it. The ring turns from amber
+to red inside. Nearby outlines, the 32-segment ring and the countdown respect walls.
+The HUD tracks the nearest Volt within 20 blocks and the nearest available countdown.
+SkyHanni uses fixed textures and timing and starts its timer only on an in-range swap.
+Here the scan runs on entity updates, with no per-frame entity search. Skyblocker and
+SBO have no equivalent Crux or Volt helper in the versions reviewed.
+
+Strike sounds vote for the closest paired Volt within the radius plus four blocks.
+A recent swap allows a delayed sound to identify the previous texture for two seconds.
+Two votes and a unique lead identify a charging texture. A tie suspends the inference.
+The countdown uses the median of up to ten observed episodes per texture. Votes and durations
+stay with the profile. Manual mappings take priority. Sound-based guesses can be wrong,
+especially with several Volts or unrelated lightning nearby.
+
+### Settings
+
+- `world.rift_crux.` has `hud`, `estimate` and `alert` on, `sound` off and `hud_rows` at 4 (1–8).
+- `world.rift_volt.` has `names` set to `Volt`, `radius` to 8 blocks (3–20) and
+  `charge_seconds` to 10 (2–30). Both numbers are unverified starting guesses.
+  `textures` starts empty. Use `charging=<hash>, hostile=<hash>, friendly=<hash>`
+  and repeat a state for additional hashes. `strike_sounds` defaults to
+  `minecraft:entity.lightning_bolt.thunder, minecraft:entity.lightning_bolt.impact`.
+  `learn`, `guess`, `title`, `sound`, `ring`, `outline`, `countdown` and `hud` start on.
+  Until a charging texture is known, `guess` gives only a nearby mood-change line.
+
+### Values and triggers
+
+All names below use the `world.` prefix.
+
+- `crux_overall` is a percentage to one decimal. `crux_kinds` and `crux_maxed` count kinds.
+  `crux_next` and `crux_next_left` identify the closest tier. `crux_here_left` clears in unknown areas.
+- `crux_tier_likely` (`kind`, `tier`) is an estimate. `crux_tier_up` (`kind`, `tier`, `left_next`)
+  and `crux_maxed` (`kinds`) require a change from a previously synced book.
+- `volt_nearby`, `volt_nearest_state`, `volt_nearest_distance`, `volt_charging_in_range`,
+  `volt_strike_seconds` and `volt_strikes_session` clear when no Volt is nearby. Distance
+  and seconds use one decimal. The counter counts matching sounds heard inside the radius
+  during this session. Thunder and impact may both count for one bolt.
+- `volt_charging` (`distance`, `seconds`, `guessed`) fires once per charge inside the radius.
+  `volt_state` (`from`, `to`, `distance`) reports a texture swap. `volt_strike` (`distance`, `inside`)
+  reports a matching sound. `volt_learned` (`texture`, `votes`) reports a new inferred texture.
+
+### Not verified yet
+
+Use `/sbu record` in Dreadfarm. Hit a Volt, observe charges inside and outside the radius,
+then kill crux mobs in two zones with the accessory in inventory and open its menu.
+
+- Check the accessory id, tier marks, kind names, counts, maxed wording and bonus heading.
+  Confirm where the accessory sits, which bags and menus expose it, how soon lore updates
+  after a kill and whether chat announces a tier.
+- Check death event names for Shy, Shadow, Volt, Scribe and Frozille. A stand-based Volt
+  may produce no death event.
+- Confirm an unnamed body, a separate tag, tag offsets and swaps on the same stand.
+  Measure all three textures, strike radius and charge duration. Listen for thunder and impact.
+
+Separate work covers Shy look-away alerts (`rift-shy`), Larva, Odonata and Blobbercyst
+highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card and Motes
+values (`rift-motes`). Default textures await our own recording and a data repository update.
 
 ## Diana burrows (#405)
 

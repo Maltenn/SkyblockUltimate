@@ -11,6 +11,12 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanged;
+import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
+import io.github.maltenn.skyblockultimate.api.world.BlockUsed;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.util.HashMap;
@@ -39,6 +45,9 @@ public final class WorldSignals implements Particles {
     private final BooleanSupplier active;
     private final Map<String, Integer> notes = new HashMap<>();
     private boolean soundFailed;
+    private boolean changesFailed;
+    private boolean clickFailed;
+    private final Map<String, Integer> blocks = new HashMap<>();
     private VarHandle pitch;
     private VarHandle volume;
     private boolean particleFailed;
@@ -54,7 +63,26 @@ public final class WorldSignals implements Particles {
         current = this;
         try {
             UseItemCallback.EVENT.register((player, level, hand) -> use(player, hand, false));
-            UseBlockCallback.EVENT.register((player, level, hand, hit) -> use(player, hand, true));
+            UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+                try {
+                    if (!clickFailed && player == Minecraft.getInstance().player && active.getAsBoolean()
+                            && kernel.events().hasSubscribers(BlockUsed.class)) {
+                        boolean second = blockTick == player.tickCount && blockHand == InteractionHand.MAIN_HAND
+                                && hand == InteractionHand.OFF_HAND;
+                        blockTick = player.tickCount;
+                        blockHand = hand;
+                        if (!second) {
+                            var pos = hit.getBlockPos();
+                            String id = blockId(level.getBlockState(pos));
+                            kernel.events().post(new BlockUsed(id, corner(pos), System.currentTimeMillis()));
+                        }
+                    }
+                } catch (RuntimeException | LinkageError error) {
+                    clickFailed = true;
+                    LoggerFactory.getLogger("skyblockultimate").warn("Block clicks disabled", error);
+                }
+                return use(player, hand, true);
+            });
         } catch (RuntimeException | LinkageError e) {
             disableUse(e);
         }
@@ -117,6 +145,54 @@ public final class WorldSignals implements Particles {
     @Override
     public Subscription watch(Set<String> types) {
         return watch(watched, types);
+    }
+
+    public interface BlockHookApplied {}
+
+    static boolean blockHookApplied() {
+        return BlockHookApplied.class.isAssignableFrom(ClientLevel.class);
+    }
+
+    BlockChanges blockChanges() {
+        return new BlockChanges() {
+            public boolean available() { return !changesFailed && blockHookApplied(); }
+
+            public Subscription watch(Set<String> ids) {
+                return WorldSignals.watch(blocks, ids);
+            }
+        };
+    }
+
+    public static boolean watchingBlocks() {
+        return current != null && !current.changesFailed && Minecraft.getInstance().isSameThread()
+                && !current.blocks.isEmpty() && current.active.getAsBoolean();
+    }
+
+    private static Vec3 corner(BlockPos pos) {
+        return new Vec3(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    private static String blockId(BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+    }
+
+    public static void blockChange(BlockState before, BlockState after, BlockPos pos) {
+        try {
+            if (before.getBlock() == after.getBlock() || !watchingBlocks()) return;
+            String from = blockId(before);
+            String to = blockId(after);
+            if (current.blocks.containsKey(from) || current.blocks.containsKey(to)) {
+                current.kernel.events().post(new BlockChanged(from, to, corner(pos), System.currentTimeMillis()));
+            }
+        } catch (RuntimeException | LinkageError error) {
+            disableChanges(error);
+        }
+    }
+
+    public static void disableChanges(Throwable error) {
+        if (current == null || current.changesFailed) return;
+        current.changesFailed = true;
+        LoggerFactory.getLogger("skyblockultimate").warn("Block changes disabled", error);
     }
 
     Sounds sounds() {
