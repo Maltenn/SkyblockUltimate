@@ -94,6 +94,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
+| `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min` |
 | `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels | `slot_text.<kind>` |
@@ -788,6 +789,44 @@ When the active pet panel publishes a positive `pet.xp_per_hour`, the tooltip es
 time to next level for a matching type, level and known rarity. Identical pets cannot
 be distinguished by these values. At cap the tooltip shows the max level or, with
 overflow enabled, the excess XP.
+
+## Dungeon item quality (#541, `items.dungeon_quality`)
+
+A roll of 42 adds 42% to the item's base stats. The tooltip shows `Quality 42/50 · Tier 7 (F7/M4)`.
+The roll comes from `baseStatBoostPercentage`. Zero counts. A missing or nonnumeric roll adds
+nothing. Pets are excluded. This display reads only item data and publishes no game-state values.
+
+The optional `item_tier` identifies a floor band. Tier 0 means Entrance, 1–3 mean F1–F3,
+4–7 mean F4/M1 through F7/M4, and 8–10 mean M5–M7. Unknown bands keep their number.
+A missing tier leaves the roll visible. A numeric `is_shiny` of 1 adds **Shiny** without
+guessing which floor in a shared band produced the drop.
+
+Stars come from `upgrade_level` or the older `dungeon_item_level`. On starred items the slot
+stays available for stars. Hold Shift over one to see how upgrades differ from the drop roll.
+A 50 is gold and 40–49 are green. Other rolls keep their raw number in gray on the tooltip
+and white on the slot.
+
+### Settings
+
+`items.dungeon_quality.enabled` defaults to on across SkyBlock. The four settings below
+share the `items.dungeon_quality.` prefix. Cached slots refresh once a second.
+
+- `tooltip` shows the roll and Shiny mark (on).
+- `tier` includes the floor band in the tooltip (on).
+- `slot` shows quality on unstarred items in container screens (on).
+- `slot_min` sets the lowest visible slot roll (0–50, default 0). The tooltip stays visible below it.
+
+### Not verified yet
+
+Record fresh, starred, Shiny and Master Mode drops in Croesus chests, inventory and the
+Auction House. Check numeric types, whether the tier is present and whether starring changes
+the roll. Reward previews and listings need a SkyBlock id and the quality field to show a slot number.
+
+### Not done yet
+
+Quality does not affect estimated prices or `items.value`. Inventory search filters, hotbar
+numbers and gear score are outside this feature. Per-roll drop alerts would need attributes
+on `ItemGained`.
 
 ## Rarity backgrounds (#292)
 
