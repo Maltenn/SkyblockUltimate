@@ -744,6 +744,11 @@ Selectors supply `number` and `state`. Unknown states count as empty on panes an
 elsewhere. Both loadout names supply `number`. Helmet and pet come from `loreValue`.
 An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
 demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+## Slayer profit (#338)
+
+| Key | Confidence | Synthetic examples |
+| --- | --- | --- |
+| `chat.combat.slayer_autoslayer_bank` | unverified | `25,000 coins were taken from your bank for Auto-Slayer.`, `1.9k coins were taken from your bank for Auto-Slayer.` (whole line, group `coins`) |
 
 ## Not done yet
 

@@ -185,6 +185,72 @@ read `type`, `current`, `xp`, `xp_to_next`, `percent`, `xp_per_boss`, `bosses_to
 `eta_seconds` and `maxed`, plus each known level by key (`zombie`, `spider`, `wolf`,
 `enderman`, `blaze`, `vampire`). Combat XP for spawning and RNG storage remain separate.
 
+#### Slayer profit (#338)
+
+The slayer card shows session net and active coins/hour across all bosses and tiers. Hold the
+details key for coins per boss, income by source, fees and the best tier by net per boss
+(at least three kills). Pin **Slayer profit** in the HUD editor for up to five tiers by session
+net, their kills and per-boss results, the total and fight rate. A `~` marks missing prices.
+Reset the shared session with `/sbu tracker reset slayer`. Profile totals survive a reset.
+
+- Rare drops count during a shown quest and for 15 seconds after a kill. Positive sack hover
+  rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
+  estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
+  Unpriced loot adds zero coins but still counts toward token quantities where applicable.
+- Local pairs are Revenant Flesh and Foul Flesh, Tarantula Web and Toxic Arrow Poison,
+  Wolf Tooth and Hamster Wheel, Null Sphere and Twilight Arrow Poison, Derelict Ashe and
+  Enchanted Blaze Powder, Covenant Seal (also Coven Seal) and Bubba Blister. Names learned
+  from this quest's drop lines also qualify. Matching chat and sack quantities cancel once
+  within 60 seconds of each other in the same quest. A delayed stack can belong to an earlier
+  tier. When both quests accept it, the first ambiguous batch goes to the previous kill.
+  Aggregated stacks spanning kills cannot be split reliably.
+- At kill or failure the tracker subtracts one fee. Within five seconds of the start, the
+  first bank message or purse loss within 5% of the full or half fee supplies the amount.
+  A matching half purse loss teaches the session discount until a full purse payment. Otherwise
+  use the table, including for a quest joined midway. SLASHED Pricing or manual half price
+  halves the estimate once. Riftstalker costs Motes and contributes zero coin fees.
+- Mob coins are an estimate. Small purse gains during a shown quest can include unrelated
+  income. Open menus, gains above the cap and the two seconds after a kill are excluded.
+
+**Values** use the `slayer.` prefix.
+
+- `profit_session`, `profit_total` (profile), `profit_drops`, `profit_sacks`,
+  `profit_mob_coins`, `profit_fees` (negative), `profit_tokens`, `profit_unpriced`, `last_drop`.
+- `profit_per_boss` divides session net by successful kills. `profit_per_hour` uses active
+  tracker time. `profit_per_hour_fight` projects coins per boss over `slayer.average_seconds`
+  from start to kill. Idle time and travel between quests can make these rates differ.
+- `profit_tier` (e.g. `revenant_4`), `profit_tier_session`, `profit_by_tier` (all session
+  rows), `profit_best_tier` and `profit_breakdown` (details enabled).
+
+**Triggers**
+
+- `slayer.drop` (`item`, `count`, `value`) and `slayer.sack_loot` (same plus `family`, `tier`)
+  report counted quantities. Unknown prices give zero.
+- `slayer.quest_profit` (`family`, `tier`, `profit`, `fee`, `seconds`) settles when the sack
+  window closes or a sack batch credits the next quest. A shorter window can settle before
+  the final chat drop. Later chat still updates the session.
+- `slayer.profit_goal` (`profit`) fires once per session with a title and level-up sound.
+
+**Settings** under `combat.slayer_profit`
+
+- `alert_value` defaults to 1M for a priced drop title and bell. `half_price` defaults off.
+  `learn_fee` defaults on. Turn it off to use only the table with manual or mayor discounts.
+- `sack_items` defaults to `slayer`. Use `all` for every positive row, including unrelated
+  loot. `sack_window_seconds` defaults to 45 (10–120).
+- `mob_coins` defaults on with `mob_coins_cap` at 5,000 (100–100,000). Turn it off to
+  exclude estimated gains. `goal` accepts 0 (default, off) through 10 billion coins.
+  `breakdown` defaults on for the extra details rows.
+
+**Not verified yet**
+
+- Record three Revenant or Voidgloom quests with a sack using `/sbu record`, one with
+  auto-slayer enabled. Check item and sack names, delay, stacks split across summaries
+  and which rare drops appear in both chat and sacks.
+- Check exact auto-slayer bank wording, whether the purse loses one exact fee (half under
+  Aatrox), typical Scavenger gains and whether Riftstalker's Covenant Seal enters a sack.
+- Follow-ups outside #338 include inventory-only loot (needs inventory differences),
+  Motes accounting, an item list with per-item drop rates and a reset button in a screen.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.
@@ -407,14 +473,9 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 ### Part 2 (built 2026-12-14): highlights and waypoints
 
-- **Slayer profit** (`combat.slayer_profit`, #118): every rare drop in chat is priced (Bazaar
-  sell, else lowest BIN, else NPC; the name is looked up in Hypixel's item list) and the quest
-  cost is taken off at each kill or failed quest (coins by boss and tier; Riftstalker costs Motes
-  and counts as free; `half_price` for Mayor Aatrox). The slayer HUD gets a third line:
-  `+41.2M  18.6M/h  Scythe Blade 18.2M`. Drops worth at least `alert_value` (1M) get a title with
-  the price and a bell. Values `slayer.profit_session`, `slayer.profit_per_hour`,
-  `slayer.last_drop`; trigger `slayer.drop` (`item`, `count`, `value`). Kept per profile in the
-  `slayer` tracker. Not counted yet: token drops that go straight to sacks.
+- **Slayer profit** (`combat.slayer_profit`, #118, [#338](#slayer-profit-338)) combines chat
+  drops, sack loot and optional mob coins minus quest fees on the slayer card. Hold details
+  for the breakdown or pin the tier comparison. A `~` flags unpriced loot.
 - **RNG meter** (#204, part of `combat.slayer`). Open the boss's RNG Meter menu once with a drop
   selected. The panel shows the drop, its price when known (Bazaar sell, lowest BIN or NPC),
   stored and required XP, a percentage bar and estimated bosses to fill. The time estimate uses
