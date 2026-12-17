@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.domain.actionbar;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.AbilityUsed;
 import io.github.maltenn.skyblockultimate.api.skyblock.RiftTimeRepeated;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkillXpGained;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -45,6 +46,10 @@ public final class ActionBarState {
             "actionbar.mana",
             "(?<current>[\\d,]+)/(?<max>[\\d,]+)\\x{e003}(?: (?<overflow>[\\d,]+)\\x{e017})?",
             "747/747 400", "568/568");
+    // Pending a glyph-bar recording: the mana icon may follow or replace the word.
+    public static final TextPattern ABILITY_USED = TextPattern.of("actionbar.ability_used",
+            "-(?<mana>[\\d,]+)(?: Mana(?: ?\\x{e003})?| ?\\x{e003}) \\((?<ability>[^)]{1,40})\\)",
+            "-24 Mana (Instant Transmission)", "-300 Mana (Wither Impact)", "-24\uE003 (Instant Transmission)");
     public static final TextPattern SKILL_XP = TextPattern.of(
             "actionbar.skill_xp",
             "\\+(?<gained>[\\d,.]+) (?<skill>Farming|Mining|Combat|Foraging|Fishing|Enchanting|Alchemy|Taming"
@@ -62,6 +67,7 @@ public final class ActionBarState {
     private final SimpleEventBus events;
     private final PatternCatalog patterns;
     private String lastSkillSegment = "";
+    private String lastAbilitySegment = "";
 
     public ActionBarState(PatternCatalog patterns, PublishedValues values, SimpleEventBus events) {
         this.patterns = Objects.requireNonNull(patterns);
@@ -70,6 +76,7 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.add(ABILITY_USED, Confidence.UNVERIFIED, "Reference mod format, pending recording");
         catalog.add(TREASURE, Confidence.UNVERIFIED, "Reference mod examples, pending recording");
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
@@ -80,6 +87,7 @@ public final class ActionBarState {
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
     public void accept(String plain) {
         boolean sawSkill = false;
+        boolean sawAbility = false;
         long rift = -1;
         for (String segment : segments(plain)) {
             Matcher m;
@@ -101,6 +109,13 @@ public final class ActionBarState {
                 if (minutes >= 0 && seconds >= 0 && minutes <= (Long.MAX_VALUE - seconds) / 60) {
                     rift = minutes * 60 + seconds;
                 }
+            } else if ((m = match(ABILITY_USED, segment)) != null) {
+                sawAbility = true;
+                if (!segment.equals(lastAbilitySegment)) {
+                    lastAbilitySegment = segment;
+                    long mana = numberOr(m.group("mana"));
+                    if (mana >= 0) events.post(new AbilityUsed(m.group("ability"), mana));
+                }
             } else if ((m = match(SKILL_XP, segment)) != null) {
                 sawSkill = true;
                 if (!segment.equals(lastSkillSegment)) {
@@ -121,6 +136,7 @@ public final class ActionBarState {
             lastRift = -1;
             values.withdraw(SkyblockValues.RIFT_SECONDS);
         }
+        if (!sawAbility) lastAbilitySegment = "";
         if (!sawSkill) {
             lastSkillSegment = "";
         }
@@ -128,6 +144,7 @@ public final class ActionBarState {
 
     /** Called when the player leaves SkyBlock. */
     public void leaveSkyblock() {
+        lastAbilitySegment = "";
         values.withdrawAll();
         lastRift = -1;
         missingRift = 0;

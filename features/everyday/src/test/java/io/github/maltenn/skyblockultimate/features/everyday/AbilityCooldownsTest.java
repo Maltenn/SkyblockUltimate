@@ -1,0 +1,178 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static io.github.maltenn.skyblockultimate.api.item.AbilityCooldowns.COOLDOWNS;
+import static io.github.maltenn.skyblockultimate.features.everyday.AbilityLoreTest.item;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class AbilityCooldownsTest {
+    @TempDir Path folder;
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private ValuePublisher<SkyblockItem> held;
+    private final List<Map<String, Object>> used = new ArrayList<>();
+    private final List<Map<String, Object>> ready = new ArrayList<>();
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        settings = game.kernel().services().get(Settings.class);
+        held = values.publish(SkyblockValues.HELD_ITEM);
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listen(Id.of("cooldowns.used"), used::add);
+        game.services().triggers().listen(Id.of("cooldowns.ready"), ready::add);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void advance(long millis) {
+        now = now.plusMillis(millis);
+        game.ticks(2);
+    }
+
+    private void cast(String name, int seconds) {
+        held.set(item("Ability: " + name + "  RIGHT CLICK", "Mana Cost: 50", "Cooldown: " + seconds + "s"));
+        game.accept(new Facts.Chat(GameText.of("-50 Mana (" + name + ")"), true));
+    }
+
+    private void click(SkyblockItem stack) {
+        held.set(stack);
+        game.kernel().events().post(new ItemUsed(stack, new Vec3(0, 0, 0), new Vec3(0, 0, 1), now.toEpochMilli()));
+    }
+
+    @Test
+    void confirmsPublishesAndAlertsOnce() {
+        settings.set(AbilityCooldowns.TITLE, true);
+        cast("Ice Spray", 10);
+        assertEquals(1L, values.get(AbilityCooldowns.ACTIVE).orElseThrow());
+        assertEquals("Ice Spray", values.get(AbilityCooldowns.NEXT_NAME).orElseThrow());
+        assertEquals(List.of(Map.of("ability", "Ice Spray", "item", "TEST_WAND", "seconds", 10.0)), used);
+        var state = values.get(COOLDOWNS).orElseThrow();
+        assertEquals(10000, state.forItem("TEST_WAND").orElseThrow().readyMillis());
+        advance(9900);
+        assertTrue(ready.isEmpty());
+        advance(200);
+        assertTrue(values.get(COOLDOWNS).orElseThrow().entries().isEmpty());
+        assertTrue(AbilityCooldowns.content(values).toString().contains("Ready"));
+        advance(1000);
+        assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
+        assertEquals(List.of(Map.of("ability", "Ice Spray", "item", "TEST_WAND")), ready);
+        assertEquals(List.of("title Ice Spray ready", "sound PING"), game.alerts());
+    }
+
+    @Test
+    void earlyConfirmationClosesOneCycleAndPublishesTheLearnedDeadline() {
+        cast("Blink", 2);
+        game.accept(new Facts.Chat(GameText.of("other"), true));
+        advance(1600);
+        cast("Blink", 2);
+        assertEquals(2, used.size());
+        assertEquals(1, ready.size());
+        assertEquals(3200, values.get(COOLDOWNS).orElseThrow().entries().getFirst().readyMillis());
+        assertFalse(AbilityCooldowns.content(values).toString().contains("Ready"));
+        advance(1600);
+        assertEquals(2, ready.size());
+        advance(1000);
+        assertEquals(2, ready.size());
+    }
+
+    @Test
+    void clicksRequirePlainRightClickNoManaAndEnabledDetection() {
+        click(item("Ability: Test RIGHT CLICK", "Mana Cost: 45", "Cooldown: 3s"));
+        click(item("Ability: Test SNEAK RIGHT CLICK", "Cooldown: 3s"));
+        cast("Instant Transmission", 0);
+        var leap = item("Ability: Spirit Leap RIGHT CLICK", "Cooldown: 3s");
+        settings.set(AbilityCooldowns.CLICK_DETECTION, false);
+        click(leap);
+        assertTrue(used.isEmpty());
+        settings.set(AbilityCooldowns.CLICK_DETECTION, true);
+        settings.set(AbilityCooldowns.TITLE, true);
+        click(leap);
+        advance(2800);
+        click(leap);
+        advance(200);
+        assertEquals(1, used.size());
+        assertEquals(1, ready.size());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void correctsLearnsResetsAndRecoversMissedCharge() {
+        cast("Fire Veil", 10);
+        advance(1000);
+        game.accept(new Facts.Chat(GameText.of("This ability is on cooldown for 4s."), false));
+        assertEquals(4.0, values.get(AbilityCooldowns.NEXT_SECONDS).orElseThrow());
+        assertEquals(5000, values.get(COOLDOWNS).orElseThrow().entries().getFirst().readyMillis());
+        assertEquals(1, used.size());
+        assertEquals("Fire Veil=5.0", settings.get(AbilityCooldowns.LEARNED));
+        game.kernel().events().post(new ProfileChanged(Optional.of("Pear"), "Banana"));
+        assertEquals("", settings.get(AbilityCooldowns.LEARNED));
+        assertEquals(0L, values.get(AbilityCooldowns.ACTIVE).orElseThrow());
+        game.accept(new Facts.Chat(GameText.of("No more charges, next one in 1.5s!"), false));
+        assertEquals(1.5, values.get(AbilityCooldowns.NEXT_SECONDS).orElseThrow());
+        assertTrue(values.get(COOLDOWNS).orElseThrow().forItem("TEST_WAND").isPresent());
+        game.accept(new Facts.Location("lobby1", "LOBBY", null, null, null));
+        assertTrue(values.get(COOLDOWNS).isEmpty());
+        advance(2000);
+        assertTrue(ready.isEmpty());
+    }
+
+    @Test
+    void pickaxeIsDisplayOnlyAndCanBeRemoved() {
+        values.publish(ValueKey.of("mining.ability", String.class)).set("Pickobulus");
+        values.publish(ValueKey.of("mining.ability_left", Long.class)).set(15L);
+        assertTrue(AbilityCooldowns.content(values).toString().contains("Pickobulus"));
+        assertTrue(values.get(COOLDOWNS).orElseThrow().entries().isEmpty());
+        settings.set(AbilityCooldowns.INCLUDE_PICKAXE, false);
+        assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
+        assertTrue(used.isEmpty());
+    }
+
+    @Test
+    void displayFiltersDoNotSuppressRuleEvents() {
+        settings.set(AbilityCooldowns.MAX_ROWS, 1L);
+        cast("Long", 20);
+        cast("Short", 10);
+        String card = AbilityCooldowns.content(values).toString();
+        assertTrue(card.contains("Short") && card.contains("+1 more"));
+        assertFalse(card.contains("Long"));
+        settings.set(AbilityCooldowns.MIN_SECONDS, 30L);
+        assertEquals(Element.EMPTY, AbilityCooldowns.content(values));
+        advance(21000);
+        assertEquals(2, ready.size());
+        assertEquals(List.of("sound PING", "sound PING"), game.alerts());
+    }
+}
