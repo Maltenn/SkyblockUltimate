@@ -1089,7 +1089,8 @@
           "title": "Dungeon Hub",
           "todo": [
             "Warp to the Dungeon Hub",
-            "Open Croesus (by the spawn)"
+            "Open Croesus (by the spawn)",
+            "Hover timed and free chests for expiry units and cost"
           ],
           "judge": [
             "Unopened chests counted right"
@@ -1110,7 +1111,10 @@
           "todo": [
             "Join or start any floor",
             "Play the run normally",
-            "Use a Spirit Leap if you have one"
+            "Record Spirit Leap head colours and teleport chat",
+            "Capture a revive, Bat, Mimic and final secrets count",
+            "Capture a Watcher loss and wrong Livid dialogue on F5",
+            "Record Phoenix or mask name, cooldown and save chat"
           ],
           "judge": [
             "Score card = end screen score",
@@ -1149,7 +1153,10 @@
           "title": "Puzzles",
           "where": "Inside a dungeon",
           "todo": [
-            "Do any puzzle room you meet"
+            "Check Blaze, Boulder, Ice Fill and Quiz in tab",
+            "Check Three Weirdos and Tic Tac Toe in tab",
+            "Capture a Gold Mine question and options if offered",
+            "Record truth, lie and Also clues and Blaze or Weirdos fails"
           ],
           "judge": [
             "The solver's answer was correct"
@@ -1174,7 +1181,8 @@
           "title": "Terminals",
           "where": "Floor 7 or Master 7",
           "todo": [
-            "Do a Starts With terminal",
+            "Do a Starts With terminal and record decorated item names",
+            "Capture Necron’s opening dialogue",
             "Do a Color or Same Color terminal"
           ],
           "judge": [

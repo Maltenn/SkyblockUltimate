@@ -305,7 +305,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `tab.gems` | verified | `Gems: 350` |
 | `tab.fairy_souls` | verified | `Fairy Souls: 11/267` |
 | `tab.bank` | verified | `Bank: 1.2B` |
-| `menu.terminal_starts_with` | unverified | `What starts with: 'S'?` |
+| `menu.terminal_starts_with` | observed | Skyblocker StartsWithTerminal.java — `What starts with: 'S'?` |
 | `menu.skyblock_menu` | verified | `SkyBlock Menu` |
 | `menu.chocolate_factory` | unverified | `Chocolate Factory` |
 | `menu.your_skills` | verified | `Your Skills` |
@@ -381,37 +381,33 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.player_trade` | unverified | `You       Player` (multiple spaces), `Trading with Player` |
 | `menu.protection_excluded` | unverified | `Rift Shop`, `Garden Visitor`. The Rift island is also excluded. |
 | `menu.visitor_offer_button` | unverified | `Accept Offer`, `Refuse Offer` |
-| `menu.croesus` | verified | `Croesus` (plain title only). The prefix in `(1/3) Croesus` is unverified. |
-| `menu.vesuvius` | unverified | `Vesuvius`, `(2/2) Vesuvius` |
-| `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
-| `chat.dungeon.start`, `blood_open`, `blood_done` | unverified | Mort's map or Orb instructions, `The BLOOD DOOR has been opened!` or Watcher greeting, then `You have proven yourself. You may pass.` |
-| `chat.dungeon.wither_door_open` | unverified | `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |
-| `chat.dungeon.boss_entry`, `chat.dungeon.phase.*` | unverified | First boss dialogue on floors 1–7. Phase keys cover bonzo, scarf, guardians, professor, terracottas, giants, maxor, storm, terminals, goldor and necron. Examples include `[BOSS] Sadan: ENOUGH!` and `The Core entrance is opening!` |
-| `chat.dungeon.prince_killed` | unverified | `A Prince falls. +1 Bonus Score`. Record floor availability. |
-| `chat.dungeon.bat_killed` | unverified | `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
-| `chat.dungeon.mimic_hypixel` | unverified | `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
-| `chat.dungeon.party_bonus` | unverified | `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
-| `chat.dungeon.weirdos.npc` | unverified | Capture all three speakers and complete sentences, including punctuation. |
-| `chat.dungeon.weirdos.solved` | unverified | Confirm player and NPC in the “wasn't fooled” message. |
-| `chat.dungeon.weirdos.failed` | unverified | Confirm “was fooled” and whether the NPC identifies the opened chest. |
-| `chat.dungeon.weirdos.clause.self_holds` | unverified | `My chest has it` |
-| `chat.dungeon.weirdos.clause.self_not` | unverified | `It isn't in my chest` |
-| `chat.dungeon.weirdos.clause.other_holds` | unverified | `Mira has it in her chest` |
-| `chat.dungeon.weirdos.clause.other_not` | unverified | `It is not in Mira's chest` |
-| `chat.dungeon.weirdos.clause.none_hold` | unverified | `None of our chests have it` |
-| `chat.dungeon.weirdos.clause.other_truthful` | unverified | `Mira is truthful` |
-| `chat.dungeon.weirdos.clause.other_lying` | unverified | `Mira lies` |
-| `chat.dungeon.weirdos.clause.both_truthful` | unverified | `Both of them tell the truth` |
-| `chat.dungeon.weirdos.clause.all_truthful` | unverified | `All of us are truthful` |
-| `chat.dungeon.weirdos.clause.some_liar` | unverified | `At least one of them lies` |
-| `chat.dungeon.weirdos.clause.one_truthful` | unverified | `One of us is truthful` |
-| `chat.dungeon.weirdos.clause.self_truthful` | unverified | `I am truthful` |
-| `mob.dungeon.puzzle_blaze` | unverified | Synthetic stripped name `Blaze`. Check the level, health and glyph on the original tag. |
-| `tab.dungeon.blaze_puzzle` | unverified | Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
-| `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
-| `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
-| `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
-| `menu.croesus.*` (feature lore) | unverified | `No chests opened yet!`, `Infernal Tier`, `Chests expire in 1d 4h`, `Wither Essence x20`. See [Dungeons](dungeons.md#croesus-dungeonscroesus-216) |
+| `menu.croesus` | verified | SkyHanni CroesusChestTracker.kt — `Croesus` (plain title only). The prefix in `(1/3) Croesus` is observed. |
+| `menu.vesuvius` | observed | Skyblocker CroesusHelper.java — `Vesuvius`, `(2/2) Vesuvius` |
+| `menu.dungeon_rewards` | observed | SkyHanni InstanceChestAPI.kt — `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
+| `chat.dungeon.wither_door_open` | observed | Skyblocker DungeonManager.java — `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |
+| `chat.dungeon.prince_killed` | observed | Skyblocker DungeonScore.java — `A Prince falls. +1 Bonus Score`. Record floor availability. |
+| `chat.dungeon.bat_killed` | observed | Skyblocker DungeonScore.java — `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
+| `chat.dungeon.mimic_hypixel` | unverified | no reference — `Mimic Killed!` without a channel prefix. Check whether Hypixel announces this at all. |
+| `chat.dungeon.party_bonus` | observed | Skyblocker DungeonScore.java — `Party > [MVP+] Player1: Mimic dead!`, `Party > Player2: Bat Killed!`. Capture ranked and unranked senders and Prince calls. |
+| `chat.dungeon.weirdos.npc` | observed | Skyblocker ThreeWeirdos.java — Capture all three speakers and complete sentences, including punctuation. |
+| `chat.dungeon.weirdos.solved` | observed | SkyHanni DungeonChatFilter.kt — Player and NPC in the “wasn't fooled” message. |
+| `chat.dungeon.weirdos.failed` | unverified | no reference — Confirm “was fooled” and whether the NPC identifies the opened chest. |
+| `chat.dungeon.weirdos.clause.self_holds` | observed | Skyblocker ThreeWeirdos.java — `My chest has it` |
+| `chat.dungeon.weirdos.clause.self_not` | observed | Skyblocker ThreeWeirdos.java — `It isn't in my chest` |
+| `chat.dungeon.weirdos.clause.other_holds` | observed | Skyblocker ThreeWeirdos.java — `Mira has it in her chest` |
+| `chat.dungeon.weirdos.clause.other_not` | observed | Skyblocker ThreeWeirdos.java — `It is not in Mira's chest` |
+| `chat.dungeon.weirdos.clause.none_hold` | observed | Skyblocker ThreeWeirdos.java — `None of our chests have it` |
+| `chat.dungeon.weirdos.clause.other_truthful` | unverified | no reference — `Mira is truthful` |
+| `chat.dungeon.weirdos.clause.other_lying` | unverified | no reference — `Mira lies` |
+| `chat.dungeon.weirdos.clause.both_truthful` | observed | Skyblocker ThreeWeirdos.java — `Both of them tell the truth` |
+| `chat.dungeon.weirdos.clause.all_truthful` | observed | Skyblocker ThreeWeirdos.java — `All of us are truthful` |
+| `chat.dungeon.weirdos.clause.some_liar` | observed | Skyblocker ThreeWeirdos.java — `At least one of them lies` |
+| `chat.dungeon.weirdos.clause.one_truthful` | unverified | no reference — `One of us is truthful` |
+| `chat.dungeon.weirdos.clause.self_truthful` | observed | Skyblocker ThreeWeirdos.java — `I am truthful` |
+| `mob.dungeon.puzzle_blaze` | observed | Skyblocker DungeonBlaze.java — Stripped name `Blaze`. Check the level, health and glyph on the original tag. |
+| `tab.dungeon.blaze_puzzle` | unverified | no reference — Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
+| `mob.dungeon.mimic` | unverified | no reference — Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
+| `menu.kuudra_rewards` | observed | SkyHanni InstanceChestAPI.kt — `Kuudra - Infernal Tier` |
 | `menu.party_finder` | verified | `Party Finder` |
 | `menu.contacts` | verified | `(1/4) Abiphone Flip+: Clockwork` |
 | `menu.composter` | verified | `Composter` |
@@ -1164,15 +1160,15 @@ Check these with screenshots alongside the [recording checklist](combat-fishing.
 A nearby number alone cannot identify the attacker.
 ## Personal secrets (#353)
 
-All examples are synthetic plain text. See [recording checks](dungeons.md#personal-secrets-dungeonssecrets-353).
+Examples use plain text. See [recording checks](dungeons.md#personal-secrets-dungeonssecrets-353).
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `chat.dungeon.summary_secrets` | unverified | Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
-| `chat.dungeon.chest_searched` | unverified | `This chest has already been searched!` after reopening a looted chest. |
-| `tab.dungeon.party_size` | unverified | `Party (3)` with one to five members. |
-| `tab.dungeon.party_member` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
-| `mob.dungeon.secret_bat` | unverified | `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |
+| `chat.dungeon.summary_secrets` | unverified | no reference — Centred `Secrets Found: 14` or `Secrets Found: 3 (NEW RECORD!)`. Check personal versus team and failed runs. |
+| `chat.dungeon.chest_searched` | observed | SkyHanni DungeonChatFilter.kt — `This chest has already been searched!` after reopening a looted chest. |
+| `tab.dungeon.party_size` | observed | SkyHanni TabWidget.kt — `Party (3)` with one to five members. |
+| `tab.dungeon.party_member` | observed | SkyHanni DungeonApi.kt — `[312] [MVP+] Player1 ♲ (Mage L)`, `[VIP] Player2 (Tank XL)`, `Player3 (DEAD)`, `[88] Player4 (Archer)`. Check emblems and empty slots. |
+| `mob.dungeon.secret_bat` | unverified | no reference — `Bat` or `Secret Bat`. Bats may lack name tags entirely. Then this never fires and their secrets normally count for others until the summary. |
 
 ## Player trade (#351)
 
@@ -1269,10 +1265,10 @@ until the shared catalogue supports them.
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `menu.dungeon.spirit_leap` | unverified | `Spirit Leap` or `Teleport to Player`. Check both items and slot counts. |
-| `menu.dungeon.leap_unavailable` | unverified | `This player is dead!` or `Player2 is currently offline.` Compare full lore with ready heads. |
-| `tab.dungeon.teammate` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
-| `chat.dungeon.leaped` | unverified | `You have teleported to Player2!` Confirm name and punctuation after both leap items. |
+| `menu.dungeon.spirit_leap` | observed | SkyHanni DungeonSpiritLeapOverlay.kt — `Spirit Leap` or `Teleport to Player`. Check both items and slot counts. |
+| `menu.dungeon.leap_unavailable` | observed | Skyblocker LeapOverlay.java — `This player is dead!` or `Player2 is currently offline.` Compare full lore with ready heads. |
+| `tab.dungeon.teammate` | observed | SkyHanni DungeonApi.kt — `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
+| `chat.dungeon.leaped` | unverified | no reference — `You have teleported to Player2!` Confirm name and punctuation after both leap items. |
 
 ## Teammates (#392)
 
@@ -1281,10 +1277,10 @@ Chat accepts data repository overrides. Sidebar and tab patterns are feature-loc
 
 | Key | Confidence | Example and checks |
 | --- | --- | --- |
-| `sidebar.dungeon.teammate` | unverified | `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
-| `chat.dungeon.revived` | unverified | `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
-| `tab.dungeon.ult_cooldown` | unverified | `Ult Cooldown: READY` or `Ult Cooldown: 17s`. Check adjacency and ownership. |
-| `tab.dungeon.revive_stones` | unverified | `Revives: 1` or `Revives: 0`. Confirm meaning and per-member order. |
+| `sidebar.dungeon.teammate` | observed | SkyHanni ScoreboardPattern.kt — `[B] Juniper 19,625❤`, `[A] Frost_9 [Lv36]` or `[T] Dusk DEAD`. Check cleaning, suffixes, lobby levels and disconnects. |
+| `chat.dungeon.revived` | unverified | no reference — `❣ Frost_9 was revived by Juniper!` or `You were revived!` Check punctuation, sources and self-revives. |
+| `tab.dungeon.ult_cooldown` | observed | Skyblocker DungeonPlayerWidget.java — `Ult Cooldown: READY` or `Ult Cooldown: 17s`. Check adjacency and ownership. |
+| `tab.dungeon.revive_stones` | observed | Skyblocker DungeonPlayerWidget.java — `Revives: 1` or `Revives: 0`. Confirm meaning and per-member order. |
 
 ## Crimson minibosses (#381)
 
@@ -1350,9 +1346,9 @@ requires registration in the domain catalogue.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `mob.dungeon.starred` | unverified | Leading ✯ on a raw tag, such as `[Lv90] ✯ Zombie Soldier 450k/500k❤`. Level and health optional. |
-| `mob.dungeon.miniboss` | unverified | Exact cleaned `name` of Lost Adventurer, Angry Archaeologist, Redstone Warrior, Shadow Assassin, King Midas or Frozen Adventurer. |
-| `mob.dungeon.fel` | unverified | Exact cleaned name `Fel` after waking, ignoring case. |
+| `mob.dungeon.starred` | observed | Skyblocker DungeonGlowAdder.java, SBO DianaMobDetect.kt — Leading ✯ on a raw tag, such as `[Lv90] ✯ Zombie Soldier 450k/500k❤`. Level and health optional. |
+| `mob.dungeon.miniboss` | observed | Skyblocker MobBoundingBoxes.java — Exact cleaned `name` of Lost Adventurer, Angry Archaeologist, Redstone Warrior, Shadow Assassin, King Midas or Frozen Adventurer. |
+| `mob.dungeon.fel` | observed | SkyHanni DungeonMobManager.kt — Exact cleaned name `Fel` after waking, ignoring case. |
 
 ## Griffin pet check (#400)
 
@@ -1468,73 +1464,73 @@ they identify real members, leaving one outsider. All examples await a room reco
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.dungeon.quiz.option` | unverified | Indented `ⓐ`, `ⓑ` or `ⓒ` and answer, groups `letter`, `text` |
-| `chat.dungeon.quiz.vote` | unverified | Oruo or Ouro the Omniscient names `player`, `letter` and `text` before confirmation |
-| `chat.dungeon.quiz.correct` | unverified | Statue confirms question `number` (1–3) answered correctly |
-| `chat.dungeon.quiz.done` | unverified | Statue announces all questions answered or test passed |
-| `chat.dungeon.quiz.failed` | unverified | Statue reports a wrong answer or failed test |
-| `chat.dungeon.quiz.statue` | unverified | Any line from Oruo or Ouro the Omniscient |
-| `chat.dungeon.quiz.q_watcher` | unverified | Watcher status |
-| `chat.dungeon.quiz.a_watcher` | unverified | Stalker |
-| `chat.dungeon.quiz.q_bonzo` | unverified | Bonzo status |
-| `chat.dungeon.quiz.a_bonzo` | unverified | New Necromancer |
-| `chat.dungeon.quiz.q_scarf` | unverified | Scarf status |
-| `chat.dungeon.quiz.a_scarf` | unverified | Apprentice Necromancer |
-| `chat.dungeon.quiz.q_professor` | unverified | Professor status |
-| `chat.dungeon.quiz.a_professor` | unverified | Professor |
-| `chat.dungeon.quiz.q_thorn` | unverified | Thorn status |
-| `chat.dungeon.quiz.a_thorn` | unverified | Shaman Necromancer |
-| `chat.dungeon.quiz.q_livid` | unverified | Livid status |
-| `chat.dungeon.quiz.a_livid` | unverified | Master Necromancer |
-| `chat.dungeon.quiz.q_sadan` | unverified | Sadan status |
-| `chat.dungeon.quiz.a_sadan` | unverified | Necromancer Lord |
-| `chat.dungeon.quiz.q_wither_lords` | unverified | Maxor, Storm, Goldor or Necron, alone or together |
-| `chat.dungeon.quiz.a_wither_lords` | unverified | The Wither Lords |
-| `chat.dungeon.quiz.q_rick` | unverified | Which brother lives in the Spider's Den? |
-| `chat.dungeon.quiz.a_rick` | unverified | Rick |
-| `chat.dungeon.quiz.q_rick_brother` | unverified | Name of Rick's brother |
-| `chat.dungeon.quiz.a_rick_brother` | unverified | Pat |
-| `chat.dungeon.quiz.q_glass_vendor` | unverified | Stained glass seller |
-| `chat.dungeon.quiz.a_glass_vendor` | unverified | Wool Weaver |
-| `chat.dungeon.quiz.q_pet_upgrader` | unverified | Pet rarity upgrader |
-| `chat.dungeon.quiz.a_pet_upgrader` | unverified | Kat |
-| `chat.dungeon.quiz.q_nether_lady` | unverified | Lady of the Nether |
-| `chat.dungeon.quiz.a_nether_lady` | unverified | Elle |
-| `chat.dungeon.quiz.q_rogue_sword` | unverified | Villager who gives the Rogue Sword |
-| `chat.dungeon.quiz.a_rogue_sword` | unverified | Jamie |
-| `chat.dungeon.quiz.q_minions` | unverified | Unique minions |
-| `chat.dungeon.quiz.a_minions` | unverified | 61, weakest count |
-| `chat.dungeon.quiz.q_souls_total` | unverified | Fairy Souls, total |
-| `chat.dungeon.quiz.a_souls_total` | unverified | 273 or 295 |
-| `chat.dungeon.quiz.q_souls_hub` | unverified | Fairy Souls, Hub |
-| `chat.dungeon.quiz.a_souls_hub` | unverified | 80 or 81 |
-| `chat.dungeon.quiz.q_souls_spiders_den` | unverified | Fairy Souls, Spider's Den |
-| `chat.dungeon.quiz.a_souls_spiders_den` | unverified | 19 |
-| `chat.dungeon.quiz.q_souls_end` | unverified | Fairy Souls, The End |
-| `chat.dungeon.quiz.a_souls_end` | unverified | 12 |
-| `chat.dungeon.quiz.q_souls_farming_islands` | unverified | Fairy Souls, Farming Islands |
-| `chat.dungeon.quiz.a_souls_farming_islands` | unverified | 20 |
-| `chat.dungeon.quiz.q_souls_crimson_isle` | unverified | Fairy Souls, Crimson Isle |
-| `chat.dungeon.quiz.a_souls_crimson_isle` | unverified | 29 |
-| `chat.dungeon.quiz.q_souls_park` | unverified | Fairy Souls, The Park |
-| `chat.dungeon.quiz.a_souls_park` | unverified | 12 |
-| `chat.dungeon.quiz.q_souls_jerry` | unverified | Fairy Souls, Jerry's Workshop |
-| `chat.dungeon.quiz.a_souls_jerry` | unverified | 5 |
-| `chat.dungeon.quiz.q_souls_deep_caverns` | unverified | Fairy Souls, Deep Caverns |
-| `chat.dungeon.quiz.a_souls_deep_caverns` | unverified | 21 or 22 |
-| `chat.dungeon.quiz.q_souls_gold_mine` | unverified | Fairy Souls, Gold Mine |
-| `chat.dungeon.quiz.a_souls_gold_mine` | unverified | 12 |
-| `chat.dungeon.quiz.q_souls_golemforge` | unverified | Fairy Souls, Golemforge |
-| `chat.dungeon.quiz.a_souls_golemforge` | unverified | 15 |
-| `chat.dungeon.quiz.q_souls_dungeon_hub` | unverified | Fairy Souls, Dungeon Hub |
-| `chat.dungeon.quiz.a_souls_dungeon_hub` | unverified | 7 |
-| `chat.dungeon.quiz.q_not_spiders_den` | unverified | Mob absent from Spider's Den |
-| `chat.dungeon.quiz.a_not_spiders_den` | unverified | Dasher, Splitter, Weaver, Voracious, Spider Jockey, Silverfish, Gravel Skeleton, Rain Slime, Toxic Rain Slime, Broodmother, Cave Spider, Arachne, her Brood and Keeper |
-| `chat.dungeon.quiz.q_not_end_dragon` | unverified | Which is not an End dragon? |
-| `chat.dungeon.quiz.a_not_end_dragon` | unverified | Protector, Old, Wise, Unstable, Young, Strong or Superior Dragon |
-| `chat.dungeon.quiz.q_night_only` | unverified | Only spawns at night |
-| `chat.dungeon.quiz.a_night_only` | unverified | Zombie Villager |
-| `chat.dungeon.quiz.q_year` | unverified | Current SkyBlock year, computed with a 60-second margin |
+| `chat.dungeon.quiz.option` | observed | Skyblocker Trivia.java — Indented `ⓐ`, `ⓑ` or `ⓒ` and answer, groups `letter`, `text` |
+| `chat.dungeon.quiz.vote` | observed | SkyHanni DungeonChatFilter.kt — Oruo or Ouro the Omniscient names `player`, `letter` and `text` before confirmation |
+| `chat.dungeon.quiz.correct` | observed | Skyblocker Trivia.java — Statue confirms question `number` (1–3) answered correctly |
+| `chat.dungeon.quiz.done` | observed | Skyblocker Trivia.java — Statue announces all questions answered or test passed |
+| `chat.dungeon.quiz.failed` | observed | Skyblocker Trivia.java — Statue reports a wrong answer or failed test |
+| `chat.dungeon.quiz.statue` | observed | Skyblocker Trivia.java — Any line from Oruo or Ouro the Omniscient |
+| `chat.dungeon.quiz.q_watcher` | observed | Skyblocker Trivia.java — Watcher status |
+| `chat.dungeon.quiz.a_watcher` | observed | Skyblocker Trivia.java — Stalker |
+| `chat.dungeon.quiz.q_bonzo` | observed | Skyblocker Trivia.java — Bonzo status |
+| `chat.dungeon.quiz.a_bonzo` | observed | Skyblocker Trivia.java — New Necromancer |
+| `chat.dungeon.quiz.q_scarf` | observed | Skyblocker Trivia.java — Scarf status |
+| `chat.dungeon.quiz.a_scarf` | observed | Skyblocker Trivia.java — Apprentice Necromancer |
+| `chat.dungeon.quiz.q_professor` | observed | Skyblocker Trivia.java — Professor status |
+| `chat.dungeon.quiz.a_professor` | observed | Skyblocker Trivia.java — Professor |
+| `chat.dungeon.quiz.q_thorn` | observed | Skyblocker Trivia.java — Thorn status |
+| `chat.dungeon.quiz.a_thorn` | observed | Skyblocker Trivia.java — Shaman Necromancer |
+| `chat.dungeon.quiz.q_livid` | observed | Skyblocker Trivia.java — Livid status |
+| `chat.dungeon.quiz.a_livid` | observed | Skyblocker Trivia.java — Master Necromancer |
+| `chat.dungeon.quiz.q_sadan` | observed | Skyblocker Trivia.java — Sadan status |
+| `chat.dungeon.quiz.a_sadan` | observed | Skyblocker Trivia.java — Necromancer Lord |
+| `chat.dungeon.quiz.q_wither_lords` | observed | Skyblocker Trivia.java — Maxor, Storm, Goldor or Necron, alone or together |
+| `chat.dungeon.quiz.a_wither_lords` | observed | Skyblocker Trivia.java — The Wither Lords |
+| `chat.dungeon.quiz.q_rick` | observed | Skyblocker Trivia.java — Which brother lives in the Spider's Den? |
+| `chat.dungeon.quiz.a_rick` | observed | Skyblocker Trivia.java — Rick |
+| `chat.dungeon.quiz.q_rick_brother` | observed | Skyblocker Trivia.java — Name of Rick's brother |
+| `chat.dungeon.quiz.a_rick_brother` | observed | Skyblocker Trivia.java — Pat |
+| `chat.dungeon.quiz.q_glass_vendor` | observed | Skyblocker Trivia.java — Stained glass seller |
+| `chat.dungeon.quiz.a_glass_vendor` | observed | Skyblocker Trivia.java — Wool Weaver |
+| `chat.dungeon.quiz.q_pet_upgrader` | observed | Skyblocker Trivia.java — Pet rarity upgrader |
+| `chat.dungeon.quiz.a_pet_upgrader` | observed | Skyblocker Trivia.java — Kat |
+| `chat.dungeon.quiz.q_nether_lady` | observed | Skyblocker Trivia.java — Lady of the Nether |
+| `chat.dungeon.quiz.a_nether_lady` | observed | Skyblocker Trivia.java — Elle |
+| `chat.dungeon.quiz.q_rogue_sword` | observed | Skyblocker Trivia.java — Villager who gives the Rogue Sword |
+| `chat.dungeon.quiz.a_rogue_sword` | observed | Skyblocker Trivia.java — Jamie |
+| `chat.dungeon.quiz.q_minions` | observed | Skyblocker Trivia.java — Unique minions |
+| `chat.dungeon.quiz.a_minions` | observed | Skyblocker Trivia.java — 69 Minions or legacy 61 |
+| `chat.dungeon.quiz.q_souls_total` | observed | Skyblocker Trivia.java — Fairy Souls, total |
+| `chat.dungeon.quiz.a_souls_total` | observed | Skyblocker Trivia.java — 273 or 295 |
+| `chat.dungeon.quiz.q_souls_hub` | observed | Skyblocker Trivia.java — Fairy Souls, Hub |
+| `chat.dungeon.quiz.a_souls_hub` | observed | Skyblocker Trivia.java — 80 or 81 |
+| `chat.dungeon.quiz.q_souls_spiders_den` | observed | Skyblocker Trivia.java — Fairy Souls, Spider's Den |
+| `chat.dungeon.quiz.a_souls_spiders_den` | observed | Skyblocker Trivia.java — 19 |
+| `chat.dungeon.quiz.q_souls_end` | observed | Skyblocker Trivia.java — Fairy Souls, The End |
+| `chat.dungeon.quiz.a_souls_end` | observed | Skyblocker Trivia.java — 12 |
+| `chat.dungeon.quiz.q_souls_farming_islands` | observed | Skyblocker Trivia.java — Fairy Souls, Farming Islands |
+| `chat.dungeon.quiz.a_souls_farming_islands` | observed | Skyblocker Trivia.java — 20 |
+| `chat.dungeon.quiz.q_souls_crimson_isle` | observed | Skyblocker Trivia.java — Fairy Souls, Crimson Isle |
+| `chat.dungeon.quiz.a_souls_crimson_isle` | observed | Skyblocker Trivia.java — 29 |
+| `chat.dungeon.quiz.q_souls_park` | observed | Skyblocker Trivia.java — Fairy Souls, The Park |
+| `chat.dungeon.quiz.a_souls_park` | observed | Skyblocker Trivia.java — 12 |
+| `chat.dungeon.quiz.q_souls_jerry` | observed | Skyblocker Trivia.java — Fairy Souls, Jerry's Workshop |
+| `chat.dungeon.quiz.a_souls_jerry` | observed | Skyblocker Trivia.java — 5 |
+| `chat.dungeon.quiz.q_souls_deep_caverns` | observed | Skyblocker Trivia.java — Fairy Souls, Deep Caverns |
+| `chat.dungeon.quiz.a_souls_deep_caverns` | observed | Skyblocker Trivia.java — 21 or 22 |
+| `chat.dungeon.quiz.q_souls_gold_mine` | unverified | no reference — Fairy Souls, Gold Mine |
+| `chat.dungeon.quiz.a_souls_gold_mine` | unverified | no reference — 12 |
+| `chat.dungeon.quiz.q_souls_golemforge` | observed | Skyblocker Trivia.java — Fairy Souls, Golemforge |
+| `chat.dungeon.quiz.a_souls_golemforge` | observed | Skyblocker Trivia.java — 15 |
+| `chat.dungeon.quiz.q_souls_dungeon_hub` | observed | Skyblocker Trivia.java — Fairy Souls, Dungeon Hub |
+| `chat.dungeon.quiz.a_souls_dungeon_hub` | observed | Skyblocker Trivia.java — 7 |
+| `chat.dungeon.quiz.q_not_spiders_den` | observed | Skyblocker Trivia.java — Mob absent from Spider's Den |
+| `chat.dungeon.quiz.a_not_spiders_den` | observed | Skyblocker Trivia.java — Dasher, Splitter, Weaver, Voracious, Spider Jockey, Silverfish, Gravel Skeleton, Rain Slime, Toxic Rain Slime, Broodmother, Arachne, her Brood and Keeper |
+| `chat.dungeon.quiz.q_not_end_dragon` | observed | Skyblocker Trivia.java — Which is not an End dragon? |
+| `chat.dungeon.quiz.a_not_end_dragon` | observed | Skyblocker Trivia.java — Protector, Old, Wise, Unstable, Young, Strong or Superior Dragon |
+| `chat.dungeon.quiz.q_night_only` | observed | Skyblocker Trivia.java — Only spawns at night |
+| `chat.dungeon.quiz.a_night_only` | observed | Skyblocker Trivia.java — Zombie Villager or Ghast |
+| `chat.dungeon.quiz.q_year` | observed | Skyblocker Trivia.java — Current SkyBlock year, computed with a 60-second margin |
 ## Diana burrows (#405)
 
 | Pattern | Confidence | Expected text or form |
@@ -1549,7 +1545,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.dungeon.terminal_order` | unverified | `Click in order!` with optional exclamation mark and optional trailing space. |
+| `menu.dungeon.terminal_order` | observed | Skyblocker OrderTerminal.java — `Click in order!` with optional exclamation mark and optional trailing space. |
 ## SkyBlock XP (#415)
 
 | Pattern | Confidence | Expected text or form |
@@ -1627,7 +1623,7 @@ domain catalogue and are not remotely correctable yet.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `tab.dungeon.ice_fill_puzzle` | unverified | Puzzle name, e.g. `Ice Fill` or `Ice fill`, in the dungeon puzzle list |
+| `tab.dungeon.ice_fill_puzzle` | unverified | no reference — Puzzle name, e.g. `Ice Fill` or `Ice fill`, in the dungeon puzzle list |
 | `minecraft:ice` | unverified | Placed floor before walking |
 | `minecraft:packed_ice` | unverified | Placed floor after walking |
 | `minecraft:air` | unverified | Empty walking level above an unobstructed floor tile |
@@ -1636,7 +1632,7 @@ domain catalogue and are not remotely correctable yet.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `tab.dungeon.boulder_puzzle` | unverified | `Boulder` in the dungeon puzzle list |
+| `tab.dungeon.boulder_puzzle` | unverified | no reference — `Boulder` in the dungeon puzzle list |
 
 ## Totem of Corruption (#424)
 
@@ -1670,10 +1666,10 @@ locally against the parsed mob name.
 
 | Key | Confidence | Example |
 | --- | --- | --- |
-| `chat.dungeon.blood_summon` | unverified | `[BOSS] The Watcher: Go, fight!` |
-| `chat.dungeon.blood_move` | unverified | `[BOSS] The Watcher: Let's see how you can handle this.` |
-| `chat.dungeon.blood_failed` | unverified | `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
-| `mob.dungeon.watcher` | unverified | `The Watcher` |
+| `chat.dungeon.blood_summon` | observed | SkyHanni BloodTimer.kt — `[BOSS] The Watcher: Go, fight!` |
+| `chat.dungeon.blood_move` | observed | SkyHanni BloodTimer.kt — `[BOSS] The Watcher: Let's see how you can handle this.` |
+| `chat.dungeon.blood_failed` | unverified | no reference — `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
+| `mob.dungeon.watcher` | observed | SkyHanni IslandExceptions.kt — `The Watcher` |
 ## Vanquisher (#439)
 
 | Pattern | Confidence | Expected text or form |
@@ -1693,20 +1689,20 @@ locally against the parsed mob name.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `chat.dungeon.p3_progress` | unverified | Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
+| `chat.dungeon.p3_progress` | observed | SkyHanni DungeonBossApi.kt — Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
 
 ## Lights On terminal (#463)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.dungeon.terminal_panes` | unverified | `Correct all the panes!` with optional exclamation mark and trailing spaces. |
+| `menu.dungeon.terminal_panes` | observed | Skyblocker LightsOnTerminal.java — `Correct all the panes!` with optional exclamation mark and trailing spaces. |
 
 ## Color terminals (#482)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `menu.dungeon.terminal_color` | unverified | `Select all the LIGHT BLUE items!` with uppercase words in `colour`, single spaces, optional exclamation mark and trailing spaces. Check SILVER versus LIGHT GRAY. |
-| `menu.dungeon.terminal_same_color` | unverified | `Change all to same color!` with optional exclamation mark and trailing spaces. |
+| `menu.dungeon.terminal_color` | observed | Skyblocker ColorTerminal.java — `Select all the LIGHT BLUE items!` with uppercase words in `colour`, single spaces, optional exclamation mark and trailing spaces. Check SILVER versus LIGHT GRAY. |
+| `menu.dungeon.terminal_same_color` | observed | Skyblocker SameColorTerminal.java — `Change all to same color!` with optional exclamation mark and trailing spaces. |
 
 ## Lootshare range (#465)
 
@@ -1764,16 +1760,16 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
-| `mob.dungeon.livid` | unverified | Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
-| `chat.dungeon.livid_intro` | unverified | Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
-| `chat.dungeon.livid_found` | unverified | `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
-| `chat.dungeon.livid_wrong` | unverified | `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
-| `chat.saver.bonzo` | unverified | Your Bonzo's Mask saved your life! Optional star before the name |
-| `chat.saver.spirit` | unverified | Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
-| `chat.saver.phoenix` | unverified | Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
-| `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |
-| `chat.dungeon.f7.storm_defeated` | unverified | Storm says he stood no chance or his son died by your hands |
-| `chat.dungeon.f7.necron_intro` | unverified | Necron opens with “Finally, I heard so much about you” |
+| `mob.dungeon.livid` | observed | SkyHanni DungeonLividFinder.kt — Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
+| `chat.dungeon.livid_intro` | observed | SkyHanni MobFinder.kt — Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
+| `chat.dungeon.livid_found` | observed | SkyHanni MobFinder.kt — `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
+| `chat.dungeon.livid_wrong` | unverified | no reference — `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
+| `chat.saver.bonzo` | observed | SkyHanni HighlightBonzoMasks.kt — Your Bonzo's Mask saved your life! Optional star before the name |
+| `chat.saver.spirit` | observed | SkyHanni HighlightBonzoMasks.kt — Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
+| `chat.saver.phoenix` | unverified | no reference — Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
+| `lore.saver.cooldown` | unverified | no reference — `Cooldown: 360s` with whole seconds captured as `seconds` |
+| `chat.dungeon.f7.storm_defeated` | observed | Skyblocker GoldorWaypointsManager.java — Storm says he stood no chance or his son died by your hands |
+| `chat.dungeon.f7.necron_intro` | unverified | no reference — Necron opens with “Finally, I heard so much about you” |
 
 ## Golden Fish (#517)
 
@@ -1783,3 +1779,70 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.fishing.golden_hooked` | unverified | The Golden Fish escapes your hook but looks weakened. |
 | `chat.fishing.golden_weak` | unverified | The Golden Fish is weak! |
 | `chat.fishing.golden_gone` | unverified | The Golden Fish swims back beneath the lava... (one to three dots) |
+
+## Additional dungeon patterns
+
+Feature keys use API `TextPattern` declarations. Observed means the source reads this form.
+A source for one variant does not verify all aliases, counts or inferred formats.
+
+| Pattern | Confidence | Source |
+| --- | --- | --- |
+| `chat.dungeon.blaze_loss` | unverified | no reference |
+| `chat.dungeon.blood_done` | observed | Skyblocker DungeonScore.java |
+| `chat.dungeon.blood_open` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.blood_spawned` | observed | SkyHanni DungeonCopilot.kt |
+| `chat.dungeon.boss_entry` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.death` | observed | SkyHanni DungeonDeathCounter.kt |
+| `chat.dungeon.key_obtained` | observed | SkyHanni DungeonCopilot.kt |
+| `chat.dungeon.key_picked_up` | observed | SkyHanni DungeonCopilot.kt |
+| `chat.dungeon.phase.bonzo` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.giants` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.goldor` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.guardians` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.maxor` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.necron` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.professor` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.scarf` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.storm` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.terminals` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.phase.terracottas` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.puzzle_fail` | observed | SkyHanni CrashOnTttFail.kt |
+| `chat.dungeon.quiz.year_value` | observed | Skyblocker Trivia.java |
+| `chat.dungeon.run_end` | observed | Skyblocker DungeonSplitsWidget.java, SkyHanni DungeonApi.kt |
+| `chat.dungeon.start` | observed | Skyblocker DungeonSplitsWidget.java |
+| `chat.dungeon.team_score` | observed | Skyblocker DungeonManager.java |
+| `chat.dungeon.tic_loss` | observed | SkyHanni CrashOnTttFail.kt |
+| `chat.dungeon.weirdos.also` | unverified | no reference |
+| `chat.dungeon.weirdos.clue` | observed | Skyblocker ThreeWeirdos.java |
+| `chat.dungeon.weirdos.join` | observed | Skyblocker ThreeWeirdos.java |
+| `menu.croesus.contents` | observed | Skyblocker CroesusProfit.java |
+| `menu.croesus.cost` | observed | Skyblocker CroesusProfit.java |
+| `menu.croesus.done` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.drop` | observed | Skyblocker ChestValue.java |
+| `menu.croesus.essence` | observed | Skyblocker ChestValue.java |
+| `menu.croesus.expiry` | unverified | no reference |
+| `menu.croesus.floor` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.free` | unverified | no reference |
+| `menu.croesus.master` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.opened` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.page` | observed | Skyblocker CroesusHelper.java |
+| `menu.croesus.tier` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.croesus.unit` | unverified | no reference |
+| `menu.croesus.unopened` | observed | SkyHanni CroesusChestTracker.kt |
+| `menu.dungeon.leap_format` | unverified | no reference |
+| `menu.dungeon.leap_name` | observed | Skyblocker LeapOverlay.java |
+| `menu.dungeon.terminal_prefix` | unverified | no reference |
+| `mob.dungeon.weirdo` | observed | Skyblocker ThreeWeirdos.java |
+| `pet.dungeon.phoenix` | unverified | no reference |
+| `sidebar.dungeon.cleared` | observed | SkyHanni ScoreboardPattern.kt |
+| `sidebar.dungeon.floor` | observed | SkyHanni DungeonApi.kt |
+| `sidebar.dungeon.time` | observed | SkyHanni DungeonApi.kt |
+| `tab.dungeon.crypts` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.deaths` | observed | Skyblocker DungeonDeathWidget.java |
+| `tab.dungeon.puzzle` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.quiz` | unverified | no reference |
+| `tab.dungeon.rooms` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.secrets` | observed | Skyblocker DungeonsTabPlaceholder.java |
+| `tab.dungeon.secrets_pct` | observed | Skyblocker DungeonScore.java |
+| `tab.dungeon.tic` | unverified | no reference |
+| `tab.dungeon.weirdos` | unverified | no reference |

@@ -42,15 +42,22 @@ public final class DungeonSpecial implements Feature {
     public static final ValueKey<Long> BONUS_POINTS = ValueKey.of("dungeon.bonus_points", Long.class);
     static final ValueKey<Boolean> MISSING = ValueKey.of("dungeon.mimic_missing", Boolean.class);
 
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
     static final TextPattern PRINCE_LINE = TextPattern.anchored("chat.dungeon.prince_killed", "Prince",
             "^A Prince falls\\. \\+1 Bonus Score$", "A Prince falls. +1 Bonus Score");
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
     static final TextPattern BAT_LINE = TextPattern.anchored("chat.dungeon.bat_killed", "Bat",
             "^A Bat has been slain\\. \\+1 Bonus Score$", "A Bat has been slain. +1 Bonus Score");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern MIMIC_LINE = TextPattern.anchored("chat.dungeon.mimic_hypixel", "Mimic",
             "^Mimic Killed!$", "Mimic Killed!");
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
     static final TextPattern PARTY = TextPattern.anchored("chat.dungeon.party_bonus", "Party > ",
-            "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16}): (?i:(?<what>Mimic|Prince|Bat) (?:dead|killed)!?)$",
-            "Party > [MVP+] Player1: Mimic dead!", "Party > Player2: Prince Killed!", "Party > Player3: Bat dead");
+            "^Party > (?:\\[[^\\]]+\\] )?(?<player>\\w{1,16}): (?i:(?:(?<what>Mimic|Prince|Bat) (?:dead|killed)!?|"
+                    + "\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$))$",
+            "Party > [MVP+] Player1: Mimic dead!", "Party > Player2: Prince Killed!", "Party > Player3: Bat dead",
+            "Party > Alex: $SKYTILS-DUNGEON-SCORE-MIMIC$");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern NAME = TextPattern.of("mob.dungeon.mimic", "^Mimic$", "Mimic");
 
     private final RunClock clock = new RunClock();
@@ -88,8 +95,11 @@ public final class DungeonSpecial implements Feature {
         context.own(chat.on(me, PRINCE_LINE, m -> report(PRINCE, Source.HYPIXEL, "")));
         context.own(chat.on(me, BAT_LINE, m -> report(BAT, Source.HYPIXEL, "")));
         context.own(chat.on(me, MIMIC_LINE, m -> report(MIMIC, Source.HYPIXEL, "")));
-        context.own(chat.on(me, PARTY, m -> report(BonusEvent.valueOf(m.group("what").toUpperCase(Locale.ROOT)),
-                Source.PARTY, m.group("player"))));
+        context.own(chat.on(me, PARTY, m -> {
+            String what = m.group("what");
+            BonusEvent event = what == null ? MIMIC : BonusEvent.valueOf(what.toUpperCase(Locale.ROOT));
+            report(event, Source.PARTY, m.group("player"));
+        }));
         context.own(this::stopWatching);
         context.on(MobDied.class, death -> {
             if (watching != null && NAME.compiled().matcher(death.name()).matches()) {

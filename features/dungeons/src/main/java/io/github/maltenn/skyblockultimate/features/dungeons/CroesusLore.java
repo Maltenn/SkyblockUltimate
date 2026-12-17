@@ -8,27 +8,41 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-/** Unverified plain-text menu patterns. A live recording is still needed for both NPCs. */
+/** Plain-text menu patterns. A live recording is still needed for both NPCs. */
 final class CroesusLore {
-    private static final TextPattern UNOPENED = pattern("unopened", "No chests opened yet!", "No chests opened yet!");
-    private static final TextPattern OPENED = pattern("opened", "Opened Chest: .+", "Opened Chest: Wood");
-    private static final TextPattern DONE = pattern("done", "No more chests to open!", "No more chests to open!");
-    private static final TextPattern FLOOR = pattern("floor", "(?:Master )?(?:Catacombs - )?Floor ([IV]+)", "Floor VII");
-    private static final TextPattern TIER = pattern("tier", "(Basic|Hot|Burning|Fiery|Infernal) Tier", "Hot Tier");
-    private static final TextPattern EXPIRY = pattern("expiry",
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern MASTER = pattern("master", ".*Master.*", "Master Mode The Catacombs");
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern UNOPENED = pattern("unopened", "No chests opened yet!", "No chests opened yet!");
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern OPENED = pattern("opened", "Opened [cC]hest:.*", "Opened Chest: Wood", "Opened chest:");
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern DONE = pattern("done", "No more chests to open!", "No more chests to open!");
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern FLOOR = pattern("floor", "(?:Master )?(?:Catacombs - )?Floor ([IV]+)", "Floor VII", "Floor V");
+    /** Source: SkyHanni CroesusChestTracker.kt; OBSERVED */
+    static final TextPattern TIER = pattern("tier", "(Basic|Hot|Burning|Fiery|Infernal) Tier", "Hot Tier", "Infernal Tier");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern EXPIRY = pattern("expiry",
             "Chests? expire(?:s)? in:? ((?:\\d{1,4}[dhms] *)+)!?", "Chests expire in 1d 4h");
-    private static final TextPattern UNIT = pattern("unit", "(\\d{1,4})([dhms])", "10m");
-    private static final TextPattern CONTENTS = pattern("contents", ".*\\bContents\\b.*", "Contents:");
-    private static final TextPattern COST = pattern("cost", "[^\\d]*([\\d,]+) Coins?", "100,000 Coins");
-    private static final TextPattern FREE = pattern("free", "(?i)(?:Cost: )?FREE!?", "FREE");
-    private static final TextPattern DROP = pattern("drop", "(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?", "Wither Essence x20");
-    private static final TextPattern ESSENCE = pattern("essence", "([A-Za-z]+) Essence", "Wither Essence");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern UNIT = pattern("unit", "(\\d{1,4})([dhms])", "10m");
+    /** Source: Skyblocker CroesusProfit.java; OBSERVED */
+    static final TextPattern CONTENTS = pattern("contents", ".*\\bContents\\b.*", "Contents:");
+    /** Source: Skyblocker CroesusProfit.java; OBSERVED */
+    static final TextPattern COST = pattern("cost", "[^\\d]*(\\d[\\d,]*(?:\\.\\d+)?) Coins?", "100,000 Coins");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern FREE = pattern("free", "(?i)(?:Cost: )?FREE!?", "FREE");
+    /** Source: Skyblocker ChestValue.java; OBSERVED */
+    static final TextPattern DROP = pattern("drop", "(?:([\\d,]+)x )?(.+?)(?: x([\\d,]+))?", "Wither Essence x20");
+    /** Source: Skyblocker ChestValue.java; OBSERVED */
+    static final TextPattern ESSENCE = pattern("essence", "([A-Za-z]+) Essence", "Wither Essence");
     private static final List<String> FLOORS = List.of("", "I", "II", "III", "IV", "V", "VI", "VII");
     private static final List<String> TIERS = List.of("", "Basic", "Hot", "Burning", "Fiery", "Infernal");
 
     private CroesusLore() {}
 
-    private static TextPattern pattern(String key, String regex, String example) {
+    private static TextPattern pattern(String key, String regex, String... example) {
         return TextPattern.of("menu.croesus." + key, regex, example);
     }
 
@@ -43,7 +57,7 @@ final class CroesusLore {
 
     static Optional<Run> run(String name, List<String> lore) {
         Status status = null;
-        boolean master = name.contains("Master");
+        boolean master = MASTER.compiled().matcher(name).matches();
         int floor = 0;
         int tier = 0;
         long seconds = -1;
@@ -52,7 +66,7 @@ final class CroesusLore {
             if (DONE.compiled().matcher(line).matches()) status = Status.DONE;
             if (status != Status.DONE && OPENED.compiled().matcher(line).matches()) status = Status.OPENED;
             if (status == null && UNOPENED.compiled().matcher(line).matches()) status = Status.UNOPENED;
-            master |= line.contains("Master");
+            master |= MASTER.compiled().matcher(line).matches();
             var level = FLOOR.compiled().matcher(line);
             if (level.matches()) floor = FLOORS.indexOf(level.group(1));
             var difficulty = TIER.compiled().matcher(line);
@@ -91,7 +105,7 @@ final class CroesusLore {
         boolean hasDrop = false;
         boolean complete = true;
         double total = 0;
-        long cost = -1;
+        double cost = -1;
         for (String raw : lore) {
             String line = raw.strip();
             var coins = COST.compiled().matcher(line);
@@ -101,7 +115,7 @@ final class CroesusLore {
             } else if (line.isEmpty()) {
                 reading = false;
             } else if (coins.matches() || FREE.compiled().matcher(line).matches()) {
-                cost = coins.matches() ? number(coins.group(1)) : 0;
+                cost = coins.matches() ? Double.parseDouble(coins.group(1).replace(",", "")) : 0;
                 reading = false;
             } else if (reading) {
                 hasDrop = true;

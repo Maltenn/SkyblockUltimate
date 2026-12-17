@@ -56,7 +56,7 @@ final class CroesusPages {
 
     void observe(Menu menu, long now) {
         String page = menu.titleDetail().orElse("1/1");
-        if (!page.matches("[1-3]/[1-3]")) return;
+        if (!CluePatterns.PAGE.compiled().matcher(page).matches()) return;
         int current = page.charAt(0) - '0';
         int last = page.charAt(2) - '0';
         if (current > last) return;

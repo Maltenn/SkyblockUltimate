@@ -32,7 +32,7 @@ public final class MenuTypes {
 
     /** Every built-in type, in matching order. */
     public static final List<Type> ALL = List.of(
-            wiki("terminal_starts_with", "What starts with: '(?<detail>[A-Za-z])'\\?",
+            referenced("Skyblocker StartsWithTerminal.java", "terminal_starts_with", "What starts with: '(?<detail>[A-Za-z])'\\?",
                     "What starts with: 'A'?", "What starts with: 'S'?"),
             observed("skyblock_menu", "SkyBlock Menu", "SkyBlock Menu"),
             observed("your_skills", "Your Skills", "Your Skills"),
@@ -84,11 +84,12 @@ public final class MenuTypes {
             new Type("player_trade", GuardMenus.TRADE, Confidence.UNVERIFIED, GuardMenus.SOURCE),
             new Type("craft_item", GuardMenus.CRAFT_ITEM, Confidence.UNVERIFIED, GuardMenus.SOURCE),
             new Type("quick_crafting", GuardMenus.QUICK_CRAFTING, Confidence.UNVERIFIED, GuardMenus.SOURCE),
-            wiki("croesus", "(?:\\((?<page>[1-3]/[1-3])\\) )?Croesus", "Croesus", "(1/3) Croesus"),
-            wiki("vesuvius", "(?:\\((?<page>[1-3]/[1-3])\\) )?Vesuvius", "Vesuvius", "(2/2) Vesuvius"),
-            wiki("dungeon_rewards", "(?:Master )?Catacombs - Floor (?<detail>[IV]+)",
-                    "Catacombs - Floor VII", "Master Catacombs - Floor VII"),
-            wiki("kuudra_rewards", "Kuudra - (?<detail>.+)", "Kuudra - Infernal Tier"),
+            referenced("SkyHanni CroesusChestTracker.kt", "croesus", "(?:\\((?<page>\\d+/\\d+)\\) )?Croesus", "Croesus", "(1/3) Croesus"),
+            referenced("Skyblocker CroesusHelper.java", "vesuvius", "(?:\\((?<page>\\d+/\\d+)\\) )?Vesuvius", "Vesuvius", "(2/2) Vesuvius"),
+            referenced("SkyHanni InstanceChestAPI.kt", "dungeon_rewards", "(?:Master )?Catacombs - Floor (?<detail>[IV]+)",
+                    "Catacombs - Floor VII", "Master Catacombs - Floor VII",
+                    "Master Catacombs - Floor II", "Catacombs - Floor V"),
+            referenced("SkyHanni InstanceChestAPI.kt", "kuudra_rewards", "Kuudra - (?<detail>.+)", "Kuudra - Infernal Tier", "Kuudra - Infernal"),
             wiki("party_finder", "Party Finder", "Party Finder"),
             wiki("contacts", paged("(?:Contacts Directory|Abiphone(?: Flip[+])?(?:: [A-Za-z0-9 -]+)?)"), "Contacts Directory"),
             wiki("composter", "Composter", "Composter"),
@@ -144,6 +145,10 @@ public final class MenuTypes {
         List<String> ids = new ArrayList<>();
         ALL.forEach(type -> ids.add(type.id()));
         return ids;
+    }
+
+    private static Type referenced(String source, String id, String regex, String... examples) {
+        return new Type(id, TextPattern.of("menu." + id, regex, examples), Confidence.OBSERVED, source);
     }
 
     private static Type wiki(String id, String regex, String... examples) {

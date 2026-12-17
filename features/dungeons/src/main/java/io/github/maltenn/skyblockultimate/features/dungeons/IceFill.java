@@ -133,7 +133,7 @@ public final class IceFill implements Feature {
         if (previous == tab) return;
         previous = tab;
         for (String line : DungeonText.lines(tab)) {
-            var match = DungeonText.PUZZLE.matcher(line);
+            var match = DungeonText.PUZZLE.compiled().matcher(line);
             if (!match.find() || !name.matcher(match.group("name")).matches()) continue;
             if (!match.group("state").equals("✦")) {
                 boolean active = watching != null;

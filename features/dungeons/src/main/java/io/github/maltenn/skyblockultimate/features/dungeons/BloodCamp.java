@@ -133,7 +133,7 @@ public final class BloodCamp implements Feature {
 
         var id = context.featureId();
         ChatPatterns chat = context.service(ChatPatterns.class);
-        context.own(chat.on(id, SplitCues.OPEN, m -> open(m.text().startsWith("[BOSS]"))));
+        context.own(chat.on(id, SplitCues.OPEN, m -> open(m.group("greeting") != null)));
         context.own(chat.on(id, BloodPatterns.SUMMON, m -> {
             room.summon(clock.millis());
             refresh();

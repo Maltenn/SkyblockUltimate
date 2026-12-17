@@ -3,9 +3,26 @@
 Module `features/dungeons`. Run features activate in mode `dungeon`. Croesus runs across SkyBlock. Roadmap
 area 10. Game knowledge: [game/dungeons.md](game/dungeons.md).
 
-**Nothing here is checked in game yet.** No dungeon run has been recorded, so every sidebar, tab
-and chat line below comes from the wiki and the reference mods. Record one run with
-`/sbu record` (any floor, ideally with a failed puzzle and a death) and turn it into a replay test.
+## Text audit, 2026-12-17
+
+[Game state](game-state.md#additional-dungeon-patterns) records a source and confidence for
+each reader. The plain Croesus title is verified. The other dungeon text still needs live
+replays. Observed means a reference reads that wording. Some patterns also accept older or
+synthetic alternatives. The dungeon steps in `/sbu guide` cover the remaining gaps.
+
+- The score reader accepts both Catacombs location glyphs, decimal percentages and puzzle
+  rows with a player suffix. The party and Leap readers keep class and level separate from
+  rank and profile symbols. A class level may be truncated on the sidebar.
+- Timed and untimed defeat banners end a run. Neither counts as a player death. The
+  Professor's ultimate cue accepts both the plain line and the leading ellipsis.
+- Party reports support the Skytils Mimic marker. We still require a party sender and an
+  exact report to avoid counting questions or unrelated chat. A standalone Mimic kill
+  announcement from Hypixel has no confirmed source.
+- Watcher tags include Watchful Eye. Fels, Diamond Guy and decorated Livid names are
+  recognised. The alternate star glyph comes from SBO's Diana reader and still needs
+  confirmation in a dungeon.
+- Croesus accepts both capitalisations of Opened Chest and fractional coin costs. The menu
+  reader accepts numeric page prefixes. Stored snapshots still cover pages 1–3 only.
 
 ## Live score (`dungeons.score`)
 
@@ -301,15 +318,17 @@ releases the widget and listeners. A new run starts fresh.
 
 ### Answer data
 
-All entries are **unverified**. [The puzzle notes](game/dungeons.md) supply boss titles, NPCs,
-counts and the night-only mob. [The Fairy Souls guide](game/guides/fairy-souls.md) gives newer
+Skyblocker’s Trivia.java supplies questions and answers. SkyHanni’s DungeonChatFilter.kt
+supplies statue chatter and votes. The opening warning about answering incorrectly is
+chatter. The statue’s “Yikes” ends the puzzle. The final fragment “glass?” identifies the
+wrapped Wool Weaver question. Both Ghast and Zombie Villager are night answers. [The Fairy Souls guide](game/guides/fairy-souls.md) gives newer
 figures. We accept 273 or 295 total, 80 or 81 in the Hub and 21 or 22 in Deep Caverns.
-Gold Mine (12) and Golemforge (15) have separate questions. Unique minions (61) is the
-weakest entry. Two plausible options give `unsure` with their letters. Zero gives `unsure`
+Gold Mine (12) and Golemforge (15) have separate questions. Unique minions accepts 69 and the older 61.
+Gold Mine and the exact live soul counts still need confirmation. Two plausible options give `unsure` with their letters. Zero gives `unsure`
 without a suggestion. An unfamiliar question gets `Quiz: answer not known`.
 
 For an odd one out, we look for the only option outside the seven End dragon kinds or the
-[documented Spider's Den mobs](game/combat-slayers.md). Undocumented mobs are omitted, so a
+[documented Spider's Den mobs](game/combat-slayers.md). Cave Spider is an outsider in the reference quiz. A
 missing member can affect elimination. For the year we check the SkyBlock clock now and
 60 seconds either side, including both years near rollover. The same exactly-one rule applies.
 

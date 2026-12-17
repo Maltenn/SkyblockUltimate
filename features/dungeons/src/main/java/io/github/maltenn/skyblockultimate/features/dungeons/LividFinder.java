@@ -239,7 +239,7 @@ public final class LividFinder implements Feature {
 
     private boolean hasTag() {
         for (var tag : mobs.nameTags()) {
-            if (tag.text().contains("Livid") && LividPatterns.TAG.compiled().matcher(tag.text()).matches()) return true;
+            if (LividPatterns.TAG.compiled().matcher(tag.text()).matches()) return true;
         }
         return false;
     }

@@ -14,8 +14,7 @@ import java.util.Map;
 
 /**
  * Short callouts for the moments of a run (roadmap area 10, feature 7): a key was picked up, the
- * blood room finished spawning or is done, a puzzle failed, someone died. Every line here is
- * unverified wording from the wiki and the reference mods until a dungeon run is recorded.
+ * blood room finished spawning or is done, a puzzle failed, someone died. See the sources on each pattern.
  *
  * <p>Fires {@code dungeon.key} (fields {@code key}, {@code player}), {@code dungeon.blood_spawned},
  * {@code dungeon.blood_done}, {@code dungeon.puzzle_failed} and {@code dungeon.death} (field
@@ -28,19 +27,26 @@ public final class DungeonCallouts implements Feature {
     public static final Setting<Boolean> PUZZLES = Setting.toggle("dungeons.callouts.puzzles", true);
     public static final Setting<Boolean> DEATHS = Setting.toggle("dungeons.callouts.deaths", true);
 
+    /** Source: SkyHanni DungeonCopilot.kt; OBSERVED */
     public static final TextPattern KEY_OBTAINED = TextPattern.of("chat.dungeon.key_obtained",
             "^(?:\\[[^\\]]+\\] )?(?<player>\\w+) has obtained (?<key>Wither|Blood) Key!",
             "[MVP+] Player1 has obtained Wither Key!", "Player2 has obtained Blood Key!");
+    /** Source: SkyHanni DungeonCopilot.kt; OBSERVED */
     public static final TextPattern KEY_PICKED = TextPattern.of("chat.dungeon.key_picked_up",
-            "^A (?<key>Wither|Blood) Key was picked up!", "A Wither Key was picked up!");
+            "^A (?<key>Wither|Blood) Key was picked up!", "A Wither Key was picked up!", "A Blood Key was picked up!");
+    /** Source: SkyHanni DungeonCopilot.kt; OBSERVED */
     public static final TextPattern BLOOD_SPAWNED = TextPattern.anchored("chat.dungeon.blood_spawned",
             "That will be enough for now", "^\\[BOSS\\] The Watcher: That will be enough for now\\.",
             "[BOSS] The Watcher: That will be enough for now.");
+    /** Source: Skyblocker DungeonScore.java; OBSERVED */
     public static final TextPattern BLOOD_DONE = TextPattern.anchored("chat.dungeon.blood_done",
             "You have proven yourself", "^\\[BOSS\\] The Watcher: You have proven yourself\\. You may pass\\.",
             "[BOSS] The Watcher: You have proven yourself. You may pass.");
+    /** Source: SkyHanni CrashOnTttFail.kt; OBSERVED */
     public static final TextPattern PUZZLE_FAIL = TextPattern.anchored("chat.dungeon.puzzle_fail",
-            "PUZZLE FAIL!", "^PUZZLE FAIL! (?<rest>.+)", "PUZZLE FAIL! Player1 killed a Blaze in the wrong order! Yikes!");
+            "PUZZLE FAIL!", "^PUZZLE FAIL! (?<rest>.+)", "PUZZLE FAIL! Webhead1104 lost Tic Tac Toe! Yikes!",
+            "PUZZLE FAIL! Player1 killed a Blaze in the wrong order! Yikes!");
+    /** Source: SkyHanni DungeonDeathCounter.kt; OBSERVED */
     public static final TextPattern DEATH = TextPattern.anchored("chat.dungeon.death", "☠",
             "^\\s*☠ (?!Defeated )(?<text>.+)", " ☠ You were killed by Zombie Grunt and became a ghost.",
             " ☠ Player1 was killed by Crypt Lurker and became a ghost.");

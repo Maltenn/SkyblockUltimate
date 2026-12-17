@@ -3,7 +3,7 @@ package io.github.maltenn.skyblockultimate.api.skyblock;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 
-/** Unverified Three Weirdos clauses. Named forms preserve the other NPC's spelling. */
+/** Three Weirdos clauses. See the shared catalogue for confidence. Named forms preserve the other NPC's spelling. */
 @Experimental
 public enum WeirdoPatterns {
     SELF_HOLDS("self_holds", "(?:the reward|it) is in my chest|my chest has (?:the reward|it)",
@@ -35,10 +35,12 @@ public enum WeirdoPatterns {
 
     public static final TextPattern NPC = TextPattern.anchored("chat.dungeon.weirdos.npc", "[NPC] ",
             "^\\[NPC\\] (?<npc>[A-Z][a-z]+): (?<text>.+)$",
+            "[NPC] Baxter: My chest doesn't have the reward. We are all telling the truth.",
+            "[NPC] Hope: The reward isn't in any of our chests.",
             "[NPC] Mira: Evan lies!", "[NPC] Evan: I am truthful.");
     public static final TextPattern SOLVED = TextPattern.anchored("chat.dungeon.weirdos.solved", "PUZZLE SOLVED!",
             "^PUZZLE SOLVED! (?<player>\\w+) wasn't fooled by (?<npc>[A-Z][a-z]+)!.*",
-            "PUZZLE SOLVED! Player1 wasn't fooled by Mira!");
+            "PUZZLE SOLVED! Player1 wasn't fooled by Mira!", "PUZZLE SOLVED! Alex wasn't fooled by Baxter! Good job!");
     public static final TextPattern FAILED = TextPattern.anchored("chat.dungeon.weirdos.failed", "PUZZLE FAIL!",
             "^PUZZLE FAIL! (?<player>\\w+) was fooled by (?<npc>[A-Z][a-z]+)!.*",
             "PUZZLE FAIL! Player2 was fooled by Evan!");

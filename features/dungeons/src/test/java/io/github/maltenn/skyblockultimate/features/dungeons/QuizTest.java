@@ -74,6 +74,18 @@ class QuizTest {
     }
 
     @Test
+    void statueWarningIsChatterAndVotesStayVisible() {
+        settings.set(HIDE_CHATTER, true);
+        String statue = "[STATUE] Oruo the Omniscient: ";
+        assertTrue(burst(statue + "Answer incorrectly, and your moment of ineptitude will live on for generations.")
+                .getFirst().hide());
+        burst(RICK);
+        assertEquals(1, answers.size());
+        assertTrue(burst(statue + "Alex thinks the answer is  ⓑ Rick! Lock in your party's answer in my Chamber!",
+                statue + "Alex answered Question #1 correctly!", statue + "Yikes").stream().allMatch(Decision::keeps));
+    }
+
+    @Test
     void keepsClicksByDefaultAndPublishesOnce() {
         assertTrue(burst(RICK).stream().allMatch(Decision::keeps));
         burst("Other chat", RICK[3]);

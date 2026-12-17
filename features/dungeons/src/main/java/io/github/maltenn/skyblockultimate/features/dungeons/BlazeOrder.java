@@ -53,6 +53,7 @@ public final class BlazeOrder implements Feature {
     public static final ValueKey<String> WARNING = ValueKey.of("dungeon.blaze_warning", String.class);
     static final ValueKey<Boolean> SHOW = ValueKey.of("dungeon.blaze_hud", Boolean.class);
 
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern PUZZLE = TextPattern.of("tab.dungeon.blaze_puzzle",
             "(?i)^(?:.*higher or lower.*|blaze)$", "Higher Or Lower", "Higher or Lower", "Blaze");
     private static final Set<String> BOWS = Set.of("RUNAANS_BOW", "HURRICANE_BOW");
@@ -124,7 +125,7 @@ public final class BlazeOrder implements Feature {
         context.own(settings.onChange(ORDER, order -> redraw()));
         var chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), DungeonCallouts.PUZZLE_FAIL, match -> {
-            if (match.group("rest").toLowerCase(Locale.ROOT).contains("blaze")) finish("failed");
+            if (CluePatterns.BLAZE.compiled().matcher(match.group("rest")).matches()) finish("failed");
         }));
         context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finish(null)));
         context.own(chat.on(context.featureId(), SplitCues.END, match -> finish(null)));
@@ -163,7 +164,7 @@ public final class BlazeOrder implements Feature {
             tabSeen |= !tab.equals(TabList.EMPTY);
             listed = false;
             for (String line : DungeonText.lines(tab)) {
-                var match = DungeonText.PUZZLE.matcher(line);
+                var match = DungeonText.PUZZLE.compiled().matcher(line);
                 if (!match.find() || !puzzleName.matcher(match.group("name")).matches()) continue;
                 if (!match.group("state").equals("✦")) {
                     finish(match.group("state").equals("✔") ? "done" : "failed");
