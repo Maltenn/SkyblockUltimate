@@ -12,6 +12,29 @@ public final class Facts {
     private Facts() {
     }
 
+    /**
+     * Passive timing, with monotonic timestamps of arbitrary origin.
+     * @param atMillis end of window
+     * @param windowMillis duration since previous close
+     * @param serverTicks heartbeats excluding consecutive duplicate ids, null without hook
+     * @param tickGapMillis longest heartbeat gap ending here, including across windows
+     * @param sinceTickMillis age of last heartbeat at close, including an ongoing stall
+     * @param firstTickId first heartbeat id for sequence diagnostics only
+     * @param lastTickId last heartbeat id for sequence diagnostics only
+     * @param gameTime latest world tick counter received this window, null if none
+     * @param gameTimeAtMillis arrival of that counter, null if none
+     * @param pings up to 40 pong round trips in milliseconds, in arrival order
+     * @param listedLatency own tab latency in milliseconds if positive
+     * @param clientGapMillis longest interval between client ticks
+     */
+    public record Network(long atMillis, long windowMillis, Integer serverTicks, Long tickGapMillis,
+            Long sinceTickMillis, Integer firstTickId, Integer lastTickId, Long gameTime,
+            Long gameTimeAtMillis, List<Long> pings, Integer listedLatency, long clientGapMillis) implements Fact {
+        public Network {
+            pings = pings == null ? List.of() : List.copyOf(pings);
+        }
+    }
+
     /** Joined ({@code connected}) or left a server. */
     public record Connection(boolean connected) implements Fact {
     }

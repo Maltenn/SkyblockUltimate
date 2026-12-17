@@ -897,3 +897,23 @@ Synthetic plain-text examples. Match the indented Stats entry after the tab read
 | `chat.foraging.sweep_penalty` | unverified | Chat, anchor `% Sweep` | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
 | `tab.foraging.sweep` | unverified | Stats widget, guessed format | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
 | `menu.foraging.sweep_perk_level` | unverified | Heart of the Forest, Sweep lore fallback only | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
+## Connection timing (#346)
+
+The `network` fact closes every 20 connected client ticks, roughly once a second. Arrival
+and close stamps use monotonic milliseconds with an arbitrary origin. Compare differences
+only. The latest world counter and arrival belong to this window. Heartbeat gaps include
+the previous window's last arrival. Consecutive duplicate ids are skipped. The first and
+last ids are diagnostic. A null count means the tick hook is missing, zero means no new
+heartbeats. Up to 40 passive round trips, positive own tab latency when available and the
+longest client tick gap complete the sample. No text patterns are involved.
+
+```json
+{"tick":1200,"type":"network","fact":{"atMillis":5123456,"windowMillis":1003,"serverTicks":20,"tickGapMillis":61,"sinceTickMillis":12,"firstTickId":-3120,"lastTickId":-3101,"gameTime":884213,"gameTimeAtMillis":5123020,"pings":[],"listedLatency":43,"clientGapMillis":55}}
+```
+
+**Unverified on Hypixel.** Record a busy Hub for two minutes with `/sbu record start`, opening the F3 network charts for
+the second minute. Warp to an island and back, then try `/limbo` for 30 seconds. Ideally include
+real lag in a full Hub or a Dungeon boss phase. Finish with `/sbu record stop` and scrub names.
+Check for one heartbeat per tick and increasing ids, world-time packets every 20 ticks with
+normal counter progress on islands, in lobbies, in dungeons and in Limbo, how accurate and
+frequent own tab latency updates are, and the gap and counter jump during a warp.

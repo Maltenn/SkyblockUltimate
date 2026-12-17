@@ -544,3 +544,60 @@ suffocation, how dungeon class and chest lines read, and whether `/show` uses �
 Use `/sbu record start`, deposit coins, place and claim a Bazaar order, create and cancel
 an auction, use a teleport pad, enter the Dwarven Mines at a day change and play one dungeon
 floor. Finish with `/sbu record stop` and scrub player names before sharing.
+
+## Connection (#346)
+
+On Hypixel, including lobbies and Limbo, **Connection** appears under the boss bar during
+trouble. Choose Always in the HUD editor to pin it. The card shows server ticks per second
+(TPS) and ping in milliseconds. Hold details for the last cause and age, meter, average here,
+server id when known and counts. The shared HUD folds long cards after four lines in details,
+so later rows may be hidden. A missing tick hook adds a hint to check `/sbu status`.
+
+### Values and rules
+
+All settings start with `everyday.connection.`. Defaults are `hud` on, `stall_ms` 600,
+`lag_tps` 15, `ping_warn` 250, `window_seconds` 10 and `alert` off. Alerts share a 30-second
+cooldown for chat and warning sound on sustained server lag or a network or server stall.
+
+| Values under `connection.` | Meaning |
+| --- | --- |
+| `tps`, `tps_now`, `session_tps`, `tps_source` | Rolling, recent and session rates to one decimal, with rolling source `time` or `ticks` |
+| `ping`, `jitter`, `ping_source` | Round trip and variation in ms, source `pong` or `listed` |
+| `state` | `unknown`, `waiting`, a cause for ten seconds, `slow_server`, `high_ping` or `good` |
+| `stall_ms`, `last_cause`, `since_stall` | Live or last length, last diagnosis and seconds since judgment |
+| `network_stalls`, `server_stalls`, `client_stalls` | Counts on this server since arrival |
+
+Unknown readings are absent. The first five seconds after joining or switching servers are quiet.
+`connection.stall` fires once per diagnosis with `cause` and `millis`. `connection.server_lag`
+passes `tps` after five seconds below the floor and rearms after ten seconds at least two
+TPS above it. `connection.high_ping` passes `ping` after ten seconds above the limit and
+rearms after ten seconds below it.
+
+### How it measures
+
+Packet arrivals are stamped on the network thread. TPS uses the change in the world's tick
+counter over at least three seconds and three readings, capped at 20. Recent TPS uses two
+readings at least 1.5 seconds apart. Without world time, heartbeat counts over elapsed windows
+give an estimate. A pause first shows **No ticks**. After recovery we wait for a time reading
+at least a second later, up to five seconds. At least 80% of normal progress suggests
+`network`, at most 60% suggests `server`. Between them the result is `unclear` unless a pong
+took at least triple the median and at least 300 ms extra. Heartbeat catch-up supplies evidence
+when time is unavailable. A client tick gap with steady packet arrivals suggests `client`.
+These estimates can miss simultaneous problems or multiple gaps within one sample.
+
+Ping is the median of up to 60 passive round trips over 15 seconds. Jitter is the median
+absolute change between successive readings. Exact round trips require F3 network charts
+or another mod requesting pings. Otherwise the card labels the tab estimate **listed** or shows **?**.
+
+**Outside this change** — no outgoing ping timer (architecture §10, requires Marc's decision),
+automatic party replies (events cannot send chat), `/sbu tps`, graph, shared tick clock,
+cross-session history or timing based on id sequences.
+
+### Not verified yet
+
+Record a busy Hub for two minutes with `/sbu record start`, opening the F3 network charts for
+the second minute. Warp to an island and back, then try `/limbo` for 30 seconds. Ideally include
+real lag in a full Hub or a Dungeon boss phase. Finish with `/sbu record stop` and scrub names.
+Check for one heartbeat per tick and increasing ids, world-time packets every 20 ticks with
+normal counter progress on islands, in lobbies, in dungeons and in Limbo, how accurate and
+frequent own tab latency updates are, and the gap and counter jump during a warp.

@@ -52,6 +52,8 @@ import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.GameCapture;
+import io.github.maltenn.skyblockultimate.platform.capture.NetworkCapture;
+import io.github.maltenn.skyblockultimate.platform.capture.NetworkHooks;
 import io.github.maltenn.skyblockultimate.platform.capture.HypixelModApiCapture;
 import io.github.maltenn.skyblockultimate.platform.chat.ChatCopy;
 import io.github.maltenn.skyblockultimate.platform.chat.CommandCompletion;
@@ -111,6 +113,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
     private final FactQueue queue = new FactQueue();
     private final GameCapture capture = new GameCapture(queue);
+    private final NetworkCapture network = new NetworkCapture(queue);
     private Kernel kernel;
     private GameSession session;
     private FactRecorder recorder;
@@ -223,6 +226,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);
         CaptureHooks.installed(captureHooksApplied);
+        if (!NetworkHooks.installed(NetworkHooks.CommonApplied.class.isAssignableFrom(ClientPacketListener.class),
+                NetworkHooks.ListenerApplied.class.isAssignableFrom(ClientPacketListener.class))) {
+            LOG.error("Skyblock Ultimate: connection timing hook missing, see /sbu status");
+        }
         if (!captureHooksApplied) {
             LOG.error("Skyblock Ultimate: packet hooks did not apply; sidebar, tab list and menus are polled instead");
         }
@@ -399,6 +406,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         tick++;
         try {
             capture.tick(client);
+            network.tick(client);
             entities.tick(client);
             RenderLimitHook.tick(client);
             dialogue.tick(client);
