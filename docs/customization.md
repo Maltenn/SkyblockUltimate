@@ -12,6 +12,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 
 | Widget | Shows | Settings |
 | --- | --- | --- |
+| [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | Coins per hour | Coins per hour of active play, then the purse change this session, per profile. Off by default: add it in the editor | reset with `/sbu tracker reset coins` |

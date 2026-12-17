@@ -30,6 +30,14 @@ to check 26.4 ShowText capture, separate added/removed siblings, headers, rows, 
 the trailing “This message can be disabled” note. Check display-name resolution for gemstones,
 runes, trophy fish and enchanted books.
 
+## Mob health bars (#347)
+
+`combat.health` reuses `mob.name` and `mob.spawned_by` from the shared four-tick mob read.
+No new text pattern is needed. The reader already supplies current and optional maximum
+health, level, ownership and body bounds. We match tag text to the original lines for placement
+and estimate missing maxima from nearby mobs of the same name and level. Starred names,
+private-use hearts and family consistency still need live recordings.
+
 ## How the readers work
 
 | Reader | Input fact | What it does |
