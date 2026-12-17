@@ -63,7 +63,7 @@ quests need first.
 | First day: from new profile to first minion upgrades | [first-day.md](first-day.md) | high | draft (0.28 rules; no video or Fandom read) | 2026-12-16 |
 | Fairy souls: all of them, by island and route | [fairy-souls.md](fairy-souls.md) | high | draft (295 per Minecraft Wiki after 0.28; Deep Caverns count disputed; 2026-12-15 fishing-soul bug fix added; no Fandom or video) | 2026-12-17 |
 | Unlocking every island and Fast Travel scroll (0.28: Dwarven Mines open after Deep Caverns Chapter IV; new Park and Moonglade scrolls) | [islands-and-travel-scrolls.md](islands-and-travel-scrolls.md) | high | draft (0.28 gates; Deep Caverns chapter tasks, Fandom and video still open) | 2026-12-17 |
-| Skills 0 to 50 the cheapest way, each skill | | high | todo | |
+| Skills 0 to 50 the cheapest way, each skill | [skills.md](skills.md) | high | draft (0.28; caps above 50, XP per block, Superpairs table, Alchemy route; no Fandom or video) | 2026-12-17 |
 | Collections that unlock key recipes | | medium | todo | |
 | Slayers: first boss of each, gear and order (0.28: Wolf Slayer Tier V) | | high | todo | |
 | Dungeons: entry to F7, class picks, gear by floor | | high | todo | |
