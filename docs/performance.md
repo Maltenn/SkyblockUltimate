@@ -19,8 +19,10 @@ Garden. Record the numbers here. Issue: see the milestone 6 follow-up.
   number, ground item, other player) and picks the ids not to draw; nearest ones are kept under a cap.
 - `platform.render.RenderLimitHook` re-plans four times a second; the mixin on
   `EntityRenderDispatcher.shouldRender` then costs one set lookup per entity. The mixin on
-  `ParticleEngine.createParticle` drops filtered particles (the game already handles a `null`
-  particle). Both are optional injections: if one fails to apply or throws, everything is drawn
+  `ParticleEngine.createParticle` drops filtered particles: they are still built and returned, but
+  never added to the engine (`add` is cancelled). Never return `null` from `createParticle`: the
+  firework starter uses the returned spark without a check, and a firework in the hub crashed the
+  game that way (2026-12-17). Both are optional injections: if one fails to apply or throws, everything is drawn
   again and `/sbu status` says so.
 - Optional `BlockEffectsMixin` intercepts `ClientLevel.addDestroyBlockEffect` and the private `addBreakingParticles` helper. These client effects bypass `createParticle`. The caller still handles sound. Failure leaves block effects visible independently of entity and fishing limits.
 - [Fishing clutter](combat-fishing.md) adds bobber and chum limits, positional particles and an optional `SoundManager.play` hook for distant repeats. Missing sound hooks leave playback alone. Errors disable filtering and appear in `/sbu status`.
