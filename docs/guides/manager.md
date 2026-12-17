@@ -33,18 +33,26 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    - Check the rules: features import no `net.minecraft`/Fabric; nothing copied from `sources/`
      (compare suspicious blocks; SkyHanni is ideas only); no UI theme or styling changes; no
      progression; tests exist and are meaningful; docs updated.
-   - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: see CLAUDE.md, Marc's PC),
+   - Build in the worktree: `.\gradlew.bat build -PskipPlatform` (JDK: G:\sbu-manager\jdk25; add --no-daemon),
      plus `:platform:build` when platform changed.
    - Small problems: fix them yourself in the worktree. Bigger ones: relaunch the worker with a
      fix brief (same id reuses the worktree and branch). A second failure: set the row to
      `blocked` with the reason and move on.
-   - Good: rebase on origin/main, push the branch, open the PR with the repo template (attribution
-     lines, `Closes #<n>`, and "Better than theirs: ..."), wait for CI, **merge when green**
-     (squash; delete the branch and worktree only after `gh pr view` says MERGED: a squash can fail
-     on a doc conflict right after another merge, and deleting the head branch closes the PR for good),
-     `node tools/todo.mjs done <n> "PR #<pr>"`, set the row to `done`
-     with the PR, remove the worktree (`git worktree remove G:\sbu-manager\wt\<id>`). Red CI: fix or relaunch, never skip
-     tests.
+   - Good: the feature joins this run's **one batch PR** (below). Do not open a PR per feature.
+   - **Batch PR (since 2026-12-16, Marc's GitHub Actions minutes ran out):** make the branch
+     `manager/run-<yyyyMMdd-HHmm>` from origin/main and add each good feature as one squashed
+     commit `Parity: <feature> (#<n>)` (`git merge --squash codex/<id>` then commit; resolve doc
+     conflicts by hand). On that branch run the **local gate**, which replaces CI:
+     `.\gradlew.bat build --no-daemon` (whole project, platform included) and
+     `node --test "tools/launcher/test/*.test.mjs" "tools/quests/test/*.test.mjs"` plus
+     `node tools/quests/validate.mjs docs/progression/quests.example.json`. Push, open one PR with
+     the repo template: attribution lines, one `Closes #<n>` line per feature, "Better than theirs"
+     per feature, and "Verified locally:" with the commands and test counts. Merge it with
+     `gh pr merge --merge` (keeps one commit per feature) once the local gate is green; if a GitHub
+     check does run and is red, do not merge. Delete branches and worktrees only after `gh pr view`
+     says MERGED. Then per feature: `node tools/todo.mjs done <n> "PR #<pr>"`, row `done` with the
+     PR, `git worktree remove G:\sbu-manager\wt\<id>`. A red gate: drop the failing feature from the
+     batch (fix or relaunch it), never skip or disable tests.
 3. **Fill the slots.** Up to 4 workers running at once (the number in parity.md's header wins).
    Pick rows with state `next` from the top of the queue; never two workers on the same feature
    module (`features/<area>`) at once, and nothing in `platform/ui` or themes. For each:

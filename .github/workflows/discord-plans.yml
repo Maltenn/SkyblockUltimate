@@ -15,9 +15,13 @@ concurrency:
   group: discord-plans
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   plans:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.SBU_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4

@@ -7,6 +7,7 @@ on:
     types: [opened, edited, closed, reopened, labeled, unlabeled, assigned, unassigned, deleted]
   push:
     branches: [main]
+    paths: ['docs/next.json']
   workflow_dispatch:
   schedule:
     - cron: '0 6 * * *' # once a day, so "done this week" rolls over
@@ -15,13 +16,19 @@ permissions:
   issues: read
   contents: read
 
+# Not cancel-in-progress: a burst of issue events (a claim is label + assign + comment) becomes one
+# running and one waiting run instead of one billed run per event.
 concurrency:
   group: discord-board
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   board:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.SBU_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7

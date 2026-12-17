@@ -34,7 +34,8 @@ test('the docs describe every goal type', () => {
 });
 
 test('the committed JSON Schema is up to date', () => {
-  assert.equal(readFileSync(SCHEMA_FILE, 'utf8'), schemaText(), 'run: node tools/quests/schema.mjs');
+  // Line endings ignored: a Windows checkout (core.autocrlf) has CRLF.
+  assert.equal(readFileSync(SCHEMA_FILE, 'utf8').replace(/\r\n/g, '\n'), schemaText(), 'run: node tools/quests/schema.mjs');
 });
 
 test('every goal has a proof class and a source', () => {
