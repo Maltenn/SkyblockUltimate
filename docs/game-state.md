@@ -1259,6 +1259,19 @@ The feature matches these keys locally. Live data overrides would require domain
 | `menu.island_beacon.stat_menu` | unverified | `Profile Stat Upgrades` with optional Beacon prefix |
 | `menu.island_beacon.stat_active` | unverified | `Currently selected!` or `Status: Active` marks the item |
 | `menu.island_beacon.tier` | unverified | `Beacon IV` in title or item name gives `tier` |
+
+## Weather (#478)
+
+These keys are feature-local. Live data overrides still need domain catalogue registration.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.weather.widget` | unverified | `Weather` or `Weather Forecast` |
+| `tab.weather.current` | unverified | `Thunderstorm II: 4m 12s`, `Tropical Rain (Heavy) - 12m 3s` or `Clear` gives `name`, optional `intensity` and `time` |
+| `tab.weather.ends` | unverified | `Ends In: 4m 12s` or `Remaining: 18:40` gives `time` |
+| `tab.weather.next` | unverified | `Next: Blizzard III in 22m` or `Next: Clear in 3m 5s` gives `name`, optional `intensity` and `time` |
+| `sidebar.weather.cycle` | unverified | `Rain: 12m 34s` or `☂ Thunder: 3m 2s` gives `name` and `time` |
+
 ## Hunting Box (#406)
 
 | Pattern | Confidence | Expected text or form |

@@ -326,6 +326,87 @@ location and active marker. Check whether visits to other islands also report
 No tab-list widget is known. Tab reads, refill quantities and prices, minion profit impact,
 active-slot highlighting and chat-based expiry detection are outside this version.
 
+## Weather (#478)
+
+`everyday.weather` is SAFE and on by default. The Weather card sits below the event timers.
+It reads the Weather or Weather Forecast tab widget first and uses the sidebar as a fallback.
+The first reading on arrival or after a server change is silent. Current readings expire after
+90 seconds without confirmation or when the timer runs out. A prediction never counts as an
+observed start.
+
+The card shows your island's weather, intensity if known and time left, then the next change.
+Wanted weather is accented. The card appears for wanted weather here or a wanted start soon
+on any island. Hold the details key for up to three upcoming entries and the nearest wanted
+forecast elsewhere, within the four-row limit. Click with chat open to cycle through islands.
+Pin the card to keep it visible. After 30 seconds without a reading on a previously seen
+island, the idle pinned card suggests turning on the tab widget.
+
+Forecast times use real time. The card marks the best available source and leaves unknown
+forecasts blank.
+
+- **tab** uses the game's next weather, countdown and any intensity, up to three entries.
+- **rule** uses the [Spider's Den cycle](game/combat-slayers.md). An observed rain start or
+  end anchors 40 minutes clear and 20 minutes wet. Initially we count an ordinary rain as
+  the first of three. A thunderstorm fixes the third slot. A phase mismatch or timing error
+  over 90 seconds corrects the anchor.
+- **~** means **learned**. On other islands we need two exact starts of the same type.
+  We add the median interval (5 minutes to 24 hours) to the last start and estimate length
+  from complete windows. Arrival during weather only bounds its start. The Park has no
+  forecast because players can buy rain from Vanessa.
+
+While away, you keep forecasts and briefly retain fresh observations. If wanted weather is
+active or due soon elsewhere, type `/warp` or a prefix like `/warp sp`. Enter fills the
+suggested command locally. Press Enter again yourself to send it. An active destination
+wins, then the soonest forecast. Another hint provider can answer first. Weather never
+sends a command or message to the server.
+
+### Values and rules
+
+- `weather.known` says whether there is a fresh local reading. `weather.type` is the id,
+  `weather.name` the display name and `weather.active` true unless clear. Optional values
+  are `weather.intensity` and `weather.seconds_left`.
+- `weather.next_type`, `weather.next_seconds`, `weather.next_intensity` and
+  `weather.forecast_source` (`tab`, `rule` or `learned`) describe the local forecast.
+  Unknown fields are absent.
+- For selected and seen types, `weather.<type>.active` describes this island and
+  `weather.<type>.seconds` gives the soonest start across islands, zero while known active.
+  For example, watch `weather.thunderstorm.seconds` while fishing elsewhere.
+- `weather.starting_soon`, `weather.started`, `weather.ending_soon` and `weather.ended`
+  carry `type`, `name`, `island`, `intensity` (zero if unknown), `seconds` and `source`.
+  Observations use `tab` or `sidebar`. Muting alerts or omitting a type keeps rules working.
+
+### Settings
+
+All keys start with `everyday.weather.`.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `types` | `thunderstorm,tropical_rain,blizzard` | Comma-separated wanted ids. Can include `rain` and `clear`. |
+| `start_alert`, `start_minutes` | on, 2 | Warn before a forecast start on any island (0–30 minutes). |
+| `alert_learned` | off | Include learned starts in warnings. |
+| `started_alert`, `title` | on, on | Local start line and optional title. |
+| `end_alert`, `end_minutes` | on, 1 | Warn before local weather ends (0–10 minutes). |
+| `ended_alert` | off | Line on an observed end. |
+| `sound`, `chat` | on, off | Ping for upcoming and observed starts, optionally repeat lines in local chat. |
+| `hud` | on | Show the Weather card. |
+| `warp_hint`, `warp_minutes` | on, 5 | Offer a local chat edit for active or upcoming weather (0–30 minutes). |
+| `learned` | empty, hidden | Shared across profiles. Saves changed forecasts, anchor and history at most once a minute, up to eight windows per type per island and twelve islands. |
+
+### Not verified yet
+
+Use `/sbu record` on Spider's Den through a rain start and end and on each possible fishing
+island through a change. Capture the widget name, header, all lines, countdown, next entries
+and sidebar. Check intensity notation (I–V, 1–5, or Light, Moderate, Heavy and Severe mapped
+to 1–4), the islands for Thunderstorm, Tropical Rain and Blizzard, and the real Spider's Den
+cycle. Compare two servers to check the assumption of island-wide timing. Server changes
+clear the live reading and keep forecasts. The [pattern keys](game-state.md#weather-478)
+are local until the domain catalogue supports live overrides.
+
+Outside #478 are a full-screen report, EventTimers or SkyblockEvent integration, automatic
+or one-click command sending, Park rain forecasts, fishing speed and sea creature chance
+in the fishing card, Rain Slime and thunder spark helpers, and Thunder Bottle charge
+(`fish-thunder-bottle`). Add a guided playtest step later in the domain resource.
+
 ## Auctions
 
 **Bids** shows up to four bids with their top price and time left. It appears within ten
