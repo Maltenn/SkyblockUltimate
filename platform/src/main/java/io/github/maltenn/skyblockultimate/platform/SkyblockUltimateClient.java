@@ -46,6 +46,7 @@ import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
 import io.github.maltenn.skyblockultimate.core.data.ModVersion;
 import io.github.maltenn.skyblockultimate.core.data.RemoteDirectives;
 import io.github.maltenn.skyblockultimate.core.data.SignatureVerifier;
+import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
@@ -144,6 +145,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private String settingsQuery;
     private ChatDispatcher chat;
     private DataService data;
+    private UpdateNotifier notifier;
     private ItemCatalogService items;
     private PriceService prices;
     private ElectionService election;
@@ -267,6 +269,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         });
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) ->
                 dispatcher.register(SbuCommands.build(this)));
+        UpdateCommand.register(notifier, kernel.services().get(Links.class));
         SelfTest.registerIfRequested(this);
         LOG.info("Skyblock Ultimate started with {} module(s)", kernel.modules().size());
     }
@@ -290,6 +293,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     DataService.DEFAULT_INTERVAL, this::applyDirectives);
             GameData bundled = BundledData.load();
             data.start(bundled);
+            data.statusPart(notifier::status);
             LOG.info("Skyblock Ultimate data: {}", data.status());
         } catch (IOException | RuntimeException e) {
             data = null;
@@ -380,6 +384,13 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         List<ModuleDescriptor> modules = new ArrayList<>();
         modules.add(Appearance.module(() -> hud, dialogue.feature()));
         modules.add(ChatCopy.module());
+        FabricLoader loader = FabricLoader.getInstance();
+        var environment = new UpdateNotifier.Environment(
+                loader.getModContainer(MOD_ID).orElseThrow().getMetadata().getVersion().getFriendlyString(),
+                loader.getModContainer("minecraft").orElseThrow().getMetadata().getVersion().getFriendlyString(),
+                loader.isDevelopmentEnvironment());
+        notifier = UpdateNotifier.create(() -> data == null ? GameData.EMPTY : data.data(), environment);
+        modules.add(notifier.module());
         for (ModuleProvider provider : FabricLoader.getInstance()
                 .getEntrypoints(MODULES_ENTRYPOINT, ModuleProvider.class)) {
             modules.addAll(provider.modules());

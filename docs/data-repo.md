@@ -42,6 +42,7 @@ tools/keygen.mjs                   creates the signing key pair (once)
 | `patterns` | Replacement regex for a pattern key the mod declares in code, with the named groups it keeps and new examples it must match, per mod-version range | empty |
 | `killswitch` | Switch off a feature or a pattern (an id, or a prefix like `dungeons.*`) for a mod-version range, with a reason shown to players | empty |
 | `notices` | Short plain-text notice (info, warning, critical) per version range, with an optional expiry date. No links, no formatting | empty |
+| `releases` *(optional)* | [Published mod versions](#mod-updates), channel, compatible Minecraft versions, date, summary and important fixes | empty until the first release is listed |
 
 | `menus` *(optional, read by the mod since the menu look, not in the repository yet)* | Confirmed SkyBlock menu layouts for design-language.md 9.5: `{"type": "skyblock_menu", "layout": "buttons" \| "storage", "filler": [0, 1, ...]}` (type as `Menu.type()`, slots 0 to 53). Only listed menus hide their filler panes (and only when the slot really holds a blank-named pane) or drop their button wells. A release without the data set is not a problem: no menu is confirmed and every slot is drawn as sent | none yet; to add: the 20 most-opened menus from recordings |
 
@@ -113,8 +114,94 @@ severity). Warning and critical notices also stay on screen as the HUD panel `sb
 sessions: to say something new, publish it under a new id. Logic: `core/data/NoticeBoard`;
 drawing and storage: `platform/NoticeHost`.
 
+## Mod updates
+
+The default-on `sbu.update_check` reads `datasets/releases/v1/*.json`. A missing data set
+means no release info and no notification. An invalid file keeps the last good list and
+reports a problem. Across all files, list at most 100 releases and use each version once.
+
+| Field | Schema 1 |
+| --- | --- |
+| `version` | SemVer, e.g. `0.3.0-beta.11`, at most 64 characters. Optional leading `v`, up to 10 pre-release identifiers and 9 digits per numeric identifier. Build metadata does not affect precedence. |
+| `channel` | `stable` or `beta`, case-insensitive. |
+| `minecraft` | 1 to 20 version strings, each with two or three dot-separated numbers of 1 to 3 digits, e.g. `["26.4"]`. |
+| `date` | ISO release date, e.g. `2026-12-20`. |
+| `summary` | Optional plain text, 1 to 120 characters, e.g. `Garden and dungeon fixes`. No links, control characters or formatting codes. |
+| `important` | Optional boolean, default false. Flag security, rules or crash fixes. |
+
+Stable sees stable releases only. Beta includes both channels. The default `auto` follows
+the installed build, including beta for pre-releases and snapshots. The newest compatible
+update wins. A skipped important fix still flags the update and adds a six-second alert.
+If only incompatible updates exist, the message names the Minecraft version needed.
+
+After 15 seconds on SkyBlock the mod offers a local link once per version per session.
+In `/sbu settings`, disable `other_minecraft` to suppress incompatible notices or `chat` to
+silence all automatic notices while keeping values and rules. Development clients suppress
+both automatic notices and triggers. Check `/sbu status` or `/sbu update` anytime. The latter
+also offers the release page when an update exists. No URLs in data: links are built into
+the mod. The GitHub release page uses the game's link confirmation on click. The mod
+never downloads or installs updates. The launcher owns installs.
+
+**Publishing later.** The manager will add the schema below and the first entry to the
+data repository. For each published mod release, add its entry and publish signed data.
+One release step should also put the same version in the launcher's stable or beta manifest.
+The launcher does not read this list yet. The Modrinth link awaits a project. An in-game
+changelog, a "what's new" line (requires remembering the last run) and skipping a version
+are outside this feature.
+
+**Live check pending.** Once the data repository is public and lists a release, run an older
+build and join SkyBlock. Confirm one delayed notice, the game's confirmation screen on
+click, matching state in both commands and an immediate result change when switching
+channels in `/sbu settings` with a newer beta listed.
+
+Proposed `schemas/releases.v1.schema.json` for the data repository. Its validator must
+also check normalized version uniqueness and the total entry limit across files.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema", "releases"],
+  "properties": {
+    "schema": { "const": 1 },
+    "releases": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "required": ["version", "channel", "minecraft", "date"],
+        "properties": {
+          "version": {
+            "type": "string",
+            "maxLength": 64,
+            "pattern": "^v?(?:0|[1-9][0-9]{0,8})(?:\\.(?:0|[1-9][0-9]{0,8})){2}(?:-(?:(?:0|[1-9][0-9]{0,8})|[0-9]*[A-Za-z-][A-Za-z0-9-]*)(?:\\.(?:(?:0|[1-9][0-9]{0,8})|[0-9]*[A-Za-z-][A-Za-z0-9-]*)){0,9})?(?:\\+(?:[0-9]{1,9}|[0-9]*[A-Za-z-][A-Za-z0-9-]*)(?:\\.(?:[0-9]{1,9}|[0-9]*[A-Za-z-][A-Za-z0-9-]*))*)?$"
+          },
+          "channel": { "type": "string", "pattern": "^([Ss][Tt][Aa][Bb][Ll][Ee]|[Bb][Ee][Tt][Aa])$" },
+          "minecraft": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": { "type": "string", "pattern": "^[0-9]{1,3}(\\.[0-9]{1,3}){1,2}$" }
+          },
+          "date": { "type": "string", "format": "date" },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^\\u0000-\\u001f\\u00a7]+$",
+            "not": { "pattern": "://|\\b[Ww]{3}\\.|\\b[A-Za-z0-9-]+\\.[A-Za-z]{2,}\\b" }
+          },
+          "important": { "type": "boolean", "default": false }
+        }
+      }
+    }
+  }
+}
+```
+
 ## Integrity
 
+- The update check reads the verified release and adds no request or network host.
 - **HTTPS** to GitHub only. `HttpDataFetcher` allows `github.com`,
   `objects.githubusercontent.com` and `release-assets.githubusercontent.com`, checked on the final
   host after redirects, with timeouts and size limits.

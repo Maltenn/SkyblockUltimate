@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.text.PatternOverride;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
+import io.github.maltenn.skyblockultimate.core.update.SemVer;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -40,7 +41,11 @@ public final class GameDataParser {
             "patterns", Set.of(1),
             "killswitch", Set.of(1),
             "notices", Set.of(1),
-            "menus", Set.of(1));
+            "menus", Set.of(1),
+            "releases", Set.of(1));
+
+    private static final Pattern MINECRAFT = Pattern.compile("\\d{1,3}(\\.\\d{1,3}){1,2}");
+    private static final Pattern URL = Pattern.compile("(?i)://|\\bwww\\.|\\b[a-z0-9-]+\\.[a-z]{2,}\\b");
 
     /** A double chest has 54 slots; no menu has more. */
     private static final int MAX_MENU_SLOT = 53;
@@ -83,13 +88,15 @@ public final class GameDataParser {
         // Optional: added after the first releases; a release without it means "no menu confirmed".
         List<MenuLayout> menus = !byDataset.containsKey("menus") ? List.of()
                 : read("menus", "menus", byDataset, problems, GameDataParser::menu, previous.menus());
+        List<ModRelease> releases = !byDataset.containsKey("releases") ? List.of()
+                : read("releases", "releases", byDataset, problems, GameDataParser::release, previous.releases());
 
         String islandProblem = checkIslands(islands);
         if (islandProblem != null) {
             problems.put("islands", islandProblem);
             islands = previous.islands();
         }
-        return new GameData(sequence, origin, islands, overrides, kills, notices, menus, problems);
+        return new GameData(sequence, origin, islands, overrides, kills, notices, menus, releases, problems);
     }
 
     private static <T> List<T> read(String dataset, String field,
@@ -121,6 +128,9 @@ public final class GameDataParser {
                     throw new IllegalArgumentException("missing array '" + field + "'");
                 }
                 for (JsonElement element : array) {
+                    if (dataset.equals("releases") && result.size() >= 100) {
+                        throw new IllegalArgumentException("more than 100 releases");
+                    }
                     T value = entry.apply(element.getAsJsonObject());
                     String key = uniqueKey(value);
                     if (key != null && !ids.add(key)) {
@@ -143,6 +153,7 @@ public final class GameDataParser {
             case KillSwitchEntry k -> k.id().value();
             case Notice n -> n.id().value();
             case MenuLayout m -> m.type();
+            case ModRelease r -> r.version().toString();
             default -> null;
         };
     }
@@ -215,6 +226,32 @@ public final class GameDataParser {
         Notice.Severity severity = Notice.Severity.valueOf(string(o, "severity").toUpperCase(Locale.ROOT));
         return new Notice(id(o, "id"), severity, title, text(o, "text"), versions(o),
                 optional(o, "expires").map(GameDataParser::date));
+    }
+
+    private static ModRelease release(JsonObject o) {
+        SemVer version = SemVer.parse(string(o, "version"));
+        ModRelease.Channel channel = ModRelease.Channel.valueOf(string(o, "channel").toUpperCase(Locale.ROOT));
+        JsonArray versions = o.getAsJsonArray("minecraft");
+        if (versions == null || versions.isEmpty() || versions.size() > 20) {
+            throw new IllegalArgumentException("expected 1 to 20 Minecraft versions");
+        }
+        List<String> minecraft = new ArrayList<>();
+        for (JsonElement item : versions) {
+            if (!item.isJsonPrimitive() || !item.getAsJsonPrimitive().isString()
+                    || !MINECRAFT.matcher(item.getAsString()).matches()) {
+                throw new IllegalArgumentException("invalid Minecraft version");
+            }
+            minecraft.add(item.getAsString());
+        }
+        Optional<String> summary = o.has("summary") ? Optional.of(text(o, "summary")) : Optional.empty();
+        if (summary.filter(s -> s.length() > 120 || URL.matcher(s).find()).isPresent()) {
+            throw new IllegalArgumentException("release summary contains a link or exceeds 120 characters");
+        }
+        if (o.has("important") && !o.getAsJsonPrimitive("important").isBoolean()) {
+            throw new IllegalArgumentException("important must be a boolean");
+        }
+        return new ModRelease(version, channel, minecraft, date(string(o, "date")), summary,
+                o.has("important") && o.get("important").getAsBoolean());
     }
 
     private static MenuLayout menu(JsonObject o) {

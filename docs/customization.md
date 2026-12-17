@@ -222,6 +222,11 @@ the bite trigger and its clock tied to the actual marker.
 Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
 and `fishing.lootshare_called`.
 
+[Mod updates](data-repo.md#mod-updates) publish `sbu.update_state`, `sbu.update_running`,
+`sbu.update_channel`, `sbu.update_latest` (when offered) and `sbu.update_important` (compatible
+updates only). `sbu.update_found` fires once per version per session even with chat off,
+with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecraft`.
+
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
 `combat.ragnarock_casts` and `combat.ragnarock_cancels`. Rules can use `combat.ragnarock_cast`,

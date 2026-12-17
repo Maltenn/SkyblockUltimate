@@ -20,6 +20,23 @@ class DataServiceTest {
     @TempDir
     Path cache;
 
+    @Test
+    void optionalModStatusCannotBreakTheDataLine() {
+        ClientThread thread = new ClientThread();
+        thread.bindToCurrentThread();
+        DataRepoClient client = new DataRepoClient(
+                new DataRepoClient.Config(URI.create("https://github.com/test/data/releases"), cache, true),
+                (uri, etag, max) -> { throw new AssertionError("unexpected fetch"); },
+                new SignatureVerifier(List.of()));
+        DataService service = new DataService(client, thread, Runnable::run, new TestClock(),
+                ModVersion.parse("0.1.0"), DataService.DEFAULT_INTERVAL, ignored -> {});
+        String base = service.status();
+        service.statusPart(() -> "current");
+        assertEquals(base + ", mod: current", service.status());
+        service.statusPart(() -> { throw new IllegalStateException(); });
+        assertEquals(base + ", mod: unavailable", service.status());
+    }
+
     /** A clock the test moves by hand. */
     private static final class TestClock extends Clock {
         Instant now = Instant.parse("2026-12-14T12:00:00Z");
