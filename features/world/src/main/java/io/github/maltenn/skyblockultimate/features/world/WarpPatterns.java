@@ -1,0 +1,27 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+
+/** Unverified until a Fast Travel recording is available. */
+public final class WarpPatterns {
+    public static final TextPattern MENU_TITLE = TextPattern.of("world.warp.menu_title",
+            "(?<island>[A-Z][A-Za-z'’ -]+) Warps", "Hub Warps", "Dwarven Mines Warps");
+    public static final TextPattern MENU_COMMAND = TextPattern.of("world.warp.menu_command",
+            "(?i)(?:.*\\s)?/warp\\s+(?<id>[a-z_]+)\\b.*", "/warp castle", "Command: /warp wizard_tower");
+    public static final TextPattern MENU_LOCKED = TextPattern.of("world.warp.menu_locked",
+            "(?i)(?:(?:Warp )?(?:not unlocked|locked)|Scrolls? (?:bought in|crafted from|drops? from|found on) .+"
+                    + "|Island is closed until Winter)[!.]?",
+            "Warp not unlocked!", "Scroll bought in Dark Auction!", "Scroll crafted from recipe!",
+            "Scrolls drops from boss!", "Scroll found on Crimson Isle!");
+    public static final TextPattern LOCKED = TextPattern.of("world.warp.locked",
+            "(?i)(?:You (?:don't|do not) have (?:this |that )?(?:fast travel destination|warp) unlocked"
+                    + "|You (?:have not|haven't|must|need to) (?:yet )?unlock(?:ed)? (?:this |the |that )?"
+                    + "(?:fast travel destination|warp)|(?:This |That |The )?(?:fast travel destination|warp)"
+                    + " (?:is |has )?(?:not (?:been )?unlocked|locked))[^:]*",
+            "You haven't unlocked this fast travel destination!", "This warp is not unlocked yet!",
+            "You don't have this fast travel destination unlocked!");
+    public static final List<TextPattern> ALL = List.of(MENU_TITLE, MENU_COMMAND, MENU_LOCKED, LOCKED);
+
+    private WarpPatterns() {}
+}

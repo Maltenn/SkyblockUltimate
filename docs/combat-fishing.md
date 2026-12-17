@@ -1880,6 +1880,77 @@ Warnings include other players' mobs until `RareBook` exposes ownership. This fe
 excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
 to `MobReader` for trailing icons awaits the manager's review after recording.
 
+## Warp suggestions (`world.warp_suggest`, #464)
+
+Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh
+temporary waypoint on this island with the walk from each usable landing. That includes
+party coordinates from `world.chat_coords`. With no fresh marker it looks for your named
+saved waypoint, ignoring case. Markers are tracked by identity from first sight until
+closed. Reaching one retires it. This feature adds no world shapes.
+
+The card shows the command, blocks saved and distance to the target. Type `/warp`,
+`/travel` or a matching prefix such as `/warp ca`. Enter fills in the suggested command
+locally. Once the field already reads `/warp castle`, for example, Enter sends it as
+usual. The feature never sends chat or commands.
+
+### How landings are learned
+
+No coordinates ship with the feature. The last complete warp command seen in the chat
+field is a guess at what you sent. This includes aliases and the shortcuts `/hub`, `/is`,
+`/warpforge` and `/savethejerrys`. For up to eight seconds, samples two ticks apart look
+for a horizontal jump of at least 16 blocks or an island or server change. On the expected
+island, the first of two positions less than 0.3 blocks apart gives the landing block.
+Abandoned input can be mistaken for a warp if an unrelated teleport happens in that window.
+
+The first observation counts as unlocked. Observations within four blocks confirm it.
+Moving a stored landing takes two agreeing observations elsewhere. Fast Travel and island
+warp menus update access from command and lock lore. Menu clicks cannot teach coordinates
+because the clicked destination is invisible to the feature. A refusal within ten seconds
+of a suggestion locks it unless a learned landing proves earlier use. Epic scrolls need
+MVP+. Manual entries take precedence over learned coordinates and still respect locks.
+
+### Settings
+
+All settings use `world.warp_suggest.` as the prefix.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `use_markers`, `target_minutes` | on, 5 | Prefer temporary markers for 1–60 minutes, while they exist |
+| `target` | empty | Saved waypoint name for fallback |
+| `reached` | 10 | Arrival radius in blocks (2–64) |
+| `ignore_height` | on | Compare horizontal distances, including arrival |
+| `min_saving`, `warp_cost` | 50, 15 | Require 10–500 blocks saved after adding 0–200 blocks to the landing route |
+| `ignore`, `skip_islands` | empty, `the_rift` | Comma-separated warp ids or aliases, and island ids respectively |
+| `landings` | empty | Separate `id x y z` entries with semicolons. Invalid entries are ignored |
+| `chat_hint` | on | Offer a local chat-field edit |
+| `hud`, `hud_learning` | on, on | Show the card and a learning hint when a target has no known landings on its island |
+| `notify`, `sound` | off, off | Optional local line and ping once per target and warp |
+
+The hidden `learned` setting stores observations and access. The shortest walk wins,
+with alphabetical ids breaking ties. A still-eligible suggestion changes only when
+another saves at least ten more blocks. Routes update every ten ticks while targeting.
+
+### Values and triggers
+
+`world.warp_suggestion` is the suggested id and `world.warp_saving` is the net saving.
+`world.warp_target_distance` is the direct distance in blocks. `world.warp_landings_known`
+counts usable landings here. `world.warp_suggested` fires once per target and warp with
+`warp`, `target`, `saving`, `distance`. `world.warp_learned` reports each stable observation
+with `warp`, `island`, `x`, `y`, `z`, and `replaced` (true only for a confirmed move).
+
+### Not verified yet
+
+Record whether the last provider call before Enter on 26.4 contains the submitted text,
+actual landing spots, whether a Hub-to-Castle jump clears 16 blocks, refusal wording,
+sub-menu titles and lock lore. Try the 50-block margin flying in the Hub and walking
+in the Mines.
+
+Outside #464 are Diana guesses (`diana-spade`, `diana-arrow`), nearby burrows (within
+particle range and no coordinates in their values), flight or terrain timing, cross-island
+targets and teleport pads (`nav-telepad`). Links support HTTPS only, so there is no
+clickable command line. A key that sends a warp is excluded by design. Any later seed
+data must come from our own recordings.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival

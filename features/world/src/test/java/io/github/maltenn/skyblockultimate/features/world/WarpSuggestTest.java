@@ -1,0 +1,268 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class WarpSuggestTest {
+    private static final Id CARD = Id.of("world.warp_suggest");
+    private static final Vec3 START = new Vec3(200.5, 70.5, -30.5);
+    private final List<Map<String, Object>> learned = new ArrayList<>();
+    private final List<Map<String, Object>> suggested = new ArrayList<>();
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private Vec3 feet = START;
+    private long now;
+    private int samples;
+
+    @BeforeEach
+    void setup(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().settings();
+        var triggers = game.kernel().services().get(Triggers.class);
+        triggers.listen(WarpSuggest.SUGGESTED, suggested::add);
+        triggers.listen(WarpSuggest.WARP_LEARNED, learned::add);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() {
+                samples++;
+                return Optional.ofNullable(feet);
+            }
+        });
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        location("mini1A", "hub");
+    }
+
+    @AfterEach
+    void clean() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(game.alerts().stream().noneMatch(line -> line.startsWith("chat ")));
+    }
+
+    private void location(String server, String island) {
+        game.accept(new Facts.Location(server, "SKYBLOCK", null, island, null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("12/17/26 " + server))));
+    }
+
+    private Optional<TextInputs.Hint> type(String text) {
+        return game.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.CHAT, text, List.of(), -1));
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void menu(String name, String status) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(name), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(2, "minecraft:paper", null, 1,
+                GameText.of("Castle"), List.of(GameText.of(status), GameText.of("/warp castle"))))));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private void learnCastle() {
+        int before = samples;
+        assertTrue(type("/warp castle").isEmpty());
+        assertEquals(before, samples);
+        game.ticks(2);
+        feet = new Vec3(10.95, 70.1, -30.1);
+        game.ticks(2);
+        assertTrue(learned.isEmpty());
+        feet = new Vec3(11.05, 70.1, -30.1);
+        game.ticks(2);
+        assertEquals(List.of(Map.of("warp", "castle", "island", "hub", "x", 10, "y", 70, "z", -31,
+                "replaced", false)), learned);
+        assertEquals(1L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        assertFalse(settings.get(WarpSuggest.LEARNED).isEmpty());
+        feet = START;
+    }
+
+    private void cleared() {
+        assertTrue(values.get(WarpSuggest.SUGGESTION).isEmpty());
+        assertTrue(values.get(WarpSuggest.SAVING).isEmpty());
+        assertTrue(values.get(WarpSuggest.DISTANCE).isEmpty());
+        assertFalse(game.hud().widgets().contains(CARD));
+        assertTrue(type("/warp").isEmpty());
+    }
+
+    @Test
+    void partyShareUsesObservedLandingAndOffersOnlyLocalEdits() {
+        learnCastle();
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+        chat("Party > [MVP+] Alice: boss here 12 70 -31");
+        var shapes = game.services().worldShapes().shapes();
+        assertEquals(3, shapes.size());
+        game.ticks(40);
+        assertEquals("castle", values.get(WarpSuggest.SUGGESTION).orElseThrow());
+        assertEquals(171L, values.get(WarpSuggest.SAVING).orElseThrow());
+        assertEquals(188L, values.get(WarpSuggest.DISTANCE).orElseThrow());
+        assertEquals(List.of(Map.of("warp", "castle", "target", "Alice: boss here",
+                "saving", 171L, "distance", 188L)), suggested);
+        assertTrue(game.hud().widgets().contains(CARD));
+        game.hud().previewSize(CARD);
+        var hint = type("/warp").orElseThrow();
+        assertEquals("Castle · saves 171 m to Alice: boss here", hint.label());
+        assertEquals("/warp castle", hint.replacement().orElseThrow());
+        assertEquals(hint, type("/travel ca").orElseThrow());
+        assertEquals(hint, type("/warp castle").orElseThrow());
+        for (String other : List.of("/warp hub", "!vq", "2+2")) assertTrue(type(other).isEmpty());
+        assertTrue(game.alerts().isEmpty());
+        assertEquals(shapes, game.services().worldShapes().shapes());
+        chat("You haven't unlocked this fast travel destination!");
+        assertEquals(hint, type("/warp").orElseThrow());
+        feet = new Vec3(12, 70, -31);
+        game.ticks(10);
+        cleared();
+    }
+
+    @Test
+    void expiryWrongIslandAndServerArrival() {
+        type("/warp castle");
+        game.ticks(2);
+        now = 8000;
+        feet = new Vec3(1, 2, 3);
+        game.ticks(6);
+        assertTrue(learned.isEmpty());
+        type("/warp castle");
+        location("mini2A", "garden");
+        game.ticks(6);
+        assertTrue(learned.isEmpty());
+        type("/warp garden");
+        location("mini3A", "garden");
+        game.ticks(4);
+        assertEquals("garden", learned.getFirst().get("warp"));
+        type("/travel wiz");
+        location("mini4A", "hub");
+        game.ticks(4);
+        assertEquals("wizard_tower", learned.getLast().get("warp"));
+    }
+
+    @Test
+    void manualLandingRespectsBothMenusRefusalAndSettings() {
+        game.services().waypoints().temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
+        game.ticks(10);
+        assertTrue(game.hud().widgets().contains(CARD));
+        settings.set(WarpSuggest.HUD_LEARNING, false);
+        assertFalse(game.hud().widgets().contains(CARD));
+        settings.set(WarpSuggest.NOTIFY, true);
+        settings.set(WarpSuggest.SOUND, true);
+        settings.set(WarpSuggest.LANDINGS, "castle 10 70 -31");
+        assertTrue(type("/warp").isPresent());
+        assertEquals("Faster: /warp castle", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        menu("Hub Warps", "Warp not unlocked!");
+        assertEquals(0L, values.get(WarpSuggest.KNOWN).orElseThrow());
+        assertTrue(type("/warp").isEmpty());
+        menu("Fast Travel", "Click to warp!");
+        assertTrue(type("/warp").isPresent());
+        settings.set(WarpSuggest.CHAT_HINT, false);
+        assertTrue(type("/warp").isEmpty());
+        settings.set(WarpSuggest.CHAT_HINT, true);
+        chat("This warp is not unlocked yet!");
+        assertTrue(type("/warp").isEmpty());
+        assertEquals(1, suggested.size());
+        assertEquals(List.of("sound PING"), game.alerts());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+
+    @Test
+    void newestFreshIdentityWinsThenFallsBackToNamedSavedPoint() {
+        var store = game.services().waypoints();
+        store.put("hub", new Waypoint("Bank", 12, 70, -31, 1));
+        settings.set(WarpSuggest.LANDINGS, "wiz 10 70 -31");
+        settings.set(WarpSuggest.TARGET, "bank");
+        game.ticks(10);
+        assertEquals("Bank", suggested.getFirst().get("target"));
+        store.temporary("hub", new Waypoint("Bank", 12, 70, -31, 1));
+        assertEquals(2, suggested.size());
+        store.temporary("hub", new Waypoint("Boss", 13, 70, -31, 1));
+        assertEquals("Boss", suggested.getLast().get("target"));
+        settings.set(WarpSuggest.IGNORE, "castle, WIZ");
+        assertTrue(type("/warp").isEmpty());
+        settings.set(WarpSuggest.IGNORE, "");
+        now = 300000;
+        game.ticks(10);
+        assertTrue(type("/warp").orElseThrow().label().endsWith("Bank"));
+        assertEquals(3, suggested.size());
+        location("mini2A", "garden");
+        cleared();
+    }
+
+    @Test
+    void travelDoesNotRefreshAnExpiredMarkerAndMenuClicksCannotTeach() {
+        var store = game.services().waypoints();
+        settings.set(WarpSuggest.LANDINGS, "castle 10 70 -31");
+        settings.set(WarpSuggest.TARGET_MINUTES, 1L);
+        var handle = store.temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
+        game.ticks(10);
+        assertTrue(type("/warp castle").isPresent());
+        menu("Fast Travel", "Click to warp!");
+        location("mini2B", "hub");
+        game.ticks(4);
+        assertTrue(learned.isEmpty());
+        location("mini2A", "garden");
+        now = 61000;
+        location("mini3A", "hub");
+        game.ticks(10);
+        cleared();
+        assertTrue(learned.isEmpty());
+        handle.close();
+        store.temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
+        game.ticks(10);
+        assertTrue(type("/warp").isPresent());
+        location("mini4A", "hub");
+        cleared();
+    }
+
+    @Test
+    void reachedTemporaryStaysRetiredAndDisablingWithdrawsValuesAndHint() {
+        var store = game.services().waypoints();
+        settings.set(WarpSuggest.LANDINGS, "castle 10 70 -31");
+        store.temporary("hub", new Waypoint("Boss", 12, 70, -31, 1));
+        game.ticks(10);
+        feet = new Vec3(12, 70, -31);
+        game.ticks(10);
+        cleared();
+        feet = START;
+        int before = samples;
+        game.ticks(40);
+        assertEquals(before, samples);
+        settings.set(WarpSuggest.WARP_COST, 20L);
+        game.ticks(10);
+        cleared();
+        store.temporary("hub", new Waypoint("Friend", 8, 70, -31, 1));
+        game.ticks(10);
+        assertTrue(type("/warp").isPresent());
+        settings.set(Setting.toggle("world.warp_suggest.enabled", true), false);
+        game.kernel().features().refresh();
+        cleared();
+        assertTrue(values.get(WarpSuggest.KNOWN).isEmpty());
+        assertTrue(game.services().worldShapes().shapes().isEmpty());
+    }
+}
