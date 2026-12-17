@@ -544,6 +544,61 @@ quest-complete endings need recorded wording. Slayer profit's **Fight/h** still 
 quest average. Party or guild sharing, history graphs and timers for Arachne, area bosses,
 dungeons and Kuudra are outside this feature.
 
+#### Slayer rewards and Maddox (#430, `combat.slayer_rewards`)
+
+When chat points you to Maddox, the **Maddox** card remembers the Slayer line on this
+profile across sessions. Follow the green **!** in Slayer, then the highlighted **Boss
+Leveling Rewards** icon, then each highlighted level. A hint means at least one reward.
+Opening the populated level menu replaces the estimate with the number of claim prompts,
+including zero. A level-up subtracts one if possible. An empty opening frame changes nothing.
+
+Returning to the Hub gives one reminder per waiting line per session. Entering the Rift
+also checks Vampire. After a kill, failure or cancellation the card counts seconds without
+a quest. A new quest in chat or fresh sidebar progress cancels the reminder, giving
+Auto-Slayer time to restart. Dungeons and Kuudra suppress the quest reminder.
+
+With a Batphone or Abiphone in your inventory the hint suggests calling Maddox. A call
+or unanswered attempt starts a 20-second estimate. The card shows the countdown, then
+**Phone ready** while another row remains. With no phone or no reception, visit Maddox
+in the Hub tavern basement. A dead zone lasts until the island changes. In the Rift look
+for Maddox in Stillgore Château.
+
+Use `/sbu key` to bind `call maddox` yourself. This SAFE feature only shows local guidance.
+It never sends chat or commands, including on click, or calls automatically. It sees the
+Abiphone item only, without checking contacts. Wrong-quest and grinding-without-a-quest
+warnings belong to `slayer-wrong`. Bestiary and other rewards, a waypoint to Maddox and
+Slayer XP tracking (`combat.slayer_level`) are outside this feature.
+
+##### Settings
+
+Under `combat.slayer_rewards.`, the feature, `hud`, `menu_marks`, `claim_reminder` and
+`quest_reminder` default on. `on_kill` and `on_fail` also default on, with cancellations
+under `on_fail`. `delay_seconds` defaults to 4 (0–30). `sound` adds a ping to the quest
+reminder and defaults off. `color` takes `RRGGBB` with default opacity or `AARRGGBB`.
+Empty or invalid text uses `6060D394`.
+
+##### Values and triggers
+
+| Value | Meaning |
+| --- | --- |
+| `slayer.rewards_pending` | Number of lines with unclaimed rewards |
+| `slayer.rewards_lines` | Lines in order, e.g. `zombie,wolf`. Absent when empty |
+| `slayer.no_quest_seconds` | Seconds since an unanswered quest end. Absent before one or during a quest |
+| `slayer.phone_seconds` | Seconds left, zero when ready. Absent before the first observed call |
+
+`slayer.rewards_unclaimed` fires once when a line becomes pending (`type`, `source` and
+`levels` for an exact menu count). `slayer.rewards_claimed` fires when it clears (`type`).
+`slayer.no_quest` accompanies a reminder with `reason` (`slain`, `failed` or `cancelled`),
+`boss`, `island` and `rewards` (whether that boss line has a reward).
+
+##### Not verified yet
+
+Record a threshold kill, another kill before claiming, and the claim itself. Check the
+hint wording and frequency, whether level-up chat arrives at the kill or the claim,
+the level menu title, the claim prompt and whether the boss icon also carries one.
+Capture cancellation, answered and failed calls, reception errors and the actual phone
+cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.
@@ -1372,6 +1427,66 @@ Outside #417 are sending or receiving coordinates and party ownership
 (`diana-kill-time`), Sphinx answers (`diana-sphinx`), creature counts and dry
 streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
 
+## Diana creature counts (#429)
+
+`world.diana_mobs` is SAFE and on by default. In the Hub while the Mythological Ritual is active
+or its status is unknown, **Creatures** counts your creature dig lines by species. The card shows
+the total, session creatures per active hour, and the most frequent species with their shares.
+Open chat and hover for detail. Click the card to cycle through the numbered pages of species
+and streaks. The shared HUD fits three rows under the header in detail view.
+Choose session, term or profile. A term starts on Late Spring 27 and ends at the next election,
+including digs during Jerry rotations. The profile tracker keeps each year's counters separately.
+`/sbu tracker reset diana_mobs` clears the session. The visible card refreshes within 20 ticks.
+
+The feature shares the dig pattern and rare classification with [Diana rare mobs](#diana-rare-mobs-417),
+which handles titles, ownership, outlines and kills. Identical lines within 200 ms count once.
+`data/world/diana_creatures.csv` maps names and alternate spellings to stable keys. Unrecognised
+creatures get a key from their full name. A later alternate can bring those counts into a known row.
+Names added through `world.diana_rare.extra_names` have their own streaks and share the rule kind
+`other_rare`. Everything stays local. Chat stays intact and nothing goes to the server.
+
+### Dry streaks
+
+Each rare tracks how many eligible creatures you dug before finding it again and the elapsed
+wall time. A known Griffin below Legendary skips Inquisitor and Sphinx. Manticore and King Minos
+have no confirmed minimum yet, so every dig counts for them. Unknown pets and non-Griffins count
+because autopet can swap pets. Finding a rare always resets its own streak.
+
+The first interval says **since tracking began**. It counts toward the profile average and longest
+streak. Shortest starts with the first complete interval. Zero intervening eligible creatures after
+a previous find counts as back to back. The card shows eligible streaks, displays the average
+after two finds and warns when a streak exceeds twice its average by default.
+
+### Settings
+
+Under `world.diana_mobs.`, `hud` is on while holding a spade or for ten minutes after a dig.
+`hud_always` (off) keeps the card visible throughout the ritual in the Hub. `scope` defaults to
+`term` and also accepts `session` or `profile`. `rows` defaults to 5 (1–12). `percent`, `since_time`
+and `gate_by_griffin` are on. Turning the gate off counts all digs for every rare.
+`warn_factor` defaults to 2 (0–10, zero disables warnings). `streak_line` (on) shows a local
+result for three seconds. `sound` (off) pings only for back-to-back finds.
+
+### Values and triggers
+
+- `diana.creatures_session`, `diana.creatures_term` and `diana.creatures_profile` are totals.
+  `diana.creatures_per_hour` is the session rate and `diana.last_creature` is the species key.
+- `diana.since_minos_inquisitor`, `diana.since_sphinx`, `diana.since_manticore` and
+  `diana.since_king_minos` are current profile streaks.
+- `diana.creature_dug` carries `species`, `name`, `rare` and the species counts `session`, `term`, `profile`.
+- `diana.rare_streak` carries `kind` as in `diana.rare_dug`, `since`, `seconds` (−1 if unknown),
+  `back_to_back`, `average` (−1 if unknown) and `partial` for the first interval.
+
+### Not verified yet
+
+Use `/sbu record` through a ritual with a Legendary or better Griffin. Check every dig line and
+tier word, whether another player's dig reaches you, whether other sources such as cocoons print
+the same line, the Manticore and King Minos requirements and the Late Spring 27 boundary.
+
+Separate work covers loot share (`diana-lootshare`), cocoon re-spawns (`combat-cocoon`), drops
+and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and archives
+(`diana-history`) and spawn chances (`diana-rates`). This feature excludes rewriting or hiding
+chat, party commands and achievements. `world.diana_burrows` already counts burrows.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
@@ -1450,6 +1565,70 @@ streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
 - Drop lines, quest costs, miniboss names and
   boss phase tags are from the wiki and other mods' tests, unverified.
 - Name tag and "Spawned by" wording is unverified until a live recording with a slayer boss.
+
+## Totem of Corruption (`fishing.totem`, #424)
+
+Enabled by default across SkyBlock, rated SAFE. A placed totem may corrupt sea creatures
+caught in its area, making them tougher and adding drops such as Corrupted Fragments.
+The card counts **your sea creature catches inside your own totem**. It cannot confirm corruption.
+All alerts and drawing are local. Nothing is sent to the server.
+
+We look for visible name tags and pair the closest timer and owner within 0.6 blocks
+horizontally and 3 vertically. Idle scans are periodic. While tracking, we keep reading
+entities and update the countdown every second. An incomplete stack keeps its last known
+details. The meter uses the largest time seen for that placement, so arriving late can
+make it look full. Without an owner line we tentatively claim a new totem first seen
+within four blocks near full time. An explicit name takes precedence.
+
+Your totem comes first, then the nearest in range, then the nearest outside. Other
+live placements contribute to the nearby count. Beyond 24 blocks a known timer keeps
+running until expiry and its record is dropped five seconds later if still missing.
+Closer in, two missing reads end it, or one if at most three seconds remain. Changing
+island, server or profile clears the state.
+
+### Settings
+
+All keys start with `fishing.totem.`.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | on | Show the Totem card. |
+| `own_only` | on | Only select your own totem. |
+| `range` | 16 | Effect radius in blocks, adjustable from 4 to 32. |
+| `ring` | on | Draw a 48-segment ground circle. |
+| `label` | on | Show time above the stack and the owner for other players. Both shapes require a visible stack within 24 blocks and never show through walls. |
+| `ring_color` | empty | RRGGBB or AARRGGBB for both shapes. Empty or invalid uses `A0BB9AF7`. |
+| `warn_seconds` | 10 | One expiry title for your totem, 0–60 seconds. Zero disables it. |
+| `warn_sound` | on | Play a warning sound with the expiry title. |
+| `range_warning` | on | Show “Outside your totem” after two seconds outside. Re-entry rearms it with a 30-second cooldown between titles. |
+
+### Values and triggers
+
+The selected placement publishes `fishing.totem_seconds` when known, `fishing.totem_owner`,
+`fishing.totem_own`, `fishing.totem_in_range`, `fishing.totem_distance` (rounded blocks),
+`fishing.totem_catches` and `fishing.totem_count` (all live placements). All clear when
+nothing is selected. Catches use increases in `fishing.caught_session`. Resets rebase the
+counter and the row hides when the tracker is unavailable or the totem belongs to someone else.
+
+| Trigger | Fields |
+| --- | --- |
+| `fishing.totem_placed` | `own`, `owner`, `seconds` on the first timed read |
+| `fishing.totem_expiring` | `seconds`, `own` |
+| `fishing.totem_left_range` | `distance` |
+| `fishing.totem_expired` | `own`, `owner`, `catches` |
+
+### Not verified yet
+
+Use `/sbu record` while placing your own totem and standing near another player's.
+Check all three lines’ exact wording, order and spacing, seconds-only text near expiry,
+full duration, radius (16 blocks?), whether other players’ totems corrupt your catches,
+the feet offset (1.5 below the lowest line), the icon id (`TOTEM_OF_CORRUPTION` is in
+the local item cache), tag read distance and how the lines disappear at expiry.
+
+Particle hiding needs a future API for suppressing particles near a point. Current
+limits discard particles beyond a radius from the hook. Body detection via `Mobs.heads()`,
+confirmed corrupted-only counts (need a recorded tag), replacement reminders and
+integration with `combat.deployables` are outside this feature.
 
 ## Fishing clutter (`fishing.clutter`, #312)
 

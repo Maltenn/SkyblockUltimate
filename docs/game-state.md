@@ -1338,6 +1338,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | `mob.diana.rare` | unverified | Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
 | `chat.diana.creature_dug` | unverified | Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
 ## Slayer fight timer (#416)
+## Confirmation prompts (#422)
 
 These feature-local keys have examples for data corrections. Applying live overrides
 requires registration in the domain catalogue.
@@ -1358,3 +1359,72 @@ the displayed title even when the menu type is unknown.
 | `menu.ah_compare.cost` | unverified | `Cost: 9,000 coins` (optional) |
 | `menu.ah_compare.search_title` | unverified | `Auctions: "bow"`, `Auctions: "aspect of the dr` |
 | `menu.ah_compare.confirm_title` | unverified | `Confirm Purchase` |
+
+## Slot labels (#432)
+
+These feature-local keys use the compiled patterns in `SlotLabelPatterns`. They are outside the
+domain catalogue and are not remotely correctable yet.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `item.slot_label.kuudra_key` | unverified | `Kuudra Key`, `Infernal Kuudra Key` |
+| `item.slot_label.dungeon_potion` | unverified | `Dungeon III Potion`, `Dungeon VII Potion` |
+| `item.slot_label.rancher_speed` | unverified | `Speed Cap: 400`, `Current Speed: 327` |
+| `item.slot_label.evolving_bonus` | unverified | `Current Intelligence Bonus: +12.5%`, `Current Bonus: 23` |
+| `item.slot_label.egg_distance` | unverified | `Blocks Walked: 950`, `Blocks Walked: 4,200` |
+| `item.slot_label.larva_harvests` | unverified | `Harvests Left: 1`, `Remaining Harvests: 4` |
+| `item.slot_label.vacuum_pests` | unverified | `Pests in Bag: 1,234`, `Pests Stored: 39` |
+| `item.slot_label.listed` | unverified | `Seller: Alex`, `Trading with: Sam` |
+| `menu.slot_label.skyblock_level` | unverified | `SkyBlock Level: 42`, `Your SkyBlock Level: [310]` |
+| `menu.slot_label.bestiary_family` | unverified | `Bestiary ➜ Hub`, `(1/2) Fishing Bestiary ➜ Sea Creatures` |
+| `menu.slot_label.bestiary_complete` | unverified | `Overall Progress: 100%`, `Progress: 100.0%` |
+| `menu.slot_label.upgrade_menu` | unverified | `Crop Upgrades`, `Greenhouse Upgrades` |
+| `menu.slot_label.upgrade_tier` | unverified | `Current Tier: 3/5`, `Current Tier: 10/10` |
+| `menu.slot_label.tuning_stat` | unverified | `Points: 4`, `Points Assigned: 35` |
+| `menu.slot_label.tuning_unassigned` | unverified | `Unassigned Points: 3`, `Unassigned Tuning Points: 12` |
+| `menu.slot_label.guide` | unverified | `Guide ➜ Farming`, `Power Stones Guide` |
+| `menu.slot_label.guide_mark` | unverified | `✔ Craft a Pickaxe`, `✖ Reach Combat V` |
+| `menu.slot_label.stone_learned` | unverified | `Learned: Yes`, `Learned: Not Yet` |
+| `menu.slot_label.upgrades_tab` | unverified | `Account & Profile Upgrades`, `Account and Profile Upgrades` |
+| `menu.slot_label.upgrade_state` | unverified | `MAXED!`, `Upgrading...` |
+| `menu.slot_label.dungeon_menu` | unverified | `Dungeon Classes`, `The Catacombs` |
+| `menu.slot_label.class_level` | unverified | `[Lvl 30] Archer`, `[Lvl 22] Mage` |
+| `menu.slot_label.catacombs` | unverified | `Catacombs XXX`, `The Catacombs Level: 24` |
+| `menu.slot_label.level_suffix` | unverified | `Zombie IX`, `Sea Walker 12` |
+| `menu.slot_label.bazaar_book` | unverified | `Sharpness V`, `Ultimate Wise IV` |
+| `chat.prompt.options` | unverified | Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
+| `chat.prompt.yes_no` | unverified | Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
+| `chat.prompt.call` | unverified | Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
+| `chat.prompt.requeue` | unverified | After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |
+## Ice Fill (#423)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.ice_fill_puzzle` | unverified | Puzzle name, e.g. `Ice Fill` or `Ice fill`, in the dungeon puzzle list |
+| `minecraft:ice` | unverified | Placed floor before walking |
+| `minecraft:packed_ice` | unverified | Placed floor after walking |
+| `minecraft:air` | unverified | Empty walking level above an unobstructed floor tile |
+## Totem of Corruption (#424)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `fishing.totem.name` | unverified | Standalone `Totem of Corruption` name tag |
+| `fishing.totem.remaining` | unverified | `2m 05s`, `38s` or `Time Remaining: 1m 42s` with `minutes` and/or `seconds` |
+| `fishing.totem.owner` | unverified | `Owner: Alex` or `Placed by: River_7` with a 1–16 character `owner` |
+## Diana creature counts (#429)
+
+Reuses `chat.diana.creature_dug`. Check tier words on common creatures and whether any line comes from a dig that isn't yours.
+## Slayer rewards (#430)
+
+`combat.slayer_rewards` listens to keyed chat patterns and matches the two local menu
+patterns directly against titles and lore, including menus of unknown type.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.combat.slayer_claim_hint` | unverified | `➜ Talk to Maddox to claim your Wolf Slayer XP!` |
+| `chat.combat.slayer_cancelled` | unverified | `SLAYER QUEST CANCELLED!` |
+| `chat.combat.maddox_phone` | unverified | `[NPC] Maddox: ✆ Hello?` |
+| `chat.combat.maddox_no_answer` | unverified | `✆ No answer.`, `It's too late now, the phone line is off! Call again!` |
+| `chat.combat.maddox_no_reception` | unverified | `There is no reception in here!` |
+| `menu.combat.slayer_level_rewards` | unverified | `Wolf Slayer LVL Rewards` |
+| `menu.combat.slayer_reward_claimable` | unverified | `Click to claim!` |

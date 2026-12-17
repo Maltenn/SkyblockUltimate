@@ -731,6 +731,68 @@ body read respectively. Also outside this work are a crosshair line, room counts
 from `dungeon-map`, Livid finder, boss-phase mobs, a sound-based Shadow Assassin
 jump warning and changes to `combat.boss_highlight`.
 
+<a id="ice-fill-dungeonsice_fill-issue"></a>
+
+## Ice Fill (`dungeons.ice_fill`, #423)
+
+Enabled by default in dungeons, rated SAFE. While the tab lists Ice Fill as open,
+the feature looks for connected ice floors in the radius-12 block scan. It accepts
+3×3, 5×5 and 7×7 squares at least half covered in ice. Gaps and non-air blocks
+above the ice are obstacles. Aligned floors one level apart give the direction
+of travel. With just one floor, approach the middle of the entry edge to give
+the solver the best indication of which way to go.
+
+Follow the brighter steps and the outline on the next tile. Slow down at
+`turn` labels so a corner doesn't register as a diagonal. The route covers
+each open tile once and ends at the opposite middle tile. The solver checks
+chessboard colours and connectivity and stops after 200,000 search steps.
+Opposite middle tiles have the same colour, so a complete route needs an odd
+number of walkable cells. A full 3×3 or 7×7 also has the wrong colour counts.
+
+Packed ice and your own footsteps count towards progress. A wrong turn
+starts a new search from your feet. Stepping off clears local footsteps,
+and a drop in the packed count starts a fresh attempt. After leaving a
+completed board, only the first step previews the next one. All marks
+respect walls. Nothing moves the player, clicks, presses keys or sends
+anything to the server.
+
+If the block above a tile is unknown, the solver assumes that tile is open.
+The card says **obstacles not seen** and a `?` marks the entry on a tentative
+route. With incomplete evidence or a search limit, an unsuccessful search
+shows **unreadable** and draws nothing. **No route** means the solver ruled
+out every path on a fully read board. Step off to reset.
+
+### Values and rules
+
+| Value | Meaning |
+| --- | --- |
+| `dungeon.ice_fill_state` | `waiting`, `route`, `off_route` (two seconds after recovery), `no_route`, `unreadable` or `done` |
+| `dungeon.ice_fill_board` | Board 1, 2 or 3 by size |
+| `dungeon.ice_fill_left` | Free cells still to walk |
+| `dungeon.ice_fill_obstacles_read` | Whether every ice cell has a reading above it |
+
+`dungeon.ice_fill_off_route` supplies `board` and `left`.
+`dungeon.ice_fill_board_done` supplies `board` and `seconds` on it.
+`dungeon.ice_fill_done` supplies total `seconds` since the puzzle opened.
+
+### Settings
+
+Under `dungeons.ice_fill.`, `route`, `full_route`, `turn_marks` and `hud` start on.
+`ahead` highlights 3 steps by default (1–49). Turn off `full_route` to hide the
+rest. `color_route` and `color_next` take RRGGBB or AARRGGBB. Empty or invalid
+values use 7AA2F7 and 9ECE6A respectively. Changes apply immediately.
+
+### Not verified yet
+
+Use `/sbu record` through Ice Fill on F7. Check the tab name, free and walked
+floor ids, obstacles and the floor under them, relative board origins and
+heights, and whether radius 12 covers the whole 7×7 from its entry. Capture
+a misstep to distinguish a reset from failure and leave an unfinished board
+to check whether it resets.
+
+Outside this work are room recognition and the map (`dungeon-map`), Ice Path
+(silverfish), Boulder, party sharing, automatic movement, key presses and sounds.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.
