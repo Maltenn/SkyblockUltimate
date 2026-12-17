@@ -254,6 +254,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.minion.max_storage` | unverified | `Max Storage: 1,024` |
 | `menu.crafted_minions.tier` | unverified | `✔ Tier I`, `✖ Tier XI` |
 | `tab.minions.entry` | unverified | `2x Snow Minion XI [BLOCKED]` |
+| `menu.minion_storage.locked` | unverified | `Locked`, `Storage Slot Locked` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
 | `menu.create_bin_auction` | unverified | `Create BIN Auction` |

@@ -1,0 +1,53 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalLong;
+import java.util.Set;
+
+record MinionStorageReading(String name, int tier, Map<String, Long> stored, long storedTotal,
+                            OptionalLong capacity, OptionalDouble actionSeconds) {
+    // Provisional five-column storage area, pending a live menu capture.
+    private static final Set<Integer> STORAGE = Set.of(
+            21, 22, 23, 24, 25,
+            30, 31, 32, 33, 34,
+            39, 40, 41, 42, 43);
+    private static final TextPattern LOCKED = TextPattern.of("menu.minion_storage.locked",
+            "(?i)(?:Storage Slot )?Locked", "Locked", "Storage Slot Locked");
+
+    MinionStorageReading {
+        stored = Map.copyOf(stored);
+    }
+
+    static Optional<String> storageId(MenuItem item) {
+        if (!STORAGE.contains(item.slot()) || item.count() <= 0
+                || LOCKED.compiled().matcher(item.name().strip()).matches()) return Optional.empty();
+        return item.skyblockId().filter(id -> !id.isBlank());
+    }
+
+    static Optional<MinionStorageReading> read(Menu menu) {
+        return MinionMenuReading.read(menu).map(info -> {
+            var stored = new HashMap<String, Long>();
+            for (var item : menu.items()) {
+                storageId(item).ifPresent(id -> stored.merge(id, (long) item.count(), Long::sum));
+            }
+            return new MinionStorageReading(info.name(), info.tier(), stored,
+                    stored.values().stream().mapToLong(Long::longValue).sum(),
+                    info.current().storage(), info.current().time());
+        });
+    }
+
+    Optional<String> mainItem() {
+        return stored.entrySet().stream().min(Map.Entry.<String, Long>comparingByValue().reversed()
+                .thenComparing(Map.Entry.comparingByKey())).map(Map.Entry::getKey);
+    }
+
+    boolean full() {
+        return capacity.isPresent() && storedTotal >= capacity.getAsLong();
+    }
+}

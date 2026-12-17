@@ -1423,3 +1423,64 @@ Outside this run are recipes for unseen tiers (need a permitted source), sack an
 amounts (need API values including the sack book), storage XP and production estimates
 (`qol-minion-storage`), Inferno fuel profit and guard (`qol-inferno`), daily hopper coins,
 last-emptied markers in the world and a Bazaar shortcut.
+
+## Minion storage XP and production (#514, `items.minion_storage`)
+
+Open a minion to see the skill XP waiting in its visible storage. Hover a stack for its share.
+The first collection teaches the feature how much XP **you** get per item. That includes any
+Wisdom, potion, cookie, pet, mayor and co-op effects in the observed gain. Changes in boosts
+take further collections to show up. A green total covers every stored type. An approximate
+total ending in `+` covers only the learned types. The panel lists how many are missing.
+The feature is SAFE and on by default. It never clicks, collects or sends commands.
+
+When a stack shrinks, the feature adds up matching action-bar XP until the window after the
+last decrease expires. Increases are ignored. An unfamiliar minion must give just one skill.
+For Collect All, it subtracts known contributions for that skill only if exactly one item
+remains to learn. It skips ambiguous splits, nonpositive gains and, after two samples, rates
+more than tenfold above or below the mean. Each new sample gets equal weight through five,
+then one fifth. The profile's `rates` label holds up to 256 IDs, dropping the least sampled
+first. Closing early or switching minions discards a pending collection.
+
+The displayed seconds between actions cover half a production cycle, so 14 s means about
+128.6 actions/h. Multiply by the configured yield and double the output during Derpy's
+Turbo Minions perk. Coins/h and XP/h assume the most numerous stored item (ties by ID).
+The panel omits missing rates and prices. Time to full uses remaining item capacity divided
+by items/h, rounded up to minutes. Under an hour gets a warning. Full storage shows **Full**.
+
+### Settings
+
+All settings use the `items.minion_storage.` prefix and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `panel`, `hover`, `xp_rate` | on | Storage panel, stack XP card and hourly XP row respectively |
+| `items_per_action` | 1 | Set the average yield for the minion you are checking, from 0.1 to 64 |
+| `price` | `bazaar_sell` | Also accepts `bazaar_buy` and `npc`. Both Bazaar choices fall back to lowest BIN |
+| `window_ms` | 2500 | Wait 500–10000 ms for collection XP |
+| `full_alert` | off | Show a local line on the first full reading per name and tier this session |
+
+### Values and triggers
+
+While a minion is open, rules can read `items.minion_storage_xp` (learned subtotal),
+`items.minion_storage_skill`, `items.minion_storage_known` (all visible types learned),
+`items.minion_actions_per_hour`, `items.minion_items_per_hour`, `items.minion_coins_per_hour`
+and `items.minion_full_in_minutes`. Unknown numbers are absent.
+`items.minion_xp_rates_learned` remains available while the profile ID is known.
+Each accepted sample fires `items.minion_xp_learned` with `item`, `skill` and `xp_per_item`.
+`items.minion_storage_full` fires once per name and tier per session with `minion` and `tier`,
+even with alerts off.
+
+### Not verified yet
+
+Use `/sbu record` with full and partial storage, locked slots and attached chests. Confirm
+the provisional zero-based slots 21–25, 30–34 and 39–43, the placeholder names (`Locked`
+or `Storage Slot Locked`) and whether `Max Storage` counts chest capacity. Record a single
+stack and Collect All to check whether XP follows the contents change, how many lines appear
+and whether 2500 ms catches them. Check co-op shares and Slayer minions (assumed Combat).
+Check the default yield of one and compare `Time Between Actions` with fuel and Minion
+Expanders. We assume the menu already includes speed effects from fuel, upgrades, beacons,
+crystals and pets.
+
+Outside #514 are data-repo XP seeds, per-minion drop and mob loot tables, attached chest
+contents, Inferno profit, daily hopper or shipping coins, in-world markers and an island-wide
+income overview, which would need readings from every minion.
