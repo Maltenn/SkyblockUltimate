@@ -25,20 +25,17 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | audit-domain-port | Pattern audit: domain readers, ported onto main after #534 | #525 | 2026-12-17 17:25 |
-| 2 | — | (slots free: new features start next run, after the domain audit lands) |  |  |
+| 1 | chat-sack-watch | Alert when chosen sack items are gained | #538 | 2026-12-17 17:52 |
+| 2 | dungeon-creeper | Creeper Beams matching guidance | #539 | 2026-12-17 17:55 |
+| 2a | qol-diagnostics | User-facing status and diagnostics report | #536 | 2026-12-17 17:55 |
+| 2b | nav-import | Import and export waypoint formats | #537 | 2026-12-17 17:58 |
 | 3 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 4 | dungeon-teleport | Teleport Maze destination tracking |  |  |
-| 5 | dungeon-creeper | Creeper Beams matching guidance |  |  |
 | 6 | dungeon-silverfish | Silverfish movement solution |  |  |
 | 7 | dungeon-salvage | Salvage and sellable item identification |  |  |
 | 8 | diana-share | Share rare mythological mob coordinates |  |  |
-| 9 | nav-import | Import and export waypoint formats |  |  |
 | 10 | dungeon-arrow | Arrow Align device guidance |  |  |
 | 11 | rift-dance | Dance Room timing and action prompts |  |  |
 | 12 | nav-share | Share personal waypoints and coordinates |  |  |
-| 13 | qol-diagnostics | User-facing status and diagnostics report |  |  |
-| 14 | chat-sack-watch | Alert when chosen sack items are gained |  |  |
 | 15 | item-dungeon-quality | Dungeon item quality percentage |  |  |
 
 ## Milestones
@@ -59,6 +56,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 17:58: landed the domain-reader pattern audit #525 (port onto main) in batch PR #535: 198 catalogue keys (72 verified, 108 observed, 18 awaiting recordings with playtest steps), 169 reference fixtures; local gate (whole build 3692 JUnit tests, node 16/16, quest validation) and CI green. All ten pattern audits are now merged, so new features resume: started chat-sack-watch #538 (items), dungeon-creeper #539 (dungeons), qol-diagnostics #536 (core + platform `/sbu diagnostics`), nav-import #537 (world). Slots 5 and 6 left free: every other queued row is in dungeons or world, one worker per module. Promoted rift-mirror and qol-quicknav (high, M) to keep 10 queued. No usage limits.
 - 2026-12-17 17:28: landed four pattern audits in batch PR #534: everyday #528 (132 feature-local patterns, 110 observed, 22 with playtest steps), items #529 (159: 82 matched, 40 fixed, 37 unverified), fishing #530 (147: 136 observed, 11 unverified; 20 sea creatures added, 89 total), world #531 (59 checked); local gate (whole build, node 16/16, quest validation) and GitHub CI green. Branches started before #532/#533, so shared-file conflicts (SackPatterns, ActionBarState, MenuTypes, GameSession, ChatPatterns, TabPatterns, playtest.json) were resolved by union, keeping the stronger confidence. audit-domain (#525) conflicted too heavily to hand-merge; started audit-domain-port to re-apply it on top. Promoted chat-sack-watch and item-dungeon-quality (S, keeps 12 rows next).
 - 2026-12-17 17:12: landed the first five pattern audits: garden #521 (51 patterns, 27 fixed), mining #522 (75, 18 groups fixed), foraging #523 (62, 25 fixed), dungeons #527 (191, 160 with a reference, 31 playtest steps) in batch PR #532 (local gate 2880 JUnit tests, CI green), and combat #526 (96, 36 fixed, 27 playtest steps) in PR #533 (gate 2985 tests, CI green). Manager fixes: Three Weirdos clue examples now all six Skyblocker lines; merge resolutions kept the greedy sack hover row (`Duplex I` books) and both mining and End tab headers. Started audit-everyday #528, audit-items #529, audit-fishing #530, audit-world #531 (all ten audits now started; audit-domain #525 still running). Slot 6 left free on purpose: new features wait for the audits. No usage limits.
 - 2026-12-17 16:52: landed dungeon-boulder #512, nav-ordered #513, qol-minion-storage #514, hud-full-inv #515, combat-fire-freeze #516, fish-golden #517 (batch PR #524, local gate 2477 JUnit tests + 16 node tests + quest validation, CI green; game text spot-checked against SkyHanni, Skyblocker and SBO per rule 14). Started the pattern audits ahead of new features: audit-garden #521, audit-mining #522, audit-foraging #523, then audit-domain #525, audit-combat #526, audit-dungeons #527 once the batch merged (6 of 6 slots). Audit briefs add one manager note: feature modules record the source as a Javadoc line on each TextPattern constant and in docs/game-state.md, no new confidence api from parallel workers. Still to run: audit-everyday, audit-items, audit-fishing, audit-world. 172 merged; next milestone 175.
@@ -170,7 +168,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | todo | Persistent checklists with reusable task templates. |
 | chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | SO/SS | missing | med | S | todo | From tab or name data the client already has; local display only. |
 | chat-bridge | Guild Discord-bridge message formatting | SO | missing | med | S | todo | Show bridge-bot messages as "Discord > name: text"; bot name is a setting. |
-| chat-sack-watch | Alert when chosen sack items are gained | SO | partial | med | S | next | chat-sacks reader exists; add a per-item watch list. |
+| chat-sack-watch | Alert when chosen sack items are gained | SO | partial | med | S | codex | #538, started 2026-12-17 17:55. chat-sacks reader exists; add a per-item watch list. |
 | chat-prefix-icons | Compact icon prefixes for Party, Guild, Friend, Co-op and NPC | SO | missing | low | S | todo | Keep the original text for copying. |
 | chat-markdown | Markdown styling in chat | SO | missing | low | S | todo | Bold, italic, strike in displayed messages only. |
 | chat-timestamps | Timestamps beside chat messages | SS | missing | low | S | todo | Format choice; off by default. |
@@ -547,7 +545,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-copilot | Contextual next-step guidance | SH | missing | high | L | todo | Combine room, objective and encounter state. |
 | dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | done | PR #265 (#263); needs recording. Infer correct chest from NPC statements. |
 | dungeon-blaze | Blaze puzzle order | SB | missing | high | M | done | #350, PR #356; needs recording. Sort observed health values by required order. |
-| dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | next | Promoted 2026-12-17 15:55 to keep 10 queued. Identify matching beam endpoints geometrically. Beyond this: docs/mods/Odin.md. |
+| dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | codex | #539, started 2026-12-17 17:55. Promoted 2026-12-17 15:55 to keep 10 queued. Identify matching beam endpoints geometrically. Beyond this: docs/mods/Odin.md. |
 | dungeon-trivia | Quiz answers | SB | missing | high | M | done | #404, merged in batch PR #419 (2026-12-17). Needs recording. |
 | dungeon-tictactoe | Tic-Tac-Toe next move | SB | missing | high | M | done | PR #311 (#304). map_frame/button entity kinds, minimax solver; needs recording. |
 | dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. Beyond this: docs/mods/Odin.md. |
@@ -640,7 +638,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-creatures | Larva, Odonata and Blobbercyst identification | SH | partial | med | M | todo | Generic mob selection lacks Rift-specific recognition. |
 | rift-crux | Crux Talisman progress and Volt warnings | SH | missing | high | M | done | #447. Done 2026-12-17, PR #461. Needs a Dreadfarm recording. Needs recording. |
 | rift-kloon | Kloon hacking puzzle guidance | SH | missing | med | M | todo | Interpret visible puzzle information. |
-| rift-mirror | Mirrorverse and laser parkour routes | SH/SB | missing | high | M | todo | Use known route markers and checkpoint guidance. |
+| rift-mirror | Mirrorverse and laser parkour routes | SH/SB | missing | high | M | next | Promoted 2026-12-17 17:55 to keep 10 queued. Use known route markers and checkpoint guidance. |
 | rift-dance | Dance Room timing and action prompts | SH | missing | high | M | next | Promoted 2026-12-17 16:30 to keep 10 queued. Display server-provided sequence with timing cues. Beyond this: docs/mods/CW.md. |
 | rift-maze | Upside-down and lava maze routes | SH | missing | med | M | todo | Requires verified route coordinates. |
 | rift-metal | Living Metal and defense-block guidance | SH | missing | med | M | todo | Identify visible targets and relevant directions. |
@@ -713,7 +711,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-waypoints | Personal island-specific waypoints | SH/SB/SBO | done | high | S | done | Existing markers show beam, block outline, label and distance. Beyond this: docs/mods/Odin.md. |
 | nav-style | Advanced waypoint appearance controls | SH/SB/SBO | partial | med | M | todo | Missing several distance, opacity and category-specific controls. |
 | nav-ordered | Ordered route waypoints | SH/SB | partial | high | M | done | PR #524 (#513), merged 2026-12-17. Promoted 2026-12-17 16:20 to keep 10 queued. Existing guide infrastructure needs full ordered route management. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
-| nav-import | Import and export waypoint formats | SH/SB | missing | high | M | next | Promoted 2026-12-17 16:20 to keep 10 queued. Support Skytils and Coleweight route formats. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
+| nav-import | Import and export waypoint formats | SH/SB | missing | high | M | codex | #537, started 2026-12-17 17:55. Promoted 2026-12-17 16:20 to keep 10 queued. Support Skytils and Coleweight route formats. Beyond this: docs/mods/CW.md, docs/mods/Skysoft.md. |
 | nav-share | Share personal waypoints and coordinates | SH/SB/SBO | missing | high | M | next | Promoted 2026-12-17 16:30 to keep 10 queued. Provide explicit share action and incoming marker preview. |
 | nav-chat | Convert chat coordinates into temporary markers | SH/SB/SBO | missing | high | M | done | #375, PR #387; needs recording. Recognize common coordinate formats and expire old markers. |
 | nav-fairy | Fairy Soul locations and completion tracking | SH/SB | missing | high | L | todo | Needs location dataset and reliable collection-state detection. |
@@ -741,7 +739,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-disable | Temporarily disable all features | SBO | partial | med | S | todo | Individual feature switches exist. Dedicated global control needs verification. |
 | qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | done | PR #398. Experimental api.text.TextInputs; needs recording (sign prompts). |
 | qol-radial | Radial menu for common destinations | SB | missing | high | M | todo | User-selected menu and command shortcuts. |
-| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | todo | Configurable buttons for common SkyBlock menus. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
+| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | next | Promoted 2026-12-17 17:55 to keep 10 queued. Configurable buttons for common SkyBlock menus. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | qol-profile | Player profile viewer | SB/SBO | missing | high | L | todo | Include skills, equipment, inventory and profile selection. |
 | qol-networth | Profile net worth breakdown | SB/SBO | missing | high | L | todo | Requires profile data and comprehensive item valuation. |
 | qol-party-finder | Activity-specific party discovery | SBO | missing | high | L | todo | Requires backend, listing requirements and manual party joining. |
@@ -752,7 +750,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-alpha | Separate Alpha network data | SBO | missing | med | M | todo | Prevent test-server progress contaminating normal profile statistics. |
 | qol-clips | Rare-drop video clip integration | SBO | missing | low | M | todo | Optional local Medal.tv integration. |
 | qol-update | New mod version notification | SH/SB/SBO | missing | high | M | done | #500, PR #518; needs recording. `sbu.update_check`; new signed `releases` data set, SemVer compare, no download; needs releases entries in the data repo to do anything. Promoted 2026-12-17 15:55 to keep 10 queued. Check signed release metadata and show available versions. |
-| qol-diagnostics | User-facing status and diagnostics report | SH/SBO | partial | high | M | next | Promoted 2026-12-17 16:30 to keep 10 queued. Existing status and recording tools lack complete shareable diagnostics. |
+| qol-diagnostics | User-facing status and diagnostics report | SH/SBO | partial | high | M | codex | #536, started 2026-12-17 17:55. Promoted 2026-12-17 16:30 to keep 10 queued. Existing status and recording tools lack complete shareable diagnostics. |
 | qol-minion | Minion status and upgrade requirements | SH/SB | partial | high | M | done | PR #493. Done 2026-12-17. Needs recording. #481. Started 2026-12-17 15:29. `items.minion_helper`: next-tier panel, costs learned from the player's own menus, Crafted Minions labels, Minions card; no api change. |
 | qol-minion-storage | Minion storage XP and production estimates | SH | partial | high | M | done | PR #524 (#514), merged 2026-12-17. Promoted 2026-12-17 15:55 to keep 10 queued. Menu value exists without XP or production calculations. |
 | qol-inferno | Inferno minion profit and fuel safeguards | SH | missing | med | L | todo | Requires specialized fuel costs and expected output data. |
