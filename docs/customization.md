@@ -85,6 +85,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
+| [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 
@@ -201,6 +202,12 @@ the bite trigger and its clock tied to the actual marker.
 `fishing.lootshares_session`, `fishing.lootshare_missed_session` and `fishing.lootshare_farthest`.
 Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
 and `fishing.lootshare_called`.
+
+[Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) publishes
+`fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap`, `fishing.barn_at_cap`,
+`fishing.barn_seconds`, `fishing.barn_despawn_seconds`, `fishing.barn_last_cycle_seconds`,
+`fishing.barn_last_cleared` and `fishing.barn_cycles`. Rules can use `fishing.barn_alarm`
+and `fishing.barn_cleared`.
 
 [Dungeon doors and keys](dungeons.md#doors-and-keys-dungeonsdoor_keys-372) supply
 `dungeon.wither_keys`, `dungeon.blood_key`, `dungeon.key_step`, `dungeon.doors_known`,

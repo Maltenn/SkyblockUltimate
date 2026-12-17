@@ -496,6 +496,7 @@ FishingTracker only counts inline doubles for now (follow-up after #267).
 | `chat.fishing.species.ent` | unverified | `You've hooked an Ent, as ancient as the forest itself.` |
 | `chat.fishing.species.loch_emperor` | unverified | `The Loch Emperor arises from the depths.` |
 | `chat.fishing.species.nessie` | unverified | `You've caused a disturbance in the loch. Could it be... Nessie?` |
+| `chat.fishing.creature_cap` | unverified | `You have reached your Sea Creature limit!`, `You already have the maximum number of sea creatures alive!` |
 
 ### Bazaar quantities (#331)
 

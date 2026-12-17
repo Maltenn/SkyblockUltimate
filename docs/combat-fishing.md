@@ -1107,6 +1107,64 @@ odds from bait, hooks and Magic Find, a history menu, Barn fishing (`fish-barn`)
 Fishing Festival shark tracking (`fish-sharks`) and treasure (`fish-treasure`). Nothing
 is sent to the server. Party sharing requires a separate deliberate key (`fish-share-key`).
 
+### Barn fishing timer (#480, `fishing.barn_timer`)
+
+Barn fishing means leaving catches alive and clearing the pile together with an area weapon.
+This SAFE card starts enabled below Fishing areas and follows you anywhere except Dungeons
+and Kuudra. It works without coordinates. It never clicks, draws in the world or sends anything.
+
+The clock starts at first sight of your first creature. Killing the oldest leaves the clock
+running while you still have others. Three seconds with none of yours confirms the clear,
+dated to the start of that gap. Other players' leftovers cannot keep your cycle open.
+The card shows the last duration and kills, then the session average after two clears.
+Island, server and profile changes discard the pile, history and learned cap.
+
+A private tracker matches catch lines (including Double Hook) to nearby named bodies.
+Nearby includes yours and other tracked creatures. Anything outside name-tag range can
+go unseen, so the lobby count is an estimate. The despawn row estimates the time left
+for your oldest creature. A ≥ hint flags ages measured from the first snapshot after reset.
+
+#### Settings
+
+All keys start with `fishing.barn_timer.` and apply immediately.
+
+- `show` defaults to `auto`. Once the pile reaches `show_from` nearby creatures (2, range 1–20),
+  the card stays through the cycle and for up to 60 seconds after clearing. A new pile must
+  qualify again. `always` follows fishing activity and `off` hides only the card.
+- `time_alert` warns once at `alert_seconds` (240, range 30–900). Turn the switch off to mute it.
+- `own_cap` (10, range 1–50) sets the meter. `learn_cap` uses your current positive count
+  when the game reports the limit. Missed bodies can make this too low. `near_cap_alert`
+  gives a silent line one below cap. `cap_alert` catches jumps to or past the cap.
+- `total_cap` (60, range 0–200) sets the nearby threshold. Zero hides the row and disables
+  its warning. `total_alert` starts off. Both cap defaults are community estimates.
+- `forget_minutes` (6, range 1–15) estimates lifetime. `despawn_alert` warns at
+  `despawn_warn_seconds` (30, range 5–120) remaining.
+- All other switches start on. `title` shows two-second titles with a two-second minimum gap.
+  Other warnings use three-second local lines. `sound` adds a warning sound except at one below cap.
+
+#### Values and triggers
+
+Counts are `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap` and `fishing.barn_cycles`.
+`fishing.barn_at_cap` is boolean. `fishing.barn_seconds` and `fishing.barn_despawn_seconds`
+clear between piles. `fishing.barn_last_cycle_seconds` and `fishing.barn_last_cleared` appear
+after a clear. All numeric values and trigger fields are longs.
+
+- `fishing.barn_alarm` carries `kind` (`time`, `near_cap`, `cap`, `total`, `despawn`),
+  `own`, `nearby`, `seconds` (−1 between cycles) and `area`.
+- `fishing.barn_cleared` carries `seconds`, `cleared` (confirmed kills), `lost` (estimated
+  despawns), `peak` (yours) and `area`. Unexplained disappearances count toward neither
+  kills nor losses. Both triggers use `fishing.area` or an empty string.
+
+Lootshare radius stays in `fishing.lootshare`. This version omits weapon readiness,
+party-wide counts, per-area cap data, a world marker for the oldest creature and party sharing.
+
+#### Not verified yet
+
+Use `/sbu record` for at least ten minutes each in the Hub and on Crimson Isle with a friend
+fishing nearby. Confirm the personal cap and notice wording, lobby cap and whether despawn
+times vary by species. Check whether every kill shows zero health or a `MobDied` event before
+disappearing and whether area weapons end every track within the three-second grace period.
+
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
