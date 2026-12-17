@@ -144,6 +144,11 @@ public final class Facts {
         public static final String HEAD = "head";
         public static final String NAME_TAG = "name_tag";
         public static final String PLAYER = "player";
+        /**
+         * Seat of a visible rider. id is the seat's entity id, name its type id, x, y, z its position,
+         * width and height its size, texture is {@code rider:<rider entity id>}, age the seat's client ticks.
+         */
+        public static final String RIDE = "ride";
         public static final String MOB = "mob";
         /** A body seen dead or unloaded at zero health since the preceding read. */
         public static final String DEAD = "dead";

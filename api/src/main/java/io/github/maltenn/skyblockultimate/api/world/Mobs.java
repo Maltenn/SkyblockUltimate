@@ -62,6 +62,16 @@ public interface Mobs {
         return Optional.empty();
     }
 
+    /** What the mob with this id is riding in the latest read. Filled only while someone holds {@link #need()}. */
+    default Optional<Ride> riding(int mobId) {
+        return Optional.empty();
+    }
+
+    /** Whether riding can be read at all. */
+    default boolean ridingAvailable() {
+        return false;
+    }
+
     /** Your own slayer boss, if one is near. */
     default Optional<Mob> ownBoss() {
         return nearby().stream().filter(m -> m.boss() && m.ownedByPlayer()).findFirst();

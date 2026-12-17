@@ -202,6 +202,8 @@ Slayer profit triggers include `slayer.drop` (`item`, `count`, `value`), `slayer
 (`item`, `count`, `value`, `family`, `tier`), `slayer.quest_profit` (`family`, `tier`, `profit`,
 `fee`, `seconds`) after settlement and `slayer.profit_goal` (`profit`) once per session.
 
+Voidgloom lasers publish `slayer.void_laser_state`, `slayer.void_laser_seconds`, `slayer.void_laser_next_health` and `slayer.void_fight_phase`, and fire `slayer.void_laser_start`, `slayer.void_laser_soon` and `slayer.void_laser_end` ([details](combat-fishing.md#voidgloom-laser-393-combatvoid_laser)).
+
 Trade triggers all supply `partner`. Use `trade.opened` once per menu, `trade.changed` for
 `side` (`you` or `them`), `added`, `removed`, `value_change` and `coins_change`, `trade.bad_deal`
 for `net` and `percent` on entering a large loss, and `trade.completed` for `give`, `get`,

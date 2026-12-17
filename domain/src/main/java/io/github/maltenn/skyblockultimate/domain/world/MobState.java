@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.world.MobDied;
 import io.github.maltenn.skyblockultimate.api.world.Mobs;
 import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
 import io.github.maltenn.skyblockultimate.api.world.NameTag;
+import io.github.maltenn.skyblockultimate.api.world.Ride;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
@@ -17,6 +18,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -112,7 +114,36 @@ public final class MobState implements Mobs {
         return buttons;
     }
 
+    private final Map<Integer, Ride> rides = new HashMap<>();
+    private boolean ridingAvailable = true;
+
+    @Override
+    public Optional<Ride> riding(int mobId) {
+        return Optional.ofNullable(rides.get(mobId));
+    }
+
+    @Override
+    public boolean ridingAvailable() {
+        return ridingAvailable;
+    }
+
+    public void ridingAvailable(boolean available) {
+        ridingAvailable = available;
+    }
+
+    private void readRide(Facts.SeenEntity seat) {
+        String key = seat.texture();
+        if (key == null || !key.startsWith("rider:") || seat.age() == null || seat.age() < 0) return;
+        try {
+            int rider = Integer.parseInt(key.substring("rider:".length()));
+            rides.put(rider, new Ride(seat.id(), seat.name(), seat.age()));
+        } catch (NumberFormatException ignored) {
+            // An invalid rider link cannot identify a mob.
+        }
+    }
+
     private void reset() {
+        rides.clear();
         blocks = List.of();
         frames = List.of();
         buttons = List.of();
@@ -161,6 +192,7 @@ public final class MobState implements Mobs {
         var skulls = new ArrayList<HeadStand>();
         var maps = new ArrayList<MapFrame>();
         var switches = new ArrayList<Vec3>();
+        rides.clear();
         for (var e : seen.entities()) {
             if (Facts.SeenEntity.BUTTON.equals(e.kind())) {
                 switches.add(new Vec3(e.x(), e.y(), e.z()));
@@ -177,6 +209,8 @@ public final class MobState implements Mobs {
                 maps.add(new MapFrame(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
                 names.add(new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
+            } else if (Facts.SeenEntity.RIDE.equals(e.kind())) {
+                readRide(e);
             } else if (Facts.SeenEntity.HEAD.equals(e.kind())) {
                 boolean unknown = e.name().startsWith("texture:");
                 String hash = unknown ? e.name().substring(8) : Objects.requireNonNullElse(e.texture(), "");
@@ -203,6 +237,7 @@ public final class MobState implements Mobs {
         var dead = new HashSet<Integer>();
         var present = new HashSet<Integer>();
         for (var entity : seen.entities()) {
+            if (Facts.SeenEntity.RIDE.equals(entity.kind())) continue;
             if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;
             }

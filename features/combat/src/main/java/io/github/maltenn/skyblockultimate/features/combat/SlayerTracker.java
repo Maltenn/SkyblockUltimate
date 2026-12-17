@@ -296,7 +296,8 @@ public final class SlayerTracker implements Feature {
                 || values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false));
         if (boss.isEmpty() && health.isEmpty() && shield.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
                 && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()
-                && values.get(VoidGlyphs.STATE).isEmpty() && values.get(VoidGlyphs.SKULLS).orElse(0L) == 0) {
+                && values.get(VoidGlyphs.STATE).isEmpty() && values.get(VoidGlyphs.SKULLS).orElse(0L) == 0
+                && values.get(VoidLaser.STATE).isEmpty()) {
             return Element.EMPTY;
         }
         // No title: the sidebar already names the quest and its progress (density first). In a
@@ -337,6 +338,22 @@ public final class SlayerTracker implements Feature {
         }
         values.get(VoidGlyphs.SKULLS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Skulls",
                 n + values.get(VoidGlyphs.SKULL_DISTANCE).map(d -> " · " + d + " m").orElse(""), Tone.WARNING)));
+        switch (values.get(VoidLaser.STATE).orElse("")) {
+            case "laser" -> {
+                double left = values.get(VoidLaser.SECONDS).orElse(0.0);
+                String text = VoidLaser.display(left, values.get(VoidLaser.SOURCE).orElse("").equals("health"),
+                        values.get(VoidLaser.INDEX).orElse(0L), values.get(VoidLaser.TOTAL).orElse(0L));
+                rows.add(Ui.row("Laser", text, left < 2 ? Tone.SUCCESS : Tone.DANGER));
+                rows.add(Ui.meter((float) (left / values.get(VoidLaser.LENGTH).orElse(8.0)), Tone.DANGER));
+            }
+            case "soon" -> values.get(VoidLaser.NEXT_HEALTH).ifPresent(n ->
+                    rows.add(Ui.row("Laser in", shortNumber(n) + " HP", Tone.WARNING)));
+            default -> {
+                if (values.get(HudWidget.EXPANDED).orElse(false)) {
+                    values.get(VoidLaser.NEXT_HEALTH).ifPresent(n -> rows.add(Ui.row("Next laser", shortNumber(n) + " HP")));
+                }
+            }
+        }
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,
