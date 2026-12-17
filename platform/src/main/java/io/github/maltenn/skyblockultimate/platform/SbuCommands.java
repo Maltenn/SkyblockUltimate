@@ -417,6 +417,8 @@ final class SbuCommands {
         say(ctx, "Render limits: entity hook " + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook
                 .entityHookApplied() ? "applied" : "missing") + ", particle hook "
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.particleHookApplied() ? "applied" : "missing")
+                + ", sound hook "
+                + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.soundHookApplied() ? "applied" : "missing")
                 + ", " + io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.hiddenCount() + " entities hidden"
                 + (io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook.failed() ? ", FAILED (off)" : ""));
         say(ctx, "Vanilla HUD: " + mod.hud().vanilla().state()

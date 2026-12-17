@@ -48,6 +48,17 @@ public final class FishingWatch {
         this.onSkyblock = onSkyblock;
     }
 
+    /** Read live between ticks, including the cast before the hook settles. */
+    public static double focusDistance(double x, double y, double z) {
+        var player = Minecraft.getInstance().player;
+        if (player == null) {
+            return 0;
+        }
+        FishingHook current = player.fishing;
+        Entity center = current == null || current.isRemoved() ? player : current;
+        return Math.sqrt(center.distanceToSqr(x, y, z));
+    }
+
     public void tick(Minecraft client) {
         if (failed) {
             return;

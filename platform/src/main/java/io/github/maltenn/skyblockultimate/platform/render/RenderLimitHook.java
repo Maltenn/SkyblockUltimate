@@ -5,7 +5,9 @@ import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BooleanSupplier;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FishingHook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,6 +46,7 @@ public final class RenderLimitHook {
     private static BooleanSupplier onSkyblock = () -> false;
     private static volatile Set<Integer> hidden = Set.of();
     private static volatile Limits limits = Limits.NONE;
+    private static final Map<String, Long> LAST_PLAY = new HashMap<>();
     private static int ticks;
     private static boolean failed;
     private static long planned;
@@ -63,6 +67,10 @@ public final class RenderLimitHook {
         return Applied.class.isAssignableFrom(net.minecraft.client.particle.ParticleEngine.class);
     }
 
+    public static boolean soundHookApplied() {
+        return Applied.class.isAssignableFrom(net.minecraft.client.sounds.SoundManager.class);
+    }
+
     /** Entities hidden by the last plan, for {@code /sbu status}. */
     public static int hiddenCount() {
         return hidden.size();
@@ -79,12 +87,15 @@ public final class RenderLimitHook {
         }
         try {
             Limits now = onSkyblock.getAsBoolean() ? registry.current() : Limits.NONE;
+            if (!now.fishingFocus().equals(limits.fishingFocus())) {
+                LAST_PLAY.clear();
+            }
             limits = now;
             ClientLevel level = client.level;
             LocalPlayer player = client.player;
             if (level == null || player == null || (!now.hideDecorativeStands() && !now.hideOtherPlayers()
                     && now.nameTagDistance() == 0 && now.maxNameTags() == 0 && now.maxDamageNumbers() == 0
-                    && now.maxItems() == 0)) {
+                    && !now.hideOtherBobbers() && !now.hideChum() && now.maxItems() == 0)) {
                 hidden = Set.of();
                 return;
             }
@@ -95,7 +106,7 @@ public final class RenderLimitHook {
                     seen.add(s);
                 }
             }
-            hidden = Set.copyOf(RenderPlan.hidden(seen, now));
+            hidden = Set.copyOf(RenderPlan.hidden(seen, now, player.getGameProfile().name()));
             planned++;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
@@ -107,18 +118,33 @@ public final class RenderLimitHook {
             return null;
         }
         double distance = Math.sqrt(entity.distanceToSqr(player));
+        if (entity instanceof FishingHook hook) {
+            boolean own = hook == player.fishing || hook.getPlayerOwner() == player;
+            return new RenderPlan.Seen(hook.getId(), RenderPlan.Kind.FISHING_HOOK, false, "", false, false,
+                    !own, distance);
+        }
         if (entity instanceof ArmorStand stand) {
             Component name = stand.getCustomName();
             boolean wears = false;
+            List<String> equipment = List.of();
             for (EquipmentSlot slot : EquipmentSlot.values()) {
-                if (!stand.getItemBySlot(slot).isEmpty()) {
+                var stack = stand.getItemBySlot(slot);
+                if (!stack.isEmpty()) {
                     wears = true;
-                    break;
+                    if (!limits.hideChum()) {
+                        break;
+                    }
+                    if (slot == EquipmentSlot.HEAD || slot == EquipmentSlot.MAINHAND || slot == EquipmentSlot.OFFHAND) {
+                        if (equipment.isEmpty()) {
+                            equipment = new ArrayList<>();
+                        }
+                        equipment.add(stack.getHoverName().getString());
+                    }
                 }
             }
             return new RenderPlan.Seen(stand.getId(), RenderPlan.Kind.ARMOR_STAND, stand.isInvisible(),
                     name == null ? "" : name.getString(), name != null && stand.isCustomNameVisible(), wears, false,
-                    distance);
+                    distance, stand.getX(), stand.getZ(), equipment);
         }
         if (entity instanceof ItemEntity item) {
             return new RenderPlan.Seen(item.getId(), RenderPlan.Kind.ITEM, false, "", false, false, false, distance);
@@ -147,12 +173,22 @@ public final class RenderLimitHook {
 
     /** False when the particle should not be created. */
     public static boolean mayCreate(ParticleOptions options) {
+        return mayCreate(options, Double.NaN, 0, 0);
+    }
+
+    public static boolean mayCreate(ParticleOptions options, double x, double y, double z) {
         Limits now = limits;
-        if (failed || (now.hiddenParticles().isEmpty() && now.particlePercent() >= 100)) {
+        var focus = now.fishingFocus();
+        boolean fishing = !Double.isNaN(x) && focus.radius() > 0 && !focus.particles().isEmpty();
+        if (failed || (!fishing && now.hiddenParticles().isEmpty() && now.particlePercent() >= 100)) {
             return true;
         }
         try {
             String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()));
+            if (fishing && focus.particles().contains(type)
+                    && !RenderPlan.drawFishingParticle(type, FishingWatch.focusDistance(x, y, z), now)) {
+                return false;
+            }
             return RenderPlan.drawParticle(type, now, ThreadLocalRandom.current().nextDouble());
         } catch (RuntimeException | LinkageError e) {
             fail(e);
@@ -160,7 +196,37 @@ public final class RenderLimitHook {
         }
     }
 
-    private static void fail(Throwable e) {
+    public static boolean filteringSounds() {
+        return !failed && !limits.fishingFocus().sounds().isEmpty();
+    }
+
+    public static boolean mayPlay(String id, double x, double y, double z) {
+        Limits now = limits;
+        var focus = now.fishingFocus();
+        if (failed || focus.radius() == 0 || !focus.sounds().contains(id)) {
+            return true;
+        }
+        try {
+            Minecraft client = Minecraft.getInstance();
+            if (!client.isSameThread() || client.player == null) {
+                return true;
+            }
+            // Cast and retrieve can originate at the player even while the hook is far away.
+            boolean near = client.player.distanceToSqr(x, y, z) <= focus.radius() * focus.radius()
+                    || FishingWatch.focusDistance(x, y, z) <= focus.radius();
+            long time = System.nanoTime() / 1_000_000L;
+            if (!RenderPlan.playSound(id, time, LAST_PLAY.getOrDefault(id, Long.MIN_VALUE), near, now)) {
+                return false;
+            }
+            LAST_PLAY.put(id, time);
+            return true;
+        } catch (RuntimeException | LinkageError e) {
+            fail(e);
+            return true;
+        }
+    }
+
+    public static void fail(Throwable e) {
         failed = true;
         hidden = Set.of();
         limits = Limits.NONE;
