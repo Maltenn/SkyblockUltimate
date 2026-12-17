@@ -1452,3 +1452,9 @@ locally against the parsed mob name.
 | `chat.dungeon.blood_move` | unverified | `[BOSS] The Watcher: Let's see how you can handle this.` |
 | `chat.dungeon.blood_failed` | unverified | `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
 | `mob.dungeon.watcher` | unverified | `The Watcher` |
+## Vanquisher (#439)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.combat.vanquisher_spawning` | unverified | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. |
+| `mob.combat.vanquisher` | unverified | Whole parsed mob name `Vanquisher`, case sensitive. |

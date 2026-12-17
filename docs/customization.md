@@ -70,6 +70,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
+| [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -188,6 +189,8 @@ the bite trigger and its clock tied to the actual marker.
 ```
 
 The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
+
+Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate`, `kills_since`), `vanquisher.killed` (`owner`, `seconds_alive`), `vanquisher.gone` (`owner`, `seconds_seen`), `vanquisher.share_filled` (`owner`, `channel`) and `vanquisher.share_received` (`sender`, `channel`, `distance`), all without coordinates.
 
 - **When**: `chat "text"` (contains, any case), `matches "regex"` (named and numbered groups
   become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.
