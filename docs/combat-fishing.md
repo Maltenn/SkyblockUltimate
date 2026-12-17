@@ -866,6 +866,63 @@ tracking of Magma Slug babies or other split or summoned children, learned despa
 kill-history command or menu. It adds no common-creature labels or boxes. Existing Target
 labels and Rare boxes remain separate.
 
+### Lootshare range (#465, `fishing.lootshare`)
+
+On by default (SAFE). The Lootshare card below Fights shows the nearest damaged creature
+someone else caught, then the nearest other catch, then yours. Read the distance in blocks
+beside its name, the margin, health percent when known and the distance meter. Your own
+catch says “yours” because its loot does not depend on assisting. With several bodies the
+card counts how many are in range. A flat ring marks the estimated boundary at the creature’s
+feet. Only visible bodies get rings, never through walls or farther than 16 blocks outside
+the radius. The first draw deep inside can wait one tick. The edge label rounds down.
+
+The estimate uses 3D distance and a one-block buffer against repeated warnings. After an exit
+you must move more than one block back inside to re-enter. A damaged creature can trigger a
+leaving warning. Each tracked kill uses the last visible sample, even for a one-hit kill.
+The next LOOT SHARE line confirms the oldest waiting kill. With several simultaneous kills
+this is an estimate. Only an unconfirmed outside kill of someone else's creature counts as
+missed. A confirmed share beyond the estimate adds a farthest-share hint. Adjust the radius
+yourself after checking repeated results. A party call shows your local range or “no creature
+seen” at most every five seconds. Your own call can also alert. No chat or commands are sent.
+Dungeon, Kuudra and Kuudra's Hollow are excluded.
+
+#### Settings
+
+Under `fishing.lootshare.` the `radius` starts at 30 blocks (5–64). `min_rarity` starts at
+`legendary` and catalogue rares always qualify. Lower it to try other species. `helper` (off)
+keeps reading without a rod. `forget_minutes` sets the detector lifetime (6, 1–15), while
+distance samples expire after ten seconds unseen. `confirm_seconds` allows 5 seconds (1–15).
+
+`ring`, `edge_label`, `hud`, `left_alert`, `missed_alert` and `call_alert` start on.
+`sound` starts off. `rings` selects 1–3 circles of 48 lines each (default 1).
+`color_inside`, `color_edge` and `color_outside` accept RRGGBB or AARRGGBB. Empty uses green,
+amber within three blocks of the edge and translucent pale blue. Own catches use half-alpha green.
+
+#### Values and triggers
+
+The `fishing.` values are `lootshare_target`, `lootshare_distance` (tenths of a block),
+`lootshare_margin` (negative outside), `lootshare_in` (also true for yours), `lootshare_visible`,
+`lootshare_inside`, `lootshares_session`, `lootshare_missed_session` and `lootshare_farthest`.
+The tracker counts `shared` including `unmatched` lines, `missed` and `in_range_kills`.
+`/sbu tracker reset fishing_lootshare` clears the session and keeps the profile best `farthest`.
+
+`fishing.lootshare_left` carries species key, name and distance. `fishing.lootshare_result`
+adds `own`, `in_range` and `received`. `fishing.lootshare_received` gives `matched` and
+distance. `fishing.lootshare_called` gives `in_range`, distance and creature name. Unknown
+distances use -1 and missing names are empty. No player names are published.
+
+#### Not verified yet
+
+Use `/sbu record` with a party killing Thunder or Lord Jawbus once inside and once just
+outside 30 blocks. Check the exact LOOT SHARE punctuation, wording and possible item name,
+party call wording, whether `MobDied` fires, the actual radius, flat versus 3D measurement,
+feet versus centre, which rare species share and which lower rarities qualify.
+
+Separate work covers a deliberate key to post a call (`fish-share-key` / `nav-share`),
+immunity timers (`fish-health`), Diana damage (`diana-lootshare`), roster marks (`hud-party`)
+and hiding share lines (`chat-hide`). There is no per-species picker. RareHighlight,
+SeaCreatureFights and RareCreatures remain unchanged.
+
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title

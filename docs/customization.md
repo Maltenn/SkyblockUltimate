@@ -78,6 +78,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
+| [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -180,6 +181,13 @@ the bite trigger and its clock tied to the actual marker.
 `fishing.kill_last`, `fishing.kill_last_tenths`, `fishing.kill_avg_tenths`, `fishing.kill_best_tenths`,
 `fishing.kills_session`, `fishing.kills_per_hour` and `fishing.fights_unsure`. Rules can use
 `fishing.creature_killed` (filter on `own` and `clean` for your timed kills) and `fishing.creature_lost`.
+
+[Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) publishes
+`fishing.lootshare_target`, `fishing.lootshare_distance`, `fishing.lootshare_margin`,
+`fishing.lootshare_in`, `fishing.lootshare_visible`, `fishing.lootshare_inside`,
+`fishing.lootshares_session`, `fishing.lootshare_missed_session` and `fishing.lootshare_farthest`.
+Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
+and `fishing.lootshare_called`.
 
 [Dungeon doors and keys](dungeons.md#doors-and-keys-dungeonsdoor_keys-372) supply
 `dungeon.wither_keys`, `dungeon.blood_key`, `dungeon.key_step`, `dungeon.doors_known`,

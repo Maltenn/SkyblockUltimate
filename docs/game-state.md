@@ -1513,3 +1513,9 @@ locally against the parsed mob name.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `menu.dungeon.terminal_panes` | unverified | `Correct all the panes!` with optional exclamation mark and trailing spaces. |
+## Lootshare range (#465)
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `chat.fishing.loot_share` | unverified | `LOOT SHARE You received loot for assisting Finch!` accepts a header exclamation and optional rank before `player`. Excludes counted foraging shards. Check item wording and punctuation. |
+| `chat.fishing.lootshare_call` | unverified | `Party > [MVP+] Finch: Lootshare!` or `Party > Finch: LS`. Optional rank, short call at the start of the message, case-insensitive with space or hyphen variants. Check real party wording. |
