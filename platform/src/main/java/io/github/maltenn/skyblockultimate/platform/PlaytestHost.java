@@ -38,7 +38,6 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -56,6 +55,10 @@ final class PlaytestHost {
     private static final Logger LOG = LoggerFactory.getLogger(SkyblockUltimateClient.MOD_ID);
     private static final ValueKey<Integer> REVISION = ValueKey.of("sbu.playtest.revision", Integer.class);
     private static final Gson GSON = new Gson();
+    /** GLFW key codes (the same numbers as InputConstants uses): ], [ and \. */
+    private static final int KEY_RIGHT_BRACKET = 93;
+    private static final int KEY_LEFT_BRACKET = 91;
+    private static final int KEY_BACKSLASH = 92;
 
     private final Playtest playtest;
     private final Path progressFile;
@@ -115,11 +118,11 @@ final class PlaytestHost {
                 .preview(REVISION, 0)
                 .build());
         nextKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest_next",
-                GLFW.GLFW_KEY_RIGHT_BRACKET, keys));
+                KEY_RIGHT_BRACKET, keys));
         backKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest_back",
-                GLFW.GLFW_KEY_LEFT_BRACKET, keys));
+                KEY_LEFT_BRACKET, keys));
         markKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest_mark",
-                GLFW.GLFW_KEY_BACKSLASH, keys));
+                KEY_BACKSLASH, keys));
     }
 
     Playtest playtest() {
