@@ -1058,3 +1058,10 @@ until the shared catalogue supports them.
 | `menu.dungeon.leap_unavailable` | unverified | `This player is dead!` or `Player2 is currently offline.` Compare full lore with ready heads. |
 | `tab.dungeon.teammate` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
 | `chat.dungeon.leaped` | unverified | `You have teleported to Player2!` Confirm name and punctuation after both leap items. |
+
+## Crimson minibosses (#381)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.combat.crimson_miniboss_spawning` | unverified | `BEWARE - Barbarian Duke X Is Spawning.` captures `name`. |
+| `chat.combat.crimson_miniboss_down` | unverified | `BLADESOUL DOWN!` or centred `MAGE OUTLAW DOWN!` captures `name`. |

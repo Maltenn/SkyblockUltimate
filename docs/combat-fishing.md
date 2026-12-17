@@ -86,6 +86,69 @@ clear the readings. Enable the relevant tab widgets for stage and eye updates.
   Triggers are `area_boss.spawning` (boss, seconds), `area_boss.spawned` (boss, Dragon kind)
   and `area_boss.killed` (boss, seconds_alive). Unknown durations use zero.
 
+### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
+
+On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by
+the soonest respawns, `Up?` and unknown (`–`). A warning announces a spawn once. Seeing the
+boss afterward confirms it silently. A sighting without a warning can alert on its own.
+A kill announcement or nearby mob death starts a countdown. Signals within ten seconds
+count once. A missed deadline leaves `Up?` until new evidence arrives or the server expires.
+
+The wiki disagrees on respawn times. A `~` marks the unverified 120-second fallback.
+For each boss we time confirmed kills to the next warning on that server, accepting 30–900
+seconds. After three samples, the card shows the shortest to longest of the last ten,
+with five seconds of padding at each end. Samples and learned locations follow the profile.
+Swapping servers or visiting the Hub keeps up to eight recent servers' timers, keyed by
+the sidebar server ID. Away time counts toward the countdown.
+
+Mob reads run only in Stronghold (Bladesoul), Ruins of Ashfang (Ashfang), Courtyard
+(Mage Outlaw), The Dukedom (Barbarian Duke X), Magma Chamber (Magma Boss) or within
+32 blocks of a known spot. The unverified seeds are (-295, 83, -518) and (-485, 137, -1016)
+for Bladesoul and Ashfang. The other spots come from first sightings. Moving a learned
+spot takes two consecutive sightings over 16 blocks away. Three empty reads spanning
+at least three seconds near a spot suggest a window from now to the maximum delay.
+After a sighting we allow 20 seconds unseen for splits. Empty spots never replace a
+confirmed kill, teach a duration or produce a reminder.
+
+#### Settings
+
+Under `combat.crimson_minibosses.`, `enabled`, `show_unknown` and all five boss switches
+default on. Turning off `bladesoul`, `ashfang`, `mage_outlaw`, `barbarian_duke_x` or
+`magma_boss` hides and silences that boss while keeping its individual values and triggers.
+
+- `title` and `sound` default on. `chat` defaults off and adds local kill and reminder lines.
+  `remind_seconds` defaults to 15 (0–120). `alert_scope` defaults to `all` enabled bosses.
+  `zone` selects the local boss or the next boss outside those areas. `off` silences all alerts.
+- `respawn_seconds` defaults to 120 (30–900). `learn` defaults on. Turning it off ignores
+  saved samples and stops collecting them. `forget_minutes` defaults to 15 (1–60) away.
+
+#### Values and triggers
+
+Under `crimson_miniboss.` each switch ID above supplies `<id>_state` (`unknown`, `waiting`,
+`due`, `spawning` or `alive`) and, only while waiting, `<id>_earliest_seconds` and `<id>_seconds`
+(latest). `next` names the next enabled boss, spawning first, and `next_seconds` gives its
+earliest delay. `zone_boss` names the local boss. `learned` counts bosses with learned times.
+
+Triggers use the same prefix and the display name in `boss`. `soon` and `spawning` include
+`seconds` (zero for spawning). `spawned` carries only `boss`. `killed` adds `seconds_alive`
+(zero if unknown), `respawn_min` and `respawn_max` in seconds, and the boolean `learned`.
+
+#### Not verified yet
+
+Use `/sbu record` on the Crimson Isle for a kill and respawn of each boss, plus a server swap
+and return. Check announcement wording and spacing, whether each boss has both lines,
+and who sees them at a distance or without dealing damage. Verify the five sidebar zones,
+seed coordinates, three missing spawn points, levels, ☠, Barbarian Duke X spelling and
+Magma Boss tags during splits. Check actual intervals, whether Magma Boss follows a global
+schedule and whether `SkyblockValues.SERVER` reliably follows swaps. Learning refines
+durations and missing spots. Correct zone names and seeds from the recording.
+
+Outside #381 are daily kills and reputation (`crimson-reputation`), the 1,000,000-damage
+drop meter, waypoints and world markers, Ashfang, Magma Boss and Vanquisher fight helpers
+(orbs, souls and Glare), party or player sharing and a global Magma Boss schedule.
+The placed-block scan reaches only 12 blocks. Beacon detection at range needs a later API
+and platform change. All alerts are local and nothing is sent to the server.
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
