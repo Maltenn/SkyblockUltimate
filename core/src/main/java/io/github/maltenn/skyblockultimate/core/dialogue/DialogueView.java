@@ -179,6 +179,10 @@ public final class DialogueView {
         LIT, PIXEL, VANILLA;
 
         static PortraitStyle of(Theme theme) {
+            if ("lite".equals(theme.id().value())) {
+                // Round 6 squared Lite's corners like vanilla's; it keeps its own pixel portrait.
+                return PIXEL;
+            }
             if (theme.number(ThemeTokens.RADIUS, 4) <= 0) {
                 return VANILLA;
             }

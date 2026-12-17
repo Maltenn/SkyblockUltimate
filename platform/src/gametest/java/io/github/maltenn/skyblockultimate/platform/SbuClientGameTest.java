@@ -1494,6 +1494,22 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             client.gui.hud.getChat().clearMessages(false);
             return null;
         });
+        // Round 6: the chat starts narrow. The test client resets the game's options to their
+        // defaults, so the one-time step runs again here, as on a first start.
+        check("a player's own chat width is never changed", context.computeOnClient(client -> {
+            mod().kernel().settings().reset(ChatStyle.WIDTH_APPLIED);
+            client.options.chatWidth().set(0.8);
+            ChatStyle.clientStarted();
+            return Math.abs(client.options.chatWidth().get() - 0.8) < 1e-6
+                    && mod().kernel().settings().get(ChatStyle.WIDTH_APPLIED);
+        }));
+        check("the chat starts narrow: 60 % of the game's Chat Width (round 6)", context.computeOnClient(client -> {
+            mod().kernel().settings().reset(ChatStyle.WIDTH_APPLIED);
+            client.options.chatWidth().set(1.0);
+            ChatStyle.clientStarted();
+            return Math.abs(client.options.chatWidth().get() - ChatStyle.DEFAULT_WIDTH) < 1e-6
+                    && mod().kernel().settings().get(ChatStyle.WIDTH_APPLIED);
+        }));
         check("tab click switches channel by default (round 4)",
                 context.computeOnClient(client -> mod().kernel().settings().get(ChatStyle.TAB_SENDS)));
         // This test world is no Hypixel server: no /chat commands to the integrated server.

@@ -57,6 +57,19 @@ public final class ChatStyle {
      * leaves the action bar and the armour row is hidden (round 5: no armour or defence at all).
      */
     public static final Setting<Boolean> STAT_BARS = Setting.toggle("appearance.chat.stat_bars", true);
+    /**
+     * Whether the narrower default chat width was applied once (round 6). Internal: not listed in
+     * the settings screen; the width itself is the game's own Chat Settings slider.
+     */
+    public static final Setting<Boolean> WIDTH_APPLIED = Setting.toggle("appearance.chat.default_width_applied", false);
+    /**
+     * The chat width the mod starts players on (round 6, Marc: the chat "takes almost the whole
+     * screen" with blank space beside the words): the game's Chat Width slider at 60 %, 208 GUI
+     * pixels instead of its 320 (about 40 % of a 1080p screen), which fits a typical SkyBlock line.
+     * Applied once, only while the slider is still at the game's default; the player moves it
+     * freely after that, in every look.
+     */
+    public static final double DEFAULT_WIDTH = 0.6;
     private static final Map<ChatFold, Setting<Boolean>> FOLDS = new EnumMap<>(ChatFold.class);
 
     static {
@@ -168,6 +181,7 @@ public final class ChatStyle {
                 }
             }
             context.own(settings.onChange(VanillaStyle.CHAT, value -> relayout()));
+            applyDefaultWidth(settings);
             // The theme and font decide whether the calm chat and Space Grotesk apply at all.
             context.own(settings.onChange(io.github.maltenn.skyblockultimate.platform.ui.Appearance.THEME,
                     value -> relayout()));
@@ -181,6 +195,39 @@ public final class ChatStyle {
             relayout();
         };
         return new FeatureDescriptor(FEATURE, Scope.always(), RulesRating.SAFE, true, () -> feature, () -> all);
+    }
+
+    /**
+     * Narrows the chat once (see {@link #DEFAULT_WIDTH}): only when the game's Chat Width is still
+     * its default (full); a width the player chose is never touched. Client-side display only.
+     */
+    static void applyDefaultWidth(Settings store) {
+        if (store == null || store.get(WIDTH_APPLIED)) {
+            return;
+        }
+        try {
+            Minecraft minecraft = Minecraft.getInstance();
+            var options = minecraft == null ? null : minecraft.options;
+            if (options == null) {
+                return; // before the game's options exist; clientStarted() tries again
+            }
+            if (options.chatWidth().get() >= 0.999) {
+                options.chatWidth().set(DEFAULT_WIDTH);
+                options.save();
+                LOG.info("Skyblock Ultimate: chat width set to {} % (adjust it in Chat Settings)",
+                        Math.round(DEFAULT_WIDTH * 100));
+            }
+            store.set(WIDTH_APPLIED, true);
+        } catch (RuntimeException | LinkageError e) {
+            LOG.warn("Skyblock Ultimate could not set the default chat width; the game's width stays", e);
+        }
+    }
+
+    /** The game has started (its options are loaded): the one-time chat width, if still due. */
+    public static void clientStarted() {
+        if (active) {
+            applyDefaultWidth(settings);
+        }
     }
 
     /** The fold settings, for the game test. */

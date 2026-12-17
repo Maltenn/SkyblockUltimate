@@ -248,6 +248,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
 
         recorder = new FactRecorder(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("recordings"));
         ClientTickEvents.END_CLIENT_TICK.register(this::onEndTick);
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> ChatStyle.clientStarted());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             kernel.features().shutdown();
             settingsFile.flush();
