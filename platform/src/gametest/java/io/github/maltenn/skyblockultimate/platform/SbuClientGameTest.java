@@ -1787,11 +1787,15 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
         String before = ActionBarStyle.report();
-        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     §b1290/1290✎ Mana\"");
-        context.waitTicks(5);
-        report.add("action bar: " + ActionBarStyle.report());
-        check("the action bar draws on its backing", !ActionBarStyle.report().equals(before)
-                && ActionBarStyle.report().contains("Defense"));
+        // Legacy stats move to the bars too. Leave an ability between them for the backing to draw.
+        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §a612❈ Defense     "
+                + "§b-20 Mana (Instant Transmission)     §b1290/1290✎ Mana\"");
+        context.waitFor(client -> ActionBarStyle.report().contains("Instant Transmission"), 40);
+        String drawn = ActionBarStyle.report();
+        report.add("action bar: " + drawn);
+        check("the action bar draws on its backing", !drawn.equals(before)
+                && drawn.contains("-20 Mana (Instant Transmission)") && !drawn.contains("Defense")
+                && !drawn.contains("1450") && !drawn.contains("1290"));
         context.takeScreenshot("sbu-chat-actionbar");
         statBars(context, world, "");
         check("chat never failed", !VanillaStyle.broken(VanillaStyle.Area.CHAT)
@@ -1881,17 +1885,20 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             return null;
         });
 
-        // Text the patterns do not read keeps the game's hearts.
-        world.getServer().runCommand("title @a actionbar \"§c1450/1450❤     §b1290/1290✎ Mana\"");
-        context.waitTicks(3);
+        // Without stat glyphs these numbers are unread (ActionBarStatsTest.nothingToReadIsNone).
+        // Wait for the replacement to draw before resetting, or the old bar can refresh health.
+        world.getServer().runCommand("title @a actionbar \"§c1450/1450     §a612 Defense\"");
+        context.waitFor(client -> ActionBarStyle.report().contains("612 Defense"), 40);
         context.computeOnClient(client -> {
             StatBars.reset(); // the earlier bar's stats forgotten, as if they had gone stale
             return null;
         });
         context.waitTicks(3);
         long frames = StatBars.healthFrames();
+        long armor = StatBars.armorHidden();
         context.waitTicks(5);
-        check("unread stats leave the vanilla hearts", StatBars.healthFrames() == frames);
+        check("unread stats leave the vanilla hearts",
+                StatBars.armorHidden() > armor && StatBars.healthFrames() == frames);
         for (String slot : List.of("armor.chest", "hotbar.0", "hotbar.1", "hotbar.2")) {
             world.getServer().runCommand("item replace entity @a " + slot + " with minecraft:air");
         }
@@ -2626,9 +2633,12 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("a click focuses the text field", context.computeOnClient(client ->
                 screen(client).root().focused() == named(client, TextField.class, "Name")));
         context.getInput().pressKey(InputConstants.KEY_END);
-        context.getInput().typeChars("X");
+        // SettingsScreen types from SDL key presses. A following character event must not type twice.
+        context.getInput().pressKey(InputConstants.KEY_X);
+        check("typing edits the text setting", "Hyperionx".equals(settings.get(GT_NAME)));
+        context.getInput().typeChars("x");
         context.waitTicks(2);
-        check("typing edits the text setting", "HyperionX".equals(settings.get(GT_NAME)));
+        check("the character event does not duplicate the key", "Hyperionx".equals(settings.get(GT_NAME)));
         context.takeScreenshot("sbu-gametest-settings-edited");
 
         // Scrolling: one wheel notch down, then a switch that came into view flips only itself.
@@ -2706,7 +2716,13 @@ public final class SbuClientGameTest implements FabricClientGameTest {
 
         // Search: "/" focuses it, typing filters across areas, Escape clears it first.
         context.runOnClient(client -> screen(client).root().focus(null));
-        context.getInput().typeChars("/accent");
+        context.getInput().pressKey(InputConstants.KEY_SLASH);
+        context.waitFor(client -> screen(client) != null
+                && screen(client).root().focused() == screen(client).page().searchField(), 20);
+        for (int key : new int[] {InputConstants.KEY_A, InputConstants.KEY_C, InputConstants.KEY_C,
+                InputConstants.KEY_E, InputConstants.KEY_N, InputConstants.KEY_T}) {
+            context.getInput().pressKey(key);
+        }
         context.waitTicks(3);
         check("typing / then words searches", "accent".equals(context.computeOnClient(client -> screen(client).page().query()))
                 && !context.computeOnClient(client -> screen(client).page().rows().isEmpty()));
