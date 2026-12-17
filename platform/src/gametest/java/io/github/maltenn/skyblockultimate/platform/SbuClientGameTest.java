@@ -353,6 +353,9 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         world.getServer().runCommand("title @a clear"); // the measuring title is not part of the HUD
         context.computeOnClient(client -> {
             settings.set(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES, 0L);
+            // The mayor card shows for minutes around an election moment (the booth opening, a
+            // new mayor); off here too, or a run in such a window finds the idle HUD not empty.
+            settings.set(io.github.maltenn.skyblockultimate.features.everyday.MayorPanel.SOON_MINUTES, 0L);
             // The test pauses the game between steps, which the connection card reads as a server
             // stall: its card is happening here, never in play. It is not one of the default cards.
             settings.set(io.github.maltenn.skyblockultimate.features.everyday.ConnectionMonitor.HUD, false);
@@ -451,6 +454,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.computeOnClient(client -> {
             hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
             settings.reset(io.github.maltenn.skyblockultimate.features.everyday.EventTimers.SOON_MINUTES);
+            settings.reset(io.github.maltenn.skyblockultimate.features.everyday.MayorPanel.SOON_MINUTES);
             return null;
         });
     }

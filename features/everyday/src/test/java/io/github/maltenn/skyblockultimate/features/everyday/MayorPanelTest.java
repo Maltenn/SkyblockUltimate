@@ -115,6 +115,20 @@ class MayorPanelTest {
                 "mayor.changed", "minister.changed"), fired);
     }
 
+    @Test
+    void soonMinutesZeroKeepsTheCardOffTheIdleHud() {
+        start(term.opens().minusSeconds(1));
+        incumbent("Cole");
+        game.kernel().settings().set(MayorPanel.SOON_MINUTES, 0L);
+        move(term.opens());
+        assertEquals(false, value("election.happening"), "the booth just opened, but 0 minutes");
+        game.kernel().settings().set(MayorPanel.SOON_MINUTES, 5L);
+        move(term.opens().plusSeconds(10));
+        assertEquals(true, value("election.happening"), "5 minutes: the opening shows");
+        move(term.opens().plusSeconds(301));
+        assertEquals(false, value("election.happening"), "after the window it leaves");
+    }
+
     private void calendar(String... lines) {
         game.accept(new Facts.MenuOpened(1, GameText.of("Calendar and Events"), 54));
         game.accept(new Facts.MenuContents(1, List.of(new SlotItem(12, "minecraft:player_head", null, 1,
