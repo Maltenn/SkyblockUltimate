@@ -1338,6 +1338,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | `mob.diana.rare` | unverified | Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
 | `chat.diana.creature_dug` | unverified | Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
 ## Slayer fight timer (#416)
+## Confirmation prompts (#422)
 
 These feature-local keys have examples for data corrections. Applying live overrides
 requires registration in the domain catalogue.
@@ -1391,3 +1392,7 @@ domain catalogue and are not remotely correctable yet.
 | `menu.slot_label.catacombs` | unverified | `Catacombs XXX`, `The Catacombs Level: 24` |
 | `menu.slot_label.level_suffix` | unverified | `Zombie IX`, `Sea Walker 12` |
 | `menu.slot_label.bazaar_book` | unverified | `Sharpness V`, `Ultimate Wise IV` |
+| `chat.prompt.options` | unverified | Click or select an option followed by two or more bracketed `choices` separated by spaces or dashes. |
+| `chat.prompt.yes_no` | unverified | Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
+| `chat.prompt.call` | unverified | Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
+| `chat.prompt.requeue` | unverified | After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |

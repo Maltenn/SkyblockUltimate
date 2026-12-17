@@ -920,3 +920,56 @@ adding an Abiphone contact. Check the exact segment text and position, whether t
 always appears, how long it stays and whether simultaneous gains appear separately or
 as one sum. Capture the SB Level line under Profile and check for a server chat message
 on level-up for a possible future reader.
+## Confirmation prompts (#422)
+
+`everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A title and
+ping draw attention to an offer even with chat closed. The movable **Confirm** card
+under the crosshair shows the caller or question, up to six choices in order and a
+countdown. When the question is missing, it uses the latest NPC name and text from
+the last four non-prompt lines, shortened to 48 characters, or the offer type.
+A newer prompt replaces the card and alerts again. An identical line within three
+seconds of opening leaves the timer and count alone.
+
+**Answer in the original chat line.** Clicking the card only dismisses it. The
+feature never sends anything to the server, writes a chat note, hides the prompt
+or replaces its text. A plain `ChatFilter` replacement would lose the click actions.
+We infer offers from keyed text shapes and sender prefixes, rejecting player chat.
+Hover text can help exclude invitations. The API captures no bracket command, so
+a matching system line alone cannot prove that a choice is clickable.
+
+### Settings
+
+All settings start with `everyday.chat_confirm.` and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `title`, `sound`, `hud` | on | Show the title and reminder line, play pings, or show the card independently. |
+| `window_seconds` | 30 (5–120) | Local estimate of how long the offer lasts, measured from opening. |
+| `remind_seconds` | 10 (0–60) | Warn once and change the timer tone with this many seconds left. Zero turns the reminder off. |
+| `yes_no`, `options`, `calls`, `requeue` | on | Watch confirmations, NPC choices, Abiphone calls and repeat runs independently. |
+| `ignore` | empty | Skip offers containing any comma-separated word in the subject or line, ignoring case. |
+
+### Values and triggers
+
+Rules can read `chat_prompt.open` and `chat_prompt.session` (offers seen this
+activation). While open, `chat_prompt.kind` is `yes_no`, `options`, `call` or
+`requeue`. The other live values are `chat_prompt.subject`, `chat_prompt.choices`
+(joined with ` / `) and `chat_prompt.seconds_left`. Closing clears these details.
+
+- `chat_prompt.shown` carries `kind`, `subject`, `choices` and the boolean `replaced`.
+- `chat_prompt.closed` carries `kind`, `subject`, `open_seconds` and `reason`.
+  Reasons are `expired`, `replaced`, `dismissed`, `world_change` (island, server
+  or profile switch) and `disabled`. Replacement closes the old offer first.
+
+### Not verified yet
+
+Run `/sbu record` while taking a Trevor hunt, talking to an NPC with options,
+receiving an Abiphone call and finishing a dungeon as party leader. Also check
+Kuudra requeue. Capture each exact choices line, whether the question shares it,
+bracket hover text, validity time, whether calm chat merges repeats and whether
+an answer produces a confirmation line. Closing on answer needs that recording.
+
+Answering by key, anywhere in chat or on the card would need an API for a single
+player-initiated command and Marc's decision on Hypixel rules. Marking the line
+itself needs a platform filter that preserves the original component and click
+actions. Party, trade and duel invites stay separate. Calm chat already keeps them.
