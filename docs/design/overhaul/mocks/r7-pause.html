@@ -4,7 +4,7 @@
   Marc on round 6: level emblem "B Hex" is the pick. Coins: "I don't like any of those coins, they
   look really cartoony and AI looking. Look up what SkyBlock coins actually look like."
   - The coin is Hypixel's own: the gold tier of the tiered coin textures in Hypixel's SkyBlock
-    server pack (r7-symbols.js, source in the overhaul README). Overhaul draws a faceted trace of it
+    server pack (r7-symbols.js, source in the overhaul README). Overhaul draws a shaded rendition of it
     in the texture's six colours; Lite draws the texture itself, whole-number scaled, nearest neighbour.
   - Level: B Hex (r6-symbols.js). ?level=A..D still swaps it.
   - ?symbols: the coin sheet (all nine official tiers, the gold coin in both looks at every size,
@@ -167,7 +167,7 @@
     box-shadow:inset 0 0 0 2px #2c3060, 0 0 0 2px #05061a }
   body.lite button { border-radius:0 }
   body.lite .face { border-radius:0; box-shadow:0 0 0 2px #05061a }
-  canvas.mc { image-rendering:pixelated; display:block }
+  canvas.mc, canvas.px { image-rendering:pixelated; display:block }
   body.lite .hero { background:#6a62e8; box-shadow:inset 2px 2px #9a94ff, inset -2px -2px #3f38a8, 0 0 0 2px #05061a; color:#fff }
   body.lite .hero::before { display:none }
   body.lite .raised, body.lite .item > button { background:#22264a; box-shadow:inset 2px 2px #3a3f72, inset -2px -2px #12142c, 0 0 0 2px #05061a }
@@ -175,6 +175,7 @@
   body.lite kbd { border-radius:0; background:#00000030; box-shadow:none }
   body.lite .place b, body.lite .place { font-size:0 }
   body.lite .crest::before { display:none }
+  body.lite .who .crest { width:64px; height:64px }
   @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
 </style>
 <body>
@@ -295,6 +296,33 @@ if (LITE) document.body.classList.add('lite');
 drawFace(main.querySelector('.face'));
 main.querySelectorAll('.d .place,.hero,.settings,.more,.leave,aside').forEach((el,i)=>{ el.style.setProperty('--i',i); el.classList.add('step'); });
 
+// Lite polish: every vector symbol on the card and the menu (icons, the Hex emblem, the clock) is
+// redrawn on the GUI pixel grid, one game pixel = 2 CSS px, hard edged, so nothing smooth is left
+// in the pixel look. Only the coins were pixel art before.
+if (LITE) for (const svg of main.querySelectorAll(".d svg")) {
+  if (svg.closest(".pxcoin,.pxstack")) continue;
+  const box = svg.getBoundingClientRect(); if (!box.width) continue;
+  const w = Math.round(box.width / 2), h = Math.round(box.height / 2), colour = getComputedStyle(svg).color;
+  const copy = svg.cloneNode(true); copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  copy.setAttribute("width", w); copy.setAttribute("height", h);
+  if (svg.classList.contains("i")) {
+    copy.setAttribute("stroke", colour); copy.setAttribute("stroke-width", "1.7"); copy.setAttribute("stroke-linecap", "square");
+    copy.setAttribute("stroke-linejoin", "miter"); copy.setAttribute("fill", svg.closest(".hero") ? colour : "none");
+  }
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h; c.className = "px";
+    c.style.width = w * 2 + "px"; c.style.height = h * 2 + "px";
+    if (svg.parentNode.classList.contains("crest")) c.style.cssText += ";position:absolute;inset:0";
+    const g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h);
+    for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] > 120 ? 255 : 0;
+    g.putImageData(d, 0, 0); svg.replaceWith(c);
+  };
+  img.src = "data:image/svg+xml," + encodeURIComponent(new XMLSerializer().serializeToString(copy).replaceAll("currentColor", colour));
+}
+if (LITE) for (const n of main.querySelectorAll(".d .crest .n")) { n.dataset.text = n.textContent; n.textContent = "";
+  const c = document.createElement("canvas"); c.className = "mc"; c.dataset.text = n.dataset.text; c.dataset.colour = "#FFFFFF"; c.dataset.scale = 2; n.append(c); }
 // Game font (Lite): the vanilla ascii atlas from the git-ignored sources/, 2 screen px per font px.
 (() => {
   // Lite: every run of our text becomes game-font text (white, gold for the purse, grey for the quiet).

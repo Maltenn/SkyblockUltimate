@@ -256,9 +256,13 @@
   .lite::after { background:color-mix(in srgb,var(--r) 50%,transparent); box-shadow:none }
   .lite .band, .lite .well { background:var(--surface) }
   .lite .band::before,.lite .band::after,.lite .well::after,.lite .sweep { display:none }
+  .lite h2, .lite .kind { display:flex; align-items:center }
+  .lite h2 { height:24px }
+  .lite .kind { height:16px }
   .lite .stars svg { animation:none }
   .lite footer { background:var(--sunken); box-shadow:none }
-  .lite kbd { background:var(--raised); box-shadow:none }
+  .lite footer small { display:flex; width:auto }
+  .lite kbd { background:var(--raised); box-shadow:none; border-radius:0; border:2px solid #050614; height:24px }
   .lite section { gap:12px; padding-top:0 }
   .lite .panel { background:var(--sunken); border-radius:6px; padding:8px }
   .mc { display:flex; align-items:flex-start; height:20px }
@@ -279,15 +283,16 @@
   .tag { font-size:11px; line-height:18px; padding:0 6px; border-radius:4px; color:var(--text-muted); background:#ffffff0d; letter-spacing:.04em }
   .worth { padding:10px 14px 12px; gap:6px; animation:reveal 220ms cubic-bezier(.2,.8,.2,1) backwards }
   table.breakdown { width:100%; border-spacing:0; font-size:14px }
-  .breakdown td { height:34px; padding:0; box-shadow:none; color:var(--text-secondary); vertical-align:middle }
-  .breakdown td:first-child { line-height:16px }
+  .breakdown td { height:40px; padding:0; line-height:16px; box-shadow:none; color:var(--text-secondary); vertical-align:middle }
   .breakdown td small { display:block; font-size:11px; line-height:14px; color:var(--text-muted) }
   .breakdown td:last-child { text-align:right; color:var(--text); font-variant-numeric:tabular-nums }
   .breakdown tr + tr td { box-shadow:inset 0 1px #ffffff0d }
-  .breakdown tr.base td { color:var(--text); height:40px }
-  .breakdown tr.base td:last-child { color:var(--text) }
+  .breakdown td:has(small) + td { padding-bottom:13px }
+  .breakdown tr.base td { color:var(--text) }
   .worth { grid-template-columns:minmax(0,1fr) }
-  .raw { font-size:11px; line-height:16px; color:var(--text-muted); padding-top:4px; white-space:normal }
+  .raw { display:grid; grid-template-columns:1fr auto; margin:0; padding-top:4px; font-size:11px; line-height:16px; color:var(--text-muted) }
+  .raw small { font-size:10px; margin-left:4px }
+  .raw dd { margin:0; text-align:right; font-variant-numeric:tabular-nums }
   @media (prefers-reduced-motion:reduce) { *,*::after,*::before { animation:none!important } }
 </style>
 <body>
@@ -542,19 +547,20 @@ const hyperion = document.querySelector('article');
 const MAXED = [
   ['Clean Hyperion', 'lowest BIN · 18 listed', '1,020,000,000'],
   ['Recombobulator', '', '6,080,000'],
-  ['Stars', '★ 5 · Wither essence', '6,580,000'],
-  ['Master stars', '★ 5', '144,000,000'],
+  ['Stars', '5 stars · Wither essence', '6,580,000'],
+  ['Master stars', 'Fifth Master Star', '144,000,000'],
   ['Enchants', '12 · Ultimate Wise V', '76,800,000'],
   ['Potato books', '10 hot · 5 fuming', '5,520,000'],
   ['Gemstones', '2 Perfect Sapphire', '29,700,000'],
   ['Reforge', 'Withered · Wither Blood', '1,440,000'],
   ['Art of War', '', '10,800,000'],
 ];
-function worth(source, rows, note) {
+function worth(source, rows) {
   const card = source.cloneNode(true);
   card.querySelector('section').outerHTML = '<section class="worth"><table class="breakdown">' + rows.map(([label, detail, value], i) =>
     '<tr' + (i === 0 ? ' class="base"' : '') + '><td>' + label + (detail ? '<small>' + detail + '</small>' : '') + '</td><td>' + (i === 0 ? '' : '+') + value + '</td></tr>').join('') +
-    '</table><p class="raw">' + note + '</p></section>';
+    '</table><dl class="raw"><dt>Raw cost</dt><dd>1,355,600,000</dd>' +
+    '<dt>Similar listings from <small>3 listed</small></dt><dd>1,329,000,000</dd></dl></section>';
   card.querySelector('footer kbd').classList.add('held');
   return card;
 }
@@ -577,7 +583,7 @@ if (index === 4) {
     shift.append(card);
     return card;
   }
-  shift.append(worth(hyperion, MAXED, 'Raw cost 1,355,600,000 · lowest comparable BIN 1,349,000,000'));
+  shift.append(worth(hyperion, MAXED));
   expanded(document.querySelector('.book').closest('article'), [
     ['Insta-sell','21,900,000'], ['Sell order','22,400,000'],
     ['Buy order','23,100,000'], ['NPC sell','50']
@@ -604,7 +610,7 @@ if (index === 5) {
   clean.querySelector('footer').childNodes.forEach(n => { if (n.nodeType === 3 && /\d/.test(n.textContent)) n.textContent = '1,020,000,000'; });
   clean.querySelector('footer kbd').insertAdjacentHTML('beforebegin', '<span class="tag end">Clean</span>');
   clean.querySelector('footer kbd').classList.remove('end');
-  value.append(clean, hyperion.cloneNode(true), worth(hyperion, MAXED, 'Raw cost 1,355,600,000 · lowest comparable BIN 1,349,000,000'));
+  value.append(clean, hyperion.cloneNode(true), worth(hyperion, MAXED));
   value.children[1].querySelector('.block').remove();
 }
 for (const canvas of document.querySelectorAll('main:not([hidden]) [data-head]')) {
@@ -698,6 +704,28 @@ function renderLooks() {
   const lite = document.querySelector('.lite section');
   const classic = document.querySelector('.classic');
   const gray='#AAAAAA', red='#FF5555', pink='#FF55FF', blue='#5555FF', gold='#FFAA00';
+  const card = lite.closest('article');
+  const pixelLabel = (selector,colour,options) => {
+    const label = card.querySelector(selector);
+    const text = label.textContent;
+    label.replaceChildren();
+    mcText(label,text,colour,options);
+  };
+  pixelLabel('h2',pink);
+  const kind = card.querySelector('.kind');
+  kind.textContent = kind.textContent.toUpperCase();
+  pixelLabel('.kind',pink,{bold:true});
+
+  const footer = card.querySelector('footer');
+  const coin = footer.querySelector('.coin');
+  const amount = coin.nextSibling;
+  const key = footer.querySelector('kbd');
+  amount.remove();
+  mcText(footer,amount.textContent,gold);
+  footer.append(key);
+  pixelLabel('footer small',gray);
+  pixelLabel('kbd','#FFFFFF');
+
   const line = (parent,...runs) => {
     const row = document.createElement('div');
     row.className = 'mc';

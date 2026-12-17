@@ -132,13 +132,15 @@
   .concept .big { height:190px; display:grid; place-items:center; border-radius:8px;
     background:radial-gradient(circle, #c4ccff26 .8px, transparent 1.2px) center/12px 12px, #0d0f24 }
   .concept .big svg { width:170px; height:170px; overflow:visible }
-  .concept .tests { display:flex; align-items:center; gap:10px }
-  .tile { display:grid; place-items:center; border-radius:6px; background:#e9e8f4 }
-  .tile.t48 { width:64px; height:64px } .tile.t48 svg { width:48px; height:48px }
-  .tile.t16 { width:64px; height:64px } .tile.t16 canvas { width:64px; height:64px; image-rendering:pixelated }
-  .disc { width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:#5b54e0; overflow:hidden }
+  .concept .tests { display:flex; align-items:center; justify-content:space-between }
+  .tile, .disc { width:56px; height:56px; display:grid; place-items:center }
+  .tile { border-radius:6px; background:#e9e8f4 }
+  .tile.t48 svg, .tile.t16 canvas { width:48px; height:48px }
+  .tile.t16 canvas { image-rendering:pixelated }
+  .tile.t16.colour { background:#14162c }
+  .disc { border-radius:50%; background:#5b54e0; overflow:hidden }
   .disc svg { width:46px; height:46px }
-  .tests small { display:block; text-align:center; font-size:11px; color:var(--text-muted); margin-top:4px }
+  .tests small { display:block; text-align:center; font-size:10px; letter-spacing:0; color:var(--text-muted); margin-top:4px }
   .review :is(.brand,nav,.cursor) { display:none }
   .sheet { position:absolute; inset:0; margin:auto; width:1080px; height:fit-content; padding:6px 26px;
     border-radius:14px; border:1px solid #ffffff1a; backdrop-filter:blur(18px);
@@ -261,6 +263,81 @@ if (new URLSearchParams(location.search).has('concepts')) {
       ['cut', [[23,61],[40,44],[57,61],[57,51.5],[40,34.5],[23,51.5]]] ] },
   };
   const ramp = ['#cfcbff', '#7c74ff', '#3b3596'];
+  // Hand-placed pixels: a logo needs redrawing at favicon size, not shrinking.
+  const pixels = {
+    A: [
+      '.......aa.......',
+      '.....aaaaaa.....',
+      '...aaaaaaaaaa...',
+      '.aaaaaaaaaaaaaa.',
+      '.bbaaaaaaaaaacc.',
+      '.bbbbaaaaaacccc.',
+      '.bbbbbbaacccccc.',
+      '.bbbbbbbccccccc.',
+      '.bbbbbbbccccccc.',
+      '..bbbbbbcccccc..',
+      '...bbbbbccccc...',
+      '...bbbbbccccc...',
+      '.....bbbccc.....',
+      '......bbcc......',
+      '......bbcc......',
+      '.......bc.......',
+    ],
+    B: [
+      '.......aa.......',
+      '.....aaakka.....',
+      '...aaakkkaaaa...',
+      '.aaaaakkkkaaaaa.',
+      '.bbaaaaaakkaacc.',
+      '.bbbbakkkkacccc.',
+      '.bbbbbbaacccccc.',
+      '.bbbbbbkccccccc.',
+      '.bbbbbbkccccccc.',
+      '.bbbbbbkccccccc.',
+      '.bbbbbbkccccccc.',
+      '.bbbbbbkccccccc.',
+      '...bbbbkccccc...',
+      '.....bbbccc.....',
+      '.......bc.......',
+      '................',
+    ],
+    C: [
+      '.......aa.......',
+      '.....aaaaaa.....',
+      '...aaaaaaaaaa...',
+      '...bbaaaaaacc...',
+      '...bbbbaacccc...',
+      '...bbbbbccccc...',
+      '...bbbbbccccc...',
+      '...bbbbaacccc...',
+      '....bbbaaccc....',
+      '....bbbbcccc....',
+      '....bbbbcccc....',
+      '.....bbbccc.....',
+      '.....bbbccc.....',
+      '......bbcc......',
+      '......bbcc......',
+      '.......bc.......',
+    ],
+    D: [
+      '.......aa.......',
+      '.....aaaaaa.....',
+      '...aaaaaaaaaa...',
+      '.aaaaaaaaaaaaaa.',
+      '.bbaaaaaaaaaacc.',
+      '.bbbbaaaaaacccc.',
+      '.bbbbbbaacccccc.',
+      '.bbbbbbkkcccccc.',
+      '.bbbbbkkkkccccc.',
+      '.bbbbkkbckkcccc.',
+      '.bbbkkbbcckkccc.',
+      '.bbkkbbbccckkcc.',
+      '.bbbbbbbccccccc.',
+      '...bbbbbccccc...',
+      '.....bbbccc.....',
+      '.......bc.......',
+    ],
+  };
   function draw(k, mode, ink = '#0a0b1e', bg = '#e9e8f4') {
     const out = [];
     for (const [tone, pts] of C[k].shapes) {
@@ -268,7 +345,6 @@ if (new URLSearchParams(location.search).has('concepts')) {
       if (tone === 'cut' || tone === 'island') { out.push(`<path d="${P(pts)}" fill="${mode === 'sketch' ? (tone === 'island' ? '#f4f3ff' : '#0d0f24') : bg}"/>`); continue; }
       out.push(mode === 'sketch'
         ? `<path d="${P(pts)}" fill="${ramp[tone]}" fill-opacity=".9" stroke="#f4f3ff" stroke-opacity=".85" stroke-width=".9" stroke-linejoin="round"/>`
-        : mode === 'tiny' ? `<path d="${P(pts)}" fill="${ink}" stroke="${ink}" stroke-width=".6"/>`
         : `<path d="${P(pts)}" fill="${ink}" stroke="${bg}" stroke-width="1.6" stroke-linejoin="round"/>`);
     }
     // construction: the 2:1 grid lines through the mark (sketch only)
@@ -280,14 +356,25 @@ if (new URLSearchParams(location.search).has('concepts')) {
   sheet.innerHTML = '<h2>Logo · four rough directions for the artist</h2>' + Object.keys(C).map(k =>
     `<div class="concept${k === 'A' ? ' pick' : ''}"><h3>${k} · ${C[k].name}</h3><div class="big">${draw(k, 'sketch')}</div><p>${C[k].idea}</p>
      <div class="tests"><div><div class="tile t48">${draw(k, 'solid')}</div><small>48 px</small></div>
-     <div><div class="tile t16"><canvas width="16" height="16" data-k="${k}"></canvas></div><small>16 px</small></div>
+     <div><div class="tile t16 colour"><canvas width="16" height="16" data-k="${k}"></canvas></div><small>16 px</small></div>
+     <div><div class="tile t16"><canvas width="16" height="16" data-k="${k}" data-mono></canvas></div><small>16 px mono</small></div>
      <div><div class="disc">${draw(k, 'solid', '#ffffff', '#5b54e0')}</div><small>Discord</small></div></div></div>`).join('');
   document.body.append(sheet);
-  // 16 px: rasterise the one-colour mark at its real size, then show it 4x with nearest neighbour.
   for (const c of sheet.querySelectorAll('canvas[data-k]')) {
-    const img = new Image();
-    img.onload = () => { const g = c.getContext('2d'); g.fillStyle = '#e9e8f4'; g.fillRect(0, 0, 16, 16); g.drawImage(img, 0, 0, 16, 16); };
-    img.src = 'data:image/svg+xml,' + encodeURIComponent(draw(c.dataset.k, 'tiny').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" '));
+    const g = c.getContext('2d'), mono = c.hasAttribute('data-mono');
+    g.imageSmoothingEnabled = false;
+    pixels[c.dataset.k].forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const tone = 'abc'.indexOf(row[x]);
+        if (tone < 0) continue;
+        // One colour: the lit top face becomes an outline (only its pixels touching the outside are
+        // ink), so the block still reads as a block instead of a filled silhouette.
+        const open = (dx, dy) => { const r = pixels[c.dataset.k][y + dy]; const p = r ? r[x + dx] : undefined; return !p || p === '.'; };
+        if (mono && tone === 0 && !(open(1, 0) || open(-1, 0) || open(0, 1) || open(0, -1))) continue;
+        g.fillStyle = mono ? '#0a0b1e' : ramp[tone];
+        g.fillRect(x, y, 1, 1);
+      }
+    });
   }
 }
 // Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.

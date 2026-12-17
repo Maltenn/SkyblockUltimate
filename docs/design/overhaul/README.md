@@ -99,9 +99,17 @@ Nothing here is built yet, and the language still needs Marc's approval.
   (Hypixel forum patch notes, the community wikis) found no separate announcement of the new
   texture, so the pack Hypixel sends today is the source of truth. Lite draws that texture,
   whole-number scaled with nearest neighbour; Overhaul draws `hyCoin` in `mocks/r7-symbols.js`,
-  a facet-by-facet trace of the same coin in the same six colours (keyline, rim, groove, face, the
-  face's one highlight arc), so it stays sharp at 40 px. In the game both read the texture from
-  the pack Hypixel already sends; we never ship a copy.
+  a clean high-resolution rendition of the same coin: its structure (a rim lit pale at the top
+  left, a sunken groove, a raised inner ring, a sunken centre) and its six colours, each band
+  shaded across itself from the lit top left to the bottom right as the pixels are, a hairline
+  edge instead of the first trace's dark keyline (that one read as a sticker at 40 px). The bank
+  is a short pile of the same coin, lower coins a step darker, in both looks. In the game both
+  read the texture from the pack Hypixel already sends; we never ship a copy.
+  **Polish pass (same day):** in `?look=lite` every vector symbol (menu icons, the Hex emblem,
+  the clock) is redrawn on the GUI pixel grid, hard edged, with the level in the game font; the
+  Shift breakdown has even 40 px rows and two quiet rows for raw cost and similar listings;
+  `r7-logo?concepts` now shows each direction as hand-placed 16 × 16 pixels (colour and one
+  colour, the lit face as an outline) instead of a blurred shrink.
 - **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why

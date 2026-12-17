@@ -2045,6 +2045,9 @@ kerning or smooth text scaling turns out to matter.
   of the lore.
 - **Logo:** a placeholder mark from the quick-join island symbol's geometry; the brief for the
   artist is [logo-brief.md](logo-brief.md).
+- **Polish pass:** the Overhaul coin is a shaded rendition of Hypixel's coin (hairline edge, no
+  keyline), the bank a short pile of it; Lite redraws every vector symbol on the GUI pixel grid;
+  the Shift breakdown gets even rows; logo concepts get hand-placed 16 px marks.
 
 **2026-12-15, round 4: chat and action bar** ([feedback-round4.md](feedback-round4.md)).
 
