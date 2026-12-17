@@ -1,9 +1,11 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry;
+import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry.Slotted;
 import io.github.maltenn.skyblockultimate.domain.menu.GuardMenus;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
@@ -42,6 +44,7 @@ public final class ItemGuardHook {
     private static boolean failed;
     private static boolean useHook;
     private static boolean stoppedPress;
+    private static boolean stoppedDrop;
 
     private ItemGuardHook() {
     }
@@ -62,6 +65,17 @@ public final class ItemGuardHook {
             UseBlockCallback.EVENT.register(phase, (player, level, hand, hit) ->
                     mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
             ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (stoppedDrop) {
+                    try {
+                        // Container screens consume the key before the gameplay mapping sees it.
+                        var drop = client.options.keyDrop;
+                        var key = InputConstants.getKey(drop.saveString());
+                        stoppedDrop = drop.isDown() || key.getType() == InputConstants.Type.KEYBOARD
+                                && key.getValue() >= 0 && InputConstants.isKeyDown(key.getValue());
+                    } catch (RuntimeException | LinkageError e) {
+                        stoppedDrop = false;
+                    }
+                }
                 if (!client.options.keyUse.isDown()) {
                     stoppedPress = false;
                 }
@@ -108,13 +122,62 @@ public final class ItemGuardHook {
 
     public static boolean mayDrop(ItemStack stack) {
         try {
-            return !active() || allowed(stack, Action.DROP);
+            if (!active()) return true;
+            var player = Minecraft.getInstance().player;
+            return drop(stack, player == null ? ItemGuard.NO_SLOT : player.getInventory().getSelectedSlot());
         } catch (RuntimeException | LinkageError | AssertionError e) {
             return failOpen(e);
         }
     }
 
+    private static boolean drop(ItemStack stack, int slot) {
+        if (stoppedDrop) return false;
+        boolean pass = allowed(stack, Action.DROP, slot);
+        stoppedDrop = !pass && useHook;
+        return pass;
+    }
+
+    private static int playerSlot(Player player, Slot cell) {
+        int slot = cell.getContainerSlot();
+        return cell.container == player.getInventory() && slot >= 0 && slot < 36 ? slot : ItemGuard.NO_SLOT;
+    }
+
+    private static boolean move(Player player, Slot target, int button, ContainerInput input) {
+        int slot = playerSlot(player, target);
+        if (input == ContainerInput.PICKUP || input == ContainerInput.QUICK_MOVE) {
+            return slot == ItemGuard.NO_SLOT || !target.hasItem() || allowed(target.getItem(), Action.MOVE, slot);
+        }
+        if (input == ContainerInput.SWAP) {
+            List<Slotted> moved = new ArrayList<>(2);
+            if (slot != ItemGuard.NO_SLOT) {
+                bridge.read(target.getItem()).ifPresent(item -> moved.add(new Slotted(item, slot)));
+            }
+            if (button >= 0 && button < 9 && button != slot) {
+                bridge.read(player.getInventory().getItem(button)).ifPresent(item -> moved.add(new Slotted(item, button)));
+            }
+            return show(guard.checkAll(moved, Action.MOVE), Action.MOVE);
+        }
+        if (input == ContainerInput.PICKUP_ALL) {
+            var cursor = bridge.read(player.containerMenu.getCarried());
+            if (cursor.isEmpty()) return true;
+            List<Slotted> gathered = new ArrayList<>();
+            for (Slot cell : player.containerMenu.slots) {
+                int index = playerSlot(player, cell);
+                if (cell != target && index != ItemGuard.NO_SLOT && cell.hasItem()) {
+                    bridge.read(cell.getItem()).filter(item -> item.id().equals(cursor.get().id()))
+                            .ifPresent(item -> gathered.add(new Slotted(item, index)));
+                }
+            }
+            return show(guard.checkAll(gathered, Action.MOVE), Action.MOVE);
+        }
+        return true;
+    }
+
     public static boolean mayContainerInput(Player player, int slot, ContainerInput input) {
+        return mayContainerInput(player, slot, ItemGuard.NO_SLOT, input);
+    }
+
+    public static boolean mayContainerInput(Player player, int slot, int button, ContainerInput input) {
         try {
             if (!active()) {
                 return true;
@@ -128,7 +191,11 @@ public final class ItemGuardHook {
             }
             Slot target = menu.getSlot(slot);
             if (input == ContainerInput.THROW) {
-                return allowed(target.getItem(), Action.DROP);
+                return drop(target.getItem(), playerSlot(player, target));
+            }
+            if (Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> container
+                    && container.getMenu() == menu && !move(player, target, button, input)) {
+                return false;
             }
             if ((input != ContainerInput.PICKUP && input != ContainerInput.QUICK_MOVE)
                     || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)
@@ -166,20 +233,20 @@ public final class ItemGuardHook {
                         action);
             }
             if (inventory) {
-                return input != ContainerInput.QUICK_MOVE || allowed(target.getItem(), action);
+                return input != ContainerInput.QUICK_MOVE || allowed(target.getItem(), action, playerSlot(player, target));
             }
             if (!target.hasItem() || !GuardMenus.bulk(patterns, action, ItemBridge.plain(target.getItem()).name())) {
                 return !placing || allowed(menu.getCarried(), action);
             }
-            List<SkyblockItem> items = new ArrayList<>();
+            List<Slotted> items = new ArrayList<>();
             for (Slot cell : menu.slots) {
                 boolean playerSlot = cell.container == player.getInventory();
                 if (cell != target && playerSlot == (action == Action.SELL) && cell.hasItem()) {
-                    bridge.read(cell.getItem()).ifPresent(items::add);
+                    bridge.read(cell.getItem()).ifPresent(item -> items.add(new Slotted(item, playerSlot(player, cell))));
                 }
             }
             if (placing) {
-                bridge.read(menu.getCarried()).ifPresent(items::add);
+                bridge.read(menu.getCarried()).ifPresent(item -> items.add(new Slotted(item, ItemGuard.NO_SLOT)));
             }
             return show(guard.checkAll(items, action), action);
         } catch (RuntimeException | LinkageError | AssertionError e) {
@@ -188,7 +255,11 @@ public final class ItemGuardHook {
     }
 
     private static boolean allowed(ItemStack stack, Action action) {
-        return show(bridge.read(stack).flatMap(item -> guard.check(item, action)
+        return allowed(stack, action, ItemGuard.NO_SLOT);
+    }
+
+    private static boolean allowed(ItemStack stack, Action action, int slot) {
+        return show(bridge.read(stack).flatMap(item -> guard.check(item, action, slot)
                 .map(reason -> new ItemGuardRegistry.Warning(item, reason, 1))), action);
     }
 
@@ -201,7 +272,7 @@ public final class ItemGuardHook {
         String repeat = switch (action) {
             case DROP -> "Drop";
             case USE -> "Right-click";
-            default -> "Click";
+            case MOVE, SELL, SALVAGE, TRADE, CRAFT -> "Click";
         };
         String verb = action == Action.USE ? "use it" : action.name().toLowerCase(Locale.ROOT);
         tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat

@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.InstantSource;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -23,7 +24,10 @@ public final class ItemGuardRegistry implements ItemGuard {
     private record Entry(Id owner, Guard guard) {
     }
 
-    private record StackKey(String key, String name, int count) {
+    public record Slotted(SkyblockItem item, int slot) {
+    }
+
+    private record StackKey(String key, String name, int count, int slot) {
     }
 
     private record Pending(boolean bulk, List<StackKey> keys, Instant at, List<Runnable> confirmations) {
@@ -61,19 +65,28 @@ public final class ItemGuardRegistry implements ItemGuard {
     }
 
     public Optional<String> check(SkyblockItem item, Action action) {
-        return evaluate(List.of(item), action, false).map(Warning::reason);
+        return check(item, action, NO_SLOT);
+    }
+
+    public Optional<String> check(SkyblockItem item, Action action, int slot) {
+        return evaluate(List.of(new Slotted(item, slot)), action, false).map(Warning::reason);
     }
 
     public Optional<Warning> checkAll(List<SkyblockItem> items, Action action) {
+        return checkAll(items.stream().map(item -> new Slotted(item, NO_SLOT)).toList(), action);
+    }
+
+    // Collection keeps the existing List overload distinct after type erasure.
+    public Optional<Warning> checkAll(Collection<Slotted> items, Action action) {
         return evaluate(items, action, true);
     }
 
-    private Optional<Warning> evaluate(List<SkyblockItem> items, Action action, boolean bulk) {
+    private Optional<Warning> evaluate(Collection<Slotted> items, Action action, boolean bulk) {
         if (guards.isEmpty() || items.isEmpty()) {
             return Optional.empty();
         }
         List<StackKey> keys = items.stream()
-                .map(i -> new StackKey(ItemLocks.key(i), i.name(), i.count())).toList();
+                .map(i -> new StackKey(ItemLocks.key(i.item()), i.item().name(), i.item().count(), i.slot())).toList();
         Instant now = clock.instant();
         Pending last = pending.get(action);
         if (last != null && last.bulk() == bulk && last.keys().equals(keys)
@@ -87,10 +100,11 @@ public final class ItemGuardRegistry implements ItemGuard {
         List<Entry> snapshot = List.copyOf(guards);
         String first = null;
         int count = 0;
-        for (SkyblockItem item : items) {
+        for (Slotted stack : items) {
+            SkyblockItem item = stack.item();
             for (Entry entry : snapshot) {
                 try {
-                    Optional<String> reason = entry.guard().reason(item, action);
+                    Optional<String> reason = entry.guard().reason(item, action, stack.slot());
                     if (reason != null && reason.isPresent()) {
                         if (first == null) {
                             first = reason.get();

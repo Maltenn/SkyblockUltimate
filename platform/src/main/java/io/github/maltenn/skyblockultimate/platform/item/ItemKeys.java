@@ -4,12 +4,15 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.ItemKeyPressed;
 import io.github.maltenn.skyblockultimate.platform.capture.GameTexts;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
+import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -22,10 +25,16 @@ public final class ItemKeys {
     private final ItemBridge bridge;
     private final BooleanSupplier enabled;
     private final Consumer<ItemKeyPressed> post;
+    private final BooleanSupplier slotsEnabled;
+    private final Consumer<SlotKeyPressed> postSlot;
+    private KeyMapping lock;
     private KeyMapping wiki;
     private boolean available;
 
-    public ItemKeys(ItemBridge bridge, BooleanSupplier enabled, Consumer<ItemKeyPressed> post) {
+    public ItemKeys(ItemBridge bridge, BooleanSupplier enabled, Consumer<ItemKeyPressed> post,
+                    BooleanSupplier slotsEnabled, Consumer<SlotKeyPressed> postSlot) {
+        this.slotsEnabled = slotsEnabled;
+        this.postSlot = postSlot;
         this.bridge = bridge;
         this.enabled = enabled;
         this.post = post;
@@ -50,13 +59,49 @@ public final class ItemKeys {
                 }
             });
             available = true;
+            registerSlot(category);
         } catch (RuntimeException | LinkageError missing) {
             available = false;
         }
     }
 
+    public boolean slotAvailable() {
+        return available && lock != null;
+    }
+
+    private void registerSlot(KeyMapping.Category category) {
+        try {
+            lock = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.slot_lock",
+                    InputConstants.KEY_K, category));
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                try {
+                    while (slotAvailable() && lock.consumeClick()) {
+                        if (client.gui.screen() == null && client.player != null && slotsEnabled.getAsBoolean()) {
+                            var inventory = client.player.getInventory();
+                            int slot = inventory.getSelectedSlot();
+                            postSlot.accept(new SlotKeyPressed(slot, bridge.read(inventory.getItem(slot)), false));
+                        }
+                    }
+                } catch (RuntimeException | LinkageError missing) {
+                    lock = null;
+                }
+            });
+        } catch (RuntimeException | LinkageError missing) {
+            lock = null;
+        }
+    }
+
     private boolean allowKey(Screen screen, KeyEvent key) {
         try {
+            if (slotAvailable() && lock.matches(key) && slotsEnabled.getAsBoolean()) {
+                var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
+                var player = Minecraft.getInstance().player;
+                if (hovered == null || player == null || hovered.slot().container != player.getInventory()) return true;
+                int slot = hovered.slot().getContainerSlot();
+                if (slot < 0 || slot >= 36) return true;
+                postSlot.accept(new SlotKeyPressed(slot, bridge.read(hovered.slot().getItem()), true));
+                return false;
+            }
             if (!available || !wiki.matches(key) || !enabled.getAsBoolean()) return true;
             var hovered = ((AbstractContainerScreenInvoker) screen).sbu$hoveredSlot();
             if (hovered == null || !hovered.slot().hasItem()) return true;

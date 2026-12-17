@@ -742,6 +742,8 @@ Bazaar prices use the best current order: `buy_summary[0]` (lowest sell offer, i
 `sell_summary[0]` (highest buy order, instant sell), falling back to `quick_status`.
 Right-click use of consumables has its own guard, see [Consumable use guard](#consumable-use-guard-371).
 
+Use [slot locks](#slot-locks-436-itemsslot_lock) to protect a position independently of the item marked by `/sbu protect`.
+
 ## Sack changes (#260)
 
 `items.sack_changes` reads the counts in each SkyBlock sack summary and prices the listed items
@@ -912,6 +914,58 @@ to see whether they carry a hint. Without one they need the `protect` list.
 
 This release leaves out left-click snacks (which need an attack hook), entity right-clicks,
 a data-repository list of unhinted consumables, per-item confirmation once per session and slot marks.
+
+## Slot locks (#436, `items.slot_lock`)
+
+Slot locks follow a position across item changes on every SkyBlock island. The feature is SAFE
+and on by default. It can veto your input locally. It sends nothing and never clicks or moves
+items for you.
+
+### Keys
+
+Press **K** over a player slot in any inventory or menu, or press it with no screen open to
+toggle the selected hotbar slot. Rebind it under **Lock or unlock slot**. Menu search keeps
+the key while focused. You can mark an empty slot in a screen. Protection starts once a
+recognised stack occupies it. The HUD draws marks only over occupied hotbar slots.
+
+Release the drop key before pressing again. Holding it after a warning cannot confirm the drop.
+Repeat the same action on the same stack and slot within three seconds to proceed. Bulk inputs
+must match the whole batch. When `items.protection` stops the same stack first, you see its
+reason, the slot guard is skipped and one repeat satisfies both for that action.
+
+### Settings
+
+Under `items.slot_lock` in `/sbu settings`, `slots` starts empty. Enter comma- or space-separated
+indices from 0 through 35. Hotbar indices 0 through 8 display as slots 1 through 9. Storage
+indices 9 through 35 display as inventory slots 1 through 27, left to right from the top row.
+The key saves the list in ascending order. All switches default on and apply immediately.
+
+- `drop` covers dropping in the world and throwing from a screen.
+- `move` covers pickup, shift-click, swaps targeting a locked player slot and double-click
+  gathering of matching SkyBlock IDs. The current input hook omits the number key, so a
+  swap initiated over another slot can still take a locked hotbar stack.
+- `sell` covers recognised NPC sales including Sell Inventory, salvage and trade. Slot indices
+  apply while stacks are in player slots. Once staged in a menu, only item protection follows them.
+- `marks` shows a gold square distinct from the item padlock. `tint` adds a warm highlight.
+  `feedback` shows a brief line when you lock or unlock a slot.
+
+The list is shared across profiles. Item frames and other entity interactions, slot binding,
+armour, equipment, offhand slots, reserving empty slots against automatic pickup and a command
+to lock by number are outside this feature.
+
+### Values and triggers
+
+`items.slot_lock_count` counts locked slots. `items.slot_lock_blocked` counts stopped inputs
+this session, once per bulk input. Both are Long values. `items.slot_lock_toggled` supplies
+`slot` (zero-based Long), `locked` (Boolean) and `item` (name or empty). `items.slot_lock_stopped`
+supplies `slot`, `action` (lower case) and `item` for the first stack stopped by this guard.
+
+### Not verified yet
+
+Record single and held drops from a locked hotbar slot. Test throw, pickup, shift-click,
+number-key swaps in both directions and double-click gather in inventory, an NPC shop
+(including sell-all), salvage and trade. Check the square glyph, hotbar marks over items,
+empty inventory marks and the key and hook lines in `/sbu status`.
 
 ## Trade value (#351)
 

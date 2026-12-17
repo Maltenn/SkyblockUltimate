@@ -27,6 +27,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(Hud.class)
 abstract class HudMixin implements ItemHooks.HotbarApplied {
+    @Inject(method = "extractSlot", at = @At("TAIL"), require = 0)
+    private void sbu$hotbarMark(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack,
+                                int seed, CallbackInfo ci) {
+        ItemHooks.hotbarMark(graphics, x, y, player, stack);
+    }
+
     @Inject(method = "extractSlot", at = @At("HEAD"), require = 0)
     private void sbu$background(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack,
                                 int seed, CallbackInfo ci) {

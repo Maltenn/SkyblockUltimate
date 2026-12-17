@@ -584,6 +584,18 @@ Configure Plots uses the existing menu title and `sidebar.garden.plot` name patt
 | `menu.garden.plot_cost` | verified | `Cost:` | menus |
 | `menu.garden.plot_greenhouse` | verified | `Greenhouse Plot` | menus |
 
+### Garden plot costs (#437)
+
+| Key | Confidence | Example | Recording |
+| --- | --- | --- | --- |
+| `menu.garden.plot_cost_item` | verified | `Compost Bundle x8`, `Compost Bundle x7` | menus |
+| `menu.garden.plot_cost_item` | unverified | `Compost x64`, `Compost x1,000` | — |
+| `menu.garden.plot_requirement` | verified | `✔ Garden Level 7`, `✔ Garden Level 5` | menus |
+| `menu.garden.plot_requirement` | unverified | `✖ Garden Level III` | — |
+| `menu.garden.plot_short` | verified | `You need more Compost to unlock this!` | menus |
+| `menu.garden.plot_short` | unverified | `You need more Compost Bundles to unlock this plot!` | — |
+| `menu.garden.plot_ready` | unverified | `Click to unlock!`, `Click to unlock this plot!` | — |
+
 ### Garden composter upgrades
 
 The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
@@ -1428,3 +1440,29 @@ patterns directly against titles and lore, including menus of unknown type.
 | `chat.combat.maddox_no_reception` | unverified | `There is no reception in here!` |
 | `menu.combat.slayer_level_rewards` | unverified | `Wolf Slayer LVL Rewards` |
 | `menu.combat.slayer_reward_claimable` | unverified | `Click to claim!` |
+
+## Blood room (#438)
+
+The feature reuses the Blood open, spawn end and clear patterns. The Watcher tag is matched
+locally against the parsed mob name.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.dungeon.blood_summon` | unverified | `[BOSS] The Watcher: Go, fight!` |
+| `chat.dungeon.blood_move` | unverified | `[BOSS] The Watcher: Let's see how you can handle this.` |
+| `chat.dungeon.blood_failed` | unverified | `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
+| `mob.dungeon.watcher` | unverified | `The Watcher` |
+## Vanquisher (#439)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.combat.vanquisher_spawning` | unverified | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. |
+| `mob.combat.vanquisher` | unverified | Whole parsed mob name `Vanquisher`, case sensitive. |
+## Diana mob info (#440)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.diana.tag` | unverified | Optional level and icons, tiered name, optional health and maximum, heart and trailing icons, e.g. `[Lv300] ✿ Empyrean King Minos 42M/100M❤ ★`. |
+| `mob.diana.hits` | unverified | A counter such as `75 Hits` or `King Minos 30 Hits`, optionally with level and icons. |
+| `mob.diana.shuriken` | unverified | Star-like mark among leading or trailing icons, e.g. `★`. Check resource packs. |
+| `mob.diana.type_icon` | unverified | Flower-like leading icon, e.g. `✿`. Check for a private-use glyph. |

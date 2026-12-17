@@ -152,6 +152,7 @@
   "skyblockultimate.setting.dungeons.score.s_alert": "S alert",
   "skyblockultimate.setting.dungeons.stats.pb_alert": "Personal best alert",
   "skyblockultimate.feature.items.menu_value": "Menu value",
+  "key.skyblockultimate.slot_lock": "Lock or unlock slot",
   "key.skyblockultimate.item_wiki": "Look up hovered item on wiki",
   "skyblockultimate.feature.items.wiki": "Wiki lookup",
   "skyblockultimate.feature.items.wiki.desc": "Look up a hovered or held item with a key or /sbu wiki.",

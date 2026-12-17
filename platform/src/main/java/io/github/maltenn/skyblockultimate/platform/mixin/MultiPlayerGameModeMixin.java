@@ -27,7 +27,7 @@ abstract class MultiPlayerGameModeMixin implements ItemGuardHook.Applied {
     @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
     private void sbu$containerInput(int containerId, int slot, int button, ContainerInput input, Player player,
                                     CallbackInfo ci) {
-        if (!ItemGuardHook.mayContainerInput(player, slot, input)) {
+        if (!ItemGuardHook.mayContainerInput(player, slot, button, input)) {
             ci.cancel();
         }
     }

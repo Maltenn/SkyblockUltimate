@@ -82,6 +82,8 @@ Each has a switch: `dungeons.callouts.keys`, `.blood`, `.puzzles`, `.deaths`.
 
 Where the keys go: see [Doors and keys](#doors-and-keys-dungeonsdoor_keys-372).
 
+For countdowns and landing marks see [Blood room](#blood-room-dungeonsblood-438).
+
 ## Doors and keys (`dungeons.door_keys`, #372)
 
 Blue means anyone on the team can open the door. Amber means you need the matching key.
@@ -732,6 +734,67 @@ from `dungeon-map`, Livid finder, boss-phase mobs, a sound-based Shadow Assassin
 jump warning and changes to `combat.boss_highlight`.
 
 <a id="ice-fill-dungeonsice_fill-issue"></a>
+
+## Blood room (`dungeons.blood`, #438)
+
+The Blood card starts on the door or the Watcher's greeting. A greeting within five seconds
+replaces the door timestamp. Each summon counts once, including “Let's see how you can handle
+this.” That line starts the kill countdown. We measure the delay from the greeting in server
+ticks, using the world counter first and heartbeat windows second. The card shows lag above
+0.2 s. A `~` on Move means we had to use client time.
+
+The first visit to each floor says **Learning**. Stay near the room so the client can see the
+moving heads. On later visits, **Kill in** counts down to the expected first landing. A local
+line gives the estimate and **Kill blood** appears a little early. The box, line and label
+mark a moving head's expected stop and respect walls. We use movement near the Watcher or,
+without a tag, near your position at open (first available mob read). The first second of
+movers forms wave one. Two still reads after a block of travel, or a moving head disappearing,
+count as arrival. Nothing remains drawn for a missing head.
+
+After spawning ends, **Left** counts nearby living tags around the opening position, excluding
+the Watcher and known teammates. It can include unrelated mobs or miss distant ones. **Done**
+estimates total clear time from open. The card stays for five seconds after success.
+Only Callouts announces spawn end and clear. Splits keeps the segment bests.
+
+The profile tracker `dungeons.blood` keeps ten successful rooms per `<floor>.history`, separating
+Entrance, normal and Master floors. We predict milliseconds from the move line to first landing
+using the current delay plus the median historical difference between that interval and delay.
+With three measured runs and varying delays we refit a least-squares line instead. Each wave
+uses its own median travel distance. Partial clears contribute observed spawn and clear times
+and summon counts only. Failure, leaving, profile or floor changes and a restarted run discard
+unfinished observations.
+
+### Values and rules
+
+All values start with `dungeon.blood_`. `phase` is `open`, `spawning`, `spawned`, `done` or
+`failed` and clears on reset. `seconds` counts from open, `summons` and `left` are counts,
+`move_delay` and `lag` are seconds, `kill_in` clears at landing and `done_in` counts down to
+the floor median, stopping at zero.
+
+| Trigger | Fields |
+| --- | --- |
+| `dungeon.blood_move` | `delay`, `lag`, `predicted` in seconds (zero without a prediction), `source` learned/none, `timing` server/client |
+| `dungeon.blood_kill_now` | `wave`, `source` |
+| `dungeon.blood_cleared` | `floor`, `seconds`, `spawn_seconds` (zero if missing), `summons`, `predicted_error` in ms when both landing and prediction are known (positive means late) |
+
+### Settings
+
+Under `dungeons.blood.`, `enabled`, `hud`, `marks`, `announce`, `alert_kill` and `learn` default
+on. Turning learning off preserves existing predictions without saving more. `sound` adds a
+ping to the title (off). `lead_ms` defaults to 250 (0–2000), `radius` to 20 blocks (8–40).
+`color_stop` takes RRGGBB or AARRGGBB, empty for blue. Enter a floor such as `F7` in
+`reset_floor` to erase just that history. The field clears itself.
+
+### Not verified yet
+
+Use `/sbu record` standing in Blood on two floors. Check exact Watcher wording and order,
+whether “handle this” occurs every run and when, unnamed head visibility during travel,
+paths and stop distances per wave, the Watcher's name tag, dungeon `gameTime` packet rate,
+summons per floor and whether `MobDied` fires for Blood mobs.
+
+Outside #438 are shipped floor defaults through the data repo (need recordings), skin hash
+identification, predicting the next case from the Watcher's position, Wandering Soul alerts,
+party sharing and changes to Callouts or Splits. No blood skip, automated input or server messages.
 
 ## Ice Fill (`dungeons.ice_fill`, #423)
 

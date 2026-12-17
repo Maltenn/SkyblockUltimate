@@ -31,6 +31,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,6 +65,31 @@ public final class ItemHooks {
     public interface HotbarApplied { }
     private static boolean menuSeen;
     private static boolean hotbarSeen;
+    private static boolean markSeen;
+    private static boolean markFailed;
+
+    public static String markStatus() {
+        return markFailed ? "failed" : health(HotbarApplied.class.isAssignableFrom(Hud.class), markSeen);
+    }
+
+    public static void hotbarMark(GuiGraphicsExtractor graphics, int x, int y, Player player, ItemStack stack) {
+        markSeen = true;
+        ItemHooks hooks = installed;
+        try {
+            if (hooks == null || markFailed || stack.isEmpty() || !hooks.overlays.hasPlayerSlotProviders()
+                    || !hooks.onSkyblock.getAsBoolean()) return;
+            for (int slot = 0; slot < 9; slot++) {
+                if (player.getInventory().getItem(slot) == stack) {
+                    var mark = hooks.overlays.playerSlotDecoration(slot, hooks.bridge.read(stack), SlotSurface.HOTBAR);
+                    if (mark.isPresent()) draw(graphics, Minecraft.getInstance().font, x, y, stack.getCount(), mark.get());
+                    return;
+                }
+            }
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            markFailed = true;
+            LOG.warn("Hotbar marks are off", e);
+        }
+    }
 
     public ItemHooks(TooltipRegistry tooltips, SlotOverlayRegistry overlays, HudHost hud, Settings settings,
                      SkyblockState state, BooleanSupplier onSkyblock) {
@@ -225,6 +251,7 @@ public final class ItemHooks {
         try {
             Optional<Menu> menu = screen instanceof InventoryScreen ? Optional.empty() : state.menu();
             Font font = Minecraft.getInstance().font;
+            var player = Minecraft.getInstance().player;
             for (SlotWidget widget : SlotWidgets.of(screen)) {
                 ItemStack stack = widget.slot().getItem();
                 if (menu.isPresent() && overlays.hasMenuSlotProviders()
@@ -237,6 +264,16 @@ public final class ItemHooks {
                     }
                 }
                 Optional<SkyblockItem> item = bridge.read(stack);
+                if (player != null && overlays.hasPlayerSlotProviders() && widget.slot().container == player.getInventory()) {
+                    int slot = widget.slot().getContainerSlot();
+                    if (slot >= 0 && slot < 36) {
+                        var mark = overlays.playerSlotDecoration(slot, item, SlotSurface.INVENTORY);
+                        if (mark.isPresent()) {
+                            draw(graphics, font, widget, stack.getCount(), mark.get());
+                            continue;
+                        }
+                    }
+                }
                 if (item.isEmpty()) {
                     if (!stack.isEmpty() && menu.isPresent() && overlays.hasIconProviders()) {
                         ItemBridge.Plain plain = ItemBridge.plain(stack);
@@ -263,6 +300,11 @@ public final class ItemHooks {
         // The item sits 1 px inside the 18 px slot widget.
         int x = widget.getX() + 1;
         int y = widget.getY() + 1;
+        draw(graphics, font, x, y, count, decoration);
+    }
+
+    private static void draw(GuiGraphicsExtractor graphics, Font font, int x, int y, int count,
+                             SlotDecoration decoration) {
         if (decoration.highlight().isPresent()) {
             graphics.fill(x, y, x + 16, y + 16, decoration.highlight().getAsInt());
         }

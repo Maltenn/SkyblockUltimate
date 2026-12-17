@@ -149,6 +149,78 @@ drop meter, waypoints and world markers, Ashfang, Magma Boss and Vanquisher figh
 The placed-block scan reaches only 12 blocks. Beacon detection at range needs a later API
 and platform change. All alerts are local and nothing is sent to the server.
 
+### Vanquisher (#439, `combat.vanquisher`)
+
+On the Crimson Isle, a spawn line opens a ten-second claim at your feet. A wither spawn sound
+within three seconds and 24 blocks can refine the spot. Sound alone never announces a spawn.
+Each new Vanquisher within 12 blocks takes the closest open claim, so two lines can account for
+two mobs. Yours gets a title, sound and local chat tip. If the mob never appears, the tip and
+count still apply and the spot is approximate. Other Vanquishers get a nearby alert and a ping.
+
+Only bodies in the current read get an outline and a short health label, both hidden by walls.
+The card below the miniboss timers shows distance, your mob's health when known, recent shares,
+estimated kills and your session spawns. Death ends tracking. After 15 seconds missing within
+40 blocks we mark it gone. At range we forget it silently after five minutes. Changing server
+or leaving the island clears sightings and claims.
+
+The [game notes](game/crimson-kuudra-rift.md#vanquisher) put base odds at 1 in 640 per kill,
+then x2 at 640, x3 at 960 and x4 at 1,280. The estimate counts recently hit non-Vanquisher deaths,
+resets on your spawn and saves per profile every 25 kills, on reset and on deactivation.
+**The current mob reader reports unknown hit attribution for every death**, so live kills cannot
+raise this number yet. The multiplier is an estimate of the streak bonus only.
+
+#### Sharing
+
+Type `/pc !vq` for party or put `!vq` in a message in your current channel. The hint shows the
+target, range and destination. Press Enter once to fill the first standalone token locally,
+review the whole line (for example `/pc x: 12, y: 70, z: -30 | Vanquisher`), then press Enter
+again yourself to send. The mod never sends a message or command. It also understands
+`/p chat`, `/party chat`, `/gc`, `/oc`, `/cc`, `/ac`, `/msg`, `/w` and `/r`. Unknown commands get
+no hint. Missing targets and messages over 256 characters get a warning without a replacement.
+
+Your newest living mob comes first, then an approximate spot for 60 seconds after an unmatched
+claim expires, then the nearest other Vanquisher seen in the last minute if allowed.
+Trusted [chat coordinates](#formats) markers with Vanquisher in the note give a title, sound
+and 60-second card row. Your own echo is ignored and repeat alerts are muted for 30 seconds.
+The original line stays visible. `world.chat_coords` handles trust, merging, expiry and arrival.
+Turning it off also turns off received-share alerts here.
+
+#### Settings
+
+Under `combat.vanquisher`, the feature and `title`, `sound`, `chat`, `nearby_alert`, `party_alert`,
+`outline`, `labels`, `share`, `share_others`, `kills_since` and `hud` default on. Empty `color`
+keeps the default pink for yours. Use RRGGBB or AARRGGBB to change it. The case-insensitive
+`token` takes 2–8 characters without spaces and falls back to `!vq`. Enable `share_server`
+to append the server ID when known. It defaults off.
+
+#### Values and triggers
+
+Under `vanquisher.`, `state` is `none`, `yours` or `nearby`. `distance` (metres to one decimal)
+and `health` clear when unknown. `kills_since` and `multiplier` are estimates. `spawned_session`
+and `spawned_total` count yours. The tracker also records `killed` for yours.
+
+| Trigger | Fields |
+| --- | --- |
+| `vanquisher.spawned` | `owner`, `distance` (−1 if unknown), `approximate`, `kills_since` before reset |
+| `vanquisher.killed` | `owner`, `seconds_alive` |
+| `vanquisher.gone` | `owner`, `seconds_seen` |
+| `vanquisher.share_filled` | `owner`, `channel` when the next input matches the edit. Sending is unobservable |
+| `vanquisher.share_received` | `sender`, `channel`, `distance` |
+
+None carries coordinates. A one-press share key or clickable send line needs Marc's decision
+and a reviewed platform gateway change. Automatic sharing and death posts are excluded.
+Outside #439 are a crosshair line, a below-half-health arrow immunity warning and other fight
+helpers, the real server count and pet, perk or attribute bonuses, Nether Star loot and profit,
+cross-session hourly rates beyond tracker counters and changes to the chat coordinates reader.
+
+#### Not verified yet
+
+Use `/sbu record` on the Crimson Isle until you spawn one, ideally with a party member who
+also spawns or shares one. Check the exact line and who receives it, whether the wither sound
+is global and where it plays, the level, ☠ and health format, body visibility, time to despawn
+and whether `MobDied` fires. Once hit attribution is available, compare `hitByPlayerRecently`
+with actual kills. Check the `/pc !vq` edit, second Enter and party echo becoming a chat marker.
+
 ### Zealots (#229, `combat.zealots`)
 
 In The End (`combat_3`), including Dragon's Nest and Zealot Bruiser Hideout, the card shows
@@ -1486,6 +1558,77 @@ Separate work covers loot share (`diana-lootshare`), cocoon re-spawns (`combat-c
 and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and archives
 (`diana-history`) and spawn chances (`diana-rates`). This feature excludes rewriting or hiding
 chat, party commands and achievements. `world.diana_burrows` already counts burrows.
+
+## Diana mob info (#440)
+
+`world.diana_info` is SAFE and on by default. It reads visible name tags in the Hub while
+`mayor.perk.mythological_ritual.active` is true or unknown. It shares #429's creature catalogue
+and #417's extra rare names. The card favours the nearest rare in range, then the nearest
+common creature. It shows health, a meter and one warning or a count of other nearby fights.
+Labels sit 0.75 blocks above the tag, respect walls and show at most two status details.
+Leaving the Hub, switching servers or disabling the ritual or feature clears the fights.
+Everything stays local. Nothing is sent to the server.
+
+### Phases and warnings
+
+- A bare hit counter needs the King's tag id or a King within 1.5 blocks horizontally and
+  3 vertically. A counter naming King Minos can start a fight. Unrelated named counters are
+  ignored. The card keeps the King's last health and switches the meter to hits completed
+  since the first count in this phase. The label numbers phases from the second onward.
+  A local notice announces when the King is vulnerable again.
+- A Sphinx without health shows **Question**. Zero health ends a fight. Missing tags lose
+  their labels immediately and the tracker forgets them after five seconds.
+- A missing shuriken warning names the rare and waits two seconds for its mark to load.
+  Low health trips once when health falls across either enabled threshold. Finding a mob
+  already low can show the warning without firing a notice.
+- Right-clicking your Fire Freeze Staff starts an estimate at your feet. After five seconds,
+  eligible rares within five blocks horizontally and five vertically get a ten-second countdown.
+  The local cooldown is ten seconds. **Freeze again** fires with five seconds remaining.
+  A click alone cannot confirm that the server accepted the cast.
+
+### Settings
+
+All settings start with `world.diana_info.` and apply immediately.
+
+| Settings | Defaults and effect |
+| --- | --- |
+| `hud`, `labels`, `range` | Card and labels on, 32 blocks (8–64). |
+| `phases`, `alert_phase` | Track King counters and announce phase changes, both on. |
+| `shuriken`, `shuriken_alert`, `shuriken_range` | Warning and notice on, 16 blocks (4–64). |
+| `shuriken_kinds` | `minos_inquisitor,sphinx,manticore,king_minos`. |
+| `low_percent`, `low_health` | 0–99 percent and 0–1,000,000,000 HP. Both default to 0 (off). |
+| `low_alert`, `low_title`, `sound` | Low notice, title instead of line and ping for enabled notices all off. |
+| `freeze`, `freeze_alert`, `freeze_skip` | Countdown and reminder on. Comma-separated immune kinds default to `manticore`. |
+| `color_hits`, `color_frozen`, `color_warning` | RRGGBB or AARRGGBB. Empty or invalid uses 7DCFFF, 89DDFF and FF9E64 respectively. |
+
+### Values and triggers
+
+The focus publishes `diana.info_name`, `diana.info_kind` (rare kind or catalogue key),
+`diana.info_health`, `diana.info_max_health`, `diana.info_percent`, `diana.info_phase`
+(`fight`, `hits` or `question`), `diana.info_hits` (counter only), `diana.info_phase_number`,
+`diana.info_shuriken` (rare only), `diana.info_frozen_seconds` (while frozen) and
+`diana.info_nearby` (including the focus). Unknown health values are absent. All clear
+when no fight is in range.
+
+Rules can listen for `diana.phase_started` (kind, name, phase, hits, number),
+`diana.phase_ended` (kind, phase, seconds), `diana.low_health` (kind, health, max, percent),
+`diana.no_shuriken` (kind, distance) and `diana.freeze_ending` (kind, seconds_left).
+No trigger includes coordinates. Muting notices leaves rules active.
+
+### Not verified yet
+
+Use `/sbu record` through King Minos and Sphinx fights during a ritual. Check the exact
+tag form and type icon, status icons after the heart and whether `mob.name` still matches.
+Capture each King's phase count, hit totals, counter text, entity id and whether the name
+remains. Check the Sphinx question tag and the shuriken glyph with and without a resource
+pack. Measure Fire Freeze timing, radius and affected kinds. Compare label height with
+the vanilla tag and `world.diana_rare`.
+
+Separate work covers loot-share damage and status (`diana-lootshare`), fight timers
+(`diana-kill-time`), Sphinx answers (`diana-sphinx`) and coordinates (`diana-share`).
+Warnings include other players' mobs until `RareBook` exposes ownership. This feature
+excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
+to `MobReader` for trailing icons awaits the manager's review after recording.
 
 ## Not done yet
 

@@ -124,3 +124,78 @@ Take screenshots with filtering on and off. Check how often `getPlayerOwner()` i
 which wake, splash and bubble ids appear in water and lava, whether effects land within
 two blocks of their hook, and whether a named party member beside you keeps their hook.
 Record FPS on, off and gain beside the preset results here. No live numbers yet.
+
+## Distance limits (`performance.distance`)
+
+Off by default (#441, SAFE). FPS **not measured**. This changes drawing only. Nothing leaves
+the world, nothing goes to the server and nothing hidden is revealed. Boss bars are separate.
+Each category has its own range. Adding decorations cannot push a player or mob out of a
+shared nearest-N list or cause flicker as that list reshuffles.
+
+### Island rules and exceptions
+
+By default only the Hub, Dungeon Hub, Crimson Isle and Dwarven Mines use these limits.
+With `where=everywhere`, other known islands also use them, with these protections.
+
+- In Dungeons and Kuudra, all players and mobs stay in range for party members, bosses
+  and starred enemies. Dungeon puzzle frames also stay in range. Stands and drops use
+  their normal limits, as do frames in Kuudra.
+- On the Garden, all mobs stay in range so distant pests remain visible.
+- Off SkyBlock or on an unknown island, no distance rules apply.
+
+The feature skips you, NPCs, fishing hooks, withers and ender dragons. It keeps everything
+within eight blocks, including pets and summons following close by. Summons have no known
+tag format. Within the **48-block mob read**, recognized bosses, your own spawns, any mob
+with a recorded owner, starred mobs and matching mob names keep their entity IDs. Beyond
+that read these exceptions cannot protect a body. Floating names have a separate range.
+
+Presets and fishing filters still apply. The strictest limit wins and keep lists combine.
+For example, a named friend can still be hidden by the strong preset’s player switch.
+Check `/sbu status` for hook health. A render failure restores drawing.
+
+### Settings
+
+All keys start with `performance.distance.`. Changes apply immediately to the plan.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `where` | `busy` | `busy` or `everywhere` |
+| `players` | 32 | Other real players |
+| `mobs` | 40 | Mob bodies |
+| `stands` | 32 | Visible armour stands and stands wearing equipment, including heads |
+| `frames` | 24 | Regular and glowing item frames |
+| `items` | 16 | Dropped items |
+| `name_tags` | 0 | Floating tags. When enabled, always keep tags containing ✯, ☠ or “spawned by” |
+| `keep_players` | empty | Exact player names, useful for party members |
+| `keep_mobs` | empty | Parts of mob names |
+| `keep_names` | empty | Extra parts of floating tags to keep when `name_tags` is enabled |
+
+Distances are in blocks from you. Zero disables a limit, 1–7 count as 8, and the maximum
+is 256 (128 for mobs). Lists use commas and ignore case, surrounding spaces and blank entries.
+
+### Values
+
+- `performance.distance_active` (Boolean) reports whether this island has any distance limit from this feature.
+- `performance.distance_kept` (Long) counts exception IDs in its last plan.
+- `performance.distance_available` (Boolean) reports render hook availability.
+
+The hidden count combines every filter, so there is no distance-only count or FPS value.
+The feature checks the island every 20 ticks, requests mob reads only when needed and updates
+its handle only when limits or exceptions change. With category limits active, the platform
+includes eligible living bodies and frames in its five-tick plan. Drawing still checks the
+cached ID set. Turning the feature off removes its workload.
+
+### Not verified yet
+
+Use `/sbu record` in the Hub square, Dungeon Hub and a Crimson Isle town. At each spot keep
+the same view, take a screenshot each way and compare FPS with the feature on and off.
+Check that distant players, equipped stands, frames and drops disappear while nearby ones
+stay. Count frames and equipped stands. Check for NPCs with version-4 UUIDs. Confirm a
+slayer boss and its tag stay visible. Look for floating names left behind when bodies
+disappear and try matching `name_tags` to `mobs`. Add FPS results here only after measuring.
+
+Outside this run are an FPS measurement or built-in A/B trial, automatic party detection
+outside Dungeons and Kuudra (needs a party-members value), pairing tags with hidden bodies
+in the render plan, mob exceptions beyond 48 blocks, island profiles from the data repository,
+dead entities (`perf-dead`), armour layers (`perf-armor`), stale entities (`perf-ghost`),
+distance changes to the existing presets and a HUD card.

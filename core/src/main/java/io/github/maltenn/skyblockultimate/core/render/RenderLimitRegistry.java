@@ -76,7 +76,19 @@ public final class RenderLimitRegistry implements RenderLimits {
                 a.hideOtherPlayers() || b.hideOtherPlayers(), particles,
                 Math.min(a.particlePercent(), b.particlePercent()), a.hideBiteMarker() || b.hideBiteMarker(),
                 a.hideOtherBobbers() || b.hideOtherBobbers(), a.hideChum() || b.hideChum(),
-                merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()));
+                merge(a.fishingFocus(), b.fishingFocus()), merge(a.otherHooks(), b.otherHooks()),
+                merge(a.distances(), b.distances()));
+    }
+
+    private static Distances merge(Distances a, Distances b) {
+        if (a.equals(Distances.NONE)) return b;
+        if (b.equals(Distances.NONE)) return a;
+        Set<String> players = new HashSet<>(a.keepPlayers());
+        players.addAll(b.keepPlayers());
+        Set<Integer> ids = new HashSet<>(a.keepIds());
+        ids.addAll(b.keepIds());
+        return new Distances(min(a.players(), b.players()), min(a.mobs(), b.mobs()),
+                min(a.stands(), b.stands()), min(a.frames(), b.frames()), min(a.items(), b.items()), players, ids);
     }
 
     private static OtherHooks merge(OtherHooks a, OtherHooks b) {
