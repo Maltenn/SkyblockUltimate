@@ -14,6 +14,7 @@ import java.util.Optional;
  */
 @Experimental
 public interface ItemGuard {
+    int NO_SLOT = -1;
     int CONFIRM_SECONDS = 3;
     /** Id for a menu icon without a SkyBlock id. Guards should look up its price by name. */
     String MENU_ICON_ID = "SBU_MENU_ICON";
@@ -34,13 +35,20 @@ public interface ItemGuard {
         /** Craft from a quick-craft suggestion. */
         CRAFT,
         /** Right-click use of the held item, on air or on a block (eat, drink, consume). */
-        USE
+        USE,
+        /** Pickup, shift-click, number/offhand swap or double-click gather in any screen, only with a player slot. */
+        MOVE
     }
 
     @FunctionalInterface
     interface Guard {
         /** Why this action should be stopped, shown to the player; empty to allow it. */
         Optional<String> reason(SkyblockItem item, Action action);
+
+        /** Player slot 0..35 (hotbar 0..8), or NO_SLOT for menu stacks and everything else. */
+        default Optional<String> reason(SkyblockItem item, Action action, int slot) {
+            return reason(item, action);
+        }
 
         /**
          * Called once per stopped input with the stacks this guard protected, in slot order.

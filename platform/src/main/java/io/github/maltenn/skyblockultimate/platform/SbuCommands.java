@@ -482,6 +482,8 @@ final class SbuCommands {
         say(ctx, io.github.maltenn.skyblockultimate.platform.item.ItemHooks.backgroundStatus());
         say(ctx, "Item protection hook: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.applied()
                 ? "applied" : "missing, protection is off"));
+        say(ctx, "Slot lock key: " + (mod.slotKeyAvailable() ? "registered" : "missing")
+                + "; hotbar marks: " + io.github.maltenn.skyblockultimate.platform.item.ItemHooks.markStatus());
         say(ctx, "Item use guard: " + (io.github.maltenn.skyblockultimate.platform.item.ItemGuardHook.useHookApplied()
                 ? "registered" : "missing, use guard is off"));
         say(ctx, io.github.maltenn.skyblockultimate.platform.render.NameTagTextHook.status());

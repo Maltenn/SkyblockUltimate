@@ -1,0 +1,112 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.item.ItemGuard.Action;
+import io.github.maltenn.skyblockultimate.api.item.ItemLocks;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotKeyPressed;
+import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.core.item.ItemGuardRegistry.Slotted;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class SlotLockTest {
+    private ReplayHarness harness;
+    private Settings settings;
+    private final List<Map<String, Object>> events = new ArrayList<>();
+    private final SkyblockItem stack = ItemReader.read(Map.of("id", "STONE"), "Stone", List.of(), 1).orElseThrow();
+    private final SlotKeyPressed key = new SlotKeyPressed(3, Optional.of(stack), false);
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        harness = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.parse("2026-12-14T12:00:00Z")),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        harness.prices().lowestBin("STONE", 1);
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        harness.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        settings = harness.kernel().settings();
+        harness.kernel().services().get(Triggers.class).listen(SlotLock.STOPPED, events::add);
+    }
+
+    @Test
+    void toggleAndConfirm() {
+        var toggles = new ArrayList<Map<String, Object>>();
+        harness.kernel().services().get(Triggers.class).listen(SlotLock.TOGGLED, toggles::add);
+        harness.kernel().events().post(key);
+        var values = harness.session().values();
+        assertEquals("3", settings.get(SlotLock.SLOTS));
+        assertEquals(1L, values.get(SlotLock.COUNT).orElseThrow());
+        assertEquals("Locked hotbar slot 4", values.get(ValueKey.of("sbu.alert.line", String.class)).orElseThrow());
+        assertEquals(Map.of("slot", 3L, "item", "Stone", "locked", true), toggles.getFirst());
+        var guard = harness.services().itemGuard();
+        assertEquals(Optional.of("locked hotbar slot 4"), guard.check(stack, Action.DROP, 3));
+        assertEquals(Map.of("slot", 3L, "item", "Stone", "action", "drop"), events.getFirst());
+        assertTrue(guard.check(stack, Action.DROP, 3).isEmpty());
+        assertTrue(guard.check(stack, Action.DROP, 4).isEmpty());
+        assertTrue(guard.check(stack, Action.DROP).isEmpty());
+        assertEquals(1L, values.get(SlotLock.BLOCKED).orElseThrow());
+        harness.kernel().events().post(key);
+        assertEquals("", settings.get(SlotLock.SLOTS));
+        assertEquals(false, toggles.getLast().get("locked"));
+        assertTrue(guard.check(stack, Action.MOVE, 3).isEmpty());
+        ItemLocks.toggle(settings, stack);
+        assertEquals(Optional.of("locked"), guard.check(stack, Action.DROP));
+        assertTrue(guard.check(stack, Action.MOVE, 3).isEmpty());
+    }
+
+    @Test
+    void switchesAndBulk() {
+        settings.set(SlotLock.SLOTS, "3, 12");
+        var guard = harness.services().itemGuard();
+        for (Action action : List.of(Action.MOVE, Action.SELL, Action.SALVAGE, Action.TRADE)) {
+            assertTrue(guard.check(stack, action, 3).isPresent());
+        }
+        var batch = List.of(new Slotted(stack, 1), new Slotted(stack, 3));
+        assertEquals(1, guard.checkAll(batch, Action.SELL).orElseThrow().protectedStacks());
+        assertTrue(guard.check(stack, Action.CRAFT, 3).isEmpty());
+        assertTrue(guard.check(stack, Action.USE, 3).isEmpty());
+        settings.set(SlotLock.MOVE, false);
+        settings.set(SlotLock.SELL, false);
+        settings.set(SlotLock.DROP, false);
+        for (Action action : Action.values()) {
+            assertTrue(guard.check(stack, action, 12).isEmpty(), action.name());
+        }
+    }
+
+    @Test
+    void emptyMarksAndLifecycle() {
+        harness.kernel().events().post(new SlotKeyPressed(3, Optional.empty(), true));
+        var overlays = harness.services().slotOverlays();
+        assertTrue(overlays.playerSlotDecoration(3, Optional.empty(), SlotSurface.HOTBAR).isPresent());
+        assertFalse(overlays.playerSlotDecoration(4, Optional.empty(), SlotSurface.HOTBAR).isPresent());
+        settings.set(SlotLock.TINT, false);
+        assertTrue(overlays.playerSlotDecoration(3, Optional.empty(), SlotSurface.INVENTORY)
+                .orElseThrow().highlight().isEmpty());
+        settings.set(SlotLock.MARKS, false);
+        assertTrue(overlays.playerSlotDecoration(3, Optional.empty(), SlotSurface.HOTBAR).isEmpty());
+        settings.set(SlotLock.MARKS, true);
+        settings.set(Setting.toggle("items.slot_lock.enabled", true), false);
+        harness.kernel().features().refresh();
+        assertTrue(overlays.playerSlotDecoration(3, Optional.empty(), SlotSurface.HOTBAR).isEmpty());
+        assertTrue(harness.services().itemGuard().check(stack, Action.MOVE, 3).isEmpty());
+    }
+}

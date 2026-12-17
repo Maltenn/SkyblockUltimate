@@ -108,6 +108,10 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 (stopped uses), `items.protect_use_last` (last item name) and `items.protect_use_kept_value`
 (estimated coins kept after confirmations).
 
+[Slot locks](prices.md#slot-locks-436-itemsslot_lock) provide `items.slot_lock_count` (locked slots)
+and `items.slot_lock_blocked` (stopped inputs this session). `items.slot_lock_toggled` fires with
+`slot`, `locked` and `item`. `items.slot_lock_stopped` fires with `slot`, `action` and `item`.
+
 [Storage previews](prices.md#backpack-and-ender-chest-previews-379) publish
 `items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
 cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot

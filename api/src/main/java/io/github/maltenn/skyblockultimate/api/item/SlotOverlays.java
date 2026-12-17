@@ -16,6 +16,22 @@ import java.util.Optional;
  */
 @Experimental
 public interface SlotOverlays {
+    /**
+     * Asked first every frame for player slots 0..35 in any container (INVENTORY) and
+     * on the HUD (HOTBAR), including empty slots. First answer wins. Uncached, so use
+     * a constant-time lookup.
+     */
+    @Experimental
+    default Subscription addPlayerSlots(Id owner, PlayerSlotProvider provider) {
+        return () -> { };
+    }
+
+    @Experimental
+    @FunctionalInterface
+    interface PlayerSlotProvider {
+        Optional<SlotDecoration> decorate(int slot, Optional<SkyblockItem> item, SlotSurface surface);
+    }
+
     Subscription add(Id owner, Provider provider);
 
     /**
