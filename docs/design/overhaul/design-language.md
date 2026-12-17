@@ -1350,6 +1350,40 @@ replaces the round 5 build and numbers above:
   (two faint copies two and three device pixels down). `/max` is placed from the whole string's
   measured width, so no rounding gap opens before the slash.
 
+*Round 7 (Marc: "Still ugly and flow out of their borders or something is going on above mana, and
+the text also looks weirdly placed"; built 2026-12-17).* What was wrong, measured in the game test
+at GUI scales 2, 3 and 4: the bezel was drawn one gp outside the 81 gp row, so both bars stuck out
+past the hotbar's edges, and its bottom touched the XP bar; the "something above mana" was the
+overflow mana line, a 2 gp gradient stroke floating 3 gp above the bar; the low-health glow spilled
+red around the frame; the numbers sat about 1.25 gp below the bar's centre (the text top assumed
+digits start 0.025 of the size below the line's top, they start 0.19 below) and filled nearly the
+whole well; `+N` hung outside the column; the hatch read as cheap. Three builds were compared
+zoomed in (a thin gauge with the numbers above, a 9 gp bar with the numbers inside, a 3 gp rail
+notched every 10 %); the **thin gauge** was kept, in the spirit of the resource gauges of
+FFXIV and Guild Wars 2, an original take:
+- **Place:** each bar stays in its 81 gp half of the hotbar's column (health from the hotbar's left
+  edge, mana to its right edge, 20 gp apart around the XP level). The bar is **4 gp** high, its
+  bottom 1 gp above the vanilla rows' bottom, so 2 gp of air stay above the XP bar. Every edge is
+  snapped to the device pixel grid; nothing is drawn outside the bar's box but a faint 1.5 gp
+  ground shadow.
+- **Frame:** a one-device-pixel near-black outline with its four corner pixels left out (a crisp
+  chamfer, no anti-aliased radius), around a recessed indigo well (`#080914` to `#161A33`, 4 %
+  grain) whose lower lip catches a faint indigo light (gold past the maximum).
+- **Fill:** the round 6 colours, lit from above, with 8 % grain, a soft glassy top half, a crisp
+  light line along the top and a dark one along the bottom; **no hatch** or other pattern. The
+  leading edge keeps one device pixel of light.
+- **Numbers above the bar:** Semibold 8, health from the bar's left edge, mana to its right edge,
+  the digits' bottom 1.5 gp above the bar, placed from Space Grotesk's measured digit box (digits
+  start 0.19 of the size below the line's top and are 0.66 of it tall); the one-device-pixel
+  outline and one soft shadow copy two device pixels down.
+- **Overflow mana:** no line above the bar any more; `+N` in `accent_text` before the mana
+  numbers (`+780  858/858`), inside the column.
+- **Low health:** the well itself breathes a muted red (no glow outside the bar) and the number
+  turns pale red.
+- **Absorption:** unchanged (gold band past a light seam at the maximum, numbers in light gold).
+- **Test:** `gradlew :platform:runClientGameTest -PsbuBars` runs only the bars, every state at GUI
+  scales 2, 3 and 4 (`sbu-bars-<state>-scale<n>.png`).
+
 **Vanilla status bars on SkyBlock** (each with a setting):
 - The hunger row becomes the mana bar (above); without mana it stays vanilla.
 - The XP bar becomes a 2 gp meter on `bar_track` with the accent gradient across its fill and the

@@ -139,7 +139,8 @@ loom {
 }
 // The game test runs at 1920 x 1080 (Marc, round 4: judge screen usage at full screen). Fabric's
 // test window takes its size from these arguments; GUI scale auto gives 480 x 270 gp there.
-// `-PsbuSmallWindow` runs only the Garden HUD in the old 854 x 480 window, for comparison
+// `-PsbuSmallWindow` runs only the Garden HUD in the old 854 x 480 window, for comparison; `-PsbuBars`
+// runs only the health and mana bars at GUI scales 2, 3 and 4
 // (resizing the test window during a run loses the GPU device).
 loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
     if (project.hasProperty('sbuSmallWindow')) {
@@ -147,5 +148,9 @@ loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
         vmArg '-Dsbu.gametest.small=true'
     } else {
         programArgs '--width', '1920', '--height', '1080'
+    }
+    // `-PsbuBars`: only the health and mana bars, at GUI scales 2, 3 and 4 (round 7).
+    if (project.hasProperty('sbuBars')) {
+        vmArg '-Dsbu.gametest.bars=true'
     }
 }
