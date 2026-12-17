@@ -473,6 +473,10 @@ only way to hunt them on purpose.
 
 ## What changed when (keep this current)
 
+- **Patch 2026-12-15** ([notes](https://hypixelskyblock.minecraft.wiki/w/Changelog/2026/December_15),
+  [forum](https://hypixel.net/threads/6182349)): one fishing Fairy Soul can now be obtained on some
+  profiles where a bug had blocked it. The notes do not say which of the 5 fishing souls; no count
+  changes. The Fairy Souls page (read 2026-12-17) still says 295 and has no entry for it.
 - **0.28, 2026-12-08:** Gold Mine rebuilt as the Golemforge: its 12 souls moved, 3 added. Deep
   Caverns rebuilt: 21 souls moved; patch notes say 4 added, the wiki list shows 1 (22 total). The
   Fairy Souls page also credits 0.28 with one new Hub soul and one Moonglade Marsh soul, which the
@@ -512,6 +516,8 @@ only way to hunt them on purpose.
   one new one (22). The Fairy Souls page instead credits Hub +1 and Moonglade Marsh +1. Either the
   patch note counted differently or the lists are wrong. Check the Quest Log per-island totals in
   game (`/sbu record` while opening it).
+- **Which fishing soul was bugged** (fixed 2026-12-15) and on which profiles: if a player reports a
+  fishing soul that never came, the fix may now let them get it; check in game.
 - **The new Moonglade Marsh soul** has no coordinates; that list page was last edited in July.
 - **Which Hub soul is new in 0.28** (81 on the list vs 80 before) is not marked.
 - **Area file is out of date**: skills-collections-progression.md says 267 souls (Fandom snapshot)
