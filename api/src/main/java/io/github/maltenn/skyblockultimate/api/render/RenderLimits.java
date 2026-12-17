@@ -48,6 +48,35 @@ public interface RenderLimits {
         }
     }
 
+    /**
+     * Maximum drawing distances in blocks. Zero leaves that category unlimited.
+     * @param players other real players
+     * @param mobs living mob bodies
+     * @param stands visible armor stands and stands wearing equipment
+     * @param frames item frames including glowing ones
+     * @param items dropped items
+     * @param keepPlayers exact player names exempt from distance limits, ignoring case
+     * @param keepIds entity ids exempt from distance limits
+     */
+    @Experimental
+    record Distances(int players, int mobs, int stands, int frames, int items,
+            Set<String> keepPlayers, Set<Integer> keepIds) {
+        public static final Distances NONE = new Distances(0, 0, 0, 0, 0, Set.of(), Set.of());
+
+        public Distances {
+            if (players < 0 || mobs < 0 || stands < 0 || frames < 0 || items < 0) {
+                throw new IllegalArgumentException("Distances cannot be negative");
+            }
+            keepPlayers = keepPlayers.stream().map(n -> n.strip().toLowerCase(Locale.ROOT))
+                    .filter(n -> !n.isEmpty()).collect(java.util.stream.Collectors.toUnmodifiableSet());
+            keepIds = Set.copyOf(keepIds);
+        }
+
+        public boolean active() {
+            return players > 0 || mobs > 0 || stands > 0 || frames > 0 || items > 0;
+        }
+    }
+
     /** Changed limits of one feature. */
     interface Handle extends Subscription {
         void set(Limits limits);
@@ -89,11 +118,12 @@ public interface RenderLimits {
      * @param hideChum skip other players' bucket stands and labels
      * @param fishingFocus rules for distant fishing particles and sounds
      * @param otherHooks crowd monitoring and hook-specific rules
+     * @param distances drawing distances and exceptions by entity category
      */
     record Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
             int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
             int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
-            FishingFocus fishingFocus, OtherHooks otherHooks) {
+            FishingFocus fishingFocus, OtherHooks otherHooks, Distances distances) {
         /** Draws everything. */
         public static final Limits NONE = new Limits(false, 0, 0, List.of(), 0, 0, false, Set.of(), 100, false);
 
@@ -120,7 +150,17 @@ public interface RenderLimits {
                     fishingFocus, OtherHooks.NONE);
         }
 
+        public Limits(boolean hideDecorativeStands, int nameTagDistance, int maxNameTags, List<String> keepNames,
+                int maxDamageNumbers, int maxItems, boolean hideOtherPlayers, Set<String> hiddenParticles,
+                int particlePercent, boolean hideBiteMarker, boolean hideOtherBobbers, boolean hideChum,
+                FishingFocus fishingFocus, OtherHooks otherHooks) {
+            this(hideDecorativeStands, nameTagDistance, maxNameTags, keepNames, maxDamageNumbers, maxItems,
+                    hideOtherPlayers, hiddenParticles, particlePercent, hideBiteMarker, hideOtherBobbers, hideChum,
+                    fishingFocus, otherHooks, Distances.NONE);
+        }
+
         public Limits {
+            Objects.requireNonNull(distances, "distances");
             Objects.requireNonNull(otherHooks, "otherHooks");
             Objects.requireNonNull(fishingFocus, "fishingFocus");
             keepNames = keepNames.stream().map(n -> n.strip().toLowerCase(Locale.ROOT)).filter(n -> !n.isEmpty()).toList();

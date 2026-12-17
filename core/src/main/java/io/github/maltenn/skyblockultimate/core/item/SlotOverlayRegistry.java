@@ -68,6 +68,37 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     };
     private Optional<Menu> cachedFor = Optional.empty();
 
+    private record PlayerEntry(Id owner, PlayerSlotProvider provider) {
+    }
+
+    private final List<PlayerEntry> players = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    @Override
+    public Subscription addPlayerSlots(Id owner, PlayerSlotProvider provider) {
+        thread.check("SlotOverlays.addPlayerSlots");
+        var entry = new PlayerEntry(Objects.requireNonNull(owner), Objects.requireNonNull(provider));
+        players.add(entry);
+        return () -> players.remove(entry);
+    }
+
+    public boolean hasPlayerSlotProviders() {
+        return !players.isEmpty();
+    }
+
+    public Optional<SlotDecoration> playerSlotDecoration(int slot, Optional<SkyblockItem> item, SlotSurface surface) {
+        for (PlayerEntry entry : players) {
+            try {
+                var answer = entry.provider().decorate(slot, item, surface);
+                if (answer != null && answer.isPresent()) {
+                    return answer;
+                }
+            } catch (RuntimeException | LinkageError | AssertionError e) {
+                errors.report(entry.owner(), "player slot " + slot, e);
+            }
+        }
+        return Optional.empty();
+    }
+
     private record MenuSlotEntry(Id owner, MenuSlotProvider provider) {
     }
 
@@ -325,6 +356,6 @@ public final class SlotOverlayRegistry implements SlotOverlays {
     }
 
     public boolean isEmpty() {
-        return providers.isEmpty() && iconProviders.isEmpty() && menuSlots.isEmpty();
+        return players.isEmpty() && providers.isEmpty() && iconProviders.isEmpty() && menuSlots.isEmpty();
     }
 }

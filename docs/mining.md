@@ -22,6 +22,7 @@ Crystal Hollows (with those tab widgets switched on in `/tab`) will confirm or c
 | `mining.forge` | every island | Reads `Forges`, counts each slot down between readings, alerts once per process (`Refined Diamond ready`, bell). Slots are saved (`mining.forge.saved`), so timers keep going on other islands and after a restart. Its own card under the Cookie/Bits card, no title, ready slots first; off by default (the alerts cover it), add it in the editor |
 | `mining.hotm` | every island | Perk levels, states and available tokens in `/hotm` |
 | `mining.hotm_cost` | every island | Powder spent, planned upgrades, affordability and reset preview |
+| `mining.sky_mall` | every island | Today's Sky Mall buff, rotation countdown and alerts for selected rolls |
 | `mining.cold` | Dwarven Mines and mineshafts | Cold meter, measured time to freeze and escalating alerts |
 | `mining.mineshaft` | Dwarven Mines and mineshafts | Pity, personal ETA, portal and party entrance countdowns |
 | `mining.corpse_profit` | Dwarven Mines and mineshafts | Frozen Corpse profit by type, key costs, valuable drops and a hover breakdown |
@@ -411,6 +412,64 @@ fires `mining.hotm_ability_changed` with `ability`. The ability panel uses it
 until tab or chat supplies a reading. Reset chat clears memory and fires
 `mining.hotm_reset`. Record the Heart and Reset items, a perk with Blue Cheese,
 an ability switch and reset chat to verify the patterns. No bonus is inferred from colour.
+
+## Sky Mall (#450)
+
+Sky Mall costs one token at Heart of the Mountain tier 4. Every SkyBlock day
+(20 minutes), it rolls a mining bonus. The mining card shows the game's numbers
+and time left. If the day changes without a new reading, **New day · /hotm**
+replaces yesterday's bonus. Open `/hotm` to refresh it. Only the effect under
+the current-effect heading counts, even if the item lists every possible roll.
+The tracker remembers the reading and perk state per profile across restarts.
+
+The listener works on every island, even with the chat lines hidden. The header
+identifies Sky Mall or Lottery for the next buff line within three seconds.
+Without a matching header, only recognizable mining bonuses count. A Sky Mall
+header lets us display unfamiliar wording and report it locally for review.
+Rolls up to 90 seconds early count toward the coming day to allow for clock
+drift. The SkyBlock calendar supplies the countdown even before the first roll.
+
+### Settings
+
+Edit these under `mining.sky_mall` in `/sbu settings`. Changes apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | on | Show the row on the mining card. Selected rolls use the success tone. |
+| `alert` | `goblins,titanium` | Choose keys separated by spaces or commas. The two rare rolls are selected by default. Clear the list to silence alerts. |
+| `remind` | on | If a selected roll arrived elsewhere, show one line on reaching a mining island that day. |
+| `ending` | 60 | Warn once with this many seconds left (0–600, 0 disables it). |
+
+A selected new roll gives a title and ping in the Dwarven Mines, Crystal Hollows
+or Glacite Mineshafts. Reminders and ending warnings also require a mining island.
+All alerts are local. Nothing is sent to the server.
+
+### Values and triggers
+
+- `mining.sky_mall` gives the active label (up to 32 characters) and
+  `mining.sky_mall_buff` gives its key, one of `speed`, `fortune`, `powder`,
+  `cooldown`, `goblins`, `titanium` or `unknown`. Both clear when inactive.
+- `mining.sky_mall_state` is `active`, `stale`, `off`, `locked` or `unknown`.
+  Switching off the perk in `/hotm` disables the bonus too.
+- `mining.sky_mall_left` gives seconds to rotation. `mining.sky_mall_wanted`
+  means the active roll is selected. `mining.sky_mall_show` requires the HUD
+  setting and an active or stale reading.
+- `mining.sky_mall_changed` fires on a different kind or day with `buff`, `text`,
+  `wanted` and `source` (`chat` or `menu`). `mining.sky_mall_ending` carries
+  `buff` and `seconds` when the ending warning appears.
+
+Rules and custom widgets can use these values anywhere. This release adds no
+stand-alone widget, Lottery tracker or `/sbu playtest` step. It leaves the
+everyday chat filter and domain fold unchanged. Powder rates and learned
+pickaxe cooldowns have no new adjustment for Sky Mall.
+
+### Not verified yet
+
+Record all six buff lines, especially the exact Goblin and Titanium wording.
+Check whether all three lines arrive in order on every island, the gap between
+header and buff, and the roll time against the computed day boundary. Capture
+the `/hotm` marker, bullet, wrapped lines, disabled and locked forms. Verify
+where the bonus applies, especially in Glacite Tunnels and Mineshafts.
 
 ## Powder planner (#237)
 

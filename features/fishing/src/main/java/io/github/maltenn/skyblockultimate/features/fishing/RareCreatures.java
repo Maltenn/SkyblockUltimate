@@ -27,6 +27,8 @@ final class RareCreatures {
     record Seen(Species species, boolean own) implements Event {}
     record Soon(Species species, long seconds) implements Event {}
     record Gone(Species species, boolean own, String reason, long alive) implements Event {}
+    record Ended(Species species, boolean own, String reason, Instant first, Optional<Instant> firstHit,
+                 Optional<Instant> lastFull, Instant end, boolean fresh, OptionalLong maximum) {}
     private record Claim(Species species, Instant start) {}
 
     private static final class Track {
@@ -35,6 +37,11 @@ final class RareCreatures {
         final boolean own;
         Mob mob;
         Instant last;
+        Instant firstHit;
+        Instant lastFull;
+        Instant lastDamage;
+        boolean fresh;
+        boolean confirmed;
         Instant missingNear;
         OptionalLong health = OptionalLong.empty();
         OptionalLong maximum = OptionalLong.empty();
@@ -49,16 +56,28 @@ final class RareCreatures {
         }
 
         void update(Mob next, Instant now) {
+            boolean initial = mob == null;
+            long previous = health.orElse(Long.MAX_VALUE);
             mob = next;
             last = now;
             visible = true;
             missingNear = null;
             if (next.health().isPresent()) health = next.health();
             if (next.maxHealth().isPresent()) maximum = next.maxHealth();
+            if (next.health().isEmpty() || maximum.orElse(0) <= 0) return;
+            if (health.getAsLong() == maximum.getAsLong()) {
+                lastFull = now;
+                if (initial) fresh = true;
+            } else if (health.getAsLong() < maximum.getAsLong() && !killed()) {
+                // A lethal sample alone gives no start time. Use the last full read as a bound.
+                if (firstHit == null) firstHit = now;
+                if (health.getAsLong() < previous || lastDamage == null) lastDamage = now;
+            }
         }
 
         boolean killed() {
-            return health.isPresent() && (health.getAsLong() == 0 || health.getAsLong() < maximum.orElse(0) * .02);
+            return confirmed || health.isPresent()
+                    && (health.getAsLong() == 0 || health.getAsLong() < maximum.orElse(0) * .02);
         }
 
         long age(Instant now) {
@@ -69,6 +88,8 @@ final class RareCreatures {
     private final List<Track> tracks = new ArrayList<>();
     private final List<Claim> claims = new ArrayList<>();
     private final List<Event> events = new ArrayList<>();
+    private final List<Ended> finished = new ArrayList<>();
+    private boolean keepEnds;
     // An expired estimate or a dying body can still be in the next snapshot.
     private final Set<Integer> ended = new HashSet<>();
     private Optional<Vec3> player = Optional.empty();
@@ -94,6 +115,7 @@ final class RareCreatures {
         tracks.clear();
         claims.clear();
         ended.clear();
+        finished.clear();
         events.clear();
         player = Optional.empty();
     }
@@ -127,18 +149,22 @@ final class RareCreatures {
         player = self;
         expireClaims(now);
         Set<Integer> present = new HashSet<>();
-        List<Mob> candidates = new ArrayList<>();
+        record Candidate(Mob mob, Species species, double distance) {}
+        List<Candidate> candidates = new ArrayList<>();
         for (Mob mob : mobs) {
             if (mob.boss() || mob.spawnedBy().isPresent()) continue;
             Species species = NAMES.get(normalize(mob.name()));
-            if (species != null && eligible(species) && present.add(mob.id())) candidates.add(mob);
+            if (species != null && eligible(species) && present.add(mob.id())) {
+                candidates.add(new Candidate(mob, species, distance(mob)));
+            }
         }
         ended.retainAll(present);
         tracks.forEach(t -> t.visible = false);
-        candidates.sort(Comparator.comparingDouble(this::distance));
-        for (Mob mob : candidates) {
+        candidates.sort(Comparator.comparingDouble(Candidate::distance));
+        for (Candidate candidate : candidates) {
+            Mob mob = candidate.mob();
             if (ended.contains(mob.id())) continue;
-            Species species = NAMES.get(normalize(mob.name()));
+            Species species = candidate.species();
             Track track = find(species, mob, present, now);
             if (track == null) {
                 if (mob.health().orElse(-1) == 0) continue;
@@ -197,6 +223,8 @@ final class RareCreatures {
             else if (t.missingNear != null && !now.isBefore(t.missingNear.plusSeconds(5))) reason = "gone";
             if (reason != null) {
                 events.add(new Gone(t.species, t.own, reason, t.age(now)));
+                if (keepEnds) finished.add(new Ended(t.species, t.own, reason, t.first,
+                        Optional.ofNullable(t.firstHit), Optional.ofNullable(t.lastFull), now, t.fresh, t.maximum));
                 if (t.visible) ended.add(t.mob.id());
                 it.remove();
                 continue;
@@ -210,6 +238,34 @@ final class RareCreatures {
                 events.add(new Soon(t.species, seconds));
             }
         }
+    }
+
+    void keepEnds() {
+        keepEnds = true;
+    }
+
+    void died(int mobId, Instant now) {
+        for (Track track : tracks) {
+            if (track.mob.id() == mobId) {
+                track.confirmed = true;
+                advance(now);
+                return;
+            }
+        }
+    }
+
+    List<Ended> drainEnded() {
+        List<Ended> result = List.copyOf(finished);
+        finished.clear();
+        return result;
+    }
+
+    List<Fight> fights(Instant now) {
+        return tracks.stream().sorted(Comparator.comparing((Track t) -> t.own).reversed()
+                        .thenComparing(t -> t.lastDamage, Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparingDouble(t -> distance(t.mob)))
+                .map(t -> new Fight(t.mob.id(), t.species, t.own, t.health, t.maximum,
+                        Optional.ofNullable(t.firstHit), distance(t.mob), t.visible)).toList();
     }
 
     List<Event> drain() {
