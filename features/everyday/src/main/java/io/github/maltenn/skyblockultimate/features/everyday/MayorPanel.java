@@ -8,6 +8,8 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election.Perk;
 import io.github.maltenn.skyblockultimate.api.skyblock.Election.Snapshot;
@@ -39,6 +41,13 @@ public final class MayorPanel implements Feature {
     private static final int SOON = 300;
     private static final ValueKey<Card> CARD = ValueKey.of("election.card", Card.class);
     private static final ValueKey<Boolean> SHOW = ValueKey.of("election.happening", Boolean.class);
+    /**
+     * Minutes the card shows around an election moment (booth opening or closing, a new mayor,
+     * a Jerry rotation) while the player is idle; 0 shows it only when pinned or held open.
+     * Like the clock's {@link EventTimers#SOON_MINUTES}, so the card is on the HUD only while
+     * something is happening (round 4), and a test can make the run independent of the hour.
+     */
+    public static final Setting<Long> SOON_MINUTES = Setting.wholeNumber("everyday.mayor.soon_minutes", 5, 0, 30);
 
     @Override
     public void activate(FeatureContext context) {
@@ -95,6 +104,7 @@ public final class MayorPanel implements Feature {
         private final Election election;
         private final InstantSource clock;
         private final Triggers triggers;
+        private final Settings settings;
         private final PerkFlags flags;
         private final ValuePublisher<Card> card;
         private final ValuePublisher<Boolean> happening, known, open;
@@ -121,6 +131,7 @@ public final class MayorPanel implements Feature {
             election = context.service(Election.class);
             clock = context.service(InstantSource.class);
             triggers = context.service(Triggers.class);
+            settings = context.service(Settings.class);
             flags = new PerkFlags(context);
             card = context.own(values.publish(CARD));
             happening = context.own(values.publish(SHOW));
@@ -180,8 +191,9 @@ public final class MayorPanel implements Feature {
             }
             long until = jerry ? rotationSeconds(term, now) : 0;
             long sinceOpen = now.getEpochSecond() - term.opens().getEpochSecond();
-            happening.set(soon || elapsed < SOON || (voting && sinceOpen < SOON)
-                    || (jerry && (until <= SOON || elapsed % STEP < SOON)));
+            long window = settings.get(SOON_MINUTES) * 60;
+            happening.set(window > 0 && ((voting && left <= window) || elapsed < window
+                    || (voting && sinceOpen < window) || (jerry && (until <= window || elapsed % STEP < window))));
             open.set(voting);
             year.set((long) term.year());
             seconds.set(left);

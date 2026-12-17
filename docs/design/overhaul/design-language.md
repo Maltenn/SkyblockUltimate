@@ -1557,7 +1557,9 @@ Session             1h 12m
   carry a **happening** signal and then shows exactly while it is true: the Garden card while
   crops were broken in the last 20 s, pests are alive or a Jacob's contest the player farms in is
   running; the clock from 5 minutes before to 5 minutes after an event the player is reminded of
-  (`everyday.event_timers.soon_minutes`). Skill and coin cards show for 10 s after a gain. Joining
+  (`everyday.event_timers.soon_minutes`); the mayor card for 5 minutes around an election moment
+  (the booth opening or closing, a new mayor, a Jerry rotation; `everyday.mayor.soon_minutes`, 0 to
+  show it only when pinned). Skill and coin cards show for 10 s after a gain. Joining
   an island fills cards in without showing them, so an idle player sees an **empty HUD**. Pinning
   (Show: Always) keeps any card. The editor's Widgets list marks each card: a green dot when it is
   on the HUD now, a dim dot while it waits, and *Pinned* or *Auto*. Default HUD: the clock card (the next event, round 3; more events, the date and time only
