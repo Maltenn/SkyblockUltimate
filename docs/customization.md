@@ -120,6 +120,11 @@ the bite trigger and its clock tied to the actual marker.
 `dungeon.nearest_door` and `dungeon.nearest_door_distance`. Rules can use
 `dungeon.door_opened` (`door`, `player`) and `dungeon.door_near` (`door`, `has_key`).
 
+[Spirit Leap](dungeons.md#spirit-leap-dungeonsleap-380) supplies `dungeon.leap_targets`
+(ready count while open) and `dungeon.last_leap` (last target this run). Rules can use
+`dungeon.leap_menu_opened` (`ready`, `dead`, `offline`) and `dungeon.leaped` (`player`,
+`class`, `seconds`).
+
 ### Rules
 
 ```

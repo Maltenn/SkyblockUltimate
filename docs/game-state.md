@@ -1046,3 +1046,15 @@ The coordinate scanner stays in code because players choose the body format.
 | `chat.world.channel_message` | unverified | `Guild > [VIP] Carol [Officer]: x: 12, y: 70, z: -30` captures `channel` for Party, Guild, Officer and Co-op. |
 | `chat.world.private_message` | unverified | `From [MVP+] Alice: 12 70 -30` (incoming only). |
 | `chat.world.public_message` | unverified | `[287] ♲ [MVP+] Alice: 12 70 -30` requires the level, with optional emblem and rank. Opt-in only. |
+## Spirit Leap (#380)
+
+Synthetic examples pending a [dungeon recording](dungeons.md#spirit-leap-dungeonsleap-380).
+Chat accepts data repository overrides. The other three keys use feature-local expressions
+until the shared catalogue supports them.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `menu.dungeon.spirit_leap` | unverified | `Spirit Leap` or `Teleport to Player`. Check both items and slot counts. |
+| `menu.dungeon.leap_unavailable` | unverified | `This player is dead!` or `Player2 is currently offline.` Compare full lore with ready heads. |
+| `tab.dungeon.teammate` | unverified | `[312] [MVP+] Player1 ♲ (Mage L)` and `Player3 (DEAD)`. Check emblems, missing levels, revival and empty slots. |
+| `chat.dungeon.leaped` | unverified | `You have teleported to Player2!` Confirm name and punctuation after both leap items. |

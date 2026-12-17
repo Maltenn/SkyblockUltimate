@@ -431,6 +431,59 @@ teammates find secrets too.
 - Confirm searched-chest wording, whether bats have tags and emit `MobDied`, and whether
   holding a weapon when opening a chest produces `ItemUsed`.
 
+## Spirit Leap (`dungeons.leap`, #380)
+
+Spirit Leap and Infinileap keep the vanilla menu visible. Click the real head to leap.
+The card beside the menu shows ready teammates over everyone listed, then one row per
+named head with class, level and status. Class tints and letters identify the same heads
+in their original slots. A missing tab match gets `?` and stays in the list.
+
+Lore takes priority over the tab. Offline (`OFF`) wins over dead (`DEAD`), and both
+dim the head. The last known class and level survive a death. A death message starts
+the timer and a living tab line clears it. Wither key pickups and door uses count per
+player. The Blood key stays with its last observed holder until the blood door opens.
+These are estimates from observed messages. A confirmed leap marks the last target.
+Changing floors or starting another run clears the history.
+
+SkyHanni and Skyblocker replace the menu and click slots for you. Skyblocker can also
+announce a leap in party chat. Our Hypixel rule permanently excludes click, key and chat
+shortcuts. We never hide, replace or close the menu, or send a leap announcement.
+This feature leaves out head icons and skins (needs a head texture API), distance,
+direction and room (needs positions from `dungeon-teammates`), a map in or beside the
+menu (`dungeon-map`), class glow in the world and teammate ultimate or ability readiness
+(unavailable to the client).
+
+### Values and rules
+
+- `dungeon.leap_targets` counts ready heads only while the menu is open.
+- `dungeon.last_leap` is the last confirmed target name this run.
+- `dungeon.leap_menu_opened` fires once on first contents with `ready`, `dead` and
+  `offline` counts.
+- `dungeon.leaped` carries `player`, `class` (lowercase id or `unknown`) and `seconds`
+  (elapsed run time, or -1 without a timer).
+
+### Settings
+
+Enabled by default in dungeons. Under `dungeons.leap.`, `panel` and `slots` switch
+the two displays independently. `chips`, `dim_unavailable`, `keys`, `deaths` (elapsed
+time) and `last` also default on. `slot_level` adds the level (`M42`). `numbers` takes
+priority and prefixes the row position (`1M`). Both default off. Numbers are labels only.
+
+`sort` defaults to `class`, breaking ties by name with unknown classes last.
+`ready_first` groups available players first, then uses the same ordering within
+each group. `menu` follows slot order. `class_order` defaults to
+`healer,tank,mage,archer,berserk`. Unknown and repeated entries are ignored.
+Missing classes follow in default order.
+
+### Not verified yet
+
+Use `/sbu record` through one run with several Spirit Leaps and one Infinileap.
+Include key pickups, a death, a leap menu with a dead teammate and another after
+a disconnect. Check both titles and slot counts, head colours and prefixes, full
+alive/dead/offline lore, whether your own head appears, tab emblems and level brackets,
+`DEAD` and `EMPTY`, how quickly a revived member returns, and the confirmation chat
+line. Check panel fit and slot readability at GUI scales 2 and 3.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With, room detection and the map.
