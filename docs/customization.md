@@ -24,6 +24,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | Alerts | Big text for alerts and rules | |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
+| [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |

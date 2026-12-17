@@ -78,6 +78,7 @@ public final class GameSession {
     private final MobState mobs;
     private final PublishedValues contextValues;
 
+    private boolean fresh = true;
     private boolean onHypixel;
     private Facts.Location location;
     private GameContext context = GameContext.NOWHERE;
@@ -184,6 +185,7 @@ public final class GameSession {
         factsSeen++;
         switch (fact) {
             case Facts.Connection connection -> {
+                fresh = true;
                 onHypixel = false;
                 location = null;
                 // Entering SkyBlock replays the latest tab. Never replay a previous connection's pet.
@@ -198,7 +200,17 @@ public final class GameSession {
                 onHypixel = true;
                 updateContext();
             }
+            case Facts.Network n -> {
+                if (onHypixel) {
+                    kernel.events().post(new io.github.maltenn.skyblockultimate.api.skyblock.ConnectionSample(
+                            n.atMillis(), n.windowMillis(), n.serverTicks(), n.tickGapMillis(), n.sinceTickMillis(),
+                            n.firstTickId(), n.lastTickId(), n.gameTime(), n.gameTimeAtMillis(), n.pings(),
+                            n.listedLatency(), n.clientGapMillis(), fresh));
+                    fresh = false;
+                }
+            }
             case Facts.Location newLocation -> {
+                fresh |= location == null || !location.serverName().equals(newLocation.serverName());
                 onHypixel = true;
                 if (location != null && !Objects.equals(location.serverName(), newLocation.serverName())) {
                     guard(MOBS, "mobs", mobs::clear);

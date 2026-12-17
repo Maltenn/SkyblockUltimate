@@ -94,6 +94,7 @@ public final class GameCapture {
 
     private void forget() {
         CaptureHooks.reset();
+        NetworkHooks.reset();
         lastScoreboard = null;
         lastTabList = null;
         lastMenuContents = null;

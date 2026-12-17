@@ -66,7 +66,8 @@ public final class CaptureHooks {
 
     /** The hooks and their health, for the status command and the self-test. */
     public static List<HookWatch> watches() {
-        return List.of(SIDEBAR, TAB_LIST, MENU);
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of(SIDEBAR, TAB_LIST, MENU),
+                NetworkHooks.watches().stream()).toList();
     }
 
     /** Forgets everything, on disconnect. */
