@@ -10,7 +10,7 @@ class LevelBarPatternsTest {
     void examplesCaptureOnlyTheNumber() {
         for (var pattern : LevelBarPatterns.ALL) {
             boolean level = pattern == LevelBarPatterns.LEVEL;
-            var expected = level ? List.of("287", "302") : List.of("24", "45");
+            var expected = level ? List.of("287", "302") : List.of("24", "45", "24");
             int index = 0;
             for (var example : pattern.examples()) {
                 var match = pattern.compiled().matcher(example);

@@ -8,7 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
-import java.util.regex.Pattern;
 
 /** Only lore observations survive a profile change. */
 final class CruxBook {
@@ -18,12 +17,11 @@ final class CruxBook {
 
     private static final List<String> MARKS = List.of("-", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X");
     private final Map<String, Kind> kinds = new LinkedHashMap<>();
-    private final Map<String, Pattern> names = new LinkedHashMap<>();
     private final Map<String, String> areas = new LinkedHashMap<>();
     private long synced = -1;
 
     static boolean candidate(String name, String id) {
-        return name.toLowerCase(Locale.ROOT).contains("crux") || id.toLowerCase(Locale.ROOT).contains("crux");
+        return CruxPatterns.ITEM.compiled().matcher(name).matches() || id.toLowerCase(Locale.ROOT).contains("crux");
     }
 
     static Optional<List<Kind>> read(String name, String skyblockId, List<String> lore) {
@@ -59,7 +57,6 @@ final class CruxBook {
             if (old != null && k.tier() > old.tier()) changes.add(new Change(k.name(), old.tier(), k.tier()));
         }
         kinds.clear();
-        names.clear();
         for (Kind k : fresh) kinds.put(k.name(), new Kind(k.name(), k.tier(), k.current(), k.needed(), k.maxed(), 0));
         synced = now;
         return new Update(List.copyOf(changes), !kinds.isEmpty() && maxed() == kinds.size());
@@ -76,8 +73,17 @@ final class CruxBook {
 
     /** Return the pre-kill row so reaching the threshold is an edge, even on repeated deaths. */
     Optional<Kind> estimate(String mobName) {
-        var before = kinds.values().stream().filter(k -> names.computeIfAbsent(k.name(),
-                name -> Pattern.compile("(?i)\\b" + Pattern.quote(name) + "\\b")).matcher(mobName).find())
+        var words = CruxPatterns.WORD.compiled().matcher(mobName);
+        var before = kinds.values().stream().filter(k -> {
+            words.reset();
+            while (words.find()) {
+                int end = words.start() + k.name().length();
+                if (mobName.regionMatches(true, words.start(), k.name(), 0, k.name().length())
+                        && (end == mobName.length() || !Character.isLetterOrDigit(mobName.charAt(end))
+                            && mobName.charAt(end) != '_')) return true;
+            }
+            return false;
+        })
                 .max(Comparator.comparingInt(k -> k.name().length()));
         before.filter(k -> !k.maxed() && left(k) > 0).ifPresent(k ->
                 kinds.put(k.name(), new Kind(k.name(), k.tier(), k.current(), k.needed(), false, k.estimated() + 1)));

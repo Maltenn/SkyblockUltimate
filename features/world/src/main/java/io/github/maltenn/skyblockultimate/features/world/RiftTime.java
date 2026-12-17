@@ -58,6 +58,7 @@ public final class RiftTime implements Feature {
     private static final Id PAUSED = Id.of("world.rift_paused");
     private static final Id RESUMED = Id.of("world.rift_resumed");
     private static final Id COLLAPSING = Id.of("world.rift_collapsing");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern COLLAPSE = TextPattern.anchored("chat.rift.collapsing", "COLLAPSING",
             "\\s*THE RIFT IS COLLAPSING!*\\s*", "THE RIFT IS COLLAPSING", "THE RIFT IS COLLAPSING!");
 

@@ -56,4 +56,10 @@ class TradeQuoteTest {
         assertEquals(1, high.suspicious().size());
         assertEquals(40, high.suspicious().getFirst().deviation(prices));
     }
+
+    @Test
+    void lumpSumDoesNotNeedACoinDisplayName() {
+        var menu = menu(slot(1, null, "Offer", "Lump-sum amount", " (1,000)"), slot(2, null, "Other", "777"));
+        assertEquals(1000, TradeQuote.of(menu, List.of(), prices, null).you().coins());
+    }
 }

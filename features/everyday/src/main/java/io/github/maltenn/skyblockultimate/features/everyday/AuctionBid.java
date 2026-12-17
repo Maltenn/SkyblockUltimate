@@ -10,21 +10,36 @@ import java.util.regex.Matcher;
 final class AuctionBid {
     enum State { VIEWED, LEADING, OUTBID, UNKNOWN, ENDED, EXPIRED }
 
+    /** Source: SkyHanni AuctionsHighlighter.kt; OBSERVED */
     private static final TextPattern PRICE = TextPattern.of("menu.auction.price",
-            "(?<kind>Top bid|Highest bid|Your bid|Your highest bid|Buy it now|BIN Price): "
+            "(?<kind>Starting bid|Top bid|Highest bid|Your bid|Your highest bid|Buy it now|BIN Price): "
                     + "(?<coins>\\d[\\d,]{0,17}) coins?(?: by (?:\\[[^]]+] )?(?<bidder>\\w{1,16}))?",
-            "Top bid: 1,000 coins", "Your bid: 500 coins", "Highest bid: 500 coins by [VIP] Alex");
+            "Top bid: 1,000 coins", "Your bid: 500 coins", "Highest bid: 500 coins by [VIP] Alex",
+            "Buy it now: 2,599,999,999 coins",
+            "Starting bid: 985,000,000 coins",
+            "Top bid: 67 coins",
+            "Buy it now: 1,000,000,000 coins",
+            "Starting bid: 200,000,000 coins",
+            "Top bid: 220,000 coins",
+            "Buy it now: 14,500,000 coins", "Buy it now: 21,000,000 coins", "Buy it now: 839,500,000 coins",
+            "Buy it now: 870,000,000 coins", "Buy it now: 190,000,000 coins");
+    /** Source: no reference; UNVERIFIED */
     private static final TextPattern BIDDER = TextPattern.of("menu.auction.bidder",
             "(?:Bidder|Top bidder|Highest bidder): (?:\\[[^]]+] )?(?<name>\\w{1,16})",
             "Bidder: [VIP+] Alex", "Top bidder: You");
+    /** Source: Skyblocker ItemUtilsTest.java; OBSERVED */
     private static final TextPattern ENDS = TextPattern.of("menu.auction.ends",
             "Ends in: (?=\\d)(?:(?<d>\\d{1,3})d *)?(?:(?<h>\\d{1,3})h *)?"
                     + "(?:(?<m>\\d{1,3})m *)?(?:(?<s>\\d{1,3})s)?",
-            "Ends in: 1d 3h", "Ends in: 1m 10s", "Ends in: 59s");
+            "Ends in: 1d 3h", "Ends in: 1m 10s", "Ends in: 59s",
+            "Ends in: 06h 26m 28s", "Ends in: 4d", "Ends in: 10d", "Ends in: 3d", "Ends in: 7d");
+    /** Source: SkyHanni AuctionsHighlighter.kt; OBSERVED */
     private static final TextPattern STATUS = TextPattern.of("menu.auction.status",
             "(?i)(?:Status: )?(?<state>leading|winning|you are (?:the top bidder|leading|winning)|"
                     + "outbid|you (?:have been|were|are) outbid|expired|ended|sold|won|lost|auction expired)[!.]?",
-            "Status: Expired!", "You have been outbid!", "Status: Leading");
+            "Status: Expired!", "You have been outbid!", "Status: Leading",
+            "Status: Sold!",
+            "Status: Ended!");
 
     final String item;
     String id = "";

@@ -39,6 +39,8 @@ class GuideBookTest {
         book.overview(order, 1);
         var local = new Objective("C", "Explore", false, GuideBook.zone("From STILLGORE CHATEAU to Wyld Woods"));
         assertEquals(Optional.of("Stillgore Château"), local.zone());
+        assertEquals(Optional.of("Wyld Woods"), GuideBook.zone("From STILLGORE CHATEAU to Wyld Woods", true));
+        assertTrue(GuideBook.zone("Wyld Woods entry", true).isEmpty());
         book.page("C", List.of(item("C", "Elsewhere", false), local), 2);
         book.page("B", List.of(item("B", "Two", false)), 3);
         var first = item("A", "One", false);

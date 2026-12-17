@@ -51,6 +51,7 @@ public final class ActionBarState {
     // Pending a glyph-bar recording: the mana icon may follow or replace the word.
     public static final TextPattern ABILITY_USED = TextPattern.of("actionbar.ability_used",
             "-(?<mana>[\\d,]+)(?: Mana(?: ?\\x{e003})?| ?\\x{e003}) \\((?<ability>[^)]{1,40})\\)",
+            "-20 Mana (Instant Transmission)", "-48 Mana (Rapid-fire)", "-56 Mana (Instant Heal)",
             "-24 Mana (Instant Transmission)", "-300 Mana (Wither Impact)", "-24\uE003 (Instant Transmission)");
     public static final TextPattern SKYBLOCK_XP = TextPattern.of(
             "actionbar.skyblock_xp",
@@ -67,8 +68,8 @@ public final class ActionBarState {
             "+12.5 Farming (1,234.5/50,000)", "+3 Mining (45.2%)", "+1,024 Combat (12,345/200,000)");
 
     public static final TextPattern RIFT_TIME = TextPattern.of("actionbar.rift_time",
-            "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d{1,2})s[ф\\x{e020}](?: Left)?",
-            "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф");
+            "(?:(?<minutes>[\\d,]+)m ?)?(?<seconds>\\d+(?:,\\d{3})*)s[ф\\x{e020}](?: Left)?",
+            "7m32s\uE020 Left", "45s\uE020 Left", "7m 32sф Left", "12m 0sф", "71m31sф Left", "1,000sф Left");
 
     private final PublishedValues values;
     private long lastRift = -1;
@@ -86,13 +87,13 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(SKYBLOCK_XP, Confidence.UNVERIFIED, "Synthetic, pending recording");
-        catalog.add(ABILITY_USED, Confidence.UNVERIFIED, "Reference mod format, pending recording");
+        catalog.add(SKYBLOCK_XP, Confidence.OBSERVED, "SkyHanni ActionBarStatsData.kt");
+        catalog.add(ABILITY_USED, Confidence.OBSERVED, "Skyblocker StatusBarTracker.java");
         catalog.add(TREASURE, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);
         }
-        catalog.add(RIFT_TIME, Confidence.UNVERIFIED, "Reference mod formats, pending Rift recording");
+        catalog.add(RIFT_TIME, Confidence.OBSERVED, "Skyblocker StatusBarTracker.java");
     }
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */

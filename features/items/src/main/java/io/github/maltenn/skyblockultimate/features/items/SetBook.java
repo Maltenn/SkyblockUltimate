@@ -196,12 +196,19 @@ final class SetBook {
     }
 
     private static String field(MenuItem item, String key) {
-        return item.loreValue(key).filter(s -> !s.equals("None")).orElse("");
+        for (String line : item.lore()) {
+            var label = ItemPatterns.LABEL.compiled().matcher(line.strip());
+            if (!label.matches() || !key.equals(label.group("field"))) continue;
+            String value = label.group("value").strip();
+            return value.equals("None") ? "" : value;
+        }
+        return "";
     }
 
     private static String petName(MenuItem item) {
         String pet = field(item, "Pet");
-        return pet.startsWith("[Lvl ") && pet.contains("]") ? pet.substring(pet.indexOf(']') + 1).strip() : pet;
+        var match = WikiTitles.PET.compiled().matcher(pet);
+        return match.matches() ? match.group("pet") : pet;
     }
 
     private static String shorten(String text) {

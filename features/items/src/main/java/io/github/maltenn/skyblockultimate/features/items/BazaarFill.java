@@ -319,8 +319,8 @@ public final class BazaarFill implements Feature {
     private List<TooltipLine> tooltip(SkyblockItem item) {
         var menu = sky.menu();
         if (menu.isEmpty() || !menu.get().type().equals("bazaar_item")) return List.of();
-        if (item.name().contains("Create Buy Order")) return buyTips;
-        if (item.name().contains("Create Sell Offer")) return sellTips;
+        if (ItemPatterns.CREATE_BUY.compiled().matcher(item.name()).matches()) return buyTips;
+        if (ItemPatterns.CREATE_SELL.compiled().matcher(item.name()).matches()) return sellTips;
         return List.of();
     }
 }

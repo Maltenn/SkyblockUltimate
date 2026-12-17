@@ -42,6 +42,48 @@
           ]
         },
         {
+          "id": "audit-hub",
+          "title": "Everyday chat and auctions",
+          "todo": [
+            "Open Your Bids and hover a timed auction",
+            "Record a bid confirmation if bidding normally",
+            "Switch to your current channel again",
+            "Capture friend and guild joins and a restart notice"
+          ],
+          "judge": [
+            "Check bidder, time left and the channel reminder"
+          ],
+          "optional": true
+        },
+        {
+          "id": "audit-events",
+          "title": "Election, weather and timers",
+          "todo": [
+            "Record the Election tab and Jerry calendar lore",
+            "Capture weather, forecast and sidebar timers",
+            "Watch a Time Tower boost end",
+            "Hover the beacon tier and Stats Tuning items"
+          ],
+          "judge": [
+            "Check vote shares, borrowed mayor and weather times"
+          ],
+          "optional": true
+        },
+        {
+          "id": "audit-effects",
+          "title": "Potions, spades and prompts",
+          "todo": [
+            "Record potion names, expiry and clear messages",
+            "Use a spade outside the ritual and hover its name",
+            "Record an Abiphone call and a requeue prompt",
+            "Capture invite, trade and duel prompts with hover"
+          ],
+          "judge": [
+            "Check effect names and prompt choices"
+          ],
+          "optional": true
+        },
+        {
           "id": "earn",
           "title": "Coins, skills and pickups",
           "todo": [
@@ -76,7 +118,8 @@
             "Walk to the Auction House",
             "Talk to an Auction Master",
             "Click Auctions Browser",
-            "Hover three items"
+            "Hover three items",
+            "Preview a BIN cost, then back out"
           ],
           "judge": [
             "Each tooltip shows lowest BIN",
@@ -125,7 +168,10 @@
             "Walk to the Bazaar in the Hub",
             "Open any product",
             "Click Buy Instantly",
-            "Then Manage Orders"
+            "Then Manage Orders",
+            "Hover stack and fill options, then open the price sign",
+            "Back out and check a co-op order owner and a book",
+            "Capture a fill notice or sell claim if one arrives"
           ],
           "judge": [
             "Quick amounts and Max work",
@@ -153,7 +199,9 @@
           "todo": [
             "Talk to the Farm Merchant in the Hub",
             "In his shop, click a valuable item",
-            "Close, hold a valuable item, press Q"
+            "Close, hold a valuable item, press Q",
+            "Hover consumables and a permanent upgrade",
+            "Inspect salvage and Rift or visitor buttons without buying"
           ],
           "judge": [
             "The sale is blocked, with a reason",
@@ -177,7 +225,8 @@
           "todo": [
             "Type /storage",
             "Hover a Backpack, then Ender Chest",
-            "Close, type /sacks, open a sack"
+            "Close, type /sacks, open a sack",
+            "Check page names and the Personal Vault"
           ],
           "judge": [
             "Preview shows the real contents",
@@ -202,7 +251,9 @@
           "todo": [
             "Type /wardrobe and hover a set",
             "Type /pets and hover your pet",
-            "Type /accessories"
+            "Type /accessories",
+            "Hover a loadout, its edit hint, helmet and pet",
+            "Check worn equipment in /stats"
           ],
           "judge": [
             "Loadouts card lists your sets",
@@ -218,7 +269,8 @@
             "items.loadouts",
             "items.pet_xp",
             "everyday.magical_power",
-            "everyday.pet"
+            "everyday.pet",
+            "items.equipment"
           ]
         },
         {
@@ -228,7 +280,10 @@
           "todo": [
             "Open your inventory (E)",
             "Hover a weapon, then a book",
-            "Hold Shift on one of them"
+            "Hold Shift on one of them",
+            "Check Essence in Tab and a Pickonimbus tooltip",
+            "Hover an egg and larva, then check community upgrades",
+            "Check levels in Dungeon Classes"
           ],
           "judge": [
             "Enchants are grouped and coloured",
@@ -246,7 +301,8 @@
             "items.essence",
             "items.slot_text",
             "items.rarity_background",
-            "items.upgrade_audit"
+            "items.upgrade_audit",
+            "items.fuel_bar"
           ]
         },
         {
@@ -256,7 +312,8 @@
           "todo": [
             "In any menu press Ctrl+F",
             "Type a word, e.g. sword",
-            "Hover an item and press F4"
+            "Hover an item and press F4",
+            "Try wiki lookup on a name with a progress suffix"
           ],
           "judge": [
             "Only matching slots stay lit",
@@ -329,12 +386,24 @@
           ]
         },
         {
+          "id": "warp_lore",
+          "title": "Fast Travel lore",
+          "todo": [
+            "Open Fast Travel and an island submenu",
+            "Hover locked and unlocked warps"
+          ],
+          "judge": ["Check /warp commands and scroll requirements"],
+          "features": ["nav-warp"],
+          "enable": ["world.warp_suggest"]
+        },
+        {
           "id": "waypoints",
           "title": "Waypoints",
           "todo": [
             "Type /sbu waypoint add test",
             "Walk 20 blocks away",
-            "Type /pc x: 1 y: 70 z: 1"
+            "Type /pc x: 1 y: 70 z: 1",
+            "Check party notes with colours, spaces and | separators"
           ],
           "judge": [
             "The test waypoint shows a beam",
@@ -373,7 +442,8 @@
           "title": "Player trade",
           "todo": [
             "Right-click a friend to trade",
-            "Both put in an item"
+            "Both put in an item",
+            "Preview a coin offer and cancel without accepting"
           ],
           "judge": [
             "Both sides show a coin value"
@@ -383,6 +453,29 @@
           ],
           "enable": [
             "items.trade_value"
+          ],
+          "optional": true
+        },
+        {
+          "id": "minion_text",
+          "title": "Minion storage and tiers",
+          "where": "Private Island",
+          "todo": [
+            "Check the Minions widget in Tab",
+            "Open a minion and hover its next upgrade",
+            "Hover a locked storage slot and open Crafted Minions"
+          ],
+          "judge": [
+            "Counts, status and tiers match",
+            "Action time and storage match lore"
+          ],
+          "features": [
+            "qol-minion",
+            "qol-minion-storage"
+          ],
+          "enable": [
+            "items.minion_helper",
+            "items.minion_storage"
           ],
           "optional": true
         }
@@ -609,7 +702,7 @@
           "id": "cast",
           "title": "Fish a few catches",
           "todo": [
-            "Hold a fishing rod with bait",
+            "Hold a rod with bait and check selected bait lore",
             "Cast into the water",
             "Reel in when it bites, five times"
           ],
@@ -659,7 +752,8 @@
           "id": "rare",
           "title": "Rare sea creature",
           "todo": [
-            "Keep fishing until a rare spawns"
+            "Keep fishing until a rare spawns",
+            "Record Sea Guardian, Night Squid and Sea Emperor chat/tags"
           ],
           "judge": [
             "Alert fires once",
@@ -678,12 +772,38 @@
           "optional": true
         },
         {
+          "id": "festival",
+          "title": "Festival, cap and lootshare",
+          "todo": [
+            "Use Shark Bait at Fishing Festival and record the sidebar",
+            "Fish up to the personal cap and capture any limit message",
+            "Record a party LS call and assistance after the kill"
+          ],
+          "judge": [
+            "Shark Bait has no festival warning",
+            "Cap warning matches your active creatures",
+            "Party call and loot credit match the encounter"
+          ],
+          "features": [
+            "fish-bait",
+            "fish-barn",
+            "fish-lootshare"
+          ],
+          "enable": [
+            "fishing.bait",
+            "fishing.barn_timer",
+            "fishing.lootshare"
+          ],
+          "optional": true
+        },
+        {
           "id": "trophy",
           "title": "Trophy fish",
           "where": "Crimson Isle",
           "todo": [
             "Lava fish on the Crimson Isle",
-            "Then talk to Odger"
+            "Talk to Odger and inspect Fillet Trophy Fish",
+            "Hover rewards for Trophy Fisher names and Caught totals"
           ],
           "judge": [
             "Trophy counts match Odger"
@@ -789,7 +909,8 @@
             "Enter the Crystal Hollows",
             "Mine gemstones for a minute",
             "Use a Wishing Compass",
-            "Record a party structure coordinate share"
+            "Record a party structure coordinate share",
+            "Check a party Jungle Temple share makes one marker"
           ],
           "judge": [
             "Nucleus card tracks crystals",
@@ -1285,10 +1406,11 @@
           "title": "Rift time",
           "todo": [
             "Enter the Rift",
-            "Walk around for a minute"
+            "Walk around for a minute",
+            "Record the warning as Rift Time runs out"
           ],
           "judge": [
-            "Rift time card = sidebar time",
+            "Rift time card matches the action bar",
             "Low time warning fires"
           ],
           "features": [
@@ -1299,11 +1421,26 @@
           ]
         },
         {
+          "id": "crux_tags",
+          "title": "Crux names",
+          "todo": [
+            "Hover your Crux accessory",
+            "Fight a Volt and compare its tag with the lore"
+          ],
+          "judge": ["The estimate advances for the matching mob only"],
+          "features": ["rift-crux"],
+          "enable": ["world.rift_crux", "world.rift_volt"],
+          "optional": true
+        },
+        {
           "id": "guide",
           "title": "Rift Guide and souls",
           "todo": [
             "Open the Rift Guide",
-            "Look for an Enigma Soul"
+            "Compare chapter names, counts and completion lore",
+            "Check the Close button and chapter links",
+            "Compare checked and missing Enigma items",
+            "Collect a soul and record the chat total"
           ],
           "judge": [
             "Objectives match the guide",
@@ -1331,6 +1468,7 @@
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",
           "todo": [
+            "Check spade names and Griffin pet text in tab",
             "Use the Ancestral Spade",
             "Follow the burrow markers"
           ],

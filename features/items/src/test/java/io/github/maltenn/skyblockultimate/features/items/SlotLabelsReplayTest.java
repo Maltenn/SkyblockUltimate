@@ -142,4 +142,15 @@ class SlotLabelsReplayTest {
             assertTrue(overlays.menuSlotDecoration(upgrade, shop).isEmpty());
         }
     }
+
+    @Test
+    void referenceMenuVariants() {
+        check(BESTIARY_TIER, "bazaar_item", "Fishing ➜ Spooky",
+                icon("Blobfish XIV", "Overall Progress: 100% (MAX!)"), "14", GOLD);
+        check(GUIDE_MARKS, "bazaar_item", "Guide ➜ Hub", icon("✔Meet the Villagers"), "✔", GREEN);
+        check(GUIDE_MARKS, "unknown", "Power Stones Guide", icon("Stone", "Learned: Not Yet ✖"), "✖", RED);
+        check(STATS_TUNING, "stats_tuning", "Stats Tuning", icon("Speed", "Stat has: 1 point"), "1", WHITE);
+        check(STATS_TUNING, "stats_tuning", "Stats Tuning", icon("Summary", "Unassigned Points: 3!!!"), "3", GOLD);
+        check(DUNGEON_LEVELS, "unknown", "Dungeon Classes", icon("Mage XX ✯"), "20", WHITE);
+    }
 }

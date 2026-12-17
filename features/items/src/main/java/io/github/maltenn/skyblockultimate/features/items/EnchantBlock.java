@@ -4,15 +4,20 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.*;
 
 record EnchantBlock(int from, int to, List<Entry> entries, boolean packed) {
-    // Synthetic examples, unverified. The comma in a number is never followed by a space.
+    // The comma in a number is never followed by a space.
     private static final String ENTRY_REGEX = "([A-Za-z][A-Za-z'-]*(?: [A-Za-z'-]+)*) "
             + "(X(?:II?)?|IX|IV|VI{0,3}|I{1,3}|[0-9]{1,4})"
-            + "(?: ([0-9]+(?:,[0-9]{3})*(?:[.][0-9]+)?[kMB]?))?";
+            + "(?: ([0-9]+(?:,[0-9]{3})*(?:[.][0-9]+)?[kKmMbB]?))?";
+    /** Source: SkyHanni EnchantParser.kt; OBSERVED */
     static final TextPattern ENTRY = TextPattern.of("items.enchant_entry", ENTRY_REGEX,
+            "Toxophilite VIII 2.1M", "Cultivating VII 1,625,381",
             "Sharpness VI", "Ultimate Wise V", "Bane of Arthropods 7", "Compact VII 152,004",
             "Champion IV 612.3k", "Bobbin' Time III", "Triple-Strike V");
+    /** Source: SkyHanni EnchantParser.kt; OBSERVED */
     static final TextPattern LINE = TextPattern.of("items.enchant_line",
             ENTRY_REGEX + "(?:, " + ENTRY_REGEX + ")*,?",
+            "Ultimate Wise V, Champion X, Cleave V", "Fatal Tempo I, Chance IV, Cubism V",
+            "Drain IV, Ender Slayer VI, Execute V", "Toxophilite VIII 2.1M", "Cultivating VII 1,625,381",
             "Ultimate Wise V, Champion VI, Cleave V", "Critical VI, Ender Slayer VI, Execute V", "Sharpness VII");
 
     record Entry(String name, int level, String levelText, String count, String id, int line,

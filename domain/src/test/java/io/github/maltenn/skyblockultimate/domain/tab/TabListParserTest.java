@@ -23,6 +23,15 @@ class TabListParserTest {
         parser = new TabListParser(catalog);
     }
 
+    @Test
+    void riftWidgetFollowsPlayerColumn() {
+        var tab = parser.parse(tabList(List.of(List.of("Players (1)", "Alex", "Good to know:",
+                " Lifetime Motes: 593,922")), "")).tabList();
+        var widget = tab.widget("Good to know").orElseThrow();
+        assertTrue(widget.known());
+        assertEquals(List.of("Lifetime Motes: 593,922"), widget.lines());
+    }
+
     /** Four columns of twenty entries, padded with blanks, as the game sends them. */
     static Facts.TabList tabList(List<List<String>> columns, String footer) {
         List<GameText> entries = new ArrayList<>();

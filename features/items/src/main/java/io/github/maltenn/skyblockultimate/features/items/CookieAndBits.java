@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
@@ -25,23 +26,20 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+
 
 /**
  * Booster Cookie and Bits (roadmap M2, economy 6): a HUD line with the Bits on hand and the time
  * left on the Cookie Buff (from the tab list's Cookie Buff widget), and in the Bits shop a tooltip
  * line with coins per Bit, so the best thing to buy with Bits is easy to see.
  *
- * <p>Unverified wording: the Cookie Buff widget lines and the {@code Cost} lore in the Bits shop
- * come from the wiki and other mods, not yet from a recording.
+ * <p>Whole months in tab text use a 30-day estimate.
  */
 @RegisterFeature(id = "items.cookie_bits")
 public final class CookieAndBits implements Feature {
     /** Seconds left on the Cookie Buff; 0 when it is not active. */
     public static final ValueKey<Long> COOKIE_SECONDS = ValueKey.of("cookie.seconds_left", Long.class);
     static final String WIDGET = "Cookie Buff";
-    private static final Pattern DURATION_PART = Pattern.compile("(\\d+)\\s*([ydhms])");
-    private static final Pattern BITS_COST = Pattern.compile("^([\\d,]+) Bits$");
 
     @Override
     public void activate(FeatureContext context) {
@@ -99,20 +97,21 @@ public final class CookieAndBits implements Feature {
      */
     static OptionalLong cookieSeconds(String headerValue, List<String> lines) {
         for (String text : prepend(headerValue, lines)) {
-            if (text.toLowerCase(java.util.Locale.ROOT).contains("not active")) {
+            if (ItemPatterns.INACTIVE.compiled().matcher(text).matches()) {
                 return OptionalLong.of(0);
             }
-            Matcher part = DURATION_PART.matcher(text);
+            Matcher part = ItemPatterns.DURATION_PART.compiled().matcher(text);
             long seconds = 0;
             boolean any = false;
             while (part.find()) {
                 any = true;
                 long amount = Long.parseLong(part.group(1));
-                seconds += switch (part.group(2)) {
-                    case "y" -> amount * 365 * 86_400;
-                    case "d" -> amount * 86_400;
-                    case "h" -> amount * 3_600;
-                    case "m" -> amount * 60;
+                seconds += switch (part.group(2).toLowerCase(java.util.Locale.ROOT)) {
+                    case "month", "months" -> amount * 30 * 86_400;
+                    case "y", "year", "years" -> amount * 365 * 86_400;
+                    case "d", "day", "days" -> amount * 86_400;
+                    case "h", "hour", "hours" -> amount * 3_600;
+                    case "m", "minute", "minutes" -> amount * 60;
                     default -> amount;
                 };
             }
@@ -133,10 +132,10 @@ public final class CookieAndBits implements Feature {
     static List<TooltipLine> coinsPerBit(SkyblockItem item, Prices prices) {
         List<String> lore = item.lore();
         for (int i = 0; i + 1 < lore.size(); i++) {
-            if (!lore.get(i).strip().equals("Cost")) {
+            if (!EssencePatterns.LABEL.compiled().matcher(lore.get(i).strip()).matches()) {
                 continue;
             }
-            Matcher cost = BITS_COST.matcher(lore.get(i + 1).strip());
+            Matcher cost = ItemPatterns.BITS_COST.compiled().matcher(lore.get(i + 1).strip());
             if (!cost.matches()) {
                 return List.of();
             }

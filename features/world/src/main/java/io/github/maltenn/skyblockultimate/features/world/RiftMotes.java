@@ -92,9 +92,9 @@ public final class RiftMotes implements Feature {
         // The switch may have been enabled mid-visit. Only seed from a visible balance.
         if (visit != null) {
             SkyblockState state = context.service(SkyblockState.class);
-            if (state.sidebar().lines().stream().anyMatch(line -> line.startsWith("Motes:")))
+            if (state.sidebar().lines().stream().anyMatch(line -> MotesPatterns.BALANCE.compiled().matcher(line).matches()))
                 balance(values.get(SkyblockValues.MOTES_EXACT));
-            state.tabList().widget("Rift Info").ifPresent(this::tab);
+            state.tabList().widgets().forEach(this::tab);
         }
     }
 
@@ -125,7 +125,7 @@ public final class RiftMotes implements Feature {
         active.add(values.observe(SkyblockValues.MOTES_EXACT, this::balance));
         active.add(context.on(SidebarChanged.class, event -> {
             // The domain retains the last value across flicker, including an unchanged return.
-            if (event.sidebar().lines().stream().noneMatch(line -> line.startsWith("Motes:")))
+            if (event.sidebar().lines().stream().noneMatch(line -> MotesPatterns.BALANCE.compiled().matcher(line).matches()))
                 visit.missing(clock.millis());
             else balance(values.get(SkyblockValues.MOTES_EXACT));
         }));
@@ -205,7 +205,7 @@ public final class RiftMotes implements Feature {
     }
 
     private void tab(TabWidget widget) {
-        if (!widget.name().equalsIgnoreCase("Rift Info")) return;
+        if (!MotesPatterns.WIDGET.compiled().matcher(widget.name()).matches()) return;
         for (String line : widget.lines()) {
             var match = MotesPatterns.LIFETIME.compiled().matcher(line);
             if (match.matches()) {

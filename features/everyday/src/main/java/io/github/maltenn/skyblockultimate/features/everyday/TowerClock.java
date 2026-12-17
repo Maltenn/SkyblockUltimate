@@ -31,11 +31,15 @@ final class TowerClock {
     }
 
     void activated(long now) {
+        activated(now, 1);
+    }
+
+    void activated(long now, int hours) {
         advance(now);
         if (!known()) return;
         if (charges == max) nextChargeAt = now + rechargeMillis;
         charges = Math.max(0, charges - 1);
-        activeUntil = now + HOUR;
+        activeUntil = now + hours * HOUR;
     }
 
     Changes expired(long now) {

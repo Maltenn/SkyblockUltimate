@@ -18,7 +18,7 @@ pyroclastic_worm,Pyroclastic Worm,crimson,rare,false,You feel the heat radiating
 lava_flame,Lava Flame,crimson,rare,false,A Lava Flame flies out from beneath the lava.
 fire_eel,Fire Eel,crimson,rare,false,A Fire Eel slithers out from the depths.
 taurus,Taurus,crimson,epic,false,Taurus and his steed emerge.
-frozen_steve,Frozen Steve,winter,common,false,A Frozen Steve has been caught!|Frozen Steve fell into the pond long ago, never to resurface... until now!
+frozen_steve,Frozen Steve,winter,common,false,A Frozen Steve has been caught!|Frozen Steve fell into the pond long ago, never to resurface... until now!|Frozen Steve fell into the pond long ago, never to resurface...until now!
 frosty,Frosty,winter,common,false,It's a snowman! He looks harmless.|Frosty the snow blaster is here to bring some chills!|Its a Snowman! It looks harmless.
 grinch,Grinch,winter,rare,false,The Grinch stole Jerry's Gifts...get them back!
 nurse_shark,Nurse Shark,festival,common,false,A tiny fin emerges from the water, you've caught a Nurse Shark.|A tiny fin emerges from the water, you've caught a Nurse Shark...
@@ -60,7 +60,7 @@ snapping_turtle,Snapping Turtle,hotspot,rare,false,A Snapping Turtle is coming y
 blue_ringed_octopus,Blue Ringed Octopus,hotspot,legendary,true,A garish set of tentacles arise. It's a Blue Ringed Octopus!
 wiki_tiki,Wiki Tiki,hotspot,mythic,true,The water bubbles and froths. A massive form emerges- you have disturbed the Wiki Tiki! You shall pay the price.
 fried_chicken,Fried Chicken,hotspot,common,false,Smells of burning. Must be a Fried Chicken.
-fireproof_witch,Fireproof Witch,hotspot,rare,false,Trouble's brewing, it's a Fireproof Witch!.
+fireproof_witch,Fireproof Witch,hotspot,rare,false,Trouble's brewing, it's a Fireproof Witch!.|Trouble's brewing, it's a Fireproof Witch!
 stridersurfer,Stridersurfer,galatea,rare,false,You caught a Stridersurfer.
 bogged,Bogged,galatea,common,false,You've hooked a Bogged!
 wetwing,Wetwing,galatea,uncommon,false,Look! A Wetwing emerges!
@@ -68,3 +68,23 @@ tadgang,Tadgang,galatea,rare,false,A gang of Liltads!
 ent,Ent,galatea,epic,false,You've hooked an Ent, as ancient as the forest itself.
 loch_emperor,The Loch Emperor,galatea,legendary,true,The Loch Emperor arises from the depths.
 nessie,Nessie,galatea,mythic,true,You've caused a disturbance in the loch. Could it be... Nessie?
+atoll_croaker,Atoll Croaker,atoll,common,false,An inquisitive Atoll Croaker takes the bait!
+lotus_guardian,Lotus Guardian,atoll,uncommon,false,A Lotus Guardian emerges, ready to protect the Atoll.
+gorf,gorF,atoll,rare,false,What even is that?! A... gorF?
+drowned_captain,Drowned Captain,atoll,epic,false,A Drowned Captain takes hold of your bobber!
+puddle_jumper,Puddle Jumper,atoll,legendary,true,A Puddle Jumper is preparing for liftoff—cast your rod into it and hold on tight!
+frog_prince,Frog Prince,atoll,mythic,true,Bow down before the Frog Prince... or pay the hefty price!
+haggard,Haggard,canyon,common,false,A Haggard stumbles to the shore, ready for a fight!
+brineling,Brineling,canyon,uncommon,false,A Brineling interrupts you with a stream of bubbles!
+sprawl,Sprawl,canyon,rare,false,A Sprawl emerges from the blue, and it's looking for you!
+torrid,Torrid,canyon,epic,false,The laughter of a Torrid echoes through the air.
+silkbreeze,Silkbreeze,canyon,legendary,true,Something zips through the air - it's a Silkbreeze!
+giant_isopod,Giant Isopod,canyon,mythic,true,A Giant Isopod was dredged up from the depths!
+volcanic_snail,Volcanic Snail,crimson,uncommon,false,You feel a burning sensation as you reel in a Volcanic Snail!
+magma_pillar,Magma Pillar,crimson,epic,false,A Magma Pillar rises from the lava.
+jumpin_jack,Jumpin' Jack,spooky,common,false,Watch out! It's Jumpin' Jack.
+inkling,Inkling,hotspot,uncommon,false,You get an inkling that you've caught... an Inkling!
+small_mithril_grubber,Small Mithril Grubber,other,uncommon,false,A leech of the mines surfaces... you've caught a Mithril Grubber.
+medium_mithril_grubber,Medium Mithril Grubber,other,uncommon,false,A leech of the mines surfaces... you've caught a Medium Mithril Grubber.
+large_mithril_grubber,Large Mithril Grubber,other,uncommon,false,A leech of the mines surfaces... you've caught a Large Mithril Grubber.
+bloated_mithril_grubber,Bloated Mithril Grubber,other,uncommon,false,A leech of the mines surfaces... you've caught a Bloated Mithril Grubber.

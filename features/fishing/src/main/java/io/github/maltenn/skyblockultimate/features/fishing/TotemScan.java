@@ -20,14 +20,15 @@ record TotemScan(Pattern name, Pattern remaining, Pattern owner) {
     }
 
     List<Seen> read(List<NameTag> tags, Vec3 player) {
+        String anchor = TotemPatterns.NAME.anchor().orElseThrow();
         int first = 0;
-        while (first < tags.size() && !tags.get(first).text().contains("Totem")) first++;
+        while (first < tags.size() && !tags.get(first).text().contains(anchor)) first++;
         if (first == tags.size()) return List.of();
 
         List<Seen> result = new ArrayList<>();
         for (int i = first; i < tags.size(); i++) {
             NameTag tag = tags.get(i);
-            if (tag.text().contains("Totem") && name.matcher(tag.text()).matches()) {
+            if (tag.text().contains(anchor) && name.matcher(tag.text()).matches()) {
                 result.add(stack(tag, tags, player));
             }
         }

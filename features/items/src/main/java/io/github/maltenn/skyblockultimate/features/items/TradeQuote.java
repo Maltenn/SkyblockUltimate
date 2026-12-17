@@ -79,13 +79,15 @@ record TradeQuote(Side you, Side them, boolean partial) {
 
     private static long coins(MenuItem slot) {
         var name = TradePatterns.COINS.compiled().matcher(slot.name().strip());
-        if (!name.matches()) return 0;
+        boolean named = name.matches();
+        if (!named && slot.lore().stream().noneMatch(ItemPatterns.LUMP_SUM.compiled().asMatchPredicate())) return 0;
         for (String line : slot.lore()) {
             var exact = TradePatterns.EXACT.compiled().matcher(line.strip());
             if (exact.matches()) {
                 return Long.parseLong(exact.group("amount").replace(",", ""));
             }
         }
+        if (!named) return 0;
         int power = switch (name.group("unit").toLowerCase(Locale.ROOT)) {
             case "k" -> 3;
             case "m" -> 6;

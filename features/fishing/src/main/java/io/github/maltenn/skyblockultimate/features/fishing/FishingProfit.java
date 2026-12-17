@@ -60,7 +60,7 @@ final class FishingProfit {
     private double ranked = -1;
     private final Map<String, Long> unmatched = new HashMap<>();
     private Instant until = Instant.MIN;
-    private record Spawn(String description, Instant expires) {}
+    private record Spawn(String name, Instant expires) {}
     private final ArrayDeque<Spawn> pending = new ArrayDeque<>();
     private final Set<Integer> deaths = new HashSet<>();
     private final Mobs mobs;
@@ -102,9 +102,9 @@ final class FishingProfit {
         });
     }
 
-    void creature(String description, int count) {
+    void creature(String name, int count) {
         if (watch == null) watch = mobs.need();
-        Spawn spawn = new Spawn(description, clock.instant().plusSeconds(120));
+        Spawn spawn = new Spawn(name, clock.instant().plusSeconds(120));
         for (int i = 0; i < count; i++) pending.addLast(spawn);
     }
 
@@ -128,7 +128,7 @@ final class FishingProfit {
                     || (mob.spawnedBy().isPresent() && !mob.ownedByPlayer()) || !deaths.add(mob.id())) continue;
             var it = pending.iterator();
             while (it.hasNext()) {
-                if (it.next().description().contains(mob.name())) {
+                if (it.next().name().equalsIgnoreCase(mob.name().strip())) {
                     it.remove();
                     window();
                     break;
@@ -158,8 +158,9 @@ final class FishingProfit {
 
     private void chat(TextMatch match) {
         String name = match.group("item").strip();
-        if (name.equals("Sea Walker")) return; // spawn message handled by FishingTracker
-        long count = match.group("count") == null ? 1 : match.number("count");
+        if (!SeaCreatureCatalog.catchName(match.text()).isEmpty()) return;
+        long count = match.group("count") != null ? match.number("count")
+                : match.group("suffix") != null ? match.number("suffix") : 1;
         if (count <= 0 || count > Integer.MAX_VALUE) return;
         window();
         if (name.equalsIgnoreCase("Coins")) {

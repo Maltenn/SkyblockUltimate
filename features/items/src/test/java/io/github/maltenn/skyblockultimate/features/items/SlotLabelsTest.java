@@ -100,4 +100,14 @@ class SlotLabelsTest {
         empty(stack("LARVA_HOOK", "Harvests Left: " + huge));
         empty(item("{\"id\":\"PREHISTORIC_EGG\",\"blocks_walked\":-22}", "Egg"));
     }
+
+    @Test
+    void liveItemVariants() {
+        check(RANCHERS_SPEED, stack("RANCHERS_BOOTS", "Current Speed Cap: 400 500"), "500", RED);
+        check(EVOLVING, stack("NEW_ITEM", "Strength Gain: +12"), "12", GREEN);
+        check(EVOLVING, stack("NEW_ITEM", "Intelligence Bonus: 7"), "7", GREEN);
+        check(VACUUM_PESTS, stack("VACUUM", "Vacuum Bag: 1 Pest"), "1", WHITE);
+        check(VACUUM_PESTS, stack("VACUUM", "Vacuum Bag: 444 Pests"), "40+", GOLD);
+        empty(stack("VACUUM", "Click to trade!", "Vacuum Bag: 1,652 Pests"));
+    }
 }

@@ -202,6 +202,8 @@ class TrophyCollectionFeatureTest {
         assertEquals(3L, values.get(DUPLICATES_HELD).orElseThrow());
         assertEquals(120L, values.get(FILLET_COINS).orElseThrow());
         var tips = game.services().tooltips();
+        assertEquals(tips.lines(bait), tips.lines(stack("OBFUSCATED_FISH_1_BRONZE", "Unknown", 2)));
+        assertEquals(tips.lines(bait), tips.lines(stack("UNKNOWN", "Obfuscated-1 BRONZE", 2)));
         assertTrue(tips.lines(bait).getLast().text().contains("bait for Obfuscated 2"));
         assertTrue(tips.lines(mold, true).getFirst().text().contains("192 Magmafish"));
         assertTrue(tips.lines(mold).getLast().text().contains("AH"));

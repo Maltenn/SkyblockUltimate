@@ -32,8 +32,15 @@ class TrophyMenusTest {
     }
 
     @Test
+    void compactCountsAndHyphenatedNames() {
+        var menu = new Menu("unknown", "Trophy Fish", Optional.empty(), 54, List.of(
+                item(0, "Obfuscated-1", List.of(" Bronze ✔ (1.2k)", "Silver ✖", "Gold ✔ (1)", "Diamond ✖"))));
+        assertEquals(1200L, TrophyMenus.read(menu).get("obfuscated_1").get(TrophyTier.BRONZE));
+    }
+
+    @Test
     void patternsAreWholeLines() {
-        for (var pattern : List.of(TrophyMenus.TITLE, TrophyMenus.TIER, TrophyMenus.RANK, TrophyMenus.CAUGHT)) {
+        for (var pattern : List.of(TrophyMenus.TITLE, TrophyMenus.TIER, TrophyMenus.RANK, TrophyMenus.CAUGHT, TrophyMenus.FILLET)) {
             for (String line : pattern.examples()) {
                 assertTrue(pattern.compiled().matcher(line).matches());
                 assertFalse(pattern.compiled().matcher(line + "!").matches());

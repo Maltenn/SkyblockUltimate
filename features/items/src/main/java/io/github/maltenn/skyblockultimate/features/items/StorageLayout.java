@@ -54,11 +54,8 @@ final class StorageLayout {
      * "Ender Chest Page N", so a pane only means "no page" when its name is not a page's.
      */
     static boolean noPage(MenuItem icon) {
-        return pane(icon.itemId()) && !PAGE_NAME.matcher(icon.name().strip()).lookingAt();
+        return pane(icon.itemId()) && !ItemPatterns.PAGE_NAME.compiled().matcher(icon.name().strip()).matches();
     }
-
-    private static final java.util.regex.Pattern PAGE_NAME =
-            java.util.regex.Pattern.compile("(?i)(?:Ender Chest Page|Backpack Slot) \\d+");
 
     static boolean validSize(int size) {
         return size >= 9 && size <= 45 && size % 9 == 0;

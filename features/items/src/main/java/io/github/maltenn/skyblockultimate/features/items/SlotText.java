@@ -14,7 +14,6 @@ import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import java.util.Map;
 import java.util.List;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * A short number on item slots in menus (roadmap M2, items 2): dungeon stars, pet level, the level
@@ -55,11 +54,6 @@ public final class SlotText implements Feature {
     static final int RED = 0xFF5555;
     static final int WHITE = 0xFFFFFF;
     static final int AQUA = 0x55FFFF;
-    private static final Pattern MINION = Pattern.compile("_GENERATOR_(\\d+)$");
-    /** {@code Farming L}, {@code Wheat IX}, {@code Combat 60}: a name ending in a level. */
-    private static final Pattern LEVELLED = Pattern.compile("^(?<name>[A-Za-z' ]+?) (?<level>[IVXLC]+|\\d{1,3})$");
-    /** Sack lore, {@code Stored: 1,234/20.1k}. Unverified wording. */
-    private static final Pattern STORED = Pattern.compile("^Stored: (?<have>[\\d,]+)/(?<max>[\\d.,]+)(?<unit>[kM]?)$");
     static final int GREEN = 0x55FF55;
 
     @Override
@@ -67,7 +61,7 @@ public final class SlotText implements Feature {
         Settings settings = context.service(Settings.class);
         SlotOverlays overlays = context.service(SlotOverlays.class);
         context.own(overlays.add(context.featureId(), (item, menu) -> {
-            if (settings.get(SACK_FILL) && menu.isPresent() && menu.get().title().contains("Sack")) {
+            if (settings.get(SACK_FILL) && menu.isPresent() && SackContentPatterns.SACK.compiled().matcher(menu.get().title()).matches()) {
                 Optional<SlotDecoration> fill = sackFill(item.lore());
                 if (fill.isPresent()) {
                     return fill;
@@ -99,8 +93,8 @@ public final class SlotText implements Feature {
             int level = item.enchantments().values().iterator().next();
             return Optional.of(SlotDecoration.text(Format.roman(level), AQUA));
         }
-        Matcher minion = MINION.matcher(item.id());
-        if (minion.find() && settings.get(MINION_TIER)) {
+        Matcher minion = ItemPatterns.MINION_ID.compiled().matcher(item.id());
+        if (minion.matches() && settings.get(MINION_TIER)) {
             return Optional.of(SlotDecoration.text(Format.roman(Integer.parseInt(minion.group(1))), WHITE));
         }
         if (item.id().equals("POTION") && settings.get(POTION_LEVEL)) {
@@ -127,7 +121,7 @@ public final class SlotText implements Feature {
         boolean skills = menu.type().equals("your_skills") && settings.get(SKILL_LEVEL);
         boolean collections = menu.type().equals("collection_category") && settings.get(COLLECTION_TIER);
         if (skills || collections) {
-            Matcher m = LEVELLED.matcher(name.strip());
+            Matcher m = ItemPatterns.LEVELLED.compiled().matcher(name.strip());
             if (m.matches()) {
                 int level = level(m.group("level"));
                 if (level > 0) {
@@ -135,7 +129,7 @@ public final class SlotText implements Feature {
                 }
             }
         }
-        if (settings.get(SACK_FILL) && menu.title().contains("Sack")) {
+        if (settings.get(SACK_FILL) && SackContentPatterns.SACK.compiled().matcher(menu.title()).matches()) {
             return sackFill(lore);
         }
         return Optional.empty();
@@ -143,21 +137,10 @@ public final class SlotText implements Feature {
 
     /** How full one sack entry is, as a percent: green when full. */
     static Optional<SlotDecoration> sackFill(List<String> lore) {
-        for (String line : lore) {
-            Matcher m = STORED.matcher(line.strip());
-            if (!m.matches()) {
-                continue;
-            }
-            double have = Double.parseDouble(m.group("have").replace(",", ""));
-            double max = Double.parseDouble(m.group("max").replace(",", ""))
-                    * (m.group("unit").equals("k") ? 1e3 : m.group("unit").equals("M") ? 1e6 : 1);
-            if (max <= 0) {
-                return Optional.empty();
-            }
-            int percent = (int) Math.min(100, Math.floor(have * 100 / max));
-            return Optional.of(SlotDecoration.text(percent + "%", percent >= 100 ? GREEN : WHITE));
-        }
-        return Optional.empty();
+        return SackReading.stored(lore).map(stored -> {
+            int percent = (int) Math.min(100, Math.floor(stored.amount() * 100.0 / stored.limit()));
+            return SlotDecoration.text(percent + "%", percent >= 100 ? GREEN : WHITE);
+        });
     }
 
     /** {@code L} or {@code 50} as 50; 0 when it is neither. */
@@ -174,6 +157,8 @@ public final class SlotText implements Feature {
                 case 'X' -> 10;
                 case 'L' -> 50;
                 case 'C' -> 100;
+                case 'D' -> 500;
+                case 'M' -> 1000;
                 default -> 0;
             };
             total += value < previous ? -value : value;

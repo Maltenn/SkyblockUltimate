@@ -21,6 +21,13 @@ class MythTagTest {
     }
 
     @Test
+    void packIconsAndLegacyShuriken() {
+        var king = MythTag.parse("[Lv1250] \uE07E\uE07B\uE077 Empyrean King Minos 100M/100M❤ \uE01A").orElseThrow();
+        assertEquals(new MythTag.Parsed("Empyrean King Minos", 1250, 100000000, 100000000, -1, true, true), king);
+        assertTrue(MythTag.parse("✿ Sphinx 0/20M❤ ✯").orElseThrow().shuriken());
+    }
+
+    @Test
     void malformed() {
         assertTrue(MythTag.parse(null).isEmpty());
         for (String text : List.of("", "?", "[Lv3] 123", "Sphinx 2,3❤", "1".repeat(80) + " Hits",

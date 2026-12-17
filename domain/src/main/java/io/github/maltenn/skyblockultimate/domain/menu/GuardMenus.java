@@ -14,7 +14,6 @@ import java.util.Set;
 
 /** Match live container slots only. An item in the player's inventory cannot identify a shop. */
 public final class GuardMenus {
-    static final String SOURCE = "Item protection, pending menu capture";
     static final TextPattern SALVAGE = TextPattern.of("menu.salvage", "Salvage Items?", "Salvage Items");
     static final TextPattern TRADE = TextPattern.of("menu.player_trade",
             "(?:You\\s{2,}|Trad(?:e|ing) with ).+", "You       Player", "Trading with Player");
@@ -43,10 +42,13 @@ public final class GuardMenus {
     }
 
     static void registerButtons(PatternCatalog catalog) {
-        for (TextPattern pattern : List.of(SHOP, ALL, SALVAGE_BUTTON, EXCLUDED, OFFER,
-                ItemReader.CRAFT_CLICK, CRAFT_EMPTY)) {
-            catalog.add(pattern, Confidence.UNVERIFIED, SOURCE);
-        }
+        catalog.add(SHOP, Confidence.OBSERVED, "Skyblocker ItemProtection.java");
+        catalog.add(ALL, Confidence.OBSERVED, "Skyblocker ItemProtection.java");
+        catalog.add(OFFER, Confidence.OBSERVED, "SkyHanni VisitorRewardWarning.kt");
+        catalog.add(CRAFT_EMPTY, Confidence.OBSERVED, "SkyHanni QuickCraftFeatures.kt");
+        catalog.add(ItemReader.CRAFT_CLICK, Confidence.OBSERVED, "SkyHanni QuickCraftFeatures.kt");
+        catalog.add(SALVAGE_BUTTON, Confidence.UNVERIFIED, "no reference");
+        catalog.add(EXCLUDED, Confidence.UNVERIFIED, "no reference");
     }
 
     public static Optional<Action> classify(PatternCatalog catalog, String island, String title, List<Icon> icons) {

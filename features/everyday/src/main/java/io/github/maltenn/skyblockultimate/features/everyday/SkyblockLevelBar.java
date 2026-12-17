@@ -117,7 +117,7 @@ public final class SkyblockLevelBar implements Feature {
     private void read(TabWidget widget) {
         if (widget.name().equalsIgnoreCase("SB Level")) seed(widget.header());
         if (widget.name().equalsIgnoreCase("Profile")) {
-            for (String line : widget.lines()) if (line.startsWith("SB Level:")) seed(line);
+            for (String line : widget.lines()) seed(line);
         }
     }
 

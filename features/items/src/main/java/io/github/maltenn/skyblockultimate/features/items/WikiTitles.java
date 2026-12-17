@@ -13,15 +13,20 @@ import java.util.stream.Collectors;
 final class WikiTitles {
     record WikiTarget(String title, String query) {}
 
-    // Unverified until we have live menu and pet captures.
-    private static final TextPattern PET = TextPattern.of("items.wiki.pet",
-            "\\[Lvl \\d+\\] (?:\\[[^]]+] )?(?<pet>.+)", "[Lvl 100] Golden Dragon", "[Lvl 1] [Skin] Bee");
-    private static final TextPattern PROGRESS = TextPattern.of("items.wiki.progress",
+    /** Source: SkyHanni PetStoragePatterns.kt; OBSERVED */
+    static final TextPattern PET = TextPattern.of("items.wiki.pet",
+            "⭐? *\\[Lvl [0-9,]+\\] (?:\\[[^]]+] )?(?<pet>.+?)(?: ✦)?",
+            "[Lvl 8] Squid", "[Lvl 100] Hermit Crab", "[Lvl 200] [122✦] Golden Dragon", "[Lvl 67] T-Rex",
+            " [Lvl 100] Hedgehog", " [Lvl 68] Blaze", " [Lvl 51] Kuudra", " [Lvl 100] Flying Fish",
+            " [Lvl 100] Chicken ✦", " [Lvl 200] [122✦] Golden Dragon", " [Lvl 67] T-Rex", "[Lvl 100] Griffin ✦",
+            "⭐ [Lvl 1] Bee", "[Lvl 100] Golden Dragon", "[Lvl 1] [Skin] Bee");
+    /** Source: no reference; UNVERIFIED */
+    static final TextPattern PROGRESS = TextPattern.of("items.wiki.progress",
             "(?<base>.*?) \\([^()]*\\)", "Wheat (1/10)");
-    private static final TextPattern COUNT = TextPattern.of("items.wiki.count",
-            "(?<base>.+) x\\d+", "Wheat x64");
-    private static final Set<String> FILLERS = Set.of("", "close", "go back", "next page", "previous page",
-            "filler", "glass pane");
+    /** Source: Skyblocker ItemUtils.java; OBSERVED */
+    static final TextPattern COUNT = TextPattern.of("items.wiki.count",
+            "(?<base>.+) x[0-9,]+", "Wheat x64", "Wheat x1,000");
+    private static final Set<String> FILLERS = Set.of("", "filler", "glass pane");
 
     private WikiTitles() {}
 
@@ -55,7 +60,7 @@ final class WikiTitles {
         String query = clean(event);
         String lower = query.toLowerCase(Locale.ROOT);
         String id = event.item().map(SkyblockItem::id).orElse("");
-        if (FILLERS.contains(lower) || lower.endsWith(" glass pane") || id.equals("SKYBLOCK_MENU")
+        if (ItemPatterns.NAVIGATION.compiled().matcher(query).matches() || FILLERS.contains(lower) || lower.endsWith(" glass pane") || id.equals("SKYBLOCK_MENU")
                 || id.equals("GLASS_PANE") || id.endsWith("STAINED_GLASS_PANE")) {
             return Optional.empty();
         }
@@ -71,8 +76,9 @@ final class WikiTitles {
         } else if (!id.isEmpty()) {
             title = catalog.apply(id).filter(s -> !s.isBlank()).orElse(query);
         } else {
-            title = query.startsWith("Bonus ") ? query.substring(6) : query;
-            if (title.equals("Election Booth Opens") || title.equals("Election Over!")) title = "Mayor";
+            var bonus = ItemPatterns.BONUS.compiled().matcher(query);
+            title = bonus.matches() ? bonus.group("event") : query;
+            if (ItemPatterns.ELECTION.compiled().matcher(title).matches()) title = "Mayor";
         }
         return Optional.of(new WikiTarget(title, query));
     }

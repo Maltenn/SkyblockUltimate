@@ -12,15 +12,20 @@ final class WeatherPatterns {
     private static final String TIME = "(?<time>\\d{1,5}:[0-5]\\d|\\d{1,5}[hms](?: *\\d{1,5}[ms]){0,2})";
     private static final String WEATHER = "(?<name>Rain|Thunderstorm|Tropical Rain|Blizzard|Clear|Thunder)"
             + "(?: \\(?(?<intensity>IV|I{1,3}|V|[1-5]|Light|Moderate|Heavy|Severe)\\)?)?";
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern WIDGET = TextPattern.of("tab.weather.widget", "(?i)Weather(?: Forecast)?",
             "Weather", "Weather Forecast");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern CURRENT = TextPattern.of("tab.weather.current",
             "(?i)(?:Current: *)?" + WEATHER + "(?:(?: *[:-] *| +)" + TIME + ")?",
             "Thunderstorm II: 4m 12s", "Tropical Rain (Heavy) - 12m 3s", "Clear");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern ENDS = TextPattern.of("tab.weather.ends",
             "(?i)(?:Ends In|Remaining|Time Left): *" + TIME, "Ends In: 4m 12s", "Remaining: 18:40");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern NEXT = TextPattern.of("tab.weather.next",
             "(?i)Next: *" + WEATHER + " in " + TIME, "Next: Blizzard III in 22m", "Next: Clear in 3m 5s");
+    /** Source: no reference; UNVERIFIED */
     static final TextPattern CYCLE = TextPattern.of("sidebar.weather.cycle",
             "(?i)(?:[^\\p{L}\\d\\s] *)?(?<name>Rain|Thunder(?:storm)?): *" + TIME,
             "Rain: 12m 34s", "☂ Thunder: 3m 2s");

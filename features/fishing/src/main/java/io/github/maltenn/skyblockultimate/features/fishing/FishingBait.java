@@ -165,7 +165,7 @@ public final class FishingBait implements Feature {
     private void update(boolean cast) {
         if (busy()) return;
         SkyblockItem held = values.get(SkyblockValues.HELD_ITEM).orElse(null);
-        if (!snapshot && held != null && BaitReadings.bait(held.id())) {
+        if (!snapshot && held != null && BaitReadings.bait(held)) {
             slots = Map.of(0, held);
             gains.remove(held.id());
         }

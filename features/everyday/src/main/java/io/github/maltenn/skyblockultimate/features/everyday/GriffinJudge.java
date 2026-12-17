@@ -4,7 +4,6 @@ import io.github.maltenn.skyblockultimate.api.item.Rarity;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.skyblock.PetReading;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 final class GriffinJudge {
     enum Ritual { ACTIVE, INACTIVE, UNKNOWN }
@@ -20,20 +19,16 @@ final class GriffinJudge {
     record Result(Ritual ritual, Stage stage, Verdict verdict) {}
 
     private static final Set<String> IDS = Set.of("ANCESTRAL_SPADE", "ARCHAIC_SPADE", "DEIFIC_SPADE");
-    private static final Pattern COLOUR = Pattern.compile("§.");
-    private static final Pattern SPADE = Pattern.compile("(?i)(?:Ancestral|Archaic|Deific)\\b.* Spade");
-    private static final Pattern GRIFFIN = Pattern.compile(
-            "(?i)(?:\\[Lvl\\s*\\d+\\]\\s*)?(?:\\[\\d+✦\\]\\s*)?✦?\\s*Griffin\\s*✦?");
 
     private GriffinJudge() {}
 
     static boolean spade(SkyblockItem item, Set<String> extra) {
         return IDS.contains(item.id()) || (!item.id().isEmpty() && extra.contains(item.id()))
-                || SPADE.matcher(COLOUR.matcher(item.name()).replaceAll("").strip()).matches();
+                || GriffinPatterns.SPADE.compiled().matcher(EverydayText.clean(item.name())).matches();
     }
 
     static boolean griffin(PetReading pet) {
-        return pet != null && !pet.dismissed() && GRIFFIN.matcher(pet.name().strip()).matches();
+        return pet != null && !pet.dismissed() && GriffinPatterns.GRIFFIN.compiled().matcher(EverydayText.clean(pet.name())).matches();
     }
 
     static Verdict petVerdict(PetReading pet, Rarity minimum) {
