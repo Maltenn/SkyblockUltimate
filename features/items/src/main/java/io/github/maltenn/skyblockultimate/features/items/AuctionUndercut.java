@@ -1,0 +1,181 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.ItemUpgrades;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
+import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@RegisterFeature(id = "items.ah_undercut")
+public final class AuctionUndercut implements Feature {
+    private static final String ID = "items.ah_undercut";
+    public static final Setting<Boolean> PANEL = Setting.toggle(ID + ".panel", true);
+    public static final Setting<Boolean> SIGN = Setting.toggle(ID + ".sign", true);
+    public static final Setting<Boolean> FEES = Setting.toggle(ID + ".fees", true);
+    public static final Setting<String> UNDERCUT = Setting.choice(ID + ".undercut", "round", "round", "one_coin");
+    public static final Setting<Long> OUTLIER_PERCENT = Setting.wholeNumber(ID + ".outlier_percent", 25, 5, 90);
+
+    public static final ValueKey<Long> PRICE = ValueKey.of(ID + "_price", Long.class);
+    public static final ValueKey<Long> LOWEST_BIN = ValueKey.of(ID + "_lowest_bin", Long.class);
+    public static final ValueKey<Long> NET = ValueKey.of(ID + "_net", Long.class);
+    public static final ValueKey<String> FLAG = ValueKey.of(ID + "_flag", String.class);
+
+    private Settings settings;
+    private Prices prices;
+    private ItemUpgrades upgrades;
+    private InstantSource clock;
+    private ValuePublisher<Long> price;
+    private ValuePublisher<Long> lowest;
+    private ValuePublisher<Long> net;
+    private ValuePublisher<String> flag;
+    private Suggestion suggestion;
+    private Instant expires;
+    private boolean logged;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        upgrades = ItemValue.upgrades(context);
+        clock = context.service(InstantSource.class);
+        Values values = context.service(Values.class);
+        price = context.own(values.publish(PRICE));
+        lowest = context.own(values.publish(LOWEST_BIN));
+        net = context.own(values.publish(NET));
+        flag = context.own(values.publish(FLAG));
+        clear();
+        context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
+        context.own(context.service(SignSuggestions.class).add(context.featureId(), this::suggest));
+        context.on(GameContextChanged.class, ignored -> clear());
+        context.on(MenuChanged.class, change -> {
+            if (change.menu().isPresent()) {
+                clear();
+            } else {
+                clearValues();
+                if (suggestion != null && expires == null) {
+                    expires = clock.instant().plusSeconds(30);
+                }
+            }
+        });
+    }
+
+    private void clearValues() {
+        price.clear();
+        lowest.clear();
+        net.clear();
+        flag.clear();
+    }
+
+    private void clear() {
+        clearValues();
+        suggestion = null;
+        expires = null;
+    }
+
+    private Optional<Suggestion> suggest(List<String> lines) {
+        if (expires != null && !clock.instant().isBefore(expires)) {
+            suggestion = null;
+        }
+        if (suggestion == null || !settings.get(SIGN)) {
+            return Optional.empty();
+        }
+        if (!logged && !lines.isEmpty()) {
+            logged = true;
+            System.getLogger(ID).log(System.Logger.Level.DEBUG, "Auction sign lines: {0}", lines);
+        }
+        return Optional.of(suggestion);
+    }
+
+    private Element panel(MenuContents contents) {
+        String type = contents.menu().map(menu -> menu.type()).orElse("");
+        boolean bin = type.equals("create_bin_auction");
+        if (!bin && !type.equals("create_auction")) {
+            if (contents.menu().isPresent()) {
+                clear();
+            }
+            return Element.EMPTY;
+        }
+        if (contents.items().size() != 1 || contents.items().getFirst().id().isBlank()) {
+            clear();
+            return Element.EMPTY;
+        }
+        SkyblockItem item = contents.items().getFirst();
+        String key = prices.priceKey(item);
+        var unit = prices.lowestBin(key);
+        var q = ListingQuote.quote(unit, prices.averageBin(key, 3), prices.npcSell(item.id()),
+                item.count(), bin, item.rarity().orElse(null) == Rarity.COMMON,
+                settings.get(UNDERCUT), settings.get(OUTLIER_PERCENT));
+        String label = bin ? "List for" : "Start at";
+        if (q.price() == 0) {
+            clear();
+            var bazaar = prices.bazaarSell(key);
+            boolean product = unit.isEmpty() && bazaar.isPresent();
+            flag.set(product ? "bazaar_item" : "no_data");
+            if (unit.isPresent()) {
+                lowest.set(Math.round(q.lowest()));
+            }
+            String hint = product ? "Sells on Bazaar for " + Format.coins(bazaar.getAsDouble() * item.count())
+                    : "No BIN to undercut";
+            return settings.get(PANEL) ? Ui.card(label, Ui.hint(hint)) : Element.EMPTY;
+        }
+        price.set(q.price());
+        lowest.set(Math.round(q.lowest()));
+        net.set(q.net());
+        flag.set(q.flag());
+        String display = Format.coins(q.price());
+        suggestion = new Suggestion(Long.toString(q.price()), label + " " + display);
+        expires = null;
+        if (!settings.get(PANEL)) {
+            return Element.EMPTY;
+        }
+        List<Element> rows = new ArrayList<>();
+        rows.add(Ui.row("Lowest BIN", Format.coins(q.lowest())));
+        boolean warning = q.flag().equals("low_outlier") || q.flag().equals("above_usual");
+        rows.add(Ui.row("Usual", q.usual() > 0 ? Format.coins(q.usual()) : "Unknown",
+                warning ? Tone.WARNING : Tone.NEUTRAL));
+        if (settings.get(FEES)) {
+            rows.add(Ui.row("You keep", Format.coins(q.net()), Tone.SUCCESS));
+            rows.add(Ui.hint("Duration fee extra"));
+        }
+        switch (q.flag()) {
+            case "low_outlier" -> rows.add(Ui.hint("Lowest is far below usual"));
+            case "above_usual" -> rows.add(Ui.hint("No one is selling cheaper than usual"));
+            case "npc_cap" -> rows.add(Ui.hint("Capped at 5x NPC for Common items"));
+            default -> { }
+        }
+        if (item.stars() > 0 || item.hotPotatoBooks() > 0 || item.recombobulated() || item.artOfWar()
+                || !item.enchantments().isEmpty() || !item.gems().isEmpty()) {
+            var stars = EssenceCosts.invested(item, upgrades, prices);
+            var estimate = ItemValue.estimate(item, prices, stars);
+            if (estimate.isPresent() && estimate.getAsDouble() * item.count() > q.lowest()) {
+                rows.add(Ui.row("Est. value", Format.coins(estimate.getAsDouble() * item.count())));
+            }
+            rows.add(Ui.hint("Upgrades not priced in"));
+        }
+        if (settings.get(SIGN)) {
+            rows.add(Ui.hint("Tab in the price sign fills it in"));
+        }
+        return Ui.card(Ui.header(item.id(), label, Ui.value(display, Tone.ACCENT)), rows);
+    }
+}
