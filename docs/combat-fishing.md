@@ -1372,6 +1372,66 @@ Outside #417 are sending or receiving coordinates and party ownership
 (`diana-kill-time`), Sphinx answers (`diana-sphinx`), creature counts and dry
 streaks (`diana-mobs`), cocoon tracking and any line or beam to a mob.
 
+## Diana creature counts (#429)
+
+`world.diana_mobs` is SAFE and on by default. In the Hub while the Mythological Ritual is active
+or its status is unknown, **Creatures** counts your creature dig lines by species. The card shows
+the total, session creatures per active hour, and the most frequent species with their shares.
+Open chat and hover for detail. Click the card to cycle through the numbered pages of species
+and streaks. The shared HUD fits three rows under the header in detail view.
+Choose session, term or profile. A term starts on Late Spring 27 and ends at the next election,
+including digs during Jerry rotations. The profile tracker keeps each year's counters separately.
+`/sbu tracker reset diana_mobs` clears the session. The visible card refreshes within 20 ticks.
+
+The feature shares the dig pattern and rare classification with [Diana rare mobs](#diana-rare-mobs-417),
+which handles titles, ownership, outlines and kills. Identical lines within 200 ms count once.
+`data/world/diana_creatures.csv` maps names and alternate spellings to stable keys. Unrecognised
+creatures get a key from their full name. A later alternate can bring those counts into a known row.
+Names added through `world.diana_rare.extra_names` have their own streaks and share the rule kind
+`other_rare`. Everything stays local. Chat stays intact and nothing goes to the server.
+
+### Dry streaks
+
+Each rare tracks how many eligible creatures you dug before finding it again and the elapsed
+wall time. A known Griffin below Legendary skips Inquisitor and Sphinx. Manticore and King Minos
+have no confirmed minimum yet, so every dig counts for them. Unknown pets and non-Griffins count
+because autopet can swap pets. Finding a rare always resets its own streak.
+
+The first interval says **since tracking began**. It counts toward the profile average and longest
+streak. Shortest starts with the first complete interval. Zero intervening eligible creatures after
+a previous find counts as back to back. The card shows eligible streaks, displays the average
+after two finds and warns when a streak exceeds twice its average by default.
+
+### Settings
+
+Under `world.diana_mobs.`, `hud` is on while holding a spade or for ten minutes after a dig.
+`hud_always` (off) keeps the card visible throughout the ritual in the Hub. `scope` defaults to
+`term` and also accepts `session` or `profile`. `rows` defaults to 5 (1–12). `percent`, `since_time`
+and `gate_by_griffin` are on. Turning the gate off counts all digs for every rare.
+`warn_factor` defaults to 2 (0–10, zero disables warnings). `streak_line` (on) shows a local
+result for three seconds. `sound` (off) pings only for back-to-back finds.
+
+### Values and triggers
+
+- `diana.creatures_session`, `diana.creatures_term` and `diana.creatures_profile` are totals.
+  `diana.creatures_per_hour` is the session rate and `diana.last_creature` is the species key.
+- `diana.since_minos_inquisitor`, `diana.since_sphinx`, `diana.since_manticore` and
+  `diana.since_king_minos` are current profile streaks.
+- `diana.creature_dug` carries `species`, `name`, `rare` and the species counts `session`, `term`, `profile`.
+- `diana.rare_streak` carries `kind` as in `diana.rare_dug`, `since`, `seconds` (−1 if unknown),
+  `back_to_back`, `average` (−1 if unknown) and `partial` for the first interval.
+
+### Not verified yet
+
+Use `/sbu record` through a ritual with a Legendary or better Griffin. Check every dig line and
+tier word, whether another player's dig reaches you, whether other sources such as cocoons print
+the same line, the Manticore and King Minos requirements and the Late Spring 27 boundary.
+
+Separate work covers loot share (`diana-lootshare`), cocoon re-spawns (`combat-cocoon`), drops
+and profit (`diana-loot`), Magic Find (`diana-magic-find`), past-term charts and archives
+(`diana-history`) and spawn chances (`diana-rates`). This feature excludes rewriting or hiding
+chat, party commands and achievements. `world.diana_burrows` already counts burrows.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival

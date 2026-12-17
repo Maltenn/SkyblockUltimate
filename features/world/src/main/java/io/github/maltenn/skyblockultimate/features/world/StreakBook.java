@@ -1,0 +1,85 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.features.world.CreatureCatalog.Species;
+import java.time.Instant;
+import java.util.Optional;
+
+final class StreakBook {
+    interface Store {
+        long total(String key);
+        long session(String key);
+        void add(String key, long amount);
+        void replace(String key, long amount);
+        Optional<String> label(String key);
+        void setLabel(String key, String value);
+    }
+
+    record Dug(Species species, long session, long term, long profile, long since, long seconds,
+               boolean backToBack, double average, boolean partial) {}
+
+    private final Store store;
+    private final CreatureCatalog catalog;
+
+    StreakBook(Store store, CreatureCatalog catalog) {
+        this.store = store;
+        this.catalog = catalog;
+    }
+
+    static String term(long now) {
+        return "t" + MythTerm.termYear(Instant.ofEpochMilli(now)) + ".";
+    }
+
+    // Read old learned spellings alongside the canonical counter without rewriting past terms.
+    long count(Species species, String scope, long now) {
+        boolean session = scope.equals("session");
+        String prefix = scope.equals("term") ? term(now) : "creature.";
+        long count = 0;
+        for (String key : catalog.keys(species))
+            count += session ? store.session(prefix + key) : store.total(prefix + key);
+        return count;
+    }
+
+    double average(String key) {
+        long found = store.total("found." + key);
+        return found == 0 ? -1 : (double) store.total("streak_sum." + key) / found;
+    }
+
+    long seconds(String label, long now) {
+        return store.label(label).map(time -> Math.max(0, now - Long.parseLong(time)) / 1000).orElse(-1L);
+    }
+
+    Dug dug(Species species, Optional<String> griffin, long now) {
+        String key = species.key();
+        String term = term(now);
+        store.add("all", 1);
+        store.add("creature." + key, 1);
+        store.add(term + "all", 1);
+        store.add(term + key, 1);
+        for (Species rare : catalog.rares()) {
+            String start = "start." + rare.key();
+            if (store.label(start).isEmpty()) store.setLabel(start, Long.toString(now));
+            if (!rare.key().equals(key) && rare.eligible(griffin)) store.add("since." + rare.key(), 1);
+        }
+
+        long since = -1;
+        long seconds = -1;
+        boolean partial = false;
+        boolean consecutive = false;
+        if (species.rare()) {
+            since = store.total("since." + key);
+            seconds = seconds("last." + key, now);
+            partial = store.total("found." + key) == 0;
+            consecutive = !partial && since == 0;
+            if (!partial && (store.total("found." + key) == 1 || since < store.total("best." + key)))
+                store.replace("best." + key, since);
+            if (partial || since > store.total("worst." + key)) store.replace("worst." + key, since);
+            store.replace("since." + key, 0);
+            store.add("found." + key, 1);
+            store.add("streak_sum." + key, since);
+            if (consecutive) store.add("b2b." + key, 1);
+            store.setLabel("last." + key, Long.toString(now));
+        }
+        return new Dug(species, count(species, "session", now), count(species, "term", now),
+                count(species, "profile", now), since, seconds, consecutive, species.rare() ? average(key) : -1, partial);
+    }
+}

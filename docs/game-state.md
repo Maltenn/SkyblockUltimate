@@ -1411,3 +1411,6 @@ domain catalogue and are not remotely correctable yet.
 | `fishing.totem.name` | unverified | Standalone `Totem of Corruption` name tag |
 | `fishing.totem.remaining` | unverified | `2m 05s`, `38s` or `Time Remaining: 1m 42s` with `minutes` and/or `seconds` |
 | `fishing.totem.owner` | unverified | `Owner: Alex` or `Placed by: River_7` with a 1–16 character `owner` |
+## Diana creature counts (#429)
+
+Reuses `chat.diana.creature_dug`. Check tier words on common creatures and whether any line comes from a dig that isn't yours.
