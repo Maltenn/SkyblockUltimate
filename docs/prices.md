@@ -1231,3 +1231,56 @@ titles, slots and marker items for Bestiary, guides, Garden upgrades, Stats Tuni
 and Community Shop, especially the selected tab and final upgrade line. Check whether the SkyBlock
 Menu leveling icon and Bazaar books carry SkyBlock IDs. Check ✔ and ✖ in the actual slot font.
 The replay fixtures use synthetic examples.
+
+## Minion helper (#481, `items.minion_helper`)
+
+Open a minion to see what its next tier still needs and what those materials cost now. The
+helper prices only the remaining materials. A minion has no market price. Unknown names and
+missing quotes show **no price**. The cost turns amber above your purse. The menu's action
+times give the increase in actions per hour, calculated as `100 × (current seconds / next seconds − 1)`.
+The panel shows storage gains and the cost per percentage point of extra speed when available.
+A next-tier stats slot without a remaining requirement is treated as ready. Reopen after crafting
+to refresh. Tier XII is treated as an NPC exchange and excluded from the craft ranking.
+
+In **Crafted Minions**, each recognized icon shows its first uncrafted tier or a green ✔.
+Hover for crafted ranges, the age of the last reading and its cost at current prices.
+The panel ranks learned upgrades across pages, with unpriced entries last. A **+** on the
+unique count means some pages have yet to be seen this session. Previously seen ticks still
+count. The [slot ladder](game/economy-minions.md) covers crafts alone, from five slots at zero
+crafts to 26 at 650. Profile upgrades are separate. The tracker keeps up to 128 requirements
+and 128 crafted records per identified profile, dropping the oldest first.
+
+On your private island the **Minions** card reads placed and total slots from the tab widget.
+It shows up to four problems with HUD details held. A line without a status does not raise an
+alert. With no tab widget, only the HUD details view shows the missing-widget hint.
+All advice is local. The helper never clicks or sends a command.
+
+### Settings
+
+Under `items.minion_helper.`, the feature, `panel`, `crafted_labels`, `cheapest` and `hud` start on.
+`cheapest_rows` defaults to 5 (1–12). `price` defaults to `insta_buy` for instant Bazaar buys.
+`buy_order` estimates an order using the instant-sell price. Both fall back to lowest BIN.
+`bin` uses only lowest BIN. `ok_statuses` is a comma-separated list, case insensitive, initially
+`ACTIVE`. Enable `status_alert` for a local line and `sound` to add a warning sound. Both start off.
+
+### Values and triggers
+
+- `items.minion_next_cost` and `items.minion_next_ready` clear on menu close or unknown readings.
+  `items.minion_ready` fires once per minion and target tier during activation with `minion` and `tier`.
+- `items.minion_unique_crafts` counts seen ticks. `items.minion_crafts_to_next_slot` clears at the cap.
+- `items.minions_placed`, `items.minion_slots` and `items.minions_attention` clear away from the
+  island or without the widget. Attention includes grouped counts. `items.minion_status` carries
+  `minion`, `tier` and `status` on entering attention, independently of alerts. The same name and
+  tier must leave attention for 30 seconds before another notification.
+
+### Not verified yet
+
+Use `/sbu record` for a minion that can upgrade, one that cannot, all three Crafted Minions pages
+and the island tab list. Check the requirement wording, wrapping and slot, both stat lines,
+the upgrade icon name, tier marks, whether icons carry IDs, widget lines and status words.
+Confirm the slot milestones against the game. The tests use synthetic readings.
+
+Outside this run are recipes for unseen tiers (need a permitted source), sack and inventory
+amounts (need API values including the sack book), storage XP and production estimates
+(`qol-minion-storage`), Inferno fuel profit and guard (`qol-inferno`), daily hopper coins,
+last-emptied markers in the world and a Bazaar shortcut.

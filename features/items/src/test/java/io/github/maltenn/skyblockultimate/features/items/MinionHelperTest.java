@@ -1,0 +1,238 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.features.items.MinionHelper.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.hud.HudSpace;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class MinionHelperTest {
+    private static final Id ID = Id.of("items.minion_helper");
+    private ReplayHarness game;
+    private Values values;
+    private long now = 1000;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.prices().name("SNOW_BLOCK", "Snow Block").bazaar("SNOW_BLOCK", 10, 8);
+        location("hub");
+        profile(1);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void profile(int n) {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Profile" + n), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + n), false));
+    }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, island, null));
+    }
+
+    private void enabled(boolean on) {
+        game.kernel().settings().set(Setting.toggle("items.minion_helper.enabled", true), on);
+        game.kernel().features().refresh();
+    }
+
+    private SlotItem icon(int slot, String name, String... lines) {
+        return new SlotItem(slot, "minecraft:player_head", null, 1, GameText.of(name),
+                List.of(lines).stream().map(GameText::of).toList());
+    }
+
+    private Menu open(String title, SlotItem... slots) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), 54));
+        game.accept(new Facts.MenuContents(1, List.of(slots)));
+        return game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+    }
+
+    private String draw(Menu menu, int slot) {
+        var panels = game.services().menuPanels();
+        var canvas = new TextCanvas(160, 80);
+        var layout = new ElementLayout(new FixedWidthMeasurer());
+        if (slot < 0) {
+            panels.update(new MenuContents(Optional.of(menu), List.of()), Themes.MODERN, layout);
+            panels.drawList().replay(canvas);
+        } else {
+            panels.hover(menu, menu.item(slot).orElseThrow(), false, Themes.MODERN, layout);
+            panels.hoverDrawList().replay(canvas);
+        }
+        return canvas.toString();
+    }
+
+    @Test
+    void advicePersistsAndLabelsStayInTheMenu() {
+        var own = open("Snow Minion I", icon(1, "Info", "Time Between Actions: 14s", "Max Storage: 64"),
+                icon(30, "Upgrade", "Time Between Actions: 12s", "Max Storage: 128", "You need 64 more Snow Block."));
+        var panel = draw(own, -1);
+        assertTrue(panel.contains("640") && panel.contains("+16.7%") && panel.contains("128"), panel);
+        assertEquals(640, values.get(COST).orElseThrow());
+        assertFalse(values.get(READY).orElseThrow());
+        game.kernel().settings().set(PRICE, "buy_order");
+        assertEquals(512, values.get(COST).orElseThrow());
+        game.kernel().settings().set(PANEL, false);
+        assertFalse(draw(own, -1).contains("Next tier"));
+        game.accept(new Facts.MenuClosed(1));
+        assertTrue(values.get(COST).isEmpty());
+        assertTrue(values.get(READY).isEmpty());
+        now += 3 * 86400000L;
+        var menu = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"),
+                icon(9, "Clay Minion", "✔ Tier I"), icon(10, "Back"));
+        assertEquals(2, values.get(UNIQUE).orElseThrow());
+        assertEquals(3, values.get(TO_SLOT).orElseThrow());
+        panel = draw(menu, -1);
+        assertTrue(panel.contains("512") && panel.contains("2+") && panel.contains("Snow Minion II"), panel);
+        var hover = draw(menu, 7);
+        assertTrue(hover.contains("3 d ago") && hover.contains("Snow Block"), hover);
+        game.prices().bazaar("SNOW_BLOCK", 12, 11);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        assertTrue(draw(menu, -1).contains("704"));
+        var overlays = game.services().slotOverlays();
+        var snow = menu.item(7).orElseThrow();
+        assertEquals(Optional.of(SlotDecoration.text("II", SlotText.WHITE)), overlays.menuSlotDecoration(snow, menu));
+        assertEquals(Optional.of(SlotDecoration.text("✔", SlotText.GREEN)),
+                overlays.menuSlotDecoration(menu.item(9).orElseThrow(), menu));
+        assertTrue(overlays.menuSlotDecoration(menu.item(10).orElseThrow(), menu).isEmpty());
+        var item = SlotLabelsTest.item("{\"id\":\"SNOW_GENERATOR_4\"}", "Snow Minion IV");
+        assertEquals(Optional.of(SlotDecoration.text("IV", SlotText.WHITE)), overlays.decoration(item, Optional.of(menu)));
+        game.kernel().settings().set(CRAFTED_LABELS, false);
+        assertTrue(overlays.menuSlotDecoration(snow, menu).isEmpty());
+        game.kernel().settings().reset(CRAFTED_LABELS);
+        assertTrue(overlays.menuSlotDecoration(snow, menu).isPresent());
+        game.accept(new Facts.MenuClosed(1));
+        enabled(false);
+        assertTrue(values.get(UNIQUE).isEmpty());
+        assertFalse(game.hud().widgets().contains(ID));
+        enabled(true);
+        assertEquals(2, values.get(UNIQUE).orElseThrow());
+        menu = open("(2/3) Crafted Minions", icon(8, "Coal Minion", "✖ Tier I"));
+        assertTrue(draw(menu, -1).contains("704"));
+        profile(2);
+        assertTrue(values.get(UNIQUE).isEmpty());
+        assertFalse(draw(menu, -1).contains("704"));
+        profile(1);
+        assertEquals(2, values.get(UNIQUE).orElseThrow());
+    }
+
+    @Test
+    void unknownMaterialStaysUnpricedAndLateProfileIdKeepsReadings() {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Pear"), false));
+        var own = open("Snow Minion I", icon(3, "Upgrade", "You need 32 more Unlisted Material."));
+        assertTrue(values.get(COST).isEmpty());
+        assertFalse(values.get(READY).orElseThrow());
+        assertTrue(draw(own, -1).contains("no price"));
+        var page = open("(1/3) Crafted Minions", icon(7, "Snow Minion", "✔ Tier I", "✖ Tier II"));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-000000000003"), false));
+        assertTrue(draw(page, -1).contains("no price"));
+        game.accept(new Facts.MenuClosed(1));
+        enabled(false);
+        enabled(true);
+        assertEquals(1, values.get(UNIQUE).orElseThrow());
+        page = open("(2/3) Crafted Minions", icon(7, "Iron Minion", "✖ Tier I"));
+        assertTrue(draw(page, -1).contains("no price"));
+        profile(1);
+        assertTrue(values.get(UNIQUE).isEmpty());
+    }
+
+    @Test
+    void readyFiresOnceAndExchangeIsExcluded() {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("items.minion_ready"), events::add);
+        var next = icon(42, "Next tier", "Max Storage: 128");
+        open("Snow Minion I", next);
+        assertTrue(values.get(READY).orElseThrow());
+        assertEquals(0, values.get(COST).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        open("Snow Minion I", next);
+        var exchange = open("Snow Minion XI", next);
+        assertTrue(draw(exchange, -1).contains("NPC exchange"));
+        assertTrue(values.get(READY).isEmpty());
+        assertEquals(List.of(Map.of("minion", "Snow Minion", "tier", 2L)), events);
+    }
+
+    private void tab(String status) {
+        game.accept(new Facts.TabList(GameText.of(""), GameText.of(""), List.of(GameText.of("Guests (1)"),
+                GameText.of("Minions: 20/25"), GameText.of(" 2x Snow Minion XI [" + status + "]"))));
+    }
+
+    private boolean live() {
+        game.hud().frame(new TextCanvas(200, 100), new HudSpace(1200, 900, 1, 1), Map.of(), null);
+        return game.hud().live(ID);
+    }
+
+    @Test
+    void alertsRequireAQuietIntervalOnTheIsland() {
+        location("private_island");
+        assertFalse(live());
+        game.hud().setExpanded(true);
+        assertTrue(live());
+        game.hud().setExpanded(false);
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("items.minion_status"), events::add);
+        tab("BLOCKED");
+        assertEquals(20, values.get(PLACED).orElseThrow());
+        assertEquals(25, values.get(SLOTS).orElseThrow());
+        assertEquals(2, values.get(ATTENTION).orElseThrow());
+        assertTrue(live());
+        assertTrue(values.get(Id.of("sbu.alert.line")).isEmpty());
+        game.kernel().settings().set(HUD, false);
+        assertFalse(live());
+        game.kernel().settings().set(HUD, true);
+        assertTrue(live());
+        game.kernel().settings().set(STATUS_ALERT, true);
+        game.kernel().settings().set(SOUND, true);
+        tab("FULL");
+        tab("ACTIVE");
+        now += 29000;
+        tab("BLOCKED");
+        assertEquals(1, events.size());
+        tab("ACTIVE");
+        now += 30000;
+        tab("BLOCKED");
+        assertEquals(2, events.size());
+        assertEquals(Map.of("tier", 11L, "minion", "Snow Minion", "status", "BLOCKED"), events.getLast());
+        assertEquals("Snow Minion XI: BLOCKED", values.get(Id.of("sbu.alert.line")).orElseThrow());
+        assertEquals(1, game.alerts().stream().filter("sound WARNING"::equals).count());
+        game.kernel().settings().set(OK, "active, blocked");
+        assertEquals(0, values.get(ATTENTION).orElseThrow());
+        location("hub");
+        tab("FULL");
+        assertFalse(live());
+        assertTrue(values.get(PLACED).isEmpty());
+        assertTrue(values.get(SLOTS).isEmpty());
+        assertTrue(values.get(ATTENTION).isEmpty());
+        assertEquals(2, events.size());
+    }
+}

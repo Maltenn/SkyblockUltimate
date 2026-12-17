@@ -248,6 +248,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.bestiary` | verified | `Bestiary` |
 | `menu.crafted_minions` | verified | `(1/3) Crafted Minions` |
 | `menu.minion` | verified | `Cobblestone Minion I` |
+| `menu.minion.need_more` | unverified | `You need 64 more Enchanted Cobblestone.` |
+| `menu.minion.action_time` | unverified | `Time Between Actions: 12.5s` |
+| `menu.minion.max_storage` | unverified | `Max Storage: 1,024` |
+| `menu.crafted_minions.tier` | unverified | `✔ Tier I`, `✖ Tier XI` |
+| `tab.minions.entry` | unverified | `2x Snow Minion XI [BLOCKED]` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
 | `menu.create_bin_auction` | unverified | `Create BIN Auction` |
