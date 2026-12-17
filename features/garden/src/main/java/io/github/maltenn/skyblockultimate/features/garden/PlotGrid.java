@@ -2,7 +2,9 @@ package io.github.maltenn.skyblockultimate.features.garden;
 
 import io.github.maltenn.skyblockultimate.api.world.Box;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -15,7 +17,7 @@ final class PlotGrid {
         {"17", "7", "4", "8", "18"},
         {"23", "19", "12", "20", "24"}
     };
-    private static final int SIZE = 96;
+    static final int SIZE = 96;
     private final Map<String, Cell> learned = new HashMap<>();
     private String layout = "table";
 
@@ -35,7 +37,28 @@ final class PlotGrid {
 
     String layout() { return layout; }
 
-    private static Optional<Cell> locate(double x, double z) {
+    static Optional<String> number(Cell c) {
+        if (c.row < 0 || c.row >= TABLE.length || c.col < 0 || c.col >= TABLE[c.row].length) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(TABLE[c.row][c.col]);
+    }
+
+    static Box bounds(Cell c, double floorY, double height) {
+        return Box.around(new Vec3(c.x(), floorY, c.z()), SIZE, height);
+    }
+
+    static List<Cell> cells() {
+        List<Cell> plots = new ArrayList<>();
+        for (int row = 0; row < TABLE.length; row++) {
+            for (int col = 0; col < TABLE[row].length; col++) {
+                if (TABLE[row][col] != null) plots.add(new Cell(col, row));
+            }
+        }
+        return List.copyOf(plots);
+    }
+
+    static Optional<Cell> locate(double x, double z) {
         if (!(x >= -240 && x < 240 && z >= -240 && z < 240)) return Optional.empty();
         int col = (int) (Math.floor(x) + 240) / SIZE;
         int row = (int) (Math.floor(z) + 240) / SIZE;

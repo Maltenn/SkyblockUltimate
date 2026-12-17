@@ -1,0 +1,244 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.garden.PlotBook.Side;
+import io.github.maltenn.skyblockultimate.features.garden.PlotBook.Standing;
+import io.github.maltenn.skyblockultimate.features.garden.PlotGrid.Cell;
+import io.github.maltenn.skyblockultimate.features.garden.PlotShapes.View;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+@RegisterFeature(id = "garden.plots", islands = {"garden"})
+public final class PlotBorders implements Feature {
+    public static final ValueKey<String> NAME = ValueKey.of("garden.plot_name", String.class);
+    public static final ValueKey<Long> NUMBER = ValueKey.of("garden.plot_number", Long.class);
+    public static final ValueKey<String> PRESET = ValueKey.of("garden.plot_preset", String.class);
+    public static final ValueKey<Long> EDGE = ValueKey.of("garden.plot_edge", Long.class);
+    public static final ValueKey<String> SIDE = ValueKey.of("garden.plot_edge_side", String.class);
+    public static final ValueKey<String> ACROSS = ValueKey.of("garden.plot_across", String.class);
+    public static final ValueKey<Long> UNLOCKED = ValueKey.of("garden.plots_unlocked", Long.class);
+
+    private static final int FLOOR_Y = 66; // Unverified until a position recording.
+    private static final String PREFIX = "garden.plots.";
+    public static final Setting<String> BORDERS = Setting.choice(PREFIX + "borders", "edge", "edge", "current", "all", "off");
+    public static final Setting<Long> EDGE_BLOCKS = Setting.wholeNumber(PREFIX + "edge_blocks", 6, 1, 48);
+    public static final Setting<Long> HEIGHT = Setting.wholeNumber(PREFIX + "height", 12, 2, 40);
+    public static final Setting<String> LABELS = Setting.choice(PREFIX + "labels", "off", "off", "current", "nearby", "all");
+    public static final Setting<Boolean> DETAILS = Setting.toggle(PREFIX + "label_details", true);
+    public static final Setting<Boolean> NEIGHBOUR = Setting.toggle(PREFIX + "neighbour_label", true);
+    public static final Setting<Boolean> THROUGH = Setting.toggle(PREFIX + "through_walls", false);
+    public static final Setting<String> COLOR = Setting.text(PREFIX + "color", "FF5599FF");
+    public static final Setting<String> EDGE_COLOR = Setting.text(PREFIX + "edge_color", "FFFFAA00");
+    public static final Setting<String> LOCKED_COLOR = Setting.text(PREFIX + "locked_color", "FF777777");
+
+    private Tracker tracker;
+    private PlayerPosition position;
+    private Mobs mobs;
+    private Triggers triggers;
+    private WorldShapes.Handle shapes;
+    private ValuePublisher<String> name, preset, side, across;
+    private ValuePublisher<Long> number, edge, unlocked;
+    private PlotBook book;
+    private View view;
+    private long settingsVersion;
+    private long sampledSettings, sampledBook = -1, wallKey;
+    private List<Shape> drawn = List.of();
+    private Vec3 last;
+    private Cell current, entered;
+    private Standing cached;
+    private Box bounds;
+    private boolean near;
+
+    @Override
+    public void activate(FeatureContext ctx) {
+        var values = ctx.service(Values.class);
+        var settings = ctx.service(Settings.class);
+        tracker = ctx.service(Trackers.class).tracker(ctx.featureId());
+        position = ctx.service(PlayerPosition.class);
+        mobs = ctx.service(Mobs.class);
+        triggers = ctx.service(Triggers.class);
+        shapes = ctx.own(ctx.service(WorldShapes.class).add(List.of()));
+        name = ctx.own(values.publish(NAME));
+        number = ctx.own(values.publish(NUMBER));
+        preset = ctx.own(values.publish(PRESET));
+        edge = ctx.own(values.publish(EDGE));
+        side = ctx.own(values.publish(SIDE));
+        across = ctx.own(values.publish(ACROSS));
+        unlocked = ctx.own(values.publish(UNLOCKED));
+        configure(settings);
+        for (Setting<?> setting : List.of(BORDERS, EDGE_BLOCKS, HEIGHT, LABELS, DETAILS, NEIGHBOUR,
+                THROUGH, COLOR, EDGE_COLOR, LOCKED_COLOR)) {
+            ctx.own(settings.onChange(setting, ignored -> configure(settings)));
+        }
+        profile();
+        ctx.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> profile()));
+        ctx.on(MenuChanged.class, e -> e.menu().ifPresent(menu -> {
+            if (book.readMenu(menu.title(), menu.items())) save();
+        }));
+        ctx.on(SidebarChanged.class, e -> {
+            var match = SprayPatterns.PLOT.compiled().matcher(values.get(SkyblockValues.AREA).orElse(""));
+            if (!match.matches()) return;
+            Vec3 player = feet();
+            if (player == null) return;
+            long before = book.version();
+            book.learnHere(match.group("plot").strip(), player.x(), player.z());
+            if (book.version() != before) save();
+        });
+        ctx.scheduler().every(4, this::sample);
+    }
+
+    private void configure(Settings s) {
+        view = new View(s.get(BORDERS), s.get(EDGE_BLOCKS), s.get(HEIGHT), s.get(LABELS),
+                s.get(DETAILS), s.get(NEIGHBOUR), s.get(THROUGH), color(s.get(COLOR), COLOR),
+                color(s.get(EDGE_COLOR), EDGE_COLOR), color(s.get(LOCKED_COLOR), LOCKED_COLOR));
+        settingsVersion++;
+    }
+
+    static int color(String text, Setting<String> setting) {
+        String hex = text.strip();
+        if (hex.length() == 6) hex = "FF" + hex;
+        if (hex.length() != 8 || !hex.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
+            hex = setting.defaultValue();
+        }
+        return Integer.parseUnsignedInt(hex, 16);
+    }
+
+    private void profile() {
+        book = new PlotBook();
+        book.load(tracker::label);
+        sampledBook = -1;
+        entered = current = null;
+        near = false;
+        clear();
+        display(List.of());
+        updateCount();
+    }
+
+    private void save() {
+        book.save(tracker::setLabel, tracker::removeLabel);
+        updateCount();
+    }
+
+    private void updateCount() {
+        long count = book.open();
+        if (count < 0) unlocked.clear();
+        else unlocked.set(count);
+    }
+
+    private Vec3 feet() {
+        var feet = position.feet();
+        return feet.isPresent() ? feet.get() : mobs.player().orElse(null);
+    }
+
+    private void sample() {
+        Vec3 p = feet();
+        boolean changed = sampledBook != book.version() || sampledSettings != settingsVersion;
+        if (!changed && (p == last || p != null && last != null && Math.floor(p.x()) == Math.floor(last.x())
+                && Math.floor(p.z()) == Math.floor(last.z()))) return;
+        last = p;
+        sampledBook = book.version();
+        sampledSettings = settingsVersion;
+        if (p == null) {
+            current = entered = null;
+            near = false;
+            clear();
+            display(List.of());
+            return;
+        }
+        // Within the same cell and facing the same nearest side, all metadata is still valid.
+        // Only distance, trigger thresholds and the snapped wall geometry can change.
+        if (!changed && current != null && p.x() >= bounds.min().x() && p.x() < bounds.max().x()
+                && p.z() >= bounds.min().z() && p.z() < bounds.max().z()
+                && cached.side() == Side.nearest(bounds, p.x(), p.z())) {
+            long key = PlotShapes.wallKey(cached, bounds, view, p.x(), p.z());
+            if (key == wallKey) {
+                movement(cached, cached.side().distance(bounds, p.x(), p.z()));
+                return;
+            }
+        }
+        var standing = book.at(p.x(), p.z());
+        if (standing.isEmpty()) {
+            if (current != null) clear();
+            if (entered != null && entered.distance(p) >= 1) entered = null;
+            changed |= current != null;
+            current = null;
+            near = false;
+        } else {
+            var here = standing.get();
+            if (!here.cell().equals(current)) {
+                current = here.cell();
+                bounds = PlotGrid.bounds(current, FLOOR_Y, view.height());
+                near = false;
+                changed = true;
+            }
+            cached = here;
+            publish(here);
+            long key = PlotShapes.wallKey(here, bounds, view, p.x(), p.z());
+            changed |= key != wallKey;
+            wallKey = key;
+        }
+        if (changed) display(PlotShapes.draw(book, standing, view, FLOOR_Y, p.x(), p.z()));
+    }
+
+    private void display(List<Shape> next) {
+        if (drawn.equals(next)) return;
+        shapes.set(next);
+        drawn = next;
+    }
+
+    private void clear() {
+        name.clear();
+        number.clear();
+        preset.clear();
+        edge.clear();
+        side.clear();
+        across.clear();
+    }
+
+    private void publish(Standing here) {
+        name.set(here.info().name());
+        number.set(Long.parseLong(here.info().number()));
+        here.info().preset().ifPresentOrElse(preset::set, preset::clear);
+        side.set(here.side().direction);
+        here.across().ifPresentOrElse(across::set, across::clear);
+        movement(here, here.edge());
+    }
+
+    private void movement(Standing here, double distance) {
+        long blocks = (long) distance;
+        edge.set(blocks);
+        String plot = here.info().name();
+        if (distance >= 1 && !current.equals(entered)) {
+            String from = entered == null ? "" : book.info(entered).name();
+            entered = current;
+            long n = Long.parseLong(here.info().number());
+            triggers.fire(Id.of("garden.plot_entered"), Map.of("plot", plot, "number", n, "from", from));
+        }
+        if (blocks > view.edgeBlocks() + 2) near = false;
+        if (!near && blocks <= view.edgeBlocks()) {
+            near = true;
+            triggers.fire(Id.of("garden.plot_edge"), Map.of("plot", plot, "side", here.side().direction, "blocks", blocks));
+        }
+    }
+}

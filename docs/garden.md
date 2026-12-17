@@ -78,6 +78,66 @@ Triggers under the same prefix are `pest_plot_infested` (plot, pests),
 `pest_plot_cleared` (plot), `pests_clear` (plots_cleared since the previous zero)
 and `pest_guess` (plot, distance, kind).
 
+## Plot borders and labels (#376, `garden.plots`)
+
+Walk within six blocks of a border to see a thin wall fade in over four steps. The nearest
+wall names the next plot or the Barn. At an outer edge there's no neighbour label. At a
+corner both walls appear. No key is needed and the middle of the plot stays clear by default.
+
+Open **Configure Plots** to learn names, presets, locked plots and the Greenhouse marker.
+The 2026-12-14 menus recording shows 19 unlocked plots, including the Greenhouse, and
+plot 5 named CLEARED. A cost line marks a locked plot. A named plot without a cost or
+Greenhouse line counts as open, even without a preset. The sidebar can also teach the
+grid a name when you're at least three blocks inside a plot. Tracker labels keep the
+results per profile across restarts. This uses the pest finder's self-correcting grid logic.
+Each feature still learns its own map.
+
+### Values and rules
+
+| Value | Meaning |
+| --- | --- |
+| `garden.plot_name`, `garden.plot_number` | Display name (falls back to the number) and numeric plot number, even without pests |
+| `garden.plot_preset` | Preset from the menu, absent when unknown |
+| `garden.plot_edge`, `garden.plot_edge_side` | Whole blocks to the nearest border, rounded down, and `north`, `south`, `west` or `east` |
+| `garden.plot_across` | Neighbour name or `Barn`, absent beyond the outer border |
+| `garden.plots_unlocked` | Known open plots including the Greenhouse, absent until a state is known |
+
+Only the unlocked count remains in the Barn or beyond the grid. All values clear on
+deactivation. Position is sampled every four ticks. Rules work with borders off.
+
+- `garden.plot_entered` fires one block inside a new plot with `plot`, `number` and `from`
+  (empty when arriving from the Barn or a path). Stepping along the seam won't repeat it.
+- `garden.plot_edge` fires with `plot`, `side` and `blocks` when the whole-block distance
+  reaches `edge_blocks` or less. It resets above `edge_blocks + 2` or on changing plots.
+
+### Settings
+
+All keys start with `garden.plots.`. Colours accept `RRGGBB` or `AARRGGBB` and fall back to the defaults.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `borders` | `edge` | Nearby walls only. `current` or `all` adds persistent plot outlines. `off` hides both. |
+| `edge_blocks`, `height` | 6, 12 | Approach range (1–48 blocks) and wall height (2–40 blocks) |
+| `neighbour_label` | on | Name the plot across the nearest wall, snapping the label every four blocks |
+| `labels` | `off` | Centre labels for `current`, `nearby` (including diagonal neighbours) or `all`. Other plots show distance. |
+| `label_details` | on | Add custom name, preset and locked or greenhouse state to the number |
+| `through_walls` | off | See other plots' fixed outlines and labels through blocks. Current plot and approach walls stay depth-tested. |
+| `color`, `edge_color`, `locked_color` | `FF5599FF`, `FFFFAA00`, `FF777777` | Plot, approach and locked colours |
+
+### Not verified yet
+
+Use `/sbu record` with F3 visible while walking slowly across several borders, including
+one next to the Barn and one at the outer edge. Check the ±240 extent, 96-block cells and
+floor at Y 66. Stand in a renamed plot to check whether the sidebar shows its name or number.
+Capture Configure Plots with an unmet requirement and again immediately after buying a plot.
+Check the Greenhouse height and whether builds commonly exceed the default 12-block walls.
+
+Out of scope for this run are a build-limit line (height unknown), Greenhouse tools,
+prices and compost costs (`farm-plot-cost`), lane reminders (`farm-lane` can use
+`garden.plot_edge`) and sharing one book with PestFinder. A key toggle needs an
+`@Experimental` feature key API and platform support. An inventory map needs a screen
+widget API, and click-to-teleport sends a command that needs Marc's decision.
+
 ## Sprays and repellent (305)
 
 Hold the details key on the Garden card to check the current plot and Pest Repellent.

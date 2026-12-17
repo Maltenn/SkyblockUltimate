@@ -1,0 +1,175 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.world.Box;
+import io.github.maltenn.skyblockultimate.features.garden.PlotGrid.Cell;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
+final class PlotBook {
+    static final TextPattern PRESET = TextPattern.of("menu.garden.plot_preset",
+            "Preset: (?<preset>.+)", "Preset: FullInfinite1", "Preset: EMPTY");
+    static final TextPattern COST = TextPattern.of("menu.garden.plot_cost", "Cost:", "Cost:");
+    static final TextPattern GREENHOUSE = TextPattern.of("menu.garden.plot_greenhouse",
+            "Greenhouse Plot", "Greenhouse Plot");
+
+    enum State { OPEN, LOCKED, GREENHOUSE, UNKNOWN }
+
+    enum Side {
+        NORTH, SOUTH, WEST, EAST;
+
+        private static final Side[] SIDES = values();
+        final String direction = name().toLowerCase(Locale.ROOT);
+
+        static Side nearest(Box box, double x, double z) {
+            Side nearest = NORTH;
+            for (Side side : SIDES) {
+                if (side.distance(box, x, z) < nearest.distance(box, x, z)) nearest = side;
+            }
+            return nearest;
+        }
+
+        double distance(Box box, double x, double z) {
+            return switch (this) {
+                case NORTH -> z - box.min().z();
+                case SOUTH -> box.max().z() - z;
+                case WEST -> x - box.min().x();
+                case EAST -> box.max().x() - x;
+            };
+        }
+
+        Cell neighbour(Cell c) {
+            return switch (this) {
+                case NORTH -> new Cell(c.col(), c.row() - 1);
+                case SOUTH -> new Cell(c.col(), c.row() + 1);
+                case WEST -> new Cell(c.col() - 1, c.row());
+                case EAST -> new Cell(c.col() + 1, c.row());
+            };
+        }
+    }
+
+    record PlotInfo(String number, String name, Optional<String> preset, State state) {}
+    record Standing(Cell cell, PlotInfo info, double edge, Side side, Optional<String> across) {}
+
+    private final PlotGrid grid = new PlotGrid();
+    private final Map<Cell, PlotInfo> plots = new HashMap<>();
+    private long version;
+
+    long version() { return version; }
+
+    boolean readMenu(String title, List<MenuItem> items) {
+        if (!PestFinder.CONFIGURE.compiled().matcher(title).matches()) return false;
+        long before = version;
+        for (var item : items) {
+            Cell cell = new Cell(item.slot() % 9 - 2, item.slot() / 9);
+            if (PlotGrid.number(cell).isEmpty()) continue;
+            var match = SprayPatterns.PLOT.compiled().matcher(item.name());
+            if (!match.matches()) continue;
+            String name = match.group("plot").strip();
+            if (!valid(name)) continue;
+            Optional<String> preset = Optional.empty();
+            State state = State.OPEN;
+            for (String line : item.lore()) {
+                String text = line.strip();
+                var found = PRESET.compiled().matcher(text);
+                if (found.matches()) preset = Optional.of(found.group("preset").strip()).filter(PlotBook::valid);
+                if (COST.compiled().matcher(text).matches()) state = State.LOCKED;
+                if (state != State.LOCKED && GREENHOUSE.compiled().matcher(text).matches()) state = State.GREENHOUSE;
+            }
+            var old = info(cell);
+            grid.learn(name, cell);
+            var next = describe(cell, preset, state);
+            plots.put(cell, next);
+            if (!next.equals(old)) version++;
+        }
+        return before != version;
+    }
+
+    void learnHere(String name, double x, double z) {
+        if (!valid(name)) return;
+        var before = grid.plotAt(x, z);
+        grid.learn(name, x, z);
+        if (!before.equals(grid.plotAt(x, z))) version++;
+    }
+
+    Optional<Standing> at(double x, double z) {
+        return PlotGrid.locate(x, z).map(cell -> {
+            Box box = PlotGrid.bounds(cell, 0, 0);
+            Side nearest = Side.nearest(box, x, z);
+            Cell other = nearest.neighbour(cell);
+            var across = other.equals(new Cell(2, 2)) ? Optional.of("Barn")
+                    : PlotGrid.number(other).map(ignored -> info(other).name());
+            return new Standing(cell, info(cell), nearest.distance(box, x, z), nearest, across);
+        });
+    }
+
+    PlotInfo info(Cell cell) {
+        PlotInfo stored = plots.get(cell);
+        return stored == null ? describe(cell, Optional.empty(), State.UNKNOWN)
+                : describe(cell, stored.preset(), stored.state());
+    }
+
+    private PlotInfo describe(Cell cell, Optional<String> preset, State state) {
+        String table = PlotGrid.number(cell).orElseThrow();
+        var centre = PlotGrid.bounds(cell, 0, 0).center();
+        String name = grid.plotAt(centre.x(), centre.z()).orElse(table);
+        return new PlotInfo(numeric(name) ? name : table, name, preset, state);
+    }
+
+    private static boolean numeric(String name) {
+        return name.chars().allMatch(Character::isDigit);
+    }
+
+    private static boolean valid(String text) {
+        if (text.isBlank() || text.chars().anyMatch(Character::isISOControl)) return false;
+        if (!numeric(text)) return true;
+        try {
+            Long.parseLong(text);
+            return true;
+        } catch (NumberFormatException overflow) {
+            return false;
+        }
+    }
+
+    long open() {
+        if (plots.values().stream().noneMatch(p -> p.state() != State.UNKNOWN)) return -1;
+        return plots.values().stream().filter(p -> p.state() == State.OPEN || p.state() == State.GREENHOUSE).count();
+    }
+
+    void load(Function<String, Optional<String>> labels) {
+        for (Cell cell : PlotGrid.cells()) {
+            String n = PlotGrid.number(cell).orElseThrow();
+            labels.apply("name_" + n).filter(PlotBook::valid).ifPresent(name -> grid.learn(name, cell));
+            var preset = labels.apply("preset_" + n).filter(PlotBook::valid);
+            State state = switch (labels.apply("state_" + n).orElse("")) {
+                case "open" -> State.OPEN;
+                case "locked" -> State.LOCKED;
+                case "greenhouse" -> State.GREENHOUSE;
+                default -> State.UNKNOWN;
+            };
+            plots.put(cell, describe(cell, preset, state));
+        }
+        version++;
+    }
+
+    void save(BiConsumer<String, String> put, Consumer<String> remove) {
+        for (Cell cell : PlotGrid.cells()) {
+            String n = PlotGrid.number(cell).orElseThrow();
+            PlotInfo plot = info(cell);
+            // Never restore a displaced table number over its learned location.
+            if (grid.cell(plot.name()).filter(cell::equals).isPresent()) put.accept("name_" + n, plot.name());
+            else remove.accept("name_" + n);
+            if (plot.preset().isPresent()) put.accept("preset_" + n, plot.preset().get());
+            else remove.accept("preset_" + n);
+            if (plot.state() == State.UNKNOWN) remove.accept("state_" + n);
+            else put.accept("state_" + n, plot.state().name().toLowerCase(Locale.ROOT));
+        }
+    }
+}

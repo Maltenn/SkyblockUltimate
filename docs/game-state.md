@@ -573,6 +573,17 @@ The Garden module checks cleaned lines from the 2026-12-14 recordings in
 | `menu.garden.configure_plots` | verified | `Configure Plots` | menus |
 | `menu.garden.plot_pests` | verified | `This plot has 1  Pest!`, `This plot has 2  Pests!` | menus |
 
+### Garden plots (#376)
+
+Configure Plots uses the existing menu title and `sidebar.garden.plot` name pattern.
+`PlotBookTest` checks these stripped lore lines against the 2026-12-14 menu capture.
+
+| Key | Confidence | Example | Recording |
+| --- | --- | --- | --- |
+| `menu.garden.plot_preset` | verified | `Preset: FullInfinite1`, `Preset: EMPTY` | menus |
+| `menu.garden.plot_cost` | verified | `Cost:` | menus |
+| `menu.garden.plot_greenhouse` | verified | `Greenhouse Plot` | menus |
+
 ### Garden composter upgrades
 
 The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
