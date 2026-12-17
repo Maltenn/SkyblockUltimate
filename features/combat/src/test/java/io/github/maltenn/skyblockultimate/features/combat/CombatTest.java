@@ -315,6 +315,21 @@ class CombatTest {
     }
 
     @Test
+    void liveQuestCompleteCountsTheKillOnce() {
+        // 2026-12-17 recording: an instant claim shows only "QUEST COMPLETE", then the next quest.
+        harness.accept(chat("  SLAYER QUEST STARTED!"));
+        now = now.plusSeconds(60);
+        harness.accept(chat("  SLAYER QUEST COMPLETE!"));
+        harness.accept(chat("  SLAYER QUEST STARTED!"));
+        assertEquals(Optional.of(1L), values.get(SlayerTracker.SESSION));
+        assertEquals(Optional.of(60L), values.get(SlayerTracker.AVERAGE));
+        // Killed, then claimed at Maddox later: one boss.
+        harness.accept(chat("  NICE! SLAYER BOSS SLAIN!"));
+        harness.accept(chat("  SLAYER QUEST COMPLETE!"));
+        assertEquals(Optional.of(2L), values.get(SlayerTracker.SESSION));
+    }
+
+    @Test
     void spawnAlertCanBeSwitchedOff() {
         harness.kernel().services().get(Settings.class).set(SlayerTracker.SPAWN_ALERT, false);
         harness.accept(sidebar("Slayer Quest", "Tarantula Broodfather II", "Slay the boss!"));

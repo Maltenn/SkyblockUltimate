@@ -213,4 +213,19 @@ class AreaBossesTest {
         chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
         assertCleared();
     }
+
+    @Test
+    void liveFightJoinedMidwayShowsAliveThenDown() {
+        // Wording from a live recording (2026-12-17): the player arrived after the crystal was placed.
+        chat("[BOSS] Arachne: Can you compete with this!");
+        assertEquals(Ui.card("Bosses", Ui.row("Arachne", "Alive", Tone.DANGER)), AreaBosses.content(values));
+        chat("[BOSS] Arachne: Don't you see? You are trapped.");
+        assertEquals(1, spawned.size());
+        chat("                              ARACHNE DOWN!");
+        assertEquals(1, killed.size());
+        chat("[BOSS] Arachne: How can this be...what a humiliation.");
+        assertEquals(Ui.card("Bosses", Ui.row("Arachne", "Down", Tone.NEUTRAL)), AreaBosses.content(values));
+        chat("\u2604 DylanIsSpeed placed an Arachne Crystal! Something is awakening!");
+        assertEquals(40, values.get(AreaBosses.ARACHNE_SECONDS).orElseThrow());
+    }
 }

@@ -92,8 +92,10 @@ public final class InputHints {
             ScreenKeyboardEvents.allowKeyPress(screen).register((current, event) -> {
                 boolean applied = false;
                 try {
-                    if (disabled.contains(kind) || event.modifiers() != 0
-                            || (event.key() != 257 && event.key() != 335)) return true;
+                    // Enter by the event's own check: Minecraft 26.4 uses SDL key numbers and
+                    // modifier bits (Num Lock is one), so raw GLFW numbers never matched.
+                    if (disabled.contains(kind) || event.hasShiftDown() || event.hasControlDown()
+                            || event.hasAltDown() || !event.isConfirmation()) return true;
                     // A final keystroke can precede the next frame.
                     EditBox field = refresh();
                     if (field == null || hint == null || hint.replacement().isEmpty()) return true;

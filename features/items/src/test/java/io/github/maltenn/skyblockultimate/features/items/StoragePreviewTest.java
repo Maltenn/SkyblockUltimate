@@ -56,6 +56,10 @@ class StoragePreviewTest {
         return new SlotItem(slot, "minecraft:" + item, null, 1, GameText.of(item), List.of());
     }
 
+    private static SlotItem named(int slot, String item, String name) {
+        return new SlotItem(slot, "minecraft:" + item, null, 1, GameText.of(name), List.of());
+    }
+
     private static SlotItem diamonds(int count) {
         return new SlotItem(9, "minecraft:diamond", "DIAMOND", count, GameText.of("Diamond"), List.of());
     }
@@ -107,6 +111,18 @@ class StoragePreviewTest {
         game.kernel().settings().set(StoragePreview.REQUIRE_SHIFT, true);
         assertTrue(hover(10, false).isBlank());
         assertTrue(hover(10, true).contains("32"));
+    }
+
+    @Test
+    void liveEnderPagesArePurplePanes() {
+        start();
+        profile("Apple", 1);
+        open("Ender Chest (1/9)", 54, diamonds(3));
+        open("Storage", 54, named(9, "purple_stained_glass_pane", "Ender Chest Page 1"),
+                named(10, "red_stained_glass_pane", "Locked Page"));
+        assertEquals(1L, values.get(StoragePreview.KNOWN).orElseThrow());
+        assertTrue(hover(9, false).contains("44/45"), hover(9, false));
+        assertTrue(hover(10, false).isBlank());
     }
 
     @Test

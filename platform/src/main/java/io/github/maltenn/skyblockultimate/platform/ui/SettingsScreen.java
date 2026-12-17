@@ -230,13 +230,19 @@ public final class SettingsScreen extends net.minecraft.client.gui.screens.Scree
             onClose();
             return true;
         }
+        // Minecraft 26.4 (SDL3) sends character events only to vanilla text boxes, so the search
+        // types from the key press (KeyText); the key never reaches a key binding either.
+        int typed = KeyText.typed(event);
+        if (typed != 0) {
+            root.typed(typed);
+            return true;
+        }
         return super.keyPressed(event);
     }
 
     @Override
     public boolean charTyped(CharacterEvent event) {
-        root.typed(event.codepoint());
-        return true; // never let typing reach the chat or a key binding
+        return true; // typed from the key press above; swallowed so it never reaches the chat
     }
 
     @Override

@@ -41,7 +41,17 @@ class ItemWikiTest {
     }
 
     @Test
+    void menuKeyOpensAtOnceByDefault() {
+        post(sword);
+        assertEquals(1, replay.links().confirmations().size());
+        assertTrue(replay.links().offers().isEmpty());
+        command("Golden Dragon");
+        assertEquals(1, replay.links().offers().size()); // the command still offers links in chat
+    }
+
+    @Test
     void chatAndDebounce() {
+        replay.kernel().settings().set(ItemWiki.OPEN, "chat");
         post(sword);
         now = now.plusMillis(999);
         post(sword);
@@ -81,6 +91,7 @@ class ItemWikiTest {
     @Test
     void invalidCustomWarnsOnce() {
         replay.kernel().settings().set(ItemWiki.DESTINATION, "custom");
+        replay.kernel().settings().set(ItemWiki.OPEN, "chat");
         post(sword);
         command("Wheat");
         assertEquals(2, replay.links().offers().size());

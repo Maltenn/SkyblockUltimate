@@ -23,7 +23,7 @@ public final class WorldShapeRenderer {
     private static final float LINE_WIDTH = 2.5f;
     /** Beams reach this high, above any SkyBlock island. */
     private static final double BEAM_TOP = 320;
-    private static final double BEAM_HALF_WIDTH = 0.15;
+    private static final double BEAM_HALF_WIDTH = 0.25;
 
     /** For the world-based game test, which is not on SkyBlock: draw shapes anywhere. */
     public static volatile boolean drawAnywhere;
@@ -87,7 +87,10 @@ public final class WorldShapeRenderer {
             case Shape.Beam b -> {
                 AABB column = new AABB(b.base().x() - BEAM_HALF_WIDTH, b.base().y(), b.base().z() - BEAM_HALF_WIDTH,
                         b.base().x() + BEAM_HALF_WIDTH, Math.max(BEAM_TOP, b.base().y() + 1), b.base().z() + BEAM_HALF_WIDTH);
-                Gizmos.cuboid(column, GizmoStyle.fill(withAlpha(b.argb(), 0.45f)));
+                // Drawn over blocks: a beam is for finding a place from afar, and in the 2026-12-17
+                // playtest a building in front hid the whole column, so no beam showed at all.
+                onTop(Gizmos.cuboid(column, GizmoStyle.strokeAndFill(withAlpha(b.argb(), 0.8f), 1.5f,
+                        withAlpha(b.argb(), 0.35f))), true);
             }
             case Shape.Label t -> {
                 Vec3 at = vec(t.position());

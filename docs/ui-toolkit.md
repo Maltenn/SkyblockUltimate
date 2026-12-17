@@ -389,3 +389,18 @@ Still to do on the platform side: an SDF pipeline for exact corners and the sett
 - Whether the HUD editor also opens over inventories for in-menu layouts (the model supports it:
   "menu" is just another context; the screen part is platform work).
 - Whether "constant pixel size" should be on by default.
+
+## Keyboard input in Minecraft 26.4 (SDL3)
+
+Minecraft 26.4 reads the keyboard through SDL3, not GLFW (found in the 2026-12-17 playtest, when no
+search box of ours took any typing):
+
+- `KeyEvent.key()` is the SDL scancode, the same numbers as `InputConstants.KEY_*` (A = 4, Tab = 43,
+  Escape = 41, F4 = 61). Never compare against GLFW numbers such as 256 or 258.
+- `KeyEvent.keycode()` is the character the player's layout puts on that key ('a' = 97); keys
+  without a character have bit `1 << 30` set.
+- Use `hasShiftDown()`, `hasControlDown()`/`hasControlDownWithQuirk()`, `hasAltDown()`,
+  `isEscape()`, `isConfirmation()` and `isCycleFocus()`; `modifiers() != 0` is wrong because
+  Num Lock and Caps Lock set bits too.
+- SDL only sends typed characters (`charTyped`) while a vanilla `EditBox` has asked for text input.
+  A text box we draw ourselves turns key presses into characters with `platform.ui.KeyText.typed`.

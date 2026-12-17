@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import java.util.Optional;
 
 final class StorageLayout {
@@ -46,6 +47,18 @@ final class StorageLayout {
     static boolean pane(String itemId) {
         return itemId.endsWith("stained_glass_pane");
     }
+
+    /**
+     * Whether an overview icon stands for no page (locked, or no backpack in the slot). Live
+     * /storage (2026-12-17 playtest) shows unlocked Ender Chest pages as purple panes named
+     * "Ender Chest Page N", so a pane only means "no page" when its name is not a page's.
+     */
+    static boolean noPage(MenuItem icon) {
+        return pane(icon.itemId()) && !PAGE_NAME.matcher(icon.name().strip()).lookingAt();
+    }
+
+    private static final java.util.regex.Pattern PAGE_NAME =
+            java.util.regex.Pattern.compile("(?i)(?:Ender Chest Page|Backpack Slot) \\d+");
 
     static boolean validSize(int size) {
         return size >= 9 && size <= 45 && size % 9 == 0;
