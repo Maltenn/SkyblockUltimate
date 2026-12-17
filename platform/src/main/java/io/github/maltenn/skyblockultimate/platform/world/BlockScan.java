@@ -22,6 +22,7 @@ final class BlockScan {
     private boolean carried = true;
     private boolean held = true;
     private boolean placed = true;
+    private boolean above = true;
 
     void placed(ClientLevel level, BlockPos center, Set<String> ids, List<SeenEntity> seen, MobState mobs) {
         if (!placed) return;
@@ -37,8 +38,19 @@ final class BlockScan {
                         var block = level.getBlockState(cursor).getBlock();
                         String id = names.computeIfAbsent(block, BlockScan::id);
                         if (ids.contains(id)) {
+                            String upper = null;
+                            if (above) {
+                                try {
+                                    var top = level.getBlockState(cursor.above()).getBlock();
+                                    upper = names.computeIfAbsent(top, BlockScan::id);
+                                } catch (RuntimeException | LinkageError failure) {
+                                    above = false;
+                                    mobs.blockAboveAvailable(false);
+                                    warn("Above", failure);
+                                }
+                            }
                             seen.add(new SeenEntity(0, SeenEntity.BLOCK, id,
-                                    cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0));
+                                    cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0, upper, null));
                         }
                     }
                 }

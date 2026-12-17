@@ -65,6 +65,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
 | [Fight](combat-fishing.md#fight-timer-and-records-416-combatslayer_best) | Live Slayer fight time, pace against your best, last result and per-tier records | `combat.slayer_best` with `.hud`, `.pace`, `.every_kill`, `.announce`, `.announce_first` and `.sound` |
 | [Confirmation prompts](everyday.md#confirmation-prompts-422) | Question or caller, choices and seconds left. Click to dismiss. | `everyday.chat_confirm` with `.hud`, `.title`, `.sound`, `.window_seconds`, `.remind_seconds`, `.yes_no`, `.options`, `.calls`, `.requeue` and `.ignore` |
+| [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).

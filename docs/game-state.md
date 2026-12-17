@@ -1396,3 +1396,11 @@ domain catalogue and are not remotely correctable yet.
 | `chat.prompt.yes_no` | unverified | Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | unverified | Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
 | `chat.prompt.requeue` | unverified | After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |
+## Ice Fill (#423)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.ice_fill_puzzle` | unverified | Puzzle name, e.g. `Ice Fill` or `Ice fill`, in the dungeon puzzle list |
+| `minecraft:ice` | unverified | Placed floor before walking |
+| `minecraft:packed_ice` | unverified | Placed floor after walking |
+| `minecraft:air` | unverified | Empty walking level above an unobstructed floor tile |

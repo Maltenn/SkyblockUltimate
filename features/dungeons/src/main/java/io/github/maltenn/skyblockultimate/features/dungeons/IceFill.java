@@ -1,0 +1,384 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.api.world.*;
+import io.github.maltenn.skyblockultimate.features.dungeons.IceBoard.Cell;
+import io.github.maltenn.skyblockultimate.features.dungeons.IceBoard.Tile;
+import java.time.InstantSource;
+import java.util.*;
+import java.util.regex.Pattern;
+
+@RegisterFeature(id = "dungeons.ice_fill", islands = {"dungeon"})
+public final class IceFill implements Feature {
+    public static final Setting<Boolean> ROUTE = Setting.toggle("dungeons.ice_fill.route", true);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber("dungeons.ice_fill.ahead", 3, 1, 49);
+    public static final Setting<Boolean> FULL_ROUTE = Setting.toggle("dungeons.ice_fill.full_route", true);
+    public static final Setting<Boolean> TURN_MARKS = Setting.toggle("dungeons.ice_fill.turn_marks", true);
+    public static final Setting<Boolean> HUD = Setting.toggle("dungeons.ice_fill.hud", true);
+    public static final Setting<String> COLOR_ROUTE = Setting.text("dungeons.ice_fill.color_route", "");
+    public static final Setting<String> COLOR_NEXT = Setting.text("dungeons.ice_fill.color_next", "");
+
+    public static final ValueKey<String> STATE = ValueKey.of("dungeon.ice_fill_state", String.class);
+    public static final ValueKey<Long> BOARD = ValueKey.of("dungeon.ice_fill_board", Long.class);
+    public static final ValueKey<Long> LEFT = ValueKey.of("dungeon.ice_fill_left", Long.class);
+    public static final ValueKey<Boolean> OBSTACLES_READ = ValueKey.of("dungeon.ice_fill_obstacles_read", Boolean.class);
+    static final ValueKey<Card> CARD = ValueKey.of("dungeon.ice_fill_card", Card.class);
+
+    record Card(int number, String hint, String label, Tone tone) {
+        Element render() {
+            return Ui.card(Ui.header("Ice Fill", Ui.value(number + "/3", Tone.NEUTRAL)),
+                    List.of(Ui.hint(hint), Ui.chip(label, tone)));
+        }
+    }
+
+    private final RunClock clock = new RunClock();
+    private SkyblockState game;
+    private Mobs mobs;
+    private Settings settings;
+    private Triggers triggers;
+    private Scheduler scheduler;
+    private InstantSource time;
+    private IceMarks marks;
+    private Pattern name;
+    private ValuePublisher<String> state;
+    private ValuePublisher<Long> number;
+    private ValuePublisher<Long> left;
+    private ValuePublisher<Boolean> read;
+    private ValuePublisher<Card> card;
+    private TabList previous;
+    private boolean finished;
+    private Subscription watching;
+    private Subscription blocks;
+    private long started;
+    private long entered;
+    private long signature;
+    private boolean scanned;
+    private int completed;
+    private IceBoard board;
+    private Cell standing;
+    private final Set<Cell> footsteps = new HashSet<>();
+    private List<Cell> path = List.of();
+    private int remaining;
+    private String status = "waiting";
+    private Subscription warning;
+    private boolean limited;
+
+    @Override
+    public void activate(FeatureContext context) {
+        game = context.service(SkyblockState.class);
+        name = expression(IcePatterns.PUZZLE);
+        mobs = context.service(Mobs.class);
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        scheduler = context.scheduler();
+        time = context.service(InstantSource.class);
+        marks = new IceMarks(context);
+        var values = context.service(Values.class);
+        state = context.own(values.publish(STATE));
+        number = context.own(values.publish(BOARD));
+        left = context.own(values.publish(LEFT));
+        read = context.own(values.publish(OBSTACLES_READ));
+        card = context.own(values.publish(CARD));
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.ice_fill").name("Ice Fill")
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 214)).show(Show.ALWAYS)
+                .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .preview(CARD, new Card(2, "14 cells left", "route", Tone.ACCENT)).build()));
+        context.own(this::release);
+        for (var setting : List.of(ROUTE, AHEAD, FULL_ROUTE, TURN_MARKS, HUD, COLOR_ROUTE, COLOR_NEXT)) {
+            context.own(settings.onChange(setting, value -> redraw()));
+        }
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), SplitCues.ENTRY, match -> finishRun()));
+        context.own(chat.on(context.featureId(), SplitCues.END, match -> finishRun()));
+        clock.update(DungeonText.lines(game.sidebar()));
+        context.on(SidebarChanged.class, event -> {
+            boolean running = clock.floor() != null;
+            if (clock.update(DungeonText.lines(event.sidebar())) && running) {
+                reset();
+                finished = false;
+            }
+        });
+        context.on(TabWidgetChanged.class, event -> refresh());
+        context.on(MobsUpdated.class, event -> scan());
+        // Plain dungeon tabs can change only the player column, without a widget event.
+        scheduler.every(5, this::refresh);
+        refresh();
+    }
+
+    private Pattern expression(TextPattern pattern) {
+        try {
+            return game.compiled(pattern);
+        } catch (IllegalArgumentException missing) {
+            return pattern.compiled();
+        }
+    }
+
+    private void refresh() {
+        if (finished) return;
+        var tab = game.tabList();
+        if (previous == tab) return;
+        previous = tab;
+        for (String line : DungeonText.lines(tab)) {
+            var match = DungeonText.PUZZLE.matcher(line);
+            if (!match.find() || !name.matcher(match.group("name")).matches()) continue;
+            if (!match.group("state").equals("✦")) {
+                boolean active = watching != null;
+                if (active && board != null && remaining == 0 && board.exit().equals(standing)) complete();
+                finishRun();
+                state.set("done");
+                if (active) triggers.fire(Id.of("dungeon.ice_fill_done"), Map.of("seconds", seconds(started)));
+            } else if (watching == null) {
+                watching = mobs.need();
+                blocks = mobs.watchBlocks(Set.of(IceScan.ICE, IceScan.PACKED));
+                started = time.millis();
+                state.set("waiting");
+            }
+            return;
+        }
+        if (watching != null) reset();
+    }
+
+    private long seconds(long since) {
+        return Math.max(0, time.millis() - since) / 1000;
+    }
+
+    private void release() {
+        if (watching != null) {
+            blocks.close();
+            watching.close();
+            watching = null;
+        }
+        cancelWarning();
+    }
+
+    private void finishRun() {
+        finished = true;
+        reset();
+    }
+
+    private void reset() {
+        previous = game.tabList();
+        release();
+        completed = 0;
+        scanned = false;
+        forget();
+        state.clear();
+    }
+
+    private void forget() {
+        cancelWarning();
+        board = null;
+        standing = null;
+        footsteps.clear();
+        path = List.of();
+        number.clear();
+        left.clear();
+        read.clear();
+        card.clear();
+        marks.clear();
+        status = "waiting";
+        if (watching != null) state.set(status);
+    }
+
+    // Order independent: nearest-first rows can shuffle as the player moves inside a square.
+    private long signature(Vec3 feet, List<BlockSeen> rows) {
+        long hash = (long) Math.floor(feet.x()) * 73856093L + (long) Math.floor(feet.z()) * 19349663L
+                + Math.round(feet.y()) * 83492791L;
+        hash = 31 * hash + (mobs.blockAboveAvailable() ? 1 : 0);
+        for (int i = 0; i < rows.size(); i++) {
+            var row = rows.get(i);
+            if (!IceScan.floor(row)) continue;
+            var p = row.position();
+            long key = ((long) p.x() * 73856093 ^ (long) p.z() * 19349663 ^ (long) p.y() * 83492791);
+            key = 31 * key + row.block().hashCode();
+            key = 31 * key + mobs.blockAbove(p).hashCode();
+            hash += key * key * 0x9e3779b97f4a7c15L;
+        }
+        return hash;
+    }
+
+    private void scan() {
+        refresh();
+        if (watching == null) return;
+        var feet = mobs.player().orElse(null);
+        if (feet == null || !mobs.blocksAvailable()) {
+            if (scanned) forget();
+            scanned = false;
+            return;
+        }
+        var rows = mobs.blocks();
+        long current = signature(feet, rows);
+        if (scanned && signature == current) return;
+        scanned = true;
+        signature = current;
+        var boards = new IceScan(feet).read(rows, mobs::blockAbove, mobs.blockAboveAvailable());
+        if (board != null && standing != null && board.cellAt(feet).isEmpty()) {
+            boolean next = boards.stream().anyMatch(b -> b.number() == board.number() + 1 && b.cellAt(feet).isPresent());
+            if (remaining == 0 && (standing.equals(board.exit()) || next)) complete();
+        }
+        IceBoard chosen = null;
+        double nearest = 8;
+        for (var b : boards) {
+            if (b.number() <= completed) continue;
+            if (b.cellAt(feet).isPresent()) {
+                chosen = b;
+                break;
+            }
+            double distance = b.distance(feet);
+            if (feet.y() - b.y() <= 1 && distance <= nearest) {
+                nearest = distance;
+                chosen = b;
+            }
+        }
+        if (chosen == null) {
+            if (board != null) forget();
+            return;
+        }
+        follow(chosen, chosen.cellAt(feet).orElse(null));
+    }
+
+    private void complete() {
+        completed = board.number();
+        triggers.fire(Id.of("dungeon.ice_fill_board_done"),
+                Map.of("board", (long) completed, "seconds", seconds(entered)));
+    }
+
+    private void follow(IceBoard next, Cell here) {
+        boolean same = next.sameSquare(board);
+        boolean reset = same && Collections.frequency(next.tiles(), Tile.WALKED)
+                < Collections.frequency(board.tiles(), Tile.WALKED);
+        if (same && standing != null && !reset) {
+            // The nearest edge changes mid-walk. Keep the approach direction until we leave.
+            next = next.oriented(board.entry(), board.exit());
+        }
+        if (next.equals(board) && Objects.equals(standing, here)) return;
+        if (!same || reset || here == null && standing != null) {
+            footsteps.clear();
+            path = List.of();
+            cancelWarning();
+        }
+        if (!same || reset || standing == null && here != null) entered = time.millis();
+        boolean moved = here != null && !here.equals(standing);
+        boolean wrong = moved && !path.isEmpty() && !here.equals(path.getFirst())
+                && (path.size() < 2 || !here.equals(path.get(1)));
+        standing = here;
+        board = next;
+        if (here != null && board.tile(here) != Tile.BLOCKED) footsteps.add(here);
+        remaining = Collections.frequency(board.tiles(), Tile.FREE);
+        for (var c : footsteps) if (board.tile(c) == Tile.FREE) remaining--;
+        Cell from = here == null ? board.entry() : here;
+        if (path.size() > 1 && path.get(1).equals(from)) path = path.subList(1, path.size());
+        if (!valid(from)) {
+            var result = IceRoute.solve(board, from, footsteps, IceRoute.BUDGET);
+            path = result.route();
+            limited = result.status() == IceRoute.Status.BUDGET;
+        }
+        number.set((long) board.number());
+        left.set((long) remaining);
+        read.set(board.obstaclesRead());
+        if (wrong) {
+            triggers.fire(Id.of("dungeon.ice_fill_off_route"),
+                    Map.of("board", (long) board.number(), "left", (long) remaining));
+        }
+        if (path.isEmpty()) {
+            cancelWarning();
+            status = limited || !board.obstaclesRead() ? "unreadable" : "no_route";
+        } else if (remaining == 0) {
+            cancelWarning();
+            status = "done";
+        } else {
+            if (wrong) {
+                cancelWarning();
+                warning = scheduler.after(40, () -> {
+                    warning = null;
+                    status = "route";
+                    state.set(status);
+                    redraw();
+                });
+            }
+            status = warning == null ? "route" : "off_route";
+        }
+        state.set(status);
+        redraw();
+    }
+
+    private void cancelWarning() {
+        if (warning != null) warning.close();
+        warning = null;
+    }
+
+    private boolean valid(Cell from) {
+        if (path.isEmpty() || !path.getFirst().equals(from) || !path.getLast().equals(board.exit())
+                || board.tile(from) == Tile.BLOCKED || path.size() != remaining + (standing == null ? 0 : 1)) {
+            return false;
+        }
+        for (int i = 1; i < path.size(); i++) {
+            var c = path.get(i);
+            if (board.tile(c) != Tile.FREE || footsteps.contains(c)) return false;
+        }
+        return true;
+    }
+
+    private void redraw() {
+        if (board == null) return;
+        if (settings.get(HUD)) {
+            String hint = remaining + (remaining == 1 ? " cell left" : " cells left");
+            if (!board.obstaclesRead()) hint += " · obstacles not seen";
+            if (limited) hint += " · search limit";
+            if (status.equals("no_route")) hint += " · step off to reset";
+            Tone tone = switch (status) {
+                case "route" -> Tone.ACCENT;
+                case "off_route", "no_route" -> Tone.WARNING;
+                case "done" -> Tone.SUCCESS;
+                default -> Tone.NEUTRAL;
+            };
+            card.set(new Card(board.number(), hint, status.equals("off_route")
+                    ? "off route · re-solved" : status.replace('_', ' '), tone));
+        } else {
+            card.clear();
+        }
+        if (!settings.get(ROUTE) || path.size() < 2) {
+            marks.clear();
+            return;
+        }
+        int ahead = settings.get(AHEAD).intValue();
+        boolean preview = standing == null;
+        int count = preview ? 2 : settings.get(FULL_ROUTE) ? path.size() : Math.min(ahead + 1, path.size());
+        var points = path.subList(0, count).stream().map(board::centre).toList();
+        var turns = new ArrayList<Vec3>();
+        if (settings.get(TURN_MARKS) && !preview) {
+            for (int i = 1; i + 1 < path.size() && i < count && turns.size() < 3; i++) {
+                var before = path.get(i - 1);
+                var after = path.get(i + 1);
+                if (before.x() != after.x() && before.z() != after.z()) turns.add(points.get(i));
+            }
+        }
+        marks.update(new IceMarks.View(points, ahead, turns, color(settings.get(COLOR_ROUTE), 0xFF7AA2F7),
+                color(settings.get(COLOR_NEXT), 0xFF9ECE6A), board.obstaclesRead(), board.centre(board.entry()), preview));
+    }
+
+    private static int color(String text, int fallback) {
+        if (text.length() != 6 && text.length() != 8) return fallback;
+        int result = text.length() == 6 ? 0xFF : 0;
+        for (int i = 0; i < text.length(); i++) {
+            int digit = Character.digit(text.charAt(i), 16);
+            if (digit < 0) return fallback;
+            result = result * 16 + digit;
+        }
+        return result;
+    }
+}

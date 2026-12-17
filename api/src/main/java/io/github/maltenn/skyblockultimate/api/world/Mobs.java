@@ -37,6 +37,19 @@ public interface Mobs {
         return false;
     }
 
+    /** Vanilla id directly above a watched placed block at its integer corner, including
+     * {@code minecraft:air}. Empty for unreported positions or unavailable reads. */
+    @Experimental
+    default Optional<String> blockAbove(Vec3 position) {
+        return Optional.empty();
+    }
+
+    /** Whether the placed scan can read blocks above matches this session. */
+    @Experimental
+    default boolean blockAboveAvailable() {
+        return false;
+    }
+
     /** Watch vanilla types while holding {@link #need()}. Only visible living entities qualify,
      * never invisible entities or armour stands. Close to release the request. */
     @Experimental

@@ -38,6 +38,22 @@ public final class MobState implements Mobs {
     private final HashMap<String, Integer> watches = new HashMap<>();
     private List<BlockSeen> blocks = List.of();
     private boolean available = true;
+    private final Map<Vec3, String> above = new HashMap<>();
+    private boolean aboveAvailable = true;
+
+    @Override
+    public Optional<String> blockAbove(Vec3 position) {
+        return blockAboveAvailable() ? Optional.ofNullable(above.get(position)) : Optional.empty();
+    }
+
+    @Override
+    public boolean blockAboveAvailable() {
+        return aboveAvailable && available;
+    }
+
+    public void blockAboveAvailable(boolean enabled) {
+        aboveAvailable = enabled;
+    }
 
     @Override
     public Subscription watchBlocks(Set<String> blockIds) {
@@ -51,6 +67,11 @@ public final class MobState implements Mobs {
                 if (closed) return;
                 closed = true;
                 ids.forEach(id -> watches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
+                for (var block : blocks) {
+                    if (block.holder() == BlockSeen.Holder.PLACED && !watches.containsKey(block.block())) {
+                        above.remove(block.position());
+                    }
+                }
                 blocks = blocks.stream().filter(b -> watches.containsKey(b.block())).toList();
             }
         };
@@ -180,6 +201,7 @@ public final class MobState implements Mobs {
     }
 
     private void reset() {
+        above.clear();
         bodies = List.of();
         rides.clear();
         blocks = List.of();
@@ -226,6 +248,7 @@ public final class MobState implements Mobs {
             return;
         }
         var found = new ArrayList<BlockSeen>();
+        above.clear();
         var visible = new ArrayList<BodySeen>();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
@@ -242,7 +265,12 @@ public final class MobState implements Mobs {
             }
             var holder = holder(e.kind());
             if (holder != null) {
-                found.add(new BlockSeen(e.name(), new Vec3(e.x(), e.y(), e.z()), holder,
+                var position = new Vec3(e.x(), e.y(), e.z());
+                // BLOCK rows reuse texture for the id above. Older recordings leave it null.
+                if (holder == BlockSeen.Holder.PLACED && e.texture() != null) {
+                    above.put(position, e.texture());
+                }
+                found.add(new BlockSeen(e.name(), position, holder,
                         holder == BlockSeen.Holder.PLACED ? OptionalInt.empty() : OptionalInt.of(e.id())));
             } else if (Facts.SeenEntity.BODY.equals(e.kind()) && bodiesAvailable && bodyWatches.containsKey(e.name())) {
                 var feet = new Vec3(e.x(), e.y(), e.z());
