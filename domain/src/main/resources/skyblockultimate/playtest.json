@@ -376,23 +376,27 @@
             "Press T and type =2.5m/4",
             "Do not send it: watch the answer",
             "Clear, type /warp and a space, press Tab",
-            "Right-click a message"
+            "Right-click a message",
+            "Run /warp nowhere, /ping, then /warp nowhere"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
             "Tab suggests /warp names",
-            "Right-click copies the message"
+            "Right-click copies the message",
+            "The repeat is hidden; readers still fire"
           ],
           "features": [
             "qol-calculator",
             "chat-autocomplete",
             "chat-copy",
-            "chat-channel"
+            "chat-channel",
+            "chat-repeat"
           ],
           "enable": [
             "everyday.calculator",
             "everyday.chat_channel",
-            "everyday.chat_filter"
+            "everyday.chat_filter",
+            "everyday.chat_repeat"
           ]
         },
         {

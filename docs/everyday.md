@@ -797,6 +797,58 @@ Use `/sbu record start`, deposit coins, place and claim a Bazaar order, create a
 an auction, use a teleport pad, enter the Dwarven Mines at a day change and play one dungeon
 floor. Finish with `/sbu record stop` and scrub player names before sharing.
 
+## Chat repeats (#547, `everyday.chat_repeat`)
+
+Turn this on in `/sbu settings chat` to hide returning lines on SkyBlock. In a sequence
+of **A, B, A, B**, only the first A and B show, provided each line meets the length
+limit and returns within the window. Each eligible copy renews its own timer, even
+when hidden. The filter remembers the 64 most recently used lines and compares the
+whole text exactly after colour removal.
+
+Leave `adjacent` off with the overhaul. Its `appearance.chat.merge_repeats` merges
+consecutive displayed copies within 10 seconds into a formatted line with a ×N
+count and keeps click events. On vanilla chat, turn `adjacent` on to hide consecutive
+copies too. This filter checks adjacency against the last arrival it saw, including
+hidden lines. It never rewrites a message.
+
+Hover text protects item details and prompts by default. A click action alone
+is invisible to the filter. Hidden copies still reach readers and rules. Filters
+run in registration order and stop at the first hide or replacement. If Chat filter
+hides a category first, Chat repeats never sees or counts that copy.
+
+### Settings
+
+All keys start with `everyday.chat_repeat.`.
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `enabled` | Off | Enable display filtering and counts on SkyBlock |
+| `window` | 10 | Seconds since the previous copy, 1–120 |
+| `adjacent` | Off | Hide consecutive copies |
+| `blank_lines` | Off | Hide empty or whitespace-only lines, which never enter the window |
+| `keep_hover` | On | Pass lines with hover text through without tracking them |
+| `min_length` | 3 | Ignore shorter lines, 0–50 characters, except for blank removal |
+| `burst` | 0 | Fire once per line per window at this many copies, 1–100 or 0 to disable |
+
+`chat_repeat.hidden` counts repeats hidden during this activation, excluding blanks.
+`chat_repeat.last_line` holds up to 120 characters of the last repeated line.
+`chat_repeat.last_count` records its count at that repeat, including the first copy
+and any adjacent copies passed to the overhaul. Set `burst` to 5 to have a rule
+listen for `chat_repeat.burst` with the full `line` and `count` on the fifth copy.
+
+### Not verified yet
+
+Record which Hypixel lines recur between other messages, whether prompt hover
+text reaches the filter through `ChatFilterHook`, and how the overhaul merge
+behaves in live chat. The guided chat step checks a repeated server error.
+
+### Not done yet
+
+Showing ×N on an earlier, non-adjacent line or in vanilla chat needs a chat
+history API. The proposed follow-up is **Chat: counted merge for non-adjacent repeats**.
+[Skysoft](mods/Skysoft.md) documents counted repeats and blank removal. Its source
+was unavailable, so its timing and matching rules are unknown.
+
 ## Connection (#346)
 
 On Hypixel, including lobbies and Limbo, **Connection** appears under the boss bar during

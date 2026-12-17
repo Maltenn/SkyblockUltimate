@@ -450,6 +450,10 @@ scale either widget in `/sbu hud`. See [Destinations](everyday.md#destinations-3
 Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 `chat_filter.routed` with `category`, `destination` and `line`.
 
+| Feature | Effect | Settings |
+| --- | --- | --- |
+| [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
+
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),
 `server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.level_up` and
