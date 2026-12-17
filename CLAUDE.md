@@ -145,6 +145,7 @@ and event timers, coin and skill trackers, chat alerts, and the player's own wid
   was answered on 2026-12-15 (decisions.md); its three look-and-feel calls moved to
   [docs/decisions-for-marc-2.md](docs/decisions-for-marc-2.md), current defaults meanwhile. Steps that
   need Marc's own accounts, money or keys: [docs/guides/marc-steps.md](docs/guides/marc-steps.md).
+**Everything waiting on Marc in one place: [docs/review-sheet.md](docs/review-sheet.md)** (2026-12-17; tick items off and remove them when answered).
 - Research: [Hypixel rules](docs/research/hypixel-rules.md),
   [why features do not touch Minecraft code](docs/research/minecraft-isolation.md).
 
