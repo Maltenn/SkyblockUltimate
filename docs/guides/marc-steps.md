@@ -20,9 +20,28 @@ again does no harm.
 
 ## 1. Microsoft app and Mojang review (#80, decision 1.1, now)
 
-From a **new project Microsoft account**, not your personal one. The six steps are on
-[issue #80](https://github.com/Maltenn/SkyblockUltimate/issues/80). Comment there with the date you
-sent the form, and put the client ID in our notes (it is not a secret, but keep it out of chat).
+Done on 2026-12-17 except the last click:
+- **Project email:** `dev@skyblockultimate.com` (Cloudflare Email Routing, forwards to the project
+  Outlook inbox). Its MX, SPF and DKIM records are in Cloudflare DNS. It can receive, not send;
+  sending needs a mail host (for example Zoho Mail free) if we ever want it.
+- **Project Microsoft account:** the existing project Outlook account, with
+  `dev@skyblockultimate.com` added as a sign-in alias. Turn on two-step verification there if it is
+  not on yet.
+- **App registration:** see [launcher.md §7](../launcher.md#7-sign-in) for the IDs.
+- **Mojang form** (https://aka.ms/mce-reviewappid): answers below. Open it while signed in, check
+  them, and press Submit. Then comment the date on #80.
+
+| Question | Answer |
+| --- | --- |
+| Read the EULA and Usage Guidelines | Yes (read them first: https://aka.ms/mcusageguidelines) |
+| Contact | dev@skyblockultimate.com |
+| Request type | New AppID for Approval |
+| Application name | Skyblock Ultimate |
+| Application ID | ede2a781-4681-4647-a818-7da3eba148eb |
+| Tenant ID | 8824e5af-20bc-45cd-86ed-62e46e88fec7 |
+| Website | https://github.com/Maltenn/SkyblockUltimate (project domain: skyblockultimate.com) |
+| Justification | Open-source launcher; installs the official game, Fabric and our mod; Microsoft sign-in (PKCE, loopback redirect, Xbox Live, XSTS, Minecraft login, entitlement check); refuses to launch without ownership; tokens only in the OS keychain; scopes XboxLive.signin and offline_access. |
+| Other | The app is owned by the project Outlook account; dev@ is its alias. |
 
 ## 2. Windows code signing: Azure Artifact Signing, individual (#144, decision 2.3)
 
@@ -79,7 +98,7 @@ npx @tauri-apps/cli signer generate -w %USERPROFILE%\sbu-updater.key
 
 ## 4. Domain skyblockultimate.com (#81, decision 2.1, before beta)
 
-Not registered as of 2026-12-15 (the .com registry has no record of it). Prices checked that day:
+**Bought 2026-12-17 at Cloudflare Registrar** (#81). Email Routing is on (§1). Prices checked on 2026-12-15:
 
 | Registrar | First year | Renewal |
 | --- | --- | --- |

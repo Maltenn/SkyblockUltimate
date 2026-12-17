@@ -30,11 +30,11 @@ Links: [Meeting topics 2](https://claude.ai/artifact/JfTY9NRR5qpPqSz3ancED1), [#
 
 ### 3. Register the client's Microsoft app and apply for Mojang review
 
-*Marc · 20 min*
+*Marc · 2 min*
 
-Mojang reviews new launchers by hand with no stated wait, so the clock only starts once you apply. You decided to do this now (2026-12-15).
+Mojang reviews new launchers by hand with no stated wait, so the clock only starts once you apply. The email, Microsoft account and app are set up (2026-12-17); the form is filled in.
 
-**Recommended:** Do it today from a new project Microsoft account; comment the date on #80.
+**Recommended:** Check the answers in marc-steps §1, press Submit, comment the date on #80.
 
 Links: [#80](https://github.com/Maltenn/SkyblockUltimate/issues/80), [marc-steps §1](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
 
@@ -115,16 +115,6 @@ Links: [guides README](https://github.com/Maltenn/SkyblockUltimate/blob/main/doc
 ## Before the closed beta
 
 Money or accounts; no rush today.
-
-### 1. Buy skyblockultimate.com
-
-*Marc · 5 min*
-
-Still unregistered when last checked (2026-12-15). Cloudflare is at cost, about $11 a year, the same on renewal.
-
-**Recommended:** Cloudflare Registrar, auto-renew on.
-
-Links: [#81](https://github.com/Maltenn/SkyblockUltimate/issues/81), [marc-steps §4](https://github.com/Maltenn/SkyblockUltimate/blob/main/docs/guides/marc-steps.md)
 
 ### 2. Windows code signing
 
