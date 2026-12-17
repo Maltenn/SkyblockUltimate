@@ -1,0 +1,61 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalLong;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+final class Gem {
+    enum Type {
+        RUBY, AMETHYST, JADE, SAPPHIRE, AMBER, TOPAZ, JASPER, OPAL, ONYX, AQUAMARINE, CITRINE, PERIDOT;
+
+        String id() { return name().toLowerCase(Locale.ROOT); }
+        String label() { return name().charAt(0) + id().substring(1); }
+        String counter() { return "gem." + id(); }
+    }
+
+    enum Tier {
+        ROUGH(1), FLAWED(80), FINE(6400), FLAWLESS(512000), PERFECT();
+
+        private final OptionalLong rough;
+
+        Tier(long units) { rough = OptionalLong.of(units); }
+        Tier() { rough = OptionalLong.empty(); }
+        OptionalLong rough() { return rough; }
+        String label() { return name().charAt(0) + name().substring(1).toLowerCase(Locale.ROOT); }
+    }
+
+    record Hit(Type type, Tier tier) {
+        long rough(long count) { return Math.multiplyExact(count, tier.rough().orElseThrow()); }
+    }
+
+    private static final Map<String, Hit> ITEMS = new HashMap<>();
+    static {
+        for (Type type : Type.values()) {
+            for (Tier tier : Tier.values()) ITEMS.put(id(tier, type), new Hit(type, tier));
+        }
+    }
+
+    static final String GLYPH = "\\s*(?:[^\\p{L}\\d\\s]\\uFE0F?\\s*)?";
+    static final String NAME = "(?<gem>" + Stream.of(Type.values()).map(Type::label)
+            .collect(Collectors.joining("|")) + ") Gemstone";
+    static final TextPattern GEM_NAME = TextPattern.of("item.mining.gem_name",
+            GLYPH + "(?<tier>Rough|Flawed|Fine|Flawless|Perfect) " + NAME,
+            "Rough Ruby Gemstone", "❤ Flawed Ruby Gemstone", "☘ Fine Jade Gemstone");
+
+    static Optional<Hit> parse(String name) {
+        var match = GEM_NAME.compiled().matcher(name);
+        if (!match.matches()) return Optional.empty();
+        return byId((match.group("tier") + "_" + match.group("gem")).toUpperCase(Locale.ROOT) + "_GEM");
+    }
+
+    static Optional<Hit> byId(String id) { return Optional.ofNullable(ITEMS.get(id)); }
+
+    static String id(Tier tier, Type type) { return tier + "_" + type + "_GEM"; }
+
+    private Gem() {}
+}

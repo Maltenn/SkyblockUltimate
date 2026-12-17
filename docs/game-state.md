@@ -197,6 +197,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.corpse_loot` | unverified | `  CORPSE LOOT!` header of a corpse reward message (mining.corpse_profit) |
 | `chat.mining.corpse_end` | unverified | the `▬▬▬▬▬▬▬▬` line that closes a corpse reward message |
 | `chat.mining.corpse_key_saved` | unverified | `LUCKY! Your Resourceful perk saved your key from being consumed!` |
+| `chat.mining.gem_pristine` | unverified | `PRISTINE! You found ❈ Flawed Amethyst Gemstone x12!` gives `gem` and `count` |
+| `item.mining.gem_name` | unverified | `Rough Ruby Gemstone` or `☘ Fine Jade Gemstone` gives `tier` and `gem` after an optional glyph |
 | `chat.mining.corpse_reward` | unverified | one reward line inside a corpse reward message |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |

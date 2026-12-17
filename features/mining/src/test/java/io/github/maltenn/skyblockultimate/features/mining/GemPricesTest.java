@@ -1,0 +1,37 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import static io.github.maltenn.skyblockultimate.features.mining.Gem.Type.RUBY;
+
+import io.github.maltenn.skyblockultimate.features.mining.Gem.Tier;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+import org.junit.jupiter.api.Test;
+
+class GemPricesTest {
+    private final FixedPrices market = new FixedPrices().name("CUSTOM", "Rough Ruby Gemstone")
+            .bazaar("CUSTOM", 8, 2).npc("CUSTOM", 3).bazaar("FLAWED_RUBY_GEM", 600, 160);
+    private final GemPrices prices = new GemPrices(market);
+
+    @Test
+    void highestUnitPriceWithCheapestCraftOnTie() {
+        assertEquals(Tier.ROUGH, prices.best(RUBY, "insta_sell").orElseThrow().tier());
+        market.bazaar("FINE_RUBY_GEM", 10000, 25600);
+        assertEquals(Tier.FINE, prices.best(RUBY, "insta_sell").orElseThrow().tier());
+        assertEquals("Ruby → Fine · 4/rough", prices.advice(RUBY));
+        assertEquals(Tier.FINE, prices.choose(RUBY, "insta_sell", "flawless").orElseThrow().tier());
+        assertEquals(8, prices.best(RUBY, "sell_order").orElseThrow().perRough());
+    }
+
+    @Test
+    void bestSourceAndMissingPrices() {
+        assertEquals(3, prices.best(RUBY, "best").orElseThrow().perRough());
+        market.npc("CUSTOM", 1);
+        assertEquals(2, prices.best(RUBY, "best").orElseThrow().perRough());
+        market.npc("ROUGH_JADE_GEM", 0);
+        assertFalse(prices.best(Gem.Type.JADE, "best").isPresent());
+        assertTrue(prices.perRough(RUBY, "best", Tier.PERFECT).isEmpty());
+    }
+}
