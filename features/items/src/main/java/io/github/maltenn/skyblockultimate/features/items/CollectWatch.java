@@ -1,0 +1,83 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+
+/** Group successive slot updates and XP lines from one collection before attributing the gain. */
+final class CollectWatch {
+    record Sample(String id, String skill, long removed, double xp) {}
+
+    private final XpRates rates;
+    private final Map<String, Long> removed = new HashMap<>();
+    private final Map<String, Double> gains = new HashMap<>();
+    private MinionStorageReading previous;
+    private long window;
+    private long lastDecrease;
+
+    CollectWatch(XpRates rates, long window) {
+        this.rates = rates;
+        this.window = window;
+    }
+
+    void window(long millis) {
+        window = millis;
+    }
+
+    boolean sameMinion(MinionStorageReading next) {
+        return previous != null && next != null && previous.name().equals(next.name())
+                && previous.tier() == next.tier();
+    }
+
+    void onReading(MinionStorageReading next, long now) {
+        if (!sameMinion(next)) {
+            clear();
+        } else {
+            previous.stored().forEach((id, before) -> {
+                long delta = before - next.stored().getOrDefault(id, 0L);
+                if (delta > 0) {
+                    removed.merge(id, delta, Long::sum);
+                    lastDecrease = now;
+                }
+            });
+        }
+        previous = next;
+    }
+
+    void onXp(String skill, double gained, long now) {
+        if (removed.isEmpty() || now < lastDecrease || now - lastDecrease > window
+                || gained <= 0 || !Double.isFinite(gained)) return;
+        if (MinionSkills.skillOf(previous.name()).orElse(skill).equals(skill)) {
+            gains.merge(skill, gained, Double::sum);
+        }
+    }
+
+    Optional<Sample> settle(long now) {
+        if (removed.isEmpty() || now - lastDecrease <= window) return Optional.empty();
+        var sample = gains.size() == 1 ? attribute(gains.entrySet().iterator().next()) : Optional.<Sample>empty();
+        clear();
+        return sample;
+    }
+
+    private Optional<Sample> attribute(Map.Entry<String, Double> gain) {
+        String skill = gain.getKey();
+        double xp = gain.getValue();
+        String target = null;
+        for (var entry : removed.entrySet()) {
+            var rate = rates.rate(entry.getKey()).filter(r -> r.skill().equals(skill));
+            if (removed.size() > 1 && rate.isPresent()) {
+                xp -= entry.getValue() * rate.get().xpPerItem();
+            } else {
+                if (target != null) return Optional.empty();
+                target = entry.getKey();
+            }
+        }
+        if (target == null || xp <= 0 || !Double.isFinite(xp)) return Optional.empty();
+        return Optional.of(new Sample(target, skill, removed.get(target), xp));
+    }
+
+    private void clear() {
+        removed.clear();
+        gains.clear();
+    }
+}

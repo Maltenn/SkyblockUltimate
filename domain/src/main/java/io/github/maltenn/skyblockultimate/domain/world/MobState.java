@@ -78,6 +78,33 @@ public final class MobState implements Mobs {
         };
     }
 
+    public record Wide(Set<String> ids, int horizontal, int vertical) {}
+
+    private final List<Wide> wide = new ArrayList<>();
+
+    @Override
+    public Subscription watchBlocks(Set<String> blockIds, int horizontal, int vertical) {
+        var request = new Wide(Set.copyOf(blockIds), Math.clamp(horizontal, 12, 32), Math.clamp(vertical, 0, 12));
+        var normal = watchBlocks(request.ids());
+        wide.add(request);
+        return () -> {
+            if (wide.removeIf(item -> item == request)) normal.close();
+        };
+    }
+
+    public Optional<Wide> wideReach() {
+        if (wide.isEmpty()) return Optional.empty();
+        var ids = new HashSet<String>();
+        int horizontal = 0;
+        int vertical = 0;
+        for (var request : wide) {
+            ids.addAll(request.ids());
+            horizontal = Math.max(horizontal, request.horizontal());
+            vertical = Math.max(vertical, request.vertical());
+        }
+        return Optional.of(new Wide(Set.copyOf(ids), horizontal, vertical));
+    }
+
     public Set<String> watchedBlocks() {
         return watches.isEmpty() ? Set.of() : Set.copyOf(watches.keySet());
     }

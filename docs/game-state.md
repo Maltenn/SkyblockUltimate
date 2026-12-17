@@ -200,6 +200,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_supply_recovered` | unverified | `[MVP+] Alex recovered one of Elle's supplies! (3/6)` |
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` |
 | `chat.combat.ragnarock_cancelled` | unverified | `You were hit! Your Ragnarock cast was cancelled.`, `Cast canceled after a hit! Ragnarok failed.` |
+| `chat.combat.fire_freeze_professor` | unverified | `[BOSS] The Professor: Oh? You found my Guardians' one weakness?` |
 | `tab.mining.mineshaft_pity` | unverified | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore |
 | `chat.mining.mineshaft` | unverified | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
@@ -254,6 +255,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.minion.max_storage` | unverified | `Max Storage: 1,024` |
 | `menu.crafted_minions.tier` | unverified | `✔ Tier I`, `✖ Tier XI` |
 | `tab.minions.entry` | unverified | `2x Snow Minion XI [BLOCKED]` |
+| `menu.minion_storage.locked` | unverified | `Locked`, `Storage Slot Locked` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
 | `menu.create_bin_auction` | unverified | `Create BIN Auction` |
@@ -1495,6 +1497,13 @@ domain catalogue and are not remotely correctable yet.
 | `minecraft:ice` | unverified | Placed floor before walking |
 | `minecraft:packed_ice` | unverified | Placed floor after walking |
 | `minecraft:air` | unverified | Empty walking level above an unobstructed floor tile |
+
+## Boulder (#512)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.boulder_puzzle` | unverified | `Boulder` in the dungeon puzzle list |
+
 ## Totem of Corruption (#424)
 
 | Pattern | Confidence | Expected text or form |
@@ -1631,3 +1640,12 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |
 | `chat.dungeon.f7.storm_defeated` | unverified | Storm says he stood no chance or his son died by your hands |
 | `chat.dungeon.f7.necron_intro` | unverified | Necron opens with “Finally, I heard so much about you” |
+
+## Golden Fish (#517)
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.fishing.golden_spawn` | unverified | You spot a Golden Fish surface from beneath the lava! (optional trailing space) |
+| `chat.fishing.golden_hooked` | unverified | The Golden Fish escapes your hook but looks weakened. |
+| `chat.fishing.golden_weak` | unverified | The Golden Fish is weak! |
+| `chat.fishing.golden_gone` | unverified | The Golden Fish swims back beneath the lava... (one to three dots) |

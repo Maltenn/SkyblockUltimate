@@ -500,6 +500,62 @@ Measure channel, buff and cooldown lengths with and without cooldown reductions.
 Check the gain description and how reforges and stars affect it. Look for a casting
 chat line that could replace the timer guess.
 
+### Fire Freeze (#516, `combat.fire_freeze`)
+
+Enabled by default anywhere in SkyBlock. Right-click the Fire Freeze Staff to mark the
+circle at your feet. The movable card shows time to impact and how many mobs are inside,
+then the frozen count and shortest time left, or **Missed** for two seconds. The ring
+stays where you cast. Mob labels follow each target. In the Hub, `world.diana_info`
+keeps its own labels and these labels start hidden.
+
+The action-bar mana spend confirms a click when its ability contains the word “freeze”
+in any case. A covered action bar leaves **~Charging** and the estimate still runs.
+With no click event, the mana line can start a circle while you hold the staff.
+The shared `cooldowns.state` deadline takes priority and blocks early clicks. A tilde
+on the cooldown marks the local fallback. On F3/M3 the Professor's Guardians weakness
+line starts a separate **Cast in** countdown, then **Cast now** for three seconds.
+All alerts are local. Nothing is sent to the server.
+
+#### Settings
+
+All keys below use `combat.fire_freeze.` and take effect immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `show` | `auto` | Active timers and misses. `always` adds Ready while holding the staff. `off` hides the card only. |
+| `ring`, `labels`, `hub_labels` | on, on, off | Charging ring, individual timers and permission to label in the Hub |
+| `delay_seconds`, `freeze_seconds` | 5, 10 | Time to impact (1–10) and frozen duration (1–30) |
+| `radius`, `height` | 5, 5 | Horizontal radius (2–10 blocks) and tolerance above or below the centre (1–10) |
+| `cooldown_seconds`, `confirm_ms` | 10, 1500 | Fallback cooldown (1–60 s) and mana confirmation window (0–5000 ms) |
+| `again_seconds`, `again_alert` | 5, on | Remind once per batch at 0–15 seconds left (0 disables). Toggle the local “Freeze again” alert. |
+| `immune` | `Manticore` | Comma-separated names, case-insensitive. Bosses count unless listed. |
+| `professor`, `professor_seconds`, `professor_alert` | on, 6.0, on | Dungeon cue, delay in tenths (0–15 s) and “Cast Fire Freeze” alert |
+| `title`, `sound` | off, on | Use a title instead of a line and play a ping |
+
+#### Values and triggers
+
+Use the prefix `combat.fire_freeze_`. Values include `phase` (charging, frozen, cooldown
+or ready), `lands_tenths`, `in_circle`, `frozen` (count), `frozen_tenths` (shortest),
+`ready_seconds`, `confirmed` (current or last circle), `casts` (confirmed this session)
+and `professor_tenths`. Island, server and profile changes clear the session.
+Triggers are `cast` (confirmed, island), `landed` (caught, island), `ending` (count,
+seconds_left) and `professor_now` (seconds of delay). Muting alerts keeps triggers active.
+
+#### Not verified yet
+
+Use `/sbu record` while casting into a crowd. Check the mana-line ability name, ring
+alignment, horizontal radius, vertical reach, label height on tall mobs, and the
+5 s delay, 10 s freeze and 10 s cooldown. Check immunity for Manticore, dungeon bosses
+and Guardians. We restart a second freeze from its impact. Check whether it extends
+the first instead. On F3/M3 verify the exact Professor line and best cast delay.
+The 5/10/10 timings and 6.0 s Professor delay remain adjustable estimates.
+
+#### Not in this run
+
+Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or replacing
+Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
+or glow. Item tooltips and slot cooldown text belong to `features/items`.
+
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
@@ -2362,6 +2418,99 @@ targets and teleport pads (`nav-telepad`). Links support HTTPS only, so there is
 clickable command line. A key that sends a warp is excluded by design. Any later seed
 data must come from our own recordings.
 
+## Ordered routes (`world.ordered_route`, #513)
+
+Follow your saved waypoints on any island, from a mining loop to a Garden path or
+Rift parkour. The feature is SAFE and on by default. It only draws your own saved
+places and never sends chat or commands. Use rules for any sounds, titles or alerts.
+
+### Making a route
+
+Stand at each stop and run `/sbu waypoint add gem 1`, then `/sbu waypoint add gem 2`
+at the next spot. The saved block contains your feet. To move stop 3, run
+`/sbu waypoint remove gem 3` and add it again at the new spot. Everything stays in
+`config/skyblockultimate/waypoints.json`, separated by island. Temporary markers never count.
+
+Use a space, `#` or `:` before the number. `gem 1`, `gem#2` and `Gem: 3` belong together.
+Names ignore case and repeated spaces. Numbers alone form the unnamed **Route**.
+Use at least two distinct numbers from 1 to 999. The first waypoint added wins a
+duplicate number. Stops sort numerically, so gaps work. **Number in tens** to leave
+room for inserts. Stop 15 fits between 10 and 20, never between 1 and 2.
+
+### How it advances
+
+In auto mode the nearest stop within 24 blocks selects the route. Once selected,
+the route stays active. Each inactive route shows only its start and stop count.
+The active target has a numbered label, distance and beam. Lines connect the
+last reached block, the target and the numbered stops ahead. Switch the feature
+off to see all the original waypoint markers again.
+
+Every two ticks the walker checks the target and a few stops ahead. Landing on a
+later one counts the intervening stops as skipped. Every ten ticks it can also
+check the whole route. Stay near the same other stop for two consecutive checks
+to re-sync in either direction. A quick pass won't pull you off course.
+Islands without routes schedule no work.
+
+The clock starts at the first reach. After wrapping, reaching the first stop
+completes a lap. Turn looping off to finish at the end. A jump, restart or
+re-sync can resume a finished route. Reversing targets the neighbour of the last
+stop reached. The session remembers up to 16 island, lobby and route combinations
+using the sidebar server id. Returning restores the target, counters and timing.
+
+The card shows the target number, stop count, progress, distance and last lap.
+Hold the HUD details key for best lap, skipped stops and stops per minute over
+the latest ten reaches, available after three.
+
+### Settings
+
+Open `/sbu settings ordered_route`. All keys start with `world.ordered_route.`.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `route` | empty | Auto-pick nearby, or type a name. Use `route` for numbered-only stops. A missing name shows a warning |
+| `start` | `nearest` | Start at the nearest stop or `first` in the walking direction when no progress is saved |
+| `radius` | 3 | Arrival distance in blocks (1–16) |
+| `ignore_height` | off | Measure horizontally |
+| `catch_up` | 3 | Extra stops to check (0–10) |
+| `resync` | on | Recover after moving farther along or back |
+| `loop`, `reverse` | on, off | Wrap at the end or finish, and choose descending order |
+| `jump` | 0 | Target a number (1–999) or the next higher available number. Resets to 0 even if no target exists |
+| `ahead`, `behind` | 2, on | Show 0–5 following stops and outline the last reached block |
+| `beam`, `line` | on, on | Mark the target and connect visible stops |
+| `aim_line`, `sneak_aim` | off, on | Draw from eye height at the target to the following block. Use 1.27 blocks above feet when sneaking or 1.62 standing |
+| `hud` | on | Show the route card |
+| `color_target`, `color_ahead`, `color_behind` | `FF66FF99`, `FFFFD166`, `FF7AA2F7` | AARRGGBB or RRGGBB hex. Invalid colours use the defaults |
+
+### Values and triggers
+
+`ordered_route.routes` counts routes here, including zero. Under the same prefix,
+`name`, `stop` (target number), `stops`, `distance` (whole blocks), `lap`,
+`lap_seconds`, `best_lap_seconds`, `stops_per_minute`, `skipped` and `finished`
+describe the active walk. Unknown values clear, including target and distance at finish.
+
+- `world.ordered_route_reached` supplies `route`, `stop`, `stops`, `lap`, `skipped` on this move and `how` (`walk`, `catch_up`, `resync` or `jump`). A jump reports the selected target.
+- `world.ordered_route_lap` supplies `route`, `lap`, `seconds` and `best`.
+- `world.ordered_route_finished` supplies `route` and `seconds`.
+
+### Not verified yet
+
+Walk and etherwarp a 10+ stop Crystal Hollows route. Check radius 3, catch-up on
+landing, whether the saved feet block matches the landing or sits one higher,
+and whether the sneaking aim line points at the right place. Swap lobbies and
+return mid-route. Check readability with 40 stops, lines and `ahead` 2. Measure
+a 300-stop route with `/sbu perf`.
+
+### Not in this run
+
+Coleweight/Skytils import and export belong to `nav-import`. An importer can write
+`<route> <n>` waypoints through `Waypoints.put` and reuse `RouteBook.from`.
+`/sbu route load|skip|back` awaits the feature command API (#502). A skip key
+needs a feature key API because command keys can only send commands. Renumber
+by hand for inserts. Mineshaft coordinates change per shaft, so there is no
+per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
+and progress across restarts are separate work. Segment lines cover the path
+without a crosshair-following line, which would need a camera API.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
@@ -2541,3 +2690,72 @@ pling. Measure FPS with and without the filter at Backwater Bayou and Crimson Is
 using the [performance procedure](performance.md).
 
 [Fishing crowds](performance.md#fishing-crowds-354-performancefishing) adds crowd detection, named hooks and nearest-hook particle filtering through the same strictest-wins limits.
+
+## Golden Fish timer (`fishing.golden_fish`, #517)
+
+### How the clock works
+
+Enabled by default and rated SAFE. Your first bobber landing in lava starts the clock on
+the Crimson Isle or, optionally, your Stranded private island. Each lava landing refreshes
+the recast deadline. Water leaves it unchanged. The card flags a water landing, and leaving
+an allowed island during a run resets the clock and briefly explains why if the HUD is on.
+
+By default the window opens at 8:00 and ends at 12:00. At 10:00 the meter shows 50% of
+the time window elapsed. **The spawn probability is unknown.** We do not know whether the
+reported increase from 0% to 100% refers to each second's roll or the overall chance.
+After 12:00 the card warns that the wait has passed the usual window. Enter Gold Bait
+manually to subtract the same time from both ends. Neither can fall below zero, and the
+end cannot precede the start.
+
+Spawn chat starts a despawn estimate. Each hook message adds a hook and refreshes the
+countdown. Only the weak message gives the reel-in cue. The countdown reaching zero does
+not prove an escape. The departure message or a Golden Fish trophy catch restarts the
+clock and recast deadline. Trophy Collection handles catch alerts. The details show
+session catches, the latest measured wait, the mean of up to five recent waits and any
+bait reduction. A spawn with no known start still gets alerts and a countdown but adds
+no sample. Changing profile clears the session history.
+
+**What we lack.** This is chat and bobber driven. The fish is an unnamed armour stand
+wearing a skull. `api.world.Mobs` only exposes named mobs, so there is no entity view for
+the fish and no tag or highlight like SkyHanni's. That needs a separate API ticket.
+Nothing is drawn in the world or sent to the server. Automatic Gold Bait attribute
+reading, saving the clock across sessions and cross-session wait history are out of scope.
+
+### Settings
+
+All keys start with `fishing.golden_fish.` and apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | auto | On allowed islands, auto shows a running clock or fish, always includes idle and off hides the card |
+| `earliest_minutes`, `latest_minutes` | 8, 12 | Each accepts 1 to 30 minutes before bait adjustment |
+| `gold_bait_level`, `bait_step_seconds` | 0, 30 | Level 0 to 10, saving 0 to 120 seconds per level |
+| `recast_limit_seconds`, `recast_warn_seconds` | 180, 20 | Limit 30 to 600, warning 0 to 120. Zero silences recast and loss notices |
+| `despawn_seconds`, `despawn_warn_seconds` | 60, 10 | Estimate 10 to 300, warning 0 to 60. Zero disables the warning |
+| `spawn_alert`, `weak_alert`, `window_alert` | on, on, off | Arrival, reel-in and window opening |
+| `title`, `sound` | on, on | Turn titles off for short lines. Sound controls the bell, ping and recast warning |
+| `stranded` | on | Include lava on a Stranded private island |
+| `keep_on_server` | off | Keep the current clock on server changes while still on an allowed island |
+
+### Values and triggers
+
+Use the prefix `fishing.golden_` for every name below. Durations are seconds. Unknown
+measurements and inactive countdowns are absent.
+
+- `state` is `idle`, `waiting`, `window`, `overdue`, `spawned` or `weak`. `seconds` measures time since start.
+- `earliest_in`, `latest_in`, `window_share` (0 to 100) and `cast_left` track the wait.
+  `hooks` and `despawn_in` describe the surfaced fish.
+- `eligible` means a running clock or surfaced fish on an allowed island. `problem` is
+  `off_island`, `water`, `no_cast`, `recast` or the empty string.
+- `caught`, `last_wait` and `average_wait` summarize this session.
+- Triggers are `window` (earliest), `spawned` (wait), `weak` (hooks), `ended` (reason
+  caught or escaped, hooks, wait) and `lost` (elapsed). Unknown trigger waits use -1.
+
+### Not verified yet
+
+Use `/sbu record` on the Crimson Isle for a lava session from first cast through spawn,
+hooks, weak and catch. Record another fish left to escape and a pause of over three
+minutes between casts. Confirm all four chat lines, compare measured waits against
+8 and 12 minutes, and check the recast limit, the one-minute despawn and whether each
+hook resets it. Check the 30 seconds per Gold Bait level and repeat on a Stranded island.
+Whether the server keeps the clock across a server change is unknown, so we reset by default.

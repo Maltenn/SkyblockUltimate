@@ -1,0 +1,64 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.regex.Pattern;
+
+/** A view over saved waypoints, in add order on input and numeric order on output. */
+final class RouteBook {
+    record Stop(int number, Waypoint waypoint) {}
+    record Route(String key, String name, List<Stop> stops) {}
+    record Parsed(String key, String name, int number) {}
+
+    private static final Pattern NUMBERED = Pattern.compile("(?:(.+?)[\\s#:]+)?([0-9]{1,3})");
+
+    private RouteBook() {}
+
+    private static String fold(String name) {
+        return name.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    }
+
+    static Optional<Parsed> parse(String text) {
+        var match = NUMBERED.matcher(text.strip());
+        if (!match.matches()) return Optional.empty();
+        int number = Integer.parseInt(match.group(2));
+        String name = match.group(1) == null ? "" : match.group(1).replaceFirst("[\\s#:]+$", "");
+        return number == 0 ? Optional.empty()
+                : Optional.of(new Parsed(fold(name), name.isEmpty() ? "Route" : name, number));
+    }
+
+    static List<Route> from(List<Waypoint> saved) {
+        record Group(String name, TreeMap<Integer, Stop> stops) {}
+        var groups = new TreeMap<String, Group>();
+        for (Waypoint w : saved) {
+            parse(w.name()).ifPresent(p -> groups.computeIfAbsent(p.key(), k -> new Group(p.name(), new TreeMap<>()))
+                    .stops().putIfAbsent(p.number(), new Stop(p.number(), w)));
+        }
+        List<Route> routes = new ArrayList<>();
+        groups.forEach((key, group) -> {
+            if (group.stops().size() >= 2)
+                routes.add(new Route(key, group.name(), List.copyOf(group.stops().values())));
+        });
+        return List.copyOf(routes);
+    }
+
+    static Set<String> stopNames(List<Route> routes) {
+        Set<String> names = new HashSet<>();
+        for (Route route : routes)
+            for (Stop stop : route.stops()) names.add(stop.waypoint().name().toLowerCase(Locale.ROOT));
+        return names;
+    }
+
+    static Optional<Route> find(List<Route> routes, String wanted) {
+        String key = fold(wanted);
+        if (key.equals("route") && !routes.isEmpty() && routes.getFirst().key().isEmpty())
+            return Optional.of(routes.getFirst());
+        return routes.stream().filter(r -> r.key().equals(key)).findFirst();
+    }
+}

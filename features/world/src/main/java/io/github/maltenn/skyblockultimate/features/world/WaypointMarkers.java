@@ -14,7 +14,9 @@ import io.github.maltenn.skyblockultimate.api.world.Waypoints;
 import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Draws your own waypoints on the island you are on (roadmap area 1): a beam to find it from afar,
@@ -31,19 +33,28 @@ public final class WaypointMarkers implements Feature {
         Values values = context.service(Values.class);
         Settings settings = context.service(Settings.class);
         WorldShapes.Handle shapes = context.own(context.service(WorldShapes.class).add(List.of()));
-        Runnable redraw = () -> shapes.set(shapes(values.get(SkyblockValues.ISLAND), waypoints, settings.get(BEAMS)));
+        Runnable redraw = () -> shapes.set(shapes(values.get(SkyblockValues.ISLAND), waypoints,
+                settings.get(BEAMS), values.get(OrderedRoute.ROUTES).isPresent()));
         redraw.run();
         context.own(waypoints.onChange(redraw));
+        context.own(values.observe(OrderedRoute.ROUTES, ignored -> redraw.run()));
         context.own(values.observe(SkyblockValues.ISLAND, island -> redraw.run()));
         context.own(settings.onChange(BEAMS, v -> redraw.run()));
     }
 
     static List<Shape> shapes(Optional<String> island, Waypoints waypoints, boolean beams) {
+        return shapes(island, waypoints, beams, false);
+    }
+
+    static List<Shape> shapes(Optional<String> island, Waypoints waypoints, boolean beams, boolean hideRouteStops) {
         if (island.isEmpty()) {
             return List.of();
         }
         List<Shape> shapes = new ArrayList<>();
-        for (Waypoint w : waypoints.savedOn(island.get())) {
+        List<Waypoint> saved = waypoints.savedOn(island.get());
+        Set<String> hidden = hideRouteStops ? RouteBook.stopNames(RouteBook.from(saved)) : Set.of();
+        for (Waypoint w : saved) {
+            if (!hidden.isEmpty() && hidden.contains(w.name().toLowerCase(Locale.ROOT))) continue;
             shapes.add(new Shape.Outline(Box.block(w.x(), w.y(), w.z()), w.argb(), true, true));
             if (beams) {
                 shapes.add(new Shape.Beam(w.center().add(0, 0.5, 0), w.argb()));

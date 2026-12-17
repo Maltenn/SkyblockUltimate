@@ -28,6 +28,14 @@ public interface Mobs {
         return () -> {};
     }
 
+    /** Like {@link #watchBlocks(Set)}, also requesting placed blocks of these ids within
+     * horizontal blocks sideways (clamped to 12..32) and vertical blocks up or down
+     * (clamped to 0..12) from the player. Older readers retain their normal range. */
+    @Experimental
+    default Subscription watchBlocks(Set<String> blockIds, int horizontal, int vertical) {
+        return watchBlocks(blockIds);
+    }
+
     /** Latest watched blocks, nearest first. */
     default List<BlockSeen> blocks() {
         return List.of();

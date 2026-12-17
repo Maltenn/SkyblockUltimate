@@ -1,0 +1,384 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.world.RouteBook.Route;
+import io.github.maltenn.skyblockultimate.features.world.RouteWalker.Outcome;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Local guidance over the player's own saved places. */
+@RegisterFeature(id = "world.ordered_route")
+public final class OrderedRoute implements Feature {
+    private static final String PREFIX = "world.ordered_route.";
+    public static final Setting<String> ROUTE = Setting.text(PREFIX + "route", "");
+    public static final Setting<String> START = Setting.choice(PREFIX + "start", "nearest", "nearest", "first");
+    public static final Setting<Long> RADIUS = Setting.wholeNumber(PREFIX + "radius", 3, 1, 16);
+    public static final Setting<Boolean> IGNORE_HEIGHT = Setting.toggle(PREFIX + "ignore_height", false);
+    public static final Setting<Long> CATCH_UP = Setting.wholeNumber(PREFIX + "catch_up", 3, 0, 10);
+    public static final Setting<Boolean> RESYNC = Setting.toggle(PREFIX + "resync", true);
+    public static final Setting<Boolean> LOOP = Setting.toggle(PREFIX + "loop", true);
+    public static final Setting<Boolean> REVERSE = Setting.toggle(PREFIX + "reverse", false);
+    public static final Setting<Long> JUMP = Setting.wholeNumber(PREFIX + "jump", 0, 0, 999);
+    public static final Setting<Long> AHEAD = Setting.wholeNumber(PREFIX + "ahead", 2, 0, 5);
+    public static final Setting<Boolean> BEHIND = Setting.toggle(PREFIX + "behind", true);
+    public static final Setting<Boolean> BEAM = Setting.toggle(PREFIX + "beam", true);
+    public static final Setting<Boolean> LINE = Setting.toggle(PREFIX + "line", true);
+    public static final Setting<Boolean> AIM_LINE = Setting.toggle(PREFIX + "aim_line", false);
+    public static final Setting<Boolean> SNEAK_AIM = Setting.toggle(PREFIX + "sneak_aim", true);
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<String> COLOR_TARGET = Setting.text(PREFIX + "color_target", "FF66FF99");
+    public static final Setting<String> COLOR_AHEAD = Setting.text(PREFIX + "color_ahead", "FFFFD166");
+    public static final Setting<String> COLOR_BEHIND = Setting.text(PREFIX + "color_behind", "FF7AA2F7");
+
+    static final ValueKey<Long> ROUTES = ValueKey.of("ordered_route.routes", Long.class);
+    static final ValueKey<String> NAME = ValueKey.of("ordered_route.name", String.class);
+    static final ValueKey<Long> STOP = ValueKey.of("ordered_route.stop", Long.class);
+    static final ValueKey<Long> STOPS = ValueKey.of("ordered_route.stops", Long.class);
+    static final ValueKey<Long> DISTANCE = ValueKey.of("ordered_route.distance", Long.class);
+    static final ValueKey<Long> LAP = ValueKey.of("ordered_route.lap", Long.class);
+    static final ValueKey<Long> LAP_SECONDS = ValueKey.of("ordered_route.lap_seconds", Long.class);
+    static final ValueKey<Long> BEST_LAP_SECONDS = ValueKey.of("ordered_route.best_lap_seconds", Long.class);
+    static final ValueKey<Double> STOPS_PER_MINUTE = ValueKey.of("ordered_route.stops_per_minute", Double.class);
+    static final ValueKey<Long> SKIPPED = ValueKey.of("ordered_route.skipped", Long.class);
+    static final ValueKey<Boolean> FINISHED = ValueKey.of("ordered_route.finished", Boolean.class);
+    static final Id REACHED = Id.of("world.ordered_route_reached");
+    static final Id LAP_EVENT = Id.of("world.ordered_route_lap");
+    static final Id FINISH_EVENT = Id.of("world.ordered_route_finished");
+
+    private record Card(String name, int number, int count, float progress, long distance, int lap,
+                        long seconds, long best, double pace, int skipped, boolean done) {
+        Element render() {
+            if (count == 0) return Ui.card(Ui.value(name, Tone.WARNING));
+            Tone tone = done ? Tone.SUCCESS : Tone.ACCENT;
+            List<Element> rows = new ArrayList<>();
+            rows.add(Ui.meter(progress, tone));
+            if (!done && distance >= 0) rows.add(Ui.row("Next", distance + " m"));
+            if (lap > 0) {
+                rows.add(Ui.row("Lap", lap + " · " + seconds + " s"));
+                rows.add(Ui.row("Best lap", best + " s"));
+            }
+            String speed = pace > 0 ? String.format(Locale.ROOT, "%.1f stops/min · ", pace) : "";
+            rows.add(Ui.row("Pace", speed + skipped + " skipped"));
+            return Ui.card(Ui.header(name, Ui.value(done ? "Done" : number + "/" + count, tone)), rows);
+        }
+    }
+
+    private static final ValueKey<Card> CARD = ValueKey.of("ordered_route.card", Card.class);
+    private ValuePublisher<Card> card;
+    private ValuePublisher<Long> routes;
+    private ValuePublisher<String> name;
+    private ValuePublisher<Long> stop;
+    private ValuePublisher<Long> stops;
+    private ValuePublisher<Long> distance;
+    private ValuePublisher<Long> lap;
+    private ValuePublisher<Long> lapSeconds;
+    private ValuePublisher<Long> bestLapSeconds;
+    private ValuePublisher<Double> stopsPerMinute;
+    private ValuePublisher<Long> skipped;
+    private ValuePublisher<Boolean> finished;
+
+    private record Visit(String island, String server, String key) {}
+    private final LinkedHashMap<Visit, RouteWalker.Snapshot> memory = new LinkedHashMap<>(16, 0.75f, true);
+    private FeatureContext context;
+    private Values values;
+    private InstantSource clock;
+    private Settings settings;
+    private Waypoints waypoints;
+    private WorldShapes.Handle shapes;
+    private Subscription sampling;
+    private List<Route> book = List.of();
+    private Route active;
+    private RouteWalker walker;
+    private String island = "", server = "", wanted = "";
+    private int samples;
+    private long meters = -1;
+    private double rate;
+    private Card shown;
+
+    @Override
+    public void activate(FeatureContext context) {
+        this.context = context;
+        values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        waypoints = context.service(Waypoints.class);
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        card = context.own(values.publish(CARD));
+        routes = context.own(values.publish(ROUTES));
+        name = context.own(values.publish(NAME));
+        stop = context.own(values.publish(STOP));
+        stops = context.own(values.publish(STOPS));
+        distance = context.own(values.publish(DISTANCE));
+        lap = context.own(values.publish(LAP));
+        lapSeconds = context.own(values.publish(LAP_SECONDS));
+        bestLapSeconds = context.own(values.publish(BEST_LAP_SECONDS));
+        stopsPerMinute = context.own(values.publish(STOPS_PER_MINUTE));
+        skipped = context.own(values.publish(SKIPPED));
+        finished = context.own(values.publish(FINISHED));
+        context.own(context.service(Hud.class).add(HudWidget.builder("world.ordered_route")
+                .name("Ordered route").show(Show.WHEN_ACTIVE).activity(STOP, LAP)
+                .happening(v -> v.get(CARD).isPresent())
+                .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .preview(CARD, new Card("gem", 7, 42, 6f / 42, 12, 2, 105, 98, 23, 1, false)).build()));
+        context.own(() -> { if (sampling != null) sampling.close(); });
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> relocate()));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> relocate()));
+        context.own(waypoints.onChange(() -> rebuild(true)));
+        context.own(settings.onChange(ROUTE, ignored -> {
+            save();
+            active = null;
+            rebuild(false);
+        }));
+        context.own(settings.onChange(START, ignored -> {
+            if (active != null) {
+                walker = null;
+                memory.remove(visit());
+                refresh();
+            }
+        }));
+        for (var setting : List.of(RADIUS, IGNORE_HEIGHT, CATCH_UP, RESYNC, LOOP, REVERSE))
+            context.own(settings.onChange(setting, ignored -> {
+                if (walker != null) walker.configure(rules());
+                publish(feet());
+                if (setting == REVERSE || setting == LOOP) redraw();
+            }));
+        for (var setting : List.of(AHEAD, BEHIND, BEAM, LINE, AIM_LINE, SNEAK_AIM,
+                COLOR_TARGET, COLOR_AHEAD, COLOR_BEHIND))
+            context.own(settings.onChange(setting, ignored -> redraw()));
+        context.own(settings.onChange(HUD, ignored -> updateCard()));
+        context.own(settings.onChange(JUMP, this::jump));
+        relocate();
+        jump(settings.get(JUMP));
+    }
+
+    private Vec3 feet() {
+        return context.service(PlayerPosition.class).feet().orElse(null);
+    }
+
+    private Visit visit() {
+        return new Visit(island, server, active.key());
+    }
+
+    private void save() {
+        if (walker == null || server.isEmpty()) return;
+        memory.put(visit(), walker.snapshot());
+        if (memory.size() > 16) memory.pollFirstEntry();
+    }
+
+    private void relocate() {
+        save();
+        island = values.get(SkyblockValues.ISLAND).orElse("");
+        server = values.get(SkyblockValues.SERVER).orElse("");
+        active = null;
+        rebuild(false);
+    }
+
+    private void rebuild(boolean waypointChange) {
+        var next = island.isEmpty() ? List.<Route>of() : RouteBook.from(waypoints.savedOn(island));
+        if (waypointChange && book.equals(next)) return;
+        wanted = settings.get(ROUTE).strip();
+        if (active != null) {
+            var replacement = next.stream().filter(r -> r.key().equals(active.key())).findFirst().orElse(null);
+            if (replacement == null) memory.remove(visit());
+            else if (!active.equals(replacement) && walker != null) {
+                var snapshot = walker.snapshot();
+                walker = new RouteWalker(replacement, rules());
+                walker.restore(snapshot);
+            }
+            active = replacement;
+        }
+        book = next;
+        routes.set((long) book.size());
+        if (active == null) {
+            walker = null;
+            if (!wanted.isEmpty()) active = RouteBook.find(book, wanted).orElse(null);
+        }
+        boolean needed = !book.isEmpty() && (active != null || wanted.isEmpty());
+        if (!needed && sampling != null) {
+            sampling.close();
+            sampling = null;
+        }
+        if (needed && sampling == null) sampling = context.scheduler().every(2, this::sample);
+        refresh();
+    }
+
+    private RouteWalker.Rules rules() {
+        return new RouteWalker.Rules(settings.get(RADIUS), settings.get(IGNORE_HEIGHT),
+                settings.get(CATCH_UP).intValue(), settings.get(RESYNC), settings.get(LOOP), settings.get(REVERSE));
+    }
+
+    private void refresh() {
+        Vec3 feet = feet();
+        if (active != null && walker == null && feet != null) start(feet);
+        publish(feet);
+        redraw();
+    }
+
+    private void start(Vec3 feet) {
+        walker = new RouteWalker(active, rules());
+        var saved = memory.get(visit());
+        if (saved != null) walker.restore(saved);
+        else walker.start(feet, settings.get(START).equals("nearest"));
+    }
+
+    private void pick(Vec3 feet) {
+        double min = 24 * 24;
+        boolean flat = settings.get(IGNORE_HEIGHT);
+        for (Route route : book) {
+            for (var stop : route.stops()) {
+                double d = RouteWalker.squared(feet, stop.waypoint(), flat);
+                if (d <= min) {
+                    min = d;
+                    active = route;
+                }
+            }
+        }
+    }
+
+    private void sample() {
+        Vec3 feet = feet();
+        if (feet == null) return;
+        boolean scan = ++samples % 5 == 0;
+        if (active == null && scan) pick(feet);
+        if (active == null) return;
+        boolean starting = walker == null;
+        if (starting) start(feet);
+        long now = clock.millis();
+        int before = walker.skipped();
+        Outcome outcome = walker.sample(feet, now);
+        boolean sync = scan && outcome == Outcome.NONE;
+        if (sync) outcome = walker.resync(feet, now);
+        if (starting || outcome != Outcome.NONE) {
+            publish(feet);
+            redraw();
+        } else if (measure(feet, now)) updateCard();
+        if (outcome == Outcome.NONE) return;
+        int missed = walker.skipped() - before;
+        fire(walker.behind(), missed, sync ? "resync" : missed > 0 ? "catch_up" : "walk");
+        var triggers = context.service(Triggers.class);
+        if (outcome == Outcome.LAP)
+            triggers.fire(LAP_EVENT, Map.of("route", active.name(), "lap", walker.lap(),
+                    "seconds", walker.lapMillis() / 1000, "best", walker.bestLapMillis() / 1000));
+        if (outcome == Outcome.FINISHED)
+            triggers.fire(FINISH_EVENT, Map.of("route", active.name(), "seconds", walker.elapsed(now) / 1000));
+    }
+
+    private void jump(long number) {
+        if (number == 0) return;
+        settings.set(JUMP, 0L);
+        if (walker != null && walker.jump((int) number)) {
+            refresh();
+            fire(walker.target(), 0, "jump");
+        }
+    }
+
+    private void fire(int index, int missed, String how) {
+        context.service(Triggers.class).fire(REACHED, Map.of("route", active.name(),
+                "stop", active.stops().get(index).number(), "stops", active.stops().size(),
+                "lap", walker.lap(), "skipped", missed, "how", how));
+    }
+
+    private boolean measure(Vec3 feet, long now) {
+        long next = walker == null || walker.finished() || feet == null ? -1 : Math.round(walker.distance(feet));
+        double pace = walker == null ? 0 : Math.round(walker.paceOrZero(now) * 10) / 10.0;
+        if (meters == next && pace == rate) return false;
+        if (meters != next) {
+            meters = next;
+            if (meters < 0) distance.clear();
+            else distance.set(meters);
+        }
+        if (pace != rate) {
+            rate = pace;
+            if (rate == 0) stopsPerMinute.clear();
+            else stopsPerMinute.set(rate);
+        }
+        return true;
+    }
+
+    private void publish(Vec3 feet) {
+        measure(feet, clock.millis());
+        if (walker == null) {
+            name.clear();
+            stops.clear();
+            lap.clear();
+            skipped.clear();
+            finished.clear();
+        } else {
+            name.set(active.name());
+            stops.set((long) active.stops().size());
+            lap.set((long) walker.lap());
+            skipped.set((long) walker.skipped());
+            finished.set(walker.finished());
+        }
+        if (walker == null || walker.finished()) stop.clear();
+        else stop.set((long) active.stops().get(walker.target()).number());
+        if (walker == null || walker.lap() == 0) {
+            lapSeconds.clear();
+            bestLapSeconds.clear();
+        } else {
+            lapSeconds.set(walker.lapMillis() / 1000);
+            bestLapSeconds.set(walker.bestLapMillis() / 1000);
+        }
+        updateCard();
+    }
+
+    private void updateCard() {
+        Card next = null;
+        if (settings.get(HUD) && !island.isEmpty()) {
+            if (walker != null) {
+                int count = active.stops().size();
+                next = new Card(active.name(), walker.finished() ? 0 : active.stops().get(walker.target()).number(),
+                        count, (float) walker.passed() / count, meters, walker.lap(), walker.lapMillis() / 1000,
+                        walker.bestLapMillis() / 1000, rate, walker.skipped(), walker.finished());
+            } else if (active == null && !wanted.isEmpty())
+                next = new Card("No route \"" + wanted + "\" here", 0, 0, 0, -1, 0, 0, 0, 0, 0, false);
+        }
+        if (java.util.Objects.equals(shown, next)) return;
+        shown = next;
+        if (next == null) card.clear();
+        else card.set(next);
+    }
+
+    private int color(Setting<String> setting) {
+        String hex = settings.get(setting).strip();
+        if (hex.startsWith("#")) hex = hex.substring(1);
+        if (!hex.matches("[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")) hex = setting.defaultValue();
+        return Integer.parseUnsignedInt(hex.length() == 6 ? "FF" + hex : hex, 16);
+    }
+
+    private void redraw() {
+        var style = new RouteShapes.Style(color(COLOR_TARGET), color(COLOR_AHEAD), color(COLOR_BEHIND),
+                settings.get(AHEAD).intValue(), settings.get(BEHIND), settings.get(BEAM), settings.get(LINE),
+                settings.get(AIM_LINE), settings.get(SNEAK_AIM), settings.get(REVERSE));
+        List<Shape> result = new ArrayList<>();
+        if (walker != null) result.addAll(RouteShapes.active(active, walker, style));
+        result.addAll(RouteShapes.starts(book.stream().filter(r -> r != active).toList(), style));
+        shapes.set(result);
+    }
+}

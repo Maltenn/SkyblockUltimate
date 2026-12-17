@@ -1,0 +1,149 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class OrderedRouteTest {
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private Waypoints points;
+    private Vec3 feet;
+    private long now;
+    private final List<Map<String, Object>> hits = new ArrayList<>();
+    private final List<Map<String, Object>> laps = new ArrayList<>();
+    private final List<Map<String, Object>> finishes = new ArrayList<>();
+
+    @BeforeEach
+    void setup(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().settings();
+        values = game.kernel().services().get(Values.class);
+        points = game.kernel().services().get(Waypoints.class);
+        var triggers = game.kernel().services().get(Triggers.class);
+        triggers.listen(OrderedRoute.REACHED, hits::add);
+        triggers.listen(OrderedRoute.LAP_EVENT, laps::add);
+        triggers.listen(OrderedRoute.FINISH_EVENT, finishes::add);
+        game.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.ofNullable(feet); }
+        });
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        lobby("mini1A");
+        assertEquals(0L, values.get(OrderedRoute.ROUTES).orElseThrow());
+        for (int i = 1; i <= 4; i++) points.put("hub", new Waypoint("gem " + i, i * 10, 70, 0, -1));
+        points.put("hub", new Waypoint("Bank", 80, 70, 0, -1));
+    }
+
+    @AfterEach
+    void quiet() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+    }
+
+    private void lobby(String id) {
+        game.accept(new Facts.Location(id, "SKYBLOCK", null, "hub", null));
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/17/26 " + id.replace("mini", "m")))));
+    }
+
+    private void visit(int i, int ticks) {
+        feet = RouteWalkerTest.at(i);
+        now += 2000;
+        game.ticks(ticks);
+    }
+
+    private long beams() {
+        return game.services().worldShapes().shapes().stream().filter(Shape.Beam.class::isInstance).count();
+    }
+
+    @Test
+    void walkCatchUpLapAndRestore() {
+        visit(1, 10);
+        assertEquals("gem", values.get(OrderedRoute.NAME).orElseThrow());
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow());
+        assertEquals(4L, values.get(OrderedRoute.STOPS).orElseThrow());
+        assertEquals("walk", hits.getFirst().get("how"));
+        assertEquals(2, beams());
+        assertTrue(game.services().worldShapes().shapes().stream()
+                .anyMatch(s -> s instanceof Shape.Label label && label.text().equals("Bank")));
+        visit(3, 2);
+        assertEquals("catch_up", hits.getLast().get("how"));
+        assertEquals(1L, values.get(OrderedRoute.SKIPPED).orElseThrow());
+        visit(4, 2);
+        visit(1, 2);
+        assertEquals(1L, values.get(OrderedRoute.LAP).orElseThrow());
+        assertEquals(6L, values.get(OrderedRoute.LAP_SECONDS).orElseThrow());
+        assertEquals(6L, laps.getFirst().get("best"));
+        lobby("mini2B");
+        visit(2, 10);
+        assertEquals(0L, values.get(OrderedRoute.LAP).orElseThrow());
+        lobby("mini1A");
+        visit(1, 10);
+        assertEquals(1L, values.get(OrderedRoute.LAP).orElseThrow());
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow());
+    }
+
+    @Test
+    void settingsAndOwnership() {
+        visit(3, 10);
+        settings.set(OrderedRoute.JUMP, 2L);
+        assertEquals(2L, values.get(OrderedRoute.STOP).orElseThrow());
+        assertEquals(0L, settings.get(OrderedRoute.JUMP));
+        assertEquals("jump", hits.getLast().get("how"));
+        settings.set(OrderedRoute.ROUTE, "nope");
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        assertTrue(values.get(Id.of("ordered_route.card")).orElseThrow().toString().contains("No route \"nope\" here"));
+        settings.set(OrderedRoute.JUMP, 3L);
+        assertEquals(0L, settings.get(OrderedRoute.JUMP));
+        settings.set(OrderedRoute.ROUTE, "GEM");
+        points.remove("hub", "gem 3");
+        assertEquals(3L, values.get(OrderedRoute.STOPS).orElseThrow());
+        settings.set(OrderedRoute.BEAM, false);
+        assertEquals(1, beams());
+        settings.set(Setting.toggle("world.ordered_route.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(values.published().stream().noneMatch(id -> id.toString().contains("ordered_route.")));
+        assertEquals(4, beams());
+        assertEquals(12, game.services().worldShapes().shapes().size());
+    }
+
+    @Test
+    void farAwayAutoWaitsAndNamedRouteFinishes() {
+        visit(10, 10);
+        assertTrue(values.get(OrderedRoute.NAME).isEmpty());
+        settings.set(OrderedRoute.LOOP, false);
+        settings.set(OrderedRoute.ROUTE, "gem");
+        visit(4, 2);
+        assertTrue(values.get(OrderedRoute.FINISHED).orElseThrow());
+        assertEquals(1, finishes.size());
+        assertTrue(values.get(OrderedRoute.STOP).isEmpty());
+        assertTrue(values.get(OrderedRoute.DISTANCE).isEmpty());
+    }
+}
