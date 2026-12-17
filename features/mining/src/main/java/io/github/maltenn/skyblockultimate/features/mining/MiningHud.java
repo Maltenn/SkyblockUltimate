@@ -41,7 +41,11 @@ public final class MiningHud implements Feature {
                 .content(MiningHud::content)
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
                         Mineshafts.PITY, Mineshafts.PORTAL, Mineshafts.CAVE_IN,
-                        WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND)
+                        WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
+                        TreasureChests.OPEN)
+                .preview(TreasureChests.OPEN, 2L)
+                .preview(TreasureChests.NEXT, 41L)
+                .preview(TreasureChests.SHOW, true)
                 .preview(CommissionTarget.TARGET, "Goblin")
                 .preview(CommissionTarget.KIND, "mob")
                 .preview(CommissionTarget.NEAR, 3L)
@@ -104,6 +108,12 @@ public final class MiningHud implements Feature {
                 rows.add(Ui.row("Compass", values.get(WishingCompass.HINT).orElse("Tracing…"), Tone.WARNING));
             }
         });
+        long open = values.get(TreasureChests.OPEN).orElse(0L);
+        if (values.get(TreasureChests.SHOW).orElse(false) && open > 0) {
+            long next = values.get(TreasureChests.NEXT).orElse(0L);
+            Tone tone = values.get(TreasureChests.ENDING).orElse(false) ? Tone.WARNING : Tone.INFO;
+            rows.add(Ui.row("Chests", open + " · " + next + "s", tone));
+        }
         if (values.get(CrystalNucleus.SHOW_HUD).orElse(true)) {
             values.get(CrystalNucleus.FOUND).ifPresent(found -> {
                 rows.add(Ui.row("Nucleus", found + "/5", found == 5 ? Tone.SUCCESS : Tone.INFO));

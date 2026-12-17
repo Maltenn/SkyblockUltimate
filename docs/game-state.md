@@ -219,6 +219,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.sky_mall_new_day` | unverified | `New day! Your Sky Mall buff changed!` or `New day! Your Lottery buff changed!` gives `perk` |
 | `chat.mining.sky_mall_buff` | unverified | `New buff: Gain +100 ⸕ Mining Speed.` gives `text` for the preceding perk |
 | `menu.mining.sky_mall_current` | unverified | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` |
+| `chat.mining.chest_found` | unverified | `You uncovered a treasure chest!` starts one timer |
+| `chat.mining.chest_opened` | unverified | `TREASURE CHEST OPENED!` starts treasure rewards |
+| `chat.mining.chest_loot` | unverified | `LOOT CHEST COLLECTED!` starts separate structure rewards |
+| `chat.mining.chest_reward` | unverified | `+1,234 Gemstone Powder` or `Fine Ruby x2` gives `amount` and `item` |
+| `chat.mining.chest_end` | unverified | `────────────` closes the current reward block |
 | `tab.players_header` | verified | `Players (24)` |
 | `tab.info_header` | verified | `Info` |
 | `tab.known_widget` | verified | `Skills` |
