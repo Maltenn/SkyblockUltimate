@@ -1180,14 +1180,17 @@
           ],
           "judge": [
             "Supply spots are marked",
+            "Kuudra health and outline are right",
             "Poison warning fires if low"
           ],
           "features": [
             "kuudra-supplies",
+            "kuudra-health",
             "kuudra-poison"
           ],
           "enable": [
             "combat.kuudra_supplies",
+            "combat.kuudra_health",
             "combat.kuudra_poison"
           ],
           "optional": true

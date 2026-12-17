@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
 import java.util.Set;
@@ -275,7 +276,9 @@ public final class MobState implements Mobs {
             } else if (Facts.SeenEntity.BODY.equals(e.kind()) && bodiesAvailable && bodyWatches.containsKey(e.name())) {
                 var feet = new Vec3(e.x(), e.y(), e.z());
                 visible.add(new BodySeen(e.id(), e.name(), Objects.requireNonNullElse(e.texture(), ""),
-                        feet, Box.around(feet, e.width(), e.height())));
+                        feet, Box.around(feet, e.width(), e.height()),
+                        e.health() == null ? OptionalDouble.empty() : OptionalDouble.of(e.health()),
+                        e.maxHealth() == null ? OptionalDouble.empty() : OptionalDouble.of(e.maxHealth())));
             } else if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
                 maps.add(new MapFrame(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {

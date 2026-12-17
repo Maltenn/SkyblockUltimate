@@ -61,6 +61,59 @@ absent without a target). All clear on exit. The `combat.kuudra_phase` trigger r
 `phase` on changes. `combat.kuudra_supply_recovered` reports `player`, `count`, `total`
 and `self` (true for your delivery) on each recovery line.
 
+### Kuudra health (#448, `combat.kuudra_health`)
+
+On by default in Kuudra's Hollow (SAFE). The outline and label follow one visible Magma
+Cube and never show through walls. Only bodies already rendered by the client qualify,
+up to 128 blocks away. We start with the widest cube at least eight blocks wide, break
+ties by distance and keep that body while it qualifies, even if a larger cube appears.
+This tolerates small size changes. The feature sends nothing and clicks nothing.
+
+The Kuudra card below Supplies shows percentage, a meter, current and maximum health,
+recent DPS and estimated seconds left when known. The maximum is the larger of the
+client attribute and the highest reading this run. A `~` marks an estimate from the peak.
+Joining late can overstate the percentage. A body without health data gets only an outline.
+When the body disappears, shapes vanish immediately and the card says “Out of sight”.
+The last readings expire after ten seconds. A failed reader shows “Body reading unavailable”.
+
+The card reads `combat.kuudra_phase` from Supplies. It shows Supplies, Build, DPS during
+`fuel`, Lair during `boss`, Done or `-` on arrival or without phase data. The sidebar
+supplies the tier when known. Returning to `arrival` or changing islands resets the run.
+
+#### Settings
+
+Under `combat.kuudra_health.`, `box`, `label` and `hud` default on. The outline
+`color` is AARRGGBB (default `FFFF55FF`). Label `style` is `percent` by default
+or `numbers` for current/max. Set `alert_percent` to 1–99 for one local title per run
+at or below that percentage. Zero disables it (default). Try 25 as an Infernal lair cue.
+
+#### Values and triggers
+
+Widgets and rules can read these values. All clear on exit.
+
+- `combat.kuudra_boss_health`, `combat.kuudra_boss_max_health`, `combat.kuudra_boss_dps`
+  and `combat.kuudra_boss_time_to_kill` are whole numbers (time in seconds).
+- `combat.kuudra_boss_max_exact` indicates whether the client maximum covers the run peak.
+  `combat.kuudra_boss_percent` and `combat.kuudra_boss_distance` (metres to the box centre)
+  have one decimal place. `combat.kuudra_boss_seen` reports the current scan and
+  `combat.kuudra_tier` is 1–5 when known.
+- `combat.kuudra_boss_spotted` fires once per run with `distance` and `tier`.
+  `combat.kuudra_boss_step` fires once each at 75, 50, 25 and 10 percent, including
+  skipped steps, with `percent` (the step), `health` and `tier`. Both use -1 for unknown tier.
+
+#### Not verified yet
+
+Record a full run at each tier. Check body width and helper cubes (size and visibility),
+client health and max clamping, whether health falls from a fixed starting value per phase,
+and whether the Infernal lair resets or rescales it. Check visibility while submerged and
+from the ballista platform, the sidebar tier text and the outline and label placement.
+The width threshold, colours and milestone choices are provisional.
+
+Outside this feature are true HP multipliers by tier and lair scaling, chat or stomach
+detection of stun and submerge, tentacle and danger warnings (`kuudra-danger`), safe spots
+and pearl markers (`kuudra-safe`), records and profit (`kuudra-records`, `kuudra-profit`)
+and boss bar reading.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes

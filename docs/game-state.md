@@ -182,6 +182,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.objective` | verified | `Objective` |
 | `sidebar.footer` | verified | `www.hypixel.net` |
 | `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
+| `sidebar.combat.kuudra_tier` | unverified | `Kuudra's Hollow (T5)` (T1 to T5 in parentheses anywhere in the area line) |
 | `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
 | `mob.combat.hellion_immune` | unverified | `IMMUNE` |
 | `mob.combat.fire_pillar` | unverified | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |

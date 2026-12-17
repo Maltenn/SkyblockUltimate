@@ -121,9 +121,16 @@ public final class Facts {
      * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
      * a name), player, mob, dead, head, map frame, button or watched block. Head names are item ids or {@code texture:<hash>}.
      * Keep the hash even for resolved items. Age counts client ticks, null in older recordings.
+     * Only BODY rows carry health and maxHealth as held by the client. Both are null in other
+     * rows and older recordings.
      */
     public record SeenEntity(int id, String kind, String name, double x, double y, double z, double width,
-            double height, String texture, Long age) {
+            double height, String texture, Long age, Double health, Double maxHealth) {
+        public SeenEntity(int id, String kind, String name, double x, double y, double z, double width,
+                double height, String texture, Long age) {
+            this(id, kind, name, x, y, z, width, height, texture, age, null, null);
+        }
+
         public SeenEntity(int id, String kind, String name, double x, double y, double z, double width, double height) {
             this(id, kind, name, x, y, z, width, height, null);
         }

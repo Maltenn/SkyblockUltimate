@@ -45,6 +45,7 @@ public final class EntityCapture {
     /** Mobs farther away than this are not read. */
     private static final double RANGE = 48;
     private static final double GIANT_RANGE = 128;
+    private static final double HUGE_WIDTH = 4;
 
     private final FactQueue queue;
     private final MobState mobs;
@@ -200,7 +201,7 @@ public final class EntityCapture {
                     ? shulker.getVariant().map(dye -> dye.getSerializedName()).orElse(null) : null;
             seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.BODY, type,
                     living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight(),
-                    variant, (long) living.tickCount));
+                    variant, (long) living.tickCount, (double) living.getHealth(), (double) living.getMaxHealth()));
         } catch (RuntimeException | LinkageError failure) {
             mobs.bodiesAvailable(false);
             System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
@@ -247,7 +248,15 @@ public final class EntityCapture {
                     && entity.distanceToSqr(player) <= GIANT_RANGE * GIANT_RANGE) {
                 blocks.held(giant, ids, seen);
             }
-            if (entity == player || entity.distanceToSqr(player) > range) {
+            if (entity == player) continue;
+            double distance = entity.distanceToSqr(player);
+            if (distance > range) {
+                if (distance <= GIANT_RANGE * GIANT_RANGE && !types.isEmpty() && mobs.bodiesAvailable()
+                        && entity instanceof LivingEntity living && !(living instanceof ArmorStand)
+                        && !(living instanceof Player) && living.isAlive() && !living.isInvisible()
+                        && living.getBbWidth() >= HUGE_WIDTH) {
+                    captureBody(living, types, seen);
+                }
                 continue;
             }
             if (!entity.isAlive()) {
