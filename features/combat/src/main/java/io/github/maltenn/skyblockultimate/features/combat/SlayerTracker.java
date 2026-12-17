@@ -213,7 +213,7 @@ public final class SlayerTracker implements Feature {
                         settings.get(KILLS_BY_MOB_ROWS)))
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
-                        SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT)
+                        SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS)
                 .preview(SlayerLevel.CURRENT, 7L)
                 .preview(SlayerLevel.LEFT, 123_456L)
                 .preview(SlayerLevel.PERCENT, 58.8)
@@ -294,7 +294,8 @@ public final class SlayerTracker implements Feature {
         Optional<Long> average = values.get(AVERAGE);
         Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION).filter(p -> p != 0);
         if (boss.isEmpty() && health.isEmpty() && shield.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
-                && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()) {
+                && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()
+                && values.get(VoidGlyphs.STATE).isEmpty() && values.get(VoidGlyphs.SKULLS).orElse(0L) == 0) {
             return Element.EMPTY;
         }
         // No title: the sidebar already names the quest and its progress (density first). In a
@@ -317,6 +318,24 @@ public final class SlayerTracker implements Feature {
                 });
             }
         });
+        switch (values.get(VoidGlyphs.STATE).orElse("")) {
+            case "unavailable" -> rows.add(Ui.hint("Glyph marker unavailable"));
+            case "carried" -> rows.add(Ui.row("Glyph", "In hand", Tone.INFO));
+            case "thrown" -> rows.add(Ui.row("Glyph", "Incoming", Tone.WARNING));
+            case "placed" -> {
+                double left = values.get(VoidGlyphs.SECONDS).orElse(0.0);
+                long glyphs = values.get(VoidGlyphs.COUNT).orElse(1L);
+                Tone tone = left < 2 ? Tone.DANGER : Tone.WARNING;
+                String text = (glyphs > 1 ? glyphs + "× " : "") + left + "s"
+                        + values.get(VoidGlyphs.DISTANCE).map(d -> " · " + d + " m").orElse("")
+                        + (values.get(VoidGlyphs.IN_REACH).orElse(false) ? " · reach" : "");
+                rows.add(Ui.row("Glyph", text, tone));
+                rows.add(Ui.meter((float) (left / values.get(VoidGlyphs.LIFETIME).orElse(5.0)), tone));
+            }
+            default -> { }
+        }
+        values.get(VoidGlyphs.SKULLS).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Skulls",
+                n + values.get(VoidGlyphs.SKULL_DISTANCE).map(d -> " · " + d + " m").orElse(""), Tone.WARNING)));
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,

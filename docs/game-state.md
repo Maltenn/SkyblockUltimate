@@ -567,6 +567,10 @@ matches titles such as `Alex's Chum Bucket` and `Sam's Chumcap Bucket`. `fishing
 matches a line containing `/10 Chums`. `fishing.chum.bucket` matches the head or hand item
 `Empty Chum Bucket` or `Empty Chumcap Bucket`. These are local defaults outside the domain
 catalogue. Verify both variants and the stand positions in a crowded fishing spot.
+With a block watch, the same fact can include `block` (id 0, integer corner), `worn_block`
+(unnamed armor stand helmet) and `carried_block` (Enderman hand). The latter two use the holder's
+entity id and feet. All three store the vanilla block id in `name` and feed `Mobs.blocks()`,
+never mob matching. Older recordings simply lack these entries.
 
 ## Fishing marker (#262)
 

@@ -4,6 +4,7 @@ import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * The SkyBlock mobs near the player, read every few ticks while some feature needs them. Obtain
@@ -20,6 +21,21 @@ public interface Mobs {
 
     /** The mobs from the latest read, nearest first. Empty while nothing needs them or outside SkyBlock. */
     List<Mob> nearby();
+
+    /** Request nearby vanilla block ids while holding need(). Close to release this request. */
+    default Subscription watchBlocks(Set<String> blockIds) {
+        return () -> {};
+    }
+
+    /** Latest watched blocks, nearest first. */
+    default List<BlockSeen> blocks() {
+        return List.of();
+    }
+
+    /** Whether placed blocks can be read. */
+    default boolean blocksAvailable() {
+        return false;
+    }
 
     /** All names including non-mobs. Filled only while someone holds {@link #need()}. */
     default List<NameTag> nameTags() {

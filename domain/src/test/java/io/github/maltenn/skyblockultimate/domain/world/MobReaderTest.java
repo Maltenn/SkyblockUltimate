@@ -4,17 +4,51 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
-import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts.SeenEntity;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.OptionalLong;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class MobReaderTest {
     private final MobReader reader;
+
+    @Test
+    void blockHoldersNeverProvideBodiesAndWatchesOverlap() {
+        var thread = new ClientThread();
+        thread.bindToCurrentThread();
+        var state = new MobState(reader, new SimpleEventBus(thread, (a, b, e) -> { throw new AssertionError(e); }));
+        var need = state.need();
+        var id = "minecraft:beacon";
+        var first = state.watchBlocks(Set.of(id));
+        var second = state.watchBlocks(Set.of(id));
+        first.close();
+        first.close();
+        assertEquals(Set.of(id), state.watchedBlocks());
+        state.accept(new Facts.Entities("Me", 0, 64, 0, List.of(
+                tag(1, "☠ Voidgloom Seraph 15M❤", 1, 66, 0),
+                new SeenEntity(3, SeenEntity.CARRIED_BLOCK, id, 3, 64, 0, 1, 2),
+                new SeenEntity(2, SeenEntity.WORN_BLOCK, id, 2, 64, 0, 1, 2),
+                new SeenEntity(0, SeenEntity.BLOCK, id, 1, 64, 0, 1, 2),
+                new SeenEntity(9, "future", null, 1, 64, 0, 1, 2))));
+        assertEquals(List.of(
+                new BlockSeen(id, new Vec3(1, 64, 0), BlockSeen.Holder.PLACED, OptionalInt.empty()),
+                new BlockSeen(id, new Vec3(2, 64, 0), BlockSeen.Holder.WORN, OptionalInt.of(2)),
+                new BlockSeen(id, new Vec3(3, 64, 0), BlockSeen.Holder.CARRIED, OptionalInt.of(3))), state.blocks());
+        assertEquals(1, state.nearby().getFirst().id());
+        assertTrue(state.nearby().getFirst().box().isEmpty());
+        second.close();
+        assertTrue(state.watchedBlocks().isEmpty());
+        need.close();
+    }
 
     MobReaderTest() {
         PatternCatalog catalog = new PatternCatalog();

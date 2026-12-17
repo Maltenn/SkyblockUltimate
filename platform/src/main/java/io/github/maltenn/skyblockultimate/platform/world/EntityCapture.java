@@ -45,6 +45,7 @@ public final class EntityCapture {
     private final FactQueue queue;
     private final MobState mobs;
     private int ticks;
+    private final BlockScan blocks = new BlockScan();
     private final List<Facts.SeenEntity> unloaded = new ArrayList<>();
 
     private final Function<String, Optional<String>> resolver;
@@ -196,6 +197,7 @@ public final class EntityCapture {
         double range = RANGE * RANGE;
         List<Facts.SeenEntity> seen = new ArrayList<>(unloaded);
         unloaded.clear();
+        var ids = mobs.watchedBlocks();
         var pictures = new ArrayList<Picture>();
         var pending = new HashSet<BlockPos>();
         for (Entity entity : level.entitiesForRendering()) {
@@ -213,10 +215,12 @@ public final class EntityCapture {
                 if (name != null && stand.isCustomNameVisible()) {
                     seen.add(new Facts.SeenEntity(stand.getId(), Facts.SeenEntity.NAME_TAG, GameTexts.of(name).plain(),
                             stand.getX(), stand.getY(), stand.getZ(), stand.getBbWidth(), stand.getBbHeight(), (long) stand.tickCount));
-                } else if (readHeads) {
-                    captureHead(stand, seen);
+                } else {
+                    if (!ids.isEmpty()) blocks.worn(stand, ids, seen);
+                    if (readHeads) captureHead(stand, seen);
                 }
             } else if (entity instanceof LivingEntity living && !living.isInvisible()) {
+                if (!ids.isEmpty()) blocks.carried(living, ids, seen);
                 Component name = living.hasCustomName() && living.isCustomNameVisible() ? living.getCustomName() : null;
                 seen.add(new Facts.SeenEntity(living.getId(),
                         living instanceof Player ? Facts.SeenEntity.PLAYER : Facts.SeenEntity.MOB,
@@ -226,6 +230,7 @@ public final class EntityCapture {
                 captureMap(level, entity, pictures, pending);
             }
         }
+        if (!ids.isEmpty()) blocks.placed(level, player.blockPosition(), ids, seen, mobs);
         if (readMaps && !pictures.isEmpty()) {
             appendBoard(level, pictures, pending, seen);
         }

@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.domain.world;
 
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.world.BlockSeen;
 import io.github.maltenn.skyblockultimate.api.world.HeadStand;
 import io.github.maltenn.skyblockultimate.api.world.MapFrame;
 import io.github.maltenn.skyblockultimate.api.world.Mob;
@@ -12,11 +13,15 @@ import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.SimpleEventBus;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.OptionalLong;
+import java.util.Set;
 
 /**
  * The {@link Mobs} service: counts the features that need mobs (so {@code platform} reads entities
@@ -26,6 +31,54 @@ public final class MobState implements Mobs {
     private final MobReader reader;
     private final SimpleEventBus events;
     private int needed;
+    private final HashMap<String, Integer> watches = new HashMap<>();
+    private List<BlockSeen> blocks = List.of();
+    private boolean available = true;
+
+    @Override
+    public Subscription watchBlocks(Set<String> blockIds) {
+        var ids = Set.copyOf(blockIds);
+        ids.forEach(id -> watches.merge(id, 1, Integer::sum));
+        return new Subscription() {
+            private boolean closed;
+
+            @Override
+            public void close() {
+                if (closed) return;
+                closed = true;
+                ids.forEach(id -> watches.computeIfPresent(id, (key, n) -> n == 1 ? null : n - 1));
+                blocks = blocks.stream().filter(b -> watches.containsKey(b.block())).toList();
+            }
+        };
+    }
+
+    public Set<String> watchedBlocks() {
+        return watches.isEmpty() ? Set.of() : Set.copyOf(watches.keySet());
+    }
+
+    @Override
+    public List<BlockSeen> blocks() {
+        return blocks;
+    }
+
+    @Override
+    public boolean blocksAvailable() {
+        return available;
+    }
+
+    public void blocksAvailable(boolean available) {
+        this.available = available;
+    }
+
+    private static BlockSeen.Holder holder(String kind) {
+        return switch (kind) {
+            case Facts.SeenEntity.BLOCK -> BlockSeen.Holder.PLACED;
+            case Facts.SeenEntity.WORN_BLOCK -> BlockSeen.Holder.WORN;
+            case Facts.SeenEntity.CARRIED_BLOCK -> BlockSeen.Holder.CARRIED;
+            default -> null;
+        };
+    }
+
     private List<Mob> nearby = List.of();
 
     private List<NameTag> tags = List.of();
@@ -60,6 +113,7 @@ public final class MobState implements Mobs {
     }
 
     private void reset() {
+        blocks = List.of();
         frames = List.of();
         buttons = List.of();
         nearby = List.of();
@@ -102,6 +156,7 @@ public final class MobState implements Mobs {
         if (!wanted()) {
             return;
         }
+        var found = new ArrayList<BlockSeen>();
         var names = new ArrayList<NameTag>();
         var skulls = new ArrayList<HeadStand>();
         var maps = new ArrayList<MapFrame>();
@@ -114,7 +169,11 @@ public final class MobState implements Mobs {
             if (e.name() == null || e.name().isBlank()) {
                 continue;
             }
-            if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
+            var holder = holder(e.kind());
+            if (holder != null) {
+                found.add(new BlockSeen(e.name(), new Vec3(e.x(), e.y(), e.z()), holder,
+                        holder == BlockSeen.Holder.PLACED ? OptionalInt.empty() : OptionalInt.of(e.id())));
+            } else if (Facts.SeenEntity.MAP_FRAME.equals(e.kind())) {
                 maps.add(new MapFrame(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
             } else if (Facts.SeenEntity.NAME_TAG.equals(e.kind())) {
                 names.add(new NameTag(e.id(), e.name(), new Vec3(e.x(), e.y(), e.z())));
@@ -130,6 +189,8 @@ public final class MobState implements Mobs {
         tags = List.copyOf(names);
         heads = List.copyOf(skulls);
         player = Optional.of(new Vec3(seen.x(), seen.y(), seen.z()));
+        found.sort(Comparator.comparingDouble(b -> b.position().distanceTo(player.orElseThrow())));
+        blocks = List.copyOf(found);
         List<Mob> previous = nearby;
         nearby = List.copyOf(reader.read(seen));
         if (!previous.isEmpty()) {
@@ -142,7 +203,7 @@ public final class MobState implements Mobs {
         var dead = new HashSet<Integer>();
         var present = new HashSet<Integer>();
         for (var entity : seen.entities()) {
-            if (Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
+            if (holder(entity.kind()) != null || Facts.SeenEntity.BUTTON.equals(entity.kind()) || Facts.SeenEntity.MAP_FRAME.equals(entity.kind())) {
                 continue;
             }
             (Facts.SeenEntity.DEAD.equals(entity.kind()) ? dead : present).add(entity.id());

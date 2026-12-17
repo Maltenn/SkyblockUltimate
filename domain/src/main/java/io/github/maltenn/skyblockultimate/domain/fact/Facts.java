@@ -96,7 +96,7 @@ public final class Facts {
 
     /**
      * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
-     * a name), player, mob, dead, head, map frame or button. Head names are item ids or {@code texture:<hash>}.
+     * a name), player, mob, dead, head, map frame, button or watched block. Head names are item ids or {@code texture:<hash>}.
      * Keep the hash even for resolved items. Age counts client ticks, null in older recordings.
      */
     public record SeenEntity(int id, String kind, String name, double x, double y, double z, double width,
@@ -114,6 +114,10 @@ public final class Facts {
         public static final String MAP_FRAME = "map_frame";
         /** Button near a map frame at its integer block position, name is null. */
         public static final String BUTTON = "button";
+        /** Vanilla block id in name, corner for placed blocks or feet for holders. */
+        public static final String BLOCK = "block";
+        public static final String WORN_BLOCK = "worn_block";
+        public static final String CARRIED_BLOCK = "carried_block";
         public static final String HEAD = "head";
         public static final String NAME_TAG = "name_tag";
         public static final String PLAYER = "player";
