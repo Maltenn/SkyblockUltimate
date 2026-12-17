@@ -1,0 +1,107 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.features.fishing.AreaCatalog.Area;
+import io.github.maltenn.skyblockultimate.features.fishing.AreaCatalog.Drop;
+import io.github.maltenn.skyblockultimate.features.fishing.SeaCreatureCatalog.Species;
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.StringJoiner;
+
+/** One profile-aware tracker handle per area. All denominators use lifetime counters. */
+record AreaBook(Tracker tracker) {
+    record Rows(String since, boolean warning, String drops, String hint) {}
+
+    long caught(Area area, Species species, int count) {
+        tracker.add("catches", count);
+        tracker.add(species.counter(), count);
+        long interval = 0;
+        for (String key : area.tracked()) {
+            tracker.add("since." + key, count);
+            if (key.equals(species.key())) {
+                interval = since(key);
+                tracker.replace("since." + key, 0);
+                tracker.setLabel("last", key);
+            }
+        }
+        for (Drop drop : area.drops()) {
+            if (drop.eligible(species.key())) tracker.add("drop_since." + drop.key(), count);
+        }
+        return interval;
+    }
+
+    long dropped(Area area, Drop drop, int count) {
+        if (!area.key().equals(drop.area())) throw new IllegalArgumentException("Wrong area for " + drop.key());
+        long interval = dropSince(drop);
+        tracker.add("drop." + drop.key(), count);
+        tracker.replace("drop_since." + drop.key(), 0);
+        return interval;
+    }
+
+    void coins(long delta) {
+        if (delta > 0) tracker.add("coins", delta);
+    }
+
+    long since(String key) {
+        return Math.round(tracker.total("since." + key));
+    }
+
+    long dropSince(Drop drop) {
+        return Math.round(tracker.total("drop_since." + drop.key()));
+    }
+
+    Optional<Species> last() {
+        return tracker.label("last").flatMap(SeaCreatureCatalog::byKey);
+    }
+
+    OptionalDouble average(String key) {
+        double count = tracker.total("species." + key);
+        return count < 1 ? OptionalDouble.empty() : OptionalDouble.of(tracker.total("catches") / count);
+    }
+
+    boolean dry(String key, long factor) {
+        return tracker.total("species." + key) >= 3 && since(key) >= average(key).orElseThrow() * factor / 100;
+    }
+
+    private double sources(Drop drop) {
+        return tracker.total(drop.source().equals("*") ? "catches" : "species." + drop.source());
+    }
+
+    OptionalDouble rate(Drop drop) {
+        double eligible = sources(drop);
+        return eligible == 0 ? OptionalDouble.empty() : OptionalDouble.of(tracker.total("drop." + drop.key()) / eligible);
+    }
+
+    private String summary(Drop drop) {
+        long count = Math.round(tracker.total("drop." + drop.key()));
+        String item = drop.item().equals("Radioactive Vial") ? "Vial" : drop.item();
+        String chance = drop.chance() < 0 ? "" : " (" + BigDecimal.valueOf(drop.chance()).stripTrailingZeros() + "%)";
+        OptionalDouble rate = rate(drop);
+        long dry = dropSince(drop);
+        String observed = dry + " dry";
+        if (count > 0 && rate.isPresent()) {
+            double ratio = rate.getAsDouble();
+            observed = ratio > 1 ? Math.round(100 * ratio) + "%" : "1/" + Math.round(1 / ratio);
+            if (dry > 0) observed += " · " + dry + " dry";
+        }
+        return item + " " + count + " · " + observed + chance;
+    }
+
+    Rows rows(Area area, long factor) {
+        var text = new StringJoiner(" · ");
+        boolean warning = false;
+        for (String key : area.tracked()) {
+            if (area.seasonal().contains(key) && tracker.total("species." + key) == 0) continue;
+            String name = SeaCreatureCatalog.byKey(key).orElseThrow().name();
+            text.add((key.equals("lord_jawbus") ? "Jawbus" : name) + " " + since(key));
+            warning |= dry(key, factor);
+        }
+        String drops = area.drops().stream().max(Comparator.comparingDouble(this::sources))
+                .map(this::summary).orElse("");
+        String hint = last().map(s -> "Last " + s.name() + " · #" + Math.round(tracker.total(s.counter()))
+                + " · avg " + Math.round(average(s.key()).orElse(0))).orElse("");
+        return new Rows(text.toString(), warning, drops, text.length() == 0 ? "No creature data yet" : hint);
+    }
+}

@@ -984,6 +984,72 @@ immunity timers (`fish-health`), Diana damage (`diana-lootshare`), roster marks 
 and hiding share lines (`chat-hide`). There is no per-species picker. RareHighlight,
 SeaCreatureFights and RareCreatures remain unchanged.
 
+### Fishing areas (#475, `fishing.areas`)
+
+One SAFE card follows your fishing spot. It starts enabled below Lootshare range. The header
+shows catches/h. The first two rows show catches since each tracked creature and session coins
+with coins/h. Hold the details key for the leading drop and the last rare's profile count and
+average catches per encounter. The editor previews Crimson Isle.
+
+Each profile has a tracker per area. A Hub catch leaves the Jawbus count alone. Double Hook
+uses the species setting and counts both before clearing the caught creature's drought.
+Seasonal Hub rares appear after the first local catch. An average divides all area catches
+by the number of that creature caught there. Catches/h and coins/h use each tracker's own
+active time. Only positive changes in `fishing.profit` count. A decrease sets a fresh baseline,
+and the coins row hides when the profit value is unavailable.
+
+`fishing_areas.csv` lists island ids, modes and liquids. Ordinary water uses `hub`.
+A hotspot catch in Hub, Spider's Den, `bayou` or `jerry` starts or extends `hotspot`
+for water or unknown liquid. Lava hotspots stay in `crimson`. The last bobber liquid
+selects `hollows_lava` or `hollows_water` (default). Changing island or profile clears both
+memories. Galatea uses `moonglade`. Only catches and coins are available in `torrhus` and
+`lotus` until we have creature data.
+
+The keyed drop pattern reads raw chat before display compaction. Only names in the current
+area's `fishing_drops.csv` count, ignoring case. Each drop tracks eligible catches since the
+last announcement. The row with most eligible catches wins, with table order breaking ties.
+It shows the dry count before the first drop, then observed items per eligible catch as
+one in N, alongside the known percent when available. Bobbin' Scriptures uses all Crimson
+catches because the source is uncertain. Carmine Dye has no single known chance.
+
+#### Settings
+
+Under `fishing.areas.`, `hud`, `coins` and `drops` default on and control display only.
+`show` defaults to `auto`. Choosing any area key pins that view even while idle. Rules
+and credit still follow your location. `hotspot_minutes` defaults to 2 (1–10).
+`warn_factor` defaults to 200% (100–1000%). After three catches of a species, its drought
+at or above that fraction of its average highlights Since. `dry_alert` defaults off and
+adds one silent local line per species and area on the first crossing in a session.
+`/sbu tracker reset fishing_area_<key>` resets session counts and rates, keeping profile
+totals, dry counts and last rare. TODO for platform: add `hud.fishing.areas` (Fishing areas).
+
+#### Values and triggers
+
+Rules can read `fishing.area` (key), `fishing.area_name`, session `fishing.area_catches`
+and `fishing.area_coins`, `fishing.area_catches_per_hour`, `fishing.area_coins_per_hour`,
+`fishing.area_since` (row text), `fishing.area_since_top` (first listed rare, absent
+without rares) and `fishing.area_last_rare` (name). They clear outside known areas.
+
+- `fishing.area_changed` while fishing carries `from` and `to`, empty for no area.
+- `fishing.area_rare` carries `area`, `species`, `name`, `since` including this catch,
+  `average` and `count`.
+- `fishing.area_drop` carries `area`, `item`, `source` (species or `*`), `count`,
+  `since` in source catches and `chance` in percent or -1 when unknown.
+
+#### Not verified yet
+
+Use `/sbu record` in Hub water, a hotspot, Backwater Bayou, Crimson lava and Crystal
+Hollows lava. Check ISLAND modes versus ids, liquid timing and hotspot duration. Check
+whether shards, Radioactive Vial, Carmine Dye and pets appear in chat and the exact
+wording. Identical lootshared lines would inflate the rate. Record Torrhus Canyon and
+Lotus Atoll creatures and messages before adding rows to `sea_creatures.csv` and updating
+`SeaCreatureCatalog` separately.
+
+This scope excludes inventory-only pickups, distinguishing shared loot, predicting rare
+odds from bait, hooks and Magic Find, a history menu, Barn fishing (`fish-barn`), dedicated
+Fishing Festival shark tracking (`fish-sharks`) and treasure (`fish-treasure`). Nothing
+is sent to the server. Party sharing requires a separate deliberate key (`fish-share-key`).
+
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
