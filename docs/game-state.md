@@ -1234,3 +1234,79 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 | `chat.bazaar.cancelled_buy` | unverified | `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | unverified | `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
 | `chat.bazaar.flipped` | unverified | `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
+## Quiz (#404)
+
+[Quiz](dungeons.md#quiz-dungeonsquiz-404) dispatch uses data-repo overrides. The arrival-time
+filter uses built-in expressions until feature keys join the domain catalogue. Each question
+matches a phrase in a chat line. Answer rows describe whole circled options. For elimination
+they identify real members, leaving one outsider. All examples await a room recording.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.dungeon.quiz.option` | unverified | Indented `ⓐ`, `ⓑ` or `ⓒ` and answer, groups `letter`, `text` |
+| `chat.dungeon.quiz.vote` | unverified | Oruo or Ouro the Omniscient names `player`, `letter` and `text` before confirmation |
+| `chat.dungeon.quiz.correct` | unverified | Statue confirms question `number` (1–3) answered correctly |
+| `chat.dungeon.quiz.done` | unverified | Statue announces all questions answered or test passed |
+| `chat.dungeon.quiz.failed` | unverified | Statue reports a wrong answer or failed test |
+| `chat.dungeon.quiz.statue` | unverified | Any line from Oruo or Ouro the Omniscient |
+| `chat.dungeon.quiz.q_watcher` | unverified | Watcher status |
+| `chat.dungeon.quiz.a_watcher` | unverified | Stalker |
+| `chat.dungeon.quiz.q_bonzo` | unverified | Bonzo status |
+| `chat.dungeon.quiz.a_bonzo` | unverified | New Necromancer |
+| `chat.dungeon.quiz.q_scarf` | unverified | Scarf status |
+| `chat.dungeon.quiz.a_scarf` | unverified | Apprentice Necromancer |
+| `chat.dungeon.quiz.q_professor` | unverified | Professor status |
+| `chat.dungeon.quiz.a_professor` | unverified | Professor |
+| `chat.dungeon.quiz.q_thorn` | unverified | Thorn status |
+| `chat.dungeon.quiz.a_thorn` | unverified | Shaman Necromancer |
+| `chat.dungeon.quiz.q_livid` | unverified | Livid status |
+| `chat.dungeon.quiz.a_livid` | unverified | Master Necromancer |
+| `chat.dungeon.quiz.q_sadan` | unverified | Sadan status |
+| `chat.dungeon.quiz.a_sadan` | unverified | Necromancer Lord |
+| `chat.dungeon.quiz.q_wither_lords` | unverified | Maxor, Storm, Goldor or Necron, alone or together |
+| `chat.dungeon.quiz.a_wither_lords` | unverified | The Wither Lords |
+| `chat.dungeon.quiz.q_rick` | unverified | Which brother lives in the Spider's Den? |
+| `chat.dungeon.quiz.a_rick` | unverified | Rick |
+| `chat.dungeon.quiz.q_rick_brother` | unverified | Name of Rick's brother |
+| `chat.dungeon.quiz.a_rick_brother` | unverified | Pat |
+| `chat.dungeon.quiz.q_glass_vendor` | unverified | Stained glass seller |
+| `chat.dungeon.quiz.a_glass_vendor` | unverified | Wool Weaver |
+| `chat.dungeon.quiz.q_pet_upgrader` | unverified | Pet rarity upgrader |
+| `chat.dungeon.quiz.a_pet_upgrader` | unverified | Kat |
+| `chat.dungeon.quiz.q_nether_lady` | unverified | Lady of the Nether |
+| `chat.dungeon.quiz.a_nether_lady` | unverified | Elle |
+| `chat.dungeon.quiz.q_rogue_sword` | unverified | Villager who gives the Rogue Sword |
+| `chat.dungeon.quiz.a_rogue_sword` | unverified | Jamie |
+| `chat.dungeon.quiz.q_minions` | unverified | Unique minions |
+| `chat.dungeon.quiz.a_minions` | unverified | 61, weakest count |
+| `chat.dungeon.quiz.q_souls_total` | unverified | Fairy Souls, total |
+| `chat.dungeon.quiz.a_souls_total` | unverified | 273 or 295 |
+| `chat.dungeon.quiz.q_souls_hub` | unverified | Fairy Souls, Hub |
+| `chat.dungeon.quiz.a_souls_hub` | unverified | 80 or 81 |
+| `chat.dungeon.quiz.q_souls_spiders_den` | unverified | Fairy Souls, Spider's Den |
+| `chat.dungeon.quiz.a_souls_spiders_den` | unverified | 19 |
+| `chat.dungeon.quiz.q_souls_end` | unverified | Fairy Souls, The End |
+| `chat.dungeon.quiz.a_souls_end` | unverified | 12 |
+| `chat.dungeon.quiz.q_souls_farming_islands` | unverified | Fairy Souls, Farming Islands |
+| `chat.dungeon.quiz.a_souls_farming_islands` | unverified | 20 |
+| `chat.dungeon.quiz.q_souls_crimson_isle` | unverified | Fairy Souls, Crimson Isle |
+| `chat.dungeon.quiz.a_souls_crimson_isle` | unverified | 29 |
+| `chat.dungeon.quiz.q_souls_park` | unverified | Fairy Souls, The Park |
+| `chat.dungeon.quiz.a_souls_park` | unverified | 12 |
+| `chat.dungeon.quiz.q_souls_jerry` | unverified | Fairy Souls, Jerry's Workshop |
+| `chat.dungeon.quiz.a_souls_jerry` | unverified | 5 |
+| `chat.dungeon.quiz.q_souls_deep_caverns` | unverified | Fairy Souls, Deep Caverns |
+| `chat.dungeon.quiz.a_souls_deep_caverns` | unverified | 21 or 22 |
+| `chat.dungeon.quiz.q_souls_gold_mine` | unverified | Fairy Souls, Gold Mine |
+| `chat.dungeon.quiz.a_souls_gold_mine` | unverified | 12 |
+| `chat.dungeon.quiz.q_souls_golemforge` | unverified | Fairy Souls, Golemforge |
+| `chat.dungeon.quiz.a_souls_golemforge` | unverified | 15 |
+| `chat.dungeon.quiz.q_souls_dungeon_hub` | unverified | Fairy Souls, Dungeon Hub |
+| `chat.dungeon.quiz.a_souls_dungeon_hub` | unverified | 7 |
+| `chat.dungeon.quiz.q_not_spiders_den` | unverified | Mob absent from Spider's Den |
+| `chat.dungeon.quiz.a_not_spiders_den` | unverified | Dasher, Splitter, Weaver, Voracious, Spider Jockey, Silverfish, Gravel Skeleton, Rain Slime, Toxic Rain Slime, Broodmother, Cave Spider, Arachne, her Brood and Keeper |
+| `chat.dungeon.quiz.q_not_end_dragon` | unverified | Which is not an End dragon? |
+| `chat.dungeon.quiz.a_not_end_dragon` | unverified | Protector, Old, Wise, Unstable, Young, Strong or Superior Dragon |
+| `chat.dungeon.quiz.q_night_only` | unverified | Only spawns at night |
+| `chat.dungeon.quiz.a_night_only` | unverified | Zombie Villager |
+| `chat.dungeon.quiz.q_year` | unverified | Current SkyBlock year, computed with a 60-second margin |
