@@ -190,6 +190,9 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` |
 | `mob.combat.kuudra_build_spot` | unverified | `Sneak and punch to build!` |
 | `mob.combat.kuudra_dropship` | unverified | `Dropship`, `Kuudra Dropship` (whole mob name, case-insensitive) |
+| `mob.combat.kuudra_build_total` | unverified | `Building Progress 45% (3 Players Helping)`, `Ballista 100%` (overall percent and optional helpers) |
+| `mob.combat.kuudra_build_pile` | unverified | `PROGRESS: 45%`, `Progress 7%` (individual pile) |
+| `mob.combat.kuudra_build_pile_done` | unverified | `COMPLETE!`, `Completed` (whole completion word) |
 | `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
 | `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
@@ -1234,6 +1237,15 @@ requires registration in the domain catalogue.
 | `lore.rift.crux_maxed` | unverified | `X Shy: MAXED!` gives `tier` and `kind`. Same optional tier, case insensitive with optional exclamation point. |
 | `lore.rift.crux_bonuses` | unverified | `Total Bonuses:` ends the progress rows. The colon is optional. |
 
+## Rift Motes (#474)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `lore.rift.motes_sell` | unverified | `Sell price: 1,284.5 Motes` gives the assumed stack `amount` inside the Grubber menu. |
+| `chat.rift.motes_orb` | unverified | `You picked up 25 Motes and 2s of Rift Time!` gives the Motes `amount`. |
+| `menu.rift.motes_grubber` | unverified | `Motes Grubber` or `The Motes Grubber` opens the sale window. |
+| `tab.rift.lifetime_motes` | unverified | `Lifetime Motes: 1,208,480.5` under Rift Info gives the cumulative `amount`. |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
@@ -1565,3 +1577,12 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | --- | --- | --- |
 | `menu.ah_search.prompt` | unverified | `Enter query`, `Search here` |
 | `menu.ah_search.marks` | unverified | `^^^^^^^^`, `^ ^ ^ ^` |
+
+## Livid (#473)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.dungeon.livid` | unverified | Livid alone or with decorative brackets and heart health, as in `﴾ Livid 7M❤ ﴿` |
+| `chat.dungeon.livid_intro` | unverified | Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
+| `chat.dungeon.livid_found` | unverified | `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
+| `chat.dungeon.livid_wrong` | unverified | `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |

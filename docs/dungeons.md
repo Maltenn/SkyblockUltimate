@@ -969,6 +969,79 @@ Outside #446 are blocking or cancelling wrong presses, automatic presses or othe
 actions, Lights, Arrow Path, Sharpshooter, block facts in `/sbu record`, teammate presses
 (Hypixel sends no updates for them), party sharing and device timers or personal bests.
 
+## Livid (`dungeons.livid`, #473)
+
+Safe and on by default. Livid's entry or clone dialogue starts the watch on F5 and M5,
+including when the floor is still unknown. On a known fifth floor a Livid tag in an
+existing mob read can also start it. The feature watches server changes to dyed wool and
+terracotta. It uses no fixed position or nearby block scan. A visible Livid tag colour
+can confirm a change for five seconds. Two different dyes at the same spot within that
+window also confirm it if no other spot changed. Further changes at that position
+immediately replace the signal, including during Master mode.
+
+The **unverified** dye table applies to both block families. Plain terracotta is ignored.
+
+| Dye | Accepted text colours |
+| --- | --- |
+| Red, yellow, blue, white, black | Same name |
+| Lime | Green |
+| Green | Dark green |
+| Magenta, pink | Light purple |
+| Purple | Dark purple |
+| Light blue | Aqua |
+| Cyan | Dark aqua |
+| Orange | Gold |
+| Brown | Gold or dark red |
+| Light gray | Gray |
+| Gray | Gray or dark gray |
+
+One matching tag identifies the target. Endermen are excluded. Multiple matches keep
+the previous target only if it still matches the same signal. With no matches the last
+target can stay at half opacity briefly while its id is still present. A dye change
+cancels that hold. Unresolved matches show **Unsure** with a count and no body mark.
+Only a reported body gets an outline, a Real Livid label and a distance. Both marks
+respect walls. The tick and optional hiding change only the displayed name tags.
+
+Experimental `Mobs.tagColor(id)` reads the first visible character of the top tag line
+as RGB while mob reads are requested. Old recordings, uncoloured text and unavailable
+capture yield no colour. With no usable body colours, **Tags only** compares rendered
+spans against the dye. A single pending position can supply a provisional dye for those
+edits without selecting a body. **No signal** means block updates are unavailable and
+all marks are off. The real kill shows **Done** for up to 20 seconds. The run end,
+a restart, a profile change or leaving the dungeon clears the watch and values.
+
+### Values and rules
+
+- `dungeon.livid_color` gives the dye in lower snake case. `dungeon.livid_distance` gives rounded blocks. Each clears when unknown.
+- `dungeon.livid_state` is `waiting`, `found`, `held`, `unsure` (including Tags only), `no_signal` or `done`.
+- `dungeon.livid_wrong_kills` counts wrong-kill lines. `dungeon.livid_signal_changes` counts confirmed dyes including the first. The card shows changes after the first in M5.
+- `dungeon.livid_found` gives `color`, `changed` (a different target id), `matches` and optional `distance`. `dungeon.livid_wrong` gives `name` and `count`. `dungeon.livid_done` gives `name`, `seconds` since the first signal (zero if unknown) and `wrong`.
+
+### Settings
+
+Under `dungeons.livid.`, `hud`, `outline`, `label`, `mark_tag` and `alert` default on.
+The first confirmed pick and each newly matched dye give a local notice. `sound`
+adds a ping and defaults off, as does `hide_wrong_tags`. `hold_seconds` defaults to 3
+(1–10). Leave `color` empty for the tag colour or enter RRGGBB or AARRGGBB.
+
+### Not verified yet
+
+The generic mob reader drops a standalone line like `﴾ Livid 7M❤ ﴿` with a closing
+bracket after the heart. Replay covers this case through Tags only. Body marks require
+the reader to report a mob, as it does for `Livid 7M❤`.
+
+Use `/sbu record` for F5 and M5. Check the exact tag, the first visible character's
+colour, boss entry and both kill replies. Check the ceiling material, dye mapping,
+distance, blindness timing and repeated Master changes in game. Confirm the ceiling
+arrives as a block update instead of a chunk load. Block updates themselves are outside
+the recording format. Look for doubled outlines from `StarredMobs` or
+`combat.boss_highlight`.
+
+Outside #473 are hiding or dimming wrong bodies (no entity-hide API), invulnerability
+or regeneration timers, crosshair lines, skin matching, learning variant names and
+changes to those other highlights. Nothing goes to the server. Party announcements
+are excluded, with at most an opt-in copy button for later.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

@@ -149,6 +149,11 @@ public final class PriceService implements Prices {
     }
 
     @Override
+    public OptionalDouble motesSell(String skyblockId) {
+        return catalog.get().motesSellPrice(skyblockId);
+    }
+
+    @Override
     public String priceKey(SkyblockItem item) {
         return key(item);
     }

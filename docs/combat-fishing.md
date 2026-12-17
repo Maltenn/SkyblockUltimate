@@ -175,6 +175,63 @@ before using `api.world.Sounds`. This feature excludes a safe-direction arrow, s
 detection from chat or the stomach, Infernal lair tentacle paths, safe spots and pearl markers
 (`kuudra-safe`), and build and stun helpers (`kuudra-build`).
 
+### Kuudra build (#477, `combat.kuudra_build`)
+
+The **Ballista** card follows the build phase in Kuudra's Hollow. Sneak and punch unfinished
+piles to build. The card shows overall progress, unfinished/visible piles, helpers, positive
+progress per second over the last ten seconds, time to completion and nearest unfinished pile.
+A dash means unknown. The rate needs at least 1.5 seconds of samples. Losses can delay completion.
+
+We assume the shared 48-block armor stand scan sees a numeric progress line stacked with each
+prompt, a completion word or disappearing tags at finished piles, and a separate total above the
+ballista, possibly with a helper count. We group lines within 1.5 blocks horizontally and three
+vertically and use the lowest position. The highest duplicate total wins. Without a total,
+`~` marks the rounded-down mean of visible known percentages, counting finished piles as 100.
+At least one numeric pile reading is required. Changes in visible piles can move the estimate
+and cause alerts. Without a phase from Kuudra supplies, a numeric tag keeps tracking active
+for three seconds. The card lingers for three seconds after completion.
+
+#### Settings
+
+Enabled by default, rated SAFE. All settings use the `combat.kuudra_build.` prefix.
+
+- `markers` (on) labels and outlines up to 16 unfinished piles within `marker_range` (32 blocks,
+  4–48). Each shows its own percentage or **Build** for a prompt alone, never through walls.
+  `beam` (off) adds one beam at the nearest. `color_low` (`FFFF8A65`) and `color_high`
+  (`FF6EE7B7`) set the AARRGGBB ramp from zero to 100.
+- `tags` defaults to `keep`. Experimental `compact` shortens numeric tags and leaves prompts alone.
+  `hide` removes matching build lines from rendering. Both leave entities and readers untouched.
+- `stun_percent` (0 off, up to 100) counts down to **Go stun** for the player heading to the
+  stomach. The title and optional `sound` (on) fire once at Burning or higher or if tier is unknown.
+- `drop_alert` (5 points, 0 off, up to 50) warns of lost progress, at most once every three seconds.
+  A drop may be a slam or mob damage. `done_alert` (on) announces completion at 100% or on
+  entering fuel from build. `hud` (on) controls the card. All alerts are local. Nothing clicks
+  or sends anything to the server.
+
+#### Values and triggers
+
+Under `combat.kuudra_build_`, widgets can read `percent`, `estimate` (boolean), `helpers`,
+`piles_left`, `piles_total`, `rate` (%/s), `eta` (seconds) and `pile_distance` (metres).
+Rate and distance use one decimal. Unknown readings clear. The `combat.kuudra_build` trigger
+carries `kind`, `percent`, `delta` (loss in points, otherwise zero) and `tier` (-1 unknown).
+`step` reports 25, 50, 75 and 100 once each, including skipped thresholds. `stun` accompanies the
+title. `drop` reports each qualifying new low even during the line cooldown. `done` fires once
+even with the completion alert off.
+
+#### Not verified yet
+
+Use `/sbu record` through build at Basic and Burning+. Check exact pile lines, prompt order,
+numeric percentages versus coloured bars, completion text versus disappearance, total tag existence,
+position and helper wording, marker offset from blocks, slam loss and the sidebar as a second source.
+Check `compact` and `hide` in game. The three keyed patterns are local and use their built-in
+expressions. Live corrections from the data repository would need catalogue support.
+
+Sidebar, title and boss bar readings need a recording and domain reader. Colour-only bars need
+spans in the read API. Players aren't readable as mobs, so there are no occupancy or free-pile
+hints. This excludes stunner roles and perks, stomach pods and stun detection, fresh tools timers
+(`kuudra-fresh`), crate priority (`kuudra-crate-priority`), safe spots and pearls (`kuudra-safe`)
+and party sharing of build progress.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
@@ -1742,8 +1799,69 @@ then kill crux mobs in two zones with the accessory in inventory and open its me
   Measure all three textures, strike radius and charge duration. Listen for thunder and impact.
 
 Separate work covers Shy look-away alerts (`rift-shy`), Larva, Odonata and Blobbercyst
-highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card and Motes
-values (`rift-motes`). Default textures await our own recording and a data repository update.
+highlights (`rift-creatures`), an accessory tooltip, bonus stats on the card; Motes values are in
+[Rift Motes](#rift-motes-474). Default textures await our own recording and a data repository update.
+
+## Rift Motes (#474)
+
+`world.rift_motes` is on by default and rated SAFE. It displays prices and local feedback only.
+It never sends messages, opens menus, clicks, sells or moves items. All displays and tracking
+are limited to the Rift. Leaving ends the visit.
+
+Hover an item to see the stack total and unit price, for example **Motes: 15,408 (12 × 1,284)**.
+Hold Shift for the source and bonus. The base comes from Hypixel's cached keyless item list,
+with no third-party price server. An unknown item has no line until you hover a priced stack
+at the Motes Grubber. Listed items marked as transferred say **Motes: not sellable here**
+and contribute nothing to totals. Any menu with priced items gets a total and its most
+valuable stacks, highest first. A learned hint flags totals that include local estimates.
+The inventory total counts your own hotbar and storage separately from the menu.
+
+At the Grubber, two list-backed observations must agree within half a percentage point.
+The mod divides the displayed stack payout by the listed stack value and accepts bonuses
+from 0% to 100%. This measures the actual percentage without assuming a burger count or
+rounding to whole burgers. For a missing price it divides the payout by stack size and
+removes the current bonus. Hover again after confirming the bonus to correct an earlier
+estimate. Prices and bonuses are saved per profile once a second when changed.
+
+The Motes HUD shows balance, visit earnings, rate after one minute, spending, inventory value,
+sources and any nonzero bonus. The first balance sets the baseline. A gap over 30 seconds
+sets a fresh baseline, and changing profile starts a fresh visit. A lifetime reading in
+Rift Info within ten seconds lets the mod compare gross gains with balance changes to
+infer spending. Otherwise it counts rises as earnings and drops as spending, so simultaneous
+gains and costs can cancel out. Orb messages count up to the amount earned. Gains at the
+Grubber and for three seconds after closing count as sales. Remaining gains count as other.
+A visit with earnings ends with one local chat summary. Hover it for sources and duration.
+
+### Settings
+
+Under `world.rift_motes.`, `tooltip`, `stack_total`, `menu_panel`, `hud`, `summary` and
+`learn_bonus` default to on. Turn off `stack_total` for unit prices. `menu_rows` defaults
+to 5 (0–12, zero keeps just the total and any learned hint). `bonus_percent` defaults to
+0 (0–100) and applies until a bonus is confirmed or whenever learning is off.
+
+### Values and triggers
+
+- Whole Motes values are `world.motes_earned_visit`, `world.motes_spent_visit`,
+  `world.motes_per_hour`, `world.motes_inventory_value` and `world.motes_orbs_visit`.
+  `world.motes_bonus_percent` is a decimal percentage. Tracker `world_rift_motes` keeps
+  fractional `earned`, `spent`, `orbs` and `sold` counters per profile.
+- `world.motes_visit_end` supplies `earned`, `spent`, `per_hour`, `minutes`, `orbs` and
+  `sold` even with summary chat off. `world.motes_bonus_learned` supplies `percent`.
+- Fire `world.motes_reset_learned` in the Rift to forget this profile's bases and bonus.
+
+Separate work covers Flying Motes orb highlights (`rift-orbs`), McGrubber progression
+(`rift-vermin`), comparing sale proceeds with exportable items' coin values, shipping
+learned prices in the data repository and planning slayer costs in Motes.
+
+### Not verified yet
+
+Use `/sbu record` in the Rift. Open the Motes Grubber and hover several single items and
+stacks to check wording, slots and whether the price is per item or stack. Compare list
+prices with payouts without burgers. Pick up an orb, sell a stack, buy something to capture
+a balance drop and open tab with Rift Info to check the lifetime line. Check a transferred
+hub item's custom-data flag against the provisional `rift_transferred` key. The sidebar
+balance pattern is verified, including fractions. The four [new patterns](game-state.md#rift-motes-474)
+are unverified.
 
 ## Diana burrows (#405)
 

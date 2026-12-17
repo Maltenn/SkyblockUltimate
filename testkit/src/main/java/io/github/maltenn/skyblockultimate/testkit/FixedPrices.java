@@ -15,6 +15,7 @@ public final class FixedPrices implements Prices {
     private final Map<String, double[]> bazaar = new HashMap<>();
     private final Map<String, Double> lowestBin = new HashMap<>();
     private final Map<String, Double> npc = new HashMap<>();
+    private final Map<String, Double> motes = new HashMap<>();
     private final Map<String, double[]> averages = new HashMap<>();
     private final Map<String, String> names = new HashMap<>();
 
@@ -56,6 +57,11 @@ public final class FixedPrices implements Prices {
         return this;
     }
 
+    public FixedPrices motes(String id, double price) {
+        motes.put(id.toUpperCase(Locale.ROOT), price);
+        return this;
+    }
+
     @Override
     public OptionalDouble bazaarBuy(String productId) {
         double[] prices = bazaar.get(productId.toUpperCase(Locale.ROOT));
@@ -77,6 +83,12 @@ public final class FixedPrices implements Prices {
     @Override
     public OptionalDouble npcSell(String skyblockId) {
         Double price = npc.get(skyblockId.toUpperCase(Locale.ROOT));
+        return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    @Override
+    public OptionalDouble motesSell(String skyblockId) {
+        Double price = motes.get(skyblockId.toUpperCase(Locale.ROOT));
         return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
     }
 

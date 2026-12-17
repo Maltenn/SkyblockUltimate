@@ -29,11 +29,13 @@ import java.util.OptionalInt;
  * parser is lenient: an entry it cannot read is skipped and counted, never fatal.
  */
 public final class ItemCatalog {
-    public static final ItemCatalog EMPTY = new ItemCatalog(Map.of(), Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
+    public static final ItemCatalog EMPTY = new ItemCatalog(
+            Map.of(), Map.of(), Map.of(), Map.of(), Map.of(), new Upgrades(), 0, 0);
 
     private final Map<String, ItemAppearance> items;
     private final Map<String, String> byTexture;
     private final Map<String, Double> npcPrices;
+    private final Map<String, Double> motesPrices;
     private final Map<String, String> names;
     final Map<String, List<List<UpgradeCost>>> stars;
     final Map<String, Prestige> prestiges;
@@ -42,12 +44,14 @@ public final class ItemCatalog {
     private final int skipped;
     private volatile Map<String, String> byName;
 
-    private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices, Map<String, String> names,
+    private ItemCatalog(Map<String, ItemAppearance> items, Map<String, Double> npcPrices,
+                        Map<String, Double> motesPrices, Map<String, String> names,
                         Map<String, String> textures, Upgrades upgrades, long lastUpdated, int skipped) {
         this.items = items;
         byTexture = Map.copyOf(textures);
         this.npcPrices = npcPrices;
         this.names = names;
+        this.motesPrices = Map.copyOf(motesPrices);
         this.lastUpdated = lastUpdated;
         stars = Map.copyOf(upgrades.stars);
         prestiges = Map.copyOf(upgrades.prestiges);
@@ -75,6 +79,7 @@ public final class ItemCatalog {
         JsonArray array = root.getAsJsonArray("items");
         Map<String, ItemAppearance> items = new HashMap<>(array.size() * 2);
         Map<String, Double> npcPrices = new HashMap<>();
+        Map<String, Double> motesPrices = new HashMap<>();
         Map<String, String> names = new HashMap<>(array.size() * 2);
         Map<String, String> textures = new HashMap<>();
         Upgrades upgrades = new Upgrades();
@@ -116,6 +121,11 @@ public final class ItemCatalog {
                 if (npc != null && npc.isJsonPrimitive() && npc.getAsJsonPrimitive().isNumber() && npc.getAsDouble() > 0) {
                     npcPrices.put(key, npc.getAsDouble());
                 }
+                JsonElement motes = item.get("motes_sell_price");
+                if (motes != null && motes.isJsonPrimitive() && motes.getAsJsonPrimitive().isNumber()
+                        && motes.getAsDouble() > 0 && Double.isFinite(motes.getAsDouble())) {
+                    motesPrices.put(key, motes.getAsDouble());
+                }
                 String name = string(item, "name");
                 if (name != null && !name.isBlank()) {
                     names.put(key, name.replaceAll("\u00a7.", ""));
@@ -126,7 +136,7 @@ public final class ItemCatalog {
         }
         long lastUpdated = root.has("lastUpdated") && root.get("lastUpdated").isJsonPrimitive()
                 ? root.get("lastUpdated").getAsLong() : 0;
-        return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), Map.copyOf(names), textures,
+        return new ItemCatalog(Map.copyOf(items), Map.copyOf(npcPrices), motesPrices, Map.copyOf(names), textures,
                 upgrades, lastUpdated, skipped);
     }
 
@@ -202,6 +212,12 @@ public final class ItemCatalog {
     /** What an NPC pays for one, from the list's {@code npc_sell_price}. */
     public OptionalDouble npcSellPrice(String skyblockId) {
         Double price = npcPrices.get(skyblockId.toUpperCase(Locale.ROOT));
+        return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
+    }
+
+    /** What the Grubber pays before bonuses, from the list's {@code motes_sell_price}. */
+    public OptionalDouble motesSellPrice(String skyblockId) {
+        Double price = motesPrices.get(skyblockId.toUpperCase(Locale.ROOT));
         return price == null ? OptionalDouble.empty() : OptionalDouble.of(price);
     }
 

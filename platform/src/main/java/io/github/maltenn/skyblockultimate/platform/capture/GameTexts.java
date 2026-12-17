@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -84,6 +85,30 @@ public final class GameTexts {
             withCodes = withCodes.substring(2);
         }
         return new GameText(LEGACY_CODE.matcher(component.getString()).replaceAll(""), withCodes);
+    }
+
+    /** Stop at the first visible character even if only later text has a colour. */
+    public static OptionalInt leadColor(Component component) {
+        if (component == null) return OptionalInt.empty();
+        return component.<OptionalInt>visitUnbounded((style, text) -> {
+            TextColor color = style.getColor();
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '§' && i + 1 < text.length()) {
+                    char code = Character.toLowerCase(text.charAt(++i));
+                    if (code == 'r') color = null;
+                    for (var entry : COLOR_CODES.entrySet()) {
+                        if (entry.getValue() == code) {
+                            color = entry.getKey();
+                            break;
+                        }
+                    }
+                } else if (!Character.isWhitespace(c) && !Character.isSpaceChar(c)) {
+                    return Optional.of(color == null ? OptionalInt.empty() : OptionalInt.of(color.getValue()));
+                }
+            }
+            return Optional.empty();
+        }, Style.EMPTY).orElse(OptionalInt.empty());
     }
 
     private static String codes(Style style) {

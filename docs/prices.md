@@ -24,6 +24,9 @@ read once.
 | Lowest BIN | `SkyblockUltimate-Data`, release `prices`, file `lowest_bin.json` | every 10 min, only while on SkyBlock |
 | 1-day and 3-day BIN | same release, `averages.json`: median of hourly lowest BINs (`tools/bin-history.mjs`, history kept in `history.json`) | every 30 min |
 
+`Prices.motesSell` reads `motes_sell_price` from the same cached keyless Hypixel item list.
+It returns the Grubber’s base price for one item before personal bonuses, or empty when unknown.
+
 **Lowest BIN (decided by Marc 2026-12-14):** the data repository computes it, so players download
 one small file instead of the whole auction list and we depend on no third party. Its workflow
 `prices.yml` reads every page of Hypixel's public auction list every 15 minutes, keeps the

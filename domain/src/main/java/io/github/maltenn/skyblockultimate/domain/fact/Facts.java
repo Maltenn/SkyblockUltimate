@@ -121,6 +121,7 @@ public final class Facts {
      * One entity of {@link Entities}. {@code kind} is {@code name_tag} (an armor stand that only shows
      * a name), player, mob, dead, head, map frame, button or watched block. Head names are item ids or {@code texture:<hash>}.
      * Keep the hash even for resolved items. Age counts client ticks, null in older recordings.
+     * NAME_TAG rows may carry {@code color:<rrggbb>} in texture. Older recordings leave it null.
      * Only BODY rows carry health and maxHealth as held by the client. Both are null in other
      * rows and older recordings.
      */

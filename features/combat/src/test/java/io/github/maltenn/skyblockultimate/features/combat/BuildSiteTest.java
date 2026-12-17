@@ -1,0 +1,40 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import io.github.maltenn.skyblockultimate.api.world.NameTag;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+
+class BuildSiteTest {
+    private static NameTag tag(int x, int y, String text) {
+        return new NameTag(x * 10 + y, text, new Vec3(x, y, 0));
+    }
+
+    @Test
+    void stacksAndEstimates() {
+        String prompt = "Sneak and punch to build!";
+        var site = BuildSite.read(List.of(tag(1, 3, prompt), tag(0, 0, "Progress 45%"),
+                tag(5, 0, prompt), tag(10, 0, prompt), tag(10, 1, "Complete!"), tag(20, 0, "Dropship")));
+        assertEquals(List.of(new BuildSite.Pile(new Vec3(0, 0, 0), OptionalInt.of(45), false),
+                new BuildSite.Pile(new Vec3(5, 0, 0), OptionalInt.empty(), false),
+                new BuildSite.Pile(new Vec3(10, 0, 0), OptionalInt.empty(), true)), site.piles());
+        assertEquals(72, site.percent().orElseThrow());
+        assertTrue(site.total().isEmpty());
+        assertTrue(BuildSite.read(List.of(tag(0, 0, prompt))).percent().isEmpty());
+    }
+
+    @Test
+    void bestTotalAndBoundedPiles() {
+        var tags = new ArrayList<NameTag>();
+        for (int i = 0; i < 20; i++) tags.add(tag(i * 2, 0, "Progress 100%"));
+        tags.add(tag(0, 5, "Building Progress 45% (3 Players Helping)"));
+        tags.add(tag(0, 6, "Ballista 20% (9999999999999 Players Helping)"));
+        var site = BuildSite.read(tags);
+        assertEquals(16, site.piles().size());
+        assertTrue(site.piles().stream().allMatch(BuildSite.Pile::done));
+        assertEquals(45, site.percent().orElseThrow());
+        assertEquals(3, site.helpers().orElseThrow());
+    }
+}

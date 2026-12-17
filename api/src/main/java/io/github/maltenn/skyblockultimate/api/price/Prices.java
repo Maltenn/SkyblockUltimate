@@ -35,6 +35,14 @@ public interface Prices {
     OptionalDouble npcSell(String skyblockId);
 
     /**
+     * What the Motes Grubber pays for one, before the player's own sell bonus, from Hypixel's
+     * item list; empty when the list has no Motes price or has not loaded.
+     */
+    default OptionalDouble motesSell(String skyblockId) {
+        return OptionalDouble.empty();
+    }
+
+    /**
      * The key an item is priced under. Usually its SkyBlock id; enchanted books become
      * {@code ENCHANTMENT_<NAME>_<LEVEL>}, pets {@code <TYPE>;<tier index>} (as the Auction House
      * groups them), runes {@code <RUNE>_RUNE;<level>}, potions {@code POTION_<NAME>;<level>}.
