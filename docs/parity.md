@@ -21,23 +21,23 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | hud-beacon | Beacon power and fuel remaining | #408 | 2026-12-17 12:28 |
-| 2 | slayer-void-heads | Nukekubi head warnings | #407 | 2026-12-17 12:30 |
-| 3 | hunt-box | Hunting box contents and value | #406 | 2026-12-17 12:30 |
-| 4 | bz-order-history | Persistent Bazaar order monitoring | #403 | 2026-12-17 12:30 |
-| 5 | dungeon-trivia | Quiz answers | #404 | 2026-12-17 12:31 |
-| 6 | diana-markers | Distinct burrow markers, beams and direction lines | #405 | 2026-12-17 12:31 |
-| 7 | ah-compare | Highlight overpriced and underpriced listings |  |  |
-| 8 | item-slot-advanced | Specialized slot labels |  |  |
-| 9 | price-estimate | Estimated upgraded item value |  |  |
-| 10 | item-equipment | Equipment slots alongside inventory |  |  |
-| 11 | dungeon-terminal-order | Terminal number order display |  |  |
-| 12 | item-slot-lock | Lock inventory and hotbar slots |  |  |
-| 13 | ah-search | Search overlay and saved searches |  |  |
-| 14 | chat-xp | Show SkyBlock XP gains in chat |  |  |
-| 15 | chat-confirm | Highlight confirmation prompts |  |  |
-| 16 | slayer-personal-best | Fight-only timer and personal records |  |  |
-| 17 | slayer-rewards | Unclaimed rewards and Maddox reminders |  |  |
+| 1 | ah-compare | Highlight overpriced and underpriced listings | #413 | 2026-12-17 13:10 |
+| 2 | dungeon-terminal-order | Terminal number order display | #414 | 2026-12-17 13:10 |
+| 3 | chat-xp | Show SkyBlock XP gains in chat | #415 | 2026-12-17 13:10 |
+| 4 | slayer-personal-best | Fight-only timer and personal records | #416 | 2026-12-17 13:10 |
+| 5 | diana-rare | Inquisitor and rare mythological mob alerts | #417 | 2026-12-17 13:10 |
+| 6 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
+| 7 | item-slot-advanced | Specialized slot labels |  |  |
+| 8 | price-estimate | Estimated upgraded item value |  |  |
+| 9 | item-equipment | Equipment slots alongside inventory |  |  |
+| 10 | item-slot-lock | Lock inventory and hotbar slots |  |  |
+| 11 | ah-search | Search overlay and saved searches |  |  |
+| 12 | chat-confirm | Highlight confirmation prompts |  |  |
+| 13 | slayer-rewards | Unclaimed rewards and Maddox reminders |  |  |
+| 14 | diana-mobs | Mythological mob counts and dry streaks |  |  |
+| 15 | dungeon-ice | Ice Fill route |  |  |
+| 16 | fish-totem | Fishing totem duration |  |  |
+| 17 | farm-plot-cost | Plot prices and unlock status |  |  |
 
 ## Milestones
 
@@ -55,6 +55,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 One line per manager run: date and time (Marc's time), what landed, what started.
 
+- 2026-12-17 13:10: landed hud-beacon (#408), slayer-void-heads (#407), hunt-box (#406; manager fixed the feature-local pattern compile, slot-mark refresh and its docs section), bz-order-history (#403), dungeon-trivia (#404), diana-markers (#405) in batch PR #419: local gate (full build with platform, 1679 JUnit tests, node tools, quest validation) and GitHub CI green; 114 merged in all. Started ah-compare #413, dungeon-terminal-order #414, chat-xp #415, slayer-personal-best #416, diana-rare #417 (5 running, one per module); mine-fossil #418 held because no public source for the fossil shapes could be fetched. Promoted diana-mobs, dungeon-ice, fish-totem, farm-plot-cost to keep 11 queued.
 - 2026-12-17 12:32: landed hunt-critters (#395; experimental `Mobs.watchBodies`/`BodySeen` plus platform body capture), dungeon-starred (#399), diana-griffin (#400), rift-guide (#401) in batch PR #409: local gate (full build with platform, 1592 JUnit tests, node tools, quest validation) and GitHub CI green; 108 merged in all. Started hud-beacon #408, slayer-void-heads #407, hunt-box #406, bz-order-history #403, dungeon-trivia #404, diana-markers #405 (6 running, one per module). Diana brief changed by the manager to keep through-wall drawing off by default. Promoted item-slot-lock, ah-search, chat-xp, chat-confirm, slayer-personal-best, slayer-rewards to keep 11 queued.
 - 2026-12-17 12:15: landed batch #396 (Spirit Leap, Crimson minibosses, storage previews, shards, Enigma Souls; merged this run), batch #398 (calculator, dungeon teammates, Voidgloom laser) and #402 (sack contents); 104 merged in all. Started hunt-critters #395, dungeon-starred #399, diana-griffin #400, rift-guide #401 (4 running; items rows wait one run so no two workers share a module).
 
@@ -111,7 +112,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-cooldowns | Item ability cooldown panel | SH/SB | partial | high | M | done | #308, PR #335 (batch, local gate). Needs recording. |
 | hud-mayor | Mayor perks and election progress | SH/SB | missing | high | M | done | PR #233 (#218). Needs a recording of the Election tab and the Jerry Calendar. |
 | hud-fire-sale | Upcoming Fire Sale information | SB | missing | low | S | todo | Dedicated tab widget. |
-| hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | codex | #408. Worker started 2026-12-17 12:28. |
+| hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | done | #408, merged in batch PR #419 (2026-12-17). Needs recording. |
 | hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | done | #346, PR #357; needs recording. Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
 | hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
@@ -130,7 +131,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-channel | Show current chat channel | SH | missing | high | S | done | PR #266 (#259); needs recording. Reduce accidental messages in the wrong channel. |
 | chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | todo | Replacement rules exist without dedicated formatting presets. |
 | chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | done | PR #268 (#260); needs recording. Aggregate additions and removals with market prices. |
-| chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | next | Promoted 2026-12-17 12:32 to keep 10 queued. |
+| chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | codex | #415. Worker started 2026-12-17 13:10. |
 | chat-bits | Report Bits gained | SH | missing | low | S | todo | Existing balance reader could supply changes. |
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
 | chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | todo | Rules exist. Missing dedicated drop placeholders and historical statistics. |
@@ -205,7 +206,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-bits | Coins earned per Bit | SH/SB | done | high | S | done | Existing Bits shop tooltips compare market values. |
 | price-ironman | NPC-only valuation mode | SBO | partial | med | S | todo | NPC prices exist without a unified Ironman valuation preference. |
 | bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
-| bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | codex | #403. Worker started 2026-12-17 12:30. |
+| bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | done | #403, merged in batch PR #419 (2026-12-17). Needs recording. |
 | bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | done | PR #288. Tooltip and Bazaar panel recommend instant sale, offer or NPC after tax; needs recording. |
 | bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | done | PR #342 (#331). Needs recording. Calculate valid amounts using available purse and inventory space. |
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | todo | Preserve previous quantity and price for manual re-entry. |
@@ -214,7 +215,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-refresh | Bazaar price refresh countdown | SH | missing | low | S | todo | Show age and expected next refresh. |
 | ah-browser | Improved auction browser and filters | SB | missing | high | L | todo | Rich listing cards with sorting and market comparisons. |
 | ah-search | Search overlay and saved searches | SB | partial | high | M | next | Promoted 2026-12-17 12:32 to keep 10 queued. |
-| ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | next | Price tooltips exist. Missing listing-specific comparison and warnings. |
+| ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | codex | #413. Worker started 2026-12-17 13:10. |
 | ah-outbid | Auction outbid notifications | SH | missing | high | S | done | PR #242. Item, bidder and increase, estimated top bid vs lowest BIN, dedupe, leading reminders, Bids card. Needs recording. |
 | ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | done | #302, PR #335 (batch, local gate). Needs recording. |
 | ah-history-link | Open external auction history | SH | missing | med | S | todo | Direct Coflnet lookup for selected item. |
@@ -235,7 +236,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-miniboss | Named miniboss spawn alerts | SH/SB | done | high | S | done | Dedicated title and sound per detected miniboss. |
 | slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | done | PR #297 (#293). Quest/tier-aware miniboss boxes; needs recording. |
 | slayer-kill-rate | Completed bosses and average quest time | SH/SB | done | high | S | done | Per-profile totals, bosses per hour and average duration. |
-| slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | next | Promoted 2026-12-17 12:32 to keep 10 queued. |
+| slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | codex | #416. Worker started 2026-12-17 13:10. |
 | slayer-profit | Net profit and profit per hour | SH | partial | high | M | done | #338, PR #344. Needs recording. Priced chat drops minus quest fees. Sack tokens remain uncounted. |
 | slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
 | slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | done | PR #211 (#204). Menu and chat wording need a recording. |
@@ -245,7 +246,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-spider | Tarantula egg sacs and invulnerability | SH | missing | med | M | todo | Needs Spider Slayer encounter recordings. |
 | slayer-void-hits | Voidgloom hit shield counter | SH/SB | done | high | S | done | Current phase reader exposes remaining hits. |
 | slayer-void-glyph | Yang Glyph warning and beacon marker | SH/SB | missing | high | M | done | #329, PR #336 (batch, local gate); also covers Nukekubi skulls (slayer-void-heads). Needs recording. |
-| slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | codex | #407. Worker started 2026-12-17 12:30. |
+| slayer-void-heads | Nukekubi head warnings | SH/SB | missing | high | M | done | #407, merged in batch PR #419 (2026-12-17). Needs recording. |
 | slayer-void-laser | Voidgloom laser phase countdown | SH/SB | missing | high | M | done | PR #398. Experimental Mobs.riding and api.world.Ride; needs recording. |
 | slayer-blaze-attune | Inferno attunement and dagger guidance | SH/SB | partial | high | S | done | #275, PR #279. Needs recording. Attunement exists. Matching dagger recommendation remains missing. |
 | slayer-blaze-fire | Fire pillar and fire pit warnings | SH/SB | missing | high | M | done | PR #377. Include countdown and urgent audio cue. |
@@ -302,7 +303,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-golden | Golden Fish timer | SH | missing | med | M | todo | Track relevant fishing activity and eligibility. |
 | fish-hotspots | Fishing hotspot location guidance | SH | missing | med | L | todo | Interpret radar hints and visible hotspot effects. |
 | fish-wormholes | Wormhole location helper | SH | missing | low | M | todo | Requires verified environmental signals. |
-| fish-totem | Fishing totem duration | SH | missing | med | S | todo | Warn before active totem expires. |
+| fish-totem | Fishing totem duration | SH | missing | med | S | next | Promoted 2026-12-17 13:10 to keep 10 queued. |
 | fish-thunder | Thunder Sparks identification | SH | missing | med | M | todo | Highlight visible collectible sparks. |
 | fish-clutter | Hide other rods and distracting fishing effects | SH/SB | missing | high | M | done | #312, PR #335 (batch, local gate). Needs recording. |
 
@@ -330,7 +331,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | done | #314, PR #335 (batch, local gate). Needs recording. |
 | mine-nucleus-profit | Crystal Nucleus run profit | SH | missing | med | M | todo | Include acquisition costs and bundle rewards. |
 | mine-gem-profit | Gemstone mining money per hour | SH | missing | high | M | done | #348, PR #356; needs recording. Requires sack-aware gemstone acquisition tracking. |
-| mine-fossil | Fossil Excavator probability solver | SH/SB | missing | high | L | todo | Infer valid fossil positions from revealed tiles. |
+| mine-fossil | Fossil Excavator probability solver | SH/SB | missing | high | L | next | #418. Brief ready (G:\sbu-manager\briefs\mine-fossil.md); held until docs/game/mining.md has a 'Fossil shapes' section from the wiki (fetch refused 2026-12-17). |
 | mine-fossil-profit | Fossil excavation costs and returns | SH | missing | med | M | todo | Track attempts, consumables and fossil values. |
 | mine-muncher | Fossil Muncher helper | SB | missing | low | M | todo | Dedicated fossil interaction guidance. |
 | mine-cold | Glacite cold and freezing warning | SH/SB | missing | high | S | done | PR #222 (#214). Escalating re-arming warnings, measured time to freeze. Needs recording. |
@@ -368,7 +369,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hunt-attributes | Attribute levels and shard collection overview | SH/SB | missing | high | L | todo | Track owned shards, missing levels and upgrade requirements. |
 | hunt-shards | Shard drops and acquisition tracker | SH/SB | missing | high | M | done | PR #396. Needs recording; seven Bazaar ids unresolved. |
 | hunt-fusion | Attribute fusion preview and requirements | SH | missing | med | M | todo | Show potential results and required ingredients. |
-| hunt-box | Hunting box contents and value | SH/SB | missing | high | M | codex | #406. Worker started 2026-12-17 12:30. |
+| hunt-box | Hunting box contents and value | SH/SB | missing | high | M | done | #406, merged in batch PR #419 (2026-12-17). Manager fixed local pattern compile and slot-mark refresh. Needs recording. |
 | hunt-trap | Huntrap misclick protection | SH | missing | med | S | todo | Warn before unintended interactions. |
 | hunt-safari | Safari creature and Hideyho helper | SH/SB | missing | med | M | todo | Track event targets and visible creature indicators. |
 | hunt-phantom | Mute repetitive phantom sounds | SH/SB | missing | med | S | todo | Context-specific sound filtering. |
@@ -390,7 +391,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-lane | Lane-end and direction reminders | SH | missing | med | M | todo | Use movement observations for informational alerts only. |
 | farm-tool | Wrong farming tool warning | SH | missing | high | M | done | #273, PR #282. Needs recording. Compare targeted crop with equipped tool. |
 | farm-plot | Plot borders, numbers and locations | SH/SB | missing | high | M | done | #376, PR #387; needs recording. Requires Garden coordinate mapping. |
-| farm-plot-cost | Plot prices and unlock status | SH | missing | med | S | todo | Include compost requirements and estimated cost. |
+| farm-plot-cost | Plot prices and unlock status | SH | missing | med | S | next | Promoted 2026-12-17 13:10 to keep 10 queued. |
 | farm-start | Last farming position and crop start markers | SH | partial | med | M | todo | Manual waypoints exist without automatic activity history. |
 | farm-visitors | Visitor queue and next arrival | SH/SB | done | high | S | done | Shows waiting visitors and arrival time. |
 | farm-visitor-alert | New visitor and full queue alerts | SH | done | high | S | done | Configurable arrival notifications and queue warnings. |
@@ -444,14 +445,14 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-three-weirdos | Three Weirdos clue solver | SB | missing | high | M | done | PR #265 (#263); needs recording. Infer correct chest from NPC statements. |
 | dungeon-blaze | Blaze puzzle order | SB | missing | high | M | done | #350, PR #356; needs recording. Sort observed health values by required order. |
 | dungeon-creeper | Creeper Beams matching guidance | SB | missing | high | M | todo | Identify matching beam endpoints geometrically. |
-| dungeon-trivia | Quiz answers | SB | missing | high | M | codex | #404. Worker started 2026-12-17 12:31. |
+| dungeon-trivia | Quiz answers | SB | missing | high | M | done | #404, merged in batch PR #419 (2026-12-17). Needs recording. |
 | dungeon-tictactoe | Tic-Tac-Toe next move | SB | missing | high | M | done | PR #311 (#304). map_frame/button entity kinds, minimax solver; needs recording. |
 | dungeon-water | Water Board solution | SB | missing | high | L | todo | Requires board parsing and timed flow simulation. |
 | dungeon-silverfish | Silverfish movement solution | SB | missing | high | M | todo | Derive path from observed board layout. |
-| dungeon-ice | Ice Fill route | SB | missing | high | M | todo | Display valid path through all required tiles. |
+| dungeon-ice | Ice Fill route | SB | missing | high | M | next | Promoted 2026-12-17 13:10 to keep 10 queued. |
 | dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | todo | Show valid push order and directions. |
 | dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | todo | Remember visited pads and observed destinations. |
-| dungeon-terminal-order | Terminal number order display | SB | missing | high | M | next | Informational ordering only. |
+| dungeon-terminal-order | Terminal number order display | SB | missing | high | M | codex | #414. Worker started 2026-12-17 13:10. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | todo | Highlight matching items without controlling clicks. |
 | dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | done | #324, PR #335 (batch, local gate). Needs recording. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | todo | Calculate required tile changes. |
@@ -540,10 +541,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-chains | Track concurrent burrow chains and steps | SBO | missing | high | L | todo | Associate detected burrows with active chain progress. |
 | diana-routing | Recommend efficient burrow order | SH/SBO | missing | high | L | todo | SBO groups nearby burrows and stabilizes route changes. |
 | diana-travel | Recommend nearest useful warp | SH/SBO | missing | high | L | todo | SBO learns travel costs from previous trips. |
-| diana-markers | Distinct burrow markers, beams and direction lines | SH/SB/SBO | partial | high | M | codex | #405. Worker started 2026-12-17 12:31. |
+| diana-markers | Distinct burrow markers, beams and direction lines | SH/SB/SBO | partial | high | M | done | #405, merged in batch PR #419 (2026-12-17). Needs recording. |
 | diana-faces | Identify unobstructed burrow surfaces | SBO | missing | med | L | todo | Show accessible visible surfaces around dying mobs. |
 | diana-spade-sound | Suppress bugged spade sounds | SH/SBO | missing | low | S | todo | Filter specific repetitive sound events. |
-| diana-rare | Inquisitor and rare mythological mob alerts | SH/SBO | partial | high | M | todo | Generic highlighting lacks spawn ownership and encounter detection. |
+| diana-rare | Inquisitor and rare mythological mob alerts | SH/SBO | partial | high | M | codex | #417. Worker started 2026-12-17 13:10. |
 | diana-share | Share rare mythological mob coordinates | SH/SBO | missing | high | M | todo | Support manual sharing and received coordinate markers. |
 | diana-lootshare | Personal lootshare damage progress | SBO | missing | high | L | todo | Estimate contribution from observed personal damage. |
 | diana-mob-info | Mythological boss health and phase details | SBO | missing | high | M | todo | Include King hit phases and relevant status warnings. |
@@ -551,7 +552,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | diana-sphinx | Sphinx question answer suggestions | SBO | missing | med | M | todo | Display answers for manual selection. |
 | diana-griffin | Incorrect Griffin pet warning | SH | missing | high | S | done | #400, merged in batch PR #409 (2026-12-17). Needs recording. |
 | diana-loot | Mythological loot and profit tracker | SH/SBO | missing | high | L | todo | Combine sack, chat and pickup data with prices. |
-| diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | todo | Track mobs since Inquisitor and Inquisitors since Chimera. |
+| diana-mobs | Mythological mob counts and dry streaks | SH/SBO | missing | high | M | next | Promoted 2026-12-17 13:10 to keep 10 queued. |
 | diana-magic-find | Magic Find history on drops | SBO | missing | med | M | todo | Show best observed Magic Find per reward. |
 | diana-crown | Crown of Avarice event statistics | SBO | missing | med | M | todo | Track session and mayor-wide progress. |
 | diana-history | Archived Diana events and profit charts | SBO | missing | med | L | todo | Compare previous mayor periods and earnings. |
