@@ -106,8 +106,8 @@ Read the last one before picking up anything the other side started.
 
 - **Guided playtest (#425, 2026-12-17):** `/sbu playtest [start <area>|next|back|skip|mark|mic on|stop]`
   walks a player through every feature that needs a live check (route in
-  `domain/src/main/resources/skyblockultimate/playtest.json`, 58 steps in 11 areas, about 2.5 h
-  required), records as `/sbu record` does, and with the opt-in microphone files spoken feedback per
+  `domain/src/main/resources/skyblockultimate/playtest.json`, 53 steps in 10 areas, about 2.25 h
+  required; steps verify QoL features, looks are left to the overhaul), records as `/sbu record` does, and with the opt-in microphone files spoken feedback per
   step through `tools/playtest/report.py` (local Whisper). Guide: [docs/guides/playtest.md](docs/guides/playtest.md).
   New features that need a live check get a step there.
 

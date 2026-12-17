@@ -1,163 +1,286 @@
 {
-  "version": 1,
+  "version": 2,
   "areas": [
-    {
-      "id": "look",
-      "name": "Look and feel",
-      "where": "Anywhere in SkyBlock",
-      "minutes": 15,
-      "steps": [
-        {
-          "id": "tour",
-          "title": "Tour and presets",
-          "todo": ["Run /sbu tour", "Try Minimal, Balanced and Everything"],
-          "judge": ["Does each preset look and feel great?", "Is anything missing or too much?"],
-          "features": ["qol-themes"]
-        },
-        {
-          "id": "settings",
-          "title": "Settings screen",
-          "todo": ["Run /sbu settings", "Search for fishing, change one switch"],
-          "judge": ["Can you find a switch fast?", "Clean and smooth enough?"],
-          "features": ["qol-settings"]
-        },
-        {
-          "id": "hud_editor",
-          "title": "HUD editor",
-          "todo": ["Run /sbu hud", "Drag, scale and snap one card"],
-          "judge": ["Are the top buttons clear?", "Do corner markers help?"],
-          "features": ["qol-hud-editor", "hud-island-layout"]
-        },
-        {
-          "id": "bars",
-          "title": "Health and mana bars",
-          "todo": ["Take some damage", "Use an item ability for mana"],
-          "judge": ["Readable at a glance?", "Too bright or cartoony?"],
-          "features": ["hud-stat-bars"]
-        },
-        {
-          "id": "chat",
-          "title": "Chat and its tabs",
-          "todo": ["Switch All, Chat, Guild and System", "Right-click a message to copy it"],
-          "judge": ["Is the spam folded away?", "Right size and thickness?"],
-          "features": ["chat-categories", "chat-hide", "chat-copy", "chat-channel", "chat-routing"]
-        },
-        {
-          "id": "sidebar",
-          "title": "Scoreboard",
-          "todo": ["Look at the sidebar for a while"],
-          "judge": ["Small and transparent enough?", "Which style would you keep?"],
-          "features": []
-        },
-        {
-          "id": "tooltips",
-          "title": "Item tooltips",
-          "todo": ["Hover a weapon, a pet and a book", "Hold Shift on one of them"],
-          "judge": ["Easy to read?", "Do the prices make sense?"],
-          "features": ["item-enchant", "item-pet-xp", "price-npc", "price-bin", "price-bazaar", "price-essence"]
-        },
-        {
-          "id": "menus",
-          "title": "SkyBlock menu and pause",
-          "todo": ["Open the SkyBlock menu", "Close it and press Esc"],
-          "judge": ["Does the grid feel right?", "Pause screen coins and layout?"],
-          "features": ["item-rarity", "item-slot-basic"]
-        },
-        {
-          "id": "dialogue",
-          "title": "NPC dialogue",
-          "todo": ["Talk to any NPC", "Enter skips a line, Esc closes"],
-          "judge": ["Is the skin and the box right?"],
-          "features": []
-        }
-      ]
-    },
     {
       "id": "hub",
       "name": "Hub and everyday",
       "where": "The Hub",
-      "minutes": 25,
+      "minutes": 30,
       "steps": [
         {
+          "id": "settings",
+          "title": "Settings and HUD editor",
+          "where": "Anywhere",
+          "todo": [
+            "/sbu settings, search fishing",
+            "Turn one switch off and on",
+            "/sbu hud, move a card, close"
+          ],
+          "judge": [
+            "Search finds the switch",
+            "Switch off really hides it",
+            "Card stays where you put it"
+          ],
+          "features": [
+            "qol-settings",
+            "qol-hud-editor",
+            "hud-island-layout"
+          ]
+        },
+        {
           "id": "hud",
-          "title": "Everyday HUD",
-          "todo": ["Stand still for 30 seconds", "Then hold Left Alt"],
-          "judge": ["Only what is happening shows?", "Does Alt show the right extras?"],
-          "features": ["hud-clock", "hud-event-timers", "hud-pet", "hud-cookie", "hud-bits", "hud-mayor", "hud-ping", "hud-magical-power"]
+          "title": "Everyday HUD values",
+          "todo": [
+            "Compare the HUD with the tab list",
+            "Hold Left Alt for details"
+          ],
+          "judge": [
+            "Clock and next event match",
+            "Pet, cookie, bits match",
+            "Mayor and ping look right"
+          ],
+          "features": [
+            "hud-clock",
+            "hud-event-timers",
+            "hud-pet",
+            "hud-cookie",
+            "hud-bits",
+            "hud-mayor",
+            "hud-ping",
+            "hud-restart"
+          ]
         },
         {
           "id": "earn",
           "title": "Coins, skills and pickups",
-          "todo": ["Earn some coins and skill XP", "Mine, chop or kill for a minute"],
-          "judge": ["Are the rates believable?", "Pickup log and sack lines clear?"],
-          "features": ["hud-coin-rate", "hud-skill-xp", "hud-pickup-log", "chat-sacks", "chat-rare-drop"]
+          "todo": [
+            "Mine, chop or kill for 2 minutes",
+            "Pick up drops, fill a sack"
+          ],
+          "judge": [
+            "Skill XP gain matches action bar",
+            "Coin rate moves when you earn",
+            "Pickup log and sack lines right"
+          ],
+          "features": [
+            "hud-coin-rate",
+            "hud-skill-xp",
+            "hud-pickup-log",
+            "chat-sacks",
+            "chat-rare-drop"
+          ]
         },
         {
           "id": "auction",
           "title": "Auction House",
           "where": "Hub, Auction House (/ah)",
-          "todo": ["Open Auctions Browser, hover items", "Create Auction with any item"],
-          "judge": ["Is the listing advice right?", "Are prices next to items useful?"],
-          "features": ["price-bin", "price-history", "ah-undercut", "ah-outbid", "item-search"]
+          "todo": [
+            "Auctions Browser: hover 3 items",
+            "Create Auction with any item",
+            "Bid on something cheap if you want"
+          ],
+          "judge": [
+            "Lowest BIN shows on items",
+            "Listing price advice appears",
+            "Outbid message is caught"
+          ],
+          "features": [
+            "price-bin",
+            "price-history",
+            "ah-undercut",
+            "ah-outbid"
+          ]
         },
         {
           "id": "bazaar",
           "title": "Bazaar",
           "where": "Hub, Bazaar (/bz)",
-          "todo": ["Open one product", "Open Buy Instantly and Sell Offer"],
-          "judge": ["Do quantities and best sale help?"],
-          "features": ["price-bazaar", "bz-quantity", "bz-sell-method", "bz-orders", "bz-order-history"]
+          "todo": [
+            "Open one product",
+            "Open Buy Instantly, Sell Offer",
+            "Open Manage Orders"
+          ],
+          "judge": [
+            "Quick quantities and max work",
+            "Best sale method shown",
+            "Your orders are listed right"
+          ],
+          "features": [
+            "price-bazaar",
+            "bz-quantity",
+            "bz-sell-method",
+            "bz-orders",
+            "bz-order-history"
+          ]
         },
         {
           "id": "protect",
           "title": "Item protection",
-          "todo": ["In an NPC shop, try to sell a good item", "Press Q on a valuable item"],
-          "judge": ["Did it stop you, clearly?", "Too strict or too loose?"],
-          "features": ["item-protect-sell", "item-protect-drop", "item-protect-use", "price-npc"]
+          "todo": [
+            "NPC shop: try to sell a good item",
+            "Press Q on a valuable item",
+            "Right-click a valuable consumable"
+          ],
+          "judge": [
+            "Each one is blocked",
+            "The bypass works when wanted"
+          ],
+          "features": [
+            "item-protect-sell",
+            "item-protect-drop",
+            "item-protect-use",
+            "price-npc"
+          ]
         },
         {
           "id": "storage",
           "title": "Storage and sacks",
-          "where": "Anywhere: /storage and /sacks",
-          "todo": ["Hover a backpack in /storage", "Open your sacks"],
-          "judge": ["Previews and totals useful?"],
-          "features": ["item-storage-preview", "item-sacks", "price-sack", "price-chest"]
+          "where": "Anywhere",
+          "todo": [
+            "/storage: hover a backpack",
+            "Hover the Ender Chest",
+            "Open /sacks"
+          ],
+          "judge": [
+            "Preview shows the real contents",
+            "Sack counts and value right"
+          ],
+          "features": [
+            "item-storage-preview",
+            "item-sacks",
+            "price-sack",
+            "price-chest"
+          ]
         },
         {
-          "id": "wardrobe",
+          "id": "menus",
           "title": "Wardrobe, pets, accessories",
-          "where": "Anywhere: /wardrobe, /pets, /accessories",
-          "todo": ["Open each of the three menus"],
-          "judge": ["Are loadouts and pet XP right?", "Is Magical Power correct?"],
-          "features": ["item-loadouts", "item-pet-xp", "hud-magical-power"]
+          "where": "Anywhere",
+          "todo": [
+            "Open /wardrobe, /pets, /accessories",
+            "Open /equipment"
+          ],
+          "judge": [
+            "Loadouts are saved",
+            "Pet level and XP match",
+            "Magical Power matches the menu"
+          ],
+          "features": [
+            "item-loadouts",
+            "item-pet-xp",
+            "hud-magical-power"
+          ]
+        },
+        {
+          "id": "tooltips",
+          "title": "Item tooltips and slots",
+          "where": "Anywhere",
+          "todo": [
+            "Hover a weapon, pet and book",
+            "Hold Shift on one",
+            "Look at slot numbers in a menu"
+          ],
+          "judge": [
+            "Prices are believable",
+            "Enchants and stars right",
+            "Slot labels match the items"
+          ],
+          "features": [
+            "item-enchant",
+            "item-slot-basic",
+            "item-rarity",
+            "price-essence",
+            "price-bits"
+          ]
         },
         {
           "id": "inventory",
-          "title": "Inventory tools",
-          "todo": ["Ctrl+F in a menu, search a word", "F4 on an item opens its wiki page"],
-          "judge": ["Search fast and clear?"],
-          "features": ["item-search", "item-wiki", "item-quick-craft", "item-slot-basic"]
+          "title": "Search, wiki, crafting",
+          "where": "Anywhere",
+          "todo": [
+            "Ctrl+F in a menu, search a word",
+            "F4 on an item",
+            "Try Quick Craft on something"
+          ],
+          "judge": [
+            "Search matches the right slots",
+            "Wiki opens the right page",
+            "Quick Craft asks first"
+          ],
+          "features": [
+            "item-search",
+            "item-wiki",
+            "item-quick-craft"
+          ]
         },
         {
           "id": "abilities",
           "title": "Ability cooldowns",
-          "todo": ["Use an item ability a few times", "Shoot a bow if you have one"],
-          "judge": ["Cooldowns on the item and HUD right?"],
-          "features": ["hud-cooldowns", "item-cooldown", "hud-quiver"]
+          "todo": [
+            "Use an item ability a few times",
+            "Shoot a bow if you have one"
+          ],
+          "judge": [
+            "Cooldown matches the real one",
+            "Quiver count matches"
+          ],
+          "features": [
+            "hud-cooldowns",
+            "item-cooldown",
+            "hud-quiver"
+          ]
         },
         {
-          "id": "chat_tools",
+          "id": "chat",
           "title": "Chat tools",
-          "todo": ["Type =2.5m/4 in chat, do not send", "Type /war and press Tab"],
-          "judge": ["Calculator and suggestions helpful?"],
-          "features": ["qol-calculator", "chat-autocomplete", "nav-chat", "nav-waypoints"]
+          "todo": [
+            "Switch the chat tabs",
+            "Right-click a message to copy",
+            "Type =2.5m/4, and /war then Tab"
+          ],
+          "judge": [
+            "Each tab shows the right messages",
+            "Copy puts the text in clipboard",
+            "Answer and suggestions right"
+          ],
+          "features": [
+            "chat-categories",
+            "chat-hide",
+            "chat-copy",
+            "chat-channel",
+            "chat-routing",
+            "qol-calculator",
+            "chat-autocomplete"
+          ]
+        },
+        {
+          "id": "waypoints",
+          "title": "Waypoints",
+          "todo": [
+            "/sbu waypoint add test",
+            "Send x y z coords in party chat"
+          ],
+          "judge": [
+            "Waypoint shows and stays",
+            "Chat coords become a marker"
+          ],
+          "features": [
+            "nav-waypoints",
+            "nav-chat"
+          ]
         },
         {
           "id": "trade",
           "title": "Player trade",
-          "todo": ["Trade with a friend, add items"],
-          "judge": ["Is the value of both sides right?"],
-          "features": ["price-trade"],
+          "todo": [
+            "Trade with a friend, add items"
+          ],
+          "judge": [
+            "Both sides valued right"
+          ],
+          "features": [
+            "price-trade"
+          ],
           "optional": true
         }
       ]
@@ -171,65 +294,145 @@
         {
           "id": "mobs",
           "title": "Mob health and damage",
-          "todo": ["Fight a group of mobs"],
-          "judge": ["Health bars and damage readable?", "Too much clutter?"],
-          "features": ["combat-health", "combat-damage", "combat-highlight", "perf-damage", "perf-stands"]
+          "todo": [
+            "Fight a group of mobs"
+          ],
+          "judge": [
+            "Health bars match the name tag",
+            "Damage numbers add up",
+            "Target card follows your target"
+          ],
+          "features": [
+            "combat-health",
+            "combat-damage",
+            "combat-highlight",
+            "perf-damage",
+            "perf-stands"
+          ]
         },
         {
           "id": "slayer_start",
           "title": "Start a slayer quest",
           "where": "Maddox in the Hub tavern",
-          "todo": ["Open Maddox, look at the RNG Meter", "Start any slayer quest"],
-          "judge": ["Level, RNG and kills left right?"],
-          "features": ["slayer-quest", "slayer-level", "slayer-rng", "slayer-kills-left"]
+          "todo": [
+            "Open Maddox and the RNG Meter",
+            "Start any slayer quest"
+          ],
+          "judge": [
+            "Slayer level and XP match",
+            "RNG meter matches the menu",
+            "Kills left counts down"
+          ],
+          "features": [
+            "slayer-quest",
+            "slayer-level",
+            "slayer-rng",
+            "slayer-kills-left"
+          ]
         },
         {
           "id": "slayer_fight",
           "title": "Slayer boss fight",
-          "todo": ["Kill mobs until the boss spawns", "Kill the boss"],
-          "judge": ["Warned before spawn?", "Boss HP, DPS and profit right?"],
-          "features": ["slayer-spawn-soon", "slayer-spawn", "slayer-boss", "slayer-health", "slayer-dps", "slayer-miniboss", "slayer-mini-highlight", "slayer-kill-rate", "slayer-profit", "slayer-drop"]
+          "todo": [
+            "Kill mobs until the boss spawns",
+            "Kill the boss"
+          ],
+          "judge": [
+            "Spawn-soon warning comes first",
+            "Boss highlight and HP right",
+            "Kill time, profit, drops logged"
+          ],
+          "features": [
+            "slayer-spawn-soon",
+            "slayer-spawn",
+            "slayer-boss",
+            "slayer-health",
+            "slayer-dps",
+            "slayer-miniboss",
+            "slayer-mini-highlight",
+            "slayer-kill-rate",
+            "slayer-profit",
+            "slayer-drop"
+          ]
         },
         {
           "id": "zealots",
           "title": "Zealots",
           "where": "The End, Zealot Bruiser Hideout",
-          "todo": ["Kill a few Zealots"],
-          "judge": ["Kill count and odds clear?"],
-          "features": ["combat-zealots"]
+          "todo": [
+            "Kill a few Zealots"
+          ],
+          "judge": [
+            "Kill count goes up each kill",
+            "Special Zealot counter right"
+          ],
+          "features": [
+            "combat-zealots"
+          ]
         },
         {
           "id": "deployables",
           "title": "Deployables",
-          "todo": ["Place a flare, orb or similar"],
-          "judge": ["Time left and reminder right?"],
-          "features": ["combat-deployables"],
+          "todo": [
+            "Place a flare, orb or similar"
+          ],
+          "judge": [
+            "Time left matches",
+            "Reminder comes at the end"
+          ],
+          "features": [
+            "combat-deployables"
+          ],
           "optional": true
         },
         {
           "id": "area_bosses",
           "title": "Area boss timers",
-          "todo": ["Wait near an area boss spawn"],
-          "judge": ["Is the timer right?"],
-          "features": ["combat-boss-timers"],
+          "todo": [
+            "Wait near an area boss spawn"
+          ],
+          "judge": [
+            "Timer matches the real spawn"
+          ],
+          "features": [
+            "combat-boss-timers"
+          ],
           "optional": true
         },
         {
           "id": "voidgloom",
           "title": "Voidgloom boss",
           "where": "The End, Voidgloom quest",
-          "todo": ["Fight a Voidgloom Seraph"],
-          "judge": ["Hits, glyph, heads, laser cues?"],
-          "features": ["slayer-void-hits", "slayer-void-glyph", "slayer-void-heads", "slayer-void-laser"],
+          "todo": [
+            "Fight a Voidgloom Seraph"
+          ],
+          "judge": [
+            "Hit shield count right",
+            "Glyph, heads, laser warned"
+          ],
+          "features": [
+            "slayer-void-hits",
+            "slayer-void-glyph",
+            "slayer-void-heads",
+            "slayer-void-laser"
+          ],
           "optional": true
         },
         {
           "id": "blaze",
           "title": "Inferno Demonlord",
           "where": "Crimson Isle, Blaze quest",
-          "todo": ["Fight an Inferno Demonlord"],
-          "judge": ["Dagger and fire warnings right?"],
-          "features": ["slayer-blaze-attune", "slayer-blaze-fire"],
+          "todo": [
+            "Fight an Inferno Demonlord"
+          ],
+          "judge": [
+            "Dagger advice matches attunement",
+            "Fire pillars warned in time"
+          ],
+          "features": [
+            "slayer-blaze-attune",
+            "slayer-blaze-fire"
+          ],
           "optional": true
         }
       ]
@@ -243,32 +446,72 @@
         {
           "id": "cast",
           "title": "Fish a few catches",
-          "todo": ["Cast and catch about five times"],
-          "judge": ["Timer and bite cue clear?", "Catches, bait and profit right?"],
-          "features": ["fish-bobber", "fish-bite", "fish-bite-sound", "fish-catches", "fish-species", "fish-bait", "fish-profit"]
+          "todo": [
+            "Cast and catch about five times"
+          ],
+          "judge": [
+            "Bite alert comes on the bite",
+            "Catch and species counts right",
+            "Bait count and profit right"
+          ],
+          "features": [
+            "fish-bobber",
+            "fish-bite",
+            "fish-bite-sound",
+            "fish-catches",
+            "fish-species",
+            "fish-bait",
+            "fish-profit"
+          ]
         },
         {
           "id": "crowd",
           "title": "Fishing crowd",
-          "todo": ["Fish next to other players"],
-          "judge": ["Their rods and effects hidden?"],
-          "features": ["fish-clutter", "perf-fishing", "perf-players"]
+          "todo": [
+            "Fish next to other players"
+          ],
+          "judge": [
+            "Their rods and effects hidden",
+            "Your own still shows"
+          ],
+          "features": [
+            "fish-clutter",
+            "perf-fishing",
+            "perf-players"
+          ]
         },
         {
           "id": "rare",
           "title": "Rare sea creature",
-          "todo": ["Keep fishing until a rare one"],
-          "judge": ["Alert, streak and highlight right?"],
-          "features": ["fish-rare", "fish-rare-streak", "fish-highlight"],
+          "todo": [
+            "Keep fishing until a rare one"
+          ],
+          "judge": [
+            "Alert fires once",
+            "Streak resets",
+            "Creature is highlighted"
+          ],
+          "features": [
+            "fish-rare",
+            "fish-rare-streak",
+            "fish-highlight"
+          ],
           "optional": true
         },
         {
           "id": "trophy",
           "title": "Trophy fish",
           "where": "Crimson Isle lava, then Odger",
-          "todo": ["Lava fish a bit, then open Odger"],
-          "judge": ["Trophy totals and collection right?"],
-          "features": ["fish-trophy-tracker", "fish-trophy-collection"],
+          "todo": [
+            "Lava fish a bit, then open Odger"
+          ],
+          "judge": [
+            "Trophy counts match Odger"
+          ],
+          "features": [
+            "fish-trophy-tracker",
+            "fish-trophy-collection"
+          ],
           "optional": true
         }
       ]
@@ -282,41 +525,92 @@
         {
           "id": "commissions",
           "title": "Commissions and powder",
-          "todo": ["Look at your commissions", "Mine for a minute, use your ability"],
-          "judge": ["Targets and route helpful?", "Powder rates and fuel right?"],
-          "features": ["mine-commissions", "mine-commission-target", "mine-commission-route", "mine-powder", "mine-ability", "mine-events", "item-fuel"]
+          "todo": [
+            "Look at your commissions",
+            "Mine a minute, use your ability"
+          ],
+          "judge": [
+            "Commission progress matches",
+            "Targets and route are right",
+            "Powder, cooldown, fuel right"
+          ],
+          "features": [
+            "mine-commissions",
+            "mine-commission-target",
+            "mine-commission-route",
+            "mine-powder",
+            "mine-ability",
+            "mine-events",
+            "item-fuel"
+          ]
         },
         {
           "id": "hotm",
           "title": "Heart of the Mountain",
-          "todo": ["Open Heart of the Mountain"],
-          "judge": ["Perk levels and costs right?"],
-          "features": ["mine-hotm", "mine-hotm-cost"]
+          "todo": [
+            "Open Heart of the Mountain"
+          ],
+          "judge": [
+            "Perk levels match the menu",
+            "Upgrade costs are right"
+          ],
+          "features": [
+            "mine-hotm",
+            "mine-hotm-cost"
+          ]
         },
         {
           "id": "forge",
           "title": "The Forge",
           "where": "Dwarven Mines, the Forge",
-          "todo": ["Open the Forge"],
-          "judge": ["Forge timers right?"],
-          "features": ["mine-forge"]
+          "todo": [
+            "Open the Forge"
+          ],
+          "judge": [
+            "Timers match the Forge slots"
+          ],
+          "features": [
+            "mine-forge"
+          ]
         },
         {
           "id": "hollows",
           "title": "Crystal Hollows",
           "where": "Crystal Hollows",
-          "todo": ["Mine gemstones for a minute", "Use a Wishing Compass if you have one"],
-          "judge": ["Nucleus, compass, profit right?"],
-          "features": ["mine-nucleus", "mine-compass", "mine-metal", "mine-gem-profit"],
+          "todo": [
+            "Mine gemstones for a minute",
+            "Use a Wishing Compass"
+          ],
+          "judge": [
+            "Nucleus progress right",
+            "Compass points the right way",
+            "Gem profit moves"
+          ],
+          "features": [
+            "mine-nucleus",
+            "mine-compass",
+            "mine-metal",
+            "mine-gem-profit"
+          ],
           "optional": true
         },
         {
           "id": "glacite",
           "title": "Glacite and mineshafts",
           "where": "Glacite Tunnels",
-          "todo": ["Stay a while in the cold", "Enter a mineshaft if one opens"],
-          "judge": ["Cold warning, pity, corpses right?"],
-          "features": ["mine-cold", "mine-pity", "mine-corpse-profit"],
+          "todo": [
+            "Stay a while in the cold",
+            "Enter a mineshaft if one opens"
+          ],
+          "judge": [
+            "Cold matches, warns in time",
+            "Pity and corpse loot right"
+          ],
+          "features": [
+            "mine-cold",
+            "mine-pity",
+            "mine-corpse-profit"
+          ],
           "optional": true
         }
       ]
@@ -330,32 +624,64 @@
         {
           "id": "trees",
           "title": "Cut trees",
-          "todo": ["Cut down a tree or two"],
-          "judge": ["Tree progress and wood rates right?"],
-          "features": ["forage-tree", "forage-rate", "forage-sweep"]
+          "todo": [
+            "Cut down a tree or two"
+          ],
+          "judge": [
+            "Tree progress tracks the cut",
+            "Wood counts and rates right"
+          ],
+          "features": [
+            "forage-tree",
+            "forage-rate",
+            "forage-sweep"
+          ]
         },
         {
           "id": "hotf",
           "title": "Heart of the Forest",
-          "todo": ["Open Heart of the Forest"],
-          "judge": ["Perks and costs right?"],
-          "features": ["forage-hotf"]
+          "todo": [
+            "Open Heart of the Forest"
+          ],
+          "judge": [
+            "Perks and costs match"
+          ],
+          "features": [
+            "forage-hotf"
+          ]
         },
         {
           "id": "beacon",
           "title": "Moonglade beacon",
           "where": "Galatea, Moonglade",
-          "todo": ["Tune the beacon"],
-          "judge": ["Is the dial help right?"],
-          "features": ["forage-beacon"],
+          "todo": [
+            "Tune the beacon"
+          ],
+          "judge": [
+            "Dial advice gets it right"
+          ],
+          "features": [
+            "forage-beacon"
+          ],
           "optional": true
         },
         {
           "id": "hunting",
           "title": "Hunting",
-          "todo": ["Use a lasso, look for critters", "Open your Hunting Box"],
-          "judge": ["Lasso, shards and box value?"],
-          "features": ["hunt-lasso", "hunt-critters", "hunt-shards", "hunt-box"],
+          "todo": [
+            "Use a lasso, look for critters",
+            "Open your Hunting Box"
+          ],
+          "judge": [
+            "Lasso progress right",
+            "Shards and box value right"
+          ],
+          "features": [
+            "hunt-lasso",
+            "hunt-critters",
+            "hunt-shards",
+            "hunt-box"
+          ],
           "optional": true
         }
       ]
@@ -369,37 +695,91 @@
         {
           "id": "arrive",
           "title": "Garden overview",
-          "todo": ["Stand in the Garden a moment"],
-          "judge": ["Visitors, contest, pests clear?", "Plot borders and labels right?"],
-          "features": ["farm-visitors", "farm-contest", "farm-pests", "farm-plot"]
+          "todo": [
+            "Stand in the Garden a moment"
+          ],
+          "judge": [
+            "Visitors and next one right",
+            "Contest crops right",
+            "Pest count and plots right"
+          ],
+          "features": [
+            "farm-visitors",
+            "farm-contest",
+            "farm-pests",
+            "farm-plot"
+          ]
         },
         {
           "id": "farm",
           "title": "Farm a crop",
-          "todo": ["Farm one crop for two minutes", "Hold a wrong tool for a moment"],
-          "judge": ["Rates, BPS and milestones right?", "Speed and angle advice right?"],
-          "features": ["farm-rate", "farm-profit", "farm-bps", "farm-skill", "farm-milestones", "farm-best-crop", "farm-speed", "farm-tool"]
+          "todo": [
+            "Farm one crop for two minutes",
+            "Hold a wrong tool a moment"
+          ],
+          "judge": [
+            "BPS and rates match",
+            "Milestone progress matches",
+            "Wrong tool warning fires"
+          ],
+          "features": [
+            "farm-rate",
+            "farm-profit",
+            "farm-bps",
+            "farm-skill",
+            "farm-milestones",
+            "farm-best-crop",
+            "farm-speed",
+            "farm-tool"
+          ]
         },
         {
           "id": "visitors",
           "title": "Visitors",
-          "todo": ["Open a visitor's offer"],
-          "judge": ["Is the offer value right?"],
-          "features": ["farm-visitor-value", "farm-visitor-alert"]
+          "todo": [
+            "Open a visitor's offer"
+          ],
+          "judge": [
+            "Offer cost and value right",
+            "New visitor alert fired"
+          ],
+          "features": [
+            "farm-visitor-value",
+            "farm-visitor-alert"
+          ]
         },
         {
           "id": "composter",
           "title": "Composter",
-          "todo": ["Open the Composter"],
-          "judge": ["Fuel, time and inputs right?"],
-          "features": ["farm-composter", "farm-composter-cost"]
+          "todo": [
+            "Open the Composter"
+          ],
+          "judge": [
+            "Fuel, matter and time match",
+            "Cheapest input makes sense"
+          ],
+          "features": [
+            "farm-composter",
+            "farm-composter-cost"
+          ]
         },
         {
           "id": "pests",
           "title": "Pests",
-          "todo": ["When pests spawn, find them"],
-          "judge": ["Alerts, markers and traps right?"],
-          "features": ["farm-pest-alert", "farm-pest-waypoints", "farm-pest-traps", "farm-spray"],
+          "todo": [
+            "When pests spawn, find them"
+          ],
+          "judge": [
+            "Alert at your threshold",
+            "Markers lead to the pests",
+            "Trap and spray info right"
+          ],
+          "features": [
+            "farm-pest-alert",
+            "farm-pest-waypoints",
+            "farm-pest-traps",
+            "farm-spray"
+          ],
           "optional": true
         }
       ]
@@ -413,33 +793,76 @@
         {
           "id": "hub",
           "title": "Dungeon Hub",
-          "todo": ["Open the Party Finder", "Open Croesus"],
-          "judge": ["Croesus chests and records right?"],
-          "features": ["dungeon-croesus", "dungeon-records"]
+          "todo": [
+            "Open the Party Finder",
+            "Open Croesus"
+          ],
+          "judge": [
+            "Unopened chests counted right",
+            "Floor records shown"
+          ],
+          "features": [
+            "dungeon-croesus",
+            "dungeon-records"
+          ]
         },
         {
           "id": "run",
           "title": "Run a floor",
           "where": "Any floor you can do",
-          "todo": ["Play a normal run", "Talk while you play"],
-          "judge": ["Score, secrets and splits right?", "Callouts, doors, teammates clear?"],
-          "features": ["dungeon-score", "dungeon-threshold", "dungeon-secrets", "dungeon-time", "dungeon-splits", "dungeon-callouts", "dungeon-special", "dungeon-secret-personal", "dungeon-teammates", "dungeon-starred", "dungeon-keys", "dungeon-leap"]
+          "todo": [
+            "Play a normal run"
+          ],
+          "judge": [
+            "Score matches the end screen",
+            "Secrets, crypts, deaths right",
+            "Splits, keys, leap work"
+          ],
+          "features": [
+            "dungeon-score",
+            "dungeon-threshold",
+            "dungeon-secrets",
+            "dungeon-time",
+            "dungeon-splits",
+            "dungeon-callouts",
+            "dungeon-special",
+            "dungeon-secret-personal",
+            "dungeon-teammates",
+            "dungeon-starred",
+            "dungeon-keys",
+            "dungeon-leap"
+          ]
         },
         {
           "id": "puzzles",
           "title": "Puzzles",
-          "todo": ["Do any puzzle you meet"],
-          "judge": ["Was the solver right and clear?"],
-          "features": ["dungeon-three-weirdos", "dungeon-blaze", "dungeon-trivia", "dungeon-tictactoe"],
+          "todo": [
+            "Do any puzzle you meet"
+          ],
+          "judge": [
+            "Solver answer was correct"
+          ],
+          "features": [
+            "dungeon-three-weirdos",
+            "dungeon-blaze",
+            "dungeon-trivia",
+            "dungeon-tictactoe"
+          ],
           "optional": true
         },
         {
           "id": "terminals",
           "title": "Terminals",
           "where": "Floor 7 or Master 7",
-          "todo": ["Do a Starts With terminal"],
-          "judge": ["Is the guidance right?"],
-          "features": ["dungeon-terminal-text"],
+          "todo": [
+            "Do a Starts With terminal"
+          ],
+          "judge": [
+            "Right items marked"
+          ],
+          "features": [
+            "dungeon-terminal-text"
+          ],
           "optional": true
         }
       ]
@@ -453,16 +876,30 @@
         {
           "id": "minibosses",
           "title": "Crimson minibosses",
-          "todo": ["Visit a miniboss spawn area"],
-          "judge": ["Respawn timers right?"],
-          "features": ["crimson-miniboss"]
+          "todo": [
+            "Visit a miniboss spawn area"
+          ],
+          "judge": [
+            "Respawn timers right"
+          ],
+          "features": [
+            "crimson-miniboss"
+          ]
         },
         {
           "id": "kuudra",
           "title": "Kuudra run",
-          "todo": ["Play a Kuudra run"],
-          "judge": ["Supplies and poison warnings right?"],
-          "features": ["kuudra-supplies", "kuudra-poison"],
+          "todo": [
+            "Play a Kuudra run"
+          ],
+          "judge": [
+            "Supply spots right",
+            "Poison warning fires"
+          ],
+          "features": [
+            "kuudra-supplies",
+            "kuudra-poison"
+          ],
           "optional": true
         }
       ]
@@ -476,16 +913,32 @@
         {
           "id": "time",
           "title": "Rift time",
-          "todo": ["Enter the Rift, walk around"],
-          "judge": ["Time left and warnings right?"],
-          "features": ["rift-time"]
+          "todo": [
+            "Enter the Rift, walk around"
+          ],
+          "judge": [
+            "Time left matches the sidebar",
+            "Low time warning fires"
+          ],
+          "features": [
+            "rift-time"
+          ]
         },
         {
           "id": "guide",
           "title": "Rift Guide and souls",
-          "todo": ["Open the Rift Guide", "Look for an Enigma Soul"],
-          "judge": ["Objectives and souls helpful?"],
-          "features": ["rift-guide", "rift-enigma"]
+          "todo": [
+            "Open the Rift Guide",
+            "Find an Enigma Soul"
+          ],
+          "judge": [
+            "Objectives match the guide",
+            "Soul marked found"
+          ],
+          "features": [
+            "rift-guide",
+            "rift-enigma"
+          ]
         }
       ]
     },
@@ -499,35 +952,75 @@
           "id": "diana",
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",
-          "todo": ["Dig a few burrows"],
-          "judge": ["Markers and Griffin check right?"],
-          "features": ["diana-markers", "diana-griffin"],
+          "todo": [
+            "Dig a few burrows"
+          ],
+          "judge": [
+            "Markers lead to burrows",
+            "Griffin warning when wrong pet"
+          ],
+          "features": [
+            "diana-markers",
+            "diana-griffin"
+          ],
           "optional": true
         },
         {
           "id": "hoppity",
           "title": "Chocolate Factory",
-          "todo": ["Open the Chocolate Factory"],
-          "judge": ["Time Tower reminder right?"],
-          "features": ["hoppity-tower"],
+          "todo": [
+            "Open the Chocolate Factory"
+          ],
+          "judge": [
+            "Time Tower state right"
+          ],
+          "features": [
+            "hoppity-tower"
+          ],
           "optional": true
         },
         {
           "id": "jerry",
           "title": "Hidden Jerry",
           "where": "Jerry's Workshop or Mayor Jerry",
-          "todo": ["Find a Hidden Jerry"],
-          "judge": ["Is the cooldown right?"],
-          "features": ["event-jerry"],
+          "todo": [
+            "Find a Hidden Jerry"
+          ],
+          "judge": [
+            "Cooldown right"
+          ],
+          "features": [
+            "event-jerry"
+          ],
           "optional": true
         },
         {
           "id": "beacon",
           "title": "Island Beacon",
           "where": "Your private island",
-          "todo": ["Stand near your Beacon"],
-          "judge": ["Power and fuel right?"],
-          "features": ["hud-beacon"],
+          "todo": [
+            "Stand near your Beacon"
+          ],
+          "judge": [
+            "Power and fuel match"
+          ],
+          "features": [
+            "hud-beacon"
+          ],
+          "optional": true
+        },
+        {
+          "id": "effects",
+          "title": "Active effects",
+          "todo": [
+            "Drink a potion or use a buff"
+          ],
+          "judge": [
+            "Effect and time left right"
+          ],
+          "features": [
+            "hud-effects"
+          ],
           "optional": true
         }
       ]
