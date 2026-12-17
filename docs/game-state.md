@@ -842,3 +842,25 @@ requires four distinct tiers. A cross clears that tier, while a partial row chan
 
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
+## Heart of the Forest (#341)
+
+The menu title is already verified. These examples are synthetic. The short
+`Whispers` label is a guess. Check the widget header and indented lines, plus
+leading spaces and an optional `You have` before reset chat.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `menu.foraging.hotf_level` | unverified | Menu lore | `Level 3/50, Level 50, Level 2/5 (+1)` |
+| `menu.foraging.hotf_enabled` | unverified | Menu lore | `ENABLED` |
+| `menu.foraging.hotf_selected` | unverified | Menu lore | `SELECTED, SELECTED!` |
+| `menu.foraging.hotf_disabled` | unverified | Menu lore | `DISABLED, Click to select!` |
+| `menu.foraging.hotf_locked` | unverified | Menu lore | `Requires Tier 5, Click to unlock!, LOCKED` |
+| `menu.foraging.hotf_cost` | unverified | Menu lore | `Cost, Cost: 1,331 Forest Whispers` |
+| `menu.foraging.hotf_price` | unverified | Menu lore | `1,331 Forest Whispers, 1 Token of the Forest` |
+| `menu.foraging.hotf_tokens` | unverified | Menu lore | `Token of the Forest: 3, Tokens of the Forest: 3` |
+| `menu.foraging.hotf_spent` | unverified | Menu lore | `Tokens Spent: 9` |
+| `menu.foraging.hotf_refund` | unverified | Menu lore | `- 9 Token of the Forest, - 114,060 Forest Whispers` |
+| `menu.foraging.hotf_tier` | unverified | Menu lore | `Tier 4, Tier 4/7` |
+| `menu.foraging.hotf_whispers` | unverified | Menu lore | `Forest Whispers: 25,271` |
+| `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
+| `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |

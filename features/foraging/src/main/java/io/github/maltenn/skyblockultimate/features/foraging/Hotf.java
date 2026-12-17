@@ -1,0 +1,498 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.foraging.HotfCosts.Plan;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.stream.Collectors;
+
+/** /hotf works on every island. Menu and reset wording are unverified. */
+@RegisterFeature(id = "foraging.hotf")
+public final class Hotf implements Feature {
+    public static final Setting<Boolean> DISABLED_HIGHLIGHT = Setting.toggle("foraging.hotf.disabled_highlight", true);
+    public static final ValueKey<String> ABILITY = ValueKey.of("foraging.hotf_ability", String.class);
+    public static final ValueKey<Long> TOKENS = ValueKey.of("foraging.hotf_tokens", Long.class);
+    public static final ValueKey<Long> SPENT = ValueKey.of("foraging.hotf_tokens_spent", Long.class);
+    public static final ValueKey<Long> TIER = ValueKey.of("foraging.hotf_tier", Long.class);
+    public static final ValueKey<Long> DISABLED = ValueKey.of("foraging.hotf_disabled", Long.class);
+    public static final ValueKey<String> PERKS = ValueKey.of("foraging.hotf_perks", String.class);
+
+    public static final ValueKey<Long> WHISPERS = ValueKey.of("foraging.whispers", Long.class);
+    public static final ValueKey<Long> SPENT_WHISPERS = ValueKey.of("foraging.hotf_spent_whispers", Long.class);
+    public static final ValueKey<Long> TO_MAX_WHISPERS = ValueKey.of("foraging.hotf_to_max_whispers", Long.class);
+    public static final ValueKey<String> CHEAPEST = ValueKey.of("foraging.hotf_cheapest", String.class);
+    public static final ValueKey<Long> CHEAPEST_COST = ValueKey.of("foraging.hotf_cheapest_cost", Long.class);
+    public static final ValueKey<Long> AFFORDABLE = ValueKey.of("foraging.hotf_affordable", Long.class);
+    public static final ValueKey<String> REFUND = ValueKey.of("foraging.hotf_refund", String.class);
+    public static final ValueKey<String> COST_MISMATCH = ValueKey.of("foraging.hotf_cost_mismatch", String.class);
+    public static final Setting<Long> LEVELS = Setting.wholeNumber("foraging.hotf.levels", 10, 1, 200);
+    public static final Setting<Boolean> PANEL = Setting.toggle("foraging.hotf.panel", true);
+    public static final Setting<Boolean> AFFORD_ALERT = Setting.toggle("foraging.hotf.afford_alert", false);
+    public static final Setting<Boolean> HUD = Setting.toggle("foraging.hotf.hud", true);
+
+    private static final String TYPE = "heart_of_the_forest";
+    private static final String HEART = "Heart of the Forest";
+    private static final List<String> LABELS = List.of("ability", "tokens", "spent", "tier", "refund", "balance", "time");
+    private static final TextPattern AVAILABLE = TextPattern.of("menu.foraging.hotf_tokens",
+            "(?:Tokens?(?: of the Forest)?(?: Available)?|Available Tokens?): (?<n>\\d{1,3})",
+            "Token of the Forest: 3");
+    private static final TextPattern USED = TextPattern.of("menu.foraging.hotf_spent",
+            "(?:Tokens?(?: of the Forest)? Spent|Spent Tokens?(?: of the Forest)?): (?<n>\\d{1,3})",
+            "Tokens Spent: 9");
+    private static final String NUMBER = "(?<n>\\d{1,12}|\\d{1,3}(?:,\\d{3}){1,3})";
+    private static final TextPattern REFUND_LINE = TextPattern.of("menu.foraging.hotf_refund",
+            "-\\s*" + NUMBER + " (?<currency>Tokens? of the Forest|Forest Whispers)",
+            "- 9 Token of the Forest", "- 114,060 Forest Whispers");
+    private static final TextPattern BALANCE = TextPattern.of("menu.foraging.hotf_whispers",
+            "Forest Whispers: " + NUMBER, "Forest Whispers: 25,271");
+    private static final TextPattern TAB = TextPattern.of("tab.foraging.whispers",
+            "(?:Forest )?Whispers: " + NUMBER, "Whispers: 25,271", "Forest Whispers: 25,271");
+    private static final TextPattern RANK = TextPattern.of("menu.foraging.hotf_tier",
+            "(?:Heart of the Forest )?(?:Tier|Level):? (?<n>\\d{1,3})(?:/\\d+)?", "Tier 7");
+    private static final TextPattern RESET = TextPattern.anchored("chat.foraging.hotf_reset", HEART,
+            "\\s*(?:You have )?[Rr]eset your Heart of the Forest! Your Perks and Abilities have been reset\\.",
+            "Reset your Heart of the Forest! Your Perks and Abilities have been reset.",
+            "  You have reset your Heart of the Forest! Your Perks and Abilities have been reset.");
+
+    private Tracker tracker;
+    private Triggers triggers;
+    private ValuePublisher<String> ability;
+    private ValuePublisher<String> perks;
+    private ValuePublisher<Long> tokens;
+    private ValuePublisher<Long> spent;
+    private ValuePublisher<Long> tier;
+    private ValuePublisher<Long> disabled;
+    private boolean identified;
+    private boolean pendingReset;
+    private final Map<String, String> fields = new LinkedHashMap<>();
+    private ValuePublisher<Long> whispers;
+    private ValuePublisher<Long> spentWhispers;
+    private ValuePublisher<Long> toMaxWhispers;
+    private ValuePublisher<String> cheapest;
+    private ValuePublisher<Long> cheapestCost;
+    private ValuePublisher<Long> affordable;
+    private ValuePublisher<String> refund;
+    private ValuePublisher<String> costMismatch;
+    private Settings settings;
+    private Alerts alerts;
+    private InstantSource clock;
+    private long balance = -1;
+    private String notified;
+    private String preview;
+    private List<Plan> ranked = List.of();
+    private final Map<String, Plan> plans = new LinkedHashMap<>();
+    private final Map<String, HotfLearn> learning = new LinkedHashMap<>();
+    private final Map<String, HotfPerk> ranks = new LinkedHashMap<>();
+
+    @Override
+    public void activate(FeatureContext context) {
+        Values values = context.service(Values.class);
+        settings = context.service(Settings.class);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        triggers = context.service(Triggers.class);
+        ability = context.own(values.publish(ABILITY));
+        tokens = context.own(values.publish(TOKENS));
+        spent = context.own(values.publish(SPENT));
+        tier = context.own(values.publish(TIER));
+        disabled = context.own(values.publish(DISABLED));
+        whispers = context.own(values.publish(WHISPERS));
+        spentWhispers = context.own(values.publish(SPENT_WHISPERS));
+        toMaxWhispers = context.own(values.publish(TO_MAX_WHISPERS));
+        cheapest = context.own(values.publish(CHEAPEST));
+        cheapestCost = context.own(values.publish(CHEAPEST_COST));
+        affordable = context.own(values.publish(AFFORDABLE));
+        refund = context.own(values.publish(REFUND));
+        costMismatch = context.own(values.publish(COST_MISMATCH));
+        alerts = context.service(Alerts.class);
+        clock = context.service(InstantSource.class);
+        perks = context.own(values.publish(PERKS));
+        detach();
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(id -> attachProfile());
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> {
+            if (identified || id.isEmpty()) {
+                detach();
+            }
+            id.ifPresent(key -> attachProfile());
+        }));
+        context.on(ProfileChanged.class, event -> event.previous().ifPresent(previous -> detach()));
+        context.on(MenuChanged.class, event -> event.menu().filter(m -> TYPE.equals(m.type())).ifPresent(this::read));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), RESET, match -> {
+            clear();
+            pendingReset = !identified;
+            publish();
+            triggers.fire(Id.of("foraging.hotf_reset"), Map.of());
+        }));
+        context.own(context.service(SlotOverlays.class).addIcons(context.featureId(), (name, lore, menu) ->
+                TYPE.equals(menu.type()) ? decorate(name, lore, settings.get(DISABLED_HIGHLIGHT)) : Optional.empty()));
+        context.own(context.service(MenuPanels.class).add(context.featureId(), contents ->
+                contents.menu().filter(m -> TYPE.equals(m.type()) && settings.get(PANEL))
+                        .map(this::panel).orElse(Element.EMPTY)));
+        context.own(context.service(Hud.class).add(HudWidget.builder("foraging.hotf").name(HEART)
+                .placement(Placement.below(Id.of("foraging.wood_rate"), 4)).show(Show.WHEN_ACTIVE)
+                .activity(WHISPERS, AFFORDABLE)
+                .happening(r -> settings.get(HUD) && r.get(AFFORDABLE).orElse(0L) > 0
+                        && r.get(SkyblockValues.ISLAND).filter(i -> i.equals("galatea") || i.equals("foraging_2")).isPresent())
+                .content(r -> settings.get(HUD) ? content(r) : Element.EMPTY)
+                .preview(WHISPERS, 48210L).preview(CHEAPEST, "Sweep 13").preview(CHEAPEST_COST, 2744L)
+                .preview(AFFORDABLE, 2L).build()));
+        watch(context);
+    }
+
+    private void watch(FeatureContext context) {
+        context.service(SkyblockState.class).tabList().widget(HotfCosts.WHISPERS).ifPresent(this::tab);
+        context.on(TabWidgetChanged.class, event -> {
+            if (event.name().equalsIgnoreCase(HotfCosts.WHISPERS)) event.widget().ifPresent(this::tab);
+        });
+    }
+
+    private void tab(TabWidget widget) {
+        find(widget.lines(), TAB).or(() -> find(List.of(widget.header()), TAB)).ifPresent(n -> {
+            updateBalance(n);
+            if (identified) {
+                tracker.setLabel("balance", fields.get("balance"));
+                tracker.setLabel("time", fields.get("time"));
+            }
+            publishBalance();
+            checkUpgrade();
+        });
+    }
+
+    private void updateBalance(String n) {
+        long next = Long.parseLong(n.replace(",", ""));
+        if (next < balance) notified = null;
+        balance = next;
+        fields.put("balance", Long.toString(next));
+        fields.put("time", Long.toString(clock.millis()));
+    }
+
+    private void detach() {
+        identified = false;
+        pendingReset = false;
+        clear();
+        publish();
+    }
+
+    private void clear() {
+        fields.clear();
+        ranks.clear();
+        learning.clear();
+        notified = null;
+        balance = -1;
+    }
+
+    // A menu (or reset) can arrive before the UUID. Only fill gaps from this profile's saved labels.
+    private void attachProfile() {
+        identified = true;
+        if (!pendingReset) {
+            for (String key : LABELS) {
+                tracker.label(key).filter(s -> !s.isEmpty()).ifPresent(s -> fields.putIfAbsent(key, s));
+            }
+            // A previously selected ability may already have appeared as unselected on this page.
+            HotfPerk current = ranks.get(fields.get("ability"));
+            if (current != null && (current.state() == HotfPerk.State.DISABLED || current.state() == HotfPerk.State.LOCKED)) {
+                fields.remove("ability");
+            }
+            tracker.label("learning").orElse("").lines().forEach(line -> {
+                int split = line.lastIndexOf(": ");
+                if (split > 0) {
+                    String key = line.substring(0, split);
+                    HotfLearn saved = HotfLearn.restore(line.substring(split + 2));
+                    var live = learning.getOrDefault(key, HotfLearn.EMPTY);
+                    if (live.mismatch() || live.confidence().equals("learned")) return;
+                    learning.put(key, ranks.containsKey(key) ? saved.observe(ranks.get(key)) : saved);
+                }
+            });
+            tracker.label("perks").orElse("").lines().forEach(line -> {
+                int split = line.lastIndexOf(": ");
+                if (split > 0) {
+                    String name = line.substring(0, split);
+                    ranks.putIfAbsent(HotfCosts.key(name), HotfPerk.restore(name, line.substring(split + 2)));
+                }
+            });
+        }
+        pendingReset = false;
+        publish();
+        if (balance >= 0) checkUpgrade();
+    }
+
+    private void publish() {
+        String text = ranks.values().stream().map(p -> p.name() + ": " + p.summary())
+                .collect(Collectors.joining("\n"));
+        if (identified) {
+            for (String key : LABELS) {
+                tracker.setLabel(key, fields.getOrDefault(key, ""));
+            }
+            tracker.setLabel("learning", learning.entrySet().stream()
+                    .map(e -> e.getKey() + ": " + e.getValue().saved()).collect(Collectors.joining("\n")));
+            tracker.setLabel("perks", ranks.values().stream().map(p -> p.name() + ": " + p.saved())
+                    .collect(Collectors.joining("\n")));
+        }
+        Optional.ofNullable(fields.get("ability")).ifPresentOrElse(ability::set, ability::clear);
+        number("tokens", tokens);
+        number("spent", spent);
+        number("tier", tier);
+        calculate();
+        if (text.isEmpty()) {
+            perks.clear();
+            disabled.clear();
+        } else {
+            perks.set(text);
+            disabled.set(ranks.values().stream().filter(s -> s.state() == HotfPerk.State.DISABLED).count());
+        }
+    }
+
+    private void number(String key, ValuePublisher<Long> target) {
+        Optional.ofNullable(fields.get(key)).filter(s -> s.matches("\\d{1,3}")).map(Long::valueOf)
+                .ifPresentOrElse(target::set, target::clear);
+    }
+
+    private static Optional<String> find(List<String> lore, TextPattern pattern) {
+        for (String raw : lore) {
+            var match = pattern.compiled().matcher(raw.strip());
+            if (match.matches()) {
+                return Optional.of(match.group("n"));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private void read(Menu menu) {
+        String before = fields.get("ability");
+        boolean hasRefund = false;
+        boolean changedRank = false;
+        for (MenuItem item : menu.items()) {
+            if (!item.name().strip().startsWith("Reset")) continue;
+            for (String line : item.lore()) {
+                var match = REFUND_LINE.compiled().matcher(line.strip());
+                if (match.matches()) {
+                    String key = match.group("currency").startsWith("Token") ? "spent" : "refund";
+                    if (key.equals("refund")) hasRefund = true;
+                    fields.put(key, match.group("n").replace(",", ""));
+                }
+            }
+        }
+        for (MenuItem item : menu.items()) {
+            String name = item.name().strip();
+            if (HEART.equals(name)) {
+                find(item.lore(), AVAILABLE).ifPresent(n -> fields.put("tokens", n));
+                find(item.lore(), USED).ifPresent(n -> fields.put("spent", n));
+                find(item.lore(), BALANCE).ifPresent(this::updateBalance);
+                find(item.lore(), RANK).ifPresent(n -> fields.put("tier", n));
+            } else if (isCandidate(name)) {
+                HotfPerk perk = HotfPerk.read(name, item.lore());
+                if (perk.cost() != null || perk.level() >= 0 || perk.state() != HotfPerk.State.UNKNOWN
+                        || HotfCosts.RULES.containsKey(HotfCosts.key(name))) {
+                    String key = HotfCosts.key(name);
+                    var previous = ranks.put(key, perk);
+                    if (previous != null && previous.level() != perk.level()) changedRank = true;
+                    learning.put(key, learning.getOrDefault(key, HotfLearn.EMPTY).observe(perk));
+                }
+                if (perk.selected()) {
+                    fields.put("ability", name);
+                } else if (perk.state() == HotfPerk.State.DISABLED || perk.state() == HotfPerk.State.LOCKED) {
+                    fields.remove("ability", name);
+                }
+            }
+        }
+        if (changedRank && !hasRefund) fields.remove("refund");
+        publish();
+        checkUpgrade();
+        String after = fields.get("ability");
+        if (after != null && !after.equals(before)) {
+            triggers.fire(Id.of("foraging.hotf_ability_changed"), Map.of("ability", after));
+        }
+    }
+
+    private static boolean isCandidate(String name) {
+        return !name.isBlank() && !name.contains(HEART) && !name.startsWith("Tier ")
+                && !name.startsWith("Reset") && !name.equals("HotF Locked")
+                && !List.of("Go Back", "Back", "Close", "Next Page", "Previous Page", "Next", "Previous").contains(name);
+    }
+
+    private static Optional<SlotDecoration> decorate(String name, List<String> lore, boolean highlight) {
+        if (HEART.equals(name)) {
+            return find(lore, AVAILABLE).map(n -> SlotDecoration.text(n, 0x55FFFF));
+        }
+        if (!isCandidate(name)) {
+            return Optional.empty();
+        }
+        HotfPerk perk = HotfPerk.read(name, lore);
+        if (perk.state() == HotfPerk.State.LOCKED) return Optional.empty();
+        Optional<String> text = perk.level() > 0 && !perk.maxed()
+                ? Optional.of(Integer.toString(perk.level())) : Optional.empty();
+        OptionalInt tint = OptionalInt.empty();
+        if (highlight && perk.state() == HotfPerk.State.DISABLED) {
+            tint = OptionalInt.of(0x66FF5555);
+        } else if (perk.maxed()) {
+            tint = OptionalInt.of(0x6655FF55);
+        }
+        return text.isEmpty() && tint.isEmpty() ? Optional.empty()
+                : Optional.of(new SlotDecoration(text, 0xFFFF55, tint));
+    }
+
+    private void calculate() {
+        plans.clear();
+        List<String> warnings = new ArrayList<>();
+        ranks.forEach((key, perk) -> {
+            if (perk.toggle() && perk.cost() == null && !HotfCosts.RULES.containsKey(key)) return;
+            HotfLearn learned = learning.getOrDefault(key, HotfLearn.EMPTY);
+            Plan plan = HotfCosts.plan(perk, learned.exponent());
+            plans.put(key, plan);
+            if (!plan.mismatch().isEmpty()) warnings.add(plan.mismatch());
+            if (learned.mismatch()) warnings.add(key + " price changed at target " + learned.target());
+        });
+        costMismatch.set(warnings.isEmpty() ? "?" : String.join("\n", warnings));
+        var paid = HotfCosts.total(plans, false);
+        paid.ifPresentOrElse(spentWhispers::set, spentWhispers::clear);
+        HotfCosts.total(plans, true).ifPresentOrElse(toMaxWhispers::set, toMaxWhispers::clear);
+        var observed = Optional.ofNullable(fields.get("refund")).filter(n -> n.matches("\\d{1,12}")).map(Long::valueOf);
+        preview = "Whispers " + observed.or(() -> paid).map(Hotf::format).orElse("?")
+                + ", Tokens " + fields.getOrDefault("spent", "?");
+        refund.set(preview);
+        ranked = HotfCosts.cheapest(plans.values());
+        if (ranked.isEmpty()) {
+            cheapest.clear();
+            cheapestCost.clear();
+        } else {
+            Plan best = ranked.getFirst();
+            cheapest.set(best.name());
+            cheapestCost.set(best.next().orElseThrow().amount());
+        }
+        publishBalance();
+    }
+
+    private void publishBalance() {
+        if (balance < 0) {
+            whispers.clear();
+            affordable.clear();
+        } else {
+            whispers.set(balance);
+            affordable.set(ranked.stream().filter(p -> p.next().orElseThrow().amount() <= balance).count());
+        }
+    }
+
+    private void checkUpgrade() {
+        if (ranked.isEmpty()) {
+            notified = null;
+            return;
+        }
+        Plan best = ranked.getFirst();
+        if (best.name().equals(notified)) return;
+        notified = null;
+        long cost = best.next().orElseThrow().amount();
+        if (balance < cost) return;
+        notified = best.name();
+        triggers.fire(Id.of("foraging.hotf_upgrade_affordable"),
+                Map.of("perk", notified, "cost", cost, "whispers", balance));
+        if (settings.get(AFFORD_ALERT)) {
+            alerts.chat("HotF upgrade affordable: " + best.name());
+            alerts.sound(Alerts.Sound.PING);
+        }
+    }
+
+    private static Tone tone(Plan plan, long balance, HotfLearn learned) {
+        if (!plan.mismatch().isEmpty() || learned.mismatch()) {
+            return Tone.WARNING;
+        }
+        return plan.next().filter(c -> c.currency().equals(HotfCosts.WHISPERS) && c.amount() <= balance)
+                .isPresent() ? Tone.SUCCESS : Tone.NEUTRAL;
+    }
+
+    private static String format(long amount) {
+        return String.format(Locale.ROOT, "%,d", amount);
+    }
+
+    private static String compact(long n) {
+        if (n < 1000) return Long.toString(n);
+        return String.format(Locale.ROOT, "%.1f", n >= 1_000_000 ? n / 1e6 : n / 1e3)
+                .replace(".0", "") + (n >= 1_000_000 ? "M" : "k");
+    }
+
+    private Element panel(Menu menu) {
+        long available = Optional.ofNullable(fields.get("tokens")).filter(n -> n.matches("\\d{1,3}"))
+                .map(Long::parseLong).orElse(-1L);
+        return panel(menu, plans, learning, balance, available, settings.get(LEVELS).intValue(), preview);
+    }
+
+    static Element panel(Menu menu, Map<String, Plan> plans, Map<String, HotfLearn> learning,
+                         long balance, long available, int count, String preview) {
+        List<Element> rows = new ArrayList<>();
+        rows.add(Ui.row("Whispers", balance < 0 ? "?" : format(balance), Tone.NEUTRAL));
+        rows.add(Ui.hint("Next / " + count + " levels / Max / Invested / Afford"));
+        for (MenuItem item : menu.items()) {
+            Plan plan = plans.get(HotfCosts.key(item.name()));
+            if (plan == null || plan.remaining().isEmpty()) continue;
+            String token = plan.next().filter(c -> c.currency().equals(HotfCosts.TOKEN))
+                    .map(c -> c.amount() + "T").orElse("");
+            String next = plan.next().map(c -> token.isEmpty() ? format(c.amount()) : token).orElse("?");
+            String prefix = token.isEmpty() ? "" : token + "+";
+            String batch = plan.nextN(count).map(Hotf::compact).orElse("?");
+            String max = plan.toMax().map(Hotf::compact).orElse("?");
+            var learned = learning.getOrDefault(plan.name(), HotfLearn.EMPTY);
+            String label = plan.name();
+            if (learned.confidence().equals("learned_once") || label.equals("Daily Wishes")) label += " ~";
+            rows.add(Ui.row(label, next + " / " + prefix + batch + " / " + prefix + max + " / "
+                    + plan.percent() + " / " + plan.affordable(balance, available), tone(plan, balance, learned)));
+        }
+        var ranked = HotfCosts.cheapest(plans.values());
+        rows.add(Ui.row("Cheapest next", ranked.isEmpty() ? "?" : "", Tone.NEUTRAL));
+        ranked.stream().limit(5).forEach(p -> rows.add(Ui.row(p.name(), format(p.next().orElseThrow().amount()),
+                tone(p, balance, learning.getOrDefault(p.name(), HotfLearn.EMPTY)))));
+        rows.add(Ui.row("Reset", preview, Tone.NEUTRAL));
+        return Ui.card(Ui.header(HEART), rows);
+    }
+
+    static Element content(ValueReader reader) {
+        List<Element> rows = new ArrayList<>();
+        long have = reader.get(WHISPERS).orElse(-1L);
+        long cost = reader.get(CHEAPEST_COST).orElse(-1L);
+        rows.add(Ui.row("Whispers", have < 0 ? "?" : compact(have), Tone.NEUTRAL));
+        if (cost > 0) {
+            rows.add(Ui.row("Next", reader.get(CHEAPEST).orElse("?") + " · " + compact(cost),
+                    have >= cost ? Tone.SUCCESS : Tone.NEUTRAL));
+            if (have >= 0 && have < cost) rows.add(Ui.meter((float) have / cost, Tone.INFO));
+        } else if (reader.get(PERKS).isEmpty()) {
+            rows.add(Ui.hint("Open /hotf"));
+        }
+        return Ui.card(Ui.header(HEART), rows);
+    }
+}
