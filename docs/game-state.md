@@ -854,6 +854,15 @@ requires four distinct tiers. A cross clears that tier, while a partial row chan
 
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
+## Enchantment lore (#345)
+
+Synthetic examples matched against plain item lore and checked against custom data.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `items.enchant_entry` | unverified | Item lore entry | `Sharpness VI`, `Ultimate Wise V`, `Bane of Arthropods 7`, `Compact VII 152,004`, `Champion IV 612.3k`, `Bobbin' Time III`, `Triple-Strike V` |
+| `items.enchant_line` | unverified | Item lore line | `Ultimate Wise V, Champion VI, Cleave V`, `Critical VI, Ender Slayer VI, Execute V`, `Sharpness VII` |
+
 ## Heart of the Forest (#341)
 
 The menu title is already verified. These examples are synthetic. The short

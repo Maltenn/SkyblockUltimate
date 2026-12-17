@@ -49,6 +49,7 @@ public final class ItemHooks {
     private final SkyblockState state;
     private final BooleanSupplier onSkyblock;
     private boolean tooltipFailed;
+    private boolean loreMissing;
     private boolean overlayFailed;
     private boolean barFailed;
     private boolean backgroundFailed;
@@ -181,6 +182,27 @@ public final class ItemHooks {
         try {
             Optional<SkyblockItem> item = bridge.read(stack);
             boolean shift = Minecraft.getInstance().hasShiftDown();
+            if (item.isPresent()) {
+                var lore = item.get().lore();
+                var edits = tooltips.loreEdits(item.get(), shift);
+                if (!edits.isEmpty()) {
+                    int start = LoreSplice.locate(lines, lore, Component::getString);
+                    if (start >= 0) {
+                        var originals = List.copyOf(lines.subList(start, start + lore.size()));
+                        LoreSplice.apply(lines, start, edits, originals::get, line -> {
+                            var result = Component.empty();
+                            for (var span : line.spans()) {
+                                result.append(Component.literal(span.text()).withStyle(style ->
+                                        style.withColor(span.rgb()).withBold(span.bold()).withItalic(false)));
+                            }
+                            return result;
+                        });
+                    } else if (!loreMissing) {
+                        loreMissing = true;
+                        LOG.debug("Skipping lore edit because tooltip text differs from item lore");
+                    }
+                }
+            }
             List<TooltipLine> extra = item.isPresent() ? tooltips.lines(item.get(), shift)
                     : tooltips.iconLines(ItemBridge.plain(stack).lore(), shift);
             for (TooltipLine line : extra) {
