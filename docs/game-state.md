@@ -1337,3 +1337,11 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | --- | --- | --- |
 | `mob.diana.rare` | unverified | Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
 | `chat.diana.creature_dug` | unverified | Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
+## Slayer fight timer (#416)
+
+These feature-local keys have examples for data corrections. Applying live overrides
+requires registration in the domain catalogue.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `name.combat.slayer_fight_timer` | unverified | Standalone countdown on your boss in minutes and seconds, such as `02:41`, `0:09` or `10:00`. |

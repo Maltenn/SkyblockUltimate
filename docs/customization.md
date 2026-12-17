@@ -63,6 +63,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
+| [Fight](combat-fishing.md#fight-timer-and-records-416-combatslayer_best) | Live Slayer fight time, pace against your best, last result and per-tier records | `combat.slayer_best` with `.hud`, `.pace`, `.every_kill`, `.announce`, `.announce_first` and `.sound` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).

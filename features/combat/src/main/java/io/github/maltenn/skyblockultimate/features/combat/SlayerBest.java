@@ -1,0 +1,350 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import static io.github.maltenn.skyblockultimate.features.combat.FightRecords.time;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.schedule.Scheduler;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.MobDied;
+import io.github.maltenn.skyblockultimate.api.world.Mobs;
+import io.github.maltenn.skyblockultimate.api.world.MobsUpdated;
+import io.github.maltenn.skyblockultimate.features.combat.FightClock.Fight;
+import io.github.maltenn.skyblockultimate.features.combat.FightRecords.Kind;
+import io.github.maltenn.skyblockultimate.features.combat.FightRecords.Outcome;
+import io.github.maltenn.skyblockultimate.features.combat.SlayerLevels.Tier;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+
+@RegisterFeature(id = "combat.slayer_best")
+public final class SlayerBest implements Feature {
+    private static final String PREFIX = "combat.slayer_best.";
+    public static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    public static final Setting<Boolean> EVERY_KILL = Setting.toggle(PREFIX + "every_kill", true);
+    public static final Setting<Boolean> ANNOUNCE = Setting.toggle(PREFIX + "announce", true);
+    public static final Setting<Boolean> ANNOUNCE_FIRST = Setting.toggle(PREFIX + "announce_first", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle(PREFIX + "sound", true);
+    public static final Setting<Boolean> PACE = Setting.toggle(PREFIX + "pace", true);
+
+    public static final ValueKey<Double> FIGHT_SECONDS = ValueKey.of("slayer.fight_seconds", Double.class);
+    public static final ValueKey<Boolean> FIGHT_CLEAN = ValueKey.of("slayer.fight_clean", Boolean.class);
+    public static final ValueKey<Double> FIGHT_BEST = ValueKey.of("slayer.fight_best_seconds", Double.class);
+    public static final ValueKey<Double> FIGHT_LAST = ValueKey.of("slayer.fight_last_seconds", Double.class);
+    public static final ValueKey<Double> FIGHT_DELTA = ValueKey.of("slayer.fight_last_delta", Double.class);
+    public static final ValueKey<Boolean> FIGHT_RECORD = ValueKey.of("slayer.fight_record", Boolean.class);
+    public static final ValueKey<Double> FIGHT_AVERAGE = ValueKey.of("slayer.fight_average_seconds", Double.class);
+    public static final ValueKey<String> FIGHT_RECORDS = ValueKey.of("slayer.fight_records", String.class);
+    private static final ValueKey<String> DETAILS = ValueKey.of("combat.slayer_best_details", String.class);
+    private static final ValueKey<Boolean> PARTIAL = ValueKey.of("combat.slayer_best_partial", Boolean.class);
+    private static final ValueKey<Boolean> RECENT = ValueKey.of("combat.slayer_best_recent", Boolean.class);
+    private static final Setting<Boolean> HEADS = Setting.toggle("combat.void_heads.enabled", true);
+
+    private final FightClock clock = new FightClock();
+    private FightRecords book;
+    private InstantSource source;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private Values values;
+    private Hud hud;
+    private Subscription card;
+    private Scheduler scheduler;
+    private Subscription expiry;
+    private Subscription hideResult;
+    private ValuePublisher<Double> seconds, best, last, delta, average;
+    private ValuePublisher<Boolean> clean, record, partial, recent;
+    private ValuePublisher<String> summary, details;
+    private Tier current;
+    private String lastDetails;
+    private boolean waitingForProfile;
+    private boolean running;
+
+    @Override
+    public void activate(FeatureContext context) {
+        context.own(context.service(Mobs.class).need());
+        source = context.service(InstantSource.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        hud = context.service(Hud.class);
+        scheduler = context.scheduler();
+        book = new FightRecords(context.service(Trackers.class).tracker(Id.of("slayer_best")));
+        values = context.service(Values.class);
+        seconds = context.own(values.publish(FIGHT_SECONDS));
+        best = context.own(values.publish(FIGHT_BEST));
+        last = context.own(values.publish(FIGHT_LAST));
+        delta = context.own(values.publish(FIGHT_DELTA));
+        average = context.own(values.publish(FIGHT_AVERAGE));
+        clean = context.own(values.publish(FIGHT_CLEAN));
+        record = context.own(values.publish(FIGHT_RECORD));
+        partial = context.own(values.publish(PARTIAL));
+        recent = context.own(values.publish(RECENT));
+        summary = context.own(values.publish(FIGHT_RECORDS));
+        details = context.own(values.publish(DETAILS));
+        summary.set(book.summary());
+
+        context.on(SidebarChanged.class, event -> sidebar(SlayerTracker.quest(event.sidebar())));
+        context.on(MobsUpdated.class, this::sighting);
+        context.on(MobDied.class, e -> {
+            if (running) clock.bossDied(e.id(), source.millis());
+        });
+        ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> slain(source.millis())));
+        context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> cancel()));
+        context.own(chat.on(context.featureId(), SlayerTracker.STARTED, m -> {
+            if (running) cancel();
+        }));
+        context.on(ProfileChanged.class, e -> profile(values.get(SkyblockValues.PROFILE_ID).isEmpty()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> profile(id.isEmpty())));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> cancel()));
+        scheduler.every(4, () -> {
+            if (running) update(source.millis());
+        });
+        // A toggle does not cause a new SidebarChanged event.
+        sidebar(SlayerTracker.quest(context.service(SkyblockState.class).sidebar()));
+        widget();
+        context.own((Subscription) () -> card.close());
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> {
+            cancel();
+            widget();
+        }));
+        context.own(settings.onChange(HEADS, ignored -> widget()));
+        context.own(settings.onChange(HUD, ignored -> widget()));
+        context.own(settings.onChange(PACE, ignored -> widget()));
+    }
+
+    private void sidebar(Optional<SlayerTracker.Quest> quest) {
+        if (waitingForProfile) return;
+        long now = source.millis();
+        clock.sidebar(quest, now);
+        update(now);
+        if (quest.isEmpty() && current != null && expiry == null) {
+            expiry = scheduler.after(101, () -> {
+                expiry = null;
+                update(source.millis());
+            });
+        } else if (quest.isPresent() && expiry != null) {
+            expiry.close();
+            expiry = null;
+        }
+    }
+
+    private void profile(boolean waiting) {
+        waitingForProfile = waiting;
+        lastDetails = null;
+        cancel();
+        last.clear();
+        delta.clear();
+        record.clear();
+        partial.clear();
+        recent.clear();
+        details.clear();
+        if (waiting) summary.clear();
+        else summary.set(book.summary());
+    }
+
+    private void cancel() {
+        long now = source.millis();
+        clock.failed(now);
+        update(now);
+    }
+
+    private void sighting(MobsUpdated event) {
+        if (current == null) return;
+        long now = source.millis();
+        if (clock.tier(now) == null) {
+            update(now);
+            return;
+        }
+        for (var mob : event.mobs()) {
+            if (mob.boss() && mob.ownedByPlayer()) {
+                clock.ownBoss(mob.id(), FightPatterns.timer(mob.lines()), now);
+                update(now);
+                return;
+            }
+        }
+    }
+
+    private static double seconds(double ms) {
+        return Math.round(ms / 100.0) / 10.0;
+    }
+
+    private void update(long now) {
+        var live = clock.running(now);
+        Tier tier = clock.tier(now);
+        boolean changed = !Objects.equals(current, tier);
+        if (changed) {
+            current = tier;
+            long count = tier == null ? 0 : book.fights(tier);
+            if (count == 0) average.clear();
+            else average.set(seconds(book.average(tier)));
+            if (tier == null) best.clear();
+            else book.best(tier).ifPresentOrElse(b -> best.set(seconds(b.millis())), best::clear);
+        }
+        if (live.isEmpty()) {
+            if (!running) return;
+            running = false;
+            seconds.clear();
+            clean.clear();
+            if (lastDetails == null) details.clear();
+            else details.set(lastDetails);
+            return;
+        }
+        Fight fight = live.get();
+        boolean started = changed || !running;
+        running = true;
+        double elapsed = seconds(fight.millis());
+        if (elapsed != values.get(FIGHT_SECONDS).orElse(-1.0)) seconds.set(elapsed);
+        if (values.get(FIGHT_CLEAN).orElse(!fight.clean()) != fight.clean()) clean.set(fight.clean());
+        if (started) {
+            recent.clear();
+            details.set(details(tier));
+            triggers.fire(Id.of("slayer.fight_started"), Map.of("boss", tier.line().boss,
+                    "tier", tier.number(), "clean", fight.clean()));
+        }
+    }
+
+    private String details(Tier tier) {
+        long count = book.fights(tier);
+        return count + (count == 1 ? " fight" : " fights")
+                + (count == 0 ? "" : " · avg " + time(Math.round(book.average(tier))));
+    }
+
+    private void slain(long now) {
+        Optional<Fight> result = clock.slain(now);
+        update(now);
+        if (result.isEmpty()) return;
+        Fight fight = result.get();
+        Tier tier = fight.tier();
+        Outcome outcome = book.record(fight, now);
+        boolean improved = outcome.kind() == Kind.RECORD;
+        boolean complete = outcome.kind() != Kind.PARTIAL;
+        double elapsed = seconds(fight.millis());
+        double previous = outcome.previous().map(b -> seconds(b.millis())).orElse(0.0);
+        last.set(elapsed);
+        record.set(improved);
+        partial.set(!complete);
+        if (complete && outcome.previous().isPresent()) delta.set(seconds(outcome.gap()));
+        else delta.clear();
+        if (improved || outcome.kind() == Kind.FIRST) summary.set(book.summary());
+        lastDetails = details(tier);
+        details.set(lastDetails);
+        // The HUD only wakes on changes to previously known values. The first kill and
+        // identical consecutive results need the same idle window as a changed result.
+        if (hideResult != null) hideResult.close();
+        recent.set(true);
+        hideResult = scheduler.after(HudWidget.IDLE_SECONDS * 20, recent::clear);
+        announce(fight, outcome);
+        triggers.fire(Id.of("slayer.fight_ended"), Map.of("boss", tier.line().boss, "tier", tier.number(),
+                "seconds", elapsed, "clean", complete, "best", previous, "record", improved));
+        if (improved) triggers.fire(Id.of("slayer.fight_record"), Map.of("boss", tier.line().boss,
+                "tier", tier.number(), "seconds", elapsed, "previous", previous));
+    }
+
+    private void announce(Fight fight, Outcome outcome) {
+        String duration = time(fight.millis());
+        String name = fight.tier().line().boss + " " + fight.tier().roman() + " " + duration;
+        switch (outcome.kind()) {
+            case FIRST -> {
+                if (settings.get(ANNOUNCE_FIRST)) alerts.chat(name + ", first fight");
+            }
+            case RECORD -> {
+                if (!settings.get(ANNOUNCE)) return;
+                var old = outcome.previous().orElseThrow();
+                var date = Instant.ofEpochMilli(old.epochMillis()).atZone(ZoneId.systemDefault()).toLocalDate();
+                alerts.title("New best " + duration, 3);
+                alerts.chat(name + ", new best (−" + time(-outcome.gap()) + ")",
+                        "Previous best " + time(old.millis()) + " · " + date);
+                if (settings.get(SOUND)) alerts.sound(Alerts.Sound.LEVEL_UP);
+            }
+            case SLOWER -> {
+                if (settings.get(EVERY_KILL)) alerts.line("Fight " + duration + " · best "
+                        + time(outcome.previous().orElseThrow().millis()) + " (+" + time(outcome.gap()) + ")", 3);
+            }
+            case PARTIAL -> {
+                if (settings.get(EVERY_KILL)) alerts.line("Fight ~" + Math.round(fight.millis() / 1000.0)
+                        + "s · not from spawn", 3);
+            }
+        }
+    }
+
+    private void widget() {
+        if (card != null) card.close();
+        // Siblings with the same anchor overlap. Heads only registers on The End.
+        boolean heads = values.get(SkyblockValues.ISLAND).orElse("").equals("the_end") && settings.get(HEADS);
+        card = hud.add(HudWidget.builder("combat.slayer_best").name("Fight")
+                .placement(Placement.below(Id.of(heads ? "combat.void_heads" : "combat.slayer"), 4))
+                .show(Show.WHEN_ACTIVE)
+                .happening(v -> v.get(FIGHT_SECONDS).isPresent() || v.get(RECENT).orElse(false))
+                .activity(FIGHT_LAST, FIGHT_RECORD).rows(2).content(this::content)
+                .preview(FIGHT_SECONDS, 23.0).preview(FIGHT_CLEAN, true).preview(FIGHT_BEST, 41.2)
+                .preview(DETAILS, "4 fights · avg 45.1s").preview(FIGHT_RECORDS, "Revenant IV 41.2s").build());
+    }
+
+    private Element content(ValueReader reader) {
+        if (!settings.get(HUD)) return Element.EMPTY;
+        var rows = new ArrayList<Element>();
+        // Keep activity dependencies even while the clock is on screen.
+        var result = reader.get(FIGHT_LAST);
+        boolean improved = reader.get(FIGHT_RECORD).orElse(false);
+        var live = reader.get(FIGHT_SECONDS);
+        if (live.isPresent()) {
+            double elapsed = live.get();
+            var target = reader.get(FIGHT_BEST);
+            Tone tone = settings.get(PACE) && elapsed > target.orElse(Double.MAX_VALUE)
+                    ? Tone.WARNING : Tone.NEUTRAL;
+            long whole = (long) elapsed;
+            String text = String.format(Locale.ROOT, "%d:%02d", whole / 60, whole % 60);
+            rows.add(Ui.row("Fight", text + target.map(b -> " · best " + time(Math.round(b * 1000))).orElse(""), tone));
+            target.ifPresent(b -> rows.add(Ui.meter(b == 0 ? 1 : (float) Math.min(1, elapsed / b), tone)));
+            if (!reader.get(FIGHT_CLEAN).orElse(false)) rows.add(Ui.hint("not from spawn"));
+        } else {
+            if (result.isEmpty()) return Element.EMPTY;
+            String text = time(Math.round(result.get() * 1000));
+            if (reader.get(PARTIAL).orElse(false)) {
+                rows.add(Ui.row("Fight", "~" + text));
+                rows.add(Ui.hint("not from spawn"));
+            } else if (improved) {
+                rows.add(Ui.row("Fight", text));
+                rows.add(Ui.chip("New best", Tone.SUCCESS));
+            } else {
+                rows.add(Ui.row("Fight", text + reader.get(FIGHT_DELTA)
+                        .map(g -> " (+" + time(Math.round(g * 1000)) + ")").orElse("")));
+            }
+        }
+        if (reader.get(HudWidget.EXPANDED).orElse(false)) {
+            reader.get(DETAILS).ifPresent(d -> rows.add(Ui.hint(d)));
+            reader.get(FIGHT_RECORDS).filter(s -> !s.isEmpty()).ifPresent(s -> rows.add(Ui.hint(s)));
+        }
+        return Ui.card(Element.EMPTY, rows);
+    }
+}

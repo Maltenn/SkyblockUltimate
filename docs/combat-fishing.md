@@ -482,6 +482,68 @@ Reset the shared session with `/sbu tracker reset slayer`. Profile totals surviv
 - Follow-ups outside #338 include inventory-only loot (needs inventory differences),
   Motes accounting, an item list with per-item drop rates and a reset button in a screen.
 
+#### Fight timer and records (#416, `combat.slayer_best`)
+
+**Fight** times your own boss from spawn to kill. The Slayer card still averages the whole
+quest, including the time spent spawning the boss. Fight sits below Slayer, or below Nukekubi
+heads when that card is installed on The End. Compare the clock with your best for this tier.
+The meter turns to warning once you pass it. After a kill the card shows tenths and the gap or
+a **New best** chip. Hold the details key for the average, fight count and this profile's
+records, highest tier first within each line.
+
+Quest progress arms the clock. Timing starts at the earlier of your own boss appearing and
+the sidebar changing to `Slay the boss!`. Joining an active fight gives an estimate marked
+`not from spawn`. A body seen up to two seconds before that first active sidebar can improve
+the estimate. The first countdown also disqualifies a fight if more than five seconds are
+missing from the expected three minutes for Revenant or Tarantula, or four for Sven or
+Voidgloom. The other two lines have no assumed countdown. Estimates never enter the records,
+count or average.
+
+Only `NICE! SLAYER BOSS SLAIN!` confirms a kill. A death of the latest body up to three
+seconds before that message supplies the finish time. A replacement body keeps the original
+start and discards the earlier death. Failure, a missing quest for over five seconds, a
+different tier or boss, a server or profile change, or switching the feature off cancels timing.
+Auto-Slayer can arm the next fight immediately. Comparisons use milliseconds.
+
+##### Settings
+
+The feature is on by default across SkyBlock. All feedback stays on your client.
+Under `combat.slayer_best`, every switch except `announce_first` defaults to on.
+
+| Setting | Effect |
+| --- | --- |
+| `hud` | Show the Fight card. |
+| `pace` | Change the clock and meter tone when slower than the best. |
+| `announce` | Show a record title and local chat with the improvement. Hover for the old time and date. |
+| `sound` | Play a level-up sound with that announcement. |
+| `announce_first` | Print the first clean time for a tier in local chat. No title or sound. |
+| `every_kill` | Show a brief line for slower times, ties and estimates. |
+
+##### Values and triggers
+
+- During a fight, `slayer.fight_seconds` updates every four ticks and `slayer.fight_clean`
+  says whether the fight still qualifies. A late first countdown can change it to false.
+- `slayer.fight_best_seconds` and `slayer.fight_average_seconds` follow the quest tier.
+  `slayer.fight_records` lists the profile's bests.
+- `slayer.fight_last_seconds` includes estimates. `slayer.fight_last_delta` is the signed
+  difference from the previous best, absent for estimates and first times.
+  `slayer.fight_record` is true only for an improvement.
+- Each trigger carries `boss` (name) and `tier` (number). `slayer.fight_started` adds
+  `clean`. `slayer.fight_ended` adds `seconds`, final `clean`, `best` (previous or zero)
+  and `record`. `slayer.fight_record` adds `seconds` and `previous`. Times use tenths of a second.
+
+##### Not verified yet
+
+Use `/sbu record` through several quests on two lines. Compare the sidebar change with
+the first body sighting, check the exact countdown text and starting value for each line
+(including whether Inferno Demonlord and Riftstalker have one), and check whether
+`MobDied` precedes kill chat. Capture Tarantula V's phases, an Auto-Slayer chain and a timeout.
+
+**Not in this run** — resetting one record needs a feature menu or command API. Cocoon and
+quest-complete endings need recorded wording. Slayer profit's **Fight/h** still uses the
+quest average. Party or guild sharing, history graphs and timers for Arachne, area bosses,
+dungeons and Kuudra are outside this feature.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.
