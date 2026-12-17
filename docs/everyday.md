@@ -471,6 +471,8 @@ remaining time. Mining owns its alerts. It contributes no item values or trigger
 - Check whether `HELD_ITEM` updates before the mana segment after a hotbar swap.
 - Follow up separately on Ragnarok casting and cancellation phases.
 
+[Ability cooldowns on slots](prices.md#ability-cooldowns-on-slots-365) uses the same timers for item bars, menu text, tooltips and held values.
+
 ## Chat filter (#339)
 
 Open `/sbu settings chat` and expand **Chat filter**. The first option is
@@ -534,7 +536,42 @@ Outside #339 are action-bar delivery (needs an API decision), a recent-history s
 Diana spade and burrow filters, rare crops, Mimic and Dungeon Breaker filters, and a broad
 drop list that could hide valuable loot.
 
+### Destinations (#366)
+
+Under `/sbu settings chat`, each of the 22 switches has a matching
+`everyday.chat_filter.route_<id>` choice. The switch, quiet preset and island determine
+which lines match. A destination alone never enables a category. Player rules that hide
+or replace a line take priority. All features and rules still receive the original chat.
+
+| Choice | Result | Duration under `everyday.chat_filter.` |
+| --- | --- | --- |
+| `hide` (default) | Remove from chat silently | None |
+| `action_bar` | Show a separate HUD line above Hypixel’s changing stats | `route_line_seconds` defaults to 3, range 1–10 |
+| `toast` | Show a card headed by the category at top right | `route_toast_seconds` defaults to 4, range 1–15 |
+
+The first line appears immediately. Each category sends at most once a second. Extra
+lines in that second share one follow-up showing the latest text and a count such as
+`×3`. Every original routed line counts toward both `chat_filter.hidden` and
+`chat_filter.routed`. The latter and `chat_filter.last_route` (latest selected destination
+used for an incoming line) update with the other values every 20 ticks. Each delivery
+fires `chat_filter.routed` with `category`, `destination` and the grouped `line`.
+
+Both widgets have previews in `/sbu hud` and can be moved and scaled. New text replaces
+the line. Identical visible messages refresh their timer and count repeats. The three
+newest cards fit on screen at once, with the latest first. A fourth pushes out the oldest.
+After four new cards in a second, up to ten wait for space. A full queue drops its oldest entry.
+
+[Rules](customization.md#rules) can use `bar` or `toast` with optional `hide`.
+This release leaves out vanilla overlay delivery, item icons, a dedicated slide animation,
+custom rule durations or toast headings, a graphical rule editor, separate chat tabs and
+a recent hidden-lines view. Routing adds no text patterns.
+
 ### Not verified yet
+
+Use `/sbu record` in a busy Hub lobby and a dungeon with both destinations active.
+Take screenshots at each GUI scale. Check the line sits above the changing action bar
+and below hotbar text. Check for sidebar overlap and try top center if needed. Confirm
+lobby joins and heals merge during bursts and the `×n` counts are easy to read.
 
 All fifteen new categories use synthetic wording. Check every line, especially bank, Bazaar
 and auction progress, Sky Mall, Watchdog, Fire Sale and achievements. Check whether Watchdog

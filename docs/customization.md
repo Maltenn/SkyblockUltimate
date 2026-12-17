@@ -13,8 +13,10 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | Widget | Shows | Settings |
 | --- | --- | --- |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
+| [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
+| [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
@@ -28,14 +30,18 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
 | Alerts | Big text for alerts and rules | |
+| Alert line (`sbu.alert.line`) | Short message above the action bar with a repeat count | |
+| Toasts (`sbu.alert.toast`) | Up to three cards, newest first | |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
 | [Gemstone profit](mining.md#gemstone-profit-348) | Gem income, live rates, Pristine share and sell advice | `mining.gem_profit.enabled` |
+| [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
+| [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 
@@ -66,6 +72,9 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 `skyblock.health`, `skyblock.mana`, `skyblock.overflow_mana`, `skyblock.defense`, `clock.date`,
 `clock.time`, `event.dark_auction.seconds`, `event.jacobs_contest.active`, `coins.per_hour`,
 `coins.session`, `skill.last`, `skill.xp_per_hour`, `skill.next_level_seconds`.
+
+[Held item cooldowns](prices.md#ability-cooldowns-on-slots-365) give rules
+`items.held_cooldown_left` in seconds and `items.held_cooldown_ready` during recovery and the ready flash.
 
 Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
 `chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.
@@ -106,6 +115,8 @@ the bite trigger and its clock tied to the actual marker.
 /sbu rule add drop chat "RARE DROP" do title "{message}" sound bell
 /sbu rule add fish matches "^You caught a (?<fish>.+)!$" if skyblock.area == "Crimson Isle" do chat "Fish: {fish}"
 /sbu rule add jacob trigger event.starting_soon if event == "jacobs_contest" do title "Jacob in {seconds:time}" cooldown 60
+/sbu rule add pet matches "^Autopet equipped your (?<pet>.+)!" do hide bar "{pet}"
+/sbu rule add loot chat "RARE DROP" do toast "{message}" cooldown 5
 /sbu rule add quiet chat "has joined your party" do hide
 /sbu rule add short matches "^You caught a (?<fish>.+)!$" do replace "Fish: {fish}"
 /sbu rule list | remove <name> | on <name> | off <name>
@@ -116,6 +127,8 @@ the bite trigger and its clock tied to the actual marker.
 - **If** (optional): a condition over values and the trigger's fields: `== != < <= > >=`,
   `contains`, `and`, `or`, `not`, brackets, numbers, `"text"`, `true`, `false`.
 - **Do**: `title "text"`, `chat "text"`, `sound ping|level_up|bell|warning`, `cooldown <seconds>`,
+  `bar "text"` (three seconds above the action bar), `toast "text"` (five seconds with the
+  rule name as heading),
   and for chat rules `hide` (the line is not shown) or `replace "text"` (shown as this text
   instead). Hidden and replaced lines still reach every feature and the other rules; only what you
   see changes. A rule can hide a line and still play a sound for it.
@@ -131,6 +144,13 @@ Autopet swaps, heals, `/show`, Sky Mall, other players’ deaths outside dungeon
 dungeon messages, achievements, blank lines and separators, and public chat ads.
 The optional HUD shows the total and last category. Rules can read `chat_filter.hidden_<id>`.
 `/sbu status` counts all filters, including other features using `ChatFilter`.
+
+Each switch has a Route choice. Keep `hide` for silence, pick `action_bar` for the HUD line
+or `toast` for a card. For example, enable Lobby joins and set Route lobby joins to Toast.
+The quiet preset also uses these choices. Adjust both durations under Chat filter or move and
+scale either widget in `/sbu hud`. See [Destinations](everyday.md#destinations-366).
+Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
+`chat_filter.routed` with `category`, `destination` and `line`.
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),

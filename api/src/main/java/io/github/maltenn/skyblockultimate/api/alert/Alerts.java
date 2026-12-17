@@ -20,6 +20,18 @@ public interface Alerts {
         chat(text);
     }
 
+    /** Local only. Shows a movable line above the action bar for {@code seconds}, falling back to chat. */
+    @Experimental
+    default void line(String text, double seconds) {
+        chat(text);
+    }
+
+    /** Local only. Shows a stacking card for {@code seconds}, falling back to a chat line. */
+    @Experimental
+    default void toast(String title, String text, double seconds) {
+        chat(title.isEmpty() ? text : title + ": " + text);
+    }
+
     /** Plays a sound to the player only. */
     void sound(Sound sound);
 

@@ -6,6 +6,7 @@
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
 | [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
 | [Sweep](#sweep-349) (`foraging.sweep`) | Hub, The Park, Galatea, Torrhus Canyon (including both raw modes), Garden and private island | Expected logs, next log, penalties, session and perk |
+| [Moonglade Beacon](#moonglade-beacon-361) (`foraging.beacon`) | Galatea including raw mode `foraging_2` | Live dial guidance, cooldown and ready cue |
 
 ## Tree progress (303)
 
@@ -213,6 +214,61 @@ Still open are equipment lore breakdowns, Tree Gift loot and modelling Missile
 and Precursor Drone. Sweep area highlights and thrown-axe landing previews need
 a client-thread block reader for the targeted position and ID plus bounded
 nearby ID lookups. Filled WorldShapes outlines should respect walls.
+
+## Moonglade Beacon (#361)
+
+In the South Reaches of Galatea (`galatea` or raw `foraging_2`), open Tune Frequency
+to match the beacon's beat. Upgrade Signal Strength adds an enchanted set in the
+same panel. Each update reads the moving panes and the current control lore again.
+The upper pane is the target. A green control with ✓ matches, 3→ means three
+forward, ←2 means two back and ? means the count is unknown. The helper only
+displays guidance. It never sends, changes or blocks a click.
+
+Colour uses control lore first and your pane as a fallback. The panel flags disagreement.
+The starting cycle is White, Orange, Magenta, Light Blue, Yellow, Lime, Pink, Cyan,
+Purple, Blue, Brown, Green, Red. Observed neighbours adjust it. While learning,
+counts are provisional because skipped updates can look like a single step.
+
+Timing needs at least two intervals between target moves. The median of up to six
+intervals on your row teaches the helper each speed. Pause and gaps over six seconds
+are excluded. One known speed gives faster, slower or same (within 10%). With more,
+the nearest must be within 15%. Pitch compares bass notes with moves within 120 ms.
+Your notes teach Low, Normal and High. A majority of the last five target notes
+within 0.02 of a learned pitch gives its name. Until then expect a direction or
+“Listening…”. Simultaneous beats can leave pitch unknown. If sound observation is
+unavailable, colour and timing still work. Calibration and colour order are saved
+per profile.
+
+### Values and rules
+
+All names below start with `foraging.`. The plain set publishes signed integer
+`beacon_color_steps`, `beacon_speed_steps` and `beacon_pitch_steps` when known,
+`beacon_target` (colour speed pitch, ? for missing parts), `beacon_matched` (0–3)
+and `beacon_state` (timing, listening, tuning, paused or tuned). Closing clears them.
+`beacon_tuned` fires once per set per opening with `set` (plain or glint) and
+`seconds` since opening.
+
+Enable Moonglade Beacon in `/tablist` for the boolean `beacon_ready` and
+`beacon_cooldown` in seconds when shown. The `beacon_ready` trigger fires on
+a change from cooling down to available, at most once every ten minutes.
+The first reading after joining is silent. The title and ping, panel, slot counts
+and highlights default on (`foraging.beacon.ready_alert`, `panel`, `slot_text`,
+`highlight` under the same prefix).
+
+### Not verified yet
+
+Use `/sbu record`, enable the Moonglade Beacon widget in `/tablist`, go to the South
+Reaches and open tuning. Wait ten seconds untouched. Left-click each dial once,
+right-click each once, pause, resume and finish tuning. Open Upgrade Signal Strength
+too if available. Capture both titles, every row, glint and filler, both panes'
+movement (especially whether and where yours moves), control lore and pause/resume
+names, item ids and lore. Confirm the forward button (`LEFT_STEPS_FORWARD` assumes
+left), colour order and whether speeds 1–5 and pitches wrap.
+
+Check widget cooldown, ready wording and buff stacks. Note bass sound ids and
+which rows play against the moves separately, as sound events are outside the fact
+recording. Repeat with Stereo Pants. Their extra notes may confuse pitch even
+though the timing window should exclude most of them.
 
 ## Not done yet
 

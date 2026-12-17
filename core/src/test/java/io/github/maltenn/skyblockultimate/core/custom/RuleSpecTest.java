@@ -7,6 +7,18 @@ import org.junit.jupiter.api.Test;
 
 class RuleSpecTest {
     @Test
+    void hudActions() {
+        assertEquals("x", RuleSpec.parse("bar", "chat \"a\" do bar \"x\"").line().orElseThrow().source());
+        assertEquals("x", RuleSpec.parse("t", "trigger a.b do toast \"x\"").toast().orElseThrow().source());
+        assertEquals("both: when chat contains \"a\", hide, bar \"x\", toast \"y\"",
+                RuleSpec.parse("both", "chat \"a\" do hide bar \"x\" toast \"y\"").describe());
+        for (String action : java.util.List.of("bar", "toast")) {
+            assertEquals("'" + action + "' needs a value after it", assertThrows(IllegalArgumentException.class,
+                    () -> RuleSpec.parse("x", "chat \"a\" do " + action)).getMessage());
+        }
+    }
+
+    @Test
     void readsWhenIfAndDo() {
         assertEquals("drop: when chat contains \"RARE DROP\", title \"{message}\", sound bell",
                 RuleSpec.parse("drop", "chat \"RARE DROP\" do title \"{message}\" sound bell").describe());
@@ -23,7 +35,7 @@ class RuleSpecTest {
 
     @Test
     void explainsMistakes() {
-        assertEquals("write 'do' and then the actions: title, chat, sound, hide, replace, cooldown",
+        assertEquals("write 'do' and then the actions: title, chat, sound, bar, toast, hide, replace, cooldown",
                 assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" title \"b\""))
                         .getMessage());
         assertThrows(IllegalArgumentException.class, () -> RuleSpec.parse("x", "chat \"a\" do sound kazoo"));

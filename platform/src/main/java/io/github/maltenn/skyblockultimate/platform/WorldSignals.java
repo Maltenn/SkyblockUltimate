@@ -5,10 +5,14 @@ import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
 import io.github.maltenn.skyblockultimate.api.world.ItemUsed;
 import io.github.maltenn.skyblockultimate.api.world.ParticleSeen;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.SoundHeard;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import io.github.maltenn.skyblockultimate.core.Kernel;
 import io.github.maltenn.skyblockultimate.platform.item.ItemBridge;
 import io.github.maltenn.skyblockultimate.platform.render.RenderLimitHook;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -17,6 +21,8 @@ import net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.AbstractSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.InteractionHand;
@@ -31,6 +37,10 @@ public final class WorldSignals implements Particles {
     private final Kernel kernel;
     private final ItemBridge items;
     private final BooleanSupplier active;
+    private final Map<String, Integer> notes = new HashMap<>();
+    private boolean soundFailed;
+    private VarHandle pitch;
+    private VarHandle volume;
     private boolean particleFailed;
     private boolean useFailed;
     private boolean breakFailed;
@@ -106,6 +116,55 @@ public final class WorldSignals implements Particles {
 
     @Override
     public Subscription watch(Set<String> types) {
+        return watch(watched, types);
+    }
+
+    Sounds sounds() {
+        return new Sounds() {
+            @Override
+            public boolean available() {
+                return !soundFailed && RenderLimitHook.soundHookApplied();
+            }
+
+            @Override
+            public Subscription watch(Set<String> ids) {
+                return WorldSignals.watch(notes, ids);
+            }
+        };
+    }
+
+    // At play HEAD the sound is unresolved. The getters would dereference it and sample its RNG.
+    public static void observeSound(SoundInstance instance) throws ReflectiveOperationException {
+        WorldSignals hook = current;
+        if (hook == null || hook.soundFailed || !Minecraft.getInstance().isSameThread()
+                || hook.notes.isEmpty() || !(instance instanceof AbstractSoundInstance sound)) return;
+        String id = sound.getIdentifier().toString();
+        if (!hook.notes.containsKey(id)) return;
+        if (hook.pitch == null) {
+            var lookup = MethodHandles.privateLookupIn(AbstractSoundInstance.class, MethodHandles.lookup());
+            hook.pitch = lookup.findVarHandle(AbstractSoundInstance.class, "pitch", float.class);
+            hook.volume = lookup.findVarHandle(AbstractSoundInstance.class, "volume", float.class);
+        }
+        sound(id, (float) hook.pitch.get(sound), (float) hook.volume.get(sound),
+                sound.getX(), sound.getY(), sound.getZ(), sound.isRelative());
+    }
+
+    public static void sound(String id, float pitch, float volume, double x, double y, double z, boolean relative) {
+        WorldSignals hook = current;
+        if (hook != null && !hook.soundFailed && Minecraft.getInstance().isSameThread()
+                && hook.notes.containsKey(id) && hook.active.getAsBoolean()) {
+            hook.kernel.events().post(new SoundHeard(id, pitch, volume, new Vec3(x, y, z),
+                    relative, System.currentTimeMillis()));
+        }
+    }
+
+    public static void disableSound(Throwable error) {
+        if (current == null || current.soundFailed) return;
+        current.soundFailed = true;
+        LoggerFactory.getLogger("skyblockultimate").warn("Sound observations disabled", error);
+    }
+
+    private static Subscription watch(Map<String, Integer> watched, Set<String> types) {
         Set<String> keys = Set.copyOf(types);
         keys.forEach(key -> watched.merge(key, 1, Integer::sum));
         return new Subscription() {

@@ -1,0 +1,173 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import static io.github.maltenn.skyblockultimate.features.mining.CommissionRoute.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class CommissionRouteTest {
+    private static final String MINES = MiningTab.DWARVEN_MINES;
+    private ReplayHarness harness;
+    private Settings settings;
+    private Waypoints waypoints;
+    private Values values;
+    private long now;
+    private Vec3 feet = new Vec3(10, 100, 0);
+    private final List<String> events = new ArrayList<>();
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        harness = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = harness.session().values();
+        settings = harness.kernel().services().get(Settings.class);
+        waypoints = harness.services().waypoints();
+        harness.services().setPlayerPosition(new PlayerPosition() {
+            @Override public boolean available() { return true; }
+            @Override public Optional<Vec3> feet() { return Optional.of(feet); }
+        });
+        for (String event : List.of("learned", "changed", "arrived")) {
+            harness.services().triggers().listen(Id.of("mining.commission_route_" + event), data -> events.add(event));
+        }
+        harness.accept(new Facts.HypixelHello("PRODUCTION"));
+        location(MINES);
+    }
+
+    @AfterEach
+    void clean() {
+        assertEquals(List.of(), harness.errors());
+    }
+
+    private void location(String island) {
+        harness.accept(new Facts.Location("mini12B", "SKYBLOCK", null, island, null));
+    }
+
+    private void tab(String... lines) {
+        var entries = new ArrayList<>(List.of("               Info", "Area: Dwarven Mines", "Commissions:"));
+        for (String line : lines) entries.add(" " + line);
+        harness.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, entries.stream().map(GameText::of).toList()));
+    }
+
+    private void visit(String name, int x) {
+        feet = new Vec3(x, 100, 0);
+        harness.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"),
+                List.of(GameText.of("12/14/26 m1A"), GameText.of("⏣ " + name))));
+        now += 3100;
+        harness.ticks(10);
+    }
+
+    private List<String> markers() {
+        return waypoints.on(MINES).stream().filter(w -> !waypoints.savedOn(MINES).contains(w))
+                .map(Waypoint::name).sorted().toList();
+    }
+
+    @Test
+    void learnsGroupsAndReplacesCompletedStopImmediately() {
+        visit("Royal Mines", 110);
+        visit("Lava Springs", 10);
+        tab("Royal Mines Titanium: 10%", "Lava Springs Mithril: 42%", "Lava Springs Titanium: 10%");
+        harness.ticks(20);
+        assertEquals(List.of("learned", "learned", "changed", "arrived"), events);
+        assertEquals(List.of("1 Lava Springs", "2 Royal Mines"), markers());
+        var label = (Shape.Label) harness.services().worldShapes().shapes().getFirst();
+        assertTrue(label.throughWalls() && label.showDistance());
+        assertEquals("1 · Lava Springs · Mithril 42%, Titanium 10%", label.text());
+        waypoints.put(MINES, new Waypoint("King", 25, 100, 0, -1));
+        tab("Royal Mines Titanium: 10%", "Lava Springs Mithril: DONE");
+        assertEquals(List.of("1 Hand in", "2 Royal Mines"), markers());
+        assertTrue(values.get(RETURNING).orElseThrow());
+        settings.set(PIGEON, true);
+        assertEquals(List.of("1 Royal Mines"), markers());
+        location(MiningTab.CRYSTAL_HOLLOWS);
+        assertTrue(markers().isEmpty());
+        assertTrue(values.get(ROUTE).isEmpty());
+        assertTrue(values.get(NEXT).isEmpty());
+        assertTrue(harness.services().worldShapes().shapes().isEmpty());
+    }
+
+    @Test
+    void unknownAndPlacelessThenPlayerCorrection() {
+        tab("Royal Mines Titanium: 10%", "Star Sentry Puncher: 1%");
+        assertEquals("? Royal Mines: Royal Mines Titanium", values.get(ROUTE).orElseThrow());
+        assertEquals(1L, values.get(UNKNOWN).orElseThrow());
+        assertEquals(1L, values.get(PLACELESS).orElseThrow());
+        assertTrue(markers().isEmpty());
+        visit("Royal Mines", 100);
+        waypoints.put(MINES, new Waypoint("cr royal mines", 35, 100, 0, -1));
+        assertEquals(35, waypoints.on(MINES).getLast().x());
+        settings.set(LABELS, false);
+        assertTrue(harness.services().worldShapes().shapes().isEmpty());
+        assertEquals(List.of("1 Royal Mines"), markers());
+        settings.set(MARKERS, false);
+        assertTrue(markers().isEmpty());
+        assertEquals("Royal Mines", values.get(NEXT).orElseThrow());
+        tab("Royal Mines Titanium: 100%");
+        assertTrue(values.get(ROUTE).isEmpty());
+    }
+
+    @Test
+    void hollowsAndMineshaftScope() {
+        location(MiningTab.CRYSTAL_HOLLOWS);
+        tab("Yog Slayer: 5%");
+        assertEquals("Magma Fields", values.get(NEXT).orElseThrow());
+        assertEquals(513, waypoints.on(MiningTab.CRYSTAL_HOLLOWS).getFirst().x());
+        location(MiningTab.MINESHAFT);
+        tab("Yog Slayer: 5%");
+        assertTrue(waypoints.on(MiningTab.CRYSTAL_HOLLOWS).isEmpty());
+        assertTrue(values.get(STOPS).isEmpty());
+    }
+
+    @Test
+    void handInSelectsOneEligibleNpcAndLimitOnlyAffectsMarkers() {
+        waypoints.put(MINES, new Waypoint("King", 60, 100, 0, -1));
+        waypoints.put(MINES, new Waypoint("Emissary Lilith", 15, 100, 0, -1));
+        waypoints.put(MINES, new Waypoint("Lissandra", 95, 100, 0, -1));
+        waypoints.put(MINES, new Waypoint("Glacite Onyx", 50, 100, 0, -1));
+        tab("Royal Mines Titanium: DONE");
+        assertEquals(15, waypoints.on(MINES).getLast().x());
+        tab("Tungsten Collector: DONE", "Onyx Collector: 15%");
+        assertEquals(List.of("1 Glacite Onyx", "2 Hand in"), markers());
+        assertEquals(95, waypoints.on(MINES).getLast().x());
+        settings.set(MAX, 1L);
+        assertEquals(List.of("1 Glacite Onyx"), markers());
+        assertEquals(2L, values.get(STOPS).orElseThrow());
+        settings.set(HAND_IN, false);
+        assertFalse(values.get(RETURNING).orElseThrow());
+    }
+
+    @Test
+    void movementAndArrivalBetweenReplans() {
+        waypoints.put(MINES, new Waypoint("Royal Mines", 30, 100, 0, -1));
+        waypoints.put(MINES, new Waypoint("Lava Springs", 110, 100, 0, -1));
+        tab("Royal Mines Mithril: 1%", "Lava Springs Titanium: 1%");
+        events.clear();
+        feet = new Vec3(22, 100, 0);
+        harness.ticks(20);
+        assertEquals(9L, values.get(DISTANCE).orElseThrow());
+        assertEquals(List.of("arrived"), events);
+        feet = new Vec3(85, 100, 0);
+        harness.ticks(10);
+        assertEquals(List.of("arrived", "changed"), events);
+        assertEquals("Lava Springs", values.get(NEXT).orElseThrow());
+    }
+}

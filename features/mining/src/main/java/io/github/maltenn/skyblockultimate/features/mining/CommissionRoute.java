@@ -1,0 +1,341 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidget;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.api.world.Waypoint;
+import io.github.maltenn.skyblockultimate.api.world.Waypoints;
+import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
+import io.github.maltenn.skyblockultimate.features.mining.CommissionPlaces.Spot;
+import io.github.maltenn.skyblockultimate.features.mining.CommissionTargets.Target;
+import io.github.maltenn.skyblockultimate.features.mining.RoutePlanner.Need;
+import io.github.maltenn.skyblockultimate.features.mining.RoutePlanner.Stop;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@RegisterFeature(id = "mining.commission_route", islands = {MiningTab.DWARVEN_MINES, MiningTab.CRYSTAL_HOLLOWS})
+public final class CommissionRoute implements Feature {
+    private static final String ID = "mining.commission_route";
+    private static final String RETURN = "Hand in";
+    public static final ValueKey<String> ROUTE = ValueKey.of(ID, String.class);
+    public static final ValueKey<String> NEXT = ValueKey.of(ID + "_next", String.class);
+    public static final ValueKey<Long> DISTANCE = ValueKey.of(ID + "_next_distance", Long.class);
+    public static final ValueKey<Long> STOPS = ValueKey.of(ID + "_stops", Long.class);
+    public static final ValueKey<Long> UNKNOWN = ValueKey.of(ID + "_unknown", Long.class);
+    public static final ValueKey<Long> PLACELESS = ValueKey.of(ID + "_placeless", Long.class);
+    public static final ValueKey<Boolean> RETURNING = ValueKey.of(ID + "_hand_in", Boolean.class);
+
+    public static final Setting<Boolean> MARKERS = Setting.toggle(ID + ".markers", true);
+    public static final Setting<Boolean> LABELS = Setting.toggle(ID + ".labels", true);
+    public static final Setting<Long> MAX = Setting.wholeNumber(ID + ".max", 3, 1, 6);
+    public static final Setting<Boolean> HAND_IN = Setting.toggle(ID + ".hand_in", true);
+    public static final Setting<Boolean> PIGEON = Setting.toggle(ID + ".pigeon", false);
+    public static final Setting<Boolean> LEARN = Setting.toggle(ID + ".learn", true);
+    public static final Setting<Long> RADIUS = Setting.wholeNumber(ID + ".arrive_radius", 12, 4, 48);
+    public static final Setting<String> COLOR = Setting.text(ID + ".color", "FF7FB2FF");
+    public static final Setting<String> COLOR_HAND_IN = Setting.text(ID + ".color_hand_in", "FF66FF99");
+    static final Setting<String> LEARNED = Setting.text(ID + ".learned", "");
+
+    private Settings settings;
+    private Triggers triggers;
+    private Waypoints waypoints;
+    private PlayerPosition player;
+    private InstantSource clock;
+    private WorldShapes.Handle shapes;
+    private ValuePublisher<String> route, next;
+    private ValuePublisher<Long> distance, stops, unknown, placeless;
+    private ValuePublisher<Boolean> returning;
+    private final Map<Waypoint, Subscription> markers = new HashMap<>();
+    private List<Shape.Label> labels = List.of();
+    private String island;
+    private CommissionPlaces places;
+    private List<Waypoint> savedPoints = List.of();
+    private String area = "";
+    private long entered;
+    private List<Target> open = List.of();
+    private List<String> done = List.of();
+    private List<Stop> plan = List.of();
+    private List<String> missing = List.of();
+    private Vec3 origin;
+    private boolean arrived;
+    private long lastDistance = -1;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        triggers = context.service(Triggers.class);
+        player = context.service(PlayerPosition.class);
+        clock = context.service(InstantSource.class);
+        waypoints = context.service(Waypoints.class);
+        shapes = context.own(context.service(WorldShapes.class).add(List.of()));
+        Values values = context.service(Values.class);
+        route = context.own(values.publish(ROUTE));
+        next = context.own(values.publish(NEXT));
+        distance = context.own(values.publish(DISTANCE));
+        stops = context.own(values.publish(STOPS));
+        unknown = context.own(values.publish(UNKNOWN));
+        placeless = context.own(values.publish(PLACELESS));
+        returning = context.own(values.publish(RETURNING));
+        context.own((Subscription) this::release);
+        enter(values.get(SkyblockValues.ISLAND).orElse(""));
+        area = values.get(SkyblockValues.AREA).orElse("");
+        context.own(values.observe(SkyblockValues.ISLAND, id -> enter(id.orElse(""))));
+        context.own(values.observe(SkyblockValues.SERVER, ignored -> entered = clock.millis()));
+        context.own(values.observe(SkyblockValues.AREA, value -> {
+            area = value.orElse("");
+            entered = clock.millis();
+            refresh();
+        }));
+        context.own(waypoints.onChange(this::overrides));
+        for (Setting<?> setting : List.of(MARKERS, LABELS, MAX, COLOR, COLOR_HAND_IN)) {
+            context.own(settings.onChange(setting, ignored -> draw()));
+        }
+        for (Setting<?> setting : List.of(HAND_IN, PIGEON, RADIUS)) {
+            context.own(settings.onChange(setting, ignored -> refresh()));
+        }
+        MiningTab.watch(context, "Commissions", widget -> update(widget.map(TabWidget::lines).orElse(List.of())));
+        context.scheduler().every(10, this::sample);
+    }
+
+    private void release() {
+        markers.values().forEach(Subscription::close);
+        markers.clear();
+    }
+
+    private void enter(String id) {
+        if (id.equals(island)) return;
+        release();
+        island = id;
+        area = "";
+        entered = clock.millis();
+        places = new CommissionPlaces(island, settings.get(LEARNED));
+        savedPoints = List.of();
+        open = List.of();
+        done = List.of();
+        refresh();
+        readOverrides(false);
+    }
+
+    private void update(List<String> lines) {
+        List<String> completed = new ArrayList<>();
+        for (String line : lines) {
+            var match = Commissions.LINE.matcher(line.strip());
+            if (match.matches() && match.group("state").equals("DONE")) completed.add(match.group("name").strip());
+        }
+        List<Target> targets = CommissionTargets.open(lines);
+        if (targets.equals(open) && completed.equals(done)) return;
+        open = targets;
+        done = completed;
+        refresh();
+    }
+
+    private void overrides() {
+        readOverrides(true);
+    }
+
+    private void readOverrides(boolean notify) {
+        boolean changed = false;
+        var saved = waypoints.savedOn(island);
+        // Temporary waypoint changes notify the same listeners, including while drawing.
+        if (saved.equals(savedPoints)) return;
+        savedPoints = saved;
+        for (String name : places.names()) {
+            List<Spot> before = places.spots(name);
+            Vec3 point = null;
+            for (Waypoint w : saved) {
+                if (w.name().equalsIgnoreCase(name)) point = w.center();
+                if (w.name().equalsIgnoreCase("cr " + name)) {
+                    point = w.center();
+                    break;
+                }
+            }
+            places.override(name, point);
+            if (notify) changed |= spotChanged(name, before);
+        }
+        if (changed) refresh();
+    }
+
+    private boolean spotChanged(String name, List<Spot> before) {
+        List<Spot> after = places.spots(name);
+        if (before.isEmpty() && !after.isEmpty()) {
+            triggers.fire(Id.of(ID + "_learned"), Map.of("place", name, "source", after.getFirst().source().name()));
+        }
+        return !after.equals(before);
+    }
+
+    private Vec3 feet() {
+        return player.available() ? player.feet().orElse(null) : null;
+    }
+
+    private void sample() {
+        Vec3 p = feet();
+        if (p == null) {
+            entered = clock.millis();
+            if (origin != null) refresh();
+            return;
+        }
+        boolean changed = false;
+        if (settings.get(LEARN) && !area.isBlank()) {
+            List<Spot> before = places.spots(area);
+            if (places.learn(area, p, clock.millis() - entered)) {
+                settings.set(LEARNED, places.save());
+                changed = spotChanged(area, before);
+            }
+        }
+        if (open.isEmpty() && done.isEmpty()) return;
+        if (changed || origin == null || origin.distanceTo(p) > 16) refresh();
+        else approach(p);
+    }
+
+    private List<Spot> handIn() {
+        if (done.isEmpty() || !settings.get(HAND_IN) || settings.get(PIGEON) || origin == null) return List.of();
+        if (area.equals("Dwarven Base Camp") || area.equals("Glacite Tunnels")
+                || done.stream().anyMatch(name -> CommissionPlaces.gem(name).isPresent())) {
+            return places.spots("Lissandra");
+        }
+        return places.names().stream().filter(n -> n.equals("King") || n.startsWith("Emissary "))
+                .flatMap(n -> places.spots(n).stream()).min(Comparator.comparingDouble(s -> origin.distanceTo(s.pos())))
+                .stream().toList();
+    }
+
+    private void refresh() {
+        origin = feet();
+        List<Need> needs = new ArrayList<>();
+        Map<String, List<String>> gaps = new LinkedHashMap<>();
+        long unplaced = 0;
+        for (Target target : open) {
+            var names = CommissionPlaces.placesFor(target, island);
+            if (names.isEmpty()) unplaced++;
+            for (String name : names) {
+                var spots = places.spots(name);
+                if (spots.isEmpty()) {
+                    gaps.computeIfAbsent(name, ignored -> new ArrayList<>()).add(target.commission());
+                } else {
+                    needs.add(new Need(name, spots, target.commission() + " " + target.progress()));
+                }
+            }
+        }
+        var destinations = handIn();
+        if (!destinations.isEmpty()) {
+            for (String name : done) needs.add(new Need(RETURN, destinations, name + " DONE"));
+        }
+        String previous = plan.isEmpty() ? "" : plan.getFirst().place();
+        plan = origin == null ? List.of() : RoutePlanner.plan(origin, needs, 6);
+        missing = gaps.entrySet().stream().map(e -> "? " + e.getKey() + ": " + String.join(", ", e.getValue())).toList();
+        draw();
+        String first = plan.isEmpty() ? "" : plan.getFirst().place();
+        if (!first.equals(previous)) arrived = false;
+        if (first.isEmpty()) {
+            next.clear();
+            distance.clear();
+        } else {
+            next.set(first);
+        }
+        lastDistance = -1;
+        if (open.isEmpty() && destinations.isEmpty()) {
+            route.clear();
+            stops.clear();
+            unknown.clear();
+            placeless.clear();
+            returning.clear();
+            return;
+        }
+        stops.set((long) plan.size());
+        unknown.set((long) missing.size());
+        placeless.set(unplaced);
+        returning.set(plan.stream().anyMatch(s -> s.place().equals(RETURN)));
+        if (plan.isEmpty()) route.set(String.join("\n", missing));
+        else {
+            if (!first.equals(previous)) {
+                triggers.fire(Id.of(ID + "_changed"), Map.of("next", first, "stops", (long) plan.size()));
+            }
+            approach(origin);
+        }
+    }
+
+    private void approach(Vec3 p) {
+        if (plan.isEmpty()) return;
+        Stop first = plan.getFirst();
+        double blocks = first.pos().distanceTo(p);
+        if (lastDistance != Math.round(blocks)) {
+            lastDistance = Math.round(blocks);
+            distance.set(lastDistance);
+            List<String> lines = new ArrayList<>();
+            for (Stop s : plan) {
+                long leg = s.order() == 1 ? lastDistance : Math.round(s.distance());
+                lines.add(s.order() + " " + s.place() + " " + leg + "m: " + String.join(", ", s.commissions()));
+            }
+            lines.addAll(missing);
+            route.set(String.join("\n", lines));
+        }
+        boolean inside = blocks <= settings.get(RADIUS);
+        if (inside && !arrived) {
+            triggers.fire(Id.of(ID + "_arrived"), Map.of("place", first.place(),
+                    "commission", String.join(", ", first.commissions())));
+        }
+        arrived = inside;
+    }
+
+    private void draw() {
+        List<Waypoint> wanted = new ArrayList<>();
+        List<Shape.Label> text = new ArrayList<>();
+        for (Stop s : plan) {
+            if (!settings.get(MARKERS) || s.order() > settings.get(MAX)) break;
+            Vec3 p = s.pos();
+            int color = color(s.place().equals(RETURN) ? COLOR_HAND_IN : COLOR);
+            String name = s.order() + " " + s.place();
+            wanted.add(new Waypoint(name.substring(0, Math.min(32, name.length())),
+                    (int) Math.floor(p.x()), (int) Math.floor(p.y()), (int) Math.floor(p.z()), color));
+            if (settings.get(LABELS)) {
+                String prefix = s.place() + " ";
+                String summary = s.commissions().stream().map(c -> c.startsWith(prefix) ? c.substring(prefix.length()) : c)
+                        .collect(Collectors.joining(", "));
+                text.add(new Shape.Label(p.add(0, 2, 0), s.order() + " · " + s.place() + " · " + summary,
+                        color, true, true));
+            }
+        }
+        markers.entrySet().removeIf(entry -> {
+            if (wanted.contains(entry.getKey())) return false;
+            entry.getValue().close();
+            return true;
+        });
+        for (Waypoint w : wanted) markers.computeIfAbsent(w, key -> waypoints.temporary(island, key));
+        if (!labels.equals(text)) {
+            labels = List.copyOf(text);
+            shapes.set(labels);
+        }
+    }
+
+    private int color(Setting<String> setting) {
+        String hex = settings.get(setting).strip();
+        if (hex.startsWith("#")) hex = hex.substring(1);
+        if (hex.length() == 6 || hex.length() == 8) {
+            try {
+                return HexFormat.fromHexDigits(hex) | (hex.length() == 6 ? 0xff000000 : 0);
+            } catch (IllegalArgumentException ignored) {
+                // Use the setting's default.
+            }
+        }
+        return HexFormat.fromHexDigits(setting.defaultValue());
+    }
+}

@@ -184,6 +184,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `sidebar.combat.slayer_progress` | unverified | `(1,200/2,400) Combat XP`, `(4.2k/4.8k) Combat XP`, `38/40 Kills` (optional parentheses, k/M suffixes) |
 | `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
 | `mob.combat.hellion_immune` | unverified | `IMMUNE` |
+| `mob.combat.fire_pillar` | unverified | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |
 | `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
 | `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
@@ -896,6 +897,13 @@ With the `minecraft:` namespace they are `wheat`, `carrots`, `potatoes`, `sugar_
 and whether Cactus Knife breaks reach the client. The event lacks growth stage and
 server confirmation. See the [lane checks](garden.md#blocks-per-second-352-gardenbps).
 
+## Garden speed and look (#360)
+
+| Key or read | Confidence | Examples or interpretation |
+| --- | --- | --- |
+| `garden.rancher_sign` | unverified | `Set your speed cap`, `Enter max speed`, `Maximum Speed` on one or two adjacent lines of the Rancher's Boots sign |
+| `PlayerPosition.walkSpeed()` | unverified | Divide movement speed by the vanilla sprint multiplier when present, multiply by 1000 and round. Compare with menu Speed and boots caps 155 and 400. |
+
 ## Sweep (#349)
 
 Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.
@@ -967,3 +975,21 @@ The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
 `chat.sacks.hover_header`. All four remain `unverified`. No new pattern is needed.
 See [the recording checklist](everyday.md#pickup-log-358).
+## Commission route (#362)
+
+No new text pattern. `CommissionTargets.open` supplies open jobs and `Commissions.LINE`
+identifies DONE rows in the existing widget. Sidebar areas come from `SkyblockValues.AREA`.
+The words in `CommissionPlaces` map already parsed names to destinations. These associations
+and the [route coordinates](mining.md#commission-route-362) still need live recordings.
+## Moonglade Beacon (#361)
+
+Synthetic examples pending the [Galatea recording](foraging.md#moonglade-beacon-361).
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `menu.foraging.beacon_tune` | unverified | `Tune Frequency` or `Upgrade Signal Strength`. Check glint and row order. |
+| `menu.foraging.beacon_color` | unverified | `Current color: Light Blue`, `Current color: Red`. Compare with your pane. |
+| `menu.foraging.beacon_speed` | unverified | `Current speed: 3`. Check range and wrap. |
+| `menu.foraging.beacon_pitch` | unverified | `Current pitch: Normal`. Compare with both rows' notes. |
+| `menu.foraging.beacon_pause` | unverified | `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
+| `tab.foraging.beacon_cooldown` | unverified | Guessed format in Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |

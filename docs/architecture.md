@@ -183,7 +183,9 @@ Two levels, so that no feature ever parses raw game text.
 ### 5.1 Capture (in `platform`)
 
 Experimental `api.world` signals include read-only `ItemUsed`, client-predicted `BlockBroken` and watched `ParticleSeen` before render limits, with `Particles.available()` for fallback.
+Experimental `Sounds.watch` delivers client-thread `SoundHeard` events with raw pitch and volume before filtering standard sound instances. Check `Sounds.available()` for hook failure.
 Experimental `PlayerPosition` provides optional client-thread feet coordinates via `feet()`, with `available()` false if the platform hook is missing or fails.
+Its optional `look()` and `walkSpeed()` return client yaw and pitch and the estimated Speed stat excluding sprint.
 
 Turns what the game receives into small immutable **facts** on the client thread: chat line,
 action bar, title, scoreboard lines, tab list, menu opened and slot contents, item data, entity
@@ -307,6 +309,7 @@ Three registries in the kernel, filled by domain and features, are the basis of 
 - **Triggers**: events exposed with named fields (`slayer.boss.spawned`, `chat.matched:<key>`).
 - **Actions**: a fixed, reviewed list of things the mod can do in response: show a title, play a
   sound, send a local chat line, add a waypoint, highlight a mob or slot, show or hide a widget,
+  show a HUD line above the action bar or a stacking toast,
   start a timer, copy to clipboard.
 
 Everything users customize is built from these:

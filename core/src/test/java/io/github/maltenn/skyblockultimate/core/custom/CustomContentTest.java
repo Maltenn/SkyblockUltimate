@@ -43,6 +43,16 @@ class CustomContentTest {
             }
 
             @Override
+            public void line(String text, double seconds) {
+                shown.add("bar " + text + " " + seconds);
+            }
+
+            @Override
+            public void toast(String title, String text, double seconds) {
+                shown.add("toast " + title + " " + text + " " + seconds);
+            }
+
+            @Override
             public void sound(Sound sound) {
                 shown.add("sound " + sound);
             }
@@ -50,6 +60,25 @@ class CustomContentTest {
         return new CustomContent(thread, values, alerts, (InstantSource) () -> now,
                 (owner, during, error) -> shown.add("error " + during + ": " + error.getMessage()),
                 folder.resolve("custom.json"), Runnable::run, problem -> shown.add("problem " + problem));
+    }
+
+    @Test
+    void hiddenChatStillRunsBothActionsAfterReload() {
+        CustomContent original = content();
+        original.loadJson("{\"rules\":[{\"name\":\"old\",\"chatContains\":\"legacy\",\"chat\":\"ok\"}]}");
+        original.putRule(RuleSpec.parse("pet",
+                "matches \"^Pet (?<pet>.+)!\" do hide bar \"{pet}\" toast \"Got {pet}\" cooldown 5"));
+        CustomContent loaded = content();
+        loaded.loadJson(original.toJson());
+        assertEquals(original.toJson(), loaded.toJson());
+        loaded.onChat("legacy");
+        assertEquals(io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision.HIDE, loaded.decide("Pet Cat!"));
+        loaded.onChat("Pet Cat!");
+        loaded.onChat("Pet Dog!");
+        now = now.plusSeconds(5);
+        loaded.onChat("Pet Fox!");
+        assertEquals(List.of("chat ok", "bar Cat 3.0", "toast pet Got Cat 5.0",
+                "bar Fox 3.0", "toast pet Got Fox 5.0"), shown);
     }
 
     @Test

@@ -224,7 +224,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 kernel.events()::post);
         itemKeys.register(keyCategory);
         services.setPlayerPosition(new ClientPosition());
-        services.setParticles(new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock()));
+        WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock());
+        services.setParticles(signals);
+        services.setSounds(signals.sounds());
         kernel.features().refresh();
 
         captureHooksApplied = CaptureHooks.Applied.class.isAssignableFrom(ClientPacketListener.class);

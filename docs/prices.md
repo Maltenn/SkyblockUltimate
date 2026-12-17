@@ -456,6 +456,64 @@ Below `items.fuel_bar.warn_percent` (default 10, zero disables), the first low r
 shows a title, plays a warning and fires `items.low_fuel` with `item`, `remaining` and `percent`.
 Holding the tool above the threshold re-arms it. Tools without UUIDs share warning state by item ID.
 
+## Ability cooldowns on slots (#365)
+
+`items.cooldown_slots` works across SkyBlock. It reads only `cooldowns.state` from
+[the ability tracker](everyday.md#item-ability-cooldowns-308). The HUD and slots share
+the same deadlines, including server corrections. Lore supplies durations for new and
+rebalanced items. Mana use confirms a cast, while a mana-free click can start an estimate.
+
+The durability bar fills as the next ability recovers, including on the hotbar.
+Inventory and menu slots show time rounded up to seconds, minutes or hours. Gold turns
+red with three seconds left. Earlier slot providers take priority. Hover to see every
+cooling ability, soonest first. After the last one ends, a full green bar and a green
+ready line appear for 1.5 seconds. Only matching item IDs count. The pickaxe timer
+has no item ID and leaves drill fuel bars alone.
+
+### Values
+
+- `items.held_cooldown` (String) names the next ability to recover.
+- `items.held_cooldown_left` (Double) gives seconds left to one decimal place.
+  Both values clear when no qualifying ability is cooling on the held item.
+- `items.held_cooldown_ready` (Boolean) is false during recovery, true only during
+  the ready flash and absent otherwise. Turning off the flash removes the true phase.
+
+Use the existing `cooldowns.used` and `cooldowns.ready` triggers. Slots add no triggers or alerts.
+
+### Settings
+
+All settings below use `items.cooldown_slots.`. Turning off `everyday.cooldowns`
+leaves this feature without timers, so it draws nothing and clears the held values.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `bar` | true | Replace the durability bar during recovery and the flash |
+| `text` | true | Show time in the stack count corner in inventories and menus |
+| `tint` | false | Tint those slots red while cooling |
+| `tooltip` | true | List ability names and remaining times on hover |
+| `ready_flash` | true | Show the brief ready bar and tooltip |
+| `min_seconds` | 2 | Ignore shorter total durations, including one-second swings (0–60) |
+| `color_cooling` | `FFAA00` | Bar above three seconds left |
+| `color_soon` | `FF5555` | Bar in the last three seconds |
+| `color_ready` | `55FF55` | Full bar during the flash |
+
+Use six hexadecimal digits (`RRGGBB`). Invalid colours use their defaults.
+
+### Not verified yet
+
+Use `/sbu record` with a long cooldown such as Giant's Sword or a staff and an item
+with two abilities. Check the hotbar, open inventory and menus. Verify durability
+placement and readability, and list any items where `SlotText` or another provider
+wins the text slot. Try two item IDs with the same ability name to see whether they
+share a cooldown. Check a five-second recovery for visible stepping. The slot cache
+refreshes once a second, so starts and setting changes can appear up to a second late.
+
+Instant updates and a smooth sweep would need a later API, core and platform change,
+such as `@Experimental SlotOverlays.invalidate(Id owner)` or a per-frame `ProgressProvider`.
+The API only supports text in inventories and menus. Matching names across items awaits
+recording evidence. Ragnarok phases and other ability-specific handling are outside
+this feature. The tracker owns sounds and alerts.
+
 ## Menu panels (`MenuPanels` service)
 
 `MenuPanels.add(owner, contents -> element)` draws an `Element` beside the open menu in the HUD's

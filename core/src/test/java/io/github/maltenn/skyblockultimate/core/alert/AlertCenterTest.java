@@ -1,0 +1,97 @@
+package io.github.maltenn.skyblockultimate.core.alert;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.TickScheduler;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class AlertCenterTest {
+    private final ClientThread thread = new ClientThread();
+    private final TickScheduler scheduler = new TickScheduler(thread, (owner, during, error) -> {
+        throw new AssertionError(error);
+    });
+    private final ValueRegistry values = new ValueRegistry(thread);
+    private final AlertCenter alerts;
+
+    AlertCenterTest() {
+        thread.bindToCurrentThread();
+        alerts = new AlertCenter(thread, values, scheduler.scopedTo(Id.of("test")));
+    }
+
+    private void advance(int ticks) {
+        for (int i = 0; i < ticks; i++) scheduler.tick();
+    }
+
+    @Test
+    void lineRefreshesReplacesAndClamps() {
+        alerts.line("a", 1);
+        advance(15);
+        alerts.line("a", 1);
+        advance(5);
+        assertEquals(2L, values.get(AlertCenter.COUNT).orElseThrow());
+        advance(15);
+        assertEquals(Optional.empty(), values.get(AlertCenter.LINE));
+        alerts.line("b".repeat(130), -1);
+        advance(9);
+        assertEquals(Optional.of("b".repeat(120)), values.get(AlertCenter.LINE));
+        advance(1);
+        assertEquals(Optional.empty(), values.get(AlertCenter.COUNT));
+        alerts.line("a", 2);
+        alerts.line("b", 60);
+        advance(599);
+        assertEquals(1L, values.get(AlertCenter.COUNT).orElseThrow());
+        advance(1);
+        assertEquals(0, scheduler.pending());
+    }
+
+    @Test
+    void widgetsPreviewAndShareOneTimer() {
+        List<HudWidget> widgets = new ArrayList<>();
+        var handle = alerts.register(widget -> {
+            widgets.add(widget);
+            return () -> widgets.remove(widget);
+        });
+        assertEquals(3, widgets.size());
+        for (var widget : widgets) {
+            assertEquals(Element.EMPTY, widget.content().apply(values));
+            assertNotEquals(Element.EMPTY, widget.content().apply(widget.previewReader()));
+        }
+        alerts.line("a", 1);
+        alerts.toast("Rule", "first", 2);
+        alerts.toast("Rule", "second", 1);
+        assertEquals(1, scheduler.pending());
+        assertEquals("second", values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().text());
+        advance(20);
+        assertEquals("first", values.get(AlertCenter.SLOTS.getFirst()).orElseThrow().text());
+        assertEquals(Optional.empty(), values.get(AlertCenter.SLOTS.get(1)));
+        advance(20);
+        assertEquals(Optional.empty(), values.get(AlertCenter.SLOTS.getFirst()));
+        assertEquals(0, scheduler.pending());
+        handle.close();
+        assertEquals(List.of(), widgets);
+    }
+
+    @Test
+    void chatFallbacks() {
+        List<String> log = new ArrayList<>();
+        Alerts bare = new Alerts() {
+            public void title(String text, double seconds) {}
+            public void chat(String text) { log.add(text); }
+            public void sound(Sound sound) {}
+        };
+        bare.line("a", 1);
+        bare.toast("", "b", 1);
+        bare.toast("Rule", "c", 1);
+        assertEquals(List.of("a", "b", "Rule: c"), log);
+    }
+}

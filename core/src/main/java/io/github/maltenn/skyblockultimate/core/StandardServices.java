@@ -38,9 +38,12 @@ import io.github.maltenn.skyblockultimate.api.item.InventoryQuery;
 import io.github.maltenn.skyblockultimate.api.skyblock.QuiverHistory;
 import io.github.maltenn.skyblockultimate.core.storage.QuiverStore;
 import io.github.maltenn.skyblockultimate.api.world.Particles;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.Set;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.nio.file.Path;
@@ -64,6 +67,7 @@ public final class StandardServices {
     private final AlertCenter alerts;
     private final TrackerStore trackers;
     private Particles particles;
+    private Sounds sounds;
     private PlayerPosition position;
     private InventoryQuery inventory = match -> false;
     private final QuiverStore quivers;
@@ -105,6 +109,16 @@ public final class StandardServices {
             }
 
             @Override
+            public Optional<Look> look() {
+                return available() ? position.look() : Optional.empty();
+            }
+
+            @Override
+            public OptionalDouble walkSpeed() {
+                return available() ? position.walkSpeed() : OptionalDouble.empty();
+            }
+
+            @Override
             public Optional<Vec3> feet() {
                 return available() ? position.feet() : Optional.empty();
             }
@@ -118,6 +132,17 @@ public final class StandardServices {
             @Override
             public Subscription watch(Set<String> types) {
                 return particles == null ? () -> {} : particles.watch(types);
+            }
+        });
+        services.register(Sounds.class, new Sounds() {
+            @Override
+            public boolean available() {
+                return sounds != null && sounds.available();
+            }
+
+            @Override
+            public Subscription watch(Set<String> types) {
+                return sounds == null ? () -> {} : sounds.watch(types);
             }
         });
         services.register(InventoryQuery.class, match -> inventory.contains(match));
@@ -169,6 +194,10 @@ public final class StandardServices {
 
     public void setParticles(Particles source) {
         particles = Objects.requireNonNull(source);
+    }
+
+    public void setSounds(Sounds source) {
+        sounds = Objects.requireNonNull(source);
     }
 
     public void setInventory(InventoryQuery query) {
