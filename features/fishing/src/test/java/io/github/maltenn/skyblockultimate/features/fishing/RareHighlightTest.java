@@ -1,0 +1,196 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Span;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.Shape;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class RareHighlightTest {
+    private static final String JAWBUS = "You have angered a legendary creature... Lord Jawbus has arrived.";
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Values values;
+    private final List<Map<String, Object>> seen = new ArrayList<>();
+    private final List<Map<String, Object>> soon = new ArrayList<>();
+    private final List<Map<String, Object>> gone = new ArrayList<>();
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("crimson_isle");
+        values = game.kernel().services().get(Values.class);
+        game.services().triggers().listen(Id.of("fishing.rare_seen"), seen::add);
+        game.services().triggers().listen(Id.of("fishing.rare_despawn_soon"), soon::add);
+        game.services().triggers().listen(Id.of("fishing.rare_gone"), gone::add);
+        game.kernel().settings().set(SeaCreatureAlerts.TITLE, false);
+        game.kernel().settings().set(SeaCreatureAlerts.SOUND, false);
+    }
+
+    private void island(String mode) {
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, mode, null));
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void read(String... names) {
+        List<Facts.SeenEntity> entities = new ArrayList<>();
+        int x = 2;
+        for (String name : names) {
+            entities.add(new Facts.SeenEntity(x, Facts.SeenEntity.MOB, null, x, 64, 0, .6, 2.9));
+            entities.add(new Facts.SeenEntity(x + 1, Facts.SeenEntity.NAME_TAG,
+                    "[Lv100] " + name + " 12.3M/20M❤", x, 67.4, 0, .5, 1.975));
+            x += 4;
+        }
+        game.accept(new Facts.Entities("Me", 0, 64, 0, entities));
+    }
+
+    private List<Shape> shapes() {
+        return game.services().worldShapes().shapes();
+    }
+
+    @Test
+    void catchProducesOneVisibleHighlightAndNoSecondAlert() {
+        assertFalse(game.session().mobs().wanted());
+        chat(JAWBUS);
+        now = now.plusMillis(500);
+        read("Lord Jawbus");
+        assertEquals(2, shapes().size());
+        var outline = (Shape.Outline) shapes().getFirst();
+        assertEquals(0xFFFF55FF, outline.argb());
+        assertFalse(outline.throughWalls());
+        assertFalse(outline.filled());
+        var label = (Shape.Label) shapes().getLast();
+        assertEquals("Lord Jawbus  12.3M❤  6:00", label.text());
+        assertFalse(label.throughWalls());
+        assertFalse(label.showDistance());
+        assertEquals(1L, values.get(RareHighlight.OWN).orElseThrow());
+        assertEquals(1L, values.get(RareHighlight.NEARBY).orElseThrow());
+        assertEquals(360L, values.get(RareHighlight.DESPAWN_SECONDS).orElseThrow());
+        assertEquals(List.of(Map.of("species", "lord_jawbus", "name", "Lord Jawbus",
+                "rarity", "mythic", "own", true)), seen);
+        assertTrue(game.alerts().isEmpty());
+        game.kernel().settings().set(RareHighlight.COLOR_MYTHIC, "#123456");
+        assertEquals(0xFF123456, ((Shape.Outline) shapes().getFirst()).argb());
+        game.kernel().settings().set(RareHighlight.BOX, false);
+        assertTrue(shapes().isEmpty());
+        assertEquals(1L, values.get(RareHighlight.OWN).orElseThrow());
+    }
+
+    @Test
+    void othersAlertOnceAndDrawingIsIndependent() {
+        values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        assertTrue(game.session().mobs().wanted());
+        read("Thunder");
+        assertTrue(game.alerts().isEmpty());
+        now = now.plusMillis(1500);
+        read("Thunder");
+        read("Thunder");
+        assertEquals(List.of("title Thunder nearby", "sound BELL"), game.alerts());
+        assertEquals(1, seen.size());
+        assertEquals(false, seen.getFirst().get("own"));
+        assertEquals(0x7FFF55FF, ((Shape.Outline) shapes().getFirst()).argb());
+        assertTrue(((Shape.Label) shapes().getLast()).text().endsWith("· other"));
+        assertTrue(values.get(RareHighlight.DESPAWN_SECONDS).isEmpty());
+        game.kernel().settings().set(RareHighlight.OTHERS, false);
+        assertTrue(shapes().isEmpty());
+        assertEquals(1L, values.get(RareHighlight.NEARBY).orElseThrow());
+    }
+
+    @Test
+    void ownFirstOnHudButNearestValueIgnoresOwnership() {
+        chat(JAWBUS);
+        read("Thunder", "Lord Jawbus");
+        assertEquals("Thunder", values.get(RareHighlight.NEAREST).orElseThrow());
+        assertEquals(Ui.card("Rare", Ui.row("Lord Jawbus", "12.3M❤ 6:00", Tone.DANGER),
+                Ui.row("Thunder", "other 6:00", Tone.INFO)), RareHighlight.content(values));
+        now = now.plusSeconds(301);
+        game.ticks(100);
+        assertFalse(values.get(FishingTracker.ACTIVE).orElseThrow());
+        assertTrue(game.session().mobs().wanted());
+        assertEquals(Ui.card("Rare",
+                Ui.row("Lord Jawbus", new Span("12.3M❤ ", Tone.DANGER.text(), true),
+                        new Span("0:59", Tone.WARNING.text(), true)),
+                Ui.row("Thunder", new Span("other ", Tone.INFO.text(), true),
+                        new Span("0:59", Tone.WARNING.text(), true))), RareHighlight.content(values));
+        assertEquals(1, soon.size());
+        assertEquals(59L, soon.getFirst().get("seconds"));
+        assertTrue(game.alerts().contains("title Lord Jawbus despawns soon"));
+        assertTrue(game.alerts().contains("sound WARNING"));
+        now = now.plusSeconds(59);
+        game.ticks(20);
+        assertFalse(game.session().mobs().wanted());
+        assertEquals(2, gone.size());
+        assertEquals("despawned", gone.getFirst().get("reason"));
+        assertEquals(360L, gone.getFirst().get("seconds_alive"));
+        assertEquals(Element.EMPTY, RareHighlight.content(values));
+    }
+
+    @Test
+    void islandChangeClearsAndExcludedModesStayIdle() {
+        values.publish(SkyblockValues.BOBBER_TENTHS).set(1L);
+        read("Thunder");
+        assertFalse(shapes().isEmpty());
+        for (String mode : List.of("dungeon", "kuudra", "kuudras_hollow")) {
+            island(mode);
+            read("Thunder");
+            assertFalse(game.session().mobs().wanted());
+            assertTrue(shapes().isEmpty());
+            assertEquals(0L, values.get(RareHighlight.NEARBY).orElseThrow());
+            assertTrue(values.get(RareHighlight.NEAREST).isEmpty());
+        }
+    }
+
+    @Test
+    void profileAndServerChangesDropTimersAndUnspentClaims() {
+        chat("Double Hook! " + JAWBUS);
+        read("Lord Jawbus");
+        chat("Profile ID: 691d6a3b-23ea-4541-80b5-771facc73b16");
+        assertTrue(shapes().isEmpty());
+        assertTrue(values.get(RareHighlight.DESPAWN_SECONDS).isEmpty());
+        read("Lord Jawbus");
+        assertEquals(0L, values.get(RareHighlight.OWN).orElseThrow());
+        assertEquals(1L, values.get(RareHighlight.NEARBY).orElseThrow());
+        game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(
+                GameText.of("12/14/26 m1A"), GameText.of(" Late Winter 14th"), GameText.of("Purse: 1,000"))));
+        assertTrue(shapes().isEmpty());
+        assertEquals(0L, values.get(RareHighlight.NEARBY).orElseThrow());
+        assertTrue(gone.isEmpty());
+    }
+
+    @Test
+    void bothDoubleHookFormsWorkForCatalogOnlySpecies() {
+        String message = SeaCreatureCatalog.byKey("nessie").orElseThrow().messages().getFirst();
+        chat("Double Hook!");
+        chat(message);
+        read("Nessie", "Nessie");
+        assertEquals(2L, values.get(RareHighlight.OWN).orElseThrow());
+        island("hub");
+        chat("Double Hook! " + message);
+        read("Nessie", "Nessie");
+        assertEquals(2L, values.get(RareHighlight.OWN).orElseThrow());
+    }
+}
