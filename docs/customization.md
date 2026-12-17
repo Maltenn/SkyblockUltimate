@@ -23,6 +23,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
+| [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
@@ -211,6 +212,11 @@ the bite trigger and its clock tied to the actual marker.
 `fishing.lootshares_session`, `fishing.lootshare_missed_session` and `fishing.lootshare_farthest`.
 Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
 and `fishing.lootshare_called`.
+
+[Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
+`combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
+`combat.ragnarock_casts` and `combat.ragnarock_cancels`. Rules can use `combat.ragnarock_cast`,
+`combat.ragnarock_active`, `combat.ragnarock_cancelled` and `combat.ragnarock_ended`.
 
 [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) publishes
 `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap`, `fishing.barn_at_cap`,
