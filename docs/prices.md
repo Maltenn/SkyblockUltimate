@@ -572,6 +572,81 @@ owner, trading partners, countdown and expired wording), every chat line, whethe
 icons have SkyBlock ids, and the actual price feed delay.
 
 
+## Bazaar order fill estimate (#498, `items.bazaar_fill`)
+
+Fill builds on the [Bazaar order watch](#bazaar-order-watch-403-itemsbazaar_watch) and reads its saved orders per profile.
+
+The **Fill** card under Orders shows a range such as `~40–65% · Filling · ~2h–5h`, the age
+of the prices and the oldest real reading. Orders under 100 use units like `~24–40/64`.
+A warning marks prices older than 15 minutes. After an hour the card suggests opening
+Manage Orders. Its exact reading replaces the estimate, even if the estimate was higher.
+The matching Create Buy Order or Create Sell Offer button shows the queue ahead and
+fill for each open order with usable depth. Everything stays local. The feature makes
+no requests, sends no commands and never clicks, claims or cancels.
+
+### How the range is made
+
+- **Read** shows the exact amount while the reading is fresh and at least as new as the
+  prices. **Unknown** means the product, price or timing cannot support a range.
+- A buy fills on instant sells, a sell offer on instant buys. The existing five-minute
+  Hypixel feed gives the highest buy via `bazaarSell` and the lowest offer via `bazaarBuy`.
+  A newer top buy below yours or lowest offer above yours means your order has left
+  the book. **Likely filled** is provisional because expiry or a co-op cancellation
+  can look the same.
+- **Filling** means tied for best. At the same price, older orders go first. From the
+  last product page, subtract your remaining units from the level total. Anywhere
+  from zero to that excess could be ahead. **Queued** means better prices go first.
+  Add their listed amounts to both bounds. Beyond the visible levels the upper bound
+  is unknown. Only snapshots after placement and within the age limit count.
+- Two distinct Manage Orders readings at least five minutes apart give a rate when
+  the fill increased. Scale it by the low and high factors and subtract the queue.
+  Tied orders count time since the later of the reading and the first tied refresh.
+  Queued orders keep the known fill as their lower bound. Without depth, assume at
+  least one unit ahead when beaten and no guaranteed progress when tied. Without a
+  rate the range spans the known fill through the entire order.
+- ETA divides remaining units plus the queue by the fast and slow rates. `~2h+`
+  means the upper bound is unknown. The card ages once a minute. Order menu and
+  chat changes share a two-tick delay so Orders can finish saving first.
+
+### Values and triggers
+
+Under `items.bazaar_fill_`, `estimated` counts orders with a reading or estimate,
+`likely_filled`, `filling` and `queued` count those states, and `text` gives the first row.
+`price_age_minutes` waits for prices and `next_eta_minutes` is the shortest lower ETA
+when available. Counts and minutes are whole numbers. Turning Orders off clears them.
+
+`items.bazaar_fill_likely_filled` carries `side`, `item`, `amount` and `price` on entry.
+`items.bazaar_fill_status` carries `side`, `item`, `from`, `to`, `low` and `high` (unit bounds)
+once per change except into or out of Read.
+
+### Settings
+
+Under `items.bazaar_fill.`, the feature, `hud` and `tooltip` start on. `rows` defaults to
+4 (1–8). Hiding the HUD keeps tooltips, values and triggers. `alert_likely_filled` and
+`sound` start off because Orders already announces confirmed fills. The optional local
+line and ping fire at most once per order, including across restarts.
+`fresh_seconds` defaults to 60 (10–600), `rate_low_percent` to 50 (10–100),
+`rate_high_percent` to 150 (100–500) and `depth_max_hours` to 6 (1–48).
+
+### Not verified yet
+
+Use `/sbu record` with a cheap buy and sell offer on a busy product. Inspect both order
+buttons and both instant buttons before and after placing. Open Manage Orders before,
+during and after partial fills and once while beaten. Check which buttons show levels,
+how many, the exact price, amount and order or offer count wording, and whether the
+amount includes your order. Measure the five-minute feed's lag against the menu.
+Check whether vanished orders always filled. Compare several ranges with the next
+reading and tune `rate_low_percent` and `rate_high_percent`.
+
+### Not done yet
+
+The price API drops keyless summary depth and volumes. Proposed addition for a later API ticket,
+in `api.price`, `@Experimental default Optional<BazaarBook> bazaarBook(String productId)` on `Prices` (empty by default), with `@Experimental record BazaarBook(List<Level> buyOrders, List<Level> sellOffers, long instantSellsWeek, long instantBuysWeek, Instant fetched)` and `record Level(double pricePerUnit, long amount, int orders)` (buy orders highest first, sell offers lowest first, up to the 30 levels the feed gives; the weekly numbers from `quick_status`, whose exact meaning still needs checking), filled by `PriceTables.bazaar` from the same download, no extra request. With it, the queue ahead becomes live every 5 min and the rate comes from market volume instead of the player's own history.
+
+Also deferred are depth and price-history charts (`bz-graph`), flip profit (`bz-flip`),
+marking individual top-order lines (the tooltip adds a summary), estimating co-op
+cancellations and a confidence score beyond the range.
+
 ## Best way to sell (284)
 
 Enable `items.sell_method` on any island. The main switch starts off to preserve existing
