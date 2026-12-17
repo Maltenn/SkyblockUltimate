@@ -1,0 +1,189 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.ItemLost;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
+@RegisterFeature(id = "items.equipment")
+public final class Equipment implements Feature {
+    public static final Setting<Boolean> PANEL = Setting.toggle("items.equipment.panel", true);
+    public static final Setting<Boolean> FROM_CHAT = Setting.toggle("items.equipment.from_chat", true);
+    public static final Setting<Long> STALE_HOURS = Setting.wholeNumber("items.equipment.stale_hours", 24, 1, 720);
+    public static final Setting<String> SEPARATE_ISLANDS = Setting.text("items.equipment.separate_islands", "rift");
+    public static final ValueKey<Long> KNOWN = ValueKey.of("items.equipment_known", Long.class);
+    private static final Id CHANGED = Id.of("items.equipment_changed");
+
+    private final WornReader reader = new WornReader();
+    private final Map<WornKind, ValuePublisher<String>> names = new EnumMap<>(WornKind.class);
+    private final Map<String, EnumSet<WornKind>> observed = new HashMap<>();
+    private ValuePublisher<Long> known;
+    private WornBook book = new WornBook();
+    private EquipCatch inventory = new EquipCatch();
+    private InstantSource clock;
+    private Tracker tracker;
+    private Triggers triggers;
+    private String profile;
+    private String island;
+    private String active;
+    private Set<String> separate;
+    private boolean panel, fromChat;
+    private long staleHours;
+
+    @Override
+    public void activate(FeatureContext context) {
+        clock = context.service(InstantSource.class);
+        tracker = context.service(Trackers.class).tracker(context.featureId());
+        triggers = context.service(Triggers.class);
+        Values values = context.service(Values.class);
+        known = context.own(values.publish(KNOWN));
+        for (var kind : WornKind.values()) {
+            var key = ValueKey.of("items.equipment_" + kind.name().toLowerCase(Locale.ROOT), String.class);
+            names.put(kind, context.own(values.publish(key)));
+        }
+        Settings settings = context.service(Settings.class);
+        panel = settings.get(PANEL);
+        staleHours = settings.get(STALE_HOURS);
+        fromChat = settings.get(FROM_CHAT);
+        island = values.get(SkyblockValues.ISLAND).orElse("");
+        islands(settings.get(SEPARATE_ISLANDS));
+        context.own(settings.onChange(PANEL, value -> panel = value));
+        context.own(settings.onChange(STALE_HOURS, value -> staleHours = value));
+        context.own(settings.onChange(FROM_CHAT, value -> {
+            fromChat = value;
+            inventory = new EquipCatch();
+        }));
+        context.own(settings.onChange(SEPARATE_ISLANDS, this::islands));
+        context.own(values.observe(SkyblockValues.ISLAND, value -> {
+            island = value.orElse("");
+            selectContext();
+        }));
+        context.own(this::save);
+        context.on(ProfileChanged.class, event -> {
+            if (event.previous().isPresent()) {
+                save();
+                profile = null;
+                observed.clear();
+                book = new WornBook();
+                inventory = new EquipCatch();
+                publish();
+            }
+        });
+        context.own(values.observe(SkyblockValues.PROFILE_ID, id -> id.ifPresent(this::identify)));
+        values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
+        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::read));
+        context.service(SkyblockState.class).menu().ifPresent(this::read);
+        context.on(InventorySnapshot.class, event -> {
+            if (fromChat) inventory.snapshot(event, clock.millis());
+        });
+        context.on(ItemLost.class, event -> {
+            if (fromChat) inventory.lost(event, clock.millis());
+        });
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), EquipmentPatterns.EQUIPPED,
+                match -> equipped(match.group("item"))));
+        context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
+    }
+
+    private void islands(String input) {
+        separate = Set.copyOf(Arrays.asList(input.toLowerCase(Locale.ROOT).split("[,\\s]+")));
+        selectContext();
+    }
+
+    private void selectContext() {
+        String next = !island.isEmpty() && separate.contains(island) ? island : "main";
+        if (next.equals(active)) return;
+        active = next;
+        inventory = new EquipCatch();
+        publish();
+    }
+
+    private void identify(String id) {
+        if (id.equals(profile)) return;
+        var stored = WornBook.load(tracker.label("worn").orElse(""));
+        if (profile == null) stored.merge(book);
+        else {
+            observed.clear();
+            inventory = new EquipCatch();
+        }
+        profile = id;
+        book = stored;
+        if (!observed.isEmpty()) save();
+        publish();
+    }
+
+    private void save() {
+        if (profile != null) tracker.setLabel("worn", book.save());
+    }
+
+    private void read(Menu menu) {
+        reader.read(menu).ifPresent(this::apply);
+    }
+
+    private void equipped(String name) {
+        if (!fromChat) return;
+        inventory.find(name, clock.millis()).ifPresent(item -> {
+            String word = WornKind.word(item.type().isBlank() ? item.name() : item.type());
+            WornKind.ofType(word).ifPresent(kind -> apply(new WornReading("chat",
+                    Map.of(kind, WornSlot.worn(item.id(), item.name(), word)))));
+        });
+    }
+
+    private void apply(WornReading reading) {
+        var seen = observed.computeIfAbsent(active, ignored -> EnumSet.noneOf(WornKind.class));
+        var changes = book.apply(active, reading, clock.millis());
+        save(); // Even an unchanged piece gets a fresh observation time.
+        publish();
+        for (var change : changes) {
+            if (!seen.contains(change.kind())) continue;
+            triggers.fire(CHANGED, Map.of("slot", change.kind().name().toLowerCase(Locale.ROOT),
+                    "from", change.before().value(), "to", change.after().value(),
+                    "item_id", change.after().skyblockId().orElse(""), "source", reading.source(), "context", active));
+        }
+        seen.addAll(reading.slots().keySet());
+    }
+
+    private void publish() {
+        long count = 0;
+        for (var kind : WornKind.values()) {
+            var slot = book.slot(active, kind);
+            if (slot.state() == WornSlot.State.UNKNOWN) names.get(kind).clear();
+            else {
+                names.get(kind).set(slot.value());
+                count++;
+            }
+        }
+        known.set(count);
+    }
+
+    Element panel(MenuContents contents) {
+        return panel && contents.menu().isEmpty()
+                ? EquipmentCard.build(book, active, clock.millis(), staleHours) : Element.EMPTY;
+    }
+}

@@ -1,0 +1,199 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static io.github.maltenn.skyblockultimate.features.items.WornReaderTest.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureDescriptor;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class EquipmentTest {
+    private static final MenuContents INVENTORY = new MenuContents(Optional.empty(), List.of());
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Equipment feature;
+    private long now;
+    private final List<Map<String, Object>> swaps = new ArrayList<>();
+
+    private void start() {
+        // Keep the generated registration and capture the active instance for exact panel assertions.
+        var modules = new GeneratedModule().modules().stream().map(module -> new ModuleDescriptor(
+                module.id(), module.dependsOn(), module.features().stream().map(this::capture).toList()));
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), modules.toArray(ModuleDescriptor[]::new));
+        location("hub");
+        game.services().triggers().listenAll((id, fields) -> {
+            if (id.value().equals("items.equipment_changed")) swaps.add(fields);
+        });
+    }
+
+    private FeatureDescriptor capture(FeatureDescriptor descriptor) {
+        if (!descriptor.id().value().equals("items.equipment")) return descriptor;
+        return new FeatureDescriptor(descriptor.id(), descriptor.scope(), descriptor.rating(),
+                descriptor.enabledByDefault(), () -> feature = (Equipment) descriptor.factory().get(), descriptor.settings());
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void location(String island) {
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, island, null));
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void open(Menu menu) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(menu.title()), 54));
+        game.accept(new Facts.MenuContents(1, menu.items().stream().map(i -> new SlotItem(i.slot(), i.itemId(),
+                i.skyblockId().orElse(null), 1, GameText.of(i.name()), i.lore().stream().map(GameText::of).toList()))
+                .toList()));
+        game.accept(new Facts.MenuClosed(1));
+    }
+
+    private Object value(String slot) {
+        return game.session().values().get(Id.of("items.equipment_" + slot)).orElse(null);
+    }
+
+    private Size panelSize() {
+        return game.services().menuPanels().update(INVENTORY, Themes.MODERN, new ElementLayout(new FixedWidthMeasurer()));
+    }
+
+    @Test
+    void inventoryOnlyAndOldestReadingControlsAge() {
+        start();
+        profile("Apple", 1);
+        assertEquals(0L, value("known"));
+        assertTrue(feature.panel(INVENTORY).toString().contains("Open Stats & Equipment once"));
+        assertNotEquals(Size.ZERO, panelSize());
+        open(stats());
+        assertEquals(4L, value("known"));
+        assertEquals("Strengthened Molten Necklace", value("necklace"));
+        assertEquals("Strengthened David's Cloak", value("cloak"));
+        assertEquals("Strengthened Implosion Belt", value("belt"));
+        assertEquals("Strengthened Manticore Claw", value("gloves"));
+        assertTrue(swaps.isEmpty());
+        assertEquals(Element.EMPTY, feature.panel(new MenuContents(Optional.of(stats()), List.of())));
+        var card = feature.panel(INVENTORY).toString();
+        for (String kind : List.of("necklace", "cloak", "belt", "gloves")) {
+            assertTrue(card.contains(value(kind).toString()));
+        }
+        assertTrue(card.contains(Ui.chip("now", Tone.NEUTRAL).toString()));
+        now = 3 * 3_600_000L;
+        var partial = with(List.of(item(18, "CAPE", "Cape", "EPIC CLOAK")));
+        open(partial);
+        open(partial);
+        assertEquals(List.of(Map.of("slot", "cloak", "source", "menu", "from", "Strengthened David's Cloak",
+                "to", "Cape", "item_id", "CAPE", "context", "main")), swaps);
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.chip("3h", Tone.NEUTRAL).toString()));
+        game.kernel().settings().set(Equipment.STALE_HOURS, 2L);
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.chip("3h", Tone.WARNING).toString()));
+        game.kernel().settings().set(Equipment.PANEL, false);
+        assertEquals(Element.EMPTY, feature.panel(INVENTORY));
+        game.kernel().settings().set(Equipment.PANEL, true);
+        game.kernel().settings().set(Setting.toggle("items.equipment.enabled", true), false);
+        game.kernel().features().refresh();
+        assertEquals(Size.ZERO, panelSize());
+        assertNull(value("known"));
+    }
+
+    @Test
+    void chatRequiresExactInventoryEvidenceAndSetting() {
+        start();
+        profile("Apple", 1);
+        open(stats());
+        chat("You equipped a Missing Cloak!");
+        game.kernel().events().post(EquipCatchTest.snapshot("NEW", "Ice Cape", "DUNGEON CLOAK"));
+        chat("You equipped an Ice Cape!");
+        assertEquals("Ice Cape", value("cloak"));
+        assertEquals(1, swaps.size());
+        assertEquals("chat", swaps.getFirst().get("source"));
+        game.kernel().events().post(EquipCatchTest.snapshot("OTHER", "Other Cloak", ""));
+        chat("You equipped an Other Cloak!");
+        assertEquals("Other Cloak", value("cloak"));
+        game.kernel().settings().set(Equipment.FROM_CHAT, false);
+        game.kernel().events().post(EquipCatchTest.snapshot("OLD", "Old Cloak", "CLOAK"));
+        chat("You equipped an Old Cloak!");
+        assertEquals("Other Cloak", value("cloak"));
+        assertEquals(2, swaps.size());
+    }
+
+    @Test
+    void firstObservationIsSilentPerSlotAndEquippedSetCanClearIt() {
+        start();
+        profile("Apple", 1);
+        open(with(List.of(item(17, "OLD", "Old Belt", "RARE BELT"))));
+        assertEquals(1L, value("known"));
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Cloak", "?", Tone.NEUTRAL).toString()));
+        open(sets("Ready"));
+        assertEquals("Old Belt", value("belt"));
+        open(sets("Equipped"));
+        assertEquals(List.of(Map.of("slot", "belt", "source", "equipment_sets", "from", "Old Belt",
+                "to", "Empty", "item_id", "", "context", "main")), swaps);
+        assertTrue(feature.panel(INVENTORY).toString().contains(Ui.row("Belt", "Empty", Tone.NEUTRAL).toString()));
+    }
+
+    @Test
+    void separateProfilesIslandsAndRestart() {
+        start();
+        open(stats());
+        profile("Apple", 1);
+        location("rift");
+        assertNull(value("cloak"));
+        assertEquals(0L, value("known"));
+        assertTrue(feature.panel(INVENTORY).toString().contains("Equipment · Rift"));
+        open(sets("Equipped"));
+        assertEquals("Cape", value("cloak"));
+        assertEquals("Empty", value("belt"));
+        assertTrue(feature.panel(INVENTORY).toString().contains("Bracelet"));
+        location("hub");
+        assertEquals("Strengthened David's Cloak", value("cloak"));
+        game.kernel().settings().set(Equipment.SEPARATE_ISLANDS, " RIFT,  hub hub ");
+        assertNull(value("cloak"));
+        game.kernel().settings().set(Equipment.SEPARATE_ISLANDS, "rift");
+        profile("Banana", 2);
+        assertNull(value("cloak"));
+        open(sets("Equipped"));
+        profile("Apple", 1);
+        assertEquals("Strengthened David's Cloak", value("cloak"));
+        profile("Banana", 2);
+        assertEquals("Cape", value("cloak"));
+        game.services().flush();
+        healthy();
+        start();
+        profile("Apple", 1);
+        assertEquals("Strengthened David's Cloak", value("cloak"));
+        location("rift");
+        assertEquals("Cape", value("cloak"));
+        assertTrue(swaps.isEmpty());
+    }
+}

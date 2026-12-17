@@ -790,6 +790,24 @@ Selectors supply `number` and `state`. Unknown states count as empty on panes an
 elsewhere. Both loadout names supply `number`. Helmet and pet come from `loreValue`.
 An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
 demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+
+## Equipment beside the inventory (#445)
+
+`EquipmentPatterns` keeps these keys local. The stats title and four type lines come from
+`2026-12-14-menus.jsonl.gz` (ticks 1305, 1494 and 2646). The first contents at 1305
+stop at slot 32. Missing kinds stay unknown or retain their previous reading until a
+bottom-row item arrives. The editor at tick 12434 is excluded.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.equipment.stats_title` | verified first title, alternate unverified | `Stats & Equipment`, `Your Equipment and Stats` |
+| `item.equipment.type_line` | verified first four, marked belt synthetic | `EPIC NECKLACE`, `MYTHIC CLOAK`, `EPIC BELT`, `LEGENDARY GLOVES`, `a LEGENDARY BELT a` |
+| `chat.equipment.equipped` | unverified | `You equipped a Molten Necklace!` |
+
+The type accepts a dungeon prefix and maps bracelets to the gloves slot. Equipment Sets
+reuses `menu.wardrobe.selector` above. The equipped column layout and chat timing need
+[live checks](prices.md#equipment-beside-the-inventory-445-itemsequipment).
+
 ## Slayer profit (#338)
 
 | Key | Confidence | Synthetic examples |

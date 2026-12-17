@@ -218,8 +218,61 @@ consumable menu key event so the hotbar stays put. A click service would need to
 the open title and allow one left click per press with about a 200 ms cooldown, subject
 to [Hypixel rules review](research/hypixel-rules.md). Features also lack a command sender
 limited to one command per press. Inventory snapshots omit armor slots 36–39, so worn gear
-cannot confirm the selection outside these menus. A replacement wardrobe, additional
-set valuation and equipment beside the inventory remain separate work.
+cannot confirm the selection outside these menus. A replacement wardrobe and additional
+set valuation remain separate work. Equipment beside the inventory now has
+[its own section](#equipment-beside-the-inventory-445-itemsequipment).
+
+## Equipment beside the inventory (#445, `items.equipment`)
+
+Press E on any SkyBlock island to see the last known necklace, cloak, belt and gloves
+or bracelet. Open Stats & Equipment once to fill the card. SkyBlock equipment has no
+vanilla inventory slots, so the card shows remembered readings. The chip ages from
+the oldest known slot. A new cloak alone cannot make an old belt look fresh.
+`Empty` means a known empty slot and `?` means no reading yet.
+
+The reader identifies pieces by SkyBlock id and rarity-and-type lore. In Stats & Equipment
+or Your Equipment and Stats it waits for the bottom row before clearing missing kinds.
+Duplicate kinds keep the previous reading. In Equipment Sets it reads only the four
+positions above the single Equipped selector. The loadout editor is ignored. A right-click
+equip message can refresh one piece by matching its exact name against recent inventory
+snapshots and losses within five seconds. Each reading saves to the profile, including
+its time. Readings before profile identification merge into the saved set.
+
+Enabled by default, rated SAFE. The card leaves the inventory screen, textures, buttons
+and vanilla slots alone. It sends nothing to the server.
+
+### Settings
+
+| Under `items.equipment.` | Default | Effect |
+| --- | --- | --- |
+| `panel` | true | Show the card beside your own inventory |
+| `from_chat` | true | Match right-click equip messages to inventory items |
+| `stale_hours` | 24 | Warn when the oldest reading exceeds this many hours (1–720) |
+| `separate_islands` | `rift` | Comma- or space-separated island ids with their own sets. Other islands share `main` |
+
+### Values and triggers
+
+`items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt` and
+`items.equipment_gloves` give the current context's names or `Empty`, absent while unknown.
+`items.equipment_known` counts known slots (0–4), including empty ones.
+`items.equipment_changed` supplies `slot` (necklace, cloak, belt or gloves), `from`, `to`,
+`item_id` (empty on removal), `source` (`menu`, `equipment_sets` or `chat`) and `context`.
+Only changes between observed states in the same context fire. First readings, profile
+loads and context switches are silent.
+
+**Outside this run.** Full hover tooltips and real slots inside the frame need platform
+support for panel hover or extra slots. No click to open a menu or command sending,
+coin valuation, built-in HUD widget, equipped Loadout reading, armour display (vanilla
+already shows it) or per-piece stats. Players can build a widget from the values.
+
+### Not verified yet
+
+- Record an empty slot in Stats & Equipment, its placeholder and the timing of the bottom row.
+- Record Equipment Sets contents, the selector and four positions above it, then equip a set and reopen.
+- Check the exact “You equipped …” wording and whether inventory loss happens before or after it.
+- Check whether the Rift or other islands keep separate sets.
+- Check placement with the recipe book open and status effects on the right. Verify icons for
+  equipment ids that use Hypixel item models on paper.
 
 
 ## Auction listing price (302)

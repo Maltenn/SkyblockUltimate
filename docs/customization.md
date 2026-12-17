@@ -124,6 +124,12 @@ with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
 and `items.sacks_filtered_value`. Rules receive `items.sack_read` with `sack`, `items`, `value`
 and `full`, and `items.sack_full` with `item`, `item_id`, `sack`, `amount` and `capacity`.
 
+[Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
+publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,
+`items.equipment_gloves` (name or `Empty`, absent while unknown) and `items.equipment_known`
+(0–4) for the current context. Rules receive `items.equipment_changed` with `slot`, `from`,
+`to`, `item_id`, `source` and `context` when a known slot changes.
+
 Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
 `chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.
 `chat_channel.private_with` is empty outside DMs. `chat_channel.private_seconds_left` exists
