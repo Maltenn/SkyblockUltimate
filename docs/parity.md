@@ -25,21 +25,20 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | rift-motes | Motes item prices and earning rate | #474 | 2026-12-17 15:10 |
-| 2 | dungeon-livid | Correct Livid identification | #473 | 2026-12-17 15:10 |
-| 3 | kuudra-build | Ballista build progress and unfinished piles | #477 | 2026-12-17 15:20 |
-| 4 | hud-weather | Weather forecast, timers and alerts per island | #478 | 2026-12-17 15:21 |
+| 1 | fish-barn | Barn fishing creature timer | #480 | 2026-12-17 15:29 |
+| 2 | qol-minion | Minion status and upgrade requirements | #481 | 2026-12-17 15:29 |
+| 3 | dungeon-terminal-color | Color and same-color terminal guidance | #482 | 2026-12-17 15:33 |
+| 4 | rift-effigy | Blood Effigy locations and status | #483 | 2026-12-17 15:33 |
 | 5 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 6 | qol-minion | Minion status and upgrade requirements | #481 | 2026-12-17 15:31 |
-| 7 | fish-barn | Barn fishing creature timer | #480 | 2026-12-17 15:29 |
-| 8 | dungeon-terminal-color | Color and same-color terminal guidance |  |  |
-| 9 | dungeon-invincibility | Bonzo Mask, Spirit Mask and Phoenix procs and cooldowns |  |  |
-| 10 | dungeon-boulder | Boulder puzzle solution |  |  |
-| 11 | rift-effigy | Blood Effigy locations and status |  |  |
-| 12 | dungeon-teleport | Teleport Maze destination tracking |  |  |
-| 13 | nav-etherwarp | Etherwarp landing preview |  |  |
-| 14 | hud-sack-pins | Pinned sack item counts |  |  |
-| 15 | hud-full-inv | Full inventory warning at a chosen empty-slot count |  |  |
+| 6 | dungeon-invincibility | Bonzo Mask, Spirit Mask and Phoenix procs and cooldowns |  |  |
+| 7 | dungeon-boulder | Boulder puzzle solution |  |  |
+| 8 | dungeon-teleport | Teleport Maze destination tracking |  |  |
+| 9 | nav-etherwarp | Etherwarp landing preview |  |  |
+| 10 | hud-sack-pins | Pinned sack item counts |  |  |
+| 11 | hud-full-inv | Full inventory warning at a chosen empty-slot count |  |  |
+| 12 | combat-ragnarock | Ragnarock cast and cancel alerts with Strength gained |  |  |
+| 13 | hud-sb-level | SkyBlock Level progress on the vanilla XP bar |  |  |
+| 14 | hud-timer | Manual stopwatch and countdown widgets |  |  |
 
 ## Milestones
 
@@ -58,6 +57,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 ## Log
 
 - 2026-12-17 15:27: landed fish-area-trackers #475 and ah-search #472 (batch PR #479, local gate 2139 tests + CI green); started kuudra-build #477, hud-weather #478, fish-barn #480 and qol-minion #481 (6 running); promoted nav-etherwarp, hud-sack-pins and hud-full-inv to keep 10 queued. 149 merged.
+- 2026-12-17 15:40: landed rift-motes #474, dungeon-livid #473, kuudra-build #477 (batch PR #485, local gate 2185 tests + CI green) and hud-weather #478 (PR #486, 2201 tests + CI green); started dungeon-terminal-color #482 and rift-effigy #483 (4 running, fish-barn and qol-minion still going); promoted combat-ragnarock, hud-sb-level and hud-timer (cheap, free modules) to keep 10 queued. 153 merged.
 - 2026-12-17 15:14: landed item-equipment #445, dungeon-simon #446, rift-crux #447, kuudra-health #448 (batch PR #461, local gate 2000 tests + CI green); mine-treasure #458, perf-particles #457 (PR #466, 2032 tests); dungeon-terminal-lights #463, fish-lootshare #465, nav-warp #464 (PR #470, 2070 tests); price-estimate #462 (PR #471, 2085 tests); kuudra-danger #468, mine-breakpoints #467 (PR #476, 2116 tests); all CI green. Started fish-area-trackers #475, rift-motes #474, dungeon-livid #473, ah-search #472 (4 running; all six slots were used during the run). Promoted fish-area-trackers, dungeon-invincibility, mine-breakpoints, dungeon-boulder, rift-effigy, dungeon-teleport, kuudra-build, dungeon-tick-timers (high value, effort M) to keep 10+ next; removed a stale duplicate perf-particles row. 147 merged; milestones 135 and 145 passed, next at 155.
 - 2026-12-17 19:50: (study thread, not a manager run) added 133 rows from Coleweight, Feesh, Odin, SkyOcean and Skysoft; 14 are `skip` (automatic chat, menu clicks, auto sprint, ESP, auto requeue). Mod docs in docs/mods/.
 - 2026-12-17 14:48: nothing to harvest (item-equipment #445, dungeon-simon #446, rift-crux #447, kuudra-health #448 still running). Filled the two idle slots: mine-treasure (#458; chat lines plus the existing chest block scan, no api or platform change) and perf-particles (#457; additive `RenderLimits.ParticleRules`, optional `BlockEffectsMixin` for block bursts and cracks, off by default; the study brief's conditional test against sources/ was removed before launch). Promoted rift-motes, kuudra-danger, dungeon-terminal-color to keep 10 next. 133 merged; next milestone at 135.
@@ -127,11 +127,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | done | #346, PR #357; needs recording. Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
 | hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
-| hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | codex | #478. Started 2026-12-17 15:21. `everyday.weather`: tab list first, sidebar fallback; forecast labelled tab/rule/learned; warp only as a chat-field hint. |
+| hud-weather | Weather forecast, timers and alerts per island | Feesh/SO | missing | med | M | done | PR #486 (#478). `everyday.weather`: forecast by source, alerts, warp as chat-field hint. Needs recording. |
 | hud-sack-pins | Pinned sack item counts | SO/SS | missing | med | S | next | Player picks items from item-sacks data; live counts, flash on [Sacks] changes. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-queue | Server queue position and wait estimate | SO | missing | low | S | todo | Estimate from the rate of position changes in the queue title. |
-| hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | todo | Command-driven start, pause, reset; title at zero; optional personal best per named timer. |
-| hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | todo | Reuse the chat-xp reader; fall back to vanilla XP when unknown. |
+| hud-timer | Manual stopwatch and countdown widgets | CW | missing | med | S | next | Command-driven start, pause, reset; title at zero; optional personal best per named timer. Promoted 2026-12-17 15:40 to keep 10 queued. |
+| hud-sb-level | SkyBlock Level progress on the vanilla XP bar | SS | missing | med | S | next | Reuse the chat-xp reader; fall back to vanilla XP when unknown. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | hud-party | Party roster HUD with lootshare marks | SS | missing | med | M | todo | Use the Mod API party packet; never send /party list on its own (Skysoft does). |
 | hud-full-inv | Full inventory warning at a chosen empty-slot count | SS | missing | med | S | next | Title and sound with hysteresis; ignore sack-bound pickups. Promoted 2026-12-17 15:27 to keep 10 queued. |
 | hud-inventory | Inventory, armor and equipment as a HUD element | SS | missing | low | M | todo | Read-only display through the Hud service. |
@@ -325,7 +325,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-cocoon | Cocoon warnings | SH/SBO | missing | med | M | todo | Detect encounter-specific cocoon signals. Beyond this: docs/mods/Skysoft.md. |
 | combat-carry | Carry completion tracker | SH | missing | low | M | todo | Track completed runs or bosses per participant. |
 | combat-sacrifice | Draconic sacrifice reward history | SH | missing | low | M | todo | Summarize sacrificed items and rewards. |
-| combat-ragnarock | Ragnarock cast and cancel alerts with Strength gained | Odin | missing | med | S | todo | Local title and sound only; no party announce. |
+| combat-ragnarock | Ragnarock cast and cancel alerts with Strength gained | Odin | missing | med | S | next | Local title and sound only; no party announce. Promoted 2026-12-17 15:40 to keep 10 queued. |
 | combat-mob-icons | Spell out mob type icons in name tags | SO | missing | med | S | todo | Readable type names with custom colours. |
 | combat-saved-anim | Totem animation when an item saves you | SO | missing | low | S | todo | Bonzo Mask, Spirit Mask, Phoenix, Remnant of the Eye; pairs with dungeon-invincibility. |
 | combat-shuriken | Shuriken applied status on mobs | SS | missing | low | S | todo | Visible mobs only. |
@@ -547,7 +547,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-boulder | Boulder puzzle solution | SB | missing | high | M | next | Show valid push order and directions. Beyond this: docs/mods/Odin.md. Promoted 2026-12-17 15:00 to keep 10 queued. |
 | dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | next | Remember visited pads and observed destinations. Beyond this: docs/mods/Odin.md. Promoted 2026-12-17 15:14 to keep 10 queued. |
 | dungeon-terminal-order | Terminal number order display | SB | missing | high | M | done | PR #426. #414. Worker started 2026-12-17 13:10. |
-| dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | next | Highlight matching items without controlling clicks. Promoted 2026-12-17 14:40 to keep 10 queued. |
+| dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | codex | #482. Started 2026-12-17 15:33. `dungeons.terminal_color` and `dungeons.terminal_same_color`; fewest-clicks target; no api change. |
 | dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | done | #324, PR #335 (batch, local gate). Needs recording. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | done | #463. Done 2026-12-17, PR #470. Panes chest terminal; learns one-pane vs cross clicks. Needs recording. |
 | dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | todo | Track phases, devices and remaining terminals. Beyond this: docs/mods/Odin.md. |
@@ -561,7 +561,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-keys | Wither doors, Blood doors and key guidance | SB | partial | high | M | done | #372, PR #387; needs recording. Key pickup alerts exist without location guidance. |
 | dungeon-blood | Blood room spawn and camp timers | SH/SB | partial | high | M | done | #438, PR #454. Needs recording. |
 | dungeon-guardian | F3 Guardian health display | SB | missing | med | M | todo | Combine individual Guardian health into one panel. |
-| dungeon-livid | Correct Livid identification | SH/SB | missing | high | M | codex | #473. Started 2026-12-17 15:10. Adds Mobs.tagColor (api, domain, platform) and reuses BlockChanges. |
+| dungeon-livid | Correct Livid identification | SH/SB | missing | high | M | done | PR #485 (#473). Ceiling block change cross-checked with tag colour; adds experimental Mobs.tagColor. Needs recording. |
 | dungeon-terracotta | F6 Terracotta phase timer | SH | missing | med | S | todo | Requires reliable phase boundaries. |
 | dungeon-shadow | Shadow Assassin jump warning | SH | missing | med | M | todo | Detect attack cues and notify immediately. |
 | dungeon-boots | Spring Boots charge and F7 timing | SH | missing | med | M | todo | Track charge and encounter-specific timing. |
@@ -611,7 +611,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-vanquisher | Vanquisher alerts and coordinate sharing | SH | missing | high | M | done | #439, PR #454. Kill estimates wait on mob hit attribution. Needs recording. |
 | crimson-ashfang | Ashfang orbs, souls and underling timers | SH | missing | high | L | todo | Distinguish blaze types and active mechanics. |
 | crimson-hitboxes | Exe, Wai and Zee target indicators | SH | missing | low | M | todo | Improve identification of visible targets. |
-| kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | codex | #477. Started 2026-12-17 15:20. Build % from pile name tags, rate and time to done, stun alert; NameTagText hide; no api change. |
+| kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | done | PR #485 (#477). Per-pile %, Ballista card with rate and ETA, stun and loss alerts. Needs recording. |
 | kuudra-crate-priority | Supply crate priority by pre spot | Odin | missing | med | M | todo | Display only; Odin's automatic party alert excluded. |
 | kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | todo | Supplies, build, stun and kill per tier; share the dungeon-splits engine. |
 | kuudra-fresh | Party Fresh Tools timers | Odin | missing | low | S | todo | From party messages; never send our own automatically. |
@@ -624,7 +624,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
 | rift-time | Remaining Rift time and warnings | SH | missing | high | S | done | #274, PR #280. Needs recording. Prioritize low-time alerts and readable real-time conversion. |
-| rift-motes | Motes item prices and earning rate | SH/SB | missing | high | M | codex | #474. Started 2026-12-17 15:10. Adds Prices.motesSell from Hypixel's keyless item list (api, core, testkit). |
+| rift-motes | Motes item prices and earning rate | SH/SB | missing | high | M | done | PR #485 (#474). Adds experimental Prices.motesSell; tooltips, menu totals, earnings card. Needs recording. |
 | rift-enigma | Enigma Soul waypoints and checklist | SH/SB | missing | high | M | done | PR #396. Soul position list ships empty (#397); needs recording. |
 | rift-guide | Rift Guide objective highlights | SH | missing | high | M | done | #401, merged in batch PR #409 (2026-12-17). Needs recording. |
 | rift-shy | Shy encounter warning | SH | missing | med | M | todo | Detect relevant encounter cues. |
@@ -636,7 +636,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | rift-maze | Upside-down and lava maze routes | SH | missing | med | M | todo | Requires verified route coordinates. |
 | rift-metal | Living Metal and defense-block guidance | SH | missing | med | M | todo | Identify visible targets and relevant directions. |
 | rift-orbs | Flying Motes orb indicators | SH | missing | low | M | todo | Track visible collectible effects. |
-| rift-effigy | Blood Effigy locations and status | SH/SB | missing | high | M | next | Show known locations and recently observed state. Promoted 2026-12-17 15:00 to keep 10 queued. |
+| rift-effigy | Blood Effigy locations and status | SH/SB | missing | high | M | codex | #483. Started 2026-12-17 15:33. `world.rift_effigies`: state from name tags, positions learned; no api change. |
 | rift-melon | Healing melon indicator | SB | missing | med | S | todo | Provide contextual healing availability. |
 | rift-berberis | Wilted Berberis gathering helper | SH | missing | med | M | todo | Track relevant gathering signals. |
 | rift-vermin | Vermin and McGrubber progression | SH/SB | missing | med | M | todo | Display remaining requirements and recent progress. |
@@ -744,7 +744,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-clips | Rare-drop video clip integration | SBO | missing | low | M | todo | Optional local Medal.tv integration. |
 | qol-update | New mod version notification | SH/SB/SBO | missing | high | M | todo | Check signed release metadata and show available versions. |
 | qol-diagnostics | User-facing status and diagnostics report | SH/SBO | partial | high | M | todo | Existing status and recording tools lack complete shareable diagnostics. |
-| qol-minion | Minion status and upgrade requirements | SH/SB | partial | high | M | codex | #481. Started 2026-12-17 15:31. `items.minion_helper`: next-tier panel, costs learned from the player's own menus, Crafted Minions labels, Minions card; no api change. |
+| qol-minion | Minion status and upgrade requirements | SH/SB | partial | high | M | codex | #481. Started 2026-12-17 15:29. `items.minion_helper`: next-tier panel, costs learned from the player's own menus, Crafted Minions labels, Minions card; no api change. |
 | qol-minion-storage | Minion storage XP and production estimates | SH | partial | high | M | todo | Menu value exists without XP or production calculations. |
 | qol-inferno | Inferno minion profit and fuel safeguards | SH | missing | med | L | todo | Requires specialized fuel costs and expected output data. |
 | qol-fann | Fann pet training cost | SH | missing | low | S | todo | Compare training cost and expected XP. |
