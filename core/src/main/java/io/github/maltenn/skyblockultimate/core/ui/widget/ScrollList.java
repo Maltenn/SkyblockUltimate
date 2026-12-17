@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.ui.widget;
 
+import io.github.maltenn.skyblockultimate.api.ui.ColorRef;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
@@ -34,6 +35,8 @@ public final class ScrollList extends Component {
     static final float MIN_THUMB = 16;
     static final double SHOW_AFTER_SCROLL_MS = 600;
     static final double FADE_MS = 80;
+    /** How far the bottom fade reaches into the rows, in gp. */
+    static final float FADE_EDGE = 14;
 
     private final IntFunction<Component> rowFactory;
     private final IntToDoubleFunction heights;
@@ -49,6 +52,7 @@ public final class ScrollList extends Component {
     private float dragFrom;
     private float dragScroll;
     private float gutter;
+    private ColorRef fadeTo;
 
     /** Rows of one height. */
     public ScrollList(int count, float rowHeight, IntFunction<Component> rowFactory) {
@@ -84,6 +88,15 @@ public final class ScrollList extends Component {
     public ScrollList gutter(float width) {
         gutter = Math.max(0, width);
         relayout();
+        return this;
+    }
+
+    /**
+     * Fades the rows out over the last {@link #FADE_EDGE} gp into the given colour while more rows
+     * wait below, so a list cut by its frame reads as one that goes on (round 7).
+     */
+    public ScrollList fadeBottom(ColorRef color) {
+        fadeTo = color;
         return this;
     }
 
@@ -356,6 +369,12 @@ public final class ScrollList extends Component {
             row.paint(out, ctx);
         }
         out.popClip();
+        if (fadeTo != null && overflows() && scroll < contentHeight() - b.height() - 0.5f) {
+            int to = ctx.theme().color(fadeTo);
+            float rows = b.width() - gutter;
+            float h = Math.min(FADE_EDGE, b.height() / 3);
+            out.fillGradient(b.x(), b.bottom() - h, rows, h, 0, to & 0x00FFFFFF, Colors.withAlpha(to, 150), 0.6f, to);
+        }
         if (!overflows()) {
             return;
         }

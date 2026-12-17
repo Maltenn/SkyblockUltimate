@@ -505,7 +505,10 @@ public final class EditorChrome {
         float bottom = meetsStrip && atBottom ? strip.y() - 4 : height - EDGE;
         float eased = slide;
         float x = Math.round(EDGE - (w + EDGE) * (1 - eased));
-        list = new Rect(x, top, w, Math.max(40, bottom - top));
+        // Round 7: the drawer ends a pad under its last whole row, no strip of empty panel below.
+        float head = 4 + TITLE_HEIGHT + 4;
+        int fit = Math.max(1, (int) Math.floor((bottom - top - head - 4) / ROW));
+        list = new Rect(x, top, w, Math.max(40, Math.min(bottom - top, head + fit * ROW + 4)));
 
         // The tab first: the drawer's own shadow falls over its root.
         float tabX = eased <= 0 ? 0 : list.right();

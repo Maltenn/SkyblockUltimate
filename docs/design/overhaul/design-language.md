@@ -1679,7 +1679,8 @@ rows), all of the chrome is these four elements:
 > a 1 px dark outline. Overhaul's HUD cards take it (`hud_blocky`) and keep the smooth font, the
 > lit fill and the grain; the editor's strip, selection bar, drawer and switches are drawn from
 > `Themes.blocky(theme)`. Fewer layers on the selected card: no accent wash, no glow, one ring and
-> the corner marks. The drawer has its `Widgets` title and shown / total count back.
+> the corner marks. The drawer has its `Widgets` title and shown / total count back, and ends a
+> pad under its last whole row.
 
 **Opening:**
 - The editor shows `editor_scrim` over the live world, with no blur.
@@ -2072,7 +2073,10 @@ kerning or smooth text scaling turns out to matter.
 - **Titles back where they orient:** settings area names and `Results`, the editor drawer's
   `Widgets` with its count, the Connection card header, and the plain
   chest titles (`Chest`, `Large Chest`, ...). The mod's name stays off.
-- **Settings (9.12):** three levels in one list, opening in place with a grow animation.
+- **Settings (9.12):** three levels in one list, opening in place with a grow animation. One
+  control column down the whole tree (a setting's control ends where the feature switches end),
+  slider value columns at least three digits wide so stacked tracks match, the list fades out at
+  its bottom edge while more rows wait, and no hairline peeks above the open area.
 - **HUD editor (9.13):** blocky cards and chrome in Overhaul as in Lite; selection without wash
   or glow.
 

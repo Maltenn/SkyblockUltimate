@@ -145,7 +145,8 @@ public final class SettingsPage {
         TextEditState state = new TextEditState(64, c -> c >= ' ');
         this.search = new TextField("Search", state, this::search).hint("/").searchGlass();
         this.close = new IconButton(() -> onClose.run());
-        this.list = new ScrollList(0, ROW_STEP, i -> shownHeight(i), i -> component(items.get(i))).gutter(GUTTER);
+        this.list = new ScrollList(0, ROW_STEP, i -> shownHeight(i), i -> component(items.get(i))).gutter(GUTTER)
+                .fadeBottom(ThemeTokens.SURFACE);
         this.undoButton = new QuietButton("Undo", this::undo);
         this.sheet = new Sheet();
 
@@ -1644,6 +1645,19 @@ public final class SettingsPage {
             this.model = model;
         }
 
+        /** True when the area right under this one in the list is the open one. */
+        private boolean nextOpen() {
+            if (area == null || !query.isEmpty()) {
+                return false;
+            }
+            for (int i = 0; i + 1 < areas.size(); i++) {
+                if (areas.get(i).module().equals(model.module())) {
+                    return areas.get(i + 1).module().equals(area);
+                }
+            }
+            return false;
+        }
+
         private boolean open() {
             return model.module().equals(area) && query.isEmpty();
         }
@@ -1719,7 +1733,9 @@ public final class SettingsPage {
                     theme.color(open || hot ? ThemeTokens.TEXT : ThemeTokens.TEXT_SECONDARY), TextShadow.NONE);
             out.text(count, Math.round(b.right() - 6 - countW), textY(ctx, top, h, TextStyle.CAPTION), TextStyle.CAPTION,
                     theme.color(ThemeTokens.TEXT_MUTED), TextShadow.NONE);
-            if (!open && !hot) {
+            if (!open && !hot && !nextOpen()) {
+                // The open area's own fill marks the edge under the row above it; a hairline there
+                // too would peek over the list's top when the open area is revealed.
                 out.fillRect(b.x() + 6, top + AREA_STEP - 1, b.width() - 12, 1, 0, theme.color(ThemeTokens.STRIP_DIVIDER));
             }
             if (focusVisible()) {
@@ -1912,7 +1928,9 @@ public final class SettingsPage {
         }
 
         private float rightInset() {
-            return chevron ? 4 + 12 : 4;
+            // A setting's control ends where the feature switches end (round 7): one control column
+            // down the whole tree, the chevrons' column left clear.
+            return chevron || nested ? 4 + 12 : 4;
         }
 
         private float labelX() {
