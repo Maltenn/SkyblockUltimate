@@ -200,6 +200,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_supply_recovered` | unverified | `[MVP+] Alex recovered one of Elle's supplies! (3/6)` |
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` |
 | `chat.combat.ragnarock_cancelled` | unverified | `You were hit! Your Ragnarock cast was cancelled.`, `Cast canceled after a hit! Ragnarok failed.` |
+| `chat.combat.fire_freeze_professor` | unverified | `[BOSS] The Professor: Oh? You found my Guardians' one weakness?` |
 | `tab.mining.mineshaft_pity` | unverified | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore |
 | `chat.mining.mineshaft` | unverified | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |

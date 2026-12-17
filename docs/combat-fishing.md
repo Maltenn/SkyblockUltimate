@@ -500,6 +500,62 @@ Measure channel, buff and cooldown lengths with and without cooldown reductions.
 Check the gain description and how reforges and stars affect it. Look for a casting
 chat line that could replace the timer guess.
 
+### Fire Freeze (#516, `combat.fire_freeze`)
+
+Enabled by default anywhere in SkyBlock. Right-click the Fire Freeze Staff to mark the
+circle at your feet. The movable card shows time to impact and how many mobs are inside,
+then the frozen count and shortest time left, or **Missed** for two seconds. The ring
+stays where you cast. Mob labels follow each target. In the Hub, `world.diana_info`
+keeps its own labels and these labels start hidden.
+
+The action-bar mana spend confirms a click when its ability contains the word “freeze”
+in any case. A covered action bar leaves **~Charging** and the estimate still runs.
+With no click event, the mana line can start a circle while you hold the staff.
+The shared `cooldowns.state` deadline takes priority and blocks early clicks. A tilde
+on the cooldown marks the local fallback. On F3/M3 the Professor's Guardians weakness
+line starts a separate **Cast in** countdown, then **Cast now** for three seconds.
+All alerts are local. Nothing is sent to the server.
+
+#### Settings
+
+All keys below use `combat.fire_freeze.` and take effect immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `show` | `auto` | Active timers and misses. `always` adds Ready while holding the staff. `off` hides the card only. |
+| `ring`, `labels`, `hub_labels` | on, on, off | Charging ring, individual timers and permission to label in the Hub |
+| `delay_seconds`, `freeze_seconds` | 5, 10 | Time to impact (1–10) and frozen duration (1–30) |
+| `radius`, `height` | 5, 5 | Horizontal radius (2–10 blocks) and tolerance above or below the centre (1–10) |
+| `cooldown_seconds`, `confirm_ms` | 10, 1500 | Fallback cooldown (1–60 s) and mana confirmation window (0–5000 ms) |
+| `again_seconds`, `again_alert` | 5, on | Remind once per batch at 0–15 seconds left (0 disables). Toggle the local “Freeze again” alert. |
+| `immune` | `Manticore` | Comma-separated names, case-insensitive. Bosses count unless listed. |
+| `professor`, `professor_seconds`, `professor_alert` | on, 6.0, on | Dungeon cue, delay in tenths (0–15 s) and “Cast Fire Freeze” alert |
+| `title`, `sound` | off, on | Use a title instead of a line and play a ping |
+
+#### Values and triggers
+
+Use the prefix `combat.fire_freeze_`. Values include `phase` (charging, frozen, cooldown
+or ready), `lands_tenths`, `in_circle`, `frozen` (count), `frozen_tenths` (shortest),
+`ready_seconds`, `confirmed` (current or last circle), `casts` (confirmed this session)
+and `professor_tenths`. Island, server and profile changes clear the session.
+Triggers are `cast` (confirmed, island), `landed` (caught, island), `ending` (count,
+seconds_left) and `professor_now` (seconds of delay). Muting alerts keeps triggers active.
+
+#### Not verified yet
+
+Use `/sbu record` while casting into a crowd. Check the mana-line ability name, ring
+alignment, horizontal radius, vertical reach, label height on tall mobs, and the
+5 s delay, 10 s freeze and 10 s cooldown. Check immunity for Manticore, dungeon bosses
+and Guardians. We restart a second freeze from its impact. Check whether it extends
+the first instead. On F3/M3 verify the exact Professor line and best cast delay.
+The 5/10/10 timings and 6.0 s Professor delay remain adjustable estimates.
+
+#### Not in this run
+
+Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or replacing
+Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
+or glow. Item tooltips and slot cooldown text belong to `features/items`.
+
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
