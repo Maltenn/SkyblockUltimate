@@ -12,8 +12,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
@@ -33,6 +40,8 @@ public final class ItemGuardHook {
     private static GameSession session;
     private static Consumer<String> tell;
     private static boolean failed;
+    private static boolean useHook;
+    private static boolean stoppedPress;
 
     private ItemGuardHook() {
     }
@@ -43,6 +52,49 @@ public final class ItemGuardHook {
         bridge = items;
         session = game;
         tell = chat;
+        try {
+            // Veto before WorldSignals observes a use and starts an ability cooldown.
+            Identifier phase = Identifier.fromNamespaceAndPath("skyblockultimate", "item_guard");
+            UseItemCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
+            UseBlockCallback.EVENT.addPhaseOrdering(phase, Event.DEFAULT_PHASE);
+            UseItemCallback.EVENT.register(phase, (player, level, hand) ->
+                    mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
+            UseBlockCallback.EVENT.register(phase, (player, level, hand, hit) ->
+                    mayUse(player, hand) ? InteractionResult.PASS : InteractionResult.FAIL);
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (!client.options.keyUse.isDown()) {
+                    stoppedPress = false;
+                }
+            });
+            useHook = true;
+        } catch (RuntimeException | LinkageError e) {
+            useHook = false;
+            LOG.warn("Item use guard is off", e);
+        }
+    }
+
+    public static boolean useHookApplied() {
+        return useHook;
+    }
+
+    public static boolean mayUse(Player player, InteractionHand hand) {
+        try {
+            if (!useHook || !active() || player != Minecraft.getInstance().player) {
+                return true;
+            }
+            ItemStack stack = player.getItemInHand(hand);
+            if (stack.isEmpty()) {
+                return true;
+            }
+            // Repeats from holding use must never reach the confirmation window.
+            if (stoppedPress) {
+                return false;
+            }
+            stoppedPress = !allowed(stack, Action.USE);
+            return !stoppedPress;
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            return failOpen(e);
+        }
     }
 
     public static boolean applied() {
@@ -146,9 +198,14 @@ public final class ItemGuardHook {
         }
         var warning = result.get();
         String others = warning.protectedStacks() > 1 ? " and " + (warning.protectedStacks() - 1) + " more" : "";
-        String repeat = action == Action.DROP ? "Drop" : "Click";
+        String repeat = switch (action) {
+            case DROP -> "Drop";
+            case USE -> "Right-click";
+            default -> "Click";
+        };
+        String verb = action == Action.USE ? "use it" : action.name().toLowerCase(Locale.ROOT);
         tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
-                + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + action.name().toLowerCase(Locale.ROOT) + ".");
+                + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + verb + ".");
         return false;
     }
 

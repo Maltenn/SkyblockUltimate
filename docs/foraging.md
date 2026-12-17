@@ -7,6 +7,7 @@
 | [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
 | [Sweep](#sweep-349) (`foraging.sweep`) | Hub, The Park, Galatea, Torrhus Canyon (including both raw modes), Garden and private island | Expected logs, next log, penalties, session and perk |
 | [Moonglade Beacon](#moonglade-beacon-361) (`foraging.beacon`) | Galatea including raw mode `foraging_2` | Live dial guidance, cooldown and ready cue |
+| [Lasso](#lasso-374) (`foraging.lasso`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Target, progress to REEL, time left and catches |
 
 ## Tree progress (303)
 
@@ -269,6 +270,71 @@ Check widget cooldown, ready wording and buff stacks. Note bass sound ids and
 which rows play against the moves separately, as sound events are outside the fact
 recording. Repeat with Stereo Pants. Their extra notes may confuse pitch even
 though the timing window should exclude most of them.
+
+## Lasso (374)
+
+Throw a lasso at a forest creature and hold the line until the game says **REEL**.
+Right-click then to capture an Attribute Shard. An early reel can fail. The HUD is
+display only. It never clicks, times a click, sends anything or reels for you.
+Automating REEL is bannable under Hypixel rules.
+
+On Galatea and Torrhus Canyon the card picks the creature closest to your aim within
+10 degrees and 24 blocks. It watches for a fresh stamina bar in the next 2.5 seconds.
+If two qualify, it drops the bar estimate. A nearby REEL tag still gives a cue.
+Without a known target, only a single cue within 16 blocks qualifies. Timing can
+pick another player's bar. Exact ownership needs a later experimental read-only
+leash-holder API and corresponding domain and platform support.
+
+The meter measures progress **to REEL**. A tilde marks an estimate based on the
+initial 20% stamina guess or, without a readable bar, learned time. With neither
+input the card shows elapsed time. Seconds left use up to three seconds of drain
+readings at least 0.3 seconds apart. Each profile learns the last 20 valid REEL
+fills and durations separately for each lasso. A new bar within four seconds of
+REEL or the reel attempt advances the stage on the same creature.
+
+Under `foraging.lasso`, `lasso_only` requires a held `*_LASSO` by default. Turn it off
+to also cover the Hunting Toolkit. This allows a fresh bar to start a hold without
+a detected throw and increases the risk of picking a neighbour's bar. `ready_sound`
+pings once per stage. `lead_ms` moves that ping up to 1000 ms early based on the
+estimate (default 0). The early ping can be wrong. Wait for the actual REEL cue.
+`ready_title` adds a brief title on that cue (off by default). `session_row` shows
+the catch rate and `result_card` keeps results on screen for three seconds, both on
+by default.
+
+### Values and rules
+
+All names below use the `foraging.` prefix. Live values are `lasso_target`,
+`lasso_progress` (whole percent), `lasso_seconds_left`, `lasso_ready`, `lasso_stage`
+and `lasso_learning`. Session values are `lasso_caught_session`, `lasso_attempts_session`,
+`lasso_early_session`, `lasso_catch_rate` (percent after one attempt),
+`lasso_reaction_ms` (last) and `lasso_reaction_avg_ms`. An attached hunt counts once
+even if it takes several bars or continues after an early click. The
+`foraging_lasso` tracker also counts escapes and catches per creature.
+
+| Trigger | Fields |
+| --- | --- |
+| `lasso_attached` | `target`, `lasso` |
+| `lasso_reel` | `target`, `stage`, `progress_learned` (used a learned fill) |
+| `lasso_caught` | `target`, `seconds`, `stages`, `reaction_ms` when known, `how` (`chat` or `gone`) |
+| `lasso_lost` | `target`, `reason` (`early`, `escaped` or `gone`) |
+
+After a ready click, capture chat or the target disappearing within three seconds
+counts once. Disappearance is circumstantial evidence. Shard drops, the Hunting Box,
+attributes, fusion, critters, nets, black holes and huntraps are separate work.
+There is no in-world highlight or line.
+
+### Not verified yet
+
+Use `/sbu record` on Galatea with each lasso you own. Record three ordinary catches,
+a deliberate early reel, an escape by walking away, a multi-bar Dreadwing or
+Cinderbat, a hold beside another player using a lasso and a Hunting Toolkit throw.
+Check the toolkit's held ID, whether `ItemUsed` fires on both clicks, the bar width,
+two coloured runs and which shrinks, stand IDs and positions when REEL appears,
+the learned fill per lasso and whether another player's fresh bar gets claimed.
+Check styled spans and local clicks separately if the recording omits them.
+Confirm the [capture wording](game-state.md#lasso-374) and correct
+`foraging.lasso.caught` in the data repo. The tag matcher uses the bundled
+`foraging.lasso.reel` expression until the domain catalogue supports its overrides.
 
 ## Not done yet
 

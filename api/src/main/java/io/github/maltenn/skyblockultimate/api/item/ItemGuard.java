@@ -32,7 +32,9 @@ public interface ItemGuard {
         /** Offer to another player. */
         TRADE,
         /** Craft from a quick-craft suggestion. */
-        CRAFT
+        CRAFT,
+        /** Right-click use of the held item, on air or on a block (eat, drink, consume). */
+        USE
     }
 
     @FunctionalInterface

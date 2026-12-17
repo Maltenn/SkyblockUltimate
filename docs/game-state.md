@@ -185,9 +185,15 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.hellion_shield` | unverified | `ASHEN ♨8`, `SPIRIT ♨3`, `CRYSTAL` (inside a tag, optional hits) |
 | `mob.combat.hellion_immune` | unverified | `IMMUNE` |
 | `mob.combat.fire_pillar` | unverified | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) |
+| `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` |
+| `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` |
+| `mob.combat.kuudra_build_spot` | unverified | `Sneak and punch to build!` |
 | `item.combat.dagger_attuned` | unverified | `Attuned: Spirit` (case-insensitive lore) |
 | `chat.combat.hellion_strike_with` | unverified | `Strike using the ASHEN attunement on your dagger!` |
 | `chat.combat.hellion_reduced` | unverified | `Your hit was reduced by Hellion Shield!` |
+| `chat.combat.kuudra_elle` | unverified | `[NPC] Elle: My supplies fell into the lava!` |
+| `chat.combat.kuudra_supply_recovered` | unverified | `[MVP+] Alex recovered one of Elle's supplies! (3/6)` |
+| `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` |
 | `tab.mining.mineshaft_pity` | unverified | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore |
 | `chat.mining.mineshaft` | unverified | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
@@ -292,6 +298,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.vesuvius` | unverified | `Vesuvius`, `(2/2) Vesuvius` |
 | `menu.dungeon_rewards` | unverified | `Catacombs - Floor VII`, `Master Catacombs - Floor VII` |
 | `chat.dungeon.start`, `blood_open`, `blood_done` | unverified | Mort's map or Orb instructions, `The BLOOD DOOR has been opened!` or Watcher greeting, then `You have proven yourself. You may pass.` |
+| `chat.dungeon.wither_door_open` | unverified | `[MVP+] Player1 opened a WITHER door!` or `Player2 opened a WITHER door!` gives the opener in `player`. |
 | `chat.dungeon.boss_entry`, `chat.dungeon.phase.*` | unverified | First boss dialogue on floors 1–7. Phase keys cover bonzo, scarf, guardians, professor, terracottas, giants, maxor, storm, terminals, goldor and necron. Examples include `[BOSS] Sadan: ENOUGH!` and `The Core entrance is opening!` |
 | `chat.dungeon.prince_killed` | unverified | `A Prince falls. +1 Bonus Score`. Record floor availability. |
 | `chat.dungeon.bat_killed` | unverified | `A Bat has been slain. +1 Bonus Score`. Check whether both Prince and Bat appear on every floor. |
@@ -566,6 +573,17 @@ The Garden module checks cleaned lines from the 2026-12-14 recordings in
 | `menu.garden.configure_plots` | verified | `Configure Plots` | menus |
 | `menu.garden.plot_pests` | verified | `This plot has 1  Pest!`, `This plot has 2  Pests!` | menus |
 
+### Garden plots (#376)
+
+Configure Plots uses the existing menu title and `sidebar.garden.plot` name pattern.
+`PlotBookTest` checks these stripped lore lines against the 2026-12-14 menu capture.
+
+| Key | Confidence | Example | Recording |
+| --- | --- | --- | --- |
+| `menu.garden.plot_preset` | verified | `Preset: FullInfinite1`, `Preset: EMPTY` | menus |
+| `menu.garden.plot_cost` | verified | `Cost:` | menus |
+| `menu.garden.plot_greenhouse` | verified | `Greenhouse Plot` | menus |
+
 ### Garden composter upgrades
 
 The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
@@ -606,7 +624,7 @@ matches a line containing `/10 Chums`. `fishing.chum.bucket` matches the head or
 `Empty Chum Bucket` or `Empty Chumcap Bucket`. These are local defaults outside the domain
 catalogue. Verify both variants and the stand positions in a crowded fishing spot.
 With a block watch, the same fact can include `block` (id 0, integer corner), `worn_block`
-(unnamed armor stand helmet) and `carried_block` (Enderman hand). The latter two use the holder's
+(unnamed armor stand helmet) and `carried_block` (Enderman hand or the main or off hand of a Giant, up to 128 blocks away). The latter two use the holder's
 entity id and feet. All three store the vanilla block id in `name` and feed `Mobs.blocks()`,
 never mob matching. Older recordings simply lack these entries.
 
@@ -762,6 +780,19 @@ demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts
 | Key | Confidence | Synthetic examples |
 | --- | --- | --- |
 | `chat.combat.slayer_autoslayer_bank` | unverified | `25,000 coins were taken from your bank for Auto-Slayer.`, `1.9k coins were taken from your bank for Auto-Slayer.` (whole line, group `coins`) |
+
+## Consumable lore hints (#371)
+
+`ConsumeHints` matches whole, trimmed lore lines. The menu capture `2026-12-14-menus.jsonl.gz`
+contains all four kinds of hint, mostly in recipe views. The drink and eat variants are predictions.
+All four local patterns need verification on held items. Left-click hints do not qualify.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `item.consume.right_click` | unverified | `Right-click to consume!`, `Right-click to drink!` |
+| `item.consume.on_use` | unverified | `Consumed on use` |
+| `item.consume.tag` | unverified | `Consumable` |
+| `item.consume.permanent` | unverified | `Consume this item to add its`, `Consume this item to permanently` |
 
 ## Not done yet
 
@@ -993,3 +1024,25 @@ Synthetic examples pending the [Galatea recording](foraging.md#moonglade-beacon-
 | `menu.foraging.beacon_pitch` | unverified | `Current pitch: Normal`. Compare with both rows' notes. |
 | `menu.foraging.beacon_pause` | unverified | `Pause`, `Paused` or `Resume`. Check name, lore and guessed lime dye resume item. |
 | `tab.foraging.beacon_cooldown` | unverified | Guessed format in Moonglade Beacon widget, `Cooldown: AVAILABLE`, `Cooldown: 12m 30s`, `Cooldown: 1h 2m` or `Cooldown: 45s`. |
+
+## Lasso (#374)
+
+The [lasso HUD](foraging.md#lasso-374) reads the stamina bar structurally. Its plain name
+is 8–64 spaces. The read-only styled tag observer merges adjacent spans of equal colour
+and follows the shrinking one of two runs. One run means full on first sight and empty
+thereafter. Blank names have no position in the mob feed. The visible cue does.
+
+| Key | Confidence | Example and checks |
+| --- | --- | --- |
+| `foraging.lasso.reel` | unverified | `REEL`, `  REEL  ` or `REEL!` near the creature. Check stand ID and offset. |
+| `foraging.lasso.caught` | unverified | `You caught a Cinderbat Shard!` or `LASSO! You caught a Hideonleaf Shard!` (guessed wording, confirm with a recording). Extra proof only. |
+## Chat coordinates (#375)
+
+These keyed patterns identify whole player lines. All capture `sender` and `message`.
+The coordinate scanner stays in code because players choose the body format.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.world.channel_message` | unverified | `Guild > [VIP] Carol [Officer]: x: 12, y: 70, z: -30` captures `channel` for Party, Guild, Officer and Co-op. |
+| `chat.world.private_message` | unverified | `From [MVP+] Alice: 12 70 -30` (incoming only). |
+| `chat.world.public_message` | unverified | `[287] ♲ [MVP+] Alice: 12 70 -30` requires the level, with optional emblem and rank. Opt-in only. |

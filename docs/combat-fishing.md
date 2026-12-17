@@ -31,6 +31,36 @@ and `combat.arrow_poison_state` (`ok`, `low`, `missing`) after the first snapsho
 the same fields plus `level` (`danger` for missing poison, `warning` for either low supply,
 `ok` otherwise).
 
+### Kuudra supplies (#373, `combat.kuudra_supplies`)
+
+In Kuudra's Hollow, follow the cyan beam to the nearest supply. Orange beams mark the
+others. Once you pick one up, the beams switch to the nearest open drop-off. Green labels
+show other open spots. Filled spots disappear. On your first run, get within 48 blocks of
+each spot so the mod can learn its tag. Later runs remember the spots until you quit the
+game and treat them as open until a tag or the final delivery says otherwise.
+
+The **Supplies** card shows the party count, phase, distance to the target and whether
+you're carrying. During build the markers disappear. The **Fuel** card counts visible
+cells. Carrying fuel points you to the first ballista build spot seen this session.
+A dash means there's no known target. All guidance is display only.
+
+- Under `combat.kuudra_supplies.`, set `show` to `nearest` for just the closest pile
+  (default `all`). Turn on `line` for a connecting line. Toggle `markers`, `drop_spots`,
+  `fuel` and `hud` separately. These four start on.
+- `alert_done` shows **Supplies done** once per run by default. There is no sound.
+  Set `color_pile`, `color_target` and `color_drop` in AARRGGBB hex. Defaults are
+  `FFFFAA00`, `FF55FFFF` and `FF55FF55`.
+- Pickup is an estimate if chat is silent. A pile disappearing within four blocks of
+  you counts, even if a teammate took it. Your delivery, a phase change or 60 seconds
+  clears the estimate. Markers sit at the Giant's feet and may be offset from the chest.
+
+Rules can read `combat.kuudra_phase` (`arrival`, `supplies`, `build`, `fuel`, `boss`, `done`),
+`combat.kuudra_supplies_done`, `combat.kuudra_supplies_total`, `combat.kuudra_piles`,
+`combat.kuudra_carrying` and `combat.kuudra_target_distance` (metres to one decimal,
+absent without a target). All clear on exit. The `combat.kuudra_phase` trigger reports
+`phase` on changes. `combat.kuudra_supply_recovered` reports `player`, `count`, `total`
+and `self` (true for your delivery) on each recovery line.
+
 ### Area boss timers (#287, `combat.area_bosses`)
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
@@ -642,8 +672,75 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
   block you stand on, on the island you are on; `/sbu waypoint list` and
   `/sbu waypoint remove <name>`. Each waypoint shows a beam, a box and its name with the distance,
   through walls (they mark places, not entities). Kept in `config/skyblockultimate/waypoints.json`.
-  Setting `world.waypoints.beams`.
+  Setting `world.waypoints.beams`. Coordinates shared in chat become temporary markers: see Chat coordinates (#375).
 - New value for everyone: `skyblock.island` (the Mod API's island id, such as `hub`).
+
+### Chat coordinates (#375, `world.chat_coords`)
+
+On by default across SkyBlock. A trusted share marks the block on your current island with
+an outline, a beam and a label showing the sender, optional note and distance. The channel
+sets the colour. These places appear in `/sbu waypoint list` and are never saved to disk.
+Everything stays local. The feature sends no messages or commands.
+
+Each sender gets one destination. Calls within three blocks of one another on the same island
+refresh the first marker and keep its position, channel and note. Labels show `Alice + Bob`
+or `Alice +2` for three callers, clipped to 32 characters including an ellipsis if needed.
+A saved waypoint or another feature's temporary marker within three blocks takes priority.
+Mining handles named Crystal Hollows structure shares matched by `chat.mining.coords_share`.
+
+Markers keep counting down while you're away and reappear on return, even on another server
+for the same island. Leaving `dungeon`, `kuudra` or `mineshaft` discards that instance's markers.
+Disabling the feature or leaving SkyBlock clears everything.
+
+#### Formats
+
+The [keyed chat patterns](game-state.md#chat-coordinates-375) identify the channel and player.
+Public chat requires a bracketed level. NPC, boss and outgoing private messages are excluded.
+The player-written body uses a scanner in code. Try `x: 12, y: 70, z: -30 | Hub`,
+`X:12 Y:70 Z:-30`, `x=12 y=70 z=-30`, `boss here 12 70 -30`, `(12, 70, -30)` or
+`[12 70 -30]`. Decimal coordinates round down to the block, so `-12.5` becomes `-13`.
+The first labelled triple wins. Otherwise there must be just one bare triple.
+
+Bare commas require a following space to avoid prices like `1,250,000`. Longer runs,
+three numbers all below 10 in magnitude and suffixes like `25k` are rejected. All formats
+require Y from -64 to 319 and X and Z within ±10,000. If ordinary numbers in chat still look
+like places, turn off `bare`.
+
+#### Settings
+
+Under `world.chat_coords.`, changes take effect immediately.
+
+- `party`, `coop` and incoming `private` are on. `guild`, `officer` and `public` are opt-in.
+  `ignore` starts empty and accepts comma-separated names, ignoring case. `bare` starts on.
+- `seconds` defaults to 180 (15–1800) from the last share. Markers fade to 25% opacity over
+  the last ten seconds. `max_markers` defaults to 6 (1–20) across islands. The least recently
+  refreshed marker goes first.
+- `clear_on_arrival` is on. After three seconds, coming within four blocks horizontally and
+  six vertically clears the marker, including your own shares.
+- `beam` is on. `notify` (a three-second local line with distance when known) and `sound`
+  (a local ping) are off.
+
+#### Values and triggers
+
+`world.chat_markers` counts all live markers. On the current island, `world.chat_marker`
+shows the newest label and `world.chat_marker_distance` gives metres to the nearest marker
+to one decimal. Both clear when none are visible. Distance also clears without a position.
+`world.chat_marker_added` supplies `sender`, `channel`, `x`, `y`, `z`, `note`, `merged` and
+`distance` (-1 if unknown), including merges. `world.chat_marker_reached` supplies the first
+`sender` and `x`, `y`, `z` only on arrival.
+
+#### Not verified yet
+
+Use `/sbu record` with party, guild and co-op members posting labelled and bare coordinates
+and notes, an incoming private share and a minute of busy public Hub chat. Check Co-op spelling,
+guild rank placement, party levels, public emblems and false positives with `bare` on.
+Check whether local mod output reaches `ChatPatterns` and confirm it never creates markers.
+Verify the `kuudra` and `mineshaft` island ids and inspect labels and fading at 10, 50 and 200 m.
+
+Outside #375 are sending your coordinates and clicking to keep or hide a share (`nav-share`,
+which needs local chat actions in the API), a manual clear subcommand for `/sbu waypoint`
+(platform work), ground snapping (needs block queries), inferring another island from a note,
+Diana or rare-mob special cases and route imports (`nav-import`).
 
 ### Mob health bars (#347, `combat.health`)
 
@@ -721,6 +818,12 @@ healing numbers, rewriting other tags including #347 health text, and textured w
 
 ## For developers
 
+- #373 · While a block watch is active, `EntityCapture` checks live Giants within 128
+  blocks before filtering invisible or distant mobs. `BlockScan.held` emits one watched
+  `carried_block` at the feet, main hand first. No fact format change. During build the
+  chest watch closes, so the fallback for missed ballista announcements needs another
+  chest watcher or a replay supplying carried chests.
+
 - `NameTagText.add` registers an owned client-thread display rewriter. First edit wins. Call
   `Handle.refresh()` when decisions change. `/sbu status` reports missing or failed hooks,
   which leave vanilla text intact. No entity changes or server traffic.
@@ -788,6 +891,14 @@ shows real time during slow drain when the difference reaches ten seconds.
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
 ## Not done yet
+
+- #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
+  to the boss. Walk past every pile and drop-off. Confirm the island id, every Elle line
+  and phase keyword, recovery wording, whether a personal pickup line exists, and drop
+  and build tags before and after filling. Check Giant invisibility, the held block id
+  (`minecraft:chest` assumed), whether fuel uses Giants too and the chest-to-feet offset.
+  If over about three blocks, add holder yaw to `BlockSeen` in a later change to move
+  the marker. Check the sidebar objective for a cheaper phase signal.
 
 - **Fire (#363)** needs `/sbu record` through T2 and T3/T4 with another nearby Demonlord.
   Check the plain pillar text, singular `hit`, duplicate 7s updates, landing distance
