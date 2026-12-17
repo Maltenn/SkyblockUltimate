@@ -801,3 +801,5 @@ which head or hand slot is used. Check particle ids including lava and flame and
 with bite or sea-creature cues. Check repeated sound ids and volumes, including the catch
 pling. Measure FPS with and without the filter at Backwater Bayou and Crimson Isle lava
 using the [performance procedure](performance.md).
+
+[Fishing crowds](performance.md#fishing-crowds-354-performancefishing) adds crowd detection, named hooks and nearest-hook particle filtering through the same strictest-wins limits.

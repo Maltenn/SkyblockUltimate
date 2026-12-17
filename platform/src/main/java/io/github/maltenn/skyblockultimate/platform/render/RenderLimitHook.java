@@ -1,12 +1,16 @@
 package io.github.maltenn.skyblockultimate.platform.render;
 
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Stats;
 import io.github.maltenn.skyblockultimate.core.render.RenderLimitRegistry;
 import io.github.maltenn.skyblockultimate.core.render.RenderPlan;
 import io.github.maltenn.skyblockultimate.platform.world.FishingWatch;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
@@ -15,6 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -23,6 +28,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -50,6 +56,21 @@ public final class RenderLimitHook {
     private static int ticks;
     private static boolean failed;
     private static long planned;
+    private static final Vec3[] EMPTY = new Vec3[0];
+    private static volatile Vec3[] hiddenHooks = EMPTY;
+    private static volatile Map<ParticleType<?>, String> particleIds = Map.of();
+    private static long dropped;
+    private static long thinned;
+
+    public static Stats stats() {
+        return failed || registry == null ? Stats.NONE : registry.stats();
+    }
+
+    private static void report(Minecraft client, int near, int hooks, boolean inGame) {
+        boolean available = !failed && entityHookApplied() && particleHookApplied() && soundHookApplied();
+        registry.report(new Stats(near, hooks, hidden.size(), inGame ? dropped : 0, inGame ? thinned : 0,
+                inGame ? client.getFps() : 0, available));
+    }
 
     private RenderLimitHook() {
     }
@@ -82,31 +103,64 @@ public final class RenderLimitHook {
 
     /** Called once per client tick. */
     public static void tick(Minecraft client) {
-        if (registry == null || failed || ++ticks % EVERY != 0) {
+        if (registry == null || ++ticks % EVERY != 0) {
             return;
         }
         try {
-            Limits now = onSkyblock.getAsBoolean() ? registry.current() : Limits.NONE;
+            if (failed) {
+                registry.report(Stats.NONE);
+                return;
+            }
+            boolean inGame = onSkyblock.getAsBoolean() && client.level != null && client.player != null;
+            Limits now = inGame ? registry.current() : Limits.NONE;
+            // Resolve ids once so a particle never needs to build an identifier string.
+            if (particleIds.isEmpty() && (now.otherHooks().particleRadius() > 0 || now.fishingFocus().radius() > 0
+                    || !now.hiddenParticles().isEmpty() || now.particlePercent() < 100)) {
+                Map<ParticleType<?>, String> ids = new IdentityHashMap<>();
+                for (var type : BuiltInRegistries.PARTICLE_TYPE) {
+                    ids.put(type, String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(type)));
+                }
+                particleIds = ids;
+            }
             if (!now.fishingFocus().equals(limits.fishingFocus())) {
                 LAST_PLAY.clear();
             }
             limits = now;
             ClientLevel level = client.level;
             LocalPlayer player = client.player;
-            if (level == null || player == null || (!now.hideDecorativeStands() && !now.hideOtherPlayers()
-                    && now.nameTagDistance() == 0 && now.maxNameTags() == 0 && now.maxDamageNumbers() == 0
-                    && !now.hideOtherBobbers() && !now.hideChum() && now.maxItems() == 0)) {
+            boolean entityRules = now.hideDecorativeStands() || now.hideOtherPlayers()
+                    || now.nameTagDistance() > 0 || now.maxNameTags() > 0 || now.maxDamageNumbers() > 0
+                    || now.hideOtherBobbers() || now.hideChum() || now.maxItems() > 0;
+            if (!inGame || (!entityRules && !now.otherHooks().watch())) {
                 hidden = Set.of();
+                hiddenHooks = EMPTY;
+                report(client, 0, 0, inGame);
                 return;
             }
             List<RenderPlan.Seen> seen = new ArrayList<>();
             for (Entity entity : level.entitiesForRendering()) {
+                if (!entityRules && !(entity instanceof FishingHook)) {
+                    continue;
+                }
                 RenderPlan.Seen s = describe(entity, player);
                 if (s != null) {
                     seen.add(s);
                 }
             }
-            hidden = Set.copyOf(RenderPlan.hidden(seen, now, player.getGameProfile().name()));
+            hidden = entityRules ? Set.copyOf(RenderPlan.hidden(seen, now, player.getGameProfile().name())) : Set.of();
+            List<RenderPlan.Seen> hooks = now.hideOtherBobbers() ? new ArrayList<>() : List.of();
+            if (now.hideOtherBobbers()) {
+                for (var entity : seen) {
+                    if (entity.kind() == RenderPlan.Kind.FISHING_HOOK && hidden.contains(entity.id())) {
+                        hooks.add(entity);
+                    }
+                }
+            }
+            hiddenHooks = hooks.isEmpty() || now.otherHooks().particleRadius() == 0 ? EMPTY
+                    : hooks.stream().sorted(Comparator.comparingDouble(RenderPlan.Seen::distance)).limit(64)
+                            .map(h -> level.getEntity(h.id())).filter(FishingHook.class::isInstance)
+                            .map(Entity::position).toArray(Vec3[]::new);
+            report(client, RenderPlan.otherHooksNear(seen, Stats.CROWD_RADIUS), hooks.size(), true);
             planned++;
         } catch (RuntimeException | LinkageError e) {
             fail(e);
@@ -119,8 +173,10 @@ public final class RenderLimitHook {
         }
         double distance = Math.sqrt(entity.distanceToSqr(player));
         if (entity instanceof FishingHook hook) {
-            boolean own = hook == player.fishing || hook.getPlayerOwner() == player;
-            return new RenderPlan.Seen(hook.getId(), RenderPlan.Kind.FISHING_HOOK, false, "", false, false,
+            Player owner = hook.getPlayerOwner();
+            boolean own = hook == player.fishing || owner == player;
+            String name = owner == null ? "" : owner.getGameProfile().name().toLowerCase(Locale.ROOT);
+            return new RenderPlan.Seen(hook.getId(), RenderPlan.Kind.FISHING_HOOK, false, name, false, false,
                     !own, distance);
         }
         if (entity instanceof ArmorStand stand) {
@@ -178,18 +234,33 @@ public final class RenderLimitHook {
 
     public static boolean mayCreate(ParticleOptions options, double x, double y, double z) {
         Limits now = limits;
-        var focus = now.fishingFocus();
-        boolean fishing = !Double.isNaN(x) && focus.radius() > 0 && !focus.particles().isEmpty();
-        if (failed || (!fishing && now.hiddenParticles().isEmpty() && now.particlePercent() >= 100)) {
-            return true;
-        }
         try {
-            String type = String.valueOf(BuiltInRegistries.PARTICLE_TYPE.getKey(options.getType()));
+            var focus = now.fishingFocus();
+            var hooks = hiddenHooks;
+            boolean positioned = !Double.isNaN(x);
+            boolean fishing = positioned && focus.radius() > 0 && !focus.particles().isEmpty();
+            boolean nearby = positioned && hooks.length > 0 && now.otherHooks().particleRadius() > 0;
+            boolean general = !now.hiddenParticles().isEmpty() || now.particlePercent() < 100;
+            if (failed || !(fishing || nearby || general)) {
+                return true;
+            }
+            String type = particleIds.getOrDefault(options.getType(), "");
+            if (nearby && now.otherHooks().particles().contains(type)) {
+                double nearest = Double.POSITIVE_INFINITY;
+                for (Vec3 hook : hooks) {
+                    nearest = Math.min(nearest, hook.distanceToSqr(x, y, z));
+                }
+                if (RenderPlan.dropHookParticle(type, Math.sqrt(nearest), FishingWatch.focusDistance(x, y, z), now)) {
+                    dropped++;
+                    return false;
+                }
+            }
             if (fishing && focus.particles().contains(type)
                     && !RenderPlan.drawFishingParticle(type, FishingWatch.focusDistance(x, y, z), now)) {
+                dropped++;
                 return false;
             }
-            return RenderPlan.drawParticle(type, now, ThreadLocalRandom.current().nextDouble());
+            return !general || RenderPlan.drawParticle(type, now, ThreadLocalRandom.current().nextDouble());
         } catch (RuntimeException | LinkageError e) {
             fail(e);
             return true;
@@ -216,6 +287,7 @@ public final class RenderLimitHook {
                     || FishingWatch.focusDistance(x, y, z) <= focus.radius();
             long time = System.nanoTime() / 1_000_000L;
             if (!RenderPlan.playSound(id, time, LAST_PLAY.getOrDefault(id, Long.MIN_VALUE), near, now)) {
+                thinned++;
                 return false;
             }
             LAST_PLAY.put(id, time);
@@ -228,6 +300,7 @@ public final class RenderLimitHook {
 
     public static void fail(Throwable e) {
         failed = true;
+        hiddenHooks = EMPTY;
         hidden = Set.of();
         limits = Limits.NONE;
         LOG.error("Skyblock Ultimate render limits failed; drawing everything from now on", e);
