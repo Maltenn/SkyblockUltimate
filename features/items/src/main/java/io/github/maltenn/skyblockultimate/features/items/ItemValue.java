@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
 import io.github.maltenn.skyblockultimate.api.item.Tooltips;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import java.util.ArrayList;
@@ -28,6 +29,9 @@ import java.util.OptionalDouble;
 @RegisterFeature(id = "items.value")
 public final class ItemValue implements Feature {
     public static final Setting<Boolean> STARS = Setting.toggle("items.value.stars", true);
+    public static final Setting<Boolean> BREAKDOWN = Setting.toggle("items.value.breakdown", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber("items.value.breakdown_rows", 8, 1, 20);
+    public static final Setting<Boolean> COSMETICS = Setting.toggle("items.value.cosmetics", true);
 
     static ItemUpgrades upgrades(FeatureContext context) {
         try {
@@ -44,8 +48,9 @@ public final class ItemValue implements Feature {
         Prices prices = context.service(Prices.class);
         Settings settings = context.service(Settings.class);
         ItemUpgrades upgrades = upgrades(context);
-        context.own(context.service(Tooltips.class).add(context.featureId(),
-                item -> lines(item, prices, settings.get(STARS) ? upgrades : null)));
+        var provider = new ValueBreakdown(prices, settings, upgrades);
+        context.on(PricesUpdated.class, event -> provider.refresh());
+        context.own(context.service(Tooltips.class).addWithShift(context.featureId(), provider));
     }
 
     static List<TooltipLine> lines(SkyblockItem item, Prices prices, ItemUpgrades upgrades) {
@@ -95,11 +100,7 @@ public final class ItemValue implements Feature {
         if (stars.coins() > 0 || stars.unknown()) {
             parts.put("stars", stars.coins());
         }
-        double enchants = 0;
-        for (Map.Entry<String, Integer> enchant : item.enchantments().entrySet()) {
-            enchants += price(prices, "ENCHANTMENT_" + enchant.getKey().toUpperCase(Locale.ROOT) + "_" + enchant.getValue());
-        }
-        parts.put("ench", enchants);
+        parts.put("ench", EnchantValue.coins(item, prices).coins());
         double gems = 0;
         Map<?, ?> types = item.attribute(GEM_TYPES).filter(Map.class::isInstance).map(Map.class::cast).orElse(Map.of());
         for (Map.Entry<String, String> gem : item.gems().entrySet()) {
@@ -114,6 +115,11 @@ public final class ItemValue implements Feature {
         parts.put("books", hot * price(prices, "HOT_POTATO_BOOK") + fuming * price(prices, "FUMING_POTATO_BOOK"));
         parts.put("aow", item.artOfWar() ? price(prices, "THE_ART_OF_WAR") : 0);
         parts.put("recomb", item.recombobulated() ? price(prices, "RECOMBOBULATOR_3000") : 0);
+        var upgrades = UpgradeParts.of(item, prices);
+        for (String group : List.of("reforge", "scrolls", "mods", "parts", "accessory")) {
+            double coins = upgrades.coins(group);
+            if (coins > 0) parts.put(group.equals("accessory") ? "acc" : group, coins);
+        }
         return parts;
     }
 

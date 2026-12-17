@@ -81,7 +81,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
-| `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator, stars and prestige). Pets excluded. The menu value panel uses the same estimate | `items.value.stars` (on) |
+| `items.value` | Lowest BIN plus stars and prestige, enchants, gems, potato books, Art of War, recombination, reforge stone, Necron and power scrolls, modifier books and consumables, drill and rod parts, Etherwarp, tuners and enrichment. Shift lists groups, missing prices and separate cosmetics. Pets excluded. | `items.value.stars`, `breakdown`, `cosmetics` (on), `breakdown_rows` (8) |
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
 | [`items.trade_value`](#trade-value-351) | Both trade offers, net, price warnings and change alerts | On by default, see below |
 | `items.menu_value` | Panel beside storage menus (chests, backpacks, Ender Chest and storage pages, sacks, vault, minions, Accessory Bag, wardrobe, pets): total value, then the most valuable entries with icon, merged count and value, then "+N more". Sacks count the lore's `Stored:` amount (unverified wording) | `menu_value.rows` (5), `.min_total`, `.every_menu` |
@@ -576,6 +576,47 @@ Under `items.essence`, `next_star`, `to_max`, `owned`, `shop_panel` and `lore_co
 balance, `items.essence_shop_short` gives the shortage and `items.essence_shop_cost` its instant-buy
 cost when known. `items.essence_shop_enough` fires once per opening when all visible next tiers
 are covered, with `type`, `owned` and `needed`.
+
+<a id="estimated-value-parts-itemsvalue-issue"></a>
+
+## Estimated value parts (`items.value`, #462)
+
+The tooltip, storage, trade and auction estimates use the same upgrade prices. Start with the
+lowest BIN and add installed parts at Bazaar sell, lowest BIN or NPC value, in that order.
+This measures build cost. A listed base may already include upgrades, so the result can
+overstate resale value. No server action, extra library or community data service is involved.
+The two local tables under `data/items/` use Hypixel's item list for display-name lookups.
+
+Stacking enchants cost one level-I book. Other enchants use the exact book first. Through V,
+an absent quote falls back to the nearest priced lower level, doubling the count per step.
+Efficiency contributes only through Silex on drills and pickaxes, one per level above V up to five.
+Each distinct blade scroll counts once, up to three. Etherwarp includes both Conduit and Merger.
+
+Hold Shift for normal stars with essence and materials, master stars, earlier prestige tiers,
+enchants and ultimates, books, gems, reforge, scrolls, mods, installed parts and enrichment.
+Dyes, gear skins and runes are shown separately and never raise the estimate. Missing prices
+for counted upgrades or enchants mark the tooltip total with `+`. The red row names and counts
+unpriced parts. When rows overflow, the warning keeps a slot and `+N more` shows how many are hidden.
+The last hover is reused until the item, star setting or price revision changes.
+
+### Settings
+
+Under `items.value`, `stars` includes star and prestige investment, `breakdown` enables Shift rows
+and `cosmetics` shows cosmetic costs. All three default on. `breakdown_rows` defaults to 8 (1–20).
+Changes apply on the next hover. No values or triggers are added.
+
+### Not verified yet
+
+With `/sbu record` active, hover maxed gear, a fitted drill and rod, an AOTV with Etherwarp and
+tuners, an enriched accessory, a dyed or skinned helmet, a runed item and a Necron blade with
+scrolls. Check every field name and shape in `value_upgrades.tsv`, the modifier ids in
+`reforge_stones.tsv` and whether `enchantments` reports actual stacking levels.
+
+Outside #462 are gem slot unlocks (need slot costs in core and `ItemUpgrades`), reforge fees by
+rarity, clean bases, resale weights and rough confidence (need an auction job in the data repo),
+free built-in enchant exceptions (need an item list), boosters, attribute shards, pets and their
+items or skins, wardrobe and equipment set totals, moving the tables to the data repo and
+tooltip styling.
 
 ## Pet XP tooltips (#227)
 
