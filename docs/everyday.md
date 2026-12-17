@@ -471,6 +471,8 @@ remaining time. Mining owns its alerts. It contributes no item values or trigger
 - Check whether `HELD_ITEM` updates before the mana segment after a hotbar swap.
 - Follow up separately on Ragnarok casting and cancellation phases.
 
+[Ability cooldowns on slots](prices.md#ability-cooldowns-on-slots-365) uses the same timers for item bars, menu text, tooltips and held values.
+
 ## Chat filter (#339)
 
 Open `/sbu settings chat` and expand **Chat filter**. The first option is
