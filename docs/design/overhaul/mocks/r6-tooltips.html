@@ -1,0 +1,693 @@
+<!doctype html>
+<!--
+  Round 6 · the same twelve items, polished from Marc's round 5 notes.
+  - No stat icons: the value in its SkyBlock stat colour, the stat name small and muted after it.
+  - Enchants: no well, no hairlines. Two quiet columns; maxed enchants are gold and a slow glint
+    travels down them one after another; the ultimate leads as foil text over a fading hairline.
+  - Divan's Drill: both mining stats at one weight, parts as three sockets, fuel as one amber gauge.
+  - Pets: real head skins drawn as the inventory draws a skull (r6-heads.js).
+  - Footer: one price and a SHIFT key. ?page=5 holds Shift: the other prices slide up above the
+    footer (auction, Bazaar, and a pet wearing a skin: pet and skin priced apart).
+  - Coins: the round 6 pick, coin A Minted (r6-symbols.js).
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Tooltips · Round 6</title>
+<style>
+  @font-face { font-family:"Space Grotesk"; font-weight:400 700; src:url(fonts/space-grotesk-var.ttf) format("truetype") }
+  :root {
+    --surface:#111328; --sunken:#0b0c1d; --raised:#1a1d3a;
+    --text:#edeeff; --text-secondary:#c3c7ee; --text-muted:#9196c8; --accent-text:#b7b4ff;
+    --legendary:#ffb547; --epic:#bc85ff; --rare:#7a9bff; --uncommon:#5ee08a;
+    --mc-red:#ff7a8a; --mc-green:#5ee08a; --mc-aqua:#5ee3ff; --lore:#a9adcf; --lore-dim:#7a7fa8;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    display:flex; align-items:flex-start; padding-top:128px; justify-content:center; gap:18px; font-kerning:none;
+    font:500 14px/20px "Space Grotesk",sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap;
+    text-shadow:0 1px 2px rgb(4 5 16 / 70%);
+    -webkit-font-smoothing:antialiased; color:var(--text-secondary); background:#0b0c1d }
+
+  /* Backdrop: a blurred stand-in of the inventory screen over the world, under scrim. */
+  .world { position:absolute; inset:-30px; z-index:-5; filter:blur(10px);
+    background:
+      radial-gradient(60% 50% at 20% 30%, #3a4f8a 0, transparent 70%),
+      radial-gradient(50% 40% at 85% 70%, #2d4a3c 0, transparent 70%),
+      linear-gradient(#41598f 0, #34477a 40%, #2b3d34 62%, #2a2a2a 100%) }
+  .scrim { position:absolute; inset:0; z-index:-4; background:rgb(10 11 30 / 62%) }
+  .grain { position:absolute; inset:0; z-index:-3; background:var(--grain4) }
+
+
+  img, canvas { image-rendering:pixelated }
+  article { position:relative; width:280px; overflow:hidden; border-radius:10px;
+    background:var(--grain3),linear-gradient(#232749,#171a36 45%,#111328);
+    box-shadow:0 2px 4px #0006,0 16px 36px #03041099 }
+  .mythic { --r:#ff73d9; --r-deep:#512047 }
+  .legendary { --r:#ffb547; --r-deep:#553114 }
+  article::after, .mythic::before { content:""; position:absolute; inset:0; padding:2px;
+    border-radius:inherit; pointer-events:none; z-index:2;
+    mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    background:linear-gradient(165deg,color-mix(in srgb,var(--r) 52%,transparent),#ffffff18 26%,#ffffff09 65%) }
+  .mythic::before { background:linear-gradient(135deg,transparent 24%,#8acaff66,#ff9aed66,transparent 58%,#aa90ff44,transparent 80%);
+    background-size:180% 180%; animation:foil 10s ease-in-out infinite alternate }
+  @keyframes foil { to { background-position:100% 100% } }
+
+  /* Header band: rarity field + engraved hatch + grain, lit from the icon well. */
+  .band { position:relative; display:flex; align-items:center; gap:12px; padding:14px; height:92px;
+    background:linear-gradient(90deg,transparent,#ffffff17 16% 84%,transparent) center 1px / 96% 2px no-repeat; overflow:hidden; isolation:isolate }
+  .band::before { content:""; position:absolute; inset:0; z-index:-2;
+    background:
+      radial-gradient(44% 130% at 0% 50%, color-mix(in srgb, var(--r) 30%, transparent), transparent 70%),
+      linear-gradient(90deg, color-mix(in srgb, var(--r-deep) 70%, #15172f), #15172f 85%) }
+  .band::after { content:""; position:absolute; inset:0; z-index:-1; opacity:.9;
+    background:
+      repeating-linear-gradient(135deg, rgb(255 255 255 / 4.5%) 0 1px, transparent 1px 6px),
+      var(--grain6);
+    -webkit-mask:linear-gradient(90deg, #000, rgb(0 0 0 / 35%) 75%, transparent);
+            mask:linear-gradient(90deg, #000, rgb(0 0 0 / 35%) 75%, transparent) }
+  /* light sweep (Legendary and above), 9 s */
+  .sweep { position:absolute; inset:0; z-index:-1; pointer-events:none; mix-blend-mode:screen;
+    background:linear-gradient(105deg, transparent 35%, rgb(255 230 190 / 9%) 48%, transparent 60%);
+    background-size:300% 100%; animation:sweep 9s ease-in-out infinite; background-position:120% 0 }
+  @keyframes sweep { 0% { background-position:120% 0 } 55%,100% { background-position:-20% 0 } }
+
+  .legendary .sweep { animation-delay:-4s }
+  /* Icon well: cut corners, sunken, rarity inner glow. */
+  .well { position:relative; flex:none; width:52px; height:52px; display:grid; place-items:center;
+    clip-path:polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    background:
+      radial-gradient(closest-side, color-mix(in srgb, var(--r) 34%, transparent), transparent),
+      linear-gradient(#0a0b1a, #121430) }
+  .well::after { content:""; position:absolute; inset:0; pointer-events:none;
+    clip-path:inherit; background:linear-gradient(170deg, color-mix(in srgb, var(--r) 70%, transparent), transparent 40%, color-mix(in srgb, var(--r) 25%, transparent));
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); padding:2px;
+            mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+
+
+  .rare { --r:var(--rare) }
+  .epic { --r:var(--epic) }
+  .common { --r:#e8eaf6 }
+  article { --r-deep:color-mix(in srgb,var(--r) 24%,var(--sunken)) }
+  article::after { box-shadow:inset 0 1px #ffffff30 }
+  article:first-child { width:316px }
+  article:nth-child(2) { width:300px }
+  main { display:contents }
+  main[hidden] { display:none }
+  aside { position:absolute; left:28px; top:24px; color:var(--text-muted); letter-spacing:1px; font-size:12px }
+  img { width:32px; height:32px; object-fit:cover; object-position:top; filter:drop-shadow(0 2px 2px #0009) }
+  .well img { position:absolute; inset:10px }
+  .armor { filter:sepia(1) saturate(6) hue-rotate(310deg) }
+  .brew { filter:sepia(1) saturate(6) hue-rotate(190deg) }
+  .band:not(:has(.stars)) { height:80px }
+  h2 { margin:0; font-size:19px; line-height:24px; letter-spacing:-.02em; font-weight:600; color:var(--r) }
+  .kind, footer small, th { text-transform:uppercase; font-size:11px; line-height:16px; letter-spacing:.09em }
+  .kind { margin-top:4px; color:color-mix(in srgb,var(--r) 75%,var(--text)) }
+  .stars { display:flex; margin-top:4px; gap:2px; color:#ffcb60 }
+  .stars svg { width:16px; height:16px; fill:currentColor; animation:twinkle 9s ease-in-out infinite }
+  .stars svg:nth-child(n+6) { color:#ff586b }
+  .stars svg:nth-child(6) { margin-left:4px }
+  @keyframes twinkle { 0%,16%,100% { filter:none } 8% { filter:brightness(1.38) drop-shadow(0 0 3px currentColor) } }
+  /* Divider ornament under the band: fading line, a cut gem in the middle. */
+  .orn { position:relative; height:0; top:-4px }
+  .orn::before { content:""; position:absolute; left:16px; right:16px; top:4px; height:1px;
+    background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--r) 55%, transparent) 30%, color-mix(in srgb, var(--r) 55%, transparent) 70%, transparent) }
+  .orn::after { content:""; position:absolute; left:50%; top:0; width:8px; height:8px; margin-left:-4px; transform:rotate(45deg);
+    background:linear-gradient(135deg, #fff 0, var(--r) 45%, var(--r-deep)); box-shadow:0 0 8px color-mix(in srgb, var(--r) 60%, transparent), 0 0 0 2px #14162e }
+
+
+  section { display:grid; gap:8px; padding:14px }
+  .stats { display:grid; gap:0 14px; grid-template-columns:1fr 1fr; align-items:baseline }
+  .stat { display:flex; gap:4px; align-items:baseline; font-size:18px; line-height:28px }
+  .stat:first-child { grid-column:1/-1; font-size:26px; line-height:36px }
+  .stat:first-child:nth-last-child(even):not(:has(small + small)) { grid-column:auto; font-size:22px }
+  .stat:not(:first-child) { font-size:17px }
+  small { font-size:12px; color:var(--text-muted) }
+  .stat small + small { padding-left:5px; border-left:1px solid #9196c85c; line-height:12px }
+  .enchants th, .enchants td { padding:0 6px }
+  .enchants td:nth-child(2) { color:var(--mc-red) }
+  .enchants td:nth-child(3) { color:var(--rare) }
+  .row,.block,.chips,.pips,footer,kbd { display:flex; align-items:center; gap:8px }
+  .row { height:24px }
+  .end { margin-left:auto }
+  strong { color:var(--legendary); font-weight:500 }
+  .block { padding:8px 10px; border-radius:6px; background:linear-gradient(110deg,#292c53,#191c38);
+    box-shadow:inset 0 1px #ffffff14; display:block }
+  p { margin:0; line-height:20px }
+  kbd { height:20px; padding:0 6px; border-radius:4px; font:500 11px/20px "Space Grotesk";
+    background:linear-gradient(#2a2e55,#1d2042); box-shadow:inset 0 1px #ffffff18,0 1px #07081a; color:var(--text-secondary) }
+  .pips { gap:4px }
+  .pips i { width:14px; height:8px; border-radius:2px; background:linear-gradient(#ffe49a,#e69b40) }
+  .pips .empty { background:#34385c }
+  .meter { height:8px; border-radius:4px; background:var(--sunken); box-shadow:0 1px #ffffff18 }
+  .meter::before { content:""; display:block; width:var(--fill); height:100%; border-radius:inherit; background:linear-gradient(90deg,#5b8cff,#a66bff) }
+  .chips { gap:4px }
+  .chips span { display:flex; align-items:center; gap:4px; padding:0 8px; height:28px; border-radius:6px; font-size:13px;
+    color:var(--text-secondary); background:linear-gradient(#292c53,#191c38); box-shadow:inset 0 1px #ffffff15 }
+  .chips span:has(img) { height:40px; padding:0 6px }
+  .chips.parts span { width:82px; height:60px; flex-direction:column; justify-content:center; gap:0 }
+  .chips.parts span:first-child { width:80px }
+  .chips:not(.parts) span:has(img) { width:120px }
+  .chips.solo span:has(img) { width:200px }
+  .shift article { width:324px }
+  /* Drill, round 6: both mining stats at one weight; parts as three sockets and fuel as one
+     slim amber gauge on a single row, instead of a big meter and three labelled boxes. */
+  .stats.pair .stat:first-child { grid-column:auto; font-size:24px; line-height:32px }
+  .stats.pair .stat { font-size:24px; line-height:32px; flex-wrap:wrap; row-gap:0 }
+  .stats.pair .stat small:first-of-type { order:2; flex-basis:100%; margin-top:-4px; line-height:14px }
+  .stats.pair .stat small + small { order:1; border:0; padding:0 }
+  .rig { display:flex; align-items:center; gap:6px; margin-top:2px }
+  .socket { width:36px; height:36px; display:grid; place-items:center; flex:none;
+    clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+    background:linear-gradient(#ffffff1c,transparent 2px),radial-gradient(closest-side,#ffb54733,transparent),linear-gradient(#0a0b1a,#171a3a) }
+  .socket img { width:24px; height:24px }
+  .fuel { flex:1; display:grid; grid-template-columns:1fr auto; align-items:baseline; gap:5px 0; margin-left:12px }
+  .fuel small { font-size:10px; letter-spacing:.09em; text-transform:uppercase }
+  .fuel b { font-weight:500; font-size:13px; color:var(--text-secondary) }
+  .fuel i { grid-column:1/-1 }
+  .fuel i { height:4px; border-radius:2px; background:linear-gradient(90deg,#c07a1a,#ffcf77) 0 0 / var(--f) 100% no-repeat, #22264a;
+    box-shadow:0 1px #ffffff12 }
+  body:has(.shift:not([hidden])) { padding-top:66px }
+  .skin { display:flex; align-items:center; gap:4px; width:max-content; margin-top:3px;
+    padding:0 6px; border-radius:5px; background:#9992ff20; color:var(--accent-text); font-size:12px; line-height:18px }
+  /* Shift held: the footer stays where it was; the other prices slide up out of it. */
+  .others { padding:6px 14px 0; background:linear-gradient(#0d0f22,#0d0f22); overflow:hidden;
+    animation:reveal 220ms cubic-bezier(.2,.8,.2,1) backwards }
+  @keyframes reveal { from { max-height:0; opacity:0 } to { max-height:120px; opacity:1 } }
+  .others .prices { width:100%; background:none; box-shadow:none; padding:0 }
+  .others td { height:26px; padding:0; color:var(--text-secondary); font-size:14px; box-shadow:none }
+  .others tr + tr td { box-shadow:inset 0 1px #ffffff0d }
+  .others td small { font-size:10px; letter-spacing:.09em; text-transform:uppercase; color:var(--text-muted) }
+  .others td:last-child { text-align:right }
+  .others .coin span { width:15px; height:15px; margin-right:6px; opacity:.85 }
+  kbd.held { color:#e9e8ff; background:linear-gradient(#4a4396,#5a52b0); box-shadow:inset 0 2px 3px #08092999, 0 0 10px #7c74ff55; transform:translateY(1px) }
+  .prices { width:100%; border-spacing:0; font-size:14px }
+  .prices td { padding:0 8px; box-shadow:none }
+  .prices tr + tr td { box-shadow:inset 0 1px #ffffff12 }
+  .prices tr.default { background:#7772ff30; color:var(--accent-text) }
+  .prices .default small { color:inherit }
+  .prices td:last-child { text-align:right }
+  .prices .coin span { width:16px; height:16px; margin-right:5px }
+  .prices td > div { display:flex; align-items:center; gap:8px }
+  .prices { padding:2px 4px; border-radius:8px; background:var(--grain3),linear-gradient(#090a1c,#101229);
+    box-shadow:inset 0 2px 4px #0006,0 1px #ffffff12 }
+  table.enchants { padding:4px; border-radius:8px; background:var(--grain3),linear-gradient(#090a1c,#101229);
+    box-shadow:inset 0 2px 4px #0006,0 1px #ffffff12 }
+
+  /* Enchants, round 6: no well, no hairlines, no boxes. A typographic list in two columns: the
+     name in soft ink, the level small and quiet after it. Maxed enchants are gold and catch a
+     slow glint that travels down the list, one name after another. The ultimate leads the list
+     as one line of foil text over a hairline that fades out to both sides. */
+  ul.enchants { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; list-style:none; margin:0; padding:0 2px }
+  li { height:22px; display:flex; align-items:baseline; gap:6px; font:500 14px/22px "Space Grotesk"; color:#b9bde6 }
+  li b { font-weight:500; font-size:13px; letter-spacing:.02em; color:#7e83b3 }
+  li:has(> .max) { --gl:#f2c162; --hi:#fff6dc;
+    background:linear-gradient(100deg,var(--gl) 0 42%,var(--hi) 50%,var(--gl) 58% 100%) 100% 0 / 320% 100%;
+    -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none;
+    filter:drop-shadow(0 1px 1px rgb(4 5 16 / 80%)); animation:glint 7s ease-in-out infinite;
+    animation-delay:calc(var(--n, 0) * .35s) }
+  li:has(> .max) b { color:transparent; font-weight:600 }
+  @keyframes glint { 0%, 70% { background-position:100% 0 } 86%, 100% { background-position:0 0 } }
+  li.ultimate { grid-column:1 / -1; height:30px; margin-bottom:6px; position:relative;
+    font:600 16px/30px "Space Grotesk"; letter-spacing:.01em; --gl:#ff8fe0; --hi:#fff0fb;
+    background:linear-gradient(100deg,#ff8fe0 0 30%,#c9a2ff 40%,#fff0fb 50%,#c9a2ff 60%,#ff8fe0 70% 100%) 100% 0 / 320% 100%;
+    -webkit-background-clip:text; background-clip:text; animation-duration:9s }
+  li.ultimate::after { content:""; position:absolute; left:0; right:0; bottom:-3px; height:1px;
+    background:linear-gradient(90deg,#ff73d900,#ff73d980 12%,#a66bff59 60%,transparent) }
+  li.ultimate b { font-size:15px }
+  .book li.ultimate { height:44px; font-size:24px; line-height:44px; margin:0 }
+  .book li.ultimate b { font-size:15px }
+
+  .family i[aria-current] { background:var(--r); box-shadow:0 0 6px #7a9bff70 }
+  .collection .meter { width:72px; height:4px; margin-left:6px }
+  table.enchants { display:table; width:100%; border-spacing:0; text-align:right }
+  td,th { padding:0 10px; height:24px; font-weight:500 }
+  td { box-shadow:inset 0 1px #ffffff0c }
+  td:first-child,th:first-child { text-align:left }
+  footer { padding:0 14px; height:44px; gap:6px; color:var(--text); font-size:15px;
+    background:linear-gradient(#0d0f22,#0b0c1d); box-shadow:inset 0 1px #ffffff0b }
+  footer small { font-size:10px; width:70px }
+  footer small.bazaar { width:46px }
+  footer small.npc { width:24px }
+  article:first-child footer { font-size:14px; gap:4px }
+  main > article:last-child .kind { letter-spacing:.05em; font-size:10px }
+  footer .end { display:flex; gap:6px; align-items:center; font-size:12px; color:var(--text-muted) }
+  .coin span { display:inline-block; width:20px; height:20px; vertical-align:middle }
+  .coin svg { display:block; width:100%; height:100% }
+  .looks { display:flex; gap:24px; align-items:flex-start }
+  .looks > div { position:relative }
+  .looks h3 { position:absolute; bottom:100%; margin:0 0 10px 0; font:600 12px/18px "Space Grotesk";
+    letter-spacing:.14em; color:var(--text-secondary) }
+  .looks article { width:324px }
+  .looks footer { font-size:14px; gap:4px }
+  .looks .lite { --r:#ff73d9; width:384px; background:var(--surface); box-shadow:0 8px 18px #03041055 }
+  .lite::after { background:color-mix(in srgb,var(--r) 50%,transparent); box-shadow:none }
+  .lite .band, .lite .well { background:var(--surface) }
+  .lite .band::before,.lite .band::after,.lite .well::after,.lite .sweep { display:none }
+  .lite .stars svg { animation:none }
+  .lite footer { background:var(--sunken); box-shadow:none }
+  .lite kbd { background:var(--raised); box-shadow:none }
+  .lite section { gap:12px; padding-top:0 }
+  .lite .panel { background:var(--sunken); border-radius:6px; padding:8px }
+  .mc { display:flex; align-items:flex-start; height:20px }
+  .mc canvas { flex:none }
+  .looks .classic { width:404px; padding:10px; border-radius:0; background:rgb(16 0 16 / 94%); box-shadow:none }
+  .classic::after { inset:1px; padding:1px; background:linear-gradient(#5000ff50,#28007f50); box-shadow:none }
+  .classic .mc:first-child { margin-bottom:4px }
+  /* Classic stars: the game font's dungeon star, drawn as 7 × 7 pixel art (no smooth glyphs). */
+  .mcstars { display:flex; gap:2px; margin:1px 0 0 2px }
+  .mcstars i { width:14px; height:14px; background:#FFAA00; filter:drop-shadow(2px 2px 0 #3f2a00);
+    clip-path:polygon(43% 0,57% 0,57% 29%,100% 29%,100% 43%,71% 43%,71% 71%,86% 71%,86% 100%,57% 86%,43% 86%,14% 100%,14% 71%,29% 71%,29% 43%,0 43%,0 29%,43% 29%) }
+  .mcstars i.r { background:#FF5555; filter:drop-shadow(2px 2px 0 #3f1515) }
+  @media (prefers-reduced-motion:reduce) { *,*::after,*::before { animation:none!important } }
+</style>
+<body>
+<div class="world"></div><div class="scrim"></div><div class="grain"></div>
+<aside></aside>
+<main hidden>
+<article class="mythic">
+  <header class="band"><div class="sweep"></div>
+    <div class="well"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/hyperion.png"></div>
+    <div><h2>Hyperion</h2><div class="kind">Mythic Dungeon Sword</div><div class="stars" data-count="10"></div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats"><div class="stat" style="color:#ff7a8a">+325<small>Damage</small></div>
+      <div class="stat" style="color:#ff7a8a">+220<small>Strength</small><small>+30</small></div>
+      <div class="stat" style="color:#5ee3ff">+450<small>Intelligence</small></div>
+      <div class="stat" style="color:#ff7a8a">+30<small>Ferocity</small></div>
+      <div class="stat" style="color:#7a9bff">+80%<small>Crit Damage</small></div></div>
+    <ul class="enchants"><li class="ultimate">Ultimate Wise<b class="max">V</b></li>
+      <li>Champion<b class="max">X</b></li>
+      <li>Cleave<b>V</b></li>
+      <li>Critical<b class="max">VII</b></li>
+      <li>Ender Slayer<b>VI</b></li>
+      <li>Execute<b>V</b></li>
+      <li>Experience<b class="max">IV</b></li>
+      <li>Giant Killer<b>VI</b></li>
+      <li>Looting<b>IV</b></li>
+      <li>Sharpness<b class="max">VII</b></li>
+      <li>Syphon<b>IV</b></li></ul>
+    <div class="block"><div class="row"><strong>Wither Impact</strong><span class="end"><kbd>RIGHT · 150 Mana</kbd></span></div><p>Blink 10 blocks, blast nearby foes<br>and gain a shield for 5s.</p></div>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>1,725,000,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="mythic">
+  <header class="band"><div class="sweep"></div>
+    <div class="well"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/slayer/enderman/weapons/terminator.png"></div>
+    <div><h2>Terminator</h2><div class="kind">Mythic Dungeon Bow</div><div class="stars" data-count="8"></div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats"><div class="stat" style="color:#ff7a8a">+310<small>Damage</small></div>
+      <div class="stat" style="color:#ff7a8a">+80<small>Strength</small><small>+30</small></div>
+      <div class="stat" style="color:#7a9bff">+250%<small>Crit Damage</small></div>
+      <div class="stat" style="color:#ffe07a">+40%<small>Attack Speed</small></div>
+      <div class="stat" style="color:#7a9bff">+15%<small>Crit Chance</small></div></div>
+    <ul class="enchants"><li class="ultimate">Soul Eater<b class="max">V</b></li>
+      <li>Power<b class="max">VII</b></li>
+      <li>Snipe<b>III</b></li>
+      <li>Overload<b class="max">V</b></li>
+      <li>Piercing<b>I</b></li>
+      <li>Cubism<b>VI</b></li>
+      <li>Infinite Quiver<b>X</b></li></ul>
+    <div class="block"><div class="row"><strong>Shortbow</strong><span class="end">0.5s</span></div><p>Fires 3 arrows instantly.</p></div>
+    <div class="block"><div class="row"><strong>Salvation</strong><span class="end">3 hits</span></div><p>Piercing beam for 2× damage.</p></div>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>689,000,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="legendary">
+  <header class="band"><div class="sweep"></div>
+    <div class="well"><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/leather_chestplate.png" class="armor"></div>
+    <div><h2>Necron’s Chestplate</h2><div class="kind">Legendary Chestplate</div><div class="stars" data-count="5"></div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats"><div class="stat" style="color:#ff7a8a">+375<small>Health</small></div>
+      <div class="stat" style="color:#5ee08a">+170<small>Defense</small></div>
+      <div class="stat" style="color:#ff7a8a">+40<small>Strength</small></div>
+      <div class="stat" style="color:#7a9bff">+30%<small>Crit Damage</small></div></div>
+    <ul class="enchants"><li class="ultimate">Legion<b class="max">V</b></li>
+      <li>Growth<b>VI</b></li>
+      <li>Protection<b>VI</b></li>
+      <li>Rejuvenate<b class="max">V</b></li>
+      <li>Thorns<b>III</b></li></ul>
+    <div class="block"><div class="row"><strong>Witherborn</strong><span class="end">Full set · 2/4</span></div><div class="meter" style="--fill:120px"></div></div>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>31,500,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="legendary">
+  <header class="band"><div class="sweep"></div>
+    <div class="well"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/divans_drill_handle.png"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/divans_drill_head.png"></div>
+    <div><h2>Divan’s Drill</h2><div class="kind">Legendary Drill</div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats pair"><div class="stat" style="color:#ffb547">+1,800<small>Mining Speed</small><small>+60</small></div>
+      <div class="stat" style="color:#ffb547">+150<small>Mining Fortune</small></div></div>
+    <div class="rig">
+      <span class="socket" title="Amber-polished Drill Engine"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/amber_polished_drill_engine.png"></span>
+      <span class="socket" title="Gemstone Fuel Tank"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/gemstone_fuel_tank.png"></span>
+      <span class="socket" title="Blue Cheese Goblin Omelette"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/island_relevant/mining_3/forge/omelettes/blue_cheese_goblin_omelette.png"></span>
+      <span class="fuel" title="Fuel 2,980 / 3,000"><small>Fuel</small><i style="--f:99.3%"></i><b>2,980</b></span>
+    </div>
+    <ul class="enchants"><li class="ultimate">Flowstate<b class="max">III</b></li>
+      <li>Efficiency<b class="max">X</b></li>
+      <li>Fortune<b>IV</b></li>
+      <li>Pristine<b class="max">V</b></li>
+      <li>Experience<b>IV</b></li></ul>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>1,180,000,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+</main>
+<main hidden>
+<article class="rare">
+  <header class="band">
+    <div class="well"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/slayer/wolf/wolf_artifact.png"></div>
+    <div><h2>Wolf Artifact</h2><div class="kind">Rare Accessory</div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats"><div class="stat" style="color:#ffb547">+8<small>Magical Power</small></div></div>
+    <div class="pips family"><i class="empty" title="Wolf Talisman"></i><i class="empty" title="Wolf Ring"></i><i title="Wolf Artifact" aria-current="step"></i></div>
+    <div class="block"><div class="row"><strong>Wolves</strong><span class="end">−10% damage taken</span></div></div>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>2,450,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="legendary">
+  <header class="band"><div class="sweep"></div>
+    <div class="well"><canvas data-head="golden_dragon"></canvas></div>
+    <div><h2>Golden Dragon</h2><div class="kind">Legendary Combat Pet</div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="row"><strong>Level 182 / 200</strong><span class="end">1.2M / 1.9M XP</span></div>
+    <div class="meter" style="--fill:162px"></div>
+    <div class="stats"><div class="stat" style="color:#ff7a8a">+45<small>Strength</small></div>
+      <div class="stat" style="color:#ffe07a">+45%<small>Attack Speed</small></div>
+      <div class="stat" style="color:#5ee3ff">+9<small>Magic Find</small></div></div>
+    <div class="chips solo"><span><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/blaze_powder.png">Antique Remedies</span></div>
+    <div class="block"><div class="row"><strong>Gold’s Power</strong><span class="end"><span style="color:var(--mc-red)">+91</span> <small>Strength</small></span></div><p>While wielding gold weapons.</p></div>
+    <div class="block"><div class="row"><strong>Legendary Treasure</strong><span class="end">+227.5%</span></div><p>Damage at 1B bank balance.</p></div>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>1,040,000,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="epic">
+  <header class="band">
+    <div class="well"><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/enchanted_book.png"></div>
+    <div><h2>Enchanted Book</h2><div class="kind">Epic Ultimate Enchant</div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <ul class="enchants book"><li class="ultimate">Soul Eater<b class="max">V</b></li></ul>
+    <div class="chips "><span><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/diamond_sword.png">Swords</span><span><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/bow.png">Bows</span></div>
+  </section>
+  <footer><small>Sell order</small><i class="coin"></i>22,400,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="epic">
+  <header class="band">
+    <div class="well"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/reforge_stones/dragon_horn.png"></div>
+    <div><h2>Dragon Horn</h2><div class="kind">Epic Reforge Stone</div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="chips "><span><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/diamond_sword.png">Swords</span><span><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/fishing_rod.png">Rods</span></div>
+    <table class="enchants"><tr><th>Fabled</th><th>Strength</th><th>Crit Dmg</th></tr>
+      <tr><td style="color:#e8eaf6">Common</td><td>+30</td><td>+15%</td></tr>
+      <tr><td style="color:#5ee08a">Uncommon</td><td>+35</td><td>+20%</td></tr>
+      <tr><td style="color:#7a9bff">Rare</td><td>+40</td><td>+25%</td></tr>
+      <tr><td style="color:#bc85ff">Epic</td><td>+50</td><td>+32%</td></tr>
+      <tr><td style="color:#ffb547">Legendary</td><td>+60</td><td>+40%</td></tr>
+      <tr><td style="color:#ff73d9">Mythic</td><td>+75</td><td>+50%</td></tr></table>
+  </section>
+  <footer><small class="bazaar">Bazaar</small><i class="coin"></i>4,650,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+</main>
+<main hidden>
+<article class="rare">
+  <header class="band">
+    <div class="well"><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/snow_golem_spawn_egg.png"></div>
+    <div><h2>Snow Minion XI</h2><div class="kind">Rare Minion</div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="row"><span class="pips"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="empty"></i></span><span class="end">11 / 12</span></div>
+    <div class="row">Time between actions<span class="end">6.5s</span></div>
+    <div class="row">Max storage<span class="end">960</span></div>
+    <div class="chips "><span><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/lava_bucket.png">Fuel</span><span><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/diamond.png">Upgrade</span></div>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>600,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="rare">
+  <header class="band">
+    <div class="well"><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/potion_overlay.png" class="brew"><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/potion.png"></div>
+    <div><h2>Critical Potion VI</h2><div class="kind">Rare Potion</div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats"><div class="stat" style="color:#7a9bff">+25%<small>Crit Chance</small></div>
+      <div class="stat" style="color:#7a9bff">+40%<small>Crit Damage</small></div></div>
+    <div class="row">Duration<span class="end">36m 00s</span></div>
+  </section>
+  <footer><small class="npc">NPC</small><i class="coin"></i>120<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="common">
+  <header class="band">
+    <div class="well"><img alt="" src="../../../../sources/vanilla-26.4/assets/minecraft/textures/item/wheat.png"></div>
+    <div><h2>Wheat</h2><div class="kind">Common Material</div></div>
+  </header>
+  <div class="orn"></div>
+  <section class="collection"><div class="chips"><span>Wheat IX<i class="meter" style="--fill:48px"></i></span></div></section>
+  <footer><small class="bazaar">Bazaar</small><i class="coin"></i>6<kbd class="end">SHIFT</kbd></footer>
+</article>
+<article class="legendary">
+  <header class="band"><div class="sweep"></div>
+    <div class="well"><img alt="" src="../../../../sources/hypixel-pack/assets/hypixel_skyblock/textures/item/uncategorized/giants_sword.png"></div>
+    <div><h2>Giant’s Sword</h2><div class="kind">Legendary Dungeon Sword</div><div class="stars" data-count="9"></div></div>
+  </header>
+  <div class="orn"></div>
+  <section>
+    <div class="stats"><div class="stat" style="color:#ff7a8a">+530<small>Damage</small></div>
+      <div class="stat" style="color:#ff7a8a">+60<small>Strength</small><small>+60</small></div>
+      <div class="stat" style="color:#7a9bff">+40%<small>Crit Damage</small></div></div>
+    <div class="row">Quality<span class="end">3,124 GS</span></div>
+    <div class="chips "><span>F6</span><span>◆ Dungeonized</span></div>
+    <ul class="enchants"><li class="ultimate">Chimera<b class="max">V</b></li>
+      <li>Sharpness<b class="max">VII</b></li>
+      <li>Critical<b class="max">VII</b></li>
+      <li>Giant Killer<b>VI</b></li>
+      <li>Syphon<b>IV</b></li></ul>
+    <div class="block"><div class="row"><strong>Giant’s Slam</strong><span class="end"><kbd>RIGHT · 100 Mana</kbd></span></div><p>Deal 100k area damage.</p></div>
+  </section>
+  <footer><small>Lowest BIN</small><i class="coin"></i>148,000,000<kbd class="end">SHIFT</kbd></footer>
+</article>
+</main>
+<main class="looks" hidden>
+  <div><h3>OVERHAUL</h3></div>
+  <div><h3>LITE</h3><article class="lite"></article></div>
+  <div><h3>CLASSIC</h3><article class="classic"></article></div>
+</main>
+<main class="shift" hidden></main>
+<script src="r6-heads.js"></script>
+<script src="r6-symbols.js"></script>
+<script>
+const page = new URLSearchParams(location.search).get('page');
+const index = /^[1-5]$/.test(page) ? Number(page)-1 : 0;
+document.querySelectorAll('main')[index].hidden = false;
+document.querySelector('aside').textContent = (index + 1) + ' / 5　' + ['Gear','Kit','Everything else','Looks','Shift'][index];
+
+for (const row of document.querySelectorAll('.stars')) {
+  const count = Number(row.dataset.count);
+  for (let i = 0; i < count; i++) {
+    row.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16"><path d="M8 0 10.3 5.2 16 6 11.8 10 12.9 15.5 8 12.8 3.1 15.5 4.2 10 0 6 5.7 5.2Z"/></svg>');
+    row.lastChild.style.animationDelay = (i * .38 - (count > 5 ? 2 : 6)) + 's';
+  }
+}
+const hyperion = document.querySelector('article');
+if (index === 3) {
+  document.querySelector('.looks > div').append(hyperion.cloneNode(true));
+  const lite = document.querySelector('.lite');
+  lite.append(hyperion.querySelector('header').cloneNode(true), document.createElement('section'),
+              hyperion.querySelector('footer').cloneNode(true));
+}
+if (index === 4) {
+  const shift = document.querySelector('.shift');
+  function expanded(source, rows) {
+    const card = source.cloneNode(true);
+    const foot = card.querySelector('footer');
+    const primary = foot.querySelector('small').textContent;
+    const others = rows.filter(([label]) => label !== primary);
+    foot.insertAdjacentHTML('beforebegin', '<div class="others"><table class="prices">' + others.map(([label, value]) =>
+      '<tr><td><small>' + label + '</small></td><td><i class="coin"></i>' + value + '</td></tr>').join('') + '</table></div>');
+    foot.querySelector('kbd').classList.add('held');
+    shift.append(card);
+    return card;
+  }
+  expanded(hyperion, [
+    ['Lowest BIN','1,725,000,000'], ['Avg BIN 3d','1,702,000,000'],
+    ['Last sold','1,690,000,000'], ['NPC sell','100,000']
+  ]);
+  expanded(document.querySelector('.book').closest('article'), [
+    ['Insta-sell','21,900,000'], ['Sell order','22,400,000'],
+    ['Buy order','23,100,000'], ['NPC sell','50']
+  ]);
+  const pet = expanded(document.querySelector('[data-head]').closest('article'), [
+    ['Lowest BIN','1,350,000,000'], ['Pet only','1,040,000,000'], ['Skin','310,000,000']
+  ]);
+  pet.querySelector('footer').childNodes.forEach(n => { if (n.nodeType === 3 && /\d/.test(n.textContent)) n.textContent = '1,350,000,000'; });
+  pet.querySelector('canvas').dataset.head = 'golden_dragon_plushie';
+  pet.querySelector('.kind').insertAdjacentHTML('afterend',
+    '<span class="skin"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path fill="currentColor" d="M5 0Q5 5 10 5Q5 5 5 10Q5 5 0 5Q5 5 5 0"/></svg>Plushie skin</span>');
+}
+for (const canvas of document.querySelectorAll('main:not([hidden]) [data-head]')) {
+  drawHead(canvas, '../../../../sources/hypixel-items/heads/' + canvas.dataset.head + '.png', 42);
+}
+document.querySelectorAll('ul.enchants').forEach(ul => [...ul.children].forEach((li, i) => li.style.setProperty('--n', i)));
+for (const coin of document.querySelectorAll('.coin')) coin.innerHTML = '<span>'+coins.A()+'</span>';
+
+const atlas = new Image();
+const advance = new Map();
+
+function measureAtlas() {
+  const sheet = document.createElement('canvas');
+  sheet.width = sheet.height = 128;
+  const ctx = sheet.getContext('2d');
+  ctx.drawImage(atlas,0,0);
+  try {
+    const pixels = ctx.getImageData(0,0,128,128).data;
+    for (let code=33; code<127; code++) {
+      const start = (code >> 4)*8*128 + (code % 16)*8;
+      for (let x=7; x>=0; x--) {
+        let ink = false;
+        for (let y=0; y<8; y++) if (pixels[(start+y*128+x)*4+3]) ink = true;
+        if (ink) { advance.set(String.fromCharCode(code),x+2); break; }
+      }
+    }
+  } catch (error) {
+    // Local file previews can draw the atlas but forbid pixel reads. Same atlas metrics.
+    if (error.name !== 'SecurityError') throw error;
+    for (let code=33; code<127; code++) advance.set(String.fromCharCode(code),6);
+    for (const [width,chars] of Object.entries({2:"!',.:;i|",3:"`l",4:'"()*I[]t{}',5:'<>fk',7:'@~'}))
+      for (const ch of chars) advance.set(ch,Number(width));
+  }
+  advance.set(' ',4);
+}
+
+const tints = new Map();
+function tintedAtlas(colour) {
+  if (!tints.has(colour)) {
+    const sheet = document.createElement('canvas');
+    sheet.width = sheet.height = 128;
+    const ctx = sheet.getContext('2d');
+    ctx.drawImage(atlas,0,0);
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = colour;
+    ctx.fillRect(0,0,128,128);
+    tints.set(colour,sheet);
+  }
+  return tints.get(colour);
+}
+
+function mcText(parent, run, colour, {shadow=true, bold=false}={}) {
+  if (!run) return;
+  const canvas = document.createElement('canvas');
+  parent.append(canvas);
+  const chars = Array.from(run,ch => advance.has(ch) ? ch : '?');
+  canvas.width = chars.reduce((w,ch) => w+advance.get(ch)+Number(bold),0);
+  canvas.height = 8 + Number(shadow); // Keep the shadow below descenders.
+  canvas.style.width = canvas.width*2+'px';
+  canvas.style.height = canvas.height*2+'px';
+  canvas.setAttribute('aria-label',run);
+  const ctx = canvas.getContext('2d');
+  function draw(tint,offset) {
+    const sheet = tintedAtlas(tint);
+    let x = offset;
+    for (const ch of chars) {
+      const code = ch.charCodeAt(0);
+      if (ch !== ' ') for (let dx=0; dx<=Number(bold); dx++)
+        ctx.drawImage(sheet,code%16*8,(code>>4)*8,8,8,x+dx,offset,8,8);
+      x += advance.get(ch)+Number(bold);
+    }
+  }
+  if (shadow) draw(colour.replace(/[a-f\d]{2}/gi,h => (parseInt(h,16)>>2).toString(16).padStart(2,'0')),1);
+  draw(colour,0);
+}
+
+function renderLooks() {
+  const lite = document.querySelector('.lite section');
+  const classic = document.querySelector('.classic');
+  const gray='#AAAAAA', red='#FF5555', pink='#FF55FF', blue='#5555FF', gold='#FFAA00';
+  const line = (parent,...runs) => {
+    const row = document.createElement('div');
+    row.className = 'mc';
+    parent.append(row);
+    for (const [text,colour,bold] of runs) mcText(row,text,colour,{bold});
+  };
+  const panel = () => {
+    const box = document.createElement('div');
+    box.className = 'panel';
+    lite.append(box);
+    return box;
+  };
+  line(classic,['Hyperion ',pink]);
+  classic.lastChild.insertAdjacentHTML('beforeend','<span class="mcstars">'+'<i></i>'.repeat(5)+'<i class="r"></i>'.repeat(5)+'</span>');
+  const stats = document.createElement('div');
+  lite.append(stats);
+  for (const stat of hyperion.querySelectorAll('.stat')) {
+    const name = stat.firstElementChild.textContent, value = stat.firstChild.textContent;
+    const bonus = stat.children[1] ? ' (' + stat.children[1].textContent + ')' : '';
+    line(stats,[name+': ','#c3c7ee'],[value,stat.style.color.replace(/rgb\((.*)\)/, (_,rgb) => '#' + rgb.split(',').map(n => Number(n).toString(16).padStart(2,'0')).join(''))],[bonus,'#9196c8']);
+    line(classic,[name+': ',gray],[value,red],[bonus,'#555555']);
+  }
+  const enchants = panel();
+  const names = Array.from(hyperion.querySelectorAll('li'),li => li.firstChild.textContent+' '+li.lastChild.textContent);
+  line(classic);
+  for (const box of [enchants,classic]) {
+    line(box,[names[0],box===classic ? pink : '#ff73d9',true]);
+    for (let i=1; i<names.length; i+=2)
+      line(box,[names.slice(i,i+2).join(', '),box===classic ? blue : '#7a9bff']);
+  }
+  const ability = panel();
+  line(ability,['Wither Impact  ','#ffb547'],['RIGHT CLICK','#edeeff']);
+  line(ability,['Blink 10 blocks, blast nearby','#c3c7ee']);
+  line(ability,['foes and gain a shield for 5s.','#c3c7ee']);
+  line(ability,['Mana Cost: ','#9196c8'],['150','#5ee3ff']);
+
+  line(classic);
+  line(classic,['Ability: Wither Impact ',gold],['RIGHT CLICK','#FFFF55',true]);
+  line(classic,['Teleport ',gray],['10','#55FF55'],[' blocks ahead of you.',gray]);
+  line(classic,['Then implode, dealing ',gray],['10,000',red]);
+  line(classic,['damage to nearby enemies.',gray]);
+  line(classic,['Also applies the wither shield',gray]);
+  line(classic,['scroll ability reducing damage',gray]);
+  line(classic,['taken and granting an absorption',gray]);
+  line(classic,['shield for ',gray],['5','#55FF55'],[' seconds.',gray]);
+  line(classic,['Mana Cost: ','#555555'],['150','#55FFFF']);
+  line(classic);
+  line(classic,['MYTHIC DUNGEON SWORD',pink,true]);
+  line(classic,['Lowest BIN: 1,725,000,000',gold]);
+  line(classic,['Shift: more prices','#555555']);
+}
+if (index === 3) {
+  atlas.onload = () => { measureAtlas(); renderLooks(); };
+  atlas.src = '../../../../sources/vanilla-26.4/assets/minecraft/textures/font/ascii.png';
+}
+
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [3, 4, 6]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+</script>
+</body>
+</html>

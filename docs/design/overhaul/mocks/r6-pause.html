@@ -1,0 +1,262 @@
+<!doctype html>
+<!--
+  Round 6 · pause · 1280 × 720 CSS at GUI scale 2 (captured at 1920 × 1080).
+  Marc on round 5: "Does not like the coins. Level symbol okay, not amazing. Remove the numbers box
+  under the player name."
+  - The sunken numbers box is gone: purse and bank sit straight on the card as two quiet rows.
+  - Four new coin studies and four level emblem studies (r6-symbols.js); ?symbols shows them side
+    by side at the in-game sizes. The pause screen uses the picks: ?coin=A..D and ?level=A..D
+    switch them for comparison.
+  - Everything else is layout D from round 5 unchanged.
+-->
+<html lang="en">
+<meta charset="utf-8">
+<title>Skyblock Ultimate · Pause (round 6)</title>
+<style>
+  @font-face { font-family:"SG"; font-weight:300 700; src:url(fonts/space-grotesk-var.ttf) format("truetype") }
+  :root {
+    --ink:#edeeff; --soft:#c3c7ee; --muted:#9196c8; --accent:#b7b4ff; --danger:#ff7a92;
+    --line:linear-gradient(90deg,transparent,#bbc1ff38 20% 80%,transparent);
+    --rim:linear-gradient(90deg,transparent,#5b8cffaa 18%,#8475ffba,#a66bffaa 82%,transparent);
+    --tier:#4fd8d8;
+  }
+  * { box-sizing:border-box }
+  body {
+    margin:0; width:1280px; height:720px; overflow:hidden; position:relative; isolation:isolate;
+    background:#0b0c1d; color:var(--soft); font:500 18px/22px "SG",sans-serif;
+    font-feature-settings:"tnum"; letter-spacing:.01em; -webkit-font-smoothing:antialiased;
+    text-shadow:0 1px 2px rgb(4 5 16 / 70%)
+  }
+  .scene { position:absolute; inset:-24px; width:1328px; height:768px; z-index:-5;
+    image-rendering:pixelated; filter:blur(9px) saturate(.9) }
+  .scrim,.light,.texture,main { position:absolute; inset:0 }
+  .scrim { z-index:-4; background:
+    radial-gradient(ellipse at center,transparent 48%,#04051b73 100%),
+    radial-gradient(ellipse 700px 540px at center,#0a0b1eef,#0a0b1ed9 46%,#0a0b1e8c) }
+  .light { z-index:-3; inset:-60px; mix-blend-mode:screen;
+    background:radial-gradient(ellipse 420px 340px at 30% 30%,#5b8cff25,transparent),
+               radial-gradient(ellipse 380px 300px at 70% 68%,#a66bff21,transparent);
+    animation:drift 14s 1s ease-in-out infinite alternate }
+  .texture { z-index:-2; background:var(--grain4) }
+  .texture::after { content:""; position:absolute; inset:0;
+    background:radial-gradient(circle,#c4ccff20 .8px,transparent 1.2px) center/16px 16px;
+    mask-image:radial-gradient(ellipse,transparent 24%,#000 50%,transparent 76%) }
+  @keyframes drift { to { transform:translate(48px,-26px) } }
+  @keyframes open { from { opacity:0; transform:translateY(8px) } }
+  .step { animation:open 180ms cubic-bezier(.2,.8,.2,1) calc(var(--i)*30ms) backwards }
+  main { display:grid; place-items:center }
+  svg.i { width:20px; height:20px; flex:none; stroke:currentColor; stroke-width:1.5;
+    stroke-linecap:round; stroke-linejoin:round; fill:none }
+  b { font-weight:600; color:var(--ink) }
+  .sheet { border-radius:16px;
+    background:var(--rim) top/100% 2px no-repeat,var(--grain3),
+      radial-gradient(ellipse 90% 60% at 30% 0%,#7c74ff2e,transparent),
+      linear-gradient(#1a1d3aed,#111328ed 45%,#0d0f22ed);
+    backdrop-filter:blur(18px);
+    box-shadow:inset 0 0 0 1px #ced2ff23,inset 0 -2px #0004,0 2px 4px #0005,0 10px 32px #03041090 }
+  .place,button,.row { display:flex; align-items:center; gap:10px }
+  .place { justify-content:center; font-size:16px; color:var(--soft); margin-bottom:20px }
+  .place b { font-size:20px }
+  .place svg { width:14px; color:var(--muted) }
+  .place::before,.place::after { content:""; width:68px; height:1px; background:var(--line) }
+  button { position:relative; border:0; border-radius:8px; color:inherit; padding:0 18px;
+    font:inherit; letter-spacing:inherit; text-shadow:inherit; cursor:pointer; height:48px; background:transparent;
+    white-space:nowrap; transition:box-shadow 160ms ease-out,color 80ms linear,filter 80ms linear }
+  button:focus-visible { outline:2px solid #def5ff; outline-offset:2px }
+  .raised,.item:is(:hover,.preview) > button {
+    --fill:linear-gradient(#282d52,#1c1f3d 45%,#151831);
+    background:linear-gradient(90deg,transparent,#ffffff24 22% 78%,transparent) top/100% 2px no-repeat,
+      var(--grain3),var(--fill);
+    box-shadow:inset 0 0 0 1px #d2d4ff20,0 2px 6px #0005 }
+  .raised:hover,.item:is(:hover,.preview) > button {
+    --fill:linear-gradient(#363c6b,#292d56 45%,#1f2345); color:var(--ink);
+    box-shadow:inset 0 0 0 1px #a09aff80,0 0 10px #7c74ff38 }
+  .actions { display:grid; gap:10px; isolation:isolate }
+  .hero { height:56px; color:#0b0a1e; font-weight:600; font-size:20px; text-shadow:none;
+    background:linear-gradient(90deg,transparent,#fff5 22% 78%,transparent) top/100% 2px no-repeat,
+      var(--grain2),linear-gradient(#9993ff,#8079ff 45%,#7068f4); box-shadow:inset 0 1px 1px #ffffff59 }
+  .hero::before { content:""; position:absolute; z-index:-1; inset:-6px; border-radius:14px;
+    background:linear-gradient(90deg,#5b8cff,#7c74ff,#a66bff); opacity:.5; filter:blur(14px) }
+  .hero svg { fill:currentColor }
+  kbd { position:absolute; right:16px; font:600 11px/22px "SG"; letter-spacing:.06em;
+    padding:0 7px; border-radius:5px; background:#ffffff30; box-shadow:inset 0 -2px #100e3430,inset 0 0 0 1px #100e3426 }
+  .settings { display:grid; gap:10px }
+  .leave { margin:44px auto 0; height:40px; justify-content:center; font-size:16px; color:var(--soft) }
+  .leave svg { color:var(--danger); opacity:.8 }
+  .more { display:flex; justify-content:center; gap:14px; margin-top:14px }
+  .item { position:relative }
+  .item > button { justify-content:center; width:52px; padding:0 }
+  .item svg { width:22px; height:22px; opacity:.88 }
+  .item:is(:hover,.preview) > button svg { color:var(--accent); opacity:1 }
+
+  .d { display:grid; grid-template-columns:340px 300px; gap:36px; align-items:center }
+  aside { padding:22px 24px 20px }
+  .who { display:flex; align-items:center; gap:14px; }
+  .face { width:48px; height:48px; image-rendering:pixelated; border-radius:6px;
+    box-shadow:0 0 0 2px #bec3ff38,0 3px 8px #03041080 }
+  .name { display:grid; gap:2px }
+  .name b { font-size:20px; line-height:24px }
+  .name span { font-size:14px; color:var(--muted) }
+  .crest { margin-left:auto; position:relative; width:56px; height:56px; flex:none; cursor:help }
+  .who .crest::before { content:""; position:absolute; inset:-14px; border-radius:50%; background:radial-gradient(closest-side,#4fd8d838,transparent) }
+  .crest svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible }
+  .crest .n { position:absolute; inset:0; display:grid; place-items:center; padding-top:1px;
+    font:700 var(--fs,15px)/1 "SG"; letter-spacing:-.02em; color:#f2ffff; text-shadow:0 1px 0 #032326, 0 0 6px #0b4a4f }
+  .tipbox { position:absolute; right:-6px; bottom:calc(100% + 10px); white-space:nowrap; z-index:5;
+    padding:8px 12px 10px; border-radius:8px; font-size:14px; line-height:18px; color:var(--ink);
+    background:var(--grain3),linear-gradient(#292e55,#161933);
+    box-shadow:inset 0 0 0 1px #d2d4ff26,0 6px 18px #03041099; display:none }
+  .crest.preview .tipbox { display:block }
+  .tipbox .t { color:var(--tier); font-weight:600 }
+  .tipbox .bar { margin-top:7px; height:4px; border-radius:2px; background:#22264a; overflow:hidden }
+  .tipbox .bar i { display:block; height:100%; width:64%; border-radius:2px; background:linear-gradient(90deg,#2fb7c0,#7ff0ea) }
+  .money { display:grid; margin:16px 0 6px; padding:0 2px }
+  .money .row { height:40px; gap:14px }
+  .money .row b { margin-left:0; font-size:21px }
+  .row { gap:12px; font-size:16px }
+  .row .sym { width:32px; height:32px; flex:none; display:grid; place-items:center }
+  .row .sym svg { width:32px; height:32px; overflow:visible }
+  .row b { margin-left:auto; font-size:22px; line-height:26px; letter-spacing:.005em }
+  .row .gold { color:#ffd27a }
+  .rule { height:1px; margin:6px 0 10px; background:linear-gradient(90deg,transparent,#bbc1ff22 15% 85%,transparent) }
+  .row.time { padding:0 2px; color:var(--soft) }
+  .row.time b { font-size:17px; color:var(--ink); margin-left:0 }
+  .row.time .today { color:var(--muted); font-size:15px }
+  .row.time { gap:14px }
+  .row.time .sym svg { width:20px; height:20px; color:var(--muted) }
+  .sym.coin svg { animation:none }
+  .glint { animation:glint 6s 1.2s ease-in-out infinite; transform-origin:24px 8px; transform-box:view-box }
+  @keyframes glint { 0%,86%,100% { opacity:0; transform:scale(.4) } 92% { opacity:1; transform:scale(1) } }
+
+  /* ?symbols: review sheet */
+  .sheetview { display:none }
+  body.symbols main > section { display:none }
+  body.symbols .sheetview { display:grid; grid-template-columns:1fr 1fr; gap:28px; width:1220px }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+  .study { padding:14px 16px 12px; border-radius:10px; background:#0a0b1c80; box-shadow:inset 0 0 0 1px #ced2ff14 }
+  .study.pick { box-shadow:inset 0 0 0 1px #a09aff90, 0 0 14px #7c74ff30 }
+  .study h3 { margin:0 0 12px !important }
+  .study .sizes { gap:16px; align-items:center }
+  .study .tiers { margin-top:12px; gap:10px }
+  .study .line { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:15px }
+  .study .line span { display:block } .study .line svg { width:20px; height:20px; display:block }
+  .sizes svg { width:100%; height:100%; display:block; overflow:visible }
+  .gold { color:#ffd27a }
+  .card { padding:16px }
+  .card h3 { margin:0 0 20px; font:600 13px/16px "SG"; letter-spacing:.18em; text-transform:uppercase; color:var(--muted) }
+  .sizes { display:flex; align-items:flex-end; gap:34px }
+  .sizes figure { margin:0; white-space:nowrap; display:grid; justify-items:center; gap:10px; font-size:12px; color:var(--muted) }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
+</style>
+<body>
+<canvas class="scene" width="332" height="192" aria-hidden="true"></canvas>
+<div class="scrim"></div><div class="light"></div><div class="texture"></div>
+<main></main>
+<script src="r6-symbols.js"></script>
+<script>const PICK_COIN = 'A', PICK_LEVEL = 'A';</script>
+<script>
+// Grain (README "Mock conventions"): seeded, high-passed two-sided noise, one texel per CSS px.
+(() => {
+  let s = 911; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const white = Array.from({length:128*128}, () => r()*2 - 1);
+  const at = (x, y) => white[((y + 128) % 128) * 128 + (x + 128) % 128];
+  let n = white.map((v, i) => { const x = i % 128, y = i >> 7; let m = 0;
+    for (let dy=-1; dy<=1; dy++) for (let dx=-1; dx<=1; dx++) m += at(x+dx, y+dy); return v - m/9; });
+  const pk = Math.max(...n.map(Math.abs)); n = n.map(v => v / pk);
+  for (const pct of [2, 3, 4]) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), img = g.createImageData(128, 128);
+    n.forEach((v, i) => { const w = v > 0 ? 255 : 0; img.data.set([w, w, w, Math.round(Math.abs(v)*pct/100*255)], i*4); });
+    g.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty(`--grain${pct}`, `url(${c.toDataURL()}) 0 0 / 128px 128px`);
+  }
+})();
+// The paused world: a pixel stand-in for the Garden at dusk, blurred (unchanged from r4).
+(() => {
+  const g = document.querySelector('.scene').getContext('2d');
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  ['#3b5aa8','#4a68b4','#6380c4','#8a9bd0','#c3a9cf','#f0b8a8'].forEach((c, i) => R(0, i * 16, 332, 192, c));
+  R(250, 52, 18, 18, '#fff1d6');
+  for (let x = 0; x < 332; x += 6) R(x, 92 + Math.round(Math.sin(x / 23) * 4), 6, 100, '#41608a');
+  R(0, 104, 332, 88, '#3f7a3c');
+  for (let y = 112; y < 192; y += 6) R(0, y, 332, 3, y % 12 ? '#5a9a3e' : '#c8a64a');
+  R(200, 64, 56, 44, '#b0443a'); R(196, 56, 64, 10, '#6e2a2a'); R(220, 86, 14, 22, '#5a2620'); R(206, 70, 8, 8, '#ffd27a');
+  R(276, 74, 30, 34, '#8a6a4a'); R(272, 68, 38, 8, '#4a3a5a'); R(286, 90, 8, 18, '#3a2a24');
+  for (const [x, y] of [[40,60],[70,70],[150,66],[320,72]]) { R(x + 6, y + 20, 4, 24, '#4a3424'); R(x - 4, y, 24, 24, '#2f6a32'); R(x, y - 6, 16, 8, '#3c8040'); }
+})();
+
+// ---------------------------------------------------------------------------------------------
+// Symbols. Our own vector art; every id is suffixed so several copies can live on one page.
+// ---------------------------------------------------------------------------------------------
+// Paths share a 20 × 20 grid.
+const paths = {
+  play:'M6 3.5 16 10 6 16.5Z',
+  arrow:'M8 5l5 5-5 5',
+  options:'M2 6h3m5 0h8M2 14h8m5 0h3M5 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M10 14a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
+  cube:'M10 2 17 6v8l-7 4-7-4V6Z M3 6l7 4 7-4M10 10v8',
+  exit:'M8 3H3v14h5M7 10h11m-4-4 4 4-4 4',
+  trophy:'M6 3h8v5a4 4 0 0 1-8 0ZM6 5H2q0 5 4.5 5M14 5h4q0 5-4.5 5M10 12v5m-4 0h8',
+  bars:'M3 17v-6m5 6V4m5 13V8m4 9V2',
+  chat:'M5 3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H9l-5 3v-3a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3ZM6 8h8m-8 3h5',
+  shield:'M10 2 17 5v4q0 6-7 9-7-3-7-9V5ZM10 6.5v4m0 3v.1',
+  link:'M8 11a4 4 0 0 0 6 0l3-3a3.7 3.7 0 0 0-5-5l-2 2M12 9a4 4 0 0 0-6 0l-3 3a3.7 3.7 0 0 0 5 5l2-2',
+  clock:'M2 10a8 8 0 1 0 16 0 8 8 0 1 0-16 0ZM10 5v5l4 2'
+};
+const icon = name => '<svg class="i" aria-hidden="true" viewBox="0 0 20 20"><path d="'+paths[name]+'"/></svg>';
+const place = '<div class="place">Hypixel'+icon('arrow')+'<b>Garden</b></div>';
+const leave = '<button class="leave">'+icon('exit')+'Disconnect</button>';
+const actions = '<div class="actions"><button class="hero">'+icon('play')+'Back to game<kbd>ESC</kbd></button>'+
+  '<div class="settings"><button class="raised">'+icon('options')+'Options</button>'+
+  '<button class="raised">'+icon('cube')+'Mod settings</button></div></div>';
+const more = '<nav class="more" aria-label="More">'+[['trophy','Advancements'],['bars','Statistics'],
+  ['chat','Feedback'],['shield','Player reporting'],['link','Server links']]
+  .map(([k,l])=>'<div class="item"><button aria-label="'+l+'">'+icon(k)+'</button></div>').join('')+'</nav>';
+
+const q = new URLSearchParams(location.search);
+const CO = /^[ABCD]$/.test(q.get('coin')) ? q.get('coin') : PICK_COIN;
+const LV = /^[ABCD]$/.test(q.get('level')) ? q.get('level') : PICK_LEVEL;
+const card = '<aside class="sheet">'+
+  '<header class="who"><canvas class="face" width="8" height="8" aria-hidden="true"></canvas>'+
+  '<div class="name"><b>Maltenn</b><span>Strawberry</span></div>'+
+  '<div class="crest" tabindex="0" aria-label="SkyBlock Level 246, 64 of 100 XP">'+levels[LV](246,.64,tiers.teal)+
+  '<div class="tipbox"><span class="t">Level 246</span> &nbsp;64 / 100 XP<div class="bar"><i></i></div></div></div></header>'+
+  '<div class="money">'+
+  '<div class="row" title="Purse"><span class="sym coin">'+coins[CO]()+'</span><b class="gold">2,481,630</b></div>'+
+  '<div class="row" title="Bank"><span class="sym">'+stackOf(CO)+'</span><b>32,000,000</b></div></div>'+
+  '<div class="rule"></div>'+
+  '<div class="row time" title="Played today"><span class="sym">'+icon('clock')+'</span><b>1h 42m</b><span class="today">today</span></div>'+
+  '</aside>';
+
+const names = { A:'Minted', B:'Edge', C:'Mon', D:'Sigil' };
+const lnames = { A:'Ring', B:'Hex', C:'Gem', D:'Crest' };
+const review = '<div class="sheetview">'+
+  '<div class="sheet card"><div class="grid">'+['A','B','C','D'].map(k=>
+    '<div class="study'+(k===CO?' pick':'')+'"><h3>'+k+' · '+names[k]+'</h3><div class="sizes">'+
+    [72,40,24,16].map(z=>'<figure><div style="width:'+z+'px;height:'+z+'px">'+coins[k]()+'</div></figure>').join('')+
+    '<figure><div style="width:40px;height:40px">'+stackOf(k)+'</div></figure>'+
+    '</div><div class="line"><span style="width:20px;height:20px">'+coins[k]()+'</span><b class="gold">2,481,630</b></div></div>').join('')+
+  '</div></div>'+
+  '<div class="sheet card"><div class="grid">'+['A','B','C','D'].map(k=>
+    '<div class="study'+(k===LV?' pick':'')+'"><h3>'+k+' · '+lnames[k]+'</h3><div class="sizes">'+
+    [[80,246,.64,tiers.teal],[44,246,.64,tiers.teal],[28,246,.64,tiers.teal]].map(([z,n,p,t])=>
+      '<figure><div class="crest" style="width:'+z+'px;height:'+z+'px;margin:0;--fs:'+Math.round(z*.3)+'px">'+levels[k](n,p,t)+'</div></figure>').join('')+
+    '</div><div class="sizes tiers">'+[[40,.12,tiers.white],[120,.5,tiers.green],[280,.3,tiers.blue],[320,.85,tiers.pink],[400,.2,tiers.gold]].map(([n,p,t])=>
+      '<figure><div class="crest" style="width:34px;height:34px;margin:0;--fs:10px">'+levels[k](n,p,t)+'</div></figure>').join('')+
+    '</div></div>').join('')+
+  '</div></div></div>';
+
+function drawFace(canvas) {
+  const g = canvas.getContext('2d');
+  const palette = ['#241b35','#422944','#774453','#bd755f','#f5af83','#ffce9f','#fcf6ff','#5653b3'];
+  ['01121210','11221121','01113110','01345431','14455441','06755760','34433443','13444431']
+    .forEach((row,y)=>[...row].forEach((p,x)=>{ g.fillStyle=palette[p]; g.fillRect(x,y,1,1); }));
+}
+const main = document.querySelector('main');
+main.innerHTML = '<section class="d"><div>'+place+actions+more+leave+'</div>'+card+'</section>'+review;
+if (location.search.includes('symbols')) document.body.classList.add('symbols');
+drawFace(main.querySelector('.face'));
+main.querySelectorAll('.d .place,.hero,.settings,.more,.leave,aside').forEach((el,i)=>{ el.style.setProperty('--i',i); el.classList.add('step'); });
+document.fonts.ready.then(() => document.body.dataset.ready = '1');
+</script>
+</body>
+</html>

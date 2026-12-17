@@ -67,7 +67,22 @@ Nothing here is built yet, and the language still needs Marc's approval.
   stat glyphs as one drawn set, on twelve items across `?page=1` to `3`, and `?page=4` the same item
   in Overhaul, Lite and Classic) and `r5-title` (denser town, harbour and lighthouse, mines, at 3
   screen px per art px; PNGs `-1` to `-3`; `?demo` runs the live pass, recorded as a WebM for Marc but not committed). The
-  symbols are our own vector art in `mocks/r5-symbols.js`, shared by the three screens.- **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
+  symbols are our own vector art in `mocks/r5-symbols.js`, shared by the three screens.
+- **Round 6 mocks** (from [feedback-round6.md](feedback-round6.md); polish only, PNGs at 1920 × 1080):
+  `mocks/r6-pause` (the numbers box is gone; four coin studies, Minted, Edge, Mon and Sigil, and
+  four level emblem studies, Ring, Hex, Gem and Crest, on `?symbols` (PNG `-symbols`); the picks
+  are coin A Minted, the SkyBlock island cube struck into a rimmed coin, and level A Ring, XP as a
+  ring in the tier colour; `?coin=` and `?level=` swap them), `r6-tooltips` (the same twelve items
+  with no stat icons, a typographic enchant list where maxed enchants glint in gold and the
+  ultimate is foil text, a reworked Divan's Drill with sockets and one fuel gauge, pets drawn from
+  their real head skins, and `?page=5` Shift held: the other prices slide up above the footer,
+  including a Golden Dragon wearing a pet skin) and `r6-title-buttons` (the r5 title with a new
+  duotone symbol set: island, one and two players, cog, globe, accessibility, power; `?icons`
+  compares r5 and r6 at three sizes). Symbols: `mocks/r6-symbols.js`; head renderer:
+  `mocks/r6-heads.js`. Pet head skins are read at view time from the git-ignored
+  `sources/hypixel-items/heads/` (texture URLs from Hypixel's public auction data, cached there,
+  never committed).
+- **Round 2 font tests:** [round2/](round2/) has the screenshots from the in-game font prototype
   (branch `claude/font-prototype`): candidate fonts side by side, and Inter in the game at GUI
   scale 2 and 3, rasterised at the exact size (`oversample`) against a scaled pose. They are why
   the language uses Inter at oversample = GUI scale (section 3.2). The research behind round 2 is
