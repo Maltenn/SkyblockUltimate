@@ -896,6 +896,13 @@ With the `minecraft:` namespace they are `wheat`, `carrots`, `potatoes`, `sugar_
 and whether Cactus Knife breaks reach the client. The event lacks growth stage and
 server confirmation. See the [lane checks](garden.md#blocks-per-second-352-gardenbps).
 
+## Garden speed and look (#360)
+
+| Key or read | Confidence | Examples or interpretation |
+| --- | --- | --- |
+| `garden.rancher_sign` | unverified | `Set your speed cap`, `Enter max speed`, `Maximum Speed` on one or two adjacent lines of the Rancher's Boots sign |
+| `PlayerPosition.walkSpeed()` | unverified | Divide movement speed by the vanilla sprint multiplier when present, multiply by 1000 and round. Compare with menu Speed and boots caps 155 and 400. |
+
 ## Sweep (#349)
 
 Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.

@@ -184,6 +184,7 @@ Two levels, so that no feature ever parses raw game text.
 
 Experimental `api.world` signals include read-only `ItemUsed`, client-predicted `BlockBroken` and watched `ParticleSeen` before render limits, with `Particles.available()` for fallback.
 Experimental `PlayerPosition` provides optional client-thread feet coordinates via `feet()`, with `available()` false if the platform hook is missing or fails.
+Its optional `look()` and `walkSpeed()` return client yaw and pitch and the estimated Speed stat excluding sprint.
 
 Turns what the game receives into small immutable **facts** on the client thread: chat line,
 action bar, title, scoreboard lines, tab list, menu opened and slot contents, item data, entity

@@ -41,6 +41,8 @@ import io.github.maltenn.skyblockultimate.api.world.Particles;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.Set;
 import java.util.Optional;
+import java.util.OptionalDouble;
+import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.nio.file.Path;
@@ -102,6 +104,16 @@ public final class StandardServices {
             @Override
             public boolean available() {
                 return position != null && position.available();
+            }
+
+            @Override
+            public Optional<Look> look() {
+                return available() ? position.look() : Optional.empty();
+            }
+
+            @Override
+            public OptionalDouble walkSpeed() {
+                return available() ? position.walkSpeed() : OptionalDouble.empty();
             }
 
             @Override

@@ -195,6 +195,72 @@ hook could publish `BlockChanged(from, to, position, atMillis)` within eight blo
 while subscribed, with a `HookWatch` fallback. This feature adds no such hook, growth
 stage check, milestone or best-crop estimate, speed or angle advice, or shared Garden row.
 
+## Farming speed and angles (#360, `garden.farm_guide`)
+
+Hold a Garden tool to see live Speed → recommended cap and how far your look is from
+the lane. The guide reads rotation every two ticks and walking speed every ten.
+Hide the card in the HUD editor to keep the values and warnings. Turn off
+`garden.farm_guide.enabled` to stop the feature. It never aims, locks input or farms.
+
+Set `layout_<crop_key>` under `garden.farm_guide` to the number of new crop blocks
+within reach per block walked (0 for defaults, positive values limited to 0.5–10).
+For example, `layout_melon` defaults to three rows. Assuming 4.317 blocks/s at Speed
+100 and instant breaks at 20 ticks/s, the guide rounds `2000 / (4.317 × rows)` up
+and limits Speed to 1–500. Walk without sprint for this estimate.
+
+| Crops | Blocks per step | Speed | Starting pitch (degrees) |
+| --- | --- | --- | --- |
+| Wheat, Carrot, Potato, Nether Wart | 5 | 93 | 0 to 6 |
+| Melon, Pumpkin | 3 | 155 | −60 to −50 |
+| Cocoa Beans | 3 | 155 | −50 to −40 |
+| Sugar Cane, Sunflower, Moonflower, Wild Rose | √2 | 328 | −5 to 5 |
+| Mushroom | 2 | 232 | −5 to 5 |
+| Cactus | 1 | 464 | −5 to 5 |
+
+Straight lanes use the nearest multiple of 90°. Cane and flowers use the nearest
+axis plus or minus `atan(1 / rows)`. Moonflower shares the Sunflower tool at night.
+Face the way you farm and switch on `save_look` once to store the signed angle
+from the nearest axis and exact pitch for this crop and profile. It works after a
+quarter turn. Use `reset_look` to restore defaults. Both switches reset themselves.
+The feature command API currently offers completions only.
+
+After a matching run of at least 20 seconds at 10 to under 19.5 blocks/s, **Tuned**
+suggests the measured walk Speed multiplied by 20 and divided by run BPS, rounded
+to 1–500. Suspect runs are ignored. Gaps or missed hits can inflate this estimate.
+With `sign_suggest` on (default), press Tab on the Rancher's Boots sign to cycle
+through the tuned value, the last tool's recommendation and other speeds grouped
+by crop. Up to six choices fit. Only you confirm the sign.
+
+### Values and rules
+
+All names below use the `garden.` prefix. Values clear on island, server or profile
+change and after ten seconds without a farming tool.
+
+- `guide_crop`, `guide_crop_icon`, `speed`, `speed_target`, `speed_tuned`,
+  `speed_delta` (live minus target) and `speed_state` (ok, slow, fast or unknown).
+  `speed_tolerance` defaults to 3 (0–20).
+- `yaw`, `pitch`, `yaw_target`, `pitch_target` (band midpoint or saved pitch),
+  `yaw_error`, `pitch_error`, `look_source` (default or saved) and `look_state`
+  (on, close, off or unknown). Errors give the shortest correction, zero inside
+  the pitch band. The card shows signed displacement in the opposite direction.
+  `yaw_tolerance` and `pitch_tolerance` default to 1° each (0.1–10°).
+  Close allows three times each tolerance.
+- `speed_wrong` (crop, speed, target, state) warns while breaking at most once
+  per crop per 30 s. `look_off` (crop, yaw_error, pitch_error) needs one second
+  off during a run and has a 20 s cooldown. `speed_title` and `look_title` default off.
+- `speed_tuned` (crop, speed, previous) fires for a new estimate at least three
+  away from the layout target. `look_saved` reports crop, yaw_offset and pitch.
+
+### Not verified yet
+
+Use `/sbu record` on the Garden. Hold every farming tool, compare `garden.speed`
+to menu Speed walking and sprinting, and check Rancher's Boots at 155 and 400.
+Capture the sign lines for `garden.rancher_sign` and check whether Hypixel changes
+the attribute scaling or the assumed 500 cap. Farm a lane each of melon and wheat,
+check `garden.bps_run_end` against the tuned advice and compare yaw and pitch with
+F3. Negative pitch means up in the client, so confirm the melon and cocoa bands
+in particular before relying on them.
+
 ## Composter cost (#249)
 
 Open **Composter** or **Composter Upgrades** for a read-only ranking by coins per 1,000
@@ -323,6 +389,12 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
   `GardenTab.name` drops leading symbols.
 
 ## Not done yet
+
+- #360 needs the [Garden recording](#not-verified-yet-1) for tool speeds, sprint,
+  cap changes, sign prompts, F3 angles and melon/wheat tuning. Future work includes
+  two signed decimal lines for Squeaky Mousemat, a separate yaw/pitch widget
+  (`farm-direction`), start waypoints and tuned estimates for best crop and milestones.
+  Mouse lock and sensitivity changes are outside this display-only guide.
 
 - **Blocks/s (#352)** needs the [lane recording](#blocks-per-second-352-gardenbps)
   with seven crops, a wrong tool and an idle period. Verify predicted hits and IDs,

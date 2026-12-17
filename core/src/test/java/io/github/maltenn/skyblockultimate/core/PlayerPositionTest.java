@@ -1,0 +1,35 @@
+package io.github.maltenn.skyblockultimate.core;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.world.Look;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.value.ValueRegistry;
+import java.nio.file.Path;
+import java.time.InstantSource;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PlayerPositionTest {
+    @Test
+    void delegatesWhenConnected(@TempDir Path folder) {
+        var kernel = new Kernel(List.of(), (owner, during, error) -> fail(error));
+        var services = new StandardServices(kernel, new ValueRegistry(kernel.clientThread()),
+                widget -> () -> {}, InstantSource.system(), folder, Runnable::run, message -> fail(message));
+        var view = kernel.services().get(PlayerPosition.class);
+        assertTrue(view.look().isEmpty());
+        assertTrue(view.walkSpeed().isEmpty());
+        services.setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return true; }
+            public Optional<Vec3> feet() { return Optional.empty(); }
+            public Optional<Look> look() { return Optional.of(new Look(30, 10)); }
+            public OptionalDouble walkSpeed() { return OptionalDouble.of(120); }
+        });
+        assertEquals(new Look(30, 10), view.look().orElseThrow());
+        assertEquals(120, view.walkSpeed().orElseThrow());
+    }
+}
