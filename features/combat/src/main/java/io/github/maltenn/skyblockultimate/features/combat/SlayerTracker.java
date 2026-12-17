@@ -213,7 +213,12 @@ public final class SlayerTracker implements Feature {
                         settings.get(KILLS_BY_MOB_ROWS)))
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
-                        SlayerRng.PERCENT, BlazeDaggers.ATTUNEMENT)
+                        SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT)
+                .preview(SlayerLevel.CURRENT, 7L)
+                .preview(SlayerLevel.LEFT, 123_456L)
+                .preview(SlayerLevel.PERCENT, 58.8)
+                .preview(SlayerLevel.BOSSES, 247L)
+                .preview(SlayerLevel.ETA, 15_000L)
                 .preview(SlayerRng.PERCENT, 92.0)
                 .preview(SlayerRng.XP, "92,000/100,000 XP")
                 .preview(SlayerRng.DROP, "Scythe Blade 18.2M")
@@ -341,6 +346,7 @@ public final class SlayerTracker implements Feature {
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));
         values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
         SlayerRng.rows(rows, values, rate);
+        SlayerLevel.rows(rows, values);
         return Ui.card(Element.EMPTY, rows);
     }
 

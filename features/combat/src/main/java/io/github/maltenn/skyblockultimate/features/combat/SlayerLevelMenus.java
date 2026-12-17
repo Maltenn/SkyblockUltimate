@@ -1,0 +1,227 @@
+package io.github.maltenn.skyblockultimate.features.combat;
+
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.item.Tooltips;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.combat.SlayerLevels.Tier;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+
+/** Unverified Maddox titles and lore. Only explicit lock text excludes a tier. */
+final class SlayerLevelMenus implements Tooltips.ShiftProvider {
+    private static final TextPattern TITLE = TextPattern.of("menu.combat.slayer_boss",
+            "Revenant Horror|Tarantula Broodfather|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend",
+            "Revenant Horror");
+    private static final TextPattern PROGRESS = TextPattern.of("menu.combat.slayer_level_progress",
+            SlayerLevel.WORD + " Slayer XP to LVL (?<next>\\d): (?<xp>" + SlayerLevel.NUMBER
+                    + ")\\s*/\\s*(?<goal>" + SlayerLevel.NUMBER + ")", "Zombie Slayer XP to LVL 8: 276,544/400,000");
+    private static final TextPattern MAX = TextPattern.of("menu.combat.slayer_level_maxed",
+            ".*LVL MAXED OUT.*|.*Max level reached.*", "LVL MAXED OUT!", "Max level reached");
+    private static final TextPattern REWARD = TextPattern.of("menu.combat.slayer_tier_reward",
+            "Reward: (?<xp>" + SlayerLevel.NUMBER + ") " + SlayerLevel.WORD + " Slayer XP.*",
+            "Reward: 500 Zombie Slayer XP + Boss drops");
+    private static final TextPattern LEVEL = TextPattern.of("menu.combat.slayer_line_level",
+            SlayerLevel.WORD + " Slayer: LVL (?<level>\\d)", "Zombie Slayer: LVL 7");
+    private static final TextPattern LOCK = TextPattern.of("menu.combat.slayer_tier_locked",
+            "(?i)(?:Requires .*|Locked!?|Slay .+!)", "Requires Combat Level XXV!", "LOCKED");
+
+    private final SlayerLevel feature;
+    private final Settings settings;
+    private final SkyblockState game;
+    private final Values values;
+    private final Map<Tier, Long> rewards = new HashMap<>();
+    private final Set<Tier> locked = new HashSet<>();
+
+    SlayerLevelMenus(FeatureContext context, SlayerLevel feature) {
+        this.feature = feature;
+        settings = context.service(Settings.class);
+        game = context.service(SkyblockState.class);
+        values = context.service(Values.class);
+        context.on(MenuChanged.class, event -> event.menu().ifPresent(this::read));
+        context.own(context.service(MenuPanels.class).add(context.featureId(),
+                contents -> contents.menu().map(this::panel).orElse(Element.EMPTY)));
+        context.own(context.service(Tooltips.class).addWithShift(context.featureId(), this));
+    }
+
+    void reset() {
+        rewards.clear();
+        locked.clear();
+    }
+
+    Long reward(Tier tier) {
+        return rewards.get(tier);
+    }
+
+    private SlayerLevels boss(Menu menu) {
+        return TITLE.compiled().matcher(menu.title()).matches() ? SlayerLevels.fromBoss(menu.title()) : null;
+    }
+
+    void read(Menu menu) {
+        if (menu.type().equals("slayer")) {
+            for (MenuItem item : menu.items()) {
+                for (String lore : item.lore()) {
+                    var match = LEVEL.compiled().matcher(lore.strip());
+                    if (!match.matches()) continue;
+                    var line = SlayerLevels.fromWord(match.group("word"));
+                    if (line != null) feature.levelOnly(line, Integer.parseInt(match.group("level")), false);
+                }
+            }
+            return;
+        }
+        var line = boss(menu);
+        if (line == null) return;
+        SlayerLevelState progress = null;
+        for (MenuItem item : menu.items()) {
+            Tier tier = Tier.parse(item.name());
+            if (tier != null && tier.line() == line) {
+                readTier(tier, item);
+            } else if (item.name().contains("Boss Leveling Rewards")) {
+                for (String lore : item.lore()) {
+                    String text = lore.strip();
+                    if (MAX.compiled().matcher(text).matches()) {
+                        progress = new SlayerLevelState(line.maxLevel(), -1, -1, true, "menu");
+                    }
+                    var match = PROGRESS.compiled().matcher(text);
+                    if (!match.matches() || !line.word.equals(match.group("word"))) continue;
+                    int next = Integer.parseInt(match.group("next"));
+                    long xp = number(match, "xp");
+                    long goal = number(match, "goal");
+                    if (next > 0 && next <= line.maxLevel() && goal > 0 && xp <= goal) {
+                        progress = new SlayerLevelState(next - 1, line.menuXp(next, xp, goal), goal - xp, false, "menu");
+                    }
+                }
+            }
+        }
+        if (progress != null) feature.update(line, progress);
+        feature.opened(line);
+    }
+
+    private static long number(Matcher match, String group) {
+        return Long.parseLong(match.group(group).replace(",", ""));
+    }
+
+    private void readTier(Tier tier, MenuItem item) {
+        locked.remove(tier);
+        for (String lore : item.lore()) {
+            String text = lore.strip();
+            if (LOCK.compiled().matcher(text).matches()) locked.add(tier);
+            var reward = REWARD.compiled().matcher(text);
+            if (reward.matches() && tier.line().word.equals(reward.group("word"))) {
+                long xp = number(reward, "xp");
+                if (xp == tier.base()) rewards.remove(tier);
+                else if (xp > 0) rewards.put(tier, xp);
+            }
+        }
+    }
+
+    private Tier best(SlayerLevels line) {
+        Tier best = null;
+        double lowest = Double.POSITIVE_INFINITY;
+        for (int i = 1; i <= line.maxTier(); i++) {
+            Tier tier = new Tier(line, i);
+            if (locked.contains(tier)) continue;
+            double price = tier.cost() / feature.reward(tier);
+            if (price < lowest) {
+                best = tier;
+                lowest = price;
+            }
+        }
+        return best;
+    }
+
+    private String summary(SlayerLevels line, SlayerLevelState state) {
+        if (state.maxed()) return "Max";
+        if (state.toNext() < 0) return "Open for XP";
+        String label = SlayerTracker.shortNumber(state.toNext()) + " to " + (state.level() + 1);
+        Tier tier = best(line);
+        return tier == null ? label : label + " · " + SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier))
+                + "× " + tier.roman();
+    }
+
+    private Element panel(Menu menu) {
+        if (!settings.get(SlayerLevel.PANEL)) return Element.EMPTY;
+        List<Element> rows = new ArrayList<>();
+        if (menu.type().equals("slayer")) {
+            for (var line : SlayerLevels.values()) {
+                var state = feature.state(line);
+                String label = line.boss.substring(0, line.boss.indexOf(' '));
+                if (state == null) rows.add(Ui.hint(label + " · Open a boss to read its XP"));
+                else rows.add(Ui.row(label + " " + state.level(), summary(line, state),
+                        state.maxed() ? Tone.SUCCESS : Tone.NEUTRAL));
+            }
+            return Ui.card(Ui.header("Slayer levels"), rows);
+        }
+        var line = boss(menu);
+        if (line == null) return Element.EMPTY;
+        var state = feature.state(line);
+        if (state == null) return Element.EMPTY;
+        String label = "LVL " + state.level();
+        if (state.maxed()) return Ui.card(line.boss, Ui.row(label, "Max", Tone.SUCCESS));
+        if (state.toNext() < 0) return Ui.card(line.boss, Ui.hint(label));
+        rows.add(Ui.row(label, String.format(java.util.Locale.ROOT, "%,d XP to %d", state.toNext(), state.level() + 1)));
+        if (state.xp() >= 0) rows.add(Ui.meter((float) line.percentInLevel(state.xp()) / 100f, Tone.ACCENT));
+        Tier best = best(line);
+        boolean half = values.get(SlayerLevel.SLASHED).orElse(false);
+        for (int i = 1; i <= line.maxTier(); i++) {
+            Tier tier = new Tier(line, i);
+            if (locked.contains(tier)) continue;
+            long count = SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier));
+            long cost = count * tier.cost() / (half ? 2 : 1);
+            long time = feature.seconds(count);
+            rows.add(Ui.row("Tier " + tier.roman(), count + " · " + SlayerTracker.shortNumber(cost)
+                    + (time < 0 ? "" : " · " + SlayerLevel.duration(time)), tier.equals(best) ? Tone.ACCENT : Tone.NEUTRAL));
+        }
+        return Ui.card(Ui.header(line.boss, Ui.value(line.unit())), rows);
+    }
+
+    @Override
+    public List<TooltipLine> lines(SkyblockItem item, boolean shiftDown) {
+        return tooltip(item.name());
+    }
+
+    /** Menu icons without a SkyBlock id expose only lore. Require a unique matching tier. */
+    @Override
+    public List<TooltipLine> iconLines(List<String> lore, boolean shiftDown) {
+        if (lore.isEmpty() || !settings.get(SlayerLevel.TOOLTIP)) return List.of();
+        var menu = game.menu().orElse(null);
+        if (menu == null || boss(menu) == null) return List.of();
+        String name = null;
+        for (MenuItem item : menu.items()) {
+            if (item.lore().equals(lore)) {
+                if (name != null) return List.of();
+                name = item.name();
+            }
+        }
+        return name == null ? List.of() : tooltip(name);
+    }
+
+    private List<TooltipLine> tooltip(String name) {
+        if (!settings.get(SlayerLevel.TOOLTIP)) return List.of();
+        Tier tier = Tier.parse(name);
+        if (tier == null || locked.contains(tier) || game.menu().map(this::boss).orElse(null) != tier.line()) {
+            return List.of();
+        }
+        var state = feature.state(tier.line());
+        if (state == null || state.toNext() < 0) return List.of();
+        long count = SlayerLevels.bossesNeeded(state.toNext(), feature.reward(tier));
+        return List.of(new TooltipLine("LVL " + (state.level() + 1) + " in " + SlayerLevel.bossLabel(count),
+                tier.equals(best(tier.line())) ? TooltipLine.GREEN : TooltipLine.GRAY));
+    }
+}

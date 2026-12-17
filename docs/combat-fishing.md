@@ -102,6 +102,32 @@ and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `exp
   and `slayer.boss_slain` (fields `boss`, `seconds`). Kill counts are kept per profile (tracker
   `slayer`).
 
+#### Slayer level (#306)
+
+**Slayer level** (`combat.slayer_level`) tracks Zombie, Spider, Wolf, Enderman, Blaze and
+Vampire on every island, including the Rift. Open Maddox for an overview, then open a boss
+to read its XP before your first kill. The boss panel shows exact XP remaining and compares
+boss counts, total quest fees (Motes in the Rift) and estimated time at your current pace.
+The accent marks the lowest cost per XP. Tiers are assumed available until their lore shows
+a lock. Hover a tier for its boss count. During a quest the Slayer card shows progress,
+bosses remaining and an ETA from average quest time or bosses per hour.
+
+After a kill, the remaining XP comes directly from chat. The last quest tier stays available
+for 15 seconds after the sidebar clears. Cumulative XP and the meter disappear if the total
+goes backwards or the menu goal matches neither the cumulative threshold nor the level gap.
+Each tier learns from positive gains up to four times base XP, weighting each new sample at
+30% after the first. Until then a changed menu reward takes precedence over base XP with
+Aatrox, Aura and the extra `xp_bonus_percent` (0–200). SLASHED Pricing halves fees.
+The `slayer_level` tracker saves levels and measured rewards per profile once its ID arrives.
+
+The `hud`, `panel`, `tooltip` and `alert` switches default on. Set `near_bosses` to 0–20
+(default 1, zero disables the near warning). Turning off titles and sounds keeps rule triggers
+`slayer.level_up` (type, level reached) and `slayer.level_near` (type, current level, bosses,
+tier). Both fire once per line and level during a session. Under `slayer.level.`, rules can
+read `type`, `current`, `xp`, `xp_to_next`, `percent`, `xp_per_boss`, `bosses_to_next`,
+`eta_seconds` and `maxed`, plus each known level by key (`zombie`, `spider`, `wolf`,
+`enderman`, `blaze`, `vampire`). Combat XP for spawning and RNG storage remain separate.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.
@@ -452,6 +478,13 @@ shows real time during slow drain when the difference reaches ten seconds.
 and actual drain in the Colosseum, upper Wizard Tower, Rift Gallery and Mirrorverse.
 
 ## Not done yet
+
+- **#306, unverified** — Record post-kill spacing, `Next LVL in`, number formatting, maxed
+  text, whether tiers I and II print XP, and whether `LVL UP! ➜` comes before or after XP.
+  Capture “Talk to Maddox to claim your … Slayer XP” for the separate rewards feature.
+  Check the boss title, Boss Leveling Rewards lore (cumulative or within-level, maxed wording),
+  main menu levels, tier locks and whether `Reward:` includes Aatrox. Verify Spider level 1
+  (5 or 10), Vampire V (160 or 150), SLASHED Pricing and how Aatrox and Aura stack.
 
 - #287 (unverified) · Record Broodmother's tab line, every stage and actual durations, plus
   the Protector widget through a stage reset. Capture Eyes placed and Dragon widgets and
