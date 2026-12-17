@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
 import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
 import io.github.maltenn.skyblockultimate.api.ui.Anchor;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Span;
@@ -14,6 +15,7 @@ import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -61,6 +63,11 @@ public final class MiningHud implements Feature {
                 .preview(Powder.Type.MITHRIL.amount(), 1_284_000L)
                 .preview(Powder.Type.MITHRIL.perHour(), 46_000L)
                 .preview(Powder.Type.GEMSTONE.amount(), 3_410_000L)
+                .preview(SkyMall.LABEL, "+100 ⸕ Mining Speed")
+                .preview(SkyMall.LEFT, 742L)
+                .preview(SkyMall.STATE, "active")
+                .preview(SkyMall.SHOW, true)
+                .preview(SkyMall.WANTED, false)
                 .preview(PickaxeAbility.ABILITY, "Mining Speed Boost")
                 .preview(PickaxeAbility.LEFT, 0L);
         context.own(context.service(Hud.class).add(widget.build()));
@@ -184,6 +191,16 @@ public final class MiningHud implements Feature {
             rows.add(nearby ? Ui.row("Target", target + " · " + near + " near", Tone.SUCCESS)
                     : Ui.row("Target", target, Tone.INFO));
         });
+        if (values.get(SkyMall.SHOW).orElse(false)) {
+            String state = values.get(SkyMall.STATE).orElse("unknown");
+            if (state.equals("stale")) {
+                rows.add(Ui.row("Sky Mall", "New day · /hotm", Tone.WARNING));
+            } else if (state.equals("active")) {
+                values.get(SkyMall.LABEL).ifPresent(label -> rows.add(Ui.row("Sky Mall",
+                        label + " · " + SkyblockCalendar.countdown(Duration.ofSeconds(values.get(SkyMall.LEFT).orElse(0L))),
+                        values.get(SkyMall.WANTED).orElse(false) ? Tone.SUCCESS : Tone.NEUTRAL)));
+            }
+        }
         values.get(PickaxeAbility.ABILITY).ifPresent(ability -> {
             rows.add(values.get(PickaxeAbility.LEFT).map(left -> left > 0
                     ? Ui.row(ability, left + "s") : Ui.row(ability, "Ready", Tone.SUCCESS))
