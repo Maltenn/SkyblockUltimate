@@ -1107,6 +1107,64 @@ odds from bait, hooks and Magic Find, a history menu, Barn fishing (`fish-barn`)
 Fishing Festival shark tracking (`fish-sharks`) and treasure (`fish-treasure`). Nothing
 is sent to the server. Party sharing requires a separate deliberate key (`fish-share-key`).
 
+### Barn fishing timer (#480, `fishing.barn_timer`)
+
+Barn fishing means leaving catches alive and clearing the pile together with an area weapon.
+This SAFE card starts enabled below Fishing areas and follows you anywhere except Dungeons
+and Kuudra. It works without coordinates. It never clicks, draws in the world or sends anything.
+
+The clock starts at first sight of your first creature. Killing the oldest leaves the clock
+running while you still have others. Three seconds with none of yours confirms the clear,
+dated to the start of that gap. Other players' leftovers cannot keep your cycle open.
+The card shows the last duration and kills, then the session average after two clears.
+Island, server and profile changes discard the pile, history and learned cap.
+
+A private tracker matches catch lines (including Double Hook) to nearby named bodies.
+Nearby includes yours and other tracked creatures. Anything outside name-tag range can
+go unseen, so the lobby count is an estimate. The despawn row estimates the time left
+for your oldest creature. A ≥ hint flags ages measured from the first snapshot after reset.
+
+#### Settings
+
+All keys start with `fishing.barn_timer.` and apply immediately.
+
+- `show` defaults to `auto`. Once the pile reaches `show_from` nearby creatures (2, range 1–20),
+  the card stays through the cycle and for up to 60 seconds after clearing. A new pile must
+  qualify again. `always` follows fishing activity and `off` hides only the card.
+- `time_alert` warns once at `alert_seconds` (240, range 30–900). Turn the switch off to mute it.
+- `own_cap` (10, range 1–50) sets the meter. `learn_cap` uses your current positive count
+  when the game reports the limit. Missed bodies can make this too low. `near_cap_alert`
+  gives a silent line one below cap. `cap_alert` catches jumps to or past the cap.
+- `total_cap` (60, range 0–200) sets the nearby threshold. Zero hides the row and disables
+  its warning. `total_alert` starts off. Both cap defaults are community estimates.
+- `forget_minutes` (6, range 1–15) estimates lifetime. `despawn_alert` warns at
+  `despawn_warn_seconds` (30, range 5–120) remaining.
+- All other switches start on. `title` shows two-second titles with a two-second minimum gap.
+  Other warnings use three-second local lines. `sound` adds a warning sound except at one below cap.
+
+#### Values and triggers
+
+Counts are `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap` and `fishing.barn_cycles`.
+`fishing.barn_at_cap` is boolean. `fishing.barn_seconds` and `fishing.barn_despawn_seconds`
+clear between piles. `fishing.barn_last_cycle_seconds` and `fishing.barn_last_cleared` appear
+after a clear. All numeric values and trigger fields are longs.
+
+- `fishing.barn_alarm` carries `kind` (`time`, `near_cap`, `cap`, `total`, `despawn`),
+  `own`, `nearby`, `seconds` (−1 between cycles) and `area`.
+- `fishing.barn_cleared` carries `seconds`, `cleared` (confirmed kills), `lost` (estimated
+  despawns), `peak` (yours) and `area`. Unexplained disappearances count toward neither
+  kills nor losses. Both triggers use `fishing.area` or an empty string.
+
+Lootshare radius stays in `fishing.lootshare`. This version omits weapon readiness,
+party-wide counts, per-area cap data, a world marker for the oldest creature and party sharing.
+
+#### Not verified yet
+
+Use `/sbu record` for at least ten minutes each in the Hub and on Crimson Isle with a friend
+fishing nearby. Confirm the personal cap and notice wording, lobby cap and whether despawn
+times vary by species. Check whether every kill shows zero health or a `MobDied` event before
+disappearing and whether area weapons end every track within the three-second grace period.
+
 ### Fishing panel (`features/fishing`, feature `fishing.tracker`, #119)
 
 - HUD widget **Fishing** (shows while you fish, hides 3 minutes after the last catch; no title
@@ -1862,6 +1920,60 @@ a balance drop and open tab with Rift Info to check the lifetime line. Check a t
 hub item's custom-data flag against the provisional `rift_transferred` key. The sidebar
 balance pattern is verified, including fractions. The four [new patterns](game-state.md#rift-motes-474)
 are unverified.
+
+## Blood Effigies (#483)
+
+`world.rift_effigies` is SAFE and on by default in the Rift. In Stillgore Château, the card
+shows how many of the six effigies were last seen standing. Each row shows **Break**,
+a countdown, **Back?** when the timer expires, or a dash for unknown. The card also appears
+when the Effigies sidebar line is present or a timer is running elsewhere in the Rift.
+Leaving sight keeps the countdown running. Changing island or server clears observations
+and timers but keeps positions. Everything is local. The feature never clicks or sends anything.
+
+### Data sourcing
+
+We read nearby name tags in Stillgore or within 64 blocks of a known effigy. We estimate the
+base two blocks below the tag and round down to block coordinates. The nearest match within
+six blocks horizontally and eight vertically wins. New discoveries fill free numbers in order
+and persist as `x,y,z` triples separated by semicolons in the hidden `learned` setting.
+Numbers are local until a catalogue establishes them.
+
+`data/world/blood_effigies.csv` ships empty. Its indexed rows take priority over discoveries.
+Future data updates can supply positions from our own recording (`RECORDED`) or an attributed
+wiki transcription. Never use another mod's coordinates. The feature reads the bundled copy.
+
+### Settings
+
+Under `world.rift_effigies.`, `hud`, `markers` and the local back `alert` start on.
+`sound` adds a ping to that alert. `soon_seconds` warns once when crossing 60 seconds by
+default (0 disables it, maximum 600). A missing countdown uses `respawn_minutes` (20, range 1–60).
+`forget` clears only learned positions and switches itself off.
+
+Markers appear only in Stillgore. Outlines and distance labels respect walls. Optional
+`beam` for standing effigies and `hide_broken` both start off. The AARRGGBB defaults are
+`color_standing` FFFF687A, `color_broken` 80A9B1D6, `color_due` FFFFCD65 and `color_unknown` 80FFFFFF.
+
+### Values and triggers
+
+`world.effigies_known` counts positions. `world.effigies_standing` and `world.effigies_broken`
+count observed states. `world.effigy_next_index` and `world.effigy_next_seconds` clear when
+no countdown remains. These values are integers. `world.effigies_line` reports sidebar presence.
+
+- `world.effigy_learned` gives `index`, `x`, `y`, `z`.
+- `world.effigy_broken` gives `index` and `respawn_seconds` (including the configured estimate).
+- `world.effigy_back` gives `index` and `seen`. True means a standing tag confirmed the return.
+  False means the timer expired. Later confirmation does not repeat the alert or trigger.
+
+### Not verified yet
+
+Run `/sbu record` in the Château while breaking effigies. Check the exact standing and broken
+texts, number of tags per effigy, height above the block, read range, countdown format, actual
+respawn interval and sidebar wording. Use the capture to populate the CSV.
+
+The plain sidebar loses the glyph colours that rivals use to identify individual states.
+A future API could add styled spans alongside plain lines, like item `LoreSpan`. This version
+leaves out colour reading, routes, Vampire Slayer mechanics (Twinclaws, Mania and Steak Stake),
+healing melons (`rift-melon`), the +2 Rift Damage buff timer and party sharing.
 
 ## Diana burrows (#405)
 

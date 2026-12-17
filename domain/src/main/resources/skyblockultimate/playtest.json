@@ -1150,17 +1150,22 @@
           "title": "Terminals",
           "where": "Floor 7 or Master 7",
           "todo": [
-            "Do a Starts With terminal"
+            "Do a Starts With terminal",
+            "Do a Color or Same Color terminal"
           ],
           "judge": [
-            "The right items are marked"
+            "The right items are marked",
+            "The right items or click counts are marked"
           ],
           "features": [
-            "dungeon-terminal-text"
+            "dungeon-terminal-text",
+            "dungeon-terminal-color"
           ],
           "enable": [
             "dungeons.terminal_text",
-            "dungeons.terminal_order"
+            "dungeons.terminal_order",
+            "dungeons.terminal_color",
+            "dungeons.terminal_same_color"
           ],
           "optional": true
         }

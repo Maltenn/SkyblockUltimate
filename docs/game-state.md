@@ -248,6 +248,11 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.bestiary` | verified | `Bestiary` |
 | `menu.crafted_minions` | verified | `(1/3) Crafted Minions` |
 | `menu.minion` | verified | `Cobblestone Minion I` |
+| `menu.minion.need_more` | unverified | `You need 64 more Enchanted Cobblestone.` |
+| `menu.minion.action_time` | unverified | `Time Between Actions: 12.5s` |
+| `menu.minion.max_storage` | unverified | `Max Storage: 1,024` |
+| `menu.crafted_minions.tier` | unverified | `✔ Tier I`, `✖ Tier XI` |
+| `tab.minions.entry` | unverified | `2x Snow Minion XI [BLOCKED]` |
 | `menu.bazaar_category` | verified | `Bazaar ? Farming` |
 | `menu.bazaar_item` | verified | `Farming ? Wheat` |
 | `menu.create_bin_auction` | unverified | `Create BIN Auction` |
@@ -496,6 +501,7 @@ FishingTracker only counts inline doubles for now (follow-up after #267).
 | `chat.fishing.species.ent` | unverified | `You've hooked an Ent, as ancient as the forest itself.` |
 | `chat.fishing.species.loch_emperor` | unverified | `The Loch Emperor arises from the depths.` |
 | `chat.fishing.species.nessie` | unverified | `You've caused a disturbance in the loch. Could it be... Nessie?` |
+| `chat.fishing.creature_cap` | unverified | `You have reached your Sea Creature limit!`, `You already have the maximum number of sea creatures alive!` |
 
 ### Bazaar quantities (#331)
 
@@ -1246,6 +1252,14 @@ requires registration in the domain catalogue.
 | `menu.rift.motes_grubber` | unverified | `Motes Grubber` or `The Motes Grubber` opens the sale window. |
 | `tab.rift.lifetime_motes` | unverified | `Lifetime Motes: 1,208,480.5` under Rift Info gives the cumulative `amount`. |
 
+## Blood Effigies (#483)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `world.rift.effigy_respawn` | unverified | `Respawn 14m59s (or click!)` gives `time`. A missing countdown uses the configured estimate. |
+| `world.rift.effigy_standing` | unverified | `Break it!` marks the nearby effigy as standing. |
+| `sidebar.rift.effigies` | unverified | `Effigies: ⧯⧯⧯⧯⧯⧯` gives `glyphs`. Only presence is used because the sidebar loses colour. |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
@@ -1539,6 +1553,14 @@ locally against the parsed mob name.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `menu.dungeon.terminal_panes` | unverified | `Correct all the panes!` with optional exclamation mark and trailing spaces. |
+
+## Color terminals (#482)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.dungeon.terminal_color` | unverified | `Select all the LIGHT BLUE items!` with uppercase words in `colour`, single spaces, optional exclamation mark and trailing spaces. Check SILVER versus LIGHT GRAY. |
+| `menu.dungeon.terminal_same_color` | unverified | `Change all to same color!` with optional exclamation mark and trailing spaces. |
+
 ## Lootshare range (#465)
 
 | Key | Confidence | Example and checks |

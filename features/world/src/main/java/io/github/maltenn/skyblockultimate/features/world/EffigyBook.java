@@ -1,0 +1,175 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.features.world.EffigyCatalog.Effigy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.StringJoiner;
+
+final class EffigyBook {
+    static final int MATCH_RADIUS = 6;
+    enum State { UNKNOWN, STANDING, BROKEN, DUE }
+
+    static final class Slot {
+        final int index;
+        Effigy position;
+        boolean bundled;
+        State state = State.UNKNOWN;
+        long respawnAt;
+        private long fallbackStart = -1;
+        private long previousSeconds;
+        private long lastCountdown = -1;
+        private boolean warned;
+
+        Slot(int index) { this.index = index; }
+
+        long seconds(long now) { return Math.max(0, (respawnAt - now + 999) / 1000); }
+
+        boolean soon(long now, long threshold) {
+            long left = seconds(now);
+            boolean crossed = !warned && left > 0 && left <= threshold && previousSeconds > threshold;
+            previousSeconds = left;
+            warned |= crossed;
+            return crossed;
+        }
+
+        private void reset(State next) {
+            state = next;
+            respawnAt = previousSeconds = 0;
+            fallbackStart = -1;
+            lastCountdown = -1;
+            warned = false;
+        }
+    }
+
+    record Observation(Slot slot, State before, boolean learned, long previousDeadline) {
+        boolean changed() { return learned || before != slot.state || previousDeadline != slot.respawnAt; }
+    }
+
+    final List<Slot> slots = List.of(new Slot(1), new Slot(2), new Slot(3), new Slot(4), new Slot(5), new Slot(6));
+    private long fallbackMillis = 20 * 60_000L;
+
+    static EffigyBook restore(List<Effigy> bundled, String learned) {
+        var book = new EffigyBook();
+        for (Effigy row : bundled) {
+            Slot slot = book.slots.get(row.index() - 1);
+            slot.position = row;
+            slot.bundled = true;
+        }
+        for (String entry : learned.split(";")) {
+            String[] xyz = entry.split(",", -1);
+            if (xyz.length != 3) continue;
+            try {
+                Vec3 base = new Vec3(Integer.parseInt(xyz[0]), Integer.parseInt(xyz[1]), Integer.parseInt(xyz[2]));
+                Slot slot = book.locate(base);
+                if (slot != null && slot.position == null) learn(slot, base);
+            } catch (NumberFormatException ignored) {
+                // Keep the other discoveries.
+            }
+        }
+        return book;
+    }
+
+    String learned() {
+        var out = new StringJoiner(";");
+        for (Slot slot : slots) {
+            Effigy p = slot.position;
+            if (p != null && !slot.bundled) out.add(p.x() + "," + p.y() + "," + p.z());
+        }
+        return out.toString();
+    }
+
+    void respawnMinutes(long minutes) {
+        fallbackMillis = minutes * 60_000;
+        for (Slot slot : slots) {
+            if (slot.fallbackStart >= 0) slot.respawnAt = slot.fallbackStart + fallbackMillis;
+        }
+    }
+
+    boolean near(Vec3 player) {
+        for (Slot slot : slots) {
+            Effigy p = slot.position;
+            if (p != null && player.distanceTo(new Vec3(p.x(), p.y(), p.z())) <= 64) return true;
+        }
+        return false;
+    }
+
+    private Slot locate(Vec3 base) {
+        Slot free = null, nearest = null;
+        double best = Double.POSITIVE_INFINITY;
+        for (Slot slot : slots) {
+            Effigy p = slot.position;
+            if (p == null) {
+                if (free == null) free = slot;
+                continue;
+            }
+            double horizontal = Math.hypot(base.x() - p.x(), base.z() - p.z());
+            double vertical = Math.abs(base.y() - p.y());
+            double distance = horizontal * horizontal + vertical * vertical;
+            if (horizontal <= MATCH_RADIUS && vertical <= 8 && distance < best) {
+                best = distance;
+                nearest = slot;
+            }
+        }
+        return nearest == null ? free : nearest;
+    }
+
+    private static void learn(Slot slot, Vec3 base) {
+        slot.position = new Effigy(slot.index, (int) Math.floor(base.x()), (int) Math.floor(base.y()),
+                (int) Math.floor(base.z()));
+    }
+
+    Observation observe(String text, Vec3 tag, long now) {
+        boolean standing = EffigyPatterns.STANDING.compiled().matcher(text).matches();
+        var broken = EffigyPatterns.RESPAWN.compiled().matcher(text);
+        if (!standing && !broken.matches()) return null;
+        // Estimated two blocks from base to name tag, pending a recording.
+        Vec3 base = new Vec3(Math.floor(tag.x()), Math.floor(tag.y()) - 2, Math.floor(tag.z()));
+        Slot slot = locate(base);
+        if (slot == null) return null;
+        var hit = new Observation(slot, slot.state, slot.position == null, slot.respawnAt);
+        if (hit.learned()) learn(slot, base);
+        if (standing) {
+            slot.reset(State.STANDING);
+            return hit;
+        }
+        var time = EffigyTime.parse(broken.group("time"));
+        if (slot.state == State.DUE && time.orElse(0) == 0) return hit;
+        boolean fresh = slot.state != State.BROKEN;
+        if (fresh) {
+            slot.reset(State.BROKEN);
+            slot.fallbackStart = now;
+            slot.respawnAt = now + fallbackMillis;
+        }
+        // Repeated identical reads must not keep pushing the deadline forward.
+        if (time.isPresent() && slot.lastCountdown != time.getAsLong()) {
+            slot.fallbackStart = -1;
+            slot.lastCountdown = time.getAsLong();
+            slot.respawnAt = now + slot.lastCountdown;
+        }
+        if (fresh) slot.previousSeconds = slot.seconds(now);
+        return hit;
+    }
+
+    List<Slot> tick(long now) {
+        List<Slot> due = new ArrayList<>();
+        for (Slot slot : slots) {
+            if (slot.state == State.BROKEN && now >= slot.respawnAt) {
+                slot.reset(State.DUE);
+                due.add(slot);
+            }
+        }
+        return due;
+    }
+
+    void resetStates() { slots.forEach(slot -> slot.reset(State.UNKNOWN)); }
+
+    void forget() {
+        for (Slot slot : slots) {
+            if (!slot.bundled) {
+                slot.position = null;
+                slot.reset(State.UNKNOWN);
+            }
+        }
+    }
+}
