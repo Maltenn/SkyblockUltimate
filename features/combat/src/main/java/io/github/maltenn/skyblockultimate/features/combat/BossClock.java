@@ -149,7 +149,8 @@ final class BossClock {
     }
 
     Change arachneSpawn(Instant now) {
-        if (arachneConfirmed || arachne == null || "down".equals(arachne)) return null;
+        // Arachne talks through the whole fight, so a player who arrives mid-fight still sees it as alive.
+        if (arachneConfirmed || "down".equals(arachne)) return null;
         arachneConfirmed = true;
         arachne = "alive";
         arachneAt = now;
@@ -157,10 +158,11 @@ final class BossClock {
     }
 
     Change arachneDown(Instant now) {
-        if (arachne == null || "down".equals(arachne)) return null;
-        long age = elapsed(arachneAt, now);
+        if ("down".equals(arachne)) return null;
+        long age = arachneAt == null ? 0 : elapsed(arachneAt, now);
         arachne = "down";
         arachneAt = now;
+        arachneConfirmed = false;
         return new Change(ARACHNE, Edge.KILLED, age);
     }
 

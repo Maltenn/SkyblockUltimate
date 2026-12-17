@@ -20,7 +20,12 @@ public final class ItemWiki implements Feature {
             "fandom", "official", "custom");
     public static final Setting<String> CUSTOM_PAGE = Setting.text("items.wiki.custom_page", "");
     public static final Setting<String> CUSTOM_SEARCH = Setting.text("items.wiki.custom_search", "");
-    public static final Setting<String> OPEN = Setting.choice("items.wiki.open", "chat", "chat", "confirm");
+    /**
+     * How a page opens. "auto" (default) asks to open it at once when the key is pressed in a menu,
+     * where chat is hidden (the 2026-12-17 playtest: F4 looked like it did nothing), and offers the
+     * links in chat for {@code /sbu wiki}.
+     */
+    public static final Setting<String> OPEN = Setting.choice("items.wiki.open", "auto", "auto", "chat", "confirm");
     public static final Setting<Boolean> MENUS = Setting.toggle("items.wiki.menus", true);
 
     private final Map<String, Long> recent = new HashMap<>();
@@ -54,7 +59,8 @@ public final class ItemWiki implements Feature {
                 warned = true;
                 alerts.chat("Custom wiki URL is not valid, using Fandom");
             }
-            if (settings.get(OPEN).equals("confirm")) {
+            String open = settings.get(OPEN);
+            if (open.equals("confirm") || open.equals("auto") && event.menuTitle().isPresent()) {
                 links.confirm(urls.page());
             } else {
                 links.offer("Wiki: " + target.title(), List.of(urls.page(), urls.search()));

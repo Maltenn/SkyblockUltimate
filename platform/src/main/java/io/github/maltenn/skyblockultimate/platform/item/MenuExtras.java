@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.MenuContents;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
@@ -15,6 +16,7 @@ import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.KeyText;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
 import java.util.ArrayList;
@@ -51,13 +53,6 @@ import org.slf4j.LoggerFactory;
  */
 public final class MenuExtras {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
-    private static final int KEY_ESCAPE = 256;
-    private static final int KEY_ENTER = 257;
-    private static final int KEY_TAB = 258;
-    private static final int KEY_BACKSPACE = 259;
-    private static final int KEY_KP_ENTER = 335;
-    private static final int KEY_F = 70;
-    private static final int MOD_CONTROL = 2;
     private static final int SLOT = 16;
     private static final int BOX_HEIGHT = 14;
     private static final int BOX_GAP = 4;
@@ -126,49 +121,32 @@ public final class MenuExtras {
         if (!boxShown || !searching()) {
             return true;
         }
-        int key = event.key();
+        boolean ctrl = event.hasControlDown() || event.hasControlDownWithQuirk();
         if (!search.focused()) {
-            if (key == KEY_F && (event.modifiers() & MOD_CONTROL) != 0) {
+            // Ctrl+F by the letter the key makes, so it follows the keyboard layout.
+            if (ctrl && Character.toLowerCase(event.keycode()) == 'f') {
                 search.focus(true);
                 return false;
             }
             return true;
         }
-        switch (key) {
-            case KEY_ESCAPE -> {
-                return true; // closes the menu as always
-            }
-            case KEY_BACKSPACE -> search.backspace((event.modifiers() & MOD_CONTROL) != 0);
-            case KEY_ENTER, KEY_KP_ENTER, KEY_TAB -> search.focus(false);
-            default -> {
-                // Typing comes from the key itself: in the 2026-12-17 playtest the character events
-                // never reached a container screen, so the box stayed empty. Letters, digits, space and
-                // a few marks cover item names; everything else is kept from the menu (inventory key,
-                // hotbar numbers) as before.
-                int typed = typedChar(key);
-                if (typed != 0 && (event.modifiers() & MOD_CONTROL) == 0) {
-                    search.type(typed);
-                }
+        if (event.isEscape()) {
+            return true; // closes the menu as always
+        }
+        if (event.key() == InputConstants.KEY_BACKSPACE) {
+            search.backspace(ctrl);
+        } else if (event.isConfirmation() || event.isCycleFocus()) {
+            search.focus(false);
+        } else {
+            // Minecraft 26.4 (SDL3) sends no character events to a menu, so the box types from the
+            // key itself (KeyText). Everything else is kept from the menu while typing: the
+            // inventory key, hotbar numbers and drop key must not act on the menu.
+            int typed = KeyText.typed(event);
+            if (typed != 0) {
+                search.type(typed);
             }
         }
         return false;
-    }
-
-    /** The character a key types in the search box (US layout, lower case), or 0. */
-    static int typedChar(int key) {
-        if (key >= 65 && key <= 90) {
-            return key + 32; // A..Z -> a..z
-        }
-        if (key >= 48 && key <= 57) {
-            return key; // 0..9
-        }
-        return switch (key) {
-            case 32 -> ' ';
-            case 39 -> '\'';
-            case 45 -> '-';
-            case 46 -> '.';
-            default -> 0;
-        };
     }
 
     private boolean allowChar(Screen screen, CharacterEvent event) {

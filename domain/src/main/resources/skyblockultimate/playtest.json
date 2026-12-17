@@ -151,8 +151,8 @@
           "id": "protect",
           "title": "Item protection",
           "todo": [
-            "Open any NPC shop (e.g. Farm Merchant)",
-            "Click a valuable item to sell it",
+            "Talk to the Farm Merchant in the Hub",
+            "In his shop, click a valuable item",
             "Close, hold a valuable item, press Q"
           ],
           "judge": [
@@ -277,8 +277,9 @@
           "id": "abilities",
           "title": "Ability cooldowns",
           "todo": [
-            "Hold an item with an ability",
-            "Right-click it three times",
+            "Hold an item whose lore says Cooldown",
+            "(not the AOTV: it has none)",
+            "Use its ability three times",
             "If you have a bow, shoot it"
           ],
           "judge": [
@@ -516,12 +517,14 @@
         {
           "id": "area_bosses",
           "title": "Area boss timers",
+          "where": "Spider's Den, Arachne's Sanctuary",
           "todo": [
-            "Stand near an area boss spawn",
-            "e.g. Arachne's Sanctuary"
+            "Join an Arachne fight or summon",
+            "Watch the Bosses card"
           ],
           "judge": [
-            "Timer matches the real spawn"
+            "Card shows Arachne alive, then down",
+            "After a crystal, the timer counts down"
           ],
           "features": [
             "combat-boss-timers"

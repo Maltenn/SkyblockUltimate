@@ -481,4 +481,17 @@ class HudRuntimeTest {
         hud.setFocus(null);
         assertTrue(String.join("\n", frame(null)).contains("two a"));
     }
+
+    @Test
+    void alertsStillShowInFocusMode() {
+        hud.add(HudWidget.builder("sbu.alert").show(io.github.maltenn.skyblockultimate.api.hud.Show.ALWAYS)
+                .placement(Placement.screen(Anchor.CENTER, 0, -40))
+                .content(v -> Element.text("Water Hydra!")).build());
+        hud.add(HudWidget.builder("test.other").placement(Placement.screen(Anchor.TOP_LEFT, 0, 0))
+                .content(v -> Element.text("Other")).build());
+        hud.setFocus(List.of(Id.of("test.panel")));
+        String all = String.join("\n", frame(null));
+        assertTrue(all.contains("Water Hydra!"), all);
+        assertFalse(all.contains("Other"), all);
+    }
 }

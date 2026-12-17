@@ -118,7 +118,7 @@ public final class StoragePreview implements Feature {
         String title = menu.title();
         if (StoragePatterns.OVERVIEW.compiled().matcher(title).matches()) {
             for (MenuItem icon : menu.items()) {
-                if (StorageLayout.pane(icon.itemId())) {
+                if (StorageLayout.noPage(icon)) {
                     StorageLayout.pageAt(icon.slot()).filter(cache::remove).ifPresent(id -> tracker.removeLabel(id.key()));
                 }
             }
@@ -156,7 +156,7 @@ public final class StoragePreview implements Feature {
     }
 
     private Element hover(Menu menu, MenuItem item, boolean shift) {
-        if ((!shift && settings.get(REQUIRE_SHIFT)) || StorageLayout.pane(item.itemId())
+        if ((!shift && settings.get(REQUIRE_SHIFT)) || StorageLayout.noPage(item)
                 || !StoragePatterns.OVERVIEW.compiled().matcher(menu.title()).matches()) return Element.EMPTY;
         return StorageLayout.pageAt(item.slot()).map(id -> StorageCard.build(id,
                 item.skyblockId().orElse("minecraft:ender_chest"), cache.get(id), clock.millis(),

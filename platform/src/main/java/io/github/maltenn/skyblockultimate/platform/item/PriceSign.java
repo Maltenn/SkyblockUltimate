@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform.item;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion;
 import io.github.maltenn.skyblockultimate.core.item.SignSuggestionRegistry;
 import io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor;
@@ -14,8 +15,6 @@ import org.slf4j.LoggerFactory;
 
 /** The vanilla editor owns the cursor, the local edit and the player's eventual confirmation. */
 public final class PriceSign {
-    private static final int KEY_TAB = 258;
-    private static final int MOD_SHIFT = 1;
     private final SignSuggestionRegistry registry;
     private final BooleanSupplier onSkyblock;
     private final IntSupplier color;
@@ -54,14 +53,17 @@ public final class PriceSign {
                     }
                 });
                 ScreenKeyboardEvents.allowKeyRelease(screen).register((current, event) -> {
-                    if (event.key() == KEY_TAB) {
+                    if (event.key() == InputConstants.KEY_TAB) {
                         held[0] = false;
                     }
                     return true;
                 });
                 ScreenKeyboardEvents.allowKeyPress(screen).register((current, event) -> {
-                    boolean reverse = count > 1 && event.modifiers() == MOD_SHIFT;
-                    if (event.key() != KEY_TAB || (event.modifiers() != 0 && !reverse)) {
+                    // SDL key positions and modifier bits (Minecraft 26.4): compare with
+                    // InputConstants and the event's own checks, never raw GLFW numbers.
+                    boolean shortcut = event.hasControlDown() || event.hasControlDownWithQuirk() || event.hasAltDown();
+                    boolean reverse = count > 1 && event.hasShiftDown();
+                    if (event.key() != InputConstants.KEY_TAB || shortcut || (event.hasShiftDown() && !reverse)) {
                         return true;
                     }
                     if (held[0]) {

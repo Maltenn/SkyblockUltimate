@@ -89,8 +89,14 @@ public final class SlayerTracker implements Feature {
 
     public static final TextPattern STARTED = TextPattern.anchored("chat.combat.slayer_started",
             "SLAYER QUEST STARTED!", "\\s*SLAYER QUEST STARTED!\\s*", "  SLAYER QUEST STARTED!");
+    /**
+     * The boss died. Live chat (2026-12-17 recording, Revenant Horror V and Voidgloom Seraph II)
+     * shows only "SLAYER QUEST COMPLETE!" when the quest completes at once, with no "SLAIN" line,
+     * so both count; a quest counts once even if both lines arrive.
+     */
     public static final TextPattern SLAIN = TextPattern.anchored("chat.combat.slayer_boss_slain",
-            "SLAYER BOSS SLAIN!", "\\s*NICE! SLAYER BOSS SLAIN!\\s*", "  NICE! SLAYER BOSS SLAIN!");
+            "SLAYER ", "\\s*(?:NICE! SLAYER BOSS SLAIN!|SLAYER QUEST COMPLETE!)\\s*",
+            "  NICE! SLAYER BOSS SLAIN!", "  SLAYER QUEST COMPLETE!");
     public static final TextPattern FAILED = TextPattern.anchored("chat.combat.slayer_failed",
             "SLAYER QUEST FAILED!", "\\s*SLAYER QUEST FAILED!\\s*", "  SLAYER QUEST FAILED!");
 
@@ -108,6 +114,8 @@ public final class SlayerTracker implements Feature {
 
     private Instant questStart;
     private boolean bossUp;
+    /** The current quest's kill is counted, so a later "QUEST COMPLETE" line does not count it again. */
+    private boolean counted;
 
     /** The quest as the sidebar shows it: boss with tier, and the line under it. */
     record Quest(String boss, String progress, Optional<Progress> amount) {
@@ -184,12 +192,19 @@ public final class SlayerTracker implements Feature {
         context.own(chat.on(context.featureId(), STARTED, m -> {
             spawn.reset();
             questStart = clock.instant();
+            counted = false;
         }));
         context.own(chat.on(context.featureId(), FAILED, m -> {
             spawn.reset();
             questStart = null;
+            counted = false;
         }));
         context.own(chat.on(context.featureId(), SLAIN, m -> {
+            if (counted) {
+                counted = false; // the claim line after a "SLAIN" line: same boss
+                return;
+            }
+            counted = m.text().contains("SLAIN");
             spawn.reset();
             long seconds = questStart == null ? 0 : Duration.between(questStart, clock.instant()).toSeconds();
             tracker.add(KILLS, 1);

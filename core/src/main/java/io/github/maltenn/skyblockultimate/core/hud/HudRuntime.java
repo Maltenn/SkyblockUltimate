@@ -230,6 +230,14 @@ public final class HudRuntime implements Hud, WidgetCatalog {
     }
 
     /**
+     * Alert banners, lines and toasts stay where they are in focus mode: a playtest step often
+     * checks an alert, and hiding them made working features look broken (playtest, 2026-12-17).
+     */
+    private static boolean alert(Slot slot) {
+        return slot.widget.id().value().startsWith("sbu.alert");
+    }
+
+    /**
      * The card under the pointer while the chat is open (round 5), or {@code null}: it opens like
      * the details key (up to four lines), its content reads {@link HudWidget#HOVERED} as true, and a handle
      * under it says it opens further (a click cycles its choice).
@@ -393,7 +401,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
     /** True while a When-active card has had a change within the idle time, or must show anyway. */
     private boolean awake(Slot slot) {
-        if (focus != null) {
+        if (focus != null && !alert(slot)) {
             return focused(slot);
         }
         return slot.show == Show.ALWAYS || expanded || slot.alert || slot.happening || clock == null
@@ -673,7 +681,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         for (Slot slot : order) {
             Id id = slot.widget.id();
             Rect clamped = PlacementResolver.clamp(rects.get(id), screen);
-            slot.visible = !hidden.contains(id) && (focus == null || focused(slot));
+            slot.visible = !hidden.contains(id) && (focus == null || focused(slot) || alert(slot));
             slot.drawX = clamped.x();
             slot.drawY = clamped.y();
             slot.scale = focused(slot) ? 1 : entries.get(id).placement().scale();
