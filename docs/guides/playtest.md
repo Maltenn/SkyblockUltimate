@@ -19,8 +19,7 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 
 | Area (`/sbu playtest start <id>`) | Where | Minutes (required, with optional) |
 | --- | --- | --- |
-| `look`: look and feel (tour, settings, HUD editor, bars, chat, tooltips, menus, dialogue) | anywhere | 15 |
-| `hub`: everyday HUD, AH, Bazaar, protection, storage, wardrobe, inventory and chat tools | Hub | 23 to 25 |
+| `hub`: settings and HUD editor, everyday HUD values, AH, Bazaar, protection, storage, menus, tooltips, search, cooldowns, chat tools, waypoints | Hub | 28 to 30 |
 | `combat`: mobs, slayer quest and boss, Zealots (Voidgloom and Blaze optional) | Hub, End | 15 to 30 |
 | `fishing`: bobber, bites, catches, crowd (rare and trophy optional) | any water | 10 to 20 |
 | `mining`: commissions, HotM, Forge (Hollows and Glacite optional) | Dwarven Mines | 15 to 25 |
@@ -29,11 +28,10 @@ You can split it by area, over several days or between Marc and Lucas. Progress 
 | `dungeons`: Dungeon Hub, one run (puzzles and terminals optional) | Dungeon Hub | 18 to 35 |
 | `crimson`: miniboss timers (Kuudra optional) | Crimson Isle | 10 to 20 |
 | `rift`: Rift time, Rift Guide, Enigma Souls | The Rift | 15 |
-| `events`: Diana, Chocolate Factory, Hidden Jerry, Island Beacon (all optional) | depends | 0 to 15 |
+| `events`: Diana, Chocolate Factory, Hidden Jerry, Island Beacon, effects (all optional) | depends | 0 to 15 |
 
-That is about **2.5 hours** for the required steps (58 steps in all) and **4 hours** with every optional one.
-`/sbu playtest` in game prints the same table with your progress. A good first session is `look`
-plus `hub` (about 40 minutes).
+That is about **2.25 hours** for the required steps (53 steps in all) and **3.75 hours** with every optional one.
+`/sbu playtest` in game prints the same table with your progress. A good first session is `hub` (about 30 minutes).
 
 ## Before the first session (10 minutes, once)
 
@@ -51,8 +49,9 @@ plus `hub` (about 40 minutes).
 
 1. Join SkyBlock and run `/sbu playtest start` for the whole route, or `/sbu playtest start garden`
    for one area. Tab completes the area names.
-2. The card on the left shows the step: what to do (**do**) and what to give your opinion on
-   (**say**). Chat prints the same with more room. Talk freely the whole time: what looks wrong,
+2. The card on the left shows the step: what to do (**do**) and what to verify (**check**:
+   does the mod's number or warning match the game?). How things look is not part of the
+   playtest; the visual overhaul covers that. Chat prints the same with more room. Talk freely the whole time: what looks wrong,
    what you would change, what feels great.
 3. Keys, rebindable in Controls under Skyblock Ultimate:
 
@@ -114,9 +113,12 @@ recording still has other players' names: handle it as in [recording.md](recordi
 
 ## For developers
 
-- The route is data: `domain/src/main/resources/skyblockultimate/playtest.json` (areas, then steps
+- The route is data: `domain/src/main/resources/skyblockultimate/playtest.json`. A copy saved as
+  `config/skyblockultimate/playtest-route.json` replaces it at the next start, without a new build
+  (an invalid file is logged and ignored) (areas, then steps
   with `title`, `where`, `todo`, `judge`, `features` and `optional`). `features` names
-  [parity.md](../parity.md) rows; `PlaytestTest` fails on an unknown row or on a line longer than
+  [parity.md](../parity.md) rows. `judge` lines are things to verify against the game (numbers,
+  warnings, what a feature finds), never opinions on looks; `PlaytestTest` fails on an unknown row or on a line longer than
   60 characters. When a feature lands that needs a live check, add it to a step.
 - Code: `domain.playtest` (`PlaytestScript`, `Playtest`, `PlaytestLog`), `platform/PlaytestHost`
   (card, keys, marker file) and `platform/MicRecorder` (Java Sound API, header rewritten every
@@ -128,4 +130,5 @@ recording still has other players' names: handle it as in [recording.md](recordi
   features), `left` (step, how: done, skipped, back, stopped), `mark` (note), `captured` (key,
   hint), `mic` (state: on, off or failed; file, rate, detail), `end` (reason).
 - Not tried on a live server yet: the microphone on Marc's Java runtime (if it lacks
-  `javax.sound`, chat says so and OBS is the fallback), and the default keys on non-US keyboards.
+  `javax.sound`, chat says so and OBS is the fallback), and the default keys on non-US keyboards. Minecraft 26.x key codes are not GLFW's (a raw 93 became
+  keypad 5), so always use `InputConstants` names.

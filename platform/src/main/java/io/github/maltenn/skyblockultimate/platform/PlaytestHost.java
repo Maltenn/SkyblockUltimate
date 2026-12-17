@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.google.gson.Gson;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -55,10 +56,6 @@ final class PlaytestHost {
     private static final Logger LOG = LoggerFactory.getLogger(SkyblockUltimateClient.MOD_ID);
     private static final ValueKey<Integer> REVISION = ValueKey.of("sbu.playtest.revision", Integer.class);
     private static final Gson GSON = new Gson();
-    /** GLFW key codes (the same numbers as InputConstants uses): ], [ and \. */
-    private static final int KEY_RIGHT_BRACKET = 93;
-    private static final int KEY_LEFT_BRACKET = 91;
-    private static final int KEY_BACKSLASH = 92;
 
     private final Playtest playtest;
     private final Path progressFile;
@@ -105,7 +102,22 @@ final class PlaytestHost {
         } catch (IOException | RuntimeException e) {
             LOG.warn("Skyblock Ultimate could not read {}; playtest progress starts over", progressFile, e);
         }
-        this.playtest = new Playtest(PlaytestScript.builtIn(), done);
+        this.playtest = new Playtest(route(configDir.resolve("playtest-route.json")), done);
+    }
+
+    /**
+     * The route: {@code config/skyblockultimate/playtest-route.json} when present and valid (so a
+     * changed route needs no new build), otherwise the one built into the mod.
+     */
+    private static PlaytestScript route(Path override) {
+        if (Files.isRegularFile(override)) {
+            try (var reader = Files.newBufferedReader(override, StandardCharsets.UTF_8)) {
+                return PlaytestScript.parse(reader);
+            } catch (IOException | RuntimeException e) {
+                LOG.warn("Skyblock Ultimate: {} is not a valid playtest route; using the built-in one", override, e);
+            }
+        }
+        return PlaytestScript.builtIn();
     }
 
     void register(Hud hud, KeyMapping.Category keys) {
@@ -117,12 +129,12 @@ final class PlaytestHost {
                 .content(values -> values.get(REVISION).map(r -> panel()).orElse(Element.EMPTY))
                 .preview(REVISION, 0)
                 .build());
-        nextKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest_next",
-                KEY_RIGHT_BRACKET, keys));
-        backKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest_back",
-                KEY_LEFT_BRACKET, keys));
-        markKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest_mark",
-                KEY_BACKSLASH, keys));
+        nextKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest.next",
+                InputConstants.KEY_RBRACKET, keys));
+        backKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest.back",
+                InputConstants.KEY_LBRACKET, keys));
+        markKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.playtest.mark",
+                InputConstants.KEY_BACKSLASH, keys));
     }
 
     Playtest playtest() {
@@ -358,7 +370,7 @@ final class PlaytestHost {
                     + (step.optional() ? " §7(if you can; ] skips)" : ""));
             say("§7Where: §f" + step.where());
             step.todo().forEach(t -> say("§7Do: §f" + t));
-            step.judge().forEach(j -> say("§7Say: §f" + j));
+            step.judge().forEach(j -> say("§7Check: §f" + j));
         });
     }
 
@@ -380,7 +392,7 @@ final class PlaytestHost {
         rows.add(Ui.flat(Span.of(s.title(), ThemeTokens.TEXT)));
         rows.add(Ui.flat(Span.of("at  ", ThemeTokens.TEXT_MUTED), Span.of(s.where(), ThemeTokens.TEXT)));
         s.todo().forEach(t -> rows.add(Ui.flat(Span.of("do  ", ThemeTokens.TEXT_MUTED), Span.of(t, ThemeTokens.TEXT))));
-        s.judge().forEach(j -> rows.add(Ui.flat(Span.of("say  ", ThemeTokens.TEXT_MUTED), Span.of(j, ThemeTokens.TEXT))));
+        s.judge().forEach(j -> rows.add(Ui.flat(Span.of("check  ", ThemeTokens.TEXT_MUTED), Span.of(j, ThemeTokens.TEXT))));
         rows.add(Ui.hint("]  next   [  back   \\  mark"));
         return Ui.card(Ui.header(area, chip), rows);
     }
