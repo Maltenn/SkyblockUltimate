@@ -301,6 +301,8 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.dungeon.weirdos.clause.some_liar` | unverified | `At least one of them lies` |
 | `chat.dungeon.weirdos.clause.one_truthful` | unverified | `One of us is truthful` |
 | `chat.dungeon.weirdos.clause.self_truthful` | unverified | `I am truthful` |
+| `mob.dungeon.puzzle_blaze` | unverified | Synthetic stripped name `Blaze`. Check the level, health and glyph on the original tag. |
+| `tab.dungeon.blaze_puzzle` | unverified | Synthetic puzzle names `Higher Or Lower`, `Higher or Lower` and the alternate guess `Blaze`. Confirm spelling in tab. |
 | `mob.dungeon.mimic` | unverified | Record the dying mob's name tag on F6/F7/M6/M7 to check for the exact name `Mimic`. |
 | `chat.dungeon.run_end`, `chat.dungeon.team_score` | unverified | ` ☠ Defeated Necron in 6m 23s`, `Team Score: 300 (S+)`. Check order against the final sidebar time. |
 | `menu.kuudra_rewards` | unverified | `Kuudra - Infernal Tier` |
