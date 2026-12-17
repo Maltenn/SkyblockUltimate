@@ -31,13 +31,16 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 8 | bz-quantity | Quick quantities and affordable maximum |  |  |
 | 9 | item-loadouts | Wardrobe and loadout shortcuts |  |  |
 | 10 | item-enchant | Colored and compact enchantment lore |  |  |
-| 11 | chat-autocomplete | SkyBlock command autocomplete |  |  |
-| 12 | forage-rate | Wood collection and foraging rates |  |  |
+| 11 | chat-autocomplete | SkyBlock command autocomplete | #325 | 2026-12-16 19:42 |
+| 12 | forage-rate | Wood collection and foraging rates | #323 | 2026-12-16 19:42 |
 | 13 | event-jerry | Hidden Jerry spawn cooldown |  |  |
 | 14 | farm-pest-waypoints | Infested plot and pest location markers |  |  |
 | 15 | mine-pity | Mineshaft pity and cave-in timer |  |  |
-| 16 | dungeon-terminal-text | Starts With terminal guidance |  |  |
+| 16 | dungeon-terminal-text | Starts With terminal guidance | #324 | 2026-12-16 19:40 |
 | 17 | slayer-void-glyph | Yang Glyph warning and beacon marker |  |  |
+| 18 | slayer-profit | Net profit and profit per hour |  |  |
+| 19 | price-trade | Compare both sides of a player trade |  |  |
+| 20 | hud-ping | Connection ping and server TPS |  |  |
 
 ## Milestones
 
@@ -50,6 +53,8 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 ## Log
 
 One line per manager run: date and time (Marc's time), what landed, what started.
+
+- 2026-12-16 19:45: nothing landed: GitHub Actions still refuses every job (billing/spending limit), so no PR can get green CI. Harvested mine-nucleus (PR #326) and kuudra-poison (PR #327; docs conflict in combat-fishing.md, both sides kept), both built green locally and wait for CI with #317, #320, #321, #322. Started dungeon-terminal-text (#324; small glint flag in platform capture), forage-rate (#323), chat-autocomplete (#325; optional chat suggestion mixin); item-wiki still running. Kept to 4 workers so the pile of unmerged PRs stays small. Promoted slayer-profit, price-trade, hud-ping.
 
 - 2026-12-16 19:40: landed hud-effects (#296), slayer-mini-highlight (#297), mine-corpse-profit (#298; CI caught the missing game-state.md rows for the corpse patterns, fixed), item-rarity (#299), fish-highlight (#300), hoppity-tower (#307), farm-spray (#309), forage-tree (#310, new features/foraging module), dungeon-tictactoe (#311), slayer-level (#316): ten merges, each after a rebase and fresh green CI. Started hoppity-tower, farm-spray, forage-tree, dungeon-tictactoe, slayer-level, ah-undercut, hud-cooldowns, fish-clutter, farm-best-crop, mine-nucleus, kuudra-poison, item-wiki (briefs studied by subagents). **Blocked:** from about 19:33 GitHub Actions refuses to start jobs ("recent account payments have failed or your spending limit needs to be increased"), so PRs #317, #320, #321 and #322 wait for CI; nothing merged without it. Workers again left work uncommitted (manager committed). Promoted farm-pest-waypoints, mine-pity, dungeon-terminal-text, slayer-void-glyph.
 
@@ -95,7 +100,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hud-mayor | Mayor perks and election progress | SH/SB | missing | high | M | done | PR #233 (#218). Needs a recording of the Election tab and the Jerry Calendar. |
 | hud-fire-sale | Upcoming Fire Sale information | SB | missing | low | S | todo | Dedicated tab widget. |
 | hud-beacon | Beacon power and fuel remaining | SH | missing | med | S | todo | Warn before island beacon expires. |
-| hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | todo | Distinguish network delay from server slowdown. |
+| hud-ping | Connection ping and server TPS | SH/SBO | missing | high | M | next | Distinguish network delay from server slowdown. |
 | hud-restart | Server restart warning | SH | done | high | S | done | Built-in title, sound and rule trigger. |
 | hud-magical-power | Current Magical Power display | SH/SB | missing | high | M | done | #271, PR #281. Needs recording. Combine with accessory and tuning information. |
 
@@ -118,7 +123,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
 | chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | todo | Rules exist. Missing dedicated drop placeholders and historical statistics. |
 | chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
-| chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | next | Suggest warps, sack items, Bazaar products and contacts. |
+| chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | codex | #325. domain.command engine plus optional chat suggestion mixin. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | todo | Make consequential server prompts easier to recognize. |
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | todo | Persistent checklists with reusable task templates. |
 
@@ -184,7 +189,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-george | George pet sale price | SB | missing | med | S | todo | Compare guaranteed pet sale against auction value. |
 | price-chest | Chest and storage value totals | SH/SB | done | high | S | done | Combines duplicate items and lists largest contributors. |
 | price-sack | Sack contents value | SH | done | high | S | done | Supported through menu valuation. |
-| price-trade | Compare both sides of a player trade | SH | missing | high | M | todo | Include unknown-price warnings and upgraded item valuation. |
+| price-trade | Compare both sides of a player trade | SH | missing | high | M | next | Include unknown-price warnings and upgraded item valuation. |
 | price-bits | Coins earned per Bit | SH/SB | done | high | S | done | Existing Bits shop tooltips compare market values. |
 | price-ironman | NPC-only valuation mode | SBO | partial | med | S | todo | NPC prices exist without a unified Ironman valuation preference. |
 | bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
@@ -219,7 +224,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | slayer-mini-highlight | Highlight active minibosses | SH/SB | partial | high | M | done | PR #297 (#293). Quest/tier-aware miniboss boxes; needs recording. |
 | slayer-kill-rate | Completed bosses and average quest time | SH/SB | done | high | S | done | Per-profile totals, bosses per hour and average duration. |
 | slayer-personal-best | Fight-only timer and personal records | SH/SB | partial | med | S | todo | Quest averages exist. Fight-specific records remain missing. |
-| slayer-profit | Net profit and profit per hour | SH | partial | high | M | todo | Priced chat drops minus quest fees. Sack tokens remain uncounted. |
+| slayer-profit | Net profit and profit per hour | SH | partial | high | M | next | Priced chat drops minus quest fees. Sack tokens remain uncounted. |
 | slayer-drop | Valuable drop notifications with price | SH | done | high | S | done | Existing Slayer profit feature prices detected drops. |
 | slayer-rng | RNG Meter progress and selected reward | SH | missing | high | M | done | PR #211 (#204). Menu and chat wording need a recording. |
 | slayer-rewards | Unclaimed rewards and Maddox reminders | SB | missing | med | S | todo | Prompt after kills, failures and level milestones. |
@@ -310,7 +315,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-compass | Wishing Compass triangulation | SB | missing | high | M | done | PR #258 (#251). Multi-charge triangulation, error radius, temporary waypoint, /sbu compass reset. Needs recording. |
 | mine-metal | Metal Detector distance solver | SH/SB | missing | high | M | done | PR #270 (#264); needs recording. Narrow candidate positions using displayed distance changes. |
 | mine-treasure | Treasure and powder chest timers | SH/SB | missing | med | M | todo | Mark observed chests and remaining availability. |
-| mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | codex | #314. mining.nucleus. |
+| mine-nucleus | Crystal Nucleus locations and progress | SB | missing | high | M | review | #314, PR #326 (local build green), waiting for CI (Actions billing block). |
 | mine-nucleus-profit | Crystal Nucleus run profit | SH | missing | med | M | todo | Include acquisition costs and bundle rewards. |
 | mine-gem-profit | Gemstone mining money per hour | SH | missing | high | M | todo | Requires sack-aware gemstone acquisition tracking. |
 | mine-fossil | Fossil Excavator probability solver | SH/SB | missing | high | L | todo | Infer valid fossil positions from revealed tiles. |
@@ -334,7 +339,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ID | Feature | Who has it | Ours | Value | Effort | State | Notes |
 |---|---|---|---|---|---|---|---|
 | forage-quests | Foraging quest guidance | SH | missing | med | L | todo | Requires quest stages, item requirements and locations. |
-| forage-rate | Wood collection and foraging rates | SH | partial | high | M | next | General skill XP exists without wood-specific tracking. |
+| forage-rate | Wood collection and foraging rates | SH | partial | high | M | codex | #323. foraging.wood_rate. |
 | forage-tree | Tree breaking progress and completion alert | SH/SB | missing | high | M | done | PR #310 (#303). New module features/foraging (foraging.tree_progress); needs recording. |
 | forage-sweep | Sweep area and detailed statistics | SB | missing | high | M | todo | Show expected coverage and sweep results. |
 | forage-clean | Reduce tree visual obstruction | SH | missing | med | M | todo | Improve visibility during active foraging. |
@@ -436,7 +441,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | dungeon-teleport | Teleport Maze destination tracking | SB | missing | high | M | todo | Remember visited pads and observed destinations. |
 | dungeon-terminal-order | Terminal number order display | SB | missing | high | M | todo | Informational ordering only. |
 | dungeon-terminal-color | Color and same-color terminal guidance | SB | missing | high | M | todo | Highlight matching items without controlling clicks. |
-| dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | next | Match displayed prefix against item names. |
+| dungeon-terminal-text | Starts With terminal guidance | SB | missing | high | S | codex | #324. dungeons.terminal_text; small glint flag in platform capture. |
 | dungeon-terminal-lights | Lights On terminal solution | SB | missing | high | M | todo | Calculate required tile changes. |
 | dungeon-terminal-hud | F7 terminal progress and locations | SH/SB | missing | high | L | todo | Track phases, devices and remaining terminals. |
 | dungeon-simon | Simon Says sequence display | SB | missing | high | M | todo | Preserve observed sequence for manual completion. |
@@ -466,7 +471,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-phase | Kuudra phase and objective HUD | SB | missing | high | L | todo | Requires tier-specific encounter state. |
 | kuudra-supplies | Supply and fuel cell location guidance | SB | missing | high | M | todo | Include supply piles and delivery locations. |
 | kuudra-safe | Safe position and pearl destination markers | SB | missing | high | M | todo | Requires verified arena coordinates. |
-| kuudra-poison | Low or missing arrow poison warnings | SB | missing | high | S | codex | #319. combat.kuudra_poison. |
+| kuudra-poison | Low or missing arrow poison warnings | SB | missing | high | S | review | #319, PR #327 (local build green), waiting for CI (Actions billing block). |
 | kuudra-danger | Kuudra danger and attack warnings | SB | missing | high | M | todo | Requires encounter recordings and attack signals. |
 | kuudra-health | Kuudra health and visible boss identification | SH/SB | partial | high | M | todo | Generic mob boxes exist without Kuudra-specific state. |
 | kuudra-profit | Vesuvius chest profit and key costs | SH/SB | missing | high | L | todo | Share reward valuation architecture with dungeon chests. |
