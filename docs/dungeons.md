@@ -1118,6 +1118,62 @@ or regeneration timers, crosshair lines, skin matching, learning variant names a
 changes to those other highlights. Nothing goes to the server. Party announcements
 are excluded, with at most an opt-in copy button for later.
 
+## Invincibility (`dungeons.invincibility`, #488)
+
+Safe and on by default on every island. A save message for Bonzo's Mask, Spirit Mask
+(including both starred variants) or the Phoenix pet starts a local warning and a
+countdown in tenths of a second. The longest remaining protection window wins.
+The card also tracks each cooldown. Phoenix appears while summoned or after a save
+this session. Party, guild, co-op and private message copies are ignored.
+
+A cooling mask shows a refill bar and seconds (minutes above 99 seconds). The tooltip
+shows time left and flags a settings-only estimate. Ready masks have clean slots and
+a Ready tooltip. The last mask to save you gets a **worn** chip. This is an inference.
+It clears when the mask reappears in your carried inventory. Removing a mask from
+inventory tells us nothing about what you equipped. If another carried mask is ready
+when a mask saves you, a local line suggests swapping helmets.
+
+We read cooldown lore once per item UUID, falling back to the item id. Lore overrides
+the configured base. Dungeon reduction applies next. An earlier repeat save caps
+future estimates at the observed gap rounded down to whole seconds (minimum one).
+Timers and learned limits survive server and island changes and reset on profile change.
+
+Nothing goes to the server. No automatic swaps, party announcements, teammate tracking
+or save animation (`combat-saved-anim`). A future copy button would be opt-in only.
+Direct helmet detection needs the separate platform/API follow-up **Platform: read worn
+armour slots**. Other savers such as Remnant of the Eye, Gravity Talisman-style items
+and Spirit pet need recordings before inclusion.
+
+### Values and rules
+
+- `dungeon.saver_invincible_tenths` clears when protection ends. `dungeon.saver_worn` is `bonzo` or `spirit` and clears when unknown.
+- `dungeon.saver_bonzo_seconds`, `dungeon.saver_spirit_seconds` and `dungeon.saver_phoenix_seconds` give whole seconds left, zero when ready and carried or active. Otherwise they clear once cooling ends.
+- `dungeon.saver_ready_count` counts ready carried masks and the ready active Phoenix. `dungeon.saver_procs` counts saves this session.
+- `dungeon.saver_proc` gives `saver` (`bonzo`, `spirit` or `phoenix`), `island`, `invincible_tenths`, `cooldown_seconds` and `learned`. `dungeon.saver_ready` gives `saver` once per cooldown. `dungeon.saver_learned` gives `saver` and `seconds` when a gap shortens the estimate.
+
+### Settings
+
+Under `dungeons.invincibility.`, `hud`, `title`, `sound`, `ready_alert`, `swap_hint`,
+`item_bar`, `item_text`, `tooltip`, `learn` and `phoenix` default on. Turning off
+`title` uses a local line. Ready notices are silent. Disable `learn` to ignore caps
+or `phoenix` to ignore the pet. Set `mage_reduction` from your class perks (0–50%,
+default 0, dungeon only). Leave it at zero if lore already includes the reduction.
+
+| Saver | Base seconds (range) | Protection seconds (range) |
+| --- | --- | --- |
+| Bonzo | `bonzo_cooldown` 360 (10–900) | `bonzo_invincible` 3 (0.5–10) |
+| Spirit | `spirit_cooldown` 30 (5–300) | `spirit_invincible` 3 (0.5–10) |
+| Phoenix | `phoenix_cooldown` 60 (10–600) | `phoenix_invincible` 3 (0.5–10) |
+
+### Not verified yet
+
+Use `/sbu record` for both masks as Mage and another class in dungeons and for a
+Phoenix save anywhere, for example from Glacite cold. Check all three messages,
+the starred symbol, whether others' saves reach us, both lore lines and whether they
+include Mage reduction. Measure cooldowns and protection lengths, Phoenix level
+scaling and server-switch behaviour. Confirm Spirit Mask still works after its
+2026-02-24 removal from the Dark Auction and Mort's requests.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

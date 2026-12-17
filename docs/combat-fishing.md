@@ -447,6 +447,59 @@ and `out_of_range`, all under `deployable.`. Rules can listen for `placed`, `exp
 `expired`, `left_range` and `missing` under the same prefix. See the
 [recording checklist](game-state.md#deployables-261) for unverified assumptions.
 
+### Ragnarock (#491, `combat.ragnarock`)
+
+This SAFE feature starts enabled on every SkyBlock island. The Ragnarok mana spend must
+arrive while you hold a Ragnarock axe (`RAGNAROCK_AXE` or another `RAGNAROCK` variant).
+That keeps the Berserk ultimate and the fishing creature separate. The card below Damage
+shows a channel meter and “Don't get hit”. Losing health adds “hit taken”. Only a chat
+cancellation interrupts the cast, even if the line arrives up to half a second into Active.
+Cancelled stays visible for five seconds and the warning includes the time to recast.
+
+After the configured channel plus half a second of grace, the card counts down the buff.
+The success alert and card use the flat Strength gain in the ability description or its
+percentage of the displayed Strength stat. That first stat number already includes the
+displayed bonuses. We never add the bracketed figures or multiply by stars again. A tilde
+marks an estimated gain. Unknown gains get a generic active alert.
+
+This is the casting follow-up to [Item ability cooldowns](everyday.md#item-ability-cooldowns-308).
+Ready in uses its deadline, including corrections. With no entry, `~` marks a fallback
+from cast start. The cooldown tracker owns the ready ping.
+
+#### Settings
+
+Under `combat.ragnarock.`, `show` defaults to `auto` during phases and cooldowns.
+`always` also shows Ready while holding the axe. `off` hides only the card.
+`cast_alert`, `cancel_alert`, `title` and `sound` start on. Turn off titles for local lines.
+`end_alert` starts off and adds a silent line when the buff ends.
+`channel_seconds` defaults to 3 (0.5–10), `buff_seconds` to 10 (1–60) and
+`cooldown_seconds` to 20 (1–120). `fallback_percent` defaults to 150 (0–500) when
+the description gives no gain. Zero disables that estimate.
+
+#### Values and triggers
+
+Under `combat.ragnarock_`, widgets get `phase` (channel, active, cancelled or idle),
+`strength` (current or last successful gain when known), `seconds_left` during a phase,
+`ready_seconds` while cooling down and session `casts` and `cancels`. Island, server
+and profile changes clear the session silently. Rules with the same prefix can use
+`cast` (strength, estimate, island), `active` (strength, seconds), `cancelled`
+(after_seconds, ready_seconds) and `ended` (strength). Missing trigger numbers use -1.
+
+Feedback stays local. Rules can announce locally. Nothing sends party chat, clicks or draws
+in the world. Reading casting text needs a new action bar event. Confirming success by sound
+needs a recorded sound ID and `Sounds.watch`. Phase colours on hotbar slots belong to the
+items overlay. The API lacks total Strength. Wither Shield and other channels are outside #491.
+
+#### Not verified yet
+
+Use `/sbu record` on Crimson Isle with a Ragnarock for five clean casts, two while
+taking hits, one without enough mana and one swap away mid-channel. Check the wording
+and timing of the mana spend at channel start, the exact cancellation line, whether
+cancelling consumes the cooldown, and whether swapping or putting the axe away cancels.
+Measure channel, buff and cooldown lengths with and without cooldown reductions.
+Check the gain description and how reforges and stars affect it. Look for a casting
+chat line that could replace the timer guess.
+
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its

@@ -1,0 +1,159 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import static io.github.maltenn.skyblockultimate.features.dungeons.DungeonsTest.chat;
+import static io.github.maltenn.skyblockultimate.features.dungeons.Invincibility.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class InvincibilityTest {
+    private static final String SAVE = "Your Bonzo's Mask saved your life!";
+    private static final String REKINDLE = "Your Phoenix Pet saved you from certain death!";
+    private static final ValueKey<String> LINE = ValueKey.of("sbu.alert.line", String.class);
+    private ReplayHarness game;
+    private Values values;
+    private Settings settings;
+    private long now;
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        var only = new ModuleDescriptor(module.id(), module.dependsOn(), module.features().stream()
+                .filter(f -> f.id().equals(Id.of("dungeons.invincibility"))).toList());
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now), only);
+        values = game.kernel().services().get(Values.class);
+        settings = game.kernel().services().get(Settings.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+    }
+
+    @AfterEach
+    void localOnly() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(game.alerts().stream().allMatch(a -> a.startsWith("title ") || a.startsWith("line ")
+                || a.equals("sound WARNING")), game.alerts().toString());
+    }
+
+    private List<Map<String, Object>> listen(String suffix) {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("dungeon.saver_" + suffix), events::add);
+        return events;
+    }
+
+    private SkyblockItem carry(String id, String... lore) {
+        var item = ItemReader.read(ItemReader.parseJson("{\"id\":\"" + id + "\"}"), id, List.of(lore), 1).orElseThrow();
+        game.kernel().events().post(new InventorySnapshot(Map.of(3, item)));
+        return item;
+    }
+
+    private void advance(long millis) {
+        now += millis;
+        game.ticks(5);
+        // The platform normally advances the slot cache separately from the kernel.
+        for (int i = 0; i < 20; i++) game.services().slotOverlays().tick();
+    }
+
+    @Test
+    void hubProcUsesLoreAndRemovesMarksOnceReady() {
+        var proc = listen("proc");
+        var ready = listen("ready");
+        var lines = new ArrayList<String>();
+        values.observe(LINE, line -> line.ifPresent(lines::add));
+        var mask = carry("BONZO_MASK", "Cooldown: 42s");
+        var slots = game.services().slotOverlays();
+        game.accept(chat(SAVE));
+        assertEquals(List.of("title Bonzo saved you · 3.0s", "sound WARNING"), game.alerts());
+        assertEquals(List.of(Map.of("saver", "bonzo", "island", "hub", "invincible_tenths", 30L,
+                "cooldown_seconds", 42L, "learned", false)), proc);
+        assertEquals(30L, values.get(INVINCIBLE_TENTHS).orElseThrow());
+        assertEquals(0f, slots.bar(mask).orElseThrow().fill());
+        assertEquals("42", slots.decoration(mask, Optional.empty()).orElseThrow().text().orElseThrow());
+        assertEquals(List.of(new TooltipLine("Cooldown left: 0:42", TooltipLine.GOLD)),
+                game.services().tooltips().lines(mask));
+        advance(3000);
+        assertTrue(values.get(INVINCIBLE_TENTHS).isEmpty());
+        assertEquals(39L, values.get(BONZO_SECONDS).orElseThrow());
+        advance(39000);
+        advance(1000);
+        assertEquals(0L, values.get(BONZO_SECONDS).orElseThrow());
+        assertEquals(List.of(Map.of("saver", "bonzo")), ready);
+        assertEquals(List.of("Bonzo's Mask ready"), lines);
+        assertTrue(slots.bar(mask).isEmpty());
+        assertTrue(slots.decoration(mask, Optional.empty()).isEmpty());
+        assertEquals("Ready", game.services().tooltips().lines(mask).getFirst().text());
+    }
+
+    @Test
+    void swapAndRemovalWithoutGuessingFromDisappearance() {
+        game.accept(chat("Party > [MVP+] Someone: " + SAVE));
+        assertTrue(game.alerts().isEmpty());
+        assertEquals(0L, values.get(PROCS).orElseThrow());
+        carry("BONZO_MASK");
+        game.accept(chat("Second Wind! Your Spirit Mask saved your life!"));
+        assertEquals("Bonzo's Mask ready: swap helmets", values.get(LINE).orElseThrow());
+        assertEquals("spirit", values.get(WORN).orElseThrow());
+        assertEquals(1L, values.get(READY_COUNT).orElseThrow());
+        carry("STARRED_SPIRIT_MASK");
+        assertTrue(values.get(WORN).isEmpty());
+        assertTrue(values.get(BONZO_SECONDS).isEmpty());
+        assertNotSame(Element.EMPTY, content(values));
+        settings.set(HUD, false);
+        assertSame(Element.EMPTY, content(values));
+        assertEquals(30L, values.get(SPIRIT_SECONDS).orElseThrow());
+    }
+
+    @Test
+    void phoenixOnlyWhenEnabled() {
+        game.kernel().events().post(PetReading.identity("Phoenix", 100, false));
+        assertEquals(0L, values.get(PHOENIX_SECONDS).orElseThrow());
+        game.accept(chat(REKINDLE));
+        assertEquals(60L, values.get(PHOENIX_SECONDS).orElseThrow());
+        settings.set(TRACK_PHOENIX, false);
+        int alerts = game.alerts().size();
+        game.accept(chat(REKINDLE));
+        assertEquals(alerts, game.alerts().size());
+        assertTrue(values.get(PHOENIX_SECONDS).isEmpty());
+        assertSame(Element.EMPTY, content(values));
+    }
+
+    @Test
+    void serverHopKeepsTimersAndProfileChangeClearsLearning() {
+        var learned = listen("learned");
+        settings.set(MAGE_REDUCTION, 25L);
+        game.accept(chat(SAVE));
+        advance(10500);
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "dungeon", null));
+        assertEquals(260L, values.get(BONZO_SECONDS).orElseThrow());
+        game.accept(chat(SAVE));
+        assertEquals(List.of(Map.of("saver", "bonzo", "seconds", 10L)), learned);
+        assertEquals(10L, values.get(BONZO_SECONDS).orElseThrow());
+        game.kernel().events().post(new ProfileChanged(Optional.of("A"), "B"));
+        assertTrue(values.get(BONZO_SECONDS).isEmpty());
+        assertTrue(values.get(WORN).isEmpty());
+        assertTrue(values.get(INVINCIBLE_TENTHS).isEmpty());
+        assertEquals(0L, values.get(PROCS).orElseThrow());
+        game.accept(chat(SAVE));
+        assertEquals(270L, values.get(BONZO_SECONDS).orElseThrow());
+        settings.set(Setting.toggle("dungeons.invincibility.enabled", true), false);
+        game.kernel().features().refresh();
+        for (var key : List.of(PROCS, READY_COUNT, BONZO_SECONDS, SPIRIT_SECONDS, PHOENIX_SECONDS, INVINCIBLE_TENTHS)) {
+            assertTrue(values.get(key).isEmpty());
+        }
+        assertTrue(values.get(WORN).isEmpty());
+        assertSame(Element.EMPTY, content(values));
+    }
+}

@@ -23,6 +23,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
+| [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
@@ -57,6 +58,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
 | [Sack contents](prices.md#sack-contents-394) | Known sack value, fill, full items and a filtered item list, per profile | `items.sack_contents` with `hud`, `rows`, `sort`, `filter`, `price`, `near_full_percent` |
+| [Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) | Chosen sack counts, changes, rates, goals, low stock and value | `items.sack_pins` with `hud`, `items`, `fill`, `rows`, `detail`, `price`, `window_minutes`, `flash_seconds`, `goal_alert`, `low_alert`, `sound` |
 | [Minions](prices.md#minion-helper-481-itemsminion_helper) | Placed minions, available slots and statuses needing attention on your private island | `items.minion_helper` with `hud`, `ok_statuses`, `status_alert`, `sound` |
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
 | [Quiz](dungeons.md#quiz-dungeonsquiz-404) | Round, question label and answer or uncertainty | `dungeons.quiz.enabled`, `.hud`, `.unknown_line`, `.wrong_options`, `.vote_check`, `.hide_chatter`, `.sound` |
@@ -73,6 +75,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Orders](prices.md#bazaar-order-watch-403-itemsbazaar_watch) | Claimable and beaten Bazaar orders, fill progress, locked coins and offer value per profile | `items.bazaar_watch` with `.hud`, `.rows`, `.stale_hours` and `.expire_warn_hours` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
+| [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
@@ -81,6 +84,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
+| [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
@@ -140,6 +144,11 @@ with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
 `items.sacks_known`, `items.sacks_oldest_hours`, `items.sacks_unaccounted`, `items.sacks_top`
 and `items.sacks_filtered_value`. Rules receive `items.sack_read` with `sack`, `items`, `value`
 and `full`, and `items.sack_full` with `item`, `item_id`, `sack`, `amount` and `capacity`.
+
+[Pinned sacks](prices.md#pinned-sack-items-490-itemssack_pins) publishes `items.sack_pins_value`,
+`items.sack_pins_count`, `items.sack_pins_unresolved`, `items.sack_pins_low`, `items.sack_pins_goals_done`,
+`items.sack_pins_text` and `items.sack_pins_last_change`. Rules receive `items.sack_pin_changed`,
+`items.sack_pin_goal` and `items.sack_pin_low` on summary changes and threshold crossings.
 
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,
@@ -204,6 +213,11 @@ the bite trigger and its clock tied to the actual marker.
 `fishing.lootshares_session`, `fishing.lootshare_missed_session` and `fishing.lootshare_farthest`.
 Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
 and `fishing.lootshare_called`.
+
+[Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
+`combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
+`combat.ragnarock_casts` and `combat.ragnarock_cancels`. Rules can use `combat.ragnarock_cast`,
+`combat.ragnarock_active`, `combat.ragnarock_cancelled` and `combat.ragnarock_ended`.
 
 [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) publishes
 `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap`, `fishing.barn_at_cap`,

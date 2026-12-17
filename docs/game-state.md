@@ -199,6 +199,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.combat.kuudra_elle` | unverified | `[NPC] Elle: My supplies fell into the lava!` |
 | `chat.combat.kuudra_supply_recovered` | unverified | `[MVP+] Alex recovered one of Elle's supplies! (3/6)` |
 | `chat.combat.kuudra_supply_picked` | unverified | `You picked up Elle's supplies!`, `You grabbed a fuel cell!` |
+| `chat.combat.ragnarock_cancelled` | unverified | `You were hit! Your Ragnarock cast was cancelled.`, `Cast canceled after a hit! Ragnarok failed.` |
 | `tab.mining.mineshaft_pity` | unverified | `Glacite Mineshafts: 640/2,000`, `Glacite Mineshafts: 1,999/2,000` in Pity tab or menu lore |
 | `chat.mining.mineshaft` | unverified | `MINESHAFT! A mineshaft portal spawned nearby!` shared by Mining Events and Mineshafts |
 | `sidebar.mining.cold` | unverified | `Cold: -15❄`, `Cold: -3 ❅` (mining feature) |
@@ -1418,6 +1419,8 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | --- | --- | --- |
 | `actionbar.skyblock_xp` | unverified | `+5 SkyBlock XP (Fairy Souls) (45/100)` with optional reason and fraction. The domain posts a gain on change or after a gap. |
 | `tab.skyblock_level_progress` | unverified | `SB Level: [302] 45/100 XP` under Profile or as a header. Feature-local, outside the domain catalogue. |
+| `menu.skyblock_level_bar.level` | unverified | Level in SkyBlock Menu or SkyBlock Leveling lore, e.g. `Your SkyBlock Level: [287]` or `Level 302`. |
+| `menu.skyblock_level_bar.xp` | unverified | Bar filler followed by `24/100 XP` on the same item as the level. |
 ## Diana rare mobs (#417)
 
 | Pattern | Confidence | Expected text or form |
@@ -1621,3 +1624,7 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.dungeon.livid_intro` | unverified | Alternate entry beginning with `[BOSS] Livid: Oh my shadows!` |
 | `chat.dungeon.livid_found` | unverified | `[BOSS] Crimson Livid: Impossible! How did you figure out which one I was?!` with the first speaker word captured as `name` |
 | `chat.dungeon.livid_wrong` | unverified | `[BOSS] Azure Livid: Wrong one!` or `Keep looking!` after the same speaker form, capturing `name` |
+| `chat.saver.bonzo` | unverified | Your Bonzo's Mask saved your life! Optional star before the name |
+| `chat.saver.spirit` | unverified | Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
+| `chat.saver.phoenix` | unverified | Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
+| `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |

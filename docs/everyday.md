@@ -1002,6 +1002,58 @@ always appears, how long it stays and whether simultaneous gains appear separate
 as one sum. Capture the SB Level line under Profile and check for a server chat message
 on level-up for a possible future reader.
 
+## SkyBlock Level bar (#492)
+
+**SkyBlock Level** shows your level, a fraction such as `45/100` and a slim meter six pixels
+to the right of the vanilla XP bar. Each level takes 100 SkyBlock XP. Hold the details key
+for XP remaining, the next known unlock and a hint when the reading is saved. The strip
+wakes on level or progress changes and fades after inactivity. Move it, resize it or set
+it to Always in the HUD editor.
+
+**The API can position a widget against the vanilla XP bar but cannot change its fill or
+level number.** Vanilla XP stays visible for enchanting and anvils. The game keeps control
+of special readouts such as Rift time. With no reading or no island, the strip disappears.
+
+### Settings
+
+`everyday.skyblock_level_bar` is SAFE and on by default. These switches apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | on | Show the strip. |
+| `saved` | on | Remember the last complete reading per profile. Switching off leaves stored data alone. |
+| `menu` | on | Read SkyBlock Leveling in the SkyBlock Menu and the first item with both lore lines in the Leveling menu. |
+| `next_unlock` | on | Show the next known unlock in details. |
+| `hide_rift_dungeons` | on | Hide in the Rift, Dungeons and Kuudra (`rift`, `dungeon`, `kuudra`, `kuudras_hollow`). |
+
+### Values and rules
+
+Rules can read `skyblock_level_bar.level`, `.progress` (0–99), `.to_next`, `.fresh` and
+`.source` even when the strip is hidden. Unknown values clear on a profile switch. Once
+the profile ID arrives, a saved reading appears in a neutral tone with `source=saved`
+and `fresh=false` until live data confirms or replaces it.
+
+The strip reads `skyblock.level` and the SB Level fraction in tab (`tab`), both menus
+(`menu`) and every action-bar gain carrying a valid fraction (`action_bar`). A wrap
+advances the known level even with the tab widget hidden. With only a fraction the
+heading reads **SkyBlock XP**. A level alone shows without a meter.
+
+The strip works independently of `everyday.skyblock_xp`, which owns level-up triggers
+and alerts. It sends nothing to the server and produces no chat, titles or sounds.
+
+Replacing the vanilla fill and number needs a separate optional `HudMixin` injection
+in platform and an API to supply the numbers. Prefix-colour tinting needs a theme tone
+or token. Cross-session history and graphs, finding the cheapest XP in Ways to Level Up
+and menu slot text are outside this feature. The items module owns slot labels.
+
+### Not verified yet
+
+Use `/sbu record` to capture both the SkyBlock Menu and SkyBlock Leveling menu. Check
+the exact item names and lore for `menu.skyblock_level_bar.level` and
+`menu.skyblock_level_bar.xp`. Record a gain with SB Level visible in tab and another
+with it hidden, then relog to check the saved reading gives way to live data. Check
+hotbar spacing at GUI scales 2, 3 and 4 with the offhand on each side.
+
 ## Confirmation prompts (#422)
 
 `everyday.chat_confirm` is SAFE and on throughout SkyBlock by default. A title and
