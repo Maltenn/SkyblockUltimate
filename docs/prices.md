@@ -51,6 +51,9 @@ for menu icons that are not SkyBlock items, such as skills and collections) puts
 on stacks) or a colour tint on slots of container screens; answers are cached per item and menu
 and refreshed once a second. A provider that throws is reported against its feature and skipped.
 
+`SlotOverlays.addBackground(owner, (item, surface) -> background)` draws under the item independently
+of text and bars, caching the first answer per stack snapshot and surface for up to 20 ticks.
+
 ## Features (`features/items`)
 
 | Feature | Shows | Settings (`items.*`) |
@@ -58,6 +61,7 @@ and refreshed once a second. A provider that throws is reported against its feat
 | `items.price_tooltips` | Bazaar buy/sell, lowest BIN, NPC, per item and per stack | `price_tooltips.bazaar`, `.lowest_bin`, `.npc`, `.stack` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
+| `items.rarity_background` | Rarity behind the item, purely visual with no values, triggers or HUD widget | `rarity_background.enabled`, `.shape`, `.opacity`, `.min_rarity`, `.colors`, `.menus`, `.inventory`, `.hotbar`, `.pets`, `.recomb_mark`, `.over_menu_look` |
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full) | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
@@ -156,6 +160,34 @@ When the active pet panel publishes a positive `pet.xp_per_hour`, the tooltip es
 time to next level for a matching type, level and known rarity. Identical pets cannot
 be distinguished by these values. At cap the tooltip shows the max level or, with
 overflow enabled, the excess XP.
+
+## Rarity backgrounds (#292)
+
+On all SkyBlock islands, menus, player inventory slots (including armour and equipment) and the
+in-game hotbar (including offhand) have separate switches, all on by default. The default circle
+uses 45% opacity (10–100%). Square, outline and floor are also available. Colours follow the active
+theme's rarity palette with game colours as fallback, or choose `game` for fixed colours.
+
+Only stacks with a SkyBlock id qualify. The reader supplies the final rarity after recombobulation,
+with an optional bright corner dot for upgraded items. Names and description mentions never qualify.
+Pets use the higher of lore and pet tier after applying Tier Boost once to the pet data, up to
+Mythic. Turning pets off excludes them even with lore. Missing rarity and Admin are skipped.
+The minimum runs from Common to Mythic and defaults to Uncommon. Divine, Special, Very Special
+and Ultimate retain their own colours.
+
+With menu rarity tint on, styled slots defer to the menu look unless `over_menu_look` is on.
+This applies to the whole styled panel, even if a particular slot has no floor. Pack menus,
+unstyled slots and the hotbar still use the feature. Hidden fillers stay hidden. A missing hook
+leaves that surface without backgrounds. Disabling the feature stops stack reads for this layer.
+
+### Not done yet
+
+- Record whether pet lore already includes Tier Boost and whether NPC shops, Bazaar and Auction
+  House entries carry SkyBlock ids. Entries without ids intentionally stay clear.
+- After opening an inventory and drawing the hotbar, check both 26.4 hooks in `/sbu status`.
+  Verify backgrounds sit beneath items and above styled wells when enabled. A client game test
+  screenshot can check the vanilla layout.
+- Compare all four shapes at 45% on dark and light themes.
 
 ## Drill fuel and Pickonimbus (#215)
 

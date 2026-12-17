@@ -2,12 +2,20 @@ package io.github.maltenn.skyblockultimate.platform.item;
 
 import io.github.maltenn.skyblockultimate.api.item.ItemBar;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.SlotBackground;
 import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.SlotSurface;
 import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.core.item.SlotOverlayRegistry;
 import io.github.maltenn.skyblockultimate.core.item.TooltipRegistry;
+import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
+import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
+import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
+import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -16,19 +24,20 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Connects the item services to the game: extra tooltip lines through Fabric's tooltip event, and
- * slot text and highlights drawn after each container screen. Both only act on SkyBlock items and
- * only while on SkyBlock; a failure here is logged once and never breaks the screen.
+ * Connects tooltip lines, under-item backgrounds, bars and foreground text to the game.
+ * Only active on SkyBlock. Drawing failures are logged once and leave vanilla drawing intact.
  */
 public final class ItemHooks {
     private static final Logger LOG = LoggerFactory.getLogger("skyblockultimate");
@@ -42,9 +51,27 @@ public final class ItemHooks {
     private boolean tooltipFailed;
     private boolean overlayFailed;
     private boolean barFailed;
+    private boolean backgroundFailed;
+    private final HudHost hud;
+    private boolean rarityTint;
+    private boolean overMenuLook;
+    private static final Setting<Boolean> OVER_MENU_LOOK =
+            Setting.toggle("items.rarity_background.over_menu_look", false);
 
-    public ItemHooks(TooltipRegistry tooltips, SlotOverlayRegistry overlays, SkyblockState state,
-                     BooleanSupplier onSkyblock) {
+    /** Mixin markers plus first-use checks, since optional targets can disappear independently. */
+    public interface MenuApplied { }
+    public interface HotbarApplied { }
+    private static boolean menuSeen;
+    private static boolean hotbarSeen;
+
+    public ItemHooks(TooltipRegistry tooltips, SlotOverlayRegistry overlays, HudHost hud, Settings settings,
+                     SkyblockState state, BooleanSupplier onSkyblock) {
+        this.hud = hud;
+        // Same lifetime as the Fabric callbacks. Avoid decoding settings per visible slot.
+        rarityTint = settings.get(Appearance.RARITY_TINT);
+        overMenuLook = settings.get(OVER_MENU_LOOK);
+        settings.onChange(Appearance.RARITY_TINT, value -> rarityTint = value);
+        settings.onChange(OVER_MENU_LOOK, value -> overMenuLook = value);
         this.tooltips = tooltips;
         this.overlays = overlays;
         this.state = state;
@@ -79,6 +106,68 @@ public final class ItemHooks {
             }
         }
         return Optional.empty();
+    }
+
+    public static String backgroundStatus() {
+        return "Slot backgrounds: menus " + health(MenuApplied.class.isAssignableFrom(SlotWidget.class), menuSeen)
+                + ", hotbar " + health(HotbarApplied.class.isAssignableFrom(Hud.class), hotbarSeen);
+    }
+
+    private static String health(boolean applied, boolean seen) {
+        return !applied ? "missing" : seen ? "ok" : "missing or not drawn yet";
+    }
+
+    /** Called after the hover well, with the exact stack and inset coordinates vanilla will draw. */
+    public static void slotBackground(SlotWidget widget, ItemStack stack, GuiGraphicsExtractor graphics, int x, int y) {
+        menuSeen = true;
+        background(stack, null, graphics, x, y, widget);
+    }
+
+    public static void background(ItemStack stack, SlotSurface surface, GuiGraphicsExtractor graphics, int x, int y) {
+        hotbarSeen = true;
+        background(stack, surface, graphics, x, y, null);
+    }
+
+    private static void background(ItemStack stack, SlotSurface surface, GuiGraphicsExtractor graphics,
+                                   int x, int y, SlotWidget widget) {
+        ItemHooks hooks = installed;
+        if (hooks == null || !hooks.overlays.hasBackgroundProviders()) {
+            return;
+        }
+        try {
+            if (!Minecraft.getInstance().isSameThread() || !hooks.onSkyblock.getAsBoolean()) {
+                return;
+            }
+            if (widget != null) {
+                // The front-highlight path only queries membership in the current style plan.
+                if (hooks.rarityTint && !hooks.overMenuLook && ContainerStyle.highlight(widget, graphics, false)) {
+                    return;
+                }
+                surface = widget.slot().container instanceof Inventory ? SlotSurface.INVENTORY : SlotSurface.MENU;
+            }
+            var item = hooks.bridge.read(stack);
+            if (item.isEmpty()) {
+                return;
+            }
+            var answer = hooks.overlays.background(item.get(), surface);
+            if (answer.isPresent()) {
+                hooks.paint(graphics, x, y, answer.get());
+            }
+        } catch (RuntimeException | LinkageError | AssertionError e) {
+            if (!hooks.backgroundFailed) {
+                hooks.backgroundFailed = true;
+                LOG.error("Skyblock Ultimate could not draw slot backgrounds", e);
+            }
+        }
+    }
+
+    private void paint(GuiGraphicsExtractor graphics, int x, int y, SlotBackground background) {
+        MinecraftPainter painter = hud.painter().begin(graphics);
+        try {
+            SlotBackgroundPainter.draw(painter, hud.runtime().theme(), x, y, background);
+        } finally {
+            painter.end();
+        }
     }
 
     public ItemBridge bridge() {
