@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "areas": [
     {
       "id": "hub",
@@ -8,36 +8,18 @@
       "minutes": 30,
       "steps": [
         {
-          "id": "settings",
-          "title": "Settings and HUD editor",
-          "where": "Anywhere",
-          "todo": [
-            "/sbu settings, search fishing",
-            "Turn one switch off and on",
-            "/sbu hud, move a card, close"
-          ],
-          "judge": [
-            "Search finds the switch",
-            "Switch off really hides it",
-            "Card stays where you put it"
-          ],
-          "features": [
-            "qol-settings",
-            "qol-hud-editor",
-            "hud-island-layout"
-          ]
-        },
-        {
           "id": "hud",
           "title": "Everyday HUD values",
           "todo": [
-            "Compare the HUD with the tab list",
-            "Hold Left Alt for details"
+            "Stand in the Hub village",
+            "Hold Left Alt: every card shows",
+            "Press Tab to open the tab list"
           ],
           "judge": [
-            "Clock and next event match",
-            "Pet, cookie, bits match",
-            "Mayor and ping look right"
+            "Clock and next event match tab",
+            "Pet card matches your pet",
+            "Cookie and Bits match tab",
+            "Mayor matches the election"
           ],
           "features": [
             "hud-clock",
@@ -48,62 +30,107 @@
             "hud-mayor",
             "hud-ping",
             "hud-restart"
+          ],
+          "enable": [
+            "everyday.event_timers",
+            "everyday.pet",
+            "everyday.bits",
+            "items.cookie_bits",
+            "everyday.mayor",
+            "everyday.connection",
+            "everyday.skyblock_xp"
           ]
         },
         {
           "id": "earn",
           "title": "Coins, skills and pickups",
           "todo": [
-            "Mine, chop or kill for 2 minutes",
-            "Pick up drops, fill a sack"
+            "Go to the Hub forest or mine",
+            "Break blocks for two minutes",
+            "Pick up what drops"
           ],
           "judge": [
-            "Skill XP gain matches action bar",
-            "Coin rate moves when you earn",
-            "Pickup log and sack lines right"
+            "Skill card: XP gain = action bar",
+            "Coin card goes up when you sell",
+            "Pickup log lists your drops",
+            "Sack message is short and right"
           ],
           "features": [
             "hud-coin-rate",
             "hud-skill-xp",
             "hud-pickup-log",
-            "chat-sacks",
-            "chat-rare-drop"
+            "chat-sacks"
+          ],
+          "enable": [
+            "everyday.coin_tracker",
+            "everyday.skill_tracker",
+            "everyday.pickup_log",
+            "items.sack_changes"
           ]
         },
         {
           "id": "auction",
           "title": "Auction House",
-          "where": "Hub, Auction House (/ah)",
+          "where": "Hub, Auction House",
           "todo": [
-            "Auctions Browser: hover 3 items",
-            "Create Auction with any item",
-            "Bid on something cheap if you want"
+            "Walk to the Auction House",
+            "Talk to an Auction Master",
+            "Click Auctions Browser",
+            "Hover three items"
           ],
           "judge": [
-            "Lowest BIN shows on items",
-            "Listing price advice appears",
-            "Outbid message is caught"
+            "Each tooltip shows lowest BIN",
+            "Over- or underpriced is marked"
           ],
           "features": [
             "price-bin",
             "price-history",
+            "ah-undercut"
+          ],
+          "enable": [
+            "items.price_tooltips",
+            "items.ah_compare",
+            "items.value",
+            "everyday.auctions"
+          ]
+        },
+        {
+          "id": "auction_sell",
+          "title": "List an item",
+          "where": "Hub, Auction House",
+          "todo": [
+            "In the Auction House menu",
+            "Click Create Auction",
+            "Put in any item you own",
+            "Stop before you confirm"
+          ],
+          "judge": [
+            "A suggested price appears",
+            "The copy button copies it"
+          ],
+          "features": [
             "ah-undercut",
             "ah-outbid"
+          ],
+          "enable": [
+            "items.ah_undercut",
+            "everyday.auctions"
           ]
         },
         {
           "id": "bazaar",
           "title": "Bazaar",
-          "where": "Hub, Bazaar (/bz)",
+          "where": "Hub, Bazaar",
           "todo": [
-            "Open one product",
-            "Open Buy Instantly, Sell Offer",
-            "Open Manage Orders"
+            "Walk to the Bazaar in the Hub",
+            "Open any product",
+            "Click Buy Instantly",
+            "Then Manage Orders"
           ],
           "judge": [
-            "Quick quantities and max work",
-            "Best sale method shown",
-            "Your orders are listed right"
+            "Quick amounts and Max work",
+            "Best way to sell is shown",
+            "Your orders show filled/outbid"
           ],
           "features": [
             "price-bazaar",
@@ -111,25 +138,36 @@
             "bz-sell-method",
             "bz-orders",
             "bz-order-history"
+          ],
+          "enable": [
+            "items.bazaar_quantity",
+            "items.sell_method",
+            "items.bazaar_orders",
+            "items.bazaar_watch",
+            "items.price_tooltips"
           ]
         },
         {
           "id": "protect",
           "title": "Item protection",
           "todo": [
-            "NPC shop: try to sell a good item",
-            "Press Q on a valuable item",
-            "Right-click a valuable consumable"
+            "Open any NPC shop (e.g. Farm Merchant)",
+            "Click a valuable item to sell it",
+            "Close, hold a valuable item, press Q"
           ],
           "judge": [
-            "Each one is blocked",
-            "The bypass works when wanted"
+            "The sale is blocked, with a reason",
+            "The drop is blocked"
           ],
           "features": [
             "item-protect-sell",
             "item-protect-drop",
             "item-protect-use",
             "price-npc"
+          ],
+          "enable": [
+            "items.protection",
+            "items.protect_use"
           ]
         },
         {
@@ -137,19 +175,24 @@
           "title": "Storage and sacks",
           "where": "Anywhere",
           "todo": [
-            "/storage: hover a backpack",
-            "Hover the Ender Chest",
-            "Open /sacks"
+            "Type /storage",
+            "Hover a Backpack, then Ender Chest",
+            "Close, type /sacks, open a sack"
           ],
           "judge": [
             "Preview shows the real contents",
-            "Sack counts and value right"
+            "Sack counts and value are right"
           ],
           "features": [
             "item-storage-preview",
             "item-sacks",
             "price-sack",
             "price-chest"
+          ],
+          "enable": [
+            "items.storage_preview",
+            "items.sack_contents",
+            "items.menu_value"
           ]
         },
         {
@@ -157,129 +200,184 @@
           "title": "Wardrobe, pets, accessories",
           "where": "Anywhere",
           "todo": [
-            "Open /wardrobe, /pets, /accessories",
-            "Open /equipment"
+            "Type /wardrobe and hover a set",
+            "Type /pets and hover your pet",
+            "Type /accessories"
           ],
           "judge": [
-            "Loadouts are saved",
-            "Pet level and XP match",
-            "Magical Power matches the menu"
+            "Loadouts card lists your sets",
+            "Pet XP and level match the menu",
+            "Magical Power matches the bag"
           ],
           "features": [
             "item-loadouts",
             "item-pet-xp",
             "hud-magical-power"
+          ],
+          "enable": [
+            "items.loadouts",
+            "items.pet_xp",
+            "everyday.magical_power",
+            "everyday.pet"
           ]
         },
         {
           "id": "tooltips",
-          "title": "Item tooltips and slots",
+          "title": "Tooltips and slot labels",
           "where": "Anywhere",
           "todo": [
-            "Hover a weapon, pet and book",
-            "Hold Shift on one",
-            "Look at slot numbers in a menu"
+            "Open your inventory (E)",
+            "Hover a weapon, then a book",
+            "Hold Shift on one of them"
           ],
           "judge": [
-            "Prices are believable",
-            "Enchants and stars right",
-            "Slot labels match the items"
+            "Enchants are grouped and coloured",
+            "Stars and essence costs show",
+            "Slot numbers match the items"
           ],
           "features": [
             "item-enchant",
             "item-slot-basic",
             "item-rarity",
-            "price-essence",
-            "price-bits"
+            "price-essence"
+          ],
+          "enable": [
+            "items.enchant_lore",
+            "items.essence",
+            "items.slot_text",
+            "items.rarity_background",
+            "items.upgrade_audit"
           ]
         },
         {
-          "id": "inventory",
-          "title": "Search, wiki, crafting",
+          "id": "search",
+          "title": "Search, wiki, Quick Craft",
           "where": "Anywhere",
           "todo": [
-            "Ctrl+F in a menu, search a word",
-            "F4 on an item",
-            "Try Quick Craft on something"
+            "In any menu press Ctrl+F",
+            "Type a word, e.g. sword",
+            "Hover an item and press F4"
           ],
           "judge": [
-            "Search matches the right slots",
-            "Wiki opens the right page",
-            "Quick Craft asks first"
+            "Only matching slots stay lit",
+            "F4 opens that item's wiki page"
           ],
           "features": [
             "item-search",
             "item-wiki",
             "item-quick-craft"
+          ],
+          "enable": [
+            "items.search",
+            "items.wiki",
+            "items.quick_craft"
           ]
         },
         {
           "id": "abilities",
           "title": "Ability cooldowns",
           "todo": [
-            "Use an item ability a few times",
-            "Shoot a bow if you have one"
+            "Hold an item with an ability",
+            "Right-click it three times",
+            "If you have a bow, shoot it"
           ],
           "judge": [
-            "Cooldown matches the real one",
-            "Quiver count matches"
+            "Cooldown shows on the slot",
+            "Cooldown card matches the timer",
+            "Quiver card counts arrows"
           ],
           "features": [
             "hud-cooldowns",
             "item-cooldown",
             "hud-quiver"
+          ],
+          "enable": [
+            "everyday.cooldowns",
+            "items.cooldown_slots",
+            "everyday.quiver"
           ]
         },
         {
           "id": "chat",
           "title": "Chat tools",
           "todo": [
-            "Switch the chat tabs",
-            "Right-click a message to copy",
-            "Type =2.5m/4, and /war then Tab"
+            "Press T and type =2.5m/4",
+            "Do not send it: watch the answer",
+            "Clear, type /war and press Tab",
+            "Right-click a message"
           ],
           "judge": [
-            "Each tab shows the right messages",
-            "Copy puts the text in clipboard",
-            "Answer and suggestions right"
+            "Answer 625,000 shows while typing",
+            "Tab suggests /warp names",
+            "Right-click copies the message"
           ],
           "features": [
-            "chat-categories",
-            "chat-hide",
-            "chat-copy",
-            "chat-channel",
-            "chat-routing",
             "qol-calculator",
-            "chat-autocomplete"
+            "chat-autocomplete",
+            "chat-copy",
+            "chat-channel"
+          ],
+          "enable": [
+            "everyday.calculator",
+            "everyday.chat_channel",
+            "everyday.chat_filter"
           ]
         },
         {
           "id": "waypoints",
           "title": "Waypoints",
           "todo": [
-            "/sbu waypoint add test",
-            "Send x y z coords in party chat"
+            "Type /sbu waypoint add test",
+            "Walk 20 blocks away",
+            "Type /pc x: 1 y: 70 z: 1"
           ],
           "judge": [
-            "Waypoint shows and stays",
-            "Chat coords become a marker"
+            "The test waypoint shows a beam",
+            "Party chat coords become a marker"
           ],
           "features": [
             "nav-waypoints",
             "nav-chat"
+          ],
+          "enable": [
+            "world.waypoints",
+            "world.chat_coords"
           ]
+        },
+        {
+          "id": "settings",
+          "title": "Settings switch",
+          "where": "Anywhere",
+          "todo": [
+            "Type /sbu settings",
+            "Search: pickup",
+            "Turn Pickup log off, then on"
+          ],
+          "judge": [
+            "Search finds it at once",
+            "Off really hides the card"
+          ],
+          "features": [
+            "qol-settings",
+            "qol-hud-editor"
+          ],
+          "enable": []
         },
         {
           "id": "trade",
           "title": "Player trade",
           "todo": [
-            "Trade with a friend, add items"
+            "Right-click a friend to trade",
+            "Both put in an item"
           ],
           "judge": [
-            "Both sides valued right"
+            "Both sides show a coin value"
           ],
           "features": [
             "price-trade"
+          ],
+          "enable": [
+            "items.trade_value"
           ],
           "optional": true
         }
@@ -288,59 +386,73 @@
     {
       "id": "combat",
       "name": "Combat and slayer",
-      "where": "Hub Graveyard, Spider's Den or The End",
+      "where": "Hub Graveyard",
       "minutes": 30,
       "steps": [
         {
           "id": "mobs",
           "title": "Mob health and damage",
           "todo": [
-            "Fight a group of mobs"
+            "Go to the Graveyard in the Hub",
+            "Fight a group of zombies",
+            "Look at one you hit"
           ],
           "judge": [
-            "Health bars match the name tag",
-            "Damage numbers add up",
-            "Target card follows your target"
+            "Health bar matches the name tag",
+            "Damage numbers are compact",
+            "Target card follows that mob"
           ],
           "features": [
             "combat-health",
             "combat-damage",
             "combat-highlight",
-            "perf-damage",
-            "perf-stands"
+            "perf-damage"
+          ],
+          "enable": [
+            "combat.health",
+            "combat.damage",
+            "combat.mob_highlight"
           ]
         },
         {
           "id": "slayer_start",
           "title": "Start a slayer quest",
-          "where": "Maddox in the Hub tavern",
+          "where": "Hub tavern, Maddox",
           "todo": [
-            "Open Maddox and the RNG Meter",
-            "Start any slayer quest"
+            "Go to Maddox (Hub tavern)",
+            "Click Maddox, open RNG Meter",
+            "Back, start any slayer quest"
           ],
           "judge": [
-            "Slayer level and XP match",
-            "RNG meter matches the menu",
-            "Kills left counts down"
+            "Slayer level/XP = Maddox menu",
+            "RNG card = RNG Meter %",
+            "Slayer card shows kills left"
           ],
           "features": [
             "slayer-quest",
             "slayer-level",
             "slayer-rng",
             "slayer-kills-left"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.slayer_level",
+            "combat.slayer_rewards"
           ]
         },
         {
           "id": "slayer_fight",
           "title": "Slayer boss fight",
+          "where": "Where your quest's mobs live",
           "todo": [
-            "Kill mobs until the boss spawns",
-            "Kill the boss"
+            "Kill the quest's mobs",
+            "Keep going until the boss spawns",
+            "Kill the boss, pick up the loot"
           ],
           "judge": [
-            "Spawn-soon warning comes first",
-            "Boss highlight and HP right",
-            "Kill time, profit, drops logged"
+            "A warning came just before spawn",
+            "Your boss is highlighted, HP shown",
+            "Kill time and profit are logged"
           ],
           "features": [
             "slayer-spawn-soon",
@@ -353,35 +465,51 @@
             "slayer-kill-rate",
             "slayer-profit",
             "slayer-drop"
+          ],
+          "enable": [
+            "combat.slayer",
+            "combat.boss_highlight",
+            "combat.slayer_minibosses",
+            "combat.slayer_profit",
+            "combat.slayer_best"
           ]
         },
         {
           "id": "zealots",
           "title": "Zealots",
-          "where": "The End, Zealot Bruiser Hideout",
+          "where": "The End",
           "todo": [
-            "Kill a few Zealots"
+            "Take the Hub portal to The End",
+            "Go to the Zealot Bruiser Hideout",
+            "Kill five Zealots"
           ],
           "judge": [
-            "Kill count goes up each kill",
-            "Special Zealot counter right"
+            "Zealot card counts each kill",
+            "Special Zealot chance shown"
           ],
           "features": [
             "combat-zealots"
+          ],
+          "enable": [
+            "combat.zealots"
           ]
         },
         {
           "id": "deployables",
           "title": "Deployables",
           "todo": [
-            "Place a flare, orb or similar"
+            "Place a flare, orb or Power Orb",
+            "Wait until it runs out"
           ],
           "judge": [
             "Time left matches",
-            "Reminder comes at the end"
+            "A reminder comes at the end"
           ],
           "features": [
             "combat-deployables"
+          ],
+          "enable": [
+            "combat.deployables"
           ],
           "optional": true
         },
@@ -389,7 +517,8 @@
           "id": "area_bosses",
           "title": "Area boss timers",
           "todo": [
-            "Wait near an area boss spawn"
+            "Stand near an area boss spawn",
+            "e.g. Arachne's Sanctuary"
           ],
           "judge": [
             "Timer matches the real spawn"
@@ -397,17 +526,21 @@
           "features": [
             "combat-boss-timers"
           ],
+          "enable": [
+            "combat.area_bosses"
+          ],
           "optional": true
         },
         {
           "id": "voidgloom",
           "title": "Voidgloom boss",
-          "where": "The End, Voidgloom quest",
+          "where": "The End",
           "todo": [
-            "Fight a Voidgloom Seraph"
+            "Start an Enderman slayer quest",
+            "Fight the Voidgloom Seraph"
           ],
           "judge": [
-            "Hit shield count right",
+            "Hit shield count is right",
             "Glyph, heads, laser warned"
           ],
           "features": [
@@ -416,14 +549,20 @@
             "slayer-void-heads",
             "slayer-void-laser"
           ],
+          "enable": [
+            "combat.void_glyph",
+            "combat.void_heads",
+            "combat.void_laser"
+          ],
           "optional": true
         },
         {
           "id": "blaze",
           "title": "Inferno Demonlord",
-          "where": "Crimson Isle, Blaze quest",
+          "where": "Crimson Isle",
           "todo": [
-            "Fight an Inferno Demonlord"
+            "Start a Blaze slayer quest",
+            "Fight the Inferno Demonlord"
           ],
           "judge": [
             "Dagger advice matches attunement",
@@ -433,6 +572,10 @@
             "slayer-blaze-attune",
             "slayer-blaze-fire"
           ],
+          "enable": [
+            "combat.blaze_daggers",
+            "combat.blaze_fire"
+          ],
           "optional": true
         }
       ]
@@ -440,19 +583,21 @@
     {
       "id": "fishing",
       "name": "Fishing",
-      "where": "Any water, e.g. the Hub pond",
+      "where": "Hub pond, by the Fisherman",
       "minutes": 20,
       "steps": [
         {
           "id": "cast",
           "title": "Fish a few catches",
           "todo": [
-            "Cast and catch about five times"
+            "Hold a fishing rod with bait",
+            "Cast into the water",
+            "Reel in when it bites, five times"
           ],
           "judge": [
+            "Bobber timer counts up",
             "Bite alert comes on the bite",
-            "Catch and species counts right",
-            "Bait count and profit right"
+            "Catch, species, bait cards right"
           ],
           "features": [
             "fish-bobber",
@@ -462,48 +607,64 @@
             "fish-species",
             "fish-bait",
             "fish-profit"
+          ],
+          "enable": [
+            "fishing.bite",
+            "fishing.tracker",
+            "fishing.species",
+            "fishing.bait",
+            "fishing.fights",
+            "fishing.sea_creatures"
           ]
         },
         {
           "id": "crowd",
           "title": "Fishing crowd",
           "todo": [
-            "Fish next to other players"
+            "Fish right next to other players"
           ],
           "judge": [
-            "Their rods and effects hidden",
-            "Your own still shows"
+            "Their rods and splashes are hidden",
+            "Your own rod still shows"
           ],
           "features": [
             "fish-clutter",
-            "perf-fishing",
-            "perf-players"
+            "perf-fishing"
+          ],
+          "enable": [
+            "fishing.clutter",
+            "performance.fishing"
           ]
         },
         {
           "id": "rare",
           "title": "Rare sea creature",
           "todo": [
-            "Keep fishing until a rare one"
+            "Keep fishing until a rare spawns"
           ],
           "judge": [
             "Alert fires once",
-            "Streak resets",
-            "Creature is highlighted"
+            "Catches-since resets",
+            "The creature is highlighted"
           ],
           "features": [
             "fish-rare",
             "fish-rare-streak",
             "fish-highlight"
           ],
+          "enable": [
+            "fishing.sea_creatures",
+            "fishing.rare_highlight"
+          ],
           "optional": true
         },
         {
           "id": "trophy",
           "title": "Trophy fish",
-          "where": "Crimson Isle lava, then Odger",
+          "where": "Crimson Isle",
           "todo": [
-            "Lava fish a bit, then open Odger"
+            "Lava fish on the Crimson Isle",
+            "Then talk to Odger"
           ],
           "judge": [
             "Trophy counts match Odger"
@@ -512,6 +673,9 @@
             "fish-trophy-tracker",
             "fish-trophy-collection"
           ],
+          "enable": [
+            "fishing.trophy_collection"
+          ],
           "optional": true
         }
       ]
@@ -519,20 +683,21 @@
     {
       "id": "mining",
       "name": "Mining",
-      "where": "Dwarven Mines",
+      "where": "Dwarven Mines (/warp forge)",
       "minutes": 25,
       "steps": [
         {
           "id": "commissions",
           "title": "Commissions and powder",
           "todo": [
-            "Look at your commissions",
-            "Mine a minute, use your ability"
+            "Press Tab: read your commissions",
+            "Go to one commission's area",
+            "Mine for a minute, use ability"
           ],
           "judge": [
-            "Commission progress matches",
-            "Targets and route are right",
-            "Powder, cooldown, fuel right"
+            "Commission card = tab list",
+            "Targets are marked in the world",
+            "Powder rate, cooldown, fuel right"
           ],
           "features": [
             "mine-commissions",
@@ -542,21 +707,38 @@
             "mine-ability",
             "mine-events",
             "item-fuel"
+          ],
+          "enable": [
+            "mining.hud",
+            "mining.commissions",
+            "mining.commission_target",
+            "mining.commission_route",
+            "mining.powder",
+            "mining.ability",
+            "mining.events",
+            "items.fuel_bar",
+            "mining.sky_mall"
           ]
         },
         {
           "id": "hotm",
           "title": "Heart of the Mountain",
           "todo": [
-            "Open Heart of the Mountain"
+            "Open the SkyBlock menu",
+            "Click Heart of the Mountain",
+            "Hover two perks"
           ],
           "judge": [
-            "Perk levels match the menu",
-            "Upgrade costs are right"
+            "Perk levels match the tree",
+            "Next level cost is right"
           ],
           "features": [
             "mine-hotm",
             "mine-hotm-cost"
+          ],
+          "enable": [
+            "mining.hotm",
+            "mining.hotm_cost"
           ]
         },
         {
@@ -564,13 +746,17 @@
           "title": "The Forge",
           "where": "Dwarven Mines, the Forge",
           "todo": [
-            "Open the Forge"
+            "Go to the Forge (/warp forge)",
+            "Click the Forge anvil"
           ],
           "judge": [
-            "Timers match the Forge slots"
+            "Forge card times = the slots"
           ],
           "features": [
             "mine-forge"
+          ],
+          "enable": [
+            "mining.forge"
           ]
         },
         {
@@ -578,19 +764,26 @@
           "title": "Crystal Hollows",
           "where": "Crystal Hollows",
           "todo": [
+            "Enter the Crystal Hollows",
             "Mine gemstones for a minute",
             "Use a Wishing Compass"
           ],
           "judge": [
-            "Nucleus progress right",
-            "Compass points the right way",
-            "Gem profit moves"
+            "Nucleus card tracks crystals",
+            "Compass line points right",
+            "Gem profit card moves"
           ],
           "features": [
             "mine-nucleus",
             "mine-compass",
             "mine-metal",
             "mine-gem-profit"
+          ],
+          "enable": [
+            "mining.nucleus",
+            "mining.compass",
+            "mining.metal",
+            "mining.gem_profit"
           ],
           "optional": true
         },
@@ -599,17 +792,23 @@
           "title": "Glacite and mineshafts",
           "where": "Glacite Tunnels",
           "todo": [
-            "Stay a while in the cold",
+            "Go into the Glacite Tunnels",
+            "Stay until Cold climbs",
             "Enter a mineshaft if one opens"
           ],
           "judge": [
-            "Cold matches, warns in time",
+            "Cold card = sidebar, warns early",
             "Pity and corpse loot right"
           ],
           "features": [
             "mine-cold",
             "mine-pity",
             "mine-corpse-profit"
+          ],
+          "enable": [
+            "mining.cold",
+            "mining.mineshaft",
+            "mining.corpse_profit"
           ],
           "optional": true
         }
@@ -625,29 +824,39 @@
           "id": "trees",
           "title": "Cut trees",
           "todo": [
-            "Cut down a tree or two"
+            "Go to Galatea",
+            "Cut down one big tree"
           ],
           "judge": [
-            "Tree progress tracks the cut",
-            "Wood counts and rates right"
+            "Tree card tracks progress to 100%",
+            "Wood card counts logs and rate"
           ],
           "features": [
             "forage-tree",
             "forage-rate",
             "forage-sweep"
+          ],
+          "enable": [
+            "foraging.tree_progress",
+            "foraging.wood_rate",
+            "foraging.sweep"
           ]
         },
         {
           "id": "hotf",
           "title": "Heart of the Forest",
           "todo": [
-            "Open Heart of the Forest"
+            "Open the SkyBlock menu",
+            "Click Heart of the Forest"
           ],
           "judge": [
-            "Perks and costs match"
+            "Perks and costs match the tree"
           ],
           "features": [
             "forage-hotf"
+          ],
+          "enable": [
+            "foraging.hotf"
           ]
         },
         {
@@ -655,13 +864,17 @@
           "title": "Moonglade beacon",
           "where": "Galatea, Moonglade",
           "todo": [
-            "Tune the beacon"
+            "Go to the Moonglade beacon",
+            "Start tuning it"
           ],
           "judge": [
-            "Dial advice gets it right"
+            "Dial advice tunes it right"
           ],
           "features": [
             "forage-beacon"
+          ],
+          "enable": [
+            "foraging.beacon"
           ],
           "optional": true
         },
@@ -669,11 +882,12 @@
           "id": "hunting",
           "title": "Hunting",
           "todo": [
-            "Use a lasso, look for critters",
+            "Use a lasso on a creature",
+            "Look for Birries or Hideonleaf",
             "Open your Hunting Box"
           ],
           "judge": [
-            "Lasso progress right",
+            "Lasso card shows progress",
             "Shards and box value right"
           ],
           "features": [
@@ -682,6 +896,13 @@
             "hunt-shards",
             "hunt-box"
           ],
+          "enable": [
+            "foraging.lasso",
+            "foraging.critters",
+            "foraging.invisibug",
+            "foraging.shards",
+            "foraging.hunting_box"
+          ],
           "optional": true
         }
       ]
@@ -689,37 +910,48 @@
     {
       "id": "garden",
       "name": "Garden",
-      "where": "The Garden",
+      "where": "The Garden (/warp garden)",
       "minutes": 20,
       "steps": [
         {
           "id": "arrive",
           "title": "Garden overview",
           "todo": [
-            "Stand in the Garden a moment"
+            "Warp to the Garden",
+            "Stand in the barn area",
+            "Press Tab: read visitors, pests"
           ],
           "judge": [
-            "Visitors and next one right",
-            "Contest crops right",
-            "Pest count and plots right"
+            "Garden card = tab visitors",
+            "Next contest crops are right",
+            "Plot borders and numbers show"
           ],
           "features": [
             "farm-visitors",
             "farm-contest",
             "farm-pests",
             "farm-plot"
+          ],
+          "enable": [
+            "garden.hud",
+            "garden.visitors",
+            "garden.contest",
+            "garden.pests",
+            "garden.plots",
+            "garden.plot_cost"
           ]
         },
         {
           "id": "farm",
           "title": "Farm a crop",
           "todo": [
-            "Farm one crop for two minutes",
-            "Hold a wrong tool a moment"
+            "Go to a plot with a crop",
+            "Farm it for two minutes",
+            "Then hold a wrong tool a moment"
           ],
           "judge": [
-            "BPS and rates match",
-            "Milestone progress matches",
+            "BPS and crop rate are believable",
+            "Milestone card = Crop Milestones",
             "Wrong tool warning fires"
           ],
           "features": [
@@ -731,54 +963,75 @@
             "farm-best-crop",
             "farm-speed",
             "farm-tool"
+          ],
+          "enable": [
+            "garden.farming",
+            "garden.bps",
+            "garden.best_crop",
+            "garden.farm_guide",
+            "garden.tool"
           ]
         },
         {
           "id": "visitors",
           "title": "Visitors",
           "todo": [
-            "Open a visitor's offer"
+            "Walk to a visitor in the barn",
+            "Right-click to see the offer"
           ],
           "judge": [
-            "Offer cost and value right",
-            "New visitor alert fired"
+            "Offer shows cost and profit"
           ],
           "features": [
             "farm-visitor-value",
             "farm-visitor-alert"
+          ],
+          "enable": [
+            "garden.visitors",
+            "garden.visitor_value"
           ]
         },
         {
           "id": "composter",
           "title": "Composter",
           "todo": [
-            "Open the Composter"
+            "Go to the Composter",
+            "Right-click it"
           ],
           "judge": [
-            "Fuel, matter and time match",
-            "Cheapest input makes sense"
+            "Fuel, matter, time = the menu",
+            "Cheapest input is suggested"
           ],
           "features": [
             "farm-composter",
             "farm-composter-cost"
+          ],
+          "enable": [
+            "garden.composter",
+            "garden.composter_cost"
           ]
         },
         {
           "id": "pests",
           "title": "Pests",
           "todo": [
-            "When pests spawn, find them"
+            "Wait for pests to spawn",
+            "Follow the markers to them"
           ],
           "judge": [
-            "Alert at your threshold",
-            "Markers lead to the pests",
-            "Trap and spray info right"
+            "Alert at your pest threshold",
+            "Markers lead to the pests"
           ],
           "features": [
             "farm-pest-alert",
             "farm-pest-waypoints",
             "farm-pest-traps",
             "farm-spray"
+          ],
+          "enable": [
+            "garden.pests",
+            "garden.pest_finder",
+            "garden.sprays"
           ],
           "optional": true
         }
@@ -787,36 +1040,41 @@
     {
       "id": "dungeons",
       "name": "Dungeons",
-      "where": "Dungeon Hub",
+      "where": "Dungeon Hub (/warp dungeon_hub)",
       "minutes": 35,
       "steps": [
         {
           "id": "hub",
           "title": "Dungeon Hub",
           "todo": [
-            "Open the Party Finder",
-            "Open Croesus"
+            "Warp to the Dungeon Hub",
+            "Open Croesus (by the spawn)"
           ],
           "judge": [
-            "Unopened chests counted right",
-            "Floor records shown"
+            "Unopened chests counted right"
           ],
           "features": [
             "dungeon-croesus",
             "dungeon-records"
+          ],
+          "enable": [
+            "dungeons.croesus",
+            "dungeons.stats"
           ]
         },
         {
           "id": "run",
           "title": "Run a floor",
-          "where": "Any floor you can do",
+          "where": "Inside a dungeon",
           "todo": [
-            "Play a normal run"
+            "Join or start any floor",
+            "Play the run normally",
+            "Use a Spirit Leap if you have one"
           ],
           "judge": [
-            "Score matches the end screen",
+            "Score card = end screen score",
             "Secrets, crypts, deaths right",
-            "Splits, keys, leap work"
+            "Splits and door/key help right"
           ],
           "features": [
             "dungeon-score",
@@ -831,22 +1089,42 @@
             "dungeon-starred",
             "dungeon-keys",
             "dungeon-leap"
+          ],
+          "enable": [
+            "dungeons.score",
+            "dungeons.secrets",
+            "dungeons.splits",
+            "dungeons.callouts",
+            "dungeons.special",
+            "dungeons.teammates",
+            "dungeons.starred",
+            "dungeons.door_keys",
+            "dungeons.leap",
+            "dungeons.blood"
           ]
         },
         {
           "id": "puzzles",
           "title": "Puzzles",
+          "where": "Inside a dungeon",
           "todo": [
-            "Do any puzzle you meet"
+            "Do any puzzle room you meet"
           ],
           "judge": [
-            "Solver answer was correct"
+            "The solver's answer was correct"
           ],
           "features": [
             "dungeon-three-weirdos",
             "dungeon-blaze",
             "dungeon-trivia",
             "dungeon-tictactoe"
+          ],
+          "enable": [
+            "dungeons.weirdos",
+            "dungeons.blaze",
+            "dungeons.quiz",
+            "dungeons.tictactoe",
+            "dungeons.ice_fill"
           ],
           "optional": true
         },
@@ -858,10 +1136,14 @@
             "Do a Starts With terminal"
           ],
           "judge": [
-            "Right items marked"
+            "The right items are marked"
           ],
           "features": [
             "dungeon-terminal-text"
+          ],
+          "enable": [
+            "dungeons.terminal_text",
+            "dungeons.terminal_order"
           ],
           "optional": true
         }
@@ -877,13 +1159,17 @@
           "id": "minibosses",
           "title": "Crimson minibosses",
           "todo": [
-            "Visit a miniboss spawn area"
+            "Go to a miniboss area",
+            "e.g. Ashfang or Bladesoul"
           ],
           "judge": [
-            "Respawn timers right"
+            "Respawn timer is right"
           ],
           "features": [
             "crimson-miniboss"
+          ],
+          "enable": [
+            "combat.crimson_minibosses"
           ]
         },
         {
@@ -893,12 +1179,16 @@
             "Play a Kuudra run"
           ],
           "judge": [
-            "Supply spots right",
-            "Poison warning fires"
+            "Supply spots are marked",
+            "Poison warning fires if low"
           ],
           "features": [
             "kuudra-supplies",
             "kuudra-poison"
+          ],
+          "enable": [
+            "combat.kuudra_supplies",
+            "combat.kuudra_poison"
           ],
           "optional": true
         }
@@ -907,21 +1197,25 @@
     {
       "id": "rift",
       "name": "The Rift",
-      "where": "The Rift",
+      "where": "The Rift (Wizard Tower, Hub)",
       "minutes": 15,
       "steps": [
         {
           "id": "time",
           "title": "Rift time",
           "todo": [
-            "Enter the Rift, walk around"
+            "Enter the Rift",
+            "Walk around for a minute"
           ],
           "judge": [
-            "Time left matches the sidebar",
+            "Rift time card = sidebar time",
             "Low time warning fires"
           ],
           "features": [
             "rift-time"
+          ],
+          "enable": [
+            "world.rift_time"
           ]
         },
         {
@@ -929,15 +1223,19 @@
           "title": "Rift Guide and souls",
           "todo": [
             "Open the Rift Guide",
-            "Find an Enigma Soul"
+            "Look for an Enigma Soul"
           ],
           "judge": [
             "Objectives match the guide",
-            "Soul marked found"
+            "Found soul gets ticked off"
           ],
           "features": [
             "rift-guide",
             "rift-enigma"
+          ],
+          "enable": [
+            "world.rift_guide",
+            "world.enigma_souls"
           ]
         }
       ]
@@ -953,15 +1251,23 @@
           "title": "Diana burrows",
           "where": "Hub, while Diana is mayor",
           "todo": [
-            "Dig a few burrows"
+            "Use the Ancestral Spade",
+            "Follow the burrow markers"
           ],
           "judge": [
             "Markers lead to burrows",
-            "Griffin warning when wrong pet"
+            "Warns with the wrong pet"
           ],
           "features": [
             "diana-markers",
             "diana-griffin"
+          ],
+          "enable": [
+            "world.diana_burrows",
+            "world.diana_info",
+            "world.diana_mobs",
+            "world.diana_rare",
+            "everyday.griffin_check"
           ],
           "optional": true
         },
@@ -969,13 +1275,16 @@
           "id": "hoppity",
           "title": "Chocolate Factory",
           "todo": [
-            "Open the Chocolate Factory"
+            "Type /cf"
           ],
           "judge": [
-            "Time Tower state right"
+            "Time Tower state is right"
           ],
           "features": [
             "hoppity-tower"
+          ],
+          "enable": [
+            "everyday.time_tower"
           ],
           "optional": true
         },
@@ -987,10 +1296,13 @@
             "Find a Hidden Jerry"
           ],
           "judge": [
-            "Cooldown right"
+            "Cooldown is right"
           ],
           "features": [
             "event-jerry"
+          ],
+          "enable": [
+            "everyday.jerry"
           ],
           "optional": true
         },
@@ -1007,6 +1319,9 @@
           "features": [
             "hud-beacon"
           ],
+          "enable": [
+            "everyday.beacon"
+          ],
           "optional": true
         },
         {
@@ -1016,10 +1331,13 @@
             "Drink a potion or use a buff"
           ],
           "judge": [
-            "Effect and time left right"
+            "Effect and time left are right"
           ],
           "features": [
             "hud-effects"
+          ],
+          "enable": [
+            "everyday.effects"
           ],
           "optional": true
         }

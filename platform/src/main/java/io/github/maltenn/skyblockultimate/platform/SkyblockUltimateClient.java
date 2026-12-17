@@ -251,7 +251,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
 
         recorder = new FactRecorder(FabricLoader.getInstance().getGameDir().resolve(MOD_ID).resolve("recordings"));
-        playtest = new PlaytestHost(session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
+        playtest = new PlaytestHost(kernel, session.values(), FabricLoader.getInstance().getConfigDir().resolve(MOD_ID), io,
                 recorder, () -> tick);
         playtest.register(hud.runtime(), keyCategory);
         guide.onCaptured(playtest::captured);
