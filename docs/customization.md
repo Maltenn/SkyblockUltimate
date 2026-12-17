@@ -83,6 +83,11 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 (stopped uses), `items.protect_use_last` (last item name) and `items.protect_use_kept_value`
 (estimated coins kept after confirmations).
 
+[Storage previews](prices.md#backpack-and-ender-chest-previews-379) publish
+`items.storage_pages_known`, `items.storage_free_slots` and `items.storage_base_value` across
+cached pages on the current profile. `items.storage_page_saved` fires for each changed snapshot
+with `kind` (`ender_chest` or `backpack`), `page`, `used`, `free` and `full`.
+
 Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
 `chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.
 `chat_channel.private_with` is empty outside DMs. `chat_channel.private_seconds_left` exists

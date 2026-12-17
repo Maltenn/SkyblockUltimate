@@ -13,6 +13,7 @@ import io.github.maltenn.skyblockultimate.core.item.MenuPanelRegistry;
 import io.github.maltenn.skyblockultimate.core.item.MenuSearchState;
 import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Theme;
+import io.github.maltenn.skyblockultimate.platform.mixin.AbstractContainerScreenInvoker;
 import io.github.maltenn.skyblockultimate.platform.ui.HudHost;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftPainter;
 import io.github.maltenn.skyblockultimate.platform.ui.MinecraftTextMeasurer;
@@ -180,7 +181,8 @@ public final class MenuExtras {
         }
         boolean wantPanels = !panels.isEmpty();
         boolean wantSearch = searching();
-        if (!wantPanels && !wantSearch) {
+        boolean wantHover = panels.hasHoverProviders() && !(screen instanceof InventoryScreen);
+        if (!wantPanels && !wantSearch && !wantHover) {
             return;
         }
         try {
@@ -203,7 +205,8 @@ public final class MenuExtras {
                 if (wantSearch) {
                     drawSearch(graphics, painter, theme, slots, minX, minY, maxX);
                 }
-                if (wantPanels) {
+                boolean usingRight = wantHover && drawHover(screen, graphics, painter, theme, minX, maxX);
+                if (wantPanels && !usingRight) {
                     drawPanels(screen, graphics, painter, theme, slots, minY, maxX, minX);
                 }
             } finally {
@@ -215,6 +218,28 @@ public final class MenuExtras {
                 LOG.error("Skyblock Ultimate could not draw the menu search or panels", e);
             }
         }
+    }
+
+    /** Returns true when the hover card occupies the ordinary panels' side. */
+    private boolean drawHover(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,
+                              int minX, int maxX) {
+        if (!(screen instanceof AbstractContainerScreenInvoker invoker)) return false;
+        SlotWidget slot = invoker.sbu$hoveredSlot();
+        if (slot == null || slot.slot().container instanceof Inventory || slot.slot().getItem().isEmpty()) return false;
+        Menu menu = state.menu().orElse(null);
+        if (menu == null) return false;
+        var item = menu.item(slot.slot().index);
+        if (item.isEmpty()) return false;
+        Size size = panels.hover(menu, item.get(), Minecraft.getInstance().hasShiftDown(), theme, layout);
+        if (size.width() <= 0) return false;
+        float x = minX - 8 - PANEL_GAP - size.width();
+        boolean right = x < 2;
+        if (right) x = Math.max(2, Math.min(maxX + 8 + PANEL_GAP, graphics.guiWidth() - size.width() - 2));
+        float y = Math.max(2, Math.min(slot.getY() + 1, graphics.guiHeight() - size.height() - 2));
+        painter.pushTransform(x, y, 1);
+        panels.hoverDrawList().replay(painter);
+        painter.popTransform();
+        return right;
     }
 
     private void drawPanels(Screen screen, GuiGraphicsExtractor graphics, MinecraftPainter painter, Theme theme,

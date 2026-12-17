@@ -3,6 +3,8 @@ package io.github.maltenn.skyblockultimate.api.item;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.annotation.Experimental;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 
 /**
@@ -14,6 +16,18 @@ import io.github.maltenn.skyblockultimate.api.ui.Element;
 @Experimental
 public interface MenuPanels {
     Subscription add(Id owner, Provider provider);
+
+    /** A card beside the menu for its own hovered slots. The first non-empty answer wins. */
+    @Experimental
+    default Subscription addHover(Id owner, HoverProvider provider) { return () -> { }; }
+
+    /** Supplies a single contextual panel without replacing the item's tooltip. */
+    @Experimental
+    @FunctionalInterface
+    interface HoverProvider {
+        /** Element.EMPTY for nothing. Runs on the client thread. Read cached state only. */
+        Element panel(Menu menu, MenuItem hovered, boolean shiftDown);
+    }
 
     @FunctionalInterface
     interface Provider {

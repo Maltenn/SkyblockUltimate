@@ -1,0 +1,172 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class StoragePreviewTest {
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Values values;
+    private long now = 1000;
+    private final List<Map<String, Object>> saved = new ArrayList<>();
+
+    private void start() {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.prices().npc("DIAMOND", 8);
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listenAll((id, fields) -> {
+            if (id.value().equals("items.storage_page_saved")) saved.add(fields);
+        });
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void profile(String name, int id) {
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: " + name), false));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 00000000-0000-0000-0000-00000000000" + id), false));
+    }
+
+    private static SlotItem icon(int slot, String item) {
+        return new SlotItem(slot, "minecraft:" + item, null, 1, GameText.of(item), List.of());
+    }
+
+    private static SlotItem diamonds(int count) {
+        return new SlotItem(9, "minecraft:diamond", "DIAMOND", count, GameText.of("Diamond"), List.of());
+    }
+
+    private void open(String title, int size, SlotItem... items) {
+        game.accept(new Facts.MenuOpened(1, GameText.of(title), size));
+        contents(items);
+    }
+
+    private void contents(SlotItem... items) {
+        game.accept(new Facts.MenuContents(1, List.of(items)));
+    }
+
+    private String hover(int slot, boolean shift) {
+        var menu = game.kernel().services().get(SkyblockState.class).menu().orElseThrow();
+        var panels = game.services().menuPanels();
+        panels.hover(menu, menu.item(slot).orElseThrow(), shift, Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(80, 50);
+        panels.hoverDrawList().replay(canvas);
+        healthy();
+        return canvas.toString();
+    }
+
+    @Test
+    void liveChangesAndHover() {
+        start();
+        profile("Apple", 1);
+        open("Ender Chest (2/9)", 54, diamonds(2));
+        assertEquals(1L, values.get(StoragePreview.KNOWN).orElseThrow());
+        assertEquals(44L, values.get(StoragePreview.FREE).orElseThrow());
+        assertEquals(16.0, values.get(StoragePreview.BASE).orElseThrow());
+        assertEquals(1, saved.size());
+        saved.clear();
+        contents(diamonds(32));
+        now += 5000;
+        contents(icon(0, "arrow"), diamonds(32));
+        assertEquals(List.of(Map.of("kind", "ender_chest", "page", 2L, "used", 1L, "free", 44L, "full", false)), saved);
+        assertEquals(256.0, values.get(StoragePreview.BASE).orElseThrow());
+        game.prices().npc("DIAMOND", 10);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.NPC));
+        assertEquals(320.0, values.get(StoragePreview.BASE).orElseThrow());
+        now += 180_000;
+        open("Storage", 54, icon(10, "ender_chest"), icon(11, "ender_chest"), icon(12, "red_stained_glass_pane"));
+        String card = hover(10, false);
+        for (String text : List.of("Ender Chest 2", "32", "3m", "44/45", "320")) assertTrue(card.contains(text), card);
+        assertTrue(hover(11, false).contains("Not seen yet: open it once"));
+        assertTrue(hover(12, false).isBlank());
+        game.kernel().settings().set(StoragePreview.REQUIRE_SHIFT, true);
+        assertTrue(hover(10, false).isBlank());
+        assertTrue(hover(10, true).contains("32"));
+    }
+
+    @Test
+    void panesDropPagesAcrossSwitchAndRestart() {
+        start();
+        profile("Apple", 1);
+        open("Ender Chest", 54, diamonds(1));
+        open("Small Backpack (Slot #4)", 18, diamonds(5));
+        assertEquals(52L, values.get(StoragePreview.FREE).orElseThrow());
+        assertEquals("backpack", saved.getLast().get("kind"));
+        open("Storage", 54, icon(30, "gray_stained_glass_pane"));
+        assertEquals(1L, values.get(StoragePreview.KNOWN).orElseThrow());
+        game.accept(new Facts.MenuClosed(1));
+        profile("Banana", 2);
+        assertEquals(0L, values.get(StoragePreview.KNOWN).orElseThrow());
+        profile("Apple", 1);
+        assertEquals(1L, values.get(StoragePreview.KNOWN).orElseThrow());
+        game.services().flush();
+        healthy();
+        start();
+        profile("Apple", 1);
+        assertEquals(8.0, values.get(StoragePreview.BASE).orElseThrow());
+        open("Storage", 54, icon(9, "black_stained_glass_pane"));
+        assertEquals(0L, values.get(StoragePreview.KNOWN).orElseThrow());
+        assertEquals(2, saved.size());
+    }
+
+    @Test
+    void sameIconCannotReplayAnotherProfilesCard() {
+        start();
+        profile("Apple", 1);
+        open("Ender Chest", 54, diamonds(17));
+        open("Storage", 54, icon(9, "ender_chest"));
+        assertTrue(hover(9, false).contains("17"));
+        profile("Banana", 2);
+        open("Storage", 54, icon(9, "ender_chest"));
+        assertTrue(hover(9, false).contains("Not seen yet"));
+        assertEquals(0L, values.get(StoragePreview.KNOWN).orElseThrow());
+        profile("Apple", 1);
+        open("Storage", 54, icon(9, "ender_chest"));
+        assertTrue(hover(9, false).contains("17"));
+    }
+
+    @Test
+    void waitsForProfileAndReadsCurrentPageOnActivation() {
+        start();
+        open("Ender Chest", 54, diamonds(1));
+        assertTrue(saved.isEmpty());
+        assertTrue(values.get(StoragePreview.KNOWN).isEmpty());
+        profile("Apple", 1);
+        assertEquals(0L, values.get(StoragePreview.KNOWN).orElseThrow());
+        var enabled = Setting.toggle("items.storage_preview.enabled", true);
+        assertTrue(game.services().menuPanels().hasHoverProviders());
+        game.kernel().settings().set(enabled, false);
+        game.kernel().features().refresh();
+        assertFalse(game.services().menuPanels().hasHoverProviders());
+        open("Ender Chest (3/9)", 54, diamonds(3));
+        game.kernel().settings().set(enabled, true);
+        game.kernel().features().refresh();
+        assertTrue(game.services().menuPanels().hasHoverProviders());
+        assertEquals(24.0, values.get(StoragePreview.BASE).orElseThrow());
+    }
+}

@@ -1065,3 +1065,16 @@ until the shared catalogue supports them.
 | --- | --- | --- |
 | `chat.combat.crimson_miniboss_spawning` | unverified | `BEWARE - Barbarian Duke X Is Spawning.` captures `name`. |
 | `chat.combat.crimson_miniboss_down` | unverified | `BLADESOUL DOWN!` or centred `MAGE OUTLAW DOWN!` captures `name`. |
+
+## Storage preview (#379)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.storage.overview` | unverified | `Storage` exactly. |
+| `menu.storage.ender_page` | unverified | `Ender Chest (2/9)` captures `page` and `pages`. Bare `Ender Chest` means page 1. |
+| `menu.storage.backpack_page` | unverified | `Jumbo Backpack (Slot #4)` captures `slot`. Check skinned names too. |
+
+The slot map lives in `StorageLayout`. Use the same recording to verify Ender Chest slots 9–17,
+backpacks 27–44, locked and empty panes, and page navigation in slots 0–8.
+The three keys live in `StoragePatterns.ALL` in items. Remote corrections require registration
+in the domain pattern catalogue, which currently has no registration hook for feature-local titles.

@@ -1,0 +1,71 @@
+package io.github.maltenn.skyblockultimate.core.item;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.core.ClientThread;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class MenuPanelRegistryHoverTest {
+    private final Id owner = Id.of("items.test");
+    private final List<String> errors = new ArrayList<>();
+    private final ClientThread thread = new ClientThread();
+    private final MenuPanelRegistry panels = new MenuPanelRegistry(thread, (id, during, e) -> {
+        assertEquals(owner, id);
+        errors.add(during);
+    });
+    private final ElementLayout layout = new ElementLayout(new FixedWidthMeasurer());
+    private int calls;
+
+    MenuPanelRegistryHoverTest() {
+        thread.bindToCurrentThread();
+    }
+
+    private Size hover(int slot) {
+        var item = new MenuItem(slot, "minecraft:stone", Optional.empty(), 1, "Stone", List.of());
+        var menu = new Menu(Menu.UNKNOWN, "Storage", Optional.empty(), 54, List.of(item));
+        return panels.hover(menu, item, false, Themes.MODERN, layout);
+    }
+
+    @Test
+    void cachesFirstAnswerUntilSlotOrRefreshChanges() {
+        panels.addHover(owner, (m, i, s) -> Element.EMPTY);
+        panels.addHover(owner, (m, i, s) -> {
+            calls++;
+            return new Element.Spacer(16, 16);
+        });
+        panels.addHover(owner, (m, i, s) -> fail("Already answered"));
+        assertEquals(new Size(16, 16), hover(9));
+        assertEquals(hover(9), hover(9));
+        assertEquals(1, calls);
+        hover(10);
+        assertEquals(2, calls);
+        for (int i = 0; i < 20; i++) panels.tick();
+        hover(10);
+        assertEquals(3, calls);
+        assertTrue(errors.isEmpty());
+    }
+
+    @Test
+    void reportsAndSkipsFailuresAndInvalidatesOnRemoval() {
+        var bad = panels.addHover(owner, (m, i, s) -> { throw new IllegalStateException(); });
+        var good = panels.addHover(owner, (m, i, s) -> Element.text("Card"));
+        assertTrue(panels.hasHoverProviders());
+        assertTrue(hover(10).width() > 0);
+        assertEquals(List.of("menu hover panel"), errors);
+        bad.close();
+        good.close();
+        assertFalse(panels.hasHoverProviders());
+        assertEquals(Size.ZERO, hover(10));
+    }
+}
