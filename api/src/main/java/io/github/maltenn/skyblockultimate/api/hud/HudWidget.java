@@ -62,6 +62,8 @@ public record HudWidget(Id id, String name, Id settings, Placement defaultPlacem
      * Never published: the HUD answers it for the card it builds.
      */
     public static final ValueKey<Boolean> HOVERED = ValueKey.of("hud.hovered", Boolean.class);
+    /** Virtual value for content that should only appear while the details key is held. */
+    public static final ValueKey<Boolean> EXPANDED = ValueKey.of("hud.expanded", Boolean.class);
 
     /**
      * True while the chat screen is open. The HUD supplies this to content and happening

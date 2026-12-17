@@ -88,7 +88,8 @@ public final class GardenHud implements Feature {
      */
     static boolean happening(ValueReader values) {
         return values.get(FarmingRate.CROP).isPresent() || values.get(Pests.ALIVE).orElse(0L) > 0
-                || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values);
+                || values.get(ComposterCost.LOW).orElse(false) || toolWarning(values)
+                || values.get(Sprays.ENDED).isPresent();
     }
 
     private static boolean toolWarning(ValueReader values) {
@@ -110,6 +111,10 @@ public final class GardenHud implements Feature {
         // "Pests 0" is not news (round 4): the row shows only while pests are alive. Round 5:
         // symbols instead of words where the icon says it (pests, the crop, coins).
         pests.filter(n -> n > 0).ifPresent(n -> lines.add(Ui.symbolRow(PEST_ICON, Long.toString(n), Tone.WARNING)));
+        values.get(Sprays.ENDED).ifPresent(p -> lines.add(Ui.row("Spray ended", p, Tone.WARNING)));
+        boolean hovered = values.get(HudWidget.HOVERED).orElse(false);
+        boolean expanded = values.get(HudWidget.EXPANDED).orElse(false) || hovered;
+        if (expanded) sprayDetails(values, lines, hovered);
         if (toolWarning(values)) {
             lines.add(values.get(FarmingTool.CROP_ICON)
                     .map(icon -> Ui.symbolRow(icon, values.get(FarmingTool.NEEDED).orElse("Wrong crop"), Tone.WARNING))
@@ -156,6 +161,8 @@ public final class GardenHud implements Feature {
         pests.ifPresent(n -> values.get(Pests.PLOTS).filter(p -> n > 0 && !p.isBlank())
                 .ifPresentOrElse(p -> lines.add(Ui.row("Plots", p)),
                         () -> values.get(Pests.COOLDOWN).ifPresent(t -> lines.add(Ui.row("Next pest", t)))));
+        // A standalone content reader has no HUD key state and shows the whole card.
+        if (!expanded && values.get(HudWidget.EXPANDED).isEmpty()) sprayDetails(values, lines, true);
         values.get(Composter.TIME_LEFT).ifPresent(t -> {
             lines.add(Ui.row("Composter", t, "INACTIVE".equals(t) ? Tone.WARNING : Tone.NEUTRAL));
             values.get(Composter.ORGANIC_MATTER).ifPresent(m -> lines.add(Ui.row("Matter", compact(m))));
@@ -176,6 +183,44 @@ public final class GardenHud implements Feature {
             return Element.EMPTY;
         }
         return Ui.card(Element.EMPTY, lines);
+    }
+
+    private static void sprayDetails(ValueReader values, List<Element> lines, boolean allPlots) {
+        values.get(Sprays.DETAILS).ifPresent(d -> {
+            List<Element> rows = new ArrayList<>();
+            values.get(Sprays.SPRAY_MATERIAL).ifPresentOrElse(material -> {
+                long left = values.get(Sprays.SPRAY_LEFT).orElse(0L);
+                rows.add(Ui.row("Spray", material + " " + Sprays.time(left),
+                        left <= d.lead() ? Tone.WARNING : Tone.NEUTRAL));
+                if (!values.get(Sprays.SPRAY_ADVICE_STATE).orElse("").equals("ok")) {
+                    values.get(Sprays.SPRAY_PESTS).ifPresent(p -> rows.add(Ui.row("Draws", p)));
+                }
+            }, () -> {
+                if (d.unsprayed()) rows.add(Ui.row("Spray", "None"));
+            });
+            values.get(Sprays.REPELLENT_LEFT).ifPresent(left -> {
+                String tier = values.get(Sprays.REPELLENT_TIER).orElse("").equals("max") ? "MAX" : "Regular";
+                rows.add(Ui.row("Repellent", tier + " " + Sprays.time(left),
+                        left <= d.lead() ? Tone.WARNING : Tone.NEUTRAL));
+            });
+            d.advice().ifPresent(a -> {
+                Tone tone = switch (values.get(Sprays.SPRAY_ADVICE_STATE).orElse("")) {
+                    case "ok" -> Tone.SUCCESS;
+                    case "wrong" -> Tone.WARNING;
+                    default -> Tone.INFO;
+                };
+                String cost = a.price().isPresent() ? "  " + compact(Math.round(a.price().getAsDouble())) + " coins" : "";
+                rows.add(Ui.row("Spray for " + a.goal(), a.material() + cost, tone));
+                rows.add(Ui.row(a.material(), a.pests()));
+            });
+            if (!d.plots().isEmpty()) {
+                rows.add(Ui.row("Next of " + d.plots().size(), d.plots().getFirst()));
+            }
+            if (allPlots) {
+                for (int i = 1; i < d.plots().size(); i++) rows.add(Ui.row("Sprayed", d.plots().get(i)));
+            }
+            if (!rows.isEmpty()) lines.add(new Element.Flow(false, rows, Ui.ROW_GAP, Align.STRETCH));
+        });
     }
 
     static String compact(long n) {

@@ -184,6 +184,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         }
         expanded = value;
         for (Slot slot : order) {
+            if (slot.readsExpanded) slot.dirty = true;
             slot.restretch();
         }
         placementsDirty = true;
@@ -854,6 +855,7 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         /** The widget's happening signal was true at the last rebuild. */
         boolean happening;
         boolean readsChatOpen;
+        boolean readsExpanded;
         /** Whether it was awake when places were last resolved: an idle card takes no space. */
         boolean placedAwake = true;
         /** Drawn without its own panel: it is part of a joined stack. */
@@ -866,12 +868,17 @@ public final class HudRuntime implements Hud, WidgetCatalog {
         void rebuild(Id context) {
             dirty = false;
             readsChatOpen = false;
+            readsExpanded = false;
             builds++;
             Set<Id> read = new HashSet<>();
             ValueReader preview = previewing.contains(widget.id()) ? widget.previewReader() : null;
             ValueReader tracking = new ValueReader() {
                 @Override
                 public <T> Optional<T> get(ValueKey<T> key) {
+                    if (key.id().equals(HudWidget.EXPANDED.id())) {
+                        readsExpanded = true;
+                        return Optional.of(key.type().cast(expanded));
+                    }
                     if (key.id().equals(HudWidget.HOVERED.id())) {
                         return Optional.of(key.type().cast(widget.id().equals(hovered)));
                     }
@@ -886,6 +893,10 @@ public final class HudRuntime implements Hud, WidgetCatalog {
 
                 @Override
                 public Optional<Object> get(Id id) {
+                    if (id.equals(HudWidget.EXPANDED.id())) {
+                        readsExpanded = true;
+                        return Optional.of(expanded);
+                    }
                     if (id.equals(HudWidget.HOVERED.id())) {
                         return Optional.of(widget.id().equals(hovered));
                     }

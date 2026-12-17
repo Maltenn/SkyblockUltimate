@@ -62,6 +62,18 @@ class HudRuntimeTest {
     }
 
     @Test
+    void detailsKeyRebuildsContentEvenWhenInitiallyEmpty() {
+        hud.add(HudWidget.builder("test.details").placement(Placement.screen(Anchor.TOP_LEFT, 0, 0))
+                .content(v -> v.get(HudWidget.EXPANDED).orElseThrow() ? Element.text("Details") : Element.EMPTY)
+                .build());
+        assertTrue(frame(null).isEmpty());
+        hud.setExpanded(true);
+        assertTrue(frame(null).toString().contains("Details"));
+        hud.setExpanded(false);
+        assertFalse(frame(null).toString().contains("Details"));
+    }
+
+    @Test
     void cardsInAStackShareTheWidestCardsWidth() {
         Id top = Id.of("test.top");
         hud.add(HudWidget.builder(top.value()).placement(Placement.screen(Anchor.TOP_LEFT, 8, 8))
