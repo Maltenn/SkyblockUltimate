@@ -343,6 +343,12 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.rift.collapsing` | unverified | `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | `747/747\ue003 400\ue017` (mana, maximum, overflow) |
 | `actionbar.treasure_distance` | unverified | `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
+| `actionbar.ability_used` | unverified | `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
+| `cooldowns.lore_ability` | unverified | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` |
+| `cooldowns.lore_mana` | unverified | `Mana Cost: 50` |
+| `cooldowns.lore_cooldown` | unverified | `Cooldown: 3s`, `Cooldown: 0.5s` |
+| `cooldowns.on_cooldown` | unverified | `This ability is on cooldown for 4s.` |
+| `cooldowns.charge` | unverified | `No more charges, next one in 1.5s!` |
 | `actionbar.skill_xp` | verified | `+14.9 Combat (720,909,385/0)`, `+12.5 Farming (1,234.5/50,000)`, `+3 Mining (45.2%)` |
 | `mob.name` | unverified | `[Lv90] Zombie 2,000/2,000❤`, `☠ Voidgloom Seraph 15M❤` |
 | `mob.spawned_by` | unverified | `Spawned by: Player` |

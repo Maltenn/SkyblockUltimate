@@ -332,3 +332,57 @@ Settings under `everyday.effects`:
 - Confirm bundled names, mixin names, stacking and whether mixins pause with God Potion off.
 - Check offline countdowns, especially mixins. Assume wall time for running timers including
   God Potion. Cookie is assumed to continue too and remains independently tracked.
+
+## Item ability cooldowns (308)
+
+Add **Item ability cooldowns** in the HUD editor. The card sits below Active effects on any
+SkyBlock island. Soonest comes first. Each meter fills as time passes, warns for the last
+three seconds and shows Ready for one second. Extra rows count toward `+N more`. The card
+updates every two ticks until the last row clears, then stops scheduling work.
+
+The action bar confirms mana uses. We match the ability name to the held item's lore, keeping
+each ability's costs and cooldown together. No known duration means no estimated timer.
+Plain right-clicks can start a no-mana ability with a lore cooldown. Soulflow is separate.
+Chat about cooldowns or depleted charges replaces the remaining time and can recover a
+missed use. We prefer a single active timer for the held item, then a unique eligible lore
+block. Ambiguous messages are skipped. Repeated clicks cannot restart a running timer.
+
+We assume lore includes visible reductions. A server correction with a known start or a
+confirmed repeat in the final half-second can reveal a different duration. We learn differences
+greater than 10% from lore. An earlier repeat is ignored as potential spam, and a late reuse
+cannot distinguish cooldown from time spent waiting. Dungeon observations use separate
+`dungeon/` names so Mage reductions do not replace outside lore. We do not calculate Mage
+or Atomsplit reductions up front. Switching profiles clears timers and learned lengths.
+Leaving SkyBlock drops running timers.
+
+Rules read `cooldowns.active` (Long count), `cooldowns.next_name` (String, empty when idle)
+and `cooldowns.next_seconds_left` (Double, zero when idle). `cooldowns.state` is the immutable
+`api.item.AbilityCooldowns.COOLDOWNS` snapshot, updated on start, correction and expiry.
+`forItem(id)` returns the soonest entry with ability, item ID, start and ready times in
+milliseconds. `cooldowns.used` carries `ability`, `item`, `seconds` and `cooldowns.ready`
+carries `ability`, `item`. Display limits do not filter these. The optional mining row reads
+`mining.ability` and `mining.ability_left` and measures progress from the first observed
+remaining time. Mining owns its alerts. It contributes no item values or triggers.
+
+| Setting under `everyday.cooldowns` | Default | Effect |
+| --- | --- | --- |
+| `enabled` | true | Track item cooldowns |
+| `title` | false | One-second ready title |
+| `sound` | true | Ready ping |
+| `alert_min_seconds` | 10 | Minimum total duration for title and sound (0–600) |
+| `min_seconds` | 1 | Minimum total duration to show (0–60) |
+| `max_rows` | 5 | Visible rows (1–10) |
+| `include_pickaxe` | true | Include the mining timer when available |
+| `click_detection` | true | Estimate no-mana uses from clicks |
+| `learned` | empty | Hidden `name=seconds;...` observations |
+
+### Unverified
+
+- Record whether the 2026 mana expenditure is a separate segment with `Mana`, the glyph or both.
+- Check `Ability:` and `Item Ability:`, leading symbols, activation spacing, decimal seconds
+  and whether lore already reflects reductions inside and outside Dungeons.
+- Verify seconds, punctuation and item coverage for `This ability is on cooldown for 4s.`
+  and `No more charges, next one in 1.5s!`.
+- Identify no-mana items and test refused clicks, which can still start a speculative timer.
+- Check whether `HELD_ITEM` updates before the mana segment after a hotbar swap.
+- Follow up separately on Ragnarok casting and cancellation phases.
