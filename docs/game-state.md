@@ -876,3 +876,15 @@ leading spaces and an optional `You have` before reset chat.
 | `menu.foraging.hotf_whispers` | unverified | Menu lore | `Forest Whispers: 25,271` |
 | `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
 | `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |
+
+## Sweep (#349)
+
+Synthetic plain-text examples. Match the indented Stats entry after the tab reader strips indentation.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `chat.foraging.sweep_details` | unverified | Chat, anchor `Sweep Details` | `Sweep Details: 142.5∮ Sweep`, `Sweep Details: 1,204∮ Sweep`, `Sweep Details: 88 Sweep` |
+| `chat.foraging.sweep_tree` | unverified | Chat, anchor `Toughness` | `  Fig Tree Toughness: 7 12.84 Logs`, `  Mangrove Tree Toughness: 50 6.95 Logs`, `  Oak Tree Toughness: 0 35 Logs` |
+| `chat.foraging.sweep_penalty` | unverified | Chat, anchor `% Sweep` | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
+| `tab.foraging.sweep` | unverified | Stats widget, guessed format | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
+| `menu.foraging.sweep_perk_level` | unverified | Heart of the Forest, Sweep lore fallback only | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
