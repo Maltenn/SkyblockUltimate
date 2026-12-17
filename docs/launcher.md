@@ -132,8 +132,8 @@ never goes down** (no rollback), schema version check, safe file names only.
   `ede2a781-4681-4647-a818-7da3eba148eb`, Directory (tenant) ID `8824e5af-20bc-45cd-86ed-62e46e88fec7`,
   personal Microsoft accounts only, public client flows on, redirect `http://localhost:28562/callback`.
   Owned by the project Microsoft account (alias `dev@skyblockultimate.com`). Not a secret: build
-  with `SBU_MSA_CLIENT_ID=ede2a781-4681-4647-a818-7da3eba148eb`. Mojang must still approve it
-  (form at https://aka.ms/mce-reviewappid, reviewed weekly); until then Minecraft services reject
+  with `SBU_MSA_CLIENT_ID=ede2a781-4681-4647-a818-7da3eba148eb`. Sent for Mojang's review on
+  2026-12-17 (https://aka.ms/mce-reviewappid, reviewed weekly); until then Minecraft services reject
   its tokens, so keep the default build in profile mode.
 - **Offline**: development builds only, for starting the game locally in own mode. Offline
   accounts cannot join Hypixel.

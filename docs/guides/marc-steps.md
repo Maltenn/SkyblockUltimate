@@ -20,7 +20,7 @@ again does no harm.
 
 ## 1. Microsoft app and Mojang review (#80, decision 1.1, now)
 
-Done on 2026-12-17 except the last click:
+**Submitted to Mojang on 2026-12-17.** Reviews are weekly with no stated wait; until approval the launcher stays in profile mode. What was set up:
 - **Project email:** `dev@skyblockultimate.com` (Cloudflare Email Routing, forwards to the project
   Outlook inbox). Its MX, SPF and DKIM records are in Cloudflare DNS. It can receive, not send;
   sending needs a mail host (for example Zoho Mail free) if we ever want it.
