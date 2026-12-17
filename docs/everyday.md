@@ -470,3 +470,77 @@ remaining time. Mining owns its alerts. It contributes no item values or trigger
 - Identify no-mana items and test refused clicks, which can still start a speculative timer.
 - Check whether `HELD_ITEM` updates before the mana segment after a hotbar swap.
 - Follow up separately on Ragnarok casting and cancellation phases.
+
+## Chat filter (#339)
+
+Open `/sbu settings chat` and expand **Chat filter**. The first option is
+`everyday.chat_filter.preset`. It defaults to `off`. Choose `quiet` to add the ten categories
+marked below without changing any individual switches. Choose `off` again to return to your
+own selection. Each ID below is a toggle under `everyday.chat_filter.`, off by default.
+Existing settings carry over. Changes apply to the next line.
+
+| ID | Hidden lines | Island | Quiet |
+| --- | --- | --- | --- |
+| `warping` | Warping and server transfers | Any | Yes |
+| `profile` | Profile name, ID and welcome | Any | Yes |
+| `ability_damage` | Ability hit totals | Any | No |
+| `cooldowns` | Cooldowns and blocks in the way | Any | No |
+| `lobby_joins` | Players joining a lobby | Any | Yes |
+| `logins` | Friend and guild joins and leaves | Any | No |
+| `kill_combo` | Kill combos and expiry | Any | Yes |
+| `transactions` | Bank, Bazaar and auction progress ending in `...` | Any | Yes |
+| `autopet` | Autopet swaps, including the view-rule link | Any | No |
+| `heals` | Self heals and incoming heals | Any | No |
+| `teleport_pads` | Pad transfers and missing destinations | Any | Yes |
+| `show_off` | Public `/show` item and pet lines | Any | No |
+| `guild_exp` | Guild and event EXP | Any | Yes |
+| `sky_mall` | Daily buff and message settings hint | Any | No |
+| `announcements` | Fire Sale, store and rank promotions | Any | Yes |
+| `watchdog` | Announcement frame, ban totals and warning | Any | Yes |
+| `deaths` | Other players’ deaths, never your own | Outside `dungeon` | No |
+| `dungeon_class` | Solo class bonus and milestones | `dungeon` only | Yes |
+| `dungeon_noise` | Locked or searched chests, idle levers and stones, Fairy revive stones | `dungeon` only | No |
+| `achievements` | Achievement unlocks and rewards | Any | No |
+| `blank_lines` | Whitespace and separators of at least ten `▬`, `-` or `=` characters | Any | No |
+| `ads` | Public player messages containing advertising keywords | Any | No |
+
+The first active whole-line match wins. An unknown island permits the deaths filter and
+disables both dungeon filters. Teammate deaths stay visible during a run. Ads checks only
+the message after a public player name, ignoring case and matching whole words such as
+`selling`, `carry` and `/visit`. Ordinary conversation can contain those words too.
+Party, guild, officer, co-op and private messages bypass the ads filter.
+
+Hidden chat still feeds features (including pet tracking) and rules. There is no extra
+trigger per hide because chat rules already see the original line. For one-off cases use
+`/sbu rule` with `hide` or `replace`.
+
+Every 20 ticks the feature publishes changes under `chat_filter.` for widgets and rules.
+Counts survive island changes and clear on deactivation. The global `/sbu status` count
+also includes hides by other filters.
+
+| Value | Type | Meaning |
+| --- | --- | --- |
+| `hidden` | Long | Session total after the first hide |
+| `hidden_<id>` | Long | Count for any ID above, absent until its first hide |
+| `last_category` | String | Most recent matching ID |
+| `last_line` | String | Most recent hidden text, up to 120 characters |
+| `active` | Long | Current category count after switches, preset and island checks |
+
+Turn on `everyday.chat_filter.hud` (default off) for a small card above the chat channel.
+It shows the total and last category when the count changes and fades after idle time.
+
+Outside #339 are action-bar delivery (needs an API decision), a recent-history screen or
+`/sbu chat hidden` command (needs platform work), powder and Crystal Nucleus compaction,
+Diana spade and burrow filters, rare crops, Mimic and Dungeon Breaker filters, and a broad
+drop list that could hide valuable loot.
+
+### Not verified yet
+
+All fifteen new categories use synthetic wording. Check every line, especially bank, Bazaar
+and auction progress, Sky Mall, Watchdog, Fire Sale and achievements. Check whether Watchdog
+frames and blank lines arrive separately, how deaths read for kills, falls, burns and
+suffocation, how dungeon class and chest lines read, and whether `/show` uses “has” for pets.
+
+Use `/sbu record start`, deposit coins, place and claim a Bazaar order, create and cancel
+an auction, use a teleport pad, enter the Dwarven Mines at a day change and play one dungeon
+floor. Finish with `/sbu record stop` and scrub player names before sharing.

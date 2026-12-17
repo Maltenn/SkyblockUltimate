@@ -1,0 +1,233 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import static io.github.maltenn.skyblockultimate.features.fishing.TrophyCollectionFeature.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class TrophyCollectionFeatureTest {
+    private static final String LINE = "TROPHY FISH! You caught a Moldfin BRONZE.";
+    @TempDir Path folder;
+    private Instant now = Instant.parse("2026-12-16T12:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "crimson_isle", null));
+        profile(1);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void profile(int id) {
+        chat("You are playing on profile: " + (id == 1 ? "Apple" : "Banana"));
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private List<Map<String, Object>> listen(String name) {
+        List<Map<String, Object>> events = new ArrayList<>();
+        game.services().triggers().listen(Id.of("trophy." + name), events::add);
+        return events;
+    }
+
+    @Test
+    void filterUsesThePostCatchCountEvenWhenCompactHidesDuplicates() {
+        var first = listen("new_tier");
+        var duplicate = listen("duplicate");
+        var filter = game.services().chatFilter();
+        assertEquals(LINE + " (#1 · new)", filter.decide(LINE).replacement().orElseThrow());
+        assertEquals(LINE + " (#2 · dup)", filter.decide(LINE).replacement().orElseThrow());
+        chat(LINE);
+        assertEquals(1L, values.get(CELLS).orElseThrow());
+        assertEquals(true, first.getFirst().get("new_fish"));
+        chat(LINE);
+        assertEquals(2L, duplicate.getFirst().get("count"));
+        game.kernel().settings().set(CATCH_LINE, "compact");
+        assertTrue(filter.decide(LINE).hide());
+        chat(LINE);
+        game.kernel().settings().set(CATCH_LINE, "off");
+        assertTrue(filter.decide(LINE).keeps());
+        chat(LINE);
+        assertEquals(4L, values.get(TOTAL).orElseThrow());
+        assertEquals(1, first.size());
+        assertEquals(3, duplicate.size());
+        assertEquals(1L, values.get(SESSION_NEW).orElseThrow());
+        game.services().trackers().tracker(TRACKER).resetSession();
+        game.ticks(20);
+        assertEquals(0L, values.get(SESSION_NEW).orElseThrow());
+        assertEquals(4L, values.get(TOTAL).orElseThrow());
+    }
+
+    @Test
+    void fifteenthSpeciesAlertsExactlyOnce() {
+        var ready = listen("rank_ready");
+        TrophyCatalog.all().stream().filter(f -> !f.name().contains("-")).limit(16).forEach(f ->
+                chat("TROPHY FISH! You caught " + (f.name().startsWith("O") ? "an " : "a ") + f.name() + " BRONZE."));
+        assertEquals(List.of(Map.of("rank", "novice", "progress", 15L, "goal", 15L)), ready);
+        assertTrue(game.alerts().contains("title Novice ready at Odger"));
+        assertEquals("adept", values.get(NEXT_RANK).orElseThrow());
+    }
+
+    private static SlotItem slot(int index, String name, String... lore) {
+        return new SlotItem(index, "minecraft:player_head", null, 1, GameText.of(name),
+                List.of(lore).stream().map(GameText::of).toList());
+    }
+
+    @Test
+    void correctedRowsAndRankComparisonDoNotPretendACatchOccurred() {
+        var ready = listen("rank_ready");
+        var synced = listen("synced");
+        chat(LINE);
+        List<SlotItem> items = new ArrayList<>();
+        for (var fish : TrophyCatalog.all()) {
+            items.add(slot(items.size(), fish.name(), "Bronze ✔ (3)", "Silver ✖", "Gold ✖", "Diamond ✖"));
+        }
+        items.add(slot(20, "Adept Trophy Fisher", "Caught 14 / 18"));
+        game.accept(new Facts.MenuOpened(1, GameText.of("Trophy Fish"), 54));
+        game.accept(new Facts.MenuContents(1, List.copyOf(items)));
+        assertTrue(values.get(SYNCED).orElseThrow());
+        assertEquals(54L, values.get(TOTAL).orElseThrow());
+        assertEquals("novice", values.get(RANK).orElseThrow());
+        assertTrue(values.get(MISMATCH).orElseThrow());
+        assertTrue(content(values).toString().contains("14/18"));
+        items.set(0, slot(0, "Blobfish", "Bronze ✔ (2)", "Silver ✖", "Gold ✖", "Diamond ✖"));
+        game.accept(new Facts.MenuContents(1, items));
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals(53L, values.get(TOTAL).orElseThrow());
+        assertEquals(List.of(Map.of("changed", 18)), synced);
+        assertTrue(ready.isEmpty());
+        now = now.plusSeconds(8 * 86400);
+        game.ticks(1200);
+        assertTrue(values.get(STALE).orElseThrow());
+        profile(2);
+        assertEquals(0L, values.get(CELLS).orElseThrow());
+        assertFalse(values.get(SYNCED).orElseThrow());
+        profile(1);
+        assertEquals(53L, values.get(TOTAL).orElseThrow());
+        assertTrue(values.get(SYNCED).orElseThrow());
+    }
+
+    @Test
+    void masterAndAllCellsAreSeparateAndCompletionFiresOnce() {
+        var complete = listen("complete");
+        var ready = listen("rank_ready");
+        List<SlotItem> items = new ArrayList<>();
+        for (var fish : TrophyCatalog.all()) {
+            items.add(slot(items.size(), fish.name(), "Bronze ✔ (1)", "Silver ✔ (1)",
+                    fish.key().equals("moldfin") ? "Gold ✖" : "Gold ✔ (1)", "Diamond ✔ (1)"));
+        }
+        game.accept(new Facts.MenuOpened(1, GameText.of("Trophy Fishing"), 54));
+        game.accept(new Facts.MenuContents(1, items));
+        game.accept(new Facts.MenuClosed(1));
+        assertEquals("master", values.get(RANK).orElseThrow());
+        assertTrue(values.get(NEXT_RANK).isEmpty());
+        assertEquals(71L, values.get(CELLS).orElseThrow());
+        assertTrue(complete.isEmpty());
+        chat("TROPHY FISH! You caught a Moldfin GOLD.");
+        chat("TROPHY FISH! You caught a Moldfin GOLD.");
+        assertEquals(1, complete.size());
+        assertTrue(game.alerts().contains("sound RARE"));
+        assertTrue(ready.isEmpty());
+    }
+
+    @Test
+    void seedsLegacyOnceOnActivation() {
+        var trackers = game.services().trackers();
+
+        var legacy = trackers.tracker(FishingTracker.TROPHY_TRACKER);
+        var own = trackers.tracker(TRACKER);
+        own.removeLabel("seeded");
+        legacy.add("steaming-hot_flounder.gold", 6);
+        profile(2);
+        profile(1);
+
+        assertEquals(6L, values.get(TOTAL).orElseThrow());
+        assertEquals(6, own.total("steaming_hot_flounder.gold"));
+        legacy.add("steaming-hot_flounder.gold", 12);
+        profile(2);
+        profile(1);
+        assertEquals(6L, values.get(TOTAL).orElseThrow());
+    }
+
+    private static SkyblockItem stack(String id, String name, int count) {
+        return new SkyblockItem(id, Optional.empty(), name, List.of(), count, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test
+    void excludesBaitAndProfitableSalesFromFilletTotals() {
+        var bait = stack("UNKNOWN", "Obfuscated 1 BRONZE", 2);
+        var blob = stack("BLOBFISH_BRONZE", "Blobfish", 3);
+        var mold = stack("MOLDFIN_SILVER", "Moldfin", 4);
+        var snapshot = new InventorySnapshot(Map.of(0, bait, 9, blob, 35, mold));
+        game.kernel().events().post(snapshot);
+        assertEquals(7L, values.get(DUPLICATES_HELD).orElseThrow());
+        assertEquals(2L, values.get(KEEP_HELD).orElseThrow());
+        assertEquals(204L, values.get(FILLET_MAGMAFISH).orElseThrow());
+        assertTrue(values.get(FILLET_COINS).isEmpty());
+        game.prices().bazaar("MAGMA_FISH", 11, 10).lowestBin("MOLDFIN_SILVER", 577).lowestBin("BLOBFISH_BRONZE", 48);
+        game.kernel().events().post(snapshot);
+        assertEquals(4L, values.get(SELL_HELD).orElseThrow());
+        assertEquals(3L, values.get(DUPLICATES_HELD).orElseThrow());
+        assertEquals(120L, values.get(FILLET_COINS).orElseThrow());
+        var tips = game.services().tooltips();
+        assertTrue(tips.lines(bait).getLast().text().contains("bait for Obfuscated 2"));
+        assertTrue(tips.lines(mold, true).getFirst().text().contains("192 Magmafish"));
+        assertTrue(tips.lines(mold).getLast().text().contains("AH"));
+        var marks = game.services().slotOverlays();
+        var menu = Optional.of(new Menu("unknown", "Trophy Fishing", Optional.empty(), 54, List.of()));
+        assertTrue(marks.decoration(bait, Optional.empty()).isEmpty());
+        assertTrue(marks.decoration(bait, menu).isPresent());
+        assertTrue(marks.decoration(mold, menu).isPresent());
+        assertTrue(marks.decoration(blob, menu).isEmpty());
+        game.kernel().settings().set(KEEP_BAIT, false);
+        assertEquals(0L, values.get(KEEP_HELD).orElseThrow());
+    }
+
+    @Test
+    void hudShowsNextStepsOnlyWhileFishingOnCrimson() {
+        assertEquals(Element.EMPTY, content(values));
+        chat(LINE);
+        String tree = content(values).toString();
+        for (String part : List.of("Trophy", "1/72", "Novice", "1/15", "Bar[", "Sulphur Skitter",
+                "Blobfish", "Obfuscated 1", "Open Odger's Trophy Fish to sync")) {
+            assertTrue(tree.contains(part), part);
+        }
+        game.kernel().settings().set(HUD, false);
+        assertEquals(Element.EMPTY, content(values));
+        game.kernel().settings().set(HUD, true);
+        game.accept(new Facts.Location("mini1B", "SKYBLOCK", null, "hub", null));
+        assertEquals(Element.EMPTY, content(values));
+    }
+}

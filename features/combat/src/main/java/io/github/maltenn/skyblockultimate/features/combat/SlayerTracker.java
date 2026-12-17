@@ -292,7 +292,8 @@ public final class SlayerTracker implements Feature {
         long session = values.get(SESSION).orElse(0L);
         long rate = values.get(PER_HOUR).orElse(0L);
         Optional<Long> average = values.get(AVERAGE);
-        Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION).filter(p -> p != 0);
+        Optional<Long> profit = values.get(SlayerProfit.PROFIT_SESSION).filter(p -> p != 0
+                || values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false));
         if (boss.isEmpty() && health.isEmpty() && shield.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
                 && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()
                 && values.get(VoidGlyphs.STATE).isEmpty() && values.get(VoidGlyphs.SKULLS).orElse(0L) == 0) {
@@ -352,17 +353,30 @@ public final class SlayerTracker implements Feature {
         }
         rows.add(Ui.row("Bosses", Span.of(Long.toString(session), ThemeTokens.TEXT),
                 Span.of("  " + rate + "/h", ThemeTokens.HUD_LABEL)));
+        boolean details = values.get(HudWidget.EXPANDED).orElse(false);
+        String prefix = values.get(SlayerProfit.PROFIT_UNPRICED).orElse(false) ? "~" : "";
+        String unit = details ? values.get(SlayerProfit.PROFIT_PER_BOSS)
+                .map(n -> " · " + SlayerProfit.compact(n) + "/boss").orElse("") : "";
         profit.ifPresent(p -> {
             Tone tone = p >= 0 ? Tone.SUCCESS : Tone.DANGER;
-            rows.add(Ui.itemRow(COIN_ICON, "Profit", new Span((p >= 0 ? "+" : "-") + shortNumber(Math.abs(p)),
+            rows.add(Ui.itemRow(COIN_ICON, "Profit", new Span(prefix + SlayerProfit.signed(p) + unit,
                     tone.text(), true)));
         });
         average.ifPresent(a -> rows.add(Ui.row("Average", Span.of(Long.toString(a / 60), ThemeTokens.TEXT),
                 Span.of("m ", ThemeTokens.HUD_LABEL), Span.of(String.format(Locale.ROOT, "%02d", a % 60), ThemeTokens.TEXT),
                 Span.of("s", ThemeTokens.HUD_LABEL))));
         profit.flatMap(p -> values.get(SlayerProfit.PROFIT_PER_HOUR)).ifPresent(h -> rows.add(Ui.itemRow(COIN_ICON,
-                "Profit/h", new Span((h >= 0 ? "+" : "-") + shortNumber(Math.abs(h)),
+                "Profit/h", new Span(prefix + SlayerProfit.signed(h),
                         h >= 0 ? ThemeTokens.SUCCESS : ThemeTokens.DANGER, true))));
+        if (details && values.get(SlayerProfit.PROFIT_BREAKDOWN).orElse(true)) {
+            values.get(SlayerProfit.PROFIT_DROPS).ifPresent(n -> rows.add(Ui.row("Drops", SlayerProfit.compact(n))));
+            values.get(SlayerProfit.PROFIT_SACKS).ifPresent(n -> rows.add(Ui.row("Sacks", SlayerProfit.compact(n))));
+            values.get(SlayerProfit.PROFIT_MOB_COINS).filter(n -> n != 0)
+                    .ifPresent(n -> rows.add(Ui.row("Mob coins", SlayerProfit.compact(n))));
+            values.get(SlayerProfit.PROFIT_FEES).ifPresent(n ->
+                    rows.add(Ui.row("Fees", SlayerProfit.compact(n), Tone.DANGER)));
+            values.get(SlayerProfit.PROFIT_BEST_TIER).ifPresent(label -> rows.add(Ui.hint(label)));
+        }
         values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
         SlayerRng.rows(rows, values, rate);
         SlayerLevel.rows(rows, values);

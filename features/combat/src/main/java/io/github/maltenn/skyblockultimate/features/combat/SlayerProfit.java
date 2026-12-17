@@ -5,38 +5,43 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.feature.Feature;
 import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
 import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.ProfileChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PurseChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextMatch;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.track.Tracker;
 import io.github.maltenn.skyblockultimate.api.track.Trackers;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.api.value.Values;
 import java.time.Duration;
-import java.time.Instant;
 import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalLong;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
-/**
- * Slayer profit (roadmap area 9; #118): every rare drop in chat priced (Bazaar sell, else lowest
- * BIN, else NPC) minus what the quests cost, per session and per hour, kept per profile in the
- * {@code slayer} tracker. A drop worth at least {@link #ALERT_VALUE} gets a title and a bell, with
- * its price. Publishes {@code slayer.profit_session}, {@code slayer.profit_per_hour} and
- * {@code slayer.last_drop}; fires {@code slayer.drop} (fields {@code item}, {@code count},
- * {@code value}).
- *
- * <p>Counted: drops while a quest is shown or within {@link #AFTER_KILL} of a kill. Not counted
- * yet: the common token drops that go straight to sacks (their chat line has no item list).
- * Unverified wording, from the wiki and other mods' tests: the drop lines and the quest costs.
- */
+/** Net income and delayed settlement for the shared slayer tracker. */
 @RegisterFeature(id = "combat.slayer_profit")
 public final class SlayerProfit implements Feature {
     public static final ValueKey<Long> PROFIT_SESSION = ValueKey.of("slayer.profit_session", Long.class);
@@ -58,57 +63,384 @@ public final class SlayerProfit implements Feature {
     static final Duration AFTER_KILL = Duration.ofSeconds(15);
     static final String PROFIT = "profit";
 
-    private Instant lastKill;
+    public static final ValueKey<Long> PROFIT_TOTAL = ValueKey.of("slayer.profit_total", Long.class);
+    public static final ValueKey<Long> PROFIT_PER_BOSS = ValueKey.of("slayer.profit_per_boss", Long.class);
+    public static final ValueKey<Long> PROFIT_PER_HOUR_FIGHT = ValueKey.of("slayer.profit_per_hour_fight", Long.class);
+    public static final ValueKey<Long> PROFIT_DROPS = ValueKey.of("slayer.profit_drops", Long.class);
+    public static final ValueKey<Long> PROFIT_SACKS = ValueKey.of("slayer.profit_sacks", Long.class);
+    public static final ValueKey<Long> PROFIT_MOB_COINS = ValueKey.of("slayer.profit_mob_coins", Long.class);
+    public static final ValueKey<Long> PROFIT_FEES = ValueKey.of("slayer.profit_fees", Long.class);
+    public static final ValueKey<String> PROFIT_TIER = ValueKey.of("slayer.profit_tier", String.class);
+    public static final ValueKey<Long> PROFIT_TIER_SESSION = ValueKey.of("slayer.profit_tier_session", Long.class);
+    public static final ValueKey<String> PROFIT_BEST_TIER = ValueKey.of("slayer.profit_best_tier", String.class);
+    public static final ValueKey<Boolean> PROFIT_UNPRICED = ValueKey.of("slayer.profit_unpriced", Boolean.class);
+    public static final ValueKey<Long> PROFIT_TOKENS = ValueKey.of("slayer.profit_tokens", Long.class);
+    public static final ValueKey<String> PROFIT_BY_TIER = ValueKey.of("slayer.profit_by_tier", String.class);
+    public static final ValueKey<Boolean> PROFIT_BREAKDOWN = ValueKey.of("slayer.profit_breakdown", Boolean.class);
+    static final ValueKey<Boolean> SLASHED = ValueKey.of("mayor.perk.slashed_pricing.active", Boolean.class);
+    public static final Setting<String> SACK_ITEMS =
+            Setting.choice("combat.slayer_profit.sack_items", "slayer", "slayer", "all");
+    public static final Setting<Long> SACK_WINDOW_SECONDS =
+            Setting.wholeNumber("combat.slayer_profit.sack_window_seconds", 45, 10, 120);
+    public static final Setting<Boolean> MOB_COINS =
+            Setting.toggle("combat.slayer_profit.mob_coins", true);
+    public static final Setting<Long> MOB_COINS_CAP =
+            Setting.wholeNumber("combat.slayer_profit.mob_coins_cap", 5_000, 100, 100_000);
+    public static final Setting<Boolean> LEARN_FEE =
+            Setting.toggle("combat.slayer_profit.learn_fee", true);
+    public static final Setting<Long> GOAL =
+            Setting.wholeNumber("combat.slayer_profit.goal", 0, 0, 10_000_000_000L);
+    public static final Setting<Boolean> BREAKDOWN =
+            Setting.toggle("combat.slayer_profit.breakdown", true);
+
+    public static final TextPattern BANK = TextPattern.anchored("chat.combat.slayer_autoslayer_bank",
+            "coins were taken from your bank", "^ *(?<coins>[0-9]{1,6}(?:,[0-9]{3}|\\.[0-9]{1,3}[kK]|[kK])?)"
+                    + " coins were taken from your bank for Auto-Slayer\\. *$",
+            "25,000 coins were taken from your bank for Auto-Slayer.",
+            "1.9k coins were taken from your bank for Auto-Slayer.");
+
+    private ProfitBook book = new ProfitBook();
+    private Values values;
+    private Prices prices;
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private InstantSource clock;
+    private Tracker tracker;
+    private SkyblockState state;
+    private String key = "";
+    private boolean recorded;
+    private boolean staleBoss;
+    private ValuePublisher<String> lastDrop;
+    private ValuePublisher<Long> session;
+    private ValuePublisher<Long> perHour;
+    private ValuePublisher<Long> total;
+    private ValuePublisher<Long> perBoss;
+    private ValuePublisher<Long> perHourFight;
+    private ValuePublisher<Long> drops;
+    private ValuePublisher<Long> sacks;
+    private ValuePublisher<Long> mobCoins;
+    private ValuePublisher<Long> fees;
+    private ValuePublisher<String> tier;
+    private ValuePublisher<Long> tierSession;
+    private ValuePublisher<String> bestTier;
+    private ValuePublisher<Boolean> unpriced;
+    private ValuePublisher<Long> tokens;
+    private ValuePublisher<String> byTier;
+    private ValuePublisher<Boolean> breakdown;
 
     @Override
     public void activate(FeatureContext context) {
-        Values values = context.service(Values.class);
-        Prices prices = context.service(Prices.class);
-        Settings settings = context.service(Settings.class);
-        Alerts alerts = context.service(Alerts.class);
-        Triggers triggers = context.service(Triggers.class);
-        InstantSource clock = context.service(InstantSource.class);
-        Tracker tracker = context.service(Trackers.class).tracker(SlayerTracker.TRACKER);
+        values = context.service(Values.class);
+        prices = context.service(Prices.class);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        clock = context.service(InstantSource.class);
+        state = context.service(SkyblockState.class);
+        tracker = context.service(Trackers.class).tracker(SlayerTracker.TRACKER);
         ChatPatterns chat = context.service(ChatPatterns.class);
-        ValuePublisher<Long> session = context.own(values.publish(PROFIT_SESSION));
-        ValuePublisher<Long> perHour = context.own(values.publish(PROFIT_PER_HOUR));
-        ValuePublisher<String> lastDrop = context.own(values.publish(LAST_DROP));
-        lastKill = null;
+        lastDrop = context.own(values.publish(LAST_DROP));
+        session = context.own(values.publish(PROFIT_SESSION));
+        perHour = context.own(values.publish(PROFIT_PER_HOUR));
+        total = context.own(values.publish(PROFIT_TOTAL));
+        perBoss = context.own(values.publish(PROFIT_PER_BOSS));
+        perHourFight = context.own(values.publish(PROFIT_PER_HOUR_FIGHT));
+        drops = context.own(values.publish(PROFIT_DROPS));
+        sacks = context.own(values.publish(PROFIT_SACKS));
+        mobCoins = context.own(values.publish(PROFIT_MOB_COINS));
+        fees = context.own(values.publish(PROFIT_FEES));
+        tier = context.own(values.publish(PROFIT_TIER));
+        tierSession = context.own(values.publish(PROFIT_TIER_SESSION));
+        bestTier = context.own(values.publish(PROFIT_BEST_TIER));
+        unpriced = context.own(values.publish(PROFIT_UNPRICED));
+        tokens = context.own(values.publish(PROFIT_TOKENS));
+        byTier = context.own(values.publish(PROFIT_BY_TIER));
+        breakdown = context.own(values.publish(PROFIT_BREAKDOWN));
+        context.own(values.observe(SlayerTracker.BOSS, boss -> {
+            staleBoss = false;
+            sync();
+            publish();
+        }));
+        context.own(values.observe(SlayerTracker.AVERAGE, average -> publish()));
+        context.on(ProfileChanged.class, event -> {
+            reset();
+            publish();
+        });
+        context.own(chat.on(context.featureId(), SlayerTracker.STARTED, m -> {
+            checkReset();
+            staleBoss = false;
+            book.questStarted(clock.millis());
+            sync();
+            publish();
+        }));
+        context.own(chat.on(context.featureId(), BANK, m -> payment(bankCoins(m.group("coins")), true)));
+        context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> end(true)));
+        context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> end(false)));
+        context.own(chat.on(context.featureId(), DROP, this::chatDrop));
+        context.on(ChatReceived.class, this::sacks);
+        context.on(PurseChanged.class, this::purse);
+        context.scheduler().every(20, () -> {
+            sync();
+            publish();
+        });
+        context.own(context.service(Hud.class).add(HudWidget.builder("combat.slayer_profit")
+                .name("hud.combat.slayer_profit")
+                .placement(Placement.below(Id.of("combat.slayer"), 4))
+                .hiddenByDefault().activity(PROFIT_SESSION, PROFIT_TIER)
+                .content(SlayerProfit::content)
+                .preview(PROFIT_BY_TIER, "Revenant V +4.1M (10) 410k/boss · Sven IV +900k (6) 150k/boss")
+                .preview(PROFIT_SESSION, 5_000_000L)
+                .preview(PROFIT_PER_HOUR_FIGHT, 12_000_000L)
+                .build()));
+        sync();
+        publish();
+    }
 
-        Runnable publish = () -> {
-            session.set(Math.round(tracker.session(PROFIT)));
-            perHour.set(Math.round(tracker.perHour(PROFIT)));
-        };
-        context.own(chat.on(context.featureId(), DROP, m -> {
-            boolean questShown = values.get(SlayerTracker.BOSS).isPresent();
-            boolean justKilled = lastKill != null && Duration.between(lastKill, clock.instant()).compareTo(AFTER_KILL) <= 0;
-            if (!questShown && !justKilled) {
-                return;
+    static long bankCoins(String text) {
+        String number = text.replace(",", "");
+        return number.endsWith("k") || number.endsWith("K")
+                ? Math.round(Double.parseDouble(number.substring(0, number.length() - 1)) * 1000)
+                : Long.parseLong(number);
+    }
+
+    private void reset() {
+        book = new ProfitBook();
+        lastDrop.clear();
+        key = "";
+        staleBoss = true;
+        recorded = false;
+    }
+
+    private void checkReset() {
+        if (recorded && tracker.session("profit_events") == 0) {
+            boolean wasStale = staleBoss;
+            reset();
+            staleBoss = values.get(SlayerTracker.BOSS).isPresent() && wasStale;
+        }
+    }
+
+    private void sync() {
+        checkReset();
+        close(false);
+        String boss = staleBoss ? "" : values.get(SlayerTracker.BOSS).orElse("");
+        key = SlayerLoot.key(boss);
+        if (!key.isEmpty()) {
+            book.shown(key, clock.millis(), questCost(boss).orElse(0),
+                    settings.get(HALF_PRICE) || values.get(SLASHED).orElse(false), settings.get(LEARN_FEE));
+        }
+    }
+
+    private void close(boolean batchFinished) {
+        for (var result : book.close(clock.millis(), settings.get(SACK_WINDOW_SECONDS) * 1000, batchFinished)) {
+            var net = result.net();
+            triggers.fire(Id.of("slayer.quest_profit"), Map.of("family", net.family(), "tier", net.tier(),
+                    "profit", Math.round(net.amount()), "fee", result.fee(), "seconds", result.seconds()));
+        }
+    }
+
+    private void end(boolean slain) {
+        sync();
+        var entry = book.questEnded(slain, clock.millis(), settings.get(LEARN_FEE));
+        staleBoss = true;
+        key = "";
+        if (entry != null) {
+            tracker.add("bosses_" + entry.key(), entry.count());
+            add("profit_fees", entry);
+        }
+        publish();
+    }
+
+    private void add(String part, ProfitBook.Entry entry) {
+        recorded = true;
+        tracker.add("profit_events", 1);
+        tracker.add(part, entry.amount());
+        tracker.add(PROFIT, entry.amount());
+        tracker.add("profit_" + entry.key(), entry.amount());
+        long target = settings.get(GOAL);
+        if (target > 0 && tracker.session(PROFIT) >= target && tracker.session("profit_goal") == 0) {
+            tracker.add("profit_goal", 1);
+            alerts.title("Slayer goal reached", 3);
+            alerts.sound(Alerts.Sound.LEVEL_UP);
+            triggers.fire(Id.of("slayer.profit_goal"), Map.of("profit", Math.round(tracker.session(PROFIT))));
+        }
+    }
+
+    private void payment(long coins, boolean bank) {
+        if (settings.get(LEARN_FEE)) {
+            checkReset();
+            book.fee(coins, bank, clock.millis());
+        }
+    }
+
+    private void purse(PurseChanged event) {
+        long amount = event.difference();
+        if (amount < 0) {
+            payment(-amount, false);
+        } else if (amount > 0 && settings.get(MOB_COINS) && amount <= settings.get(MOB_COINS_CAP)
+                && values.get(SkyblockValues.MENU).orElse("").isEmpty()) {
+            sync();
+            if (!key.isEmpty() && book.canCountMob(clock.millis())) {
+                add("profit_mob_coins", book.mob(amount));
+                publish();
             }
-            Drop drop = drop(m, prices);
-            if (drop.value().isPresent()) {
-                tracker.add(PROFIT, drop.value().getAsDouble());
+        }
+    }
+
+    private void loot(String part, ProfitBook.Entry entry, String item, boolean priced) {
+        if (!priced) {
+            tracker.add("unpriced", 1);
+        }
+        if (SlayerLoot.token(entry.family(), item)) {
+            tracker.add("tokens_" + entry.family(), entry.count());
+        }
+        add(part, entry);
+    }
+
+    private void chatDrop(TextMatch m) {
+        sync();
+        Drop drop = drop(m, prices);
+        var entry = book.chatDrop(drop.item(), drop.count(), drop.value().orElse(0) / drop.count(),
+                clock.millis(), !key.isEmpty());
+        if (entry == null || entry.count() == 0) {
+            return;
+        }
+        loot("profit_drops", entry, drop.item(), drop.value().isPresent());
+        lastDrop.set(drop.label());
+        triggers.fire(Id.of("slayer.drop"), Map.of("item", drop.item(), "count", entry.count(),
+                "value", Math.round(entry.amount())));
+        if (drop.value().isPresent() && entry.amount() >= settings.get(ALERT_VALUE)) {
+            alerts.title(drop.label(), 3);
+            alerts.sound(Alerts.Sound.BELL);
+        }
+        publish();
+    }
+
+    private void sacks(ChatReceived event) {
+        if (event.hover().isEmpty() || !state.compiled(SackPatterns.SUMMARY).matcher(event.text()).matches()) {
+            return;
+        }
+        sync();
+        if (key.isEmpty() && !book.awaitingLoot()) {
+            return;
+        }
+        var pattern = state.compiled(SackPatterns.ROW);
+        for (String part : event.hover()) {
+            for (String line : part.split("\\n")) {
+                var row = pattern.matcher(line);
+                if (!row.matches() || !row.group("delta").startsWith("+")) {
+                    continue;
+                }
+                String item = row.group("item").strip();
+                long count = Long.parseLong(row.group("delta").replace(",", ""));
+                var each = prices.idForName(item).map(prices::valueOf).orElse(OptionalDouble.empty());
+                var entry = book.sackRow(item, count, each.orElse(0), clock.millis(),
+                        !key.isEmpty(), settings.get(SACK_ITEMS).equals("all"));
+                if (entry != null && entry.count() > 0) {
+                    loot("profit_sacks", entry, item, each.isPresent());
+                    triggers.fire(Id.of("slayer.sack_loot"), Map.of("item", item, "count", entry.count(),
+                            "value", Math.round(entry.amount()), "family", entry.family(), "tier", entry.tier()));
+                }
             }
-            lastDrop.set(drop.label());
-            triggers.fire(Id.of("slayer.drop"), Map.of("item", drop.item(), "count", drop.count(),
-                    "value", drop.value().isPresent() ? Math.round(drop.value().getAsDouble()) : 0L));
-            if (drop.value().isPresent() && drop.value().getAsDouble() >= settings.get(ALERT_VALUE)) {
-                alerts.title(drop.label(), 3);
-                alerts.sound(Alerts.Sound.BELL);
+        }
+        close(true);
+        publish();
+    }
+
+    private record Tier(String key, double net, long bosses) {
+        double rate() { return net / bosses; }
+
+        String row() {
+            return SlayerLoot.label(key) + " " + signed(Math.round(net)) + " (" + bosses + ")"
+                    + (bosses > 0 ? " " + compact(Math.round(rate())) + "/boss" : "");
+        }
+    }
+
+    private void publish() {
+        double net = tracker.session(PROFIT);
+        session.set(Math.round(net));
+        total.set(Math.round(tracker.total(PROFIT)));
+        perHour.set(Math.round(tracker.perHour(PROFIT)));
+        drops.set(Math.round(tracker.session("profit_drops")));
+        sacks.set(Math.round(tracker.session("profit_sacks")));
+        fees.set(Math.round(tracker.session("profit_fees")));
+        mobCoins.set(Math.round(tracker.session("profit_mob_coins")));
+        unpriced.set(tracker.session("unpriced") > 0);
+        breakdown.set(settings.get(BREAKDOWN));
+        if (key.isEmpty()) {
+            tier.clear();
+            tierSession.clear();
+        } else {
+            tier.set(key);
+            tierSession.set(Math.round(tracker.session("profit_" + key)));
+        }
+
+        var counters = tracker.sessionCounters();
+        var keys = new TreeSet<String>();
+        long count = 0;
+        for (String counter : counters) {
+            if (counter.startsWith("tokens_")) {
+                count += Math.round(tracker.session(counter));
+            } else if (counter.startsWith("bosses_") || counter.startsWith("profit_")) {
+                String suffix = counter.substring(7);
+                if (SlayerLoot.validKey(suffix)) {
+                    keys.add(suffix);
+                }
             }
-            publish.run();
-        }));
-        context.own(chat.on(context.featureId(), SlayerTracker.SLAIN, m -> {
-            lastKill = clock.instant();
-            charge(values.get(SlayerTracker.BOSS), settings.get(HALF_PRICE), tracker);
-            publish.run();
-        }));
-        context.own(chat.on(context.featureId(), SlayerTracker.FAILED, m -> {
-            charge(values.get(SlayerTracker.BOSS), settings.get(HALF_PRICE), tracker);
-            publish.run();
-        }));
-        context.scheduler().every(100, publish);
-        publish.run();
+        }
+        tokens.set(count);
+        var tiers = keys.stream().map(k -> new Tier(k, tracker.session("profit_" + k),
+                Math.round(tracker.session("bosses_" + k)))).sorted(Comparator.comparingDouble(Tier::net).reversed())
+                .toList();
+        byTier.set(tiers.stream().map(Tier::row).collect(Collectors.joining(" · ")));
+        tiers.stream().filter(t -> t.bosses >= 3).max(Comparator.comparingDouble(Tier::rate))
+                .ifPresentOrElse(t -> bestTier.set(SlayerLoot.label(t.key) + " · " + compact(Math.round(t.rate()))
+                        + "/boss"), bestTier::clear);
+        long kills = tiers.stream().mapToLong(Tier::bosses).sum();
+        long seconds = values.get(SlayerTracker.AVERAGE).orElse(0L);
+        if (kills > 0) {
+            perBoss.set(Math.round(net / kills));
+        } else {
+            perBoss.clear();
+        }
+        if (kills > 0 && seconds > 0) {
+            perHourFight.set(Math.round(Math.round(net / kills) * 3600.0 / seconds));
+        } else {
+            perHourFight.clear();
+        }
+    }
+
+    static String compact(long amount) {
+        return (amount < 0 ? "-" : "") + SlayerTracker.shortNumber(Math.abs(amount));
+    }
+
+    static String signed(long amount) {
+        return (amount >= 0 ? "+" : "") + compact(amount);
+    }
+
+    static Element content(ValueReader values) {
+        String summary = values.get(PROFIT_BY_TIER).orElse("");
+        if (summary.isEmpty()) {
+            return Element.EMPTY;
+        }
+        String prefix = values.get(PROFIT_UNPRICED).orElse(false) ? "~" : "";
+        List<Element> rows = new ArrayList<>();
+        for (String row : summary.split(" · ")) {
+            int split = row.indexOf(' ', row.indexOf(' ') + 1);
+            if (split > 0) {
+                String amounts = row.substring(split + 1);
+                rows.add(Ui.row(row.substring(0, split), prefix + amounts,
+                        amounts.startsWith("-") ? Tone.DANGER : Tone.SUCCESS));
+            }
+            if (rows.size() == 5) {
+                break;
+            }
+        }
+        values.get(PROFIT_SESSION).ifPresent(n -> rows.add(Ui.row("Total", prefix + signed(n),
+                n < 0 ? Tone.DANGER : Tone.SUCCESS)));
+        values.get(PROFIT_PER_HOUR_FIGHT).ifPresent(n -> rows.add(Ui.row("Fight/h", prefix + signed(n),
+                n < 0 ? Tone.DANGER : Tone.SUCCESS)));
+        return Ui.card("Slayer profit", rows.toArray(Element[]::new));
     }
 
     /** A priced drop: its label reads {@code Scythe Blade 18.2M} or {@code 2x Foul Flesh 31k}. */
@@ -124,13 +456,6 @@ public final class SlayerProfit implements Feature {
         long count = m.group("count") == null ? 1 : Long.parseLong(m.group("count"));
         OptionalDouble each = prices.idForName(item).map(prices::valueOf).orElse(OptionalDouble.empty());
         return new Drop(item, count, each.isPresent() ? OptionalDouble.of(each.getAsDouble() * count) : OptionalDouble.empty());
-    }
-
-    private static void charge(Optional<String> boss, boolean halfPrice, Tracker tracker) {
-        OptionalLong cost = boss.map(SlayerProfit::questCost).orElse(OptionalLong.empty());
-        if (cost.isPresent()) {
-            tracker.add(PROFIT, -(halfPrice ? cost.getAsLong() / 2.0 : cost.getAsLong()));
-        }
     }
 
     /**

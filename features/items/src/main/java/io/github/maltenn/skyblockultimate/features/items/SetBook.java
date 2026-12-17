@@ -1,0 +1,264 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+/** One profile. A page locates a set but never determines its number. */
+final class SetBook {
+    enum Kind { ARMOR, EQUIPMENT, LOADOUTS }
+    enum State { EQUIPPED, READY, EMPTY, LOCKED, UNUSED }
+    record SetInfo(int number, State state, String label, Optional<String> iconId, int page) {
+        SetInfo {
+            label = shorten(label);
+        }
+
+        SetInfo ready() {
+            return new SetInfo(number, State.READY, label, iconId, page);
+        }
+    }
+    record Change(Kind kind, OptionalInt previousEquipped, OptionalInt nowEquipped) {
+        boolean changed() {
+            return previousEquipped.isPresent() && nowEquipped.isPresent() && !previousEquipped.equals(nowEquipped);
+        }
+    }
+
+    private static final class Sets {
+        final Map<Integer, SetInfo> entries = new TreeMap<>();
+        final Set<Integer> favourites = new TreeSet<>();
+        int pages;
+    }
+
+    private final Map<Kind, Sets> kinds = new EnumMap<>(Kind.class);
+    // Keep the pet separately because a long helmet can truncate it in the display label.
+    private final Map<Integer, String> pets = new TreeMap<>();
+    private boolean modified;
+
+    boolean modified() {
+        return modified;
+    }
+
+    SetBook() {
+        for (Kind kind : Kind.values()) kinds.put(kind, new Sets());
+    }
+
+    Map<Integer, SetInfo> known(Kind kind) {
+        return Collections.unmodifiableMap(kinds.get(kind).entries);
+    }
+
+    OptionalInt equipped(Kind kind) {
+        return known(kind).values().stream().filter(info -> info.state() == State.EQUIPPED)
+                .mapToInt(SetInfo::number).findFirst();
+    }
+
+    OptionalInt pageOf(Kind kind, int number) {
+        var info = known(kind).get(number);
+        return info == null ? OptionalInt.empty() : OptionalInt.of(info.page());
+    }
+
+    int pages(Kind kind) {
+        return kinds.get(kind).pages;
+    }
+
+    Optional<String> pet(int number) {
+        return Optional.ofNullable(pets.get(number));
+    }
+
+    boolean favourite(Kind kind, int number) {
+        return kinds.get(kind).favourites.contains(number);
+    }
+
+    void favourites(Kind kind, String input) {
+        var numbers = kinds.get(kind).favourites;
+        numbers.clear();
+        for (String token : input.split(",")) {
+            int number = positive(token.strip());
+            if (number > 0) numbers.add(number);
+        }
+    }
+
+    private static int positive(String text) {
+        try {
+            return Math.max(0, Integer.parseInt(text));
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    static int page(Menu menu) {
+        return Math.max(1, positive(menu.titleDetail().orElse("").split("/", 2)[0]));
+    }
+
+    Change read(Kind kind, Menu menu) {
+        modified = false;
+        var before = equipped(kind);
+        var sets = kinds.get(kind);
+        int page = page(menu);
+        String[] detail = menu.titleDetail().orElse("").split("/", 2);
+        for (MenuItem item : menu.items()) {
+            SetInfo info = parse(kind, menu, item, page);
+            if (info == null) continue;
+            if (detail.length == 2) {
+                int total = positive(detail[1]);
+                if (total >= page && total <= 99 && sets.pages != total) {
+                    sets.pages = total;
+                    modified = true;
+                }
+            }
+            put(kind, info, kind == Kind.LOADOUTS ? petName(item) : "");
+        }
+        return new Change(kind, before, equipped(kind));
+    }
+
+    /** Apply readings that arrived before the profile ID, preserving unseen pages on disk. */
+    void merge(SetBook pending) {
+        for (Kind kind : Kind.values()) {
+            if (pending.pages(kind) > 0) kinds.get(kind).pages = pending.pages(kind);
+            for (var info : pending.known(kind).values()) {
+                put(kind, info, pending.pet(info.number()).orElse(""));
+            }
+        }
+    }
+
+    private void put(Kind kind, SetInfo info, String pet) {
+        var entries = kinds.get(kind).entries;
+        if (info.equals(entries.get(info.number()))
+                && (kind != Kind.LOADOUTS || pet(info.number()).orElse("").equals(shorten(pet)))) return;
+        modified = true;
+        if (info.state() == State.EQUIPPED) {
+            entries.replaceAll((n, old) -> old.state() == State.EQUIPPED ? old.ready() : old);
+        }
+        entries.put(info.number(), info);
+        if (kind == Kind.LOADOUTS) {
+            if (pet.isEmpty()) pets.remove(info.number());
+            else pets.put(info.number(), shorten(pet));
+        }
+    }
+
+    static SetInfo parse(Kind kind, Menu menu, MenuItem item, int page) {
+        if (kind == Kind.LOADOUTS) {
+            var match = LoadoutPatterns.ICON.compiled().matcher(item.name());
+            State state;
+            if (match.matches()) {
+                if (has(item, LoadoutPatterns.UNUSED)) state = State.UNUSED;
+                else if (has(item, LoadoutPatterns.EDIT) && !has(item, LoadoutPatterns.EQUIP)) state = State.EQUIPPED;
+                else state = State.READY;
+            } else {
+                match = LoadoutPatterns.LOCKED.compiled().matcher(item.name());
+                if (!match.matches()) return null;
+                state = State.LOCKED;
+            }
+            String helmet = field(item, "Helmet");
+            String pet = petName(item);
+            String label = helmet.isEmpty() ? pet : pet.isEmpty() ? helmet : helmet + " · " + pet;
+            return new SetInfo(positive(match.group("number")), state, label, item.skyblockId(), page);
+        }
+
+        var match = LoadoutPatterns.SELECTOR.compiled().matcher(item.name());
+        if (!match.matches()) return null;
+        State state = switch (match.group("state")) {
+            case "Equipped" -> State.EQUIPPED;
+            case "Ready" -> State.READY;
+            case "Empty" -> State.EMPTY;
+            case "Locked" -> State.LOCKED;
+            default -> pane(item) ? State.EMPTY : State.READY;
+        };
+        int number = positive(match.group("number"));
+        if (state == State.READY || state == State.EQUIPPED) {
+            for (int offset = 36; offset > 0; offset -= 9) {
+                var piece = menu.item(item.slot() - offset).filter(i -> !pane(i) && !i.name().isBlank());
+                if (piece.isPresent()) {
+                    return new SetInfo(number, state, piece.get().name(), piece.get().skyblockId(), page);
+                }
+            }
+        }
+        return new SetInfo(number, state, "", Optional.empty(), page);
+    }
+
+    private static boolean pane(MenuItem item) {
+        return item.itemId().endsWith("_pane");
+    }
+
+    private static boolean has(MenuItem item, TextPattern pattern) {
+        return item.lore().stream().anyMatch(line -> pattern.compiled().matcher(line.strip()).matches());
+    }
+
+    private static String field(MenuItem item, String key) {
+        return item.loreValue(key).filter(s -> !s.equals("None")).orElse("");
+    }
+
+    private static String petName(MenuItem item) {
+        String pet = field(item, "Pet");
+        return pet.startsWith("[Lvl ") && pet.contains("]") ? pet.substring(pet.indexOf(']') + 1).strip() : pet;
+    }
+
+    private static String shorten(String text) {
+        return text.codePointCount(0, text.length()) <= 40 ? text : text.substring(0, text.offsetByCodePoints(0, 39)) + "…";
+    }
+
+    // v1;KIND,pages,favourite:favourite;number,state,page,label,icon,pet;... (text is URL-escaped).
+    String save() {
+        StringBuilder out = new StringBuilder("v1");
+        for (Kind kind : Kind.values()) {
+            var sets = kinds.get(kind);
+            out.append(';').append(kind).append(',').append(sets.pages).append(',')
+                    .append(sets.favourites.stream().map(String::valueOf).collect(Collectors.joining(":")));
+            for (var info : sets.entries.values()) {
+                out.append(';').append(info.number()).append(',').append(info.state()).append(',').append(info.page())
+                        .append(',').append(encode(info.label())).append(',').append(encode(info.iconId().orElse("")))
+                        .append(',').append(kind == Kind.LOADOUTS ? encode(pet(info.number()).orElse("")) : "");
+            }
+        }
+        return out.toString();
+    }
+
+    private static String encode(String text) {
+        return URLEncoder.encode(text, StandardCharsets.UTF_8);
+    }
+
+    private static String decode(String text) {
+        return URLDecoder.decode(text, StandardCharsets.UTF_8);
+    }
+
+    static SetBook load(String text) {
+        SetBook book = new SetBook();
+        if (text == null || !text.startsWith("v1;")) return book;
+        Kind kind = null;
+        int headers = 0;
+        try {
+            for (String row : text.substring(3).split(";", -1)) {
+                String[] parts = row.split(",", -1);
+                if (parts.length == 3) {
+                    kind = Kind.valueOf(parts[0]);
+                    if (kind.ordinal() != headers++) return new SetBook();
+                    int pages = Integer.parseInt(parts[1]);
+                    if (pages < 0 || pages > 99) return new SetBook();
+                    book.kinds.get(kind).pages = pages;
+                    book.favourites(kind, parts[2].replace(':', ','));
+                } else if (parts.length == 6 && kind != null) {
+                    int number = positive(parts[0]);
+                    int page = positive(parts[2]);
+                    if (number == 0 || page == 0) return new SetBook();
+                    book.put(kind, new SetInfo(number, State.valueOf(parts[1]), decode(parts[3]),
+                            Optional.of(decode(parts[4])).filter(s -> !s.isEmpty()), page), decode(parts[5]));
+                } else return new SetBook();
+            }
+            book.modified = false;
+            return headers == Kind.values().length ? book : new SetBook();
+        } catch (IllegalArgumentException ignored) {
+            return new SetBook();
+        }
+    }
+}

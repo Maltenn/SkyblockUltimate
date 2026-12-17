@@ -185,6 +185,72 @@ read `type`, `current`, `xp`, `xp_to_next`, `percent`, `xp_per_boss`, `bosses_to
 `eta_seconds` and `maxed`, plus each known level by key (`zombie`, `spider`, `wolf`,
 `enderman`, `blaze`, `vampire`). Combat XP for spawning and RNG storage remain separate.
 
+#### Slayer profit (#338)
+
+The slayer card shows session net and active coins/hour across all bosses and tiers. Hold the
+details key for coins per boss, income by source, fees and the best tier by net per boss
+(at least three kills). Pin **Slayer profit** in the HUD editor for up to five tiers by session
+net, their kills and per-boss results, the total and fight rate. A `~` marks missing prices.
+Reset the shared session with `/sbu tracker reset slayer`. Profile totals survive a reset.
+
+- Rare drops count during a shown quest and for 15 seconds after a kill. Positive sack hover
+  rows count during a quest and briefly after a kill or failure, anywhere. No hover means no
+  estimate. Both sources use the item's Bazaar sell price, lowest BIN or NPC fallback.
+  Unpriced loot adds zero coins but still counts toward token quantities where applicable.
+- Local pairs are Revenant Flesh and Foul Flesh, Tarantula Web and Toxic Arrow Poison,
+  Wolf Tooth and Hamster Wheel, Null Sphere and Twilight Arrow Poison, Derelict Ashe and
+  Enchanted Blaze Powder, Covenant Seal (also Coven Seal) and Bubba Blister. Names learned
+  from this quest's drop lines also qualify. Matching chat and sack quantities cancel once
+  within 60 seconds of each other in the same quest. A delayed stack can belong to an earlier
+  tier. When both quests accept it, the first ambiguous batch goes to the previous kill.
+  Aggregated stacks spanning kills cannot be split reliably.
+- At kill or failure the tracker subtracts one fee. Within five seconds of the start, the
+  first bank message or purse loss within 5% of the full or half fee supplies the amount.
+  A matching half purse loss teaches the session discount until a full purse payment. Otherwise
+  use the table, including for a quest joined midway. SLASHED Pricing or manual half price
+  halves the estimate once. Riftstalker costs Motes and contributes zero coin fees.
+- Mob coins are an estimate. Small purse gains during a shown quest can include unrelated
+  income. Open menus, gains above the cap and the two seconds after a kill are excluded.
+
+**Values** use the `slayer.` prefix.
+
+- `profit_session`, `profit_total` (profile), `profit_drops`, `profit_sacks`,
+  `profit_mob_coins`, `profit_fees` (negative), `profit_tokens`, `profit_unpriced`, `last_drop`.
+- `profit_per_boss` divides session net by successful kills. `profit_per_hour` uses active
+  tracker time. `profit_per_hour_fight` projects coins per boss over `slayer.average_seconds`
+  from start to kill. Idle time and travel between quests can make these rates differ.
+- `profit_tier` (e.g. `revenant_4`), `profit_tier_session`, `profit_by_tier` (all session
+  rows), `profit_best_tier` and `profit_breakdown` (details enabled).
+
+**Triggers**
+
+- `slayer.drop` (`item`, `count`, `value`) and `slayer.sack_loot` (same plus `family`, `tier`)
+  report counted quantities. Unknown prices give zero.
+- `slayer.quest_profit` (`family`, `tier`, `profit`, `fee`, `seconds`) settles when the sack
+  window closes or a sack batch credits the next quest. A shorter window can settle before
+  the final chat drop. Later chat still updates the session.
+- `slayer.profit_goal` (`profit`) fires once per session with a title and level-up sound.
+
+**Settings** under `combat.slayer_profit`
+
+- `alert_value` defaults to 1M for a priced drop title and bell. `half_price` defaults off.
+  `learn_fee` defaults on. Turn it off to use only the table with manual or mayor discounts.
+- `sack_items` defaults to `slayer`. Use `all` for every positive row, including unrelated
+  loot. `sack_window_seconds` defaults to 45 (10–120).
+- `mob_coins` defaults on with `mob_coins_cap` at 5,000 (100–100,000). Turn it off to
+  exclude estimated gains. `goal` accepts 0 (default, off) through 10 billion coins.
+  `breakdown` defaults on for the extra details rows.
+
+**Not verified yet**
+
+- Record three Revenant or Voidgloom quests with a sack using `/sbu record`, one with
+  auto-slayer enabled. Check item and sack names, delay, stacks split across summaries
+  and which rare drops appear in both chat and sacks.
+- Check exact auto-slayer bank wording, whether the purse loses one exact fee (half under
+  Aatrox), typical Scavenger gains and whether Riftstalker's Covenant Seal enters a sack.
+- Follow-ups outside #338 include inventory-only loot (needs inventory differences),
+  Motes accounting, an item list with per-item drop rates and a reset button in a screen.
+
 #### Boss spawn warning (#219)
 
 Before the fight, **Spawn in** shows estimated kills and time left as they become available.
@@ -394,6 +460,73 @@ its exact text and the delay to the catch. FishingTracker still only doubles inl
 and lacks the extra wiki lines, so totals may differ. Follow up after #267.
 TODO for platform after #267 — add `hud.fishing.species` (“Species”) to the language file.
 
+### Trophy fish collection (#340, `fishing.trophy_collection`)
+
+The Crimson Isle fishing card shows the next Odger rank, the easiest missing fish by base
+chance (special conditions last), and the nearest guarantee among fish already caught. Green
+letters mark caught tiers and the warning colour marks the tier to aim for. The card appears
+while fishing is active or the bobber is in lava. The full 18 × 4 grid beside Trophy Fish
+also works through the Abiphone. The panel appears on menus with a Fillet Trophy Fish button too.
+
+The [catalogue](../features/fishing/src/main/resources/data/fishing/trophy_fish.csv) uses the
+[fishing snapshot](game/fishing-foraging-hunting.md). Novice needs 15 species at any tier.
+Adept, Expert and Master need 18 at Silver+, Gold+ and Diamond respectively. A higher tier
+qualifies without filling lower cells. Each rank upgrades Hunter Armor, Odger's Tooth and the
+sack. Novice unlocks Thunder, Adept unlocks Lord Jawbus and Master adds Diamond the Fish.
+Gold pity is catch 100 of a species without Gold and Diamond pity is catch 600 without Diamond.
+
+The profile tracker seeds known counters from `trophy_fish` once (`seeded=v1`), then counts
+shared catch messages independently. Odger replaces each complete four-tier row, even downward.
+Incomplete rows and grey dye leave history intact. A successful read records `synced_at` in
+epoch milliseconds. A conflicting reward count takes precedence on the card for that rank
+and shows **Check Odger**. Opening rewards alone does not refresh the collection timestamp.
+
+**Move bait and AH sales to storage before filleting.** Collection credit survives removing
+the item. Odger may consume the entire inventory of trophies. Keep Obfuscated 1 or 2 while
+the next fish in that chain still needs the target rank's tier or better. Otherwise compare
+lowest BIN with Magmafish instant sell, before fees. Only fish recommended for filleting
+contribute to the Magmafish and coin totals. A missing Bazaar quote leaves coins absent.
+Hover anywhere for one fish, or hold Shift for the stack. Inventory marks distinguish bait
+and sales near Odger. The panel uses the latest inventory snapshot, which refreshes outside menus.
+
+**Settings** under `fishing.trophy_collection` default to on for `hud`, `rank_alert`,
+`keep_bait`, `slot_marks`, `fillet_tooltip` and `menu_panel`. Set `rows` to 1–6 (default 3),
+`sell_margin` to 0–500% (20%, strictly exceeded), and `stale_hint_days` to 1–60 (7).
+Never synced also prompts a visit. `catch_line` defaults to `count` for running tier counts.
+`compact` hides duplicate Bronze lines without losing catches and `off` leaves chat alone.
+
+**Rule values** use the `trophy.` prefix.
+
+| Values | Meaning |
+| --- | --- |
+| `cells`, `fish_found`, `total`, `session_new`, `last_new` | Filled cells, species, profile catches, new cells caught this session and latest new fish/tier |
+| `rank`, `next_rank`, `next_progress`, `next_goal`, `next_missing` | Earned rank and next target with up to `rows` names. Next fields are absent at Master |
+| `odger_rank`, `odger_progress`, `mismatch` | Last observed rank and count, and whether a current comparison disagrees |
+| `pity`, `pity_left` | Guarantee description and remaining catches |
+| `duplicates_held`, `keep_held`, `sell_held`, `fillet_magmafish`, `fillet_coins` | Item counts by recommendation and projected fillet proceeds |
+| `synced`, `synced_minutes`, `stale` | Profile read status, minutes since last read if known, and reminder status |
+| `hud_enabled`, `tier_masks` | Display switch and one hex digit per catalogue row with Bronze through Diamond in bits 0–3 |
+
+**Triggers** are `trophy.new_tier` (fish, tier, cells, new_fish), `trophy.duplicate` (fish,
+tier, count), `trophy.rank_ready` (rank, progress, goal) only on a qualifying catch,
+`trophy.complete` on reaching 72 cells, and `trophy.synced` (changed fish count) once per
+changed menu opening. Rank alerts give a title and level-up sound, completion a rare sound.
+The original tracker owns first-tier and Diamond titles.
+
+**Not verified yet**
+
+- Record both possible Trophy Fish titles, Odger's main menu, marks and tier lore, hidden fish,
+  reward items and Caught lines. Check Diamond of all 18 against the snapshot's all-tiers Master rule.
+- Check inventory names and IDs, `MAGMA_FISH`, each tier's yield, and whether bulk filleting
+  includes Obfuscated bait. Check the Obfuscated and Steaming-Hot Flounder chat spellings.
+  The shared catch pattern currently accepts Steaming Hot Flounder with spaces only.
+- On the Crimson Isle start `/sbu record`, open Odger's Trophy Fish and rewards, hover several
+  fish, catch a few trophies, store anything valuable, then fillet.
+- Separate work covers API or viewer import (no profile service), an Odger waypoint, Golden
+  Fish timer, geyser and Sulphur Skitter help, Trophy Fish Chance, quest-aware keeps and
+  undiscovered slot marks. Check FishingProfit's trophy ID prefix and FishingTracker's
+  first-catch titles against pre-mod history separately.
+
 ### Command keys (platform, `/sbu key`)
 
 Ten keys, unbound at first, each sending one command per press.
@@ -407,14 +540,9 @@ command. The commands are the settings `keybinds.key_1.command` to `keybinds.key
 
 ### Part 2 (built 2026-12-14): highlights and waypoints
 
-- **Slayer profit** (`combat.slayer_profit`, #118): every rare drop in chat is priced (Bazaar
-  sell, else lowest BIN, else NPC; the name is looked up in Hypixel's item list) and the quest
-  cost is taken off at each kill or failed quest (coins by boss and tier; Riftstalker costs Motes
-  and counts as free; `half_price` for Mayor Aatrox). The slayer HUD gets a third line:
-  `+41.2M  18.6M/h  Scythe Blade 18.2M`. Drops worth at least `alert_value` (1M) get a title with
-  the price and a bell. Values `slayer.profit_session`, `slayer.profit_per_hour`,
-  `slayer.last_drop`; trigger `slayer.drop` (`item`, `count`, `value`). Kept per profile in the
-  `slayer` tracker. Not counted yet: token drops that go straight to sacks.
+- **Slayer profit** (`combat.slayer_profit`, #118, [#338](#slayer-profit-338)) combines chat
+  drops, sack loot and optional mob coins minus quest fees on the slayer card. Hold details
+  for the breakdown or pin the tier comparison. A `~` flags unpriced loot.
 - **RNG meter** (#204, part of `combat.slayer`). Open the boss's RNG Meter menu once with a drop
   selected. The panel shows the drop, its price when known (Bazaar sell, lowest BIN or NPC),
   stored and required XP, a percentage bar and estimated bosses to fill. The time estimate uses

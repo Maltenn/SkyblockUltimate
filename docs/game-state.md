@@ -724,6 +724,32 @@ observed storage give partial counts. `FishingWatch` publishes `fishing.bobber_l
 `water` or `lava` at first contact and clears it on removal. These platform signals are synthetic
 in `FishingBaitTest`. Check them in the client as well as replaying menu facts.
 
+## Wardrobe and loadouts (#337)
+
+The three menu titles are verified above. These feature-local patterns in `LoadoutPatterns`
+remain unverified. Tick 12363 in `2026-12-14-menus.jsonl.gz` supplies the page-one icon and
+hint examples. Selector, locked and unused examples are guesses. The data repository can
+target the keys after domain catalogue registration. Until then the reader uses local defaults.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.wardrobe.selector` | unverified | `Slot 1: Equipped`, `Slot 4: Ready`, `Slot 9: Empty`, `Slot 14: Locked` |
+| `menu.loadout.icon` | unverified | `Loadout 7` |
+| `menu.loadout.locked` | unverified | `Loadout 12 Locked` |
+| `menu.loadout.equip_hint` | unverified | `Left-click to equip!` |
+| `menu.loadout.edit_hint` | unverified | `Right-click to edit` |
+| `menu.loadout.unused` | unverified | `You must customize this loadout first!`, `This loadout has to be customized first.` |
+
+Selectors supply `number` and `state`. Unknown states count as empty on panes and ready
+elsewhere. Both loadout names supply `number`. Helmet and pet come from `loreValue`.
+An edit hint without an equip hint suggests the equipped loadout. No icon in the capture
+demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts-337).
+## Slayer profit (#338)
+
+| Key | Confidence | Synthetic examples |
+| --- | --- | --- |
+| `chat.combat.slayer_autoslayer_bank` | unverified | `25,000 coins were taken from your bank for Auto-Slayer.`, `1.9k coins were taken from your bank for Auto-Slayer.` (whole line, group `coins`) |
+
 ## Not done yet
 
 Crystal Nucleus (#314) remains **unverified**. Record the Crystals widget layout and status words,
@@ -768,3 +794,73 @@ Measure cutter offsets and check for a bare name, `Cut by: <name>` or a player c
 Look for other players' tags within 48 blocks, a final 100% reading and how long tags
 linger. Capture the gift separator, leading spaces, share and TIMBER spelling. Compare
 shares above and below 10% to check whether every fell produces a gift.
+
+## Chat filter (#339)
+
+All examples describe plain chat before display filtering. These keys identify the patterns
+for data-repo corrections. The direct `ChatFilter` callback currently uses the bundled
+expressions. It cannot resolve remote overrides through the chat subscriber API.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.filter.warping` | unverified | `Warping...` or a warp to your island |
+| `chat.filter.sending` | unverified | Server send or join request ending in `...` |
+| `chat.filter.profile` | unverified | Profile name, profile ID or SkyBlock welcome |
+| `chat.filter.ability_damage` | unverified | Ability hit count and damage |
+| `chat.filter.cooldowns` | unverified | Cooldown in seconds or blocks in the way |
+| `chat.filter.lobby_joins` | unverified | Player joined the lobby, optional rank and arrows |
+| `chat.filter.logins` | unverified | Friend or guild join or leave |
+| `chat.filter.kill_combo` | unverified | Kill combo bonus or expiry |
+| `chat.filter.transactions` | unverified | Escrow, order claim, auction setup, deposit, withdrawal or BIN claim ending in `...` |
+| `chat.filter.autopet` | unverified | `Autopet equipped your [Lvl 43] Wolf!` with optional `VIEW RULE` |
+| `chat.filter.heals` | unverified | Self or player heal with health amount |
+| `chat.filter.teleport_pads` | unverified | Named source and destination pads or missing destination |
+| `chat.filter.show_off` | unverified | Player holding, wearing, owning or befriending a bracketed item or pet |
+| `chat.filter.guild_exp` | unverified | SkyBlock GEXP earned or `+70 Event EXP` |
+| `chat.filter.sky_mall` | unverified | Daily Sky Mall buff or disable-message hint |
+| `chat.filter.announcements` | unverified | Fire Sale, rank or store promotion |
+| `chat.filter.watchdog` | unverified | Watchdog frame, Watchdog and staff ban counts or blacklisted mods warning |
+| `chat.filter.deaths` | unverified | `☠ Someone died.` or named killer, excluding `You` |
+| `chat.filter.dungeon_class` | unverified | Doubled solo class stats or milestone |
+| `chat.filter.dungeon_noise` | unverified | Locked or searched chest, ineffective lever or stone, Fairy revive stone |
+| `chat.filter.achievements` | unverified | Framed or plain achievement unlock or achievement reward |
+| `chat.filter.blank_lines` | unverified | Empty, whitespace or ten or more separator characters |
+| `chat.filter.ads` | unverified | Public player prefix and message containing an ad keyword |
+
+See [the recording checklist](everyday.md#chat-filter-339) for wording and line boundaries.
+## Trophy fish collection (#340)
+
+Synthetic Odger examples. Reuse `chat.fishing.trophy_fish` for catches. A complete row
+requires four distinct tiers. A cross clears that tier, while a partial row changes nothing.
+
+| Key | Confidence | Source | Examples and groups |
+| --- | --- | --- | --- |
+| `menu.fishing.trophy_fish` | unverified | Whole menu title | `Trophy Fish`, `Trophy Fishing` |
+| `menu.fishing.trophy_tier` | unverified | Stripped fish lore | `Bronze ✔ (12)`, `Diamond ✖`, `Gold ✔ (1,204)` give `tier` and optional `count` |
+| `menu.fishing.trophy_rank` | unverified | Reward name | `Novice Trophy Fisher`, `Master Trophy Fisher` give `rank` |
+| `menu.fishing.trophy_rank_caught` | unverified | Reward lore | `Caught 0 / 15`, `Caught 14 / 18` give `caught` and `goal` |
+
+Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
+Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
+## Heart of the Forest (#341)
+
+The menu title is already verified. These examples are synthetic. The short
+`Whispers` label is a guess. Check the widget header and indented lines, plus
+leading spaces and an optional `You have` before reset chat.
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `menu.foraging.hotf_level` | unverified | Menu lore | `Level 3/50, Level 50, Level 2/5 (+1)` |
+| `menu.foraging.hotf_enabled` | unverified | Menu lore | `ENABLED` |
+| `menu.foraging.hotf_selected` | unverified | Menu lore | `SELECTED, SELECTED!` |
+| `menu.foraging.hotf_disabled` | unverified | Menu lore | `DISABLED, Click to select!` |
+| `menu.foraging.hotf_locked` | unverified | Menu lore | `Requires Tier 5, Click to unlock!, LOCKED` |
+| `menu.foraging.hotf_cost` | unverified | Menu lore | `Cost, Cost: 1,331 Forest Whispers` |
+| `menu.foraging.hotf_price` | unverified | Menu lore | `1,331 Forest Whispers, 1 Token of the Forest` |
+| `menu.foraging.hotf_tokens` | unverified | Menu lore | `Token of the Forest: 3, Tokens of the Forest: 3` |
+| `menu.foraging.hotf_spent` | unverified | Menu lore | `Tokens Spent: 9` |
+| `menu.foraging.hotf_refund` | unverified | Menu lore | `- 9 Token of the Forest, - 114,060 Forest Whispers` |
+| `menu.foraging.hotf_tier` | unverified | Menu lore | `Tier 4, Tier 4/7` |
+| `menu.foraging.hotf_whispers` | unverified | Menu lore | `Forest Whispers: 25,271` |
+| `tab.foraging.whispers` | unverified | Tab widget | `Whispers: 25,271, Forest Whispers: 25,271` |
+| `chat.foraging.hotf_reset` | unverified | Chat, anchor `Heart of the Forest` | `Reset your Heart of the Forest! Your Perks and Abilities have been reset.` |

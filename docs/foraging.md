@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | [Tree progress](#tree-progress-303) (`foraging.tree_progress`) | Galatea (`foraging_2`), Torrhus Canyon (`foraging_3`) | Progress, speed, estimated time left, shared cuts and completion alerts |
 | [Wood](#wood-and-foraging-rates-323) (`foraging.wood_rate`) | Hub, The Park, private island, Galatea and Torrhus Canyon (including both raw modes) | Logs by wood, live and active rates, coins, Foraging XP and goal ETA |
+| [Heart of the Forest](#heart-of-the-forest-341) (`foraging.hotf`) | Any island | Perk levels, states, tokens, upgrade costs and affordable upgrades |
 
 ## Tree progress (303)
 
@@ -93,6 +94,60 @@ Prefix each name with `foraging.`. Types are `oak`, `spruce`, `birch`, `jungle`,
 | `wood_milestone` | Trigger for each crossed multiple with `type` and `session` |
 | `wood_goal` | Trigger on crossing with target `type`, `session` and active `seconds` |
 | `wood_paused` | Trigger once per pause after one active minute with `logs_per_hour` and `session` |
+
+## Heart of the Forest (341)
+
+Open `/hotf` anywhere. The Heart shows unused tokens. Perks show level numbers
+between zero and the cap, green at max and red when disabled. Locked slots stay
+untinted. Missing status stays unknown. Under `foraging.hotf`, `disabled_highlight`,
+`panel` and `hud` default on. Set `levels` to 1–200 (default 10).
+
+The panel shows this page's next price, next N through the cap, whispers to max,
+percent invested and levels affordable per perk. T means tokens and ~ marks
+a single observation or the tentative Daily Wishes rate. Affordability
+checks funds only. Cheapest next ranks up to five whisper upgrades across pages,
+breaking ties by name. Reset previews refundable whispers and spent tokens.
+Center of the Forest stays. A question mark means evidence is missing.
+
+Lore supplies the cap and replaces the next cost exactly once. Level one normally
+uses a token. Sweep uses the cube of target level plus one. Daily Wishes projects
+the visible fixed step only, pending confirmation. Center is free. For other power
+costs we round log(price) / log(target + 1) to three decimals and require the
+floored prediction to match. One observation gives a tentative estimate. A different
+level confirms it. Conflicts discard the estimate and show a warning. These estimates
+can change when you see more prices.
+
+### Values and rules
+
+All keys below start with `foraging.`. Each profile remembers pages, observed prices
+and learned exponents. The latest Heart or tab reading supplies `whispers`. The last
+amount and time are saved, but a fresh reading is required for a live balance.
+
+- `hotf_tokens`, `hotf_tokens_spent`, `hotf_tier`, `hotf_ability`, `hotf_perks` (one
+  rank and state per line) and `hotf_disabled` (count) describe the tree.
+- `hotf_spent_whispers` and `hotf_to_max_whispers` require every contributing rank
+  and applicable cost. `hotf_refund` uses observed refunds where available.
+  `hotf_cost_mismatch` lists discrepancies or `?` when none were seen.
+- `hotf_cheapest`, `hotf_cheapest_cost` and `hotf_affordable` give the cheapest perk,
+  its price and how many next upgrades the current whispers cover.
+- `hotf_ability_changed` sends `ability` on selection. `hotf_reset` clears the tree.
+  `hotf_upgrade_affordable` sends `perk`, `cost` and `whispers` once when covered,
+  rearming on a balance drop or change of cheapest perk. Turn on `afford_alert`
+  for local chat and a ping (off by default). The card appears below Wood on
+  Galatea when an upgrade is affordable.
+
+### Not verified yet
+
+All [new patterns](game-state.md#heart-of-the-forest-341) are synthetic. Run
+`/sbu record`, open `/hotf`, scroll every page, hover the Heart and Reset items,
+buy one Sweep level and stand on Galatea for 10 seconds with the tab list open.
+Capture zero, mid and max ranks, a locked perk, a toggle on and off, each axe
+ability selected, Center, the Cost line and balance drop, reset confirmation chat
+and the Forest Whispers widget. Check bare levels, caps and Daily Wishes pricing.
+
+Separate follow-ups cover Lottery and Beekeeper rotations and reminders
+(`forage-lottery`), Early Bird trees remaining, whispers per hour, XP to the next
+tier and axe ability cooldowns.
 
 ## Not done yet
 

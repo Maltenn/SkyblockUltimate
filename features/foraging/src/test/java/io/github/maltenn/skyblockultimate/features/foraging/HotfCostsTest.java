@@ -1,0 +1,52 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class HotfCostsTest {
+    private HotfCosts.Plan plan(String name, String... lore) {
+        return HotfCosts.plan(HotfPerk.read(name, List.of(lore)), Optional.empty());
+    }
+
+    @Test
+    void tokenThenCubes() {
+        // Level one costs a token. Sum cubes 3..51 using the squared triangular number.
+        for (int level : List.of(0, 1, 25, 49, 50)) {
+            long triangle = (level + 1) * (level + 2) / 2;
+            long spent = level == 0 ? 0 : triangle * triangle - 9;
+            var plan = plan("Sweep", "Level " + level + "/50");
+            assertEquals(spent, plan.paid().orElseThrow());
+            assertEquals(1326 * 1326 - 9 - spent, plan.toMax().orElseThrow());
+            if (level == 0) assertEquals(HotfCosts.TOKEN, plan.next().orElseThrow().currency());
+            if (level == 50) assertEquals("100%", plan.percent());
+        }
+    }
+
+    @Test
+    void observedStepOnceAndExactBalance() {
+        var sweep = plan("Sweep", "Level 2/5", "Cost: 70 Forest Whispers");
+        assertFalse(sweep.mismatch().isEmpty());
+        assertEquals(195L, sweep.nextN(2).orElseThrow());
+        assertEquals(411L, sweep.toMax().orElseThrow());
+        assertEquals("2", sweep.affordable(195, 0));
+        assertEquals("1", sweep.affordable(194, 0));
+        var other = plan("Collector", "Level 3/50", "Cost: 70 Forest Whispers");
+        assertTrue(other.toMax().isEmpty() && other.paid().isEmpty());
+        assertEquals(List.of(other, sweep), HotfCosts.cheapest(List.of(sweep, other, plan("Sweep", "Level 0/50"))));
+        assertEquals("unverified", HotfCosts.rule("Daily Wishes").confidence());
+        assertEquals("linear", HotfCosts.rule("Daily Wishes").shape());
+    }
+
+    @Test
+    void centerNeverContributesToRefund() {
+        var plans = new java.util.HashMap<String, HotfCosts.Plan>();
+        HotfCosts.RULES.keySet().forEach(name -> plans.put(name, plan(name, "Level 1/2")));
+        plans.put("Sweep", plan("Sweep", "Level 2/50"));
+        plans.put(HotfCosts.CENTER, plan(HotfCosts.CENTER));
+        assertEquals(Optional.of(27L), HotfCosts.total(plans, false));
+        assertTrue(HotfCosts.total(plans, true).isEmpty());
+    }
+}
