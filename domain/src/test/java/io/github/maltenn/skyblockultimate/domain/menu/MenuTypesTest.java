@@ -25,6 +25,14 @@ class MenuTypesTest {
     }
 
     @Test
+    void activeEffectsCarriesPageEvidence() {
+        assertEquals("effects", recognise("Active Effects").orElseThrow().type());
+        var page = recognise("(1/2) Active Effects").orElseThrow();
+        assertEquals("effects", page.type());
+        assertEquals(Optional.of("1/2"), page.detail());
+    }
+
+    @Test
     void terminalLetters() {
         for (String letter : List.of("A", "S")) {
             var match = recognise("What starts with: '" + letter + "'?").orElseThrow();

@@ -11,16 +11,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
-/** Unverified until we have an Election tab and a Jerry Calendar recording. */
 final class ElectionReadings {
+    /** Source: no reference; UNVERIFIED */
     private static final TextPattern VOTE = TextPattern.anchored("tab.election.vote", "%",
             "(?<name>[A-Za-z]+):?\\s+(?:\\|+\\s*)?\\(?(?<percent>\\d{1,3}(?:\\.\\d+)?)%\\)?",
             "Cole: ||||| (52%)", "Marina: 32.5%", "Paul 10%");
+    /** Source: SkyHanni ElectionApi.kt; OBSERVED */
     private static final TextPattern HEAD = TextPattern.of("menu.calendar.jerry_head",
             "(?:Mayor )?Jerry", "Mayor Jerry", "Jerry");
+    /** Source: no reference; UNVERIFIED */
     private static final TextPattern ROTATION = TextPattern.of("menu.calendar.jerry_mayor",
             "(?:Perkpocalypse|Current Mayor|Active Mayor|Current Perks): (?:Mayor )?(?<name>[A-Za-z]+)",
             "Perkpocalypse: Marina", "Current Mayor: Paul");
+    /** Source: SkyHanni ElectionApi.kt; OBSERVED */
     private static final TextPattern SECTION = TextPattern.of("menu.calendar.jerry_perks",
             "Perkpocalypse Perks:", "Perkpocalypse Perks:");
     // Calendar lore can identify the borrowed mayor by a perk instead of naming them.

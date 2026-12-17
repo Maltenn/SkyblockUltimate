@@ -42,6 +42,48 @@
           ]
         },
         {
+          "id": "audit-hub",
+          "title": "Everyday chat and auctions",
+          "todo": [
+            "Open Your Bids and hover a timed auction",
+            "Record a bid confirmation if bidding normally",
+            "Switch to your current channel again",
+            "Capture friend and guild joins and a restart notice"
+          ],
+          "judge": [
+            "Check bidder, time left and the channel reminder"
+          ],
+          "optional": true
+        },
+        {
+          "id": "audit-events",
+          "title": "Election, weather and timers",
+          "todo": [
+            "Record the Election tab and Jerry calendar lore",
+            "Capture weather, forecast and sidebar timers",
+            "Watch a Time Tower boost end",
+            "Hover the beacon tier and Stats Tuning items"
+          ],
+          "judge": [
+            "Check vote shares, borrowed mayor and weather times"
+          ],
+          "optional": true
+        },
+        {
+          "id": "audit-effects",
+          "title": "Potions, spades and prompts",
+          "todo": [
+            "Record potion names, expiry and clear messages",
+            "Use a spade outside the ritual and hover its name",
+            "Record an Abiphone call and a requeue prompt",
+            "Capture invite, trade and duel prompts with hover"
+          ],
+          "judge": [
+            "Check effect names and prompt choices"
+          ],
+          "optional": true
+        },
+        {
           "id": "earn",
           "title": "Coins, skills and pickups",
           "todo": [

@@ -44,29 +44,20 @@ public final class ChatFilters implements Feature {
     }
 
     public static final Category WARPING = category("warping", true,
-            TextPattern.of("chat.filter.warping", "Warping(?: you to your SkyBlock island)?\\.\\.\\.",
-                    "Warping...", "Warping you to your SkyBlock island..."),
-            TextPattern.of("chat.filter.sending", "(?:Sending to server|Request join for) .+\\.\\.\\.",
-                    "Sending to server mini123A...", "Request join for Hub #12 (mini123A)..."));
+            FilterPatterns.WARPING,
+            FilterPatterns.SENDING);
     public static final Category PROFILE = category("profile", true,
-            TextPattern.of("chat.filter.profile", "(?:You are playing on profile: .+|Profile ID: [0-9a-f-]+|"
-                    + "Welcome to Hypixel SkyBlock!)", "You are playing on profile: Apple",
-                    "Profile ID: 0b6e6c1a-1d2b-4c35-8b1d-2f3a4b5c6d7e", "Welcome to Hypixel SkyBlock!"));
+            FilterPatterns.PROFILE);
     public static final Category ABILITY_DAMAGE = category("ability_damage", false,
-            TextPattern.of("chat.filter.ability_damage", "Your .+ hit [\\d,]+ enem(?:y|ies) for [\\d,.]+ damage\\.",
-                    "Your Implosion hit 3 enemies for 1,234,567.8 damage."));
+            FilterPatterns.ABILITY_DAMAGE);
     public static final Category COOLDOWNS = category("cooldowns", false,
-            TextPattern.of("chat.filter.cooldowns", "(?:This ability is on cooldown for \\d+s\\.|There are blocks in the way!)",
-                    "This ability is on cooldown for 3s.", "There are blocks in the way!"));
+            FilterPatterns.COOLDOWNS);
     public static final Category LOBBY_JOINS = category("lobby_joins", true,
-            TextPattern.of("chat.filter.lobby_joins", "(?: >>> )?(?:\\[[A-Z+]+\\] )?\\w{1,16} joined the lobby!(?: <<<)?",
-                    "[MVP+] Someone joined the lobby!", " >>> [MVP++] Someone joined the lobby! <<<"));
+            FilterPatterns.LOBBY_JOINS);
     public static final Category LOGINS = category("logins", false,
-            TextPattern.of("chat.filter.logins", "(?:Friend|Guild) > \\w{1,16} (?:joined|left)\\.",
-                    "Friend > Someone joined.", "Guild > Someone left."));
+            FilterPatterns.LOGINS);
     public static final Category KILL_COMBO = category("kill_combo", true,
-            TextPattern.of("chat.filter.kill_combo", "(?:\\+\\d+ Kill Combo.*|Your Kill Combo has expired!.*)",
-                    "+5 Kill Combo +3% ✯ Magic Find", "Your Kill Combo has expired! You reached a 12 Kill Combo"));
+            FilterPatterns.KILL_COMBO);
 
     public static final Category TRANSACTIONS = category("transactions", true, FilterPatterns.TRANSACTIONS);
     public static final Category AUTOPET = category("autopet", false, FilterPatterns.AUTOPET);

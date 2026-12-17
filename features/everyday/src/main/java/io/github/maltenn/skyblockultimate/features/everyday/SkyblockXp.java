@@ -129,7 +129,7 @@ public final class SkyblockXp implements Feature {
     private void read(TabWidget widget) {
         if (widget.name().equalsIgnoreCase("SB Level")) seed(widget.header());
         if (widget.name().equalsIgnoreCase("Profile")) {
-            for (String line : widget.lines()) if (line.startsWith("SB Level:")) seed(line);
+            for (String line : widget.lines()) seed(line);
         }
     }
 
@@ -137,7 +137,7 @@ public final class SkyblockXp implements Feature {
         var match = XpPatterns.TAB_PROGRESS.compiled().matcher(text);
         if (!match.matches()) return;
         level.seed(Long.parseLong(match.group("level")), Long.parseLong(match.group("progress")),
-                Long.parseLong(match.group("needed")));
+                match.group("needed") == null ? 100 : Long.parseLong(match.group("needed")));
         publish();
     }
 

@@ -4,11 +4,14 @@ import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.List;
 
 final class CalcSigns {
+    /** Source: SkyHanni SignUtils.kt; OBSERVED */
     static final TextPattern MARKER = TextPattern.of("sign.everyday.number_marker",
             "\\^{6,}", "^^^^^^", "^^^^^^^^^^^^^^^");
+    /** Source: SkyHanni SignUtils.kt; OBSERVED */
     static final TextPattern NUMBER = TextPattern.of("sign.everyday.number_prompt",
             "(?i).*\\b(?:amount|price|bid|quantity|how\\s+many)\\b.*",
             "Enter amount", "Enter price", "Enter bid amount", "Quantity", "How many?");
+    /** Source: Skyblocker LocalPlayerMixin.java; OBSERVED */
     static final TextPattern SEARCH = TextPattern.of("sign.everyday.search_prompt",
             "(?i).*\\b(?:query|search|name)\\b.*", "Enter query", "Search auctions", "Item name");
 

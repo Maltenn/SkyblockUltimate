@@ -1,5 +1,23 @@
 # Everyday HUD
 
+## Text audit (2026-12-17)
+
+The [source table](game-state.md#everyday-pattern-sources) identifies the reference reader
+for each observed form. Additional accepted variants still need live recordings. The Hub
+guide includes optional steps for messages without a reference.
+
+- Effect timers accept hours in clock times and distinguish Regular and MAX repellent.
+  A paged menu cannot clear timers for effects on other pages. A splash without a duration
+  needs tab or menu evidence for a countdown.
+- Chat filters recognise decimal heals, seasonal lobby arrivals, Bazaar progress, named
+  fairies and Sky Mall notices. Personal dungeon deaths still pass through.
+- Quiver counts include free Jax forging. Time Tower uses the hours in the activation line.
+  The beacon recognises the no-power message and active stat marker.
+- The XP reader assumes 100 XP per level when the tab shows only a progress numerator.
+  A level without progress does not seed the bar.
+- Auction prices include starting bids. Bits recognise the cookie-menu link after a rank
+  bonus. Thaumaturgy finds the total in lore even if the breakdown item is renamed.
+
 ## Mayor and election
 
 Pin the Mayor and election card in `/sbu hud` to keep it visible. By default it appears for
@@ -129,7 +147,7 @@ legendary and above. Bingo uses 0. Golden, Jade and Rose Dragons repeat the fina
 cost up to 200. Other pets cap at 100. Rounded tab numbers can affect estimates.
 
 The December 14 menu replay covers a maxed Ghoul on tab and in the Pets menu. Keep the
-[reader keys](game-state.md) unverified pending a recording with XP gains, a level crossing,
+[reader keys](game-state.md) pending a recording with XP gains, a level crossing,
 an equipped item, Autopet, summon and despawn.
 
 ## Chat channel
@@ -207,10 +225,10 @@ and `accessory.tuning_unassigned` (points, once per profile per session).
 /sbu rule add tuning trigger accessory.tuning_point_gained do title "Tuning points gained: {points}"
 ```
 
-**Unverified.** Record Your Bags, Accessory Bag Thaumaturgy and Stats Tuning titles and lore.
+**Needs a live capture.** Record Your Bags, Accessory Bag Thaumaturgy and Stats Tuning titles and lore.
 Check Magical vs Accessory Power on the bag and breakdown, the Redstone lock, the selected
 marker, tuning button and stat lines, both power chat messages, auto-assignment and whether
-dungeon doubling appears in the menus. See [the pattern list](game-state.md#magical-power-all-unverified).
+dungeon doubling appears in the menus. See [the pattern list](game-state.md#magical-power).
 
 ## Bits
 
@@ -770,7 +788,7 @@ Take screenshots at each GUI scale. Check the line sits above the changing actio
 and below hotbar text. Check for sidebar overlap and try top center if needed. Confirm
 lobby joins and heals merge during bursts and the `×n` counts are easy to read.
 
-All fifteen new categories use synthetic wording. Check every line, especially bank, Bazaar
+The categories include reference examples and extra fallback wording. Check every line, especially bank, Bazaar
 and auction progress, Sky Mall, Watchdog, Fire Sale and achievements. Check whether Watchdog
 frames and blank lines arrive separately, how deaths read for kills, falls, burns and
 suffocation, how dungeon class and chest lines read, and whether `/show` uses “has” for pets.

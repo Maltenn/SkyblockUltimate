@@ -18,17 +18,28 @@ import java.util.Map;
  * restart. Each also fires a trigger ({@code drop.rare}, {@code server.restarting}) for rules and
  * quests. Players add their own alerts as rules ({@code /sbu rule}).
  *
- * <p>The wording is from game knowledge and not yet in a live recording; the data repository can
- * correct both patterns by key.
+ * <p>The restart notice still needs a chat recording.
  */
 @RegisterFeature(id = "everyday.chat_alerts")
 public final class ChatAlerts implements Feature {
+    /** Source: SkyHanni RareDropMessages.kt; OBSERVED */
     public static final TextPattern RARE_DROP = TextPattern.of(
             "chat.everyday.rare_drop",
             "(?<kind>RARE DROP!|VERY RARE DROP!|CRAZY RARE DROP!|INSANE DROP!|PRAY TO RNGESUS DROP!) (?<item>.+?)"
-                    + "(?: \\(\\+(?<mf>[\\d,]+)% ✯ Magic Find\\))?",
+                    + "(?: \\(\\+(?<mf>[\\d,]+)%? [✯\\uE01A] Magic Find\\))?",
             "RARE DROP! Enchanted Ender Pearl (+120% ✯ Magic Find)", "CRAZY RARE DROP! Judgement Core",
-            "VERY RARE DROP! Summoning Eye");
+            "VERY RARE DROP! Summoning Eye",
+            "RARE DROP! Enchanted Book",
+            "RARE DROP! Enchanted Book (+208% ✯ Magic Find)",
+            "RARE DROP! Enchanted Book (+208 ✯ Magic Find)",
+            "RARE DROP! Enchanted Book (+208%  Magic Find)",
+            "RARE DROP! You dug out a Griffin Feather!",
+            "RARE DROP! You dropped 48x Enchanted Melon Slice!",
+            "RARE DROP! Mutant Nether Wart x9 (+134)",
+            "RARE DROP! Wings of Harmony Vinyl (+139.5)",
+            "RARE DROP! Not Just a Pest Vinyl (Cocoaleech)",
+            "RARE DROP! DynaMITES Vinyl (+130)");
+    /** Source: no reference; UNVERIFIED */
     public static final TextPattern SERVER_RESTART = TextPattern.anchored(
             "chat.everyday.server_restart", "This server will restart soon",
             "\\[Important\\] This server will restart soon: (?<reason>.+)",

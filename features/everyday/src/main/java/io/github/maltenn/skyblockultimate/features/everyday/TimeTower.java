@@ -102,7 +102,7 @@ public final class TimeTower implements Feature {
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
         sky.menu().ifPresent(this::menu);
         ChatPatterns chat = context.service(ChatPatterns.class);
-        context.own(chat.on(context.featureId(), TowerPatterns.ACTIVATED, m -> activated()));
+        context.own(chat.on(context.featureId(), TowerPatterns.ACTIVATED, m -> activated(Integer.parseInt(m.group("hours")))));
         context.own(chat.on(context.featureId(), TowerPatterns.EXPIRED, m -> update(true)));
         context.scheduler().every(20, () -> update(false));
         context.own(context.service(Hud.class).add(HudWidget.builder(ID).name("Time Tower")
@@ -166,10 +166,10 @@ public final class TimeTower implements Feature {
         reminders(now, before >= 0 && tower.charges > before, wasActive && tower.activeUntil == 0 && tower.charges > 0);
     }
 
-    private void activated() {
+    private void activated(int hours) {
         if (!tower.known()) return;
         long now = clock.millis();
-        tower.activated(now);
+        tower.activated(now, hours);
         rememberFull(null);
         save();
         publish(now);

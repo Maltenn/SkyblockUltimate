@@ -51,6 +51,7 @@ public final class ActionBarState {
     // Pending a glyph-bar recording: the mana icon may follow or replace the word.
     public static final TextPattern ABILITY_USED = TextPattern.of("actionbar.ability_used",
             "-(?<mana>[\\d,]+)(?: Mana(?: ?\\x{e003})?| ?\\x{e003}) \\((?<ability>[^)]{1,40})\\)",
+            "-20 Mana (Instant Transmission)", "-48 Mana (Rapid-fire)", "-56 Mana (Instant Heal)",
             "-24 Mana (Instant Transmission)", "-300 Mana (Wither Impact)", "-24\uE003 (Instant Transmission)");
     public static final TextPattern SKYBLOCK_XP = TextPattern.of(
             "actionbar.skyblock_xp",
@@ -86,8 +87,8 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
-        catalog.add(SKYBLOCK_XP, Confidence.UNVERIFIED, "Synthetic, pending recording");
-        catalog.add(ABILITY_USED, Confidence.UNVERIFIED, "Reference mod format, pending recording");
+        catalog.add(SKYBLOCK_XP, Confidence.OBSERVED, "SkyHanni ActionBarStatsData.kt");
+        catalog.add(ABILITY_USED, Confidence.OBSERVED, "Skyblocker StatusBarTracker.java");
         catalog.add(TREASURE, Confidence.OBSERVED, "SkyHanni MetalDetectorSolver.kt");
         for (TextPattern pattern : List.of(HEALTH, DEFENSE, MANA, SKILL_XP)) {
             catalog.add(pattern, Confidence.VERIFIED, LIVE);

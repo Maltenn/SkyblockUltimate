@@ -7,11 +7,12 @@ import java.util.Locale;
 import java.util.Optional;
 
 final class JerryPatterns {
-    // Synthetic, unverified until a Jerry term is recorded.
+    /** Source: Skyblocker JerryTimer.java; OBSERVED */
     static final TextPattern FOUND = TextPattern.anchored("chat.jerry.found", "☺",
-            "^☺ .*?\\b(?<colour>Green|Blue|Purple|Golden) Jerry\\b.*",
+            "^\\s*☺ .*?\\b(?<colour>Green|Blue|Purple|Golden) Jerry\\b.*",
             "☺ There is a Green Jerry!", "☺ You found a Golden Jerry!",
-            "☺ Some Jerry was hiding, but now it's a Blue Jerry!", "☺ A Purple Jerry appeared!");
+            "☺ Some Jerry was hiding, but now it's a Blue Jerry!", "☺ A Purple Jerry appeared!",
+            " ☺ There is a Green Jerry!");
     static final List<TextPattern> ALL = List.of(FOUND);
 
     private JerryPatterns() {}
