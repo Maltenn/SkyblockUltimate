@@ -68,6 +68,11 @@ public interface Prices {
         return Optional.empty();
     }
 
+    /** Clean display name from Hypixel's item list, when available. */
+    default Optional<String> nameForId(String skyblockId) {
+        return Optional.empty();
+    }
+
     /** When Bazaar prices were last refreshed. */
     Optional<Instant> bazaarUpdated();
 

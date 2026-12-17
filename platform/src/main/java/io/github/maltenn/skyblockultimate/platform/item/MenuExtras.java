@@ -111,6 +111,10 @@ public final class MenuExtras {
         }
     }
 
+    public boolean searchFocused() {
+        return boxShown && searching() && search.focused();
+    }
+
     private boolean searching() {
         return searchOn.getAsBoolean() && onSkyblock.getAsBoolean();
     }
