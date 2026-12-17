@@ -285,6 +285,88 @@ and across runs. Check when map data arrives relative to the frames, who opens o
 reply speed and whether the AI makes mistakes. Confirm `Tic Tac Toe: [✦]`, the ✔ and ✖ variants
 and solved and failed chat wording.
 
+## Quiz (`dungeons.quiz`, #404)
+
+Enabled by default, rated SAFE. In the F4+ Quiz room, read the three options, then look for
+`Quiz ✔ ⓑ Rick` in local chat. Click your own choice and confirm it with the chamber button.
+A click is a vote. One wrong confirmation fails the puzzle. The mod never clicks, presses
+buttons or sends party chat, commands or any other message to the server.
+
+The HUD shows the round out of three, a short question label and the answer, `unsure` or
+`unknown`. Quiz listens before the first tab snapshot or while the tab shows `Quiz: [✦]`.
+A solved or failed tab entry or statue announcement ends the puzzle. Leaving the dungeon
+releases the widget and listeners. A new run starts fresh.
+
+### Answer data
+
+All entries are **unverified**. [The puzzle notes](game/dungeons.md) supply boss titles, NPCs,
+counts and the night-only mob. [The Fairy Souls guide](game/guides/fairy-souls.md) gives newer
+figures. We accept 273 or 295 total, 80 or 81 in the Hub and 21 or 22 in Deep Caverns.
+Gold Mine (12) and Golemforge (15) have separate questions. Unique minions (61) is the
+weakest entry. Two plausible options give `unsure` with their letters. Zero gives `unsure`
+without a suggestion. An unfamiliar question gets `Quiz: answer not known`.
+
+For an odd one out, we look for the only option outside the seven End dragon kinds or the
+[documented Spider's Den mobs](game/combat-slayers.md). Undocumented mobs are omitted, so a
+missing member can affect elimination. For the year we check the SkyBlock clock now and
+60 seconds either side, including both years near rollover. The same exactly-one rule applies.
+
+Each [question and answer](game-state.md#quiz-404) has a data-repo key. A short phrase can
+match either line of a wrapped question. Dispatch joins matches for the same line and reports
+once after three distinct letters, or at the next non-option if fewer arrived. The filter
+runs earlier with built-in data. If it removed the click on the answer dispatch selects,
+a local correction and log warning explain the mismatch. Filtering stops for that question
+key for the rest of the dungeon session, including run restarts. A lost click cannot be restored.
+
+### Values and rules
+
+| Value | Meaning |
+| --- | --- |
+| `dungeon.quiz_state` | `waiting`, `answer`, `unsure` or `unknown`. `done` and `failed` are visible during their triggers, then all values clear. |
+| `dungeon.quiz_answer` | Letter and text, for example `ⓑ Rick`, only for a single answer |
+| `dungeon.quiz_question` | Question slug or `unknown` |
+| `dungeon.quiz_round` | 1 to 3 |
+
+| Trigger | Fields |
+| --- | --- |
+| `dungeon.quiz_answer` | `question`, `letter`, `text`, `source` (`data`, `exclude` or `clock`) |
+| `dungeon.quiz_unknown` | `question` (slug or `unknown`), including uncertain rounds |
+| `dungeon.quiz_vote_wrong` | `player`, `picked`, `answer` (both letters) |
+| `dungeon.quiz_mismatch` | `question` |
+| `dungeon.quiz_done`, `dungeon.quiz_failed` | No fields |
+
+### Settings
+
+Changes under `dungeons.quiz.` apply immediately to subsequent lines. The HUD toggle also
+updates the current card.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `hud` | on | Show the Quiz card |
+| `unknown_line` | on | Print unsure and unknown results locally |
+| `wrong_options` | `keep` | `dim` replaces a wrong line with plain text and ✖, removing its click. `hide` removes the line. |
+| `vote_check` | on | Warn for three seconds once per player per question when a vote differs, including your own |
+| `hide_chatter` | off | Hide statue flavour lines while keeping votes and results |
+| `sound` | off | Ping with a known answer |
+
+The filter preserves its right and unknown options. With `dim` or `hide`, earlier options
+stay clickable until a right option appears, except for the computed year. This limits damage
+from stale data. Keep `keep` as the default until recordings confirm the data, then revisit
+`dim` as the default.
+
+### Not verified yet
+
+Use `/sbu record` through several Quiz rooms. Check exact wording and wrapping, indentation,
+circled glyphs, units after counts, actual Fairy Soul and minion figures, Oruo/Ouro vote,
+correct, done and failed messages, tab transitions and whether the answer appears immediately
+after the options. Include a wrong vote and a failure if available.
+
+Out of scope are in-place recolouring with preserved clicks (needs a chat API change), a
+button marker (needs room orientation or the dungeon map), party call-outs, moving feature
+patterns to the domain catalogue for filter overrides, and mayor or date questions without
+recorded evidence.
+
+
 <a id="blaze-order-dungeonsblaze-issue"></a>
 
 ## Blaze order (`dungeons.blaze`, #350)

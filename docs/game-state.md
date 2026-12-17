@@ -1185,3 +1185,137 @@ requires registration in the domain catalogue.
 | `menu.rift.guide_missing` | unverified | `Status: Incomplete` or `✗ Not yet complete`. Last status wins. |
 | `menu.rift.guide_progress` | unverified | `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
 | `menu.rift.guide_label` | unverified | `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |
+
+## Island Beacon (#408)
+
+The feature matches these keys locally. Live data overrides would require domain catalogue registration.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.island_beacon.title` | unverified | `Beacon` with optional tier I to V |
+| `menu.island_beacon.power_left` | unverified | `Power Remaining: 1d 4h 20m 2s` with at least one duration part |
+| `menu.island_beacon.power_off` | unverified | `Status: Deactivated` or `This Beacon has no power!` |
+| `menu.island_beacon.stat` | unverified | `Boosted Stat: +5 ✯ Magic Find` gives `stat` |
+| `menu.island_beacon.stat_menu` | unverified | `Profile Stat Upgrades` with optional Beacon prefix |
+| `menu.island_beacon.stat_active` | unverified | `Currently selected!` or `Status: Active` marks the item |
+| `menu.island_beacon.tier` | unverified | `Beacon IV` in title or item name gives `tier` |
+## Hunting Box (#406)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.hunting_box.title` | unverified | `Hunting Box` with optional `(2/5)` before or `[2/5]` after gives `page`, `pages`. |
+| `menu.hunting_box.name` | unverified | `Water Snake Shard x12` gives creature `name`. The suffix and quantity are optional. |
+| `menu.hunting_box.owned` | unverified | `Owned: 1,204 Shards` gives `count`. |
+| `menu.hunting_box.syphon` | unverified | `Syphon 2 more shards to level up!` gives `need` and `goal` (level up or unlock). |
+| `menu.hunting_box.attribute` | unverified | `Forest Wisdom VII (Foraging)` gives `attribute`, optional roman `level` and `skill`. |
+| `menu.hunting_box.requires` | unverified | `Requires Hunting Level 15!` indicates a lock with optional `level`. |
+| `menu.hunting_box.maxed` | unverified | `MAX LEVEL` or `Attribute maxed out!` indicates level X. |
+| `menu.hunting_box.code` | unverified | `C12` or `Shard ID: L4` gives rarity `letter`. |
+| `menu.hunting_box.rarity` | unverified | `UNCOMMON SHARD` or `LEGENDARY` gives `rarity`. |
+| `menu.hunting_box.search` | unverified | `Current Search: snake` indicates filtered contents. |
+
+These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns cannot yet be corrected remotely because the domain catalogue has no registration hook for them.
+## Bazaar orders (#403)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.items.bazaar_orders` | unverified | `Your Bazaar Orders`, `Co-op Bazaar Orders` or `(Co-op) Bazaar Orders`. |
+| `items.bazaar_order_name` | unverified | `BUY Wheat` or `SELL Enchanted Clay` gives side and product. |
+| `items.bazaar_order_amount` | unverified | `Order amount: 64x` or `Offer amount: 1,520x Clay`. |
+| `items.bazaar_order_filled` | unverified | `Filled: 1.2k/1.5k (80%)` or `Filled: 64/64 100%!`. The marker confirms completion. |
+| `items.bazaar_order_price` | unverified | `Price per unit: 5.3 coins`. |
+| `items.bazaar_order_claim` | unverified | `To claim: 12x Wheat` or `1,234.5 coins to claim!`. |
+| `items.bazaar_order_owner` | unverified | `Owner: BlueJay` or `Placed by: [VIP] Cloud9`. |
+| `items.bazaar_order_expiry` | unverified | `Expires in 6h 15m` or `Order expired!`. |
+| `chat.bazaar.setup` | unverified | `[Bazaar] Buy Order Setup! 64x Wheat for 320 coins!` or Sell Offer with total. |
+| `chat.bazaar.filled` | unverified | `[Bazaar] Your Sell Offer for 8x Red Sand has been filled!` or Buy Order. |
+| `chat.bazaar.claimed_buy` | unverified | `[Bazaar] Claimed 64x Wheat worth 320 coins bought at 5 coins each!` |
+| `chat.bazaar.claimed_sell` | unverified | `[Bazaar] Claimed 150 coins from selling 5x Clay at 30 coins each!` |
+| `chat.bazaar.cancelled_buy` | unverified | `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
+| `chat.bazaar.cancelled_sell` | unverified | `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
+| `chat.bazaar.flipped` | unverified | `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
+## Quiz (#404)
+
+[Quiz](dungeons.md#quiz-dungeonsquiz-404) dispatch uses data-repo overrides. The arrival-time
+filter uses built-in expressions until feature keys join the domain catalogue. Each question
+matches a phrase in a chat line. Answer rows describe whole circled options. For elimination
+they identify real members, leaving one outsider. All examples await a room recording.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.dungeon.quiz.option` | unverified | Indented `ⓐ`, `ⓑ` or `ⓒ` and answer, groups `letter`, `text` |
+| `chat.dungeon.quiz.vote` | unverified | Oruo or Ouro the Omniscient names `player`, `letter` and `text` before confirmation |
+| `chat.dungeon.quiz.correct` | unverified | Statue confirms question `number` (1–3) answered correctly |
+| `chat.dungeon.quiz.done` | unverified | Statue announces all questions answered or test passed |
+| `chat.dungeon.quiz.failed` | unverified | Statue reports a wrong answer or failed test |
+| `chat.dungeon.quiz.statue` | unverified | Any line from Oruo or Ouro the Omniscient |
+| `chat.dungeon.quiz.q_watcher` | unverified | Watcher status |
+| `chat.dungeon.quiz.a_watcher` | unverified | Stalker |
+| `chat.dungeon.quiz.q_bonzo` | unverified | Bonzo status |
+| `chat.dungeon.quiz.a_bonzo` | unverified | New Necromancer |
+| `chat.dungeon.quiz.q_scarf` | unverified | Scarf status |
+| `chat.dungeon.quiz.a_scarf` | unverified | Apprentice Necromancer |
+| `chat.dungeon.quiz.q_professor` | unverified | Professor status |
+| `chat.dungeon.quiz.a_professor` | unverified | Professor |
+| `chat.dungeon.quiz.q_thorn` | unverified | Thorn status |
+| `chat.dungeon.quiz.a_thorn` | unverified | Shaman Necromancer |
+| `chat.dungeon.quiz.q_livid` | unverified | Livid status |
+| `chat.dungeon.quiz.a_livid` | unverified | Master Necromancer |
+| `chat.dungeon.quiz.q_sadan` | unverified | Sadan status |
+| `chat.dungeon.quiz.a_sadan` | unverified | Necromancer Lord |
+| `chat.dungeon.quiz.q_wither_lords` | unverified | Maxor, Storm, Goldor or Necron, alone or together |
+| `chat.dungeon.quiz.a_wither_lords` | unverified | The Wither Lords |
+| `chat.dungeon.quiz.q_rick` | unverified | Which brother lives in the Spider's Den? |
+| `chat.dungeon.quiz.a_rick` | unverified | Rick |
+| `chat.dungeon.quiz.q_rick_brother` | unverified | Name of Rick's brother |
+| `chat.dungeon.quiz.a_rick_brother` | unverified | Pat |
+| `chat.dungeon.quiz.q_glass_vendor` | unverified | Stained glass seller |
+| `chat.dungeon.quiz.a_glass_vendor` | unverified | Wool Weaver |
+| `chat.dungeon.quiz.q_pet_upgrader` | unverified | Pet rarity upgrader |
+| `chat.dungeon.quiz.a_pet_upgrader` | unverified | Kat |
+| `chat.dungeon.quiz.q_nether_lady` | unverified | Lady of the Nether |
+| `chat.dungeon.quiz.a_nether_lady` | unverified | Elle |
+| `chat.dungeon.quiz.q_rogue_sword` | unverified | Villager who gives the Rogue Sword |
+| `chat.dungeon.quiz.a_rogue_sword` | unverified | Jamie |
+| `chat.dungeon.quiz.q_minions` | unverified | Unique minions |
+| `chat.dungeon.quiz.a_minions` | unverified | 61, weakest count |
+| `chat.dungeon.quiz.q_souls_total` | unverified | Fairy Souls, total |
+| `chat.dungeon.quiz.a_souls_total` | unverified | 273 or 295 |
+| `chat.dungeon.quiz.q_souls_hub` | unverified | Fairy Souls, Hub |
+| `chat.dungeon.quiz.a_souls_hub` | unverified | 80 or 81 |
+| `chat.dungeon.quiz.q_souls_spiders_den` | unverified | Fairy Souls, Spider's Den |
+| `chat.dungeon.quiz.a_souls_spiders_den` | unverified | 19 |
+| `chat.dungeon.quiz.q_souls_end` | unverified | Fairy Souls, The End |
+| `chat.dungeon.quiz.a_souls_end` | unverified | 12 |
+| `chat.dungeon.quiz.q_souls_farming_islands` | unverified | Fairy Souls, Farming Islands |
+| `chat.dungeon.quiz.a_souls_farming_islands` | unverified | 20 |
+| `chat.dungeon.quiz.q_souls_crimson_isle` | unverified | Fairy Souls, Crimson Isle |
+| `chat.dungeon.quiz.a_souls_crimson_isle` | unverified | 29 |
+| `chat.dungeon.quiz.q_souls_park` | unverified | Fairy Souls, The Park |
+| `chat.dungeon.quiz.a_souls_park` | unverified | 12 |
+| `chat.dungeon.quiz.q_souls_jerry` | unverified | Fairy Souls, Jerry's Workshop |
+| `chat.dungeon.quiz.a_souls_jerry` | unverified | 5 |
+| `chat.dungeon.quiz.q_souls_deep_caverns` | unverified | Fairy Souls, Deep Caverns |
+| `chat.dungeon.quiz.a_souls_deep_caverns` | unverified | 21 or 22 |
+| `chat.dungeon.quiz.q_souls_gold_mine` | unverified | Fairy Souls, Gold Mine |
+| `chat.dungeon.quiz.a_souls_gold_mine` | unverified | 12 |
+| `chat.dungeon.quiz.q_souls_golemforge` | unverified | Fairy Souls, Golemforge |
+| `chat.dungeon.quiz.a_souls_golemforge` | unverified | 15 |
+| `chat.dungeon.quiz.q_souls_dungeon_hub` | unverified | Fairy Souls, Dungeon Hub |
+| `chat.dungeon.quiz.a_souls_dungeon_hub` | unverified | 7 |
+| `chat.dungeon.quiz.q_not_spiders_den` | unverified | Mob absent from Spider's Den |
+| `chat.dungeon.quiz.a_not_spiders_den` | unverified | Dasher, Splitter, Weaver, Voracious, Spider Jockey, Silverfish, Gravel Skeleton, Rain Slime, Toxic Rain Slime, Broodmother, Cave Spider, Arachne, her Brood and Keeper |
+| `chat.dungeon.quiz.q_not_end_dragon` | unverified | Which is not an End dragon? |
+| `chat.dungeon.quiz.a_not_end_dragon` | unverified | Protector, Old, Wise, Unstable, Young, Strong or Superior Dragon |
+| `chat.dungeon.quiz.q_night_only` | unverified | Only spawns at night |
+| `chat.dungeon.quiz.a_night_only` | unverified | Zombie Villager |
+| `chat.dungeon.quiz.q_year` | unverified | Current SkyBlock year, computed with a 60-second margin |
+## Diana burrows (#405)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.diana.markers_dug` | unverified | `You dug out a Griffin Burrow! (1/4)` or `You finished the Griffin Burrow chain!` with optional `index` and `length`. |
+
+The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
+`minecraft:enchanted_hit` for Start, `minecraft:crit` for Mob,
+`minecraft:dripping_lava` for Treasure and `minecraft:large_smoke` for removal.

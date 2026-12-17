@@ -283,6 +283,49 @@ and accepts 5–240. Muting alerts leaves rule triggers available.
 - Check capacity, recharge interval and boost duration, including effects of upgrades,
   Rift bonuses or mayor perks.
 
+## Island Beacon (#408)
+
+Open your Beacon on the private island to start the countdown. While powered, it speeds up
+nearby minions and boosts a chosen profile stat. The mod finds the power lore anywhere in the
+menu and remembers the deadline for the co-op profile. The timer continues on other islands
+and while offline. Open the menu again after a refill, including one made by a co-op member.
+The stat selection menu can update the stat without changing the timer. Bingo stays quiet.
+
+The Beacon row shows time and the optional stat while active, time alone when low, and
+**Empty** when power runs out. A first reading can arrive before the profile ID. It stays
+in memory until the ID arrives. This feature is SAFE and enabled by default. It reads menus
+and sends nothing to the server.
+
+### Values and rules
+
+Under `everyday.beacon_`, only `known` is available before the first power reading.
+`state` is `active`, `low` or `empty`. `seconds_left` reaches zero when empty and
+`ends_at` (Unix seconds) then disappears. `read_ago` counts seconds since the last power
+reading. `stat` and `tier` appear when known.
+
+Rules can use `everyday.beacon_read` and `everyday.beacon_low` with `seconds_left` and
+`stat` (blank if unknown), or `everyday.beacon_empty` with `seconds_since` (zero for an
+explicit off reading). Muting local alerts leaves these triggers available.
+
+### Settings
+
+Under `everyday.beacon.`, all switches default to on. `hud` controls the row and
+`show_stat` controls the stat. `warn_hours` defaults to 6 (0–72, zero disables the low
+threshold). `low_alert` and `empty_alert` each warn once per deadline, including expiry
+detected on return. Small changes of up to 90 seconds preserve warning history.
+`empty_remind` adds one chat reminder per profile per game session when joining with an
+empty Beacon. `title`, `sound` and `chat` control local channels. Beacon menus mute alerts.
+
+### Not verified yet
+
+Use `/sbu record` on your island with power and, if possible, after it empties. Open the
+stat sub-menu too. Check the titles, power item name and lore, boosted stat line, tier
+location and active marker. Check whether visits to other islands also report
+`private_island`, whether expiry produces chat, and how many hours one Power Crystal adds.
+
+No tab-list widget is known. Tab reads, refill quantities and prices, minion profit impact,
+active-slot highlighting and chat-based expiry detection are outside this version.
+
 ## Auctions
 
 **Bids** shows up to four bids with their top price and time left. It appears within ten

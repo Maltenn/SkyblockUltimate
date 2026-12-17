@@ -79,7 +79,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. | `quick_craft.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.allow`, `.protect`, `.tooltip` |
-| `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
+| `items.bazaar_orders` | In the Bazaar order list, green for filled, red for outbid or undercut, tooltip with the best competing price. Reads abbreviated counts and orders without a fill line. | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
 | `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator, stars and prestige). Pets excluded. The menu value panel uses the same estimate | `items.value.stars` (on) |
 | `items.essence` | Star investment, next and remaining costs, balances, lore prices and a panel beside essence shops | See below |
@@ -333,6 +333,72 @@ is a reference for the menu layout.
 
 Separate work covers sell quantities, order price suggestions, daily limits (`bz-limit`),
 cancelled orders (`bz-reorder`), clipboard amounts and typed shortcuts such as `max` or `2k`.
+
+## Bazaar order watch (#403, `items.bazaar_watch`)
+
+Open **Manage Orders** to refresh the book. Each profile keeps its own buy orders and sell
+offers across restarts, including shared co-op orders. A populated list replaces the prior
+reading. Side, product, amount and unit price to the nearest tenth identify each order.
+Identical orders keep their previous order in the list. Age starts at setup when seen in
+chat, otherwise at first sight. Last fill means the last observed increase.
+
+Between readings, Bazaar chat covers setup, fill, claim, cancellation and flip. A fill
+goes to the highest matching buy or lowest matching sell, oldest first on ties. A buy
+refund has to match one remaining cost within 1%. A sell refund matches product and
+remaining amount. **Check Manage Orders** means the book needs confirmation. An unknown
+price (including a new flip) shows as `?` and contributes no coins until the next reading.
+Before profile identification, chat waits up to two minutes.
+
+Even outside menus, each Bazaar refresh compares buys with the top buy (`bazaarSell`)
+and offers with the lowest sell (`bazaarBuy`). A tie is quiet. Prices can lag by a refresh
+(normally five minutes). A new alert needs a return to top or tied and a new loss of rank
+after the cooldown. The watch checks inactivity and expiry once a minute. Without an
+expiry countdown it estimates seven days from placement or first sight, marked `~`.
+
+**Orders** appears when something is claimable or beaten, or for a minute after an alert.
+It prioritizes claims, beaten prices and stale orders, then older orders. The panel beside
+Manage Orders includes oldest age, beaten count, locked coins and remaining offer value.
+The tooltip adds placement and progress age. All alerts stay local. The feature never sends
+chat or commands, clicks, claims, cancels or flips.
+
+Outside #403 are marking orders in the product view’s top lists, hiding owner or trading
+partner lore, daily coin limits, re-order shortcuts after cancellation, counting buys in
+shard or visitor shopping lists, and flip profit history. Separating your orders from other
+co-op members’ orders needs the player's own name in the API.
+
+### Values and triggers
+
+All values are whole numbers under `items.bazaar_orders_`. `open` counts tracked entries,
+including completed orders awaiting collection. `claimable`, `outbid` (either side) and
+`stale` count orders. `coins` and `offer_value` sum remaining quantity times unit price
+for buys and sells respectively. `read_hours` is absent until the first list reading.
+
+| Trigger | Fields |
+| --- | --- |
+| `items.bazaar_order_filled` | `side`, `item`, `amount`, `price` (or `?`) |
+| `items.bazaar_order_outbid` | `side`, `item`, `price`, `best` |
+| `items.bazaar_order_stale` | `side`, `item`, `hours` |
+| `items.bazaar_order_expiring` | `side`, `item`, `hours_left` |
+| `items.bazaar_order_claimed` | `side`, `item`, `amount`, `coins` |
+
+Sides are `buy` and `sell`. Rules receive new beaten episodes even when the local alert is muted.
+
+### Settings
+
+Under `items.bazaar_watch.` the feature, `hud`, `panel` and `tooltip` start on.
+`rows` defaults to 4 (1–8). `alert_filled`, `alert_outbid` and `remind_on_join` start on.
+The reminder gives the number ready on the profile. `outbid_cooldown` defaults to 10
+minutes (0–240). `alert_stale` starts off and `stale_hours` defaults to 24 (1–168).
+`expire_warn_hours` defaults to 12 (0–72, zero disables). `sound` adds a ping and starts off.
+
+### Not verified yet
+
+Use `/sbu record` solo and in a co-op. Place a buy and a sell, open Manage Orders before
+and after partial fills, receive a fill notice, claim, cancel one of each side and flip a
+completed buy. Check the exact titles, every lore line (abbreviations, 100% marker, claim,
+owner, trading partners, countdown and expired wording), every chat line, whether order
+icons have SkyBlock ids, and the actual price feed delay.
+
 
 ## Best way to sell (284)
 

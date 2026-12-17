@@ -1,0 +1,204 @@
+package io.github.maltenn.skyblockultimate.features.foraging;
+
+import io.github.maltenn.skyblockultimate.features.foraging.ShardLevels.Rarity;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.zip.CRC32;
+
+/** One profile. A search can confirm a count but cannot establish the contents of a page. */
+final class BoxBook {
+    record Coverage(int read, int pages, long minutes, boolean searching, int skipped) {
+        int unread() { return pages - read; }
+        boolean complete() { return pages > 0 && unread() == 0 && !searching && skipped == 0; }
+    }
+
+    record Rules(long extra, Set<String> keep, boolean sellMaxed, boolean includeSent) {
+        Rules(long extra, String names, boolean sellMaxed, boolean includeSent) {
+            this(extra, Arrays.stream(names.toLowerCase(Locale.ROOT).split(",")).map(String::strip)
+                    .collect(Collectors.toUnmodifiableSet()), sellMaxed, includeSent);
+        }
+
+        long surplus(BoxShard shard, long amount) {
+            if (shard.locked() || keep.contains(shard.name().toLowerCase(Locale.ROOT))) return 0;
+            if (shard.maxed()) return sellMaxed ? amount : 0;
+            var cost = shard.toMax();
+            return cost.isEmpty() ? 0 : Math.max(0, amount - cost.getAsInt() - extra);
+        }
+    }
+
+    record Row(BoxShard shard, long amount, long pending, long surplus, OptionalDouble price) {
+        boolean ready() { return shard.ready(amount); }
+        double value() { return amount * price.orElse(0); }
+        double sell() { return surplus * price.orElse(0); }
+    }
+
+    record Totals(long shards, long kinds, long value, long unpriced, long surplus, long surplusValue,
+                  long ready, long pending, List<Row> rows) {
+        List<Row> sorted(String sort) {
+            Comparator<Row> name = Comparator.comparing(r -> r.shard.name(), String.CASE_INSENSITIVE_ORDER);
+            Comparator<Row> order = switch (sort) {
+                case "name" -> name;
+                case "value" -> Comparator.comparingDouble(Row::value).reversed();
+                case "count" -> Comparator.comparingLong(Row::amount).reversed();
+                default -> Comparator.comparingDouble(Row::sell).thenComparingLong(Row::surplus).reversed();
+            };
+            return rows.stream().filter(row -> (sort.equals("surplus") ? row.surplus : row.amount) > 0)
+                    .sorted(order.thenComparing(name)).toList();
+        }
+    }
+
+    private record Entry(BoxShard shard, long pending, long sentAt, int home) {}
+    private final Map<String, Entry> entries = new TreeMap<>();
+    private final Map<Integer, Long> reads = new TreeMap<>();
+    private int pages;
+    private long lastSearch;
+    private boolean searching;
+    private int skipped;
+
+    void merge(BoxReading.Reading reading, long now) {
+        searching = reading.searching();
+        skipped = reading.skipped();
+        if (searching) {
+            lastSearch = now;
+            if (pages == 0) pages = reading.pages();
+        } else {
+            if (pages != reading.pages()) reads.clear();
+            pages = reading.pages();
+            if (skipped == 0) {
+                entries.values().removeIf(e -> pages == 1 || e.home == reading.page());
+                reads.put(reading.page(), now);
+            } else {
+                reads.remove(reading.page());
+            }
+        }
+        for (var shard : reading.shards()) {
+            var old = entries.get(shard.id());
+            int home = searching ? (old == null ? -1 : old.home) : shard.page();
+            entries.put(shard.id(), new Entry(shard, 0, 0, home));
+        }
+    }
+
+    Coverage coverage(long now) {
+        long oldest = reads.values().stream().mapToLong(Long::longValue).min().orElse(searching ? lastSearch : now);
+        return new Coverage(reads.size(), pages, Math.max(0, now - oldest) / 60000, searching, skipped);
+    }
+
+    /** Return only a crossing, never another event for additions above the threshold. */
+    Optional<BoxShard> sent(String id, String name, int count, long now) {
+        var old = entries.get(id);
+        BoxShard shard = old == null ? new BoxShard(name, id, 0, 0, OptionalInt.empty(), Optional.empty(),
+                false, false, 0, -1) : old.shard;
+        long before = old == null ? 0 : old.pending;
+        entries.put(id, new Entry(shard, before + count, now, old == null ? -1 : old.home));
+        long amount = shard.owned() + before;
+        return !shard.ready(amount) && shard.ready(amount + count) ? Optional.of(shard) : Optional.empty();
+    }
+
+    Totals totals(Function<String, OptionalDouble> prices, Rules rules) {
+        List<Row> rows = new ArrayList<>();
+        long shards = 0, kinds = 0, missing = 0, surplus = 0, ready = 0, pending = 0;
+        double value = 0, sell = 0;
+        for (var entry : entries.values()) {
+            var shard = entry.shard;
+            pending += entry.pending;
+            long amount = shard.owned() + (rules.includeSent ? entry.pending : 0);
+            var row = new Row(shard, amount, entry.pending, rules.surplus(shard, amount), prices.apply(shard.id()));
+            rows.add(row);
+            if (amount > 0) kinds++;
+            shards += amount;
+            if (row.price.isEmpty()) missing += amount;
+            value += row.value();
+            surplus += row.surplus;
+            sell += row.sell();
+            if (row.ready()) ready++;
+        }
+        return new Totals(shards, kinds, Math.round(value), missing, surplus, Math.round(sell), ready, pending,
+                List.copyOf(rows));
+    }
+
+    // Check each label independently so a damaged stack never becomes sell advice.
+    private static String checked(String body) {
+        CRC32 crc = new CRC32();
+        crc.update(body.getBytes(StandardCharsets.UTF_8));
+        return body + "\n" + crc.getValue();
+    }
+
+    private static String body(String text) {
+        String body = text.substring(0, text.lastIndexOf('\n'));
+        if (!checked(body).equals(text)) throw new IllegalArgumentException("Damaged box label");
+        return body;
+    }
+
+    Map<String, String> encode() {
+        Map<String, String> labels = new TreeMap<>();
+        StringBuilder index = new StringBuilder("v1|").append(pages).append('|').append(searching)
+                .append('|').append(lastSearch).append('|').append(skipped);
+        reads.forEach((page, time) -> index.append('|').append(page).append(':').append(time));
+        entries.forEach((id, e) -> {
+            var s = e.shard;
+            index.append('\n').append(id);
+            labels.put(id, checked(String.join("|", id, s.name(), "" + s.owned(), "" + s.level(),
+                    "" + s.need().orElse(-1), s.rarity().map(Enum::name).orElse(""), "" + s.locked(),
+                    "" + s.page(), "" + s.slot(), "" + e.pending, "" + e.sentAt, "" + e.home)));
+        });
+        if (pages > 0 || !entries.isEmpty()) labels.put("index", checked(index.toString()));
+        return labels;
+    }
+
+    static BoxBook decode(Function<String, Optional<String>> label) {
+        BoxBook book = new BoxBook();
+        try {
+            var index = label.apply("index");
+            if (index.isEmpty()) return book;
+            String[] lines = body(index.get()).split("\n");
+            String[] header = lines[0].split("\\|");
+            if (!header[0].equals("v1")) return book;
+            book.pages = Integer.parseInt(header[1]);
+            book.searching = Boolean.parseBoolean(header[2]);
+            book.lastSearch = Long.parseLong(header[3]);
+            book.skipped = Integer.parseInt(header[4]);
+            for (int i = 5; i < header.length; i++) {
+                String[] stamp = header[i].split(":");
+                book.reads.put(Integer.valueOf(stamp[0]), Long.valueOf(stamp[1]));
+            }
+            for (int i = 1; i < lines.length; i++) {
+                String id = lines[i];
+                var saved = label.apply(id).flatMap(text -> decodeEntry(id, text));
+                if (saved.isPresent()) book.entries.put(id, saved.get());
+                else book.reads.clear();
+            }
+            return book;
+        } catch (IllegalArgumentException | IndexOutOfBoundsException corrupt) {
+            return new BoxBook();
+        }
+    }
+
+    private static Optional<Entry> decodeEntry(String id, String text) {
+        try {
+            String[] fields = body(text).split("\\|");
+            if (!id.equals(fields[0]) || !id.equals(ShardIds.productId(fields[1]))) return Optional.empty();
+            int level = Integer.parseInt(fields[3]);
+            int need = Integer.parseInt(fields[4]);
+            var shard = new BoxShard(fields[1], id, Long.parseLong(fields[2]), level,
+                    need < 0 ? OptionalInt.empty() : OptionalInt.of(need), Rarity.fromWord(fields[5]),
+                    Boolean.parseBoolean(fields[6]), ShardLevels.maxed(level),
+                    Integer.parseInt(fields[7]), Integer.parseInt(fields[8]));
+            return Optional.of(new Entry(shard, Long.parseLong(fields[9]), Long.parseLong(fields[10]),
+                    Integer.parseInt(fields[11])));
+        } catch (IllegalArgumentException | IndexOutOfBoundsException corrupt) {
+            return Optional.empty();
+        }
+    }
+}

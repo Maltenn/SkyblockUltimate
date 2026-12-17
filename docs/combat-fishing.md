@@ -300,6 +300,56 @@ Beam directions and dodge cues need a recording of the beams, hit and Vitality c
 player health or effects, and particle hiding, a general damage indicator, glyph or Nukekubi
 changes and ride timers for other bosses remain separate work.
 
+#### Nukekubi heads (#407, `combat.void_heads`)
+
+On by default in The End during your own Voidgloom fight, including Tier IV lasers.
+The Heads card sits below Slayer. It uses the same unnamed player-head stands within
+20 blocks as [the glyph feature](#yang-glyphs-and-nukekubi-skulls-329-combatvoid_glyph).
+Configure detection once under `combat.void_glyph`. Until we record the skin, `skull_guess`
+accepts young stands with no known item first seen near your boss. This can miss heads or
+pick up unrelated stands. Setting `skull_textures` replaces guesses with exact matches.
+
+The card estimates damage per second as `base × n × 2^(n−1)` for n live heads. The
+unverified base is 800 at Tier III and 2,000 at Tier IV. With a known tier and maximum
+health, two Tier IV heads against 40,000 health show **~8k/s · 20%**. A local warning
+fires once per upward crossing of `warn_count` (2, range 1–5) or `warn_percent`
+(25, range 0–100, zero disables it). One head stays quiet unless the count threshold
+is 1. Damage wins simultaneous crossings. A placed glyph keeps its title and the
+warning moves to a two-second line. `sound` controls the warning sound.
+
+Turn toward the head closest to your crosshair, with the nearer head winning ties.
+The line disappears when you face it. Hold the dot until the gaze meter fills.
+The compact card puts the cue beside the count. Hold the HUD details key for
+separate rows and the oldest head's age.
+Labels below the heads show age since detection or hold percentage on the selected
+head. With no view direction, ages and damage still work. `gaze_tenths` defaults to
+5 (2–20 tenths of a second). `aim_tolerance_tenths` adds 20 (0–100 tenths of a degree)
+to the head's apparent radius. `hud`, `labels`, `line` and `sound` default on.
+`color` and `aim_color` default to `FFE0AF68` and `FF9ECE6A`. No marker draws
+through walls. All cues are local and send nothing to the server.
+
+New arrivals join the current wave. A full second empty confirms a clear, timed
+to the first empty read. The card shows the last and best times for three seconds.
+Session totals follow your profile across island visits. A disappearance counts as
+your break if you held the gaze within 150 ms of the target duration in the last
+second. Heads last seen beyond 18 blocks drop out of the totals. Other departures
+count toward wave size without crediting a break.
+
+Rules can read the values in [customization](customization.md). Triggers are
+`slayer.void_heads_wave` (count), `slayer.void_heads_danger` (count, plus dps and
+percent when known), `slayer.void_head_broken` (age in seconds, left) and
+`slayer.void_heads_cleared` (seconds, heads, broken).
+
+**Not verified yet**. Use `/sbu record` through a Tier III and a Tier IV fight.
+Check the skin hash and stand height, movement after arrival, gaze duration,
+damage at each count, delay before a broken stand disappears and heads per wave
+by tier. Add the recorded hash to `combat.void_glyph.skull_textures` and the data
+repo. No hash is built into code.
+
+This feature never aims, moves the camera or clicks. Particle hiding, total fight
+damage, Tier V and Riftstalker heads are out of scope. The existing Slayer card
+Skulls row stays unchanged.
+
 #### Fire pillars and pits (#363, `combat.blaze_fire`)
 
 On the Crimson Isle the **Fire** card follows an Inferno Demonlord quest. For a T2+ pillar,
@@ -1128,6 +1178,70 @@ Use `/sbu record` in the Rift. Open the main page and two chapters, including on
 partly done. Finish an objective and reopen its page. Check titles and title detail,
 the back item, status wording and lore positions, the main progress format, zone
 mentions, activation in the Wizard Tower and that Enigma pages stay untouched.
+
+## Diana burrows (#405)
+
+`world.diana_burrows` is SAFE and on by default. In the Hub during the Mythological
+Ritual, hold an Ancestral, Archaic or Deific Spade to scan. An unknown mayor perk
+allows scanning. A known inactive perk stops it. The markers show places the client
+has seen, never mobs. The feature sends nothing to the server.
+
+### How it finds burrows
+
+We see individual particles before our render limits. Within 40 blocks we average
+nearby enchant particles and look for at least eight across two puffs at least half
+a second apart. A sideways spread check rejects fixed emitters and diffuse noise.
+Nearby kind particles vote once per puff. Two votes and a two-thirds majority give
+a kind. Changing it takes a lead of three votes. Until then a plain Burrow marks
+an uncertain find. This works without assuming a packet count or spread.
+
+Smoke at the block or a dig message within four blocks clears a marker. We ignore
+that block for two seconds. Putting the spade away keeps markers and ends the watch
+after three seconds. Silence counts only within 28 blocks after three continuous
+seconds holding the spade and four seconds without enchant particles. Changing
+lobbies or leaving the Hub clears the list.
+
+Follow the line to number one. Each subsequent number picks the nearest remaining
+burrow from the previous stop. To keep the line steady a challenger must be both
+three blocks and 15% closer. The Burrows card shows the next kind and distance
+and counts all known burrows by kind, including those beyond the marker limit.
+
+### Settings
+
+Under `world.diana_burrows.`, `outline`, `beams`, `labels`, `numbers`, `line` and
+`hud` start on. `filled` and `through_walls` start off. Beams appear beyond
+`beam_distance` (8 blocks, 0–64). `max_markers` defaults to 10 (1–30).
+`color_start`, `color_mob`, `color_treasure` and `color_unknown` accept RRGGBB or
+AARRGGBB. Leave them empty for green, pink, gold and pale blue respectively.
+`alert` enables a local notice once per find, at most every two seconds.
+`sound` adds a ping to that notice. Both start off.
+
+### Values and triggers
+
+`diana.burrows_known` counts every kind. Subtract `diana.burrows_start`,
+`diana.burrows_mob` and `diana.burrows_treasure` for the unknown count.
+`diana.burrow_next` gives `start`, `mob`, `treasure` or `unknown`.
+`diana.burrow_next_distance` gives whole blocks. Both clear without a target.
+`diana.burrow_found` gives `kind`, `x`, `y`, `z` and `distance`, firing again with
+`from=unknown` when a plain marker gains a kind. `diana.burrow_cleared` gives
+`kind`, `x`, `y`, `z` and `reason` (`smoke`, `dug` or `gone`).
+
+### Not verified yet
+
+Use `/sbu record` while digging several chains with the spade out. The fact
+recording captures chat. Particle ids and positions need separate live observation
+because `ParticleSeen` events are absent from the fact log. Check each
+kind's particle ids, counts per puff, scatter, height above grass (`BLOCK_BELOW`)
+and repeat interval. Check whether every dig produces large smoke, the exact dig
+and chain completion messages, whether combat crits or the spade trail reach
+clusters, and how vanilla particle settings affect detection.
+
+This covers nearby detection only. Outside #405 are unseen guesses from arrows or
+trails, triangulation and echo lines (`diana-arrow`, `diana-spade`), chain steps
+and end colours (`diana-chains`), grouping, chain ends last and warp advice
+(`diana-routing`, `diana-travel`), open faces around dying mobs (`diana-faces`),
+rare mob alerts and sharing (`diana-rare`, `diana-share`), spade sound filtering
+(`diana-spade-sound`), persistence across lobbies and any key to warp or dig.
 
 ## Not done yet
 

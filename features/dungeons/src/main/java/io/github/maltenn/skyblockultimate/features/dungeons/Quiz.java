@@ -1,0 +1,301 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabList;
+import io.github.maltenn.skyblockultimate.api.skyblock.TabWidgetChanged;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.time.InstantSource;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** The only output is local. A vote is provisional until the party confirms it. */
+@RegisterFeature(id = "dungeons.quiz", islands = {"dungeon"})
+public final class Quiz implements Feature {
+    public static final Setting<Boolean> HUD = Setting.toggle("dungeons.quiz.hud", true);
+    public static final Setting<Boolean> UNKNOWN_LINE = Setting.toggle("dungeons.quiz.unknown_line", true);
+    public static final Setting<String> WRONG_OPTIONS = Setting.choice("dungeons.quiz.wrong_options", "keep",
+            "keep", "dim", "hide");
+    public static final Setting<Boolean> VOTE_CHECK = Setting.toggle("dungeons.quiz.vote_check", true);
+    public static final Setting<Boolean> HIDE_CHATTER = Setting.toggle("dungeons.quiz.hide_chatter", false);
+    public static final Setting<Boolean> SOUND = Setting.toggle("dungeons.quiz.sound", false);
+    public static final ValueKey<String> STATE = ValueKey.of("dungeon.quiz_state", String.class);
+    public static final ValueKey<String> ANSWER = ValueKey.of("dungeon.quiz_answer", String.class);
+    public static final ValueKey<String> QUESTION = ValueKey.of("dungeon.quiz_question", String.class);
+    public static final ValueKey<Long> ROUND = ValueKey.of("dungeon.quiz_round", Long.class);
+    static final ValueKey<Card> CARD = ValueKey.of("dungeon.quiz_card", Card.class);
+    private static final System.Logger LOG = System.getLogger(Quiz.class.getName());
+
+    record Card(int number, String slug, String label, Tone tone) {
+        Element render() {
+            return Ui.card(Ui.header("Quiz", Ui.value(number + "/3", Tone.NEUTRAL)),
+                    List.of(Ui.hint(slug.replace('_', ' ')), Ui.chip(label, tone)));
+        }
+    }
+
+    private final RunClock run = new RunClock();
+    private final Set<String> warned = new HashSet<>();
+    private final Set<Character> edited = new HashSet<>();
+    private Settings settings;
+    private Alerts alerts;
+    private Triggers triggers;
+    private SkyblockState game;
+    private InstantSource clock;
+    private QuizFilter filter;
+    private ValuePublisher<String> state;
+    private ValuePublisher<String> answer;
+    private ValuePublisher<String> question;
+    private ValuePublisher<Long> number;
+    private ValuePublisher<Card> card;
+    private TabList previous;
+    private boolean tabSeen;
+    private boolean listed;
+    private boolean finished;
+    private int index = 1;
+    private QuizRound round = new QuizRound();
+    private boolean published;
+
+    // ChatPatterns groups have no ordering contract. Join matches at the same line's ChatReceived.
+    private TextMatch option;
+    private TextMatch vote;
+    private TextMatch correct;
+    private String terminal;
+    private boolean matched;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        game = context.service(SkyblockState.class);
+        clock = context.service(InstantSource.class);
+        var values = context.service(Values.class);
+        state = context.own(values.publish(STATE));
+        answer = context.own(values.publish(ANSWER));
+        question = context.own(values.publish(QUESTION));
+        number = context.own(values.publish(ROUND));
+        card = context.own(values.publish(CARD));
+        context.own(context.service(Hud.class).add(HudWidget.builder("dungeons.quiz").name("Quiz")
+                .placement(Placement.screen(Anchor.TOP_LEFT, 4, 170)).show(Show.ALWAYS)
+                .content(v -> v.get(CARD).map(Card::render).orElse(Element.EMPTY))
+                .preview(CARD, new Card(2, "glass_vendor", "ⓑ Wool Weaver", Tone.ACCENT)).build()));
+        context.own(settings.onChange(HUD, enabled -> updateCard()));
+        filter = new QuizFilter(game, settings, clock, this::active);
+        context.own(context.service(ChatFilter.class).add(context.featureId(), filter));
+        subscribe(context);
+        run.update(DungeonText.lines(game.sidebar()));
+        context.on(SidebarChanged.class, event -> {
+            boolean hadFloor = run.floor() != null;
+            if (run.update(DungeonText.lines(event.sidebar())) && hadFloor) {
+                clear();
+                previous = game.tabList();
+                finished = false;
+                tabSeen = false;
+                listed = false;
+            }
+        });
+        context.on(TabWidgetChanged.class, event -> tab());
+        context.scheduler().every(5, this::tab);
+        tab();
+    }
+
+    private void subscribe(FeatureContext context) {
+        var chat = context.service(ChatPatterns.class);
+        var owner = context.featureId();
+        for (var entry : QuizData.ENTRIES) {
+            context.own(chat.on(owner, entry.question(), m -> {
+                if (active() && !published && round.size() == 0) {
+                    round.question(entry.slug());
+                    waiting();
+                }
+            }));
+            if (entry.answer() != null) {
+                context.own(chat.on(owner, entry.answer(), m -> matched |= round.entry() == entry));
+            }
+        }
+        context.own(chat.on(owner, QuizData.OPTION, m -> option = m));
+        context.own(chat.on(owner, QuizData.VOTE, m -> vote = m));
+        context.own(chat.on(owner, QuizData.CORRECT, m -> correct = m));
+        context.own(chat.on(owner, QuizData.DONE, m -> terminal = "done"));
+        context.own(chat.on(owner, QuizData.FAILED, m -> terminal = "failed"));
+        context.on(ChatReceived.class, line -> {
+            try {
+                if (active()) receive(line.text());
+            } finally {
+                option = vote = correct = null;
+                terminal = null;
+                matched = false;
+            }
+        });
+    }
+
+    private boolean active() {
+        return !finished && (listed || !tabSeen);
+    }
+
+    private void tab() {
+        var current = game.tabList();
+        if (finished || current == previous) return;
+        previous = current;
+        tabSeen |= !current.equals(TabList.EMPTY);
+        for (String line : DungeonText.lines(current)) {
+            var puzzle = DungeonText.PUZZLE.matcher(line);
+            if (!puzzle.find() || !"Quiz".equals(puzzle.group("name"))) continue;
+            listed = true;
+            if (!"✦".equals(puzzle.group("state"))) {
+                finish("✔".equals(puzzle.group("state")) ? "done" : "failed");
+            } else if (!published) {
+                waiting();
+            }
+            return;
+        }
+        if (tabSeen) {
+            listed = false;
+            clear();
+        }
+    }
+
+    private void receive(String line) {
+        boolean changed = filter.edited(line);
+        if (option != null && !published) {
+            String letter = option.group("letter");
+            String text = option.group("text");
+            if (letter == null || letter.isEmpty()) return;
+            char key = letter.charAt(0);
+            if (changed) edited.add(key);
+            round.option(key, text, round.verdict(matched, text, clock.instant()));
+        }
+        if (!published && round.size() > 0 && (round.size() == 3 || option == null)) publish();
+        if (vote != null) {
+            checkVote();
+        } else if (terminal != null) {
+            finish(terminal);
+        } else if (correct != null) {
+            int solved = "123".indexOf(correct.group("number")) + 1;
+            if (solved >= index && solved < 3) {
+                index = solved + 1;
+                next();
+                waiting();
+            }
+        }
+    }
+
+    private void waiting() {
+        number.set((long) index);
+        state.set("waiting");
+        if (round.entry() != null) question.set(round.slug());
+        updateCard();
+    }
+
+    private void publish() {
+        published = true;
+        String slug = round.slug();
+        number.set((long) index);
+        question.set(slug);
+        state.set(round.state());
+        updateCard();
+        var result = round.answer();
+        if (result.isEmpty()) {
+            triggers.fire(Id.of("dungeon.quiz_unknown"), Map.of("question", slug));
+            if (settings.get(UNKNOWN_LINE)) {
+                String choices = round.candidates().stream().map(o -> String.valueOf(o.letter()))
+                        .collect(Collectors.joining(" or "));
+                alerts.chat(round.entry() == null ? "Quiz: answer not known"
+                        : "Quiz: unsure" + (choices.isEmpty() ? "" : ", " + choices));
+            }
+            return;
+        }
+        var pick = result.get();
+        answer.set(pick.label());
+        String source = switch (round.entry().kind()) {
+            case FIXED -> "data";
+            case EXCLUDE -> "exclude";
+            case YEAR -> "clock";
+        };
+        if (edited.contains(pick.letter())) {
+            filter.disable(slug);
+            LOG.log(System.Logger.Level.WARNING, "Quiz filter disagrees with dispatch for " + slug);
+            triggers.fire(Id.of("dungeon.quiz_mismatch"), Map.of("question", slug));
+            alerts.chat("Quiz data changed: answer is " + pick.label());
+        } else {
+            alerts.chat("Quiz ✔ " + pick.label(), slug + (source.equals("clock")
+                    ? ", from the SkyBlock clock" : ", from our data (unverified)"));
+        }
+        if (settings.get(SOUND)) alerts.sound(Alerts.Sound.PING);
+        triggers.fire(Id.of("dungeon.quiz_answer"), Map.of("question", slug, "letter", String.valueOf(pick.letter()),
+                "text", pick.text(), "source", source));
+    }
+
+    private void checkVote() {
+        if (!settings.get(VOTE_CHECK) || !published || round.answer().isEmpty()) return;
+        String player = vote.group("player");
+        String picked = vote.group("letter");
+        String right = String.valueOf(round.answer().orElseThrow().letter());
+        if (player != null && picked != null && !right.equals(picked) && warned.add(player)) {
+            alerts.line(player + " picked " + picked + ", answer " + right, 3);
+            triggers.fire(Id.of("dungeon.quiz_vote_wrong"), Map.of("player", player, "picked", picked, "answer", right));
+        }
+    }
+
+    private void updateCard() {
+        if (!active() || !settings.get(HUD) || (!listed && round.entry() == null && !published)) {
+            card.clear();
+        } else if (!published) {
+            card.set(new Card(index, round.entry() == null ? "" : round.slug(), "waiting", Tone.NEUTRAL));
+        } else {
+            card.set(new Card(index, round.slug(), round.answer().map(QuizRound.Option::label).orElse(round.state()),
+                    round.answer().isPresent() ? Tone.ACCENT : Tone.WARNING));
+        }
+    }
+
+    private void finish(String outcome) {
+        if (finished) return;
+        finished = true;
+        state.set(outcome);
+        triggers.fire(Id.of("dungeon.quiz_" + outcome), Map.of());
+        clear();
+    }
+
+    private void next() {
+        round = new QuizRound();
+        published = false;
+        warned.clear();
+        edited.clear();
+        question.clear();
+        answer.clear();
+    }
+
+    private void clear() {
+        next();
+        filter.reset();
+        index = 1;
+        number.clear();
+        state.clear();
+        card.clear();
+    }
+}

@@ -1,0 +1,147 @@
+package io.github.maltenn.skyblockultimate.features.dungeons;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Unverified hypotheses from docs/game. Match fragments independently on wrapped questions. */
+final class QuizData {
+    enum Kind { FIXED, EXCLUDE, YEAR }
+
+    record Entry(String slug, Kind kind, TextPattern question, TextPattern answer) {}
+
+    private static final String PREFIX = "chat.dungeon.quiz.";
+    private static final String NPC = "\\s*(?:\\[NPC] )?(?:Oruo|Ouro) the Omniscient:\\s*";
+    private static final String OPTION_START = "\\s*[ⓐⓑⓒ]\\s+";
+    static final TextPattern OPTION = TextPattern.of(PREFIX + "option",
+            "\\s*(?<letter>[ⓐⓑⓒ])\\s+(?<text>\\S.*?)\\s*", "  ⓑ Rick", "    ⓐ 80 Fairy Souls");
+    static final TextPattern VOTE = TextPattern.anchored(PREFIX + "vote", "Omniscient", NPC
+            + "(?:\\[[^]]+] )?(?<player>\\w{1,16}) (?:has )?(?:picked|selected|chose|chosen|answered|voted for)"
+            + "[: ]+['\"]?(?<letter>[ⓐⓑⓒ])\\s+(?<text>[^!?.'\",]+(?:'s [\\w ]+)?).*",
+            "[NPC] Oruo the Omniscient: Player2 picked ⓐ Pat! Press the button to confirm.",
+            "Ouro the Omniscient: Moss_3 has selected ⓒ New Necromancer.");
+    static final TextPattern CORRECT = TextPattern.anchored(PREFIX + "correct", "Omniscient", NPC
+            + "(?i)(?=.*\\bcorrect(?:ly)?\\b).*question #?(?<number>[123])\\b.*",
+            "Ouro the Omniscient: Question 1 was answered correctly!",
+            "[NPC] Oruo the Omniscient: You answered question #2 correctly.");
+    static final TextPattern DONE = TextPattern.anchored(PREFIX + "done", "Omniscient", NPC
+            + "(?i).*(?:all (?:three |3 )?questions.*correctly|(?:answered|completed) all (?:three |3 )?questions"
+            + "|passed (?:my|the) (?:quiz|test)|earned (?:the )?blessing of time).*",
+            "[NPC] Oruo the Omniscient: All three questions answered correctly!",
+            "Ouro the Omniscient: You passed my test!");
+    static final TextPattern FAILED = TextPattern.anchored(PREFIX + "failed", "Omniscient", NPC
+            + "(?i).*\\b(?:wrong|incorrect(?:ly)?|failed)\\b.*",
+            "Oruo the Omniscient: You failed my test!", "[NPC] Ouro the Omniscient: Incorrect answer!");
+    static final TextPattern STATUE = TextPattern.anchored(PREFIX + "statue", "Omniscient", NPC + ".*",
+            "Ouro the Omniscient: Welcome, adventurers!", "[NPC] Oruo the Omniscient: Are you ready?");
+
+    static final List<Entry> ENTRIES = List.of(
+            boss("watcher", "The Watcher", "Stalker"),
+            boss("bonzo", "Bonzo", "New Necromancer"),
+            boss("scarf", "Scarf", "Apprentice Necromancer"),
+            boss("professor", "The Professor", "Professor"),
+            boss("thorn", "Thorn", "Shaman Necromancer"),
+            boss("livid", "Livid", "Master Necromancer"),
+            boss("sadan", "Sadan", "Necromancer Lord"),
+            fixed("wither_lords", "Maxor|Goldor|Storm|Necron",
+                    "What is the status of Goldor?", "What status do Maxor, Storm, Goldor and Necron share?",
+                    "The Wither Lords"),
+            fixed("rick", "brothers?",
+                    "Which brother lives in the Spider's Den?", "Which of the two brothers is in the Spider's Den?", "Rick"),
+            fixed("rick_brother", "Rick", "What is Rick's brother called?", "Who is the brother of Rick?", "Pat"),
+            fixed("glass_vendor", "stained glass|stained-glass",
+                    "Who sells stained glass in the Hub?", "Name the stained-glass merchant.", "Wool Weaver"),
+            fixed("pet_upgrader", "pets?", "Who upgrades pets?", "Who can raise a pet's rarity?", "Kat"),
+            fixed("nether_lady", "Nether", "Who is the lady of the Nether?", "Name the Nether lady.", "Elle"),
+            fixed("rogue_sword", "Rogue Sword", "Who gives you a Rogue Sword?", "Which villager offers the Rogue Sword?", "Jamie"),
+            count("minions", "unique minions", "How many unique minions exist?", "Count the unique minions.", 61, 61, ""),
+            count("souls_total", "Fairy Souls (?:are there )?(?:in total|in SkyBlock|overall)|total Fairy Souls|"
+                    + "Fairy Souls are there(?=\\s*\\?$)",
+                    "How many Fairy Souls are there in total?", "How many Fairy Souls in SkyBlock?", 273, 295, ""),
+            souls("hub", "(?<!Dungeon )Hub", "Hub", 80, 81),
+            souls("spiders_den", "Spider['’]s Den", "Spider's Den", 19, 19),
+            souls("end", "The End", "The End", 12, 12),
+            souls("farming_islands", "Farming Islands", "Farming Islands", 20, 20),
+            souls("crimson_isle", "Crimson Isle", "Crimson Isle", 29, 29),
+            souls("park", "The Park", "The Park", 12, 12),
+            souls("jerry", "Jerry['’]s Workshop", "Jerry's Workshop", 5, 5),
+            souls("deep_caverns", "Deep Caverns", "Deep Caverns", 21, 22),
+            souls("gold_mine", "Gold Mine", "Gold Mine", 12, 12),
+            souls("golemforge", "Golemforge", "Golemforge", 15, 15),
+            souls("dungeon_hub", "Dungeon Hub", "Dungeon Hub", 7, 7),
+            exclude("not_spiders_den", "(?:not|never|doesn['’]t).*Spider['’]s Den",
+                    "Which mob is not found in the Spider's Den?", "Which never appears in Spider's Den?",
+                    " ", "(?:Dasher|Splitter|Weaver|Voracious)(?: Spider)?|Spider Jockey|Silverfish|Gravel Skeleton"
+                            + "|(?:Toxic )?Rain Slime|Broodmother|Cave Spider|Arachne(?:'s (?:Brood|Keeper))?",
+                    "Dasher Spider", "Arachne's Keeper"),
+            exclude("not_end_dragon", "End Dragon|dragon.*End|not a dragon|not.*dragon",
+                    "Which is not an End Dragon?", "Which dragon does not live in The End?",
+                    "Dragon", "(?:Protector|Old|Wise|Unstable|Young|Strong|Superior) Dragon", "Wise Dragon", "Old Dragon"),
+            fixed("night_only", "at night|during (?:the )?night(?:time)?", "Which only spawns at night?",
+                    "Which mob only appears during the night?", "Zombie Villager"),
+            new Entry("year", Kind.YEAR, question("year", "year", "Which SkyBlock year is it?",
+                    "What year are we in?"), null));
+
+    static final List<TextPattern> ALL = patterns();
+
+    private static List<TextPattern> patterns() {
+        var all = new ArrayList<>(List.of(OPTION, VOTE, CORRECT, DONE, FAILED, STATUE));
+        for (Entry entry : ENTRIES) {
+            all.add(entry.question());
+            if (entry.answer() != null) all.add(entry.answer());
+        }
+        return List.copyOf(all);
+    }
+
+    private static Entry boss(String slug, String name, String answer) {
+        return fixed(slug, name.replace("The ", ""), "What is the status of " + name + "?",
+                "Which title belongs to " + name + "?", answer);
+    }
+
+    private static TextPattern question(String slug, String phrase, String first, String second) {
+        String guard = switch (slug) {
+            case "rick" -> "(?!.*\\bRick\\b)";
+            case "souls_hub" -> "(?!.*glass)";
+            case "souls_spiders_den" -> "(?!.*(?:brother|not|never|doesn['’]t))";
+            case "souls_end" -> "(?!.*dragon)";
+            default -> "";
+        };
+        return TextPattern.of(PREFIX + "q_" + slug, "(?i)(?!.*[:ⓐⓑⓒ])" + guard + ".*\\b(?:" + phrase + ")\\b.*",
+                "    " + first, "  " + second);
+    }
+
+    private static Entry fixed(String slug, String phrase, String first, String second, String answer) {
+        return new Entry(slug, Kind.FIXED, question(slug, phrase, first, second),
+                answer(slug, answer, answer, answer, answer));
+    }
+
+    private static Entry exclude(String slug, String phrase, String first, String second,
+                                 String anchor, String members, String a, String b) {
+        return new Entry(slug, Kind.EXCLUDE, question(slug, phrase, first, second),
+                answer(slug, anchor, members, a, b));
+    }
+
+    private static Entry souls(String slug, String phrase, String place, int old, int current) {
+        return count("souls_" + slug, phrase,
+                "How many Fairy Souls are on " + place + "?", "Count the Fairy Souls around " + place + ".",
+                old, current, place);
+    }
+
+    private static Entry count(String slug, String phrase, String first, String second, int old, int current, String place) {
+        String unit = slug.equals("minions") ? " Minions" : " Fairy Souls";
+        String numbers = old == current ? "" + old : "(?:" + old + "|" + current + ")";
+        // A bare 12 legitimately matches three keys. Include the island in those example lines
+        // so an override can be validated independently. Actual bare matches use the active slug.
+        String suffix = old == 12 ? " in " + place : "";
+        return new Entry(slug, Kind.FIXED, question(slug, phrase, first, second),
+                answer(slug, Integer.toString(old).substring(0, 1), numbers + "(?:" + unit + ")?"
+                        + (suffix.isEmpty() ? "" : "(?:" + suffix + ")?"), old + suffix, current + unit + suffix));
+    }
+
+    private static TextPattern answer(String slug, String anchor, String body, String first, String second) {
+        return TextPattern.anchored(PREFIX + "a_" + slug, anchor, OPTION_START + "(?:" + body + ")\\s*",
+                "  ⓐ " + first, "    ⓒ " + second);
+    }
+
+    private QuizData() {}
+}

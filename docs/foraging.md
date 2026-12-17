@@ -11,6 +11,7 @@
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
+| [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
 
 ## Tree progress (303)
 
@@ -500,6 +501,43 @@ A curated list could follow in SkyblockUltimate-Data. Separate work covers Mossy
 Shellwise, Coralot, Safari and Hideyho (`hunt-safari`), capsules (`hunt-capsule`) and
 catch flavour filtering in everyday. There is no glow, entity recolouring, through-wall
 mob highlighting or automation of lassos, nets or hits.
+
+## Hunting Box (#406)
+
+`foraging.hunting_box` reads the Hunting Box menu (`/huntingbox`) page by page and keeps a copy per
+profile, so the whole box is valued, not only the open page. It never clicks, sells or sends anything.
+
+### Reading the box
+
+- A page read replaces only the shards last seen on that page; a one-page box replaces everything;
+  while a search is active only the shown shards are updated and nothing is removed.
+- Shards sent to the box after a read (the Shards chat line) count as pending until the next read.
+- Surplus: for a maxed shard everything owned (`sell_maxed`), for a known rarity owned plus pending
+  minus what is still needed to reach X minus `keep_extra`; never for a locked shard, an unknown
+  rarity or a name in `keep_names`.
+- Beside the box: a panel with whole-box value, surplus, ready-to-level count and the top shards; a
+  hover card per shard (level, to next, to max, surplus, prices); slot marks for ready and surplus
+  shards with the surplus count. The card refreshes slot marks at once when a setting changes.
+
+### Values and rules
+
+Values: `foraging.box_value`, `box_shards`, `box_kinds`, `box_unpriced`, `box_surplus_value`,
+`box_surplus_shards`, `box_ready`, `box_pages_unread`, `box_read_age_minutes`, `box_sent_pending`,
+`box_top_sell` (all under `foraging.`). Triggers: `foraging.box_read` (page, pages),
+`foraging.box_level_ready` (name, id, owned) and `foraging.box_forget` (clears the stored box).
+HUD widget `foraging.hunting_box`, shown once the box was read on this profile.
+
+### Settings
+
+Under `foraging.hunting_box.`: `price_source` (`insta_sell`, `sell_order`, `none`), `panel`, `hover`,
+`require_shift`, `slot_marks`, `slot_text`, `rows`, `sort` (`surplus`, `value`, `count`, `name`),
+`keep_extra`, `keep_names`, `sell_maxed`, `include_sent`, `stale_hours`, `alert_ready`, `sound`.
+
+### Not verified yet
+
+Menu title with its page counter, owned, syphon, attribute, requirement, maxed and shard-code lore
+lines, and whether box icons carry the creature name: all need a `/sbu record` of the box. The menu
+patterns are feature-local, so they are not yet correctable from the data repository.
 
 ## Not done yet
 
