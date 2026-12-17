@@ -3,36 +3,60 @@ package io.github.maltenn.skyblockultimate.features.garden;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.MenuItem;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/** Plain menu lore, unverified until we have a visitor recording. No slot or menu type assumptions. */
+/** Plain menu lore. No slot or menu type assumptions. */
 record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long brass) {
     record Item(String name, long count, boolean missing) {
     }
 
+    /** Source: SkyHanni VisitorRewardWarning.kt; OBSERVED */
+    static final TextPattern ACCEPT = TextPattern.of("garden.visitor.accept",
+            "(?i)Accept(?: Offer)?", "Accept Offer", "Accept");
+    /** Source: Skyblocker VisitorHelper.java; OBSERVED */
+    private static final TextPattern VISITS = TextPattern.of("garden.visitor.visits",
+            ".*Times Visited.*", "Times Visited: 3");
+    /** Source: SkyHanni GardenVisitorCompactChat.kt; OBSERVED */
+    private static final TextPattern REWARD = TextPattern.of("garden.visitor.reward",
+            "\\+?\\s*(?<item>.+)", "+2x Gold Essence", "+Crystal Hollows Pass", "Space Helmet");
+    /** Source: SkyHanni GardenVisitorTooltip.kt; OBSERVED */
     private static final TextPattern REQUIRED = TextPattern.of("garden.visitor.required",
             "(?i)items required:?", "Items Required:", "ITEMS REQUIRED");
+    /** Source: SkyHanni VisitorToolTipParser.kt; OBSERVED */
     private static final TextPattern REWARDS = TextPattern.of("garden.visitor.rewards",
             "(?i)rewards:?", "Rewards:");
+    /** Source: SkyHanni GardenVisitorTooltipTest.kt; OBSERVED */
     private static final TextPattern CHARMED = TextPattern.of("garden.visitor.charmed",
             "(?i)(?<text>.+?)\\s*(?:[❤♥]\uFE0F?|\\(charmed\\))", "+150 Copper ❤", "Sam (Charmed)");
-    private static final String NUMBER = "(?:\\d{1,3}(?:,\\d{3})+|\\d+)";
+    private static final String NUMBER = "(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?[kmb]?";
+    /** Source: SkyHanni GardenVisitorTooltip.kt; OBSERVED */
     private static final TextPattern BRASS = TextPattern.of("garden.visitor.brass",
-            "(?i)\\+?\\s*(?<amount>" + NUMBER + ")\\s+(?:Brass|Copper)", "+20 Brass", "+1,200 Copper");
+            "(?i)\\+?\\s*(?<amount>" + NUMBER + ")\\s+(?:Brass|Copper)", "+20 Brass", "+1,200 Copper",
+            "+20 Copper", "+23 Copper", "+150 Copper", "+32 Copper");
+    /** Source: SkyHanni VisitorToolTipParserTest.kt; OBSERVED */
     private static final TextPattern AMOUNT = TextPattern.of("garden.visitor.amount",
-            "(?i)(?<name>.+?)\\s+[x×]\\s*(?<amount>" + NUMBER + ")", "Enchanted Hay Bale x2,240");
+            "(?i)(?<name>.+?)\\s+[x×]\\s*(?<amount>" + NUMBER + ")", "Enchanted Hay Bale x2,240",
+            "Enchanted Hay Bale x28", "Enchanted Sugar Cane x9,639", "Fine Flour x3");
+    /** Source: SkyHanni UtilsPatterns.kt; OBSERVED */
     private static final TextPattern PREFIX = TextPattern.of("garden.visitor.prefix",
-            "(?i)(?<amount>" + NUMBER + ")x?\\s+(?<name>.+)", "2x Gold Essence", "3 Fine Flour");
+            "(?i)(?<amount>" + NUMBER + ")x?\\s+(?<name>.+)", "2x Gold Essence", "3 Fine Flour",
+            "8x Enchanted Pork", "10x Glacite Jewel", "1.5k Wheat");
+    /** Source: no reference; UNVERIFIED */
     private static final TextPattern MISSING = TextPattern.of("garden.visitor.missing",
             "(?i)(?<text>.+?)\\s*(?:✖|✗|❌|\\(missing\\))", "Wheat x2 (Missing)", "Carrot ✖");
+    /** Source: SkyHanni GardenVisitorDropStatistics.kt; OBSERVED */
     private static final TextPattern BONUS = TextPattern.of("garden.visitor.bonus",
-            "(?i)\\+?\\s*[\\d.,]+[km]?\\s+(?:[\\p{L} ]+ (?:XP|Experience|Powder)|Bits|Pelts)",
-            "+5k Farming XP", "+15 Garden Experience", "+5 Bits");
+            "(?i)\\+?\\s*[\\d.,]+[kmb]?\\s+(?:[\\p{L} ]+ (?:XP|Experience|Powder)|Bits|Pelts)",
+            "+5k Farming XP", "+15 Garden Experience", "+5 Bits", "+100k Farming XP", "+75 Garden Experience",
+            "+7.2k Farming XP", "+10 Bits", "+2 Pelts", "+11k Farming XP", "+1,241 Gemstone Powder",
+            "+20 Garden Experience", "+18.2k Farming XP", "+12 Bits", "+968 Mithril Powder", "+754 Gemstone Powder");
+    /** Source: SkyHanni GardenVisitorTooltipTest.kt; OBSERVED */
     private static final TextPattern FOOTER = TextPattern.of("garden.visitor.footer",
-            "(?i)(?:click |you (?:don't|do not|have|need) |right-click |left-click ).*",
-            "Click to accept!", "You don't have the required items!");
+            "(?i)(?:missing items!|click |you (?:don't|do not|have|need) |right-click |left-click ).*",
+            "Missing items!", "Click to give!", "Click to accept!", "You don't have the required items!");
 
     static Optional<VisitorOffer> read(Menu menu, String waiting) {
         for (MenuItem button : menu.items()) {
@@ -57,7 +81,7 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
     private static String visitor(Menu menu, String waiting) {
         String title = clean(menu.title());
         for (MenuItem item : menu.items()) {
-            if (item.loreValue("Times Visited").isPresent()) {
+            if (item.lore().stream().anyMatch(VISITS.compiled().asMatchPredicate())) {
                 return clean(item.name());
             }
         }
@@ -103,7 +127,8 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
                     } else if (BONUS.compiled().matcher(line).matches()) {
                         bonus = true;
                     } else {
-                        rewards.add(item(line.startsWith("+") ? line.substring(1).strip() : line, false));
+                        var reward = REWARD.compiled().matcher(line);
+                        if (reward.matches()) rewards.add(item(reward.group("item"), false));
                     }
                 }
             }
@@ -126,7 +151,14 @@ record VisitorOffer(String name, List<Item> requests, List<Item> rewards, long b
     }
 
     private static long quantity(String amount) {
-        long count = Long.parseLong(amount.replace(",", ""));
+        int power = switch (Character.toLowerCase(amount.charAt(amount.length() - 1))) {
+            case 'k' -> 3;
+            case 'm' -> 6;
+            case 'b' -> 9;
+            default -> 0;
+        };
+        String digits = power == 0 ? amount : amount.substring(0, amount.length() - 1);
+        long count = new BigDecimal(digits.replace(",", "")).movePointRight(power).longValueExact();
         if (count <= 0) {
             throw new NumberFormatException(amount);
         }

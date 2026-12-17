@@ -52,9 +52,8 @@ public final class Visitors implements Feature {
             TabWidget w = widget.get();
             List<String> waiting = new ArrayList<>();
             for (String line : w.lines()) {
-                if (!line.contains(":")) {
-                    waiting.add(GardenTab.name(line));
-                }
+                String name = GardenTab.name(line);
+                if (!name.isEmpty()) waiting.add(name);
             }
             long n = GardenTab.number(w.headerValue()).orElse(waiting.size());
             count.set(n);

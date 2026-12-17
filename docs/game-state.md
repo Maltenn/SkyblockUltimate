@@ -351,7 +351,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `menu.composter` | verified | `Composter` |
 | `menu.composter_upgrades` | verified | `Composter Upgrades` |
 | `menu.garden_upgrades` | verified | `Garden Upgrades` |
-| `menu.crop_milestones` | unverified | `Crop Milestones` |
+| `menu.crop_milestones` | observed | `Crop Milestones` (SkyHanni GardenCropMilestoneInventory.kt) |
 | `menu.heart_of_the_forest` | verified | `Heart of the Forest` |
 | `menu.heart_of_the_mountain` | unverified | `Heart of the Mountain` |
 | `menu.melody` | verified | `Melody ♫` |
@@ -597,7 +597,7 @@ The Garden module checks cleaned lines from the 2026-12-14 recordings in
 
 ### Garden plots (#376)
 
-Configure Plots uses the existing menu title and `sidebar.garden.plot` name pattern.
+Configure Plots uses `menu.garden.plot` so a custom name ending in x2 stays intact.
 `PlotBookTest` checks these stripped lore lines against the 2026-12-14 menu capture.
 
 | Key | Confidence | Example | Recording |
@@ -621,25 +621,74 @@ Configure Plots uses the existing menu title and `sidebar.garden.plot` name patt
 ### Garden composter upgrades
 
 The 2026-12-14 recordings verify the titles `Composter` and `Composter Upgrades` only.
-The Garden feature reads item names only in `composter_upgrades`. Its **unverified**
+The Garden feature reads item names only in `composter_upgrades`. Its **observed**
 `menu.garden.composter_upgrade` pattern captures the name and optional Roman tier.
 Synthetic examples include `Composter Speed XII`, `Multi Drop`, `Fuel Cap XXV`,
 `Organic Matter Cap IV` and `Cost Reduction IX`. No numeral means zero. Invalid tiers
 leave the last reading intact. Record both menus with contents and check high tiers,
 locked upgrades and timing against the tab balances.
 
-### Garden visitor menu (all unverified)
+### Garden pattern sources (2026-12-17)
 
-The Garden reader scans plain menu lore regardless of title or slot. Keys below use
-the `garden.visitor.` prefix. The recorded Brass sidebar doesn't verify offer lore.
+Feature patterns consume plain text after formatting and private icons are removed.
+Tab values exclude the field label. The plot tables above distinguish recorded examples
+from additional variants. Observed means a reference reads this field, without implying
+a capture of every spelling. In particular the visitor currency examples show Copper,
+and Brass and the parenthesized charm suffix still need a recording.
 
-| Key | Synthetic example |
-| --- | --- |
-| `required`, `rewards` | `Items Required:` then `REWARDS` (case insensitive) |
-| `amount`, `prefix` | `Enchanted Hay Bale x2,240`, `2x Gold Essence` |
-| `brass`, `charmed` | `+20 Brass`, `+150 Copper ❤`, `Sam (Charmed)` |
-| `missing` | `Wheat x2 (Missing)`, `Carrot ✖` |
-| `bonus`, `footer` | `+15 Garden Experience`, `Click to accept!` |
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `chat.garden.repellent` | observed | SkyHanni NonGodPotEffect.kt |
+| `chat.garden.spray_washed` | observed | SkyHanni GardenPlotApi.kt |
+| `chat.garden.sprayed` | observed | SkyHanni GardenPlotApi.kt |
+| `garden.name` | observed | SkyHanni VisitorApi.kt |
+| `garden.pest` | observed | SkyHanni PestType.kt |
+| `garden.rancher_sign` | observed | SkyHanni SignUtils.kt, Skyblocker AbstractSignEditScreenMixin.java |
+| `garden.visitor.accept` | observed | SkyHanni VisitorRewardWarning.kt |
+| `garden.visitor.amount` | observed | SkyHanni VisitorToolTipParserTest.kt |
+| `garden.visitor.bonus` | observed | SkyHanni GardenVisitorDropStatistics.kt |
+| `garden.visitor.brass` | observed | SkyHanni GardenVisitorTooltip.kt |
+| `garden.visitor.charmed` | observed | SkyHanni GardenVisitorTooltipTest.kt |
+| `garden.visitor.footer` | observed | SkyHanni GardenVisitorTooltipTest.kt |
+| `garden.visitor.missing` | unverified | no reference |
+| `garden.visitor.prefix` | observed | SkyHanni UtilsPatterns.kt |
+| `garden.visitor.required` | observed | SkyHanni GardenVisitorTooltip.kt |
+| `garden.visitor.reward` | observed | SkyHanni GardenVisitorCompactChat.kt |
+| `garden.visitor.rewards` | observed | SkyHanni VisitorToolTipParser.kt |
+| `garden.visitor.visits` | observed | Skyblocker VisitorHelper.java |
+| `menu.garden.composter_upgrade` | observed | SkyHanni ComposterUpgradesData.kt |
+| `menu.garden.configure_plots` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.harvest` | observed | SkyHanni CropMilestonesApi.kt |
+| `menu.garden.milestone` | observed | Skyblocker CropMilestonesAdder.java |
+| `menu.garden.plot_cost_item` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_cost` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_greenhouse` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_pests` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_preset` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_ready` | unverified | no reference |
+| `menu.garden.plot_requirement` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot_short` | verified | SBU 2026-12-14 live recordings |
+| `menu.garden.plot` | observed | SkyHanni GardenPlotApi.kt |
+| `menu.garden.total` | observed | SkyHanni CropMilestonesApi.kt |
+| `sidebar.garden.plot_pests` | verified | SBU 2026-12-14 live recordings |
+| `sidebar.garden.plot` | observed | SkyHanni PestApi.kt |
+| `tab.garden.contest_crop` | observed | Skyblocker JacobsContestWidget.java, SkyHanni GardenNextJacobContest.kt |
+| `tab.garden.contest_start` | observed | Skyblocker JacobsContestWidget.java |
+| `tab.garden.duration` | observed | SkyHanni EffectApi.kt, PestSpawnTimer.kt, CalendarApi.kt |
+| `tab.garden.inactive` | observed | SkyHanni ComposterApi.kt |
+| `tab.garden.milestone` | observed | SkyHanni CropMilestonesApi.kt |
+| `tab.garden.number` | observed | SkyHanni ComposterDisplay.kt, TabWidget.kt, PestSpawnTimer.kt |
+| `tab.garden.repellent` | observed | SkyHanni EffectApi.kt |
+| `tab.garden.spray` | observed | SkyHanni GardenPlotApi.kt |
+| `tab.garden.traps` | observed | SkyHanni TabWidget.kt |
+
+Shared verified entries are `tab.known_widget`, `sidebar.area_after_time`,
+`menu.composter` and `menu.composter_upgrades`. SkyHanni TabWidget.kt confirms the
+widget headers. ComposterDisplay.kt reads Organic Matter, Fuel, Stored Compost and
+Time Left. PestSpawnTimer.kt reads Alive and Cooldown, PestApi.kt reads Plots,
+and GardenVisitorTimer.kt reads Next Visitor. Those label lookups use TabWidget.value.
+Record the ready-to-unlock prompt in Garden overview and missing request markers
+in Visitors. The Spaceman footer “Missing items!” is separate from individual markers.
 
 ## Mobs (name tags)
 
@@ -984,7 +1033,7 @@ server confirmation. See the [lane checks](garden.md#blocks-per-second-352-garde
 
 | Key or read | Confidence | Examples or interpretation |
 | --- | --- | --- |
-| `garden.rancher_sign` | unverified | `Set your speed cap`, `Enter max speed`, `Maximum Speed` on one or two adjacent lines of the Rancher's Boots sign |
+| `garden.rancher_sign` | observed (SkyHanni SignUtils.kt) | `Set your speed cap`, `Enter max speed`, `Maximum Speed` on one or two adjacent lines of the Rancher's Boots sign |
 | `PlayerPosition.walkSpeed()` | unverified | Divide movement speed by the vanilla sprint multiplier when present, multiply by 1000 and round. Compare with menu Speed and boots caps 155 and 400. |
 
 ## Sweep (#349)

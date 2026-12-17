@@ -143,6 +143,9 @@ class CropMilestonesTest {
         crops.tab("Wheat 99: 5%");
         crops.menu("Wheat 1", List.of("Total: 2,34"));
         assertTrue(crops.progress("Wheat").isEmpty());
+        crops.menu("Milestone", List.of("Harvest Cocoa Beans on your", "Total: 1.5M"));
+        assertEquals(MilestoneTable.CROPS.get("Cocoa Beans").progress(1_500_000),
+                crops.progress("Cocoa Beans").orElseThrow());
         crops.menu("Milestone", List.of("Harvest Melon Slice on your Garden", "Total: 36,967,397"));
         crops.tab("Melon 1: 2%");
         assertEquals(MilestoneTable.CROPS.get("Melon").progress(36_967_397), crops.progress("Melon").orElseThrow());

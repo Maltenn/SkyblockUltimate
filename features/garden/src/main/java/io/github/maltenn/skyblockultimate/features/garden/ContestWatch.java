@@ -58,16 +58,14 @@ public final class ContestWatch implements Feature {
             }
             TabWidget w = widget.get();
             List<String> next = new ArrayList<>();
+            OptionalLong seconds = OptionalLong.empty();
             for (String line : w.lines()) {
-                if (!line.contains(":")) {
-                    String crop = GardenTab.name(line);
-                    if (!crop.isEmpty()) {
-                        next.add(crop);
-                    }
-                }
+                var start = GardenPatterns.START.compiled().matcher(line);
+                var crop = GardenPatterns.CROP.compiled().matcher(line);
+                if (start.matches()) seconds = GardenTab.seconds(start.group("time"));
+                else if (crop.matches()) next.add(crop.group("crop").strip());
             }
             crops.set(String.join(", ", next));
-            OptionalLong seconds = w.value("Starts In").map(GardenTab::seconds).orElse(OptionalLong.empty());
             if (seconds.isEmpty()) {
                 startsIn.clear();
                 return;

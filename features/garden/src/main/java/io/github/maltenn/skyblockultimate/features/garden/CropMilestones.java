@@ -14,14 +14,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** One profile's known crop totals. A missing baseline is different from a known zero. */
 final class CropMilestones {
-    private static final Pattern TAB = Pattern.compile("([A-Za-z ]+) (\\d{1,2}): (MAX|\\d{1,3}(?:\\.\\d+)?%)");
-    private static final Pattern ICON = Pattern.compile("([A-Za-z ]+?)(?: Milestone)? (\\d{1,2})");
-    private static final Pattern HARVEST = Pattern.compile("Harvest (.+?) on your.*");
-    private static final Pattern TOTAL = Pattern.compile("Total: (\\d{1,3}(?:,\\d{3}){1,4}|\\d{1,15})");
     private final Tracker tracker;
     private final Triggers triggers;
     private final Map<String, Long> counts = new HashMap<>();
@@ -117,7 +112,7 @@ final class CropMilestones {
     }
 
     void tab(String line) {
-        Matcher m = TAB.matcher(GardenTab.name(line));
+        Matcher m = GardenPatterns.TAB.compiled().matcher(line.strip());
         if (!m.matches()) {
             return;
         }
@@ -156,7 +151,7 @@ final class CropMilestones {
         if (!menu.type().equals("crop_milestones")) {
             return Optional.empty();
         }
-        Matcher m = ICON.matcher(GardenTab.name(name));
+        Matcher m = GardenPatterns.ICON.compiled().matcher(GardenTab.name(name));
         if (!m.matches() || !MilestoneTable.CROPS.containsKey(canonical(m.group(1)))) {
             return Optional.empty();
         }
@@ -167,16 +162,16 @@ final class CropMilestones {
     }
 
     void menu(String name, List<String> lore) {
-        Matcher item = ICON.matcher(GardenTab.name(name));
+        Matcher item = GardenPatterns.ICON.compiled().matcher(GardenTab.name(name));
         String crop = item.matches() ? canonical(item.group(1)) : canonical(name.strip());
         Long count = null;
         for (String line : lore) {
-            Matcher harvest = HARVEST.matcher(line.strip());
-            Matcher total = TOTAL.matcher(line.strip());
+            Matcher harvest = GardenPatterns.HARVEST.compiled().matcher(line.strip());
+            Matcher total = GardenPatterns.TOTAL.compiled().matcher(line.strip());
             if (harvest.matches()) {
                 crop = canonical(harvest.group(1));
             } else if (total.matches()) {
-                count = Long.parseLong(total.group(1).replace(",", ""));
+                count = GardenTab.number(total.group(1)).orElseThrow();
             }
         }
         if (count != null && MilestoneTable.CROPS.containsKey(crop)) {

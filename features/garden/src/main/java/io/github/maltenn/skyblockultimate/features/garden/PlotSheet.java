@@ -57,7 +57,7 @@ record PlotSheet(Map<String, Entry> entries) {
         for (MenuItem item : menu.items()) {
             var cell = new Cell(item.slot() % 9 - 2, item.slot() / 9);
             var number = PlotGrid.number(cell);
-            var match = SprayPatterns.PLOT.compiled().matcher(item.name());
+            var match = SprayPatterns.MENU_PLOT.compiled().matcher(item.name());
             if (number.isEmpty() || !match.matches()) continue;
             String n = number.get();
             entries.put(n, parse(cell, n, match.group("plot").strip(), item.lore()));
@@ -81,7 +81,7 @@ record PlotSheet(Map<String, Entry> entries) {
             var requirement = PlotCostPatterns.REQUIREMENT.compiled().matcher(line);
             if (requirement.matches()) {
                 level = level(requirement.group("level"));
-                met = level.isPresent() && "✔✓".contains(requirement.group("mark"));
+                met = level.isPresent() && requirement.group("met") != null;
             }
         }
         Status status;

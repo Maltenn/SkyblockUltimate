@@ -945,7 +945,10 @@
           "todo": [
             "Warp to the Garden",
             "Stand in the barn area",
-            "Press Tab: read visitors, pests"
+            "Press Tab: read visitors, pests",
+            "Open Configure Plots",
+            "Hover a plot ready to unlock",
+            "Compare a blocked plot"
           ],
           "judge": [
             "Garden card = tab visitors",
@@ -973,7 +976,8 @@
           "todo": [
             "Go to a plot with a crop",
             "Farm it for two minutes",
-            "Then hold a wrong tool a moment"
+            "Then hold a wrong tool a moment",
+            "Open Crop Milestones"
           ],
           "judge": [
             "BPS and crop rate are believable",
@@ -1003,7 +1007,8 @@
           "title": "Visitors",
           "todo": [
             "Walk to a visitor in the barn",
-            "Right-click to see the offer"
+            "Right-click to see the offer",
+            "Check missing item markers"
           ],
           "judge": [
             "Offer shows cost and profit"
@@ -1042,7 +1047,8 @@
           "title": "Pests",
           "todo": [
             "Wait for pests to spawn",
-            "Follow the markers to them"
+            "Follow the markers to them",
+            "Check trap lists and None"
           ],
           "judge": [
             "Alert at your pest threshold",
