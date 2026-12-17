@@ -545,6 +545,14 @@ visible body still makes a mob, without a box. Invisible bodies are never read (
 Features get `Mob` records (name, level, health, boss, "Spawned by", your own boss) and the
 `MobsUpdated` event. Details: [combat-fishing.md](combat-fishing.md).
 
+## Fishing clutter (#312)
+
+Three unverified local render patterns in `RenderPlan` use plain text. `fishing.chum.title`
+matches titles such as `Alex's Chum Bucket` and `Sam's Chumcap Bucket`. `fishing.chum.count`
+matches a line containing `/10 Chums`. `fishing.chum.bucket` matches the head or hand item
+`Empty Chum Bucket` or `Empty Chumcap Bucket`. These are local defaults outside the domain
+catalogue. Verify both variants and the stand positions in a crowded fishing spot.
+
 ## Fishing marker (#262)
 
 `world.fishing.bite_marker` is **unverified**. On a colour-stripped armor stand name, the

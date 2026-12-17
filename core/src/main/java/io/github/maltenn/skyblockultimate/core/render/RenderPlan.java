@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.render;
 
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -20,12 +21,20 @@ public final class RenderPlan {
     /** Digits with Hypixel's damage decorations around them ({@code ✧12,345✧}, {@code 1,234}). */
     private static final Pattern DAMAGE = Pattern.compile("^[^\\p{L}\\d]*[\\d][\\d,.]*[kKmMbB]?[^\\p{L}\\d]*$");
 
+    // Unverified until a crowded fishing session is recorded.
+    private static final TextPattern TITLE = TextPattern.of("fishing.chum.title",
+            ".*'s Chum(cap)? Bucket", "Alex's Chum Bucket", "Sam's Chumcap Bucket");
+    private static final TextPattern COUNT = TextPattern.of("fishing.chum.count", ".*/10 Chums.*", "3/10 Chums");
+    private static final TextPattern BUCKET = TextPattern.of("fishing.chum.bucket",
+            "Empty Chum(cap)? Bucket", "Empty Chum Bucket", "Empty Chumcap Bucket");
+    private static final Pattern COLOR = Pattern.compile("\u00a7.");
+
     private RenderPlan() {
     }
 
     /** What the platform sees of one entity. */
     public enum Kind {
-        ARMOR_STAND, ITEM, PLAYER, OTHER
+        ARMOR_STAND, ITEM, PLAYER, FISHING_HOOK, OTHER
     }
 
     /**
@@ -35,16 +44,27 @@ public final class RenderPlan {
      * @param name the custom name, or empty
      * @param nameVisible whether the custom name floats above it
      * @param wearsSomething armor stands: anything in an equipment slot
-     * @param realPlayer players: a real player rather than an NPC, and not the local player
+     * @param realPlayer players: a real player rather than an NPC, and not the local player. For hooks, foreign or unknown owner
      * @param distance blocks from the camera
+     * @param x horizontal position
+     * @param z horizontal position
+     * @param equipment hover names of head and hand items
      */
     public record Seen(int id, Kind kind, boolean invisible, String name, boolean nameVisible, boolean wearsSomething,
-            boolean realPlayer, double distance) {
+            boolean realPlayer, double distance, double x, double z, List<String> equipment) {
+        public Seen {
+            equipment = List.copyOf(equipment);
+        }
+
+        public Seen(int id, Kind kind, boolean invisible, String name, boolean nameVisible, boolean wearsSomething,
+                boolean realPlayer, double distance) {
+            this(id, kind, invisible, name, nameVisible, wearsSomething, realPlayer, distance, 0, 0, List.of());
+        }
     }
 
     /** What an entity is for the limits. */
     public enum Role {
-        DECORATIVE, NAME_TAG, DAMAGE_NUMBER, GROUND_ITEM, OTHER_PLAYER, OTHER
+        DECORATIVE, NAME_TAG, DAMAGE_NUMBER, GROUND_ITEM, OTHER_PLAYER, OTHER_BOBBER, CHUM, OTHER
     }
 
     public static Role role(Seen e) {
@@ -58,6 +78,7 @@ public final class RenderPlan {
                 }
                 yield DAMAGE.matcher(e.name().strip()).matches() ? Role.DAMAGE_NUMBER : Role.NAME_TAG;
             }
+            case FISHING_HOOK -> e.realPlayer() ? Role.OTHER_BOBBER : Role.OTHER;
             case ITEM -> Role.GROUND_ITEM;
             case PLAYER -> e.realPlayer() ? Role.OTHER_PLAYER : Role.OTHER;
             case OTHER -> Role.OTHER;
@@ -66,14 +87,24 @@ public final class RenderPlan {
 
     /** The ids not to draw under these limits. */
     public static Set<Integer> hidden(List<Seen> entities, Limits limits) {
+        return hidden(entities, limits, "");
+    }
+
+    public static Set<Integer> hidden(List<Seen> entities, Limits limits, String self) {
         Set<Integer> hidden = new HashSet<>();
         if (limits.none()) {
             return hidden;
         }
         Map<Role, List<Seen>> byRole = new EnumMap<>(Role.class);
+        Set<Integer> chum = limits.hideChum() ? chumIds(entities, self) : Set.of();
         for (Seen e : entities) {
-            byRole.computeIfAbsent(role(e), r -> new ArrayList<>()).add(e);
+            Role role = chum.contains(e.id()) ? Role.CHUM : role(e);
+            byRole.computeIfAbsent(role, r -> new ArrayList<>()).add(e);
         }
+        if (limits.hideOtherBobbers()) {
+            byRole.getOrDefault(Role.OTHER_BOBBER, List.of()).forEach(e -> hidden.add(e.id()));
+        }
+        byRole.getOrDefault(Role.CHUM, List.of()).forEach(e -> hidden.add(e.id()));
         if (limits.hideDecorativeStands()) {
             byRole.getOrDefault(Role.DECORATIVE, List.of()).forEach(e -> hidden.add(e.id()));
         }
@@ -95,6 +126,66 @@ public final class RenderPlan {
         cap(byRole.getOrDefault(Role.DAMAGE_NUMBER, List.of()), limits.maxDamageNumbers(), hidden);
         cap(byRole.getOrDefault(Role.GROUND_ITEM, List.of()), limits.maxItems(), hidden);
         return hidden;
+    }
+
+    private static Set<Integer> chumIds(List<Seen> entities, String self) {
+        List<Seen> own = new ArrayList<>();
+        List<Seen> others = new ArrayList<>();
+        List<Seen> parts = new ArrayList<>();
+        Set<Integer> ids = new HashSet<>();
+        for (Seen e : entities) {
+            if (e.kind() != Kind.ARMOR_STAND) {
+                continue;
+            }
+            String name = plain(e.name());
+            if (e.nameVisible() && TITLE.compiled().matcher(name).matches()) {
+                if (!self.isEmpty() && name.contains(self)) {
+                    own.add(e);
+                } else {
+                    others.add(e);
+                    ids.add(e.id());
+                }
+            } else if ((e.nameVisible() && COUNT.compiled().matcher(name).matches())
+                    || (e.wearsSomething() && e.equipment().stream().anyMatch(RenderPlan::bucket))) {
+                parts.add(e);
+            }
+        }
+        // Protect ambiguous parts when two buckets overlap.
+        for (Seen part : parts) {
+            if (nearTitle(part, others) && !nearTitle(part, own)) {
+                ids.add(part.id());
+            }
+        }
+        return ids;
+    }
+
+    private static boolean bucket(String name) {
+        return BUCKET.compiled().matcher(plain(name)).matches();
+    }
+
+    private static String plain(String name) {
+        return name.indexOf('\u00a7') < 0 ? name : COLOR.matcher(name).replaceAll("");
+    }
+
+    private static boolean nearTitle(Seen part, List<Seen> titles) {
+        for (Seen title : titles) {
+            if (Math.abs(title.x() - part.x()) <= 0.5 && Math.abs(title.z() - part.z()) <= 0.5) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static boolean drawFishingParticle(String type, double distanceToOwnBobber, Limits limits) {
+        var focus = limits.fishingFocus();
+        return focus.radius() == 0 || distanceToOwnBobber <= focus.radius() || !focus.particles().contains(type);
+    }
+
+    /** Long.MIN_VALUE denotes no previous play. */
+    public static boolean playSound(String id, long nowMs, long lastSameMs, boolean ownBobberNear, Limits limits) {
+        var focus = limits.fishingFocus();
+        return ownBobberNear || focus.radius() == 0 || !focus.sounds().contains(id)
+                || (focus.soundGapMs() > 0 && (lastSameMs == Long.MIN_VALUE || nowMs - lastSameMs >= focus.soundGapMs()));
     }
 
     private static boolean kept(Seen e, Limits limits) {

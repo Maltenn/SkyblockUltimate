@@ -21,7 +21,7 @@ abstract class ParticleEngineMixin implements RenderLimitHook.Applied {
     private void sbu$createParticle(ParticleOptions options, double x, double y, double z, double dx, double dy,
                                     double dz, CallbackInfoReturnable<Particle> cir) {
         WorldSignals.particle(options, x, y, z);
-        if (!RenderLimitHook.mayCreate(options)) {
+        if (!RenderLimitHook.mayCreate(options, x, y, z)) {
             cir.setReturnValue(null);
         }
     }

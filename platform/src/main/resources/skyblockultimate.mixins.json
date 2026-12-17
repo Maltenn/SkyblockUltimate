@@ -30,6 +30,7 @@
     "PlayerTabOverlayAccessor",
     "PlayerTabOverlayMixin",
     "SlotWidgetMixin",
+    "SoundManagerMixin",
     "TooltipMixin",
     "skin.AbstractButtonSkinMixin",
     "skin.AbstractScrollAreaSkinMixin",
