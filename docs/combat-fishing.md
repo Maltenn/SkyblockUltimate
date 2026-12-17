@@ -2373,6 +2373,77 @@ Warnings include other players' mobs until `RareBook` exposes ownership. This fe
 excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
 to `MobReader` for trailing icons awaits the manager's review after recording.
 
+## Diana sharing (#542)
+
+### How sharing works
+
+On the Hub during the Mythological Ritual, a rare dig prompts you to type `!inq`.
+Try `/pc !inq`. The hint shows the mob, ownership, range and channel. **Enter once**
+to fill the line locally, check or edit it, then **Enter again** to send it yourself.
+The mod never sends a chat message or command. Repeating a fill within a minute
+shows a warning because Hypixel may reject it. There is no automatic retry.
+
+Use the current channel, party (`/pc`, `/p chat`, `/party chat`), all chat (`/ac`),
+guild (`/gc`), officer (`/oc`), co-op (`/cc`) or private chat (`/msg Bob`, `/w Bob`, `/r`).
+Only the token changes. For compatibility, put it last. A fill looks like
+`x: 12, y: 70, z: -30 | Minos Inquisitor`. Skyblocker reads the axes, SkyHanni
+reads the name after the bar and SBO expects the name to end the line.
+
+The nearest matching mob within 12 blocks of the dig in the first five seconds
+becomes the target. New hints use its current block, rounded down. Until matched,
+the dig position is marked approximate and expires after the configured timeout.
+Three consecutive missing reads within 20 blocks end a tracked target.
+Minos Inquisitor, Sphinx, Manticore and King Minos have their own names.
+Names in `world.diana_rare.extra_names` share the generic “Rare creature” kind.
+
+### Received shares
+
+Enable `world.chat_coords` and the relevant channel (party on by default, public off).
+Its marker event covers SkyHanni, SBO, Skyblocker and plain coordinates with a
+recognisable rare mob in the note. A matching echo from you confirms your fill once.
+Other players' shares get a title, sound, countdown label and up to three nearby
+entries on the Shares card. The label shows chat information only.
+
+A new share replaces that sender's previous one. Reports of the same kind within
+10 blocks share one label. Death and kill-time reports clear the reporting sender,
+as does the digger's own death. Within 20 horizontal blocks, five seconds without
+a matching mob within 30 blocks of the point clears the entry. Leaving the Hub,
+changing server or losing the ritual clears the session.
+
+### Settings
+
+Under `world.diana_share`, `share`, `notify`, `receive`, `title`, `sound`, `labels` and
+`hud` default on. `token` defaults to `!inq` (2–8 characters without spaces or
+formatting codes). `share_others` defaults off. Turn it on to offer the closest
+visible rare within 32 blocks from available mob reads when you have no target
+of your own. `seconds` defaults to 60 (15–180) for received and approximate points.
+
+### Values and triggers
+
+`diana.share_target` and `diana.share_target_distance` identify the target and range
+in metres. `diana.share_received` counts live groups. `diana.share_nearest`,
+`diana.share_nearest_distance` and `diana.share_nearest_seconds` give the nearest
+mob and sender, metres and remaining seconds.
+
+Diana sharing supplies `diana.share_ready` (`kind`, `own`, `approximate`), `diana.share_filled` (`kind`, `channel`), `diana.share_sent` (`kind`, `channel`), `diana.share_received` (`kind`, `sender`, `channel`, `distance`) and `diana.share_cleared` (`kind`, `sender`, `reason`).
+Clear reasons are `dead`, `died`, `expired`, `not_found`, `replaced` and `left_island`.
+Triggers omit coordinates.
+
+### Not verified yet
+
+Use `/sbu record` during a ritual with a party. Capture the dig line, spawn delay
+and distance from the burrow, the name tag and feet height to check Y, and whether
+SkyHanni and SBO party members see a rare waypoint from the filled line. Check the
+Hub death wording, actual despawn time and the duplicate-message refusal text.
+
+### Not in this run
+
+One-key or one-click sharing needs a reviewed outbound API in api and platform.
+Automatic spawn, death, cocoon and kill-time messages are excluded permanently.
+Generic chat markers keep their own style and lifetime. No new `/sbu` command or
+per-mob toggles are included. Loot sharing (`diana-lootshare`) and fight timers
+(`diana-kill-time`) are separate work.
+
 ## Warp suggestions (`world.warp_suggest`, #464)
 
 Enabled by default, rated SAFE. The Warp card compares your distance to the newest fresh

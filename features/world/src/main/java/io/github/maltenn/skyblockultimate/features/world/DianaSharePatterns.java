@@ -1,0 +1,45 @@
+package io.github.maltenn.skyblockultimate.features.world;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+
+public final class DianaSharePatterns {
+    private DianaSharePatterns() {}
+
+    private static final String NAME = "(?:Minos )?Inquisitor|King Minos|Manticore|Sphinx";
+    private static final String TIME = "\\d+(?:\\.\\d+)?[dhms](?: \\d+(?:\\.\\d+)?[dhms])*";
+
+    /** Source: SkyHanni RareMobWaypointShare.kt, SBO WaypointManager.kt; OBSERVED */
+    public static final TextPattern NOTE = TextPattern.of("chat.diana.share_note",
+            "(?i).*?\\b(?<kind>" + NAME + ")\\b.*",
+            "Sphinx", "Minos Inquisitor", "Minos Inquisitor spawned at [ ⏣ Mountain ]!",
+            "I dug up an inquisitor come over here!", "Minos Inquisitor Foraging Island",
+            "| Minos Inquisitor", "King Minos", "Manticore");
+
+    /** Source: SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt; OBSERVED */
+    public static final TextPattern DEAD = TextPattern.of("chat.diana.share_dead",
+            // Capture the name once for both word orders, then require a complete report.
+            "(?i)(?:Rare Diana Mob dead!|(?=.*?\\b(?<kind>" + NAME + ")\\b)"
+                    + "(?:Inquisitor dead!|\\[SBO] (?:Took .+? to kill the \\k<kind>!.*"
+                    + "|\\k<kind> died(?: ~[a-z0-9]{4,})?"
+                    + "|\\k<kind> killed in " + TIME
+                    + "(?: \\(cocoon hatch(?:: " + TIME + "| time unavailable)\\))?)))",
+            "Inquisitor dead!", "Rare Diana Mob dead!", "[SBO] Minos Inquisitor died",
+            "[SBO] Minos Inquisitor died ~k3pq", "[SBO] Manticore died ~k3pqab", "[SBO] Sphinx killed in 48.2s",
+            "[SBO] Minos Inquisitor killed in 1m 12s", "[SBO] Took 1m 12s to kill the Minos Inquisitor!",
+            "[SBO] King Minos killed in 20s (cocoon hatch: 3s)",
+            "[SBO] Took 9s to kill the Manticore! (cocoon hatch time unavailable)");
+
+    /** Source: SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form); OBSERVED */
+    public static final TextPattern PLAYER_DEATH = TextPattern.anchored("chat.diana.player_death", "☠",
+            "\\s*☠ (?<player>[A-Za-z0-9_]{1,16}) (?:(?:was|were) (?:killed|crushed)|died|fell|burnt|"
+                    + "suffocated|disconnected)\\b.*",
+            "☠ Alice was killed by Minos Inquisitor.", " ☠ Alice died.", "☠ You were killed by Minos Inquisitor.",
+            " ☠ Someone fell to their death with help from Someone and became a ghost.");
+
+    public static final List<TextPattern> ALL = List.of(NOTE, DEAD, PLAYER_DEATH);
+
+    static RareKind kind(String word) {
+        return "Inquisitor".equalsIgnoreCase(word) ? RareKind.INQUISITOR : RareKind.of(word).orElse(null);
+    }
+}

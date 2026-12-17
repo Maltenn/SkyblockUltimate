@@ -1730,6 +1730,14 @@ locally against the parsed mob name.
 | `mob.diana.shuriken` | observed | SBO DianaMobDetect.kt — Leading or trailing ✯ or U+E01A, plus legacy alternatives. |
 | `mob.diana.type_icon` | observed | SBO DianaMobDetect.kt — Flower-like leading icon, e.g. `✿`. The pack uses U+E07E. |
 
+## Diana sharing (#542)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.diana.share_note` | observed | SkyHanni RareMobWaypointShare.kt, SBO WaypointManager.kt — `Minos Inquisitor spawned at [ ⏣ Mountain ]!` |
+| `chat.diana.share_dead` | observed | SkyHanni RareMobWaypointShare.kt, SBO RareMobKillTime.kt — `[SBO] Minos Inquisitor died ~k3pq` |
+| `chat.diana.player_death` | observed | SBO WaypointManager.kt (deathRegex), SkyHanni DungeonDeathCounter.kt (form) — `☠ Alice was killed by Minos Inquisitor.` Hub wording awaits a recording. |
+
 ## Simon Says (#446)
 
 | Pattern | Confidence | Expected text or form |
