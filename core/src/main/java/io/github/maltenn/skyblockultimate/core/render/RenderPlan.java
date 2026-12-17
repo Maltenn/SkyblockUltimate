@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.render;
 
+import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Distances;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.ArrayList;
@@ -34,18 +35,18 @@ public final class RenderPlan {
 
     /** What the platform sees of one entity. */
     public enum Kind {
-        ARMOR_STAND, ITEM, PLAYER, FISHING_HOOK, OTHER
+        ARMOR_STAND, ITEM, PLAYER, FISHING_HOOK, OTHER, MOB, ITEM_FRAME
     }
 
     /**
      * One loaded entity.
      *
      * @param id the client's entity id
-     * @param name the custom name, lower-case hook owner, or empty
+     * @param name the custom name, lower-case player or hook owner, or empty
      * @param nameVisible whether the custom name floats above it
      * @param wearsSomething armor stands: anything in an equipment slot
      * @param realPlayer players: a real player rather than an NPC, and not the local player. For hooks, foreign or unknown owner
-     * @param distance blocks from the camera
+     * @param distance blocks from the local player
      * @param x horizontal position
      * @param z horizontal position
      * @param equipment hover names of head and hand items
@@ -81,8 +82,43 @@ public final class RenderPlan {
             case FISHING_HOOK -> e.realPlayer() ? Role.OTHER_BOBBER : Role.OTHER;
             case ITEM -> Role.GROUND_ITEM;
             case PLAYER -> e.realPlayer() ? Role.OTHER_PLAYER : Role.OTHER;
-            case OTHER -> Role.OTHER;
+            case MOB, ITEM_FRAME, OTHER -> Role.OTHER;
         };
+    }
+
+    /** Categories with independent drawing distances. */
+    public enum Far {
+        PLAYER, MOB, STAND, FRAME, ITEM, NONE
+    }
+
+    public static Far far(Seen e) {
+        return far(e, role(e));
+    }
+
+    private static Far far(Seen e, Role role) {
+        return switch (e.kind()) {
+            case PLAYER -> e.realPlayer() ? Far.PLAYER : Far.NONE;
+            case MOB -> Far.MOB;
+            case ARMOR_STAND -> role == Role.OTHER ? Far.STAND : Far.NONE;
+            case ITEM_FRAME -> Far.FRAME;
+            case ITEM -> Far.ITEM;
+            case FISHING_HOOK, OTHER -> Far.NONE;
+        };
+    }
+
+    private static boolean tooFar(Seen e, Role role, Distances distances) {
+        Far category = far(e, role);
+        int limit = switch (category) {
+            case PLAYER -> distances.players();
+            case MOB -> distances.mobs();
+            case STAND -> distances.stands();
+            case FRAME -> distances.frames();
+            case ITEM -> distances.items();
+            case NONE -> 0;
+        };
+        return limit > 0 && e.distance() > limit && !distances.keepIds().contains(e.id())
+                && !(category == Far.PLAYER && !e.name().isEmpty()
+                        && distances.keepPlayers().contains(e.name().toLowerCase(Locale.ROOT)));
     }
 
     /** The ids not to draw under these limits. */
@@ -97,8 +133,12 @@ public final class RenderPlan {
         }
         Map<Role, List<Seen>> byRole = new EnumMap<>(Role.class);
         Set<Integer> chum = limits.hideChum() ? chumIds(entities, self) : Set.of();
+        boolean distanceRules = limits.distances().active();
         for (Seen e : entities) {
             Role role = chum.contains(e.id()) ? Role.CHUM : role(e);
+            if (distanceRules && tooFar(e, role, limits.distances())) {
+                hidden.add(e.id());
+            }
             byRole.computeIfAbsent(role, r -> new ArrayList<>()).add(e);
         }
         if (limits.hideOtherBobbers()) {

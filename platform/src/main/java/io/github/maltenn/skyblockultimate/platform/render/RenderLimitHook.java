@@ -24,7 +24,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -128,7 +132,8 @@ public final class RenderLimitHook {
             limits = now;
             ClientLevel level = client.level;
             LocalPlayer player = client.player;
-            boolean entityRules = now.hideDecorativeStands() || now.hideOtherPlayers()
+            boolean distances = now.distances().active();
+            boolean entityRules = distances || now.hideDecorativeStands() || now.hideOtherPlayers()
                     || now.nameTagDistance() > 0 || now.maxNameTags() > 0 || now.maxDamageNumbers() > 0
                     || now.hideOtherBobbers() || now.hideChum() || now.maxItems() > 0;
             if (!inGame || (!entityRules && !now.otherHooks().watch())) {
@@ -142,7 +147,7 @@ public final class RenderLimitHook {
                 if (!entityRules && !(entity instanceof FishingHook)) {
                     continue;
                 }
-                RenderPlan.Seen s = describe(entity, player);
+                RenderPlan.Seen s = describe(entity, player, distances);
                 if (s != null) {
                     seen.add(s);
                 }
@@ -167,7 +172,7 @@ public final class RenderLimitHook {
         }
     }
 
-    private static RenderPlan.Seen describe(Entity entity, LocalPlayer player) {
+    private static RenderPlan.Seen describe(Entity entity, LocalPlayer player, boolean distances) {
         if (entity == player) {
             return null;
         }
@@ -208,8 +213,19 @@ public final class RenderLimitHook {
         if (entity instanceof Player other) {
             // Hypixel's NPCs are players with version-2 UUIDs; real players have version 4.
             boolean real = other.getUUID().version() == 4;
-            return new RenderPlan.Seen(other.getId(), RenderPlan.Kind.PLAYER, other.isInvisible(), "", false, false,
+            String name = distances && real ? other.getGameProfile().name().toLowerCase(Locale.ROOT) : "";
+            return new RenderPlan.Seen(other.getId(), RenderPlan.Kind.PLAYER, other.isInvisible(), name, false, false,
                     real, distance);
+        }
+        if (distances && entity instanceof ItemFrame) {
+            return new RenderPlan.Seen(entity.getId(), RenderPlan.Kind.ITEM_FRAME, entity.isInvisible(), "",
+                    false, false, false, distance);
+        }
+        // Keep large bosses even outside the mob reader's range.
+        if (distances && entity instanceof LivingEntity && !(entity instanceof WitherBoss)
+                && !(entity instanceof EnderDragon)) {
+            return new RenderPlan.Seen(entity.getId(), RenderPlan.Kind.MOB, entity.isInvisible(), "",
+                    false, false, false, distance);
         }
         return null;
     }
