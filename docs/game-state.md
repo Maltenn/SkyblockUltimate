@@ -781,6 +781,19 @@ demonstrated this. See the [recording checklist](prices.md#wardrobe-and-loadouts
 | --- | --- | --- |
 | `chat.combat.slayer_autoslayer_bank` | unverified | `25,000 coins were taken from your bank for Auto-Slayer.`, `1.9k coins were taken from your bank for Auto-Slayer.` (whole line, group `coins`) |
 
+## Consumable lore hints (#371)
+
+`ConsumeHints` matches whole, trimmed lore lines. The menu capture `2026-12-14-menus.jsonl.gz`
+contains all four kinds of hint, mostly in recipe views. The drink and eat variants are predictions.
+All four local patterns need verification on held items. Left-click hints do not qualify.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `item.consume.right_click` | unverified | `Right-click to consume!`, `Right-click to drink!` |
+| `item.consume.on_use` | unverified | `Consumed on use` |
+| `item.consume.tag` | unverified | `Consumable` |
+| `item.consume.permanent` | unverified | `Consume this item to add its`, `Consume this item to permanently` |
+
 ## Not done yet
 
 Crystal Nucleus (#314) remains **unverified**. Record the Crystals widget layout and status words,

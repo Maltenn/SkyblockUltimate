@@ -260,7 +260,9 @@ class ItemsTest {
         assertEquals("GEM", settings.get(ItemProtection.LOCKED));
         assertEquals("🔒", harness.services().slotOverlays().decoration(stack, Optional.empty())
                 .orElseThrow().text().orElseThrow());
-        var protectionActions = EnumSet.complementOf(EnumSet.of(Action.CRAFT));
+        var protectionActions = EnumSet.complementOf(EnumSet.of(Action.CRAFT, Action.USE));
+        // USE belongs to the consumable guard: a locked item without consumable lore stays usable.
+        assertTrue(guard.check(stack, Action.USE).isEmpty());
         assertEquals(Optional.of("price unknown"), guard.check(stack, Action.CRAFT));
         for (Action action : protectionActions) {
             assertEquals("locked", guard.check(stack, action).orElseThrow());

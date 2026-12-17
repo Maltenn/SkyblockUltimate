@@ -78,6 +78,10 @@ Useful values: `skyblock.purse`, `skyblock.bits`, `skyblock.bank`, `skyblock.are
 [Held item cooldowns](prices.md#ability-cooldowns-on-slots-365) give rules
 `items.held_cooldown_left` in seconds and `items.held_cooldown_ready` during recovery and the ready flash.
 
+[Consumable use protection](prices.md#consumable-use-guard-371) provides `items.protect_use_blocked`
+(stopped uses), `items.protect_use_last` (last item name) and `items.protect_use_kept_value`
+(estimated coins kept after confirmations).
+
 Use `chat_channel.current` (`all`, `party`, `guild`, `officer`, `coop`, `private` or `unknown`),
 `chat_channel.label`, `chat_channel.confirmed` and `chat_channel.risky` in rules and widgets.
 `chat_channel.private_with` is empty outside DMs. `chat_channel.private_seconds_left` exists

@@ -78,6 +78,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. | `quick_craft.min_value`, `.unknown`, `.min_rarity`, `.allow` |
+| `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.allow`, `.protect`, `.tooltip` |
 | `items.bazaar_orders` | In the Bazaar order list: green tint when filled, red when outbid or undercut, tooltip with the best competing price | feature switch |
 | `items.cookie_bits` | HUD (off by default, add it in the editor): Cookie Buff time left (`Off` in amber; value `cookie.seconds_left`), Bits with the details key (the sidebar shows them); in the Bits shop, coins per Bit | feature switch |
 | `items.value` | `Est. value: 979.7M` and under it the parts, largest first: `base 950M · gems 18M · recomb 7M · books 2.8M · ench 1.9M` (lowest BIN plus enchantment books, gemstones incl. universal slots, Hot/Fuming Potato Books, Art of War, Recombobulator, stars and prestige). Pets excluded. The menu value panel uses the same estimate | `items.value.stars` (on) |
@@ -561,6 +562,7 @@ stack with `item` (display name), `npc_price` and `value` (stack totals, zero fo
 
 Bazaar prices use the best current order: `buy_summary[0]` (lowest sell offer, instant buy) and
 `sell_summary[0]` (highest buy order, instant sell), falling back to `quick_status`.
+Right-click use of consumables has its own guard, see [Consumable use guard](#consumable-use-guard-371).
 
 ## Sack changes (#260)
 
@@ -611,6 +613,55 @@ with `item`, `value` (−1 if unknown) and `reason`. Hook failures let the click
 whether their counts equal the output quantity. Grid and result clicks stay untouched.
 
 TODO: Add slot dimming and tooltip hints when menu-aware icon overlays are available.
+
+## Consumable use guard (#371)
+
+On any SkyBlock island, `items.protect_use` checks right-clicks in the air and on blocks.
+It recognizes [lore hints](game-state.md#consumable-lore-hints-371) so new items with matching
+wording need no release. One use spends one item, so the guard quotes the unit price.
+Chat names the item and gives the estimated value, “locked” or “price unknown”.
+Release and right-click again within 3 seconds with the same item and stack count to confirm.
+Holding the button after a stop silently blocks repeats until release.
+
+The hook checks `ItemGuard.Action.USE` before the cooldown listener sees the input, so a blocked
+use cannot start a cooldown. If registration fails, input passes through and `/sbu status`
+reports the missing hook.
+
+### Values and triggers
+
+`items.protect_use_blocked` counts stopped uses this session. `items.protect_use_last` gives
+the last stopped item's name. `items.protect_use_kept_value` totals known unit prices.
+Confirming reverses only that use's contribution to the total. Each stop fires
+`items.protect_use_stopped` with `item` (name), `value` (unit price or -1) and `reason`.
+
+### Settings
+
+All settings below use the `items.protect_use.` prefix. Lists accept case-insensitive IDs
+separated by spaces or commas, and full names separated by commas. Changes apply immediately.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `allow` | empty | Always allow these items, even when locked or listed in `protect`. |
+| `protect` | empty | Guard these items even without a hint and at any price, including unknown. |
+| `min_value` | 1,000,000 | Guard at or above this unit value. Zero guards every priced consumable. |
+| `unknown` | true | Apply the rarity fallback when the price is missing. |
+| `min_rarity` | legendary | For unknown prices, guard at or above rare, epic, legendary or mythic. Missing rarity or `off` qualifies at any rarity. |
+| `tooltip` | true | Show “Guarded: use twice to consume” on guarded items. |
+
+The shared `/sbu protect` lock takes priority over price and rarity for hinted or explicitly
+protected items. Locking an ordinary weapon leaves its ability usable.
+
+### Not verified yet
+
+Run `/sbu record` with a Booster Cookie, God Potion, Travel Scroll and a player-head consumable
+in the hotbar. Check all four hints on held items beyond recipe views and verify that
+`/sbu status` shows “Item use guard: registered”. Test air and block clicks for no consumption
+or cooldown on the first press, no confirmation while held and successful use on a fresh
+second press. Check that NPC dialogue still opens. Record time-growing bottles and truffles
+to see whether they carry a hint. Without one they need the `protect` list.
+
+This release leaves out left-click snacks (which need an attack hook), entity right-clicks,
+a data-repository list of unhinted consumables, per-item confirmation once per session and slot marks.
 
 ## Trade value (#351)
 
