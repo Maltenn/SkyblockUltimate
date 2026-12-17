@@ -99,6 +99,16 @@ class HudEditorTest {
     }
 
     @Test
+    void draggingNextToACardPlacedUnderAMissingCardDoesNotThrow() {
+        // Heart of the Forest sits under the Wood card; off its islands Wood is not installed.
+        catalog.add("hotf", 40, 10, Placement.below(Id.of("wood"), 4));
+        editor = new HudEditor(layout, catalog, opened::add);
+        editor.setScreen(400, 300, 2, Map.of(VanillaElement.HOTBAR, new Rect(109, 278, 182, 22)));
+        drag(20, 15, 120, 115, Modifiers.NONE);
+        assertTrue(layout.at(null, purse).isPresent(), "the drag still lands");
+    }
+
+    @Test
     void attachingRefusesCycles() {
         assertTrue(editor.attachBelow(bits, purse));
         assertFalse(editor.attachBelow(purse, bits));

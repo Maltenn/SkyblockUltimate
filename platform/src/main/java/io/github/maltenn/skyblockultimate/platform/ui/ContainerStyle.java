@@ -412,6 +412,11 @@ public final class ContainerStyle {
                 return;
             }
             String title = screen.getTitle().getString();
+            if (GENERIC_TITLES.contains(title.strip())) {
+                // Round 6 ("stop giving everything a title"): a plain chest's "Chest" says nothing
+                // the slots do not; menus with a name (Bazaar, Ender Chest, Backpack) keep it.
+                return;
+            }
             boolean skyblock = forcedSkyblock || onSkyblock.getAsBoolean();
             if (!skyblock) {
                 painter.text(title, LABEL_X, LABEL_Y, TextStyle.BODY, theme.color(ThemeTokens.TEXT_SECONDARY),
@@ -438,6 +443,10 @@ public final class ContainerStyle {
             painter.end();
         }
     }
+
+    /** The game's names for storage with no name of its own (Hypixel sends the same words on islands). */
+    private static final java.util.Set<String> GENERIC_TITLES = java.util.Set.of("Chest", "Large Chest", "Barrel",
+            "Shulker Box", "Trapped Chest", "Large Trapped Chest");
 
     /** Where vanilla puts a container's title, from the frame's corner; its baseline is 7 px lower. */
     private static final int LABEL_X = 8;

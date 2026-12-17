@@ -1296,8 +1296,9 @@ public final class SettingsPage {
     // ---- content --------------------------------------------------------------------------------
 
     /**
-     * The title line: the area's name in {@code accent_text}; inside a feature, the path
-     * ({@code Garden › Pest tracker}) whose area part goes back.
+     * The title line: empty on an area's list and on search results (round 6); inside a feature,
+     * the path ({@code Garden › Pest tracker}) whose area part goes back. Narration still names
+     * the area or the search.
      */
     private final class PathLine extends Component {
         private float areaRight;
@@ -1341,25 +1342,14 @@ public final class SettingsPage {
             float y = textY(ctx, b.y(), b.height(), style);
             float x = b.x() + 6;
             var m = ctx.measurer();
-            if (!query.isEmpty()) {
-                out.text("Search", x, y, style, theme.color(ThemeTokens.ACCENT_TEXT), TextShadow.NONE);
+            // Round 6 (Marc: "stop giving everything a title"): an area's list and the search
+            // results draw no title; the sidebar's selected row and the search field already say
+            // where the player is. Inside a feature the path stays: it is the way back.
+            if (!query.isEmpty() || area == null || feature == null) {
                 areaRight = b.x();
-                return;
-            }
-            if (area == null) {
                 return;
             }
             String areaName = areaLabel(area);
-            if (feature == null) {
-                if (b.height() <= 0) {
-                    areaRight = b.x();
-                    return;
-                }
-                out.text(fit(ctx, areaName, style, b.width() - 6), x, y, style, theme.color(ThemeTokens.ACCENT_TEXT),
-                        TextShadow.NONE);
-                areaRight = b.x();
-                return;
-            }
             boolean hot = isHovered();
             out.text(areaName, x, y, style, theme.color(hot ? ThemeTokens.TEXT_SECONDARY : ThemeTokens.TEXT_MUTED),
                     TextShadow.NONE);

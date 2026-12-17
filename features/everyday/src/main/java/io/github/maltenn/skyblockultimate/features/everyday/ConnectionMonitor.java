@@ -229,11 +229,12 @@ public final class ConnectionMonitor implements Feature {
             case "unclear" -> Ui.chip("Unclear", Tone.NEUTRAL);
             default -> Element.EMPTY;
         };
-        // The shared two-line layout counts the header as a line. Keep both readings visible.
+        // The shared two-line layout counts the header as a line. Keep both readings visible; the
+        // server reading leads, with no "Connection" title over it (round 6: no needless titles).
         Element server = "waiting".equals(v.get(STATE).orElse(""))
                 ? Ui.row("Server", "No ticks · " + seconds(length), Tone.WARNING)
                 : Ui.row("Server", speed == null ? "?" : decimal(speed) + " TPS", serverTone);
-        return Ui.card(Ui.header("Connection", server), List.of(
+        return Ui.card(server, List.of(
                 Ui.row("Ping", pingText, pingTone),
                 v.get(MISSING).orElse(false) ? Ui.hint("Timing hook missing · /sbu status") : Element.EMPTY,
                 latency == null ? Ui.hint("Open F3 network chart for exact ping") : Element.EMPTY,

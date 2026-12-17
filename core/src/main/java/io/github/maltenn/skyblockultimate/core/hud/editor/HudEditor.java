@@ -900,7 +900,13 @@ public final class HudEditor {
     private boolean dependsOnAny(Id id, Set<Id> others) {
         Set<Id> seen = new HashSet<>();
         Id at = id;
+        List<Id> known = catalog.widgets();
         while (seen.add(at)) {
+            // A card placed under a card whose feature is off (Heart of the Forest under Wood):
+            // the chain ends there instead of asking the runtime for a widget it does not have.
+            if (!known.contains(at)) {
+                return false;
+            }
             if (!(entry(at).placement().target() instanceof Placement.Target.Widget w)) {
                 return false;
             }
