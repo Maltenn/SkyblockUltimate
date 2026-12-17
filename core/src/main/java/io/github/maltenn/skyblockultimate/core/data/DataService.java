@@ -12,6 +12,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Runs the data repository client in the game: loads the data at startup, refreshes it on a
@@ -37,6 +38,7 @@ public final class DataService {
     private Instant nextRefresh = Instant.MIN;
     private boolean inFlight;
     private String lastResult = "not checked yet";
+    private Supplier<String> statusPart;
 
     /**
      * @param apply receives the directives for this mod version on the client thread, at start and
@@ -91,13 +93,23 @@ public final class DataService {
         return directives;
     }
 
+    /** Optional client-side mod status for the data line. */
+    public void statusPart(Supplier<String> part) {
+        statusPart = part;
+    }
+
     /** One line for {@code /sbu status}. */
     public String status() {
         GameData data = client.current();
-        return "release " + data.sequence() + " (" + data.origin().name().toLowerCase(Locale.ROOT) + "), "
+        String line = "release " + data.sequence() + " (" + data.origin().name().toLowerCase(Locale.ROOT) + "), "
                 + directives.featureKills().size() + " feature kill(s), " + directives.patternOverrides().size()
                 + " pattern override(s), last check: " + lastResult
                 + (data.problems().isEmpty() ? "" : ", problems: " + data.problems());
+        try {
+            return statusPart == null ? line : line + ", mod: " + statusPart.get();
+        } catch (RuntimeException e) {
+            return line + ", mod: unavailable";
+        }
     }
 
     private void applyData(GameData data) {

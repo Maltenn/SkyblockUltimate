@@ -1322,6 +1322,7 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 | `chat.bazaar.cancelled_buy` | unverified | `[Bazaar] Buy Order Cancelled! Refunded 320 coins!` |
 | `chat.bazaar.cancelled_sell` | unverified | `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
 | `chat.bazaar.flipped` | unverified | `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
+| `items.bazaar_top_order` | unverified | `• 1,023.4 coins each \| 2,140x in 8 orders`, `- 7.2 coins per unit · 96x from 1 offer` |
 ## Quiz (#404)
 
 [Quiz](dungeons.md#quiz-dungeonsquiz-404) dispatch uses data-repo overrides. The arrival-time
@@ -1628,3 +1629,5 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.saver.spirit` | unverified | Second Wind! Your Spirit Mask saved your life! Optional announcement and star |
 | `chat.saver.phoenix` | unverified | Your Phoenix Pet saved you from certain death! Optional Rekindle prefix |
 | `lore.saver.cooldown` | unverified | `Cooldown: 360s` with whole seconds captured as `seconds` |
+| `chat.dungeon.f7.storm_defeated` | unverified | Storm says he stood no chance or his son died by your hands |
+| `chat.dungeon.f7.necron_intro` | unverified | Necron opens with “Finally, I heard so much about you” |

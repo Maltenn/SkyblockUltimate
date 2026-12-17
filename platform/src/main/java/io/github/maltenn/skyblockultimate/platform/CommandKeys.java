@@ -1,34 +1,46 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
+import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
+import io.github.maltenn.skyblockultimate.core.keys.KeyGate;
+import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
+import java.util.function.Function;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import org.slf4j.Logger;
 
-/**
- * Command keybinds (roadmap area 1): ten keys, unbound by default, each sending one chat command
- * that the player chose with {@code /sbu key set <n> <command>}. One press sends one command, which
- * Hypixel allows (docs/research/hypixel-rules.md); holding the key does not repeat it.
- *
- * <p>The key itself is set in Minecraft's Controls screen ({@code key.skyblockultimate.command_N});
- * the command is the setting {@code keybinds.N.command}, so it is saved with the other settings.
- */
+/** Unbound by default. Only a deliberate press can reach the single send site below. */
 final class CommandKeys {
-    static final int COUNT = 10;
+    static final int COUNT = KeyBook.COUNT;
+    final KeyBook book;
+    final KeyShare.Pending pending = new KeyShare.Pending();
 
     private final Settings settings;
     private final List<KeyMapping> keys = new ArrayList<>();
-    private final List<Setting<String>> commands = new ArrayList<>();
+    private final boolean[] held = new boolean[COUNT];
+    private final KeyGate gate;
+    private final ValueReader values;
+    private final Alerts alerts;
+    private final Logger log;
 
-    CommandKeys(Settings settings, KeyMapping.Category category) {
+    CommandKeys(Settings settings, KeyMapping.Category category, ValueReader values, Alerts alerts, Logger log) {
         this.settings = settings;
+        this.values = values;
+        this.alerts = alerts;
+        this.log = log;
+        book = new KeyBook(settings);
+        gate = new KeyGate(() -> settings.get(KeyBook.MIN_GAP));
         for (int n = 1; n <= COUNT; n++) {
-            commands.add(commandSetting(n));
             keys.add(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.command_" + n,
                     InputConstants.UNKNOWN.getValue(), category)));
         }
@@ -39,36 +51,51 @@ final class CommandKeys {
      * build every one of them: an invalid id only fails when it is created (CommandKeysTest).
      */
     static Setting<String> commandSetting(int n) {
-        return Setting.text("keybinds.key_" + n + ".command", "");
+        return KeyBook.commandSetting(n);
     }
 
-    /** Sends the command of each key pressed since the last tick, once per press. */
+    /** Drain even blocked and simultaneous clicks so nothing can fire on a later tick. */
     void tick(Minecraft client) {
+        int first = 0;
         for (int i = 0; i < COUNT; i++) {
             KeyMapping key = keys.get(i);
             boolean pressed = false;
             while (key.consumeClick()) {
                 pressed = true;
             }
-            if (!pressed || client.player == null || client.gui.screen() != null) {
-                continue;
+            if (first == 0 && pressed && !held[i]) {
+                first = i + 1;
             }
-            Optional<String> command = command(i + 1);
-            if (command.isPresent()) {
-                client.player.connection.sendCommand(command.get());
+            // Ignore keyboard repeat until release, including for clicks dropped this tick.
+            held[i] = (held[i] || pressed) && key.isDown();
+        }
+        if (first == 0 || client.player == null || client.gui.screen() != null) {
+            return;
+        }
+        var choice = book.plan(first).choose(lookup(client));
+        if (choice.isEmpty()) {
+            if (settings.get(KeyBook.FEEDBACK)) {
+                alerts.line("Key " + first + ": nothing set for here", 2);
             }
+        } else if (gate.allow(System.currentTimeMillis())) {
+            var selected = choice.orElseThrow();
+            client.player.connection.sendCommand(selected.command());
+            log.info("Command key {} sent /{} (variant {})", first, selected.command(), selected.variant());
         }
     }
 
-    /** The command of key {@code n} (1 to 10), without the leading slash, if one is set. */
-    Optional<String> command(int n) {
-        String text = normalize(settings.get(commands.get(n - 1)));
-        return text.isEmpty() ? Optional.empty() : Optional.of(text);
+    Function<String, Object> lookup(Minecraft client) {
+        return KeyContext.lookup(this::byName, new KeyContext.Modifiers(
+                client.hasShiftDown(), client.hasControlDown(), client.hasAltDown()));
     }
 
-    /** Sets the command of key {@code n}; an empty text clears it. */
-    void set(int n, String command) {
-        settings.set(commands.get(n - 1), normalize(command));
+    private Object byName(String name) {
+        try {
+            Object value = values.get(Id.of(name)).orElse(null);
+            return name.equals("skyblock.held_item") && value instanceof SkyblockItem item ? item.id() : value;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /** The key's current binding as the player sees it, such as {@code G} or {@code Not bound}. */

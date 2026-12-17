@@ -1,0 +1,220 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static io.github.maltenn.skyblockultimate.features.items.BazaarFill.*;
+import static io.github.maltenn.skyblockultimate.features.items.OrderBook.HOUR;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class BazaarFillTest {
+    @TempDir Path folder;
+    private ReplayHarness game;
+    private Values values;
+    private long now = 100 * HOUR;
+    private final List<String> lines = new ArrayList<>();
+    private final List<Map<String, Object>> edges = new ArrayList<>(), gone = new ArrayList<>();
+
+    @BeforeEach void start() {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.session().values();
+        game.prices().name("WHEAT", "Wheat");
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        values.observe(ValueKey.of("sbu.alert.line", String.class), line -> line.ifPresent(lines::add));
+        game.services().triggers().listenAll((id, data) -> {
+            if (id.value().equals("items.bazaar_fill_status")) edges.add(data);
+            if (id.equals(LIKELY_FILLED.id())) gone.add(data);
+        });
+        profile(1);
+    }
+
+    @AfterEach void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+        assertTrue(game.alerts().isEmpty(), game.alerts().toString());
+    }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+
+    private void profile(int id) {
+        chat("You are playing on profile: " + (id == 1 ? "Apple" : "Banana"));
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private void read(int filled) {
+        game.accept(new Facts.MenuOpened(1, GameText.of("Your Bazaar Orders"), 54));
+        game.accept(new Facts.MenuContents(1, List.of(new SlotItem(10, "minecraft:wheat", null, 1,
+                GameText.of("BUY Wheat"), List.of(GameText.of("Order amount: 64x"),
+                GameText.of("Price per unit: 5 coins"), GameText.of("Filled: " + filled + "/64"))))));
+        game.accept(new Facts.MenuClosed(1));
+        game.ticks(2);
+    }
+
+    private void refresh(double price) {
+        game.prices().bazaar("WHEAT", 8, price);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+    }
+
+    private String row() { return values.get(TEXT).orElseThrow(); }
+
+    // Made-up top levels, including the remaining quantity of our own order.
+    private void product(String... lore) {
+        game.accept(new Facts.MenuOpened(2, GameText.of("Farming ➜ Wheat"), 36));
+        game.accept(new Facts.MenuContents(2, List.of(new SlotItem(10, "minecraft:paper", null, 1,
+                GameText.of("Create Buy Order"), List.of(lore).stream().map(GameText::of).toList()))));
+    }
+
+    private List<String> tips(String name) {
+        var item = ItemReader.read(ItemReader.parseJson("{\"id\":\"WHEAT\"}"), name, List.of(), 1).orElseThrow();
+        return game.services().tooltips().lines(item).stream().map(t -> t.text())
+                .filter(t -> t.startsWith("Your 64x")).toList();
+    }
+
+    @Test void readingToRangeThenGoneAndCorrected() {
+        read(0);
+        assertEquals(1L, values.get(ESTIMATED).orElseThrow());
+        assertTrue(row().contains("0/64 · Read"));
+        assertTrue(values.get(PRICE_AGE_MINUTES).isEmpty());
+        now += 61000;
+        game.ticks(1200);
+        assertTrue(row().contains("Unknown"));
+        refresh(5);
+        assertEquals(1L, values.get(FILLING).orElseThrow());
+        assertTrue(row().contains("~0–64/64 · Filling"));
+        assertEquals(List.of(Map.of("from", "UNKNOWN", "to", "FILLING", "side", "buy",
+                "item", "Wheat", "low", 0L, "high", 64L)), edges);
+        now += HOUR - 61000;
+        read(32);
+        assertTrue(row().contains("32/64 · Read"));
+        assertEquals(1, edges.size());
+        now += HOUR / 2;
+        product("5 coins each | 32x in 1 order");
+        refresh(5);
+        assertTrue(row().contains("~40–56/64 · Filling · ~10m–1h"), row());
+        assertEquals(10L, values.get(NEXT_ETA_MINUTES).orElseThrow());
+        now += 300000;
+        refresh(4.9);
+        refresh(4.9);
+        assertEquals(1L, values.get(LIKELY_FILLED).orElseThrow());
+        assertEquals(List.of(Map.of("side", "buy", "item", "Wheat", "amount", 64L, "price", 5.0)), gone);
+        assertTrue(lines.isEmpty());
+        read(38);
+        assertTrue(row().contains("38/64 · Read"));
+        assertTrue(values.get(NEXT_ETA_MINUTES).isEmpty());
+        refresh(4.9);
+        assertTrue(row().contains("Read"));
+        assertEquals(1, gone.size());
+    }
+
+    @Test void alertOnceAcrossRestart() {
+        game.kernel().settings().set(ALERT_LIKELY_FILLED, true);
+        read(0);
+        now += HOUR;
+        refresh(4.9);
+        now += 300000;
+        refresh(4.9);
+        assertEquals(List.of("Probably filled · Wheat"), lines);
+        game.services().flush();
+        healthy();
+        start();
+        game.kernel().settings().set(ALERT_LIKELY_FILLED, true);
+        now += HOUR;
+        refresh(4.9);
+        assertEquals(1, lines.size());
+        assertEquals(1, gone.size());
+        assertEquals(1L, values.get(LIKELY_FILLED).orElseThrow());
+        refresh(5);
+        refresh(4.9);
+        assertEquals(2, gone.size());
+        assertEquals(1, lines.size());
+    }
+
+    @Test void sellSetupAndRefreshDuringDebounce() {
+        chat("[Bazaar] Sell Offer Setup! 64x Wheat for 320 coins!");
+        now += 1000;
+        game.prices().bazaar("WHEAT", 5, 4);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.BAZAAR));
+        game.ticks(2);
+        assertEquals(1L, values.get(FILLING).orElseThrow());
+        game.accept(new Facts.MenuOpened(2, GameText.of("Farming ➜ Wheat"), 36));
+        game.accept(new Facts.MenuContents(2, List.of(new SlotItem(11, "minecraft:paper", null, 1,
+                GameText.of("Create Sell Offer"), List.of(GameText.of("5 coins | 75x in 3 offers"))))));
+        assertTrue(tips("Create Sell Offer").getFirst().contains("~0–11 ahead"));
+        assertTrue(tips("Create Buy Order").isEmpty());
+        now += 300000;
+        refresh(4);
+        assertEquals("sell", gone.getFirst().get("side"));
+    }
+
+    @Test void productOnlyAndReadOnly() {
+        read(12);
+        now += HOUR;
+        refresh(6);
+        assertEquals(1L, values.get(QUEUED).orElseThrow());
+        var watch = game.services().trackers().tracker(Id.of("items.bazaar_watch"));
+        String original = watch.label("book").orElseThrow();
+        product("Unit cost: 6 coins");
+        assertTrue(tips("Create Buy Order").isEmpty());
+        product("6 coins | 1,200x in 3 orders", "5 coins | 52x in 1 order");
+        assertTrue(tips("Create Buy Order").getFirst().contains("~1.2k ahead"));
+        assertTrue(tips("Create Sell Offer").isEmpty());
+        assertTrue(tips("Buy Instantly").isEmpty());
+        game.kernel().settings().set(TOOLTIP, false);
+        assertTrue(tips("Create Buy Order").isEmpty());
+        game.kernel().settings().set(TOOLTIP, true);
+        now += 2 * HOUR;
+        game.ticks(1200);
+        assertEquals(120L, values.get(PRICE_AGE_MINUTES).orElseThrow());
+        game.kernel().settings().set(DEPTH_MAX_HOURS, 1L);
+        assertTrue(tips("Create Buy Order").isEmpty());
+        assertEquals(original, watch.label("book").orElseThrow());
+    }
+
+    @Test void switchesAndChat() {
+        read(0);
+        game.kernel().settings().set(HUD, false);
+        assertSame(Element.EMPTY, content(values));
+        assertTrue(row().contains("Read"));
+        game.kernel().settings().set(HUD, true);
+        profile(2);
+        assertTrue(values.get(TEXT).isEmpty());
+        assertEquals(0L, values.get(ESTIMATED).orElseThrow());
+        profile(1);
+        assertTrue(row().contains("Read"));
+        var orders = Setting.toggle("items.bazaar_watch.enabled", true);
+        game.kernel().settings().set(orders, false);
+        assertTrue(values.get(ESTIMATED).isEmpty());
+        assertTrue(values.get(TEXT).isEmpty());
+        assertTrue(content(values).toString().contains("Turn on Orders"));
+        game.kernel().settings().set(orders, true);
+        game.kernel().features().refresh();
+        assertTrue(row().contains("Read"));
+        chat("[Bazaar] Buy Order Cancelled! Refunded 320 coins!");
+        game.ticks(2);
+        assertTrue(values.get(TEXT).isEmpty());
+        game.kernel().settings().set(Setting.toggle("items.bazaar_fill.enabled", true), false);
+        game.kernel().features().refresh();
+        for (var key : List.of(ESTIMATED, LIKELY_FILLED, FILLING, QUEUED, PRICE_AGE_MINUTES, NEXT_ETA_MINUTES))
+            assertTrue(values.get(key).isEmpty());
+        assertSame(Element.EMPTY, content(values));
+    }
+}

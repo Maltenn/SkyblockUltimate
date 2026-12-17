@@ -24,7 +24,7 @@ import java.util.Optional;
  */
 public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
         List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
-        List<MenuLayout> menus, Map<String, String> problems) {
+        List<MenuLayout> menus, List<ModRelease> releases, Map<String, String> problems) {
     public enum Origin {
         EMPTY,
         BUNDLED,
@@ -33,7 +33,13 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
     }
 
     public static final GameData EMPTY =
-            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
+            new GameData(-1, Origin.EMPTY, List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), Map.of());
+
+    public GameData(long sequence, Origin origin, List<IslandInfo> islands,
+            List<PatternOverrideEntry> patternOverrides, List<KillSwitchEntry> killSwitch, List<Notice> notices,
+            List<MenuLayout> menus, Map<String, String> problems) {
+        this(sequence, origin, islands, patternOverrides, killSwitch, notices, menus, List.of(), problems);
+    }
 
     public GameData {
         islands = List.copyOf(islands);
@@ -41,6 +47,7 @@ public record GameData(long sequence, Origin origin, List<IslandInfo> islands,
         killSwitch = List.copyOf(killSwitch);
         notices = List.copyOf(notices);
         menus = List.copyOf(menus);
+        releases = List.copyOf(releases);
         problems = Map.copyOf(problems);
     }
 

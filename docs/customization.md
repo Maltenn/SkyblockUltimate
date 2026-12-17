@@ -70,9 +70,11 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
+| [Timer A, Timer B, Timer C](everyday.md#timers-497) | Movable stopwatches or countdowns with bests and warnings. Click in chat to start, pause or resume. Double-click to reset | `everyday.timers` with `title`, `sound`, `tenths`, `zero_alert`, `best_alert` and per-slot `a`, `b`, `c` settings for names, modes, lengths, automatic starts and stops, and actions |
 | [Nukekubi heads](combat-fishing.md#nukekubi-heads-407-combatvoid_heads) | Live count, estimated damage per second and health share, turn cue, gaze meter, oldest head and last/best clear | `combat.void_heads` with `.hud`, `.warn_count`, `.warn_percent`, `.sound`, `.labels`, `.line`, `.gaze_tenths`, `.aim_tolerance_tenths`, `.color` and `.aim_color` |
 | [Hunting Box](foraging.md#hunting-box-406) | Whole-box value, surplus value, ready attributes and oldest page age per profile | `foraging.hunting_box.enabled`, `.price_source`, `.keep_extra`, `.keep_names`, `.sell_maxed`, `.include_sent`, `.stale_hours` |
 | [Orders](prices.md#bazaar-order-watch-403-itemsbazaar_watch) | Claimable and beaten Bazaar orders, fill progress, locked coins and offer value per profile | `items.bazaar_watch` with `.hud`, `.rows`, `.stale_hours` and `.expire_warn_hours` |
+| [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` with `.hud`, `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
@@ -85,6 +87,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
 | [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
+| [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
@@ -150,6 +153,11 @@ and `full`, and `items.sack_full` with `item`, `item_id`, `sack`, `amount` and `
 `items.sack_pins_text` and `items.sack_pins_last_change`. Rules receive `items.sack_pin_changed`,
 `items.sack_pin_goal` and `items.sack_pin_low` on summary changes and threshold crossings.
 
+[Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) publishes `items.bazaar_fill_estimated`,
+`items.bazaar_fill_likely_filled`, `items.bazaar_fill_filling`, `items.bazaar_fill_queued`,
+`items.bazaar_fill_price_age_minutes`, `items.bazaar_fill_next_eta_minutes` and `items.bazaar_fill_text`.
+Rules receive `items.bazaar_fill_likely_filled` and `items.bazaar_fill_status` on state changes.
+
 [Equipment beside the inventory](prices.md#equipment-beside-the-inventory-445-itemsequipment)
 publishes `items.equipment_necklace`, `items.equipment_cloak`, `items.equipment_belt`,
 `items.equipment_gloves` (name or `Empty`, absent while unknown) and `items.equipment_known`
@@ -214,6 +222,11 @@ the bite trigger and its clock tied to the actual marker.
 Rules can use `fishing.lootshare_left`, `fishing.lootshare_result`, `fishing.lootshare_received`
 and `fishing.lootshare_called`.
 
+[Mod updates](data-repo.md#mod-updates) publish `sbu.update_state`, `sbu.update_running`,
+`sbu.update_channel`, `sbu.update_latest` (when offered) and `sbu.update_important` (compatible
+updates only). `sbu.update_found` fires once per version per session even with chat off,
+with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecraft`.
+
 [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) publishes `combat.ragnarock_phase`,
 `combat.ragnarock_strength`, `combat.ragnarock_seconds_left`, `combat.ragnarock_ready_seconds`,
 `combat.ragnarock_casts` and `combat.ragnarock_cancels`. Rules can use `combat.ragnarock_cast`,
@@ -224,6 +237,11 @@ and `fishing.lootshare_called`.
 `fishing.barn_seconds`, `fishing.barn_despawn_seconds`, `fishing.barn_last_cycle_seconds`,
 `fishing.barn_last_cleared` and `fishing.barn_cycles`. Rules can use `fishing.barn_alarm`
 and `fishing.barn_cleared`.
+
+[Timers](everyday.md#timers-497) publish `timers.a_state`, `timers.a_name`, `timers.a_seconds`,
+`timers.a_last_tenths`, `timers.a_best_tenths` and `timers.a_runs` for A, with matching keys
+for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`, `timers.warning`,
+`timers.zero` and `timers.reset`. Each carries the slot and name.
 
 [Dungeon doors and keys](dungeons.md#doors-and-keys-dungeonsdoor_keys-372) supply
 `dungeon.wither_keys`, `dungeon.blood_key`, `dungeon.key_step`, `dungeon.doors_known`,
@@ -242,6 +260,11 @@ and `fishing.barn_cleared`.
 `dungeon.teammate_low` (`player`, `class`, `health`, `percent`), `dungeon.teammate_died`
 (`player`, `class`, `deaths`, `seconds`, `self`) and `dungeon.teammate_revived`
 (`player`, `class`, `by`, `dead_seconds`, `self`).
+
+[Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) supplies `dungeon.tick_phase`,
+`dungeon.tick_next`, `dungeon.tick_count`, `dungeon.tick_cycles`, `dungeon.tick_lag`,
+`dungeon.tick_lag_run` and `dungeon.tick_source`. Rules can use `dungeon.tick_phase_start`,
+`dungeon.tick_countdown_done`, `dungeon.tick_cycle` and `dungeon.tick_phase_end`.
 
 ### Rules
 
@@ -270,6 +293,106 @@ Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate
   and for chat rules `hide` (the line is not shown) or `replace "text"` (shown as this text
   instead). Hidden and replaced lines still reach every feature and the other rules; only what you
   see changes. A rule can hide a line and still play a sound for it.
+
+### Command keys
+
+Bind Command key 1 through 10 in Options → Controls → Skyblock Ultimate. Each press
+checks up to eight conditions in order and sends only the first match. If none matches,
+the command saved by `set` runs instead. Existing keys keep that command as their
+**otherwise** without any setup. A leading slash is optional.
+
+```
+/sbu key
+/sbu key list
+/sbu key set <n> <command>
+/sbu key when <n> <condition> do <command>
+/sbu key remove <n> <i>
+/sbu key move <n> <from> <to>
+/sbu key test <n>
+/sbu key clear <n>
+/sbu key share [n ...]
+/sbu key import <string>
+/sbu key import clipboard
+/sbu key import confirm
+/sbu key import cancel
+```
+
+For example, go to the Hub from Garden plot 3, open the wardrobe when holding Shift
+elsewhere, and warp to the Garden by default.
+
+```
+/sbu key set 1 warp garden
+/sbu key when 1 island == "garden" and plot == "3" do warp hub
+/sbu key when 1 shift do wardrobe
+/sbu key test 1
+/sbu key when 2 class == "mage" or mayor == "Diana" do pv
+/sbu key when 3 held == "RAGNAROCK_AXE" and not ctrl do sbmenu
+/sbu key share 1 3
+```
+
+`when` appends a variant. `list` marks the current choice with a star. `test` shows
+every match, the winning command and current alias values without sending anything.
+Use the numbers from 1 in the list to move or remove a variant. `clear` removes both
+the variants and the otherwise command.
+
+Use the same expressions as rules and conditional widgets, including parentheses,
+`and`, `or`, `not`, `contains` and comparisons. Any published name from `/sbu values`
+works directly, including `skyblock.profile_mode` and `mayor.perk.<key>.active`.
+Text comparisons ignore case. Missing values are false on their own. Use `==` for
+a positive match because `!=` also matches when only one side is missing.
+
+| Alias | Value |
+| --- | --- |
+| `island` | `skyblock.island` |
+| `area` | `skyblock.area` |
+| `server` | `skyblock.server` |
+| `class` | `dungeon.team_my_class` |
+| `floor` | `dungeon.floor` |
+| `mayor` | `mayor.name` |
+| `minister` | `minister.name` |
+| `plot` | `garden.plot` |
+| `held` | Item ID from `skyblock.held_item` |
+| `shift`, `ctrl`, `alt` | Modifier held at the press |
+
+Only a deliberate press can send a command. Holding a key, opening a screen or
+changing a value cannot trigger another send. If several keys register in one tick,
+only the lowest number gets a turn. No presses queue up. `keybinds.min_gap_ms`
+sets the global gap between sends (default 300 ms, range 0–2000). Even at zero,
+only one command can go out per tick. With `keybinds.feedback` on (default), a key
+with no match or fallback shows a local message. Commands are logged and must be
+one line of at most 256 characters without controls or `§`.
+
+**Sharing.** Click the local `SBU-KEYS1:` line to copy the selected keys, or all
+non-empty keys if you omit the numbers. For strings that exceed the 256-character
+chat limit, copy the string and use `/sbu key import clipboard` to preview it locally.
+Review the contents before sharing because
+the string includes your command arguments. Settings presets never change keys.
+The separate key import previews replacements, skipped commands and errors. Check
+every command before confirming within 60 seconds. Cancel to discard it. Only keys
+with usable entries replace their whole plan, including the fallback. Bindings stay
+local. Importing never runs a command.
+
+Imports skip co-op invitations, trades and gifts, party or guild transfers, kicks
+and disbands, guild leave and chat-sending commands. These can give things away,
+change groups or speak for you. Typing one yourself saves it with a warning.
+Damaged entries are reported and extra variants after eight are dropped.
+
+**Not verified yet**
+
+- On Hypixel with 26.4, clear key 1, set `warp garden` and add
+  `island == "garden" do warp hub`. Check one send each way on the Hub and Garden,
+  none while held or in chat or inventory, and one total for simultaneous keys.
+- Check island IDs, plot text (including whether it says “Plot”), dungeon class IDs
+  and mayor spelling with `/sbu values` before treating the examples as confirmed.
+- Check whether Minecraft still fires a binding with Shift, Ctrl or Alt down.
+- Check that clicking copies the full share string.
+
+**Not in this run**
+
+Combinations beyond modifiers and key-order sequences need raw key input. There
+are ten keys, command-based editing only, no community gallery or online sharing,
+no typed chat aliases and no menu conditions. Keys do nothing with a screen open.
+Rules, timers and game events must never send commands.
 
 ### Chat filter
 

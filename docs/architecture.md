@@ -291,7 +291,7 @@ Design, layout, delivery and signing in detail: [data-repo.md](data-repo.md).
 ### 7.3 What remote data may and may not do
 
 May: correct data, override a text pattern, **disable** a feature or a single pattern for a version
-range (kill switch), show a notice.
+range (kill switch), show a notice, list published mod releases (version numbers and a short summary, no links).
 
 May never: deliver or trigger code, enable a feature the user turned off, change saved user
 settings, add a network host, cause any action toward the server. The kill switch is applied in

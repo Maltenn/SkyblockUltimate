@@ -1174,6 +1174,80 @@ include Mage reduction. Measure cooldowns and protection lengths, Phoenix level
 scaling and server-switch behaviour. Confirm Spirit Mask still works after its
 2026-02-24 removal from the Dark Auction and Mort's requests.
 
+<a id="tick-timers-dungeonstick_timers-issue"></a>
+
+## Tick timers (`dungeons.tick_timers`, #496)
+
+On by default, rated **SAFE**. The card below [Run splits](#run-splits-dungeonssplits-228)
+adds phase and run lag alongside the real-time splits. It accepts F7, M7 or an unknown floor.
+All times start when the client receives the boss line. The mod cannot see the pad,
+damage pulse, platform break or the precise server tick that sent the line.
+
+| Card | Starts on | What to watch |
+| --- | --- | --- |
+| Storm pads | Storm greeting Maxor | Meter repeats every 20 ticks until Storm dies. |
+| Goldor in | First of Storm's two death lines received | Count down 100 ticks. A second line or Goldor greeting keeps the original timing. |
+| Goldor tick | Countdown ends | Meter repeats every 60 ticks until the core opens. If Storm's death was missed, use Goldor's greeting directly. |
+| Necron in | Necron's “Finally” intro, falling back to “You went further” | Count down 60 ticks and keep zero visible for three seconds. |
+
+The round defaults are player estimates. A `~` marks a fallback line or client time.
+**Server** uses interpolated world time (up to two seconds of extrapolation) or fully
+covered heartbeat windows. **Projected** adds up to two seconds at 20 ticks per second
+after a closed window. A heartbeat age over 250 ms stops projection at the last beat.
+New samples can correct the meter in either direction. A rewind of at least three ticks
+counts as a resync internally and never repeats a cycle alert. **Client** uses elapsed
+time when server readings are unavailable and shows `?` for lag.
+
+Lag is elapsed time less 50 ms per tick. Run lag sums completed phases with measurements,
+including countdowns. Defeat, a new session, island, server or profile change, or switching
+the feature off clears the run silently.
+
+### Values and rules
+
+- `dungeon.tick_phase` is `storm`, `goldor_start`, `goldor` or `necron_start`.
+  `dungeon.tick_next`, `dungeon.tick_count` and `dungeon.tick_cycles` give ticks remaining,
+  ticks elapsed and cycles passed. `dungeon.tick_source` is `server`, `projected` or `client`.
+- `dungeon.tick_lag` and `dungeon.tick_lag_run` give seconds to one decimal when measured.
+  Only the run total persists between phases.
+- `dungeon.tick_phase_start` supplies `phase`, `estimated` and `floor` (empty if unknown).
+  `dungeon.tick_cycle` supplies `phase` and the latest one-based `index`, even after skipped cycles.
+- `dungeon.tick_countdown_done` supplies `phase` and `lag`. `dungeon.tick_phase_end` supplies
+  `phase`, `ticks`, `real_seconds`, `lag` and `source`. Trigger lag is −1 when unknown.
+
+### Settings
+
+Under `dungeons.tick_timers.`, changes apply immediately. `hud` hides only the card when
+off. `storm`, `goldor` and `necron` enable individual timers. All four default on.
+`unit` accepts `ticks`, `seconds` or `both` (default).
+
+| Setting | Default ticks | Range |
+| --- | ---: | ---: |
+| `storm_cycle_ticks` | 20 | 5–100 |
+| `goldor_start_ticks` | 100 | 0–400 |
+| `goldor_cycle_ticks` | 60 | 5–200 |
+| `necron_start_ticks` | 60 | 0–400 |
+| `warn_ticks` | 0 | 0–40 |
+
+`start_alert`, `title` and `sound` default on for “Goldor ticking” and “Necron”.
+Turn off `title` for a local line. Goldor's `cycle_sound` and `goldor_warn_sound` default off.
+The early ping needs positive `warn_ticks`. At zero the card still highlights the last
+10 ticks. Storm stays silent.
+
+This feature sends nothing to the server and draws nothing in the world. A player can
+choose to share timings through a rule. Automatic party announcements, Outbounds and
+pre-start timers, M7 dragons (`dungeon-dragons`), terminal times (`dungeon-term-times`),
+tick-based split records and PBs, and learning offsets from health drops are outside #496.
+
+### Not verified yet
+
+Use `/sbu record` through three F7 or M7 boss fights, ideally including one laggy server.
+Check the exact Storm death and Necron intro wording and order, whether world time arrives
+about once a second and whether heartbeats arrive every server tick in the boss room.
+Measure the pad period and offset from Storm's greeting, the delay from Storm's death
+and the Goldor cycle against health drops in a forbidden spot. Confirm the Necron line
+and delay to the platform break. Compare M7 and replace the defaults with measured
+durations in a follow-up.
+
 ## Next (part 2)
 
 Remaining puzzles, F7 terminals other than Starts With and Order, room detection and the map.

@@ -1423,6 +1423,7 @@ Ten keys, unbound at first, each sending one command per press.
 
 A key does nothing while a screen (chat, inventory) is open, and holding it does not repeat the
 command. The commands are the settings `keybinds.key_1.command` to `keybinds.key_10.command` (an id part may not start with a digit).
+See [Command keys](customization.md#command-keys) for conditions, fallback commands, the global gap and reviewed key imports.
 
 ### Part 2 (built 2026-12-14): highlights and waypoints
 
