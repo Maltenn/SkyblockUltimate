@@ -2523,6 +2523,8 @@ places and never sends chat or commands. Use rules for any sounds, titles or ale
 
 ### Making a route
 
+To start from a clipboard share, see [Waypoint import and export](#waypoint-import-and-export-537).
+
 Stand at each stop and run `/sbu waypoint add gem 1`, then `/sbu waypoint add gem 2`
 at the next spot. The saved block contains your feet. To move stop 3, run
 `/sbu waypoint remove gem 3` and add it again at the new spot. Everything stays in
@@ -2599,14 +2601,65 @@ a 300-stop route with `/sbu perf`.
 
 ### Not in this run
 
-Coleweight/Skytils import and export belong to `nav-import`. An importer can write
-`<route> <n>` waypoints through `Waypoints.put` and reuse `RouteBook.from`.
 `/sbu route load|skip|back` awaits the feature command API (#502). A skip key
 needs a feature key API because command keys can only send commands. Renumber
 by hand for inserts. Mineshaft coordinates change per shaft, so there is no
 per-type auto-load. Route optimisation (`nav-route-tools`), sharing (`nav-share`)
 and progress across restarts are separate work. Segment lines cover the path
 without a crosshair-following line, which would need a camera API.
+
+## Waypoint import and export (#537)
+
+Copy a share, then run `/sbu waypoint import`. The command reads the clipboard only.
+It sends nothing to the server. Use `/sbu waypoint import <id>` to pick a reader yourself.
+
+| Id | Format | Import | Export |
+| --- | --- | --- | --- |
+| `sbu` | SBU-WP1 compressed share | Named groups, island ids, order, names and colours | Same |
+| `skyblocker` | Skyblocker waypoint share | V1 and legacy ordered maps, including disabled points | V1 groups with island modes and RGB |
+| `skytils` | Skytils categories or waypoint list | V1, legacy Base64 or JSON | Compressed V1 categories with island modes and numeric labels for routes |
+| `coleweight` | JSON route | One route in array order, including text labels or missing options | One flat route with numbered stops and RGB |
+| `text` | Coordinate list | Lines or semicolons, including chat-style coordinates | One `x y z name` per line |
+
+Detection strips surrounding quotes or backticks, checks share headers, then examines
+JSON fields (also inside legacy Base64) before trying coordinates. Unknown pastes list
+the formats tried. Force `coleweight` for a bare array starting with just x, y and z.
+Text accepts `512 70 488`, `512, 70, 488`, `512 70 488 vein a` and
+`x: -130, y: 64, z: -45 vein b`. Decimals round down. One invalid line rejects the list.
+
+Check the preview for the format, groups, destination islands, counts, replacements
+and notes about empty groups or disabled points. Within 60 seconds run
+`/sbu waypoint import confirm` to save or `/sbu waypoint import cancel` to discard.
+A new paste replaces the preview, even when it fails. Island modes such as `mining_3`
+map to ids such as `dwarven_mines`. Exports use the first known mode. Groups without
+a recognised destination use your current island, or are skipped if you have none.
+
+Ordered groups become `<route> 1`, `<route> 2` and so on in list order. Skytils and
+text count as ordered when every label is a distinct positive integer. Replacing a
+route removes its old stops first, including higher numbers. Plain points keep their
+names and replace matching saved names. Repeated names in the paste get suffixes
+like ` 2`. All go to the ordinary island store in `waypoints.json`. Two or more
+numbered stops work immediately with ordered routes, laps and the HUD.
+
+Use `/sbu waypoint export <id>` for all saved points here, or add a route name
+(`route` for the unnamed route). Even from the lobby, try
+`/sbu waypoint export coleweight gem @crystal_hollows`. Text and Coleweight flatten
+groups and omit islands. Text also omits colours. Use SBU to keep group information.
+
+- Maximum 256 KiB of clipboard text, 1 MiB inflated JSON, 16 nesting levels.
+- At most 64 groups, 1,000 points total and 999 stops per ordered group.
+- X and Z within ±30,000,000 and Y from −2,048 to 4,096. Only finite numbers.
+- Formatting and controls stripped, group names limited to 28 characters and points
+  to 32. Colours are opaque. Missing colours use the normal waypoint blue.
+
+No new values, triggers, settings, HUD or per-tick work. Existing
+`world.ordered_route` values reflect saved routes. No game text is read.
+
+### Not verified yet
+
+Paste a real export from each current Skyblocker, Skytils and Coleweight version.
+Check names, coordinates, colours, order and islands where available, then keep
+each as a fixture with the coordinates changed. Check exports back in those mods too.
 
 ## Not done yet
 

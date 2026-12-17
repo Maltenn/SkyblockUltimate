@@ -11,6 +11,11 @@ import io.github.maltenn.skyblockultimate.api.world.WorldShapes;
 import io.github.maltenn.skyblockultimate.core.hud.VanillaLayout;
 import io.github.maltenn.skyblockultimate.core.item.MenuLayout;
 import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.core.world.IslandNames;
+import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
+import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
+import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Group;
+import io.github.maltenn.skyblockultimate.core.world.WaypointSet.Point;
 import io.github.maltenn.skyblockultimate.platform.world.WorldShapeRenderer;
 import io.github.maltenn.skyblockultimate.platform.ui.Appearance;
 import io.github.maltenn.skyblockultimate.platform.ui.ContainerStyle;
@@ -176,6 +181,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             roundTwo(context, mod);
             menus(context, world, mod);
             pauseMenu(context, mod);
+            waypointTransfer(context, mod);
 
             // World shapes (waypoint beam, box and label) a few blocks in front of the player.
             WorldShapeRenderer.drawAnywhere = true;
@@ -2875,6 +2881,52 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * the list and its scroll bar), Mod settings and Back to game, the layout at GUI scale 3, and
      * the Game menus switch turned off (the game's own pause menu).
      */
+    private void waypointTransfer(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        context.runOnClient(client -> {
+            var keyboard = client.keyboardHandler;
+            String previous = keyboard.getClipboard();
+            var store = mod.services().waypoints();
+            var before = store.savedOn("hub");
+            var islands = new IslandNames(mod.data().data().islands());
+            var points = List.of(new Point("1", 512, 70, 488, 0xff123456), new Point("2", -130, 64, -45, 0xff456789));
+            var route = new Group("Test vein", Optional.of("hub"), true, points);
+            var connection = client.player.connection;
+            try {
+                keyboard.setClipboard(WaypointCodec.write(WaypointFormat.SKYTILS, List.of(route), islands));
+                connection.sendCommand("sbu waypoint import");
+                check("preview leaves saved waypoints alone", before.equals(store.savedOn("hub")));
+                connection.sendCommand("sbu waypoint import confirm");
+                var saved = store.savedOn("hub");
+                for (Point p : points) {
+                    check("Skytils stop " + p.name(), saved.contains(
+                            new Waypoint("Test vein " + p.name(), p.x(), p.y(), p.z(), p.argb())));
+                }
+                connection.sendCommand("sbu waypoint export coleweight Test vein @hub");
+                var read = WaypointCodec.read(keyboard.getClipboard(), Optional.empty(), islands);
+                check("Coleweight clipboard keeps both stops", read instanceof WaypointCodec.Read.Ok ok
+                        && ok.formatLabel().equals("coleweight") && ok.groups().size() == 1
+                        && ok.groups().getFirst().points().equals(points));
+                connection.sendCommand("sbu waypoint import coleweight");
+                connection.sendCommand("sbu waypoint import cancel");
+                keyboard.setClipboard(WaypointCodec.write(WaypointFormat.SKYTILS, List.of(route), islands));
+                connection.sendCommand("sbu waypoint import skytils");
+                keyboard.setClipboard("not waypoints");
+                connection.sendCommand("sbu waypoint import");
+                try {
+                    mod.waypointImport.confirm(System.currentTimeMillis());
+                    check("failed paste clears the pending import", false);
+                } catch (IllegalArgumentException expected) {
+                    check("failed paste clears the pending import", "no import waiting".equals(expected.getMessage()));
+                }
+                check("bad clipboard leaves waypoints alone", saved.equals(store.savedOn("hub")));
+            } finally {
+                mod.waypointImport.cancel();
+                for (Point p : points) store.remove("hub", "Test vein " + p.name());
+                keyboard.setClipboard(previous);
+            }
+        });
+    }
+
     private void pauseMenu(ClientGameTestContext context, SkyblockUltimateClient mod) {
         var settings = mod.kernel().settings();
         VanillaMenus.collapse();

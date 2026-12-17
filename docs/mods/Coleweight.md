@@ -110,8 +110,8 @@ Efficient Miner heatmap) and how mining players actually use routes.
 | Jungle Temple "armadillo clip" waypoints | Positions for clipping through walls: bug abuse |
 
 Dead or outdated, not taken: the deprecated gemstone `$/hr` command (replaced by the coin tracker),
-the API-key auto-capture from chat (Hypixel no longer issues keys that way), the Skytils-only import
-format as a target (Skytils is gone on 26.x; we import it, we do not export to it).
+the API-key auto-capture from chat (Hypixel no longer issues keys that way) and limiting imports to
+Skytils alone. We import and export Skytils because Skyblocker and SkyHanni still read that format.
 
 ## What the Discord bot implies
 

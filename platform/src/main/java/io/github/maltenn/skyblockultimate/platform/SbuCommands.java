@@ -16,6 +16,11 @@ import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
 import io.github.maltenn.skyblockultimate.core.keys.KeyPlan;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import io.github.maltenn.skyblockultimate.core.keys.KeyVariant;
+import io.github.maltenn.skyblockultimate.core.world.IslandNames;
+import io.github.maltenn.skyblockultimate.core.world.RouteNames;
+import io.github.maltenn.skyblockultimate.core.world.WaypointCodec;
+import io.github.maltenn.skyblockultimate.core.world.WaypointFormat;
+import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
 import java.io.IOException;
@@ -379,9 +384,23 @@ final class SbuCommands {
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> waypointCommands(SkyblockUltimateClient mod) {
+        var paste = ClientCommands.literal("import")
+                .executes(ctx -> importWaypoints(ctx, mod, ""))
+                .then(ClientCommands.literal("confirm").executes(ctx -> importWaypoints(ctx, mod, "confirm")))
+                .then(ClientCommands.literal("cancel").executes(ctx -> importWaypoints(ctx, mod, "cancel")));
+        var copy = ClientCommands.literal("export");
+        for (var format : WaypointFormat.values()) {
+            paste.then(ClientCommands.literal(format.id()).executes(ctx -> importWaypoints(ctx, mod, format.id())));
+            copy.then(ClientCommands.literal(format.id())
+                    .executes(ctx -> exportWaypoints(ctx, mod, format, ""))
+                    .then(ClientCommands.argument("route", StringArgumentType.greedyString())
+                            .executes(ctx -> exportWaypoints(ctx, mod, format, StringArgumentType.getString(ctx, "route")))));
+        }
         return ClientCommands.literal("waypoint")
                 .executes(ctx -> listWaypoints(ctx, mod))
                 .then(ClientCommands.literal("list").executes(ctx -> listWaypoints(ctx, mod)))
+                .then(paste)
+                .then(copy)
                 .then(ClientCommands.literal("add")
                         .then(ClientCommands.argument("name", StringArgumentType.greedyString())
                                 .executes(ctx -> addWaypoint(ctx, mod))))
@@ -395,6 +414,76 @@ final class SbuCommands {
                                     say(ctx, removed ? "Removed waypoint " + name : "No waypoint called " + name + " here");
                                     return 1;
                                 })));
+    }
+
+    private static IslandNames islandNames(SkyblockUltimateClient mod) {
+        return mod.data() == null ? IslandNames.none() : new IslandNames(mod.data().data().islands());
+    }
+
+    private static int importWaypoints(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod,
+            String action) {
+        var pending = mod.waypointImport;
+        var store = mod.services().waypoints();
+        try {
+            if (action.equals("confirm")) {
+                var plan = pending.confirm(System.currentTimeMillis());
+                plan.apply(store);
+                say(ctx, "Imported " + plan.summary());
+                return 1;
+            }
+            pending.cancel();
+            if (action.equals("cancel")) {
+                say(ctx, "Waypoint import cancelled");
+                return 1;
+            }
+            var forced = action.isEmpty() ? Optional.<WaypointFormat>empty() : Optional.of(WaypointFormat.fromId(action));
+            var read = WaypointCodec.read(Minecraft.getInstance().keyboardHandler.getClipboard(), forced, islandNames(mod));
+            if (read instanceof WaypointCodec.Read.Failed failed) {
+                say(ctx, failed.reason());
+                return 0;
+            }
+            var ok = (WaypointCodec.Read.Ok) read;
+            var plan = WaypointImport.plan(ok.groups(), mod.session().context().island(), store::savedOn);
+            say(ctx, "Waypoint import: " + ok.formatLabel());
+            ok.notes().forEach(note -> say(ctx, note));
+            plan.lines().forEach(line -> say(ctx, line));
+            if (plan.changes().isEmpty()) return 0;
+            pending.preview(plan, System.currentTimeMillis());
+            say(ctx, "Within 60 seconds use /sbu waypoint import confirm or /sbu waypoint import cancel");
+            return 1;
+        } catch (IllegalArgumentException ex) {
+            say(ctx, ex.getMessage());
+            return 0;
+        }
+    }
+
+    private static int exportWaypoints(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod,
+            WaypointFormat format, String route) {
+        try {
+            var islands = islandNames(mod);
+            var island = mod.session().context().island();
+            route = route.strip();
+            int suffix = route.lastIndexOf('@');
+            if (suffix == 0 || suffix > 0 && route.charAt(suffix - 1) == ' ') {
+                String id = route.substring(suffix + 1);
+                island = Optional.of(Id.of(id).value());
+                route = route.substring(0, suffix).strip();
+            }
+            if (island.isEmpty()) throw new IllegalArgumentException("Join SkyBlock first or add @<island>");
+            String id = island.get();
+            var saved = mod.services().waypoints().savedOn(id);
+            if (saved.isEmpty()) throw new IllegalArgumentException("No waypoints here. Use /sbu waypoint add <name>");
+            var groups = RouteNames.groupsOf(saved, id, route.isEmpty() ? Optional.empty() : Optional.of(route));
+            if (groups.isEmpty()) throw new IllegalArgumentException("No such route on " + id);
+            Minecraft.getInstance().keyboardHandler.setClipboard(WaypointCodec.write(format, groups, islands));
+            String what = route.isEmpty() ? saved.size() + " waypoints on " + id
+                    : groups.getFirst().name() + " (" + groups.getFirst().points().size() + " stops)";
+            say(ctx, "Copied " + what + " as " + format.id());
+            return 1;
+        } catch (IllegalArgumentException ex) {
+            say(ctx, ex.getMessage());
+            return 0;
+        }
     }
 
     private static int addWaypoint(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod) {

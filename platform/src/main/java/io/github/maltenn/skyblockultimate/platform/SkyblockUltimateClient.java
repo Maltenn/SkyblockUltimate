@@ -50,6 +50,7 @@ import io.github.maltenn.skyblockultimate.core.data.SignatureVerifier;
 import io.github.maltenn.skyblockultimate.core.update.UpdateNotifier;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsFeatureToggles;
 import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
+import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
@@ -139,6 +140,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                     () -> session == null ? Optional.empty() : session.context().island(),
                     () -> session.values());
     private CommandKeys commandKeys;
+    final WaypointImport.Pending waypointImport = new WaypointImport.Pending();
     private EntityCapture entities;
     private boolean openHudEditor;
     private boolean openTour;
