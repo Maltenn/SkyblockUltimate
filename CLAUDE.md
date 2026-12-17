@@ -268,8 +268,15 @@ fixtures).
 | SkyHanni 9.8.0 | Fabric, MC 26.2/26.3 | Kotlin | LGPL-2.1 | [docs/mods/SkyHanni.md](docs/mods/SkyHanni.md) |
 | Skyblocker (main) | Fabric, MC 26.3 | Java 25 | LGPL-3.0-or-later | [docs/mods/Skyblocker.md](docs/mods/Skyblocker.md) |
 | SkyblockOverhaul (SBO) 0.8.1 | Fabric, MC 26.2/26.3 | Kotlin + Java mixins | Apache-2.0 (some files adapted from LGPL code) | [docs/mods/SBO.md](docs/mods/SBO.md) |
+| Coleweight 1.13 (archived) | ChatTriggers, MC 1.8.9 | JavaScript | MIT | [docs/mods/Coleweight.md](docs/mods/Coleweight.md) |
+| Feesh 1.20 | Fabric, MC 26.2/26.3 | Kotlin | Apache-2.0 | [docs/mods/Feesh.md](docs/mods/Feesh.md) |
+| Odin 0.4.3 | Fabric, MC 26.3 | Kotlin | BSD-3-Clause | [docs/mods/Odin.md](docs/mods/Odin.md) |
+| SkyOcean 1.19 | Fabric, MC 26.2/26.3 | Kotlin | custom (code MIT, assets reserved): ideas only | [docs/mods/SkyOcean.md](docs/mods/SkyOcean.md) |
+| Skysoft 0.1.33 | Fabric, MC 26.1 to 26.3 | Kotlin | LGPL-3.0-only (SkyHanni parts LGPL-2.1) | [docs/mods/Skysoft.md](docs/mods/Skysoft.md) |
 
-The comparison and what we take from each: [docs/comparison.md](docs/comparison.md).
+The comparison and what we take from each: [docs/comparison.md](docs/comparison.md). The last five
+(studied 2026-12-17) added 133 rows to docs/parity.md; their excluded, rule-breaking features are listed
+in each doc.
 
 Research on optimization, UI, HUD editors and visuals from the best clients and mods (Sodium,
 Lunar, YACL, owo-lib, Catharsis and more), with recommendations for the foundation:
