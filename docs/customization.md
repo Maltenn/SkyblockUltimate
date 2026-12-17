@@ -55,6 +55,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Starred mobs](dungeons.md#starred-mobs-dungeonsstarred-399) | Nearby stars, last star hint, closest miniboss with health and run kills | `dungeons.starred.enabled`, `.hud`, `.range`, `.last_hint`, `.minibosses` |
 | [Griffin pet check](everyday.md#griffin-pet-check-400) | Hub burrow readiness, summoned pet, rarity and minimum | `everyday.griffin_check` with `.hud`, `.hud_always`, `.min_rarity`, `.extra_spades`, `.warn_on_ready`, `.grace`, `.cooldown`, `.title` and `.sound` |
 | [Rift Guide](combat-fishing.md#rift-guide-401) | Rift objectives done, chapters left, current zone and next objective | `world.rift_guide` with `.menu_marks`, `.hud`, `.hud_rows`, `.alert`, `.sound` and `.color` |
+| [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).

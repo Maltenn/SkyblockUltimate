@@ -1185,3 +1185,17 @@ requires registration in the domain catalogue.
 | `menu.rift.guide_missing` | unverified | `Status: Incomplete` or `✗ Not yet complete`. Last status wins. |
 | `menu.rift.guide_progress` | unverified | `Objectives: 2 / 7` gives `done` and `total`. `Progress: 37.5%` gives `percent`. |
 | `menu.rift.guide_label` | unverified | `First Steps (3/5)` gives `label` without a leading status symbol or trailing count. |
+
+## Island Beacon (#408)
+
+The feature matches these keys locally. Live data overrides would require domain catalogue registration.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `menu.island_beacon.title` | unverified | `Beacon` with optional tier I to V |
+| `menu.island_beacon.power_left` | unverified | `Power Remaining: 1d 4h 20m 2s` with at least one duration part |
+| `menu.island_beacon.power_off` | unverified | `Status: Deactivated` or `This Beacon has no power!` |
+| `menu.island_beacon.stat` | unverified | `Boosted Stat: +5 ✯ Magic Find` gives `stat` |
+| `menu.island_beacon.stat_menu` | unverified | `Profile Stat Upgrades` with optional Beacon prefix |
+| `menu.island_beacon.stat_active` | unverified | `Currently selected!` or `Status: Active` marks the item |
+| `menu.island_beacon.tier` | unverified | `Beacon IV` in title or item name gives `tier` |
