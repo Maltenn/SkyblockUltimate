@@ -60,6 +60,13 @@ public final class Playtest {
         return true;
     }
 
+    /** Feature ids the steps of this run switch on, without repeats. */
+    public java.util.Set<String> enables() {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>();
+        queue.forEach(step -> out.addAll(step.enable()));
+        return out;
+    }
+
     public void stop() {
         running = false;
     }

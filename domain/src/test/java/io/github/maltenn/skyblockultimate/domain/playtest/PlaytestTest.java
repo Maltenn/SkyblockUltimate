@@ -26,7 +26,7 @@ class PlaytestTest {
                 {"id": "two", "title": "Two", "todo": ["do two"], "optional": true, "where": "Mines"}
               ]},
               {"id": "b", "name": "B", "where": "Garden", "minutes": 5, "steps": [
-                {"id": "three", "title": "Three", "todo": ["do three"], "judge": ["ok?"], "features": ["farm-rate"]}
+                {"id": "three", "title": "Three", "todo": ["do three"], "judge": ["ok?"], "features": ["farm-rate"], "enable": ["garden.farming"]}
               ]}
             ]}
             """;
@@ -45,9 +45,22 @@ class PlaytestTest {
         while (m.find()) {
             rows.add(m.group(1));
         }
+        Set<String> featureIds = new HashSet<>();
+        Pattern registered = Pattern.compile("@RegisterFeature\\(id = \"([^\"]+)\"");
+        try (var files = Files.walk(Path.of("..", "features"))) {
+            for (Path file : files.filter(f -> f.toString().endsWith(".java")).toList()) {
+                Matcher r = registered.matcher(Files.readString(file));
+                while (r.find()) {
+                    featureIds.add(r.group(1));
+                }
+            }
+        }
         for (PlaytestScript.Step step : script.steps()) {
             for (String feature : step.features()) {
                 assertTrue(rows.contains(feature), step.id() + " names unknown parity row " + feature);
+            }
+            for (String feature : step.enable()) {
+                assertTrue(featureIds.contains(feature), step.id() + " enables unknown feature " + feature);
             }
         }
     }
@@ -62,6 +75,7 @@ class PlaytestTest {
         assertTrue(two.optional());
         assertEquals("Hub", script.steps().get(0).where());
         assertEquals(List.of("farm-rate"), script.steps().get(2).features());
+        assertEquals(List.of("garden.farming"), script.steps().get(2).enable());
         assertEquals(5, script.area("a").orElseThrow().requiredMinutes());
     }
 
@@ -96,6 +110,7 @@ class PlaytestTest {
 
         assertFalse(run.start("nope"));
         assertTrue(run.start("B"));
+        assertEquals(Set.of("garden.farming"), run.enables());
         assertEquals("b", run.scope());
         // Every step of B is done: the run starts at its first step again.
         assertEquals("b.three", run.current().orElseThrow().id());

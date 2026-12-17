@@ -30,13 +30,19 @@ public final class PlaytestScript {
     /** Longest line a step may show; the HUD card and chat stay readable. */
     public static final int MAX_LINE = 60;
 
-    /** One thing to try. {@code optional} steps depend on the profile or on timing (an event, a mayor). */
+    /**
+     * One thing to try. {@code judge} lines say what to verify against the game; {@code features}
+     * are docs/parity.md rows; {@code enable} are feature ids the playtest switches on for the run
+     * (the player's own settings come back afterwards). {@code optional} steps depend on the
+     * profile or on timing (an event, a mayor).
+     */
     public record Step(String id, String area, String title, String where, List<String> todo,
-                       List<String> judge, List<String> features, boolean optional) {
+                       List<String> judge, List<String> features, List<String> enable, boolean optional) {
         public Step {
             todo = List.copyOf(todo);
             judge = List.copyOf(judge);
             features = List.copyOf(features);
+            enable = List.copyOf(enable);
         }
     }
 
@@ -117,7 +123,8 @@ public final class PlaytestScript {
                 }
                 steps.add(new Step(id, areaId, line(required(s.title, id + " title"), id),
                         line(Objects.requireNonNullElse(s.where, a.where), id), todo, lines(s.judge, id),
-                        Objects.requireNonNullElse(s.features, List.of()), s.optional));
+                        Objects.requireNonNullElse(s.features, List.of()),
+                        Objects.requireNonNullElse(s.enable, List.of()), s.optional));
             }
             if (steps.isEmpty()) {
                 throw new IllegalArgumentException("Area " + areaId + " has no steps");
@@ -174,6 +181,7 @@ public final class PlaytestScript {
         List<String> todo;
         List<String> judge;
         List<String> features;
+        List<String> enable;
         boolean optional;
     }
 }

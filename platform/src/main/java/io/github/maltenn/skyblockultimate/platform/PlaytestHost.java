@@ -82,7 +82,13 @@ final class PlaytestHost {
     private KeyMapping backKey;
     private KeyMapping markKey;
 
-    PlaytestHost(Values values, Path configDir, Executor io, FactRecorder recorder, LongSupplier ticks) {
+    private final io.github.maltenn.skyblockultimate.core.Kernel kernel;
+    /** Feature switches this run turned on (as temporary overrides, never saved), to undo at the end. */
+    private final List<io.github.maltenn.skyblockultimate.api.setting.Setting<Boolean>> switchedOn = new ArrayList<>();
+
+    PlaytestHost(io.github.maltenn.skyblockultimate.core.Kernel kernel, Values values, Path configDir, Executor io,
+                 FactRecorder recorder, LongSupplier ticks) {
+        this.kernel = kernel;
         this.progressFile = configDir.resolve("playtest.json");
         this.io = io;
         this.recorder = recorder;
@@ -219,6 +225,10 @@ final class PlaytestHost {
         }
         write(PlaytestLog.session(System.currentTimeMillis(), ticks.getAsLong(),
                 recorder.file().getFileName().toString(), playtest.scope(), playtest.length()));
+        int on = switchOn();
+        if (on > 0) {
+            say("§7Turned on " + on + " features for this playtest; your own settings come back at /sbu playtest stop.");
+        }
         if (micWanted) {
             startMic();
         } else {
@@ -226,7 +236,8 @@ final class PlaytestHost {
         }
         announce();
         refresh();
-        return "Playtest started (" + playtest.length() + " steps). §f] §7next, §f[ §7back, §f\\ §7mark a moment";
+        return "Playtest started (" + playtest.length() + " steps). §f] §7next, §f[ §7back, §f\\ §7mark a moment, "
+                + "hold §fLeft Alt §7to see every card";
     }
 
     String stop(String reason) {
@@ -236,6 +247,7 @@ final class PlaytestHost {
         playtest.current().ifPresent(s -> write(PlaytestLog.left(System.currentTimeMillis(), ticks.getAsLong(),
                 s.id(), "stopped")));
         playtest.stop();
+        switchBack();
         stopMic();
         write(PlaytestLog.end(System.currentTimeMillis(), ticks.getAsLong(), reason));
         BufferedWriter target = log;
@@ -253,6 +265,37 @@ final class PlaytestHost {
         save();
         refresh();
         return "Playtest stopped. Files: " + logFile.getParent();
+    }
+
+    /**
+     * Turns on every feature the run's steps test, as overrides on top of the player's settings: nothing
+     * is saved, and a feature the remote kill switch turned off stays off.
+     */
+    private int switchOn() {
+        var settings = kernel.settings();
+        int count = 0;
+        for (String id : playtest.enables()) {
+            var toggle = io.github.maltenn.skyblockultimate.api.setting.Setting.toggle(id + ".enabled", true);
+            if (settings.isOverridden(toggle)) {
+                continue;
+            }
+            if (!settings.get(toggle)) {
+                count++;
+            }
+            settings.override(toggle, true);
+            switchedOn.add(toggle);
+        }
+        kernel.features().refresh();
+        return count;
+    }
+
+    private void switchBack() {
+        if (switchedOn.isEmpty()) {
+            return;
+        }
+        switchedOn.forEach(kernel.settings()::clearOverride);
+        switchedOn.clear();
+        kernel.features().refresh();
     }
 
     void next(boolean done) {
