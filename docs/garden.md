@@ -156,6 +156,31 @@ provides `crop` and `tier` on an increase from known progress. Learning the firs
   Each row is a crop followed by tiers 1–46. Keep this module resource separate from the
   signed release snapshot. MilestoneTableTest checks boundaries and selected final totals.
 
+## Best crop to farm (#313)
+
+Open **Crop Milestones** in the Garden to compare every known unfinished crop beside the menu.
+The separate **Best crop** card appears there and while farming. It shows the top three plus
+your current crop if ranked lower. **Contest** marks crops in the next Jacob's contest.
+**All crops maxed** refers only to known crops. With no known totals the card stays hidden.
+
+`garden.best_crop` uses the identified profile's totals and last saved 30-second rates from
+`garden.farming`. **est.** means the rate defaults to 2,400 times that crop's tier-one requirement
+per hour. Turn off `include_estimated` to compare measured crops only.
+
+- Set `mode` to `garden_xp` (default) for the most Garden XP per hour, or `next_tier` for the
+  shortest ETA. XP/h projects the reward over the time left to the target. A nearly finished
+  tier can make that figure unusually high.
+- Raise `lookahead` from 1 to as many as 5 to compare the combined rewards and time across
+  several tiers, stopping at tier 46. For example, **T12→14** includes tiers 13 and 14.
+- Set `top` (1–13, default 3) and `show_current` for the HUD. The `hud`, `panel`,
+  `show_current` and `include_estimated` switches default to on.
+
+Rules can read `garden.best_crop` (name), `garden.best_crop_eta` (seconds rounded up),
+`garden.best_crop_xp_per_hour` (in either mode), `garden.best_crop_estimated` (true for a
+default rate) and `garden.best_crop_rank` (your current crop's position starting at 1, absent
+when idle or unranked). With no picks these values clear. `garden.best_crop.changed` supplies
+`crop` and `previous` when the leader changes. First fills and profile switches are silent.
+
 ## Visitor offers (#220, part of #107)
 
 `garden.visitor_value` adds a panel beside the offer. Read the requested quantities, their
@@ -196,6 +221,11 @@ and rare reward lines, Brass suffix, missing markers and footer. Tests use synth
   `GardenTab.name` drops leading symbols.
 
 ## Not done yet
+
+- **Best crop (#313) needs a live recording.** Verify the assumed Garden XP reward of 10 ×
+  the new tier through tier 30 and 300 thereafter. Check that all 13 crops, including
+  Moonflower and Wild Rose, award XP. Confirm the #205 tab percentages and menu names and
+  `Total:` lore, and compare a saved 30-second rate with sustained farming for each crop.
 
 - **Sprays and repellent (305), unverified.** Record the stripped spray chat with and without an
   amount, active `Spray:` and `Repellent:` tab values, repellent chat and glyph, and Washer line.
