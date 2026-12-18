@@ -1,0 +1,208 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.ChatReceived;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs.Hint;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import java.time.InstantSource;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/** Fills a party line about the last catch or the fishing spot. Nothing is sent. */
+@RegisterFeature(id = "fishing.share_key")
+public final class FishShare implements Feature {
+    private static final String PREFIX = "fishing.share_key.";
+    public static final Setting<String> CATCH_TOKEN = Setting.text(PREFIX + "catch_token", "!catch");
+    public static final Setting<String> SPOT_TOKEN = Setting.text(PREFIX + "spot_token", "!spot");
+    public static final Setting<String> CATCH_TEMPLATE = Setting.text(PREFIX + "catch_template",
+            "{double}{creature} ({rarity}) at {area} | x: {x}, y: {y}, z: {z}");
+    public static final Setting<String> SPOT_TEMPLATE = Setting.text(PREFIX + "spot_template",
+            "x: {x}, y: {y}, z: {z} | {area}");
+    public static final Setting<String> CHANNEL = Setting.choice(PREFIX + "channel", "party",
+            "party", "guild", "all", "current");
+    public static final Setting<String> MIN_CATCH = Setting.choice(PREFIX + "min_catch", "rare", "rare", "any");
+    public static final Setting<Long> CATCH_MINUTES = Setting.wholeNumber(PREFIX + "catch_minutes", 5, 1, 60);
+    public static final Setting<Long> GAP_SECONDS = Setting.wholeNumber(PREFIX + "gap_seconds", 3, 0, 30);
+    static final ValueKey<String> LAST = ValueKey.of("fishing.share_last", String.class);
+    static final ValueKey<Long> FILLS = ValueKey.of("fishing.share_fills", Long.class);
+    static final Id FILLED = Id.of("fishing.share_filled");
+    private static final Map<String, String> CHANNELS = Map.of(
+            "/pc", "party", "/gc", "guild", "/ac", "all", "/cc", "co-op");
+
+    private record Offer(String line, String channel, String kind, String name) {}
+    private Settings settings;
+    private InstantSource clock;
+    private Values values;
+    private PlayerPosition position;
+    private Triggers triggers;
+    private ValuePublisher<String> summary;
+    private ValuePublisher<Long> fills;
+    private long total;
+    private ShareCatch last;
+    private boolean hookLine, doubled, outsideParty;
+    private Offer pending;
+    private String filled;
+    private long filledAt;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        clock = context.service(InstantSource.class);
+        values = context.service(Values.class);
+        position = context.service(PlayerPosition.class);
+        triggers = context.service(Triggers.class);
+        summary = context.own(values.publish(LAST));
+        fills = context.own(values.publish(FILLS));
+        fills.set(0L);
+        for (var setting : List.of(CATCH_TOKEN, SPOT_TOKEN, CATCH_TEMPLATE, SPOT_TEMPLATE,
+                CHANNEL, MIN_CATCH, CATCH_MINUTES, GAP_SECONDS)) settings.get(setting);
+        context.on(PartyChanged.class, event -> outsideParty = !event.party().inParty());
+        var chat = context.service(ChatPatterns.class);
+        var owner = context.featureId();
+        for (var pattern : List.of(SeaCreatureSpecies.DOUBLE_HOOK, SeaCreatureSpecies.DOUBLE_HOOK_ALT))
+            context.own(chat.on(owner, pattern, match -> hookLine = true));
+        // GameSession posts this after dispatching patterns, including for unrelated chat.
+        context.on(ChatReceived.class, event -> {
+            doubled = hookLine;
+            hookLine = false;
+        });
+        SeaCreatureSpecies.PATTERNS.forEach((species, pattern) -> context.own(chat.on(owner, pattern, match -> {
+            if (species.rare() || any()) remember(new ShareCatch("sea creature", species.name(), species.rarity(),
+                    species.category(), doubled || match.group("double") != null, "", "", 1, clock.millis()));
+        })));
+        context.own(chat.on(owner, TreasurePatterns.TREASURE, this::treasure));
+        context.own(chat.on(owner, FishingTracker.TROPHY, match -> {
+            String tier = match.group("tier");
+            if (any() || tier.equals("GOLD") || tier.equals("DIAMOND"))
+                remember(new ShareCatch("trophy fish", match.group("fish"), tier.toLowerCase(Locale.ROOT),
+                        "", false, "", tier, 1, clock.millis()));
+        }));
+        context.scheduler().every(20, this::refresh);
+        context.own(context.service(TextInputs.class).add(owner, this::hint));
+    }
+
+    private boolean any() {
+        return settings.get(MIN_CATCH).equals("any");
+    }
+
+    private void treasure(TextMatch match) {
+        String grade = match.group("grade");
+        if (!any() && grade.equals("GOOD")) return;
+        long count = match.group("count") != null ? match.number("count")
+                : match.group("suffix") != null ? match.number("suffix") : 1;
+        remember(new ShareCatch("treasure", match.group("item"), grade.toLowerCase(Locale.ROOT),
+                "", false, grade, "", count, clock.millis()));
+    }
+
+    private void remember(ShareCatch caught) {
+        last = caught;
+        refresh();
+    }
+
+    private void refresh() {
+        if (last == null) return;
+        long now = clock.millis();
+        long age = now - last.atMillis();
+        if (age < 0 || age > settings.get(CATCH_MINUTES) * 60000) {
+            last = null;
+            summary.clear();
+        } else {
+            summary.set(last.name() + " · " + last.rarity() + " · " + last.ago(now) + " ago");
+        }
+    }
+
+    private Optional<Hint> hint(TextInputs.Input input) {
+        Offer previous = pending;
+        pending = null;
+        if (input.kind() != TextInputs.Kind.CHAT) return Optional.empty();
+        long now = clock.millis();
+        if (previous != null && previous.line.equals(input.text())) {
+            filled = previous.line;
+            filledAt = now;
+            fills.set(++total);
+            triggers.fire(FILLED, Map.of("kind", previous.kind, "channel", previous.channel, "name", previous.name));
+            return Optional.empty();
+        }
+        String token = input.text().strip();
+        String channel = settings.get(CHANNEL);
+        if (token.startsWith("/")) {
+            int space = token.indexOf(' ');
+            if (space < 0) return Optional.empty();
+            channel = CHANNELS.get(token.substring(0, space).toLowerCase(Locale.ROOT));
+            if (channel == null) return Optional.empty();
+            token = token.substring(space).strip();
+        }
+        String catchToken = token(settings.get(CATCH_TOKEN), "!catch");
+        String spotToken = token(settings.get(SPOT_TOKEN), "!spot");
+        if (catchToken.equalsIgnoreCase(spotToken))
+            spotToken = catchToken.equalsIgnoreCase("!spot") ? "!fishspot" : "!spot";
+        boolean spot = token.equalsIgnoreCase(spotToken);
+        if (!spot && !token.equalsIgnoreCase(catchToken)) return Optional.empty();
+
+        refresh();
+        if (!spot && last == null) return warning("No recent catch");
+        long wait = settings.get(GAP_SECONDS) * 1000 - (now - filledAt);
+        if (filled != null && wait > 0) return warning("Wait " + (wait + 999) / 1000 + "s before sharing again");
+        var feet = position.feet();
+        if (spot && feet.isEmpty()) return warning("No fishing position");
+        Map<String, Object> fields = new HashMap<>();
+        feet.ifPresent(point -> {
+            fields.put("x", (long) Math.floor(point.x()));
+            fields.put("y", (long) Math.floor(point.y()));
+            fields.put("z", (long) Math.floor(point.z()));
+        });
+        String island = values.get(SkyblockValues.ISLAND).orElse("");
+        fields.put("island", island);
+        fields.put("server", values.get(SkyblockValues.SERVER).orElse(""));
+        fields.put("area", values.get(FishingAreas.NAME).filter(s -> !s.isBlank())
+                .or(() -> values.get(SkyblockValues.AREA).filter(s -> !s.isBlank())).orElse(island));
+        if (!spot) fields.putAll(last.fields(now));
+        String body = ShareTemplate.fill(settings.get(spot ? SPOT_TEMPLATE : CATCH_TEMPLATE), fields);
+        if (body.isEmpty() || body.length() > 252) return warning("Check share length (1–252 characters)");
+        String prefix = switch (channel) {
+            case "party" -> "/pc ";
+            case "guild" -> "/gc ";
+            case "all" -> "/ac ";
+            case "co-op" -> "/cc ";
+            default -> "";
+        };
+        String line = prefix + body;
+        pending = new Offer(line, channel, spot ? "spot" : "catch", spot ? "" : last.name());
+        boolean repeat = line.equals(filled);
+        boolean absent = outsideParty && channel.equals("party");
+        String title = spot ? "Fishing spot" : last.name();
+        if (title.length() > 40) title = title.substring(0, 39) + "…";
+        String label = repeat ? "Same as last share: Hypixel may refuse it" : title + " · Enter fills · " + channel;
+        if (absent) label += " · not in a party";
+        return Optional.of(new Hint(label, repeat || absent ? Tone.WARNING : Tone.SUCCESS, Optional.of(line)));
+    }
+
+    private static String token(String raw, String fallback) {
+        String value = raw.strip();
+        return value.isEmpty() || value.equalsIgnoreCase("!here") || value.startsWith("/")
+                || value.length() > 256 || value.contains("§") || value.chars().anyMatch(Character::isWhitespace)
+                ? fallback : value;
+    }
+
+    private static Optional<Hint> warning(String label) {
+        return Optional.of(new Hint(label, Tone.WARNING, Optional.empty()));
+    }
+}

@@ -61,6 +61,8 @@ Rules they follow:
 
 ## The action bar
 
+The stack segment supplies `skyblock.armor_stacks` and `skyblock.armor_stack_symbol`. Three consecutive bars without it withdraw both values.
+
 The observed Rift segment supplies `skyblock.rift_seconds` until three consecutive bars omit it, with `RiftTimeRepeated` marking unchanged readings so a pause can be distinguished from silence.
 
 `actionbar/ActionBarState` splits the action bar at runs of two or more spaces and matches each
@@ -466,6 +468,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `actionbar.rift_time` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `7m32s\ue020 Left`, `45s\ue020 Left`, `7m 32sф Left`, `12m 0sф`. Record glyphs, spacing, suffix, times above an hour, paused colour and visibility, Gunther's race, Colosseum and paused drain rates, and feature activation on `rift`. |
 | `chat.rift.collapsing` | unverified | no reference — `THE RIFT IS COLLAPSING` (check wording and punctuation near ten seconds) |
 | `actionbar.mana` | verified | testkit recordings/live · `747/747\ue003 400\ue017` (mana, maximum, overflow) |
+| `actionbar.armor_stack` | observed | SkyHanni ArmorStackDisplay.kt · `10ᝐ` |
 | `actionbar.treasure_distance` | observed | SkyHanni MetalDetectorSolver.kt · `TREASURE: 79.2m`, `TREASURE: 5m` (every segment, including repeats) |
 | `actionbar.ability_used` | observed | Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java · `-24 Mana (Instant Transmission)`, `-300 Mana (Wither Impact)`. Check U+E003 after or instead of Mana. One event per distinct consecutive segment |
 | `cooldowns.lore_ability` | observed | `Ability: Instant Transmission  RIGHT CLICK`, `⦾ Item Ability: Ether Transmission  SNEAK RIGHT CLICK` · Skyblocker ItemAbility.java |
@@ -1761,6 +1764,22 @@ Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `me
 | `menu.tuning.load_button` | observed | SkyHanni StatsTuning.kt: `Load` |
 | `menu.tuning.button` | observed | SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java: `Stats Tuning` |
 
+## Power Stones (#626)
+
+The guide reuses `menu.slot_label.guide` and `menu.slot_label.stone_learned`.
+The selected power comes from `accessory.power`.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.power_stones.stone_header` | observed | SkyHanni PowerStoneGuideFeatures.kt — `Power stone:` |
+| `menu.power_stones.stats_header` | unverified | No reference — `Stats:`. Playtest `power_stones`. |
+| `menu.power_stones.unique_header` | unverified | No reference — `Unique Power Bonus:`. Playtest `power_stones`. |
+| `menu.power_stones.stat_line` | unverified | No reference — `+19.4❁ Strength`, `+19.4 ❁ Strength`, `+3.35 ❤ Health`, `+4.35% ☣ Crit Chance`, `+16 Strength`, `+1,234.5% Crit Damage`. Playtest `power_stones`. |
+| `menu.power_stones.tier` | unverified | No reference — `Starter Power`, `Intermediate Power`, `Master Power`. Playtest `power_stones`. |
+| `menu.power_stones.select_hint` | unverified | No reference — `Click to select power!`. Playtest `power_stones`. |
+| `menu.power_stones.read_mp` | unverified | No reference — `You have: 0 Magical Power`, `You have: 1,263 Magical Power`, `You have: 419 Accessory Power`. Playtest `power_stones`. |
+| `menu.power_stones.combat_required` | unverified | No reference — `Combat level required: XXV`, `Combat level required: 15`. Playtest `power_stones`. |
+
 ## Ice Fill (#423)
 
 | Pattern | Confidence | Expected text or form |
@@ -2409,3 +2428,16 @@ border also use raw chat dispatch. Check both unverified forms in `chat_compact`
 | `chat.everyday.coins_allowance` | observed | SkyHanni ShortenCoins.kt · ALLOWANCE! You earned 50,000 coins! |
 | `chat.everyday.coins_bazaar_setup` | observed | SkyHanni ShortenCoins.kt · [Bazaar] Sell Offer Setup! |
 | `chat.everyday.coins_dark_auction_bid` | observed | SkyHanni ShortenCoins.kt · Sirius announces the winning bid |
+
+## Armor stacks (#629)
+
+Skyblocker ItemUtilsTest.java provides auction fixtures for the four lore keys.
+No reference reader checks these lines.
+
+| Pattern | Confidence | Source and check |
+| --- | --- | --- |
+| `tab.combat.ferocity` | observed | SkyHanni SkyblockStat.kt, Skyblocker SkyBlockIcons.java · Ferocity with U+E00B |
+| `item.combat.stack_bonus` | unverified | no reference · Playtest `armor_stacks`. |
+| `item.combat.stack_symbol` | unverified | no reference · Playtest `armor_stacks`. |
+| `item.combat.stack_max` | unverified | no reference · Playtest `armor_stacks`. |
+| `item.combat.stack_decay` | unverified | no reference · Playtest `armor_stacks`. |

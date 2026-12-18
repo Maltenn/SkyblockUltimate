@@ -683,6 +683,16 @@
           "optional": true
         },
         {
+          "id": "power_stones",
+          "title": "Power comparison and stones",
+          "where": "The Hub, Maxwell; then the Power Stones Guide",
+          "todo": ["Talk to Maxwell and look at the Powers card", "Hover three powers, then hold Shift", "Add a power to the favorites setting", "Open the Power Stones Guide, hover a missing one"],
+          "judge": ["Hover shows gains and losses vs the selected power", "Learned and locked powers are told apart", "Favorites are highlighted, tooltip stays readable", "Guide card shows learned count and stone cost", "Note the exact Stats and Unique Power Bonus lines"],
+          "features": ["item-power-stones"],
+          "enable": ["items.power_stones", "everyday.magical_power"],
+          "optional": true
+        },
+        {
           "id": "npc_shop",
           "title": "NPC shop resale",
           "where": "Any NPC shop, including Fear Mongerer, Junker Joel or Terry",
@@ -1247,6 +1257,26 @@
             "fishing.sea_creatures",
             "fishing.rare_highlight"
           ],
+          "optional": true
+        },
+        {
+          "id": "share_key",
+          "title": "Share catch and spot",
+          "where": "Any fishing spot, in a party",
+          "todo": [
+            "Bind Share last catch and Share fishing spot",
+            "Catch a rare creature or a GREAT treasure",
+            "Press Share last catch, Enter, read, Enter",
+            "Press Share fishing spot, Enter, read, Enter"
+          ],
+          "judge": [
+            "The key only opens chat; nothing is sent by itself",
+            "Filled line names the catch, rarity and area",
+            "Party mods turn the spot line into a waypoint",
+            "Pressing twice fast shows the wait hint"
+          ],
+          "features": ["fish-share-key"],
+          "enable": ["fishing.share_key", "fishing.areas"],
           "optional": true
         },
         {
@@ -2301,6 +2331,31 @@
           "enable": [
             "combat.crimson_minibosses"
           ]
+        },
+        {
+          "id": "armor_stacks",
+          "title": "Armor stacks and Ferocity",
+          "where": "Crimson Isle, any mobs",
+          "todo": [
+            "Wear a full Crimson, Terror, Aurora or Fervor set",
+            "Build stacks to the max, then stop for 10 s",
+            "Add Ferocity to the Stats widget in /widget",
+            "Drink a Ferocity potion or use a Ferocity buff"
+          ],
+          "judge": [
+            "Count, max and set name match the bar",
+            "Decay countdown matches the real losses",
+            "Full and dropping alerts fire once",
+            "Ferocity bonus shows the buff only",
+            "Note Fervor and Hollow symbols and lore lines"
+          ],
+          "features": [
+            "combat-ferocity"
+          ],
+          "enable": [
+            "combat.stacks"
+          ],
+          "optional": true
         },
         {
           "id": "kuudra",

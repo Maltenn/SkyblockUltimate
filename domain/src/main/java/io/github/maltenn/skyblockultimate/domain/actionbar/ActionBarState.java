@@ -48,6 +48,9 @@ public final class ActionBarState {
             "actionbar.mana",
             "(?<current>[\\d,]+)/(?<max>[\\d,]+)[✎\\x{e003}](?: ?Mana| ?(?<overflow>[\\d,]+)[ʬ\\x{e017}])?",
             "562/516✎Mana", "562/516✎ Mana", "548/548✎ 200ʬ", "747/747 400", "568/568");
+    /** Source: SkyHanni ArmorStackDisplay.kt; OBSERVED */
+    public static final TextPattern ARMOR_STACK = TextPattern.of("actionbar.armor_stack",
+            "(?<count>[0-9]{1,3})(?<symbol>[ᝐ⁑҉Ѫ⚶])", "10ᝐ", "5ᝐ", "3⁑", "7Ѫ", "1҉", "2⚶");
     // Pending a glyph-bar recording: the mana icon may follow or replace the word.
     public static final TextPattern ABILITY_USED = TextPattern.of("actionbar.ability_used",
             "-(?<mana>[\\d,]+)(?: Mana(?: ?\\x{e003})?| ?\\x{e003}) \\((?<ability>[^)]{1,40})\\)",
@@ -74,6 +77,7 @@ public final class ActionBarState {
     private final PublishedValues values;
     private long lastRift = -1;
     private int missingRift;
+    private int missingStacks = 3;
     private final SimpleEventBus events;
     private final PatternCatalog patterns;
     private String lastSkillSegment = "";
@@ -87,6 +91,7 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.observed("SkyHanni ArmorStackDisplay.kt", ARMOR_STACK);
         catalog.observed("SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java", SKYBLOCK_XP);
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", ABILITY_USED);
         catalog.observed("SkyHanni MetalDetectorSolver.kt", TREASURE);
@@ -98,6 +103,7 @@ public final class ActionBarState {
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
     public void accept(String plain) {
+        boolean sawStacks = false;
         boolean sawSkill = false;
         boolean sawSkyblock = false;
         boolean sawAbility = false;
@@ -114,6 +120,10 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.MAX_MANA, m.group("max"));
                 String overflow = m.group("overflow");
                 setNumber(SkyblockValues.OVERFLOW_MANA, overflow == null ? "0" : overflow);
+            } else if ((m = match(ARMOR_STACK, segment)) != null) {
+                sawStacks = true;
+                values.set(SkyblockValues.ARMOR_STACK_SYMBOL, m.group("symbol"));
+                setNumber(SkyblockValues.ARMOR_STACKS, m.group("count"));
             } else if ((m = match(TREASURE, segment)) != null) {
                 events.post(new TreasureDistance(CleanText.amount(m.group("distance"))));
             } else if ((m = match(RIFT_TIME, segment)) != null) {
@@ -148,6 +158,12 @@ public final class ActionBarState {
                 }
             }
         }
+        if (sawStacks) {
+            missingStacks = 0;
+        } else if (missingStacks < 3 && ++missingStacks == 3) {
+            values.withdraw(SkyblockValues.ARMOR_STACKS);
+            values.withdraw(SkyblockValues.ARMOR_STACK_SYMBOL);
+        }
         if (rift >= 0) {
             missingRift = 0;
             values.set(SkyblockValues.RIFT_SECONDS, rift);
@@ -171,6 +187,7 @@ public final class ActionBarState {
         lastSkyblockSegment = "";
         lastAbilitySegment = "";
         values.withdrawAll();
+        missingStacks = 3;
         lastRift = -1;
         missingRift = 0;
         lastSkillSegment = "";

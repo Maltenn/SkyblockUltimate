@@ -13,6 +13,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | Widget | Shows | Settings |
 | --- | --- | --- |
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
+| [Power Stones](prices.md#power-stones-626-itemspower_stones) | Compare powers against the selected one, favourites, missing stone costs | `items.power_stones.enabled` with panel, hover, highlight_favorites, guide_prices, focus, favorites |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
@@ -34,6 +35,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
+| [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
@@ -148,6 +150,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) | Mark listed or cheap books and explain the price | `fishing.junk_books.enabled`, `.names`, `.keep`, `.max_value`, `.menus`, `.inventory`, `.hotbar`, `.level`, `.tooltip` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
+| [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | Review a catch or waypoint draft before sending | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
 | [Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) | Lava clock, spawn window, recast deadline, hooks, reel cue, despawn and wait history | `fishing.golden_fish.hud`, `.earliest_minutes`, `.latest_minutes`, `.gold_bait_level`, `.bait_step_seconds`, `.recast_limit_seconds`, `.recast_warn_seconds`, `.despawn_seconds`, `.despawn_warn_seconds`, `.spawn_alert`, `.weak_alert`, `.window_alert`, `.title`, `.sound`, `.stranded` and `.keep_on_server` |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
@@ -278,6 +281,12 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `items.tuning_templates`, `items.tuning_selected_template` and `items.tuning_stale`. Rules can use
 `items.tuning_changed` and `items.tuning_template_selected`.
 
+[Power Stones](prices.md#power-stones-626-itemspower_stones) publishes `power_stones.learned`,
+`power_stones.total`, `power_stones.missing`, `power_stones.missing_cost`,
+`power_stones.cheapest_missing`, `power_stones.focus`, `power_stones.best`,
+`power_stones.best_lead` and `power_stones.favorites`. Rules can use
+`power_stones.learned_new` with `name` when a missing power becomes learned.
+
 [Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
 `items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,
 `items.ah_compare_best_percent` (positive discount), `items.ah_compare_view` and
@@ -351,6 +360,13 @@ with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecra
 `combat.fire_freeze_cast`, `combat.fire_freeze_landed`, `combat.fire_freeze_ending`
 and `combat.fire_freeze_professor_now` even with alerts muted.
 
+The armor card publishes `combat.stacks`, `combat.stacks_max`, `combat.stacks_set`,
+`combat.stacks_symbol`, `combat.stacks_decay_tenths`, `combat.stacks_peak`,
+`combat.stacks_full_seconds`, `combat.ferocity`, `combat.ferocity_base` and
+`combat.ferocity_bonus`. Rules can use `combat.stacks_full` (`set`, `max`),
+`combat.stacks_dropping` (`set`, `seconds`) and `combat.stacks_lost` (`set`, `from`)
+even when local alerts are off.
+
 [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) publishes
 `combat.runic_near`, `combat.corrupted_near`, `combat.special_nearest`, `combat.special_distance`,
 `combat.runic_kills`, `combat.corrupted_kills` and `combat.runes_dropped`. Rules can use
@@ -396,6 +412,8 @@ and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishi
 [Rod parts](combat-fishing.md#rod-parts-612-fishingrod_parts) publishes `fishing.rod_hook`, `fishing.rod_line`, `fishing.rod_sinker` and `fishing.rod_expertise_kills` for the held rod, with trigger `fishing.expertise_maxed` (`rod`, `kills`).
 [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) publishes `fishing.junk_books` and `fishing.junk_books_value` for the inventory, with trigger `fishing.junk_book_added` (`name`, `count`, `coins` when priced).
 [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) publishes `fishing.double_hook_streak`, `fishing.double_hook_best`, `fishing.treasure_catch_streak`, `fishing.treasure_catch_best`, `fishing.great_streak`, `fishing.great_best`, `fishing.outstanding_streak`, `fishing.outstanding_best`, `fishing.festival_sharks`, `fishing.festival_sharks_best`, `fishing.festival_great_whites`, `fishing.festival_great_whites_best`, `fishing.festival_active`, `fishing.festival_sharks_detail` with triggers `fishing.record`, `fishing.streak_ended` and `fishing.festival_ended`.
+
+[Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
@@ -505,6 +523,8 @@ Use `everyday.sounds.enabled`, `.mode`, `.volume`, `.ping`, `.level_up`, `.bell`
 `.warning`, `.routes` and `.warn_missing` under the same prefix.
 
 ### Command keys
+
+The two fishing share keys open chat for a local fill and never send. Review the draft before pressing Enter again.
 
 Bind Command key 1 through 10 in Options → Controls → Skyblock Ultimate. Each press
 checks up to eight conditions in order and sends only the first match. If none matches,

@@ -850,6 +850,50 @@ Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or rep
 Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
 
+### Armor stacks and Ferocity (#629, `combat.stacks`)
+
+Enabled by default across SkyBlock. The card below Fire Freeze appears while stacks
+or a positive Ferocity bonus are active. It shows the bonus name and glyph, count
+and limit. Hold HUD details for peak and time at max when Ferocity takes the second
+line. Green means full and amber marks
+losses. A `~` marks estimates when worn lore is missing (10 stacks, 4 seconds).
+
+Each gain restarts the first loss countdown. After two consecutive losses the
+measured gap predicts later losses for that symbol this session. The count always
+comes from the bar. Three missing bars end the fight.
+
+Add Ferocity to Stats in `/widget`. If Stats lacks that line, the first active
+stack card gives a hint. The last value held steady without stacks for 30 seconds
+becomes the baseline. Only increases above it show as a bonus.
+
+#### Settings
+
+Under `combat.stacks.`, `stacks` and `ferocity` show their respective rows by default.
+`full_alert` (off) announces reaching max once until a drop, with a ping if `sound`
+(on) is enabled. `dropping_alert` (on) warns once at max with `warn_seconds` left
+(default 1.5, range 0.5–4). `lost_alert` (off) announces a drop from at least three
+to zero. `baseline_seconds` defaults to 30 and accepts 5–300.
+
+#### Values and triggers
+
+The armor card publishes `combat.stacks`, `combat.stacks_max`, `combat.stacks_set`,
+`combat.stacks_symbol`, `combat.stacks_decay_tenths`, `combat.stacks_peak`,
+`combat.stacks_full_seconds`, `combat.ferocity`, `combat.ferocity_base` and
+`combat.ferocity_bonus`. Rules can use `combat.stacks_full` (`set`, `max`),
+`combat.stacks_dropping` (`set`, `seconds`) and `combat.stacks_lost` (`set`, `from`)
+even when local alerts are off.
+
+#### Not verified yet
+
+Record `armor_stacks` with the current stat glyphs. Check the tiered bonus and piece
+count, symbol, limit and decay lines, especially Fervor and Hollow. Check whether
+zero appears, whether losses happen together, and the decimal Ferocity glyph line.
+
+#### Not done yet
+
+The timer estimates the next loss. Refreshes at a capped count are invisible to
+the value observer. The card cannot identify which buff caused a Ferocity gain.
+
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its
@@ -3894,3 +3938,54 @@ There is no feature command API for a records list. The card and values cover lo
 Other follow-ups include a list menu, festival start or countdown and calendar timing
 (`hud-event-timers`, no reference reads a start line), area bests (`fish-area-trackers`)
 and sharing a best only on a key press. TreasureTracker's reel streak stays unchanged.
+
+## Sharing catches and spots (#630, `fishing.share_key`)
+
+Bind **Share last catch** and **Share fishing spot** in Controls under Skyblock Ultimate.
+Both start unbound. On SkyBlock with no screen open, a press opens chat with the token.
+Press Enter to fill the draft, read or edit it, then press Enter again to send. Escape
+cancels. A key never sends anything. If there's no replacement, the key leaves the token
+in place. When typing a token yourself, cancel with Escape if there's no fill offer.
+
+Type `!catch` or `!spot` by itself, in either case. An explicit `/pc`, `/gc`, `/ac`
+or `/cc` overrides the destination for that draft. Try `/gc !catch` for guild chat.
+The default spot format works with coordinate waypoints in SBU and Skyblocker.
+
+### Settings
+
+Safe and on by default. Under `fishing.share_key.`:
+
+- `catch_token` and `spot_token` default to `!catch` and `!spot`. Leave `!here` for
+  coordinate sharing. If both tokens match, spot uses `!spot` or, if taken, `!fishspot`.
+- `channel` defaults to `party`. Other choices are `guild`, `all` and `current`.
+- `min_catch` defaults to `rare`. Rare species, GREAT or OUTSTANDING treasure and
+  GOLD or DIAMOND Trophy Fish replace the last catch. Choose `any` for all grades.
+- `catch_minutes` defaults to 5 (1–60). Older catches expire. `gap_seconds` sets
+  the wait between fills across both keys, default 3 (0–30). A repeat or a known
+  missing party shows a warning but still offers the draft. A missing spot position
+  or a message outside 1–252 characters prevents a fill.
+- `catch_template` defaults to `{double}{creature} ({rarity}) at {area} | x: {x}, y: {y}, z: {z}`.
+- `spot_template` defaults to `x: {x}, y: {y}, z: {z} | {area}`.
+
+Both templates use current floored feet coordinates, `{island}`, `{server}` and
+`{area}` (fishing area name, then sidebar area, then island). Append ` {server}` to
+include the server. Catch drafts add `{kind}`, `{creature}` (also fish or item, with
+quantity for stacks), lowercase `{rarity}`, `{category}`, `{double}` (Double Hook
+prefix), `{grade}`, `{tier}`, `{count}` and `{ago}` (12s or 3m). Missing slots disappear.
+
+### Values and triggers
+
+`fishing.share_last` shows a summary such as `Thunder · mythic · 12s ago` until expiry.
+`fishing.share_fills` counts local fills this session. `fishing.share_filled` fires
+once when the offered draft appears, with `kind` (catch or spot), `channel` and
+`name` (empty for a spot). It does not confirm delivery.
+
+### Not verified yet
+
+Record Sea Guardian, Night Squid, Sea Emperor and `Woah! A Double Hook!` (UNVERIFIED).
+Check whether Double Hook always immediately precedes the creature, whether a new
+party reports its state before the first share, and both key presses on Hypixel.
+
+### Not done yet
+
+Lootshare call key and hotspot sharing.

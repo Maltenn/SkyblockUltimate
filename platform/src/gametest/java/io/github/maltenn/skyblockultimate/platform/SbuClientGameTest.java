@@ -398,6 +398,35 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    private void fishShare(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var history = context.computeOnClient(client -> List.copyOf(client.gui.hud.getChat().getRecentChat()));
+        for (boolean spot : List.of(true, false)) {
+            String token = spot ? "!spot" : "!catch";
+            String expected = context.computeOnClient(client -> {
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "garden", "Garden"));
+                io.github.maltenn.skyblockultimate.platform.chat.ShareKeys.press(client, mod.kernel(), mod.session(), spot);
+                var block = client.player.blockPosition();
+                return spot ? "/pc x: " + block.getX() + ", y: " + block.getY() + ", z: " + block.getZ() + " | " : token;
+            });
+            context.waitTicks(3);
+            check("share key opens " + token, context.computeOnClient(client ->
+                    client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen chat
+                            && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
+                            && token.equals(field.getValue())));
+            context.getInput().pressKey(InputConstants.KEY_RETURN);
+            context.waitTicks(3);
+            check("Enter stays local for " + token, context.computeOnClient(client ->
+                    history.equals(List.copyOf(client.gui.hud.getChat().getRecentChat()))
+                            && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen chat
+                            && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
+                            && (spot ? field.getValue().startsWith(expected) && field.getValue().length() > expected.length()
+                                    : token.equals(field.getValue()))));
+            context.setScreen(() -> null);
+            context.waitTicks(2);
+        }
+    }
+
     private void coordinateShare(ClientGameTestContext context) {
         var history = context.computeOnClient(client -> List.copyOf(client.gui.hud.getChat().getRecentChat()));
         context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("!here local test", false));
@@ -460,6 +489,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("the clock waits when no reminded event is near", !context.computeOnClient(client -> hud.onScreen(CLOCK)));
         context.takeScreenshot("sbu-gametest-hud-idle-empty");
         coordinateShare(context);
+        fishShare(context, mod);
 
         // Farming: the Garden card is happening (crops broken), the skill card has just gained XP.
         context.computeOnClient(client -> {
