@@ -3938,3 +3938,54 @@ There is no feature command API for a records list. The card and values cover lo
 Other follow-ups include a list menu, festival start or countdown and calendar timing
 (`hud-event-timers`, no reference reads a start line), area bests (`fish-area-trackers`)
 and sharing a best only on a key press. TreasureTracker's reel streak stays unchanged.
+
+## Sharing catches and spots (#630, `fishing.share_key`)
+
+Bind **Share last catch** and **Share fishing spot** in Controls under Skyblock Ultimate.
+Both start unbound. On SkyBlock with no screen open, a press opens chat with the token.
+Press Enter to fill the draft, read or edit it, then press Enter again to send. Escape
+cancels. A key never sends anything. If there's no replacement, the key leaves the token
+in place. When typing a token yourself, cancel with Escape if there's no fill offer.
+
+Type `!catch` or `!spot` by itself, in either case. An explicit `/pc`, `/gc`, `/ac`
+or `/cc` overrides the destination for that draft. Try `/gc !catch` for guild chat.
+The default spot format works with coordinate waypoints in SBU and Skyblocker.
+
+### Settings
+
+Safe and on by default. Under `fishing.share_key.`:
+
+- `catch_token` and `spot_token` default to `!catch` and `!spot`. Leave `!here` for
+  coordinate sharing. If both tokens match, spot uses `!spot` or, if taken, `!fishspot`.
+- `channel` defaults to `party`. Other choices are `guild`, `all` and `current`.
+- `min_catch` defaults to `rare`. Rare species, GREAT or OUTSTANDING treasure and
+  GOLD or DIAMOND Trophy Fish replace the last catch. Choose `any` for all grades.
+- `catch_minutes` defaults to 5 (1–60). Older catches expire. `gap_seconds` sets
+  the wait between fills across both keys, default 3 (0–30). A repeat or a known
+  missing party shows a warning but still offers the draft. A missing spot position
+  or a message outside 1–252 characters prevents a fill.
+- `catch_template` defaults to `{double}{creature} ({rarity}) at {area} | x: {x}, y: {y}, z: {z}`.
+- `spot_template` defaults to `x: {x}, y: {y}, z: {z} | {area}`.
+
+Both templates use current floored feet coordinates, `{island}`, `{server}` and
+`{area}` (fishing area name, then sidebar area, then island). Append ` {server}` to
+include the server. Catch drafts add `{kind}`, `{creature}` (also fish or item, with
+quantity for stacks), lowercase `{rarity}`, `{category}`, `{double}` (Double Hook
+prefix), `{grade}`, `{tier}`, `{count}` and `{ago}` (12s or 3m). Missing slots disappear.
+
+### Values and triggers
+
+`fishing.share_last` shows a summary such as `Thunder · mythic · 12s ago` until expiry.
+`fishing.share_fills` counts local fills this session. `fishing.share_filled` fires
+once when the offered draft appears, with `kind` (catch or spot), `channel` and
+`name` (empty for a spot). It does not confirm delivery.
+
+### Not verified yet
+
+Record Sea Guardian, Night Squid, Sea Emperor and `Woah! A Double Hook!` (UNVERIFIED).
+Check whether Double Hook always immediately precedes the creature, whether a new
+party reports its state before the first share, and both key presses on Hypixel.
+
+### Not done yet
+
+Lootshare call key and hotspot sharing.

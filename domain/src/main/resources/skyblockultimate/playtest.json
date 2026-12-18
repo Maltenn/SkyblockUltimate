@@ -1260,6 +1260,26 @@
           "optional": true
         },
         {
+          "id": "share_key",
+          "title": "Share catch and spot",
+          "where": "Any fishing spot, in a party",
+          "todo": [
+            "Bind Share last catch and Share fishing spot",
+            "Catch a rare creature or a GREAT treasure",
+            "Press Share last catch, Enter, read, Enter",
+            "Press Share fishing spot, Enter, read, Enter"
+          ],
+          "judge": [
+            "The key only opens chat; nothing is sent by itself",
+            "Filled line names the catch, rarity and area",
+            "Party mods turn the spot line into a waypoint",
+            "Pressing twice fast shows the wait hint"
+          ],
+          "features": ["fish-share-key"],
+          "enable": ["fishing.share_key", "fishing.areas"],
+          "optional": true
+        },
+        {
           "id": "treasure",
           "title": "Treasure catches",
           "todo": [

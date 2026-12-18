@@ -150,6 +150,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) | Mark listed or cheap books and explain the price | `fishing.junk_books.enabled`, `.names`, `.keep`, `.max_value`, `.menus`, `.inventory`, `.hotbar`, `.level`, `.tooltip` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
+| [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | Review a catch or waypoint draft before sending | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
 | [Golden Fish timer](combat-fishing.md#golden-fish-timer-fishinggolden_fish-517) | Lava clock, spawn window, recast deadline, hooks, reel cue, despawn and wait history | `fishing.golden_fish.hud`, `.earliest_minutes`, `.latest_minutes`, `.gold_bait_level`, `.bait_step_seconds`, `.recast_limit_seconds`, `.recast_warn_seconds`, `.despawn_seconds`, `.despawn_warn_seconds`, `.spawn_alert`, `.weak_alert`, `.window_alert`, `.title`, `.sound`, `.stranded` and `.keep_on_server` |
 | [Warp suggestions](combat-fishing.md#warp-suggestions-worldwarp_suggest-464) | Suggested warp, blocks saved, target and distance | `world.warp_suggest` with `.hud`, `.hud_learning`, `.target`, `.use_markers`, `.min_saving`, `.warp_cost` and `.chat_hint` |
@@ -412,6 +413,8 @@ and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishi
 [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) publishes `fishing.junk_books` and `fishing.junk_books_value` for the inventory, with trigger `fishing.junk_book_added` (`name`, `count`, `coins` when priced).
 [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) publishes `fishing.double_hook_streak`, `fishing.double_hook_best`, `fishing.treasure_catch_streak`, `fishing.treasure_catch_best`, `fishing.great_streak`, `fishing.great_best`, `fishing.outstanding_streak`, `fishing.outstanding_best`, `fishing.festival_sharks`, `fishing.festival_sharks_best`, `fishing.festival_great_whites`, `fishing.festival_great_whites_best`, `fishing.festival_active`, `fishing.festival_sharks_detail` with triggers `fishing.record`, `fishing.streak_ended` and `fishing.festival_ended`.
 
+[Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.
+
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
 [Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
@@ -520,6 +523,8 @@ Use `everyday.sounds.enabled`, `.mode`, `.volume`, `.ping`, `.level_up`, `.bell`
 `.warning`, `.routes` and `.warn_missing` under the same prefix.
 
 ### Command keys
+
+The two fishing share keys open chat for a local fill and never send. Review the draft before pressing Enter again.
 
 Bind Command key 1 through 10 in Options → Controls → Skyblock Ultimate. Each press
 checks up to eight conditions in order and sends only the first match. If none matches,

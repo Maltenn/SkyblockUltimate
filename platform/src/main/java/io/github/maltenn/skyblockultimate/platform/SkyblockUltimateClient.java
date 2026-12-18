@@ -40,6 +40,7 @@ import io.github.maltenn.skyblockultimate.platform.capture.ChatFilterHook;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.ChatStyle;
 import io.github.maltenn.skyblockultimate.platform.ui.vanilla.StatBars;
 import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
+import io.github.maltenn.skyblockultimate.platform.chat.ShareKeys;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
@@ -164,6 +165,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private MenuExtras menuExtras;
     MenuButtonsHost menuButtons;
     private ItemKeys itemKeys;
+    private ShareKeys shareKeys;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
     private ValuePublisher<SkyblockItem> heldItem;
@@ -261,6 +263,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 && kernel.features().state(SLOT_LOCK_FEATURE) == FeatureState.ACTIVE && !menuExtras.searchFocused(),
                 kernel.events()::post);
         itemKeys.register(keyCategory);
+        shareKeys = new ShareKeys(keyCategory);
         services.setPlayerPosition(new ClientPosition());
         WorldSignals signals = new WorldSignals(kernel, itemHooks.bridge(), () -> session.context().onSkyblock());
         services.setParticles(signals);
@@ -531,6 +534,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         playtest.tick();
         notices.tick();
         commandKeys.tick(client);
+        shareKeys.tick(client, kernel, session);
         hud.runtime().setExpanded(hudDetailsKey.isDown() && client.gui.screen() == null);
         while (hudEditorKey.consumeClick()) {
             openHudEditor = true;
