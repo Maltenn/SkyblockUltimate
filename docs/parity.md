@@ -8,7 +8,7 @@ points to a mod doc that shows how that mod already goes further than the row sa
 writing the brief. A row
 is finished only when ours beats theirs (CLAUDE.md rule 11), and docs/better-than.md says how.
 
-**Manager settings:** slots = 6 (Codex workers running at once, max 6).
+**Manager settings:** slots = 5 (Codex workers running at once, max 6). Lowered from 6 on 2026-12-18: Codex usage limit hit at 02:22, resets 2026-12-21 17:29. Start no workers before then.
 
 States: `todo` (not started), `next` (in the queue below), `codex` (a worker is on it),
 `review` (finished, manager reviewing or PR open), `done` (merged; PR linked in Notes),
@@ -40,6 +40,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Milestones
 
+- 2026-12-18 02:51: 273 parity features merged since the manager started (milestone 270 passed); since 267: teleport pads, recent servers, Composter upgrades, zone borders, Kuudra splits and Ultrasequencer (PR #671). All still need a live recording to verify their text patterns.
 - 2026-12-18 02:04: 261 parity features merged since the manager started (milestone 260 passed); since 255: Chronomatron, visitor log, blessings, Glacite gem veins, Diana fight timers and Bestiary progress (PR #662). All still need a live recording to verify their text patterns.
 - 2026-12-18 01:41: 255 parity features merged since the manager started (milestone 250 passed); since 240: Thunder Sparks, summons, Garden visitor markers (PR #641), Stats card, reforge advice, Arachne, Trophy Frogs, goblins, plants (PR #648), compactors, cocoons, Crop Fever and Harvest Feast, Excavator profit, puzzle status, Vermin and McGrubber (PR #655). All still need a live recording to verify their text patterns.
 - 2026-12-18 00:36: 240 parity features merged since the manager started (milestone 240); since 237: Power Stones, armor stacks and Ferocity, fishing share keys (PR #636). All still need a live recording to verify their text patterns.
@@ -66,6 +67,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-18 02:51: landed nav-telepad #664, qol-server-history #665, farm-composter-upgrade #666, mine-area-walls #667, kuudra-splits #668 and item-experiment-ultra #669 in batch PR #671 (local gate: whole build 5385 JUnit tests, 0 failed or skipped, client game test 395/395, node 16/16, quest validator ok; CI green). Codex hit its usage limit at 02:22 (resets 2026-12-21 17:29) and cut off the composter, area walls and Kuudra workers before their last check; the manager reviewed and finished them (one composter test setup, the Kuudra docs). Slots 6 to 5; nothing started. 273 merged, next milestone 280.
 - 2026-12-18 02:23: landed bz-reorder #656, farm-vacuum #657, dungeon-term-times #658, slayer-revenant #659, crimson-volcano #660 and mine-flowstate #661 in batch PR #670, with the island mode fix #663 (21 classes compared with our data ids, not the live mode, so they never ran on the real server) (local gate: 5298 tests, client game test 396/396, node 16/16; CI green). Started nav-telepad #664, qol-server-history #665, farm-composter-upgrade #666, mine-area-walls #667, kuudra-splits #668, item-experiment-ultra #669 (6 of 6; composter and area walls straight from todo, to keep garden and mining busy). Promoted farm-pest-warp, combat-area-effects, mine-efficient-miner, diana-magic-find, kuudra-records: small or medium, no missing data known. 267 merged, next milestone 270.
 - 2026-12-18 02:04: landed item-experiment-chrono #649, farm-visitor-log #650, dungeon-blessings #651, mine-tunnel-gems #652, diana-kill-time #653 and combat-bestiary #654 in batch PR #662 (local gate: whole build without the build cache 5216 JUnit tests, 0 failed or skipped, client game test 394/394, node 16/16, quest validator ok; CI green). Started bz-reorder #656, farm-vacuum #657, dungeon-term-times #658, slayer-revenant #659, crimson-volcano #660, mine-flowstate #661 (6 of 6; mine-flowstate straight from todo, to keep mining busy). Promoted item-experiment-ultra, nav-telepad, qol-server-history, kuudra-alignment, diana-lobby: small, and no missing data known. 261 merged, next milestone 270.
 - 2026-12-18 01:41: landed item-compactor #642, combat-cocoon #643, farm-events #644, mine-fossil-profit #645, dungeon-puzzle-status #646 and rift-vermin #647 in batch PR #655 (local gate: whole build 5124 JUnit tests, 0 failed or skipped, client game test 396/396, node 16/16, quest validator ok; CI green). Manager fixes: the puzzle panel cleared at boss entry because the brief took `SplitCues.ENTRY` for the run start (it is the boss entry line; the test that expected it now checks that results stay), and the client game test caught an empty Harvest Feast card on the Garden. Started item-experiment-chrono #649, farm-visitor-log #650, dungeon-blessings #651, mine-tunnel-gems #652, diana-kill-time #653, combat-bestiary #654 (6 of 6; combat-bestiary straight from todo, high value). Promoted dungeon-term-times, farm-vacuum, crimson-volcano, kuudra-splits, slayer-revenant. 255 merged, next milestone 260.
@@ -252,7 +254,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-museum | Museum donation status and missing items | SH/SB | missing | high | L | todo | Cache donated items and identify eligible inventory contents. |
 | item-experiment-pairs | Superpairs memory display | SH/SB | missing | med | M | done | #559, PR #569; needs recording. Letters on hidden cards (no slot item-substitution api yet). |
 | item-experiment-chrono | Chronomatron sequence display | SH/SB | missing | med | M | done | PR #662 (#649). `items.chronomatron`. Needs recording. |
-| item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | codex | #669, started 2026-12-18 02:23. |
+| item-experiment-ultra | Ultrasequencer number display | SH/SB | missing | med | M | done | #669, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | item-experiment-profit | Experiment profits and dry streaks | SH | missing | med | M | done | #566, PR #572 (batch). Needs recording. |
 | item-custom-look | Local item names, models and glint | SB | missing | low | L | todo | Per-item cosmetic overrides. |
 | item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | todo | Includes animated cosmetic options. Beyond this: docs/mods/SkyOcean.md. |
@@ -462,7 +464,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-creepers | Gunpowder Mines Sneaky Creeper spawn markers | CW | missing | low | S | todo | Static spawn points from our data repo. |
 | mine-weight | Mining weight score and ranking | CW | missing | med | L | todo | Only from client-seen powder, HotM and collection menus (no API key); leaderboard later through our backend. |
 | mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | SO | missing | med | S | done | #593, merged in batch PR #599 (2026-12-17). mob.mining.worm UNVERIFIED, needs recording. Promoted 2026-12-17 21:20 to keep 10 queued. Crystal Hollows worm type, cooldown timer, rarity-coloured pet drop title. |
-| mine-area-walls | Crystal Hollows zone borders | SO | missing | med | M | codex | #667, started 2026-12-18 02:23. Nucleus size is learned; SkyHanni has walls too. |
+| mine-area-walls | Crystal Hollows zone borders | SO | missing | med | M | done | #667, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | mine-carpets | Recolour Dwarven Mines carpets | SO | missing | low | S | todo | Easier to see while mining. |
 | mine-pass-renew | Auto-renew Crystal Hollows Pass | CW | missing | low | S | skip | Sends a command on a chat trigger (macro). A reminder title with a one-key command is allowed instead. |
 | mine-quickswitch | HotM ability quickswitch | CW | missing | low | S | skip | Redirects clicks inside the HotM menu: automatic menu interaction. |
@@ -539,7 +541,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | farm-vacuum | Vacuum contents and capacity | SH/SB | missing | med | M | done | PR #670 (#657). `garden.vacuum`; calling Phillip and shop value left out. Needs recording. |
 | farm-composter | Composter fuel, organic matter and time | SH/SB | done | high | S | done | Includes inactive warning and stored compost. |
 | farm-composter-cost | Cheapest composter inputs and profit | SH | missing | high | M | done | PR #256 (#249). Ranked inputs, buy and sell prices, waste-free fills, profit alerts. Needs recording. |
-| farm-composter-upgrade | Composter upgrade cost and payback | SH | missing | med | M | codex | #666, started 2026-12-18 02:23. |
+| farm-composter-upgrade | Composter upgrade cost and payback | SH | missing | med | M | done | #666, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | farm-greenhouse | Greenhouse growth and harvest indicators | SH/SB | missing | high | L | done | #596, merged in batch PR #599 (2026-12-17); needs recording. Scope: Crop Diagnostics menu, stage timer, ready alert; paste preview, DNA and Phantomleaf solvers are api follow-ups. Include watering, harvest readiness and paste previews. |
 | farm-dna | DNA Analyzer and Phantomleaf puzzle guidance | SH | missing | med | L | todo | Requires dedicated puzzle state and recordings. |
 | farm-events | Crop Fever and Harvest Feast tracking | SH | missing | med | M | done | PR #655 (#644). `garden.crop_fever` and `garden.harvest_feast`. Needs recording. |
@@ -653,7 +655,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | crimson-hitboxes | Exe, Wai and Zee target indicators | SH | missing | low | M | todo | Improve identification of visible targets. |
 | kuudra-build | Ballista build progress and unfinished piles | Odin | missing | high | M | done | PR #485 (#477). Per-pile %, Ballista card with rate and ETA, stun and loss alerts. Needs recording. |
 | kuudra-crate-priority | Supply crate priority by pre spot | Odin | missing | med | M | todo | Display only; Odin's automatic party alert excluded. |
-| kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | codex | #668, started 2026-12-18 02:23. Built in features/dungeons; supplies-done and stun lines unverified. |
+| kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | done | #668, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | kuudra-fresh | Party Fresh Tools timers | Odin | missing | low | S | todo | From party messages; never send our own automatically. |
 | kuudra-perks | Dim other roles' perks in the Perk Menu | Odin | missing | low | S | todo | Dims only (Odin blocks clicks). |
 | kuudra-alignment | Cells Alignment time per party member | CW | missing | med | S | next | Promoted 2026-12-18 02:04 to keep 10 queued. Remaining Gyrokinetic alignment for you and each player who aligned you, from chat. |
@@ -751,7 +753,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | nav-relics | Spider's Den relic checklist | SB | missing | med | M | todo | Known locations plus collected-state tracking. |
 | nav-area | Island and area navigation guide | SH | missing | high | L | todo | Build destination directory and connections between areas. |
 | nav-warp | Suggest closest unlocked warp | SH/SBO | missing | high | M | done | #464. Done 2026-12-17, PR #470. Landings learned from the player's own warps; no mod coordinates. Needs recording. |
-| nav-telepad | Named teleport pad destinations | SH | missing | med | S | codex | #664, started 2026-12-18 02:23. |
+| nav-telepad | Named teleport pad destinations | SH | missing | med | S | done | #664, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | nav-races | Race and parkour waypoint routes | SH | missing | med | M | todo | Include Dungeon Hub races and Deep Caverns routes. |
 | nav-tia | Tia relay waypoint guidance | SH | missing | low | S | todo | Display known relay positions and completion order. |
 | nav-trevor | Trevor hunt and pelt animal guidance | SH/SB | partial | med | M | todo | Generic mob selection exists without active hunt state. |
@@ -789,7 +791,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-inferno | Inferno minion profit and fuel safeguards | SH | missing | med | L | todo | Requires specialized fuel costs and expected output data. |
 | qol-fann | Fann pet training cost | SH | missing | low | S | todo | Compare training cost and expected XP. |
 | qol-fame | Fame rank progression | SH | missing | med | M | todo | Show next rank requirements and relevant benefits. |
-| qol-server-history | Recent servers and lobby history | SH | missing | med | S | codex | #665, started 2026-12-18 02:23. |
+| qol-server-history | Recent servers and lobby history | SH | missing | med | S | done | #665, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | qol-limbo | Limbo and disconnect duration | SH | missing | low | S | todo | Record elapsed time and occurrence counts. |
 | qol-menu-switch | Close stale menus after switching islands | SB | missing | med | S | todo | Prevent outdated screens lingering after transfer. |
 | qol-fire | Adjustable fire overlay height | SB | missing | med | S | todo | Improve visibility while burning. |
