@@ -25,20 +25,20 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | rift-mirror | Mirrorverse and laser parkour routes | #561 | 2026-12-17 19:29 |
-| 2 | hud-legion | Nearby Legion and Bobbin' Time bonuses | #560 | 2026-12-17 19:29 |
-| 3 | combat-protector | Endstone Protector stage and location | #562 | 2026-12-17 19:30 |
-| 4 | item-experiment-pairs | Superpairs memory display | #559 | 2026-12-17 19:30 |
+| 1 | item-supercraft-max | Maximum Supercraft amount in recipe menus | #574 | 2026-12-17 20:30 (relaunched 20:43) |
+| 2 | fish-compact-catch | Compact sea creature and double hook messages | #578 | 2026-12-17 20:58 |
+| 3 | qol-quicknav | Quick navigation buttons in inventories | #577 | 2026-12-17 21:02 |
+| 4 | chat-drop-custom | Personalized rare-drop announcements | #576 | brief ready, held (everyday busy) |
 | 5 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 6 | item-supercraft-max | Maximum Supercraft amount in recipe menus |  |  |
-| 7 | qol-quicknav | Quick navigation buttons in inventories |  |  |
-| 8 | price-pet-leveling | Pet leveling profit (level 1 to 100) |  |  |
-| 9 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
-| 10 | chat-history | Longer chat history kept across restarts |  |  |
-| 11 | item-experiment-profit | Experiment profits and dry streaks |  |  |
-| 12 | slayer-wrong | Wrong quest and missing requirement warnings |  |  |
-| 13 | combat-broodmother | Broodmother stages and alerts |  |  |
-| 14 | hud-party | Party roster HUD with lootshare marks |  |  |
+| 6 | price-pet-leveling | Pet leveling profit (level 1 to 100) |  |  |
+| 7 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
+| 8 | chat-history | Longer chat history kept across restarts |  |  |
+| 9 | item-anvil | Anvil combining assistant |  |  |
+| 10 | item-tuning | Accessory tuning point overview |  |  |
+| 11 | fish-records | Fishing personal bests |  |  |
+| 12 | item-evolving | Evolving item and stacking enchant progress |  |  |
+| 13 | chat-compact | Compact potion, bestiary and currency messages |  |  |
+| 14 | bz-limit | Daily Bazaar purchase limit tracker |  |  |
 
 ## Milestones
 
@@ -168,7 +168,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-format | Customize rank, emblem and name formatting | SH | missing | med | M | todo | Reorder or hide individual player-message components. |
 | chat-copy | Copy messages with right-click | SH | missing | high | S | done | PR #290. Right-click copy with Shift/Ctrl/Alt variants (platform/chat, optional mixin); needs live check. |
 | chat-channel | Show current chat channel | SH | missing | high | S | done | PR #266 (#259); needs recording. Reduce accidental messages in the wrong channel. |
-| chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | todo | Replacement rules exist without dedicated formatting presets. |
+| chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | next | Promoted 2026-12-17 21:00 to keep 10 queued. Replacement rules exist without dedicated formatting presets. |
 | chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | done | PR #268 (#260); needs recording. Aggregate additions and removals with market prices. |
 | chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | done | PR #426. #415. Worker started 2026-12-17 13:10. |
 | chat-bits | Report Bits gained | SH | missing | low | S | todo | Existing balance reader could supply changes. |
@@ -211,7 +211,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-dungeon-quality | Dungeon item quality percentage | SH/SB | missing | med | S | done | #541, PR #549 (batch, local gate + CI). Needs recording (Croesus/AH data, starring). |
 | item-obtained | Obtained date and item age | SB | missing | low | S | todo | Convert item timestamps into readable dates. |
 | item-exotic | Original and exotic armor colors | SH/SB | missing | low | M | todo | Detect unusual colors and display exact hex values. |
-| item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | todo | Show remaining actions and expected completion. |
+| item-evolving | Evolving item and stacking enchant progress | SH/SB | missing | med | M | next | Promoted 2026-12-17 21:00 to keep 10 queued. Show remaining actions and expected completion. |
 | item-cooldown | Ability cooldown directly on item slots | SH/SB | missing | high | M | done | PR #377. Uses item-specific ability timings. Beyond this: docs/mods/CW.md. |
 | item-fuel | Drill fuel and Pickonimbus durability | SB | missing | high | S | done | PR #224 (#215). Vanilla bars through an optional ItemStack hook, separate switches, warnings. Needs recording. |
 | item-storage | Unified storage browser | SB | missing | high | L | todo | Cached backpack and Ender Chest pages with cross-page search. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
@@ -241,7 +241,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-midas | Midas weapon bid breakdown | SO | missing | low | S | todo | Original bid and added coins in the tooltip. |
 | item-pet-candy | Pet candy used on max-level pets | SO | missing | low | S | todo | Hypixel hides the line at level 100; matters for value. |
 | item-egg-walk | Prehistoric Egg blocks walked | SO | missing | low | S | todo | Progress toward hatching in the tooltip. |
-| item-supercraft-max | Maximum Supercraft amount in recipe menus | CW | missing | med | S | codex | #574, started 2026-12-17 20:30. Read the ingredients the menu shows and add a "Max" line; display only. |
+| item-supercraft-max | Maximum Supercraft amount in recipe menus | CW | missing | med | S | codex | #574, started 2026-12-17 20:30; relaunched 20:43 to finish tests and docs after the manager switched it to TextPattern::compiled (first run stopped on catalogue registration). Read the ingredients the menu shows and add a "Max" line; display only. |
 | item-tooltip-scroll | Scroll and move oversized tooltips | SS | missing | med | S | todo | Wheel and keys; start at top; reset on unhover. |
 | item-gui-scale | Separate inventory and tooltip GUI scale | SS | missing | med | S | todo | Optional. |
 | item-smooth-swap | Animate item movement inside menus | SS | missing | low | M | todo | Visual only; must never delay the real slot state. |
@@ -270,7 +270,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | done | PR #288. Tooltip and Bazaar panel recommend instant sale, offer or NPC after tax; needs recording. |
 | bz-quantity | Quick quantities and affordable maximum | SB | missing | high | S | done | PR #342 (#331). Needs recording. Calculate valid amounts using available purse and inventory space. |
 | bz-reorder | Recover canceled order details | SH/SB | missing | med | M | todo | Preserve previous quantity and price for manual re-entry. |
-| bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | todo | Track observed spending and reset time. |
+| bz-limit | Daily Bazaar purchase limit tracker | SH | missing | med | M | next | Promoted 2026-12-17 21:00 to keep 10 queued. Track observed spending and reset time. |
 | bz-materials | Shopping list for crafting materials | SH | missing | high | L | todo | Expand recipes into purchasable ingredients and quantities. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | bz-refresh | Bazaar price refresh countdown | SH | missing | low | S | todo | Show age and expected next refresh. |
 | ah-browser | Improved auction browser and filters | SB | missing | high | L | todo | Rich listing cards with sorting and market comparisons. |
@@ -379,11 +379,11 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-area-trackers | Per-area rare catch and drop tracker | Feesh | partial | high | M | done | PR #479 (#475). One card per fishing area; Torrhus and Lotus Atoll generic until recorded. Needs recording. |
 | fish-treasure | Treasure fishing tracker | Feesh | missing | med | S | done | PR #564 (#557), merged 2026-12-17. Needs a live recording for its unverified text. |
 | fish-ready-check | "Ready to fish" check: bag, bait, armor and rod | Feesh | missing | med | S | done | #568, PR #572 (batch). Needs recording. |
-| fish-consumables | Moby-Duck and Salt timers and progress | Feesh | missing | med | S | codex | #573, started 2026-12-17 20:30. Expiry in the active-effects panel, Moby-Duck evolution % in the slot. |
+| fish-consumables | Moby-Duck and Salt timers and progress | Feesh | missing | med | S | done | PR #579 (2026-12-17). Expiry in the active-effects panel, Moby-Duck evolution % in the slot. |
 | fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge | Feesh | missing | med | S | todo | Charge % as slot text, alert when full. |
 | fish-rod-parts | Rod part labels and compact rod tooltip | Feesh | missing | med | S | todo | Hook/Line/Sinker abbreviations in the slot, compacted part lines, Expertise kills. |
 | fish-junk-books | Highlight junk enchanted books from fishing | Feesh | missing | med | S | todo | Slot background for cheap books to sell or drop; configurable list. |
-| fish-compact-catch | Compact sea creature and double hook messages | Feesh/SS | missing | med | S | next | Trackers read the raw message before compacting, so detection never breaks (Feesh's own README says other mods break it). Promoted 2026-12-17 20:10 to keep 10 queued. |
+| fish-compact-catch | Compact sea creature and double hook messages | Feesh/SS | missing | med | S | codex | #578, started 2026-12-17 20:58. Trackers read the raw message before compacting, so detection never breaks (Feesh's own README says other mods break it). Promoted 2026-12-17 20:10 to keep 10 queued. |
 | fish-creature-routes | Nessie destination and Puddle Jumper arrival alerts | Feesh | missing | low | M | todo | From name tags; needs a Moonglade/Lotus Atoll recording. |
 | fish-trophy-frogs | Trophy Frog discoveries and collection | Feesh | missing | med | M | todo | First-catch alert plus missing frogs and tiers, like fish-trophy-collection. |
 | fish-records | Fishing personal bests | Feesh | missing | med | S | next | Double hook streak, treasure streaks, sharks and Great Whites per festival. Promoted 2026-12-17 20:10 to keep 10 queued. |
@@ -751,7 +751,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-disable | Temporarily disable all features | SBO | partial | med | S | todo | Individual feature switches exist. Dedicated global control needs verification. |
 | qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | done | PR #398. Experimental api.text.TextInputs; needs recording (sign prompts). |
 | qol-radial | Radial menu for common destinations | SB | missing | high | M | todo | User-selected menu and command shortcuts. |
-| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | next | Promoted 2026-12-17 17:55 to keep 10 queued. Configurable buttons for common SkyBlock menus. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
+| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | codex | #577, started 2026-12-17 21:02; adds experimental api.item.MenuButtons and a platform host that sends one command per click (architecture 10.2), so its batch needs the client game test. Configurable buttons for common SkyBlock menus. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
 | qol-profile | Player profile viewer | SB/SBO | missing | high | L | todo | Include skills, equipment, inventory and profile selection. |
 | qol-networth | Profile net worth breakdown | SB/SBO | missing | high | L | todo | Requires profile data and comprehensive item valuation. |
 | qol-party-finder | Activity-specific party discovery | SBO | missing | high | L | todo | Requires backend, listing requirements and manual party joining. |
