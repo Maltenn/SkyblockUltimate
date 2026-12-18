@@ -67,6 +67,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-18 17:06: no workers to harvest; Codex stays at its usage limit until 2026-12-21 17:29 (not re-probed), so none started. Briefs written and checked against our code for ah-history-link, kuudra-records and price-ironman (six ready in total). ah-history-link: Coflnet's addresses checked with real requests. kuudra-records: Skyblocker keeps no run history, so there is no rival version. price-ironman: loss guards must keep the market value, and it must not run beside workers on items, everyday, dungeons, garden or combat. Still without a brief: item-modified-mark, kuudra-alignment, diana-lobby, farm-pest-warp and mine-efficient-miner (SkyOcean, Coleweight and Skysoft sources are missing locally).
 - 2026-12-18 16:45: no workers to harvest; Codex stays at its usage limit until 2026-12-21 17:29, so none started. Briefs written and checked against our code for combat-area-effects and diana-magic-find (with bz-limit: three ready, each in a different module). Study note: the Coleweight and Skysoft sources are not in the local `sources/` folder, so kuudra-alignment, diana-lobby, farm-pest-warp and mine-efficient-miner need them fetched first.
 
 - 2026-12-18 02:51: landed nav-telepad #664, qol-server-history #665, farm-composter-upgrade #666, mine-area-walls #667, kuudra-splits #668 and item-experiment-ultra #669 in batch PR #671 (local gate: whole build 5385 JUnit tests, 0 failed or skipped, client game test 395/395, node 16/16, quest validator ok; CI green). Codex hit its usage limit at 02:22 (resets 2026-12-21 17:29) and cut off the composter, area walls and Kuudra workers before their last check; the manager reviewed and finished them (one composter test setup, the Kuudra docs). Slots 6 to 5; nothing started. 273 merged, next milestone 280.
@@ -289,7 +290,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | price-sack | Sack contents value | SH | done | high | S | done | Supported through menu valuation. |
 | price-trade | Compare both sides of a player trade | SH | missing | high | M | done | #351, PR #364; needs recording. Include unknown-price warnings and upgraded item valuation. |
 | price-bits | Coins earned per Bit | SH/SB | done | high | S | done | Existing Bits shop tooltips compare market values. |
-| price-ironman | NPC-only valuation mode | SBO | partial | med | S | next | Promoted 2026-12-17 22:25 to keep 10 queued. NPC prices exist without a unified Ironman valuation preference. |
+| price-ironman | NPC-only valuation mode | SBO | partial | med | S | next | Promoted 2026-12-17 22:25 to keep 10 queued. NPC prices exist without a unified Ironman valuation preference. Brief ready (G:\sbu-manager\briefs\price-ironman.md); touches api, core and five feature modules, so start it without workers on items, everyday, dungeons, garden or combat. |
 | bz-orders | Filled, outbid and undercut order highlights | SH/SB | done | high | S | done | Existing order menu colors and explanation tooltips. |
 | bz-order-history | Persistent Bazaar order monitoring | SB | partial | high | M | done | #403, merged in batch PR #419 (2026-12-17). Needs recording. Beyond this: docs/mods/Skysoft.md. |
 | bz-sell-method | Compare instant sale, offer and NPC sale | SH | partial | high | M | done | PR #288. Tooltip and Bazaar panel recommend instant sale, offer or NPC after tax; needs recording. |
@@ -303,7 +304,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ah-compare | Highlight overpriced and underpriced listings | SH | partial | high | M | done | PR #426. #413. Worker started 2026-12-17 13:10. |
 | ah-outbid | Auction outbid notifications | SH | missing | high | S | done | PR #242. Item, bidder and increase, estimated top bid vs lowest BIN, dedupe, leading reminders, Bids card. Needs recording. |
 | ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | done | #302, PR #335 (batch, local gate). Needs recording. |
-| ah-history-link | Open external auction history | SH | missing | med | S | next | Promoted 2026-12-17 22:55 to keep 10 queued. Direct Coflnet lookup for selected item. |
+| ah-history-link | Open external auction history | SH | missing | med | S | next | Promoted 2026-12-17 22:55 to keep 10 queued. Direct Coflnet lookup for selected item. Brief ready (G:\sbu-manager\briefs\ah-history-link.md); adds a key in platform `ItemKeys`, needs the client game test. |
 | ah-dark | Dark Auction results and winning bids | SH | missing | low | S | todo | Record winning items and prices. |
 | price-pet-leveling | Pet leveling profit (level 1 to 100) | Feesh | missing | med | S | done | PR #590 (#580). #580, started 2026-12-17 21:10; shows no profit until level-split pet prices land in the data repo (#585). Buy price of a level 1 pet, value at 100, difference per pet; reuse pet XP tables. Promoted 2026-12-17 18:30 to keep 10 queued. |
 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) | Feesh | missing | med | S | done | #603, PR #613 (2026-12-17 22:55; needs recording). #603, started 2026-12-17 22:24. Promoted 2026-12-17 18:55 to keep 10 queued. Shop price against Bazaar/BIN per item, in the shop menu. |
@@ -642,7 +643,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-danger | Kuudra danger and attack warnings | SB | missing | high | M | done | #468. Done 2026-12-17, PR #476. Floor tiles through BlockChanges; colour ladder unverified. Needs recording. |
 | kuudra-health | Kuudra health and visible boss identification | SH/SB | partial | high | M | done | #448. Done 2026-12-17, PR #461. Adds optional body health to BodySeen and far huge-body reads. Needs recording. |
 | kuudra-profit | Vesuvius chest profit and key costs | SH/SB | missing | high | L | todo | Share reward valuation architecture with dungeon chests. Beyond this: docs/mods/Odin.md. |
-| kuudra-records | Per-profile Kuudra run history | SB | missing | med | M | next | Promoted 2026-12-18 02:23 to keep 10 queued. Track tier, duration and rewards. |
+| kuudra-records | Per-profile Kuudra run history | SB | missing | med | M | next | Promoted 2026-12-18 02:23 to keep 10 queued. Track tier, duration and rewards. Brief ready (G:\sbu-manager\briefs\kuudra-records.md); Skyblocker keeps no runs, only faction, pet and key prices. |
 | crimson-reputation | Faction reputation and daily quests | SH/SB | missing | high | L | todo | Include quest requirements and remaining reputation. |
 | crimson-keys | Kuudra key and material requirements | SH | missing | med | M | todo | Show missing resources and faction prerequisites. |
 | crimson-npcs | Pablo, Sirih and Avorius quest guidance | SH | missing | med | M | todo | Track requested items and quest phases. |
