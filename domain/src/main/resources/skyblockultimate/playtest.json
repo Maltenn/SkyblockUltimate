@@ -1489,6 +1489,23 @@
             "world.rift_guide",
             "world.enigma_souls"
           ]
+        },
+        {
+          "id": "dance",
+          "title": "Dance Room",
+          "where": "Mirrorverse, Rift",
+          "optional": true,
+          "todo": [
+            "Enter the Mirrorverse Dance Room",
+            "Record one full attempt and one failed attempt",
+            "Check the step prompt and countdown on the card"
+          ],
+          "judge": [
+            "Card shows the same prompt as the title",
+            "Second attempt shows the next steps"
+          ],
+          "features": ["rift-dance"],
+          "enable": ["world.rift_dance"]
         }
       ]
     },

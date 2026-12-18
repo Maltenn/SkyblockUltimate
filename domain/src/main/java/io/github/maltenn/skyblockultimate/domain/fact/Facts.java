@@ -58,6 +58,12 @@ public final class Facts {
         }
     }
 
+    public record Title(GameText text, boolean subtitle) implements Fact {
+        public Title {
+            Objects.requireNonNull(text, "text");
+        }
+    }
+
     /** A chat line, or an action bar message when {@code actionBar} is true. */
     public record Chat(GameText text, boolean actionBar, List<String> hover) implements Fact {
         public Chat(GameText text, boolean actionBar) {

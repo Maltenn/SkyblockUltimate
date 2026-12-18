@@ -1425,6 +1425,15 @@ requires registration in the domain catalogue.
 | `world.rift.effigy_standing` | observed | SkyHanni RiftBloodEffigies.kt — `Break it!` marks the nearby effigy as standing. |
 | `sidebar.rift.effigies` | observed | SkyHanni RiftBloodEffigies.kt — `Effigies: ⧯⧯⧯⧯⧯⧯` gives `glyphs`. Only presence is used because the sidebar loses colour. |
 
+## Dance Room (#548)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `sidebar.rift.mirrorverse` | observed | Skyblocker Area.java · `Mirrorverse` |
+| `title.rift.dance_step` | unverified | no reference · `Move!`, `Don't jump!`, `Sneak + Jump!` or actions joined by comma, ampersand or “and” |
+| `title.rift.dance_start` | unverified | no reference · `It's happening!` |
+| `title.rift.dance_cheer` | unverified | no reference · `Keep it up!` |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
