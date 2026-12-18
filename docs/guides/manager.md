@@ -90,6 +90,9 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
    (value high first, then effort S/M) and say why in the run log.
 5. **Usage limits.** If a worker's `err.txt` shows a Codex usage or rate limit, lower the slot
    count in parity.md by one and note when; raise it again (max 6) after two clean runs.
+   `err.txt` is UTF-16, so a plain `grep` misses the message: strip the null bytes first
+   (`tr -d '\0' < err.txt | grep -i 'try again'`), or read the last `rate_limits` entry
+   (`used_percent`, `resets_at`) in the newest file under `~/.codex/sessions/`.
 6. **Write down and push.** Update parity.md (states, the Log section: one line per run with what
    landed and what started), `docs/better-than.md` rows that changed, CLAUDE.md Status when an area
    changes; commit to main (docs only) and push.
