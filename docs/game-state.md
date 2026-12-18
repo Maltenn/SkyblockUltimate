@@ -1688,6 +1688,12 @@ domain catalogue and are not remotely correctable yet.
 | --- | --- | --- |
 | `tab.dungeon.silverfish_puzzle` | unverified (no reference) | `Ice Path` in the dungeon puzzle list |
 
+## Teleport Maze (#550)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.teleport_puzzle` | unverified (no reference) | `Teleport Maze` in the dungeon puzzle list (trailing space noted by Skyblocker's tab widget) |
+
 ## Totem of Corruption (#424)
 
 | Pattern | Confidence | Expected text or form |

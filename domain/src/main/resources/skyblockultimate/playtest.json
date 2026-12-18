@@ -1318,6 +1318,8 @@
             "Tab: Blaze, Boulder, Creeper, Ice Fill, Ice Path and Quiz",
             "In a Creeper Beams room, link one beam",
             "In an Ice Path room, push the silverfish once",
+            "Tab: check the Teleport Maze line",
+            "In a Teleport Maze, use three different pads",
             "Check Three Weirdos and Tic Tac Toe in tab",
             "Capture a Gold Mine question and options if offered",
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
@@ -1325,7 +1327,8 @@
             "Do any puzzle room you meet"
           ],
           "judge": [
-            "The solver's answer was correct"
+            "The solver's answer was correct",
+            "The marked pad led to the end"
           ],
           "features": [
             "dungeon-three-weirdos",
@@ -1333,6 +1336,7 @@
             "dungeon-trivia",
             "dungeon-creeper",
             "dungeon-silverfish",
+            "dungeon-teleport",
             "dungeon-tictactoe"
           ],
           "enable": [
@@ -1340,6 +1344,7 @@
             "dungeons.blaze",
             "dungeons.quiz",
             "dungeons.tictactoe",
+            "dungeons.teleport_maze",
             "dungeons.ice_fill"
           ],
           "optional": true
