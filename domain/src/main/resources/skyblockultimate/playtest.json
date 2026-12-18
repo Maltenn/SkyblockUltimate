@@ -2313,6 +2313,31 @@
           ]
         },
         {
+          "id": "armor_stacks",
+          "title": "Armor stacks and Ferocity",
+          "where": "Crimson Isle, any mobs",
+          "todo": [
+            "Wear a full Crimson, Terror, Aurora or Fervor set",
+            "Build stacks to the max, then stop for 10 s",
+            "Add Ferocity to the Stats widget in /widget",
+            "Drink a Ferocity potion or use a Ferocity buff"
+          ],
+          "judge": [
+            "Count, max and set name match the bar",
+            "Decay countdown matches the real losses",
+            "Full and dropping alerts fire once",
+            "Ferocity bonus shows the buff only",
+            "Note Fervor and Hollow symbols and lore lines"
+          ],
+          "features": [
+            "combat-ferocity"
+          ],
+          "enable": [
+            "combat.stacks"
+          ],
+          "optional": true
+        },
+        {
           "id": "kuudra",
           "title": "Kuudra run",
           "todo": [

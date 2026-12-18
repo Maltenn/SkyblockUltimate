@@ -850,6 +850,50 @@ Other players' circles need recorded sound IDs and `Sounds.watch`. Hiding or rep
 Hypixel's particles needs a platform hook. Frozen mobs get labels only, without boxes
 or glow. Item tooltips and slot cooldown text belong to `features/items`.
 
+### Armor stacks and Ferocity (#629, `combat.stacks`)
+
+Enabled by default across SkyBlock. The card below Fire Freeze appears while stacks
+or a positive Ferocity bonus are active. It shows the bonus name and glyph, count
+and limit. Hold HUD details for peak and time at max when Ferocity takes the second
+line. Green means full and amber marks
+losses. A `~` marks estimates when worn lore is missing (10 stacks, 4 seconds).
+
+Each gain restarts the first loss countdown. After two consecutive losses the
+measured gap predicts later losses for that symbol this session. The count always
+comes from the bar. Three missing bars end the fight.
+
+Add Ferocity to Stats in `/widget`. If Stats lacks that line, the first active
+stack card gives a hint. The last value held steady without stacks for 30 seconds
+becomes the baseline. Only increases above it show as a bonus.
+
+#### Settings
+
+Under `combat.stacks.`, `stacks` and `ferocity` show their respective rows by default.
+`full_alert` (off) announces reaching max once until a drop, with a ping if `sound`
+(on) is enabled. `dropping_alert` (on) warns once at max with `warn_seconds` left
+(default 1.5, range 0.5–4). `lost_alert` (off) announces a drop from at least three
+to zero. `baseline_seconds` defaults to 30 and accepts 5–300.
+
+#### Values and triggers
+
+The armor card publishes `combat.stacks`, `combat.stacks_max`, `combat.stacks_set`,
+`combat.stacks_symbol`, `combat.stacks_decay_tenths`, `combat.stacks_peak`,
+`combat.stacks_full_seconds`, `combat.ferocity`, `combat.ferocity_base` and
+`combat.ferocity_bonus`. Rules can use `combat.stacks_full` (`set`, `max`),
+`combat.stacks_dropping` (`set`, `seconds`) and `combat.stacks_lost` (`set`, `from`)
+even when local alerts are off.
+
+#### Not verified yet
+
+Record `armor_stacks` with the current stat glyphs. Check the tiered bonus and piece
+count, symbol, limit and decay lines, especially Fervor and Hollow. Check whether
+zero appears, whether losses happen together, and the decimal Ferocity glyph line.
+
+#### Not done yet
+
+The timer estimates the next loss. Refreshes at a capped count are invisible to
+the value observer. The card cannot identify which buff caused a Ferocity gain.
+
 ### Slayer (`features/combat`, feature `combat.slayer`)
 
 - HUD widget **Slayer quest and tracker** (move it with `/sbu hud`), no title: the quest and its

@@ -63,6 +63,10 @@ public final class SkyblockValues {
     public static final ValueKey<String> BANK = ValueKey.of("skyblock.bank", String.class);
 
     // From the action bar.
+    /** Number of stacks shown for the active armor bonus. */
+    public static final ValueKey<Long> ARMOR_STACKS = ValueKey.of("skyblock.armor_stacks", Long.class);
+    /** Armor bonus glyph paired with {@link #ARMOR_STACKS}. */
+    public static final ValueKey<String> ARMOR_STACK_SYMBOL = ValueKey.of("skyblock.armor_stack_symbol", String.class);
     /** Rift seconds remaining on the latest readable bar. */
     public static final ValueKey<Long> RIFT_SECONDS = ValueKey.of("skyblock.rift_seconds", Long.class);
     public static final ValueKey<Long> HEALTH = ValueKey.of("skyblock.health", Long.class);

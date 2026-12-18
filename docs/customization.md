@@ -35,6 +35,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
+| [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
 | SkyBlock clock and events | The next two events with countdowns (Dark Auction, Jacob's Contest, Traveling Zoo, Spooky Festival, Season of Jerry, New Year, elections, Hoppity's Hunt); more, then the SkyBlock date and time (also on the sidebar), while the HUD details key (Left Alt) is held. Shown from 5 minutes before to 5 minutes after an event you are reminded of; pin it in the editor to keep it | `everyday.event_timers.shown` (how many), `.remind` (title and ping a minute before), `.remind_seconds`, `.remind.<event>` per event, `.soon_minutes` (how long around an event, 0 to show it only when pinned) |
 | [Pickups](everyday.md#pickup-log-358) | Recent inventory and sack quantities, values, item rates and session coins per hour | `everyday.pickup_log` with `lifetime`, `rows`, `sacks`, `removed`, `session`, `price`, `min_value`, `alert_value`, `ignore` |
@@ -357,6 +358,13 @@ with `version`, `running`, `channel`, `important`, `minecraft` and `same_minecra
 `combat.fire_freeze_casts` and `combat.fire_freeze_professor_tenths`. Rules can use
 `combat.fire_freeze_cast`, `combat.fire_freeze_landed`, `combat.fire_freeze_ending`
 and `combat.fire_freeze_professor_now` even with alerts muted.
+
+The armor card publishes `combat.stacks`, `combat.stacks_max`, `combat.stacks_set`,
+`combat.stacks_symbol`, `combat.stacks_decay_tenths`, `combat.stacks_peak`,
+`combat.stacks_full_seconds`, `combat.ferocity`, `combat.ferocity_base` and
+`combat.ferocity_bonus`. Rules can use `combat.stacks_full` (`set`, `max`),
+`combat.stacks_dropping` (`set`, `seconds`) and `combat.stacks_lost` (`set`, `from`)
+even when local alerts are off.
 
 [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) publishes
 `combat.runic_near`, `combat.corrupted_near`, `combat.special_nearest`, `combat.special_distance`,
