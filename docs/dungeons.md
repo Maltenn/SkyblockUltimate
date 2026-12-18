@@ -1606,6 +1606,7 @@ means failed. Other symbols show as unknown. A result in chat appears immediatel
 before the room appears in tab. A completed tab row can correct the result and supply a
 player in parentheses. Without a name the panel keeps the one from chat. A delayed open
 row cannot undo a result. Missing rows stay until reset, with a hint such as `2 of 3 read`.
+Results stay through the boss fight; a new run, floor or profile clears them.
 
 ### Values and rules
 

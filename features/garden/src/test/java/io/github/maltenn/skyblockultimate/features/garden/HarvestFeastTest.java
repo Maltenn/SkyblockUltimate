@@ -103,4 +103,12 @@ class HarvestFeastTest {
         game.kernel().settings().set(ANYWHERE, true);
         assertTrue(values.get(PANEL).isPresent());
     }
+
+    @Test void noCardBeforeAMenuIsRead() {
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "garden", null));
+        game.ticks(40);
+        assertTrue(values.get(PANEL).isEmpty());
+        open("All Crops", crop(7, "Wheat", "Will be in-season in 13m!"));
+        assertTrue(values.get(PANEL).isPresent());
+    }
 }

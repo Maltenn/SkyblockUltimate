@@ -771,7 +771,8 @@ Widgets can read `garden.fever_active`, `garden.fever_seconds_left`, `garden.fev
 without future or out-of-season lore. Open All Crops for per-crop times. The first
 upcoming change supplies the current countdown. No timed lore means no countdown.
 Times are saved per profile to the nearest minute. After the change, two SkyBlock
-month boundaries or 14 real days, reopen Ted's menu to refresh the data.
+month boundaries or 14 real days, reopen Ted's menu to refresh the data. The card shows
+only while there is something to show.
 Under `garden.harvest_feast`, `anywhere` shows the card outside the Garden (default off)
 and `rows` shows 1 to 8 upcoming crops (default 4).
 Use `garden.feast_crops`, `garden.feast_next` and `garden.feast_outdated` in widgets.

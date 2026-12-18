@@ -161,8 +161,10 @@ class PuzzleStatusTest {
         game.accept(DungeonsTest.chat("PUZZLE FAIL! Player2 was fooled by Evan!"));
         assertEquals(1, losses.size());
         assertEquals("Three Weirdos", losses.getFirst().get("puzzle"));
+        // Boss entry is the same run: results and names stay.
         game.accept(DungeonsTest.chat(SplitCues.ENTRY.examples().getFirst()));
-        assertTrue(values.get(CARD).isEmpty());
+        assertTrue(card().contains("Player2 failed"));
+        assertEquals(1L, values.get(FAILED).orElseThrow());
         tab("Quiz: [✦]");
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("The Catacombs (F6)"))));
         assertTrue(values.get(TOTAL).isEmpty());

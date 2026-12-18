@@ -70,7 +70,6 @@ public final class PuzzleStatus implements Feature {
         });
         var chat = context.service(ChatPatterns.class);
         var owner = context.featureId();
-        context.own(chat.on(owner, SplitCues.ENTRY, ignored -> reset()));
         context.own(chat.on(owner, WeirdoPatterns.SOLVED, m ->
                 result("Three Weirdos", State.SOLVED, m.group("player"), m.text())));
         context.own(chat.on(owner, PuzzlePatterns.TTT, m ->

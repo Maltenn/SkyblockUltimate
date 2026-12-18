@@ -127,7 +127,9 @@ public final class HarvestFeast implements Feature {
             else next.set(first);
         }
         if (values.get(OUTDATED).orElse(!stale) != stale) outdated.set(stale);
-        if (!settings.get(ANYWHERE) && !values.get(SkyblockValues.ISLAND).orElse("").equals("garden")) {
+        // Nothing read yet, or only old data: no card, so the Garden HUD stays clear.
+        if ((current.isEmpty() && upcoming.isEmpty())
+                || !settings.get(ANYWHERE) && !values.get(SkyblockValues.ISLAND).orElse("").equals("garden")) {
             if (values.get(PANEL).isPresent()) panel.clear();
             return;
         }
@@ -143,7 +145,6 @@ public final class HarvestFeast implements Feature {
             for (String crop : p.current) rows.add(Ui.symbolRow(FeastRead.ICONS.get(crop), crop, Tone.NEUTRAL));
         }
         for (String line : p.upcoming) rows.add(Ui.row("Next", line));
-        if (rows.isEmpty()) rows.add(Ui.hint("Open Ted's menu"));
         return Ui.card("Harvest Feast", rows.toArray(Element[]::new));
     }
 }
