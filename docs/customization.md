@@ -23,6 +23,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
+| [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
@@ -127,6 +128,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) | Treasure by grade, streaks, dry spells, Treasure Dye and value | `fishing.treasure.hud`, `.show`, `.alert_outstanding`, `.alert_dye`, `.streak_alert`, `.dry_alert`, `.value` |
 | [Ready to fish](combat-fishing.md#ready-to-fish-568-fishingready_check) | Ready to fish check: Bait Sack, bait, armor, rod | `fishing.ready_check.enabled`, `.bait_sack`, `.bait`, `.armor`, `.armor_pieces`, `.armor_extra`, `.rod_liquid`, `.wrong_tool`, `.tool_tenths`, `.idle_minutes`, `.chat`, `.sound` |
 | [Moby-Duck and Salts](combat-fishing.md#moby-duck-and-salts-573-fishingmoby_duck) | Moby-Duck evolution in the slot, bar and tooltip, plus an evolved alert | `fishing.moby_duck.enabled`, `.slot`, `.bar`, `.tooltip`, `.evolved_alert` |
+| [Charge bottles](combat-fishing.md#charge-bottles-600-fishingcharge_bottle) | Thunder, Storm and Hurricane charge, full alert and fishing reminder | `fishing.charge_bottle.enabled`, `.slot`, `.bar`, `.tooltip`, `.full_alert`, `.reminder`, `.reminder_minutes` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
 | [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) | Pile age, own cap meter, nearby total, despawn estimate and clear history | `fishing.barn_timer.show`, `.show_from`, `.alert_seconds`, `.own_cap`, `.total_cap`, `.learn_cap`, `.forget_minutes` and `.despawn_warn_seconds` |
@@ -340,9 +342,12 @@ and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishi
 
 [Ready to fish](combat-fishing.md#ready-to-fish-568-fishingready_check) publishes `fishing.ready`, `fishing.ready_issues`, `fishing.bait_sack_on`, `fishing.armor_pieces` and `fishing.rod_kind`, with triggers `fishing.not_ready`, `fishing.wrong_tool` and `fishing.bait_sack_changed`.
 [Moby-Duck and Salts](combat-fishing.md#moby-duck-and-salts-573-fishingmoby_duck) publishes `fishing.moby_duck_percent`, `fishing.moby_duck_seconds_left` and `fishing.moby_ducks` with trigger `fishing.moby_duck_evolved`. Moby-Duck and salt timers use the `effects.*` values and triggers.
+[Charge bottles](combat-fishing.md#charge-bottles-600-fishingcharge_bottle) publishes `fishing.bottle_percent` and `fishing.bottle_kind` for the most charged empty bottle, `fishing.bottles_full` and `fishing.bottles_charging` for inventory totals, with triggers `fishing.bottle_charged` (`kind`) and `fishing.bottle_full_reminder` (`kinds`).
 [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) publishes `fishing.double_hook_streak`, `fishing.double_hook_best`, `fishing.treasure_catch_streak`, `fishing.treasure_catch_best`, `fishing.great_streak`, `fishing.great_best`, `fishing.outstanding_streak`, `fishing.outstanding_best`, `fishing.festival_sharks`, `fishing.festival_sharks_best`, `fishing.festival_great_whites`, `fishing.festival_great_whites_best`, `fishing.festival_active`, `fishing.festival_sharks_detail` with triggers `fishing.record`, `fishing.streak_ended` and `fishing.festival_ended`.
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
+
+[Suspicious Scrap](mining.md#suspicious-scrap-601-miningscrap) publishes `mining.scrap_in_shaft`, `mining.scrap_this_shaft`, `mining.scrap_first_seconds`, `mining.scrap_mayhem`, `mining.scraps_session`, `mining.scraps_total`, `mining.scrap_per_hour`, `mining.scrap_per_hour_total`, `mining.scrap_best_first`, `mining.scrap_avg_first`, `mining.scrap_buffed_avg_first`, `mining.scrap_plain_avg_first`, `mining.scrap_shaft_share`, `mining.scrap_last_shaft`, `mining.scrap_show`, `mining.scrap_split_mayhem`. Listen for `mining.scrap_found`, `mining.scrap_mayhem` and `mining.scrap_shaft_left`. Fire `mining.scrap_reset` to clear session counters.
 
 [Timers](everyday.md#timers-497) publish `timers.a_state`, `timers.a_name`, `timers.a_seconds`,
 `timers.a_last_tenths`, `timers.a_best_tenths` and `timers.a_runs` for A, with matching keys
@@ -624,6 +629,33 @@ Party fires `party.joined`, `party.left`, `party.ended`, `party.leader_changed`,
 
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
+
+### Bloodfiend rules
+
+Prefix each value and trigger with `slayer.vampire_`. For example, `slayer.vampire_steak`
+is both a readiness flag and a trigger when the glyph appears.
+
+| Values | Meaning |
+| --- | --- |
+| `phase`, `tier`, `health`, `max_health` | Phase in priority order (`mania`, `twinclaws`, `steak`, `damage`), quest tier and boss HP |
+| `twinclaws_seconds`, `mania_seconds` | Seconds left when the tag or ride provides a timer |
+| `mania_safe`, `mania_length` | On green when the floor is readable, and meter duration in seconds (ride setting minus two) |
+| `steak_hp`, `steak` | HP to 20% within the configured window, and the separate ready glyph flag |
+| `springs`, `ichors`, `effects_guessed` | Spring count including tier III–IV guesses, confirmed Ichor count and ambiguous tier V count |
+| `effect_distance`, `spring_guessed` | Nearest effect in blocks to one decimal place, and whether the label is tentative |
+| `last_head_texture` | Newest guessed head’s bare hash, retained after combat until the profile changes or the feature deactivates |
+
+For `combat.vampire.ichor_textures` and `combat.vampire.spring_textures`, paste the bare
+hash shown by `slayer.vampire_last_head_texture` exactly, without `texture:`. Separate hashes
+with commas. Leave both lists empty to allow guesses.
+
+| Trigger | Fields |
+| --- | --- |
+| `twinclaws` | `seconds` (−1 if unknown), `ice` (Holy Ice in inventory) |
+| `mania`, `mania_end` | Start gives `seconds` (−1 if unknown), end gives `lasted` in seconds |
+| `left_ring` | No fields. Fires when the floor changes from safe to unsafe during Mania |
+| `steak` | `health`, `max` (−1 if unknown) |
+| `effect` | First appearance in a group, with nearest `kind` (`spring`, `ichor` or `effect`), total `count` and `guessed` |
 
 ## For developers
 

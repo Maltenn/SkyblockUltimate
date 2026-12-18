@@ -21,6 +21,12 @@ final class ForagingPatterns {
     /** Source: no reference; UNVERIFIED */
     static final TextPattern TOOLKIT = TextPattern.of("item.foraging.hunting_toolkit",
             ".*Hunting Toolkit.*", "Hunting Toolkit");
+    /** Source: SkyHanni HuntrapMisclickPrevention.kt, Skyblocker HuntingMenu.java; OBSERVED */
+    static final TextPattern TOOLKIT_TITLE = TextPattern.of("menu.hunting_toolkit.title",
+            "Hunting Toolkit(?: .*)?", "Hunting Toolkit");
+    /** Source: SkyHanni HuntrapMisclickPrevention.kt; OBSERVED */
+    static final TextPattern TRAP_EMPTY = TextPattern.of("menu.hunting_toolkit.trap_empty",
+            ".*\\bStatus: *EMPTY\\b.*", "Status: EMPTY", "• Status: EMPTY");
     /** Source: SkyHanni ShulkerFinder.kt, SkyHanni BirriesHighlighter.kt; OBSERVED */
     static final TextPattern CRITTER = TextPattern.of("foraging.critter.name",
             "(?i)(?<kind>Birries|Hideonleaf|Hideonsun)(?: Shards?)?", "Birries", "Hideonleaf", "Hideonsun Shards");

@@ -950,6 +950,26 @@
           "optional": true
         },
         {
+          "id": "vampire",
+          "title": "Riftstalker Bloodfiend",
+          "where": "Stillgore Château, The Rift",
+          "todo": [
+            "Start a tier III+ Vampire quest and /sbu record start",
+            "Fight through one Mania, one Twinclaws and a Killer Spring",
+            "Steak the boss when the title shows"
+          ],
+          "judge": [
+            "Twinclaws countdown matches the tag and the hit",
+            "Mania hits 0 at landing and ring status matches your feet",
+            "Steak! shows exactly when the stake works",
+            "Spring row and label match the spring",
+            "Note /sbu values slayer.vampire_last_head_texture"
+          ],
+          "features": ["slayer-vampire"],
+          "enable": ["combat.vampire", "combat.slayer"],
+          "optional": true
+        },
+        {
           "id": "special_mobs",
           "title": "Runic and corrupted mobs",
           "where": "Any combat island with Corrupt Soil or a Totem of Corruption",
@@ -1225,6 +1245,19 @@
           "features": ["fish-records"],
           "enable": ["fishing.records", "fishing.treasure", "fishing.species"],
           "optional": true
+        },
+        {
+          "id": "charge_bottle",
+          "title": "Thunder Bottle charge",
+          "where": "Any fishing spot with a Thunder, Storm or Hurricane Bottle",
+          "todo": ["Open the inventory and hover the uncharged bottle",
+                   "Kill sea creatures for a while and look again"],
+          "judge": ["The slot charge percentage rises with kills",
+                    "The tooltip line matches the bottle's own charge line",
+                    "Lore like Charge: 18,500/50,000 (lore.fishing.bottle_charge)"],
+          "features": ["fish-thunder-bottle"],
+          "enable": ["fishing.charge_bottle", "fishing.tracker"],
+          "optional": true
         }
       ]
     },
@@ -1447,6 +1480,25 @@
           "features": ["mine-scatha"],
           "enable": ["mining.scatha", "mining.events", "mining.hud"],
           "optional": true
+        },
+        {
+          "id": "scrap",
+          "title": "Suspicious Scrap",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Enter a Glacite Mineshaft",
+            "Mine ores, metal and gems until a Suspicious Scrap drops",
+            "Keep mining a little, then leave the shaft"
+          ],
+          "judge": [
+            "Panel Scrap row counts up from entry",
+            "Our chat line after EXCAVATOR! gives the seconds since entry",
+            "Mayhem shows if the scrap buff line appeared on entry",
+            "After leaving, Last shaft row in the Dwarven Mines"
+          ],
+          "features": ["mine-scrap"],
+          "enable": ["mining.scrap", "mining.hud"],
+          "optional": true
         }
       ]
     },
@@ -1569,6 +1621,31 @@
           ],
           "enable": [
             "foraging.honeyhive"
+          ],
+          "optional": true
+        },
+        {
+          "id": "huntrap",
+          "title": "Huntrap guard",
+          "where": "Galatea with a Hunting Toolkit and a placed Huntrap",
+          "todo": [
+            "Open your Hunting Toolkit",
+            "Hover an empty trap and read its Status line",
+            "Click that trap once, then again within 3 s",
+            "Click a trap that has caught something"
+          ],
+          "judge": [
+            "First empty trap click stops and chat names the trap",
+            "Second click goes through; note what the game does with it",
+            "A trap that is not EMPTY is never stopped",
+            "Check Hunting Toolkit (menu.hunting_toolkit.title)",
+            "Check Status: EMPTY (menu.hunting_toolkit.trap_empty)"
+          ],
+          "features": [
+            "hunt-trap"
+          ],
+          "enable": [
+            "foraging.huntrap_guard"
           ],
           "optional": true
         }

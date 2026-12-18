@@ -197,12 +197,17 @@ public final class ItemGuardHook {
                     && container.getMenu() == menu && !move(player, target, button, input)) {
                 return false;
             }
-            if ((input != ContainerInput.PICKUP && input != ContainerInput.QUICK_MOVE)
+            if ((input != ContainerInput.PICKUP && input != ContainerInput.QUICK_MOVE
+                    && input != ContainerInput.SWAP)
                     || !(Minecraft.getInstance().gui.screen() instanceof AbstractContainerScreen<?> screen)
                     || screen.getMenu() != menu || menu == player.inventoryMenu) {
                 return true;
             }
             boolean inventory = target.container == player.getInventory();
+            boolean menuClick = !inventory && target.hasItem() && menu.getCarried().isEmpty();
+            if (input == ContainerInput.SWAP && !menuClick) {
+                return true;
+            }
             List<GuardMenus.Icon> icons = new ArrayList<>();
             for (Slot cell : menu.slots) {
                 if (cell.container != player.getInventory() && cell.hasItem()) {
@@ -214,6 +219,18 @@ public final class ItemGuardHook {
             String title = GameTexts.of(screen.getTitle()).plain();
             var kind = GuardMenus.classify(patterns, session.context().island().orElse(""), title, icons);
             if (kind.isEmpty()) {
+                if (!menuClick) {
+                    return true;
+                }
+                ItemStack stack = target.getItem();
+                SkyblockItem item = bridge.read(stack).orElseGet(() -> {
+                    var plain = ItemBridge.plain(stack);
+                    return GuardMenus.iconItem(new GuardMenus.Icon(plain.name(), plain.lore()), stack.getCount());
+                });
+                return show(guard.check(item, Action.MENU).map(r -> new ItemGuardRegistry.Warning(item, r, 1)),
+                        Action.MENU);
+            }
+            if (input == ContainerInput.SWAP) {
                 return true;
             }
             Action action = kind.get();
@@ -272,9 +289,10 @@ public final class ItemGuardHook {
         String repeat = switch (action) {
             case DROP -> "Drop";
             case USE -> "Right-click";
-            case MOVE, SELL, SALVAGE, TRADE, CRAFT -> "Click";
+            case MOVE, SELL, SALVAGE, TRADE, CRAFT, MENU -> "Click";
         };
-        String verb = action == Action.USE ? "use it" : action.name().toLowerCase(Locale.ROOT);
+        String verb = action == Action.MENU ? "click it"
+                : action == Action.USE ? "use it" : action.name().toLowerCase(Locale.ROOT);
         tell.accept("Kept " + warning.item().name() + others + ": " + warning.reason() + ". " + repeat
                 + " again within " + ItemGuard.CONFIRM_SECONDS + "s to " + verb + ".");
         return false;

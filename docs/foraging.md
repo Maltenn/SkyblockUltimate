@@ -11,6 +11,7 @@
 | [Shards](#shards-384) (`foraging.shards`) | All SkyBlock islands | Shards by source, rates, value and lifetime counts |
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
+| [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
 
@@ -326,7 +327,7 @@ even if it takes several bars or continues after an early click. The
 
 After a ready click, capture chat or the target disappearing within three seconds
 counts once. Disappearance is circumstantial evidence. Shard drops, the Hunting Box,
-attributes, fusion, critters, nets, black holes and huntraps are separate work.
+attributes, fusion, critters, nets and black holes are separate work. See [Huntrap guard](#huntrap-guard-598) for empty traps.
 There is no in-world highlight or line.
 
 ### Not verified yet
@@ -617,6 +618,32 @@ hive list, graph routing, click-to-warp or command execution. Honeycomb quantiti
 and profit are outside this tracker. Other perk reminders belong to “Lottery and Beekeeper reminders”.
 Critter Safari Honeybug hives belong to `hunt-safari`.
 
+
+## Huntrap guard (#598)
+
+SAFE and on by default on every SkyBlock island. With an empty cursor in the Hunting
+Toolkit, a pickup, shift-click or number-key swap on a trap marked `Status: EMPTY`
+stops locally. Chat names the trap and explains how to proceed. Repeat within 3 s
+to let your click through. The guard sends nothing and never clicks for you.
+
+Use `foraging.huntrap_guard.enabled` to switch it off. To exempt individual tiers,
+set `foraging.huntrap_guard.allow` to comma-separated IDs or names, for example
+`RETIA_BASICA, astral huntrap`. Matching ignores case. Use names for plain menu icons.
+
+| Value or trigger | Meaning |
+| --- | --- |
+| `foraging.huntrap_blocked` | Stops this session, starting at zero. Confirming leaves the count unchanged. |
+| `foraging.huntrap_last` | Last stopped trap name, absent until the first stop |
+| `foraging.huntrap_stopped` | Fires on each stop with `trap`, `id`, `tier` and session `count` |
+| `foraging.huntrap_confirmed` | Fires on a repeat with `trap`, `id` and `tier` |
+
+Plain icons report an empty ID. Known IDs give small, medium, large, greater or
+astral as the tier. Unknown tiers are empty.
+
+### Not verified yet
+
+Record the live toolkit title including page suffixes, the exact empty status line,
+other status words, whether slots carry `RETIA_*` IDs and what clicking an empty trap does.
 
 ## Not done yet
 

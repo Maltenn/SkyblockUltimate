@@ -38,6 +38,7 @@ class ForagingPatternsTest {
                 BoxPatterns.REQUIRES, BoxPatterns.MAXED, BoxPatterns.CODE, BoxPatterns.RARITY,
                 BoxPatterns.SEARCH, BoxPatterns.NAME, BoxPatterns.OWNED_PREFIX,
                 ForagingPatterns.SWEEP, ForagingPatterns.HEART, ForagingPatterns.RESET, ForagingPatterns.FILLER,
+                ForagingPatterns.TOOLKIT_TITLE, ForagingPatterns.TRAP_EMPTY,
                 ForagingPatterns.TOOLKIT, ForagingPatterns.CRITTER, ForagingPatterns.WOOD, ForagingPatterns.STAMINA)
                 .map(pattern -> DynamicTest.dynamicTest(pattern.key().value(), () -> {
                     for (String line : pattern.examples()) {

@@ -232,7 +232,13 @@ public final class SlayerTracker implements Feature {
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
                         SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS,
-                        SlayerWrong.STATE)
+                        SlayerWrong.STATE, Bloodfiend.PHASE, Bloodfiend.HEALTH)
+                .preview(Bloodfiend.PHASE, "mania")
+                .preview(Bloodfiend.MANIA_SECONDS, 14.2)
+                .preview(Bloodfiend.MANIA_SAFE, true)
+                .preview(Bloodfiend.STEAK_HP, 140L)
+                .preview(Bloodfiend.SPRINGS, 1L)
+                .preview(Bloodfiend.EFFECT_DISTANCE, 6.5)
                 .preview(SlayerWrong.STATE, "wrong_area")
                 .preview(SlayerWrong.WHERE, "Spider's Den")
                 .preview(SlayerLevel.CURRENT, 7L)
@@ -316,7 +322,7 @@ public final class SlayerTracker implements Feature {
         if (boss.isEmpty() && health.isEmpty() && shield.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
                 && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()
                 && values.get(VoidGlyphs.STATE).isEmpty() && values.get(VoidGlyphs.SKULLS).orElse(0L) == 0
-                && values.get(VoidLaser.STATE).isEmpty()) {
+                && values.get(VoidLaser.STATE).isEmpty() && values.get(Bloodfiend.PHASE).isEmpty()) {
             return Element.EMPTY;
         }
         // No title: the sidebar already names the quest and its progress (density first). In a
@@ -373,6 +379,7 @@ public final class SlayerTracker implements Feature {
                 }
             }
         }
+        Bloodfiend.rows(rows, values);
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,

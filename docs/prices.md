@@ -1227,6 +1227,8 @@ The label previews the next Tab choice and shows its position only for multiple 
 
 ## Item protection (`ItemGuard` service)
 
+The [Huntrap guard](foraging.md#huntrap-guard-598) uses `Action.MENU` for pickup, shift-click and number-key swaps on a menu’s own slots when no other action recognises the menu.
+
 Drops, NPC sales, salvage and trades use whole-stack value (`min_value` defaults to 1M, 0 disables it), rarity
 (`min_rarity` defaults to legendary, including pet tiers) and the same lock list. Hold an item and
 run `/sbu protect` to toggle its slot lock. The comma-separated `items.protection.locked` setting

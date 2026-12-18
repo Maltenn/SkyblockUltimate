@@ -853,6 +853,39 @@ the pet streak immediately. The next Scatha pet item within five seconds supplie
 word, otherwise the title reads “Scatha Pet!”. Record `mob.mining.worm` (UNVERIFIED, no
 reference), body association, cooldown timing and inventory keys including a full inventory.
 
+## Suspicious Scrap (#601, `mining.scrap`)
+
+The timer starts when the Mod API reports your own `mineshaft` arrival, even if a friend
+opened the shaft earlier. The location can lag the warp slightly. Every visit uses the same
+starting signal. Only the `EXCAVATOR!` mining line counts. Corpse drops and sack transfers
+never count. The chance halves after each find, so best and average compare first drops only.
+
+The panel shows elapsed time until the first find, then the count and first time. Expand it
+for rates, the percentage of completed shafts with a find and Mayhem versus plain averages.
+Rates include the current visit and appear after 60 seconds of shaft time. Tracker active time
+would lose gaps over three minutes between drops. Trips to Base Camp add no time.
+
+All switches default on under `mining.scrap.` — `enabled`, `chat_line` for each find,
+`best_alert` for a title and ping on beating an existing record, `split_mayhem` for the
+comparison and chat suffix, and `show_hud` for panel rows.
+
+Values under `mining.` use seconds for times.
+
+- Visit — `scrap_in_shaft`, `scrap_this_shaft`, `scrap_first_seconds`, `scrap_mayhem`.
+- Session and profile — `scraps_session`, `scraps_total`, `scrap_per_hour`, `scrap_per_hour_total`.
+- Profile — `scrap_best_first`, `scrap_avg_first`, `scrap_buffed_avg_first`, `scrap_plain_avg_first`, `scrap_shaft_share`.
+- Panel — `scrap_last_shaft` in the Dwarven Mines until a profile change, `scrap_show`, `scrap_split_mayhem`.
+
+Triggers are `mining.scrap_found` (index, seconds, first, best, buffed), `mining.scrap_mayhem`
+(no fields) and `mining.scrap_shaft_left` (seconds, scraps, first_seconds, buffed). Unknown
+find times use -1. Fire `mining.scrap_reset` to reset the session while retaining profile history.
+
+**Not verified yet**
+
+- Exact 26.x EXCAVATOR! wording, including any leading symbol or count.
+- Mayhem scrap wording and whether it follows the location signal.
+- Delay between warp and the Mod API location.
+
 ## Against the other mods
 
 - Fetchur forecasts before the conversation, learns corrections and shows the
