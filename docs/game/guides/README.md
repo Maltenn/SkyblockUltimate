@@ -67,7 +67,7 @@ quests need first.
 | Collections that unlock key recipes | | medium | todo | |
 | Slayers: first boss of each, gear and order (0.28: Wolf Slayer Tier V) | [slayers.md](slayers.md) | high | draft (0.28 Sven rework and Tier V; spawn XP after 0.27.2; Sven damage settled from patch notes; Vampire unlock disputed; no Fandom or video) | 2026-12-18 |
 | Dungeons: entry to F7, class picks, gear by floor | [dungeons.md](dungeons.md) | high | draft (0.28 Hub entrance, 0.27.3 dungeon rarities; boss notes for F1 to F3 thin; no Fandom or video transcript) | 2026-12-18 |
-| Mining Remastered: Golemforge and Deep Caverns chapters (0.28; 2026-12-15 fixed a Golemforge Chapter I softlock, some chapter quests, Eleanor's Slippers obtainable again) | | high | todo | |
+| Mining Remastered: Golemforge and Deep Caverns chapters (0.28; 2026-12-15 fixed a Golemforge Chapter I softlock, some chapter quests, Eleanor's Slippers obtainable again) | [mining-chapters.md](mining-chapters.md) | high | draft (all 39 listed tasks with Mining XP and rewards, Golemheart and Gertrude costs, 12-15 fixes; Deep Caverns count 20 vs 21, no Fandom or video) | 2026-12-18 |
 | Heart of the Mountain and powder, best path | | medium | todo | |
 | Commissions and Dwarven Mines progression | | medium | todo | |
 | Crystal Hollows: Nucleus run and gemstones (alpha 2026-12-16, not live: vanilla ores insta-mine client-side) | | medium | todo | |
