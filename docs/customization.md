@@ -450,6 +450,7 @@ and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `phantoms.active` (rules in force), `phantoms.available` (working playback hook),
 `phantoms.quieted` (plays stopped this session) and `phantoms.quieted_total`
 (profile total) for widgets and rules.
+
 [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) publishes `floor_drops_nearby`,
 `floor_drop_distance` (nearest), `floor_drops_found_session` and `floor_drops_available`
 under `foraging.`. Triggers use the same prefix with `floor_drop_seen` (x, y, z and

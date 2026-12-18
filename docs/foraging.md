@@ -713,6 +713,7 @@ Use `/sbu tracker reset phantoms` to reset the session.
 - Listen in Torrhus Canyon and elsewhere. Neither reference includes the canyon,
   so this feature leaves it alone.
 - Check whether hit and death feedback helps and whether four seconds suits cries.
+
 ## Floor Drops (`foraging.floor_drops`)
 
 On by default (SAFE) on Galatea, including Moonglade Marsh, in Torrhus Canyon and in
