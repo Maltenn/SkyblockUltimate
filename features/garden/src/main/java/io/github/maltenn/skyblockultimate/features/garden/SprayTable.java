@@ -47,6 +47,10 @@ final class SprayTable {
         return TARGETS.stream().filter(t -> (crop ? t.crop : t.pest).equalsIgnoreCase(name.strip())).findFirst();
     }
 
+    static Optional<String> materialForId(String skyblockId) {
+        return TARGETS.stream().filter(t -> t.id.equals(skyblockId)).map(Target::material).findFirst();
+    }
+
     static Optional<String> materialForPest(String pest) {
         return target(pest, false).map(Target::material);
     }

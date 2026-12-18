@@ -14,6 +14,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | --- | --- | --- |
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
+| [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
@@ -154,6 +155,9 @@ Times count active play only: a gap of more than three minutes between gains pau
 a break does not lower your rate.
 
 ### Your own widgets
+
+Open Garden traps expose `garden.trap_menu`, `garden.trap_bait`, `garden.trap_bait_pests`,
+`garden.trap_bait_match` (`ok`, `wrong`, `none`, `unknown`) and `garden.trap_bait_advice`.
 
 ```
 /sbu widget add Purse: {skyblock.purse:short} | Bank: {skyblock.bank}
@@ -397,6 +401,8 @@ and `honeyhive_scan`. Triggers use the same prefix with `honeyhive_looted`,
 /sbu rule add short matches "^You caught a (?<fish>.+)!$" do replace "Fish: {fish}"
 /sbu rule list | remove <name> | on <name> | off <name>
 ```
+
+The `garden.trap_bait_wrong` trigger supplies `bait`, `target_pest` and `advice` once per trap opening if the loaded bait misses your target.
 
 The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
 

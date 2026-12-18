@@ -1803,6 +1803,25 @@
           "features": ["farm-greenhouse"],
           "enable": ["garden.greenhouse", "garden.hud"],
           "optional": true
+        },
+        {
+          "id": "pest_bait",
+          "title": "Trap bait",
+          "where": "A placed Pest, Mouse or Vermin Trap on your Garden",
+          "todo": [
+            "Carry two different baits, e.g. Dung and Tasty Cheese",
+            "Open a placed trap",
+            "Hover the baits in the trap and in your inventory"
+          ],
+          "judge": [
+            "Panel beside the menu lists each bait and its pests",
+            "Bait for your crop is tinted and marked as target",
+            "In trap chip matches the trap's bait. Log its slot",
+            "Log what an empty bait slot shows"
+          ],
+          "features": ["farm-pest-bait"],
+          "enable": ["garden.pest_bait"],
+          "optional": true
         }
       ]
     },
