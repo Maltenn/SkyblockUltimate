@@ -2437,6 +2437,7 @@ asks for an amount by sign or menu, whether the price sign accepts `5.1` and wha
 
 No automatic navigation, submissions, repricing, outbidding or persistence across restarts.
 Flips and daily limits are separate features.
+
 ## Ultrasequencer (items.ultrasequencer)
 
 During watch, the side card shows the round and numbers seen. During repeat, white numbers

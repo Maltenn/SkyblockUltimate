@@ -219,7 +219,10 @@ class ComposterUpgradeTest {
     @Test void lateIdentificationAndPartialButtons() {
         var events = new ArrayList<Map<String, Object>>();
         game.services().triggers().listen(Id.of("garden.composter_upgraded"), events::add);
+        // Only a change of name withdraws the id; the first name does not.
+        game.accept(new Facts.Chat(GameText.of("You are playing on profile: Apple"), false));
         game.accept(new Facts.Chat(GameText.of("You are playing on profile: Kiwi"), false));
+        assertTrue(values.get(SkyblockValues.PROFILE_ID).isEmpty());
         open("Composter Upgrades");
         contents("");
         profile(3);

@@ -1730,6 +1730,7 @@ name. A mismatch prevents a time.
 
 Party messages, teammate times, locations, missing terminals, practice, device timing,
 in-menu timing and changes to solvers or dungeon splits.
+
 ## Kuudra splits (`dungeons.kuudra_splits`)
 
 The timer lives in dungeons to share its split records, HUD calculations and server clock.

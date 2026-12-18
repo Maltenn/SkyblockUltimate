@@ -893,6 +893,7 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
 (`farm-shops`), Hooverius vinyl, pest-count fortune penalty or kill counting.
+
 ## Composter upgrades (garden.composter_upgrade)
 
 Open **Composter Upgrades** to compare all five next tiers. Payback is the time it takes

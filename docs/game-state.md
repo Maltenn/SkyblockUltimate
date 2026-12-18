@@ -1173,6 +1173,7 @@ expressions. It cannot resolve remote overrides through the chat subscriber API.
 | `chat.filter.ads` | observed | Skyblocker AdFilter.java · Public player prefix and message containing an ad keyword |
 
 See [the recording checklist](everyday.md#chat-filter-339) for wording and line boundaries.
+
 ## Trophy fish collection (#340)
 
 Odger menu and inventory names use SkyHanni TrophyFishApi.kt and Skyblocker TrophySpecialEffects.java. Reuse `chat.fishing.trophy_fish` for catches. A complete row
@@ -1188,6 +1189,7 @@ requires four distinct tiers. A cross clears that tier, while a partial row chan
 
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
+
 ## Trophy frogs (#640)
 
 | Key | Confidence | Source | Examples |
@@ -1258,6 +1260,7 @@ Both ∮ and U+E023 are accepted. Match the indented Stats entry after the tab r
 | `chat.foraging.sweep_penalty` | observed | SkyHanni CompactSweepDetails.kt | `  Axe throw: -50% Sweep 6.42 Logs`, `  Wrong Style: -50% Sweep 3.47 Logs Cut the trunk first!`, `  Wrong Style: -50% Sweep 1.2 Logs Cut the branches and the trunk first!` |
 | `tab.foraging.sweep` | observed | Skyblocker SweepOverlay.java | `Sweep: ∮142`, `Sweep: 142.5`, `Sweep: ∮1,204` |
 | `menu.foraging.sweep_perk_level` | observed | SkyHanni HotfData.kt | `Level 13/50`, `Level 50`, `Level 2/50 (+1)` |
+
 ## Connection timing (#346)
 
 The `network` fact closes every 20 connected client ticks, roughly once a second. Arrival
@@ -1321,18 +1324,21 @@ The existing `menu.player_trade` identifies the menu. The coin name and cancella
 | `menu.trade.coins_exact` | observed | SkyHanni TradeValue.kt · Matched coin item's lore | `1,500,000`, `(250,000)` |
 | `chat.trade.completed` | observed | SkyHanni CarryTracker.kt · Chat, anchor `Trade completed` | `Trade completed with Player!`, `Trade completed with [VIP+] Player_2!` |
 | `chat.trade.cancelled` | unverified | no reference · Chat, anchor `cancelled the trade` | `You cancelled the trade!`, `Player cancelled the trade!` |
+
 ## Pickup log (#358)
 
 The log pairs inventory changes and menu shifts with sack hover rows. It reuses
 `chat.sacks.summary`, `chat.sacks.hover_row`, `chat.sacks.hover_more` and
 `chat.sacks.hover_header`. All four are observed. Capture the hover layout to verify it locally.
 See [the recording checklist](everyday.md#pickup-log-358).
+
 ## Commission route (#362)
 
 No new text pattern. `CommissionTargets.open` supplies open jobs and `MiningPatterns.COMMISSION`
 identifies DONE rows in the existing widget. Sidebar areas come from `SkyblockValues.AREA`.
 The words in `CommissionPlaces` map already parsed names to destinations. These associations
 and the [route coordinates](mining.md#commission-route-362) still need live recordings.
+
 ## Moonglade Beacon (#361)
 
 Check the pause label and countdown in the [Galatea recording](foraging.md#moonglade-beacon-361).
@@ -1401,6 +1407,7 @@ The coordinate scanner stays in code because players choose the body format.
 | `chat.world.public_message` | observed | SkyHanni PlayerChatManager.kt, SkyHanni VanquisherWaypointShare.kt, SBO WaypointManager.kt — `[287] ♲ [MVP+] Alice: 12 70 -30` allows emblems and ranks. With levels hidden, use labelled axes or an Inquisitor share. Opt-in only. |
 | `chat.world.inquisitor_coords` | observed | SkyHanni RareMobWaypointShare.kt — Named Inquisitor shares with an area and explicit Coords label. |
 | `chat.world.sbo_coords` | observed | SBO WaypointManager.kt — Strip the [SBO] prefix from labelled shares. |
+
 ## Spirit Leap (#380)
 
 Synthetic examples pending a [dungeon recording](dungeons.md#spirit-leap-dungeonsleap-380).
@@ -1471,6 +1478,7 @@ need registration in the domain pattern catalogue.
 | `sign.everyday.number_marker` | observed | SkyHanni SignUtils.kt · Six or more carets on a line, such as `^^^^^^^^^^^^^^^`. |
 | `sign.everyday.number_prompt` | observed | SkyHanni SignUtils.kt · Amount, price, bid, quantity or how many, as in `Enter bid amount`. |
 | `sign.everyday.search_prompt` | observed | Skyblocker LocalPlayerMixin.java · Query, search or name, as in `Enter query` or `Item name`. Excludes the sign. |
+
 ## Sack contents (#394)
 
 | Pattern | Confidence | Expected text or form |
@@ -1639,6 +1647,7 @@ Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (S
 | `chat.bazaar.cancelled_sell` | observed | SkyHanni ChatFilter.kt · `[Bazaar] Sell Offer Cancelled! Refunded 6x Wheat!` |
 | `chat.bazaar.flipped` | observed | SkyHanni BazaarApi.kt · `[Bazaar] Flipped 64x Wheat for an expected profit of 12.8 coins!` |
 | `items.bazaar_top_order` | observed | Skyblocker BazaarOrderTracker.java · `• 1,023.4 coins each \| 2,140x in 8 orders`, `- 7.2 coins per unit · 96x from 1 offer` |
+
 ## Quiz (#404)
 
 [Quiz](dungeons.md#quiz-dungeonsquiz-404) dispatch uses data-repo overrides. The arrival-time
@@ -1715,6 +1724,7 @@ they identify real members, leaving one outsider. All examples await a room reco
 | `chat.dungeon.quiz.q_night_only` | observed | Skyblocker Trivia.java — Only spawns at night |
 | `chat.dungeon.quiz.a_night_only` | observed | Skyblocker Trivia.java — Zombie Villager or Ghast |
 | `chat.dungeon.quiz.q_year` | observed | Skyblocker Trivia.java — Current SkyBlock year, computed with a 60-second margin |
+
 ## Diana burrows (#405)
 
 | Pattern | Confidence | Expected text or form |
@@ -1731,6 +1741,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `menu.dungeon.terminal_order` | observed | Skyblocker OrderTerminal.java — `Click in order!` with optional exclamation mark and optional trailing space. |
+
 ## SkyBlock XP (#415)
 
 | Pattern | Confidence | Expected text or form |
@@ -1739,6 +1750,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | `tab.skyblock_level_progress` | observed | SkyHanni TabWidget.kt · `SB Level: [302] 45/100 XP` under Profile or as a header. Feature-local, outside the domain catalogue. |
 | `menu.skyblock_level_bar.level` | observed | SkyHanni SkyBlockXPApi.kt · Level in SkyBlock Menu or SkyBlock Leveling lore, e.g. `Your SkyBlock Level: [287]` or `Level 302`. |
 | `menu.skyblock_level_bar.xp` | observed | SkyHanni SkyBlockXPApi.kt · Bar filler followed by `24/100 XP` on the same item as the level. |
+
 ## Diana rare mobs (#417)
 
 | Pattern | Confidence | Expected text or form |
@@ -1747,6 +1759,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | `chat.diana.cocoon_caught` | observed | SkyHanni CocoonAPI.kt and SBO DianaMobDetect.kt — `CAUGHT! You cocooned an Enderman!` gives `name`. Rare tiers and missing articles await capture. |
 | `chat.diana.creature_dug` | observed | SkyHanni GriffinBurrowHelper.kt — Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
 | `pet.diana.griffin` | observed | SkyHanni DianaApi.kt, SkyHanni CurrentPetApi.kt — Griffin in the pet display name. |
+
 ## Slayer fight timer (#416)
 ## Confirmation prompts (#422)
 
@@ -1756,6 +1769,7 @@ requires registration in the domain catalogue.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `name.combat.slayer_fight_timer` | unverified | Standalone countdown on your boss in minutes and seconds, such as `02:41`, `0:09` or `10:00`. · no reference · Record `slayer_fight` |
+
 ## Auction comparison (#413)
 
 These patterns are local to `items.ah_compare`. Search and purchase confirmation use
@@ -1875,6 +1889,7 @@ generic menu type. The current modifier comes from custom data.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `tab.dungeon.creeper_puzzle` | unverified (no reference) | `Creeper Beams` in the dungeon puzzle list |
+
 ## Ice Path (#540)
 
 | Pattern | Confidence | Expected text or form |
@@ -1894,9 +1909,11 @@ generic menu type. The current modifier comes from custom data.
 | `fishing.totem.name` | observed | SkyHanni TotemOfCorruption.kt · Standalone `Totem of Corruption` name tag |
 | `fishing.totem.remaining` | observed | SkyHanni TotemOfCorruption.kt · `Remaining: 2m 30s`, `Remaining: 5s` or `Time Remaining: 1m 42s` with `minutes` and/or `seconds` |
 | `fishing.totem.owner` | observed | SkyHanni TotemOfCorruption.kt · `Owner: Alex` or `Placed by: River_7` with a 1–16 character `owner` |
+
 ## Diana creature counts (#429)
 
 Reuses `chat.diana.creature_dug`. Check tier words on common creatures and whether any line comes from a dig that isn't yours.
+
 ## Slayer rewards (#430)
 
 `combat.slayer_rewards` listens to keyed chat patterns and matches local menu
@@ -1923,12 +1940,14 @@ locally against the parsed mob name.
 | `chat.dungeon.blood_move` | observed | SkyHanni BloodTimer.kt — `[BOSS] The Watcher: Let's see how you can handle this.` |
 | `chat.dungeon.blood_failed` | unverified | no reference — `[BOSS] The Watcher: You have failed to prove yourself, and have paid with your lives.` |
 | `mob.dungeon.watcher` | observed | SkyHanni IslandExceptions.kt — `The Watcher` |
+
 ## Vanquisher (#439)
 
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `chat.combat.vanquisher_spawning` | observed | `A Vanquisher is spawning nearby!` with optional punctuation and surrounding spaces, no chat prefix. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
 | `mob.combat.vanquisher` | observed | Whole parsed mob name `Vanquisher`, case sensitive. · SkyHanni VanquisherApi.kt · matched · Retained and tested |
+
 ## Diana mob info (#440)
 
 | Pattern | Confidence | Expected text or form |
@@ -1983,6 +2002,7 @@ locally against the parsed mob name.
 | --- | --- | --- |
 | `chat.fishing.loot_share` | observed | SBO DianaState.kt · `LOOT SHARE You received loot for assisting Finch!` accepts a header exclamation and optional rank before `player`. Named loot and optional final exclamation supported. Excludes foraging shards. |
 | `chat.fishing.lootshare_call` | unverified | no reference · `Party > [MVP+] Finch: Lootshare!` or `Party > Finch: LS`. Optional rank, short call at the start of the message, case-insensitive with space or hyphen variants. Check real party wording. |
+
 ## Warp suggestions (#464)
 
 | Pattern | Confidence | Expected text or form |
@@ -2018,6 +2038,7 @@ shapes against the [recording checklist](prices.md#estimated-value-parts-itemsva
 | `drill_part_engine`, `drill_part_fuel_tank`, `drill_part_upgrade_module`, `rod_parts` | Installed ids, rod slot to id map or individual hook, line and sinker fields |
 | `talisman_enrichment` | Stat suffix for `TALISMAN_ENRICHMENT_{value}` |
 | `dye_item`, `skin`, `runes` | Cosmetic ids and rune name to level map |
+
 ## Tick breakpoints (#467)
 
 | Pattern or read | Confidence | Expected text or form |
@@ -2153,6 +2174,7 @@ A source for one variant does not verify all aliases, counts or inferred formats
 | `tab.dungeon.secrets_pct` | observed | Skyblocker DungeonScore.java |
 | `tab.dungeon.tic` | unverified | no reference |
 | `tab.dungeon.weirdos` | unverified | no reference |
+
 ## Combat pattern audit
 
 2026-12-17. Each row covers plain text after formatting removal. OBSERVED means a reference reads the field.
@@ -2218,6 +2240,7 @@ confidence beside the declaration. Shared entries use the domain catalogue.
 | `menu.combat.zealot_kills` | Skyblocker EndStatsBestiaryUpdater.java | OBSERVED | matched | Retained and tested |
 | `mob.combat.zealot_bruiser` | no reference | UNVERIFIED | no reference | Record `zealots` |
 | `mob.combat.zealot` | Skyblocker TheEnd.java | OBSERVED | matched | Retained and tested |
+
 ## Everyday pattern sources
 
 The feature uses API `TextPattern` constants. Each row names the reader for the observed form.
@@ -2276,6 +2299,7 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `time_tower.inactive` | observed | SkyHanni CFDataLoader.kt |
 | `time_tower.activated` | observed | Skyblocker TimeTowerReminder.java |
 | `time_tower.expired` | unverified | no reference |
+
 ## Additional item patterns (2026-12-17)
 
 The tables use plain text after formatting removal. Observed means a reference reader supports the form. Some older examples remain as compatibility cases. Feature patterns use API `TextPattern` constants and document their sources in Javadoc. Only domain registrations receive catalogue overrides.
@@ -2317,12 +2341,14 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `chat.combat.dragon_eye_mine` | observed | SkyHanni DragonFeatures.kt, SBO PartyEventHints.kt | `☬ You placed a Summoning Eye! (2/8)` |
 | `chat.combat.dragon_eye_recovered` | observed | SkyHanni DragonFeatures.kt | `You recovered a Summoning Eye!` |
 | `chat.combat.dragon_eye_other` | unverified | no reference | Check other players' placements, names and rank tags |
+
 ## Treasure fishing (#557)
 
 | Key | Confidence | Source and example |
 | --- | --- | --- |
 | `chat.fishing.treasure` | observed | SkyHanni FishingProfitTracker.kt, RareDropMessages.kt, AttributeShardsData.kt, ChatFilter.kt · `GREAT CATCH! You caught 133,431 Coins!` · grade from GOOD/GREAT/OUTSTANDING. OUTSTANDING appears in the pattern only. |
 | `chat.fishing.dye_drop` | observed | Skyblocker DyeSpecialEffects.java · `WOW! [MVP+] Finch found a Treasure Dye #12!` · General dye format. Playtest the Treasure Dye name and whether other players' lines reach you. |
+
 ## Coordinate sharing (#556)
 
 | Key | Confidence | Source and example |
@@ -2330,6 +2356,7 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `chat.world.share_refused` | observed | SBO ChatMessageQueue.kt · `You cannot say the same message twice!` |
 
 The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
+
 ## George (#552)
 
 | Key | Confidence | Source or purpose |
@@ -2428,6 +2455,7 @@ Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.comba
 | `chat.party.list_header` | observed | SkyHanni PartyApi.kt (members.start) · `Party Members (2)` |
 | `chat.party.list_row` | observed | SkyHanni PartyApi.kt (members.list.withkind) · `Party Members: [MVP+] Throwpo ●` |
 | `chat.party.name_in_list` | observed | SkyHanni PartyApi.kt (cleanPlayerName over others.inparty and members.list) · `[VIP] FungalBeatle550` |
+
 ## Ready to fish (#568)
 
 | Key | Confidence | Source · example |
@@ -2564,6 +2592,7 @@ No reference reader checks these lines.
 | `item.combat.stack_symbol` | unverified | no reference · Playtest `armor_stacks`. |
 | `item.combat.stack_max` | unverified | no reference · Playtest `armor_stacks`. |
 | `item.combat.stack_decay` | unverified | no reference · Playtest `armor_stacks`. |
+
 ## Summons (#632)
 
 | Key | Confidence | Source | Examples |
@@ -2600,6 +2629,7 @@ The larva head texture is unverified. It is learned or configured outside the te
 | `item.compactor.id` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read device type and numeric tier. |
 | `item.compactor.slot_field` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read numbered compact and deletor slots. |
 | `item.compactor.active_field` | unverified | Compactor has no reference. Deletor observed in SkyHanni SkyBlockItemModifierUtils.kt and Skyblocker CompactorDeletorPreview.java. Playtest `compactor`. |
+
 ## Rift vermin and McGrubber
 
 | Pattern | Confidence | Expected text or form |
@@ -2623,6 +2653,7 @@ and our mapping of `mosquito` to Fly in vacuum data still need live verification
 | `menu.experiment.chrono_round` | OBSERVED | SkyHanni ExperimentsAddonsHelper.kt · `Round: 1`, `Round: 2` |
 | `menu.experiment.stakes_menu` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (suffix only) · our example `Chronomatron ➜ Stakes` |
 | `menu.experiment.chain_goal` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (Chain form) · `Chain of 9:` with our example number |
+
 ## Visitor log
 
 | Key | Confidence | Source · example |
@@ -2635,6 +2666,7 @@ and our mapping of `mosquito` to Fly in vacuum data still need live verification
 
 The thousands example `1,204` is ours for both counters. Refusal chat, tab lag,
 partial request changes and never-met entries remain UNVERIFIED (no reference).
+
 ## Bestiary (#654)
 
 Feature-local patterns use stripped text. Only Ghost has reference tab examples. Other tab
@@ -2664,17 +2696,20 @@ families and tierless live readings are unverified (no reference recording).
 End, `kuudra`, `foraging_1` in The Park (the recordings confirm `dynamic` and `foraging_1`). Our data
 files use readable ids. Compare through `Islands.id(...)`, list both names in a feature's `islands`
 scope, and use the live mode in tests: tests that fed our ids hid this mistake in 21 classes.
+
 ## Vacuum bag
 
 | Key | Confidence | Source · example |
 | --- | --- | --- |
 | `garden.vacuum_bag` | OBSERVED | SkyHanni ItemDisplayOverlayFeatures.kt (vacuum) and CurrencyApi.kt (pests.amount) · `Vacuum Bag: 1,652 Pests` |
 | `tab.garden.pest_bonus` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt (pestfortunebuff-no-color) · `+200 5m 2s`, Garden recording 2026-12-14 · `INACTIVE` |
+
 ## Terminal times
 
 | Key | Confidence | Source | Example |
 | --- | --- | --- | --- |
 | `menu.dungeon.terminal_melody` | unverified | no reference | Click the button on time! |
+
 ## Cancelled Bazaar orders
 
 Key | Confidence | Source · example
@@ -2687,6 +2722,7 @@ Key | Confidence | Source · example
 `menu.items.bazaar_offer_price` | OBSERVED | SkyHanni BazaarApi.kt · `At what price are you selling?`
 `items.bazaar_sign_amount` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `Enter amount`
 `items.bazaar_sign_side` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `to order`, `to sell`
+
 ## Composter upgrade costs
 
 | Key | Confidence | Source · example |
@@ -2695,6 +2731,7 @@ Key | Confidence | Source · example
 | `menu.garden.composter_upgrade_ready` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt · `Click to upgrade!` |
 | `menu.garden.composter_upgrade_currency` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt and SkyblockCurrency.kt · `250 Copper`, `1,400 Copper`. SBU sidebar supplies the word in `250 Brass` |
 | `menu.garden.composter_upgrade_item` | OBSERVED | SkyHanni ItemUtils.readItemAmount, ItemUtilsTest.kt examples from other menus · `Jacob's Ticket x32`, `1x Enchanted Sugar Cane`, `Hoe of Greatest Tilling`. Also accepts `Enchanted Hay Bale x1,024` |
+
 ## Ultrasequencer
 
 | Key | Confidence | Source · example |
@@ -2704,3 +2741,15 @@ Key | Confidence | Source · example
 | `menu.experiment.series_goal` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt · `Series of 9:`, `Chain of 9:` (numbers ours) |
 
 Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment.chrono_timer` and `menu.experiment.over`.
+
+## Kuudra splits
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `sidebar.dungeon.kuudra_tier` | OBSERVED | SkyHanni KuudraApi.kt · `⏣ Kuudra's Hollow (T5)` |
+| `chat.dungeon.kuudra_start` | OBSERVED | Skyblocker Kuudra.java · `[NPC] Elle: ARGH! All of the supplies fell into the lava! You need to retrieve them quickly!` |
+| `chat.dungeon.kuudra_ready` | OBSERVED | Skyblocker Kuudra.java · `[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!` |
+| `chat.dungeon.kuudra_lair` | OBSERVED | Skyblocker Kuudra.java · `[NPC] Elle: What just happened!? Is this Kuudra's real lair?` |
+| `chat.dungeon.kuudra_down` | OBSERVED | SkyHanni KuudraApi.kt · `KUUDRA DOWN!` |
+| `chat.dungeon.kuudra_supplies_done` | unverified | no reference · `[NPC] Elle: OMG! Great work collecting my supplies!` |
+| `chat.dungeon.kuudra_stunned` | unverified | no reference · `[NPC] Elle: That looks like it hurt! Quickly, while Kuudra is distracted shoot him with the Ballista!` |

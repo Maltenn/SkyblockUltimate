@@ -205,6 +205,8 @@ At least one numeric pile reading is required. Changes in visible piles can move
 and cause alerts. Without a phase from Kuudra supplies, a numeric tag keeps tracking active
 for three seconds. The card lingers for three seconds after completion.
 
+Phase times and personal bests: [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits).
+
 #### Settings
 
 Enabled by default, rated SAFE. All settings use the `combat.kuudra_build.` prefix.
