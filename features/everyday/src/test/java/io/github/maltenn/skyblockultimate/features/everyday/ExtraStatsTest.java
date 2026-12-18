@@ -77,6 +77,7 @@ class ExtraStatsTest {
 
     @Test
     void speedFallbackAndDisplaySwitch() {
+        settings.set(SPEED_ALWAYS, true);
         assertSame(Element.EMPTY, ExtraStatsCard.content(values));
         tab("Speed: ✦319");
         assertEquals(319, values.get(SPEED).orElseThrow());
@@ -90,6 +91,20 @@ class ExtraStatsTest {
         speed = OptionalDouble.empty();
         game.ticks(5);
         assertEquals(319, values.get(SPEED).orElseThrow());
+    }
+
+    @Test
+    void speedAloneKeepsTheHudEmptyByDefault() {
+        speed = OptionalDouble.of(327);
+        game.ticks(5);
+        assertEquals(327, values.get(SPEED).orElseThrow());
+        assertSame(Element.EMPTY, ExtraStatsCard.content(values));
+        air(200, true);
+        assertEquals(327, values.get(ExtraStatsCard.CARD).orElseThrow().speed().orElseThrow());
+        air(300, false);
+        assertSame(Element.EMPTY, ExtraStatsCard.content(values));
+        settings.set(SPEED_ALWAYS, true);
+        assertNotSame(Element.EMPTY, ExtraStatsCard.content(values));
     }
 
     @Test

@@ -1837,7 +1837,7 @@ and updates on game text and equipment changes. All warnings are local.
 
 | Row | When it appears and what the meter means |
 | --- | --- |
-| Speed | While the client reports Speed excluding sprint, falling back to the tab Stats widget. The meter turns green at the cap. |
+| Speed | Beside any other row, or all the time with `speed_always`. Shown while the client reports Speed excluding sprint, falling back to the tab Stats widget. The meter turns green at the cap. |
 | Air | Underwater and while refilling. The meter shows remaining air, with a warning at 50% and danger below 20%. Divide air ticks by 20 for seconds rounded to a tenth. Respiration slows air loss, so this is a lower bound. |
 | Vitality | While the action bar reports the stat, including during a possible Tarantula debuff. The meter warns below full and shows danger below half. Three consecutive bars without the segment clear it. |
 | Absorption | Only for a positive estimate outside the Rift. The gold meter compares bonus health to maximum health. |
@@ -1854,7 +1854,8 @@ maximum. The result stays between zero and maximum health.
 ### Settings
 
 Under `everyday.extra_stats.`, the four row switches `speed`, `oxygen`, `vitality` and `absorption`
-default on. Hiding a row leaves values and alerts available. Set `speed_cap` to 0 for automatic
+default on. `speed_always` (default off) keeps the card up for speed alone, so the idle HUD stays
+empty. Hiding a row leaves values and alerts available. Set `speed_cap` to 0 for automatic
 or 1–1000 to override.
 
 - `air_alert` and `air_sound` default on. At `air_alert_seconds` (1–15, default 3) or less underwater,

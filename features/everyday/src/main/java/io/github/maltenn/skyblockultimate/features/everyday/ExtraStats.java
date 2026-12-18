@@ -37,6 +37,8 @@ import java.util.OptionalLong;
 public final class ExtraStats implements Feature {
     private static final String PREFIX = "everyday.extra_stats.";
     public static final Setting<Boolean> SHOW_SPEED = Setting.toggle(PREFIX + "speed", true);
+    /** Off by default so the card stays away while nothing is happening. */
+    public static final Setting<Boolean> SPEED_ALWAYS = Setting.toggle(PREFIX + "speed_always", false);
     public static final Setting<Boolean> OXYGEN = Setting.toggle(PREFIX + "oxygen", true);
     public static final Setting<Boolean> SHOW_VITALITY = Setting.toggle(PREFIX + "vitality", true);
     public static final Setting<Boolean> SHOW_ABSORPTION = Setting.toggle(PREFIX + "absorption", true);
@@ -99,7 +101,7 @@ public final class ExtraStats implements Feature {
                 ARMOR_LEGGINGS, ARMOR_BOOTS, HELD_ITEM)) {
             context.own(values.observe(key, ignored -> update()));
         }
-        for (var setting : List.of(SHOW_SPEED, OXYGEN, SHOW_VITALITY, SHOW_ABSORPTION, CAP, AIR_ALERT,
+        for (var setting : List.of(SHOW_SPEED, SPEED_ALWAYS, OXYGEN, SHOW_VITALITY, SHOW_ABSORPTION, CAP, AIR_ALERT,
                 AIR_SECONDS, AIR_SOUND, VITALITY_ALERT)) {
             context.own(settings.onChange(setting, ignored -> update()));
         }
@@ -174,10 +176,12 @@ public final class ExtraStats implements Feature {
         long max = values.get(MAX_HEALTH).orElse(0L);
         long amount = updateAbsorption(island, max);
 
-        boolean showSpeed = settings.get(SHOW_SPEED) && reading.isPresent();
         boolean showAir = settings.get(OXYGEN) && air.isPresent();
         boolean showVitality = settings.get(SHOW_VITALITY) && vitality.isPresent();
         boolean showAbsorption = settings.get(SHOW_ABSORPTION) && amount > 0;
+        boolean diving = showAir && (vitals.get().underwater() || air.getAsInt() < vitals.get().maxAir());
+        boolean showSpeed = settings.get(SHOW_SPEED) && reading.isPresent()
+                && (settings.get(SPEED_ALWAYS) || diving || showVitality || showAbsorption);
         var view = new ExtraStatsCard.View(showSpeed ? reading : OptionalLong.empty(), showSpeed ? limit : 0,
                 showSpeed ? (live.isPresent() ? "Client" : "Tab") : "", showAir ? air : OptionalInt.empty(),
                 showAir ? vitals.get().maxAir() : 0, showAir && vitals.get().underwater(),
