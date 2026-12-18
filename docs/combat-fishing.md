@@ -3247,6 +3247,46 @@ Warnings include other players' mobs until `RareBook` exposes ownership. This fe
 excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
 to `MobReader` for trailing icons awaits the manager's review after recording.
 
+## Diana fight timers (#653)
+
+`world.diana_times` is on by default in the Hub while the ritual is active or unknown.
+Inquisitors, Sphinxes, Manticores, King Minos and Diana Rare's extra names each get a clock
+by entity id. Ready lasts until the first health loss. The local result includes time alive
+when it exceeds fight time by at least three seconds. Each end of the measurement has about
+0.2 s of sampling uncertainty. A death event or zero health ends the clock once.
+
+A started fight that leaves view stays suspended for 15 seconds, or two minutes for King
+Minos so hit phases count. The same id keeps its owner and start. A replacement tag without
+a body must uniquely match a suspended tag within eight blocks by kind and non-increasing
+health. Disappearance alone gives no kill. Fights expire after 30 minutes.
+
+A catch marks the nearest matching own or uncertain fight. Death still counts normally.
+A disappearance instead gives a cocooned time at the catch and no kill. The first new id
+of that kind within ten blocks and 20 seconds inherits ownership and starts fresh. The
+result lists the hatch delay separately.
+
+Only confirmed own kills measured from an undamaged baseline enter averages and bests.
+Partial (`~`), one-hit (upper bound), uncertain (`yours?`) and mixed extra-name kills
+count only. Both profile and election histories update together. Under `world.diana_times`,
+`scope` selects profile (default) or term for comparison, `hud` controls the live card,
+`line` controls local results and `record_alert` celebrates improvements from the third
+timed kill onward. Optional `others` counts nearby kills separately. Hit credit is unknown.
+
+Rules can read `diana.time_kind`, `diana.time_tenths`, `diana.time_state` (ready, fight,
+suspended), optional `diana.time_best_tenths`, `diana.time_last_kind` and
+`diana.time_last_tenths` (absent for one hit). `diana.time_started` carries kind and owner.
+`diana.time_ended` adds tenths, alive_tenths, full, one_hit, cocoon, outcome (killed or
+cocooned), record, best_tenths, average_tenths and kills. Missing numbers use -1.
+
+**Not verified yet.** Use `/sbu record` through a ritual to check initial full health and
+maximum, King Minos's tag and body id during hits, death events and delay for each kind,
+and the Sphinx tag before and after its question. Capture the exact CAUGHT line with a
+tier word, whether death fires on capture, hatch delay and whether the hatch gets a new id.
+
+**Not in this run.** Sending times, filling chat (Diana sharing), damage or lootshare,
+DPS, time left, common mobs, history screens or charts, phase splits and reading other
+mods' kill messages.
+
 ## Diana sharing (#542)
 
 ### How sharing works

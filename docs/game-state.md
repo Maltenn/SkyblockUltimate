@@ -1739,6 +1739,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `mob.diana.rare` | observed | SkyHanni DianaApi.kt — Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
+| `chat.diana.cocoon_caught` | observed | SkyHanni CocoonAPI.kt and SBO DianaMobDetect.kt — `CAUGHT! You cocooned an Enderman!` gives `name`. Rare tiers and missing articles await capture. |
 | `chat.diana.creature_dug` | observed | SkyHanni GriffinBurrowHelper.kt — Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
 | `pet.diana.griffin` | observed | SkyHanni DianaApi.kt, SkyHanni CurrentPetApi.kt — Griffin in the pet display name. |
 ## Slayer fight timer (#416)

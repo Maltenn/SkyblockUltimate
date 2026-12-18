@@ -2833,16 +2833,21 @@
             "Check spade names and Griffin pet text in tab",
             "Use the Ancestral Spade",
             "Follow the burrow markers",
+            "Kill two rare mobs of one type, watch the timer",
             "Share a rare mob with !inq in party"
           ],
           "judge": [
             "Markers lead to burrows",
             "Warns with the wrong pet",
+            "Timer starts at the first hit and stops at death",
+            "King Minos hit phases do not reset the timer",
+            "Cocooned rare: note the exact CAUGHT line",
             "Shared rare mobs show a label"
           ],
           "features": [
             "diana-markers",
             "diana-griffin",
+            "diana-kill-time",
             "diana-share"
           ],
           "enable": [
@@ -2850,6 +2855,7 @@
             "world.diana_info",
             "world.diana_mobs",
             "world.diana_rare",
+            "world.diana_times",
             "world.diana_share",
             "world.chat_coords",
             "everyday.griffin_check"
