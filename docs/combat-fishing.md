@@ -3499,3 +3499,39 @@ does not identify the salt. Thunder, Storm and Hurricane Bottle charge belongs t
 Not Very Moldy Bread and Training Weights need separate field and duration checks.
 Moby-Duck personal bests belong to `fish-records`. Early consumption protection stays
 with `items.protect_use`. This feature leaves `items.slot_text` unchanged.
+
+## Short catch lines (#578, `fishing.compact_catch`)
+
+On by default everywhere in SkyBlock. A catch reads `Caught Sea Leech` or `Caught 2× Water Hydra`.
+The name uses its rarity colour, rare catches are bold and the count is bold yellow. Hover for
+the original sentence and the exact announcement above it when sent separately. Names, colours
+and matching come from the same creature CSV as the trackers, with keyed pattern overrides.
+
+A standalone Double Hook waits up to one second for the next creature, even across unrelated
+chat. An inline hook counts too and the two signals never stack. Trophy fish and ordinary loot
+end the wait immediately. On cancellation or timeout the hidden line returns once in local chat.
+Changing profile, island or server, or switching off merging or the feature, clears the wait.
+
+GameCapture queues raw chat before display filtering. Trackers, alerts and rules still receive
+the original facts. Replay tests compare species and Double Hook totals with compacting on and
+off. Everyday rules, categories and ChatRepeat run first. If they hide or replace a line, their
+decision wins. A catch hidden that way also consumes its hidden announcement.
+
+Under `fishing.compact_catch`, `enabled`, `double_hook` (merge announcements), `shorten`
+(short sentences) and `hover` default on. Turn on `keep_rare` to keep rare sentences.
+When preserving sentences, a merged announcement still adds the count. This SAFE feature
+only changes local display and adds no values or triggers.
+
+### Not verified yet
+
+Use `/sbu record` for the Short catch lines step. Check the exact announcement, same-tick
+ordering, intervening lines and delay. Look for alternatives to `It's a Double Hook! Woot woot!`
+including the unverified `Woah! A Double Hook!` or `Whoa!` spelling. Check whether inline
+`Double Hook! …` still occurs, whether icons or extra text precede or follow catches, the
+game colours and whether a rare catch sends multiple lines. Unknown lines pass through.
+
+### Not in this run
+
+Chat rules handle hiding and `fishing.trophy_collection.catch_line` handles trophy lines.
+Treasure and GOOD CATCH lines, other players’ catches, party messages and count positioning
+are outside this feature. Totals and time since a catch stay on the species card.

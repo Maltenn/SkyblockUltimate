@@ -56,6 +56,10 @@ public final class SeaCreatureSpecies implements Feature {
     public static final ValueKey<Long> DOUBLE_HOOKS = ValueKey.of("fishing.species_double_hooks", Long.class);
     public static final ValueKey<String> DROUGHT = ValueKey.of("fishing.species_drought", String.class);
 
+    /** Source: no reference; UNVERIFIED (reported wording, not read by any reference mod; playtest step fishing.compact_catch) */
+    static final TextPattern DOUBLE_HOOK_ALT = TextPattern.anchored("chat.fishing.double_hook_alt",
+            "Double Hook!", "(?:Woah|Whoa)! A Double Hook!", "Woah! A Double Hook!");
+
     /** Source: SkyHanni SeaCreatureManager.kt, Skyblocker SeaCreatureTracker.java; OBSERVED */
     static final TextPattern DOUBLE_HOOK = TextPattern.anchored("chat.fishing.double_hook", "Double Hook!",
             "(?:It's a )?Double Hook!(?: (?:Wow|Nice|Yay|Woohoo|Woot woot)!)?",
@@ -171,6 +175,7 @@ public final class SeaCreatureSpecies implements Feature {
     static void pair(FeatureContext context, SpeciesCounter counter, InstantSource clock) {
         ChatPatterns chat = context.service(ChatPatterns.class);
         context.own(chat.on(context.featureId(), DOUBLE_HOOK, m -> counter.arm(clock.instant())));
+        context.own(chat.on(context.featureId(), DOUBLE_HOOK_ALT, m -> counter.arm(clock.instant())));
         context.own(chat.on(context.featureId(), FishingTracker.TROPHY, m -> counter.cancel()));
         context.own(chat.on(context.featureId(), FishingPatterns.CATCH, m -> {
             // "You caught a Sea Walker." also matches the generic loot pattern.

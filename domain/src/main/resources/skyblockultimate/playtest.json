@@ -585,6 +585,30 @@
             "items.superpairs"
           ],
           "optional": true
+        },
+        {
+          "id": "supercraft",
+          "title": "Supercraft max",
+          "where": "Anywhere, /viewrecipe",
+          "todo": [
+            "Open an enchanted material recipe you can craft many times",
+            "Hover Supercraft, then hold Shift",
+            "Open a recipe you are short of one ingredient for",
+            "Open a recipe whose ingredient is only in your sacks"
+          ],
+          "judge": [
+            "Max matches have divided by the grid amount",
+            "Card names the limiting ingredient",
+            "Short recipe shows how many more you need",
+            "Card does not cover the tooltip"
+          ],
+          "features": [
+            "item-supercraft-max"
+          ],
+          "enable": [
+            "items.supercraft_max"
+          ],
+          "optional": true
         }
       ]
     },
@@ -1078,6 +1102,16 @@
             "fishing.moby_duck",
             "everyday.effects"
           ],
+          "optional": true
+        },
+        {
+          "id": "compact_catch",
+          "title": "Short catch lines",
+          "where": "Any fishing spot",
+          "todo": ["Fish until a sea creature and a Double Hook", "Hover a short catch line"],
+          "judge": ["One line per catch, Double Hook merged", "Hover shows the game's text", "Species counts still go up"],
+          "features": ["fish-compact-catch"],
+          "enable": ["fishing.compact_catch", "fishing.species"],
           "optional": true
         }
       ]
