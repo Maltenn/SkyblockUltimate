@@ -44,6 +44,13 @@ public final class ActionBarState {
             "actionbar.defense",
             "(?<defense>[\\d,]+)[❈\\x{e008}](?: Defense)?",
             "159❈ Defense", "924", "173");
+    /**
+     * Source: no reference; UNVERIFIED. Shape follows Skyblocker StatusBarTracker.java VITALITY_STATUS,
+     * current/max then U+E028 (hypixel-pack font/default.json maps it to gui/stats.png).
+     * Examples are synthetic because neither its test nor another reference supplies one.
+     */
+    public static final TextPattern VITALITY = TextPattern.of("actionbar.vitality",
+            "(?<current>[\\d,]+)/(?<max>[\\d,]+)\\x{e028}", "85/100\uE028", "1,250/2,500\uE028", "0/100\uE028");
     public static final TextPattern MANA = TextPattern.of(
             "actionbar.mana",
             "(?<current>[\\d,]+)/(?<max>[\\d,]+)[✎\\x{e003}](?: ?Mana| ?(?<overflow>[\\d,]+)[ʬ\\x{e017}])?",
@@ -77,6 +84,7 @@ public final class ActionBarState {
     private final PublishedValues values;
     private long lastRift = -1;
     private int missingRift;
+    private int missingVitality = 3;
     private int missingStacks = 3;
     private final SimpleEventBus events;
     private final PatternCatalog patterns;
@@ -91,6 +99,7 @@ public final class ActionBarState {
     }
 
     public static void register(PatternCatalog catalog) {
+        catalog.unverified(VITALITY);
         catalog.observed("SkyHanni ArmorStackDisplay.kt", ARMOR_STACK);
         catalog.observed("SkyHanni ActionBarStatsData.kt / Skyblocker SkyblockXpMessages.java", SKYBLOCK_XP);
         catalog.observed("Skyblocker StatusBarTracker.java, StatusBarTrackerTest.java", ABILITY_USED);
@@ -103,6 +112,7 @@ public final class ActionBarState {
 
     /** Reads one action bar text (plain, with Hypixel's glyphs). */
     public void accept(String plain) {
+        boolean sawVitality = false;
         boolean sawStacks = false;
         boolean sawSkill = false;
         boolean sawSkyblock = false;
@@ -115,6 +125,10 @@ public final class ActionBarState {
                 setNumber(SkyblockValues.MAX_HEALTH, m.group("max"));
             } else if ((m = match(DEFENSE, segment)) != null) {
                 setNumber(SkyblockValues.DEFENSE, m.group("defense"));
+            } else if ((m = match(VITALITY, segment)) != null) {
+                sawVitality = true;
+                setNumber(SkyblockValues.VITALITY, m.group("current"));
+                setNumber(SkyblockValues.MAX_VITALITY, m.group("max"));
             } else if ((m = match(MANA, segment)) != null) {
                 setNumber(SkyblockValues.MANA, m.group("current"));
                 setNumber(SkyblockValues.MAX_MANA, m.group("max"));
@@ -158,6 +172,12 @@ public final class ActionBarState {
                 }
             }
         }
+        if (sawVitality) {
+            missingVitality = 0;
+        } else if (missingVitality < 3 && ++missingVitality == 3) {
+            values.withdraw(SkyblockValues.VITALITY);
+            values.withdraw(SkyblockValues.MAX_VITALITY);
+        }
         if (sawStacks) {
             missingStacks = 0;
         } else if (missingStacks < 3 && ++missingStacks == 3) {
@@ -187,6 +207,7 @@ public final class ActionBarState {
         lastSkyblockSegment = "";
         lastAbilitySegment = "";
         values.withdrawAll();
+        missingVitality = 3;
         missingStacks = 3;
         lastRift = -1;
         missingRift = 0;

@@ -1828,3 +1828,55 @@ controls sounds. All four toggles default on.
 Record Fetchur and dungeon runs to check one event per completion. Check Fetchur's reset
 against midnight Eastern and try eight tasks alongside other widgets. This checkout has
 no King event. Check its timing and reset when the mining reader is available.
+
+## Extra stats (#637, `everyday.extra_stats`)
+
+The **Stats** card starts beside the hotbar. Move it with `/sbu hud`. It works with every look,
+only on SkyBlock. The feature is safe and on by default. It reads the client every five ticks
+and updates on game text and equipment changes. All warnings are local.
+
+| Row | When it appears and what the meter means |
+| --- | --- |
+| Speed | While the client reports Speed excluding sprint, falling back to the tab Stats widget. The meter turns green at the cap. |
+| Air | Underwater and while refilling. The meter shows remaining air, with a warning at 50% and danger below 20%. Divide air ticks by 20 for seconds rounded to a tenth. Respiration slows air loss, so this is a lower bound. |
+| Vitality | While the action bar reports the stat, including during a possible Tarantula debuff. The meter warns below full and shows danger below half. Three consecutive bars without the segment clear it. |
+| Absorption | Only for a positive estimate outside the Rift. The gold meter compares bonus health to maximum health. |
+
+Automatic Speed starts at 400. A Racing Helmet, all four Young Dragon pieces, a Cactus Knife held
+in the Garden or a Black Cat raises it to 500. Snail takes priority at 100. The estimate always
+covers the observed Speed rounded up to a hundred, so 437 implies at least 500. A manual cap wins.
+
+At full vanilla health or without a client reading, absorption is action-bar health above maximum.
+When hurt, subtract the vanilla health fraction times SkyBlock maximum health, rounded to the nearest
+point, from the action-bar total. Zero vanilla absorption suppresses rounding errors at or below
+maximum. The result stays between zero and maximum health.
+
+### Settings
+
+Under `everyday.extra_stats.`, the four row switches `speed`, `oxygen`, `vitality` and `absorption`
+default on. Hiding a row leaves values and alerts available. Set `speed_cap` to 0 for automatic
+or 1–1000 to override.
+
+- `air_alert` and `air_sound` default on. At `air_alert_seconds` (1–15, default 3) or less underwater,
+  a 1.5-second title and optional ping fire once. Refill completely to re-arm.
+- `vitality_alert_percent` defaults to 0 (off). Set 1–99 for a title at or below that percentage.
+  It re-arms after recovery to ten percentage points above the threshold or withdrawal of the reading.
+
+### Values and rules
+
+All keys use `extra_stats.` and clear off SkyBlock. Use `speed` when available and `speed_cap` for
+the limit. `air_percent` includes full air while `air_tenths` disappears at full air above water.
+`vitality_percent` requires a reading. `absorption` is zero without a bonus and absent in the Rift.
+
+The warnings fire `low_air` (`tenths`) and `vitality_low` (`percent`, `vitality`, `max`).
+`absorption_gained` (`amount`) fires on a transition from zero to a positive estimate.
+
+### Not verified yet
+
+Record Vitality glyph, spacing and debuffs, the Speed tab glyph and menu comparison while sprinting
+and using potions, gear IDs and pet names, gold health at full and partial hearts, and air loss
+with Respiration in Moonglade Marsh and Torrhus Canyon.
+
+### Not in this run
+
+Vanilla row placement, Respiration-aware air timing and Rift-specific Speed caps.

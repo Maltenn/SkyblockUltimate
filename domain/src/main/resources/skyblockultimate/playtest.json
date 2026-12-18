@@ -754,6 +754,28 @@
           "features": ["chat-todos"],
           "enable": ["everyday.todos"],
           "optional": true
+        },
+        {
+          "id": "extra_stats",
+          "title": "Extra stats",
+          "where": "Hub water, then a Tarantula boss",
+          "todo": [
+            "Walk, then sprint; compare /sbu hud card to SB Menu",
+            "Dive and stay under until the warning",
+            "Get absorption (Golden Apple or a heal ability)",
+            "Fight Tarantula T2+ until Vitality drops"
+          ],
+          "judge": [
+            "Speed matches the Stats menu, sprint excluded",
+            "Air seconds roughly match the bubbles",
+            "One air warning per dive",
+            "Absorption number matches the gold health",
+            "Note the vitality segment text in the action bar",
+            "Check Speed: line in the tab Stats widget"
+          ],
+          "features": ["hud-extra-stats"],
+          "enable": ["everyday.extra_stats"],
+          "optional": true
         }
       ]
     },

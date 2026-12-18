@@ -52,6 +52,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.nio.file.Path;
@@ -134,6 +135,11 @@ public final class StandardServices {
             @Override
             public Optional<Look> look() {
                 return available() ? position.look() : Optional.empty();
+            }
+
+            @Override
+            public Optional<PlayerVitals> vitals() {
+                return available() ? position.vitals() : Optional.empty();
             }
 
             @Override

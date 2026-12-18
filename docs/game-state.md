@@ -62,6 +62,7 @@ Rules they follow:
 ## The action bar
 
 The stack segment supplies `skyblock.armor_stacks` and `skyblock.armor_stack_symbol`. Three consecutive bars without it withdraw both values.
+The vitality segment supplies `skyblock.vitality` and `skyblock.max_vitality`. Three consecutive bars without it withdraw both values.
 
 The observed Rift segment supplies `skyblock.rift_seconds` until three consecutive bars omit it, with `RiftTimeRepeated` marking unchanged readings so a pause can be distinguished from silence.
 
@@ -2476,3 +2477,11 @@ No reference reader checks these lines.
 
 The spawn reader also accepts comma-separated mana. Check that extension and the
 synthetic tag examples in the Summons playtest, including levels and heart glyphs.
+
+## Extra stats (#637)
+
+| Key or read | Confidence | Source and check |
+| --- | --- | --- |
+| `tab.everyday.speed` | observed | Skyblocker DungeonsTabPlaceholder.java shows ` Speed: ✦319`. SkyHanni SkyblockStat.kt supplies the U+E022 shape. Check the current Stats widget against the menu. |
+| `actionbar.vitality` | unverified | no reference example. Skyblocker StatusBarTracker.java VITALITY_STATUS suggests current/max followed by U+E028. Record a debuff. |
+| `PlayerPosition.vitals()` | unverified | Vanilla health, max health, absorption hearts, air supply, max air and eyes underwater. Compare with gold health and bubbles during a dive. |
