@@ -688,6 +688,27 @@
           ]
         },
         {
+          "id": "slayer_wrong",
+          "title": "Wrong slayer warnings",
+          "where": "Hub Graveyard, then Spider's Den",
+          "todo": [
+            "Open Maddox, look at the Vampire icon",
+            "Start a Revenant quest, go to the Spider's Den",
+            "Kill two spiders",
+            "Back in the Graveyard, finish the quest",
+            "Kill two zombies without a new quest"
+          ],
+          "judge": [
+            "Vampire icon tinted red",
+            "Area row and one arrival line",
+            "Wrong slayer title once",
+            "No slayer quest title once"
+          ],
+          "features": ["slayer-wrong"],
+          "enable": ["combat.slayer", "combat.slayer_wrong"],
+          "optional": true
+        },
+        {
           "id": "zealots",
           "title": "Zealots",
           "where": "The End",

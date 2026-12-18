@@ -231,7 +231,10 @@ public final class SlayerTracker implements Feature {
                         settings.get(KILLS_BY_MOB_ROWS)))
                 // A kill, a new quest, boss health in a fight, profit; the rates decay on their own.
                 .activity(SESSION, BOSS, XP_CURRENT, BossHighlight.HEALTH, SlayerProfit.PROFIT_SESSION,
-                        SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS)
+                        SlayerRng.PERCENT, SlayerLevel.XP, BlazeDaggers.ATTUNEMENT, VoidGlyphs.STATE, VoidGlyphs.SKULLS,
+                        SlayerWrong.STATE)
+                .preview(SlayerWrong.STATE, "wrong_area")
+                .preview(SlayerWrong.WHERE, "Spider's Den")
                 .preview(SlayerLevel.CURRENT, 7L)
                 .preview(SlayerLevel.LEFT, 123_456L)
                 .preview(SlayerLevel.PERCENT, 58.8)
@@ -411,6 +414,7 @@ public final class SlayerTracker implements Feature {
             values.get(SlayerProfit.PROFIT_BEST_TIER).ifPresent(label -> rows.add(Ui.hint(label)));
         }
         values.get(SlayerProfit.LAST_DROP).ifPresent(d -> rows.add(Ui.hint(d)));
+        SlayerWrong.rows(rows, values);
         SlayerRng.rows(rows, values, rate);
         SlayerLevel.rows(rows, values);
         return Ui.card(Element.EMPTY, rows);

@@ -108,6 +108,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
+| [Wrong quest](combat-fishing.md#wrong-quest-warnings-570-combatslayer_wrong) | Wrong area, wrong target, kills not counting and no-quest warnings, Maddox menu marks | `combat.slayer_wrong` with `.title`, `.sound`, `.chat`, `.arrival`, `.row`, `.wrong_target`, `.uncounted`, `.no_quest`, `.menu_marks`, `.kills`, `.uncounted_kills`, `.cooldown_seconds`, `.grace_seconds`, `.learned` |
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
@@ -507,6 +508,8 @@ Pickup rules can listen for `pickup.item`, `pickup.lost` (with `removed` on) and
 signed `count` and `value`, or `source` (`inventory` or `sacks`). For a Recombobulator
 alert, filter `pickup.item` with `item_id == "RECOMBOBULATOR_3000"`. A later sack
 transfer or re-pick can correct totals after a rule has fired.
+
+Wrong quest triggers are `slayer.wrong_area`, `slayer.wrong_target`, `slayer.kills_not_counting` and `slayer.need_quest`.
 
 Slayer profit triggers include `slayer.drop` (`item`, `count`, `value`), `slayer.sack_loot`
 (`item`, `count`, `value`, `family`, `tier`), `slayer.quest_profit` (`family`, `tier`, `profit`,

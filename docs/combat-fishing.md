@@ -1122,7 +1122,7 @@ for Maddox in Stillgore Château.
 Use `/sbu key` to bind `call maddox` yourself. This SAFE feature only shows local guidance.
 It never sends chat or commands, including on click, or calls automatically. It sees the
 Abiphone item only, without checking contacts. Wrong-quest and grinding-without-a-quest
-warnings belong to `slayer-wrong`. Bestiary and other rewards, a waypoint to Maddox and
+warnings belong to [`slayer-wrong`](#wrong-quest-warnings-570-combatslayer_wrong). Bestiary and other rewards, a waypoint to Maddox and
 Slayer XP tracking (`combat.slayer_level`) are outside this feature.
 
 ##### Settings
@@ -1154,6 +1154,64 @@ hint wording and frequency, whether level-up chat arrives at the kill or the cla
 the level menu title, the claim prompt and whether the boss icon also carries one.
 Capture cancellation, answered and failed calls, reception errors and the actual phone
 cooldown. Time an Auto-Slayer restart to tune `delay_seconds`.
+
+#### Wrong quest warnings (#570, `combat.slayer_wrong`)
+
+- **Wrong area.** The Slayer card shows where to go. One local line appears per boss and
+  island each session. The sidebar area takes priority over the tab area. An unknown area
+  or a stale area from another island falls back to the island. In the Hub, for example,
+  an unknown area rules out Tarantula but leaves Revenant and Sven undecided.
+- **Wrong target.** Two kills in 30 seconds from another Slayer line with no progress
+  prompt a warning. Mob names come from observed tags and the names `slayer_mobs` learned
+  when your own quests advanced. A name shared with your current line is allowed.
+- **Kills not counting.** Three consecutive kills within a minute without progress prompt
+  a warning even for unknown mobs. Rounded current XP such as `4.2k` disables this check.
+  A rounded goal alone is fine. Rift kill counts are exact.
+- **No quest.** After a kill, failure, cancellation or the quest disappearing from the sidebar,
+  Auto-Slayer gets five seconds to restart. Two more Slayer mob kills in 30 seconds warn
+  once per gap. If the timed `combat.slayer_rewards` reminder fired within 20 seconds, the
+  title and sound remain but the extra chat line is omitted.
+
+Only deaths attributed to your recent hits qualify. Minibosses and skull tags are excluded.
+A progress increase from 1.5 seconds before to two seconds after death counts the kill.
+The feature stays quiet outside SkyBlock and in Dungeons, Kuudra and the Garden.
+In Maddox's menus red means the boss cannot spawn here and grey means a locked tier.
+These are display marks only. Clicks always pass through.
+
+##### Settings
+
+Under `combat.slayer_wrong`, `enabled`, `title`, `sound`, `chat`, `arrival`, `row`, `wrong_target`,
+`uncounted`, `no_quest`, `menu_marks` and `learned` default on. Set `kills` (2, range 1–10)
+for wrong targets and gaps, `uncounted_kills` (3, 2–20), `grace_seconds` (5, 0–30) and the
+shared active warning interval `cooldown_seconds` (60, 10–600).
+
+##### Values and triggers
+
+`slayer.wrong_state` shows `wrong_area` with `slayer.wrong_where`, or `wrong_target`,
+`uncounted` or `no_quest` for up to 30 seconds. Progress or a new quest clears the active
+warning. `slayer.area_line` lists local types separated by commas. `slayer.area_ok` indicates
+whether a quest fits when known. `slayer.uncounted_streak` and `slayer.wrong_kills` (this quest)
+are absent at zero. Triggers work with all alert outputs muted.
+
+| Trigger | Fields |
+| --- | --- |
+| `slayer.wrong_area` | `quest`, `line`, `island`, `area` |
+| `slayer.wrong_target` | `quest`, `mob`, `mob_line`, `kills` |
+| `slayer.kills_not_counting` | `quest`, `kills`, `seconds` |
+| `slayer.need_quest` | `line`, `mob`, `reason`, `seconds_since` |
+
+##### Not verified yet
+
+Use `/sbu record` through `slayer_wrong`. Check every reachable `sidebar.combat.slayer_area`
+spelling, especially Graveyard, Crypts, Ruins, Spider Mound, Burning Desert, Stronghold and
+Howling Cave. Confirm The Park is `foraging_1` and has Sven mobs. Check whether
+`[Lv30]  Crypt Ghoul 2,000/2,000❤` yields `Crypt Ghoul` in `MobDied.name()`, including added
+prefixes. Measure death to sidebar delay, capture the Vampire icon lore outside the Rift
+and a locked tier, and check for server chat on a wrong kill.
+
+**Not in this run.** Blocking clicks on unspawnable bosses or locked tiers needs a guarded
+click API and a decision. Bestiary and mob-level requirements, per-tier lists, fight warnings,
+party quests and hiding unrelated mobs are out of scope. Minibosses have their own feature.
 
 #### Boss spawn warning (#219)
 

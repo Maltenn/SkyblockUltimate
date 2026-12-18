@@ -2197,3 +2197,11 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `chat.mining.nucleus_loot` | observed | SkyHanni CrystalNucleusApi.kt (loot.start) · `  CRYSTAL NUCLEUS LOOT BUNDLE` |
 | `chat.mining.nucleus_reward` | observed | SkyHanni CrystalNucleusApi.kt with ItemUtils.kt readItemAmount · `    10x Glacite Jewel`, `    Enchanted Book (Lapidary I)` |
 | `chat.mining.professor_part` | observed | SkyHanni CrystalNucleusChatFilter.kt (precursor.submitted) · `[NPC] Professor Robot: Thanks for bringing me the FTX 3070! Bring me 2 more components to fix the giant!` |
+
+## Wrong slayer warnings (#570)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `mob.combat.slayer_line_mob` | observed | SkyHanni HideMobNames.kt (slayer.hidemobname) · `Crypt Ghoul` |
+| `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
+| `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
