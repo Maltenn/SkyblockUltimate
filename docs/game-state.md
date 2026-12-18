@@ -2121,6 +2121,27 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.experiment.powerup` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Superpairs Powerup` |
 | `menu.experiment.book_enchant` | observed | SkyHanni ExperimentationTableApi.kt · `Smite VII` |
 | `menu.experiment.pet` | observed | SkyHanni ExperimentationTableApi.kt · `[Lvl 1] Guardian` |
+
+## Experiment profit (#566)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.experiment.table` | observed | SkyHanni ExperimentationTableApi.kt (inventories) · `Experimentation Table` |
+| `menu.experiment.addon` | observed | SkyHanni ExperimentationTableApi.kt (current-type-and-tier), Skyblocker ChronomatronSolver.java / UltrasequencerSolver.java (High example ours) · `Chronomatron (Metaphysical)` |
+| `menu.experiment.bottles` | observed | SkyHanni ExperimentationTableApi.kt (inventory.bottles-of-enchanting) · `Bottles of Enchanting` |
+| `menu.experiment.over_task` | observed | SkyHanni ExperimentationTableApi.kt (task type from over item name) · `Superpairs` |
+| `menu.experiment.stakes` | observed | SkyHanni ExperimentationTableApi.kt (inventory.experiment-over.stakes, Supreme example ours) · `Stakes: Metaphysical` |
+| `menu.experiment.rewards_start` | observed | SkyHanni ExperimentationTableApi.kt (rewards-start) · `Rewards:` |
+| `menu.experiment.rewards_end` | observed | SkyHanni ExperimentationTableApi.kt (rewards-end) · `Click to claim rewards!` |
+| `menu.experiment.reward` | observed | SkyHanni ExperimentationTableApi.kt (inventory.experiment-over.rewards) · ` +300,000 Enchanting Exp (Stakes)` |
+| `menu.experiment.bonus_clicks` | observed | SkyHanni ExperimentationTableApi.kt (skips rewards ending "Superpairs clicks", suffix only, example ours) · `+3 Superpairs clicks` |
+| `menu.experiment.ultra_rare` | observed | SkyHanni ExperimentationTableApi.kt (ultrarare, obfuscated XX survive colour removal) · `XX ULTRA-RARE BOOK! XX` |
+| `text.experiment.enchanting_xp` | observed | SkyHanni ExperimentationTableApi.kt (exp), ExperimentationXPOverlay.kt (enchantingxp) · `131k Enchanting Exp` |
+| `text.experiment.bottle` | observed | SkyHanni ExperimentationTableApi.kt (chat.xpbottle) · `Titanic Experience Bottle` |
+| `chat.experiment.claimed` | observed | SkyHanni ExperimentationTableApi.kt (claim), CompactExperimentRewards.kt (message) · `You claimed the Superpairs rewards!` |
+| `chat.experiment.drop` | observed | SkyHanni ExperimentationTableApi.kt (drop), CompactExperimentRewards.kt (drop) · ` +Metaphysical Serum` |
+| `chat.experiment.bonus_charge` | observed | SkyHanni ExperimentationTableApi.kt (renew) · `☕ You bought a bonus charge for the Experimentation Table! (1/3)` |
+
 ## End Stone Protector (#562)
 
 | Key | Confidence | Source · example |

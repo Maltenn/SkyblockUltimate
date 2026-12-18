@@ -550,6 +550,31 @@
             "items.superpairs"
           ],
           "optional": true
+        },
+        {
+          "id": "experiment_profit",
+          "title": "Experiment profit",
+          "where": "Private Island, Experimentation Table",
+          "todo": [
+            "Throw a bottle from the Bottles of Enchanting menu",
+            "Play both add-ons and Superpairs, then hover the reward",
+            "Claim the rewards",
+            "If a charge is left, close a reward screen without claiming"
+          ],
+          "judge": [
+            "Hover prices match the rewards listed",
+            "One summary line after claiming",
+            "Bottle cost and Bits appear under Costs",
+            "An unclaimed screen adds no loot"
+          ],
+          "features": [
+            "item-experiment-profit"
+          ],
+          "enable": [
+            "items.experiment_profit",
+            "items.superpairs"
+          ],
+          "optional": true
         }
       ]
     },
