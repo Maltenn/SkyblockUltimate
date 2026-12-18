@@ -2287,3 +2287,23 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | `lore.items.supercraft_amount` | observed | SkyHanni SuperCraftingInventory.kt (crafting.count) · `Crafting 1,111 items into your sacks!` |
 | `lore.items.recipe_locked` | observed | Skyblocker SupercraftReminder.java · `Recipe not unlocked!` |
 | `lore.items.supercraft_short` | unverified | no reference · `✖ 12/32 Enchanted Cocoa Beans` |
+
+## Compact chat (#594)
+
+Potions reuse `effects.gained` for drinks and BUFF lines. The separate splash key
+also captures the player. Direct matches request the session expression and fall
+back to bundled patterns for keys outside the session catalogue. The title and
+border also use raw chat dispatch. Check both unverified forms in `chat_compact`.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.everyday.potion_splashed_by` | observed | SkyHanni CompactSplashPotionMessage.kt · BUFF splash with an optional rank |
+| `chat.everyday.bestiary_title` | observed | SkyHanni CompactBestiaryChatMessage.kt · padded BESTIARY |
+| `chat.everyday.bestiary_border` | observed | SkyHanni CompactBestiaryChatMessage.kt · 64 ▬, shared with skill messages |
+| `chat.everyday.bestiary_milestone` | unverified | SkyHanni CompactBestiaryChatMessage.kt · shape only, no example. Check Milestone 13➡14 in the playtest |
+| `chat.everyday.player_line` | unverified | no reference · check ranked and plain player messages interrupting a block |
+| `chat.everyday.coins_auction_bought` | observed | SkyHanni ShortenCoins.kt · [Auction] purchase with optional CLICK |
+| `chat.everyday.coins_npc_sold` | observed | SkyHanni ShortenCoins.kt · You sold … x1 for 650,000 Coins! |
+| `chat.everyday.coins_allowance` | observed | SkyHanni ShortenCoins.kt · ALLOWANCE! You earned 50,000 coins! |
+| `chat.everyday.coins_bazaar_setup` | observed | SkyHanni ShortenCoins.kt · [Bazaar] Sell Offer Setup! |
+| `chat.everyday.coins_dark_auction_bid` | observed | SkyHanni ShortenCoins.kt · Sirius announces the winning bid |

@@ -645,6 +645,16 @@
           "features": ["price-pet-leveling"],
           "enable": ["items.pet_leveling"],
           "optional": true
+        },
+        {
+          "id": "chat_compact",
+          "title": "Short potion, bestiary and coin lines",
+          "where": "Hub; any mob area for bestiary",
+          "todo": ["Drink or splash a potion", "Ask a friend to splash you if you can", "Kill mobs until a bestiary tier goes up", "Enable everyday.chat_compact.coins and sell to an NPC"],
+          "judge": ["One short Potion line with the original on hover", "One Bestiary line with milestone and full block on hover", "No stray lines lost; only the top border stays", "Coin amount shortened, rest of the line intact"],
+          "features": ["chat-compact"],
+          "enable": ["everyday.chat_compact"],
+          "optional": true
         }
       ]
     },
