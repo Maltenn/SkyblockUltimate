@@ -675,6 +675,27 @@
           "optional": true
         },
         {
+          "id": "ultrasequencer",
+          "title": "Ultrasequencer",
+          "where": "Private Island, Experimentation Table",
+          "todo": [
+            "Open the Stakes menu, then start Ultrasequencer",
+            "Play at least six rounds, clicking at normal speed",
+            "Watch what a pane shows after you click it",
+            "Make one wrong click at the end"
+          ],
+          "judge": [
+            "Each number sits where the game showed it",
+            "The green slot is always the next number",
+            "No number of the last round is left over",
+            "Every click goes through, also the wrong one",
+            "Goal matches the Stakes menu"
+          ],
+          "features": ["item-experiment-ultra"],
+          "enable": ["items.ultrasequencer"],
+          "optional": true
+        },
+        {
           "id": "supercraft",
           "title": "Supercraft max",
           "where": "Anywhere, /viewrecipe",

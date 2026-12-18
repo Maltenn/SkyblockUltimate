@@ -2389,7 +2389,7 @@ title and chain lore with and without Metaphysical Serum.
 
 ### Not done yet
 
-Ultrasequencer and note playback are outside this feature. Click blocking, click changes and
+See [Ultrasequencer](#ultrasequencer-itemsultrasequencer). Note playback is outside this feature. Click blocking, click changes and
 slot replacements are deliberately excluded. Rewards stay in `items.experiment_profit`.
 
 ## Cancelled Bazaar orders (items.bazaar_reorder)
@@ -2437,3 +2437,58 @@ asks for an amount by sign or menu, whether the price sign accepts `5.1` and wha
 
 No automatic navigation, submissions, repricing, outbidding or persistence across restarts.
 Flips and daily limits are separate features.
+## Ultrasequencer (items.ultrasequencer)
+
+During watch, the side card shows the round and numbers seen. During repeat, white numbers
+return to the slots where you saw them. Green marks the next slot and a lighter tint marks
+the one after. The card spells out the next row and column from the top left, starting at 1.
+It shows your step and the last bonus goal for the stake you chose.
+
+Each new watch starts a fresh layout. The reader checks bare numbers in any slot throughout
+watch and into repeat until the numbers disappear or a click is observed. It ignores duplicate
+numbers, snapshots containing only last round's leftovers, and partial clears. A changed layout
+replaces the recording in full. The highest number gives the round. A gap leaves the known
+numbers visible with a warning and no suggested move.
+
+The listener only observes your clicks using the last hovered slot. A fast click can beat the
+next frame. Progress is a local estimate, since the server verdict is unavailable. If numbers
+reappear in order from 1 on their original slots after a clear, they can confirm missed steps.
+The display never sends, blocks, delays or changes clicks or replaces items.
+
+### Settings
+
+Under `items.ultrasequencer.`, the feature and all switches except `goal_line` start on.
+`numbers` controls text independently of `mark_next` (tints). `look_ahead` adds the second
+tint. Turn off `follow` to keep all numbers without listeners, tints, next, place or step.
+`panel` controls the card. `goal_line` adds one local chat line when the round exceeds the
+goal. Changes apply immediately.
+
+The last Series or Chain line for this stake sets the goal. Estimates show as ~7 or ~9 at
+Metaphysical. SkyHanni alerts one round earlier than the lore suggests. We keep the lore
+number because playing an extra round costs time and stopping early can cost the bonus.
+
+### Values and triggers
+
+With prefix `items.ultra_`, values are `tier`, `phase` (watch or repeat), `round`, `step`
+(matched steps), `next` (complete repeat with follow and a move left), `goal` and `best`.
+Best tracks the highest finished round per profile and stake. The next watch confirms the
+previous round. Matching its last number also counts locally. Values clear on exit.
+
+With the same prefix, `round_started` fires on entering repeat and `goal_reached` once when
+the round first exceeds the goal. Both carry tier and round. `finished` carries tier and
+rounds once on Experiment Over or on closing after a finished round.
+
+### Not verified yet
+
+Use `/sbu record` from Stakes through a full game at two stakes including Metaphysical.
+Check names, IDs and counts of number items and hidden panes, ticks visible, staggered
+arrival and removal, timer timing, whether each round adds one number with a fresh layout,
+and whether the window reopens between rounds. Check what clicked panes show, whether
+a Round item exists (unused) and whether fast clicks match the previous frame's hover.
+Capture Series or Chain lore with and without Metaphysical Serum and in practice mode.
+Confirm which round actually grants the last bonus.
+
+### Not done yet
+
+No pane colour prediction or server confirmation. Rewards and profit stay in
+`items.experiment_profit`. Click blocking and item replacement are deliberately excluded.

@@ -2695,3 +2695,12 @@ Key | Confidence | Source · example
 | `menu.garden.composter_upgrade_ready` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt · `Click to upgrade!` |
 | `menu.garden.composter_upgrade_currency` | OBSERVED | SkyHanni GardenComposterInventoryFeatures.kt and SkyblockCurrency.kt · `250 Copper`, `1,400 Copper`. SBU sidebar supplies the word in `250 Brass` |
 | `menu.garden.composter_upgrade_item` | OBSERVED | SkyHanni ItemUtils.readItemAmount, ItemUtilsTest.kt examples from other menus · `Jacob's Ticket x32`, `1x Enchanted Sugar Cane`, `Hoe of Greatest Tilling`. Also accepts `Enchanted Hay Bale x1,024` |
+## Ultrasequencer
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.experiment.ultra_number` | OBSERVED | Skyblocker UltrasequencerSolver.java and SkyHanni ExperimentsAddonsHelper.kt · `1`, `12` (second ours) |
+| `menu.experiment.ultra_stakes` | OBSERVED | SkyHanni ExperimentationTableApi.kt inventories ending · `Ultrasequencer ➜ Stakes` (full example ours) |
+| `menu.experiment.series_goal` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt · `Series of 9:`, `Chain of 9:` (numbers ours) |
+
+Reuses `menu.experiment.addon`, `menu.experiment.chrono_watch`, `menu.experiment.chrono_timer` and `menu.experiment.over`.
