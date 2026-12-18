@@ -1134,6 +1134,28 @@
             "combat.ghosts"
           ],
           "optional": true
+        },
+        {
+          "id": "summons",
+          "title": "Summons",
+          "where": "Any combat area, Necromancer Sword",
+          "todo": [
+            "Kill mobs with a Necromancer Sword, watch souls",
+            "Spawn summons, let one take damage",
+            "Let one die, then despawn the rest"
+          ],
+          "judge": [
+            "Spawn line matches chat.combat.summon_spawned",
+            "Check your tag: Name's Mob 1.2M❤ or with /max",
+            "Card health matches the tags",
+            "Low-health title once, before death",
+            "Death names the summon; despawn shows no death",
+            "Soul label names the mob that died",
+            "Note the soul head texture from /sbu record"
+          ],
+          "features": ["combat-summons"],
+          "enable": ["combat.summons"],
+          "optional": true
         }
       ]
     },
@@ -1427,6 +1449,18 @@
                     "Kept and locked books are never red"],
           "features": ["fish-junk-books"],
           "enable": ["fishing.junk_books"],
+          "optional": true
+        },
+        {
+          "id": "thunder_sparks",
+          "title": "Thunder Sparks",
+          "where": "Crimson Isle lava, a Thunder fight",
+          "todo": ["Kill a Thunder (yours or a party member's)", "Look at the sparks it leaves",
+                   "Walk into two sparks, leave one alone", "Note fishing.thunder_spark_candidate"],
+          "judge": ["Every spark has a box and a label", "No box shows through blocks or deep lava",
+                    "Collected goes up only for sparks you touched", "Box sits on the spark, not beside it"],
+          "features": ["fish-thunder"],
+          "enable": ["fishing.thunder_sparks"],
           "optional": true
         }
       ]
@@ -2016,6 +2050,32 @@
           "enable": [
             "garden.visitors",
             "garden.visitor_value"
+          ]
+        },
+        {
+          "id": "visitor_world",
+          "title": "Visitor markers",
+          "todo": [
+            "Stand in the barn with visitors waiting",
+            "Read the label over each visitor",
+            "Open an offer with a rare reward if one waits",
+            "Open a rune offer if one waits (◆ Music Rune)",
+            "Look at Jacob or Anita at the desk"
+          ],
+          "judge": [
+            "Each waiting visitor has one label, desk NPCs none",
+            "CLICK tag hidden only under visitors",
+            "Rare offer: card, red Refuse, one alert",
+            "Accept and Refuse still click normally",
+            "Rune reward name matches the rare list"
+          ],
+          "features": [
+            "farm-visitor-world"
+          ],
+          "enable": [
+            "garden.visitors",
+            "garden.visitor_value",
+            "garden.visitor_world"
           ]
         },
         {

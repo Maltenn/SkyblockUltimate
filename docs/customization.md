@@ -15,6 +15,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
 | [Power Stones](prices.md#power-stones-626-itemspower_stones) | Compare powers against the selected one, favourites, missing stone costs | `items.power_stones.enabled` with panel, hover, highlight_favorites, guide_prices, focus, favorites |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
+| [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
@@ -34,6 +35,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
+| [Summons](combat-fishing.md#summons-632-combatsummons) | Health, warnings, death notices and soul labels | `combat.summons` with `hud`, `outline`, `warn_percent`, `valuable_health`, `valuable_names`, `warn_title`, `warn_sound`, `death_alert`, `range`, `soul_labels`, `soul_textures`, `soul_guess`, `compact_chat`, `short_tags` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
 | [Armor stacks and Ferocity](combat-fishing.md#armor-stacks-and-ferocity-629-combatstacks) | Set meter, next loss, peak, time at max and temporary Ferocity | `combat.stacks` with `stacks`, `ferocity`, `full_alert`, `dropping_alert`, `lost_alert`, `sound`, `warn_seconds` and `baseline_seconds` |
 | [Slayer profit](combat-fishing.md#slayer-profit-338) | Pin in the editor for five tiers by net, kills, coins per boss, session total and fight rate | `combat.slayer_profit` (hidden by default), `.breakdown` controls details on the main slayer card |
@@ -148,6 +150,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Charge bottles](combat-fishing.md#charge-bottles-600-fishingcharge_bottle) | Thunder, Storm and Hurricane charge, full alert and fishing reminder | `fishing.charge_bottle.enabled`, `.slot`, `.bar`, `.tooltip`, `.full_alert`, `.reminder`, `.reminder_minutes` |
 | [Rod parts](combat-fishing.md#rod-parts-612-fishingrod_parts) | Rod labels, compact part lore and Expertise kills | `fishing.rod_parts.enabled`, `.slot`, `.compact`, `.expertise` |
 | [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) | Mark listed or cheap books and explain the price | `fishing.junk_books.enabled`, `.names`, `.keep`, `.max_value`, `.menus`, `.inventory`, `.hotbar`, `.level`, `.tooltip` |
+| [Thunder Sparks](combat-fishing.md#thunder-sparks-633-fishingthunder_sparks) | Highlight sparks and estimate pickups on Crimson Isle | `fishing.thunder_sparks.enabled`, `.color`, `.labels`, `.label_range`, `.pickup_range`, `.alert`, `.sound`, `.textures` |
 | [Short catch lines with Double Hook merged](combat-fishing.md#short-catch-lines-578-fishingcompact_catch) | Rarity colours, optional rare sentences and originals on hover | `fishing.compact_catch.enabled`, `.double_hook`, `.shorten`, `.keep_rare`, `.hover` |
 | [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) | Double Hook, treasure, Great+ and Outstanding streaks, sharks per Fishing Festival | `fishing.records.enabled`, `.hud`, `.alert`, `.sound`, `.chat`, `.min_alert`, `.festival_summary` |
 | [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) | Review a catch or waypoint draft before sending | `fishing.share_key.enabled`, `.catch_token`, `.spot_token`, `.catch_template`, `.spot_template`, `.channel`, `.min_catch`, `.catch_minutes`, `.gap_seconds` |
@@ -174,6 +177,11 @@ Times count active play only: a gap of more than three minutes between gains pau
 a break does not lower your rate.
 
 ### Your own widgets
+
+Visitor markers expose counts `garden.visitors_new`, `garden.visitors_ready` and
+`garden.visitor_unmarked`, plus `garden.visitor_rare` as a list of visitors and rewards.
+`garden.visitor_rare_found` fires once per visitor and item per Garden session with
+`name`, `item`, `reason` (list or value) and `value` in coins (−1 if unknown).
 
 Open Garden traps expose `garden.trap_menu`, `garden.trap_bait`, `garden.trap_bait_pests`,
 `garden.trap_bait_match` (`ok`, `wrong`, `none`, `unknown`) and `garden.trap_bait_advice`.
@@ -384,6 +392,13 @@ even when local alerts are off.
 `kills_since_sorrow`, optional `value` and `mf`), `ghosts.sorrow` (`kills_since_previous`),
 `ghosts.bag_of_cash` (no fields) and `ghosts.kill_combo_ended` (`combo`, `best`).
 
+[Summons](combat-fishing.md#summons-632-combatsummons) publishes `summons.count`,
+`summons.lowest_percent`, `summons.lowest` (for example “Tank Zombie 18%”),
+`summons.total_health`, `summons.souls`, `summons.deaths` this session and `summons.mana`
+for the last spawn. Rules receive `summons.low` (`name`, `percent`, `max_health`),
+`summons.died` (`name`, `max_health`, `valuable`), `summons.spawned` (`name`, `mana`)
+and `summons.gone` (`name`, `reason` of `despawned`, `recalled` or `lost`).
+
 [Barn fishing timer](combat-fishing.md#barn-fishing-timer-480-fishingbarn_timer) publishes
 `fishing.barn_own`, `fishing.barn_nearby`, `fishing.barn_cap`, `fishing.barn_at_cap`,
 `fishing.barn_seconds`, `fishing.barn_despawn_seconds`, `fishing.barn_last_cycle_seconds`,
@@ -411,6 +426,7 @@ and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishi
 [Charge bottles](combat-fishing.md#charge-bottles-600-fishingcharge_bottle) publishes `fishing.bottle_percent` and `fishing.bottle_kind` for the most charged empty bottle, `fishing.bottles_full` and `fishing.bottles_charging` for inventory totals, with triggers `fishing.bottle_charged` (`kind`) and `fishing.bottle_full_reminder` (`kinds`).
 [Rod parts](combat-fishing.md#rod-parts-612-fishingrod_parts) publishes `fishing.rod_hook`, `fishing.rod_line`, `fishing.rod_sinker` and `fishing.rod_expertise_kills` for the held rod, with trigger `fishing.expertise_maxed` (`rod`, `kills`).
 [Junk books](combat-fishing.md#junk-books-616-fishingjunk_books) publishes `fishing.junk_books` and `fishing.junk_books_value` for the inventory, with trigger `fishing.junk_book_added` (`name`, `count`, `coins` when priced).
+[Thunder Sparks](combat-fishing.md#thunder-sparks-633-fishingthunder_sparks) publishes `fishing.thunder_sparks_nearby`, `fishing.thunder_spark_nearest`, `fishing.thunder_spark_oldest`, `fishing.thunder_sparks_collected`, `fishing.thunder_sparks_missed` and `fishing.thunder_spark_candidate`. Listen for `fishing.thunder_sparks_appeared` (`count`, `x`, `y`, `z`) and `fishing.thunder_spark_collected` (`total`).
 [Fishing records](combat-fishing.md#fishing-records-581-fishingrecords) publishes `fishing.double_hook_streak`, `fishing.double_hook_best`, `fishing.treasure_catch_streak`, `fishing.treasure_catch_best`, `fishing.great_streak`, `fishing.great_best`, `fishing.outstanding_streak`, `fishing.outstanding_best`, `fishing.festival_sharks`, `fishing.festival_sharks_best`, `fishing.festival_great_whites`, `fishing.festival_great_whites_best`, `fishing.festival_active`, `fishing.festival_sharks_detail` with triggers `fishing.record`, `fishing.streak_ended` and `fishing.festival_ended`.
 
 [Fishing shares](combat-fishing.md#sharing-catches-and-spots-630-fishingshare_key) publishes `fishing.share_last` and `fishing.share_fills`. Listen for `fishing.share_filled` with `kind`, `channel` and `name`.

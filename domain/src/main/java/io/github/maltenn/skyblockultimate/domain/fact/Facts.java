@@ -167,6 +167,9 @@ public final class Facts {
         public static final String WORN_BLOCK = "worn_block";
         public static final String CARRIED_BLOCK = "carried_block";
         public static final String HEAD = "head";
+        /** Unnamed stand holding a player head in its main hand. As for HEAD, name is a catalogue
+         * item id or texture:<hash>, texture is the hash and age counts client ticks. */
+        public static final String HELD_HEAD = "held_head";
         public static final String NAME_TAG = "name_tag";
         public static final String PLAYER = "player";
         /**

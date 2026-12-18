@@ -652,6 +652,63 @@ MAX and widget update frequency. Capture all four drops with and without Magic F
 gains with and without Scavenger against the cap, match the bag line to its purse jump, check
 single and rapid Combat XP gains, and record a comma-separated Kill Combo expiry.
 
+### Summons (#632, `combat.summons`)
+
+The card appears while your summons are nearby. It sorts by remaining health percentage,
+lowest first. Each row shows current and maximum health from the tag. Without a printed
+maximum the highest reading so far is our estimate, so a damaged summon can look full
+at first. The meter and up to 16 visible body outlines use green above 50%, amber from
+25% through 50% and red below 25%. The last row counts labelled souls nearby.
+
+A valuable summon triggers a title and sound once at or below the warning threshold.
+It must recover more than ten percentage points above that threshold to warn again.
+When a tag disappears, we wait at least one second and check again. A returning tag
+cancels the notice. A despawn or Seraph recall in the two seconds before disappearance
+or during the wait explains the loss. Changing context clears the roster silently.
+Otherwise a summon last seen in range gets a local death message with its name and
+maximum health. A more distant summon counts as lost.
+
+A listed head texture identifies a soul even without a spawn message. Without a match,
+guessing requires a spawn message this session, an itemless head at most 40 ticks old
+and a death within 2.5 blocks in the past two seconds. A mob disappearing within 16
+blocks also counts as a possible death. The nearest such mob supplies the name, level
+and health when known. A confirmed head without a nearby death reads “Soul”. Labels
+follow the head until it disappears. Crowded fights can produce wrong matches.
+
+#### Settings
+
+All keys start with `combat.summons.`. The feature is on by default on SkyBlock.
+
+- `hud` and `outline` start on. `range` defaults to 16 blocks (4–64).
+- `warn_percent` defaults to 25 (5–90). `valuable_health` sets the minimum maximum HP
+  (0–2,000,000,000, default 0). An empty `valuable_names` accepts any name. Otherwise
+  one comma-separated substring must also match, ignoring case.
+- `warn_title`, `warn_sound` and `death_alert` start on. The last adds a title and sound
+  for valuable deaths. All deaths still appear in local chat.
+- `soul_labels` and `soul_guess` start on. `soul_textures` takes comma-separated hashes,
+  initially empty.
+- `compact_chat` and `short_tags` start off. Compact chat shows the name and mana cost
+  with the original on hover and hides despawn and recall lines. Readers still see them.
+  Short tags remove your ownership prefix and keep the remaining colours.
+
+#### Values and triggers
+
+Widgets can show `summons.count`, `summons.lowest_percent`, `summons.lowest` (name and
+percentage), `summons.total_health`, `summons.souls`, `summons.deaths` this session and
+`summons.mana` for the last spawn. Both lowest values disappear with the last summon.
+[Rule fields](customization.md) cover `summons.low`, `summons.died`, `summons.spawned`
+and `summons.gone`.
+
+#### Not verified yet
+
+Record the ownership tag with levels, icons and optional maximum, mana above 999,
+despawn timing, silent deaths, Seraph recall and soul texture, frequency and lifetime.
+
+#### Not done yet
+
+The summon cap is unknown. A default soul texture and coverage of Seraph recall in
+other contexts need recordings.
+
 <a id="deployables"></a>
 ### Runic and corrupted mobs (#583, `combat.special_mobs`)
 
@@ -2093,8 +2150,9 @@ Rules can read `combat.health_bars` and the `combat.target_` values `name`, `lev
 Deferred work includes a textured world bar (a future experimental
 `Shape.Bar(Vec3 position, float fraction, int fillArgb, int backArgb, float width, boolean throughWalls)`
 needs API and platform support), shortening or hiding vanilla numbers, boss phase splits and
-mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), summon health and soul warnings (`combat-summons`), shuriken and
-twilight markers, and crosshair targeting, which needs look direction.
+mechanics such as thorn hits (Voidgloom hits already use `slayer.boss_phase`), shuriken and
+twilight markers, and crosshair targeting, which needs look direction. See
+[Summons](#summons-632-combatsummons) for summon health and soul warnings.
 
 
 ### Damage numbers (#355, `combat.damage`)
@@ -3836,6 +3894,52 @@ or prices alone cannot trigger an arrival.
 the anvil line, application hint and rarity. Check dropped and combined enchant data,
 especially ultimate IDs whose names differ. Compare common drops against Bazaar
 and BIN-only prices. Check tint and level over `items.rarity_background` beside locks.
+
+## Thunder Sparks (#633, `fishing.thunder_sparks`)
+
+On Crimson Isle, each visible spark gets a translucent box. Nearby labels show age in
+seconds and distance. Both use depth testing, even near lava. Age uses the stand's
+client ticks or, for recordings without age, time since first sighting.
+
+SkyHanni's ThunderSparksHighlight.kt checks the main-hand skull on an armour stand.
+Its Skulls.json key THUNDER_SPARK supplies the observed skin hash
+`7b3328d3e9d710420322555b17239307f12270adf81bf63afc50faa04b5c06e1`.
+We check both main hand and helmet on unnamed stands and count each entity ID once.
+
+A disappearance counts as collected if you were within pickup range on the previous
+read. Otherwise it counts as missed. A nearby despawn or another player's pickup
+can inflate the estimate. Server changes clear live markers without counting losses.
+Totals survive swaps within Crimson Isle and reset when you leave or disable the feature.
+
+### Settings
+
+Under `fishing.thunder_sparks`, `enabled`, `labels` and the two-second arrival line
+(`alert`) default on. The optional ping (`sound`) defaults off. Set `label_range`
+to 4–48 blocks (default 16) and `pickup_range` to 1–6 (default 3).
+`color` defaults to ARGB `FFFFE36E`. Boxes use alpha 55 hex and labels are opaque.
+`textures` accepts additional comma-separated skin hashes and starts empty.
+
+### Values and triggers
+
+- `fishing.thunder_sparks_nearby`, `fishing.thunder_spark_nearest` (blocks to one
+  decimal) and `fishing.thunder_spark_oldest` (seconds) clear with the last spark.
+- `fishing.thunder_sparks_collected` and `fishing.thunder_sparks_missed` are session totals.
+- For five seconds after Thunder dies, `fishing.thunder_spark_candidate` shows the latest
+  unfamiliar skull hash within six blocks of its last position. It remains available
+  until the next Thunder death or reset. No hash is automatically learned or saved.
+- `fishing.thunder_sparks_appeared` fires once when the count rises from zero with
+  `count` and the nearest spark's floored `x`, `y`, `z`. Each inferred pickup fires
+  `fishing.thunder_spark_collected` with the new `total`.
+
+### Not verified yet
+
+Record the live hash and slot, stand size and invisibility, box height, spark lifetime
+and visibility below lava. Check for a pickup chat line that could confirm collection.
+No reference mod reads one.
+
+### Not done yet
+
+Stranded profiles and excluding sparks from any future Fire Freeze circles.
 
 ## Short catch lines (#578, `fishing.compact_catch`)
 

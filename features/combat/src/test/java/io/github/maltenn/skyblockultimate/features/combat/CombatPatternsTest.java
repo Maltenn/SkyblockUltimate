@@ -6,6 +6,8 @@ import io.github.maltenn.skyblockultimate.api.skyblock.SackPatterns;
 import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import io.github.maltenn.skyblockultimate.api.world.DeployablePatterns;
 import io.github.maltenn.skyblockultimate.domain.tab.TabPatterns;
+import io.github.maltenn.skyblockultimate.domain.text.Confidence;
+import io.github.maltenn.skyblockultimate.domain.text.PatternCatalog;
 import io.github.maltenn.skyblockultimate.domain.world.MobReader;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
@@ -13,6 +15,33 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 class CombatPatternsTest {
+    @Test
+    void summonCatalogueEvidence() {
+        var catalog = new PatternCatalog();
+        String source = "SkyHanni SummoningMobManager.kt summoning.mobs.";
+        catalog.observed(source + "spawn", SummonPatterns.SPAWNED);
+        catalog.observed(source + "despawn", SummonPatterns.DESPAWNED);
+        catalog.observed(source + "seraphrecall", SummonPatterns.RECALLED);
+        catalog.add(SummonPatterns.TAG, Confidence.UNVERIFIED,
+                "no reference example; shape follows SkyHanni MobFilter.kt filter.summon");
+        assertEquals(SummonPatterns.ALL.size(), catalog.entries().size());
+        for (var entry : catalog.entries()) {
+            assertEquals(entry.declared() == SummonPatterns.TAG ? Confidence.UNVERIFIED : Confidence.OBSERVED,
+                    entry.confidence());
+            for (String example : entry.declared().examples()) {
+                assertTrue(catalog.compiled(entry.declared()).matcher(example).matches());
+            }
+        }
+    }
+
+    @Test
+    void unrelatedTagsAndPetMessages() {
+        assertFalse(SummonPatterns.TAG.compiled().matcher("Throwpo's Green Jerry 3 Hits").matches());
+        assertFalse(SummonPatterns.TAG.compiled().matcher("Ernor's SLAYER BOSS").matches());
+        assertFalse(SummonPatterns.TAG.compiled().matcher("[Lv90] Zombie 2,000/2,000❤").matches());
+        assertFalse(SummonPatterns.DESPAWNED.compiled().matcher("You despawned your Rabbit!").matches());
+    }
+
     @TestFactory
     Stream<DynamicTest> combatText() {
         return Stream.of(
@@ -136,6 +165,10 @@ class CombatPatternsTest {
                 StackPatterns.SYMBOL,
                 StackPatterns.MAX,
                 StackPatterns.DECAY,
+                SummonPatterns.SPAWNED,
+                SummonPatterns.DESPAWNED,
+                SummonPatterns.RECALLED,
+                SummonPatterns.TAG,
                 DeployablePatterns.TIMER,
                 DeployablePatterns.OWNER,
                 SackPatterns.SUMMARY,

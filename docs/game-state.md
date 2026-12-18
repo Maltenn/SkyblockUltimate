@@ -762,6 +762,8 @@ Tab values exclude the field label. The plot tables above distinguish recorded e
 from additional variants. Observed means a reference reads this field, without implying
 a capture of every spelling. In particular the visitor currency examples show Copper,
 and Brass and the parenthesized charm suffix still need a recording.
+Visitor tags use plain equality after name cleanup, ignoring case (SkyHanni NpcVisitorFix.kt).
+The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 
 | Key | Confidence | Source |
 | --- | --- | --- |
@@ -782,6 +784,16 @@ and Brass and the parenthesized charm suffix still need a recording.
 | `garden.visitor.required` | observed | SkyHanni GardenVisitorTooltip.kt |
 | `garden.visitor.reward` | observed | SkyHanni GardenVisitorCompactChat.kt |
 | `garden.visitor.rewards` | observed | SkyHanni VisitorToolTipParser.kt |
+| `garden.visitor.refuse` | observed | SkyHanni VisitorRewardWarning.kt |
+| `garden.visitor.ready` | observed | SkyHanni GardenVisitorTooltip.kt, SkyHanni VisitorToolTipParserTest.kt, Skyblocker VisitorHelper.java |
+| `garden.visitor.missing_all` | observed | SkyHanni GardenVisitorTooltipTest.kt |
+| `garden.visitor.offers_accepted` | observed | SkyHanni VisitorListener.kt |
+| `garden.visitor.reward_tier` | observed | SkyHanni VisitorReward.kt |
+| `garden.visitor.rune` | unverified | no reference |
+| `nametag.garden.click` | observed | SkyHanni VisitorListener.kt, SkyHanni MobFilter.kt |
+| `chat.garden.visitor_arrived` | observed | SkyHanni GardenVisitorChat.kt |
+| `chat.garden.visitor_partial` | observed | SkyHanni GardenVisitorChat.kt |
+| `chat.garden.barn_skin` | observed | SkyHanni NpcVisitorFix.kt |
 | `garden.visitor.visits` | observed | Skyblocker VisitorHelper.java |
 | `menu.garden.composter_upgrade` | observed | SkyHanni ComposterUpgradesData.kt |
 | `menu.garden.harvest` | observed | SkyHanni CropMilestonesApi.kt |
@@ -912,6 +924,7 @@ half a block horizontally and three vertically. Compare it with the read's playe
 The `entities` recording includes `head` for a stand with a player head and no visible name.
 Its name is the catalogue item ID or `texture:<hash>`. The optional texture field retains the
 hash for resolved heads. Both head and name-tag facts can include `age` in client ticks.
+The separate `held_head` kind records the same fields for an unnamed stand holding a player head in its main hand.
 Old lines have unknown age. A failed head hook disables that reader until restart.
 Visible timers continue working. The reverse lookup uses the last path segment of the
 base64 skin's `textures.SKIN.url`. For shared skins it prefers the DEPLOYABLE category
@@ -2441,3 +2454,14 @@ No reference reader checks these lines.
 | `item.combat.stack_symbol` | unverified | no reference · Playtest `armor_stacks`. |
 | `item.combat.stack_max` | unverified | no reference · Playtest `armor_stacks`. |
 | `item.combat.stack_decay` | unverified | no reference · Playtest `armor_stacks`. |
+## Summons (#632)
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `chat.combat.summon_spawned` | OBSERVED | SkyHanni SummoningMobManager.kt summoning.mobs.spawn | You have spawned your Tank Zombie soul! (249 Mana) |
+| `chat.combat.summon_despawned` | OBSERVED | SkyHanni SummoningMobManager.kt summoning.mobs.despawn | You have despawned your monster! / You have despawned your monsters! |
+| `chat.combat.summon_recalled` | OBSERVED | SkyHanni SummoningMobManager.kt summoning.mobs.seraphrecall | The Seraph recalled your 3 summoned allies! / The Seraph recalled your 10 summoned allies! |
+| `mob.combat.summon_tag` | UNVERIFIED | no reference example; shape follows SkyHanni MobFilter.kt filter.summon | Synthetic examples include `Player's Tank Zombie 2.1M❤`, `Player's Tank Zombie 980k/2.1M❤`, `_Some_Name12's Master Necromancer 4.5M❤`, `Player1's Super Tank Zombie 12,000❤` |
+
+The spawn reader also accepts comma-separated mana. Check that extension and the
+synthetic tag examples in the Summons playtest, including levels and heart glyphs.
