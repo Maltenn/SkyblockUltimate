@@ -9,6 +9,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -19,7 +20,7 @@ import io.github.maltenn.skyblockultimate.api.world.*;
 import java.time.InstantSource;
 import java.util.*;
 
-@RegisterFeature(id = "combat.kuudra_danger", islands = {"kuudras_hollow"})
+@RegisterFeature(id = "combat.kuudra_danger", islands = {"kuudras_hollow", "kuudra"})
 public final class KuudraDanger implements Feature {
     private static final String ID = "combat.kuudra_danger";
     private static final String PREFIX = ID + ".";
@@ -181,7 +182,7 @@ public final class KuudraDanger implements Feature {
     }
 
     private void refresh() {
-        if ("done".equals(phase()) || values.get(SkyblockValues.ISLAND).filter("kuudras_hollow"::equals).isEmpty()) {
+        if ("done".equals(phase()) || values.get(SkyblockValues.ISLAND).map(Islands::id).filter("kuudras_hollow"::equals).isEmpty()) {
             return;
         }
         visible.set(settings.get(HUD));

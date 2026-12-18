@@ -12,6 +12,7 @@ import io.github.maltenn.skyblockultimate.api.hud.Placement;
 import io.github.maltenn.skyblockultimate.api.hud.Show;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SidebarChanged;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
@@ -174,7 +175,7 @@ public final class Weather implements Feature {
     }
 
     private void arrive(String id) {
-        island = id;
+        island = Islands.id(id);
         shown = id;
         book.forgetCurrent(id);
         sidebar = null;

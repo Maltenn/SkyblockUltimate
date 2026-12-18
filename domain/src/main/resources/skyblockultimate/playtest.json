@@ -174,11 +174,16 @@
             "Then Manage Orders",
             "Hover stack and fill options, then open the price sign",
             "Back out and check a co-op order owner and a book",
+            "Place a cheap buy order, then cancel it",
+            "Click Reorder, press Tab in both signs",
+            "Do the same with a sell offer",
             "Capture a fill notice or sell claim if one arrives"
           ],
           "judge": [
             "Quick amounts and Max work",
             "Best way to sell is shown",
+            "Item, amount and price match the cancelled order",
+            "Tab offers the old price in the price sign",
             "Your orders show filled/outbid"
           ],
           "features": [
@@ -186,6 +191,7 @@
             "bz-quantity",
             "bz-sell-method",
             "bz-orders",
+            "bz-reorder",
             "bz-order-history"
           ],
           "enable": [
@@ -193,6 +199,7 @@
             "items.sell_method",
             "items.bazaar_orders",
             "items.bazaar_watch",
+            "items.bazaar_reorder",
             "items.price_tooltips"
           ]
         },
@@ -1148,6 +1155,24 @@
           "optional": true
         },
         {
+          "id": "revenant",
+          "title": "Atoned Horror explosion",
+          "where": "Hub Crypts, tier V Revenant quest",
+          "todo": [
+            "Start a tier V Revenant quest and /sbu record start",
+            "Let the boss charge twice, stand back each time"
+          ],
+          "judge": [
+            "Boom! title shows as the boss freezes",
+            "Countdown hits 0 with the lightning",
+            "Ring matches where the blast kills",
+            "Note slayer.revenant_boom_last and _boom_gap"
+          ],
+          "features": ["slayer-revenant"],
+          "enable": ["combat.revenant", "combat.slayer"],
+          "optional": true
+        },
+        {
           "id": "special_mobs",
           "title": "Runic and corrupted mobs",
           "where": "Any combat island with Corrupt Soil or a Totem of Corruption",
@@ -1803,6 +1828,25 @@
           "optional": true
         },
         {
+          "id": "flowstate",
+          "title": "Flowstate streak",
+          "where": "Dwarven Mines",
+          "todo": [
+            "Hold a tool with Flowstate and mine 250 blocks",
+            "Stop for 8 s, mine one block, then stop for 12 s",
+            "Use Pickobulus and swap tools during a streak",
+            "Note any streak text in chat, action bar or Tab"
+          ],
+          "judge": [
+            "Count rises with each block",
+            "Mining Speed in Tab rises by the bonus shown",
+            "Streak ends when the speed drops"
+          ],
+          "features": ["mine-flowstate"],
+          "enable": ["mining.flowstate"],
+          "optional": true
+        },
+        {
           "id": "glacite",
           "title": "Glacite and mineshafts",
           "where": "Glacite Tunnels",
@@ -2347,21 +2391,27 @@
           "todo": [
             "Wait for pests to spawn",
             "Follow the markers to them",
+            "Hold your vacuum, kill a pest, then read its lore",
+            "Hand the bag to Pesthunter Phillip if you can",
             "Check trap lists and None"
           ],
           "judge": [
             "Alert at your pest threshold",
+            "Vacuum card shows the same count as the lore",
+            "Bonus and time match the tab list",
             "Markers lead to the pests"
           ],
           "features": [
             "farm-pest-alert",
             "farm-pest-waypoints",
             "farm-pest-traps",
+            "farm-vacuum",
             "farm-spray"
           ],
           "enable": [
             "garden.pests",
             "garden.pest_finder",
+            "garden.vacuum",
             "garden.sprays"
           ],
           "optional": true
@@ -2618,24 +2668,31 @@
             "Do a Starts With terminal and record decorated item names",
             "Capture Necron’s opening dialogue",
             "Do a Color or Same Color terminal",
-            "Look at Arrow Align and compare the click numbers"
+            "Look at Arrow Align and compare the click numbers",
+            "Finish each terminal kind once, one of them twice",
+            "Do a Melody terminal and note its menu title"
           ],
           "judge": [
             "The right items are marked",
             "The right items or click counts are marked",
-            "Arrow Align numbers reach zero when solved"
+            "Arrow Align numbers reach zero when solved",
+            "Terminal time matches the video, menu open to chat line",
+            "Melody title matches menu.dungeon.terminal_melody",
+            "Section time restarts when the counter is full"
           ],
           "features": [
             "dungeon-terminal-text",
             "dungeon-terminal-color",
-            "dungeon-arrow"
+            "dungeon-arrow",
+            "dungeon-term-times"
           ],
           "enable": [
             "dungeons.terminal_text",
             "dungeons.terminal_order",
             "dungeons.terminal_color",
             "dungeons.terminal_same_color",
-            "dungeons.arrow_align"
+            "dungeons.arrow_align",
+            "dungeons.term_times"
           ],
           "optional": true
         }
@@ -2647,6 +2704,27 @@
       "where": "Crimson Isle",
       "minutes": 20,
       "steps": [
+        {
+          "id": "volcano",
+          "title": "Volcano and Gusher",
+          "optional": true,
+          "todo": [
+            "Turn on the Volcano widget in /tab",
+            "Stay 15 minutes, note every status word and its colour",
+            "If it erupts, note chat and fish for a Gusher"
+          ],
+          "judge": [
+            "Card shows the same word as Tab",
+            "Time restarts when the word changes",
+            "Gusher window fits the catches"
+          ],
+          "features": [
+            "crimson-volcano"
+          ],
+          "enable": [
+            "fishing.volcano"
+          ]
+        },
         {
           "id": "minibosses",
           "title": "Crimson minibosses",

@@ -42,7 +42,7 @@ class KuudraPoisonTest {
         replay.services().triggers().listen(Id.of("combat.kuudra_check"), checks::add);
         replay.services().triggers().listen(Id.of("combat.arrow_poison_low"), warnings::add);
         replay.accept(new Facts.HypixelHello("PRODUCTION"));
-        location("kuudras_hollow");
+        location("kuudra");
     }
 
     @AfterEach
@@ -115,7 +115,7 @@ class KuudraPoisonTest {
         values.publish(ValueKey.of("quiver.arrows", Long.class)).set(100L);
         assertEquals(1, warnings.size());
         assertTrue(checks.isEmpty());
-        location("kuudras_hollow");
+        location("kuudra");
         assertTrue(checks.isEmpty());
         snapshot(40);
         assertEquals("warning", checks.getFirst().get("level"));

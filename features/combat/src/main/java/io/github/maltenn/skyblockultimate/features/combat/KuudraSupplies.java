@@ -31,7 +31,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-@RegisterFeature(id = "combat.kuudra_supplies", islands = {"kuudras_hollow"})
+@RegisterFeature(id = "combat.kuudra_supplies", islands = {"kuudras_hollow", "kuudra"})
 public final class KuudraSupplies implements Feature {
     private static final String PREFIX = "combat.kuudra_supplies.";
     public static final Setting<Boolean> MARKERS = Setting.toggle(PREFIX + "markers", true);

@@ -17,7 +17,7 @@ import io.github.maltenn.skyblockultimate.api.world.NameTagText.*;
 import java.time.InstantSource;
 import java.util.*;
 
-@RegisterFeature(id = "combat.kuudra_build", islands = {"kuudras_hollow"})
+@RegisterFeature(id = "combat.kuudra_build", islands = {"kuudras_hollow", "kuudra"})
 public final class KuudraBuild implements Feature {
     private static final String PREFIX = "combat.kuudra_build.";
     private static final Id EVENT = Id.of("combat.kuudra_build");

@@ -225,6 +225,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             roundTwo(context, mod);
             quickNav(context, world, mod, false);
             huntrapGuard(context, world, mod);
+            signPrice(context, mod);
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
@@ -1173,6 +1174,40 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         // Minecraft 26.4 numbers mouse buttons from 1: 1 is the left button.
         context.getInput().pressMouse(1);
         context.waitTicks(4);
+    }
+
+    /** Tab writes a suggested price with a decimal into a sign's line through the real key. */
+    private void signPrice(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        var offer = context.computeOnClient(c -> {
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "hub", "Hub"));
+            return mod.services().signSuggestions().add(Id.of("gametest.sign"), lines -> java.util.Optional.of(
+                    new io.github.maltenn.skyblockultimate.api.item.SignSuggestions.Suggestion("1234.5", "Old price")));
+        });
+        try {
+            context.setScreen(() -> {
+                // The screen closes itself when its sign has no level or is out of reach.
+                var client = net.minecraft.client.Minecraft.getInstance();
+                var sign = new net.minecraft.world.level.block.entity.SignBlockEntity(client.player.blockPosition(),
+                        net.minecraft.world.level.block.Blocks.OAK_SIGN.defaultBlockState());
+                sign.setLevel(client.level);
+                return new net.minecraft.client.gui.screens.inventory.SignEditScreen(sign,
+                        net.minecraft.world.level.block.entity.SignTextSlot.FRONT, false);
+            });
+            context.waitTicks(3);
+            context.getInput().pressKey(InputConstants.KEY_TAB);
+            context.waitTicks(2);
+            check("Tab writes a decimal price on the sign", context.computeOnClient(c ->
+                    c.gui.screen() instanceof io.github.maltenn.skyblockultimate.platform.mixin.AbstractSignEditScreenAccessor sign
+                            && sign.sbu$messages()[0].equals("1234.5")));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(c -> {
+                offer.close();
+                mod.session().accept(previous);
+            });
+        }
     }
 
     private void huntrapGuard(ClientGameTestContext context, TestSingleplayerContext world,

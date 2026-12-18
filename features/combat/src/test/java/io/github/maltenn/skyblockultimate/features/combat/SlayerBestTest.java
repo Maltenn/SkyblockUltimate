@@ -39,7 +39,7 @@ class SlayerBestTest {
     private Values values;
 
     private void start(String island) {
-        var ids = island.equals("the_end") ? Set.of(SLAYER, CARD, HEADS) : Set.of(SLAYER, CARD);
+        var ids = island.equals("combat_3") ? Set.of(SLAYER, CARD, HEADS) : Set.of(SLAYER, CARD);
         var module = new GeneratedModule().modules().getFirst();
         game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
                 module.features().stream().filter(f -> ids.contains(f.id())).toList()));
@@ -235,7 +235,7 @@ class SlayerBestTest {
 
     @Test
     void measuresStackWithAndWithoutHeads() {
-        start("the_end");
+        start("combat_3");
         game.hud().preview(Set.of(CARD, HEADS, SLAYER));
         var rects = frame();
         assertTrue(rects.keySet().containsAll(Set.of(CARD, HEADS, SLAYER)), rects.toString());

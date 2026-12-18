@@ -8,6 +8,7 @@ import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
 import io.github.maltenn.skyblockultimate.api.hud.*;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
@@ -19,7 +20,7 @@ import java.time.Instant;
 import java.time.InstantSource;
 import java.util.*;
 
-@RegisterFeature(id = "combat.kuudra_health", islands = {"kuudras_hollow"})
+@RegisterFeature(id = "combat.kuudra_health", islands = {"kuudras_hollow", "kuudra"})
 public final class KuudraHealth implements Feature {
     private static final String PREFIX = "combat.kuudra_health.";
     public static final Setting<Boolean> BOX = Setting.toggle(PREFIX + "box", true);
@@ -203,7 +204,7 @@ public final class KuudraHealth implements Feature {
         if (mobs.bodiesAvailable()) seen.set(body != null);
         else seen.clear();
         visible.set(settings.get(HUD) && (lastId.isPresent() || !mobs.bodiesAvailable())
-                && values.get(SkyblockValues.ISLAND).filter("kuudras_hollow"::equals).isPresent());
+                && values.get(SkyblockValues.ISLAND).map(Islands::id).filter("kuudras_hollow"::equals).isPresent());
         draw();
     }
 

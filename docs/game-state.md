@@ -206,6 +206,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.vampire_twinclaws` | observed | `TWINCLAWS 1.2s`, `TWINCLAWS` · SkyHanni VampireSlayerFeatures.kt (twinclaws-name), Skyblocker TwinClawsIndicator.java · matched · Retained and tested |
 | `mob.combat.vampire_mania` | observed | `MANIA` · Skyblocker ManiaIndicator.java · matched · Retained and tested |
 | `mob.combat.vampire_steak` | observed | `Bloodfiend III 312/1,800❤ ҉`, `☠ Bloodfiend V 580/3,000❤ ҉` · SkyHanni VampireSlayerFeatures.kt (steak-health), Skyblocker StakeIndicator.java · matched · Retained and tested |
+| `mob.combat.atoned_boom` | observed | `Boom!` · SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
 | `mob.combat.fire_pillar` | observed | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) · SkyHanni FirePillarDisplay.kt · fixed · Read fractional seconds |
 | `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` · no reference · Record `kuudra` |
 | `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` · no reference · Record `kuudra` |
@@ -308,10 +309,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.powder_ghast` | unverified | `Find the Powder Ghast near the Forge Basin!` (no reference) |
 | `chat.mining.worm` | observed | `You hear the sound of something approaching...` (SBO PartyEventHints.kt) |
 | `chat.mining.ability_used` | observed | `You used your Pickobulus Pickaxe Ability!` (SkyHanni ChatFilter.kt) |
+| `chat.mining.pickobulus_result` | observed | `Your Pickobulus destroyed 140 blocks!` (SkyHanni data/MiningApi.kt, singular added locally) |
 | `chat.mining.ability_ready` | observed | `Mining Speed Boost is now available!` (SkyHanni ChatFilter.kt) |
 | `tab.players_header` | verified | testkit recordings/live · `Players (24)` |
 | `tab.info_header` | verified | testkit recordings/live · `Info` |
 | `tab.known_widget` | verified | testkit recordings/live · SkyHanni TabWidget.kt · `Skills`, plus Good to know · fixed · Recognize standalone spawn and egg headers |
+| `tab.fishing.volcano` | OBSERVED | SkyHanni TabWidget.kt VOLCANO and VolcanoExplosivityDisplay.kt confirm the header shape only. The words in `Volcano: INACTIVE` and `Volcano: ACTIVE` are our examples. |
+| `tab.fishing.volcano_erupting` | UNVERIFIED | no reference · `ERUPTING`, `Eruption` are guesses pending a Crimson recording. Both Volcano keys are feature-local. Live overrides require domain catalogue registration. |
 | `tab.area` | verified | testkit recordings/live · `Area: Hub` |
 | `tab.profile` | verified | testkit recordings/live · `Profile: Banana` |
 | `tab.skyblock_level` | verified | testkit recordings/live · `SB Level: [302] 45/100 XP` |
@@ -2640,3 +2644,33 @@ families and tierless live readings are unverified (no reference recording).
 | `menu.combat.bestiary_cap` | OBSERVED | SBO BestiaryReader.kt | Tier cap |
 | `menu.combat.bestiary_magic_find` | OBSERVED | SBO BestiaryReader.kt | Current Magic Find |
 | `tab.combat.bestiary_family` | OBSERVED | SkyHanni GhostTracker.kt | Ghost tier and counts or MAX |
+
+## Island names (#663)
+
+`SkyblockValues.ISLAND` holds Hypixel's live mode: `dynamic` on the private island, `combat_3` in The
+End, `kuudra`, `foraging_1` in The Park (the recordings confirm `dynamic` and `foraging_1`). Our data
+files use readable ids. Compare through `Islands.id(...)`, list both names in a feature's `islands`
+scope, and use the live mode in tests: tests that fed our ids hid this mistake in 21 classes.
+## Vacuum bag
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `garden.vacuum_bag` | OBSERVED | SkyHanni ItemDisplayOverlayFeatures.kt (vacuum) and CurrencyApi.kt (pests.amount) · `Vacuum Bag: 1,652 Pests` |
+| `tab.garden.pest_bonus` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt (pestfortunebuff-no-color) · `+200 5m 2s`, Garden recording 2026-12-14 · `INACTIVE` |
+## Terminal times
+
+| Key | Confidence | Source | Example |
+| --- | --- | --- | --- |
+| `menu.dungeon.terminal_melody` | unverified | no reference | Click the button on time! |
+## Cancelled Bazaar orders
+
+Key | Confidence | Source · example
+--- | --- | ---
+`menu.items.bazaar_order_options` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt and BazaarApi.kt, Skyblocker ReorderHelper.java · `Order options`
+`items.bazaar_cancel_button` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt · `Cancel Order`
+`items.bazaar_cancel_missing` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt · `from 50x missing items.`, `22x missing items.`, `coins from 2,000x missing items.`
+`items.bazaar_cancel_items` | OBSERVED | Skyblocker ReorderHelper.java · `64x items.`, `1,520x items.` (examples inferred from its regex)
+`items.bazaar_cancel_blocked` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt · `Cannot cancel order while there are`
+`menu.items.bazaar_offer_price` | OBSERVED | SkyHanni BazaarApi.kt · `At what price are you selling?`
+`items.bazaar_sign_amount` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `Enter amount`
+`items.bazaar_sign_side` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `to order`, `to sell`

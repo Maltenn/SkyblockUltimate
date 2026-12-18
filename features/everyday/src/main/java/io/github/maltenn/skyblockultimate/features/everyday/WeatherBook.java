@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.everyday;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.features.everyday.WeatherPatterns.Reading;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -194,7 +195,7 @@ final class WeatherBook {
         try {
             for (String line : text.lines().toList()) {
                 String[] fields = line.split(" ");
-                String id = fields[1];
+                String id = Islands.id(fields[1]);
                 if (!id.matches("[a-z][a-z0-9_]{0,63}")) return new WeatherBook();
                 if (fields[0].equals("I")) {
                     page = new Page();

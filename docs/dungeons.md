@@ -1685,3 +1685,48 @@ heading before it exposes the footer.
 Stat amounts and percentages need more evidence. The snapshot covers only Life and
 Power, and Paul's Benediction changes the amounts. No chat or item hiding, drop markers,
 party messages, run or floor history, score card changes or per-type colours.
+
+## Terminal times (`dungeons.term_times`)
+
+On F7 and M7, Goldor's greeting or a late team counter starts tracking. Opening Order,
+Panes, Starts With (Letter), Color, Same Color or Melody starts your timer. Only your
+own terminal activation line confirms a finish. The timer ends at the earlier of that
+line and menu close. Closing leaves 1.5 seconds for confirmation. Reopening the same
+kind within 0.5 seconds continues the attempt. Resets cost time. Without a matching
+player name there is no personal time. Other players contribute only to counts.
+
+Section 1 starts at the greeting. Each full counter ends one section and starts the
+next, including the wait for the gate. We time counter to counter, independent of
+when the gate opens. A repeated or lower count indicates a missed boundary. Unknown
+starts get no time or best. On a late join, /8 identifies section 2 and /7 alone
+leaves the section unidentified. An unknown floor permits timing without a section
+record. Timing stops after section 4 or at the core. The card hides eight seconds
+after the core opens.
+
+Per profile, F7 and M7 share each type's fastest real time, fastest available server
+tick estimate and last 20 real times. Only 0.30–120 seconds enter these records.
+Section bests are separate per floor. The first result establishes a baseline.
+The signed difference uses the previous best. Expand the card for ticks alongside
+seconds, the updated median, your run count and finished sections. Tick readings
+can include short projections. Client-only readings are omitted.
+
+Enabled by default. Under `dungeons.term_times`, `hud`, `line` (one local line),
+`sections` and `ticks` default on. `best_sound` defaults off. Display settings leave
+tracking active. Nothing is sent, clicked or blocked.
+
+Values under `dungeon.term_` are `last` (type ID), `seconds`, optional `ticks`,
+`best`, `delta` (zero on first), `mine`, `section` and `section_seconds`.
+Rules can use `dungeon.term_done` with `terminal`, `seconds`, `ticks` (−1 when absent),
+`best`, `delta`, `new_best` and `dungeon.term_section_done` with `section`, `seconds`,
+`best`, `new_best`, `mine`. Best and delta use seconds. Zero best means unavailable.
+
+### Not verified yet
+
+Record the close/chat order and delay, window reopens on clicks or resets, the Melody
+title, counter resets and the 7/8/7/7 totals. Check whether nicknames match the local
+name. A mismatch prevents a time.
+
+### Not in this run
+
+Party messages, teammate times, locations, missing terminals, practice, device timing,
+in-menu timing and changes to solvers or dungeon splits.

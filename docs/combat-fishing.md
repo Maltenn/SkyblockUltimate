@@ -1292,6 +1292,37 @@ floor blocks, both head hashes and false positives from nearby heads.
 head hashes remain open. MobReader still needs to flag skull-less Bloodfiends as bosses
 for the shared highlight and timer.
 
+#### Atoned Horror explosion (`combat.revenant`)
+
+On your own tier V Revenant quest, the first `Boom!` tag starts a countdown on the Slayer
+card and above the boss. A title and sound warn you. The ring turns red at or inside the
+horizontal radius. Step outside it. If you are still inside with two seconds or less left,
+you get one “Back off” line and ping. The ring and label respect walls.
+
+**Settings** under `combat.revenant` default to on for `title`, `sound`, `back_off`, `label`,
+`ring` and `learn`. The [wiki snapshot](game/combat-slayers.md) suggests 5 seconds
+(`boom_tenths` 50, range 10–100) and 7 blocks (`radius`, range 3–15). Ring and label use
+`color_danger` (FFFF5555) inside and `color_safe` (FF7DCFFF) outside.
+
+**Timing.** SkyHanni’s DamageIndicatorManager.kt confirms the tag. We follow the same
+boss ID even if the health line disappears. Two consecutive reads without the tag confirm
+the end at the first absence. Reads can lag by 0.2 seconds. Only complete observations
+lasting 1–10 seconds count. After two, the median of up to five replaces the estimate
+and its `~` on this profile (tracker `revenant`, label `boom`). At zero the display stays
+on “now” until the tag disappears.
+
+**Values and triggers** use `slayer.revenant_`. See [customization](customization.md).
+`boom_last` includes short flashes. `boom_gap` measures seconds from first sight to the
+first charge, then between charge starts. Neither predicts the next blast.
+
+**Not verified yet.** Record two charges in the Hub Crypts. Check whether the tag starts
+at the freeze or the blast, its duration, repeats, height and whether it replaces health.
+Check the owner line, body visibility, actual radius and whether bedrock appears in block
+reads early enough to warn.
+
+**Not done yet.** Advance predictions, TNT circles (no TNT entity read), a TNT-safe spot,
+tier III/IV Enrage, other players’ bosses and party messages.
+
 #### Slayer level (#306)
 
 **Slayer level** (`combat.slayer_level`) tracks Zombie, Spider, Wolf, Enderman, Blaze and
@@ -4389,3 +4420,41 @@ party reports its state before the first share, and both key presses on Hypixel.
 ### Not done yet
 
 Lootshare call key and hotspot sharing.
+
+## Volcano (`fishing.volcano`)
+
+On the Crimson Isle, enable Volcano in `/tab` if it is missing. The card shows the whole
+status and its age. ≥ means the status was already present when first seen. Hold details
+for the previous status and duration and up to three extra Tab lines. A disappearance
+shorter than 30 seconds preserves the clock. Longer gaps clear the reading but keep
+known eruption times. Changing island or sidebar server clears both.
+
+The Gusher estimate replaces age with time until opening or closing. A word beginning
+with “erupt” provisionally marks an eruption. The window starts seven minutes after
+the observed start and closes 16 minutes after the observed end. With only one
+boundary observed, both offsets use that boundary. This covers both interpretations
+of the trophy hint when both boundaries are known.
+
+Under `fishing.volcano.`, `hud` defaults on. Set `show` to `always` for every reading.
+The default `auto` shows it while fishing in lava, for one minute after a change,
+during an eruption and while the window is waiting or open. `change_alert`, `gusher`
+and `gusher_alert` default on. Both local alerts last three seconds. `sound` adds a
+ping and defaults off.
+
+Rules can read `fishing.volcano_status`, `fishing.volcano_seconds`, `fishing.volcano_since_known`,
+`fishing.volcano_previous`, `fishing.volcano_erupting`, `fishing.gusher_window` (waiting or open)
+and `fishing.gusher_seconds` (time to the next boundary). All clear without a reading.
+Triggers are `fishing.volcano_changed` (from, to, seconds, known), `fishing.volcano_eruption`
+(status) and `fishing.gusher_window_open` (seconds).
+
+### Not verified yet
+
+Record a full cycle to check all status words, their order and colours, any extra
+widget lines, whether the widget defaults on, and any eruption chat, sound or title.
+Compare Gusher catches with both boundaries to check which starts the 7–16 minute
+interval. Check whether servers share a volcano. We assume each has its own.
+
+### Not in this run
+
+Eruption forecasts, levels or danger colours, geyser boxes, Sulphur Skitter,
+particles, sharing and Trophy Fish Chance.

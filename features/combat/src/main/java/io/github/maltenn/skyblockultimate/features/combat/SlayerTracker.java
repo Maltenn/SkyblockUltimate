@@ -322,7 +322,8 @@ public final class SlayerTracker implements Feature {
         if (boss.isEmpty() && health.isEmpty() && shield.isEmpty() && session == 0 && rate == 0 && average.isEmpty()
                 && profit.isEmpty() && values.get(SlayerRng.PERCENT).isEmpty()
                 && values.get(VoidGlyphs.STATE).isEmpty() && values.get(VoidGlyphs.SKULLS).orElse(0L) == 0
-                && values.get(VoidLaser.STATE).isEmpty() && values.get(Bloodfiend.PHASE).isEmpty()) {
+                && values.get(VoidLaser.STATE).isEmpty() && values.get(Bloodfiend.PHASE).isEmpty()
+                && values.get(Revenant.STATE).isEmpty()) {
             return Element.EMPTY;
         }
         // No title: the sidebar already names the quest and its progress (density first). In a
@@ -380,6 +381,7 @@ public final class SlayerTracker implements Feature {
             }
         }
         Bloodfiend.rows(rows, values);
+        Revenant.rows(rows, values);
         if (shield.isPresent()) {
             String count = values.get(BlazeDaggers.HITS_LEFT).map(n -> " · " + n).orElse("");
             rows.add(Ui.row("Shield", shield.get().toUpperCase(Locale.ROOT) + count,

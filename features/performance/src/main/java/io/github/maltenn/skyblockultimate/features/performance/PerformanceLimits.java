@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.render.RenderLimits;
 import io.github.maltenn.skyblockultimate.api.render.RenderLimits.Limits;
 import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.value.ValueKey;
 import io.github.maltenn.skyblockultimate.api.value.Values;
@@ -64,7 +65,7 @@ public final class PerformanceLimits implements Feature {
     }
 
     static Limits limits(Settings s, String island) {
-        boolean busy = BUSY.contains(island);
+        boolean busy = BUSY.contains(Islands.id(island));
         return switch (s.get(PRESET)) {
             case "light" -> new Limits(true, 0, 0, ALWAYS_KEEP, 30, 150, false, Set.of(), 100);
             // No preset hides other players: in the playtest it made the whole hub look empty

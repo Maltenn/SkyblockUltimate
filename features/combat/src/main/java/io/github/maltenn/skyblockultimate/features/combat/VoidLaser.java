@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.WeakHashMap;
 
-@RegisterFeature(id = "combat.void_laser", islands = {"the_end"})
+@RegisterFeature(id = "combat.void_laser", islands = {"the_end", "combat_3"})
 public final class VoidLaser implements Feature {
     private static final String PREFIX = "combat.void_laser.";
     /** Show a title when the laser begins. */

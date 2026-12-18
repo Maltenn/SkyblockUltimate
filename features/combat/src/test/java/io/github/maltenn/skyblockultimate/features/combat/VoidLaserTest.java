@@ -42,7 +42,7 @@ class VoidLaserTest {
             });
         }
         game.accept(new Facts.HypixelHello("PRODUCTION"));
-        location("the_end");
+        location("combat_3");
         game.accept(new Facts.Scoreboard(GameText.of("SKYBLOCK"), List.of(GameText.of("Slayer Quest"),
                 GameText.of("Voidgloom Seraph IV"))));
     }
@@ -112,7 +112,7 @@ class VoidLaserTest {
         assertTrue(values.get(VoidLaser.LEARNED).orElseThrow());
         assertEquals(7, values.get(VoidLaser.LENGTH).orElseThrow());
         location("hub");
-        location("the_end");
+        location("combat_3");
         read("Me", "175M", seat(12));
         assertEquals(7, values.get(VoidLaser.SECONDS).orElseThrow());
         game.kernel().settings().set(VoidLaser.LEARN, false);
@@ -149,7 +149,7 @@ class VoidLaserTest {
         read("Me", "175M", seat(10));
         assertTrue(values.get(VoidLaser.STATE).isEmpty());
         assertTrue(events.isEmpty());
-        location("the_end");
+        location("combat_3");
         read("Me", "175M", seat(10));
         assertEquals(1, labels().size());
         game.kernel().settings().set(Setting.toggle("combat.void_laser.enabled", true), false);

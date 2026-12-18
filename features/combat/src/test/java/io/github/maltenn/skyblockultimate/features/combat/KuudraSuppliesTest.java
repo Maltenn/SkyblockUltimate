@@ -36,7 +36,7 @@ class KuudraSuppliesTest {
         game.services().triggers().listen(Id.of("combat.kuudra_phase"), data -> phases.add((String) data.get("phase")));
         game.services().triggers().listen(Id.of("combat.kuudra_supply_recovered"), deliveries::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
-        location("kuudras_hollow");
+        location("kuudra");
     }
 
     @AfterEach
@@ -117,7 +117,7 @@ class KuudraSuppliesTest {
         location("hub");
         assertTrue(values.get(DISTANCE).isEmpty());
         assertTrue(game.session().mobs().watchedBlocks().isEmpty());
-        location("kuudras_hollow");
+        location("kuudra");
         game.accept(new Facts.Entities("Me", 100, 64, 0, List.of()));
         chat("You picked up supplies!");
         assertEquals(80.0, values.get(DISTANCE).orElseThrow());

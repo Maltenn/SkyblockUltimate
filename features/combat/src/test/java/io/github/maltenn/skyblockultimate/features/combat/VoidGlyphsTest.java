@@ -20,7 +20,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ class VoidGlyphsTest {
             });
         }
         game.accept(new Facts.HypixelHello("PRODUCTION"));
-        location("the_end");
+        location("combat_3");
     }
 
     @AfterEach
@@ -85,16 +84,16 @@ class VoidGlyphsTest {
     @Test
     void ownFightOnlyAndWatchStartsBeforeBaseline() {
         read("Other", beacon(SeenEntity.CARRIED_BLOCK, 1, 3), NEAR);
-        assertTrue(game.session().mobs().watchedBlocks().isEmpty());
+        assertFalse(game.session().mobs().watchedBlocks().contains(GlyphTracker.BEACON));
         assertTrue(events.isEmpty());
         read("Me");
-        assertEquals(Set.of(GlyphTracker.BEACON), game.session().mobs().watchedBlocks());
+        assertTrue(game.session().mobs().watchedBlocks().contains(GlyphTracker.BEACON));
         read("Me", NEAR);
         assertTrue(values.get(VoidGlyphs.STATE).isEmpty());
         read("Me", NEAR, FAR);
         assertEquals(1L, values.get(VoidGlyphs.COUNT).orElseThrow());
         read(null);
-        assertTrue(game.session().mobs().watchedBlocks().isEmpty());
+        assertFalse(game.session().mobs().watchedBlocks().contains(GlyphTracker.BEACON));
         tick(2100);
         assertTrue(values.get(VoidGlyphs.STATE).isEmpty());
         assertTrue(values.get(VoidGlyphs.SKULLS).isEmpty());
@@ -134,8 +133,8 @@ class VoidGlyphsTest {
         assertEquals(4.9, values.get(VoidGlyphs.LIFETIME).orElseThrow());
         assertTrue(values.get(VoidGlyphs.LEARNED).orElseThrow());
         location("hub");
-        assertTrue(game.session().mobs().watchedBlocks().isEmpty());
-        location("the_end");
+        assertFalse(game.session().mobs().watchedBlocks().contains(GlyphTracker.BEACON));
+        location("combat_3");
         read("Me");
         assertEquals(1L, values.get(VoidGlyphs.MISSED).orElseThrow());
         assertEquals(4.9, values.get(VoidGlyphs.LIFETIME).orElseThrow());
@@ -162,8 +161,8 @@ class VoidGlyphsTest {
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(s ->
                 s instanceof Shape.Outline box && !box.throughWalls() && box.filled()));
         assertTrue(game.services().worldShapes().shapes().stream().anyMatch(Shape.Beam.class::isInstance));
-        game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "the_end", null));
-        assertTrue(game.session().mobs().watchedBlocks().isEmpty());
+        game.accept(new Facts.Location("mini2B", "SKYBLOCK", null, "combat_3", null));
+        assertFalse(game.session().mobs().watchedBlocks().contains(GlyphTracker.BEACON));
         assertTrue(values.get(VoidGlyphs.STATE).isEmpty());
         assertFalse(label("Glyph 3.4s"));
     }

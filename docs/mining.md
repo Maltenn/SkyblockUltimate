@@ -1082,6 +1082,48 @@ Abandoned digs incur no tracked cost. Bare books stay unpriced. No donation valu
 dust check, solver, Muncher, sack withdrawal, tooltip changes or powder stack overlays.
 
 
+## Flowstate (`mining.flowstate`)
+
+Hold a Flowstate pickaxe, drill or gauntlet in the Dwarven Mines, Crystal Hollows,
+Mineshafts, the End or the Crimson Isle. The card counts predicted breaks of known
+mining blocks and shows the time left. Estimated Mining Speed is the enchantment
+level times the first 200 blocks. The estimate stays separate from Breakpoints
+because Tab may already include it. Expand the card for progress and your best.
+
+Only your own breaks and Pickobulus results restart the ten seconds. Putting the
+tool away pauses counting while the timer continues. Another Flowstate tool
+updates the estimate. Changing island, sidebar server, profile or counting mode
+ends the streak. Each profile keeps separate live records for the two modes.
+
+With `count_spread` on, matching material within three blocks on each axis and
+500 ms of your break can count as spread. Pickobulus suppresses these changes
+until the result arrives or five seconds pass. Turn this setting off to count
+only direct breaks. Without the block change feed, Pickobulus chat still works.
+
+Under `mining.flowstate.`, `hud`, `count_spread`, `warn` and `best_alert` start on.
+The warning fires once per pause at `warn_seconds` (3) from `warn_from` (50)
+blocks. Enable `sound` for a cue. A streak beating an earlier record gets a
+message when it ends if it reached `best_from` (200).
+
+Values under `mining.flowstate_` are `streak`, `bonus`, `left_tenths`, `maxed`,
+`level` (held tool) and `best`. Rules can listen for `maxed` (seconds, level),
+`ending` (blocks, seconds_left, even with alerts off) and `ended` (blocks,
+seconds, maxed, best) with the same prefix.
+
+### Not verified yet
+
+Record the optional Flowstate step with Tab Stats open. Check whether
+`BlockBroken` fires for every custom mining break, whether spread and Pickobulus
+count, the bonus per level and the ten-second deadline. Test tool swaps, warps
+and changes of block type. Check the 500 ms and three-block limits at high ping
+and watch for a nearby miner's breaks counted as spread. Note any direct streak
+text in chat, action bar or Tab. No reference reads such a line.
+
+### Not in this run
+
+Spider's Den, Gold Mine, Deep Caverns, a luck score, correcting Breakpoints,
+mining blocks per second, sharing bests and a reset command.
+
 ## Against the other mods
 
 - Puzzler keeps the real block visible and clears the marker after mining.

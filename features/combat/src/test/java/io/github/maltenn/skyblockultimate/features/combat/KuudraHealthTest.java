@@ -38,7 +38,7 @@ class KuudraHealthTest {
         game.services().triggers().listen(Id.of("combat.kuudra_boss_spotted"), spotted::add);
         game.services().triggers().listen(Id.of("combat.kuudra_boss_step"), steps::add);
         game.accept(new Facts.HypixelHello("PRODUCTION"));
-        location("kuudras_hollow");
+        location("kuudra");
     }
 
     @AfterEach

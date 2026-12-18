@@ -1372,7 +1372,7 @@ state on the client thread and return `Element.EMPTY` to pass.
 ## Sign suggestions (`SignSuggestions` service)
 
 `SignSuggestions.add(owner, provider)` registers a local offer for a sign's lines. The first
-provider with a suggestion wins. A suggestion has a short label and 1–15 digits. On 26.4,
+provider with a suggestion wins. A suggestion has a short label and 1 to 15 digits, optionally followed by a decimal point and one digit. On 26.4,
 `PriceSign` reads the messages through an optional accessor and Tab fills the focused vanilla
 edit box once per press. If access fails, providers get an empty list and Tab copies instead.
 There is no automatic clipboard write, submission or screen close.
@@ -2391,3 +2391,49 @@ title and chain lore with and without Metaphysical Serum.
 
 Ultrasequencer and note playback are outside this feature. Click blocking, click changes and
 slot replacements are deliberately excluded. Rewards stay in `items.experiment_profit`.
+
+## Cancelled Bazaar orders (items.bazaar_reorder)
+
+The Cancelled panel keeps the latest three cancellations this session. It shows the newest
+one and switches to a matching product when you open its page. Compare the old unit price
+with the top buy order or lowest sell offer. A warning means the old price has been beaten.
+Click Reorder to search. Tab offers the old amount before the usual quantities and the old
+price on the corresponding price screen. You confirm each step. The original chat stays
+visible and nothing is copied automatically.
+
+For buys, the last populated personal or co-op order list supplies up to 28 orders. The
+amount comes from Cancel Order within 60 seconds. Matching allows for rounded fills
+(50 for k, 50,000 for M) and a 1% refund difference. A missing price can be inferred
+from the refund per item to one decimal place. For a tie, the next populated list within
+60 seconds must show exactly one candidate missing, counting duplicates. Without enough
+evidence there is no new buy reminder. Sell refunds name the item and amount directly.
+Missing or conflicting offer prices show Unknown and give no price suggestion.
+
+### Settings
+
+Under `items.bazaar_reorder.`, `panel`, `button`, `sign_amount` and `sign_price` default
+to on. `keep_minutes` defaults to 10 (1 to 60). Changing profile clears the history.
+Sign offers require the matching product within 60 seconds and allow 10 seconds after
+menu close. With no sign access, Tab uses the preceding amount or price menu to copy.
+
+### Values and triggers
+
+The active entry publishes `items.bazaar_cancelled_item`, `items.bazaar_cancelled_side`
+(`buy` or `sell`), `items.bazaar_cancelled_amount` and, when known,
+`items.bazaar_cancelled_price`. `items.bazaar_reorder_sign` supplies the amount to the
+quantity provider. `items.bazaar_cancelled` fires once with side, item, amount and price
+(0.0 if unknown). A setup line removes the newest matching side and item and fires
+`items.bazaar_reordered` with side and item.
+
+### Not verified yet
+
+Use `/sbu record` for the order list and Order options for a buy, a sell and a partially
+filled order. Capture titles, slots, full lore, any product name, both cancel messages,
+the next menu and all four lines of both signs for both sides. Check whether selling
+asks for an amount by sign or menu, whether the price sign accepts `5.1` and what
+`/bz <item>` does without a Booster Cookie. The price sign wording remains unverified.
+
+### Not done yet
+
+No automatic navigation, submissions, repricing, outbidding or persistence across restarts.
+Flips and daily limits are separate features.

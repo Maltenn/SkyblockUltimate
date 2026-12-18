@@ -10,7 +10,7 @@ final class SlayerAreas {
 
     static boolean ignored(String id) {
         return switch (id) {
-            case "dungeon", "kuudras_hollow", "garden" -> true;
+            case "dungeon", "kuudras_hollow", "kuudra", "garden" -> true;
             default -> false;
         };
     }

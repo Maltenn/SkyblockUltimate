@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.features.world;
 
+import io.github.maltenn.skyblockultimate.api.skyblock.Islands;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -45,6 +46,6 @@ final class WarpList {
     }
 
     List<Warp> on(String island) {
-        return rows.stream().filter(row -> row.island().equals(island)).toList();
+        return rows.stream().filter(row -> row.island().equals(Islands.id(island))).toList();
     }
 }

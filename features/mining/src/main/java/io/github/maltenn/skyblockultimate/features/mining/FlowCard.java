@@ -1,0 +1,23 @@
+package io.github.maltenn.skyblockultimate.features.mining;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.util.ArrayList;
+
+record FlowCard(long blocks, long bonus, long tenths, long best, long warning, boolean direct, boolean record) {
+    Element render(boolean details) {
+        if (blocks == 0) return Element.EMPTY;
+        var rows = new ArrayList<Element>();
+        Tone time = tenths <= 10 ? Tone.DANGER : tenths <= warning * 10 ? Tone.WARNING : Tone.NEUTRAL;
+        rows.add(Ui.row("~+" + bonus + " ⸕", tenths / 10 + "." + tenths % 10 + "s", time));
+        if (record) rows.add(Ui.chip("New best", Tone.SUCCESS));
+        if (details) {
+            rows.add(Ui.meter(blocks / 200f, Tone.ACCENT));
+            rows.add(Ui.row("Best", Long.toString(best)));
+            if (direct) rows.add(Ui.hint("own breaks only"));
+        }
+        return Ui.card(Ui.header("Flowstate", blocks >= 200 ? Ui.value(Long.toString(blocks), Tone.SUCCESS)
+                : Ui.value(blocks + "/200", Tone.ACCENT)), rows);
+    }
+}
