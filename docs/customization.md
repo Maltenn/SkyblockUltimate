@@ -455,6 +455,7 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | Feature | Effect | Settings |
 | --- | --- | --- |
 | [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
+| [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label` |
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),

@@ -61,7 +61,7 @@ class EverydayPatternsTest {
         var keys = new HashSet<String>();
         for (var owner : List.of(
                 AuctionPatterns.class, SackPatterns.class, AuctionBid.class, BeaconPatterns.class, BitsPatterns.class,
-                CalcSigns.class, ChatAlerts.class, ChatChannelPatterns.class,
+                BridgePatterns.class, CalcSigns.class, ChatAlerts.class, ChatChannelPatterns.class,
                 CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
                 FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class,
                 LevelBarPatterns.class, MagicalPowerPatterns.class, PromptPatterns.class,

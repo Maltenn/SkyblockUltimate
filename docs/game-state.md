@@ -1842,6 +1842,13 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.fishing.golden_weak` | observed | The Golden Fish is weak! · SkyHanni GoldenFishTimer.kt |
 | `chat.fishing.golden_gone` | observed | The Golden Fish swims back beneath the lava... (one to three dots) · SkyHanni GoldenFishTimer.kt |
 
+## Guild bridge (#553)
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.bridge.guild_line` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] lrg89 [Iron]: h` |
+| `chat.bridge.body` | unverified (no reference) | `Alex: hello`, `Alex » hello`, `Alex > hello` |
+
 ## Additional dungeon patterns
 
 Feature keys use API `TextPattern` declarations. Observed means the source reads this form.
