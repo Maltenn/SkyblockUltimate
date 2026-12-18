@@ -246,6 +246,13 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.fetchur_thanks` | observed | `[NPC] Fetchur: thanks thats probably what i needed` · SkyOcean FetchurHelper.kt |
 | `chat.mining.fetchur_tomorrow` | unverified | `[NPC] Fetchur: come back another time, maybe tmrw` (no reference) |
 | `chat.mining.puzzler_clue` | observed | `[NPC] Puzzler: ◀▲◀▲▲▶▶◀▲▼` gives `arrows` · Skyblocker Puzzler.java, PuzzlerTest.java |
+| `chat.mining.king_talisman` | observed | `You have received a King Talisman!` · SkyHanni KingTalismanHelper.kt |
+| `menu.mining.commissions` | observed | `Commissions` · SkyHanni KingTalismanHelper.kt |
+| `area.mining.royal_palace` | observed | `Royal Palace` · SkyHanni DiscordLocationKey.kt |
+| `chat.mining.cult_attended` | observed | `[NPC] Dalir: You’ve now attended 8 meetings of the Cult of the Fallen Star! As a reward, here's some Starfall!` gives `count` · SkyHanni StarCultAchievement.kt |
+| `chat.mining.don_full` | observed | `[NPC] Don Expresso: I DON'T FEEL SO GOOD...` · SkyHanni DonExpressoFeedingReminder.kt |
+| `sidebar.mining.gourmand_remaining` | observed | `Remaining: 80 Tasty Mithril` gives `left`, `Remaining: FULL` gives `full` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.gourmand_yours` | observed | `Your Tasty Mithril: 70 (+70)` gives `yours` · SkyHanni ScoreboardPattern.kt |
 | `menu.mining.sky_mall_current` | observed | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` · SkyHanni HotxPatterns.kt |
 | `chat.mining.chest_found` | observed | `You uncovered a treasure chest!` starts one timer · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_opened` | observed | `TREASURE CHEST OPENED!` starts treasure rewards · `CHEST LOCKPICKED` starts treasure rewards · SkyHanni PowderMiningChatFilter.kt |
@@ -790,6 +797,8 @@ and Brass and the parenthesized charm suffix still need a recording.
 | `tab.garden.traps` | observed | SkyHanni TabWidget.kt |
 | `menu.garden.crop_diagnostics` | observed | SkyHanni GreenhouseUtils.kt |
 | `menu.garden.pest_trap` | observed | SkyHanni PestTrapApi.kt, SkyOcean PestBaitType.kt |
+| `chat.garden.pest_loot` | observed | SkyHanni PestApi.kt |
+| `chat.garden.pest_rare_drop` | observed | SkyHanni PestProfitTracker.kt |
 | `lore.garden.greenhouse_next_stage` | observed | SkyHanni GrowthCycle.kt |
 | `lore.garden.greenhouse_status` | observed | SkyHanni HarvestableHighlight.kt |
 | `lore.garden.greenhouse_drops` | observed | SkyHanni HarvestableHighlight.kt |
@@ -2300,6 +2309,12 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | --- | --- | --- |
 | `lore.fishing.rod_part` | observed | Feesh RodPartUtils.kt · `ථ Treasure Hook`, `ථ Hook NONE` (examples built from its regex) |
 
+## Junk books (#616)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `lore.fishing.book_enchant` | observed | Feesh ItemUtils.kt, Items.kt; SkyHanni EnchantParser.kt · `Corruption I`, `Corruption 1`, `Frail VI` |
+
 ## Fishing records (#581)
 
 | Key | Confidence | Source · example |
@@ -2325,6 +2340,19 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | `sidebar.combat.slayer_area` | observed | SkyHanni SlayerApi.kt (checkTypeForCurrentArea) · `Graveyard` (sidebar spellings on the `slayer_wrong` playtest step) |
 | `menu.combat.slayer_not_spawnable` | observed | SkyHanni BlockNotSpawnable.kt (slayer.notspawnable) · `Doesn't exist here!` |
 
+## Ghosts (#619)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.combat.ghost_drop` | observed | SkyHanni GhostTracker.kt (itemdrop) · `RARE DROP! Sorrow (+183 Magic Find)` (optional suffix needs recording) |
+| `chat.combat.kill_combo_end` | observed | SkyHanni GhostTracker.kt (killcombo.end) · `Your Kill Combo has expired! You reached a 1,187 Kill Combo!` |
+| `chat.combat.ghost_bag_of_cash` | observed | SkyHanni GhostTracker.kt (bagofcash) · `The ghost's death materialized 1,000,000 coins from the mists!` |
+| `tab.combat.ghost_bestiary` | observed | SkyHanni GhostTracker.kt (tablist.bestiary, tablist.bestiarymax) · ` Ghost 21: 29,614/40,000`, ` Ghost 25: MAX` |
+| `sidebar.combat.ghost_area` | observed | SkyHanni GhostTracker.kt and DiscordLocationKey.kt · `The Mist` |
+
+Also reuses `chat.sacks.summary`, `chat.sacks.hover_row`, the action-bar skill XP and the sidebar purse.
+The separate `chat.fold.ability` pattern misses comma combos like `1,187`.
+
 ## Supercraft max (#574)
 
 | Key | Confidence | Source and examples |
@@ -2342,6 +2370,25 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | Key | Confidence | Source and examples |
 | --- | --- | --- |
 | `lore.items.exp_levels` | observed | SkyHanni XPInInventories.kt (misc.xp-in-inventory.exp-levels.new), Skyblocker ItemUtilsTest.java · `10 XP Levels`, `Apply Cost: 140 Exp Levels` |
+
+## Evolving items and stacking progress (#615)
+
+| Custom-data field | Meaning and source |
+| --- | --- |
+| `seconds_held` | Inventory seconds for general evolving stacks (SkyHanni SkyBlockItemModifierUtils) |
+| `bottle_of_jyrre_seconds` | New Bottle of Jyrre seconds (SkyHanni SkyBlockItemModifierUtils) |
+| `rift_discrite_seconds` | Discrite seconds in the Rift (SkyHanni SkyBlockItemModifierUtils) |
+| `trainingWeightsHeldTime` | Training Weights age, assumed seconds toward 5,500 minutes (Skyblocker EvolvingItemProgressTooltip) |
+| `enchantments.<id>` | Displayed level (Skyblocker StackingEnchantProgressTooltip) |
+| `expertise_kills` | Expertise kills (Skyblocker StackingEnchantProgressTooltip) |
+| `compact_blocks` | Compact blocks (Skyblocker StackingEnchantProgressTooltip) |
+| `farmed_cultivating` | Cultivating crops (SkyHanni SkyBlockItemModifierUtils and Skyblocker StackingEnchantProgressTooltip) |
+| `champion_combat_xp` | Champion Combat XP (Skyblocker StackingEnchantProgressTooltip) |
+| `hecatomb_s_runs` | Hecatomb S runs (Skyblocker StackingEnchantProgressTooltip) |
+| `absorb_logs_chopped` | Absorb logs (Skyblocker StackingEnchantProgressTooltip) |
+| `toxophilite_combat_xp` | Toxophilite Combat XP (Skyblocker StackingEnchantProgressTooltip) |
+
+Missing counters fall back to `items.enchant_entry` through `items.enchant_line`. Abbreviated counts yield approximate remainders.
 
 ## Compact chat (#594)
 

@@ -620,6 +620,38 @@ also count, and a mob that dies between reads can be missed. Record a crowded En
 normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bestiary summary
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
 
+### Ghosts (#619, `combat.ghosts`)
+
+In The Mist in the Dwarven Mines, the Ghosts card shows session kills, drops, coins and
+profit, plus rates per active hour for kills, coins, profit and Combat XP. Enabled by default.
+
+- `kill_source` defaults to `auto`. The tracker compares the Ghost count in the Bestiary
+  tab widget with the previous profile reading. A first reading, decrease or jump over 50
+  sets the baseline. Readings elsewhere in the mines update only the baseline.
+- Missing, MAX or over 60 seconds old? Each positive Combat XP gain up to 10,000 estimates
+  one kill (`~`). Fast kills can share a gain. Choose `xp` to always estimate or `bestiary`
+  to count only numeric changes. Add Bestiary in `/widget` for exact counts.
+- Rare drop chat counts Sorrow, Plasma, Volta and Ghostly Boots. Only lines showing Magic
+  Find enter the average. `sack_loot` adds other positive sack rows. Prices use Bazaar instant
+  sell, then lowest BIN, then NPC. A `~` on profit means some loot had no price.
+- `coins` counts purse gains from 2 through `coins_cap` (default 15,000) with menus closed.
+  Other gains in that range can slip in. The million-coin bag counts separately from chat.
+  `bag_alert` rings a bell. `alert_value` sets the title and sound threshold for rare drops
+  (default 1,000,000, zero includes unpriced drops). Sorrow also shows the previous streak.
+- `/sbu tracker reset ghosts` clears session counts and rates. Profile totals, the streak
+  since Sorrow, the best expired Kill Combo and the Bestiary baseline survive.
+- Widgets read `ghosts.in_mist`, `kill_source`, `bestiary_level`, `bestiary_kills`, `kills`,
+  `kills_total`, `since_sorrow`, `sorrows`, `drops`, `average_magic_find`, `best_kill_combo`,
+  `coins`, `profit`, `profit_unpriced`, `kills_per_hour`, `coins_per_hour`, `profit_per_hour`
+  and `combat_xp_per_hour` (all under `ghosts.`). Rules can use `ghosts.drop`, `ghosts.sorrow`,
+  `ghosts.bag_of_cash` and `ghosts.kill_combo_ended`.
+
+**Recording needed.** On 26.x check The Mist boundaries, Ghost level digits or Roman numerals,
+MAX and widget update frequency. Capture all four drops with and without Magic Find, the icon
+(U+E01A or ✯), and whether sacked Sorrow, Plasma and Volta still print chat. Compare purse
+gains with and without Scavenger against the cap, match the bag line to its purse jump, check
+single and rapid Combat XP gains, and record a comma-separated Kill Combo expiry.
+
 <a id="deployables"></a>
 ### Runic and corrupted mobs (#583, `combat.special_mobs`)
 
@@ -3731,6 +3763,35 @@ profiles resets the comparison.
 and their slot mapping, `Hook NONE`, description lengths and the trailing blank.
 Check `hook`, `line` and `sinker` compounds, the case of each `part` ID and whether
 `expertise_kills` updates on the held item. Repeat for lava rods and fishing weapons.
+
+## Junk books (#616, `fishing.junk_books`)
+
+On by default everywhere in SkyBlock. Red marks books on your list or worth less than
+20,000 coins each. A combined book qualifies if every enchant is listed or the sum of
+all enchant prices is below the limit. One unknown price rules out the price check.
+Prices use Bazaar instant sell, then lowest BIN, then NPC. A locked book or any
+enchant on your keep list always protects the whole book. Nothing is sold or dropped.
+
+Under `fishing.junk_books`, `enabled` controls the feature. Set `names` (default
+`Corruption I`) and `keep` (empty) with comma-separated names. `Corruption 1`,
+`Corruption I` and `ENCHANTMENT_CORRUPTION_1` match the same level. Use `Corruption`
+for all levels. Single books also match their shown enchant name. Set `max_value`
+from 0 to 100,000,000 coins. Zero disables the price rule.
+
+`menus` and `inventory` start on, `hotbar` off. `level` keeps the aqua Roman numeral
+on marked single-enchant books. `tooltip` explains the mark and shows the price when
+known. Both start on. Locked items keep their lock indicator.
+
+`fishing.junk_books` counts marked books in player slots 0–35, including stacks.
+`fishing.junk_books_value` sums priced copies and is absent when none are priced.
+`fishing.junk_book_added` reports the first new name, net count increase and coins
+when priced. Initial and profile snapshots establish a baseline. Changing rules
+or prices alone cannot trigger an arrival.
+
+**Recording needed.** Capture a fished book with Roman and numeric levels, including
+the anvil line, application hint and rarity. Check dropped and combined enchant data,
+especially ultimate IDs whose names differ. Compare common drops against Bazaar
+and BIN-only prices. Check tint and level over `items.rarity_background` beside locks.
 
 ## Short catch lines (#578, `fishing.compact_catch`)
 

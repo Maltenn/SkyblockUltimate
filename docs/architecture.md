@@ -185,6 +185,7 @@ Two levels, so that no feature ever parses raw game text.
 
 Experimental `api.world` signals include read-only `ItemUsed`, client-predicted `BlockBroken` and watched `ParticleSeen` before render limits, with `Particles.available()` for fallback.
 Experimental `Sounds.watch` delivers client-thread `SoundHeard` events with raw pitch and volume before filtering standard sound instances. Check `Sounds.available()` for hook failure.
+Experimental `Sounds.quiet` stops or thins positional sounds by exact id even near the player. Zero mutes and the strictest rule wins. Use `quieted(ids)` for counts and `quietAvailable()` for fallback.
 Experimental `PlayerPosition` provides optional client-thread feet coordinates via `feet()`, with `available()` false if the platform hook is missing or fails.
 Its optional `look()` and `walkSpeed()` return client yaw and pitch and the estimated Speed stat excluding sprint.
 Its independent experimental `target()` reads only the vanilla crosshair block id and corner, with `targetAvailable()` false if the read fails or has no source.

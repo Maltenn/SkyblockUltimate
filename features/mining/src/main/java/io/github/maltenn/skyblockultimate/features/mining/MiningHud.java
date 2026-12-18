@@ -50,6 +50,13 @@ public final class MiningHud implements Feature {
                         ScrapTracker.SPLIT_MAYHEM,
                         WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
                         TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE,
+                        MiningDailies.KING_TODAY, MiningDailies.KING_MET_TODAY,
+                        MiningDailies.KING_LEFT, MiningDailies.KING_NEXT_MISSING,
+                        MiningDailies.KING_NEXT_MISSING_SECONDS, MiningDailies.KINGS_MET,
+                        MiningDailies.KING_SHOW, MiningDailies.CULT_ACTIVE,
+                        MiningDailies.CULT_SECONDS, MiningDailies.CULT_SHOW,
+                        MiningDailies.GOURMAND_LEFT, MiningDailies.GOURMAND_YOURS,
+                        MiningDailies.GOURMAND_CARRIED, MiningDailies.GOURMAND_SHOW,
                         Scatha.WORM_COOLDOWN, Scatha.WORM_LAST, Scatha.WORMS_SINCE_SCATHA,
                         Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION)
                 .preview(ScrapTracker.SCRAP_SHOW, true)
@@ -71,6 +78,15 @@ public final class MiningHud implements Feature {
                 .preview(Fetchur.AMOUNT, 20L)
                 .preview(Fetchur.HAVE, 3L)
                 .preview(Fetchur.SOURCE, "asked")
+                .preview(MiningDailies.KING_SHOW, true)
+                .preview(MiningDailies.KING_TODAY, "Emkam")
+                .preview(MiningDailies.KING_MET_TODAY, false)
+                .preview(MiningDailies.KING_LEFT, 840L)
+                .preview(MiningDailies.KINGS_MET, 2L)
+                .preview(MiningDailies.CULT_SHOW, true)
+                .preview(MiningDailies.CULT_ACTIVE, false)
+                .preview(MiningDailies.CULT_SECONDS, 500L)
+                .preview(MiningDailies.GOURMAND_SHOW, false)
                 .preview(TreasureChests.OPEN, 2L)
                 .preview(TreasureChests.NEXT, 41L)
                 .preview(TreasureChests.SHOW, true)
@@ -291,6 +307,31 @@ public final class MiningHud implements Feature {
             String text = amount + "× " + values.get(Fetchur.ITEM).orElse("") + suffix + " · " + have + "/" + amount;
             rows.add(Ui.row("Fetchur", text, have >= amount ? Tone.SUCCESS : Tone.INFO));
         });
+        if (values.get(MiningDailies.KING_SHOW).orElse(false)) {
+            boolean met = values.get(MiningDailies.KING_MET_TODAY).orElse(false);
+            String text = met ? values.get(MiningDailies.KING_NEXT_MISSING)
+                    .map(name -> "Next " + name + " in " + MiningDailies.countdown(
+                            values.get(MiningDailies.KING_NEXT_MISSING_SECONDS).orElse(0L))).orElse("All met")
+                    : values.get(MiningDailies.KING_TODAY).orElse("") + " · "
+                            + MiningDailies.countdown(values.get(MiningDailies.KING_LEFT).orElse(0L)) + " left";
+            rows.add(Ui.row("King", text + " · " + values.get(MiningDailies.KINGS_MET).orElse(0L) + "/7",
+                    met ? Tone.INFO : Tone.WARNING));
+        }
+        if (values.get(MiningDailies.CULT_SHOW).orElse(false)) {
+            boolean active = values.get(MiningDailies.CULT_ACTIVE).orElse(false);
+            String time = MiningDailies.countdown(values.get(MiningDailies.CULT_SECONDS).orElse(0L));
+            rows.add(Ui.row("Star Cult", active ? "now · " + time + " left" : "in " + time,
+                    active ? Tone.SUCCESS : Tone.INFO));
+        }
+        if (values.get(MiningDailies.GOURMAND_SHOW).orElse(false)) {
+            String pool = values.get(MiningDailies.GOURMAND_LEFT).map(n -> n == 0 ? "full" : n + " left").orElse("…");
+            long yours = values.get(MiningDailies.GOURMAND_YOURS).orElse(0L);
+            long need = MiningDailies.PERSONAL_MINIMUM - yours;
+            long carried = values.get(MiningDailies.GOURMAND_CARRIED).orElse(0L);
+            String text = pool + " · you " + yours + (need > 0 ? " · " + need + " more" : "")
+                    + (carried > 0 ? " · carrying " + carried : "");
+            rows.add(Ui.row("Don", text, need > 0 ? Tone.WARNING : Tone.SUCCESS));
+        }
         values.get(Commissions.SESSION).filter(n -> n > 0).ifPresent(n -> rows.add(Ui.row("Commissions",
                 Span.of(Long.toString(n), ThemeTokens.TEXT), Span.of("  " + values.get(Commissions.PER_HOUR).orElse(0L)
                         + "/h", ThemeTokens.HUD_LABEL))));

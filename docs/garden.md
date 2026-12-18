@@ -576,6 +576,41 @@ Still to come are paste previews (head display names on `HeadStand` and ghost mo
 in `WorldShapes`), DNA Analyzer (name colour on `MenuItem`) and Phantomleaf
 (triangulation using the existing `Sounds` service).
 
+## Pest profit (#618, `garden.pest_profit`)
+
+Enabled by default on the Garden. The card below the Garden panel shows the most profitable
+pests and kill counts, spray spending, net total, active hourly rate and profit per kill.
+Farming between spawns and time with pests alive keep the active clock running.
+
+- Each `chat.garden.pest_loot` line starts a kill unless the previous line named the same pest
+  within one second and the item is new to this group. Six distinct Field Mouse items count once.
+  Two consecutive potato drops count twice. An unfamiliar species goes to **Unknown**.
+- A `chat.garden.pest_rare_drop` goes to the latest kill within three seconds, otherwise to
+  the next kill within three seconds, otherwise to **Unknown**. Rapid kills can misassign loot.
+  An enchantment inventory gain within three seconds counts even after a weapon kill.
+  Unrelated books can count too. Sack summaries never add loot.
+- Prices are captured on arrival using `garden.farming.price_source`, with lowest BIN then
+  NPC fallback for non-Bazaar items. Missing prices keep counts and mark totals **~**.
+  A pet starts at the cheapest known tier (**~**). A matching inventory key within ten seconds
+  corrects the value once.
+- `coins` counts one purse rise from 1,000 through `coins_cap` (default 10,000) within two
+  seconds, outside menus. Sidebar Bits increases within three seconds count at `bits_value`
+  coins each (default zero). `sprays` subtracts the sprayed quantity at instant-buy prices.
+  Both switches default on. Sprays affect the overall total only.
+- `chat` defaults to `value` (priced loot). Choose `keep` or `hide` without changing accounting.
+  Rare lines remain visible. `alert_value` sets the title and bell threshold (one million, zero disables).
+
+**Widget values** under `garden.pest_` include `profit_session`, `profit_per_hour`, `profit_total`, `profit_per_kill`, `kills_session`, `loot_value`, `coins_session`, `bits_session`, `spray_cost`, `last_drop`, `last_kill`, `top_drop`, `profit_by_pest`, `profit_unpriced`.
+Only `profit_total` spans sessions on the same profile. Spray cost is positive.
+
+`garden.pest_kill` supplies `pest` and loot `value` so far. `garden.pest_drop` supplies `pest`, `item`, `count`, `value` and `rare`. `garden.pest_valuable_drop` supplies the same fields except `rare`. Fire `garden.pest_profit_reset` to clear the session and retain the profile total.
+
+**Not verified yet** on 26.x. Record the article, large amounts, vacuum wording, line timing
+and order for Field Mouse, Lunar Moth and Overclocker 3000. Check rare and pet order, icon
+cleaning and suffixes beyond Cocoaleech. Measure purse and Bits timing and amounts. Check
+sacks versus inventory, pet price keys and silent book keys `ENCHANTMENT_PESTERMINATOR_1`
+and `ENCHANTMENT_ULTIMATE_SUNSET_1`. Charming shards and Harvest Feast rare crops are excluded.
+
 ## For developers
 
 - Tab-based features read a widget through `GardenTab.watch` (the widget now, then

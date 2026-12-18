@@ -2,6 +2,10 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
+import io.github.maltenn.skyblockultimate.api.world.Sounds;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -126,6 +130,28 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 } finally {
                     listener.close();
                 }
+                Sounds sounds = mod.kernel().services().get(Sounds.class);
+                check("sound quiet available", sounds.quietAvailable());
+                String flap = "minecraft:entity.phantom.flap";
+                String ambient = "minecraft:entity.phantom.ambient";
+                long flaps = sounds.quieted(Set.of(flap));
+                long cries = sounds.quieted(Set.of(ambient));
+                var player = client.player;
+                Runnable beat = () -> client.getSoundManager().play(new SimpleSoundInstance(
+                        SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1, 1, player.getRandom(),
+                        player.getX(), player.getY(), player.getZ()));
+                try (var _ = sounds.quiet(Map.of(flap, 0, ambient, 60_000))) {
+                    for (int i = 0; i < 2; i++) {
+                        beat.run();
+                        client.getSoundManager().play(new SimpleSoundInstance(
+                                SoundEvents.PHANTOM_AMBIENT, SoundSource.HOSTILE, 1, 1, player.getRandom(),
+                                player.getX(), player.getY(), player.getZ()));
+                    }
+                    check("sound quiet mutes listed id", sounds.quieted(Set.of(flap)) == flaps + 2);
+                    check("sound quiet thins with gap", sounds.quieted(Set.of(ambient)) == cries + 1);
+                }
+                beat.run();
+                check("sound quiet released on close", sounds.quieted(Set.of(flap)) == flaps + 2);
                 client.getConnection().sendCommand("sbu diagnostics copy");
                 String reportText = client.keyboardHandler.getClipboard();
                 check("diagnostics copied full report", reportText.startsWith("Skyblock Ultimate")

@@ -12,6 +12,7 @@
 | [Critters](#critters-395) (`foraging.critters`) | Galatea and Torrhus Canyon including `foraging_2` and `foraging_3` | Birries, Hideonleaf and Hideonsun marks, learned spots, catches |
 | [Honeyhives](#honeyhives-589) (`foraging.honeyhive`) | Torrhus Canyon (`foraging_3`) and optional reminders anywhere | Learned hives, per-hive refill timers, ready reminders, Queen Bee and Beekeeper |
 | [Queen Ant](#queen-ant-611-foragingqueen_ant) (`foraging.queen_ant`) | Torrhus Canyon | Spawn alert, direction and session counts |
+| [Phantom sounds](#phantom-sounds-621-foragingphantoms) (`foraging.phantoms`) | Galatea and Critter Safari | Quiet flaps and repeated cries |
 | [Huntrap guard](#huntrap-guard-598) (`foraging.huntrap_guard`) | All SkyBlock islands | Chat warning before clicking an empty trap |
 | [Invisibug](#invisibug-395) (`foraging.invisibug`) | Galatea including `foraging_2` | Sparkle trail marks (off by default) |
 | [Hunting Box](#hunting-box-406) (`foraging.hunting_box`) | All SkyBlock islands | Whole-box value, surplus list, ready attributes and shard details |
@@ -682,6 +683,36 @@ Record the exact 26.x line and whether it appears in chat or the action bar.
 Check the level, health format and parsed name. Measure spawn distance, delay
 and lifetime. Check whether kills or catches (lasso or trap, if possible) fire
 `MobDied` and capture any catch message. No reference reads a catch line yet.
+
+## Phantom sounds (#621, `foraging.phantoms`)
+
+On by default across Galatea (both `galatea` and `foraging_2`) and the Critter Safari.
+Turn either place off with `galatea` or `safari` under `foraging.phantoms`.
+Only local playback changes. Relative UI and alert sounds pass through, and other
+features still receive watched sounds before filtering.
+
+| Group | Exact ids after `minecraft:entity.phantom.` | Default |
+| --- | --- | --- |
+| `flaps` | `flap` | `mute` |
+| `cries` | `ambient`, `swoop` | `thin` |
+| `hits` | `bite`, `hurt`, `death` | `keep` |
+
+Choose `keep` for normal playback, `mute` for silence or `thin` to hear the first
+play and drop repeats of that same id for `gap_seconds` (4 by default, 1–60).
+A swoop can still warn you immediately after an ambient cry.
+
+`phantoms.active` means rules are in force. If the hook is missing or fails,
+`phantoms.available` is false and playback continues. Widgets and rules can read
+`phantoms.quieted` for the session and `phantoms.quieted_total` for the profile.
+Use `/sbu tracker reset phantoms` to reset the session.
+
+### Not verified yet
+
+- Record which ids Phanpyres, Phanflares and other Galatea and Safari mobs play,
+  how often, and any custom or resource-pack ids outside the six listed above.
+- Listen in Torrhus Canyon and elsewhere. Neither reference includes the canyon,
+  so this feature leaves it alone.
+- Check whether hit and death feedback helps and whether four seconds suits cries.
 
 ## Not done yet
 
