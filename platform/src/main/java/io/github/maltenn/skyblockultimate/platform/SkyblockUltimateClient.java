@@ -1,6 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
 import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
@@ -161,6 +162,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private SkyblockItem lastHeld;
     private ValuePublisher<SkyblockItem> quiverItem;
     private SkyblockItem lastQuiver;
+    private final java.util.EnumMap<EquipmentSlot, ValuePublisher<SkyblockItem>> armor =
+            new java.util.EnumMap<>(EquipmentSlot.class);
+    private final java.util.EnumMap<EquipmentSlot, SkyblockItem> lastArmor =
+            new java.util.EnumMap<>(EquipmentSlot.class);
     /** One background thread for file writes, so saves never stall a frame and never overlap. */
     private final ExecutorService io = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Skyblock Ultimate IO");
@@ -423,6 +428,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         try {
             if (heldItem == null) {
+                armor.put(EquipmentSlot.HEAD, session.values().publish(SkyblockValues.ARMOR_HELMET));
+                armor.put(EquipmentSlot.CHEST, session.values().publish(SkyblockValues.ARMOR_CHESTPLATE));
+                armor.put(EquipmentSlot.LEGS, session.values().publish(SkyblockValues.ARMOR_LEGGINGS));
+                armor.put(EquipmentSlot.FEET, session.values().publish(SkyblockValues.ARMOR_BOOTS));
                 quiverItem = session.values().publish(SkyblockValues.QUIVER_ITEM);
                 heldItem = session.values().publish(SkyblockValues.HELD_ITEM);
             }
@@ -443,9 +452,18 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 if (ninth == null) quiverItem.clear();
                 else quiverItem.set(ninth);
             }
+            for (var entry : armor.entrySet()) {
+                var slot = entry.getKey();
+                SkyblockItem worn = client.player == null ? null
+                        : itemHooks.bridge().read(client.player.getItemBySlot(slot)).orElse(null);
+                if (java.util.Objects.equals(worn, lastArmor.get(slot))) continue;
+                lastArmor.put(slot, worn);
+                if (worn == null) entry.getValue().clear();
+                else entry.getValue().set(worn);
+            }
         } catch (RuntimeException | LinkageError e) {
             if (captureFailures++ < 3) {
-                LOG.error("Skyblock Ultimate could not read the held or quiver item", e);
+                LOG.error("Skyblock Ultimate could not read the held, quiver or armor item", e);
             }
         }
     }

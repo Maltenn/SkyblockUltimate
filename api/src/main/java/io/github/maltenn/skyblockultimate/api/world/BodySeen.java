@@ -5,7 +5,8 @@ import java.util.Objects;
 import java.util.OptionalDouble;
 
 /**
- * Visible living body with its vanilla type id and lower-case variant (shulker dye, otherwise empty).
+ * Visible body. The variant is real or npc for minecraft:player, own or empty for
+ * minecraft:fishing_bobber (both health fields empty), the dye for shulkers and empty otherwise.
  * Client health may differ from the name tag. The client can clamp its max-health attribute,
  * so do not rely on that maximum for large bosses.
  */

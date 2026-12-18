@@ -96,6 +96,22 @@ public final class SkyblockValues {
      */
     public static final ValueKey<SkyblockItem> HELD_ITEM = ValueKey.of("skyblock.held_item", SkyblockItem.class);
 
+    /** Worn SkyBlock item in the helmet slot, absent for empty or vanilla stacks. */
+    public static final ValueKey<SkyblockItem> ARMOR_HELMET =
+            ValueKey.of("skyblock.armor_helmet", SkyblockItem.class);
+
+    /** Worn SkyBlock item in the chestplate slot, absent for empty or vanilla stacks. */
+    public static final ValueKey<SkyblockItem> ARMOR_CHESTPLATE =
+            ValueKey.of("skyblock.armor_chestplate", SkyblockItem.class);
+
+    /** Worn SkyBlock item in the leggings slot, absent for empty or vanilla stacks. */
+    public static final ValueKey<SkyblockItem> ARMOR_LEGGINGS =
+            ValueKey.of("skyblock.armor_leggings", SkyblockItem.class);
+
+    /** Worn SkyBlock item in the boots slot, absent for empty or vanilla stacks. */
+    public static final ValueKey<SkyblockItem> ARMOR_BOOTS =
+            ValueKey.of("skyblock.armor_boots", SkyblockItem.class);
+
     /** SkyBlock item in the ninth hotbar slot, absent for an empty or vanilla stack. */
     public static final ValueKey<SkyblockItem> QUIVER_ITEM = ValueKey.of("skyblock.quiver_item", SkyblockItem.class);
 

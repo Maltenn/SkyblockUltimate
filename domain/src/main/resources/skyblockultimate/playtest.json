@@ -818,6 +818,30 @@
           ]
         },
         {
+          "id": "legion",
+          "title": "Legion and Bobbin' Time",
+          "where": "Hub village, then a busy fishing spot",
+          "todo": [
+            "Wear Legion or Bobbin' Time armor if you have it",
+            "Stand near NPCs and players in the Hub village",
+            "Fish next to other players",
+            "Hover a Bobbin' Time piece and read the enchant line"
+          ],
+          "judge": [
+            "NPCs are not counted as players",
+            "Player count drops when you walk away",
+            "Bobber count matches the rods in the water",
+            "Bobbin' Time percent matches the enchant text"
+          ],
+          "features": [
+            "hud-legion"
+          ],
+          "enable": [
+            "everyday.distance_enchants"
+          ],
+          "optional": true
+        },
+        {
           "id": "rare",
           "title": "Rare sea creature",
           "todo": [

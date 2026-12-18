@@ -165,7 +165,8 @@ public final class Facts {
          * width and height its size, texture is {@code rider:<rider entity id>}, age the seat's client ticks.
          */
         public static final String RIDE = "ride";
-        /** Visible living body. name holds the vanilla type id, texture the variant (null when absent). */
+        /** Visible body. Name holds the vanilla type id. Texture carries the variant (null if absent),
+         * including real or npc for players and own or null for fishing bobbers. */
         public static final String BODY = "body";
         public static final String MOB = "mob";
         /** A body seen dead or unloaded at zero health since the preceding read. */
