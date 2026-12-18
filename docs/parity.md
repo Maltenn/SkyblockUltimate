@@ -25,20 +25,22 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | item-supercraft-max | Maximum Supercraft amount in recipe menus | #574 | 2026-12-17 20:30 (relaunched 20:43) |
-| 2 | fish-compact-catch | Compact sea creature and double hook messages | #578 | 2026-12-17 20:58 |
-| 3 | qol-quicknav | Quick navigation buttons in inventories | #577 | 2026-12-17 21:02 |
-| 4 | chat-drop-custom | Personalized rare-drop announcements | #576 | brief ready, held (everyday busy) |
-| 5 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 6 | price-pet-leveling | Pet leveling profit (level 1 to 100) |  |  |
+| 1 | price-pet-leveling | Pet leveling profit (level 1 to 100) | #580 | 2026-12-17 21:10 |
+| 2 | mine-fetchur | Fetchur daily requested item | #582 | 2026-12-17 21:10 |
+| 3 | combat-special | Runic and corrupted mob identification | #583 | 2026-12-17 21:10 |
+| 4 | fish-records | Fishing personal bests | #581 | 2026-12-17 21:16 |
+| 5 | chat-drop-custom | Personalized rare-drop announcements | #576 | 2026-12-17 21:18 |
+| 6 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
 | 7 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
 | 8 | chat-history | Longer chat history kept across restarts |  |  |
 | 9 | item-anvil | Anvil combining assistant |  |  |
 | 10 | item-tuning | Accessory tuning point overview |  |  |
-| 11 | fish-records | Fishing personal bests |  |  |
-| 12 | item-evolving | Evolving item and stacking enchant progress |  |  |
-| 13 | chat-compact | Compact potion, bestiary and currency messages |  |  |
-| 14 | bz-limit | Daily Bazaar purchase limit tracker |  |  |
+| 11 | item-evolving | Evolving item and stacking enchant progress |  |  |
+| 12 | chat-compact | Compact potion, bestiary and currency messages |  |  |
+| 13 | bz-limit | Daily Bazaar purchase limit tracker |  |  |
+| 14 | mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles |  |  |
+| 15 | mine-scrap | Suspicious Scrap rate and time to scrap |  |  |
+| 16 | combat-mob-icons | Spell out mob type icons in name tags |  |  |
 
 ## Milestones
 
@@ -61,6 +63,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 21:20: landed item-supercraft-max #574 and fish-compact-catch #578 in batch PR #584 (local gate: whole build with platform 4245 JUnit tests, node 16/16, quest validation; GitHub CI green; Supercraft patterns compared with SkyHanni SuperCraftingInventory.kt and Skyblocker SupercraftReminder.java), then qol-quicknav #577 in batch PR #586 (gate 4259 JUnit tests, client game test 326/326, node 16/16, CI green; manager removed a duplicated import and merged the playtest.json steps by hand). Started price-pet-leveling #580 (items), mine-fetchur #582 (mining), combat-special #583 (combat), fish-records #581 (fishing) with briefs from four study agents, and chat-drop-custom #576 (everyday, brief from the last run); 5 of 6 running. Opened #585 (level-split pet prices in the data repo, needed for pet leveling profit). Promoted mine-scatha, mine-scrap, combat-mob-icons (med, S). Workers still cannot write the git index (manager committed). No usage limits. 204 merged; next milestone 205.
 - 2026-12-17 21:05: landed fish-consumables #573 in batch PR #579 (local gate: whole build with platform 4211 JUnit tests, node 16/16, quest validation; GitHub CI green). item-supercraft-max #574 stopped on catalogue registration (it used the session catalogue for feature-local keys); the manager switched it to TextPattern::compiled like SuperpairsPatterns and relaunched it to finish tests and docs. Started fish-compact-catch #578 (small experimental styled ChatFilter decision) and qol-quicknav #577 (experimental api.item.MenuButtons plus a platform host, one command per click; needs the client game test in its batch). chat-drop-custom #576 brief ready, held while everyday is busy. Feesh, Odin, Coleweight, SkyOcean and Skysoft sources are no longer in sources/ (their docs/mods notes still work). Promoted item-evolving, chat-compact and bz-limit to keep 10 queued.
 - 2026-12-17 20:35: landed combat-broodmother #567, item-experiment-profit #566, hud-party #565 and fish-ready-check #568 in batch PR #572 (local gate: whole build with platform 4145 JUnit tests, node 16/16, quest validation; GitHub CI green; no merge conflicts). Spot-checked game text: Broodmother sidebar against SkyHanni SpidersDenApi.kt and TabWidget.kt, party joins against SkyHanni PartyApi.kt. Started mine-nucleus-profit #571 (mining), slayer-wrong #570 (combat, launched after the merge so it starts from the Broodmother change), fish-consumables #573 (fishing) and item-supercraft-max #574 (items) with briefs from four study agents; 4 of 6 running. Promoted item-tuning, item-anvil, chat-drop-custom (med, M). Removed two empty leftover worktree folders (fish-health, mine-nucleus). Workers still cannot write the git index (manager committed). No usage limits. Both mine-nucleus-profit and slayer-wrong finished within the run and landed in a second batch PR #575 (gate 4190 JUnit tests, node 16/16, quest validation, CI green); 2 of 6 now running (fish-consumables #573, item-supercraft-max #574). 200 merged; milestone 195 reached.
 - 2026-12-17 20:10: landed rift-mirror #561, hud-legion #560, item-experiment-pairs #559 and combat-protector #562 in batch PR #569 (local gate: whole build with platform 4026 JUnit tests, node 16/16, quest validation; GitHub CI green); doc conflicts with #564 resolved by union. Started combat-broodmother #567 (combat; extends AreaBosses, learns stage durations), item-experiment-profit #566 (items; reuses Superpairs patterns), hud-party #565 (everyday; experimental party api from the official Mod API party packet, rate-gated, never sends chat) and fish-ready-check #568 (fishing; Feesh alerts read from its public repo) with briefs from four study agents; 4 of 6 running. Promoted fish-ready-check, fish-consumables, fish-compact-catch, fish-records, mine-nucleus-profit (med, S/M; the high todo rows are L or need the overhaul). Workers still cannot write the git index (manager committed). No usage limits. 194 merged; next milestone 195.
@@ -174,7 +177,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | done | PR #426. #415. Worker started 2026-12-17 13:10. |
 | chat-bits | Report Bits gained | SH | missing | low | S | todo | Existing balance reader could supply changes. |
 | chat-rare-drop | Rare-drop titles and sounds | SH/SBO | done | high | S | done | Built-in alerts expose triggers for custom behavior. |
-| chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | next | Promoted 2026-12-17 20:30 to keep 10 queued. Rules exist; add drop placeholders and historical statistics. |
+| chat-drop-custom | Personalized rare-drop announcements | SBO | partial | med | M | codex | #576, started 2026-12-17 21:18. Promoted 2026-12-17 20:30 to keep 10 queued. Rules exist; add drop placeholders and historical statistics. |
 | chat-translate | Translate incoming chat | SH | missing | low | M | todo | Requires optional external translation service and privacy controls. |
 | chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | done | #325, PR #335 (batch, local gate). Needs recording. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | done | PR #435 (#422). |
@@ -242,7 +245,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-midas | Midas weapon bid breakdown | SO | missing | low | S | todo | Original bid and added coins in the tooltip. |
 | item-pet-candy | Pet candy used on max-level pets | SO | missing | low | S | todo | Hypixel hides the line at level 100; matters for value. |
 | item-egg-walk | Prehistoric Egg blocks walked | SO | missing | low | S | todo | Progress toward hatching in the tooltip. |
-| item-supercraft-max | Maximum Supercraft amount in recipe menus | CW | missing | med | S | codex | #574, started 2026-12-17 20:30; relaunched 20:43 to finish tests and docs after the manager switched it to TextPattern::compiled (first run stopped on catalogue registration). Read the ingredients the menu shows and add a "Max" line; display only. |
+| item-supercraft-max | Maximum Supercraft amount in recipe menus | CW | missing | med | S | done | PR #584 (2026-12-17). Max crafts, limit, shortfall and Bazaar cost before clicking; needs recording. |
 | item-tooltip-scroll | Scroll and move oversized tooltips | SS | missing | med | S | todo | Wheel and keys; start at top; reset on unhover. |
 | item-gui-scale | Separate inventory and tooltip GUI scale | SS | missing | med | S | todo | Optional. |
 | item-smooth-swap | Animate item movement inside menus | SS | missing | low | M | todo | Visual only; must never delay the real slot state. |
@@ -281,7 +284,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | ah-undercut | Suggested listing price and copy button | SH/SB | missing | high | S | done | #302, PR #335 (batch, local gate). Needs recording. |
 | ah-history-link | Open external auction history | SH | missing | med | S | todo | Direct Coflnet lookup for selected item. |
 | ah-dark | Dark Auction results and winning bids | SH | missing | low | S | todo | Record winning items and prices. |
-| price-pet-leveling | Pet leveling profit (level 1 to 100) | Feesh | missing | med | S | next | Buy price of a level 1 pet, value at 100, difference per pet; reuse pet XP tables. Promoted 2026-12-17 18:30 to keep 10 queued. |
+| price-pet-leveling | Pet leveling profit (level 1 to 100) | Feesh | missing | med | S | codex | #580, started 2026-12-17 21:10; shows no profit until level-split pet prices land in the data repo (#585). Buy price of a level 1 pet, value at 100, difference per pet; reuse pet XP tables. Promoted 2026-12-17 18:30 to keep 10 queued. |
 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) | Feesh | missing | med | S | next | Promoted 2026-12-17 18:55 to keep 10 queued. Shop price against Bazaar/BIN per item, in the shop menu. |
 | bz-fill-estimate | Estimate order fill without opening the Bazaar | SS | missing | high | M | done | #498, PR #518; needs recording. `items.bazaar_fill`; built on order watch data and top price (Prices has no order-book depth yet). Promoted 2026-12-17 15:55 to keep 10 queued. Keyless Bazaar summary depth, not a third-party server; show range and age; correct from the real order menu. |
 | bz-flip | Bazaar flipping invested coins and profit | SS | missing | med | M | todo | Session and total, built on bz-order-history, tax included. |
@@ -341,12 +344,12 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-ghost | Ghost kills and loot tracker | SH | missing | med | M | todo | Track kills, drops and hourly returns. |
 | combat-arachne | Arachne and Keeper encounter helper | SH | missing | med | M | todo | Spawn countdown, visible targets and fight duration. |
 | combat-broodmother | Broodmother stages and alerts | SH | missing | med | M | done | #567, PR #572 (batch). Needs recording: learns stage durations from live changes. |
-| combat-special | Runic and corrupted mob identification | SH | partial | med | S | todo | Generic name matching exists without dedicated classification. |
+| combat-special | Runic and corrupted mob identification | SH | partial | med | S | codex | #583, started 2026-12-17 21:10; Runic from Mobs.tagColor, Corrupted key UNVERIFIED. Generic name matching exists without dedicated classification. |
 | combat-cocoon | Cocoon warnings | SH/SBO | missing | med | M | todo | Detect encounter-specific cocoon signals. Beyond this: docs/mods/Skysoft.md. |
 | combat-carry | Carry completion tracker | SH | missing | low | M | todo | Track completed runs or bosses per participant. |
 | combat-sacrifice | Draconic sacrifice reward history | SH | missing | low | M | todo | Summarize sacrificed items and rewards. |
 | combat-ragnarock | Ragnarock cast and cancel alerts with Strength gained | Odin | missing | med | S | done | #491, PR #495. Done 2026-12-17. Needs recording. `combat.ragnarock`. Local title and sound only; no party announce. Promoted 2026-12-17 15:40 to keep 10 queued. |
-| combat-mob-icons | Spell out mob type icons in name tags | SO | missing | med | S | todo | Readable type names with custom colours. |
+| combat-mob-icons | Spell out mob type icons in name tags | SO | missing | med | S | next | Promoted 2026-12-17 21:20 to keep 10 queued. Readable type names with custom colours. |
 | combat-saved-anim | Totem animation when an item saves you | SO | missing | low | S | todo | Bonzo Mask, Spirit Mask, Phoenix, Remnant of the Eye; pairs with dungeon-invincibility. |
 | combat-shuriken | Shuriken applied status on mobs | SS | missing | low | S | todo | Visible mobs only. |
 | combat-healing-pool | Wisp healing pool marker | SS | missing | low | S | todo | From visible particles; line plus label. |
@@ -384,10 +387,10 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge | Feesh | missing | med | S | todo | Charge % as slot text, alert when full. |
 | fish-rod-parts | Rod part labels and compact rod tooltip | Feesh | missing | med | S | todo | Hook/Line/Sinker abbreviations in the slot, compacted part lines, Expertise kills. |
 | fish-junk-books | Highlight junk enchanted books from fishing | Feesh | missing | med | S | todo | Slot background for cheap books to sell or drop; configurable list. |
-| fish-compact-catch | Compact sea creature and double hook messages | Feesh/SS | missing | med | S | codex | #578, started 2026-12-17 20:58. Trackers read the raw message before compacting, so detection never breaks (Feesh's own README says other mods break it). Promoted 2026-12-17 20:10 to keep 10 queued. |
+| fish-compact-catch | Compact sea creature and double hook messages | Feesh/SS | missing | med | S | done | PR #584 (2026-12-17). Styled one-line catches with originals on hover (experimental styled ChatFilter decision); needs recording. |
 | fish-creature-routes | Nessie destination and Puddle Jumper arrival alerts | Feesh | missing | low | M | todo | From name tags; needs a Moonglade/Lotus Atoll recording. |
 | fish-trophy-frogs | Trophy Frog discoveries and collection | Feesh | missing | med | M | todo | First-catch alert plus missing frogs and tiers, like fish-trophy-collection. |
-| fish-records | Fishing personal bests | Feesh | missing | med | S | next | Double hook streak, treasure streaks, sharks and Great Whites per festival. Promoted 2026-12-17 20:10 to keep 10 queued. |
+| fish-records | Fishing personal bests | Feesh | missing | med | S | codex | #581, started 2026-12-17 21:16; also covers fish-sharks (live shark count per festival). Double hook streak, treasure streaks, sharks and Great Whites per festival. Promoted 2026-12-17 20:10 to keep 10 queued. |
 | fish-lava-view | Clear lava view while lava fishing | Feesh/SO | missing | med | M | todo | Lava as tinted transparent liquid (or water look), no lava fog; visual only, off by default. |
 | fish-mute | Mute loud fishing sounds | Feesh | missing | low | S | todo | Jade Dragon, Reindrake gift pickups, Dolphin pet stun. |
 | fish-crowd | Nearby players, hooks and Chumcap buckets count | Feesh | missing | low | S | todo | Counts within 30 blocks for spot choice; grey (player counts), off by default. |
@@ -429,19 +432,19 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-pity | Mineshaft pity and cave-in timer | SH | missing | high | M | done | PR #342 (#334). Needs recording. Requires verified mining and instance signals. |
 | mine-precision | Precision Mining target indicator | SH | missing | med | M | todo | Enhance visible server-provided target effects. |
 | mine-flowstate | Flowstate progress and personal best | SH | missing | med | M | todo | Track uninterrupted mining streaks. |
-| mine-fetchur | Fetchur daily requested item | SB | missing | med | S | todo | Match daily clues to known items. Beyond this: docs/mods/SkyOcean.md. |
+| mine-fetchur | Fetchur daily requested item | SB | missing | med | S | codex | #582, started 2026-12-17 21:10; predicts the item from the date before talking to Fetchur. Match daily clues to known items. Beyond this: docs/mods/SkyOcean.md. |
 | mine-puzzler | Puzzler directional clue helper | SB | missing | med | S | todo | Translate displayed directions into a destination. |
 | mine-goblin | Golden Goblin and Goblin Raid information | SH | partial | med | M | todo | Generic highlighting exists. Missing raid-specific state and alerts. |
 | mine-monolith | Dark Monolith location checklist | SH | missing | low | M | todo | Track checked candidate locations. |
 | mine-dailies | King, Don Expresso and Fallen Star reminders | SH | missing | med | M | todo | Combine recurring mining tasks and timers. |
 | mine-breakpoints | Mining speed tick breakpoints per block | CW | missing | high | M | done | #467. Done 2026-12-17, PR #476. Adds experimental PlayerPosition.target(). Needs recording. |
 | mine-efficient-miner | Efficient Miner heatmap for Umber and Tungsten | CW | missing | med | M | todo | Colour visible blocks by how many neighbours one break clears; line of sight only. |
-| mine-scrap | Suspicious Scrap rate and time to scrap | CW | missing | med | S | todo | Scrap per hour and seconds from Mineshaft entry to scrap, best and average. |
+| mine-scrap | Suspicious Scrap rate and time to scrap | CW | missing | med | S | next | Promoted 2026-12-17 21:20 to keep 10 queued. Scrap per hour and seconds from Mineshaft entry to scrap, best and average. |
 | mine-tunnel-gems | Glacite Tunnels gemstone vein markers | CW | missing | med | S | todo | Fixed vein locations from our data repo; through-wall drawing off by default. |
 | mine-hollows-spots | Crystal Hollows known spots and natural veins | CW | missing | low | M | todo | Toggleable packs from our own data; through-wall off by default. |
 | mine-creepers | Gunpowder Mines Sneaky Creeper spawn markers | CW | missing | low | S | todo | Static spawn points from our data repo. |
 | mine-weight | Mining weight score and ranking | CW | missing | med | L | todo | Only from client-seen powder, HotM and collection menus (no API key); leaderboard later through our backend. |
-| mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | SO | missing | med | S | todo | Crystal Hollows worm type, cooldown timer, rarity-coloured pet drop title. |
+| mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | SO | missing | med | S | next | Promoted 2026-12-17 21:20 to keep 10 queued. Crystal Hollows worm type, cooldown timer, rarity-coloured pet drop title. |
 | mine-area-walls | Crystal Hollows zone borders | SO | missing | med | M | todo | Borders of the five zones and the Nucleus. |
 | mine-carpets | Recolour Dwarven Mines carpets | SO | missing | low | S | todo | Easier to see while mining. |
 | mine-pass-renew | Auto-renew Crystal Hollows Pass | CW | missing | low | S | skip | Sends a command on a chat trigger (macro). A reminder title with a one-key command is allowed instead. |
@@ -752,7 +755,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | qol-disable | Temporarily disable all features | SBO | partial | med | S | todo | Individual feature switches exist. Dedicated global control needs verification. |
 | qol-calculator | Chat and sign calculator | SH/SB | missing | high | M | done | PR #398. Experimental api.text.TextInputs; needs recording (sign prompts). |
 | qol-radial | Radial menu for common destinations | SB | missing | high | M | todo | User-selected menu and command shortcuts. |
-| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | codex | #577, started 2026-12-17 21:02; adds experimental api.item.MenuButtons and a platform host that sends one command per click (architecture 10.2), so its batch needs the client game test. Configurable buttons for common SkyBlock menus. Beyond this: docs/mods/SkyOcean.md, docs/mods/Skysoft.md. |
+| qol-quicknav | Quick navigation buttons in inventories | SB | missing | high | M | done | PR #586 (2026-12-17). Experimental api.item.MenuButtons, one command per click through the shared platform CommandSend; client game test 326/326; needs recording. |
 | qol-profile | Player profile viewer | SB/SBO | missing | high | L | todo | Include skills, equipment, inventory and profile selection. |
 | qol-networth | Profile net worth breakdown | SB/SBO | missing | high | L | todo | Requires profile data and comprehensive item valuation. |
 | qol-party-finder | Activity-specific party discovery | SBO | missing | high | L | todo | Requires backend, listing requirements and manual party joining. |
