@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.core.alert;
 
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 
 /** What only the platform can do for an alert: write to the player's own chat and play a sound. */
@@ -12,6 +13,20 @@ public interface ClientOutput {
     }
 
     void sound(Alerts.Sound sound);
+
+    default boolean play(SoundChoice choice, double volume, java.nio.file.Path file) {
+        return false;
+    }
+
+    /** An accepted file can still fail while decoding. Callback runs on the client thread. */
+    default boolean play(SoundChoice choice, double volume, java.nio.file.Path file,
+                         Runnable started, Runnable failed) {
+        boolean accepted = play(choice, volume, file);
+        if (accepted) started.run();
+        return accepted;
+    }
+
+    default boolean filesAvailable() { return true; }
 
     /** Output that goes nowhere, for tests and before the game is ready. */
     ClientOutput NONE = new ClientOutput() {

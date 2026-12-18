@@ -2073,3 +2073,30 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
 | `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |
+
+## Dragon summons (#558)
+
+| Key | Confidence | Source | Example or check |
+| --- | --- | --- | --- |
+| `chat.combat.dragon_eye_mine` | observed | SkyHanni DragonFeatures.kt, SBO PartyEventHints.kt | `☬ You placed a Summoning Eye! (2/8)` |
+| `chat.combat.dragon_eye_recovered` | observed | SkyHanni DragonFeatures.kt | `You recovered a Summoning Eye!` |
+| `chat.combat.dragon_eye_other` | unverified | no reference | Check other players' placements, names and rank tags |
+## Treasure fishing (#557)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.fishing.treasure` | observed | SkyHanni FishingProfitTracker.kt, RareDropMessages.kt, AttributeShardsData.kt, ChatFilter.kt · `GREAT CATCH! You caught 133,431 Coins!` · grade from GOOD/GREAT/OUTSTANDING. OUTSTANDING appears in the pattern only. |
+| `chat.fishing.dye_drop` | observed | Skyblocker DyeSpecialEffects.java · `WOW! [MVP+] Finch found a Treasure Dye #12!` · General dye format. Playtest the Treasure Dye name and whether other players' lines reach you. |
+## Coordinate sharing (#556)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.world.share_refused` | observed | SBO ChatMessageQueue.kt · `You cannot say the same message twice!` |
+
+The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
+## George (#552)
+
+| Key | Confidence | Source or purpose |
+| --- | --- | --- |
+| `menu.george.title` | observed | SkyHanni GeorgeHelper.kt · `Offer Pets` |
+| `menu.george.offer` | unverified (no reference) | The offer amount in George's menu |

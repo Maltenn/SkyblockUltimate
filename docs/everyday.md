@@ -1379,3 +1379,65 @@ Use `/sbu record` or the guided playtest to check the following.
 - Plain vanilla stacks without SkyBlock data count as empty. Check whether any appear in
   play. If they do, a follow-up platform event could report the raw empty-slot count.
 - Check the chip beside the hotbar at GUI scales 2, 3 and 4.
+
+## Sounds (#551, `everyday.sounds`)
+
+Put short Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.
+Run `/sbu sound list` to rescan and see files, skips and active routes. The library accepts up to
+200 regular files of at most 4 MiB each. Links and subfolders are skipped. Use 1–64 characters
+including the extension, with ASCII letters, digits, spaces, underscores, dots, parentheses or
+hyphens. No leading dot, double dots, drive letters or path separators. Quote names with spaces.
+A bare name gets `.ogg`. Keep decoded audio within 16 MiB.
+
+Use `<cue>|game:<id>|file:<name>|none [volume] [pitch]` in settings, rule sound actions and
+`/sbu sound play <spec>`. The five cues are `ping`, `level_up`, `bell`, `rare` and `warning`.
+Game ids default to the `minecraft` namespace. Volume accepts 0–1 or a percentage, pitch accepts
+0.5–2, and both default to 1. Values outside those ranges are clamped. Try these previews.
+
+- `/sbu sound play bell`
+- `/sbu sound play file:"rare drop.ogg" 70%`
+- `/sbu sound play game:entity.experience_orb.pickup 0.6 1.5`
+
+In `normal`, a feature or rule route wins, followed by the cue route and then the original
+sound. A direct game or file choice has no cue route. Use `none` to silence a route.
+`built_in` bypasses replacements and plays the original cue (ping for a direct file or game id).
+`off` silences mod alerts and previews. Master volume multiplies the choice volume. Minecraft's
+Master and UI sliders apply to both game sounds and local files, sampled at queue time for files.
+A feature's own sound toggle still decides whether it asks for an alert.
+
+A missing or unreadable file or unknown id falls back to the original cue, with one local warning
+per name per session. A device failure disables file playback until restart. Scans run on setup
+changes and on misses (at most once every 30 seconds for misses). The client decodes clips in the
+background, caches up to 16 MiB and drops excess requests when busy. Nothing is sent to the server.
+
+### Values and rules
+
+Use `sounds.mode`, `sounds.files`, `sounds.routes`, `sounds.route_errors` and `sounds.last`
+(the last played spec, absent until playback). Disabling the feature clears them.
+`sounds.missing` supplies `name` and `route`. `sounds.rescanned` supplies `files`.
+A rule can use `sound file:"rare drop.ogg" 70%` directly.
+
+### Settings
+
+Search for sounds in `/sbu settings`. All keys start with `everyday.sounds.`.
+
+- `enabled` defaults on. Disabling restores normal defaults with no overrides.
+- `mode` defaults to `normal`. `volume` defaults to 100 (0–100).
+- `ping`, `level_up`, `bell`, `rare` and `warning` accept a spec. Leave blank for the original.
+- `routes` accepts semicolon-separated assignments such as
+  `dungeons.quiz=file:quiz.ogg 0.7; rule:drop=game:entity.player.levelup`.
+  Invalid entries are skipped and named in chat.
+- `warn_missing` defaults on. Turn it off to hide missing sound warnings.
+
+### Not verified yet
+
+On Marc's PC check Ogg and WAV loudness against both Minecraft sliders, pitch for both formats,
+and stutter during bursts. Confirm `entity.experience_orb.pickup` plays, an unknown id falls back
+with one chat line, and no output device disables file playback without crashing. Check the
+readability of `/sbu sound list` and `/sbu sound play`.
+
+### Not in this run
+
+MP3 needs another decoder. A picker or browser awaits the settings overhaul. Game sound muting
+and replacement belong to fish-mute and performance. No repeats, positional sounds, pack sharing,
+bundled audio or audio downloads.

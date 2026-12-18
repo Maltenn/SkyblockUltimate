@@ -1,8 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.custom;
 
-import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -19,7 +18,7 @@ import java.util.Optional;
  * <p>The start is {@code chat "text"}, {@code matches "regex"} or {@code trigger <id>}; an optional
  * {@code if <condition>} runs up to {@code do}; after {@code do} come {@code title "text"},
  * {@code bar "text"}, {@code toast "text"} (headed by the rule name),
- * {@code chat "text"}, {@code sound <ping|level_up|bell|warning>}, {@code cooldown <seconds>},
+ * {@code chat "text"}, {@code sound <source> [volume] [pitch]}, {@code cooldown <seconds>},
  * {@code hide} (the chat line is not shown) and {@code replace "text"} (shown as this text instead)
  * in any order. Text goes in double quotes; {@code \"} is a quote inside.
  */
@@ -64,7 +63,7 @@ public final class RuleSpec {
         i++;
         Optional<Template> title = Optional.empty();
         Optional<Template> chat = Optional.empty();
-        Optional<Alerts.Sound> sound = Optional.empty();
+        Optional<SoundChoice> sound = Optional.empty();
         int cooldown = 0;
         boolean hide = false;
         Optional<Template> replace = Optional.empty();
@@ -78,6 +77,7 @@ public final class RuleSpec {
                 continue;
             }
             if (i + 1 >= words.size()) {
+                if (action.equals("sound")) throw new IllegalArgumentException(SoundChoice.grammar());
                 throw new IllegalArgumentException("'" + action + "' needs a value after it");
             }
             String value = words.get(i + 1);
@@ -88,12 +88,18 @@ public final class RuleSpec {
                 case "bar" -> line = Optional.of(Template.parse(unquote(value)));
                 case "toast" -> toast = Optional.of(Template.parse(unquote(value)));
                 case "sound" -> {
-                    try {
-                        sound = Optional.of(Alerts.Sound.valueOf(unquote(value).toUpperCase(Locale.ROOT)));
-                    } catch (IllegalArgumentException e) {
-                        throw new IllegalArgumentException("sounds: " + Arrays.stream(Alerts.Sound.values())
-                                .map(s -> s.name().toLowerCase(Locale.ROOT)).toList());
+                    String soundSpec = unquote(value);
+                    if ((soundSpec.equalsIgnoreCase("file:") || soundSpec.equalsIgnoreCase("game:")) && i + 2 < words.size()) {
+                        soundSpec += words.get(i + 2);
+                        i++;
                     }
+                    while (i + 2 < words.size() && !List.of("hide", "title", "chat", "replace", "bar",
+                            "toast", "sound", "cooldown").contains(words.get(i + 2).toLowerCase(Locale.ROOT))) {
+                        soundSpec += " " + words.get(i + 2);
+                        i++;
+                    }
+                    sound = SoundChoice.parse(soundSpec);
+                    if (sound.isEmpty()) throw new IllegalArgumentException("sounds: " + SoundChoice.grammar());
                 }
                 case "cooldown" -> {
                     try {
@@ -107,7 +113,8 @@ public final class RuleSpec {
             }
             i += 2;
         }
-        return new CustomContent.Rule(name, true, when, condition, title, chat, sound, cooldown, hide, replace, line, toast);
+        return new CustomContent.Rule(name, true, when, condition, title, chat, sound.flatMap(SoundChoice::cue),
+                cooldown, hide, replace, line, toast, sound);
     }
 
     private static int indexOf(List<String> words, String word, int from) {

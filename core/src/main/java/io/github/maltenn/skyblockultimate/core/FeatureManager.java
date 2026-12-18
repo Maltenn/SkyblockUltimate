@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.core;
 
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.event.Event;
 import io.github.maltenn.skyblockultimate.api.event.EventPriority;
@@ -257,7 +259,9 @@ public final class FeatureManager implements ErrorSink {
 
         @Override
         public <S> S service(Class<S> type) {
-            return services.get(type);
+            S service = services.get(type);
+            if (type == Alerts.class && service instanceof AlertCenter center) return type.cast(center.forFeature(id));
+            return service;
         }
 
         @Override

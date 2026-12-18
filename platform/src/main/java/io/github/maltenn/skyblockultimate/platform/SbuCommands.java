@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -144,6 +145,7 @@ final class SbuCommands {
                                     say(ctx, "Performance preset: " + preset);
                                     return 1;
                                 })))
+                .then(soundCommands(mod))
                 .then(ruleCommands(mod))
                 .then(ClientCommands.literal("values").executes(ctx -> listValues(ctx, mod, ""))
                         .then(ClientCommands.argument("filter", StringArgumentType.word())
@@ -551,6 +553,31 @@ final class SbuCommands {
         }
         say(ctx, (chosen == 0 ? "* " : "  ") + "otherwise "
                 + (plan.otherwise().isEmpty() ? "(none)" : "/" + plan.otherwise()));
+    }
+
+    private static LiteralArgumentBuilder<FabricClientCommandSource> soundCommands(SkyblockUltimateClient mod) {
+        return ClientCommands.literal("sound")
+                .then(ClientCommands.literal("list").executes(ctx -> {
+                    var library = mod.services().alerts();
+                    library.rescan(() -> {
+                        say(ctx, library.folder() + (library.filesAvailable() ? "" : " (unavailable)"));
+                        say(ctx, "Files (" + library.files().size() + "): " + String.join(", ", library.files()));
+                        library.skipped().forEach(item -> say(ctx, "Skipped " + item));
+                        say(ctx, "Routes (" + library.setup().mode() + "): " + library.setup().routes().size());
+                        library.setup().routes().forEach((key, choice) -> say(ctx, key + " = " + choice.spec()));
+                    });
+                    return 1;
+                }))
+                .then(ClientCommands.literal("play")
+                        .then(ClientCommands.argument("spec", StringArgumentType.greedyString()).executes(ctx -> {
+                            var choice = SoundChoice.parse(StringArgumentType.getString(ctx, "spec"));
+                            if (choice.isEmpty()) {
+                                say(ctx, SoundChoice.grammar());
+                                return 0;
+                            }
+                            mod.services().alerts().play(choice.get());
+                            return 1;
+                        })));
     }
 
     private static LiteralArgumentBuilder<FabricClientCommandSource> ruleCommands(SkyblockUltimateClient mod) {

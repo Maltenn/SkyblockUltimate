@@ -271,6 +271,50 @@ clear the readings. Enable the relevant tab widgets for stage and eye updates.
   Triggers are `area_boss.spawning` (boss, seconds), `area_boss.spawned` (boss, Dragon kind)
   and `area_boss.killed` (boss, seconds_alive). Unknown durations use zero.
 
+### Superior Dragon (#558, `combat.superior_dragon`)
+
+In the Dragon's Nest, a Superior gets a **SUPERIOR DRAGON** title, a bell and a rare sound
+six ticks apart, and a local summary such as “Your eyes: 2/8 · Alex 3, Steve 2, 1 unknown”.
+Hover the line for the number of dragons since your previous Superior and your Superior
+count and percentage. Compare that share with the usual roughly 4% chance.
+
+The Bosses card keeps its single Dragon row and its own alerts, including the generic sound.
+Both features read the same altar totals, egg, spawn, defeat and tab text. The Superior title
+takes the shared title slot one tick after the generic alert. If the Dragon tab widget names
+a Superior first, you get “Superior Dragon up” for two seconds, one bell and a late-join
+message. A later chat spawn for that fight cannot count it or alert you again here.
+
+Recovering an eye lowers your count. Placers appear in first-seen order. Missed placements
+are unknown. If the total falls below the attributed count, uncertain names are dropped.
+Each profile keeps counts by kind, total dragons, Superiors, dragons since the last Superior,
+the last Superior time, the newest ten kinds, fights you contributed to and your eyes spent.
+Late sightings count toward dragon history but give no contribution credit.
+
+**Settings** under `combat.superior_dragon.` apply immediately. `enabled`, `title`, `sound`,
+`chat` and `late_join` default on. `title_seconds` defaults to 3 (1–10). `every_kind` defaults
+off and adds a short local line for other kinds.
+
+**Values** for `/sbu widget` under `dragon.` include `kind`, `superior`, `my_eyes`, `eyes_by`,
+`seen_total`, `superior_total`, `since_superior`, `superior_share` (percent), `with_eyes_total`
+and `recent` (comma-separated kind ids, newest first). Live data clears on defeat or a
+server, island or profile change.
+
+| Trigger | Fields |
+| --- | --- |
+| `dragon.eye_placed` | `player`, `eyes` (altar total), `mine` |
+| `dragon.spawned` | `kind`, `my_eyes`, `eyes_total`, `late` |
+| `dragon.superior` | `my_eyes`, `since_last` (before reset), `late` |
+| `dragon.down` | `kind`, `seconds_alive` (from first sighting) |
+
+**Not verified yet.** Use `/sbu record` in the Dragon's Nest through a full summon with
+other players. Check names, rank tags and whether their recoveries are announced. If a
+Superior appears, capture its spawn line and Dragon tab widget, including which arrives
+first, and check for a single Superior alert.
+
+**Not done yet.** Profit, loot, weight and eye costs belong to `combat-dragon`, and M7
+dragons to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
+no party messages or other chat.
+
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
 On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by
@@ -2712,6 +2756,75 @@ Paste a real export from each current Skyblocker, Skytils and Coleweight version
 Check names, coordinates, colours, order and islands where available, then keep
 each as a fixture with the coordinates changed. Check exports back in those mods too.
 
+## Sharing coordinates (#556)
+
+Type `/pc !here` to share your block with your party. The hint shows the block, note and
+channel. Press **Enter once** to fill the chat box locally. Check or edit the line, then press
+**Enter again** to send it yourself. For example, standing at (12.8, 70.1, -29.5) in the Village
+gives `/pc x: 12, y: 70, z: -30 | Village`. Each axis rounds down, including negatives.
+Y is the block at your feet. Text before the token stays in place. Text after `!here` supplies
+the note, otherwise the sidebar area is used if enabled and known. An empty note omits the separator.
+
+Use `!wp gem 3` for a saved waypoint on this island. The whole tail is the name. An exact
+match wins, then a unique prefix, ignoring case. With `!wp` alone you get the nearest saved
+point. The hint shows its name and distance, and the full name becomes the note.
+
+Use the current channel or prefix the line with `/pc`, `/p chat`, `/party chat`, `/gc`, `/oc`,
+`/cc`, `/msg Bob`, `/w Bob`, `/r` or `/ac`. The last one warns that all chat is public.
+An identical fill within 60 seconds warns of a possible refusal. For 15 seconds after filling,
+a channel or public echo at the same block counts as confirmation, even if the note changed.
+Another player sharing that block can also match. Outgoing private lines have no echo reader.
+If Hypixel refuses a repeat during that window, a local line suggests adding a note.
+
+SkyHanni reads the labelled coordinates and description, Skyblocker reads the note as an area
+(only non-negative Y), and SBO reads the trailing note. An exact rare-mob name can become a
+rare-mob share in SBO. These are format checks against the readers, pending a party test.
+
+**Shared** shows the latest share per sender, newest first, with note, metres, compass direction
+and seconds remaining. It uses ChatCoords' accepted markers, so channel switches, ignored players,
+merging and saved-point proximity checks apply. Active Diana sharing handles rare-mob notes.
+Open chat and click the card to keep the newest unkept entry on this island. The saved point
+uses the channel colour and the sender plus note, shortened to 32 characters with a number if
+needed. A saved point on that block stays unchanged. The temporary marker may overlap until
+it expires or you reach it. The card clears on island change.
+
+### Settings
+
+Under `world.coord_share`, `enabled`, `area_note`, `card`, `keep` and `refused_line` default to on.
+`rows` defaults to 3 (1–5). `here_token` defaults to `!here` and `waypoint_token` to `!wp`.
+If they coincide, the waypoint token becomes `!wp`, or `!wpt` if needed. For conflicts with
+`world.diana_share.token` or `combat.vanquisher.token`, the first provider offering a hint wins.
+Incoming lifetime follows `world.chat_coords.seconds`.
+
+### Values and triggers
+
+`world.coord_share_incoming` counts live entries. `world.coord_share_newest` gives a summary
+like `Alice · 42 m NE`. `world.coord_share_newest_distance` gives whole metres when position
+is known. Values clear off-island or when disabled.
+
+| Trigger | Fields |
+| --- | --- |
+| `world.coord_share_filled` | kind (here or waypoint), channel, name (empty for here) |
+| `world.coord_share_sent` | kind, channel |
+| `world.coord_share_refused` | kind |
+| `world.coord_share_kept` | sender, name |
+
+### Not verified yet
+
+Run `/sbu record` in a Hub party. Fill and send `/pc !here` and `/pc !wp <name>`. Capture
+the party prefix and rank on the echo, then repeat a share and check the exact refusal and
+its timing relative to any echo. Check guild and all-chat echoes with `/gc` and `/ac`.
+Ask SkyHanni, Skyblocker and SBO users whether the marker appears at feet or ground level.
+Click a received share and check `/sbu waypoint list`.
+
+### Not in this run
+
+One-press sending and a key to open prefilled chat are follow-ups requiring a platform
+open-chat API or `{coords}` support in `/sbu key` (KeyBook). A `/sbu waypoint share` command
+needs platform work. Keeping leaves the temporary marker alone. Ground snapping would need
+block reads. Use [waypoint export](#waypoint-import-and-export-537) for whole routes.
+There is no automatic sending, resending or retry tag.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival
@@ -2959,3 +3072,70 @@ minutes between casts. Confirm all four chat lines, compare measured waits again
 8 and 12 minutes, and check the recast limit, the one-minute despawn and whether each
 hook resets it. Check the 30 seconds per Gold Bait level and repeat on a Stranded island.
 Whether the server keeps the clock across a server change is unknown, so we reset by default.
+
+## Treasure fishing (#557, `fishing.treasure`)
+
+The Treasure card appears while fishing in water or lava on any island. It shows Good,
+Great and Outstanding counts, the share of reels that yielded treasure (after 20 reels),
+value and session coins per active hour, current and best streak, three dry counts and
+Treasure Dye count with reels since the last dye. The dry counts run left to right
+from any treasure to Great or better to Outstanding. All four dry counts and the best
+record persist per profile. Switch the card between session and profile totals.
+`/sbu tracker reset fishing_treasure` clears the session, including the current streak.
+
+A bobber disappearing after it was out counts as one reel. The next three seconds,
+up to the next reel, belong to that reel even if you recast. The first graded line
+extends the streak and resets the relevant dry counts. A miss ends the streak once
+that window closes. Unmatched lines still count toward grades and value, without
+changing streaks or the share of reels.
+
+A Treasure Dye announcement or a positive `DYE_TREASURE` inventory gain within
+ten seconds of a treasure line counts once, whichever arrives first. The API has no
+own-player name, so this is a timing estimate. Another player's announcement inside
+that window could count. Outside it, only a session diagnostic (`others`) counts
+ignored Treasure Dye announcements. It has no HUD or rule value.
+
+**Do not add treasure value to fishing profit.** This is a grade view of the same
+catch lines. Only `fishing.profit` gives the overall profit. The separate
+`fishing_treasure` tracker never writes to `fishing_profit`. Coins use face value,
+and items use the fishing profit price for their name times quantity. Dye uses the
+lowest BIN, falling back to the one-day average. Missing prices add zero and increment
+`unpriced`. Prices stay fixed at catch time.
+
+### Settings
+
+Under `fishing.treasure.`, `hud` and the `value` row default on. `show` defaults to
+`session` and also accepts `profile`. `alert_outstanding` and `alert_dye` default on
+for a title and sound. `streak_alert` (0–50, default 3) alerts at the chosen length.
+`dry_alert` (0–100000, default 0) fires a rule once per spell and highlights Dry
+at the threshold. Zero disables either threshold. For example, set `dry_alert` to
+300 and use the dry trigger for a reminder after 300 reels without treasure.
+
+### Values and triggers
+
+All keys below start with `fishing.treasure_`. Session values are `session`, `good`,
+`great`, `outstanding`, `per_hour`, `value`, `share` (percent after 20 reels),
+`streak` and `last` (for example `GREAT · 133,431 Coins`). Profile values are
+`total`, `best_streak`, `dry`, `dry_great`, `dry_outstanding`, `dyes` and `dry_dye`.
+
+| Trigger | Fields |
+| --- | --- |
+| `catch` | grade, item, count, value, streak, dry_before |
+| `dye` | treasures, reels, value, source (chat or item) |
+| `streak` | streak, best |
+| `dry` | reels, grade (any) |
+
+### Not verified yet
+
+Use `/sbu record` for several catches, ideally including Great, Outstanding and a
+Treasure Dye. Capture colours and icons for each grade and reward (coins, item, pet,
+shard), exact OUTSTANDING wording, delay after the reel and whether two lines can
+come from one reel. Check whether your dye line uses your name or “You”, includes
+a serial, reaches other players, and coincides with `ItemGained DYE_TREASURE`.
+Check whether other players' dye announcements reach you too.
+
+### Not in this run
+
+Double hook streaks, sharks per festival and Moby-Ducks belong to fish-records.
+There is no proven Treasure Dye chance for an expected reel count. This feature
+doesn't read Treasure Chance from stats, share streaks with a party or post to chat.

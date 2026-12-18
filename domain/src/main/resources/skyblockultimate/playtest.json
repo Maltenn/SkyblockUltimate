@@ -260,6 +260,7 @@
             "Check contacts and locked and unlocked warp lore",
             "Type /wardrobe and hover a set",
             "Type /pets and hover your pet",
+            "In the Hub, offer George a pet; do not accept",
             "Type /accessories",
             "Hover a loadout, its edit hint, helmet and pet",
             "Check worn equipment in /stats"
@@ -267,16 +268,19 @@
           "judge": [
             "Loadouts card lists your sets",
             "Pet XP and level match the menu",
+            "George offer matches the tooltip",
             "Magical Power matches the bag"
           ],
           "features": [
             "item-loadouts",
             "item-pet-xp",
+            "price-george",
             "hud-magical-power"
           ],
           "enable": [
             "items.loadouts",
             "items.pet_xp",
+            "items.george",
             "everyday.magical_power",
             "everyday.pet",
             "items.equipment"
@@ -421,19 +425,26 @@
             "Type /sbu waypoint add test",
             "Walk 20 blocks away",
             "Type /pc x: 1 y: 70 z: 1",
+            "Type /pc !here, Enter once, check, Enter again",
+            "Type /pc !wp test the same way",
+            "Send the same share twice",
             "Check party notes with colours, spaces and | separators"
           ],
           "judge": [
             "The test waypoint shows a beam",
-            "Party chat coords become a marker"
+            "Party chat coords become a marker",
+            "The filled line shows your block",
+            "A repeat is refused and explained"
           ],
           "features": [
             "nav-waypoints",
-            "nav-chat"
+            "nav-chat",
+            "nav-share"
           ],
           "enable": [
             "world.waypoints",
-            "world.chat_coords"
+            "world.chat_coords",
+            "world.coord_share"
           ]
         },
         {
@@ -454,6 +465,24 @@
             "qol-hud-editor"
           ],
           "enable": []
+        },
+        {
+          "id": "sounds",
+          "title": "Sound library",
+          "where": "Anywhere",
+          "optional": true,
+          "todo": [
+            "Put a short .ogg file in config/skyblockultimate/sounds",
+            "Run /sbu sound list, then /sbu sound play file:<name>",
+            "Route bell to it in /sbu settings, search sounds",
+            "Trigger any bell alert, then set mode off"
+          ],
+          "judge": [
+            "The file plays at the game's volume",
+            "Mode off silences every mod sound"
+          ],
+          "features": ["qol-sounds"],
+          "enable": ["everyday.sounds"]
         },
         {
           "id": "trade",
@@ -620,6 +649,25 @@
           "enable": [
             "combat.zealots"
           ]
+        },
+        {
+          "id": "dragon",
+          "title": "Dragon summon",
+          "where": "The End, Dragon's Nest",
+          "todo": [
+            "Watch the altar while other players place eyes",
+            "If you have one, place a Summoning Eye, then take it back",
+            "Stay for the spawn"
+          ],
+          "judge": [
+            "Eye placers listed by name",
+            "Your eye count goes up and back down",
+            "Spawn kind matches the chat",
+            "A Superior gets the gold title and two-note sound"
+          ],
+          "features": ["combat-superior"],
+          "enable": ["combat.superior_dragon", "combat.area_bosses"],
+          "optional": true
         },
         {
           "id": "deployables",
@@ -790,6 +838,22 @@
             "fishing.sea_creatures",
             "fishing.rare_highlight"
           ],
+          "optional": true
+        },
+        {
+          "id": "treasure",
+          "title": "Treasure catches",
+          "todo": [
+            "Keep fishing until a GOOD, GREAT or OUTSTANDING CATCH! line",
+            "Note the reward and whether the line shows the treasure icon"
+          ],
+          "judge": [
+            "Treasure card counts it under the right grade",
+            "Dry count resets, streak moves",
+            "Fishing profit adds it once"
+          ],
+          "features": ["fish-treasure"],
+          "enable": ["fishing.treasure", "fishing.tracker"],
           "optional": true
         },
         {
