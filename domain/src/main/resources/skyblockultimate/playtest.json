@@ -1245,6 +1245,19 @@
           "features": ["fish-records"],
           "enable": ["fishing.records", "fishing.treasure", "fishing.species"],
           "optional": true
+        },
+        {
+          "id": "charge_bottle",
+          "title": "Thunder Bottle charge",
+          "where": "Any fishing spot with a Thunder, Storm or Hurricane Bottle",
+          "todo": ["Open the inventory and hover the uncharged bottle",
+                   "Kill sea creatures for a while and look again"],
+          "judge": ["The slot charge percentage rises with kills",
+                    "The tooltip line matches the bottle's own charge line",
+                    "Lore like Charge: 18,500/50,000 (lore.fishing.bottle_charge)"],
+          "features": ["fish-thunder-bottle"],
+          "enable": ["fishing.charge_bottle", "fishing.tracker"],
+          "optional": true
         }
       ]
     },

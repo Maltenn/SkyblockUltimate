@@ -3675,6 +3675,35 @@ Not Very Moldy Bread and Training Weights need separate field and duration check
 Moby-Duck personal bests belong to `fish-records`. Early consumption protection stays
 with `items.protect_use`. This feature leaves `items.slot_text` unchanged.
 
+## Charge bottles (#600, fishing.charge_bottle)
+
+Thunder, Storm and Hurricane Bottles show charge in inventories and the hotbar on any
+SkyBlock island. The slot shows tenths below 10%, whole percentages above and MAX on
+a charged bottle. A thin bar tracks the same percentage. Hover for the exact counts,
+for example `Charge 18,500 / 50,000 · 37%`. An explicit percentage wins over the ratio.
+With only a count the slot shows e.g. `18.5k` and the bar stays hidden.
+
+Under `fishing.charge_bottle`, `enabled`, `slot`, `bar`, `tooltip`, `full_alert` and
+`reminder` default on. A drop in empty bottles and a rise in full bottles of the same
+kind fires `fishing.bottle_charged` with `kind` and gives a title and level-up sound.
+The trigger works with the alert muted. UUIDs must match when available on both sides.
+The first inventory, a pickup alone and a profile switch never trigger a charge.
+
+Every ten seconds, if `fishing.active` is true and only full bottles are carried, a
+chat reminder can fire with `fishing.bottle_full_reminder` and comma-separated `kinds`.
+`reminder_minutes` sets the minimum interval (10 by default, 1 to 60).
+`fishing.bottle_percent` and `fishing.bottle_kind` describe the highest known charge
+among empty bottles (`thunder`, `storm` or `hurricane`). They clear when none have a
+known percentage. `fishing.bottles_full` and `fishing.bottles_charging` count carried
+bottles and clear when none remain. Switching profiles resets all four and the cooldown.
+
+**Recording needed.** SkyHanni's ChargeBottleNotification.kt confirms the six item IDs.
+No reference reads `lore.fishing.bottle_charge` or the fallback key `thunder_charge`.
+Both are UNVERIFIED. Use the optional Thunder Bottle charge playtest for each kind.
+Capture exact lore with and without a maximum, custom data before and after kills and
+whether Storm and Hurricane share that key. Separately record a natural fill to confirm
+the `*_EMPTY` to full ID change, UUID continuity and a single alert.
+
 ## Short catch lines (#578, `fishing.compact_catch`)
 
 On by default everywhere in SkyBlock. A catch reads `Caught Sea Leech` or `Caught 2× Water Hydra`.
