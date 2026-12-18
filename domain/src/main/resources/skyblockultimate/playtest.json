@@ -1713,6 +1713,28 @@
           "optional": true
         },
         {
+          "id": "fossil-profit",
+          "title": "Fossil excavation profit",
+          "where": "Fossil Research Center, Dwarven Mines",
+          "todo": [
+            "Open the Fossil Excavator and look at charges",
+            "Dig one excavation with a scrap to the end",
+            "Dig a second one, leave a few charges unused",
+            "Hover the profit chat line"
+          ],
+          "judge": [
+            "Charges match the lore as you dig",
+            "Check chat.mining.fossil_done and the loot lines",
+            "Loot, scrap cost and net match the hover",
+            "Empty dig prints one chat line and counts",
+            "Note whether the scrap is spent on start",
+            "Note Fossil Dust and Powder line format"
+          ],
+          "features": ["mine-fossil-profit"],
+          "enable": ["mining.fossil_profit", "mining.scrap"],
+          "optional": true
+        },
+        {
           "id": "mine-breakpoints",
           "title": "Mining breakpoints",
           "where": "Crystal Hollows",

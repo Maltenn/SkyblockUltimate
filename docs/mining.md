@@ -33,6 +33,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
 | `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
 | `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
+| `mining.fossil_profit` | Dwarven Mines | [Fossil excavation profit](#fossil-excavation-profit-miningfossil_profit), scrap used and chisel charges |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
@@ -1032,6 +1033,54 @@ delay after the spawn message and the assumed 30-second lifetime.
 
 Boss bar timing, server reward lines, per-profile raid history and
 tracking other players’ goblins remain outside this feature.
+
+## Fossil excavation profit (`mining.fossil_profit`)
+
+Each finished dig costs one Suspicious Scrap, including an empty result. The Excavator card appears
+after the first dig. It compares scrap spent with finds from `mining.scrap`, tracks fossils and dust,
+and shows session net, active-hour rate, average per dig, last result and profile best.
+A missing area name never prevents counting. Profile totals survive a session reset.
+
+The first chisel reading minus the lowest gives charges spent. If the first reading already shows
+progress without a start button, usage is unknown (`?`) and excluded from the average. Live charges
+and progress clear on menu close. The completion header preserves usage while rewards arrive.
+The bar, another header or a three-second timeout ends collection.
+
+**Settings** under `mining.fossil_profit.`
+
+- `scrap_price` defaults to buy. Sell uses sale proceeds and free waives the cost.
+  `dust_value` defaults to scrap at 1/500 per dust, using sell for free scrap. Choose none for zero.
+  `powder_coins` values each Glacite Powder at 0 to 1,000 coins, initially zero.
+- `chat` shows one local line per dig. `hover_min` hides priced rewards below 20,000 coins by default.
+  Fossils use market prices. Typed books use enchant prices. Missing prices show `?` and the
+  net shows `+?`. Only known amounts enter the ledger, with no later repricing.
+- `fossil_alert` and `valuable_alert` give titles and sounds. A reward must exceed `valuable`
+  (1,000,000 coins by default). Both alerts, chat and `hud` start on. `only_center` starts off
+  and restricts the card to the Fossil Research Center.
+
+Under `mining.fossil_`, use `profit`, `profit_per_hour`, `profit_per_dig`, `digs`, `empty_digs`, `finds`, `dust`, `powder`, `charges_used`, `charges_avg`, `charges_left`, `progress`, `scrap_used`, `scrap_found`, `last`, `last_profit`, `top`, `unpriced`, `total`, `digs_total`, `best`, `hidden` and `show`.
+The card also uses `cost`, `dust_coins`, `charges` and `names`. The last two describe the latest usage and fossil types.
+The per-dig average needs one dig. Found scrap appears after the first find.
+
+**Rules** can listen for `mining.fossil_profit_dig` with `profit`, `loot`, `cost`, `charges`
+(-1 if unknown), `fossils`, `empty` and `partial`. The same prefix with `_fossil` carries
+`fossil` and `count`, and `_valuable` carries `item`, `count` and `value`.
+Fire `mining.fossil_profit_reset` to clear the session.
+
+### Not verified yet
+
+- Capture header spacing, four-space rewards, the closing bar and dust/powder amounts including any symbols, plus signs or x suffixes.
+- Check empty message variants and whether an empty result stands alone or follows a header.
+- Check the chisel and progress lore, their slots and update order on 26.x, and whether Start Excavator appears only before digging.
+- Check when scrap leaves the inventory and what chat shows on abandonment.
+- Record fossil names, typed and bare book lines, and Bazaar/BIN availability for fossils and Suspicious Scrap.
+- Confirm the Mod API island and the exact Fossil Research Center area text.
+
+### Not done yet
+
+Abandoned digs incur no tracked cost. Bare books stay unpriced. No donation valuation, sidebar
+dust check, solver, Muncher, sack withdrawal, tooltip changes or powder stack overlays.
+
 
 ## Against the other mods
 

@@ -2436,6 +2436,12 @@ Also reuses `chat.fishing.treasure`, `chat.fishing.double_hook(_alt)`, `chat.fis
 | --- | --- | --- |
 | `chat.mining.nucleus_loot` | observed | SkyHanni CrystalNucleusApi.kt (loot.start) · `  CRYSTAL NUCLEUS LOOT BUNDLE` |
 | `chat.mining.nucleus_reward` | observed | SkyHanni CrystalNucleusApi.kt with ItemUtils.kt readItemAmount · `    10x Glacite Jewel`, `    Enchanted Book (Lapidary I)` |
+| `chat.mining.fossil_done` | observed | `  EXCAVATION COMPLETE` · SkyHanni FossilExcavatorApi.kt, reuses `chat.mining.nucleus_reward` and `chat.mining.chest_end` |
+| `chat.mining.fossil_empty` | observed | `You didn't find anything. Maybe next time!` · SkyHanni FossilExcavatorApi.kt |
+| `menu.mining.fossil_excavator` | observed | `Fossil Excavator` · SkyHanni FossilExcavatorApi.kt |
+| `menu.mining.fossil_start` | observed | `Start Excavator` · SkyHanni FossilExcavatorApi.kt |
+| `menu.mining.fossil_charges` | observed | `Chisel Charges Remaining: 3` · SkyHanni FossilSolverDisplay.kt and Skyblocker FossilSolver.java |
+| `menu.mining.fossil_progress` | observed | `Fossil Excavation Progress: 8.3%` · SkyHanni FossilSolverDisplay.kt and Skyblocker FossilSolver.java |
 | `chat.mining.professor_part` | observed | SkyHanni CrystalNucleusChatFilter.kt (precursor.submitted) · `[NPC] Professor Robot: Thanks for bringing me the FTX 3070! Bring me 2 more components to fix the giant!` |
 
 ## Wrong slayer warnings (#570)
