@@ -44,6 +44,9 @@ class PlotCostsTest {
                 new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
         settings = game.kernel().settings();
         values = game.session().values();
+        // Isolate PlotCosts from the default-on Desk pest overlay (DeskPestsTest covers both together).
+        settings.set(Setting.toggle("garden.desk_pests.enabled", true), false);
+        game.kernel().features().refresh();
         game.accept(new Facts.HypixelHello("PRODUCTION"));
         game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
         profile(1);

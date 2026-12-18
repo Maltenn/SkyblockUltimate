@@ -1867,6 +1867,25 @@
           "features": ["farm-pest-bait"],
           "enable": ["garden.pest_bait"],
           "optional": true
+        },
+        {
+          "id": "desk_pests",
+          "title": "Pests in Configure Plots",
+          "where": "Your Garden with pests alive",
+          "todo": [
+            "Let pests spawn on two or more plots",
+            "Open /desk, then Configure Plots",
+            "Kill one pest and reopen the menu"
+          ],
+          "judge": [
+            "Infested plots tinted, count in the corner",
+            "Two-pest plot redder than one-pest plots",
+            "Card total = tab Alive, plots = tab Plots",
+            "After the kill, count and card update"
+          ],
+          "features": ["farm-desk-pests"],
+          "enable": ["garden.desk_pests", "garden.pests", "garden.pest_finder"],
+          "optional": true
         }
       ]
     },

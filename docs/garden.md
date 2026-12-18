@@ -189,9 +189,10 @@ whether bundles trade on the Bazaar or auction house. The bundle size of 160 is
 inferred from the 12,103 Compost total and still needs confirmation.
 
 This feature does not track Garden Sack or Composter output for off-menu affordability,
-tint pests, sprays, current plots or pasting in this menu, or price Greenhouse slots
+tint sprays, current plots or pasting in this menu, or price Greenhouse slots
 in Ethereal Vines. Inventory maps, teleport or purchase clicks and plot prices in the
-data repository are outside this work.
+data repository are outside this work. See [Pests in Configure Plots](#pests-in-configure-plots-606-gardendesk_pests)
+for pest counts alongside costs.
 
 ## Sprays and repellent (305)
 
@@ -246,6 +247,32 @@ when known. `garden.trap_bait_match` is `ok`, `wrong`, `none` (no bait detected)
   appearance and whether loaded items retain IDs such as `DUNG` and `CHEESE_FUEL`.
 - Check the provisional `SprayTable` pairs against actual trap bait, including whether
   `MOONDEW` is the ID for Lunar Moth bait.
+
+## Pests in Configure Plots (#606, `garden.desk_pests`)
+
+On the Garden, open **Configure Plots** to see pest counts on plot icons. Red grows stronger
+at two and three pests. The card beside plot costs lists the total, plots from most pests to
+fewest, the finder's **Next** plot and the spawn cooldown when available. Teleport clicks
+still go to Hypixel.
+
+Menu counts are a snapshot from the last contents update. The live tab list identifies plots
+by number, so the grid position links a renamed icon like **CLEARED** to plot 5. An amber
+**?** marks a plot only the tab lists. Reopen if the lists differ. An empty tab list means
+unknown. Only menu counts contribute to the total.
+
+Under `garden.desk_pests`, `enabled`, `tint`, `count` (slot text), `panel` and `tab_check`
+(amber marks and the disagreement hint) all default on. Once icons load and until close,
+`garden.desk_pest_total`, `garden.desk_infested`, `garden.desk_top_plot` (absent at zero)
+and `garden.desk_pest_mismatch` remain available even with displays off. The first positive
+total or mismatch per opening fires `garden.desk_pests_seen` with `pests`, `plots`, `top`
+(empty if none) and `mismatch`.
+
+**Not verified yet**
+
+- Record three or more infested plots on 26.x, including counts of 3–8 and singular and plural lore.
+- Check whether a kill refreshes an open menu or requires reopening.
+- Check whether Configure Plots opens off the Garden with the same lore.
+- Rename an infested plot and check its grid number against the tab again.
 
 ## Wrong tool (#273)
 
