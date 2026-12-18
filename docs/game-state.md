@@ -651,6 +651,15 @@ Record purchases, selection, firing, emptying and each menu page. Check whether 
 can span pages. Capture both ninth-slot tooltips separately since `skyblock.quiver_item` comes
 from the cached stack reader outside the chat and menu replay stream.
 
+### Quick navigation
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.quicknav.storage` | observed | Skyblocker QuickNavigationConfig.java, SkyHanni StorageApi.kt |
+| `menu.quicknav.ender_chest` | observed | SkyHanni StorageApi.kt |
+| `menu.quicknav.backpack` | observed | SkyHanni StorageApi.kt |
+| `menu.quicknav.auction_search` | observed | Skyblocker NewYearCakesHelper.java, QuickNavigationConfig.java |
+
 ### Magical Power
 
 These keys live in Everyday's `MagicalPowerPatterns`. Record the Your Bags, Accessory Bag

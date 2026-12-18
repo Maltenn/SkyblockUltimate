@@ -609,6 +609,31 @@
             "items.supercraft_max"
           ],
           "optional": true
+        },
+        {
+          "id": "quicknav",
+          "title": "Quick navigation",
+          "where": "Anywhere on SkyBlock",
+          "todo": [
+            "Open the SkyBlock Menu and click each tab once",
+            "Open Pets, Storage, an Ender Chest page and a backpack",
+            "Search the Auction House with /ahs and open the Bazaar",
+            "Click the Garden tab once, wait, then twice",
+            "Set GUI scale to the largest and open a large chest menu"
+          ],
+          "judge": [
+            "Each tab opens its menu with one click",
+            "The tab for the open menu is marked and does nothing",
+            "Warps need a second click and hide on their own island",
+            "Tabs never cover the item tooltip or the menu",
+            "Wardrobe and Equipment commands work"
+          ],
+          "features": [
+            "qol-quicknav"
+          ],
+          "enable": [
+            "everyday.quicknav"
+          ]
         }
       ]
     },

@@ -7,6 +7,7 @@ import io.github.maltenn.skyblockultimate.api.price.Prices;
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
 import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
 import io.github.maltenn.skyblockultimate.api.ui.Size;
+import io.github.maltenn.skyblockultimate.api.ui.Rect;
 import io.github.maltenn.skyblockultimate.api.ui.TextShadow;
 import io.github.maltenn.skyblockultimate.api.ui.ThemeTokens;
 import io.github.maltenn.skyblockultimate.core.item.ItemSearch;
@@ -74,8 +75,11 @@ public final class MenuExtras {
     private boolean boxShown;
     private boolean failed;
 
-    public MenuExtras(ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
+    private final MenuButtonsHost buttons;
+
+    public MenuExtras(MenuButtonsHost buttons, ItemBridge bridge, MenuPanelRegistry panels, SkyblockState state, BooleanSupplier onSkyblock,
                       BooleanSupplier searchOn, LongSupplier keepSeconds, Supplier<Optional<Prices>> prices, HudHost hud) {
+        this.buttons = buttons;
         this.bridge = bridge;
         this.panels = panels;
         this.state = state;
@@ -90,7 +94,9 @@ public final class MenuExtras {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (screen instanceof AbstractContainerScreen<?>) {
                 search.menuOpen();
-                ScreenEvents.afterExtract(screen).register(this::draw);
+                ScreenMouseEvents.allowMouseClick(screen).register(buttons::allowClick);
+                // 26.4 drains deferred tooltips before afterExtract. Keep every menu extra under them.
+                ScreenEvents.afterForeground(screen).register(this::draw);
                 ScreenKeyboardEvents.allowKeyPress(screen).register(this::allowKey);
                 ScreenKeyboardEvents.allowCharType(screen).register(this::allowChar);
                 ScreenMouseEvents.allowMouseClick(screen).register(this::allowClick);
@@ -103,6 +109,7 @@ public final class MenuExtras {
         if (client.gui.screen() instanceof AbstractContainerScreen<?>) {
             search.menuOpen();
         } else {
+            buttons.close();
             search.menuClosed(System.nanoTime(), keepSeconds.getAsLong());
         }
     }
@@ -183,9 +190,6 @@ public final class MenuExtras {
         boolean wantPanels = !panels.isEmpty();
         boolean wantSearch = searching();
         boolean wantHover = panels.hasHoverProviders() && !(screen instanceof InventoryScreen);
-        if (!wantPanels && !wantSearch && !wantHover) {
-            return;
-        }
         try {
             List<SlotWidget> slots = SlotWidgets.of(screen);
             if (slots.isEmpty()) {
@@ -194,11 +198,13 @@ public final class MenuExtras {
             int minX = Integer.MAX_VALUE;
             int minY = Integer.MAX_VALUE;
             int maxX = Integer.MIN_VALUE;
+            int maxY = Integer.MIN_VALUE;
             for (SlotWidget slot : slots) {
                 // The item sits 1 px inside the 18 px slot widget; the layout below is in item corners.
                 minX = Math.min(minX, slot.getX() + 1);
                 minY = Math.min(minY, slot.getY() + 1);
                 maxX = Math.max(maxX, slot.getX() + 1 + SLOT);
+                maxY = Math.max(maxY, slot.getY() + 1 + SLOT);
             }
             Theme theme = hud.runtime().theme();
             MinecraftPainter painter = hud.painter().begin(graphics);
@@ -206,6 +212,13 @@ public final class MenuExtras {
                 if (wantSearch) {
                     drawSearch(graphics, painter, theme, slots, minX, minY, maxX);
                 }
+                buttons.draw(screen, screen instanceof InventoryScreen ? Optional.empty() : state.menu(),
+                        Rect.between(minX - 8, minY - 8, maxX + 8, maxY + 8),
+                        boxShown ? List.of(new Rect(boxX, boxY, boxWidth, BOX_HEIGHT)) : List.of(),
+                        graphics, painter, theme);
+                var rail = buttons.lastLayout();
+                if (rail.side().equals("right")) maxX += (int) rail.occupied().width() + PANEL_GAP;
+                if (rail.side().equals("left")) minX -= (int) rail.occupied().width() + PANEL_GAP;
                 boolean usingRight = wantHover && drawHover(screen, graphics, painter, theme, minX, maxX);
                 if (wantPanels && !usingRight) {
                     drawPanels(screen, graphics, painter, theme, slots, minY, maxX, minX);
@@ -237,6 +250,7 @@ public final class MenuExtras {
         boolean right = x < 2;
         if (right) x = Math.max(2, Math.min(maxX + 8 + PANEL_GAP, graphics.guiWidth() - size.width() - 2));
         float y = Math.max(2, Math.min(slot.getY() + 1, graphics.guiHeight() - size.height() - 2));
+        if (buttons.lastLayout().occupied().intersects(new Rect(x, y, size.width(), size.height()))) return false;
         painter.pushTransform(x, y, 1);
         panels.hoverDrawList().replay(painter);
         painter.popTransform();
@@ -263,6 +277,7 @@ public final class MenuExtras {
             x = Math.max(2, minX - 8 - PANEL_GAP - size.width());
         }
         float y = Math.max(2, minY - 18);
+        if (buttons.lastLayout().occupied().intersects(new Rect(x, y, size.width(), size.height()))) return;
         painter.pushTransform(x, y, 1);
         panels.drawList().replay(painter);
         painter.popTransform();

@@ -1,0 +1,99 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+
+/**
+ * SAFE under architecture 10.2. Only a deliberate physical click can send one logged,
+ * rate-limited command. No chains, repeats, slot clicks, rule, timer or event sends.
+ */
+@RegisterFeature(id = "everyday.quicknav")
+public final class QuickNav implements Feature, MenuButtons.Provider {
+    private static final String ROOT = "everyday.quicknav.";
+    public static final Setting<String> BUTTONS = Setting.text(ROOT + "buttons", "");
+    public static final Setting<Boolean> CONFIRM = Setting.toggle(ROOT + "confirm_warps", true);
+    public static final Setting<Boolean> HIDE = Setting.toggle(ROOT + "hide_current_island", true);
+    public static final Setting<Boolean> MARK = Setting.toggle(ROOT + "mark_current", true);
+    public static final Setting<Boolean> INVENTORY = Setting.toggle(ROOT + "inventory", true);
+    public static final Setting<Long> MAX = Setting.wholeNumber(ROOT + "max_buttons", 14, 4, 16);
+    public static final Setting<String> LAYOUT = Setting.choice(ROOT + "layout", "auto", "auto", "below", "right", "left");
+    private final NavPatterns patterns = new NavPatterns();
+    private Settings settings;
+    private Values values;
+    private NavBook book;
+    private ValuePublisher<Long> count;
+    private ValuePublisher<String> current;
+
+    public static void registerPatterns(BiConsumer<String, TextPattern[]> observed) {
+        observed.accept("Skyblocker QuickNavigationConfig.java, SkyHanni StorageApi.kt", new TextPattern[]{NavPatterns.STORAGE});
+        observed.accept("SkyHanni StorageApi.kt", new TextPattern[]{NavPatterns.ENDER, NavPatterns.BACKPACK});
+        observed.accept("Skyblocker NewYearCakesHelper.java, QuickNavigationConfig.java", new TextPattern[]{NavPatterns.SEARCH});
+    }
+
+    @Override public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        values = context.service(Values.class);
+        count = context.own(values.publish(ValueKey.of("everyday.quicknav_count", Long.class)));
+        current = context.own(values.publish(ValueKey.of("everyday.quicknav_current", String.class)));
+        var registry = context.service(MenuButtons.class);
+        var state = context.service(SkyblockState.class);
+        var triggers = context.service(Triggers.class);
+        book = new NavBook(settings.get(BUTTONS));
+        context.own(registry.add(context.featureId(), this));
+        context.own(registry.onUsed(context.featureId(), b -> triggers.fire(Id.of("everyday.quicknav_used"),
+                Map.of("id", b.id(), "command", b.command()))));
+        context.own(settings.onChange(BUTTONS, text -> {
+            book = new NavBook(text);
+            refresh(registry, state.menu());
+        }));
+        for (Setting<?> option : List.of(CONFIRM, HIDE, MARK, INVENTORY, MAX, LAYOUT)) {
+            context.own(settings.onChange(option, ignored -> refresh(registry, state.menu())));
+        }
+        context.own(values.observe(SkyblockValues.ISLAND, ignored -> refresh(registry, state.menu())));
+        context.on(MenuChanged.class, change -> refresh(registry, change.menu()));
+        refresh(registry, state.menu());
+    }
+
+    private void refresh(MenuButtons registry, Optional<Menu> menu) {
+        registry.invalidate();
+        if (menu.isPresent()) buttons(menu);
+        else closed();
+    }
+
+    @Override public String layout() { return settings.get(LAYOUT); }
+
+    @Override public void closed() {
+        count.set(0L);
+        current.clear();
+    }
+
+    @Override public List<MenuButton> buttons(Optional<Menu> menu) {
+        var context = new NavContext(settings.get(HIDE), settings.get(MARK), settings.get(CONFIRM), settings.get(MAX));
+        List<MenuButton> result = menu.isEmpty() && !settings.get(INVENTORY) ? List.of()
+                : context.buttons(book.buttons(), menu, values.get(SkyblockValues.ISLAND).orElse(""), patterns);
+        count.set((long) result.size());
+        result.stream().filter(b -> b.state() != State.NORMAL).findFirst()
+                .ifPresentOrElse(b -> current.set(b.id()), current::clear);
+        return result;
+    }
+}

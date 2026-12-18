@@ -1,5 +1,6 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.features.everyday.QuickNav;
 import io.github.maltenn.skyblockultimate.api.Id;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +43,7 @@ import io.github.maltenn.skyblockultimate.platform.item.ItemHooks;
 import io.github.maltenn.skyblockultimate.platform.item.ItemKeys;
 import io.github.maltenn.skyblockultimate.api.link.Links;
 import io.github.maltenn.skyblockultimate.platform.item.MenuExtras;
+import io.github.maltenn.skyblockultimate.platform.item.MenuButtonsHost;
 import io.github.maltenn.skyblockultimate.platform.item.PriceSign;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
 import io.github.maltenn.skyblockultimate.core.data.KillSwitchApplier;
@@ -159,6 +161,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private ElectionService election;
     private ItemHooks itemHooks;
     private MenuExtras menuExtras;
+    MenuButtonsHost menuButtons;
     private ItemKeys itemKeys;
     private FishingWatch fishingWatch;
     private final InventoryWatch inventoryWatch = new InventoryWatch();
@@ -239,7 +242,8 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 InputConstants.UNKNOWN.getValue(), keyCategory));
         hudDetailsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.hud_details",
                 InputConstants.KEY_LALT, keyCategory));
-        commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(), LOG);
+        commandKeys = new CommandKeys(kernel.settings(), keyCategory, session.values(), services.alerts(),
+                new CommandSend(kernel.settings(), () -> session.context().onHypixel(), LOG));
         dialogue.register(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.dialogue_next",
                 InputConstants.KEY_RETURN, keyCategory)));
         entities = new EntityCapture(queue, session.mobs(), hash -> items.catalog().itemForTexture(hash));
@@ -273,6 +277,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         capture.register();
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
+        QuickNav.registerPatterns(session.patterns()::observed);
         PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
             party = new PartyClient(() -> session.context().onHypixel(), LOG);
@@ -378,7 +383,9 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
                 kernel.services().get(SkyblockState.class), () -> session.context().onSkyblock(),
                 () -> data == null ? List.of() : data.data().menus(), itemHooks.bridge());
         // After the slot overlays, so the search fades out decorated slots too.
-        menuExtras = new MenuExtras(itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
+        menuButtons = new MenuButtonsHost(services.menuButtons(),
+                commandKeys.sender, () -> session.context().onSkyblock());
+        menuExtras = new MenuExtras(menuButtons, itemHooks.bridge(), services.menuPanels(), kernel.services().get(SkyblockState.class),
                 () -> session.context().onSkyblock(),
                 () -> kernel.features().state(SEARCH_FEATURE) == FeatureState.ACTIVE,
                 () -> kernel.settings().get(SEARCH_KEEP), () -> Optional.ofNullable(prices), hud);

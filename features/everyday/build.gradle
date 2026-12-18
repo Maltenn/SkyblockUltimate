@@ -1,6 +1,7 @@
 // Milestone A, "Everyday HUD" (docs/roadmap.md): features any player uses in every session.
 // Features use `api` only; the tests run them through the real wiring with the test kit.
 dependencies {
+    implementation "com.google.code.gson:gson:${gson_version}"
     implementation project(':api')
     annotationProcessor project(':processor')
     testImplementation project(':testkit')

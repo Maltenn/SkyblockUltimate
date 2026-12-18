@@ -56,6 +56,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
 | [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
+| Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
 | [Minibosses](combat-fishing.md#crimson-miniboss-timers-381-combatcrimson_minibosses) | Crimson Isle boss status and learned respawn windows per server | `combat.crimson_minibosses.enabled`, per-boss switches, `alert_scope`, `remind_seconds`, `learn`, `respawn_seconds`, `forget_minutes`, `show_unknown`, `title`, `sound`, `chat` |
 | [Enigma Souls](combat-fishing.md#enigma-souls-382) | Rift count, zone progress and nearest missing soul with distance | `world.enigma_souls` with `.hud`, `.markers`, `.max_markers`, `.zone_only`, `.range`, `.beam`, `.show_found`, `.menu_marks`, `.alert`, `.sound`, `.color` and `.import` |
@@ -478,6 +479,21 @@ Combinations beyond modifiers and key-order sequences need raw key input. There
 are ten keys, command-based editing only, no community gallery or online sharing,
 no typed chat aliases and no menu conditions. Keys do nothing with a screen open.
 Rules, timers and game events must never send commands.
+
+### Quick navigation
+
+Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <command> [label...]`,
+`remove <id>`, `move <id> <position>` (starting at 1), `label <id> <text>`, `icon <id> <item id>`,
+`confirm <id> on|off`, `only <id> <islands...>`, `hide <id> <islands...>` or `reset`.
+An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
+and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
+or `warp <destination>` here. For other arguments use the JSON setting.
+`/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
+`/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
+with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
+
+Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
+(number shown, zero when closed). `everyday.quicknav_used` carries `id` and `command` after a successful send.
 
 ### Chat filter
 
