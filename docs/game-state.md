@@ -2662,3 +2662,15 @@ scope, and use the live mode in tests: tests that fed our ids hid this mistake i
 | Key | Confidence | Source | Example |
 | --- | --- | --- | --- |
 | `menu.dungeon.terminal_melody` | unverified | no reference | Click the button on time! |
+## Cancelled Bazaar orders
+
+Key | Confidence | Source · example
+--- | --- | ---
+`menu.items.bazaar_order_options` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt and BazaarApi.kt, Skyblocker ReorderHelper.java · `Order options`
+`items.bazaar_cancel_button` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt · `Cancel Order`
+`items.bazaar_cancel_missing` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt · `from 50x missing items.`, `22x missing items.`, `coins from 2,000x missing items.`
+`items.bazaar_cancel_items` | OBSERVED | Skyblocker ReorderHelper.java · `64x items.`, `1,520x items.` (examples inferred from its regex)
+`items.bazaar_cancel_blocked` | OBSERVED | SkyHanni BazaarCancelledBuyOrderClipboard.kt · `Cannot cancel order while there are`
+`menu.items.bazaar_offer_price` | OBSERVED | SkyHanni BazaarApi.kt · `At what price are you selling?`
+`items.bazaar_sign_amount` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `Enter amount`
+`items.bazaar_sign_side` | OBSERVED | SkyHanni SignUtils.kt isBazaarSign · `to order`, `to sell`

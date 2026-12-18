@@ -23,12 +23,12 @@ public interface SignSuggestions {
         }
     }
 
-    /** Up to fifteen digits for the line and a short display label. */
+    /** One to fifteen digits, optionally followed by a decimal point and one digit, and a short display label. */
     @Experimental
     record Suggestion(String text, String label) {
         public Suggestion {
-            if (!text.matches("[0-9]{1,15}")) {
-                throw new IllegalArgumentException("Expected 1 to 15 digits");
+            if (!text.matches("[0-9]{1,15}(?:[.][0-9])?")) {
+                throw new IllegalArgumentException("Expected 1 to 15 digits with at most one decimal place");
             }
             Objects.requireNonNull(label);
         }

@@ -111,7 +111,7 @@ public final class BazaarQuantity implements Feature {
         context.on(GameContextChanged.class, ignored -> reset());
         context.on(MenuChanged.class, this::changed);
         context.own(context.service(MenuPanels.class).add(context.featureId(), this::panel));
-        context.own(context.service(SignSuggestions.class).add(context.featureId(), new AmountSign()));
+        context.own(context.service(SignSuggestions.class).add(context.featureId(), new AmountSign(values)));
     }
 
     private void clearValues() {
@@ -324,6 +324,12 @@ public final class BazaarQuantity implements Feature {
     }
 
     private final class AmountSign implements SignSuggestions.Provider {
+        private final BazaarReorder.QuantityOffers recovery;
+
+        AmountSign(Values values) {
+            recovery = new BazaarReorder.QuantityOffers(values);
+        }
+
         @Override
         public Optional<Suggestion> suggest(List<String> lines) {
             return suggestions(lines).stream().findFirst();
@@ -340,7 +346,7 @@ public final class BazaarQuantity implements Feature {
                 return answers;
             }
             if (lines.equals(checkedLines)) {
-                return answers;
+                return recovery.join(answers, lines);
             }
             if (checkedLines == null && !lines.isEmpty()) {
                 System.getLogger(ID).log(System.Logger.Level.DEBUG, "Bazaar sign lines: {0}", lines);
@@ -349,7 +355,7 @@ public final class BazaarQuantity implements Feature {
             if (BazaarMenus.priceSign(lines)) {
                 answers = List.of();
             }
-            return answers;
+            return recovery.join(answers, lines);
         }
     }
 }

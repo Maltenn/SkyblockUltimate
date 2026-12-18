@@ -174,11 +174,16 @@
             "Then Manage Orders",
             "Hover stack and fill options, then open the price sign",
             "Back out and check a co-op order owner and a book",
+            "Place a cheap buy order, then cancel it",
+            "Click Reorder, press Tab in both signs",
+            "Do the same with a sell offer",
             "Capture a fill notice or sell claim if one arrives"
           ],
           "judge": [
             "Quick amounts and Max work",
             "Best way to sell is shown",
+            "Item, amount and price match the cancelled order",
+            "Tab offers the old price in the price sign",
             "Your orders show filled/outbid"
           ],
           "features": [
@@ -186,6 +191,7 @@
             "bz-quantity",
             "bz-sell-method",
             "bz-orders",
+            "bz-reorder",
             "bz-order-history"
           ],
           "enable": [
@@ -193,6 +199,7 @@
             "items.sell_method",
             "items.bazaar_orders",
             "items.bazaar_watch",
+            "items.bazaar_reorder",
             "items.price_tooltips"
           ]
         },
