@@ -2845,7 +2845,9 @@
             "Play a Kuudra run",
             "Pick up supplies and deliver a chest",
             "Record pile progress and completion",
-            "Look at the Dropship during its attack"
+            "Look at the Dropship during its attack",
+            "Finish the run and stay 20 s after KUUDRA DOWN",
+            "Note Elle's lines for supplies done and the stun"
           ],
           "judge": [
             "Supply spots are marked",
@@ -2853,19 +2855,24 @@
             "Poison warning fires if low",
             "Pickup and delivery counts match",
             "Check build percent and helper count",
-            "Check Dropship name and warning"
+            "Check Dropship name and warning",
+            "Each split ends when the phase ends in the video",
+            "Note the order of Elle's POW and lair lines",
+            "Run time is close to Hypixel's own time"
           ],
           "features": [
             "kuudra-supplies",
             "kuudra-health",
-            "kuudra-poison"
+            "kuudra-poison",
+            "kuudra-splits"
           ],
           "enable": [
             "combat.kuudra_supplies",
             "combat.kuudra_health",
             "combat.kuudra_poison",
             "combat.kuudra_build",
-            "combat.kuudra_danger"
+            "combat.kuudra_danger",
+            "dungeons.kuudra_splits"
           ],
           "optional": true
         }
