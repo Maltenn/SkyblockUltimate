@@ -1803,6 +1803,25 @@
           "optional": true
         },
         {
+          "id": "flowstate",
+          "title": "Flowstate streak",
+          "where": "Dwarven Mines",
+          "todo": [
+            "Hold a tool with Flowstate and mine 250 blocks",
+            "Stop for 8 s, mine one block, then stop for 12 s",
+            "Use Pickobulus and swap tools during a streak",
+            "Note any streak text in chat, action bar or Tab"
+          ],
+          "judge": [
+            "Count rises with each block",
+            "Mining Speed in Tab rises by the bonus shown",
+            "Streak ends when the speed drops"
+          ],
+          "features": ["mine-flowstate"],
+          "enable": ["mining.flowstate"],
+          "optional": true
+        },
+        {
           "id": "glacite",
           "title": "Glacite and mineshafts",
           "where": "Glacite Tunnels",
