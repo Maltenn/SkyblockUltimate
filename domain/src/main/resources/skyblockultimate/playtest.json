@@ -647,6 +647,7 @@
           "optional": true
         },
         {
+<<<<<<< HEAD
           "id": "chat_compact",
           "title": "Short potion, bestiary and coin lines",
           "where": "Hub; any mob area for bestiary",
@@ -654,6 +655,15 @@
           "judge": ["One short Potion line with the original on hover", "One Bestiary line with milestone and full block on hover", "No stray lines lost; only the top border stays", "Coin amount shortened, rest of the line intact"],
           "features": ["chat-compact"],
           "enable": ["everyday.chat_compact"],
+=======
+          "id": "tuning",
+          "title": "Stats Tuning overview",
+          "where": "The Hub, Maxwell",
+          "todo": ["Talk to Maxwell and hover the Stats Tuning button", "Open Stats Tuning and look at the card beside it", "Hover each Load button", "Add one point to a stat, then reopen Stats Tuning"],
+          "judge": ["Card lists your stats with points and bonus", "Unspent count matches the menu", "Selected template is highlighted", "Load hover shows what would change", "The Stats Tuning button shows the unspent count"],
+          "features": ["item-tuning"],
+          "enable": ["items.tuning", "items.slot_text", "everyday.magical_power"],
+>>>>>>> codex/item-tuning
           "optional": true
         }
       ]

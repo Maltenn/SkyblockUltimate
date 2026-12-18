@@ -1,0 +1,65 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
+import java.util.List;
+
+final class TuningPatterns {
+    private TuningPatterns() {}
+
+    /** Source: SkyHanni MaxwellApi.kt tuning.name; OBSERVED */
+    static final TextPattern STAT_NAME = TextPattern.of(
+            "menu.tuning.stat_name",
+            "(?<icon>\\S) (?<name>[A-Z][A-Za-z ]{1,30})",
+            "❤ Health", "❈ Defense", "✦ Speed", "❁ Strength", "☠ Crit Damage", "☣ Crit Chance", "⚔ Attack Speed", "✎ Intelligence");
+
+    /** Source: SkyHanni MaxwellApi.kt thaumaturgy.statstuning; OBSERVED */
+    static final TextPattern STAT_BONUS = TextPattern.anchored(
+            "menu.tuning.stat_bonus", "You have: ",
+            "You have: (?<total>[\\d,.]+[kKmM]?) \\+ (?<bonus>[\\d,.]+) (?<icon>\\S)",
+            "You have: 1,347 + 6 ✎", "You have: 812 + 3 ❈", "You have: 412.5 + 7.5 ✦");
+
+    /** Source: SkyHanni LoadoutApi.kt tuningheader and MaxwellApi.kt gui.thaumaturgy.start; OBSERVED */
+    static final TextPattern YOUR_TUNING = TextPattern.of(
+            "menu.tuning.your_tuning",
+            "Your tuning:",
+            "Your tuning:");
+
+    /** Source: SkyHanni MaxwellApi.kt gui.thaumaturgy.data reads the shape (+amount, icon, name) but no reference gives an example string; UNVERIFIED */
+    static final TextPattern TUNING_LINE = TextPattern.of(
+            "menu.tuning.tuning_line",
+            "\\+(?<amount>[\\d,.]+)(?<icon>\\S) (?<name>[A-Z][A-Za-z ]{1,30})",
+            "+34❁ Strength", "+20⚔ Attack Speed", "+7☣ Crit Chance", "+30❤ Health");
+
+    /** Source: SkyHanni StatsTuning.kt (Template Stats); OBSERVED */
+    static final TextPattern TEMPLATE_LOADING = TextPattern.of(
+            "menu.tuning.template_loading",
+            "You are loading:",
+            "You are loading:");
+
+    /** Source: SkyHanni StatsTuning.kt reads the name before ":" but no reference gives an example string; UNVERIFIED */
+    static final TextPattern TEMPLATE_LINE = TextPattern.of(
+            "menu.tuning.template_line",
+            "(?<name>[A-Z][A-Za-z ]{1,30}): (?<rest>.+)",
+            "Strength: 34", "Crit Damage: 20", "Health: +12 points");
+
+    /** Source: SkyHanni StatsTuning.kt (Selected Template); OBSERVED */
+    static final TextPattern TEMPLATE_SELECTED = TextPattern.of(
+            "menu.tuning.template_selected",
+            "Currently selected!",
+            "Currently selected!");
+
+    /** Source: SkyHanni StatsTuning.kt (Template Stats); OBSERVED */
+    static final TextPattern LOAD_BUTTON = TextPattern.of(
+            "menu.tuning.load_button",
+            "Load",
+            "Load");
+
+    /** Source: SkyHanni StatsTuning.kt and Skyblocker StatsTuningAdder.java; OBSERVED */
+    static final TextPattern BUTTON = TextPattern.of(
+            "menu.tuning.button",
+            "Stats Tuning",
+            "Stats Tuning");
+
+    static final List<TextPattern> ALL = List.of(STAT_NAME, STAT_BONUS, YOUR_TUNING, TUNING_LINE,
+            TEMPLATE_LOADING, TEMPLATE_LINE, TEMPLATE_SELECTED, LOAD_BUTTON, BUTTON);
+}

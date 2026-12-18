@@ -12,6 +12,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 
 | Widget | Shows | Settings |
 | --- | --- | --- |
+| [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
@@ -230,6 +231,11 @@ only during a DM and stops at zero. `chat_channel.party_size` requires a readabl
 `accessory.tuning_points`, `accessory.tuning`, `accessory.tuning_unassigned`, `accessory.tuning_exact`
 and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `accessory.power_changed`,
 `accessory.tuning_point_gained` and `accessory.tuning_unassigned`.
+
+[Tuning](prices.md#tuning-overview-587-itemstuning) publishes `items.tuning_assigned`,
+`items.tuning_unspent`, `items.tuning_unspent_exact`, `items.tuning_bonus`, `items.tuning_top_stat`,
+`items.tuning_templates`, `items.tuning_selected_template` and `items.tuning_stale`. Rules can use
+`items.tuning_changed` and `items.tuning_template_selected`.
 
 [Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
 `items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,

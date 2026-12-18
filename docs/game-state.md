@@ -1719,6 +1719,23 @@ domain catalogue and are not remotely correctable yet.
 | `chat.prompt.yes_no` | observed | Skyblocker ConfirmationPromptHelper.java · Optional `question` and affirmative and negative brackets in either order, e.g. `Take the hunt? [No] [Yes]`. |
 | `chat.prompt.call` | unverified | Incoming Abiphone `caller` and a bracket to pick up, e.g. `[Abiphone] Trevor is calling! [Pick Up]`. |
 | `chat.prompt.requeue` | unverified | After-run queue offer with optional `what`, e.g. `Requeue for The Catacombs? [Click here]`. |
+
+## Tuning (#587)
+
+Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `menu.slot_label.tuning_unassigned`.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.tuning.stat_name` | observed | SkyHanni MaxwellApi.kt tuning.name: `❁ Strength` |
+| `menu.tuning.stat_bonus` | observed | SkyHanni MaxwellApi.kt thaumaturgy.statstuning: `You have: 1,347 + 6 ✎` |
+| `menu.tuning.your_tuning` | observed | SkyHanni LoadoutApi.kt: `Your tuning:` |
+| `menu.tuning.tuning_line` | unverified | SkyHanni MaxwellApi.kt reads the shape, no example: `+34❁ Strength`. Playtest `tuning`. |
+| `menu.tuning.template_loading` | observed | SkyHanni StatsTuning.kt: `You are loading:` |
+| `menu.tuning.template_line` | unverified | SkyHanni StatsTuning.kt reads the name only, no example: `Strength: 34`. Playtest `tuning`. |
+| `menu.tuning.template_selected` | observed | SkyHanni StatsTuning.kt: `Currently selected!` |
+| `menu.tuning.load_button` | observed | SkyHanni StatsTuning.kt: `Load` |
+| `menu.tuning.button` | observed | SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java: `Stats Tuning` |
+
 ## Ice Fill (#423)
 
 | Pattern | Confidence | Expected text or form |

@@ -201,6 +201,7 @@ At Maxwell in the Hub, Accessories Breakdown gives the total, the selected slot 
 and the Stats Tuning button gives the point counts. Open Stats Tuning for the split by stat.
 The card remembers each profile separately. It stays hidden until it knows MP. A missing line
 keeps the last reading. A Redstone lock means zero. Dungeon MP is ignored.
+The per-stat bonus and tuning templates are in [Tuning overview](prices.md#tuning-overview-587-itemstuning).
 
 The card shows the power's stat multiplier and the gap to the next point (one per 10 MP).
 A warning puts unused points first. A `~` on that count means an estimate from MP minus the

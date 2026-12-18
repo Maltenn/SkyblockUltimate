@@ -815,6 +815,63 @@ items and skins (George warns about extras), Kat costs and mid-level purchases n
 per-level prices. Picks lives in the menu without a chat command. No changes to
 `items.pet_xp`, `items.george`, `everyday.pet` or `items.value`.
 
+## Tuning overview (#587, `items.tuning`)
+
+Talk to Maxwell in the Hub. The card beside Thaumaturgy and Stats Tuning shows the largest
+allocations first, with points and the bonus each gives. The spent meter and one hint show
+whether to spend points, reopen the menu after auto-assignment or earn more MP. The Stats Tuning
+button shows unspent points in gold, otherwise assigned points in white, capped at `999+`.
+
+Stats Tuning supplies the points, bonuses and Load buttons saved for each profile. The reader
+learns each rate by dividing the bonus by the points. Only Health, Defense and Speed have
+documented fallback rates (5, 1 and 1.5). In Thaumaturgy it looks for `Your tuning:` in any
+slot. Rounded bonuses carry a `~` and never replace a fresh, precise bonus.
+
+The selected template is highlighted green. Hover Load to compare the template with your
+current points, for example `Strength 34 → 0`. Unchanged entries share one row. When the lore
+has names alone the card lists them with “Amounts unknown”. The hover uses the menu panel
+beside the tooltip. An optional HUD card below Magical Power shows up to four bonuses and
+the unspent count. It starts hidden and stays out of the Rift.
+
+[Magical Power](everyday.md#magical-power) supplies totals, the next MP threshold, the only
+unassigned alert and the auto-assign flag. A menu count takes priority. A `~` on the chip
+means an estimate and `?` means unknown. Without Magical Power the overview still sums the
+stat slots and uses the menu's unassigned count, but cannot detect auto-assignment.
+`items.slot_text` still owns both the stat and summary numbers inside Stats Tuning.
+
+### Settings
+
+`items.tuning.enabled` and its four options `panel`, `hover`, `highlight_template` and
+`button_text` default on. Control alerts with `everyday.magical_power.unassigned_alert`.
+
+### Values and triggers
+
+`items.tuning_assigned` sums the last split. `items.tuning_unspent` uses the menu count,
+then Magical Power's count, then total minus assigned while fresh. `items.tuning_unspent_exact`
+distinguishes measured counts from estimates. `items.tuning_bonus` lists bonuses by allocation
+and `items.tuning_top_stat` names the largest. `items.tuning_templates` counts Load buttons,
+`items.tuning_selected_template` gives the selected slot when known and `items.tuning_stale`
+flags auto-assignment. Reopen Stats Tuning to refresh the split.
+
+After the first reading per profile, rules can use `items.tuning_changed` (stat key, before,
+after, delta) and `items.tuning_template_selected` (slot, previous or -1).
+
+### Not verified yet
+
+Use the optional Hub step `tuning` and `/sbu record` at Maxwell to check:
+
+- The slot holding `Your tuning:` and the exact line shape, such as `+34❁ Strength`.
+- Whether the button says `Unassigned Points: 3!!!` or uses another form.
+- Stat names and icons, `Stat has:`, `You have: … + …`, decimal Speed and Crit Chance, and zero stats.
+- Whether `You are loading:` includes amounts, where `Currently selected!` appears and what an unbought template shows.
+- The auto-assign chat line and menu immediately afterward, plus any dungeon or Rift differences.
+
+### Not done yet
+
+Loadouts' `Your tuning:` block, an optimiser based on player goals and API profile-viewer
+tuning are outside this feature. It uses a HUD card in place of scoreboard lines. It is
+display only and will never click or spend points. Magical Power and Slot Text are unchanged.
+
 ## Essence and stars
 
 The optional `ItemUpgrades` service reads `upgrade_costs` and `prestige` from the daily Hypixel
