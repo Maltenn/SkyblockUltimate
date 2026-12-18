@@ -1975,6 +1975,33 @@
           "features": ["farm-desk-pests"],
           "enable": ["garden.desk_pests", "garden.pests", "garden.pest_finder"],
           "optional": true
+        },
+        {
+          "id": "pest_profit",
+          "title": "Pest profit",
+          "where": "Your Garden with pests alive, a vacuum and a Sprayonator",
+          "todo": [
+            "Spray one plot",
+            "Vacuum three pests, including a Field Mouse if possible",
+            "Keep farming between kills for five minutes"
+          ],
+          "judge": [
+            "Each kill counts once, even six Field Mouse lines",
+            "Check raw loot for 'an Earthworm' and 'a Field Mouse'",
+            "chat.garden.pest_loot: +7x Enchanted Potato · Locust · 4.5k",
+            "Log RARE/PET DROP exactly (chat.garden.pest_rare_drop)",
+            "Total = loot + coins - spray. Check /h while farming",
+            "Note coins and Bits a kill pays"
+          ],
+          "features": [
+            "farm-pest-profit"
+          ],
+          "enable": [
+            "garden.pest_profit",
+            "garden.pests",
+            "garden.farming"
+          ],
+          "optional": true
         }
       ]
     },

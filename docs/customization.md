@@ -16,6 +16,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
+| [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
 | [Particles](performance.md#particle-filter-457-performanceparticles) | Profile, storm state, drops/s and share, block effects/s, protected types and hook warnings | `performance.particles` (hidden by default) with `preset`, nine category shares, `keep_near`, `far_distance`, `far_where`, `block_bursts`, `cracks`, `never_hide`, `protect_watched`, `storm`, `storm_rate`, `storm_linger` |
@@ -169,6 +170,8 @@ Open Garden traps expose `garden.trap_menu`, `garden.trap_bait`, `garden.trap_ba
 
 Configure Plots exposes `garden.desk_pest_total` (menu count), `garden.desk_infested` (plot count),
 `garden.desk_top_plot` (label, absent at zero) and `garden.desk_pest_mismatch` (false if tab data is unknown).
+
+Pest profit exposes `garden.pest_profit_session`, `garden.pest_profit_per_hour`, `garden.pest_profit_total`, `garden.pest_profit_per_kill`, `garden.pest_kills_session`, `garden.pest_loot_value`, `garden.pest_coins_session`, `garden.pest_bits_session`, `garden.pest_spray_cost`, `garden.pest_last_drop`, `garden.pest_last_kill`, `garden.pest_top_drop`, `garden.pest_profit_by_pest`, `garden.pest_profit_unpriced`. Spray cost is positive. Per-kill profit appears after the first kill.
 
 ```
 /sbu widget add Purse: {skyblock.purse:short} | Bank: {skyblock.bank}
@@ -440,6 +443,8 @@ The `garden.trap_bait_wrong` trigger supplies `bait`, `target_pest` and `advice`
 
 The `garden.desk_pests_seen` trigger supplies `pests`, `plots`, `top` (empty if none) and `mismatch`
 once per Configure Plots opening when pests appear or the tab and menu disagree.
+
+`garden.pest_kill` supplies `pest` and loot `value` so far. `garden.pest_drop` supplies `pest`, `item`, `count`, `value` and `rare`. `garden.pest_valuable_drop` supplies the same fields except `rare`. Fire `garden.pest_profit_reset` to clear the session and retain the profile total.
 
 The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
 
