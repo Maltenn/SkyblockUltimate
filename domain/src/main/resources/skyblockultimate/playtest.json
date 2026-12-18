@@ -888,6 +888,25 @@
           ]
         },
         {
+          "id": "ready",
+          "title": "Ready to fish check",
+          "todo": [
+            "Open /baitsack and turn Use Baits From Sacks off",
+            "Take off your fishing armor and cast",
+            "Turn the sack back on, put the armor on, cast again",
+            "Cast a Grappling Hook into the water and wait"
+          ],
+          "judge": [
+            "One warning lists Bait Sack off and armor",
+            "No warning once both are fixed",
+            "Grappling Hook warning after two seconds",
+            "No repeat on the next casts"
+          ],
+          "features": ["fish-ready-check"],
+          "enable": ["fishing.ready_check", "fishing.bait"],
+          "optional": true
+        },
+        {
           "id": "crowd",
           "title": "Fishing crowd",
           "todo": [

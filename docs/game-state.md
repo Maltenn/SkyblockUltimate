@@ -2180,3 +2180,13 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `chat.party.list_header` | observed | SkyHanni PartyApi.kt (members.start) · `Party Members (2)` |
 | `chat.party.list_row` | observed | SkyHanni PartyApi.kt (members.list.withkind) · `Party Members: [MVP+] Throwpo ●` |
 | `chat.party.name_in_list` | observed | SkyHanni PartyApi.kt (cleanPlayerName over others.inparty and members.list) · `[VIP] FungalBeatle550` |
+## Ready to fish (#568)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks are now disabled!`, `Use Baits From Sacks are now enabled!` |
+| `menu.fishing.bait_sack_toggle_item` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks` |
+| `lore.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Click to disable!` (`Click to enable!` is our inferred variant) |
+| `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
+| `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
+| `lore.fishing.broken_rod` | observed | Feesh ItemUtils.kt · `This rod is broken` |
