@@ -462,7 +462,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-monolith | Dark Monolith location checklist | SH | missing | low | M | todo | Track checked candidate locations. |
 | mine-dailies | King, Don Expresso and Fallen Star reminders | SH | missing | med | M | done | #617, merged in PR #623 (2026-12-17 23:58), started 2026-12-17 23:14. Combine recurring mining tasks and timers. |
 | mine-breakpoints | Mining speed tick breakpoints per block | CW | missing | high | M | done | #467. Done 2026-12-17, PR #476. Adds experimental PlayerPosition.target(). Needs recording. |
-| mine-efficient-miner | Efficient Miner heatmap for Umber and Tungsten | CW | missing | med | M | next | Promoted 2026-12-18 02:23 to keep 10 queued. Colour visible blocks by how many neighbours one break clears; line of sight only. |
+| mine-efficient-miner | Efficient Miner heatmap for Umber and Tungsten | CW | missing | med | M | next | Promoted 2026-12-18 02:23 to keep 10 queued. Colour visible blocks by how many neighbours one break clears; line of sight only. Brief ready (G:\sbu-manager\briefs\mine-efficient-miner.md), adds the experimental `VisibleBlocks` api; do not run it beside combat-area-effects. |
 | mine-scrap | Suspicious Scrap rate and time to scrap | CW | missing | med | S | done | #601, PR #605 (2026-12-17 22:45; needs recording). #601, started 2026-12-17 22:13. Promoted 2026-12-17 21:20 to keep 10 queued. Scrap per hour and seconds from Mineshaft entry to scrap, best and average. |
 | mine-tunnel-gems | Glacite Tunnels gemstone vein markers | CW | missing | med | S | done | PR #662 (#652). Learns veins; behind on day-one coverage and paths. Needs recording. |
 | mine-hollows-spots | Crystal Hollows known spots and natural veins | CW | missing | low | M | todo | Toggleable packs from our own data; through-wall off by default. |
@@ -663,7 +663,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | kuudra-splits | Kuudra phase splits and personal bests | Odin | missing | med | M | done | #668, [PR #671](https://github.com/Maltenn/SkyblockUltimate/pull/671), merged 2026-12-18 02:51. Needs recording. |
 | kuudra-fresh | Party Fresh Tools timers | Odin | missing | low | S | todo | From party messages; never send our own automatically. |
 | kuudra-perks | Dim other roles' perks in the Perk Menu | Odin | missing | low | S | todo | Dims only (Odin blocks clicks). |
-| kuudra-alignment | Cells Alignment time per party member | CW | missing | med | S | next | Promoted 2026-12-18 02:04 to keep 10 queued. Remaining Gyrokinetic alignment for you and each player who aligned you, from chat. |
+| kuudra-alignment | Cells Alignment time per party member | CW | missing | med | S | next | Promoted 2026-12-18 02:04 to keep 10 queued. Remaining Gyrokinetic alignment for you and each player who aligned you, from chat. Brief ready (G:\sbu-manager\briefs\kuudra-alignment.md); same module as combat-area-effects, one at a time. |
 | crimson-sky | Darker Crimson Isle sky with Night Vision | SO | missing | low | S | todo | Adjustable brightness. |
 
 ### Rift
