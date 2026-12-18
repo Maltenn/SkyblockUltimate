@@ -1693,6 +1693,29 @@
             "foraging.huntrap_guard"
           ],
           "optional": true
+        },
+        {
+          "id": "queen_ant",
+          "title": "Queen Ant",
+          "where": "Torrhus Canyon, anthills",
+          "todo": [
+            "Break anthills until a Queen Ant appears",
+            "Turn away from her before she spawns once"
+          ],
+          "judge": [
+            "Title and sound only when a queen appears",
+            "The arrow points to her; outline and label sit on her",
+            "Marks clear when she dies or you leave",
+            "Check the anthill line (chat.foraging.anthill_destroyed)",
+            "Check tag (foraging.queen_ant.name), health and level"
+          ],
+          "features": [
+            "forage-queen-ant"
+          ],
+          "enable": [
+            "foraging.queen_ant"
+          ],
+          "optional": true
         }
       ]
     },

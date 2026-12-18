@@ -1544,6 +1544,8 @@ These keys live in `BoxPatterns.ALL` in foraging. Feature-local menu patterns ca
 | `chat.foraging.beekeeper_buff` | observed | Skyblocker BeekeeperFilter.java, SkyHanni HotfApi.kt and HotxPatterns.kt. `New buff: Honeyhives refill 20% faster.` gives `perk`. |
 | `chat.foraging.beekeeper_refill` | observed | SkyHanni HotfApi.kt. `Honeyhives refill 20% faster` gives `percent`. |
 | `chat.foraging.beekeeper_new_day` | observed | Skyblocker BeekeeperFilter.java. `New day! Your Beekeeper buff changed!` |
+| `chat.foraging.anthill_destroyed` | observed | Skysoft QueenAntWarning.kt. `You destroyed an anthill, angering the ants inside!` |
+| `foraging.queen_ant.name` | observed | Skysoft QueenAntWarning.kt. `Queen Ant` |
 
 Hives are `minecraft:bee_nest` blocks without a `minecraft:birch_fence` above (Skyblocker HoneyhiveHighlighter.java). No reference gives the refill time, so a setting and learned intervals supply it.
 

@@ -65,6 +65,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Shards](foraging.md#shards-384) | Shards by source, rates, value and lifetime counts | `foraging.shards.enabled` |
 | [Critters](foraging.md#critters-395) | Nearby critters, next learned spot and catches | `foraging.critters.enabled` |
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
+| [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
@@ -401,6 +402,12 @@ for widgets and rules — `honeyhives_known`, `honeyhives_ready`, `honeyhives_un
 `honeyhive_refill`, `beekeeper_refill_fast`, `honeyhives_looted`, `queen_bee_procs`
 and `honeyhive_scan`. Triggers use the same prefix with `honeyhive_looted`,
 `honeyhive_ready`, `queen_bee` and `beekeeper_buff`.
+
+[Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) publishes `queen_ant_active`,
+`queen_ant_distance`, `queen_ant_direction`, `queen_ant_health`, `anthills_session`
+and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
+`anthill_destroyed`, `queen_ant_found` (distance, seconds_after, health when shown),
+`queen_ant_missed`, `queen_ant_killed` (seconds) and `queen_ant_lost`.
 
 ### Rules
 
