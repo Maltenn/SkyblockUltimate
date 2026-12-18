@@ -693,6 +693,16 @@
           "optional": true
         },
         {
+          "id": "reforge",
+          "title": "Reforge advice and rolls",
+          "where": "The Hub, Blacksmith; then The Hex",
+          "todo": ["Hover a sword, then hold Shift", "Open the Blacksmith and put the sword in", "Roll it once, read the chat and the card", "Open The Hex, go to Reforges"],
+          "judge": ["Tooltip names the best reforge and its gain", "Card lists options with costs and needs", "Roll count and coins match what you paid", "Note the button's coin line exactly", "Hex highlights the target's stone if shown"],
+          "features": ["item-reforge"],
+          "enable": ["items.reforge", "items.upgrade_audit"],
+          "optional": true
+        },
+        {
           "id": "npc_shop",
           "title": "NPC shop resale",
           "where": "Any NPC shop, including Fear Mongerer, Junker Joel or Terry",

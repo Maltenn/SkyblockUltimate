@@ -1,0 +1,74 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import io.github.maltenn.skyblockultimate.testkit.FixedPrices;
+
+class ReforgeAdviceTest {
+    static SkyblockItem item(String id, String modifier, String tier) {
+        return ItemReader.read(Map.of("id", id, "modifier", modifier, "uuid", id),
+                "Sword", List.of("This item can be reforged!", tier), 1).orElseThrow();
+    }
+
+    static SkyblockItem sword(String modifier) { return item("SWORD", modifier, "LEGENDARY SWORD"); }
+
+    static SkyblockItem pet() {
+        return ItemReader.read(Map.of("id", "PET", "petInfo", Map.of("type", "CAT", "tier", "RARE")),
+                "Cat", List.of("RARE SWORD"), 1).orElseThrow();
+    }
+
+    private final FixedPrices prices = new FixedPrices().name("CLAW", "Dragon Claw")
+            .bazaar("CLAW", 1200000, 1).lowestBin("CLAW", 42);
+
+    @Test void ranking() {
+        var item = sword("gentle");
+        var options = ReforgeAdvice.rank(item, "damage", prices, false, false);
+        assertEquals("Withered", options.getFirst().reforge().name());
+        assertEquals(120, options.getFirst().gain());
+        var fabled = options.stream().filter(o -> o.reforge().name().equals("Fabled")).findFirst().orElseThrow();
+        assertEquals(2200000, fabled.cost().orElseThrow());
+        assertEquals(85, fabled.gain());
+        assertTrue(ReforgeAdvice.expectedRolls(item, fabled.reforge()).isEmpty());
+        var basic = ReforgeAdvice.rank(item, "auto", prices, false, true);
+        assertEquals(9, basic.size());
+        assertEquals(9, ReforgeAdvice.expectedRolls(item, basic.getFirst().reforge()).orElseThrow());
+        assertEquals("Spicy", basic.getFirst().reforge().name());
+        assertEquals(135, ReforgeAdvice.rank(sword("unknown"), "auto", prices, false, false).getFirst().gain());
+        assertEquals(0, ReforgeAdvice.rank(sword("withered"), "auto", prices, false, false).getFirst().gain());
+        assertEquals(TooltipLine.GREEN, ReforgeCard.tooltip(sword("withered"), "auto", prices, 0,
+                OptionalLong.empty()).getFirst().rgb());
+    }
+
+    @Test void restrictedStonesAndAutomaticFocus() {
+        var rod = item("ROD", "", "RARE FISHING ROD");
+        assertTrue(ReforgeTable.valid(rod).contains(ReforgeTable.byModifier("dirty").orElseThrow()));
+        assertEquals("Pitchin'", ReforgeAdvice.rank(rod, "auto", prices, false, false).getFirst().reforge().name());
+        var cold = ReforgeTable.byModifier("cold_fused").orElseThrow();
+        assertFalse(ReforgeTable.valid(sword("")).contains(cold));
+        assertTrue(ReforgeTable.valid(item("FIREDUST_DAGGER", "", "RARE SWORD")).contains(cold));
+        var drill = item("DRILL", "", "DIVINE DRILL");
+        assertEquals("Lustrous", ReforgeAdvice.rank(drill, "auto", prices, false, false).getFirst().reforge().name());
+        assertEquals("ehp", ReforgeAdvice.focus(drill, "ehp"));
+    }
+
+    @Test void limitsAndTieBreaks() {
+        var options = ReforgeAdvice.rank(sword(""), "auto", prices, OptionalLong.of(20));
+        assertTrue(options.stream().anyMatch(o -> !o.allowed() && o.needs().contains("Mining 30 required")));
+        var armor = item("A", "", "LEGENDARY BOOTS");
+        prices.name("HORN", "Dragon Horn").lowestBin("HORN", 300);
+        var tie = ReforgeAdvice.rank(armor, "damage", prices, true, false).stream()
+                .filter(o -> o.score() == 20).toList();
+        assertEquals("Renowned", tie.getFirst().reforge().name());
+        assertEquals(1000300, tie.getFirst().cost().orElseThrow());
+        assertTrue(tie.getLast().cost().isEmpty());
+        var divine = ReforgeAdvice.rank(item("X", "", "DIVINE SWORD"), "auto", prices, false, false);
+        assertFalse(divine.getFirst().allowed());
+        assertTrue(divine.getFirst().needs().contains("no stats at Divine"));
+        for (var excluded : List.of(pet(), item("X", "", ""), item("A", "", "RARE ACCESSORY")))
+            assertTrue(ReforgeAdvice.rank(excluded, "auto", prices, false, false).isEmpty());
+    }
+}

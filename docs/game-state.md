@@ -1805,6 +1805,22 @@ The selected power comes from `accessory.power`.
 | `menu.power_stones.read_mp` | unverified | No reference — `You have: 0 Magical Power`, `You have: 1,263 Magical Power`, `You have: 419 Accessory Power`. Playtest `power_stones`. |
 | `menu.power_stones.combat_required` | unverified | No reference — `Combat level required: XXV`, `Combat level required: 15`. Playtest `power_stones`. |
 
+## Reforge advice (#631)
+
+Feature-local `ReforgePatterns` reads plain text. Titles take precedence over the
+generic menu type. The current modifier comes from custom data.
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.reforge.blacksmith` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.menu.blacksmith` |
+| `menu.reforge.hex` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.menu.hex` |
+| `lore.reforge.click` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.lore.click-to-reforge`, final nonblank line |
+| `chat.reforge.rolled` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.success.colorless`, first alternative |
+| `chat.reforge.applied` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.success.colorless`, second alternative |
+| `chat.reforge.wait` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.fail.colorless`, both cooldown messages |
+| `lore.reforge.can_reforge` | OBSERVED | SkyHanni ItemUtilsTest.kt and Skyblocker ItemUtilsTest.java |
+| `lore.reforge.cost` | UNVERIFIED | no reference. Check `5,000 Coins` in playtest `reforge`. |
+
 ## Ice Fill (#423)
 
 | Pattern | Confidence | Expected text or form |

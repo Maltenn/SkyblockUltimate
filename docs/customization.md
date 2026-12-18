@@ -14,6 +14,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | --- | --- | --- |
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
 | [Power Stones](prices.md#power-stones-626-itemspower_stones) | Compare powers against the selected one, favourites, missing stone costs | `items.power_stones.enabled` with panel, hover, highlight_favorites, guide_prices, focus, favorites |
+| [Reforge advice](prices.md#reforge-advice-631-itemsreforge) | Ranked tooltip, menu prices, targets, roll count and overwrite warning | `items.reforge.enabled` with tooltip, panel, highlight, focus, target, rows, stones_at_blacksmith, warn_stone_overwrite |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
@@ -296,6 +297,11 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `power_stones.cheapest_missing`, `power_stones.focus`, `power_stones.best`,
 `power_stones.best_lead` and `power_stones.favorites`. Rules can use
 `power_stones.learned_new` with `name` when a missing power becomes learned.
+
+[Reforge advice](prices.md#reforge-advice-631-itemsreforge) publishes `reforge.item`,
+`reforge.current`, `reforge.best`, `reforge.best_gain`, `reforge.best_cost`, `reforge.focus`,
+`reforge.rolls`, `reforge.coins_spent` and `reforge.rolls_expected`.
+Rules can use `reforge.rolled`, `reforge.target_reached` and `reforge.stone_overwrite`.
 
 [Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
 `items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,

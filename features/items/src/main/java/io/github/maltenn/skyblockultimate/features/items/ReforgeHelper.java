@@ -1,0 +1,201 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.*;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import io.github.maltenn.skyblockultimate.features.items.ReforgeTable.Reforge;
+import java.util.*;
+
+/** Ranks reforges for the hovered or menu item and counts Blacksmith rolls. Nothing is clicked or sent. */
+@RegisterFeature(id = "items.reforge")
+public final class ReforgeHelper implements Feature {
+    private static final String PREFIX = "items.reforge.";
+    public static final Setting<Boolean> TOOLTIP = Setting.toggle(PREFIX + "tooltip", true);
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> HIGHLIGHT = Setting.toggle(PREFIX + "highlight", true);
+    public static final Setting<Boolean> STONES = Setting.toggle(PREFIX + "stones_at_blacksmith", true);
+    public static final Setting<Boolean> WARN = Setting.toggle(PREFIX + "warn_stone_overwrite", true);
+    public static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 8);
+    public static final Setting<String> TARGET = Setting.text(PREFIX + "target", "");
+    public static final Setting<String> FOCUS = Setting.choice(PREFIX + "focus", "auto", "auto", "damage",
+            "strength", "crit_damage", "crit_chance", "health", "defense", "ehp", "intelligence",
+            "speed", "ferocity", "attack_speed", "magic_find", "mining_speed", "mining_fortune",
+            "farming_fortune", "foraging_fortune", "fishing_speed", "sea_creature_chance");
+
+    static final ValueKey<String> ITEM = ValueKey.of("reforge.item", String.class);
+    static final ValueKey<String> CURRENT = ValueKey.of("reforge.current", String.class);
+    static final ValueKey<String> BEST = ValueKey.of("reforge.best", String.class);
+    static final ValueKey<String> RESOLVED = ValueKey.of("reforge.focus", String.class);
+    static final ValueKey<Double> GAIN = ValueKey.of("reforge.best_gain", Double.class);
+    static final ValueKey<Double> COST = ValueKey.of("reforge.best_cost", Double.class);
+    static final ValueKey<Long> ROLLS = ValueKey.of("reforge.rolls", Long.class);
+    static final ValueKey<Double> SPENT = ValueKey.of("reforge.coins_spent", Double.class);
+    static final ValueKey<Double> EXPECTED = ValueKey.of("reforge.rolls_expected", Double.class);
+    // Optional integration. The XP tracker alone cannot establish a player's level.
+    static final ValueKey<Long> MINING = ValueKey.of("skill.mining.level", Long.class);
+
+    private ValuePublisher<String> name, current, best, focus;
+    private ValuePublisher<Double> gain, cost, spent, expected;
+    private ValuePublisher<Long> rolls;
+    private Settings settings;
+    private Prices prices;
+    private Triggers triggers;
+    private Subscription panel;
+    private OptionalLong mining = OptionalLong.empty();
+    private ReforgeMenu.Reading reading;
+    private final Map<Integer, SlotDecoration> marks = new HashMap<>();
+    private String identity, reached;
+    private boolean warned;
+    private long count;
+    private double paid;
+
+    @Override
+    public void activate(FeatureContext context) {
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        triggers = context.service(Triggers.class);
+        var values = context.service(Values.class);
+        name = context.own(values.publish(ITEM));
+        current = context.own(values.publish(CURRENT));
+        best = context.own(values.publish(BEST));
+        focus = context.own(values.publish(RESOLVED));
+        gain = context.own(values.publish(GAIN));
+        cost = context.own(values.publish(COST));
+        spent = context.own(values.publish(SPENT));
+        rolls = context.own(values.publish(ROLLS));
+        expected = context.own(values.publish(EXPECTED));
+        mining = values.get(MINING).stream().mapToLong(Long::longValue).findFirst();
+        register(context);
+        context.own((Subscription) () -> panel.close());
+        context.own(values.observe(MINING, level -> {
+            mining = level.stream().mapToLong(Long::longValue).findFirst();
+            refresh(context);
+        }));
+        for (var setting : List.of(TOOLTIP, PANEL, HIGHLIGHT, STONES, WARN, TARGET, FOCUS, ROWS))
+            context.own(settings.onChange(setting, ignored -> refresh(context)));
+        context.on(PricesUpdated.class, ignored -> refresh(context));
+        context.on(MenuChanged.class, event -> {
+            if (event.opened() || event.menu().isEmpty()) clear();
+        });
+        context.own(context.service(Tooltips.class).addWithShift(context.featureId(), (item, shift) ->
+                settings.get(TOOLTIP) ? ReforgeCard.tooltip(item, settings.get(FOCUS), prices,
+                        shift ? settings.get(ROWS).intValue() : 0, mining) : List.of()));
+        context.own(context.service(SlotOverlays.class).addMenuSlots(context.featureId(), (slot, menu) ->
+                settings.get(HIGHLIGHT) ? Optional.ofNullable(marks.get(slot.slot())) : Optional.empty()));
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(context.featureId(), ReforgePatterns.ROLLED, match -> {
+            if (reading == null || reading.item().isEmpty()) return;
+            var item = reading.item().get();
+            long coins = rollCost(item);
+            paid += coins;
+            rolls.set(++count);
+            spent.set(paid);
+            triggers.fire(Id.of("reforge.rolled"), Map.of("item", item.name(), "from", match.group("from"),
+                    "to", match.group("to"), "coins", coins));
+            refresh(context);
+        }));
+        context.own(chat.on(context.featureId(), ReforgePatterns.APPLIED, ignored -> refresh(context)));
+        context.own(chat.on(context.featureId(), ReforgePatterns.WAIT, ignored -> { /* no payment */ }));
+    }
+
+    private void register(FeatureContext context) {
+        panel = context.service(MenuPanels.class).add(context.featureId(), contents -> {
+            var next = ReforgeMenu.read(contents);
+            if (next.flatMap(ReforgeMenu.Reading::item).isEmpty()) {
+                if (reading != null) clear();
+                return Element.EMPTY;
+            }
+            reading = next.orElseThrow();
+            return update(reading.item().orElseThrow());
+        });
+    }
+
+    private void refresh(FeatureContext context) {
+        if (reading == null) return;
+        panel.close();
+        register(context);
+    }
+
+    private void clear() {
+        reading = null;
+        marks.clear();
+        for (var value : List.of(name, current, best, focus, gain, cost, expected)) value.clear();
+    }
+
+    private long rollCost(SkyblockItem item) {
+        return reading.buttonCoins().orElseGet(() -> item.rarity().map(ReforgeTable::rollCost).orElse(0L));
+    }
+
+    private Element update(SkyblockItem item) {
+        marks.clear();
+        var options = ReforgeAdvice.rank(item, settings.get(FOCUS), prices, mining);
+        if (options.isEmpty()) {
+            clear();
+            return Element.EMPTY;
+        }
+        String key = item.uuid().orElse(item.id());
+        if (!key.equals(identity)) {
+            identity = key;
+            rolls.set(count = 0);
+            spent.set(paid = 0);
+            warned = false;
+            reached = null;
+        }
+        boolean smith = reading.kind() == ReforgeMenu.Kind.BLACKSMITH;
+        String selected = ReforgeAdvice.focus(item, settings.get(FOCUS));
+        var existing = ReforgeAdvice.current(item);
+        String modifier = existing.map(Reforge::name).orElse("none");
+        name.set(item.name());
+        current.set(modifier);
+        focus.set(selected);
+        var winner = options.getFirst();
+        if (winner.allowed()) {
+            best.set(winner.reforge().name());
+            gain.set(winner.gain());
+            winner.cost().ifPresentOrElse(cost::set, cost::clear);
+        } else {
+            best.clear();
+            gain.clear();
+            cost.clear();
+        }
+
+        String override = settings.get(TARGET).strip();
+        var target = override.isEmpty() ? options.stream().filter(ReforgeAdvice.Option::allowed)
+                .map(ReforgeAdvice.Option::reforge).filter(r -> !smith || r.stone().isEmpty()).findFirst()
+                : ReforgeTable.byModifier(override).filter(r -> options.stream().anyMatch(o -> o.reforge().equals(r)));
+        var estimate = target.isPresent() ? ReforgeAdvice.expectedRolls(item, target.get()) : OptionalDouble.empty();
+        estimate.ifPresentOrElse(expected::set, expected::clear);
+        if (target.isPresent() && existing.equals(target)) {
+            marks.put(reading.kind().item, SlotDecoration.highlight(0x8056DF94));
+            if (!modifier.equals(reached)) {
+                reached = modifier;
+                triggers.fire(Id.of("reforge.target_reached"), Map.of("item", item.name(),
+                        "reforge", modifier, "rolls", count, "coins", paid));
+            }
+        }
+        if (!smith) target.flatMap(Reforge::stone).map(reading.stoneSlots()::get)
+                .ifPresent(slot -> marks.put(slot, SlotDecoration.highlight(0x604B9FFF)));
+
+        Optional<String> warning = Optional.empty();
+        if (smith && settings.get(WARN) && existing.flatMap(Reforge::stone).isPresent()) {
+            marks.put(reading.kind().button, SlotDecoration.highlight(0x60FF5555));
+            var price = ReforgeAdvice.price(existing.orElseThrow(), prices);
+            warning = Optional.of("Stone reforge: rolling replaces " + modifier
+                    + (price.isPresent() ? " (≈" + Format.shortNumber(price.getAsDouble()) + ")" : ""));
+            if (!warned) {
+                warned = true;
+                triggers.fire(Id.of("reforge.stone_overwrite"), Map.of("item", item.name(), "reforge", modifier));
+            }
+        }
+        return settings.get(PANEL) ? ReforgeCard.panel(item, modifier, selected, options, smith, settings.get(STONES),
+                target, estimate, rollCost(item), count, paid, warning, prices) : Element.EMPTY;
+    }
+}
