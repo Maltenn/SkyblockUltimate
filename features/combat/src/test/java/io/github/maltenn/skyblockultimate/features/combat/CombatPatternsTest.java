@@ -101,6 +101,7 @@ class CombatPatternsTest {
                 SlayerLevelMenus.LOCK,
                 SlayerMinibosses.SPAWN,
                 SlayerProfit.DROP,
+                MobTypePatterns.TAG,
                 SpecialPatterns.CORRUPTED,
                 SpecialPatterns.RUNE_DROP,
                 SlayerProfit.BANK,

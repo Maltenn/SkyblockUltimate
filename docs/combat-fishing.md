@@ -2009,6 +2009,78 @@ mobs. Target measures one mob's health drops. The card disappears after five qui
 Outside #355 are area or boss-room hiding, per-mob attribution and lootshare thresholds,
 healing numbers, rewriting other tags including #347 health text, and textured world bars.
 
+### Mob type names (#588, `combat.mob_types`)
+
+A Graveyard Zombie's tag reads `[Lv1] Undead Graveyard Zombie 100/100❤` even without the
+SkyBlock resource pack. Only the drawn text changes. The entity and every reader keep the
+original name and icons. Each word inherits its icon's colour and bold weight. You can keep
+the glyph directly before the word, choose short names or override individual colours.
+
+If a tag would exceed 64 characters or 16 styled spans, the display tries short names, then
+short names without icons, then the original tag. The name and health are never cut. Unknown
+glyphs stay visible. Corrupted tags stay unchanged to preserve obfuscation. Dungeons are quiet
+by default because only the first matching rewriter can edit a tag.
+
+The hidden **Types** card sits below Target. It follows the nearest match for the health
+tracker's target name and level, falling back to the nearest typed mob within range. Each
+row gives an enchant or tool when known. Best enchant shows the shared advice once, or
+`Mixed` for conflicting advice. With no advice the row is omitted.
+
+Rules can read `combat.target_types` (`Undead, Skeletal`), `combat.target_type_ids`
+(`undead,skeletal`) and `combat.target_enchant` (`Smite` here). `combat.mob_types_unknown`
+collects up to 32 sorted code points such as `U+E088` until the profile changes.
+`combat.mob_types_bad_colors` counts ignored colour entries.
+
+| Glyph / alias | ID | Long | Short | Enchant or tool | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| `\uE070` | `airborne` | Airborne | Air | Gravity | order |
+| `\uE071` | `animal` | Animal | Ani | — | order |
+| `\uE072` / `⚓` | `aquatic` | Aquatic | Aqua | Impaling | order |
+| `\uE073` / `♃` | `arcane` | Arcane | Arc | — | order |
+| `\uE074` | `arthropod` | Arthropod | Arth | Bane of Arthropods | order |
+| `\uE075` | `construct` | Construct | Cons | — | order |
+| `\uE076` | `cubic` | Cubic | Cube | Cubism | order |
+| `\uE077` | `elusive` | Elusive | Elus | — | order |
+| `\uE078` | `ender` | Ender | End | Ender Slayer | order |
+| `\uE079` | `frozen` | Frozen | Froz | — | order |
+| `\uE07A` | `glacial` | Glacial | Glac | Needs a pickaxe or drill | order |
+| `\uE07B` | `humanoid` | Humanoid | Hum | — | order |
+| `\uE07C` | `infernal` | Infernal | Inf | Smoldering | order |
+| `\uE07D` | `magmatic` | Magmatic | Mag | — | order |
+| `\uE07E` / `✿` | `mythological` | Mythological | Myth | — | anchored (SBO) |
+| `\uE07F` / `\uE018` | `pest` | Pest | Pest | Needs a vacuum | anchored (SkyHanni) |
+| `\uE080` | `shielded` | Shielded | Shld | — | order |
+| `\uE081` | `skeletal` | Skeletal | Skel | Smite | order |
+| `\uE082` | `spooky` | Spooky | Spky | — | order |
+| `\uE083` | `subterranean` | Subterranean | Sub | — | order |
+| `\uE084` | `undead` | Undead | Und | Smite | anchored (Skyblocker and SkyHanni) |
+| `\uE085` | `wither` | Wither | Wthr | Smite | order |
+| `\uE086` | `woodland` | Woodland | Wood | Woodsplitter · axe | order |
+
+#### Settings
+
+Under `combat.mob_types.`, `enabled`, `tags` and `values` start on. Turn off `values` to release
+this feature's mob reads. `range` defaults to 8 blocks (2–32). Set `names` to `long` (default)
+or `short`. Both `keep_icon` and `dungeons` start off. Leave `colors` empty for game colours
+or enter e.g. `undead=55FF55, ender=AA00AA` (RRGGBB or AARRGGBB, alpha ignored).
+
+#### Not verified yet
+
+Use `/sbu record` for playtest step `mob_types` in the Graveyard, Spider's Den, The End,
+Crimson Isle, Dwarven Mines, Glacite areas and Galatea. Include a sea creature, a Garden pest
+and a Jerry. Match each code point and colour to its mob to check the 20 order rows and name
+`\uE087` and `\uE088`. Look for legacy ⚓, ♃, ✿ and the unmapped ☃. Check alignment and
+readability with and without the pack. Check whether corrupted mobs carry icons and stay
+unchanged. Include Diana, Rift and Kuudra tags.
+
+#### Not done yet
+
+Corrupted tags need an obfuscated flag on `NameTagText.Span`. Dungeon rewriting is opt-in
+because Livid and starred tags have their own readers. World and dungeon features are unchanged.
+This covers name tags only. Chat, sidebar, menus (including bestiary), tab list, hover legends
+(name tags have no hover), type filters and type-based highlights are outside this feature.
+Adding types to `combat.mob_highlight` would be separate work.
+
 ## For developers
 
 - #373 · While a block watch is active, `EntityCapture` checks live Giants within 128

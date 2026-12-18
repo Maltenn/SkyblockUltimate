@@ -1205,6 +1205,15 @@ A hit may produce a drifting invisible armour stand for about a second. Normal t
 grey, crits may run from white through yellow to red, and abilities may have distinct colours.
 Check these with screenshots alongside the [recording checklist](combat-fishing.md#not-done-yet).
 A nearby number alone cannot identify the attacker.
+
+## Mob type icons (#588)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.combat.type_icons` | observed | SkyHanni MobFilter.kt / HideMobNames.kt / DungeonLividFinder.kt, SBO OverlayExamples.kt: `[Lv1] \uE084 Graveyard Zombie 100/100❤`. |
+
+The glyph-to-type table is data in `MobType`, inferred from the resource pack's alphabetical order with three anchors. Playtest step `mob_types` checks the rest.
+
 ## Personal secrets (#353)
 
 Examples use plain text. See [recording checks](dungeons.md#personal-secrets-dungeonssecrets-353).

@@ -951,6 +951,29 @@
             "combat.special_mobs"
           ],
           "optional": true
+        },
+        {
+          "id": "mob_types",
+          "title": "Mob type names",
+          "where": "Hub Graveyard, Spider's Den, The End, a fishing spot",
+          "todo": [
+            "Look at zombies, spiders, endermen and a sea creature",
+            "Turn the SkyBlock resource pack off and on once",
+            "Hit a mob and open the Types card"
+          ],
+          "judge": [
+            "Each icon reads as the right type in its colour",
+            "Health and name stay the same",
+            "Types card shows the right enchant",
+            "Unknown glyphs are listed"
+          ],
+          "features": [
+            "combat-mob-icons"
+          ],
+          "enable": [
+            "combat.mob_types"
+          ],
+          "optional": true
         }
       ]
     },
