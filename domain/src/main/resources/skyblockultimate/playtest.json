@@ -1707,6 +1707,25 @@
             "garden.sprays"
           ],
           "optional": true
+        },
+        {
+          "id": "greenhouse",
+          "title": "Greenhouse",
+          "where": "Your Greenhouse plot, with the Plant Diagnostics Tool",
+          "todo": [
+            "Use the Plant Diagnostics Tool on a growing crop",
+            "Check a harvestable crop and a dry one if available",
+            "Use it on a second crop and compare Next Stage"
+          ],
+          "judge": [
+            "Panel Greenhouse row = Next Stage in the menu",
+            "Beacon: green harvestable, amber drops only, red growing",
+            "Bucket green if watered or no water needed. Log dry lore",
+            "Same Next Stage on both crops, or a timer per crop?"
+          ],
+          "features": ["farm-greenhouse"],
+          "enable": ["garden.greenhouse", "garden.hud"],
+          "optional": true
         }
       ]
     },

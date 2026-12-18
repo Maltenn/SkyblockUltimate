@@ -73,6 +73,8 @@ public final class GardenHud implements Feature {
                 .preview(ComposterCost.EMPTY_IN, 11_400L)
                 .preview(ComposterCost.LOW, false)
                 .preview(ComposterCost.LEVELS_KNOWN, true)
+                .preview(Greenhouse.NEXT_STAGE, 6020L)
+                .preview(Greenhouse.READY, false)
                 .preview(ContestWatch.CROPS, "Mushroom, Carrot, Pumpkin")
                 .preview(ContestWatch.STARTS_IN, 540L)
                 .preview(ContestWatch.RUNNING, false)
@@ -112,6 +114,9 @@ public final class GardenHud implements Feature {
         // symbols instead of words where the icon says it (pests, the crop, coins).
         pests.filter(n -> n > 0).ifPresent(n -> lines.add(Ui.symbolRow(PEST_ICON, Long.toString(n), Tone.WARNING)));
         values.get(Sprays.ENDED).ifPresent(p -> lines.add(Ui.row("Spray ended", p, Tone.WARNING)));
+        if (values.get(Greenhouse.READY).orElse(false)) {
+            lines.add(Ui.row("Greenhouse", "Ready", Tone.SUCCESS));
+        }
         boolean hovered = values.get(HudWidget.HOVERED).orElse(false);
         boolean expanded = values.get(HudWidget.EXPANDED).orElse(false) || hovered;
         if (expanded) sprayDetails(values, lines, hovered);
@@ -182,6 +187,10 @@ public final class GardenHud implements Feature {
         values.get(ComposterCost.EMPTY_IN).ifPresent(s -> lines.add(Ui.row("Empty in",
                 SkyblockCalendar.countdown(Duration.ofSeconds(s)) + base,
                 values.get(ComposterCost.LOW).orElse(false) ? Tone.WARNING : Tone.NEUTRAL)));
+        if (values.get(Greenhouse.READY).filter(r -> !r).isPresent()) {
+            values.get(Greenhouse.NEXT_STAGE).ifPresent(s -> lines.add(Ui.row("Greenhouse",
+                    SkyblockCalendar.countdown(Duration.ofSeconds(s)))));
+        }
         values.get(ContestWatch.CROPS).filter(c -> !c.isBlank()).ifPresent(c -> {
             lines.add(Ui.row("Contest", c));
             values.get(ContestWatch.STARTS_IN).ifPresent(s -> lines.add(Ui.row("Starts in",

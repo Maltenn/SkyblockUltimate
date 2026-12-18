@@ -13,7 +13,7 @@ class GardenPatternsTest {
     @TestFactory
     List<DynamicTest> examplesByKey() throws IllegalAccessException {
         var tests = new ArrayList<DynamicTest>();
-        for (var owner : List.of(GardenPatterns.class, SprayPatterns.class, PlotCostPatterns.class,
+        for (var owner : List.of(GardenPatterns.class, SprayPatterns.class, PlotCostPatterns.class, GreenhousePatterns.class,
                 PlotBook.class, PestFinder.class, RancherSign.class, VisitorOffer.class, ComposterLevels.class)) {
             for (var field : owner.getDeclaredFields()) {
                 if (field.getType() != TextPattern.class) continue;

@@ -784,6 +784,13 @@ and Brass and the parenthesized charm suffix still need a recording.
 | `tab.garden.repellent` | observed | SkyHanni EffectApi.kt |
 | `tab.garden.spray` | observed | SkyHanni GardenPlotApi.kt |
 | `tab.garden.traps` | observed | SkyHanni TabWidget.kt |
+| `menu.garden.crop_diagnostics` | observed | SkyHanni GreenhouseUtils.kt |
+| `lore.garden.greenhouse_next_stage` | observed | SkyHanni GrowthCycle.kt |
+| `lore.garden.greenhouse_status` | observed | SkyHanni HarvestableHighlight.kt |
+| `lore.garden.greenhouse_drops` | observed | SkyHanni HarvestableHighlight.kt |
+| `lore.garden.greenhouse_water_ok` | observed | SkyHanni HarvestableHighlight.kt |
+
+The greenhouse playtest step checks `water low`, inferred from the absence of both water lines (UNVERIFIED, no reference).
 
 Shared verified entries are `tab.known_widget`, `sidebar.area_after_time`,
 `menu.composter` and `menu.composter_upgrades`. SkyHanni TabWidget.kt confirms the
