@@ -11,7 +11,7 @@ import java.util.Optional;
  * Decides, as a chat line arrives, whether it is shown as it is, hidden, or shown as other text.
  * Hidden lines still reach every feature and rule ({@code ChatPatterns}, triggers): only what the
  * player sees changes. Filters run on the client thread for every line, in the order they were
- * added; the first that does not keep the line wins. Keep them fast. Hand the subscription to
+ * added; inserts accumulate until the first hide or replacement wins. Keep them fast. Hand the subscription to
  * {@code context.own(...)}.
  */
 @Experimental
@@ -36,12 +36,29 @@ public interface ChatFilter {
         }
     }
 
-    /** What to do with a line: keep it, hide it, or show a replacement. */
-    record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover) {
+    /**
+     * Display only. At a char offset into the plain line, the platform splits the original
+     * text, preserving every style, hover and click. Unsupported platforms show it unchanged.
+     */
+    record Insert(int at, List<Span> spans, Optional<String> hover) {
+        public Insert {
+            spans = List.copyOf(spans);
+            if (spans.isEmpty()) throw new IllegalArgumentException("Empty insert");
+            Objects.requireNonNull(hover, "hover");
+        }
+    }
+
+    record Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover,
+                    List<Insert> inserts) {
         public static final Decision KEEP = new Decision(false, Optional.empty());
         public static final Decision HIDE = new Decision(true, Optional.empty());
 
+        public Decision(boolean hide, Optional<String> replacement, List<Span> spans, Optional<String> hover) {
+            this(hide, replacement, spans, hover, List.of());
+        }
+
         public Decision {
+            inserts = List.copyOf(inserts);
             Objects.requireNonNull(replacement, "replacement");
             spans = List.copyOf(spans);
             Objects.requireNonNull(hover, "hover");
@@ -63,8 +80,16 @@ public interface ChatFilter {
             return new Decision(false, Optional.of(text));
         }
 
+        public static Decision insert(List<Insert> inserts) {
+            return new Decision(false, Optional.empty(), List.of(), Optional.empty(), inserts);
+        }
+
+        public boolean decorates() {
+            return !hide && replacement.isEmpty() && !inserts.isEmpty();
+        }
+
         public boolean keeps() {
-            return !hide && replacement.isEmpty();
+            return !hide && replacement.isEmpty() && inserts.isEmpty();
         }
     }
 }

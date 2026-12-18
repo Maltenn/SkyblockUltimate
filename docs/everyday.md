@@ -953,6 +953,28 @@ commands need platform support. This feature has no HUD card. Jacob claims,
 experiment rewards, stash messages, other coin lines and other currencies (bits,
 copper, motes and gems) are outside its scope. Bits gains belong to `everyday.bits`.
 
+## Profile icons (#609, `everyday.profile_icons`)
+
+On by default across SkyBlock. Player names in the tab list teach the mod which names
+to mark with ♲ Ironman, Ⓑ Bingo or ☀ Stranded. The mark follows the name, before any
+guild rank. Show-item lines and names already carrying an icon pass through.
+`ChatFilter.Decision.insert` preserves the original colours, click and hover events and
+leaves readers and rules the original line, skipping the edit if offsets cannot be trusted.
+
+Under `everyday.profile_icons`, `enabled`, `ironman`, `bingo`, `stranded`, `public`,
+`party`, `guild` (including Officer), `coop`, `private` and `hover` default on.
+Hover explains the icon, for example “Ironman profile · seen in tab”.
+`remember_minutes` defaults to 60 (0–240). Zero limits matches to the current lobby.
+Up to 1,000 recent names carry across lobbies in memory. A normal tab entry clears an old mode.
+
+`chat.profile_icons_ironman`, `chat.profile_icons_bingo` and `chat.profile_icons_stranded`
+count current tab players. `chat.profile_icons_decorated` counts session insert requests,
+including ones superseded by a later hide or replacement. `chat.profile_mode_seen` fires
+once per name per session with `name` and lowercase `mode`.
+
+**Not verified yet.** Record tab suffixes (especially Stranded and Bingo rank colours),
+each chat channel, existing icons and the name’s click and hover on a live 26.x client.
+
 ## Guild bridge (#553, `everyday.chat_bridge`)
 
 Name your guild's Discord bot to see who wrote each message. For example,

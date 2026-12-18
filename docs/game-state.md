@@ -1945,6 +1945,16 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.bridge.guild_line` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] lrg89 [Iron]: h` |
 | `chat.bridge.body` | unverified (no reference) | `Alex: hello`, `Alex » hello`, `Alex > hello` |
 
+## Profile icons (#609)
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `tab.profile_icons.player` | observed | SkyHanni AdvancedPlayerList.kt, TabListReader.kt, DungeonApi.kt, HypixelData.kt · `[290] Skirtwearer ꀾ♲` |
+| `tab.profile_icons.stranded_icon` | unverified | no reference · `☀` |
+| `chat.profile_icons.public` | observed | SkyHanni PlayerChatManager.kt · `[58] nea89o: haiiiii` |
+| `chat.profile_icons.channel` | observed | SkyHanni PlayerChatManager.kt · `Party > nea89o: peee` |
+| `chat.profile_icons.private` | observed | SkyHanni PlayerChatManager.kt · `From [MVP+] Eisengolem: Boop!` |
+
 ## Additional dungeon patterns
 
 Feature keys use API `TextPattern` declarations. Observed means the source reads this form.
