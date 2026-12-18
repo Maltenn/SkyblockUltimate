@@ -2135,3 +2135,58 @@ Fire Aspect II + II. Check tooltip clearance in the optional Hub playtest.
 Checking affordability needs a published player XP level. An opt-in `ItemGuard`
 Combine guard for wasted books is pending. No reference reads `Applicable on:`
 for book-to-gear compatibility.
+
+## Evolving items and stacking progress (#615, `items.evolving`)
+
+Carry a Bottle of Jyrre, Dark Cacao Truffle, Rosewater Flask, Not Very Moldy Bread
+or another stack with a held-seconds counter. Inventory and hotbar show the
+percentage of required time held. Menus keep the bonus from `items.slot_text`.
+The bar travels with the stack. Hover for remaining hours and minutes and a
+percentage. At the target the label turns green and reads MAX. The tooltip says
+“Ready to evolve”. Discrite gains time in the Rift and can be checked anywhere.
+Allow 300 hours, or 5,500 minutes for Training Weights. The old Lost bottle is
+excluded and `fishing.moby_duck` owns both duck forms.
+
+Hover a stacking tool for the remaining blocks, crops, Combat XP, S runs or logs.
+Exact custom data wins. If only the lore count is available, abbreviated counts
+put a ~ before the remainder. As in enchant lore, a lagging displayed level
+keeps its next numeral while the target skips thresholds already met.
+Expertise adds only the kill rate and next ETA once available because
+`fishing.rod_parts` shows kills. Maxed items add no line.
+
+Estimates to the next level and X use changes on the same UUID across held,
+helmet and inventory readings. Two changes or readings spanning at least one
+minute in the window are needed. An idle tool loses its estimate as samples
+expire. A decrease or a jump faster than 50 times the previous pace starts
+fresh. Quiz bonuses can advance held time by an hour immediately. Evolving
+time reads directly from the stack and never enters the stacking rate.
+
+Under `items.evolving`, `.enabled`, `.slot`, `.bar`, `.tooltip`, `.stacking` and
+`.ready_alert` default on. Set `.rate_minutes` from 2 to 120 (default 15).
+
+Rules can read `items.held_stacking_enchant`, `items.held_stacking_count`,
+`items.held_stacking_left`, `items.held_stacking_per_hour` and
+`items.held_stacking_eta_seconds` (next level). Unknown values are absent.
+With evolving stacks, `items.evolving_items` counts them. `items.evolving_best`,
+`items.evolving_best_percent` and `items.evolving_best_seconds_left` describe
+the closest stack, favouring the lower slot on ties.
+
+`items.stacking_level_reached` gives `enchant`, `level`, `count` and `item`.
+`items.evolving_ready` gives `item` and `held` seconds even with the title and
+sound disabled. Both require a crossing on the same UUID. Changing profiles
+clears the history.
+
+### Not verified yet
+
+Record the fields in [game state](game-state.md#evolving-items-and-stacking-progress-615)
+while carrying each item, including Discrite in the Rift. Check Training Weights
+units and span, the refined forms at 300 hours and whether their UUIDs survive.
+Measure server update intervals for all seven stacking counters. Compare Absorb
+and Cultivating above 100k with Skyblocker's different thresholds. Check lagging
+Compact levels and Hecatomb V (20 runs in the shared ladder).
+
+### Not done yet
+
+Only the helmet is sampled while worn. No dedicated HUD card or chat output.
+The refined bottle buff belongs to active effects, cakes to anniversary tracking
+and Living Metal armour to Rift progress.

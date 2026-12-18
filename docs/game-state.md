@@ -2371,6 +2371,25 @@ The separate `chat.fold.ability` pattern misses comma combos like `1,187`.
 | --- | --- | --- |
 | `lore.items.exp_levels` | observed | SkyHanni XPInInventories.kt (misc.xp-in-inventory.exp-levels.new), Skyblocker ItemUtilsTest.java · `10 XP Levels`, `Apply Cost: 140 Exp Levels` |
 
+## Evolving items and stacking progress (#615)
+
+| Custom-data field | Meaning and source |
+| --- | --- |
+| `seconds_held` | Inventory seconds for general evolving stacks (SkyHanni SkyBlockItemModifierUtils) |
+| `bottle_of_jyrre_seconds` | New Bottle of Jyrre seconds (SkyHanni SkyBlockItemModifierUtils) |
+| `rift_discrite_seconds` | Discrite seconds in the Rift (SkyHanni SkyBlockItemModifierUtils) |
+| `trainingWeightsHeldTime` | Training Weights age, assumed seconds toward 5,500 minutes (Skyblocker EvolvingItemProgressTooltip) |
+| `enchantments.<id>` | Displayed level (Skyblocker StackingEnchantProgressTooltip) |
+| `expertise_kills` | Expertise kills (Skyblocker StackingEnchantProgressTooltip) |
+| `compact_blocks` | Compact blocks (Skyblocker StackingEnchantProgressTooltip) |
+| `farmed_cultivating` | Cultivating crops (SkyHanni SkyBlockItemModifierUtils and Skyblocker StackingEnchantProgressTooltip) |
+| `champion_combat_xp` | Champion Combat XP (Skyblocker StackingEnchantProgressTooltip) |
+| `hecatomb_s_runs` | Hecatomb S runs (Skyblocker StackingEnchantProgressTooltip) |
+| `absorb_logs_chopped` | Absorb logs (Skyblocker StackingEnchantProgressTooltip) |
+| `toxophilite_combat_xp` | Toxophilite Combat XP (Skyblocker StackingEnchantProgressTooltip) |
+
+Missing counters fall back to `items.enchant_entry` through `items.enchant_line`. Abbreviated counts yield approximate remainders.
+
 ## Compact chat (#594)
 
 Potions reuse `effects.gained` for drinks and BUFF lines. The separate splash key

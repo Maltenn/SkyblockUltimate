@@ -711,6 +711,22 @@
           "features": ["chat-profile-icons"],
           "enable": ["everyday.profile_icons"],
           "optional": true
+        },
+        {
+          "id": "evolving",
+          "title": "Evolving and stacking",
+          "where": "Anywhere with an evolving item and a stacking tool",
+          "todo": ["Carry a Bottle of Jyrre, Dark Cacao Truffle or Discrite",
+                   "Check inventory and hotbar, then hover the item",
+                   "Use Compact, Cultivating, Absorb or Champion for 5 minutes",
+                   "Hover the tool"],
+          "judge": ["Slot percent and bar match the game's held time",
+                    "Time left matches the item's own lore, if it shows one",
+                    "Remaining count and unit match the enchant line",
+                    "The rate and time estimate look right for how fast you work"],
+          "features": ["item-evolving"],
+          "enable": ["items.evolving"],
+          "optional": true
         }
       ]
     },
