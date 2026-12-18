@@ -913,6 +913,58 @@ break without confirming a reward. Listen for `expired` or fire `reset` to clear
 - Capture the reward and already-done replies for future success and daily tracking.
 - Check that the predicted local break emits `BlockBroken` on this floor.
 
+## Dwarven dailies (#617, `mining.dailies`)
+
+Safe and on by default. Three rows share the mining panel in the Dwarven Mines.
+The clock runs everywhere. Visits, reward totals and reminder stamps survive restarts per profile.
+
+- **King.** Each reign lasts one SkyBlock day (20 minutes). SkyHanni's KingTalismanHelper
+  uses the zero-based index `(day of month + 5) % 7` into Brammor, Emkam, Redros, Erren,
+  Thormyr, Emmor, Grandan. Day 31 is Emkam and day 1 is Grandan. We recalculate each
+  future date so the next missing King accounts for that jump. Once per day, chat
+  gives the time left if you still need today's King. Opening Commissions counts when
+  the known area is Royal Palace and the known position is within 10 blocks of
+  (129.6, 196.5, 194.1). At least one check must be available. Holding a Royal Pigeon
+  excludes the visit. The talisman message completes all seven and hides the row.
+- **Star Cult.** Meetings run from midnight to 06:00 (five real minutes) on days
+  7, 14, 21 and 28 each month. The row counts down to the start, then to the end.
+  Wearing the Fallen Star Hat shows the countdown throughout the month. Dalir's
+  reward supplies the game's attendance total. This timer is separate from star crashes.
+- **Don Expresso.** During the ten-minute Mithril Gourmand event, `mining.events`
+  enables the row. The sidebar gives the remaining pool and personal deliveries.
+  Deliver at least 10 for rewards. Filling all 200 doubles rewards. The panel shows
+  how many more you need and any Tasty Mithril you carry. If Don announces he is full
+  while you still carry some, chat includes the count and `/tptodonexpresso` as plain text.
+
+Under `mining.dailies.`, `enabled` switches the feature and `hud` controls all rows.
+`king_remind`, `don` and `sound` default on. `cult_remind_seconds` defaults to 60
+(0 disables, maximum 600). `cult_anywhere` extends the warning beyond the mines
+(default off). `cult_hud_minutes` defaults to 10 (0–60).
+
+Values under `mining.` include `king_today`, `king_met_today`, `king_left_seconds`,
+`king_next_missing`, `king_next_missing_seconds`, `kings_met`, `king_talisman`, `king_show`,
+`cult_active`, `cult_seconds`, `cult_meetings`, `cult_show`, `gourmand_left`,
+`gourmand_yours`, `gourmand_carried` and `gourmand_show`. The next King is absent
+when all are met. Attendance is absent until Dalir confirms it. Gourmand values
+clear when the event ends or you leave.
+
+Rules can listen for `mining.king_met` (king, met count), `mining.king_new_day`
+(king, met flag), `mining.king_talisman`, `mining.cult_soon` (seconds),
+`mining.cult_started`, `mining.cult_attended` (count) and `mining.don_full` (carried).
+Fire `mining.kings_reset` to clear visits and the talisman flag on this profile.
+
+### Not verified yet
+
+Record the King across several days and a month change, the palace position, area,
+menu, repeat visits, Pigeon use and talisman message. Check the Cult boundaries,
+any start or end lines and Dalir's punctuation. Capture the Gourmand sidebar including
+the bonus suffix, Don's full line, the `MITHRIL_GOURMAND` item ID and what happens to leftovers.
+
+### Not done yet
+
+No click-to-teleport, Cult start or end chat detection, or King name tag check.
+Puzzler and Fetchur are unchanged.
+
 ## Against the other mods
 
 - Puzzler keeps the real block visible and clears the marker after mining.

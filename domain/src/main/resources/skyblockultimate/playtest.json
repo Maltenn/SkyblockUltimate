@@ -1610,6 +1610,30 @@
           "features": ["mine-puzzler"],
           "enable": ["mining.puzzler"],
           "optional": true
+        },
+        {
+          "id": "dailies",
+          "title": "King, Star Cult and Don",
+          "where": "Dwarven Mines: Royal Palace, cult room, Don Expresso",
+          "todo": [
+            "Enter the Dwarven Mines and read the King row",
+            "Talk to the King in the Royal Palace",
+            "Wait near a Star Cult meeting start, or note the countdown",
+            "During Mithril Gourmand, carry and deliver Tasty Mithril"
+          ],
+          "judge": [
+            "Check the named King against SkyHanni's rotation",
+            "After talking, the row moves on to the next missing King",
+            "The Cult reminder comes about a minute before the meeting",
+            "Check Dalir's line (chat.mining.cult_attended)",
+            "Check the pool (sidebar.mining.gourmand_remaining)",
+            "Check deliveries (sidebar.mining.gourmand_yours)",
+            "Note Don's full line (chat.mining.don_full)",
+            "Record any chat line when the Cult meeting starts"
+          ],
+          "features": ["mine-dailies"],
+          "enable": ["mining.dailies", "mining.hud", "mining.events"],
+          "optional": true
         }
       ]
     },
