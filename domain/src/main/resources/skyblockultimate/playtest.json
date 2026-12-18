@@ -2654,6 +2654,27 @@
       "minutes": 20,
       "steps": [
         {
+          "id": "volcano",
+          "title": "Volcano and Gusher",
+          "optional": true,
+          "todo": [
+            "Turn on the Volcano widget in /tab",
+            "Stay 15 minutes, note every status word and its colour",
+            "If it erupts, note chat and fish for a Gusher"
+          ],
+          "judge": [
+            "Card shows the same word as Tab",
+            "Time restarts when the word changes",
+            "Gusher window fits the catches"
+          ],
+          "features": [
+            "crimson-volcano"
+          ],
+          "enable": [
+            "fishing.volcano"
+          ]
+        },
+        {
           "id": "minibosses",
           "title": "Crimson minibosses",
           "todo": [

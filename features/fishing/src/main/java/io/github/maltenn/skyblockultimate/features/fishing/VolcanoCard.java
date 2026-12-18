@@ -1,0 +1,43 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.util.ArrayList;
+import java.util.List;
+
+record VolcanoCard(String status, boolean erupting, String age, VolcanoBook.Phase phase,
+                   String estimate, String before, List<String> hints) {
+    static VolcanoCard of(VolcanoBook.Reading current, VolcanoBook.Reading previous,
+                          VolcanoBook.Window window, List<String> hints) {
+        String age = window.phase() == VolcanoBook.Phase.NONE ? duration(current) : "";
+        String before = previous == null ? "" : previous.status() + " · " + duration(previous);
+        return new VolcanoCard(current.status(), current.erupting(), age, window.phase(),
+                estimate(window.left()), before, hints);
+    }
+
+    static String estimate(long millis) {
+        return "~" + Math.ceilDiv(millis, 60_000L) + "m";
+    }
+
+    private static String duration(VolcanoBook.Reading reading) {
+        long seconds = reading.age() / 1000;
+        String time = seconds < 60 ? seconds + "s" : seconds / 60 + "m"
+                + (seconds % 60 == 0 ? "" : " " + seconds % 60 + "s");
+        return (reading.sinceKnown() ? "" : "≥ ") + time;
+    }
+
+    Element render(boolean expanded) {
+        List<Element> rows = new ArrayList<>();
+        rows.add(switch (phase) {
+            case NONE -> Ui.row("For", age, Tone.NEUTRAL);
+            case WAITING -> Ui.row("Gusher", "in " + estimate, Tone.INFO);
+            case OPEN -> Ui.row("Gusher", "open " + estimate, Tone.SUCCESS);
+        });
+        if (expanded) {
+            if (!before.isEmpty()) rows.add(Ui.row("Before", before, Tone.NEUTRAL));
+            for (String line : hints) rows.add(Ui.hint(line));
+        }
+        return Ui.card(Ui.header("Volcano", Ui.value(status, erupting ? Tone.WARNING : Tone.ACCENT)), rows);
+    }
+}

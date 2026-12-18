@@ -4389,3 +4389,41 @@ party reports its state before the first share, and both key presses on Hypixel.
 ### Not done yet
 
 Lootshare call key and hotspot sharing.
+
+## Volcano (`fishing.volcano`)
+
+On the Crimson Isle, enable Volcano in `/tab` if it is missing. The card shows the whole
+status and its age. ≥ means the status was already present when first seen. Hold details
+for the previous status and duration and up to three extra Tab lines. A disappearance
+shorter than 30 seconds preserves the clock. Longer gaps clear the reading but keep
+known eruption times. Changing island or sidebar server clears both.
+
+The Gusher estimate replaces age with time until opening or closing. A word beginning
+with “erupt” provisionally marks an eruption. The window starts seven minutes after
+the observed start and closes 16 minutes after the observed end. With only one
+boundary observed, both offsets use that boundary. This covers both interpretations
+of the trophy hint when both boundaries are known.
+
+Under `fishing.volcano.`, `hud` defaults on. Set `show` to `always` for every reading.
+The default `auto` shows it while fishing in lava, for one minute after a change,
+during an eruption and while the window is waiting or open. `change_alert`, `gusher`
+and `gusher_alert` default on. Both local alerts last three seconds. `sound` adds a
+ping and defaults off.
+
+Rules can read `fishing.volcano_status`, `fishing.volcano_seconds`, `fishing.volcano_since_known`,
+`fishing.volcano_previous`, `fishing.volcano_erupting`, `fishing.gusher_window` (waiting or open)
+and `fishing.gusher_seconds` (time to the next boundary). All clear without a reading.
+Triggers are `fishing.volcano_changed` (from, to, seconds, known), `fishing.volcano_eruption`
+(status) and `fishing.gusher_window_open` (seconds).
+
+### Not verified yet
+
+Record a full cycle to check all status words, their order and colours, any extra
+widget lines, whether the widget defaults on, and any eruption chat, sound or title.
+Compare Gusher catches with both boundaries to check which starts the 7–16 minute
+interval. Check whether servers share a volcano. We assume each has its own.
+
+### Not in this run
+
+Eruption forecasts, levels or danger colours, geyser boxes, Sulphur Skitter,
+particles, sharing and Trophy Fish Chance.
