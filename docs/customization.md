@@ -109,6 +109,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
+| [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) | Treasure by grade, streaks, dry spells, Treasure Dye and value | `fishing.treasure.hud`, `.show`, `.alert_outstanding`, `.alert_dye`, `.streak_alert`, `.dry_alert`, `.value` |
@@ -342,6 +343,7 @@ The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expressio
 Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate`, `kills_since`), `vanquisher.killed` (`owner`, `seconds_alive`), `vanquisher.gone` (`owner`, `seconds_seen`), `vanquisher.share_filled` (`owner`, `channel`) and `vanquisher.share_received` (`sender`, `channel`, `distance`), all without coordinates.
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
+Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).
 
 - **When**: `chat "text"` (contains, any case), `matches "regex"` (named and numbered groups
   become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.

@@ -70,6 +70,18 @@ class AreaBossesTest {
                 List.of(GameText.of("12/14/26 " + server), GameText.of("⏣ " + area))));
     }
 
+    @Test
+    void protectorLocationIsOptionalOnTheSameRow() {
+        location("combat_3");
+        tab("Protector: Stage: 4");
+        assertEquals(Ui.card("Bosses", Ui.row("Protector", "Stage 4/5", Tone.NEUTRAL)), AreaBosses.content(values));
+        game.kernel().events().post(new io.github.maltenn.skyblockultimate.api.world.BlockChanged(
+                "minecraft:air", "minecraft:player_head",
+                new io.github.maltenn.skyblockultimate.api.world.Vec3(-639, 8, -328), 0));
+        assertEquals(Ui.card("Bosses", Ui.row("Protector", "Stage 4/5 · North-east", Tone.NEUTRAL)),
+                AreaBosses.content(values));
+    }
+
     private void advance(int seconds) {
         now = now.plusSeconds(seconds);
         game.ticks(21);

@@ -694,6 +694,26 @@
           "optional": true
         },
         {
+          "id": "protector",
+          "title": "End Stone Protector",
+          "where": "The End, Zealot area",
+          "todo": [
+            "Read the Protector line in the tab list",
+            "Kill Zealots until a tremor, or wait for one",
+            "Walk to the spot the Bosses card names",
+            "If it rises, fight it and stay for the summary"
+          ],
+          "judge": [
+            "Stage matches the tab list",
+            "A head is at the named spot",
+            "Your Zealots count goes up",
+            "Summary place and damage match chat"
+          ],
+          "features": ["combat-protector"],
+          "enable": ["combat.end_protector", "combat.area_bosses", "combat.zealots"],
+          "optional": true
+        },
+        {
           "id": "deployables",
           "title": "Deployables",
           "todo": [

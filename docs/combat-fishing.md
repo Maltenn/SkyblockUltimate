@@ -315,6 +315,85 @@ first, and check for a single Superior alert.
 dragons to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
 no party messages or other chat.
 
+### End Stone Protector (#562, `combat.end_protector`)
+
+In The End, the Bosses card adds the spot to its existing Protector row, for example
+**Stage 4/5 · North-east**. Area bosses still owns that stage text, title and sound.
+The Protector card below it shows contribution during the rise and fight, then the
+result for 60 seconds. All reads are passive.
+
+Four sources update the Protector values. The latest signal wins during the buildup.
+
+- The tab widget gives a late joiner a starting point. Numbers give the stage directly.
+  The provisional order is Resting 0, Dormant 1, Agitated 2, Disturbed 3, Awakening 4
+  (imminent), Summoned alive. Imminent means stage 5 and Alive also starts the fight.
+- A tremor advances a known stage up to 4. A single tremor cannot establish a baseline.
+  The ground shaking marks stage 5 and BEWARE marks the spawn.
+- A placed head at Y 5–9 gives stages 1–5. Server block changes and a nearby scan every
+  second correct both the count and spot, even after a missed tremor.
+- The living Protector confirms the fight and fills a missing spot within 12 horizontal
+  blocks. The spot stays fixed during the fight. DOWN opens a 15-second summary window,
+  then the stage returns to 0 and the spot clears.
+
+| Spot | X | Z |
+| --- | ---: | ---: |
+| South | -649 | -219 |
+| East | -644 | -269 |
+| Centre | -689 | -273 |
+| West | -727 | -284 |
+| North-east | -639 | -328 |
+| North | -678 | -332 |
+
+At imminent, chat shows **Protector rising · North-east · 74 blocks** with coordinates
+on hover. Distance is horizontal. Missing distance is omitted and an unknown spot reads
+“location unknown”. The temporary waypoint lasts from imminent through the fight.
+
+Nearby Zealot deaths since joining this lobby or the last DOWN estimate your contribution.
+The card caps the count at 100, uses sidebar HP with the body as fallback and shows your
+sidebar damage. The summary supplies the actual contribution.
+
+**Protector · #5 · 88,966 (0.9% of #1) · 27/100 Zealots · weight 137** is one example.
+Weight is the place base plus up to 100 Zealots plus 50 times your share of first-place
+damage, rounded down. The [game notes](game/combat-slayers.md) stop at eighth, so later
+places use the Dragon table and show ~. Missing first-place damage also gets ~ and
+contributes no bonus. Hover lists thresholds reached for Tier Boost Core (250),
+legendary Golem Pet (235) and epic Golem Pet (220), plus fights and best place.
+Only summaries with both personal damage and Zealots count toward profile history,
+which also tracks top-three finishes, best weight, average capped Zealots and last fight time.
+
+#### Settings
+
+Under `combat.end_protector.`, all switches default on. `enabled` controls the feature,
+`rise_alert` the location message, `waypoint` the marker, `result` the summary message
+and `location` the world reads and Bosses label. Changes apply immediately.
+
+#### Values and triggers
+
+Under `protector.`, live values are `stage` (absent until known), `phase`, `location`,
+`x`, `z`, `distance`, `zealots` (uncapped), `hp` and `damage`. The last result supplies
+`last_place`, `last_weight` and `last_damage`. Profile totals are `fights_total`,
+`top3_total`, `best_place` and `best_weight`.
+
+| Trigger | Fields |
+| --- | --- |
+| `protector.stage` | `stage`, `location`, `source` (tab, chat or head) |
+| `protector.rising` | `location`, plus `x`, `z`, `distance` when known |
+| `protector.spawned` | `location` |
+| `protector.down` | `place`, `damage`, `zealots`, `weight`, `seconds_alive` on a complete result |
+
+#### Not verified yet
+
+Run `/sbu record` in The End through one cycle. Capture the Protector widget at each
+stage to check words against numbers, the head ID and height after each tremor, distant
+block updates, the rise and BEWARE lines, sidebar Protector HP and Your Damage, and the
+full summary including ranks, your damage and Zealots. Confirm all six spots as they appear.
+
+#### Not done yet
+
+Loot and profit tracking (including Golem pets and Tier Boost Core), dragon weight and
+the dragon use of `EndFightPatterns` belong to later work. Live weight would need other
+players’ damage before the summary. No body highlighting, party messages or chat sending.
+
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
 On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by

@@ -2121,3 +2121,17 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.experiment.powerup` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Superpairs Powerup` |
 | `menu.experiment.book_enchant` | observed | SkyHanni ExperimentationTableApi.kt · `Smite VII` |
 | `menu.experiment.pet` | observed | SkyHanni ExperimentationTableApi.kt · `[Lvl 1] Guardian` |
+## End Stone Protector (#562)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.combat.protector_tremor` | observed | Skyblocker TheEnd.java · `You feel a tremor from beneath the earth!` |
+| `chat.combat.protector_rising` | observed | Skyblocker TheEnd.java · `The ground begins to shake as an End Stone Protector rises from below!` |
+| `chat.combat.protector_risen` | observed | Skyblocker TheEnd.java · `BEWARE - An Endstone Protector has risen!` |
+| `chat.combat.protector_down` | observed | SkyHanni DragonFeatures.kt (protector chat.end.boss) · `ENDSTONE PROTECTOR DOWN!` |
+| `chat.combat.protector_zealots` | observed | SkyHanni DragonFeatures.kt (chat.end.zealot) · `Zealots Contributed: 27/100` |
+| `tab.combat.protector_phase` | unverified (wiki words, no reference reads them) | wiki phase words (docs/game/combat-slayers.md) · SkyHanni TabWidget.kt reads the widget as any text · `Protector: Resting` |
+| `chat.combat.end_your_damage` | observed | SkyHanni DragonFeatures.kt (chat.end.position) · `Your Damage: 88,966 (Position #5)` |
+| `chat.combat.end_damager` | observed | SkyHanni DragonFeatures.kt (chat.end.place) · `1st Damager - [VIP] Jarre07 - 9,659,033` |
+| `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
+| `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
