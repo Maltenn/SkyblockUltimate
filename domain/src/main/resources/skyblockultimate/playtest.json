@@ -408,6 +408,16 @@
           ]
         },
         {
+          "id": "party",
+          "title": "Party roster",
+          "where": "Hub, with one or two friends",
+          "todo": ["Join or make a party before and after logging in", "Walk away from a party member, then back", "Promote a member to moderator, then to leader", "Have one member switch servers, then leave the party"],
+          "judge": ["The card lists everyone with the right leader", "Distance and mark change near 30 blocks", "Roles update after promote and demote", "Away and leave show without /party list"],
+          "features": ["hud-party"],
+          "enable": ["everyday.party"],
+          "optional": true
+        },
+        {
           "id": "warp_lore",
           "title": "Fast Travel lore",
           "todo": [
@@ -547,6 +557,31 @@
             "item-experiment-pairs"
           ],
           "enable": [
+            "items.superpairs"
+          ],
+          "optional": true
+        },
+        {
+          "id": "experiment_profit",
+          "title": "Experiment profit",
+          "where": "Private Island, Experimentation Table",
+          "todo": [
+            "Throw a bottle from the Bottles of Enchanting menu",
+            "Play both add-ons and Superpairs, then hover the reward",
+            "Claim the rewards",
+            "If a charge is left, close a reward screen without claiming"
+          ],
+          "judge": [
+            "Hover prices match the rewards listed",
+            "One summary line after claiming",
+            "Bottle cost and Bits appear under Costs",
+            "An unclaimed screen adds no loot"
+          ],
+          "features": [
+            "item-experiment-profit"
+          ],
+          "enable": [
+            "items.experiment_profit",
             "items.superpairs"
           ],
           "optional": true
@@ -756,6 +791,16 @@
           "optional": true
         },
         {
+          "id": "broodmother",
+          "title": "Broodmother",
+          "where": "Spider's Den, top of the Spider Mound",
+          "todo": ["Turn on the Broodmother tab widget", "Stay through two stage changes", "Wait for the spawn and help kill it", "Hop to another lobby and back"],
+          "judge": ["Row time matches the next stage change", "One soon title, one spawn title", "HP shows on the row while alive", "Return shows your last visit"],
+          "features": ["combat-broodmother"],
+          "enable": ["combat.broodmother", "combat.area_bosses"],
+          "optional": true
+        },
+        {
           "id": "voidgloom",
           "title": "Voidgloom boss",
           "where": "The End",
@@ -841,6 +886,25 @@
             "fishing.fights",
             "fishing.sea_creatures"
           ]
+        },
+        {
+          "id": "ready",
+          "title": "Ready to fish check",
+          "todo": [
+            "Open /baitsack and turn Use Baits From Sacks off",
+            "Take off your fishing armor and cast",
+            "Turn the sack back on, put the armor on, cast again",
+            "Cast a Grappling Hook into the water and wait"
+          ],
+          "judge": [
+            "One warning lists Bait Sack off and armor",
+            "No warning once both are fixed",
+            "Grappling Hook warning after two seconds",
+            "No repeat on the next casts"
+          ],
+          "features": ["fish-ready-check"],
+          "enable": ["fishing.ready_check", "fishing.bait"],
+          "optional": true
         },
         {
           "id": "crowd",

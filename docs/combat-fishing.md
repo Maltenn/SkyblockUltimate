@@ -250,6 +250,7 @@ and party sharing of build progress.
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
 clear the readings. Enable the relevant tab widgets for stage and eye updates.
+When enabled, `combat.broodmother` refines the Broodmother row and owns its soon alert.
 
 - In the Spider's Den, Broodmother shows the estimated earliest and latest spawn times left
   in the current stage. The window starts when you first see that stage, so joining midway can
@@ -393,6 +394,72 @@ full summary including ranks, your damage and Zealots. Confirm all six spots as 
 Loot and profit tracking (including Golem pets and Tier Boost Core), dragon weight and
 the dragon use of `EndFightPatterns` belong to later work. Live weight would need other
 players’ damage before the summary. No body highlighting, party messages or chat sending.
+
+### Broodmother (#567, `combat.broodmother`)
+
+The Spider's Den **Bosses** row shows the earliest and latest expected spawn. A measured
+window within two seconds shows one time. During the fight, a visible boss within 48 blocks
+adds HP, for example **Alive · 3.2k/6k**. The island-wide Broodmother tab widget wins ties
+in the same second with the Top of the Nest sidebar. Otherwise the newest stage wins.
+The boss body can also establish Alive with an unknown start. Unknown words leave the last
+reading intact. Imminent within ten seconds of Alive is ignored.
+
+The [wiki snapshot](game/combat-slayers.md) gives ten minutes after a kill. SkyHanni
+counts down from 2.5 minutes. Neither has a live timing check here. Until there is enough
+evidence, the row keeps the existing BossClock estimates. A consecutive change gives the
+new stage a known start. Seeing both ends of a stage gives one sample. For each stage
+we keep the last ten durations between 5 and 900 seconds. After two samples for **each**
+remaining stage, add their observed ranges with three seconds of margin on each side per
+stage. Subtract elapsed time for a known start. For a late join the current stage could
+end immediately, so only later stages contribute to the earliest time.
+
+The last eight named lobbies survive hops and restarts for 15 minutes by default. A return
+keeps the stage start and labels the arrival estimate **from your last visit**. The first
+known stage gets one local chat line once the server or profile is known. An optional slain
+line gives time alive and the next window. A matching sidebar line in the last ten seconds
+can silence that line at the nest. A nearby death counts with Slain or after 30 seconds
+without confirmation. History belongs to the profile and includes spawns, kills seen,
+nearby kills, fastest timed kill and average uninterrupted Slain-to-Alive cycle.
+
+The soon warning moved here. It fires once when the latest bound reaches the reminder or
+Imminent arrives, whichever comes first. The existing `combat.area_bosses` switches
+`broodmother`, `title`, `sound`, `chat` and `remind_seconds` still apply. Area bosses
+keeps the spawn title, rare sound and its own rule events.
+
+**Settings** under `combat.broodmother` are `enabled`, `arrival`, `nest_quiet`, `learn` and
+`mob` (on), `slain_line` (off) and `forget_minutes` (15, range 1–60). Turning off learning
+suspends sampling and uses the original windows. Turning off mob reads releases the request.
+
+**Values** under `broodmother.`
+
+- `stage` (slain, dormant, soon, awakening, imminent or alive), `exact`, `source` (tab,
+  sidebar, restored or mob), `stage_seconds` for known starts and `at_nest`.
+- `earliest_seconds`, `latest_seconds` while waiting, `precise`, `hp` and `max_hp` while visible.
+- `cycle_seconds`, `learned_stages`, `spawns_total`, `kills_total`, `kills_near_total`,
+  `fastest_seconds` and `last_kill_ago_seconds`.
+
+**Triggers**
+
+| Event | Fields |
+| --- | --- |
+| `broodmother.stage` | `stage`, `previous`, `exact`, `source` |
+| `broodmother.soon` | `earliest`, `latest`, `precise` |
+| `broodmother.slain` | `seconds_alive`, `near` |
+| `broodmother.arrived` | `stage`, `earliest`, `latest`, `restored` |
+
+**Not verified yet**
+
+Use `/sbu record` in the Spider's Den for one full cycle, ideally two. Capture each tab word,
+whether it appears in the header or a line, and every change timestamp to settle the timing.
+Check the Mound sidebar and how far away it disappears, the normal and runic name tags
+(possibly `[Lv12] Broodmother 6,000/6,000❤`), any Imminent flicker after Alive, and any
+spawn or death messages.
+
+**Not done yet**
+
+No reference reads spawn or death chat, so neither is parsed. This is display only.
+There is no click to warp, loot tracking (Luxurious Spool or Tarantula pet), boss or cave
+spider highlighting, party or chat sharing, custom sound or repeat count.
 
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
@@ -3267,3 +3334,63 @@ Check whether other players' dye announcements reach you too.
 Double hook streaks, sharks per festival and Moby-Ducks belong to fish-records.
 There is no proven Treasure Dye chance for an expected reel count. This feature
 doesn't read Treasure Chance from stats, share streaks with a party or post to chat.
+
+## Ready to fish (#568, `fishing.ready_check`)
+
+The first time your hook settles in water or lava, one **Not ready** toast lists setup
+problems. Hover over the local chat line for a short fix for each one. Later casts update
+the result silently unless a new problem appears. Each issue warns once per session.
+A different armor combination or switching sack use back off can rearm that warning.
+Changing island, server, profile or fishing area starts over, as does a gap of more than
+10 minutes between casts. Area boundaries depend on `fishing.areas`.
+
+- **Bait Sack off** means Use Baits From Sacks is disabled. Check `/baitsack`.
+  The newest toggle chat line, open sack menu (toggle found by name in any slot) or
+  bait withdrawal in a sack summary within 40 seconds of casting supplies the reading.
+  It persists per profile. Unknown stays silent. There is no separate bag toggle.
+- **No bait** uses the type and remaining count from `fishing.bait`. Disabling that
+  feature skips this check. Only the bait feature shows a bait title.
+- **Armor** counts fishing stats in lore, including Trophy Fish Chance and Double Hook
+  Chance. Known fishing and Hunter ids work even while lore loads. Other pieces with
+  missing lore get the benefit of the doubt. With all four slots absent the check waits
+  for data. Frozen Blaze and Ember count by default.
+- **Water rod in lava** suggests a lava rod. Fishing weapons get the other checks.
+  Dirt, Carnival and broken rods and an unknown hand skip setup entirely.
+- A non-rod hook left in liquid for two seconds with the same item in hand gets a
+  separate **Not a rod** warning, once per tool id. This catches a Grappling Hook or
+  whip without starting a fishing session.
+
+The check runs on known islands including Private Island, except `dungeon`, `dungeon_hub`,
+`kuudra`, `kuudras_hollow`, `rift`, `garden`, `mineshaft`, `combat_3`, `safari` and `dark_auction`.
+
+### Settings and rules
+
+Under `fishing.ready_check.`, `enabled`, `bait_sack`, `bait`, `armor`, `rod_liquid`,
+`wrong_tool` and `chat` default on. Set `armor_pieces` to 1–4 (default 3).
+`armor_extra` accepts comma-separated id prefixes (default `FROZEN_BLAZE_,EMBER_`,
+blank for none). `tool_tenths` defaults to 20 (5–100), `idle_minutes` to 10 (1–120).
+`sound` accepts warning (default), ping, bell or none.
+
+- `fishing.ready` and `fishing.ready_issues` hold the last setup result and comma-separated
+  issue ids (empty when ready). Both are absent until a check this session.
+- `fishing.bait_sack_on` is absent until known. `fishing.armor_pieces` counts 0–4 and
+  `fishing.rod_kind` reports rod, lava_rod, weapon, dirt or tool.
+- Triggers are `fishing.not_ready` (issues, island, area, liquid), `fishing.wrong_tool`
+  (item id as item, liquid) and `fishing.bait_sack_changed` (on, source chat/menu/sack).
+
+### Not verified yet
+
+Use `/sbu record` at water and lava spots. Capture both Use Baits From Sacks chat lines,
+the toggle name and lore in both states (does off say `Click to enable!`?), a sack summary
+hover during bait use, exact armor stats and any empty-lore delay. Check whether
+`fishing.bobber_tenths` appears for Grappling Hook, Soul Whip and Flaming Flay, and record
+their type lines. Confirm lava rod ids, whether a water rod in lava reports
+`fishing.bobber_liquid` as lava, and the Carnival rod name.
+
+### Not done yet
+
+Equipment slots (necklace, cloak, belt and gloves) and pets lack the needed API.
+There is no hook, line or sinker advice or built-in ready chip on the Fishing card.
+The values support a custom widget. Bait suitability stays in `fishing.bait`.
+The chat API has no clickable sack shortcut. The hint names the command and sends
+nothing to chat or party.

@@ -9,6 +9,15 @@ import java.util.Objects;
  * renaming a codec name breaks old recordings.
  */
 public final class Facts {
+    /** Official party snapshot, with roles normalized to the API names. */
+    public record PartyInfo(boolean inParty, List<Member> members) implements Fact {
+        public PartyInfo {
+            members = List.copyOf(members);
+        }
+
+        public record Member(String uuid, String role, boolean self) {}
+    }
+
     private Facts() {
     }
 

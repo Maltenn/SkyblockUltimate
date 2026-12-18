@@ -1,0 +1,192 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.core.party.PartyRequestGate;
+import io.github.maltenn.skyblockultimate.domain.fact.*;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class PartyPanelTest {
+    private long now;
+    private final PartyRequestGate gate = new PartyRequestGate(() -> Instant.ofEpochMilli(now));
+    private final Map<String, String> names = new HashMap<>();
+    private final Map<String, Vec3> positions = new HashMap<>();
+    private final List<String> events = new ArrayList<>();
+    private int requests, reads;
+    private ReplayHarness game;
+
+    private static String id(int i) { return new UUID(0, i).toString(); }
+
+    @BeforeEach void setup(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, () -> Instant.ofEpochMilli(now),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        game.services().setParty(new Party() {
+            public boolean available() { return gate.available(); }
+            public boolean refresh() { requests++; return gate.request(); }
+            public Optional<String> name(String uuid) { return Optional.ofNullable(names.get(uuid)); }
+            public Optional<String> uuid(String name) {
+                return names.keySet().stream().filter(k -> name.equalsIgnoreCase(names.get(k))).findFirst();
+            }
+            public Optional<Vec3> position(String uuid) {
+                reads++;
+                return Optional.ofNullable(positions.get(uuid));
+            }
+        });
+        game.services().setPlayerPosition(new PlayerPosition() {
+            public boolean available() { return true; }
+            public Optional<Vec3> feet() { return Optional.of(new Vec3(0, 0, 0)); }
+        });
+        for (String event : List.of("joined", "left", "member_out_of_range", "leader_changed", "ended", "all_in_range")) {
+            game.services().triggers().listen(Id.of("party." + event), data -> events.add(event));
+        }
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("hub");
+        assertTrue(gate.due());
+        gate.sent();
+        gate.answered();
+        requests = 0;
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private void island(String name) { game.accept(new Facts.Location("mini1", "SKYBLOCK", null, name, null)); }
+    private void line(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+    private Object value(String key) { return game.session().values().get(Id.of("party." + key)).orElse(null); }
+    private Element card() { return PartyCard.widget().content().apply(game.session().values()); }
+    private void move(double x) {
+        positions.put(id(1), new Vec3(x, 0, 0));
+        now += 500;
+        game.ticks(10);
+    }
+
+    private void packet() {
+        names.putAll(Map.of(id(0), "Me", id(1), "Sam", id(2), "Bob", id(3), "Kim"));
+        positions.put(id(1), new Vec3(12, 0, 0));
+        positions.put(id(2), new Vec3(0, 28, 0));
+        game.accept(new Facts.PartyInfo(true, List.of(
+                new Facts.PartyInfo.Member(id(0), "LEADER", true),
+                new Facts.PartyInfo.Member(id(2), "MODERATOR", false),
+                new Facts.PartyInfo.Member(id(1), "MEMBER", false),
+                new Facts.PartyInfo.Member(id(3), "MEMBER", false))));
+    }
+
+    @Test void marksAndAlerts() {
+        packet();
+        assertEquals(4L, value("size"));
+        assertEquals(true, value("you_lead"));
+        assertEquals("mod_api", value("source"));
+        assertEquals(Ui.card(Ui.header("Party · 4"), List.of(Ui.row("Sam", "✔ 12", Tone.SUCCESS),
+                Ui.row("Bob · mod", "✔ 28", Tone.WARNING), Ui.row("Kim", "here", Tone.NEUTRAL))), card());
+        events.clear();
+        move(32);
+        move(34);
+        assertEquals(1L, value("out_of_range"));
+        assertEquals(List.of("member_out_of_range"), events);
+        assertTrue(game.alerts().isEmpty());
+        game.kernel().settings().set(PartyPanel.RANGE_ALERT, true);
+        positions.put(id(3), new Vec3(0, 0, 1));
+        move(12);
+        move(12);
+        assertEquals(1, Collections.frequency(events, "all_in_range"));
+        move(34);
+        move(12);
+        move(34);
+        assertEquals(List.of("chat [SBU] Sam left lootshare range · 34 blocks"), game.alerts());
+    }
+
+    @Test void chatAndGate() {
+        packet();
+        events.clear();
+        for (int i = 0; i < 5; i++) line("Alex joined the party.");
+        assertEquals(1, requests);
+        assertEquals(List.of("joined"), events);
+        assertFalse(gate.due());
+        now = 5000;
+        assertTrue(gate.due());
+        assertFalse(gate.due());
+        line("The party was transferred to [MVP+] Bob by [MVP+] Alex");
+        assertEquals("Bob", value("leader"));
+        assertTrue(events.contains("leader_changed"));
+        line("You left the party.");
+        assertEquals("ended", events.getLast());
+        assertEquals(0L, value("size"));
+        assertNull(value("leader"));
+        assertEquals(Element.EMPTY, card());
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test void burstOfDistinctJoinsAndLateNames() {
+        names.put(id(0), "Me");
+        game.accept(new Facts.PartyInfo(true, List.of(
+                new Facts.PartyInfo.Member(id(0), "LEADER", true),
+                new Facts.PartyInfo.Member(id(1), "MEMBER", false))));
+        line("Alex joined the party.");
+        names.put(id(1), "Alex");
+        game.ticks(10);
+        assertEquals("Alex", value("members"));
+        assertEquals(2L, value("size"));
+        names.remove(id(1));
+        game.ticks(10);
+        assertEquals("Alex", value("members"));
+        assertEquals(1L, value("away"));
+        for (String name : List.of("Bob", "Kim", "Sam", "Jo")) line(name + " joined the party.");
+        assertEquals(5, requests);
+        now = 5000;
+        assertTrue(gate.due());
+        gate.sent();
+        now += 5000;
+        assertFalse(gate.due());
+    }
+
+    @Test void mismatchOnceAndReconnect() {
+        packet();
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY,
+                List.of(GameText.of("Info"), GameText.of("Party (5)"))));
+        now = 3000;
+        game.ticks(10);
+        assertEquals(0, requests);
+        now++;
+        game.ticks(10);
+        now += 10000;
+        game.ticks(10);
+        assertEquals(1, requests);
+        game.accept(new Facts.Connection(false));
+        game.accept(new Facts.Connection(true));
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        island("hub");
+        assertEquals(0L, value("size"));
+        assertEquals(Element.EMPTY, card());
+    }
+
+    @Test void fallback() {
+        gate.error("DISABLED");
+        line("Party Members (2)");
+        line("Party Leader: [MVP+] CalMWolfs ●");
+        assertEquals("chat", value("source"));
+        assertEquals(2L, value("size"));
+        assertEquals("CalMWolfs", value("leader"));
+        assertNotEquals(Element.EMPTY, card());
+    }
+
+    @Test void settings() {
+        game.kernel().settings().set(PartyPanel.LOOTSHARE, false);
+        packet();
+        move(40);
+        assertEquals(0, reads);
+        island("dungeon");
+        assertEquals(Element.EMPTY, card());
+        assertEquals(4L, value("size"));
+        game.kernel().settings().set(PartyPanel.IN_DUNGEONS, true);
+        assertNotEquals(Element.EMPTY, card());
+    }
+}

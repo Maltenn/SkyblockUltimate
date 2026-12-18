@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
 import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.ui.Element;
 import io.github.maltenn.skyblockultimate.api.ui.Tone;
@@ -252,5 +253,42 @@ class AreaBossesTest {
         assertEquals("Wise", values.get(AreaBosses.KIND).orElseThrow());
         tab("Egg respawning!");
         assertEquals("down", values.get(AreaBosses.DRAGON_STATE).orElseThrow());
+    }
+
+    @Test
+    void fallbackAndMeasuredRow() {
+        settings.set(Setting.toggle("combat.broodmother.enabled", true), false);
+        game.kernel().features().refresh();
+        tab("Broodmother: Soon");
+        assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "1:00–1:30", Tone.NEUTRAL)), AreaBosses.content(values));
+        try (var latest = values.publish(Broodmother.LATEST);
+                var earliest = values.publish(Broodmother.EARLIEST);
+                var precise = values.publish(Broodmother.PRECISE);
+                var hp = values.publish(Broodmother.HP);
+                var max = values.publish(Broodmother.MAX_HP)) {
+            latest.set(42L);
+            earliest.set(32L);
+            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:32–0:42", Tone.NEUTRAL)), AreaBosses.content(values));
+            precise.set(true);
+            earliest.set(40L);
+            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "0:42", Tone.NEUTRAL)), AreaBosses.content(values));
+            tab("Broodmother: Imminent");
+            assertEquals(1, soon.size());
+            assertTrue(game.alerts().isEmpty());
+            tab("Broodmother: Alive!");
+            hp.set(3200L);
+            max.set(6000L);
+            assertEquals(Ui.card("Bosses", Ui.row("Broodmother", "Alive · 3.2k/6k", Tone.DANGER)), AreaBosses.content(values));
+        }
+    }
+
+    @Test
+    void fallbackWarningWithoutMeasuredPublisher() {
+        settings.set(Setting.toggle("combat.broodmother.enabled", true), false);
+        game.kernel().features().refresh();
+        tab("Broodmother: Imminent");
+        assertTrue(values.get(Broodmother.LATEST).isEmpty());
+        assertEquals(1, soon.size());
+        assertEquals(List.of("title Broodmother soon", "sound WARNING"), game.alerts());
     }
 }

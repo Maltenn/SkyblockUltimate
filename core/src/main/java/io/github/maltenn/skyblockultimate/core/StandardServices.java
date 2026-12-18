@@ -44,6 +44,7 @@ import io.github.maltenn.skyblockultimate.api.world.Sounds;
 import io.github.maltenn.skyblockultimate.api.world.BlockChanges;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
 import java.util.Set;
+import io.github.maltenn.skyblockultimate.api.skyblock.Party;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import io.github.maltenn.skyblockultimate.api.world.Look;
@@ -72,6 +73,7 @@ public final class StandardServices {
     private final TrackerStore trackers;
     private Particles particles;
     private Sounds sounds;
+    private Party party;
     private BlockChanges blockChanges;
     private PlayerPosition position;
     private InventoryQuery inventory = match -> false;
@@ -167,6 +169,19 @@ public final class StandardServices {
                 return sounds == null ? () -> {} : sounds.watch(types);
             }
         });
+        services.register(Party.class, new Party() {
+            @Override public boolean available() { return party != null && party.available(); }
+            @Override public boolean refresh() { return party != null && party.refresh(); }
+            @Override public Optional<String> name(String uuid) {
+                return party == null ? Optional.empty() : party.name(uuid);
+            }
+            @Override public Optional<String> uuid(String name) {
+                return party == null ? Optional.empty() : party.uuid(name);
+            }
+            @Override public Optional<Vec3> position(String uuid) {
+                return party == null ? Optional.empty() : party.position(uuid);
+            }
+        });
         services.register(BlockChanges.class, new BlockChanges() {
             @Override
             public boolean available() {
@@ -233,6 +248,10 @@ public final class StandardServices {
 
     public void setSounds(Sounds source) {
         sounds = Objects.requireNonNull(source);
+    }
+
+    public void setParty(Party source) {
+        party = Objects.requireNonNull(source);
     }
 
     public void setBlockChanges(BlockChanges source) {

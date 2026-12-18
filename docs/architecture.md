@@ -433,6 +433,7 @@ Design consequences:
    release.
 6. **Mod API etiquette**: use the official implementation, request only what is needed, respect
    its per-packet cooldowns through one shared client in `platform`.
+   The shared `PartyRequestGate` coalesces party requests at least 5 seconds apart and the client accepts answers requested by other mods.
 7. **Public API policy**: keyless public endpoints only, cached and rate-limited. The policy
    forbids asking players for an API key, shipping a key, and proxying the API for third parties,
    so a Skyblocker-style proxy backend is **not** an option without Hypixel's approval. Features

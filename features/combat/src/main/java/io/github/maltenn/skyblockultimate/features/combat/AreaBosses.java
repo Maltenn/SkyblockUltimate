@@ -239,6 +239,8 @@ public final class AreaBosses implements Feature {
         }
         if (!display().shows(boss)) return;
         boolean soon = change.edge() == BossClock.Edge.SPAWNING;
+        // The measured window owns the warning. Keep the rule edge above.
+        if (soon && boss.equals(BossClock.BROOD) && values.get(Broodmother.LATEST).isPresent()) return;
         if (settings.get(TITLE)) alerts.title(boss + (soon ? " soon" : "!"), soon ? 2 : 3);
         if (settings.get(SOUND)) alerts.sound(soon ? Alerts.Sound.WARNING : Alerts.Sound.RARE);
         if (soon && settings.get(CHAT)) {
@@ -287,13 +289,16 @@ public final class AreaBosses implements Feature {
     static Element content(ValueReader values) {
         Display show = values.get(DISPLAY).orElse(new Display(true, true, true, true, 30));
         List<Element> rows = new ArrayList<>(2);
-        if (show.brood) values.get(BROOD_STAGE).ifPresent(stage -> {
+        if (show.brood) values.get(Broodmother.STAGE).or(() -> values.get(BROOD_STAGE)).ifPresent(stage -> {
             if (stage.equals("alive")) {
-                rows.add(Ui.row("Broodmother", "Alive", Tone.DANGER));
+                rows.add(Ui.row("Broodmother", "Alive" + Broodmother.health(
+                        values.get(Broodmother.HP), values.get(Broodmother.MAX_HP)), Tone.DANGER));
             } else {
-                long latest = values.get(LATEST).orElse(0L);
-                long earliest = values.get(EARLIEST).orElse(0L);
-                String window = earliest == latest ? duration(latest) : duration(earliest) + "–" + duration(latest);
+                var measured = values.get(Broodmother.LATEST);
+                long latest = measured.or(() -> values.get(LATEST)).orElse(0L);
+                long earliest = values.get(measured.isPresent() ? Broodmother.EARLIEST : EARLIEST).orElse(0L);
+                String window = Broodmother.range(new BroodCycle.Window(earliest, latest,
+                        values.get(Broodmother.PRECISE).orElse(false)));
                 rows.add(Ui.row("Broodmother", window,
                         stage.equals("imminent") || latest <= show.remind ? Tone.WARNING : Tone.NEUTRAL));
             }

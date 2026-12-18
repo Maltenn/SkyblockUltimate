@@ -1790,3 +1790,83 @@ Rewards, profit, XP per pair, ULTRA-RARE book alerts and dry streaks belong to
 and `item-experiment-ultra`. Drawing the remembered item inside a hidden slot needs an
 `@Experimental` slot item-substitution hook in `api.item`. This helper never sends anything,
 clicks, blocks or redirects clicks.
+
+## Experiment profit and dry streaks (#566, `items.experiment_profit`)
+
+On the Private Island, open an experiment menu to see session profit, profile profit,
+profit per Superpairs attempt, loot, coin costs, Bits, Enchanting XP, attempts and the
+current dry streak. The stake count follows the last stake read. Place the Experiments
+widget in the HUD editor. It stays available for ten minutes after the last table menu
+closes or for a minute after a claim. Changing island or profile clears the live reading.
+The experiments tracker keeps separate totals for each profile.
+
+### Before and after a claim
+
+On Experiment Over, hover the reward item or read the Rewards section beside the menu.
+The preview comes from slot 13 for Superpairs, slot 11 for add-ons or a matching task
+item elsewhere. Only lines between the reward heading and claim prompt count.
+Extra Superpairs clicks have no coin value and are skipped.
+
+Only matching claim chat confirms a reading. Closing or declining adds no loot.
+A reading expires 60 seconds after closing and increments Unclaimed in the hover.
+When the screen was missed, the next three seconds of drop lines after a claim supply
+the rewards. With a screen reading, chat only checks it. The summary shows the two
+most valuable drops and XP. Hover it for the full list, today's profit (UTC) and dry count.
+
+Books use `ENCHANTMENT_<NAME>_<LEVEL>`. Other items use the item list's name lookup.
+The default `sell` mode uses instant sell. Choose `buy` for instant buy. Fallbacks are
+one-day and three-day typical BIN, then lowest BIN, with NPC as a floor. Bottles use
+the received count when available. A tilde marks the minimum estimate (five Grand,
+one otherwise). Guardian uses the received pet price key or the cheapest known rarity's
+lowest BIN with a rarity warning. Inventory-dependent summaries can take five seconds
+or wait for menu close. Unpriced items stay in the count at zero with “no market”.
+
+Bonus charges cost 150, 300 and 500 Bits. A purse decrease in Bottles of Enchanting
+counts as the actual purchase cost. Bottle and Metaphysical Serum losses during the
+table session use the selected per-item price. These are timing-based estimates, so
+unrelated spending or losses during those windows can affect costs. Profit subtracts
+coin costs from loot. Bits stay separate unless you set a coins-per-Bit rate.
+
+All three tasks add dry XP. Only Superpairs adds attempts, split by stake. Revealing
+an ultra-rare book alerts once per board and name. Winning it ends the streak including
+the winning attempt and XP. A miss increments the missed count and keeps the streak.
+Experiment the Fish and Colossal Experience Bottle Upgrade also end it, even without
+a market price. The tracker saves the longest completed streak, stake counts, last
+rare and time. The reward hover includes the Guardian hint when the active pet is known.
+
+### Controls and rules
+
+Under `items.experiment_profit`, enabled by default and display only (SAFE), use
+`panel`, `hover`, `claim_summary`, `addon_summary` (off by default), `rare_alert`,
+`price`, `count_bottles_bought`, `count_bottles_used`, `count_serum`,
+`bits_as_coins` (0–10,000) and `alert_value` (0 disables the valuable trigger).
+Price changes update the preview. Recorded loot retains the claim price.
+
+Values use the prefix `items.experiment_`.
+
+- Live values are `session_open`, `visible`, `stake`, `pending_value` and `pending_unpriced`.
+- Profile and session values are `profit_session`, `profit_total`, `per_attempt`,
+  `loot_total`, `costs_total`, `bits_total`, `xp_session`, `xp_total`,
+  `attempts_session`, `attempts_total` and `unpriced` (any this session).
+- Streak values are `dry_attempts`, `dry_xp`, `dry_best`, `rare_missed`,
+  `last_rare` and `last_rare_days`.
+
+Triggers share that prefix. Use `claimed` (task, tier, value, xp, rewards),
+`rare_seen` (name, tier, dry_attempts), `dry_ended` (name, tier, attempts, xp),
+`valuable` (name, value) and `bonus_charge` (charge, bits).
+
+### Not verified yet
+
+Use `/sbu record` through a full Private Island session. Capture Experimentation Table,
+both add-on titles, Superpairs with stake, Experiment Over items in slots 13 and 11
+with full lore, exact spacing and Superpairs clicks, claim and drop chat, and any
+ultra-rare card lore. Check Bottles of Enchanting purchases against purse changes,
+bonus charge chat, and whether bottle and Guardian gains arrive on close as
+`InventoryShifted` or later as `ItemGained`. Confirm whether Experiment the Fish
+and Colossal Experience Bottle Upgrade can actually drop from Superpairs.
+
+### Not done yet
+
+Time per experiment, compact or hidden reward chat (chat filter), daily charge timer,
+XP-level start costs, RNG Meter progress and add-on helpers (`item-experiment-chrono`,
+`item-experiment-ultra`) are outside this tracker. It never clicks, claims or buys.

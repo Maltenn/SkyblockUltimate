@@ -29,7 +29,7 @@ class ItemPatternAuditTest {
                 ItemPatterns.class, LoadoutPatterns.class, MinionPatterns.class,
                 MinionStorageReading.class, OrderPatterns.class, SackContentPatterns.class,
                 SalvagePatterns.class, SearchPatterns.class, SlotLabelPatterns.class, StoragePatterns.class,
-                SuperpairsPatterns.class, TradePatterns.class, WikiTitles.class)) {
+                ExperimentPatterns.class, SuperpairsPatterns.class, TradePatterns.class, WikiTitles.class)) {
             for (var field : holder.getDeclaredFields()) {
                 if (field.getType() == TextPattern.class) patterns.add((TextPattern) field.get(null));
             }

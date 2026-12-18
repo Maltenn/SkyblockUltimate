@@ -20,6 +20,8 @@ All through `api`, never by reading Minecraft or raw text:
   something listens), `MenuChanged` (opened, contents arrived, closed), `ProfileChanged`, plus the
   existing `PurseChanged` and `AreaChanged`.
 
+After `hypixel_hello`, the `party_info` fact records party membership, UUIDs, roles and the local player flag. A connection change clears the snapshot. Scrub UUIDs before sharing recordings.
+
 Game chat facts (`chat`) now carry `hover`, passed through to `ChatReceived`. This is an ordered
 list of plain ShowText strings with legacy codes and adjacent repeats removed, capped at eight
 entries of 4,000 characters each. Old recordings, signed player chat, action bars and failed reads
@@ -2121,6 +2123,27 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.experiment.powerup` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Superpairs Powerup` |
 | `menu.experiment.book_enchant` | observed | SkyHanni ExperimentationTableApi.kt · `Smite VII` |
 | `menu.experiment.pet` | observed | SkyHanni ExperimentationTableApi.kt · `[Lvl 1] Guardian` |
+
+## Experiment profit (#566)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.experiment.table` | observed | SkyHanni ExperimentationTableApi.kt (inventories) · `Experimentation Table` |
+| `menu.experiment.addon` | observed | SkyHanni ExperimentationTableApi.kt (current-type-and-tier), Skyblocker ChronomatronSolver.java / UltrasequencerSolver.java (High example ours) · `Chronomatron (Metaphysical)` |
+| `menu.experiment.bottles` | observed | SkyHanni ExperimentationTableApi.kt (inventory.bottles-of-enchanting) · `Bottles of Enchanting` |
+| `menu.experiment.over_task` | observed | SkyHanni ExperimentationTableApi.kt (task type from over item name) · `Superpairs` |
+| `menu.experiment.stakes` | observed | SkyHanni ExperimentationTableApi.kt (inventory.experiment-over.stakes, Supreme example ours) · `Stakes: Metaphysical` |
+| `menu.experiment.rewards_start` | observed | SkyHanni ExperimentationTableApi.kt (rewards-start) · `Rewards:` |
+| `menu.experiment.rewards_end` | observed | SkyHanni ExperimentationTableApi.kt (rewards-end) · `Click to claim rewards!` |
+| `menu.experiment.reward` | observed | SkyHanni ExperimentationTableApi.kt (inventory.experiment-over.rewards) · ` +300,000 Enchanting Exp (Stakes)` |
+| `menu.experiment.bonus_clicks` | observed | SkyHanni ExperimentationTableApi.kt (skips rewards ending "Superpairs clicks", suffix only, example ours) · `+3 Superpairs clicks` |
+| `menu.experiment.ultra_rare` | observed | SkyHanni ExperimentationTableApi.kt (ultrarare, obfuscated XX survive colour removal) · `XX ULTRA-RARE BOOK! XX` |
+| `text.experiment.enchanting_xp` | observed | SkyHanni ExperimentationTableApi.kt (exp), ExperimentationXPOverlay.kt (enchantingxp) · `131k Enchanting Exp` |
+| `text.experiment.bottle` | observed | SkyHanni ExperimentationTableApi.kt (chat.xpbottle) · `Titanic Experience Bottle` |
+| `chat.experiment.claimed` | observed | SkyHanni ExperimentationTableApi.kt (claim), CompactExperimentRewards.kt (message) · `You claimed the Superpairs rewards!` |
+| `chat.experiment.drop` | observed | SkyHanni ExperimentationTableApi.kt (drop), CompactExperimentRewards.kt (drop) · ` +Metaphysical Serum` |
+| `chat.experiment.bonus_charge` | observed | SkyHanni ExperimentationTableApi.kt (renew) · `☕ You bought a bonus charge for the Experimentation Table! (1/3)` |
+
 ## End Stone Protector (#562)
 
 | Key | Confidence | Source · example |
@@ -2135,3 +2158,35 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `chat.combat.end_damager` | observed | SkyHanni DragonFeatures.kt (chat.end.place) · `1st Damager - [VIP] Jarre07 - 9,659,033` |
 | `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
 | `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
+
+## Broodmother (#567)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `sidebar.combat.broodmother` | observed | SkyHanni SpidersDenApi.kt · `Broodmother: Soon` |
+## Party (#565)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.party.you_joined` | observed | SkyHanni PartyApi.kt (you.joined), SBO PartyFinderManager.kt · `You have joined [MVP+] Throwpo's party!` |
+| `chat.party.member_joined` | observed | SkyHanni PartyApi.kt (others.joined), SBO PartyFinderManager.kt · `[MVP+] Throwpo joined the party.` |
+| `chat.party.partying_with` | observed | SkyHanni PartyApi.kt (others.inparty) · `You'll be partying with: [VIP] FungalBeatle550` |
+| `chat.party.finder_joined` | observed | SkyHanni PartyApi.kt (dungeonfinder.join, kuudrafinder.join) · `Party Finder > GhostsTM joined the dungeon group! (Archer Level 9)` |
+| `chat.party.member_left` | observed | SkyHanni PartyApi.kt (others.left, others.kicked, others.disconnect), SBO PartyFinderManager.kt · `246sweets has left the party.` |
+| `chat.party.member_offline` | observed | SkyHanni PartyApi.kt (others.offline), SBO PartyFinderManager.kt · `Kicked [MVP+] Throwpo because they were offline.` |
+| `chat.party.transferred` | observed | SkyHanni PartyApi.kt (others.transfer.leave, others.transfer.voluntary), SBO PartyFinderManager.kt · `The party was transferred to [MVP+] CalMWolfs because [MVP+] Throwpo left` |
+| `chat.party.leader_promoted` | observed | SBO PartyFinderManager.kt (leaderChangeRegexes) · `[MVP+] Alex has promoted [VIP] Bob to Party Leader` |
+| `chat.party.role_changed` | unverified (no reference) | no reference · `[MVP+] Alex has promoted Bob to Party Moderator` |
+| `chat.party.list_header` | observed | SkyHanni PartyApi.kt (members.start) · `Party Members (2)` |
+| `chat.party.list_row` | observed | SkyHanni PartyApi.kt (members.list.withkind) · `Party Members: [MVP+] Throwpo ●` |
+| `chat.party.name_in_list` | observed | SkyHanni PartyApi.kt (cleanPlayerName over others.inparty and members.list) · `[VIP] FungalBeatle550` |
+## Ready to fish (#568)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks are now disabled!`, `Use Baits From Sacks are now enabled!` |
+| `menu.fishing.bait_sack_toggle_item` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Use Baits From Sacks` |
+| `lore.fishing.bait_sack_toggle` | observed | Feesh FishingBaitSackDisabledAlert.kt · `Click to disable!` (`Click to enable!` is our inferred variant) |
+| `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
+| `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
+| `lore.fishing.broken_rod` | observed | Feesh ItemUtils.kt · `This rod is broken` |

@@ -16,6 +16,7 @@ class CombatPatternsTest {
     @TestFactory
     Stream<DynamicTest> combatText() {
         return Stream.of(
+                BroodPatterns.ALL.getFirst(),
                 AreaBosses.BROOD_TAB,
                 AreaBosses.PROTECTOR_TAB,
                 ProtectorPatterns.TREMOR,

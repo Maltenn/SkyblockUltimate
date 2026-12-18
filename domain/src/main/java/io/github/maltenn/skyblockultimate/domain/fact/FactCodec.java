@@ -23,6 +23,7 @@ public final class FactCodec {
     static {
         register("connection", Facts.Connection.class);
         register("hypixel_hello", Facts.HypixelHello.class);
+        register("party_info", Facts.PartyInfo.class);
         register("location", Facts.Location.class);
         register("chat", Facts.Chat.class);
         register("scoreboard", Facts.Scoreboard.class);

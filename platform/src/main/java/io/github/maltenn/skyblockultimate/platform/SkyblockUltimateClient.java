@@ -54,6 +54,9 @@ import io.github.maltenn.skyblockultimate.core.setting.SettingsPersistence;
 import io.github.maltenn.skyblockultimate.core.world.WaypointImport;
 import io.github.maltenn.skyblockultimate.domain.chat.ChatDispatcher;
 import io.github.maltenn.skyblockultimate.domain.fact.Fact;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.platform.capture.PartyClient;
+import io.github.maltenn.skyblockultimate.features.everyday.PartyPanel;
 import io.github.maltenn.skyblockultimate.domain.fact.FactQueue;
 import io.github.maltenn.skyblockultimate.domain.session.GameSession;
 import io.github.maltenn.skyblockultimate.platform.capture.CaptureHooks;
@@ -131,6 +134,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
     private PlaytestHost playtest;
     private NoticeHost notices;
     private StandardServices services;
+    private PartyClient party;
     private KeyMapping hudEditorKey;
     /** Held: every HUD card shows, with up to four rows (density first keeps the rest off the HUD). */
     private KeyMapping hudDetailsKey;
@@ -269,8 +273,11 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         }
         capture.register();
         new ChatFilterHook(services.chatFilter(), () -> session.context().onSkyblock(), capture).register();
+        PartyPanel.registerPatterns(session.patterns()::observed, session.patterns()::unverified);
         if (FabricLoader.getInstance().isModLoaded("hypixel-mod-api")) {
-            HypixelModApiCapture.register(queue);
+            party = new PartyClient(() -> session.context().onHypixel(), LOG);
+            services.setParty(party);
+            HypixelModApiCapture.register(queue, party);
         } else {
             LOG.error("Skyblock Ultimate: the Hypixel Mod API mod is missing; location detection is off");
         }
@@ -492,6 +499,7 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         hud.tick(client);
         diagnostics.tick();
         kernel.tick();
+        if (party != null) party.tick();
         settingsFile.tick();
         CommandCompletion.tick();
         services.tick();
@@ -558,6 +566,10 @@ public final class SkyblockUltimateClient implements ClientModInitializer {
         try {
             if (recorder.isRecording()) {
                 guide.recorded(fact);
+            }
+            if (party != null) {
+                if (fact instanceof Facts.Connection) party.reset();
+                if (fact instanceof Facts.PartyInfo) party.answered();
             }
             session.accept(fact);
         } catch (RuntimeException e) {
