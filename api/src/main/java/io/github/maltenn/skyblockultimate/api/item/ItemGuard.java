@@ -37,7 +37,9 @@ public interface ItemGuard {
         /** Right-click use of the held item, on air or on a block (eat, drink, consume). */
         USE,
         /** Pickup, shift-click, number/offhand swap or double-click gather in any screen, only with a player slot. */
-        MOVE
+        MOVE,
+        /** Click (pickup, shift-click or number-key swap) on an item in a menu's own slots, in a menu no other action covers. */
+        MENU
     }
 
     @FunctionalInterface

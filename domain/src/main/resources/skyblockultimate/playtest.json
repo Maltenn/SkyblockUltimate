@@ -1591,6 +1591,31 @@
             "foraging.honeyhive"
           ],
           "optional": true
+        },
+        {
+          "id": "huntrap",
+          "title": "Huntrap guard",
+          "where": "Galatea with a Hunting Toolkit and a placed Huntrap",
+          "todo": [
+            "Open your Hunting Toolkit",
+            "Hover an empty trap and read its Status line",
+            "Click that trap once, then again within 3 s",
+            "Click a trap that has caught something"
+          ],
+          "judge": [
+            "First empty trap click stops and chat names the trap",
+            "Second click goes through; note what the game does with it",
+            "A trap that is not EMPTY is never stopped",
+            "Check Hunting Toolkit (menu.hunting_toolkit.title)",
+            "Check Status: EMPTY (menu.hunting_toolkit.trap_empty)"
+          ],
+          "features": [
+            "hunt-trap"
+          ],
+          "enable": [
+            "foraging.huntrap_guard"
+          ],
+          "optional": true
         }
       ]
     },

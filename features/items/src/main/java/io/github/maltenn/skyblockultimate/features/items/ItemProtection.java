@@ -77,6 +77,7 @@ public final class ItemProtection implements Feature, ItemGuard.Guard {
             case TRADE -> settings.get(TRADE);
             case CRAFT -> false;
             case USE -> false;
+            case MENU -> false;
             case MOVE -> false;
         };
         if (!enabled) {

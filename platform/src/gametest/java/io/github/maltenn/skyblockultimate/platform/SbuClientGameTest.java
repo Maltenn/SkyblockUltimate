@@ -197,6 +197,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             });
             roundTwo(context, mod);
             quickNav(context, world, mod, false);
+            huntrapGuard(context, world, mod);
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
@@ -1114,6 +1115,87 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         // Minecraft 26.4 numbers mouse buttons from 1: 1 is the left button.
         context.getInput().pressMouse(1);
         context.waitTicks(4);
+    }
+
+    private void huntrapGuard(ClientGameTestContext context, TestSingleplayerContext world,
+                              SkyblockUltimateClient mod) {
+        var enabled = Setting.toggle("foraging.huntrap_guard.enabled", true);
+        var settings = mod.kernel().settings();
+        var previous = context.computeOnClient(c -> mod.session().location().orElseThrow());
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        var clicks = new java.util.concurrent.atomic.AtomicInteger();
+        world.getServer().runCommand("gamemode survival @a");
+        try {
+            context.runOnClient(c -> {
+                settings.override(enabled, true);
+                mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                        "gametest", "SKYBLOCK", null, "galatea", "Galatea"));
+            });
+            java.util.function.Consumer<String> openChest = title -> {
+                var chest = new SimpleContainer(27);
+                chest.setItem(10, skyblockItem(Items.PAPER, "RETIA_BASICA", "Small Huntrap", "Status: EMPTY", "COMMON"));
+                chest.setItem(11, skyblockItem(Items.PAPER, "RETIA_BASICA", "Small Huntrap", "Status: ACTIVE", "COMMON"));
+                world.getServer().runOnServer(server -> {
+                    var owner = server.getPlayerList().getPlayers().getFirst();
+                    owner.closeContainer();
+                    owner.openMenu(new SimpleMenuProvider((id, inventory, player) -> new ChestMenu(
+                            net.minecraft.world.inventory.MenuType.GENERIC_9x3, id, inventory, chest, 3) {
+                        @Override public void clicked(int slot, int button, net.minecraft.world.inventory.ContainerInput input,
+                                                      Player who) {
+                            clicks.incrementAndGet();
+                            super.clicked(slot, button, input, who);
+                        }
+                    }, Component.literal(title)));
+                });
+                context.waitTicks(12);
+            };
+            openChest.accept("Hunting Toolkit");
+            clickSlot(context, 10, false);
+            check("empty huntrap stays local", clicks.get() == 0);
+            check("huntrap warning names the trap", context.computeOnClient(c ->
+                    c.gui.hud.getChat() instanceof ChatStyle.View view && view.sbu$lines().stream()
+                            .anyMatch(l -> ChatStyle.plain(l.content()).contains("Kept Small Huntrap: empty trap"))));
+            clickSlot(context, 10, false);
+            check("repeat reaches the server once", clicks.get() == 1);
+
+            openChest.accept("Hunting Toolkit");
+            context.getInput().holdKey(InputConstants.KEY_LSHIFT);
+            try {
+                clickSlot(context, 10, false);
+            } finally {
+                context.getInput().releaseKey(InputConstants.KEY_LSHIFT);
+            }
+            check("huntrap shift-click stays local", clicks.get() == 1);
+            // All three inputs share MENU. Clear the pending confirmation between independent cases.
+            Runnable resetGuard = () -> context.runOnClient(c -> {
+                settings.override(enabled, false);
+                mod.kernel().features().refresh();
+                settings.override(enabled, true);
+                mod.kernel().features().refresh();
+            });
+            resetGuard.run();
+            context.getInput().pressKey(InputConstants.KEY_1);
+            context.waitTicks(4);
+            check("huntrap number swap stays local", clicks.get() == 1);
+            resetGuard.run();
+            clickSlot(context, 11, false);
+            check("non-empty huntrap reaches server", clicks.get() == 2);
+
+            openChest.accept("Chest");
+            clickSlot(context, 10, false);
+            check("ordinary chest allows empty trap", clicks.get() == 3);
+            openChest.accept("Chest");
+            clickSlot(context, 11, false);
+            check("ordinary chest allows active trap", clicks.get() == 4);
+        } finally {
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+            context.runOnClient(c -> {
+                settings.clearOverride(enabled);
+                mod.session().accept(previous);
+            });
+            context.waitTicks(5);
+        }
     }
 
     /**
