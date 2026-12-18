@@ -2309,6 +2309,12 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | --- | --- | --- |
 | `lore.fishing.rod_part` | observed | Feesh RodPartUtils.kt · `ථ Treasure Hook`, `ථ Hook NONE` (examples built from its regex) |
 
+## Junk books (#616)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `lore.fishing.book_enchant` | observed | Feesh ItemUtils.kt, Items.kt; SkyHanni EnchantParser.kt · `Corruption I`, `Corruption 1`, `Frail VI` |
+
 ## Fishing records (#581)
 
 | Key | Confidence | Source · example |

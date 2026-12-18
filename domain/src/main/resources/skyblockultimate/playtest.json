@@ -1350,6 +1350,21 @@
           "features": ["fish-rod-parts"],
           "enable": ["fishing.rod_parts"],
           "optional": true
+        },
+        {
+          "id": "junk_books",
+          "title": "Junk books",
+          "where": "Anywhere with cheap and valuable enchanted books",
+          "todo": ["Open the inventory and a chest with books in it",
+                   "Hover a red book, then a book that is not red",
+                   "Add a book name to fishing.junk_books.keep and look again"],
+          "judge": ["Only cheap or listed books are red; their level still shows",
+                    "The tooltip says why and the price matches the Bazaar",
+                    "First line like Corruption I (lore.fishing.book_enchant)",
+                    "Kept and locked books are never red"],
+          "features": ["fish-junk-books"],
+          "enable": ["fishing.junk_books"],
+          "optional": true
         }
       ]
     },

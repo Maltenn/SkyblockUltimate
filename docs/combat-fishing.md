@@ -3764,6 +3764,35 @@ and their slot mapping, `Hook NONE`, description lengths and the trailing blank.
 Check `hook`, `line` and `sinker` compounds, the case of each `part` ID and whether
 `expertise_kills` updates on the held item. Repeat for lava rods and fishing weapons.
 
+## Junk books (#616, `fishing.junk_books`)
+
+On by default everywhere in SkyBlock. Red marks books on your list or worth less than
+20,000 coins each. A combined book qualifies if every enchant is listed or the sum of
+all enchant prices is below the limit. One unknown price rules out the price check.
+Prices use Bazaar instant sell, then lowest BIN, then NPC. A locked book or any
+enchant on your keep list always protects the whole book. Nothing is sold or dropped.
+
+Under `fishing.junk_books`, `enabled` controls the feature. Set `names` (default
+`Corruption I`) and `keep` (empty) with comma-separated names. `Corruption 1`,
+`Corruption I` and `ENCHANTMENT_CORRUPTION_1` match the same level. Use `Corruption`
+for all levels. Single books also match their shown enchant name. Set `max_value`
+from 0 to 100,000,000 coins. Zero disables the price rule.
+
+`menus` and `inventory` start on, `hotbar` off. `level` keeps the aqua Roman numeral
+on marked single-enchant books. `tooltip` explains the mark and shows the price when
+known. Both start on. Locked items keep their lock indicator.
+
+`fishing.junk_books` counts marked books in player slots 0–35, including stacks.
+`fishing.junk_books_value` sums priced copies and is absent when none are priced.
+`fishing.junk_book_added` reports the first new name, net count increase and coins
+when priced. Initial and profile snapshots establish a baseline. Changing rules
+or prices alone cannot trigger an arrival.
+
+**Recording needed.** Capture a fished book with Roman and numeric levels, including
+the anvil line, application hint and rarity. Check dropped and combined enchant data,
+especially ultimate IDs whose names differ. Compare common drops against Bazaar
+and BIN-only prices. Check tint and level over `items.rarity_background` beside locks.
+
 ## Short catch lines (#578, `fishing.compact_catch`)
 
 On by default everywhere in SkyBlock. A catch reads `Caught Sea Leech` or `Caught 2× Water Hydra`.
