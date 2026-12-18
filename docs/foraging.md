@@ -713,6 +713,39 @@ Use `/sbu tracker reset phantoms` to reset the session.
 - Listen in Torrhus Canyon and elsewhere. Neither reference includes the canyon,
   so this feature leaves it alone.
 - Check whether hit and death feedback helps and whether four seconds suits cries.
+## Floor Drops (`foraging.floor_drops`)
+
+On by default (SAFE) on Galatea, including Moonglade Marsh, in Torrhus Canyon and in
+the Critter Safari. Green `minecraft:happy_villager` sparkles mark the block containing
+the particle at y − 1, the offset Skyblocker uses. Blocks with centres within 1.5 blocks
+horizontally and one vertically share a spot. We process up to 200 sparkles per second
+and keep 16 spots, dropping the oldest first.
+
+The filled amber box and optional “Floor Drop” distance label both respect depth.
+There is no beam or tracer. Marks outside range or without a known player position
+stay hidden. A mark expires after the last sparkle, clears on use or break of its
+block or the block above, and clears when you change islands. The pickup line
+(`foraging.shards.floor`) removes the closest spot within four blocks of your feet.
+
+Under `foraging.floor_drops.`, `range` defaults to 32 blocks (8–48), `linger_seconds`
+to 20 (5–120) and `min_particles` to 1 (1–5 within five seconds). Raise the threshold
+if unrelated sparkles cause boxes. Changing it clears existing spots. `label` defaults
+on. Set `color` to six RRGGBB digits or leave it blank for amber (`FFB454`).
+
+Under `foraging.`, `floor_drops_nearby` counts confirmed spots in range and
+`floor_drop_distance` gives the nearest distance to one decimal. Both clear when none
+are in range. `floor_drops_found_session` counts pickup lines since activation, even
+without a spot. If `floor_drops_available` is false, particle capture is unavailable
+and the feature stops at startup. `floor_drop_seen` fires once on confirmation with
+block `x`, `y`, `z` and `distance` when known. `floor_drop_found` carries `shard` on pickup.
+
+### Not verified yet
+
+Record the particle ID, offset, spread and repeat interval. Minimal particle settings
+may suppress sparkles before capture. Check other green sparkles for false marks,
+visibility behind walls, drop lifetime and spawns in all three areas. Capture pickup
+lines with counts, plurals or non-shard rewards if they exist. Only the single-shard
+form has a reference.
 
 ## Not done yet
 

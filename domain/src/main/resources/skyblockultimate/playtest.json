@@ -1860,6 +1860,25 @@
             "foraging.phantoms"
           ],
           "optional": true
+        },
+        {
+          "id": "floor_drops",
+          "title": "Floor Drops",
+          "where": "Critter Safari, then Galatea and Torrhus Canyon",
+          "todo": [
+            "Walk until a Floor Drop sparkles on the ground",
+            "Look at it from behind a wall, then pick it up"
+          ],
+          "judge": [
+            "A box sits on the drop block, hidden behind walls",
+            "The box clears when you pick it up",
+            "No box where no drop is (other green sparkles)",
+            "Note how often it sparkles and how long it lies",
+            "Check the pickup line (foraging.shards.floor)"
+          ],
+          "features": ["forage-floor-drop"],
+          "enable": ["foraging.floor_drops"],
+          "optional": true
         }
       ]
     },

@@ -71,6 +71,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Honeyhives](foraging.md#honeyhives-589) | Ready hives, nearest, next and all-ready times | `foraging.honeyhive.enabled` with labels, beam, show_unknown, range, remind, remind_elsewhere, queen_alert, refill_minutes, ready_color, waiting_color |
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
+| [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | [Bids](everyday.md#auctions) | Top bids and time left, outbid, sale, expiry and leading reminders | `everyday.auctions.outbid`, `.sold` (includes expiry), `.ending_soon` all on. `.outbid_cooldown` defaults to 30 seconds, `.ending_warn` to 60 seconds |
@@ -448,6 +449,10 @@ and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `phantoms.active` (rules in force), `phantoms.available` (working playback hook),
 `phantoms.quieted` (plays stopped this session) and `phantoms.quieted_total`
 (profile total) for widgets and rules.
+[Floor Drops](foraging.md#floor-drops-foragingfloor_drops) publishes `floor_drops_nearby`,
+`floor_drop_distance` (nearest), `floor_drops_found_session` and `floor_drops_available`
+under `foraging.`. Triggers use the same prefix with `floor_drop_seen` (x, y, z and
+distance when known) and `floor_drop_found` (shard).
 
 ### Rules
 
