@@ -67,6 +67,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-18 17:44: no workers to harvest; Codex stays at its usage limit until 2026-12-21 17:29 (not re-probed), so none started. Briefs written and checked against our code for item-modified-mark and diana-lobby (nine ready in total), both from our mod docs, because neither needs the missing sources: the first reads no game text, the second only tab names, which SkyHanni reads. Still without a brief: kuudra-alignment and mine-efficient-miner (they need Coleweight's source for exact text and block rules).
 - 2026-12-18 17:24: no workers to harvest; Codex stays at its usage limit until 2026-12-21 17:29 (not re-probed), so none started. Brief written and checked against our code for farm-pest-warp (seven ready in total): the local references send `/plottp`, not Skysoft's `/tptoplot`; command keys get values in braces, so one key press sends one filled-in command. Still without a brief: item-modified-mark, kuudra-alignment, diana-lobby and mine-efficient-miner (SkyOcean, Coleweight and Skysoft sources are missing locally; kuudra-alignment's chat text is in no local reference).
 - 2026-12-18 17:06: no workers to harvest; Codex stays at its usage limit until 2026-12-21 17:29 (not re-probed), so none started. Briefs written and checked against our code for ah-history-link, kuudra-records and price-ironman (six ready in total). ah-history-link: Coflnet's addresses checked with real requests. kuudra-records: Skyblocker keeps no run history, so there is no rival version. price-ironman: loss guards must keep the market value, and it must not run beside workers on items, everyday, dungeons, garden or combat. Still without a brief: item-modified-mark, kuudra-alignment, diana-lobby, farm-pest-warp and mine-efficient-miner (SkyOcean, Coleweight and Skysoft sources are missing locally).
 - 2026-12-18 16:45: no workers to harvest; Codex stays at its usage limit until 2026-12-21 17:29, so none started. Briefs written and checked against our code for combat-area-effects and diana-magic-find (with bz-limit: three ready, each in a different module). Study note: the Coleweight and Skysoft sources are not in the local `sources/` folder, so kuudra-alignment, diana-lobby, farm-pest-warp and mine-efficient-miner need them fetched first.
@@ -263,7 +264,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-custom-look | Local item names, models and glint | SB | missing | low | L | todo | Per-item cosmetic overrides. |
 | item-dyes | Custom armor dyes, trims and head textures | SB | missing | low | L | todo | Includes animated cosmetic options. Beyond this: docs/mods/SkyOcean.md. |
 | item-wiki | Open hovered item on a wiki | SB | missing | high | S | done | #318, PR #335 (batch, local gate). Needs recording. |
-| item-modified-mark | Mark tooltip lines and items the mod changed | SO | missing | med | S | next | Promoted 2026-12-17 21:40 to keep 10 queued. Subtle marker plus hover note; builds trust and helps bug reports. |
+| item-modified-mark | Mark tooltip lines and items the mod changed | SO | missing | med | S | next | Promoted 2026-12-17 21:40 to keep 10 queued. Subtle marker plus hover note; builds trust and helps bug reports. Brief ready (G:\sbu-manager\briefs\item-modified-mark.md); touches core `TooltipRegistry` and platform `ItemHooks`, so do not run it beside ah-history-link or price-ironman. |
 | item-lore-drill | Compact drill part lines in lore | SO | missing | low | S | todo | Engine, fuel tank and upgrade module on one line each. |
 | item-midas | Midas weapon bid breakdown | SO | missing | low | S | todo | Original bid and added coins in the tooltip. |
 | item-pet-candy | Pet candy used on max-level pets | SO | missing | low | S | todo | Hypixel hides the line at level 100; matters for value. |
@@ -741,7 +742,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | event-lobby | Seasonal lobby collectible waypoints | SH | missing | low | M | todo | Baskets, presents and event eggs require seasonal data. |
 | event-stocks | Stock exchange and Stonks information | SH | missing | low | M | todo | Dedicated exchange prices and progression information. |
 | event-bingo | Bingo objective tracking and guidance | SH | missing | med | L | todo | Requires current objective data and progression coordination. |
-| diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | next | Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). |
+| diana-lobby | Alert when many strangers join the lobby | SS | missing | med | S | next | Promoted 2026-12-18 02:04 to keep 10 queued. Local title only; never posts to party chat (Skysoft does). Brief ready (G:\sbu-manager\briefs\diana-lobby.md); same module as diana-magic-find, one at a time. |
 
 ### Waypoints & navigation
 
