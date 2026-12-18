@@ -1803,6 +1803,31 @@
           "optional": true
         },
         {
+          "id": "area-walls",
+          "title": "Zone borders",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Cross from one zone to another, wait 3 s each side",
+            "Go down into the Magma Fields and back up",
+            "Walk in and out of the Nucleus on all four sides",
+            "Stand on a border with F3 open in an open cave"
+          ],
+          "judge": [
+            "Sidebar name changes where the lines are",
+            "Lines never show through stone",
+            "Lines do not flicker on block faces",
+            "Card names the zone ahead with the right arrow",
+            "Nucleus lines appear after crossing each side"
+          ],
+          "features": [
+            "mine-area-walls"
+          ],
+          "enable": [
+            "mining.area_walls"
+          ],
+          "optional": true
+        },
+        {
           "id": "nucleus-profit",
           "title": "Nucleus run profit",
           "where": "Crystal Hollows, Crystal Nucleus",

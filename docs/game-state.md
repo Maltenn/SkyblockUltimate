@@ -274,6 +274,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.chest_reward` | observed | `+1,234 Gemstone Powder` or `Fine Ruby x2` gives `amount` and `item` · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_end` | observed | `────────────` closes the current reward block · SkyHanni PowderMiningChatFilter.kt |
 | `area.mining.glacite` | observed | `Glacite Tunnels` and `Great Glacite Lake` (SkyHanni MiningApi.kt) |
+| `area.mining.hollows_zone` | observed | Six whole Crystal Hollows zone names, group `zone` (SkyHanni DiscordLocationKey.kt) |
 | `area.mining.camp` | observed | `Dwarven Base Camp` (SkyHanni MiningApi.kt) |
 | `tab.mining.powder` | observed | `Mithril: 99,918` and `Gemstone: 37,670` (SkyHanni HotmData.kt) |
 | `tab.mining.collector` | observed | `Glacite Collector` and `Onyx Gemstone Collector` (SkyHanni TunnelsMaps.kt and MiningCommissionsBlocksColor.kt) |
