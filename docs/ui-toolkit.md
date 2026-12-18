@@ -404,3 +404,11 @@ search box of ours took any typing):
   Num Lock and Caps Lock set bits too.
 - SDL only sends typed characters (`charTyped`) while a vanilla `EditBox` has asked for text input.
   A text box we draw ourselves turns key presses into characters with `platform.ui.KeyText.typed`.
+
+## Menu buttons
+
+The experimental `MenuButtons` service accepts owned providers of declarative tabs. Providers get
+the open menu (empty for inventory) on change and once per second. The platform paints, hit-tests
+and alone sends a command after a deliberate left click on an enabled tab. Current and disabled tabs
+consume clicks. Architecture §10.2 limits delivery to one logged command per input on Hypixel,
+rate-limited together with Command keys. Rules can observe use and cannot initiate delivery.

@@ -9,7 +9,6 @@ import io.github.maltenn.skyblockultimate.api.setting.Settings;
 import io.github.maltenn.skyblockultimate.api.value.ValueReader;
 import io.github.maltenn.skyblockultimate.core.keys.KeyBook;
 import io.github.maltenn.skyblockultimate.core.keys.KeyContext;
-import io.github.maltenn.skyblockultimate.core.keys.KeyGate;
 import io.github.maltenn.skyblockultimate.core.keys.KeyShare;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,9 +16,8 @@ import java.util.function.Function;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.slf4j.Logger;
 
-/** Unbound by default. Only a deliberate press can reach the single send site below. */
+/** Unbound by default. Only a deliberate press can reach the shared command gate. */
 final class CommandKeys {
     static final int COUNT = KeyBook.COUNT;
     final KeyBook book;
@@ -28,18 +26,16 @@ final class CommandKeys {
     private final Settings settings;
     private final List<KeyMapping> keys = new ArrayList<>();
     private final boolean[] held = new boolean[COUNT];
-    private final KeyGate gate;
+    final CommandSend sender;
     private final ValueReader values;
     private final Alerts alerts;
-    private final Logger log;
 
-    CommandKeys(Settings settings, KeyMapping.Category category, ValueReader values, Alerts alerts, Logger log) {
+    CommandKeys(Settings settings, KeyMapping.Category category, ValueReader values, Alerts alerts, CommandSend sender) {
         this.settings = settings;
         this.values = values;
         this.alerts = alerts;
-        this.log = log;
         book = new KeyBook(settings);
-        gate = new KeyGate(() -> settings.get(KeyBook.MIN_GAP));
+        this.sender = sender;
         for (int n = 1; n <= COUNT; n++) {
             keys.add(KeyMappingHelper.registerKeyMapping(new KeyMapping("key.skyblockultimate.command_" + n,
                     InputConstants.UNKNOWN.getValue(), category)));
@@ -77,10 +73,9 @@ final class CommandKeys {
             if (settings.get(KeyBook.FEEDBACK)) {
                 alerts.line("Key " + first + ": nothing set for here", 2);
             }
-        } else if (gate.allow(System.currentTimeMillis())) {
+        } else {
             var selected = choice.orElseThrow();
-            client.player.connection.sendCommand(selected.command());
-            log.info("Command key {} sent /{} (variant {})", first, selected.command(), selected.variant());
+            sender.send(selected.command(), "Command key " + first, " (variant " + selected.variant() + ")");
         }
     }
 

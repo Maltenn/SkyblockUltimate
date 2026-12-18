@@ -1,0 +1,39 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import java.util.List;
+import java.util.Set;
+
+final class NavDefaults {
+    static final List<NavButton> ALL = List.of(
+            new NavButton("storage", "Storage", "minecraft:ender_chest", "storage", false,
+                    Set.of(), Set.of("menu.quicknav.storage", "menu.quicknav.ender_chest", "menu.quicknav.backpack"), "", Set.of(), Set.of()),
+            new NavButton("pets", "Pets", "minecraft:bone", "pets", false,
+                    Set.of("pets"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("wardrobe", "Wardrobe", "minecraft:leather_chestplate", "wardrobe", false,
+                    Set.of("wardrobe"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("equipment", "Equipment", "minecraft:iron_chestplate", "equipment", false,
+                    Set.of("equipment_and_stats"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("sacks", "Sacks", "minecraft:bundle", "sacks", false,
+                    Set.of("sack"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("accessories", "Accessories", "minecraft:gold_nugget", "accessories", false,
+                    Set.of("accessory_bag", "your_bags"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("skills", "Skills", "minecraft:diamond_sword", "skills", false,
+                    Set.of("your_skills", "skill"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("collections", "Collections", "minecraft:painting", "collection", false,
+                    Set.of("collections", "collection_category", "collection"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("ah", "Auction House", "minecraft:gold_block", "ah", false,
+                    Set.of("auction_house", "auctions_browser", "your_bids", "manage_auctions", "auction_view"), Set.of("menu.quicknav.auction_search"), "", Set.of(), Set.of()),
+            new NavButton("bz", "Bazaar", "minecraft:emerald", "bz", false,
+                    Set.of("bazaar_category", "bazaar_item"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("craft", "Craft", "minecraft:crafting_table", "craft", false,
+                    Set.of("craft_item"), Set.of(), "", Set.of(), Set.of()),
+            new NavButton("home", "Island", "minecraft:oak_sapling", "is", true,
+                    Set.of(), Set.of(), "private_island", Set.of(), Set.of()),
+            new NavButton("hub", "Hub", "minecraft:compass", "hub", true,
+                    Set.of(), Set.of(), "hub", Set.of(), Set.of()),
+            new NavButton("garden", "Garden", "minecraft:wheat", "warp garden", true,
+                    Set.of(), Set.of(), "garden", Set.of(), Set.of()),
+            new NavButton("dhub", "Dungeon Hub", "minecraft:wither_skeleton_skull", "warp dungeon_hub", true,
+                    Set.of(), Set.of(), "dungeon_hub", Set.of(), Set.of()));
+    static final List<NavButton> DEFAULTS = ALL.stream().filter(b -> !b.id().equals("equipment")).toList();
+}

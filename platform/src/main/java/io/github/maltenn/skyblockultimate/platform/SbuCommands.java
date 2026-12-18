@@ -104,6 +104,9 @@ final class SbuCommands {
                         })))
                 .then(widgetCommands(mod))
                 .then(keyCommands(mod))
+                .then(ClientCommands.literal("nav").executes(ctx -> nav(ctx, mod, "list"))
+                        .then(ClientCommands.argument("edit", StringArgumentType.greedyString())
+                                .executes(ctx -> nav(ctx, mod, StringArgumentType.getString(ctx, "edit")))))
                 .then(waypointCommands(mod))
                 .then(ClientCommands.literal("compass").then(ClientCommands.literal("reset").executes(ctx -> {
                     mod.services().triggers().fire(Id.of("mining.compass_reset"), java.util.Map.of());
@@ -278,6 +281,25 @@ final class SbuCommands {
     private static void warnKey(CommandContext<FabricClientCommandSource> ctx, String command) {
         KeyShare.risk(command).ifPresent(reason -> ctx.getSource().sendFeedback(
                 Component.literal("[SBU] Warning: " + reason + ". Skipped on import.").withStyle(ChatFormatting.GRAY)));
+    }
+
+    private static int nav(CommandContext<FabricClientCommandSource> ctx, SkyblockUltimateClient mod, String edit) {
+        var settings = mod.kernel().settings();
+        var key = io.github.maltenn.skyblockultimate.features.everyday.QuickNav.BUTTONS;
+        try {
+            if (edit.strip().equals("import clipboard")) {
+                edit = "import " + Minecraft.getInstance().keyboardHandler.getClipboard().strip();
+            }
+            var result = io.github.maltenn.skyblockultimate.features.everyday.NavCommand.run(settings.get(key), edit);
+            if (result.saved() != null) settings.set(key, result.saved());
+            if (result.share() == null) say(ctx, result.message());
+            else ctx.getSource().sendFeedback(Component.literal("[SBU] " + result.message())
+                    .withStyle(style -> style.withClickEvent(new ClickEvent.CopyToClipboard(result.share()))));
+            return 1;
+        } catch (IllegalArgumentException e) {
+            say(ctx, e.getMessage());
+            return 0;
+        }
     }
 
     private static int shareKeys(CommandContext<FabricClientCommandSource> ctx, CommandKeys keys, String numbers) {

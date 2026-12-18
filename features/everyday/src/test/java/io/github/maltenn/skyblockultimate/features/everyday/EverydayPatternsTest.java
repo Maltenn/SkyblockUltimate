@@ -60,7 +60,7 @@ class EverydayPatternsTest {
         var tests = new ArrayList<DynamicTest>();
         var keys = new HashSet<String>();
         for (var owner : List.of(
-                AuctionPatterns.class, SackPatterns.class, AuctionBid.class, BeaconPatterns.class, BitsPatterns.class,
+                NavPatterns.class, AuctionPatterns.class, SackPatterns.class, AuctionBid.class, BeaconPatterns.class, BitsPatterns.class,
                 BridgePatterns.class, CalcSigns.class, ChatAlerts.class, ChatChannelPatterns.class, PartyPatterns.class,
                 CooldownPatterns.class, EffectPatterns.class, ElectionReadings.class,
                 FilterPatterns.class, GriffinPatterns.class, JerryPatterns.class,

@@ -11,6 +11,8 @@ import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.hud.Hud;
 import io.github.maltenn.skyblockultimate.api.item.ItemGuard;
 import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons;
+import io.github.maltenn.skyblockultimate.core.item.MenuButtonRegistry;
 import io.github.maltenn.skyblockultimate.api.item.SignSuggestions;
 import io.github.maltenn.skyblockultimate.api.text.TextInputs;
 import io.github.maltenn.skyblockultimate.api.item.SlotOverlays;
@@ -85,6 +87,7 @@ public final class StandardServices {
     private final TooltipRegistry tooltips;
     private final SlotOverlayRegistry slotOverlays;
     private final ChatFilterRegistry chatFilter;
+    private final MenuButtonRegistry menuButtons;
     private final MenuPanelRegistry menuPanels;
     private final SignSuggestionRegistry signSuggestions;
     private final TextInputRegistry textInputs;
@@ -212,6 +215,8 @@ public final class StandardServices {
         services.register(SlotOverlays.class, slotOverlays);
         chatFilter = new ChatFilterRegistry(kernel.clientThread(), errors);
         services.register(ChatFilter.class, chatFilter);
+        menuButtons = new MenuButtonRegistry(kernel.clientThread(), errors);
+        services.register(MenuButtons.class, menuButtons);
         menuPanels = new MenuPanelRegistry(kernel.clientThread(), errors);
         services.register(MenuPanels.class, menuPanels);
         signSuggestions = new SignSuggestionRegistry(kernel.clientThread(), errors);
@@ -314,6 +319,8 @@ public final class StandardServices {
     public TextInputRegistry textInputs() {
         return textInputs;
     }
+
+    public MenuButtonRegistry menuButtons() { return menuButtons; }
 
     public MenuPanelRegistry menuPanels() {
         return menuPanels;

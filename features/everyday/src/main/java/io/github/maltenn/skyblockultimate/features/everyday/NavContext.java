@@ -1,0 +1,26 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.MenuButton;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+record NavContext(boolean hideCurrentIsland, boolean markCurrent, boolean confirmWarps, long maxButtons) {
+    List<MenuButton> buttons(List<NavButton> book, Optional<Menu> menu, String island, NavPatterns matcher) {
+        var result = new ArrayList<MenuButton>();
+        for (var b : book) {
+            boolean warp = !b.island().isEmpty();
+            if (warp && hideCurrentIsland && b.island().equals(island)) continue;
+            if (!b.islands().isEmpty() && !b.islands().contains(island) || b.hideIslands().contains(island)) continue;
+            boolean current = menu.filter(m -> b.currentTypes().contains(m.type())
+                    || matcher.matches(b.currentKeys(), m.title())).isPresent();
+            State state = current ? (markCurrent ? State.CURRENT : State.DISABLED) : State.NORMAL;
+            result.add(new MenuButton(b.id(), b.label(), b.icon(), b.command(), state,
+                    b.confirm() && (!warp || confirmWarps)));
+            if (result.size() >= maxButtons) break;
+        }
+        return List.copyOf(result);
+    }
+}

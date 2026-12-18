@@ -196,6 +196,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
                 return null;
             });
             roundTwo(context, mod);
+            quickNav(context, world, mod, false);
             menus(context, world, mod);
             pauseMenu(context, mod);
             waypointTransfer(context, mod);
@@ -348,6 +349,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             check("the Garden HUD draws in the small window", context.computeOnClient(client ->
                     !mod.hud().runtime().drawnRects().isEmpty()));
             context.takeScreenshot("sbu-gametest-hud-854x480");
+            quickNav(context, world, mod, true);
         }
         write();
         if (!failures.isEmpty()) {
@@ -1120,6 +1122,114 @@ public final class SbuClientGameTest implements FabricClientGameTest {
      * the inventory and the "Menu look" switch. Real mouse clicks must still move items
      * exactly as vanilla does, including on a hidden filler slot.
      */
+    private void quickNav(ClientGameTestContext context, TestSingleplayerContext world,
+                          SkyblockUltimateClient mod, boolean small) {
+        boolean creative = context.computeOnClient(c -> c.player.getAbilities().instabuild);
+        world.getServer().runCommand("gamemode survival @a");
+        var clicks = new java.util.concurrent.atomic.AtomicInteger();
+        var sent = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        var original = context.computeOnClient(c -> {
+            var sink = mod.commandKeys().sender.sink;
+            mod.commandKeys().sender.sink = sent::add;
+            mod.session().accept(new io.github.maltenn.skyblockultimate.domain.fact.Facts.Location(
+                    "gametest", "SKYBLOCK", null, "garden", "Garden"));
+            return sink;
+        });
+        try {
+            if (!small) {
+                context.waitTicks(4);
+                context.computeOnClient(c -> {
+                    c.getConnection().sendCommand("sbu nav move pets 1");
+                    return null;
+                });
+                context.setScreen(() -> new InventoryScreen(net.minecraft.client.Minecraft.getInstance().player));
+                context.waitTicks(5);
+                check("nav command reorders inventory tabs", context.computeOnClient(c ->
+                        mod.menuButtons.bounds("pets").orElseThrow().x() < mod.menuButtons.bounds("storage").orElseThrow().x()));
+                context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+                context.waitTicks(4);
+                context.computeOnClient(c -> {
+                    c.getConnection().sendCommand("sbu nav reset");
+                    return null;
+                });
+            }
+            int rows = small ? 6 : 3;
+            var chest = new SimpleContainer(9 * rows);
+            chest.setItem(rows * 9 - 1, new ItemStack(Items.DIAMOND));
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().openMenu(
+                    new SimpleMenuProvider((id, inventory, player) -> new ChestMenu(
+                            small ? net.minecraft.world.inventory.MenuType.GENERIC_9x6
+                                    : net.minecraft.world.inventory.MenuType.GENERIC_9x3, id, inventory, chest, rows) {
+                        @Override public void clicked(int slot, int button, net.minecraft.world.inventory.ContainerInput input,
+                                                      net.minecraft.world.entity.player.Player who) {
+                            clicks.incrementAndGet();
+                            super.clicked(slot, button, input, who);
+                        }
+                    }, Component.literal("SkyBlock Menu"))));
+            context.waitTicks(12);
+            clearToasts(context);
+            boolean present = context.computeOnClient(c -> mod.menuButtons.bounds("pets").isPresent());
+            check("quick navigation drawn", present);
+            if (!present) return;
+            pointAtTab(context, mod, "pets");
+            context.takeScreenshot(small ? "sbu-quicknav-rail" : "sbu-quicknav-hover");
+            if (small) check("quick navigation uses a rail", context.computeOnClient(c ->
+                    Math.abs(mod.menuButtons.bounds("pets").orElseThrow().centerX()
+                            - c.getWindow().getGuiScaledWidth() / 2f) > 88));
+            double[] item = slotCentre(context, rows * 9 - 1, false);
+            context.getInput().setCursorPos(item[0], item[1]);
+            context.waitTicks(3);
+            context.takeScreenshot(small ? "sbu-quicknav-small-tooltip" : "sbu-quicknav-tooltip");
+            pointAtTab(context, mod, "pets");
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(2);
+            check("pets sends once " + sent, sent.equals(List.of("pets")));
+            context.waitTicks(9);
+            for (int i = 0; i < 5; i++) context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            check("burst is gated " + sent, sent.equals(List.of("pets", "pets")));
+            pointAtTab(context, mod, "home");
+            context.waitTicks(8);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(2);
+            check("warp arms", sent.size() == 2);
+            if (!small) {
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+                context.waitTicks(2);
+                context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+                context.waitTicks(2);
+                check("right click disarms the warp", sent.size() == 2);
+            }
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(4);
+            check("warp confirms " + sent, sent.equals(List.of("pets", "pets", "is")));
+            check("no container clicks", clicks.get() == 0);
+            open(context, world, new SimpleContainer(27), 3, "Pets");
+            pointAtTab(context, mod, "pets");
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            check("current pets inert " + sent, sent.size() == 3);
+        } finally {
+            context.computeOnClient(c -> {
+                mod.commandKeys().sender.sink = original;
+                return null;
+            });
+            world.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+            if (creative) world.getServer().runCommand("gamemode creative @a");
+            context.waitTicks(5);
+        }
+    }
+
+    private static void pointAtTab(ClientGameTestContext context, SkyblockUltimateClient mod, String id) {
+        var point = context.computeOnClient(c -> {
+            Rect r = mod.menuButtons.bounds(id).orElseThrow();
+            double scale = c.getWindow().getGuiScale();
+            return new double[]{r.centerX() * scale, r.centerY() * scale};
+        });
+        context.getInput().setCursorPos(point[0], point[1]);
+        context.waitTicks(3);
+    }
+
     private void menus(ClientGameTestContext context, TestSingleplayerContext world, SkyblockUltimateClient mod) {
         var settings = mod.kernel().settings();
         context.computeOnClient(client -> {

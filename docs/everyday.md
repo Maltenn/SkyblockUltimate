@@ -1526,3 +1526,45 @@ Use `/sbu record` with three players across login, a join, a leave, a transfer, 
 ### Not in this run
 
 This excludes lootshare against a particular mob (fishing and Diana), inferring who lootshared from SBO party messages, member stats or profile lookups, party finder tools, party commands, kick or transfer clicks, party chat sharing and world outlines.
+
+## Quick navigation (#577, `everyday.quicknav`)
+
+Open a SkyBlock container or your inventory outside creative. Click an icon to open Storage, Pets,
+Wardrobe, Sacks, Accessories, Skills, Collections, Auction House, Bazaar or Craft. Island, Hub, Garden
+and Dungeon Hub hide at their destinations. Click a warp twice within three seconds. Another click
+cancels confirmation. Equipment is optional. In the Rift the server decides which commands work.
+
+The current menu updates on menu changes and its tab ignores clicks. Tabs wrap into two rows below
+the slots. If they do not fit, they move to the right, then the left. Side panels move around the
+rail and vanilla draws item tooltips last.
+
+Search `/sbu settings nav`. Under `everyday.quicknav.` the defaults are `enabled`, `confirm_warps`,
+`hide_current_island`, `mark_current` and `inventory` on, `max_buttons` 14 (4 to 16), `layout` auto
+(also below, right or left), and `buttons` empty for defaults. Turning off marking leaves the current
+tab inert. The JSON array stores id, label, icon, command, confirm, currentTypes, currentKeys, island,
+islands and hideIslands. A malformed entry is skipped. Imports reject invalid entries as a group.
+
+Use `/sbu nav list` to see the order. After `/sbu nav`, use `add <id> <icon> <command> [label...]`,
+`remove <id>`, `move <id> <position>` (starting at 1), `label <id> <text>`, `icon <id> <item id>`,
+`confirm <id> on|off`, `only <id> <islands...>`, `hide <id> <islands...>` or `reset`.
+An empty island list clears that filter. Try `/sbu nav add equipment minecraft:iron_chestplate equipment Equipment`
+and raise `max_buttons` to 15. Use a SkyBlock item ID or `minecraft:` ID. Commands take one word
+or `warp <destination>` here. For other arguments use the JSON setting.
+`/sbu nav share` gives a clickable copy link. Use `/sbu nav import clipboard` or
+`/sbu nav import <string>` to replace the list. Only import trusted layouts and review the commands
+with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact JSON.
+
+SAFE under architecture §10.2. One deliberate left click can send one logged command on Hypixel,
+sharing `keybinds.min_gap_ms` (300 ms by default) with Command keys. No slot actions, repeats, queue,
+chains or automated sends from rules, timers or menu events.
+
+Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
+(number shown, zero when closed). `everyday.quicknav_used` carries `id` and `command` after a successful send.
+
+**Not verified yet.** Run `/sbu record` for Storage, Rift Storage (1/2), an Ender Chest page, a
+backpack, an `/ahs` search (`Auctions: "..."`), Bazaar, `/wardrobe` (Wardrobe (1/2)?), `/equipment`,
+`/accessories` (Accessory Bag or Your Bags?) and `/sacks` (Sack of Sacks?). Check the largest GUI
+scale and whether warping from an open menu closes it.
+
+**Not done yet.** Drag-and-drop editor, icon search, Command keys' `when` conditions, per-profile sets,
+custom heads and radial menus. Search and panels retain their existing functions.

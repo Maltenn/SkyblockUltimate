@@ -1,0 +1,56 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static org.junit.jupiter.api.Assertions.*;
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.MenuButtons.State;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class QuickNavTest {
+    @Test void lifecycle(@TempDir Path folder) {
+        var game = ReplayHarness.withServices(folder, Instant::now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        var registry = game.services().menuButtons();
+        var values = game.session().values();
+        var count = Id.of("everyday.quicknav_count");
+        var current = Id.of("everyday.quicknav_current");
+        var settings = game.kernel().settings();
+        var used = new ArrayList<Object>();
+        game.services().triggers().listen(Id.of("everyday.quicknav_used"), fields -> used.add(fields.get("id")));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        assertEquals(0L, values.get(count).orElseThrow());
+        game.accept(new Facts.MenuOpened(1, GameText.of("Pets (1/3)"), 54));
+        assertEquals("pets", values.get(current).orElseThrow());
+        assertEquals(13L, values.get(count).orElseThrow());
+        settings.set(QuickNav.MAX, 4L);
+        assertEquals(4L, values.get(count).orElseThrow());
+        settings.set(QuickNav.MARK, false);
+        var buttons = registry.buttons(game.kernel().services().get(io.github.maltenn.skyblockultimate.api.skyblock.SkyblockState.class).menu());
+        assertEquals(State.DISABLED, buttons.get(1).state());
+        registry.used(buttons.getFirst());
+        assertEquals(List.of("storage"), used);
+        game.accept(new Facts.MenuOpened(2, GameText.of("Storage"), 54));
+        assertEquals("storage", values.get(current).orElseThrow());
+        game.accept(new Facts.MenuClosed(2));
+        assertEquals(0L, values.get(count).orElseThrow());
+        assertTrue(values.get(current).isEmpty());
+        settings.set(QuickNav.INVENTORY, false);
+        assertTrue(registry.buttons(Optional.empty()).isEmpty());
+        settings.set(QuickNav.INVENTORY, true);
+        assertEquals(4, registry.buttons(Optional.empty()).size());
+        settings.set(Setting.toggle("everyday.quicknav.enabled", true), false);
+        game.kernel().features().refresh();
+        assertTrue(registry.buttons(Optional.empty()).isEmpty());
+        assertEquals(List.of(), game.errors());
+    }
+}
