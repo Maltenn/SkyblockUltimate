@@ -37,6 +37,7 @@ class FishingPatternsTest {
         patterns.addAll(RecordPatterns.ALL);
         patterns.addAll(ReadyPatterns.ALL);
         patterns.addAll(BottlePatterns.ALL);
+        patterns.addAll(RodPartPatterns.ALL);
         return patterns.stream().map(p -> DynamicTest.dynamicTest(p.key().value(), () -> {
             for (String line : p.examples()) match(p, line);
         })).toList();

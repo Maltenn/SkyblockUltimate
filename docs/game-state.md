@@ -2284,6 +2284,12 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
 | `lore.fishing.broken_rod` | observed | Feesh ItemUtils.kt · `This rod is broken` |
 
+## Rod parts (#612)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `lore.fishing.rod_part` | observed | Feesh RodPartUtils.kt · `ථ Treasure Hook`, `ථ Hook NONE` (examples built from its regex) |
+
 ## Fishing records (#581)
 
 | Key | Confidence | Source · example |

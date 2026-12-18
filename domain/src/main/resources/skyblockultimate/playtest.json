@@ -1294,6 +1294,21 @@
           "features": ["fish-thunder-bottle"],
           "enable": ["fishing.charge_bottle", "fishing.tracker"],
           "optional": true
+        },
+        {
+          "id": "rod_parts",
+          "title": "Rod parts",
+          "where": "Anywhere, with a rod that has parts (and one with Expertise)",
+          "todo": ["Check rod slots in your inventory and hotbar",
+                   "Hover a rod, then hold Shift",
+                   "Hover a rod with Expertise"],
+          "judge": ["Slot letters match the rod's Hook, Line and Sinker",
+                    "Only the three part names show; Shift shows the full text",
+                    "ථ Treasure Hook / ꨃ Line NONE (lore.fishing.rod_part)",
+                    "Expertise kills match the game's count"],
+          "features": ["fish-rod-parts"],
+          "enable": ["fishing.rod_parts"],
+          "optional": true
         }
       ]
     },
