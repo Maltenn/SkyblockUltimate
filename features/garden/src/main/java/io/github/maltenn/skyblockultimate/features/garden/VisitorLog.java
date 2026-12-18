@@ -1,0 +1,211 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.event.Subscription;
+import io.github.maltenn.skyblockultimate.api.feature.*;
+import io.github.maltenn.skyblockultimate.api.hud.*;
+import io.github.maltenn.skyblockultimate.api.item.*;
+import io.github.maltenn.skyblockultimate.api.price.Prices;
+import io.github.maltenn.skyblockultimate.api.setting.*;
+import io.github.maltenn.skyblockultimate.api.skyblock.*;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.track.*;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.*;
+import java.time.InstantSource;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@RegisterFeature(id = "garden.visitor_log", islands = {"garden"})
+public final class VisitorLog implements Feature {
+    private static final String PREFIX = "garden.visitor_log.";
+    public static final Setting<Boolean> PANEL = Setting.toggle(PREFIX + "panel", true);
+    public static final Setting<Boolean> HOVER = Setting.toggle(PREFIX + "hover", true);
+    public static final Setting<Boolean> MARK = Setting.toggle(PREFIX + "mark_never", true);
+    public static final Setting<String> SCOPE = Setting.choice(PREFIX + "scope", "session", "session", "total");
+    static final ValueKey<VisitorLogCard> CARD = ValueKey.of(PREFIX + "card", VisitorLogCard.class);
+    static final ValueKey<String> LAST = ValueKey.of("garden.visitor_last", String.class);
+    private static final List<String> COUNTERS = List.of("accepted", "refused", "left", "profit", "unpriced", "brass");
+    private static final List<String> TOTALS = List.of("accepted", "refused", "left", "profit");
+    private static final Optional<SlotDecoration> TINT = Optional.of(SlotDecoration.highlight(0x4055ffff));
+
+    private final Map<String, ValuePublisher<Long>> counters = new HashMap<>();
+    private final Map<String, ValuePublisher<Long>> logbook = new HashMap<>();
+    private ValuePublisher<String> last;
+    private ValuePublisher<VisitorLogCard> card;
+    private Tracker tracker;
+    private Settings settings;
+    private Prices prices;
+    private InstantSource clock;
+    private Triggers triggers;
+    private VisitorTally tally;
+    private VisitorQueue queue;
+    private LogbookBook book;
+    private Menu current;
+    private final Map<Integer, Element> hovers = new HashMap<>();
+    private final Set<Integer> never = new HashSet<>();
+    private Element panel = Element.EMPTY;
+    private Subscription marks = () -> {};
+    private Subscription panelView = () -> {};
+    private Subscription hoverView = () -> {};
+
+    static ValueKey<Long> counter(String key) {
+        return ValueKey.of("garden.visitors_" + key, Long.class);
+    }
+
+    @Override
+    public void activate(FeatureContext context) {
+        tracker = context.service(Trackers.class).tracker(Id.of("garden_visitors"));
+        settings = context.service(Settings.class);
+        prices = context.service(Prices.class);
+        clock = context.service(InstantSource.class);
+        triggers = context.service(Triggers.class);
+        var values = context.service(Values.class);
+        last = context.own(values.publish(LAST));
+        card = context.own(values.publish(CARD));
+        for (String key : COUNTERS) counters.put(key, context.own(values.publish(counter(key))));
+        for (String key : TOTALS) counters.put(key + "_total", context.own(values.publish(counter(key + "_total"))));
+        for (String key : List.of("visited", "accepted", "never")) {
+            logbook.put(key, context.own(values.publish(ValueKey.of("garden.logbook_" + key, Long.class))));
+        }
+        reset();
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> reset()));
+        context.own(settings.onChange(SCOPE, ignored -> publish()));
+        context.own(context.service(ChatPatterns.class).on(context.featureId(), VisitorLogPatterns.ACCEPTED,
+                match -> queue.accepted(match.group("name"), match.group("rarity")).ifPresent(this::finish)));
+        GardenTab.watch(context, "Visitors", widget -> {
+            if (widget.isEmpty()) return;
+            settle();
+            queue.widget(widget.map(w -> w.lines().stream().map(GardenTab::name)
+                    .filter(name -> !name.isEmpty()).collect(Collectors.toSet())), clock.millis());
+            refreshBook();
+        });
+        context.scheduler().every(10, this::settle);
+        context.own((Subscription) () -> {
+            marks.close();
+            panelView.close();
+            hoverView.close();
+        });
+        context.own(settings.onChange(PANEL, ignored -> renewPanels(context)));
+        context.own(settings.onChange(HOVER, ignored -> renewPanels(context)));
+        renewPanels(context);
+        context.own(settings.onChange(MARK, ignored -> renewMarks(context)));
+        renewMarks(context);
+        context.on(MenuChanged.class, event -> menu(event.menu()));
+        menu(context.service(SkyblockState.class).menu());
+        context.own(context.service(Hud.class).add(HudWidget.builder("garden.visitor_log")
+                .name("Visitor log").hiddenByDefault().placement(Placement.below(Id.of("garden.hud"), 4))
+                .show(Show.WHEN_ACTIVE).activity(counter("accepted"), counter("refused"))
+                .content(reader -> reader.get(CARD).map(VisitorLogCard::hud).orElse(Element.EMPTY))
+                .preview(CARD, new VisitorLogCard(12, 1382, 1200000, false, 350, 2, "Spaceman +1.2M")).build()));
+    }
+
+    private void reset() {
+        queue = new VisitorQueue();
+        book = new LogbookBook();
+        tally = new VisitorTally(VisitorTally.store(tracker));
+        current = null;
+        panel = Element.EMPTY;
+        never.clear();
+        hovers.clear();
+        logbook.values().forEach(ValuePublisher::clear);
+        publish();
+    }
+
+    // The registries cache even empty answers until the provider or contents change.
+    private void renewPanels(FeatureContext context) {
+        panelView.close();
+        hoverView.close();
+        var panels = context.service(MenuPanels.class);
+        if (settings.get(PANEL)) {
+            panelView = panels.add(context.featureId(), contents -> current != null
+                    && current.equals(contents.menu().orElse(null)) ? panel : Element.EMPTY);
+        }
+        if (settings.get(HOVER)) {
+            hoverView = panels.addHover(context.featureId(), (menu, item, shift) ->
+                    menu.equals(current) ? hovers.getOrDefault(item.slot(), Element.EMPTY) : Element.EMPTY);
+        }
+    }
+
+    private void renewMarks(FeatureContext context) {
+        marks.close();
+        if (settings.get(MARK)) {
+            marks = context.service(SlotOverlays.class).addMenuSlots(context.featureId(),
+                    (item, menu) -> menu.equals(current) && never.contains(item.slot()) ? TINT : Optional.empty());
+        }
+    }
+
+    private void menu(Optional<Menu> open) {
+        current = null;
+        never.clear();
+        hovers.clear();
+        var page = open.flatMap(LogbookRead::read);
+        var offer = open.filter(m -> page.isEmpty() && m.items().stream()
+                        .anyMatch(item -> VisitorOffer.ACCEPT.compiled().matcher(item.name()).matches()))
+                .flatMap(m -> VisitorOffer.read(m, String.join(", ", queue.waiting())))
+                .filter(o -> !o.name().isEmpty());
+        queue.menu(offer, open.orElse(null), clock.millis());
+        // MenuOpened arrives before the slot snapshot. A title alone is not a page read.
+        if (page.isEmpty() || open.orElseThrow().items().isEmpty()) return;
+        current = open.orElseThrow();
+        book.add(page.get());
+        for (var entry : page.get().entries()) {
+            if (entry.accepted() == 0) never.add(entry.slot());
+            tally.history(entry.name()).ifPresent(history -> hovers.put(entry.slot(),
+                    VisitorLogCard.hover(entry.name(), history, clock.instant().getEpochSecond())));
+        }
+        refreshBook();
+    }
+
+    private void refreshBook() {
+        if (current == null) return;
+        var totals = book.totals(queue.waiting());
+        panel = VisitorLogCard.panel(totals);
+        if (!book.complete()) {
+            logbook.values().forEach(ValuePublisher::clear);
+            return;
+        }
+        logbook.get("visited").set(totals.visited());
+        logbook.get("accepted").set(totals.accepted());
+        logbook.get("never").set((long) totals.never().size());
+    }
+
+    private void settle() {
+        if (!queue.pending()) return;
+        queue.settle(clock.millis()).forEach(this::finish);
+    }
+
+    private void finish(VisitorQueue.Result result) {
+        boolean accepted = result.outcome() == VisitorQueue.Outcome.ACCEPTED;
+        var offer = result.stay().offer();
+        var quote = offer.filter(o -> accepted).map(o -> VisitorQuote.price(o, prices,
+                settings.get(VisitorValue.PRICE_SOURCE).equals("order"), VisitorQuote.best(prices)));
+        var event = tally.record(result, quote, clock.instant().getEpochSecond());
+        publish();
+        refreshBook();
+        if (accepted) {
+            triggers.fire(Id.of("garden.visitor_accepted"), Map.of("name", event.name(), "rarity", event.rarity(),
+                    "profit", event.profit().orElse(0), "priced", event.profit().isPresent(),
+                    "brass", offer.map(VisitorOffer::brass).orElse(0L)));
+        } else {
+            triggers.fire(Id.of("garden.visitor_gone"), Map.of("name", event.name(),
+                    "outcome", event.outcome().name().toLowerCase(Locale.ROOT)));
+        }
+    }
+
+    private long amount(String key, boolean total) {
+        return Math.round(total ? tracker.total(key) : tracker.session(key));
+    }
+
+    private void publish() {
+        for (String key : COUNTERS) counters.get(key).set(amount(key, false));
+        for (String key : TOTALS) counters.get(key + "_total").set(amount(key, true));
+        var recent = tally.last();
+        recent.ifPresentOrElse(r -> last.set(r.name()), last::clear);
+        boolean total = settings.get(SCOPE).equals("total");
+        card.set(new VisitorLogCard(amount("accepted", false), amount("accepted", true), amount("profit", total),
+                amount("unpriced", total) > 0, amount("brass", total), amount("refused", false),
+                recent.map(VisitorLogCard::lastText).orElse("—")));
+    }
+}

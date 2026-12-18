@@ -2241,18 +2241,26 @@
           "todo": [
             "Walk to a visitor in the barn",
             "Right-click to see the offer",
-            "Check missing item markers"
+            "Check missing item markers",
+            "Accept one offer, refuse another, wait 20 seconds",
+            "Give only part of the items once if an offer allows it",
+            "Open the Visitor's Logbook and turn every page"
           ],
           "judge": [
-            "Offer shows cost and profit"
+            "Offer shows cost and profit",
+            "Visitor log counts one accepted and one refused",
+            "Logbook panel says when pages are missing",
+            "Any chat line after refusing (text unknown)"
           ],
           "features": [
             "farm-visitor-value",
-            "farm-visitor-alert"
+            "farm-visitor-alert",
+            "farm-visitor-log"
           ],
           "enable": [
             "garden.visitors",
-            "garden.visitor_value"
+            "garden.visitor_value",
+            "garden.visitor_log"
           ]
         },
         {

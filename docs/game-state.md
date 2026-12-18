@@ -2593,3 +2593,15 @@ and our mapping of `mosquito` to Fly in vacuum data still need live verification
 | `menu.experiment.chrono_round` | OBSERVED | SkyHanni ExperimentsAddonsHelper.kt · `Round: 1`, `Round: 2` |
 | `menu.experiment.stakes_menu` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (suffix only) · our example `Chronomatron ➜ Stakes` |
 | `menu.experiment.chain_goal` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (Chain form) · `Chain of 9:` with our example number |
+## Visitor log
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.garden.visitor_accepted` | OBSERVED | SkyHanni GardenVisitorDropStatistics.kt and GardenVisitorCompactChat.kt · `OFFER ACCEPTED with Duke (UNCOMMON)` |
+| `garden.visitor.bonus_amount` | OBSERVED | SkyHanni GardenVisitorDropStatistics.kt and GardenVisitorCompactChat.kt · `+18.2k Farming XP`, `+2 Pelts` |
+| `menu.garden.logbook` | OBSERVED | SkyHanni LogBookStats.kt and Skyblocker VisitorLookup.java · `(10/11) Visitor's Logbook` |
+| `menu.garden.logbook_visited` | OBSERVED | SkyHanni LogBookStats.kt · `Times Visited: 22` |
+| `menu.garden.logbook_accepted` | OBSERVED | SkyHanni LogBookStats.kt · `Offers Accepted: 21` |
+
+The thousands example `1,204` is ours for both counters. Refusal chat, tab lag,
+partial request changes and never-met entries remain UNVERIFIED (no reference).
