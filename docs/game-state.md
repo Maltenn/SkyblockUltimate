@@ -866,6 +866,15 @@ Loose tags, a lost tag on a still-visible body and clearing the world don't coun
 The Bruiser filter and Summoning Eye drop still need recordings.
 The End mode `combat_3` also needs a live recording.
 
+## Runic and corrupted mobs (#583)
+
+Runic uses the §5 tag colour (0xAA00AA) and has no text key.
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `mob.combat.corrupted` | unverified | SkyHanni MobFilter.kt reads the shape without an example. Constructed tag `[Lv90] aCorrupted Zombiea 6,000/6,000❤` has one obfuscated glyph on each side, dropped from the name. Playtest `special_mobs`. |
+| `chat.combat.rune_drop` | observed | SkyHanni ChatFilter.kt matches `VERY RARE DROP!  (◆ End Rune I)`. Runic-mob drops unverified. |
+
 ## Deployables (#261)
 
 `world.deployable.timer` matches the whole visible
@@ -2127,6 +2136,14 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | --- | --- | --- |
 | `menu.george.title` | observed | SkyHanni GeorgeHelper.kt · `Offer Pets` |
 | `menu.george.offer` | unverified (no reference) | The offer amount in George's menu |
+
+## Pet leveling (#580)
+
+| Key | Confidence | Source or purpose |
+| --- | --- | --- |
+| `chat.items.pet_level_up` | observed | SkyHanni PetXpEstimateApi.kt, Feesh PetLevelUpPublisher.kt · `Your Squid leveled up to level 19!` |
+
+The feature reuses the verified `pets` menu type and pet item data for type, tier and XP.
 
 ## Superpairs (#559)
 

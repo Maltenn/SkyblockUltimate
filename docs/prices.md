@@ -64,6 +64,7 @@ on the lowest BIN line: `Lowest BIN: 950M · 1d 940M · 3d 925M` (`Prices.averag
 enchanted books with one enchantment `ENCHANTMENT_<NAME>_<LEVEL>` (also the Bazaar product id);
 pets `<TYPE>;<tier index>` (COMMON 0 to MYTHIC 5); runes `<NAME>_RUNE;<level>`; potions
 `POTION_<NAME>;<level>`. `Prices.value(item)` is the Bazaar sell price, else lowest BIN, else NPC.
+Pet leveling asks for `<TYPE>;<tier>+100` and `<TYPE>;<tier>+200` (NEU convention) and shows no profit until the data repository publishes those keys in its prices release.
 
 ## Tooltips and slot overlays
 
@@ -93,6 +94,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.ah_undercut` | Stack price, typical BIN, estimated proceeds and Tab in the sign | `ah_undercut.panel`, `.sign`, `.undercut`, `.outlier_percent`, `.fees` |
 | `items.sell_method` | Best net sale for the hovered stack or carried Bazaar product | `sell_method.tooltip`, `.panel`, `.tax_percent`, `.min_gain_percent`, `.npc_only` |
 | `items.george` | George's price against net auction proceeds for pets | `george.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
+| `items.pet_leveling` | Leveling profit 1 → 100 (and 100 → 200 for dragons) after AH fees, coins per XP, XP left, Pets menu ranking and picks, maxed line | `pet_leveling.tooltip`, `.panel`, `.picks`, `.rows`, `.maxed_chat`, `.maxed_title` |
 | `items.bazaar_quantity` | Affordable instant buys and buy orders, with Tab presets | `bazaar_quantity.panel`, `.sign`, `.presets`, `.reserve_k`, `.budget_k`, `.margin_percent`, `.order_price` |
 | `items.pet_xp` | Level progress, XP to next and max, active pet rate and ETA, overflow at cap | `pet_xp.enabled` (on), `.shift_only` (off), `.show_overflow` (on) |
 | `items.dungeon_quality` | Drop quality out of 50 and floor tier on dungeon items, quality on slots (stars keep their slot). No values | `dungeon_quality.tooltip`, `.tier`, `.slot`, `.slot_min` |
@@ -759,6 +761,59 @@ cannot prove what happens on sale.
 The Taming 60 helper is separate work. Kat upgrade costs and a George data-repo dataset
 are outside this feature. A dataset needs a proven source. The feature never clicks,
 accepts, sends commands or sells anything.
+
+## Pet leveling profit (#580, `items.pet_leveling`)
+
+Hover a pet in inventory, menus or the Auction House for estimated profit and coins per pet XP
+from level 1 to 100. Shift shows buy and sale prices, lowest BIN, one-day median and fees.
+Golden, Jade and Rose Dragons also show 100 → 200 on Shift. Below the cap, see XP left and,
+when the active pet matches and has a measured rate, time to max. At the cap, see net proceeds.
+Missing level 100 prices hide the normal tooltip addition. Shift explains the gap, except in
+the Shift-only Pet XP view when neither side has a price for a level-100-cap pet.
+
+The plain key buys the cheapest copy at any level at live lowest BIN (one-day median fallback).
+Counting all XP from level 1 makes the rate conservative. For a plain pet sale, use the lower
+of live lowest BIN and the one-day median for `+100` or `+200`, or the available one. A `~`
+before profit means no sale median yet. The second dragon step starts at the guarded level 100
+price before fees. Sales subtract the BIN fee and claim tax as George does. For example,
+a 46M lowest BIN and 45M median give 43.65M net after 900k and 450k in fees. A 1M purchase
+leaves 42.65M, or 1.68 coins per XP for a Legendary Blue Whale.
+
+The Pets card ranks unfinished pets on this page by return per remaining XP. Prorating gain
+over the remaining fraction gives the same rate as full gain divided by the rarity's full XP
+curve. More accumulated XP wins ties. Picks ranks priced entries from `pet-leveling.txt`
+by coins per skill XP. Only Picks applies pet XP factors such as Reindeer's 2×.
+
+### Settings
+
+Under `items.pet_leveling.`, `enabled`, `tooltip`, `panel`, `picks` and `maxed_chat` default
+on. Each section shows up to `rows` (6 by default, 1–12). `maxed_title` defaults off.
+This is a SAFE, display-only SkyBlock feature.
+
+### Values and triggers
+
+- `items.pet_leveling_active_gain` and `items.pet_leveling_active_per_xp` cover level 1 to cap.
+  `items.pet_leveling_active_xp_left` uses active level and percentage. Unknown values are absent.
+- `items.pet_leveling_best` and `items.pet_leveling_best_per_xp` give the leading pick and rate.
+- `items.pet_maxed` fires once per pet name per 60 seconds with `pet`, `type`, `tier`, `level`,
+  `net` and `gain`. Unknown tier is empty and unknown amounts are zero. The local chat line
+  shows net proceeds when known and gain over level 1 when available. The plain level-up line
+  must name the active pet or a type seen in inventory or Pets. Active rarity takes priority,
+  then the highest-level copy seen. Up to 200 tiers persist per profile in the `seen` label.
+
+### Not verified yet
+
+Use `/sbu record` for a level-up and one reaching 100. Check plain text, a skinned pet's ✦
+and other mods' rewrites. Record /pets to check slot `petInfo` for `exp` and `tier` and check
+the card beside tooltips. After the data release, verify Picks' `+100` keys against level 100
+Auction House listings.
+
+### Not done yet
+
+The manager owns the data repository update. Estimates exclude candy use, Tier Boost, held
+items and skins (George warns about extras), Kat costs and mid-level purchases needing
+per-level prices. Picks lives in the menu without a chat command. No changes to
+`items.pet_xp`, `items.george`, `everyday.pet` or `items.value`.
 
 ## Essence and stars
 

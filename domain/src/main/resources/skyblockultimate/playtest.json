@@ -634,6 +634,16 @@
           "enable": [
             "everyday.quicknav"
           ]
+          },
+          {
+          "id": "pet_leveling",
+          "title": "Pet leveling profit",
+          "where": "Anywhere, /pets",
+          "todo": ["Hover a pet below level 100, then hold Shift", "Open /pets and look at the Pet leveling card", "Hover a level 100 pet if you have one"],
+          "judge": ["Profit and coins per XP shown, or a clear no-price line", "Card ranks your pets and lists picks", "XP to 100 matches the pet XP line"],
+          "features": ["price-pet-leveling"],
+          "enable": ["items.pet_leveling"],
+          "optional": true
         }
       ]
     },
@@ -915,6 +925,29 @@
           "enable": [
             "combat.blaze_daggers",
             "combat.blaze_fire"
+          ],
+          "optional": true
+        },
+        {
+          "id": "special_mobs",
+          "title": "Runic and corrupted mobs",
+          "where": "Any combat island with Corrupt Soil or a Totem of Corruption",
+          "todo": [
+            "Kill mobs until a runic one spawns",
+            "Fight by a Corrupt Soil minion or fish in a Totem",
+            "Kill one runic and one corrupted mob"
+          ],
+          "judge": [
+            "Runic outline and one alert on the right mob",
+            "Corrupted outline with the plain name",
+            "Kills count once each",
+            "A rune drop is counted"
+          ],
+          "features": [
+            "combat-special"
+          ],
+          "enable": [
+            "combat.special_mobs"
           ],
           "optional": true
         }

@@ -621,6 +621,64 @@ normal and Bruiser tags, spawn and drop chat (including Magic Find), and the Bes
 to verify attribution limits, wording, slot 4 and whether chat precedes the death read.
 
 <a id="deployables"></a>
+### Runic and corrupted mobs (#583, `combat.special_mobs`)
+
+Dark purple (§5) at the start of a basic mob tag signals Runic. A Diana name starting
+with “Runic” alone means nothing here. Corrupted tags wrap “Corrupted” and the mob name
+in two obfuscated characters. We strip both for alerts and the card. On a corrupted tag
+without a level, the first character could supply the purple colour, so we ignore it.
+The feature stays quiet in the Rift and dungeons.
+
+The smallest ordinary maximum health seen for each name and level confirms Corrupted
+at 3×, Runic at 4× and both at 12×, allowing 1% for rounding. When tag colours are
+unavailable, 4× and 12× can identify Runic and both respectively. A 3× ratio alone
+never identifies Corrupted. Changing island, server or profile clears the comparison.
+
+Only the nearest 30 visible bodies get outlines or labels, never through walls.
+Loose tags can still count and alert. A first sighting can give one title and sound,
+with a shared ten-second cooldown. Sightings, attributed kills and chat rune drops
+count by session and profile. A dual sighting or kill counts in both categories.
+Add **Special mobs** in the HUD editor for nearby counts, nearest mob, session kills
+and runes. The card starts hidden.
+
+#### Settings
+
+Under `combat.special_mobs.`, `enabled`, `box` and `alert_runic` start on.
+`label` and `alert_corrupted` start off. `range` defaults to 32 blocks (4–64).
+`runic_color`, `corrupted_color` and `both_color` accept RRGGBB or AARRGGBB,
+defaulting to `FFFF55FF`, `FFAA00AA` and `FFFF5555` respectively.
+
+#### Values and triggers
+
+Under `combat.`, `runic_near` and `corrupted_near` count nearby mobs.
+`special_nearest` and `special_distance` give the closest name and rounded blocks
+when present. `runic_kills`, `corrupted_kills` and `runes_dropped` are session counts.
+
+- `combat.special_spotted` carries kind, name, level (−1 if unknown), distance, source
+  (tag, name or health) and confirmed. Muting alerts leaves this trigger active.
+- `combat.special_killed` carries kind and name for a recent player hit.
+  The current domain reader supplies no hit attribution, so live kill counts stay zero.
+- `combat.rune_drop` carries rune, tier, count and `after_runic`. This flag requires
+  an attributed runic kill in the previous five seconds. Slayer rune drops count too.
+
+#### Not verified yet
+
+Use `/sbu record` during playtest step `special_mobs` with each kind, including both if possible.
+Capture exact tag text and each part's colour, whether the level remains and starts in §5,
+and the corrupted glyphs and their colours. Compare maximum health to ordinary mobs of
+the same level (3×, 4×, 12×), including under Derpy. Check runic sea creatures, Zealots,
+Diana “Runic” names and purple Rift and dungeon tags. Record rune, Corrupted Fragment
+and Sulphur drop chat to compare with the known slayer rune format.
+
+#### Not done yet
+
+Runic area bosses (Arachne and Broodmother), slayer miniboss support, dungeon attributes
+(`dungeons.starred`), name hiding, rune prices and profit are outside this feature.
+No reference reads the Fragment or Sulphur drop lines, so neither is counted.
+Fishing's Totem counts are unchanged. The Target card and `combat.health` labels still
+show names like `aCorrupted Zombiea`. Non-letter glyphs need a domain `mob.name` fix
+before those tags can have outlines.
+
 ### Deployables (#261, `combat.deployables`)
 
 One card below the sidebar shows nearby power orbs, flares, Umberella, lanterns and Black Hole.
