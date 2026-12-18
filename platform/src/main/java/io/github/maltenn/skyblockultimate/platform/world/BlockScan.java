@@ -15,6 +15,7 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SeaPickleBlock;
 
 /** Optional polling paths. A mapping failure disables just the affected path for this session. */
 final class BlockScan {
@@ -24,6 +25,7 @@ final class BlockScan {
     private boolean held = true;
     private boolean placed = true;
     private boolean above = true;
+    private boolean count = true;
     private boolean wide = true;
 
     void placed(ClientLevel level, BlockPos center, Set<String> ids, List<SeenEntity> seen, MobState mobs,
@@ -59,9 +61,23 @@ final class BlockScan {
                 if (!level.getChunkSource().hasChunk(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
                 for (int y = -vertical; y <= vertical; y++) {
                     cursor.setY(center.getY() + y);
-                    var block = level.getBlockState(cursor).getBlock();
+                    var state = level.getBlockState(cursor);
+                    var block = state.getBlock();
                     String id = names.computeIfAbsent(block, BlockScan::id);
                     if (ids.contains(id)) {
+                        Long amount = null;
+                        if (count) {
+                            try {
+                                if (state.hasProperty(SeaPickleBlock.PICKLES)) {
+                                    amount = state.getValue(SeaPickleBlock.PICKLES).longValue();
+                                }
+                            } catch (RuntimeException | LinkageError failure) {
+                                count = false;
+                                mobs.blockCountAvailable(false);
+                                warn("Count", failure);
+                                if (outer) throw failure;
+                            }
+                        }
                         String upper = null;
                         if (above) {
                             try {
@@ -75,7 +91,7 @@ final class BlockScan {
                             }
                         }
                         seen.add(new SeenEntity(0, SeenEntity.BLOCK, id,
-                                cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0, upper, null));
+                                cursor.getX(), cursor.getY(), cursor.getZ(), 0, 0, upper, amount));
                     }
                 }
             }

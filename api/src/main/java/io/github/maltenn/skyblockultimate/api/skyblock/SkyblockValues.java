@@ -71,6 +71,10 @@ public final class SkyblockValues {
     public static final ValueKey<Long> RIFT_SECONDS = ValueKey.of("skyblock.rift_seconds", Long.class);
     public static final ValueKey<Long> HEALTH = ValueKey.of("skyblock.health", Long.class);
     public static final ValueKey<Long> MAX_HEALTH = ValueKey.of("skyblock.max_health", Long.class);
+    /** Current Vitality reported on the action bar. */
+    public static final ValueKey<Long> VITALITY = ValueKey.of("skyblock.vitality", Long.class);
+    /** Maximum Vitality paired with the current reading. */
+    public static final ValueKey<Long> MAX_VITALITY = ValueKey.of("skyblock.max_vitality", Long.class);
     public static final ValueKey<Long> DEFENSE = ValueKey.of("skyblock.defense", Long.class);
     public static final ValueKey<Long> MANA = ValueKey.of("skyblock.mana", Long.class);
     public static final ValueKey<Long> MAX_MANA = ValueKey.of("skyblock.max_mana", Long.class);

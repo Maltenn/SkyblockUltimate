@@ -2,6 +2,7 @@ package io.github.maltenn.skyblockultimate.platform;
 
 import io.github.maltenn.skyblockultimate.api.world.Look;
 import io.github.maltenn.skyblockultimate.api.world.PlayerPosition;
+import io.github.maltenn.skyblockultimate.api.world.PlayerVitals;
 import io.github.maltenn.skyblockultimate.api.world.TargetBlock;
 import io.github.maltenn.skyblockultimate.api.world.Vec3;
 import java.util.Optional;
@@ -17,6 +18,7 @@ import org.slf4j.LoggerFactory;
 final class ClientPosition implements PlayerPosition {
     private static final Identifier SPRINT = Identifier.withDefaultNamespace("sprinting");
     private boolean failed;
+    private boolean vitalsFailed;
     private boolean targetFailed;
 
     @Override
@@ -52,6 +54,21 @@ final class ClientPosition implements PlayerPosition {
         } catch (RuntimeException | LinkageError e) {
             failed = true;
             LoggerFactory.getLogger("skyblockultimate").warn("Player look disabled", e);
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<PlayerVitals> vitals() {
+        if (vitalsFailed) return Optional.empty();
+        try {
+            var player = Minecraft.getInstance().player;
+            if (player == null) return Optional.empty();
+            return Optional.of(new PlayerVitals(player.getHealth(), player.getMaxHealth(), player.getAbsorptionAmount(),
+                    player.getAirSupply(), player.getMaxAirSupply(), player.isUnderWater()));
+        } catch (RuntimeException | LinkageError e) {
+            vitalsFailed = true;
+            LoggerFactory.getLogger("skyblockultimate").warn("Player vitals disabled", e);
             return Optional.empty();
         }
     }

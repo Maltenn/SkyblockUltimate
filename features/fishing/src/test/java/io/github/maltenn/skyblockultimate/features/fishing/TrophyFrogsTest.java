@@ -1,0 +1,215 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import static io.github.maltenn.skyblockultimate.features.fishing.TrophyFrogs.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.fact.SlotItem;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class TrophyFrogsTest {
+    private static final String LINE = "TROPHY FROG! You caught a Common Frog BRONZE.";
+    @TempDir Path folder;
+    private Instant now = Instant.parse("2026-12-16T12:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now, new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        values = game.kernel().services().get(Values.class);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "galatea", null));
+        profile(1);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertEquals(List.of(), game.errors());
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    private void profile(int id) {
+        chat("You are playing on profile: " + (id == 1 ? "Apple" : "Banana"));
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    private List<Map<String, Object>> listen(String name) {
+        List<Map<String, Object>> events = new ArrayList<>();
+        game.services().triggers().listen(Id.of("trophy_frog." + name), events::add);
+        return events;
+    }
+
+    private static SlotItem slot(int index, String name, String... lore) {
+        return new SlotItem(index, "minecraft:player_head", null, 1, GameText.of(name),
+                List.of(lore).stream().map(GameText::of).toList());
+    }
+
+    private static SkyblockItem stack(String id, String name, int count) {
+        return new SkyblockItem(id, Optional.empty(), name, List.of(), count, Optional.empty(), "", false,
+                Optional.empty(), 0, 0, false, Map.of(), Map.of(), List.of(), Optional.empty(), Map.of());
+    }
+
+    @Test
+    void filterUsesThePostCatchCountEvenWhenCompactHidesDuplicates() {
+        var first = listen("new_tier");
+        var duplicate = listen("duplicate");
+        var filter = game.services().chatFilter();
+        assertEquals(LINE + " (#1 · new)", filter.decide(LINE).replacement().orElseThrow());
+        assertEquals(LINE + " (#2 · dup)", filter.decide(LINE).replacement().orElseThrow());
+        chat(LINE);
+        assertEquals(1L, values.get(CELLS).orElseThrow());
+        assertEquals(true, first.getFirst().get("new_frog"));
+        chat(LINE);
+        assertEquals(2L, duplicate.getFirst().get("count"));
+        game.kernel().settings().set(CATCH_LINE, "compact");
+        assertTrue(filter.decide(LINE).hide());
+        chat(LINE);
+        game.kernel().settings().set(CATCH_LINE, "off");
+        assertTrue(filter.decide(LINE).keeps());
+        chat(LINE);
+        assertEquals(4L, values.get(TOTAL).orElseThrow());
+        assertEquals(1, first.size());
+        assertEquals(3, duplicate.size());
+        assertEquals(1L, values.get(SESSION_NEW).orElseThrow());
+        game.services().trackers().tracker(TRACKER).resetSession();
+        game.ticks(20);
+        assertEquals(0L, values.get(SESSION_NEW).orElseThrow());
+        assertEquals(4L, values.get(TOTAL).orElseThrow());
+    }
+
+    @Test
+    void alertsAndSignals() {
+        var events = listen("new_tier");
+        chat(LINE);
+        assertEquals(List.of("title New frog: Common Frog", "sound RARE"), game.alerts());
+        assertEquals("chat", events.getFirst().get("source"));
+        chat("NEW DISCOVERY: Common Frog BRONZE");
+        chat("NEW DISCOVERY: Blobfish DIAMOND");
+        chat(LINE.replace("Common", "Unknown"));
+        assertEquals(1L, values.get(TOTAL).orElseThrow());
+        chat("NEW DISCOVERY: Common Frog GOLD");
+        chat(LINE.replace("BRONZE", "GOLD"));
+        assertEquals("discovery", events.getLast().get("source"));
+        assertEquals(false, events.getLast().get("new_frog"));
+        assertEquals(2L, values.get(TOTAL).orElseThrow());
+        assertEquals(3, game.alerts().size());
+        assertEquals("chat [SBU] New tier: Common Frog GOLD (2/48)", game.alerts().getLast());
+        chat(LINE.replace("BRONZE", "DIAMOND"));
+        chat(LINE.replace("BRONZE", "DIAMOND"));
+        assertEquals(3, game.alerts().stream().filter("sound RARE"::equals).count());
+    }
+
+    @Test
+    void inventoryBeforeChatStillDisplaysAndCountsOneCatch() {
+        var snapshot = new InventorySnapshot(Map.of(0, stack("COMMON_FROG_BRONZE", "Common Frog", 1)));
+        game.kernel().events().post(snapshot);
+        chat("NEW DISCOVERY: Common Frog BRONZE");
+        game.kernel().settings().set(CATCH_LINE, "compact");
+        var filter = game.services().chatFilter();
+        assertEquals(LINE + " (#1 · new)", filter.decide(LINE).replacement().orElseThrow());
+        chat(LINE);
+        assertEquals(1L, values.get(TOTAL).orElseThrow());
+        assertTrue(filter.decide(LINE).hide());
+        chat(LINE);
+        game.kernel().events().post(snapshot);
+        assertEquals(2L, values.get(TOTAL).orElseThrow());
+    }
+
+    @Test
+    void inventoryAndProfiles() {
+        var events = listen("new_tier");
+        var snapshot = new InventorySnapshot(Map.of(5, stack("COMMON_FROG_SILVER", "Common Frog", 7)));
+        game.kernel().events().post(snapshot);
+        game.kernel().events().post(snapshot);
+        assertEquals("item", events.getFirst().get("source"));
+        assertEquals(1, events.size());
+        assertEquals(1L, values.get(TOTAL).orElseThrow());
+        profile(2);
+        assertEquals(0L, values.get(TOTAL).orElseThrow());
+        chat(LINE);
+        profile(1);
+        assertEquals("200000000000", values.get(TIER_MASKS).orElseThrow());
+        assertFalse(values.get(RECENT).orElseThrow());
+    }
+
+    private static SlotItem row(int index, String name) {
+        return slot(index, name, "Bronze ✔ (1,204)", "Silver ✖", "Gold ✔ (1)", "Diamond ✖");
+    }
+
+    @Test
+    void menuReplacesOnlyCompleteVisibleRowsAndRequiresThreeForUnknownTitle() {
+        var events = listen("synced");
+        chat(LINE);
+        game.accept(new Facts.MenuOpened(1, GameText.of("Trophy Frogs"), 54));
+        var common = row(10, "Common Frog");
+        var hidden = new SlotItem(11, "minecraft:gray_dye", null, 1, GameText.of("Tree Frog"),
+                List.of("Bronze ✔ (2)", "Silver ✖", "Gold ✖", "Diamond ✖").stream().map(GameText::of).toList());
+        game.accept(new Facts.MenuContents(1, List.of(common, hidden, slot(12, "Cave Frog", "Gold ✔ (1)"))));
+        assertEquals(1205L, values.get(TOTAL).orElseThrow());
+        now = now.plusSeconds(120);
+        var two = List.of(common, row(12, "Cave Frog"));
+        game.accept(new Facts.MenuContents(1, two));
+        assertEquals(2L, values.get(SYNCED_MINUTES).orElseThrow());
+        assertEquals(1, events.size());
+        game.accept(new Facts.MenuClosed(1));
+        game.accept(new Facts.MenuOpened(2, GameText.of("Collection"), 54));
+        game.accept(new Facts.MenuContents(2, List.of(common, row(13, "Bullfrog"))));
+        assertEquals(2L, values.get(FOUND).orElseThrow());
+        game.accept(new Facts.MenuContents(2, List.of(common, row(13, "Bullfrog"), row(14, "Tree Frog"))));
+        assertEquals(4L, values.get(FOUND).orElseThrow());
+        assertEquals(2, events.size());
+        game.accept(new Facts.MenuClosed(2));
+    }
+
+    @Test
+    void activeIslandOrRecentAndToggle() {
+        assertEquals(Element.EMPTY, content(values));
+        String fish = "TROPHY FISH! You caught Blobfish BRONZE!";
+        chat(fish);
+        assertTrue(content(values).toString().contains("Common Frog"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "torrhus_canyon", null));
+        assertNotEquals(Element.EMPTY, content(values));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        assertEquals(Element.EMPTY, content(values));
+        chat(LINE);
+        assertNotEquals(Element.EMPTY, content(values));
+        game.kernel().settings().set(HUD, false);
+        assertEquals(Element.EMPTY, content(values));
+        now = now.plusSeconds(600);
+        game.ticks(20);
+        assertFalse(values.get(RECENT).orElseThrow());
+    }
+
+    @Test
+    void completeOnce() {
+        var events = listen("complete");
+        for (var frog : FrogCatalog.all()) for (var tier : TrophyTier.values()) {
+            chat("TROPHY FROG! You caught " + frog.name() + " " + tier + "!");
+        }
+        chat(LINE);
+        assertEquals(48L, values.get(CELLS).orElseThrow());
+        assertEquals(1, events.size());
+        assertEquals(1, game.alerts().stream().filter("sound LEVEL_UP"::equals).count());
+    }
+}

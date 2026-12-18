@@ -62,6 +62,7 @@ Rules they follow:
 ## The action bar
 
 The stack segment supplies `skyblock.armor_stacks` and `skyblock.armor_stack_symbol`. Three consecutive bars without it withdraw both values.
+The vitality segment supplies `skyblock.vitality` and `skyblock.max_vitality`. Three consecutive bars without it withdraw both values.
 
 The observed Rift segment supplies `skyblock.rift_seconds` until three consecutive bars omit it, with `RiftTimeRepeated` marking unchanged readings so a pause can be distinguished from silence.
 
@@ -255,6 +256,16 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `chat.mining.don_full` | observed | `[NPC] Don Expresso: I DON'T FEEL SO GOOD...` · SkyHanni DonExpressoFeedingReminder.kt |
 | `sidebar.mining.gourmand_remaining` | observed | `Remaining: 80 Tasty Mithril` gives `left`, `Remaining: FULL` gives `full` · SkyHanni ScoreboardPattern.kt |
 | `sidebar.mining.gourmand_yours` | observed | `Your Tasty Mithril: 70 (+70)` gives `yours` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.event_name` | observed | `Event: RAFFLE` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.event_zone` | observed | `Zone: Goblin Burrows` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.raid_remaining` | observed | `Remaining: 1 goblin` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.raid_kills` | observed | `Your kills: 85 ☠` · SkyHanni ScoreboardPattern.kt |
+| `sidebar.mining.raid_hint` | observed | `Kill goblins!` · SkyHanni ScoreboardPattern.kt |
+| `tab.mining.event_widget` | observed | `Mining Event: Goblin Raid` · SkyHanni MiningEventsApi.kt |
+| `tab.mining.event_none` | observed | `Mining Event: Not announced` · SkyHanni MiningEventsApi.kt |
+| `tab.mining.event_ends` | observed | `Ends in: 5m 30s` · SkyHanni MiningEventsApi.kt |
+| `mob.mining.golden_goblin` | observed | `Golden Goblin` · SkyHanni GoldenGoblinHighlight.kt |
+| `mob.mining.superprotectron` | observed | `Superprotectron` · SkyHanni GoblinRaidFeatures.kt |
 | `menu.mining.sky_mall_current` | observed | `Current Effect:` introduces the active Sky Mall bullet in `/hotm` · SkyHanni HotxPatterns.kt |
 | `chat.mining.chest_found` | observed | `You uncovered a treasure chest!` starts one timer · SkyHanni PowderMiningChatFilter.kt |
 | `chat.mining.chest_opened` | observed | `TREASURE CHEST OPENED!` starts treasure rewards · `CHEST LOCKPICKED` starts treasure rewards · SkyHanni PowderMiningChatFilter.kt |
@@ -849,6 +860,17 @@ With a block watch, the same fact can include `block` (id 0, integer corner), `w
 (unnamed armor stand helmet) and `carried_block` (Enderman hand or the main or off hand of a Giant, up to 128 blocks away). The latter two use the holder's
 entity id and feet. All three store the vanilla block id in `name` and feed `Mobs.blocks()`,
 never mob matching. Older recordings simply lack these entries.
+`block` rows carry the block's count in `age` (sea pickles today). Older recordings leave it null.
+
+## Foraging plants (#638)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `minecraft:flowering_azalea` | observed | Skyblocker `skyblock/foraging/galatea/LushlilacHighlighter.java` treats every placed flowering azalea on Galatea as a Lushlilac. |
+| `minecraft:sea_pickle` | observed | Skyblocker `skyblock/foraging/galatea/SeaLumiesHighlighter.java` identifies Sea Lumies on Galatea by sea pickles. The `pickles` property (1–4) gives the count, default minimum 3 (`ForagingConfig.seaLumiesMinimumCount`). |
+| `minecraft:crimson_fungus` | observed | Skyblocker `skyblock/foraging/torrhus/RubyVeilshroomHighlighter.java` treats placed crimson fungus in Torrhus Canyon as Ruby Veilshroom. |
+| Veilshroom Bunch | unverified | No reference. The resource pack has `VEILSHROOM_BUNCH`. Record which block, if any, gives it. |
+| Picked block afterwards | unverified | No reference. Check for air, plain `minecraft:azalea` or fewer pickles, and time regrowth for all three plants. |
 
 ## Fishing marker (#262)
 
@@ -1154,6 +1176,17 @@ requires four distinct tiers. A cross clears that tier, while a partial row chan
 
 Check these against [an Odger recording](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection).
 Neither `Bronze Hunter Helmet` nor `Caught 3 / 18` is a tier line.
+## Trophy frogs (#640)
+
+| Key | Confidence | Source | Examples |
+| --- | --- | --- | --- |
+| `chat.fishing.trophy_frog` | UNVERIFIED | No reference. Synthetic shape follows `chat.fishing.trophy_fish` (SkyHanni TrophyFishMessages.kt). | `TROPHY FROG! You caught a Common Frog BRONZE.`, `\uE02A TROPHY FROG! You caught Puddle Jumper SILVER!`, `TROPHY FROG! You caught an Exploding Frog DIAMOND.` |
+| `chat.fishing.trophy_discovery` | UNVERIFIED | No reference example. Skyblocker special/TrophySpecialEffects.java DIAMOND_PATTERN supports Diamond only. Other tiers are guesses. | `NEW DISCOVERY: Cave Frog DIAMOND`, `NEW DISCOVERY: Bullfrog GOLD`, `NEW DISCOVERY: Blobfish DIAMOND` (ignored) |
+| `menu.fishing.trophy_frogs` | UNVERIFIED | No reference | `Trophy Frogs`, `Trophy Frog` |
+
+Reuses `menu.fishing.trophy_tier` (OBSERVED for Odger in SkyHanni TrophyFishManager.kt).
+Its application to frog lore such as `Bronze ✔ (12)` and `Diamond ✖` is unverified.
+
 ## Enchantment lore (#345)
 
 Synthetic examples matched against plain item lore and checked against custom data.
@@ -1793,6 +1826,22 @@ The selected power comes from `accessory.power`.
 | `menu.power_stones.read_mp` | unverified | No reference — `You have: 0 Magical Power`, `You have: 1,263 Magical Power`, `You have: 419 Accessory Power`. Playtest `power_stones`. |
 | `menu.power_stones.combat_required` | unverified | No reference — `Combat level required: XXV`, `Combat level required: 15`. Playtest `power_stones`. |
 
+## Reforge advice (#631)
+
+Feature-local `ReforgePatterns` reads plain text. Titles take precedence over the
+generic menu type. The current modifier comes from custom data.
+
+| Key | Confidence | Source |
+| --- | --- | --- |
+| `menu.reforge.blacksmith` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.menu.blacksmith` |
+| `menu.reforge.hex` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.menu.hex` |
+| `lore.reforge.click` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.lore.click-to-reforge`, final nonblank line |
+| `chat.reforge.rolled` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.success.colorless`, first alternative |
+| `chat.reforge.applied` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.success.colorless`, second alternative |
+| `chat.reforge.wait` | OBSERVED | SkyHanni ReforgeHelper.kt `reforge.chat.fail.colorless`, both cooldown messages |
+| `lore.reforge.can_reforge` | OBSERVED | SkyHanni ItemUtilsTest.kt and Skyblocker ItemUtilsTest.java |
+| `lore.reforge.cost` | UNVERIFIED | no reference. Check `5,000 Coins` in playtest `reforge`. |
+
 ## Ice Fill (#423)
 
 | Pattern | Confidence | Expected text or form |
@@ -2308,6 +2357,19 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | Key | Confidence | Source and example |
 | --- | --- | --- |
 | `sidebar.combat.broodmother` | observed | SkyHanni SpidersDenApi.kt · `Broodmother: Soon` |
+
+## Arachne (#639)
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `mob.combat.arachne_family` | observed | SkyHanni MobHighlight.kt and ArachneMinisNametagHider.kt · `Arachne`, `Arachne's Keeper`, `Arachne's Brood` |
+| `chat.combat.arachne_start` | observed | SkyHanni ArachneKillTimer.kt · `[BOSS] Arachne: A befitting welcome!`, `[BOSS] Arachne: With your sacrifice.` |
+| `chat.combat.arachne_awakening` | observed | SkyHanni ArachneChatMessageHider.kt · `[BOSS] Arachne: The Era of Spiders begins now.`, `[BOSS] Arachne: Ahhhh...A Calling...` |
+| `chat.combat.arachne_venom` | observed | SkyHanni ArachneChatMessageHider.kt · `Arachne's Keeper used Venom Shot on you hitting you for 87.7 damage and infecting you with venom.`, `Arachne used Venom Shot on you hitting you for 58 damage and infecting you with venom.`, `Arachne's Brood used Venom Shot on you hitting you for 19.8 damage and infecting you with venom.` |
+| `chat.combat.arachne_bored` | unverified | no reference, wiki snapshot in docs/game/combat-slayers.md · `Arachne is bored with your feeble attempt!` |
+
+Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.combat.arachne_spawned`, `chat.combat.arachne_down`, `mob.name` and `chat.combat.end_your_damage` (added SkyHanni ArachneKillTimer.kt example `                 Your Damage: 1,155,000 (Position #1)`).
+
 ## Party (#565)
 
 | Key | Confidence | Source · example |
@@ -2465,3 +2527,11 @@ No reference reader checks these lines.
 
 The spawn reader also accepts comma-separated mana. Check that extension and the
 synthetic tag examples in the Summons playtest, including levels and heart glyphs.
+
+## Extra stats (#637)
+
+| Key or read | Confidence | Source and check |
+| --- | --- | --- |
+| `tab.everyday.speed` | observed | Skyblocker DungeonsTabPlaceholder.java shows ` Speed: ✦319`. SkyHanni SkyblockStat.kt supplies the U+E022 shape. Check the current Stats widget against the menu. |
+| `actionbar.vitality` | unverified | no reference example. Skyblocker StatusBarTracker.java VITALITY_STATUS suggests current/max followed by U+E028. Record a debuff. |
+| `PlayerPosition.vitals()` | unverified | Vanilla health, max health, absorption hearts, air supply, max air and eyes underwater. Compare with gold health and bubbles during a dive. |

@@ -14,6 +14,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | --- | --- | --- |
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
 | [Power Stones](prices.md#power-stones-626-itemspower_stones) | Compare powers against the selected one, favourites, missing stone costs | `items.power_stones.enabled` with panel, hover, highlight_favorites, guide_prices, focus, favorites |
+| [Reforge advice](prices.md#reforge-advice-631-itemsreforge) | Ranked tooltip, menu prices, targets, roll count and overwrite warning | `items.reforge.enabled` with tooltip, panel, highlight, focus, target, rows, stones_at_blacksmith, warn_stone_overwrite |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
@@ -48,6 +49,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Enchantment lore](prices.md#enchantment-lore-345) | Level colours, compact gear lore, stacking progress and Shift upgrade cost | `items.enchant_lore.enabled` |
 | [Loadout](prices.md#wardrobe-and-loadouts-337) | Last equipped armor set and loadout by profile. Appears after changes and on the HUD details key | `items.loadouts.hud`, `items.loadouts.favourites.*` |
 | [Trophy fish collection](combat-fishing.md#trophy-fish-collection-340-fishingtrophy_collection) | Odger ranks, missing tiers, pity and fillet advice | `/sbu tracker reset trophy_collection` clears session counts only, keeping the profile collection and sync time |
+| [Trophy frogs](combat-fishing.md#trophy-frogs-640-fishingtrophy_frogs) | `fishing.trophy_frogs` settings include hud, rows, new_frog_alert, new_tier_alert, item_fallback, menu_panel and catch_line | `trophy_frog.` values include cells, found, total, session_new, last_new, missing, tier_masks, synced, synced_minutes, recent and hud_enabled. Triggers include new_tier, duplicate, complete and synced. |
 | [Blaze order](dungeons.md#blaze-order-dungeonsblaze-issue) | Dungeon panel order and count, next two marks and multi-arrow warning | `dungeons.blaze.enabled`, `.hud`, `.order`, `.mark_next`, `.numbers`, `.warn_bow`, `.chat` |
 | [Personal secrets](dungeons.md#personal-secrets-dungeonssecrets-353) | Mine row with team share, local run summary and floor records | `dungeons.secrets.enabled`, `.hud`, `.summary_chat`, `.count_levers`, `.pb_alert` |
 | [Teammates](dungeons.md#teammates-dungeonsteammates-392) | Class, level, health, deaths and revives per teammate; missing classes before the start | `dungeons.teammates.enabled`, `.hud`, `.low_alert`, `.low_percent` |
@@ -65,6 +67,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Fetchur](mining.md#fetchur-582-miningfetchur) | Fetchur's item of the day, amount, carried count, cost and completion | `mining.fetchur.enabled` with `.hud`, `.chat`, `.remind`, `.predict` |
 | [Puzzler](mining.md#puzzler-607-miningpuzzler) | Dwarven Mines answer block, distance and floor path | `mining.puzzler.enabled` with `.chat`, `.waypoint`, `.beam`, `.path`, `.timeout_minutes` |
 | [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) | King visits, Star Cult meetings and Don Expresso deliveries | `mining.dailies.enabled` with `.hud`, `.king_remind`, `.cult_remind_seconds`, `.cult_anywhere`, `.cult_hud_minutes`, `.don`, `.sound` |
+| [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
@@ -76,6 +79,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Queen Ant](foraging.md#queen-ant-611-foragingqueen_ant) | Spawn alert, direction and visible mob markers | `foraging.queen_ant.enabled` with title, sound, direction, missed_line, outline, label, line, search_seconds, range |
 | [Phantom sounds](foraging.md#phantom-sounds-621-foragingphantoms) | Mute or thin phantom flaps, cries and hits on Galatea and in the Critter Safari | `foraging.phantoms.enabled` with flaps, cries, hits, gap_seconds, galatea, safari |
 | [Floor Drops](foraging.md#floor-drops-foragingfloor_drops) | Mark Floor Drops on Galatea, Torrhus Canyon and the Critter Safari, visible blocks only | `foraging.floor_drops.enabled` with range, linger_seconds, min_particles, label, color |
+| [Plants](foraging.md#plants-638-foragingplants) | Mark Lushlilac, Sea Lumies and Ruby Veilshroom | `foraging.plants.enabled` with lushlilac, sea_lumies, sea_lumies_min, veilshroom, range, memory_range, labels, beam, card, lushlilac_color, sea_lumies_color, veilshroom_color |
 | [Hidden Jerries](everyday.md#hidden-jerries-332) | Spawn countdown, Golden alerts and session rate | `everyday.jerry.enabled` |
 | Quick navigation tabs beside menus | [Menu shortcuts and confirmed warps](#quick-navigation) | `everyday.quicknav.enabled`, `.buttons`, `.confirm_warps`, `.hide_current_island`, `.mark_current`, `.inventory`, `.max_buttons`, `.layout` |
 | To-do list | [Your own checklist with resets and templates](everyday.md#to-do-list-627-everydaytodos) | `everyday.todos.enabled`, `.tasks`, `.zone`, `.show_done`, `.max_rows`, `.alert`, `.all_done_alert`, `.sound` |
@@ -117,6 +121,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
+| [Extra stats](everyday.md#extra-stats-637-everydayextra_stats) | Speed, air seconds, Vitality and estimated absorption beside the hotbar | `everyday.extra_stats` with `.speed`, `.speed_always`, `.oxygen`, `.vitality`, `.absorption`, `.speed_cap`, `.air_alert`, `.air_alert_seconds`, `.air_sound`, `.vitality_alert_percent` |
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
@@ -142,6 +147,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Broodmother](combat-fishing.md#broodmother-567-combatbroodmother) | Broodmother measured spawn window, lobby memory and history | `combat.broodmother.enabled`, `.arrival`, `.slain_line`, `.nest_quiet`, `.learn`, `.forget_minutes`, `.mob` |
+| [Arachne](combat-fishing.md#arachne-639-combatarachne) | Altar timer, fight, Keepers and venom | `combat.arachne.enabled`, `.hud`, `.altar_label`, `.particle_refine`, `.dust_threshold`, `.learn`, `.recap`, `.phase_alert`, `.venom_alert`, `.compact_venom`, `.keepers`, `.outline_arachne`, `.outline_brood`, `.outline_keepers`, `.arachne_color`, `.brood_color`, `.keeper_color`, `.range`, `.tracer`, `.through_walls` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) | Treasure by grade, streaks, dry spells, Treasure Dye and value | `fishing.treasure.hud`, `.show`, `.alert_outstanding`, `.alert_dye`, `.streak_alert`, `.dry_alert`, `.value` |
@@ -295,6 +301,11 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `power_stones.best_lead` and `power_stones.favorites`. Rules can use
 `power_stones.learned_new` with `name` when a missing power becomes learned.
 
+[Reforge advice](prices.md#reforge-advice-631-itemsreforge) publishes `reforge.item`,
+`reforge.current`, `reforge.best`, `reforge.best_gain`, `reforge.best_cost`, `reforge.focus`,
+`reforge.rolls`, `reforge.coins_spent` and `reforge.rolls_expected`.
+Rules can use `reforge.rolled`, `reforge.target_reached` and `reforge.stone_overwrite`.
+
 [Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
 `items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,
 `items.ah_compare_best_percent` (positive discount), `items.ah_compare_view` and
@@ -412,6 +423,19 @@ and `fishing.barn_cleared`.
 and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishing.golden_spawned`,
 `fishing.golden_weak`, `fishing.golden_ended` and `fishing.golden_lost`.
 
+[Arachne (#639)](combat-fishing.md#arachne-639-combatarachne)
+
+Under `arachne.`, widgets can read `state` (summoning, alive, brood, down or bored, absent at idle),
+`kind` (calling or crystal when known), `runic`, `countdown_seconds` (upper bound),
+`countdown_min_seconds`, `hp`, `max_hp`, `percent`, `brood_left`, `fight_seconds`, `despawn_seconds`,
+`last_seconds`, `best_seconds`, `damage`, `position`, `venom`, `keepers_near`, `keeper_distance`
+(rounded blocks) and `keeper_kills` (session).
+
+Rules receive `arachne.summoning` (`kind`, `seconds`, `exact`), `arachne.started` (`kind`, `runic`),
+`arachne.brood` (`threshold`), `arachne.returned`, `arachne.down` (`kind`, `seconds`, `best`, `new_best`,
+`start_known`), `arachne.bored` (`kind`), `arachne.venom` (`source`, `damage`) and `arachne.keeper_killed`.
+A trigger can report `unknown` before a kind is available. A later tag can reveal Runic after the start trigger.
+
 [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) publishes
 `fishing.treasure_session`, `fishing.treasure_good`, `fishing.treasure_great`,
 `fishing.treasure_outstanding`, `fishing.treasure_total`, `fishing.treasure_per_hour`,
@@ -436,6 +460,8 @@ and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishi
 [Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
 
 [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) publishes `mining.king_today`, `mining.king_met_today`, `mining.king_left_seconds`, `mining.king_next_missing`, `mining.king_next_missing_seconds`, `mining.kings_met`, `mining.king_talisman`, `mining.king_show`, `mining.cult_active`, `mining.cult_seconds`, `mining.cult_meetings`, `mining.cult_show`, `mining.gourmand_left`, `mining.gourmand_yours`, `mining.gourmand_carried`, `mining.gourmand_show`. Listen for `mining.king_met`, `mining.king_new_day`, `mining.king_talisman`, `mining.cult_soon`, `mining.cult_started`, `mining.cult_attended` and `mining.don_full`. Fire `mining.kings_reset` to clear this profile's visits and talisman flag.
+
+[Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) publishes `mining.raid_active`, `mining.raid_show`, `mining.raid_zone`, `mining.raid_in_zone`, `mining.raid_left_seconds`, `mining.raid_remaining`, `mining.raid_progress`, `mining.raid_kills`, `mining.raid_kills_per_minute`, `mining.raid_goal_left`, `mining.raid_superprotectrons`, `mining.raids_session`, `mining.raid_last_kills`, `mining.goblin_own`, `mining.goblin_own_seconds`, `mining.goblin_own_distance`, `mining.goblin_own_show`. Listen for `mining.raid`, `mining.raid_goal`, `mining.raid_ending`, `mining.goblin_own` and `mining.goblin_own_gone`.
 
 [Suspicious Scrap](mining.md#suspicious-scrap-601-miningscrap) publishes `mining.scrap_in_shaft`, `mining.scrap_this_shaft`, `mining.scrap_first_seconds`, `mining.scrap_mayhem`, `mining.scraps_session`, `mining.scraps_total`, `mining.scrap_per_hour`, `mining.scrap_per_hour_total`, `mining.scrap_best_first`, `mining.scrap_avg_first`, `mining.scrap_buffed_avg_first`, `mining.scrap_plain_avg_first`, `mining.scrap_shaft_share`, `mining.scrap_last_shaft`, `mining.scrap_show`, `mining.scrap_split_mayhem`. Listen for `mining.scrap_found`, `mining.scrap_mayhem` and `mining.scrap_shaft_left`. Fire `mining.scrap_reset` to clear session counters.
 
@@ -489,6 +515,14 @@ and `queen_ants_session` under `foraging.`. Triggers use the same prefix with
 `floor_drop_distance` (nearest), `floor_drops_found_session` and `floor_drops_available`
 under `foraging.`. Triggers use the same prefix with `floor_drop_seen` (x, y, z and
 distance when known) and `floor_drop_found` (shard).
+
+[Plants](foraging.md#plants-638-foragingplants) publishes `plants_nearby`, `lushlilacs_nearby`,
+`sea_lumies_nearby` and `veilshrooms_nearby` under `foraging.` for the marks shown.
+`plant_distance` is the nearest distance to one decimal and absent with no marks.
+`plants_picked_session` counts confirmed picks since activation. `plants_available` reports
+placed scan support and `plant_counts_available` reports count support, false with unknown
+Sea Lumies counts. `plant_seen` fires once per position per island visit (kind, x, y, z,
+count when known). `plant_picked` carries kind and amount when the count drop is known.
 
 ### Rules
 
@@ -654,6 +688,13 @@ with `list` before clicking. The `sbu-nav1:` string contains Base64 of compact J
 
 Rules can read `everyday.quicknav_current` (tab id, absent when none) and `everyday.quicknav_count`
 (number shown, zero when closed). `everyday.quicknav_used` carries `id` and `command` after a successful send.
+
+### Extra stats
+
+Use `extra_stats.speed`, `extra_stats.speed_cap`, `extra_stats.air_tenths`, `extra_stats.air_percent`,
+`extra_stats.vitality_percent` and `extra_stats.absorption`. Listen for `extra_stats.low_air` (`tenths`),
+`extra_stats.vitality_low` (`percent`, `vitality`, `max`) and `extra_stats.absorption_gained` (`amount`).
+See [Extra stats](everyday.md#extra-stats-637-everydayextra_stats) for thresholds and availability.
 
 ### To-do list
 

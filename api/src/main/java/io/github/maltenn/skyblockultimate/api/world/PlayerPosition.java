@@ -29,6 +29,12 @@ public interface PlayerPosition {
         return Optional.empty();
     }
 
+    /** Client-thread vanilla health and air, empty without a player. */
+    @Experimental
+    default Optional<PlayerVitals> vitals() {
+        return Optional.empty();
+    }
+
     /** Movement speed without sprint times 1000, the estimated Speed stat (unverified on Hypixel). */
     @Experimental
     default OptionalDouble walkSpeed() {

@@ -1,0 +1,325 @@
+package io.github.maltenn.skyblockultimate.features.fishing;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.alert.Alerts;
+import io.github.maltenn.skyblockultimate.api.feature.Feature;
+import io.github.maltenn.skyblockultimate.api.feature.FeatureContext;
+import io.github.maltenn.skyblockultimate.api.feature.RegisterFeature;
+import io.github.maltenn.skyblockultimate.api.hud.Hud;
+import io.github.maltenn.skyblockultimate.api.hud.HudWidget;
+import io.github.maltenn.skyblockultimate.api.hud.Placement;
+import io.github.maltenn.skyblockultimate.api.hud.Show;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuPanels;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.MenuChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
+import io.github.maltenn.skyblockultimate.api.text.ChatFilter.Decision;
+import io.github.maltenn.skyblockultimate.api.text.ChatPatterns;
+import io.github.maltenn.skyblockultimate.api.text.TextMatch;
+import io.github.maltenn.skyblockultimate.api.track.Tracker;
+import io.github.maltenn.skyblockultimate.api.track.Trackers;
+import io.github.maltenn.skyblockultimate.api.trigger.Triggers;
+import io.github.maltenn.skyblockultimate.api.ui.Anchor;
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.api.value.ValuePublisher;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.features.fishing.FrogCatalog.Frog;
+import io.github.maltenn.skyblockultimate.features.fishing.TrophyCollection.Rank;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** Read-only trophy frog collection, first-catch alerts and missing tiers. */
+@RegisterFeature(id = "fishing.trophy_frogs")
+public final class TrophyFrogs implements Feature {
+    static final Id TRACKER = Id.of("trophy_frogs");
+    private static final String PREFIX = "fishing.trophy_frogs.";
+    static final Setting<Boolean> HUD = Setting.toggle(PREFIX + "hud", true);
+    static final Setting<Boolean> NEW_FROG_ALERT = Setting.toggle(PREFIX + "new_frog_alert", true);
+    static final Setting<Boolean> NEW_TIER_ALERT = Setting.toggle(PREFIX + "new_tier_alert", true);
+    static final Setting<Boolean> ITEM_FALLBACK = Setting.toggle(PREFIX + "item_fallback", true);
+    static final Setting<Boolean> MENU_PANEL = Setting.toggle(PREFIX + "menu_panel", true);
+    static final Setting<Long> ROWS = Setting.wholeNumber(PREFIX + "rows", 3, 1, 6);
+    static final Setting<String> CATCH_LINE = Setting.choice(PREFIX + "catch_line", "count", "count", "off", "compact");
+
+    static final ValueKey<Long> CELLS = ValueKey.of("trophy_frog.cells", Long.class);
+    static final ValueKey<Long> FOUND = ValueKey.of("trophy_frog.found", Long.class);
+    static final ValueKey<Long> TOTAL = ValueKey.of("trophy_frog.total", Long.class);
+    static final ValueKey<Long> SESSION_NEW = ValueKey.of("trophy_frog.session_new", Long.class);
+    static final ValueKey<Long> SYNCED_MINUTES = ValueKey.of("trophy_frog.synced_minutes", Long.class);
+    static final ValueKey<String> MISSING = ValueKey.of("trophy_frog.missing", String.class);
+    static final ValueKey<String> LAST_NEW = ValueKey.of("trophy_frog.last_new", String.class);
+    static final ValueKey<String> TIER_MASKS = ValueKey.of("trophy_frog.tier_masks", String.class);
+    static final ValueKey<Boolean> RECENT = ValueKey.of("trophy_frog.recent", Boolean.class);
+    static final ValueKey<Boolean> SYNCED = ValueKey.of("trophy_frog.synced", Boolean.class);
+    static final ValueKey<Boolean> HUD_ENABLED = ValueKey.of("trophy_frog.hud_enabled", Boolean.class);
+
+    private ValuePublisher<Long> cells;
+    private ValuePublisher<Long> found;
+    private ValuePublisher<Long> total;
+    private ValuePublisher<Long> sessionNew;
+    private ValuePublisher<Long> syncedMinutes;
+    private ValuePublisher<String> missing;
+    private ValuePublisher<String> lastNew;
+    private ValuePublisher<String> tierMasks;
+    private ValuePublisher<Boolean> recent;
+    private ValuePublisher<Boolean> synced;
+    private ValuePublisher<Boolean> hudEnabled;
+    private final Set<String> unknown = new HashSet<>();
+    private final FrogBook book = new FrogBook();
+    private FrogDedupe dedupe;
+    private final Map<String, Long> pending = new HashMap<>();
+    private Tracker tracker;
+    private Settings settings;
+    private Alerts alerts;
+    private InstantSource clock;
+    private Triggers triggers;
+    private boolean readThisOpen;
+    private boolean firedThisOpen;
+    private long recentUntil;
+
+    @Override
+    public void activate(FeatureContext context) {
+        var values = context.service(Values.class);
+        tracker = context.service(Trackers.class).tracker(TRACKER);
+        settings = context.service(Settings.class);
+        alerts = context.service(Alerts.class);
+        triggers = context.service(Triggers.class);
+        clock = context.service(InstantSource.class);
+        cells = context.own(values.publish(CELLS));
+        found = context.own(values.publish(FOUND));
+        total = context.own(values.publish(TOTAL));
+        sessionNew = context.own(values.publish(SESSION_NEW));
+        syncedMinutes = context.own(values.publish(SYNCED_MINUTES));
+        missing = context.own(values.publish(MISSING));
+        lastNew = context.own(values.publish(LAST_NEW));
+        tierMasks = context.own(values.publish(TIER_MASKS));
+        recent = context.own(values.publish(RECENT));
+        synced = context.own(values.publish(SYNCED));
+        hudEnabled = context.own(values.publish(HUD_ENABLED));
+
+        settings.get(NEW_FROG_ALERT);
+        settings.get(NEW_TIER_ALERT);
+        settings.get(ITEM_FALLBACK);
+        settings.get(CATCH_LINE);
+        settings.get(MENU_PANEL);
+        hudEnabled.set(settings.get(HUD));
+        context.own(settings.onChange(HUD, ignored -> hudEnabled.set(settings.get(HUD))));
+        context.own(settings.onChange(ROWS, ignored -> publish()));
+        context.own(values.observe(SkyblockValues.PROFILE_ID, ignored -> restore()));
+        restore();
+        context.on(MenuChanged.class, this::menu);
+        context.on(InventorySnapshot.class, this::inventory);
+        Id owner = context.featureId();
+        var chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, FrogPatterns.CATCH, match -> line(match, false)));
+        context.own(chat.on(owner, FrogPatterns.DISCOVERY, match -> line(match, true)));
+        context.own(context.service(ChatFilter.class).add(owner, this::filter));
+        context.own(context.service(MenuPanels.class).add(owner, contents ->
+                settings.get(MENU_PANEL) && contents.menu().filter(FrogMenus::relevant).isPresent()
+                        ? FrogMenus.panel(book) : Element.EMPTY));
+        context.own(context.service(Hud.class).add(widget()));
+        context.scheduler().every(20, this::freshness);
+    }
+
+    private void restore() {
+        readThisOpen = firedThisOpen = false;
+        pending.clear();
+        dedupe = new FrogDedupe();
+        recentUntil = 0;
+        lastNew.clear();
+        for (Frog frog : FrogCatalog.all()) {
+            var row = new EnumMap<TrophyTier, Long>(TrophyTier.class);
+            for (var tier : TrophyTier.values()) row.put(tier, Math.round(tracker.total(tier.counter(frog.key()))));
+            book.sync(frog.key(), row);
+        }
+        publish();
+    }
+
+    // GameCapture queues the fact first, but the display filter runs before the next tick
+    // drains that queue. Predict only the display count. ChatPatterns owns every real catch.
+    private Decision filter(String line) {
+        var pattern = FrogPatterns.CATCH;
+        if (!line.contains(pattern.anchor().orElse(""))) return Decision.KEEP;
+        var match = pattern.compiled().matcher(line);
+        if (!match.matches()) return Decision.KEEP;
+        var frog = FrogCatalog.byName(match.group("frog"));
+        if (frog.isEmpty()) return Decision.KEEP;
+        String key = frog.get().key();
+        TrophyTier tier = TrophyTier.parse(match.group("tier"));
+        String cell = tier.counter(key);
+        long after = book.count(key, tier) + pending.merge(cell, 1L, Long::sum);
+        if (dedupe.alreadyCounted(cell, clock.millis())) after--;
+        String mode = settings.get(CATCH_LINE);
+        if (mode.equals("off")) return Decision.KEEP;
+        if (mode.equals("compact") && after > 1 && tier == TrophyTier.BRONZE) return Decision.HIDE;
+        return Decision.replace(line + " (#" + after + (after == 1 ? " · new)" : " · dup)"));
+    }
+
+    private void line(TextMatch match, boolean discovery) {
+        String name = match.group(discovery ? "name" : "frog");
+        var known = FrogCatalog.byName(name);
+        if (known.isEmpty()) {
+            if (discovery && TrophyCatalog.byName(name).isPresent()) return;
+            if (unknown.add(name)) System.getLogger(getClass().getName()).log(System.Logger.Level.WARNING,
+                    "Unknown trophy frog: " + name);
+            return;
+        }
+        Frog frog = known.get();
+        TrophyTier tier = TrophyTier.parse(match.group("tier"));
+        String key = frog.key();
+        long now = clock.millis();
+        recentUntil = now + 600_000;
+        recent.set(true);
+        if (discovery) {
+            if (!dedupe.discovery(key, tier, now)) return;
+        } else {
+            pending.computeIfPresent(tier.counter(key), (counter, n) -> n == 1 ? null : n - 1);
+            if (!dedupe.catchLine(key, tier, now)) return;
+        }
+        record(frog, tier, book.caught(key, tier), discovery ? "discovery" : "chat");
+    }
+
+    private void inventory(InventorySnapshot snapshot) {
+        if (!settings.get(ITEM_FALLBACK)) return;
+        for (var item : snapshot.slots().values()) {
+            FrogCatalog.byItemId(item.id()).ifPresent(v -> {
+                String key = v.frog().key();
+                boolean first = book.mask(key) == 0;
+                if (book.found(key, v.tier())) {
+                    dedupe.itemFound(key, v.tier(), clock.millis());
+                    record(v.frog(), v.tier(), new FrogBook.Catch(true, first, 1), "item");
+                }
+            });
+        }
+    }
+
+    private void record(Frog frog, TrophyTier tier, FrogBook.Catch result, String source) {
+        tracker.add(tier.counter(frog.key()), 1);
+        tracker.add("total", 1);
+        if (result.newTier()) {
+            tracker.add("new_cells", 1);
+            lastNew.set(frog.name() + " " + tier);
+        }
+        publish();
+        if ((result.newFrog() || tier == TrophyTier.DIAMOND) && settings.get(NEW_FROG_ALERT)) {
+            alerts.title("New frog: " + frog.name(), 3);
+            alerts.sound(Alerts.Sound.RARE);
+        }
+        if (!result.newTier()) {
+            triggers.fire(Id.of("trophy_frog.duplicate"), Map.of("frog", frog.name(), "tier", tier.name(),
+                    "count", result.countAfter()));
+            return;
+        }
+        if (!result.newFrog() && settings.get(NEW_TIER_ALERT)) {
+            alerts.chat("New tier: " + frog.name() + " " + tier + " (" + book.cells() + "/48)");
+        }
+        triggers.fire(Id.of("trophy_frog.new_tier"), Map.of("frog", frog.name(), "tier", tier.name(),
+                "cells", book.cells(), "new_frog", result.newFrog(), "source", source));
+        checkComplete();
+    }
+
+    private void checkComplete() {
+        if (book.cells() != 48 || tracker.label("completed").isPresent()) return;
+        tracker.setLabel("completed", "yes");
+        triggers.fire(Id.of("trophy_frog.complete"), Map.of());
+        alerts.sound(Alerts.Sound.LEVEL_UP);
+    }
+
+    private void menu(MenuChanged change) {
+        if (change.opened() || change.menu().isEmpty()) readThisOpen = firedThisOpen = false;
+        if (change.menu().isEmpty()) return;
+        var rows = FrogMenus.read(change.menu().get());
+        if (rows.isEmpty()) return;
+        int changed = 0;
+        for (var entry : rows.entrySet()) {
+            String key = entry.getKey();
+            if (!book.sync(key, entry.getValue())) continue;
+            changed++;
+            entry.getValue().forEach((tier, n) -> tracker.replace(tier.counter(key), n));
+        }
+        if (changed > 0) tracker.replace("total", book.total());
+        if (!readThisOpen) {
+            tracker.setLabel("synced_at", Long.toString(clock.millis()));
+            readThisOpen = true;
+        }
+        publish();
+        if (changed > 0 && !firedThisOpen) {
+            firedThisOpen = true;
+            triggers.fire(Id.of("trophy_frog.synced"), Map.of("changed", changed));
+        }
+        if (changed > 0) checkComplete();
+    }
+
+    private void freshness() {
+        sessionNew.set(Math.round(tracker.session("new_cells")));
+        recent.set(clock.millis() < recentUntil);
+        var stamp = tracker.label("synced_at");
+        synced.set(stamp.isPresent());
+        if (stamp.isEmpty()) syncedMinutes.clear();
+        else syncedMinutes.set(Math.max(0, clock.millis() - Long.parseLong(stamp.get())) / 60_000);
+    }
+
+    private void publish() {
+        cells.set(book.cells());
+        found.set(book.frogsFound());
+        total.set(Math.round(tracker.total("total")));
+        missing.set(book.missing(settings.get(ROWS).intValue()).stream().map(Frog::name)
+                .collect(Collectors.joining(" · ")));
+        StringBuilder masks = new StringBuilder();
+        for (Frog frog : FrogCatalog.all()) masks.append(Integer.toHexString(book.mask(frog.key())));
+        tierMasks.set(masks.toString());
+        freshness();
+    }
+
+    private static boolean happening(ValueReader v) {
+        String island = v.get(SkyblockValues.ISLAND).orElse("");
+        return v.get(HUD_ENABLED).orElse(true) && v.get(FishingTracker.ACTIVE).orElse(false)
+                && (island.equals("galatea") || island.equals("torrhus_canyon") || v.get(RECENT).orElse(false));
+    }
+
+    private static HudWidget widget() {
+        return HudWidget.builder("fishing.trophy_frogs").name("hud.fishing.trophy_frogs")
+                .placement(new Placement(new Placement.Target.Widget(Id.of("fishing.species")),
+                        Anchor.BOTTOM_RIGHT, Anchor.TOP_RIGHT, 0, 4, 1f))
+                .show(Show.WHEN_ACTIVE).happening(TrophyFrogs::happening)
+                .content(TrophyFrogs::content).activity(CELLS, LAST_NEW)
+                .preview(SkyblockValues.ISLAND, "galatea").preview(FishingTracker.ACTIVE, true)
+                .preview(HUD_ENABLED, true).preview(CELLS, 19L).preview(FOUND, 7L)
+                .preview(MISSING, "Common Frog · Leap Frog · Bullfrog").preview(SYNCED, true)
+                .preview(LAST_NEW, "Cave Frog GOLD").build();
+    }
+
+    static Element content(ValueReader v) {
+        if (!happening(v)) return Element.EMPTY;
+        List<Element> rows = new ArrayList<>();
+        long count = v.get(CELLS).orElse(0L);
+        rows.add(Ui.row("Tiers", count + "/48"));
+        rows.add(Ui.meter(count / 48f, Tone.INFO));
+        String masks = v.get(TIER_MASKS).orElse("");
+        String names = v.get(MISSING).orElse("");
+        if (!names.isEmpty()) rows.add(Ui.row("Missing", ""));
+        for (String name : names.split(" · ")) {
+            FrogCatalog.byName(name).ifPresent(frog -> {
+                int i = FrogCatalog.all().indexOf(frog);
+                rows.add(TrophyMenus.row(name, i < masks.length() ? Character.digit(masks.charAt(i), 16) : 0, Rank.NONE));
+            });
+        }
+        v.get(LAST_NEW).ifPresent(text -> rows.add(Ui.row("Last new · " + text, "")));
+        if (!v.get(SYNCED).orElse(false)) rows.add(Ui.hint("Open the frog collection to sync"));
+        return Ui.card(Ui.header("Frogs", Ui.value(v.get(FOUND).orElse(0L) + "/12")), rows);
+    }
+}

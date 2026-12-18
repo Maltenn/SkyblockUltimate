@@ -693,6 +693,16 @@
           "optional": true
         },
         {
+          "id": "reforge",
+          "title": "Reforge advice and rolls",
+          "where": "The Hub, Blacksmith; then The Hex",
+          "todo": ["Hover a sword, then hold Shift", "Open the Blacksmith and put the sword in", "Roll it once, read the chat and the card", "Open The Hex, go to Reforges"],
+          "judge": ["Tooltip names the best reforge and its gain", "Card lists options with costs and needs", "Roll count and coins match what you paid", "Note the button's coin line exactly", "Hex highlights the target's stone if shown"],
+          "features": ["item-reforge"],
+          "enable": ["items.reforge", "items.upgrade_audit"],
+          "optional": true
+        },
+        {
           "id": "npc_shop",
           "title": "NPC shop resale",
           "where": "Any NPC shop, including Fear Mongerer, Junker Joel or Terry",
@@ -753,6 +763,28 @@
                     "Import adds nothing twice"],
           "features": ["chat-todos"],
           "enable": ["everyday.todos"],
+          "optional": true
+        },
+        {
+          "id": "extra_stats",
+          "title": "Extra stats",
+          "where": "Hub water, then a Tarantula boss",
+          "todo": [
+            "Turn on its Speed always; walk, sprint, compare",
+            "Dive and stay under until the warning",
+            "Get absorption (Golden Apple or a heal ability)",
+            "Fight Tarantula T2+ until Vitality drops"
+          ],
+          "judge": [
+            "Speed matches the Stats menu, sprint excluded",
+            "Air seconds roughly match the bubbles",
+            "One air warning per dive",
+            "Absorption number matches the gold health",
+            "Note the vitality segment text in the action bar",
+            "Check Speed: line in the tab Stats widget"
+          ],
+          "features": ["hud-extra-stats"],
+          "enable": ["everyday.extra_stats"],
           "optional": true
         }
       ]
@@ -988,6 +1020,21 @@
           "judge": ["Row time matches the next stage change", "One soon title, one spawn title", "HP shows on the row while alive", "Return shows your last visit"],
           "features": ["combat-broodmother"],
           "enable": ["combat.broodmother", "combat.area_bosses"],
+          "optional": true
+        },
+        {
+          "id": "arachne",
+          "title": "Arachne",
+          "where": "Spider's Den, Arachne's Sanctuary",
+          "todo": ["Kill Keepers in Arachne's Burrow", "Place a Calling (4/4) or a Crystal, or join one",
+            "Fight Arachne to the end, read the recap"],
+          "judge": ["Keeper outlines and count; note the Keeper tag", "Altar timer hits zero as she arrives",
+            "Crystal timer settles to 21 s or 37 s", "Arrival line matches chat.combat.arachne_start",
+            "Note awakening line order vs arrival", "Brood title at 50% and 20%; brood count right",
+            "Note Arachne and Brood tags: level and health", "Fight time matches; recap shows damage",
+            "Venom lines count; note any other venom text", "Over 10 min only: bored line text"],
+          "features": ["combat-arachne"],
+          "enable": ["combat.arachne", "combat.area_bosses"],
           "optional": true
         },
         {
@@ -1360,6 +1407,31 @@
           ],
           "enable": [
             "fishing.trophy_collection"
+          ],
+          "optional": true
+        },
+        {
+          "id": "trophy_frogs",
+          "title": "Trophy frogs",
+          "where": "Galatea, wherever trophy frogs bite",
+          "todo": [
+            "Start /sbu record, fish until a trophy frog",
+            "Open the game's trophy frog collection menu",
+            "Hover a few frogs, note their tier lines"
+          ],
+          "judge": [
+            "Frog catch line matches chat.fishing.trophy_frog",
+            "Note any NEW DISCOVERY line and its order",
+            "Menu title matches menu.fishing.trophy_frogs",
+            "Frog lore tiers read like Bronze ✔ (12)",
+            "Frog card and grid match the game's menu",
+            "New frog title once; dup line shows (#n · dup)"
+          ],
+          "features": [
+            "fish-trophy-frogs"
+          ],
+          "enable": [
+            "fishing.trophy_frogs"
           ],
           "optional": true
         },
@@ -1746,6 +1818,29 @@
           "features": ["mine-dailies"],
           "enable": ["mining.dailies", "mining.hud", "mining.events"],
           "optional": true
+        },
+        {
+          "id": "goblins",
+          "title": "Goblin Raid and your Golden Goblin",
+          "where": "Dwarven Mines during a Goblin Raid",
+          "todo": [
+            "Join a Goblin Raid, ideally after it started",
+            "Kill goblins in the zone past 25 kills",
+            "Stay until GOBLIN RAID ENDED!",
+            "Mine until a Golden Goblin spawns for you"
+          ],
+          "judge": [
+            "Raid, Kills, Left rows match the sidebar",
+            "Time left matches the Mining Event widget",
+            "Check sidebar.mining.raid_kills with (+N)",
+            "Check tab.mining.event_ends (space or not)",
+            "Superprotectrons outlined, not through walls",
+            "Your goblin outlined with a 30s countdown",
+            "Note real raid length and the bonus kill count"
+          ],
+          "features": ["mine-goblin"],
+          "enable": ["mining.goblins", "mining.events", "mining.hud"],
+          "optional": true
         }
       ]
     },
@@ -1959,6 +2054,29 @@
           ],
           "features": ["forage-floor-drop"],
           "enable": ["foraging.floor_drops"],
+          "optional": true
+        },
+        {
+          "id": "plants",
+          "title": "Lushlilac, Sea Lumies, Veilshroom",
+          "where": "Galatea (Moonglade Marsh), then Torrhus Canyon",
+          "todo": [
+            "Walk past Lushlilac bushes and Sea Lumies in water",
+            "Pick one Lushlilac and one Sea Lumies",
+            "In Torrhus Canyon, walk past a Ruby Veilshroom and pick it",
+            "Look at one mark from behind a wall"
+          ],
+          "judge": [
+            "Each kind boxed in its colour, labels on the nearest",
+            "Only Sea Lumies with 3 or more pickles boxed",
+            "No box shows through walls",
+            "Pick counted once; mark gone or back if refused",
+            "Note what a picked block turns into and regrow time",
+            "Note any decorative block wrongly boxed",
+            "Note where Veilshroom Bunch comes from"
+          ],
+          "features": ["forage-plants"],
+          "enable": ["foraging.plants"],
           "optional": true
         }
       ]

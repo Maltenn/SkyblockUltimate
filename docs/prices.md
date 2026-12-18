@@ -103,6 +103,7 @@ of text and bars, caching the first answer per stack snapshot and surface for up
 | `items.fuel_bar` | Drill fuel and Pickonimbus uses on the vanilla durability bar, with low percentages in container slots | `fuel_bar.drills`, `fuel_bar.pickonimbus`, `fuel_bar.warn_percent` |
 | `items.slot_text` | Pet level, dungeon stars (master stars in red), book level, minion tier, potion level, New Year Cake year, rune level; in menus: skill level in Your Skills (gold from 50), collection tier in a collection category, sack fill percent (green when full), Master Stars and Skulls, Kuudra keys, dungeon potions, Rancher's Boots speed, evolving bonuses, Prehistoric Egg distance, Larva Hook harvests, vacuum pests, SkyBlock level, Bestiary and Garden tiers, Stats Tuning, guide marks, Community Shop upgrades, dungeon class and Catacombs levels, Bazaar book levels | `slot_text.<kind>` |
 | `items.upgrade_audit` | "Missing: Recombobulator, Reforge, 5 Fuming Potato Books, The Art of War, 3 stars, 1 empty gem slot" on weapons, armour and accessories | feature switch |
+| `items.reforge` | Ranked reforges, requirements, spending and stone warnings | [Settings](#reforge-advice-631-itemsreforge) |
 | `items.protection` | Warns before drops, NPC sales, salvage and trades. Repeat within 3 seconds to confirm. Use `/sbu protect` to lock the held item. | `protection.min_value`, `.min_rarity`, `.sell`, `.salvage`, `.trade`, `.sell_ratio`, `.sell_min_loss`, `.locked` |
 | `items.quick_craft` | Quotes risky quick crafts and asks for a second click within 3 seconds. | `quick_craft.min_value`, `.unknown`, `.min_rarity`, `.allow` |
 | `items.protect_use` | Asks for a second right-click before using a valuable consumable. | `protect_use.min_value`, `.unknown`, `.min_rarity`, `.allow`, `.protect`, `.tooltip` |
@@ -920,6 +921,65 @@ Confirm guide item names, stone count prefixes and pages.
 ### Not done yet
 
 Click-to-Bazaar search for missing stones and powers in Loadouts.
+
+## Reforge advice (#631, `items.reforge`)
+
+Hover supported gear to compare the current modifier with the highest ranked eligible
+option. Shift shows gains, costs and requirements. In Reforge Item, the card separates
+random rolls from stones. The Hex mixes both and marks a visible target stone blue.
+Green marks the target on the item. Red warns that rolling will replace a stone reforge.
+The warning estimates the stone price alone. Nothing clicks, cancels or hides chat.
+
+Auto uses Strength + Crit Damage for weapons, armour, equipment and gauntlets, Mining
+Fortune for drills and pickaxes, Foraging Fortune for axes, Farming Fortune for hoes and
+vacuums, and Sea Creature Chance for rods with Fishing Speed breaking ties. Damage and
+EHP (Health + Defense) are simple sums of flat stats. Neither models actual combat.
+Options with equal scores sort by lower total cost, unknown last, then name.
+Missing or unknown modifiers start at zero. Pets and accessories are excluded.
+
+The bundled `data/items/reforges.tsv` was hand transcribed on 2026-12-18 from Fandom's
+[Reforging tables](https://hypixel-skyblock.fandom.com/wiki/Reforging),
+[stone stats and costs](https://hypixel-skyblock.fandom.com/wiki/Module:Reforge/Data),
+[requirements](https://hypixel-skyblock.fandom.com/wiki/Reforge_Stones), individual stone
+pages and [Items and gear](game/items-gear.md). It covers the basic pools and selected
+stones including the existing valuation list. Fishing nets lack confirmed rows.
+Special and Very Special use Mythic stats. Divine needs an explicit cell.
+Unsupported rarities and known unmet Mining levels show warnings.
+Stone totals use Bazaar buy, falling back to lowest BIN, plus the application fee.
+A question mark means a missing quote or fee. Apply stones at the advanced Blacksmith,
+Malik or The Hex. Basic prices are per roll. Successful rolls use the button price when
+readable, otherwise the rarity price. The estimate assumes equal independent odds, so
+nine available basic rolls imply nine attempts on average. The introductory Coal
+payment is outside this estimate.
+
+### Settings
+
+Under `items.reforge.`, `tooltip`, `panel`, `highlight`, `stones_at_blacksmith` and
+`warn_stone_overwrite` default on. `rows` defaults to 3 (1–8). Choose `focus` from
+auto, damage, ehp or an individual stat. Set `target` to a name or modifier, ignoring
+case. Empty picks the best basic at the Blacksmith and the best overall at The Hex.
+
+### Values and triggers
+
+Under `reforge.`, `item`, `current`, `best`, `best_gain`, `best_cost`, `focus` and
+`rolls_expected` clear on close. `rolls` and `coins_spent` persist until a different
+item UUID (item ID if unavailable). `rolled` sends item, from, to and coins.
+`target_reached` sends item, reforge, rolls and coins. `stone_overwrite` sends item and
+reforge once per item session.
+
+### Not verified yet
+
+Record Hub step `reforge` for both titles, Blacksmith 13/22 and Hex 19/48, the Hex
+layout, final button line, coin line, success and wait messages, and repeat rolls.
+Check whether the normal Anvil uses Reforge Item. Mining requirements beyond the
+table are unknown. The optional `skill.mining.level` value has no built-in publisher.
+Confirm modifier IDs and panel fit at smaller GUI sizes.
+
+### Not done yet
+
+Picking a target by click needs an interactive panel API. Ability text, conditional
+bonuses and Catacombs scaling are outside the ranking. Apply costs still need to
+feed into `items.value`.
 
 ## NPC shop resale (#603, `items.npc_shop`)
 

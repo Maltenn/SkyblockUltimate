@@ -188,6 +188,7 @@ Experimental `Sounds.watch` delivers client-thread `SoundHeard` events with raw 
 Experimental `Sounds.quiet` stops or thins positional sounds by exact id even near the player. Zero mutes and the strictest rule wins. Use `quieted(ids)` for counts and `quietAvailable()` for fallback.
 Experimental `PlayerPosition` provides optional client-thread feet coordinates via `feet()`, with `available()` false if the platform hook is missing or fails.
 Its optional `look()` and `walkSpeed()` return client yaw and pitch and the estimated Speed stat excluding sprint.
+`vitals()` returns optional vanilla health, maximum health, absorption, air ticks, maximum air and whether the player’s eyes are underwater on the client thread.
 Its independent experimental `target()` reads only the vanilla crosshair block id and corner, with `targetAvailable()` false if the read fails or has no source.
 The experimental `Mobs.watchBodies`, `bodies()` and `bodiesAvailable()` cover visible living entities only.
 
