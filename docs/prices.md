@@ -2299,3 +2299,51 @@ Compact levels and Hecatomb V (20 runs in the shared ladder).
 Only the helmet is sampled while worn. No dedicated HUD card or chat output.
 The refined bottle buff belongs to active effects, cakes to anniversary tracking
 and Living Metal armour to Rift progress.
+
+## Compactor and Deletor (#642, `items.compactor`)
+
+Hover a Personal Compactor or Personal Deletor anywhere to see its tier, configured
+item count and status below the original tooltip. The first six entries appear in
+slot order. Hold Shift to see them all. Unrecognized IDs appear as readable words.
+The count covers configured slots, including any beyond the estimated capacity.
+
+Inventory and hotbar marks show a green tick for On and a red cross for Off.
+A missing flag means Unknown and leaves the slot unmarked. Hovering a listed stack
+shows a warning for carried devices that are on or whose status is unknown.
+Deletion takes priority if both kinds list the same stack. Only hotbar and main
+inventory slots contribute to warnings and the overview.
+
+Show **Compactors** in the HUD editor for one card with device icons, status chips
+and item icons. It starts hidden. The shared HUD may fold long cards into a
+shorter summary. The editor shows the full card. Inventory hover panels receive
+plain menu text without the custom data needed to build this view.
+
+### Settings
+
+Under `items.compactor.`, `enabled`, `tooltip`, `slot_mark` and `warn_listed` default
+to on. `rows` limits item rows per device on the card (default 8, range 1–30).
+
+### Values and triggers
+
+`compactor.carried` counts devices, `compactor.active` counts known On devices and
+`compactor.listed_items` counts distinct IDs even on disabled devices.
+`compactor.deletor_on` is `yes` if any is on, otherwise `unknown` if any flag is
+missing, `no` if all are off, or `none` without a deletor. Values are absent
+before the first snapshot. An empty inventory gives three zeroes and `none`.
+
+After that first snapshot, `compactor.changed` reports each added, removed or
+reconfigured device with `kind` (compactor/deletor), `tier`, `items` and `status`
+(on/off/unknown). Removals report the last known state. Moving a device is silent.
+
+### Not verified yet
+
+Record each tier of both devices in the `compactor` playtest. Check field names,
+zero-based slots, byte versus boolean flags, whether compactors have a separate
+active flag and whether lore repeats status or contents. Count menu slots for
+4000 through 7000. Skyblocker suggests 1/3/7/12 and SkyHanni suggests 7/14/21/28.
+We use the first set only as hints and never claim empty slot counts.
+
+### Not done yet
+
+An icon grid inside the tooltip needs an API for tooltip icons. The current
+provider adds text lines only.

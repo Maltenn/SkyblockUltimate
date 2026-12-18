@@ -12,6 +12,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 
 | Widget | Shows | Settings |
 | --- | --- | --- |
+| [Compactor and Deletor](prices.md#compactor-and-deletor-642-itemscompactor) | Contents, marks, warnings and a hidden HUD card | `items.compactor.enabled` with `tooltip`, `slot_mark`, `warn_listed`, `rows` |
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
 | [Power Stones](prices.md#power-stones-626-itemspower_stones) | Compare powers against the selected one, favourites, missing stone costs | `items.power_stones.enabled` with panel, hover, highlight_favorites, guide_prices, focus, favorites |
 | [Reforge advice](prices.md#reforge-advice-631-itemsreforge) | Ranked tooltip, menu prices, targets, roll count and overwrite warning | `items.reforge.enabled` with tooltip, panel, highlight, focus, target, rows, stones_at_blacksmith, warn_stone_overwrite |
@@ -289,6 +290,8 @@ only during a DM and stops at zero. `chat_channel.party_size` requires a readabl
 `accessory.tuning_points`, `accessory.tuning`, `accessory.tuning_unassigned`, `accessory.tuning_exact`
 and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `accessory.power_changed`,
 `accessory.tuning_point_gained` and `accessory.tuning_unassigned`.
+
+`items.compactor` publishes `compactor.carried`, `compactor.active`, `compactor.listed_items` and `compactor.deletor_on` and fires `compactor.changed` for rules.
 
 [Tuning](prices.md#tuning-overview-587-itemstuning) publishes `items.tuning_assigned`,
 `items.tuning_unspent`, `items.tuning_unspent_exact`, `items.tuning_bonus`, `items.tuning_top_stat`,

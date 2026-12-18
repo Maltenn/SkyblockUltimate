@@ -1,0 +1,81 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import java.util.*;
+
+final class CompactorReading {
+    private CompactorReading() {}
+
+    enum Kind { COMPACTOR, DELETOR }
+    enum Status { ON, OFF, UNKNOWN }
+
+    record Entry(int slot, String skyblockId) {}
+    record Device(Kind kind, int tier, List<Entry> entries, Status status, OptionalInt capacity) {
+        Device {
+            entries = List.copyOf(entries);
+        }
+
+        String title() {
+            return words(kind.name()) + " " + tier;
+        }
+    }
+
+    static Optional<Device> read(SkyblockItem item) {
+        var id = CompactorPatterns.ID.compiled().matcher(item.id());
+        if (!id.matches()) return Optional.empty();
+        int tier = index(id.group("tier"));
+        if (tier < 0) return Optional.empty();
+        Kind kind = Kind.valueOf(id.group("type"));
+        String prefix = kind == Kind.COMPACTOR ? "compact" : "deletor";
+        var entries = new TreeMap<Integer, Entry>();
+        Status status = Status.UNKNOWN;
+        for (var field : item.attributes().entrySet()) {
+            var active = CompactorPatterns.ACTIVE_FIELD.compiled().matcher(field.getKey());
+            if (active.matches() && active.group("kind").equals(kind.name())) {
+                status = status(field.getValue());
+                continue;
+            }
+            if (!(field.getValue() instanceof String value) || value.isBlank()) continue;
+            var slot = CompactorPatterns.SLOT_FIELD.compiled().matcher(field.getKey());
+            if (!slot.matches() || !prefix.equals(slot.group("kind"))) continue;
+            int n = index(slot.group("slot"));
+            if (n >= 0) entries.put(n, new Entry(n, value.strip()));
+        }
+        return Optional.of(new Device(kind, tier, List.copyOf(entries.values()), status, capacity(tier)));
+    }
+
+    private static int index(String digits) {
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException overflow) {
+            return -1;
+        }
+    }
+
+    private static Status status(Object flag) {
+        if (flag instanceof Boolean on) return on ? Status.ON : Status.OFF;
+        if (flag instanceof Number number) return number.doubleValue() == 0 ? Status.OFF : Status.ON;
+        return Status.UNKNOWN;
+    }
+
+    // UNVERIFIED Skyblocker hints. SkyHanni disagrees, so never filter entries or infer vacancies.
+    private static OptionalInt capacity(int tier) {
+        return switch (tier) {
+            case 4000 -> OptionalInt.of(1);
+            case 5000 -> OptionalInt.of(3);
+            case 6000 -> OptionalInt.of(7);
+            case 7000 -> OptionalInt.of(12);
+            default -> OptionalInt.empty();
+        };
+    }
+
+    static String words(String id) {
+        var result = new StringBuilder();
+        boolean start = true;
+        for (char c : id.toLowerCase(Locale.ROOT).replace('_', ' ').toCharArray()) {
+            result.append(start ? Character.toUpperCase(c) : c);
+            start = c == ' ';
+        }
+        return result.toString();
+    }
+}

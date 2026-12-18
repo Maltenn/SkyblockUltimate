@@ -2535,3 +2535,11 @@ synthetic tag examples in the Summons playtest, including levels and heart glyph
 | `tab.everyday.speed` | observed | Skyblocker DungeonsTabPlaceholder.java shows ` Speed: ✦319`. SkyHanni SkyblockStat.kt supplies the U+E022 shape. Check the current Stats widget against the menu. |
 | `actionbar.vitality` | unverified | no reference example. Skyblocker StatusBarTracker.java VITALITY_STATUS suggests current/max followed by U+E028. Record a debuff. |
 | `PlayerPosition.vitals()` | unverified | Vanilla health, max health, absorption hearts, air supply, max air and eyes underwater. Compare with gold health and bubbles during a dive. |
+
+## Compactor and Deletor (#642)
+
+| Key or read | Confidence | Source and check |
+| --- | --- | --- |
+| `item.compactor.id` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read device type and numeric tier. |
+| `item.compactor.slot_field` | observed | Skyblocker CompactorDeletorPreview.java and SkyHanni PersonalCompactorOverlay.kt read numbered compact and deletor slots. |
+| `item.compactor.active_field` | unverified | Compactor has no reference. Deletor observed in SkyHanni SkyBlockItemModifierUtils.kt and Skyblocker CompactorDeletorPreview.java. Playtest `compactor`. |
