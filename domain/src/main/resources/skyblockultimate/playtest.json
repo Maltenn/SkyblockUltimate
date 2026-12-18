@@ -2053,6 +2053,32 @@
           ]
         },
         {
+          "id": "visitor_world",
+          "title": "Visitor markers",
+          "todo": [
+            "Stand in the barn with visitors waiting",
+            "Read the label over each visitor",
+            "Open an offer with a rare reward if one waits",
+            "Open a rune offer if one waits (◆ Music Rune)",
+            "Look at Jacob or Anita at the desk"
+          ],
+          "judge": [
+            "Each waiting visitor has one label, desk NPCs none",
+            "CLICK tag hidden only under visitors",
+            "Rare offer: card, red Refuse, one alert",
+            "Accept and Refuse still click normally",
+            "Rune reward name matches the rare list"
+          ],
+          "features": [
+            "farm-visitor-world"
+          ],
+          "enable": [
+            "garden.visitors",
+            "garden.visitor_value",
+            "garden.visitor_world"
+          ]
+        },
+        {
           "id": "composter",
           "title": "Composter",
           "todo": [

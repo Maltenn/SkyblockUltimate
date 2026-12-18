@@ -1,0 +1,34 @@
+# Source: SkyHanni VisitorReward.kt display names; OBSERVED
+name,id,default
+Overgrown Grass,OVERGROWN_GRASS,1
+Green Bandana,GREEN_BANDANA,1
+Dedication IV,DEDICATION;4,1
+Music Rune,MUSIC_RUNE;1,1
+Space Helmet,DCTR_SPACE_HELM,1
+Cultivating I,CULTIVATING;1,1
+Replenish I,REPLENISH;1,1
+Copper Dye,DYE_COPPER,1
+Farming Exp Boost,PET_ITEM_FARMING_SKILL_BOOST_EPIC,1
+Wild Strawberry Dye,DYE_WILD_STRAWBERRY,1
+Flowering Bouquet,FLOWERING_BOUQUET,0
+Delicate V,DELICATE;5,0
+Jungle Key,JUNGLE_KEY,0
+Fruit Bowl,FRUIT_BOWL,0
+Harvest Harbinger V,POTION_HARVEST_HARBINGER;5,0
+Hypercharge Chip,HYPERCHARGE_GARDEN_CHIP,0
+Quickdraw Chip,QUICKDRAW_GARDEN_CHIP,0
+Unfulfilled Jerryseed,UNFULFILLED_JERRYSEED,0
+Voter's Badge,VOTER_BADGE,0
+VIP Voter's Badge,VOTER_BADGE_VIP,0
+Elite Voter's Badge,VOTER_BADGE_ELITE,0
+Supreme Voter's Badge,VOTER_BADGE_SUPREME,0
+Velvet Top Hat,VELVET_TOP_HAT,0
+Cashmere Jacket,CASHMERE_JACKET,0
+Satin Trousers,SATIN_TROUSERS,0
+Oxford Shoes,OXFORD_SHOES,0
+Carnival Ticket,CARNIVAL_TICKET,0
+Visitors' Gratitude,VISITORS_GRATITUDE,0
+Farming Contest Display,FARMING_CONTEST_DISPLAY,0
+Astronaut Minion Skin,ASTRONAUT_PERSONALITY,0
+Fast Food Barn Skin,FAST_FOOD_BARN_SKIN,0
+Jelly Garden Greenhouse Skin,JELLY_GREENHOUSE_SKIN,0

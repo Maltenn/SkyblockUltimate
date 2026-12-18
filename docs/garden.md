@@ -573,6 +573,60 @@ Record ordinary and charmed offers with and without enough materials. Check the 
 head and title against the tab names, Accept label, section headings, quantities, bonus
 and rare reward lines, Brass suffix, missing markers and footer. Tests use synthetic lore.
 
+## Visitor markers (#635, `garden.visitor_world`)
+
+Near the barn, look above a visitor for a status label. A thin outline uses the same
+colour. Both disappear behind walls. A loose name tag gets just the label.
+
+| State | Meaning |
+| --- | --- |
+| Yellow New | Arrival chat or the Visitors widget added this name. Open the offer to see its rewards. |
+| Grey Waiting | The last offer did not say you could give the items. |
+| Green Ready | The Accept lore said `Click to give!` at the last opening. Reopen after changing inventory or sacks. |
+| Amber Partial | Chat confirmed a partial delivery to the last visitor whose offer you opened. |
+
+The feature uses `garden.visitors` for the queue. Within 64 blocks of the barn centre
+it checks nearby tags against waiting names. Once the widget has been read, a name
+seen in the barn while absent from the queue teaches the feature a possible desk
+position. It remembers up to eight and ignores same-name candidates within 1.5 blocks.
+Two remaining Jacobs mean neither gets marked. Changing barn skin or leaving clears
+the positions. No desk menu or saved profile is needed.
+
+Open an offer to see rare items in red above the status for this Garden session.
+A cyan **First offer** means the head reports zero accepted offers. The card beside
+the menu lists rare items and warns that refusing loses them. Red highlights Refuse.
+Only the offer valuation feature colours Accept. The warning never blocks either
+button or the NPC. The title, local chat line and ping play once per visitor and item.
+
+### Settings
+
+All switches under `garden.visitor_world` start on. Use `labels`, `outline` and
+`hide_click` for world display, `panel` and `refuse_tint` for menus, `first_offer`
+for the cyan notice and `alert` for all three local alerts.
+
+Edit `rewards` as comma-separated names. Changes apply to offers already read.
+The ten defaults are Overgrown Grass, Green Bandana, Dedication IV, Music Rune,
+Space Helmet, Cultivating I, Replenish I, Copper Dye, Farming Exp Boost and Wild
+Strawberry Dye. Names ignore case. Music Rune includes Music Rune I, while
+Dedication IV excludes III. With `use_value` on, any item line worth at least
+`garden.visitor_value.rare_min` also qualifies. Brass never counts.
+
+### Values and triggers
+
+`garden.visitors_new` and `garden.visitors_ready` count those states.
+`garden.visitor_unmarked` counts waiting names without a unique nearby match.
+`garden.visitor_rare` lists pairs such as `Spaceman: Space Helmet` and clears
+when empty. `garden.visitor_rare_found` fires once per visitor and item per
+Garden session with `name`, `item`, `reason` (`list` or `value`) and `value`
+in coins (−1 if unknown). The offer valuation trigger stays independent.
+
+### Not verified yet
+
+Record visitor tag text, the offset of `CLICK` and whether both appear on the same
+mob. Check the barn bounds and Jacob and Anita at their desks before and after
+a skin change. Capture rune and enchanted book lore, `Offers Accepted`, arrival,
+partial delivery and barn skin chat. The `◆ Music Rune I` spelling is unverified.
+
 ## Greenhouse (#596, `garden.greenhouse`)
 
 Use the Plant Diagnostics Tool on a crop. The Garden card shows the latest Next Stage

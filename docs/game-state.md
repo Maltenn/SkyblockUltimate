@@ -762,6 +762,8 @@ Tab values exclude the field label. The plot tables above distinguish recorded e
 from additional variants. Observed means a reference reads this field, without implying
 a capture of every spelling. In particular the visitor currency examples show Copper,
 and Brass and the parenthesized charm suffix still need a recording.
+Visitor tags use plain equality after name cleanup, ignoring case (SkyHanni NpcVisitorFix.kt).
+The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 
 | Key | Confidence | Source |
 | --- | --- | --- |
@@ -782,6 +784,16 @@ and Brass and the parenthesized charm suffix still need a recording.
 | `garden.visitor.required` | observed | SkyHanni GardenVisitorTooltip.kt |
 | `garden.visitor.reward` | observed | SkyHanni GardenVisitorCompactChat.kt |
 | `garden.visitor.rewards` | observed | SkyHanni VisitorToolTipParser.kt |
+| `garden.visitor.refuse` | observed | SkyHanni VisitorRewardWarning.kt |
+| `garden.visitor.ready` | observed | SkyHanni GardenVisitorTooltip.kt, SkyHanni VisitorToolTipParserTest.kt, Skyblocker VisitorHelper.java |
+| `garden.visitor.missing_all` | observed | SkyHanni GardenVisitorTooltipTest.kt |
+| `garden.visitor.offers_accepted` | observed | SkyHanni VisitorListener.kt |
+| `garden.visitor.reward_tier` | observed | SkyHanni VisitorReward.kt |
+| `garden.visitor.rune` | unverified | no reference |
+| `nametag.garden.click` | observed | SkyHanni VisitorListener.kt, SkyHanni MobFilter.kt |
+| `chat.garden.visitor_arrived` | observed | SkyHanni GardenVisitorChat.kt |
+| `chat.garden.visitor_partial` | observed | SkyHanni GardenVisitorChat.kt |
+| `chat.garden.barn_skin` | observed | SkyHanni NpcVisitorFix.kt |
 | `garden.visitor.visits` | observed | Skyblocker VisitorHelper.java |
 | `menu.garden.composter_upgrade` | observed | SkyHanni ComposterUpgradesData.kt |
 | `menu.garden.harvest` | observed | SkyHanni CropMilestonesApi.kt |
