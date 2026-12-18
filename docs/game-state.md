@@ -2038,7 +2038,7 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `bits.duration` | observed | SkyHanni BitsApi.kt |
 | `bits.amount` | observed | SkyHanni BitsPerCookieVisual.kt |
 | `bits.stack` | observed | SkyHanni BitsPerCookieVisual.kt |
-| `chat.everyday.rare_drop` | observed | SkyHanni RareDropMessages.kt |
+| `chat.everyday.rare_drop` | observed | SkyHanni RareDropMessages.kt, RngDropEnum.kt; Skyblocker RareDropSpecialEffects.java |
 | `chat.everyday.server_restart` | unverified | no reference |
 | `effects.cleared` | unverified | no reference |
 | `effects.expired` | unverified | no reference |

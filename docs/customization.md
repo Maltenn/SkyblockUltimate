@@ -137,6 +137,13 @@ Everything here prints only to your own screen; nothing is sent to the server.
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
+[Personal drop alerts](everyday.md#rare-drops-576-everydaychat_alerts) also use
+`pets`, `always`, `never`, `title_text`, `line`, `line_text`, `share`, `share_token`,
+`share_minutes`, `share_text` and `card_rows` under `everyday.chat_alerts.`.
+Type `!drop` and press Enter to fill a party draft. Review before sending.
+
+Drop values are `drop.session_count`, `drop.session_value`, `drop.total_count`,
+`drop.last_item` and `drop.last_value` (when priced).
 
 Times count active play only: a gap of more than three minutes between gains pauses the clock, so
 a break does not lower your rate.
@@ -356,6 +363,7 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 ### Rules
 
 ```
+/sbu rule add chim trigger drop.rare if item contains "Chimera" do title "{item} #{total} after {since_seconds:time}" sound rare
 /sbu rule add drop chat "RARE DROP" do title "{message}" sound bell
 /sbu rule add fish matches "^You caught a (?<fish>.+)!$" if skyblock.area == "Crimson Isle" do chat "Fish: {fish}"
 /sbu rule add jacob trigger event.starting_soon if event == "jacobs_contest" do title "Jacob in {seconds:time}" cooldown 60
@@ -534,7 +542,10 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label` |
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
-`skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),
+`skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, clean `item`, `magic_find`, `rarity`,
+`count`, `bonus`, `item_id`, `price`, `value`, `total`, `ls_total`, `session`, `lootshare`, `first`,
+`since_seconds`, `drops_since`, `best_magic_find`, `average_magic_find`, `line`),
+`drop.share_filled` (`item`, local draft filled),
 `server.restarting` (`reason`), `pet.changed` (`name`, `previous`), `pet.level_up` and
 `pet.max_level` (`name`, `level`, `previous`).
 

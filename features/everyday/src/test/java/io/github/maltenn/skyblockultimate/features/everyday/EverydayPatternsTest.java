@@ -125,4 +125,29 @@ class EverydayPatternsTest {
         assertEquals("386", forge.group("count"));
         assertEquals("Flint Arrow", forge.group("type"));
     }
+
+    @Test
+    void dropGroups() {
+        captures("VERY RARE DROP! (2x Foul Flesh)", "item", "Foul Flesh", "count", "2");
+        captures("RARE DROP! Mutant Nether Wart x9 (+134)", "item", "Mutant Nether Wart", "xcount", "9",
+                "bonus", "134", "mf", null);
+        captures("PET DROP! Slug (+1300☘)", "bonus", "1300", "mf", null);
+        captures("RARE DROP! Sorrow (+183 Magic Find)", "mf", "183");
+        captures("RARE DROP! You dropped 48x Enchanted Melon Slice!", "ditem", "Enchanted Melon Slice", "dcount", "48");
+        captures("RARE DROP! You dug out a Griffin Feather!", "ditem", "Griffin Feather");
+        captures("CRAZY RARE DROP! [Brimstone Handle]", "item", "Brimstone Handle");
+        captures("RARE DROP! Not Just a Pest Vinyl (Cocoaleech)", "item", "Not Just a Pest Vinyl (Cocoaleech)");
+        captures("RARE DROP! Enchanted Book (+208%  Magic Find)", "item", "Enchanted Book", "mf", "208");
+        for (String line : List.of("Party > Name: RARE DROP! lol", "RARE DROP! Player: Foul Flesh",
+                "UNCOMMON DROP! You dropped 24x Enchanted Melon Slice!",
+                "FLOOR DROP! You found Litterbug Shard on the ground!", "RARE CROP! Wheat (+12.5)")) {
+            assertFalse(ChatAlerts.RARE_DROP.compiled().matcher(line).matches(), line);
+        }
+    }
+
+    private static void captures(String line, String... groups) {
+        var matcher = ChatAlerts.RARE_DROP.compiled().matcher(line);
+        assertTrue(matcher.matches(), line);
+        for (int i = 0; i < groups.length; i += 2) assertEquals(groups[i + 1], matcher.group(groups[i]));
+    }
 }
