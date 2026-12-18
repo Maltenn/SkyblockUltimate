@@ -622,6 +622,25 @@
           ]
         },
         {
+          "id": "dragon",
+          "title": "Dragon summon",
+          "where": "The End, Dragon's Nest",
+          "todo": [
+            "Watch the altar while other players place eyes",
+            "If you have one, place a Summoning Eye, then take it back",
+            "Stay for the spawn"
+          ],
+          "judge": [
+            "Eye placers listed by name",
+            "Your eye count goes up and back down",
+            "Spawn kind matches the chat",
+            "A Superior gets the gold title and two-note sound"
+          ],
+          "features": ["combat-superior"],
+          "enable": ["combat.superior_dragon", "combat.area_bosses"],
+          "optional": true
+        },
+        {
           "id": "deployables",
           "title": "Deployables",
           "todo": [

@@ -271,6 +271,50 @@ clear the readings. Enable the relevant tab widgets for stage and eye updates.
   Triggers are `area_boss.spawning` (boss, seconds), `area_boss.spawned` (boss, Dragon kind)
   and `area_boss.killed` (boss, seconds_alive). Unknown durations use zero.
 
+### Superior Dragon (#558, `combat.superior_dragon`)
+
+In the Dragon's Nest, a Superior gets a **SUPERIOR DRAGON** title, a bell and a rare sound
+six ticks apart, and a local summary such as “Your eyes: 2/8 · Alex 3, Steve 2, 1 unknown”.
+Hover the line for the number of dragons since your previous Superior and your Superior
+count and percentage. Compare that share with the usual roughly 4% chance.
+
+The Bosses card keeps its single Dragon row and its own alerts, including the generic sound.
+Both features read the same altar totals, egg, spawn, defeat and tab text. The Superior title
+takes the shared title slot one tick after the generic alert. If the Dragon tab widget names
+a Superior first, you get “Superior Dragon up” for two seconds, one bell and a late-join
+message. A later chat spawn for that fight cannot count it or alert you again here.
+
+Recovering an eye lowers your count. Placers appear in first-seen order. Missed placements
+are unknown. If the total falls below the attributed count, uncertain names are dropped.
+Each profile keeps counts by kind, total dragons, Superiors, dragons since the last Superior,
+the last Superior time, the newest ten kinds, fights you contributed to and your eyes spent.
+Late sightings count toward dragon history but give no contribution credit.
+
+**Settings** under `combat.superior_dragon.` apply immediately. `enabled`, `title`, `sound`,
+`chat` and `late_join` default on. `title_seconds` defaults to 3 (1–10). `every_kind` defaults
+off and adds a short local line for other kinds.
+
+**Values** for `/sbu widget` under `dragon.` include `kind`, `superior`, `my_eyes`, `eyes_by`,
+`seen_total`, `superior_total`, `since_superior`, `superior_share` (percent), `with_eyes_total`
+and `recent` (comma-separated kind ids, newest first). Live data clears on defeat or a
+server, island or profile change.
+
+| Trigger | Fields |
+| --- | --- |
+| `dragon.eye_placed` | `player`, `eyes` (altar total), `mine` |
+| `dragon.spawned` | `kind`, `my_eyes`, `eyes_total`, `late` |
+| `dragon.superior` | `my_eyes`, `since_last` (before reset), `late` |
+| `dragon.down` | `kind`, `seconds_alive` (from first sighting) |
+
+**Not verified yet.** Use `/sbu record` in the Dragon's Nest through a full summon with
+other players. Check names, rank tags and whether their recoveries are announced. If a
+Superior appears, capture its spawn line and Dragon tab widget, including which arrives
+first, and check for a single Superior alert.
+
+**Not done yet.** Profit, loot, weight and eye costs belong to `combat-dragon`, and M7
+dragons to `dungeon-dragons`. This feature cannot identify recombobulated eyes. It sends
+no party messages or other chat.
+
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 
 On the Crimson Isle the **Minibosses** card puts `Up` and `Spawning` first, followed by

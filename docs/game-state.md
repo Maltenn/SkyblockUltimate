@@ -2073,3 +2073,11 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `items.wiki.progress` | unverified | no reference | `Wheat (1/10)` |
 | `items.wiki.count` | observed | Skyblocker ItemUtils.java | `Wheat x1,000` |
 | `items.minion_id` | observed | SkyHanni MinionCraftHelper.kt | `WHEAT_GENERATOR_12` |
+
+## Dragon summons (#558)
+
+| Key | Confidence | Source | Example or check |
+| --- | --- | --- | --- |
+| `chat.combat.dragon_eye_mine` | observed | SkyHanni DragonFeatures.kt, SBO PartyEventHints.kt | `☬ You placed a Summoning Eye! (2/8)` |
+| `chat.combat.dragon_eye_recovered` | observed | SkyHanni DragonFeatures.kt | `You recovered a Summoning Eye!` |
+| `chat.combat.dragon_eye_other` | unverified | no reference | Check other players' placements, names and rank tags |
