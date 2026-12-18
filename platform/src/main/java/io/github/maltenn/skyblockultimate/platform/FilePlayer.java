@@ -1,0 +1,152 @@
+package io.github.maltenn.skyblockultimate.platform;
+
+import java.io.BufferedInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javax.sound.sampled.AudioFormat;
+import javax.sound.sampled.AudioSystem;
+import javax.sound.sampled.Clip;
+import javax.sound.sampled.LineEvent;
+import javax.sound.sampled.LineUnavailableException;
+import javax.sound.sampled.UnsupportedAudioFileException;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.sounds.JOrbisAudioStream;
+import org.slf4j.LoggerFactory;
+
+/** Local files only. The game thread hands off a path and a snapshot of the volume sliders. */
+final class FilePlayer {
+    private static final int LIMIT = 16 * 1024 * 1024;
+    private record Key(Path path, long size, FileTime modified) {}
+    private record Pcm(AudioFormat format, byte[] samples) {}
+
+    private final Path root;
+    private final ThreadPoolExecutor workers = new ThreadPoolExecutor(2, 2, 0, TimeUnit.SECONDS,
+            new ArrayBlockingQueue<>(8), Thread.ofPlatform().daemon().name("sbu-audio-", 1).factory(),
+            new ThreadPoolExecutor.DiscardPolicy());
+    private final Semaphore slots = new Semaphore(4);
+    private final AtomicBoolean disabled = new AtomicBoolean();
+    private final LinkedHashMap<Key, Pcm> cache = new LinkedHashMap<>(16, 0.75f, true);
+    private int bytes;
+
+    FilePlayer(Path root) {
+        this.root = root.toAbsolutePath().normalize();
+    }
+
+    boolean available() { return !disabled.get(); }
+
+    boolean play(Path file, double volume, double pitch, Runnable started, Runnable failed) {
+        if (!available() || file == null || !root.equals(file.toAbsolutePath().normalize().getParent())) return false;
+        if (volume == 0) return true;
+        Minecraft client = Minecraft.getInstance();
+        workers.execute(() -> {
+            if (!available()) {
+                client.execute(failed);
+                return;
+            }
+            if (!slots.tryAcquire()) return;
+            try {
+                start(load(file.toAbsolutePath().normalize()), volume, pitch);
+                client.execute(started);
+            } catch (IOException | UnsupportedAudioFileException badFile) {
+                slots.release();
+                client.execute(failed);
+            } catch (RuntimeException | LinkageError | LineUnavailableException device) {
+                slots.release();
+                if (disabled.compareAndSet(false, true)) {
+                    LoggerFactory.getLogger(FilePlayer.class).warn("Local alert playback disabled", device);
+                }
+                client.execute(failed);
+            }
+        });
+        return true;
+    }
+
+    private Pcm load(Path path) throws IOException, UnsupportedAudioFileException {
+        if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS) || !root.toRealPath().equals(root)) {
+            throw new IOException("Unsafe sound folder");
+        }
+        var info = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
+        if (!info.isRegularFile() || info.size() > 4 * 1024 * 1024) throw new IOException("Invalid sound file");
+        Key key = new Key(path, info.size(), info.lastModifiedTime());
+        synchronized (cache) {
+            Pcm hit = cache.get(key);
+            if (hit != null) return hit;
+        }
+        Pcm pcm = decode(path);
+        if (pcm.samples.length == 0 || pcm.samples.length > LIMIT) throw new IOException("Invalid clip length");
+        synchronized (cache) {
+            if (!cache.containsKey(key)) {
+                while (bytes + pcm.samples.length > LIMIT) bytes -= cache.pollFirstEntry().getValue().samples.length;
+                cache.put(key, pcm);
+                bytes += pcm.samples.length;
+            }
+        }
+        return pcm;
+    }
+
+    private static Pcm decode(Path path) throws IOException, UnsupportedAudioFileException {
+        try (var input = new BufferedInputStream(Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS))) {
+            if (path.toString().toLowerCase(Locale.ROOT).endsWith(".ogg")) {
+                try (var stream = new JOrbisAudioStream(input)) {
+                    // Bound decompression even for a tiny, very long Vorbis file.
+                    var data = new ByteArrayOutputStream();
+                    while (data.size() <= LIMIT) {
+                        var chunk = stream.read(65536);
+                        if (!chunk.hasRemaining()) return new Pcm(stream.getFormat(), data.toByteArray());
+                        byte[] block = new byte[chunk.remaining()];
+                        chunk.get(block);
+                        data.write(block);
+                    }
+                    throw new IOException("Clip too long");
+                }
+            }
+            try (var wav = AudioSystem.getAudioInputStream(input)) {
+                var source = wav.getFormat();
+                if (source.getChannels() < 1 || source.getChannels() > 2) throw new IOException("Use mono or stereo");
+                var format = new AudioFormat(source.getSampleRate(), 16, source.getChannels(), true, false);
+                if (!AudioSystem.isConversionSupported(format, source)) throw new IOException("Unsupported WAV");
+                try (var pcm = AudioSystem.getAudioInputStream(format, wav)) {
+                    return new Pcm(format, pcm.readNBytes(LIMIT + format.getFrameSize()));
+                }
+            }
+        }
+    }
+
+    private void start(Pcm pcm, double volume, double pitch) throws LineUnavailableException {
+        AudioFormat format = pcm.format;
+        AudioFormat pitched = new AudioFormat((float) (format.getSampleRate() * pitch), 16,
+                format.getChannels(), true, format.isBigEndian());
+        // Software gain works even when the mixer has no MASTER_GAIN control.
+        byte[] samples = pcm.samples.clone();
+        var buffer = ByteBuffer.wrap(samples).order(format.isBigEndian() ? ByteOrder.BIG_ENDIAN : ByteOrder.LITTLE_ENDIAN);
+        for (int i = 0; i + 1 < samples.length; i += 2) buffer.putShort(i, (short) (buffer.getShort(i) * volume));
+        Clip clip = AudioSystem.getClip();
+        try {
+            clip.open(pitched, samples, 0, samples.length);
+            clip.addLineListener(event -> {
+                if (event.getType() == LineEvent.Type.STOP) {
+                    clip.close();
+                    slots.release();
+                }
+            });
+            clip.start();
+        } catch (LineUnavailableException | RuntimeException | LinkageError failure) {
+            clip.close();
+            throw failure;
+        }
+    }
+}

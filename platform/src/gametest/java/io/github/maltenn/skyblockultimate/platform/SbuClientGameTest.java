@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.platform;
 
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.hud.VanillaElement;
 import io.github.maltenn.skyblockultimate.api.ui.Rect;
@@ -108,6 +110,21 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60); // let the world load and the HUD settle
             context.runOnClient(client -> {
+                var played = new java.util.ArrayList<String>();
+                var listener = mod.services().alerts().listen(new SoundLibrary.Listener() {
+                    public void played(SoundChoice choice) { played.add(choice.spec()); }
+                    public void missing(String name, String route) { played.add("missing"); }
+                    public void rescanned(long files) {}
+                });
+                try {
+                    client.getConnection().sendCommand("sbu sound list");
+                    client.getConnection().sendCommand("sbu sound play game:entity.experience_orb.pickup 60% 1.5");
+                    client.getConnection().sendCommand("sbu sound play file:../unsafe.ogg");
+                    check("sound preview accepts game id and rejects traversal",
+                            played.equals(List.of("game:minecraft:entity.experience_orb.pickup 0.6 1.5")));
+                } finally {
+                    listener.close();
+                }
                 client.getConnection().sendCommand("sbu diagnostics copy");
                 String reportText = client.keyboardHandler.getClipboard();
                 check("diagnostics copied full report", reportText.startsWith("Skyblock Ultimate")

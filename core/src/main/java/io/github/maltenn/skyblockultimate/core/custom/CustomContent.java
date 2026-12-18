@@ -1,5 +1,7 @@
 package io.github.maltenn.skyblockultimate.core.custom;
 
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.core.alert.AlertCenter;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.gson.Gson;
@@ -130,7 +132,15 @@ public final class CustomContent {
     public record Rule(String name, boolean enabled, When when, Optional<Expression> condition,
                        Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
                        int cooldownSeconds, boolean hide, Optional<Template> replace,
-                       Optional<Template> line, Optional<Template> toast) {
+                       Optional<Template> line, Optional<Template> toast, Optional<SoundChoice> soundChoice) {
+        public Rule(String name, boolean enabled, When when, Optional<Expression> condition,
+                    Optional<Template> title, Optional<Template> chat, Optional<Alerts.Sound> sound,
+                    int cooldownSeconds, boolean hide, Optional<Template> replace,
+                    Optional<Template> line, Optional<Template> toast) {
+            this(name, enabled, when, condition, title, chat, sound, cooldownSeconds, hide, replace, line, toast,
+                    sound.map(SoundChoice::of));
+        }
+
         public Rule(String name, boolean enabled, When when, Optional<Expression> condition, Optional<Template> title,
                     Optional<Template> chat, Optional<Alerts.Sound> sound, int cooldownSeconds, boolean hide,
                     Optional<Template> replace) {
@@ -153,10 +163,12 @@ public final class CustomContent {
             Objects.requireNonNull(title);
             Objects.requireNonNull(chat);
             Objects.requireNonNull(sound);
+            if (soundChoice.isEmpty()) soundChoice = sound.map(SoundChoice::of);
+            sound = soundChoice.flatMap(SoundChoice::cue);
             Objects.requireNonNull(replace);
             Objects.requireNonNull(line);
             Objects.requireNonNull(toast);
-            if (title.isEmpty() && chat.isEmpty() && sound.isEmpty() && !hide && replace.isEmpty()
+            if (title.isEmpty() && chat.isEmpty() && soundChoice.isEmpty() && !hide && replace.isEmpty()
                     && line.isEmpty() && toast.isEmpty()) {
                 throw new IllegalArgumentException("a rule needs at least one action: title, chat, sound, bar, toast, hide or replace");
             }
@@ -172,7 +184,7 @@ public final class CustomContent {
         }
 
         public Rule withEnabled(boolean value) {
-            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds, hide, replace, line, toast);
+            return new Rule(name, value, when, condition, title, chat, sound, cooldownSeconds, hide, replace, line, toast, soundChoice);
         }
 
         /** One line for lists. */
@@ -182,7 +194,7 @@ public final class CustomContent {
             condition.ifPresent(c -> out.append(" if ").append(c.source()));
             title.ifPresent(t -> out.append(", title \"").append(t.source()).append('"'));
             chat.ifPresent(t -> out.append(", chat \"").append(t.source()).append('"'));
-            sound.ifPresent(s -> out.append(", sound ").append(s.name().toLowerCase(Locale.ROOT)));
+            soundChoice.ifPresent(s -> out.append(", sound ").append(s.spec()));
             if (hide) {
                 out.append(", hide");
             }
@@ -439,7 +451,10 @@ public final class CustomContent {
             lastFired.put(rule.name(), now);
             rule.title().ifPresent(t -> alerts.title(t.render(lookup), 3));
             rule.chat().ifPresent(t -> alerts.chat(t.render(lookup)));
-            rule.sound().ifPresent(alerts::sound);
+            rule.soundChoice().ifPresent(choice -> {
+                if (alerts instanceof AlertCenter center) center.play("rule:" + rule.name(), choice);
+                else alerts.play(choice);
+            });
             rule.line().ifPresent(t -> alerts.line(t.render(lookup), 3));
             rule.toast().ifPresent(t -> alerts.toast(rule.name(), t.render(lookup), 5));
         } catch (RuntimeException e) {
@@ -546,7 +561,8 @@ public final class CustomContent {
                 text(o, "sound").map(s -> Alerts.Sound.valueOf(s.toUpperCase(Locale.ROOT))),
                 o.has("cooldown") ? o.get("cooldown").getAsInt() : 0,
                 o.has("hide") && o.get("hide").getAsBoolean(), text(o, "replace").map(Template::parse),
-                text(o, "bar").map(Template::parse), text(o, "toast").map(Template::parse));
+                text(o, "bar").map(Template::parse), text(o, "toast").map(Template::parse),
+                text(o, "sound_choice").flatMap(SoundChoice::parse));
     }
 
     /** The whole content as JSON, as saved in {@code custom.json}. */
@@ -575,7 +591,12 @@ public final class CustomContent {
             rule.condition().ifPresent(e -> o.addProperty("if", e.source()));
             rule.title().ifPresent(t -> o.addProperty("title", t.source()));
             rule.chat().ifPresent(t -> o.addProperty("chat", t.source()));
-            rule.sound().ifPresent(s -> o.addProperty("sound", s.name().toLowerCase(Locale.ROOT)));
+            rule.soundChoice().ifPresent(choice -> {
+                if (choice.cue().isPresent()) o.addProperty("sound", choice.name());
+                if (choice.cue().isEmpty() || choice.volume() != 1 || choice.pitch() != 1) {
+                    o.addProperty("sound_choice", choice.spec());
+                }
+            });
             if (rule.hide()) {
                 o.addProperty("hide", true);
             }

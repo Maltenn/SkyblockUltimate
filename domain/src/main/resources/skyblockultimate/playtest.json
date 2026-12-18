@@ -467,6 +467,24 @@
           "enable": []
         },
         {
+          "id": "sounds",
+          "title": "Sound library",
+          "where": "Anywhere",
+          "optional": true,
+          "todo": [
+            "Put a short .ogg file in config/skyblockultimate/sounds",
+            "Run /sbu sound list, then /sbu sound play file:<name>",
+            "Route bell to it in /sbu settings, search sounds",
+            "Trigger any bell alert, then set mode off"
+          ],
+          "judge": [
+            "The file plays at the game's volume",
+            "Mode off silences every mod sound"
+          ],
+          "features": ["qol-sounds"],
+          "enable": ["everyday.sounds"]
+        },
+        {
           "id": "trade",
           "title": "Player trade",
           "todo": [

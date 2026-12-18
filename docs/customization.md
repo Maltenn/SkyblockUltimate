@@ -342,12 +342,20 @@ Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`),
   become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.
 - **If** (optional): a condition over values and the trigger's fields: `== != < <= > >=`,
   `contains`, `and`, `or`, `not`, brackets, numbers, `"text"`, `true`, `false`.
-- **Do**: `title "text"`, `chat "text"`, `sound ping|level_up|bell|warning`, `cooldown <seconds>`,
+- **Do**: `title "text"`, `chat "text"`, `sound <cue>|game:<id>|file:<name>|none [volume] [pitch]`, `cooldown <seconds>`,
   `bar "text"` (three seconds above the action bar), `toast "text"` (five seconds with the
   rule name as heading),
   and for chat rules `hide` (the line is not shown) or `replace "text"` (shown as this text
   instead). Hidden and replaced lines still reach every feature and the other rules; only what you
   see changes. A rule can hide a line and still play a sound for it.
+
+For example, use `sound file:"rare drop.ogg" 70%` after `do`.
+
+### Sounds
+
+See [Sounds](everyday.md#sounds-551-everydaysounds) for files, previews and routing.
+Use `everyday.sounds.enabled`, `.mode`, `.volume`, `.ping`, `.level_up`, `.bell`, `.rare`,
+`.warning`, `.routes` and `.warn_missing` under the same prefix.
 
 ### Command keys
 
@@ -528,6 +536,8 @@ Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`;
 `config/skyblockultimate/trackers/<profile id>.json`.
 
 ## For developers
+
+Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback through the shared routes.
 
 - **Services** (`core/StandardServices`, built by the platform and by
   `ReplayHarness.withServices`): `InstantSource` (real time; tests pass a fixed clock),

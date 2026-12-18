@@ -103,9 +103,10 @@ public final class StandardServices {
         ErrorSink errors = (owner, during, error) -> kernel.features().report(owner, during, error);
         triggers = new TriggerRegistry(kernel.clientThread(), errors);
         services.register(Triggers.class, triggers);
-        alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER));
+        alerts = new AlertCenter(kernel.clientThread(), values, kernel.scheduler().scopedTo(OWNER), configDir, io, problems);
         alerts.register(hud);
         services.register(Alerts.class, alerts);
+        services.register(io.github.maltenn.skyblockultimate.api.alert.SoundLibrary.class, alerts);
         trackers = new TrackerStore(kernel.clientThread(), clock, configDir.resolve("trackers"), io, problems);
         services.register(Trackers.class, trackers);
         services.register(PlayerPosition.class, new PlayerPosition() {
@@ -244,6 +245,7 @@ public final class StandardServices {
 
     /** Call once per client tick. */
     public void tick() {
+        alerts.pollSounds();
         trackers.tick();
         pets.tick();
         quivers.tick();

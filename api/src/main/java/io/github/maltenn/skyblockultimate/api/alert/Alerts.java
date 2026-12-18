@@ -35,6 +35,11 @@ public interface Alerts {
     /** Plays a sound to the player only. */
     void sound(Sound sound);
 
+    @Experimental
+    default void play(SoundChoice choice) {
+        if (choice.kind() != SoundChoice.Kind.NONE) sound(choice.cue().orElse(Sound.PING));
+    }
+
     /** The sounds an alert may play. */
     @Experimental
     enum Sound {

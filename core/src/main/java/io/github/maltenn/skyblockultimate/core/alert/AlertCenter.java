@@ -1,5 +1,12 @@
 package io.github.maltenn.skyblockultimate.core.alert;
 
+import io.github.maltenn.skyblockultimate.api.alert.SoundChoice;
+import io.github.maltenn.skyblockultimate.api.alert.SoundLibrary;
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.alert.Alerts;
 import io.github.maltenn.skyblockultimate.api.event.Subscription;
@@ -32,7 +39,7 @@ import java.util.Objects;
  * {@code sbu.alert.title}, so the player can move, scale and restyle them in the HUD editor like
  * anything else; chat lines and sounds go through the platform's {@link ClientOutput}.
  */
-public final class AlertCenter implements Alerts {
+public final class AlertCenter implements Alerts, SoundLibrary {
     public static final ValueKey<String> TITLE = ValueKey.of("sbu.alert.title", String.class);
     public static final Id WIDGET = Id.of("sbu.alert");
     /** Chat lines from the mod start with this, so players can tell them from the server's. */
@@ -65,6 +72,13 @@ public final class AlertCenter implements Alerts {
     private Subscription expiry;
 
     public AlertCenter(ClientThread thread, Values values, Scheduler scheduler) {
+        this(thread, values, scheduler, null, Runnable::run, ignored -> {});
+    }
+
+    public AlertCenter(ClientThread thread, Values values, Scheduler scheduler, Path config, Executor io,
+                       Consumer<String> problems) {
+        folder = config == null ? null : new SoundFolder(config, io);
+        this.problems = problems;
         this.thread = Objects.requireNonNull(thread);
         this.scheduler = Objects.requireNonNull(scheduler);
         this.title = values.publish(TITLE);
@@ -225,6 +239,136 @@ public final class AlertCenter implements Alerts {
     @Override
     public void sound(Sound sound) {
         thread.check("Alerts.sound");
-        output.sound(Objects.requireNonNull(sound));
+        play(SoundChoice.of(sound));
+    }
+
+    private final SoundFolder folder;
+    private final Consumer<String> problems;
+    private final Set<String> reported = new HashSet<>();
+    private final List<Listener> listeners = new ArrayList<>();
+    private final List<Runnable> afterScan = new ArrayList<>();
+    private SoundFolder.Scan scan = new SoundFolder.Scan(List.of(), List.of(), false);
+    private SoundSetup setup = SoundSetup.DEFAULT;
+    private long lastMiss;
+    private boolean initialScan;
+    private boolean requested;
+    private boolean notifying;
+
+    @Override public SoundSetup setup() { return setup; }
+    @Override public List<String> files() { return scan.files(); }
+    public List<String> skipped() { return scan.skipped(); }
+    @Override public boolean filesAvailable() { return scan.readable() && output.filesAvailable(); }
+    @Override public String folder() { return folder == null ? "" : folder.directory.toString(); }
+
+    @Override
+    public Subscription listen(Listener listener) {
+        listeners.add(listener);
+        return () -> listeners.remove(listener);
+    }
+
+    @Override
+    public void configure(SoundSetup next) {
+        boolean changed = !setup.equals(next);
+        setup = next;
+        if (!requested && folder != null) {
+            initialScan = true;
+            rescan();
+        } else if (changed) {
+            rescan();
+        }
+    }
+
+    @Override
+    public void rescan() {
+        if (folder != null) {
+            requested = true;
+            folder.request();
+        }
+    }
+
+    public void rescan(Runnable done) {
+        afterScan.add(done);
+        rescan();
+    }
+
+    public void pollSounds() {
+        if (folder == null) return;
+        var completed = folder.poll();
+        if (completed == null) return;
+        scan = completed;
+        if (initialScan) {
+            initialScan = false;
+            List.copyOf(listeners).forEach(listener -> listener.initialized(files().size()));
+            return;
+        }
+        var callbacks = folder.pending() ? List.<Runnable>of() : List.copyOf(afterScan);
+        if (!folder.pending()) afterScan.clear();
+        List.copyOf(listeners).forEach(listener -> listener.rescanned(files().size()));
+        callbacks.forEach(Runnable::run);
+    }
+
+    @Override public void play(SoundChoice choice) { play("", choice); }
+
+    public void play(String key, SoundChoice original) {
+        thread.check("Alerts.play");
+        var decision = new SoundRouter(setup, filesAvailable() ? files() : List.of()).resolve(key, original);
+        if (decision.choice().isEmpty()) return;
+        SoundChoice choice = decision.choice().get();
+        if (decision.missing().isPresent()) {
+            long now = System.nanoTime();
+            if (lastMiss == 0 || now - lastMiss >= 30_000_000_000L) {
+                lastMiss = now;
+                rescan();
+            }
+            report(decision.missing().get(), decision.route());
+        }
+        if (decision.volume() == 0) return;
+        Sound fallback = original.cue().orElse(Sound.PING);
+        Path path = choice.kind() == SoundChoice.Kind.FILE ? folder.directory.resolve(choice.name()) : null;
+        Runnable failed = () -> {
+            report(choice.name(), decision.route());
+            if (setup.mode() != Mode.OFF && setup.volume() > 0) {
+                var builtIn = SoundChoice.of(fallback);
+                if (!output.play(builtIn, setup.volume(), null)) output.sound(fallback);
+                played(builtIn);
+            }
+        };
+        if (output.play(choice, decision.volume(), path, () -> played(choice), failed)) return;
+        if (choice.kind() == SoundChoice.Kind.CUE) {
+            output.sound(choice.cue().orElseThrow());
+            played(choice);
+        } else {
+            failed.run();
+        }
+    }
+
+    private void played(SoundChoice choice) {
+        // Publishing sounds.last can itself cause a user rule to play a sound.
+        if (notifying) return;
+        notifying = true;
+        try {
+            List.copyOf(listeners).forEach(listener -> listener.played(choice));
+        } finally {
+            notifying = false;
+        }
+    }
+
+    private void report(String name, String route) {
+        if (reported.add(name)) {
+            problems.accept("Sound unavailable: " + name);
+            List.copyOf(listeners).forEach(listener -> listener.missing(name, route));
+        }
+    }
+
+    public Alerts forFeature(Id id) {
+        return new Alerts() {
+            public void title(String text, double seconds) { AlertCenter.this.title(text, seconds); }
+            public void chat(String text) { AlertCenter.this.chat(text); }
+            public void chat(String text, String hover) { AlertCenter.this.chat(text, hover); }
+            public void line(String text, double seconds) { AlertCenter.this.line(text, seconds); }
+            public void toast(String title, String text, double seconds) { AlertCenter.this.toast(title, text, seconds); }
+            public void sound(Sound sound) { play(SoundChoice.of(sound)); }
+            public void play(SoundChoice choice) { AlertCenter.this.play(id.value(), choice); }
+        };
     }
 }
