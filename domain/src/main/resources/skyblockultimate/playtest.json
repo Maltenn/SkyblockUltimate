@@ -2347,21 +2347,27 @@
           "todo": [
             "Wait for pests to spawn",
             "Follow the markers to them",
+            "Hold your vacuum, kill a pest, then read its lore",
+            "Hand the bag to Pesthunter Phillip if you can",
             "Check trap lists and None"
           ],
           "judge": [
             "Alert at your pest threshold",
+            "Vacuum card shows the same count as the lore",
+            "Bonus and time match the tab list",
             "Markers lead to the pests"
           ],
           "features": [
             "farm-pest-alert",
             "farm-pest-waypoints",
             "farm-pest-traps",
+            "farm-vacuum",
             "farm-spray"
           ],
           "enable": [
             "garden.pests",
             "garden.pest_finder",
+            "garden.vacuum",
             "garden.sprays"
           ],
           "optional": true

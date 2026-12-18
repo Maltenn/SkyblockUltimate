@@ -1,0 +1,31 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.ui.Element;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.ui.Ui;
+import java.util.ArrayList;
+
+record VacuumCard(long pests, long goal, boolean away, PestBonus bonus) {
+    Element render() {
+        var rows = new ArrayList<Element>();
+        boolean ready = VacuumNotice.ready(pests, bonus, goal);
+        var header = ready ? Ui.header("Vacuum", Ui.chip("Ready", Tone.SUCCESS)) : Ui.header("Vacuum");
+        if (pests < goal) {
+            rows.add(Ui.row("Bag", pests + "/" + goal, Tone.NEUTRAL));
+            rows.add(Ui.meter((float) pests / goal, Tone.ACCENT));
+        } else {
+            rows.add(Ui.row("Bag", GardenHud.compact(pests), Tone.SUCCESS));
+        }
+        switch (bonus.state()) {
+            case ACTIVE -> rows.add(Ui.row("Bonus", "+" + bonus.fortune() + " · " + bonus.time(),
+                    bonus.seconds() <= 120 ? Tone.WARNING : Tone.SUCCESS));
+            case INACTIVE -> {
+                rows.add(Ui.row("Bonus", "Inactive", Tone.NEUTRAL));
+                rows.add(Ui.row("Hand-in", "+" + VacuumBag.fortune(pests), Tone.SUCCESS));
+            }
+            case UNKNOWN -> { }
+        }
+        if (away) rows.add(Ui.hint("Vacuum not in inventory"));
+        return Ui.card(header, rows);
+    }
+}

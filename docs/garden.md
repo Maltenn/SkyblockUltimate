@@ -843,3 +843,53 @@ If so, guest visits must be excluded.
 Shopping lists, sack counts and crafting hints belong to other rows. No refusal warning
 or block, ItemGuard listener, chat changes, forecasts, reset command (features cannot
 register commands) or SkyHanni statistics import.
+
+## Vacuum bag (garden.vacuum)
+
+The Vacuum card pairs your vacuum's lore with the Pests widget's Bonus line.
+Bag shows progress toward 40 pests by default. At the goal it shows the count.
+Phillip's bonus counts up to 40 pests at 5 Farming Fortune each (+200).
+That limit applies only to the bonus. Storage has no known limit, and lore
+examples reach 2,161 pests. `items.slot_text` already supplies the slot number.
+
+Before the first inventory update only the held item is known. A readable held
+vacuum wins, then the previous vacuum by UUID or item ID, then the largest
+reading. Counts are never added. Missing lore gives no reading. We cannot
+inspect backpacks or the Ender Chest, and inventory updates pause while a
+screen is open. The last count stays visible with “Vacuum not in inventory”
+when a snapshot has no vacuum. Changing profile or leaving the Garden resets it.
+
+The card shows the tab's own time, with a warning in the last two minutes.
+Only an explicit inactive bonus shows the potential hand-in and allows Ready.
+A falling count alone could mean a shop purchase.
+
+### Settings
+
+Under `garden.vacuum`, `enabled`, `hud` and `alert` default on. The meter and
+notice share `goal` (1–40, default 40). The notice uses a quiet line.
+Turn on `sound` to add a ping. Settings take effect immediately.
+
+### Values and triggers
+
+- `garden.vacuum_pests` and `garden.vacuum_hand_in` give count and potential
+  fortune. `garden.vacuum_ready` needs both a known bag and a known bonus.
+- `garden.pest_bonus` gives current fortune (0 when inactive).
+  `garden.pest_bonus_seconds` exists only during a bonus. Unknown values are absent.
+- `garden.vacuum_ready` fires with `pests` and `fortune` once at or above goal
+  while inactive, even with alerts off. It waits five seconds on arrival.
+  A running bonus or a count below goal arms it again.
+- Direct changes between known states fire `garden.pest_bonus_started`
+  (`fortune`, `seconds`) and `garden.pest_bonus_ended` (`pests`, −1 if unknown).
+
+### Not verified yet
+
+Use `/sbu record` to capture lore at 0, 1 and over 40 pests, the glyph, and
+whether a kill updates held lore immediately. Check whether zero has a line
+and whether two vacuums in one inventory share a bag. Record a hand-in above
+40, the number taken, chat, the new Bonus line and icon, then expiry.
+The fortune calculation comes from [game notes](game/farming-garden.md) pending confirmation.
+
+### Not in this run
+
+No extra slot overlay, calls to Phillip, warps, shop profit per pest
+(`farm-shops`), Hooverius vinyl, pest-count fortune penalty or kill counting.

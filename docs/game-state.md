@@ -2647,3 +2647,9 @@ families and tierless live readings are unverified (no reference recording).
 End, `kuudra`, `foraging_1` in The Park (the recordings confirm `dynamic` and `foraging_1`). Our data
 files use readable ids. Compare through `Islands.id(...)`, list both names in a feature's `islands`
 scope, and use the live mode in tests: tests that fed our ids hid this mistake in 21 classes.
+## Vacuum bag
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `garden.vacuum_bag` | OBSERVED | SkyHanni ItemDisplayOverlayFeatures.kt (vacuum) and CurrencyApi.kt (pests.amount) · `Vacuum Bag: 1,652 Pests` |
+| `tab.garden.pest_bonus` | OBSERVED | SkyHanni FarmingFortuneDisplay.kt (pestfortunebuff-no-color) · `+200 5m 2s`, Garden recording 2026-12-14 · `INACTIVE` |
