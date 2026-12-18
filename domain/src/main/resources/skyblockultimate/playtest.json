@@ -2080,6 +2080,25 @@
             "garden.farming"
           ],
           "optional": true
+        },
+        {
+          "id": "look",
+          "title": "Yaw and pitch",
+          "where": "Your Garden, F3 open, Look card added in /sbu hud",
+          "todo": [
+            "Hold a farming tool and turn slowly through north",
+            "Stand still for ten seconds, then turn a little",
+            "Put the tool away, then take it back"
+          ],
+          "judge": [
+            "Yaw and pitch match F3 to the chosen decimals",
+            "North shows -180, never 180 or -0",
+            "Card hides after 5 s still and returns on a turn",
+            "Taking the tool back shows the card at once"
+          ],
+          "features": ["farm-direction"],
+          "enable": ["garden.look"],
+          "optional": true
         }
       ]
     },

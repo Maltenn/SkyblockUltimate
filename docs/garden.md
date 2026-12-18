@@ -429,6 +429,30 @@ check `garden.bps_run_end` against the tuned advice and compare yaw and pitch wi
 F3. Negative pitch means up in the client, so confirm the melon and cocoa bands
 in particular before relying on them.
 
+## Yaw and pitch (#624, `garden.look`)
+
+Add **Look** in `/sbu hud`. The card is hidden by default. It shows live yaw and pitch,
+with a compass letter in the header. Hold the details key to see **Axis**, the signed
+angle from the nearest cardinal direction. Zero means you're lined up with that axis.
+Yaw follows F3's [-180, 180) range. Rounding to 180 displays -180, and zero loses
+the minus sign. Numbers always use a decimal point.
+
+Under `garden.look`, `decimals` sets precision for both angles (0–4, default 2).
+`idle_seconds` hides the card after 5 seconds without turning (0–60, 0 keeps it visible).
+Turning or picking up a farming tool brings it back. Turn off `tool_only` (default on)
+to see it empty-handed. Turn on `outside_garden` (default off) for other SkyBlock islands.
+
+With `garden.look.enabled` on (the default), widgets and rules anywhere in SkyBlock can read
+`look.yaw`, `look.pitch` (full precision), `look.yaw_text`, `look.pitch_text` (formatted),
+`look.facing`, `look.axis_offset`, `look.still_seconds` and `look.shown` (card conditions).
+Changing islands or picking up a farming tool resets the idle counter. `garden.farm_guide`
+keeps its own tenths, targets, tolerance alerts and saved looks per crop and profile.
+
+### Not verified yet
+
+Compare with F3 through north, at ±90 pitch and on a diagonal lane. Check Squeaky Mousemat
+decimal precision and whether five seconds works while farming a lane.
+
 ## Composter cost (#249)
 
 Open **Composter** or **Composter Upgrades** for a read-only ranking by coins per 1,000
@@ -622,8 +646,8 @@ and `ENCHANTMENT_ULTIMATE_SUNSET_1`. Charming shards and Harvest Feast rare crop
 
 - #360 needs the [Garden recording](#not-verified-yet-1) for tool speeds, sprint,
   cap changes, sign prompts, F3 angles and melon/wheat tuning. Future work includes
-  two signed decimal lines for Squeaky Mousemat, a separate yaw/pitch widget
-  (`farm-direction`), start waypoints and tuned estimates for best crop and milestones.
+  two signed decimal lines for Squeaky Mousemat, start waypoints and tuned estimates
+  for best crop and milestones.
   Mouse lock and sensitivity changes are outside this display-only guide.
 
 - **Blocks/s (#352)** needs the [lane recording](#blocks-per-second-352-gardenbps)
