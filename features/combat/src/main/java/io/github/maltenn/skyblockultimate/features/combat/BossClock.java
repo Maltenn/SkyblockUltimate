@@ -17,7 +17,7 @@ final class BossClock {
     record Window(long earliest, long latest) {}
 
     // Unverified estimates in seconds, pending full live cycles for both summon types and each stage.
-    private static final Map<String, Window> WINDOWS = Map.of(
+    static final Map<String, Window> WINDOWS = Map.of(
             "slain", new Window(120, 180), "dormant", new Window(90, 120),
             "soon", new Window(60, 90), "awakening", new Window(30, 60),
             "imminent", new Window(0, 30));

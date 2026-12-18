@@ -250,6 +250,7 @@ and party sharing of build progress.
 
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
 clear the readings. Enable the relevant tab widgets for stage and eye updates.
+When enabled, `combat.broodmother` refines the Broodmother row and owns its soon alert.
 
 - In the Spider's Den, Broodmother shows the estimated earliest and latest spawn times left
   in the current stage. The window starts when you first see that stage, so joining midway can
@@ -393,6 +394,72 @@ full summary including ranks, your damage and Zealots. Confirm all six spots as 
 Loot and profit tracking (including Golem pets and Tier Boost Core), dragon weight and
 the dragon use of `EndFightPatterns` belong to later work. Live weight would need other
 players’ damage before the summary. No body highlighting, party messages or chat sending.
+
+### Broodmother (#567, `combat.broodmother`)
+
+The Spider's Den **Bosses** row shows the earliest and latest expected spawn. A measured
+window within two seconds shows one time. During the fight, a visible boss within 48 blocks
+adds HP, for example **Alive · 3.2k/6k**. The island-wide Broodmother tab widget wins ties
+in the same second with the Top of the Nest sidebar. Otherwise the newest stage wins.
+The boss body can also establish Alive with an unknown start. Unknown words leave the last
+reading intact. Imminent within ten seconds of Alive is ignored.
+
+The [wiki snapshot](game/combat-slayers.md) gives ten minutes after a kill. SkyHanni
+counts down from 2.5 minutes. Neither has a live timing check here. Until there is enough
+evidence, the row keeps the existing BossClock estimates. A consecutive change gives the
+new stage a known start. Seeing both ends of a stage gives one sample. For each stage
+we keep the last ten durations between 5 and 900 seconds. After two samples for **each**
+remaining stage, add their observed ranges with three seconds of margin on each side per
+stage. Subtract elapsed time for a known start. For a late join the current stage could
+end immediately, so only later stages contribute to the earliest time.
+
+The last eight named lobbies survive hops and restarts for 15 minutes by default. A return
+keeps the stage start and labels the arrival estimate **from your last visit**. The first
+known stage gets one local chat line once the server or profile is known. An optional slain
+line gives time alive and the next window. A matching sidebar line in the last ten seconds
+can silence that line at the nest. A nearby death counts with Slain or after 30 seconds
+without confirmation. History belongs to the profile and includes spawns, kills seen,
+nearby kills, fastest timed kill and average uninterrupted Slain-to-Alive cycle.
+
+The soon warning moved here. It fires once when the latest bound reaches the reminder or
+Imminent arrives, whichever comes first. The existing `combat.area_bosses` switches
+`broodmother`, `title`, `sound`, `chat` and `remind_seconds` still apply. Area bosses
+keeps the spawn title, rare sound and its own rule events.
+
+**Settings** under `combat.broodmother` are `enabled`, `arrival`, `nest_quiet`, `learn` and
+`mob` (on), `slain_line` (off) and `forget_minutes` (15, range 1–60). Turning off learning
+suspends sampling and uses the original windows. Turning off mob reads releases the request.
+
+**Values** under `broodmother.`
+
+- `stage` (slain, dormant, soon, awakening, imminent or alive), `exact`, `source` (tab,
+  sidebar, restored or mob), `stage_seconds` for known starts and `at_nest`.
+- `earliest_seconds`, `latest_seconds` while waiting, `precise`, `hp` and `max_hp` while visible.
+- `cycle_seconds`, `learned_stages`, `spawns_total`, `kills_total`, `kills_near_total`,
+  `fastest_seconds` and `last_kill_ago_seconds`.
+
+**Triggers**
+
+| Event | Fields |
+| --- | --- |
+| `broodmother.stage` | `stage`, `previous`, `exact`, `source` |
+| `broodmother.soon` | `earliest`, `latest`, `precise` |
+| `broodmother.slain` | `seconds_alive`, `near` |
+| `broodmother.arrived` | `stage`, `earliest`, `latest`, `restored` |
+
+**Not verified yet**
+
+Use `/sbu record` in the Spider's Den for one full cycle, ideally two. Capture each tab word,
+whether it appears in the header or a line, and every change timestamp to settle the timing.
+Check the Mound sidebar and how far away it disappears, the normal and runic name tags
+(possibly `[Lv12] Broodmother 6,000/6,000❤`), any Imminent flicker after Alive, and any
+spawn or death messages.
+
+**Not done yet**
+
+No reference reads spawn or death chat, so neither is parsed. This is display only.
+There is no click to warp, loot tracking (Luxurious Spool or Tarantula pet), boss or cave
+spider highlighting, party or chat sharing, custom sound or repeat count.
 
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 

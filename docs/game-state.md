@@ -2135,3 +2135,9 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `chat.combat.end_damager` | observed | SkyHanni DragonFeatures.kt (chat.end.place) · `1st Damager - [VIP] Jarre07 - 9,659,033` |
 | `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
 | `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |
+
+## Broodmother (#567)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `sidebar.combat.broodmother` | observed | SkyHanni SpidersDenApi.kt · `Broodmother: Soon` |

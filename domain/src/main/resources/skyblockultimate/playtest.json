@@ -756,6 +756,16 @@
           "optional": true
         },
         {
+          "id": "broodmother",
+          "title": "Broodmother",
+          "where": "Spider's Den, top of the Spider Mound",
+          "todo": ["Turn on the Broodmother tab widget", "Stay through two stage changes", "Wait for the spawn and help kill it", "Hop to another lobby and back"],
+          "judge": ["Row time matches the next stage change", "One soon title, one spawn title", "HP shows on the row while alive", "Return shows your last visit"],
+          "features": ["combat-broodmother"],
+          "enable": ["combat.broodmother", "combat.area_bosses"],
+          "optional": true
+        },
+        {
           "id": "voidgloom",
           "title": "Voidgloom boss",
           "where": "The End",
