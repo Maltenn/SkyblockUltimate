@@ -1990,6 +1990,18 @@ locally against the parsed mob name.
 | `world.warp.menu_command` | unverified | no reference — Lore containing `/warp castle`, group `id` |
 | `world.warp.menu_locked` | unverified | no reference — Lock or scroll source such as `Warp not unlocked!` or `Scroll crafted from recipe!` |
 | `world.warp.locked` | observed | SkyHanni BurrowWarpHelper.kt — Refusal such as `You haven't unlocked this fast travel destination!` |
+
+## Teleport pads (#664)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `world.pad.tag` | observed | SkyHanni TeleportPadCompactName.kt — `✦ Warp To Blue`, group `name` |
+| `world.pad.tag_empty` | observed | SkyHanni TeleportPadCompactName.kt — `✦ No Destination`, group `text` |
+| `world.pad.menu_title` | observed | SkyHanni TeleportPadInventoryNumber.kt — `Set Destination` |
+| `world.pad.menu_item` | observed | SkyHanni TeleportPadInventoryNumber.kt — `One Teleport Pad` built from the pattern and number table, group `name`, case insensitive |
+| `chat.world.pad_warped` | observed | Skyblocker TeleportPadFilterTest.java — `Warped from the Base Teleport Pad to the Minion Teleport Pad!`, groups `from` and `to`. Omitting either article is unverified. |
+| `chat.world.pad_unset` | observed | Skyblocker TeleportPadFilterTest.java and SkyHanni ChatFilter.kt — `This Teleport Pad does not have a destination set!` |
+
 ## Item upgrade fields (#462)
 
 All mappings are **unverified**. `items.value` reads the existing item view, with no new text

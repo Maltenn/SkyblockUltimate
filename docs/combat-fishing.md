@@ -3499,6 +3499,41 @@ targets and teleport pads (`nav-telepad`). Links support HTTPS only, so there is
 clickable command line. A key that sends a warp is excluded by design. Any later seed
 data must come from our own recordings.
 
+## Teleport pads (`world.teleport_pads`, #664)
+
+On a Private Island (`dynamic` or `private_island`), **→ Blue** means the pad
+leads to Blue. The destination keeps its colours and bold text. The feature
+is SAFE and on by default. It only changes how existing tags and slots render.
+Switching it off restores the original display.
+
+Settings under `world.teleport_pads` apply immediately.
+
+- `tags` and `arrow` default to on. Turn off the arrow for just the destination.
+- `empty` defaults to `short` (Not set). Choose `hide` to hide the tag or
+  `game` to leave it unchanged.
+- `menu_labels` defaults to on. Set Destination shows white numbers for digits
+  and number words from one to ninety-nine, including Twenty One, Twenty-One
+  and TwentyOne. Other pads get cyan initials or the first three letters.
+  Matching name labels disappear together. Numbers stay visible.
+
+Rules can listen for `world.pad_warped` (`from`, `to`) and `world.pad_unset`
+(no fields). Both come from chat, even when the chat filter hides the lines.
+
+**Not verified yet**
+
+Record named, coloured and unset pads. Check whether the tags use invisible
+armour stands, the exact star and wording, and whether visiting another
+island changes the tags. Check Set Destination versus Change Destination,
+pagination, number names above twenty, whether renamed pads retain the
+Teleport Pad suffix and how the menu marks the current destination.
+
+**Not in this run**
+
+Showing a pad's own name needs a landing position matched to a tag after a
+warp. Highlighting the current destination needs a lore example. There is no
+pad map, list, HUD card, chat hiding or warp key. Dungeon, Rift Gallery and
+Community Center pads are outside scope. Larger or farther tags need an API change.
+
 ## Ordered routes (`world.ordered_route`, #513)
 
 Follow your saved waypoints on any island, from a mining loop to a Garden path or

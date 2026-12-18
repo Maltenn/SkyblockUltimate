@@ -583,6 +583,28 @@
           "optional": true
         },
         {
+          "id": "teleport_pads",
+          "title": "Teleport pads",
+          "where": "Private Island",
+          "todo": [
+            "Look at a linked pad and a pad without a destination",
+            "Open a pad's destination menu and note its title",
+            "Warp once, then step on the pad without a destination"
+          ],
+          "judge": [
+            "Linked pads read → and the name in its own colour",
+            "The other pad reads Not set",
+            "Menu labels match the pad names"
+          ],
+          "features": [
+            "nav-telepad"
+          ],
+          "enable": [
+            "world.teleport_pads"
+          ],
+          "optional": true
+        },
+        {
           "id": "superpairs",
           "title": "Superpairs memory",
           "where": "Private Island",
