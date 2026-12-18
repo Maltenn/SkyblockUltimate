@@ -779,6 +779,13 @@ The separate `CLICK` stand sits below the name (SkyHanni VisitorListener.kt).
 | Key | Confidence | Source |
 | --- | --- | --- |
 | `chat.garden.repellent` | observed | SkyHanni NonGodPotEffect.kt |
+| `chat.garden.fever_start` | OBSERVED | SkyHanni CropFeverTracker.kt (60 seconds, generalized here) |
+| `chat.garden.fever_end` | OBSERVED | SkyHanni CropFeverTracker.kt |
+| `chat.garden.fever_drop` | OBSERVED | SkyHanni CropFeverTracker.kt (Rare, Uncommon) and RngDropEnum.kt (Crazy Rare and Pray to RNGesus names only) |
+| `menu.garden.feast` | OBSERVED | SkyHanni HarvestFeastManager.kt (Harvest and Grand) |
+| `menu.garden.feast_all` | OBSERVED | SkyHanni HarvestFeastManager.kt |
+| `menu.garden.feast_out` | OBSERVED | SkyHanni HarvestFeastManager.kt |
+| `menu.garden.feast_in` | OBSERVED | SkyHanni HarvestFeastManager.kt (20h, 13m) |
 | `chat.garden.spray_washed` | observed | SkyHanni GardenPlotApi.kt |
 | `chat.garden.sprayed` | observed | SkyHanni GardenPlotApi.kt |
 | `garden.name` | observed | SkyHanni VisitorApi.kt |

@@ -21,6 +21,8 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
+| [Crop Fever](garden.md#crop-fever-and-harvest-feast-farm-events) | Countdown, breaks, tiers and profit | `garden.crop_fever` with `enabled`, `alert`, `end_alert`, `always`. Shares `garden.farming.price_source` |
+| [Harvest Feast](garden.md#crop-fever-and-harvest-feast-farm-events) | Current and upcoming crops from Ted | `garden.harvest_feast` with `enabled`, `anywhere`, `rows` |
 | [Farm guide](garden.md#farming-speed-and-angles-360-gardenfarm_guide) | Compare live speed and angles with lane targets and tune speed from measured breaks | `garden.farm_guide` with `enabled`, `layout_<crop>`, `speed_tolerance`, `yaw_tolerance`, `pitch_tolerance`, `speed_title`, `look_title`, `save_look`, `reset_look`, `sign_suggest` |
 | [Look](garden.md#yaw-and-pitch-624-gardenlook) | Live yaw, pitch, facing and axis offset | `garden.look` (hidden by default) with `enabled`, `decimals`, `idle_seconds`, `tool_only`, `outside_garden` |
 | [Fishing focus](performance.md#fishing-crowds-354-performancefishing) | Hidden and nearby hooks, particle rate, sounds and optional FPS comparison | `performance.fishing` (hidden by default) with `when`, `crowd`, `crowd_fishing`, `linger_seconds`, `bobbers`, `chum`, `keep_players`, `hook_particle_radius`, `particle_ids`, `measure` |
@@ -555,6 +557,8 @@ The `garden.desk_pests_seen` trigger supplies `pests`, `plots`, `top` (empty if 
 once per Configure Plots opening when pests appear or the tab and menu disagree.
 
 `garden.pest_kill` supplies `pest` and loot `value` so far. `garden.pest_drop` supplies `pest`, `item`, `count`, `value` and `rare`. `garden.pest_valuable_drop` supplies the same fields except `rare`. Fire `garden.pest_profit_reset` to clear the session and retain the profile total.
+
+Use [Garden event values](garden.md#crop-fever-and-harvest-feast-farm-events) such as `garden.fever_seconds_left` and `garden.feast_next` in widgets and `garden.fever_start`, `garden.fever_end`, `garden.fever_drop` and `garden.feast_read` as rule triggers.
 
 The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expression` without the prefix and numeric `result`.
 

@@ -2385,6 +2385,25 @@
           "features": ["farm-direction"],
           "enable": ["garden.look"],
           "optional": true
+        },
+        {
+          "id": "farm_events",
+          "title": "Crop Fever and Feast",
+          "todo": [
+            "Farm with a Crop Fever tool until a fever starts",
+            "Watch the panel until the fever ends",
+            "Open Ted's Harvest Feast menu if the event runs",
+            "Open its All Crops menu"
+          ],
+          "judge": [
+            "Fever start and end lines are picked up",
+            "Countdown ends with the real fever",
+            "Drop lines are counted with their tier",
+            "In-season crops match the menu",
+            "Next-season times match the All Crops lore"
+          ],
+          "features": ["farm-events"],
+          "enable": ["garden.crop_fever", "garden.harvest_feast"]
         }
       ]
     },

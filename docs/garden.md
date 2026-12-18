@@ -744,3 +744,44 @@ Visitor quotes stop at Missing items! even when partial-delivery instructions fo
 Compact item and currency amounts must resolve to exact positive whole numbers. XP,
 powder, Bits and Pelts stay out of the item quote. Check individual missing-item
 markers and the ready-to-unlock plot prompt during the Garden playtest.
+
+## Crop Fever and Harvest Feast (farm-events)
+
+Both features default on and only display information. They leave chat, inventories and
+clicks alone. Neither sends data or requests a schedule.
+
+**Crop Fever** counts starts, local crop breaks during and outside fever, elapsed fever
+time, outside breaks per start, tier counts and drops per fever. Profit uses the Garden
+price source when the line arrives. Profit per hour uses time since Garden activation.
+Unpriced items stay visible without adding coins. A drop without a start still counts
+under Unknown. The first break can identify a missing crop. Later swaps do not split it.
+
+The countdown uses the announced seconds. A cure ends it early. Three seconds of grace
+allow a late cure without extending credited time. A missing cure, another start, observed
+zero health, leaving or disabling closes the run as a timeout. The card stays for 20 seconds.
+Under `garden.crop_fever`, `alert` defaults on for a title, `end_alert` enables a local
+sound and `always` keeps the card visible. Both latter switches default off.
+
+Widgets can read `garden.fever_active`, `garden.fever_seconds_left`, `garden.fever_count`,
+`garden.fever_breaks_avg`, `garden.fever_profit`, `garden.fever_drops` and
+`garden.fever_unpriced`. Rules receive `garden.fever_start` (crop), `garden.fever_end`
+(crop, seconds, breaks, value, timeout) and `garden.fever_drop` (tier, item, amount, value).
+
+**Harvest Feast** reads Ted's Harvest or Grand Feast menu for four known crop names
+without future or out-of-season lore. Open All Crops for per-crop times. The first
+upcoming change supplies the current countdown. No timed lore means no countdown.
+Times are saved per profile to the nearest minute. After the change, two SkyBlock
+month boundaries or 14 real days, reopen Ted's menu to refresh the data.
+Under `garden.harvest_feast`, `anywhere` shows the card outside the Garden (default off)
+and `rows` shows 1 to 8 upcoming crops (default 4).
+Use `garden.feast_crops`, `garden.feast_next` and `garden.feast_outdated` in widgets.
+The `garden.feast_read` trigger carries crops.
+
+### Not verified yet
+
+Record fever start (including contests and varying durations), cure and drops for every
+tier. CRAZY RARE and PRAY TO RNGESUS have reference names only. Check zero health on
+death and the tool's `ultimate_crop_fever` enchantment id. The tracker needs no tool check.
+Record both Feast titles including Grand Feast, the four current icons and their lore,
+All Crops names, both lore lines and durations over a day. Verify saved labels and
+counters after a game restart. Feast requirements, progress and rewards remain UNVERIFIED.

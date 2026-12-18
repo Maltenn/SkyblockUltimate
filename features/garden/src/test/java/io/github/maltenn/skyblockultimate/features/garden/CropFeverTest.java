@@ -1,0 +1,129 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import static io.github.maltenn.skyblockultimate.features.garden.CropFever.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Setting;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.api.world.BlockBroken;
+import io.github.maltenn.skyblockultimate.api.world.Vec3;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class CropFeverTest {
+    private static final Setting<Boolean> ENABLED = Setting.toggle("garden.crop_fever.enabled", true);
+    private Instant now = Instant.parse("2026-12-17T10:00:00Z");
+    private ReplayHarness game;
+    private Values values;
+
+    @BeforeEach void start(@TempDir Path folder) {
+        var module = new GeneratedModule().modules().getFirst();
+        game = ReplayHarness.withServices(folder, () -> now, new ModuleDescriptor(module.id(), module.dependsOn(),
+                module.features().stream().filter(f -> f.id().equals(Id.of("garden.crop_fever"))).toList()));
+        values = game.session().values();
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "garden", null));
+        game.accept(new Facts.Chat(GameText.of("Profile ID: 12345678-1234-1234-1234-123456789ab1"), false));
+    }
+
+    @AfterEach void healthy() { assertEquals(List.of(), game.errors()); }
+
+    private List<Map<String, Object>> listen(String name) {
+        var events = new ArrayList<Map<String, Object>>();
+        game.services().triggers().listen(Id.of("garden." + name), events::add);
+        return events;
+    }
+
+    private void chat(String text) { game.accept(new Facts.Chat(GameText.of(text), false)); }
+    private void begin() { chat(FarmEventPatterns.START.examples().getFirst()); }
+
+    private void wheat() {
+        game.kernel().events().post(new BlockBroken("minecraft:wheat", new Vec3(0, 70, 0), now.toEpochMilli()));
+    }
+
+    @Test void startBreaksAndCure() {
+        var starts = listen("fever_start");
+        var ends = listen("fever_end");
+        wheat();
+        begin();
+        assertTrue(values.get(ACTIVE).orElseThrow());
+        assertEquals(List.of("title Crop Fever - Unknown"), game.alerts());
+        assertEquals("Unknown", starts.getFirst().get("crop"));
+        wheat();
+        wheat();
+        now = now.plusSeconds(42);
+        game.ticks(20);
+        assertEquals(18L, values.get(SECONDS_LEFT).orElseThrow());
+        assertEquals(1L, values.get(BREAKS_AVG).orElseThrow());
+        chat(FarmEventPatterns.END.examples().getFirst());
+        assertEquals(Map.of("crop", "Wheat", "seconds", 42L, "breaks", 2L, "value", 0L, "timeout", false),
+                ends.getFirst());
+        assertFalse(values.get(ACTIVE).orElseThrow());
+        assertTrue(values.get(SECONDS_LEFT).isEmpty());
+        assertTrue(values.get(PANEL).isPresent());
+        now = now.plusSeconds(20);
+        game.ticks(20);
+        assertTrue(values.get(PANEL).isEmpty());
+        game.kernel().settings().set(ALWAYS, true);
+        assertTrue(values.get(PANEL).isPresent());
+    }
+
+    @Test void observedZeroHealthInterruptsAndSoundsOnlyWhenEnabled() {
+        var ends = listen("fever_end");
+        game.kernel().settings().set(ALERT, false);
+        game.kernel().settings().set(END_ALERT, true);
+        begin();
+        now = now.plusSeconds(4);
+        game.accept(new Facts.Chat(GameText.of("0/1086\u2764"), true));
+        assertEquals(true, ends.getFirst().get("timeout"));
+        assertEquals(4L, ends.getFirst().get("seconds"));
+        assertEquals(List.of("sound PING"), game.alerts());
+    }
+
+    @Test void graceAndExit() {
+        var ends = listen("fever_end");
+        begin();
+        now = now.plusSeconds(63);
+        game.ticks(20);
+        assertEquals(true, ends.getFirst().get("timeout"));
+        begin();
+        now = now.plusSeconds(6);
+        game.accept(new Facts.Location("mini2", "SKYBLOCK", null, "hub", null));
+        assertEquals(2, ends.size());
+        assertEquals(true, ends.getLast().get("timeout"));
+        assertEquals(6L, ends.getLast().get("seconds"));
+        assertTrue(values.get(ACTIVE).isEmpty());
+    }
+
+    @Test void quotesAndHandles() {
+        var drops = listen("fever_drop");
+        var ends = listen("fever_end");
+        game.prices().bazaar("SLICE", 700, 640).name("SLICE", "Enchanted Melon Slice");
+        chat("RARE DROP! You dropped 1x Mystery!");
+        assertTrue(values.get(UNPRICED).orElseThrow());
+        begin();
+        chat(FarmEventPatterns.DROP.examples().getFirst());
+        assertEquals(30720L, drops.getLast().get("value"));
+        assertEquals(30720L, values.get(PROFIT).orElseThrow());
+        assertEquals("Rare x2", values.get(DROPS).orElseThrow());
+        game.kernel().settings().set(ENABLED, false);
+        game.kernel().features().refresh();
+        assertEquals(30720L, ends.getFirst().get("value"));
+        assertTrue(values.get(COUNT).isEmpty());
+        begin();
+        game.ticks(20);
+        assertEquals(1, game.alerts().size());
+    }
+}
