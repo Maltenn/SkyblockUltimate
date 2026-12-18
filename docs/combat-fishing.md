@@ -1004,6 +1004,51 @@ and `slayer.fire_in_pit`. Triggers under `slayer.fire_` are `pillar` (seconds, h
 `pillar_missed` (hits_left), `pits` (source of health or blocks, percent for health) and
 `in_pit` (once per wave).
 
+#### Riftstalker Bloodfiend (#597, `combat.vampire`)
+
+In the Rift, the Slayer card follows your own Bloodfiend while its quest is active.
+It shows health even when the boss tag lacks the skull used by the general boss tracker.
+The helper is on by default and never clicks or uses an item.
+
+- **Twinclaws** counts down from the seconds on the tag. A plain tag shows **Now**.
+  The title adds **Ice** when you carry Holy Ice. This checks inventory only.
+- **Mania** starts on the tag or after 40 ticks of riding. The ride supplies the countdown.
+  The same row shows whether your feet are over green terracotta. Stepping off gives
+  **Back on the green**. An unreadable floor leaves the status blank and gives no warning.
+- **Steak** shows the HP left to reach 20% of maximum health. Wait for **Steak!** and
+  the green outline. Only the ready glyph on the health tag confirms the timing.
+- **Killer Spring and Blood Ichor** show counts and the distance to the nearest effect.
+  A ping marks the first effect in a group. Labels and outlines respect walls.
+
+**Settings** under `combat.vampire` include `twinclaws_title`, `mania_title`, `steak_title`,
+`ring_check`, `ring_alert`, `effect_alert`, `effect_guess` and the boss `outline`, all on.
+`mania_ride_seconds` sets the total ride duration (26 seconds, range 10–40).
+`steak_soon_hp` defaults to 300 (0–3,000, with 0 always showing the estimate).
+The ARGB defaults for `outline_color`, `steak_color` and `effect_color` are
+`FFFF5555`, `FF55FF55` and `FFFFAA00`.
+
+Leave both texture lists empty to guess from young, itemless heads first seen within eight
+blocks of the boss. **Spring?** means a likely Spring on tiers III–IV or either effect on V.
+Tiers I–II never guess. Once you identify a head, copy the **bare hash** shown by
+`/sbu values slayer.vampire_last_head_texture` into `ichor_textures` or `spring_textures`.
+Separate multiple hashes with commas and omit the `texture:` prefix. Filling either list
+switches both effects to exact matching, so capture both hashes before configuring them.
+
+**Values and triggers** use `slayer.vampire_`. Rules can read phase, tier, health, timers,
+ring safety, Steak readiness, effect counts and distance. Triggers announce Twinclaws,
+Mania start and end, leaving the ring, Steak readiness and the first effect.
+See [customization](customization.md#bloodfiend-rules) for keys and event fields.
+
+**Not verified yet.** Record a tier III+ fight and a tier V Ichor at Stillgore Château.
+Check the ownership line, tag heights and grouping, missing skull, full Mania text,
+Twinclaws timing, Steak glyph and `HOLY_ICE` item ID. Compare the vehicle type and 26-second
+ride estimate with landing and the reported 22 seconds of immunity. Check safe and unsafe
+floor blocks, both head hashes and false positives from nearby heads.
+
+**Not done yet.** Impel, Clotgoyles, Healing Melon, ring-coloured titles and built-in
+head hashes remain open. MobReader still needs to flag skull-less Bloodfiends as bosses
+for the shared highlight and timer.
+
 #### Slayer level (#306)
 
 **Slayer level** (`combat.slayer_level`) tracks Zombie, Spider, Wolf, Enderman, Blaze and

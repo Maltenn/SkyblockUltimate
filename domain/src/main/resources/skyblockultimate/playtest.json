@@ -950,6 +950,26 @@
           "optional": true
         },
         {
+          "id": "vampire",
+          "title": "Riftstalker Bloodfiend",
+          "where": "Stillgore Château, The Rift",
+          "todo": [
+            "Start a tier III+ Vampire quest and /sbu record start",
+            "Fight through one Mania, one Twinclaws and a Killer Spring",
+            "Steak the boss when the title shows"
+          ],
+          "judge": [
+            "Twinclaws countdown matches the tag and the hit",
+            "Mania hits 0 at landing and ring status matches your feet",
+            "Steak! shows exactly when the stake works",
+            "Spring row and label match the spring",
+            "Note /sbu values slayer.vampire_last_head_texture"
+          ],
+          "features": ["slayer-vampire"],
+          "enable": ["combat.vampire", "combat.slayer"],
+          "optional": true
+        },
+        {
           "id": "special_mobs",
           "title": "Runic and corrupted mobs",
           "where": "Any combat island with Corrupt Soil or a Totem of Corruption",

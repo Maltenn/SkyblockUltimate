@@ -23,6 +23,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Kuudra build](combat-fishing.md#kuudra-build-477-combatkuudra_build) | Ballista progress, piles left, helpers, rate, ETA, nearest pile and stun countdown | `combat.kuudra_build` with `markers`, `marker_range`, `beam`, `tags`, `stun_percent`, `drop_alert`, `done_alert`, `sound`, `hud`, `color_low`, `color_high` |
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
+| [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
@@ -624,6 +625,33 @@ Party fires `party.joined`, `party.left`, `party.ended`, `party.leader_changed`,
 
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
+
+### Bloodfiend rules
+
+Prefix each value and trigger with `slayer.vampire_`. For example, `slayer.vampire_steak`
+is both a readiness flag and a trigger when the glyph appears.
+
+| Values | Meaning |
+| --- | --- |
+| `phase`, `tier`, `health`, `max_health` | Phase in priority order (`mania`, `twinclaws`, `steak`, `damage`), quest tier and boss HP |
+| `twinclaws_seconds`, `mania_seconds` | Seconds left when the tag or ride provides a timer |
+| `mania_safe`, `mania_length` | On green when the floor is readable, and meter duration in seconds (ride setting minus two) |
+| `steak_hp`, `steak` | HP to 20% within the configured window, and the separate ready glyph flag |
+| `springs`, `ichors`, `effects_guessed` | Spring count including tier III–IV guesses, confirmed Ichor count and ambiguous tier V count |
+| `effect_distance`, `spring_guessed` | Nearest effect in blocks to one decimal place, and whether the label is tentative |
+| `last_head_texture` | Newest guessed head’s bare hash, retained after combat until the profile changes or the feature deactivates |
+
+For `combat.vampire.ichor_textures` and `combat.vampire.spring_textures`, paste the bare
+hash shown by `slayer.vampire_last_head_texture` exactly, without `texture:`. Separate hashes
+with commas. Leave both lists empty to allow guesses.
+
+| Trigger | Fields |
+| --- | --- |
+| `twinclaws` | `seconds` (−1 if unknown), `ice` (Holy Ice in inventory) |
+| `mania`, `mania_end` | Start gives `seconds` (−1 if unknown), end gives `lasted` in seconds |
+| `left_ring` | No fields. Fires when the floor changes from safe to unsafe during Mania |
+| `steak` | `health`, `max` (−1 if unknown) |
+| `effect` | First appearance in a group, with nearest `kind` (`spring`, `ichor` or `effect`), total `count` and `guessed` |
 
 ## For developers
 
