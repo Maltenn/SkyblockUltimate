@@ -1,0 +1,20 @@
+# Riddles and amounts: SkyOcean fetchur.json and Skyblocker Fetchur.java, read 2026-12-17
+# Day order UNVERIFIED: SkyblockAddons FetchurManager.java with Nether Quartz Ore replaced by Emerald
+# Reward: docs/game/mining.md and docs/game/economy-minions.md
+# reset=America/New_York
+# cycle=12
+# reward=Mithril Powder and 10 Bits
+key;day;amount;name;riddle;ids;names
+yellow_glass;1;20;Yellow Stained Glass;theyre yellow and see through;STAINED_GLASS:4;Yellow Stained Glass
+compass;2;1;Compass;its circular and sometimes moves;COMPASS;Compass
+mithril;3;20;Mithril;theyre expensive minerals;MITHRIL_ORE;Mithril
+firework;4;1;Firework Rocket;its useful during celebrations;FIREWORK;Firework Rocket
+coffee;5;1;Coffee;its hot and gives energy;CHEAP_COFFEE,DECENT_COFFEE,BLACK_COFFEE;Cheap Coffee,Decent Coffee,Black Coffee
+door;6;1;Door;its tall and can be opened;WOOD_DOOR,ACACIA_DOOR_ITEM,BIRCH_DOOR_ITEM,DARK_OAK_DOOR_ITEM,JUNGLE_DOOR_ITEM,SPRUCE_DOOR_ITEM,IRON_DOOR;Oak Door,Spruce Door,Birch Door,Jungle Door,Acacia Door,Dark Oak Door,Iron Door,Wooden Door
+rabbit_foot;7;3;Rabbit's Foot;theyre brown and fluffy;RABBIT_FOOT;Rabbit's Foot
+superboom;8;1;Superboom TNT;its explosive but more than usual;SUPERBOOM_TNT;Superboom TNT
+pumpkin;9;1;Pumpkin;its wearable and grows;PUMPKIN;Pumpkin
+flint_and_steel;10;1;Flint and Steel;its shiny and makes sparks;FLINT_AND_STEEL;Flint and Steel
+emerald;11;50;Emerald;theyre green and some dudes trade stuff for it;EMERALD;Emerald
+ender_pearl;;16;Ender Pearl;theyre round and green, or purple;ENDER_PEARL;Ender Pearl
+red_wool;12;50;Red Wool;theyre red and soft;WOOL:14;Red Wool

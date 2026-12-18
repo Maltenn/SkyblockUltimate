@@ -1391,6 +1391,98 @@ Use `/sbu record` or the guided playtest to check the following.
   play. If they do, a follow-up platform event could report the raw empty-slot count.
 - Check the chip beside the hotbar at GUI scales 2, 3 and 4.
 
+## Rare drops (#576, `everyday.chat_alerts`)
+
+A drop on any island updates your profile history, including drops below your alert level.
+The observed `chat.everyday.rare_drop` key reads RARE, VERY RARE, CRAZY RARE, INSANE,
+PRAY TO RNGESUS and PET DROP! lines. It separates counts such as `(2x Foul Flesh)`,
+`Mutant Nether Wart x9` and `You dropped 48x …!` from the name. It also handles square
+brackets, Diana digs, optional icons and Magic Find, and pest bonuses. A pest name in
+parentheses stays part of the item. Lines containing a colon are ignored.
+
+### Choose what interrupts you
+
+All settings below start with `everyday.chat_alerts.`. Set `drops` to `off`, `rare`,
+`very_rare` (default) or `crazy_rare`. Pets have their own `pets` switch (on).
+`always` and `never` take comma-separated exact item names, ignoring case. Both start
+empty. A name on both lists stays silent. These settings gate the title, sound and
+local line together. Rules still receive every drop.
+
+- `title_text` defaults to `{item}`. The title lasts three seconds. Pets and CRAZY RARE
+  or higher ring a bell. Other announced drops ping.
+- Turn on `line` (off by default) for a local message. Its `line_text` starts as
+  `{item}{count_text} · #{total}{ls_text}{value_text} · {gap_text}`.
+  Hover for lifetime quantity, lootshared quantity, first date, shortest and average
+  intervals, best and average personal Magic Find and known coins.
+- Add **Rare drops** in the HUD editor. It starts hidden. `card_rows` shows 1–10 recent
+  drops (default 5) with quantities, values when available, LS marks and ages.
+  The footer totals this session's drop lines and known value.
+
+### History and placeholders
+
+The `everyday_drops` tracker keeps the last 20 lines and 512 most recently dropped
+item names per profile across restarts. Each item keeps its first and last timestamps.
+Gaps use elapsed wall time, including time offline. Evicting an item starts its history
+over on the next sighting. `/sbu tracker reset everyday_drops` clears session counters
+and keeps the book and lifetime totals.
+
+A drop within three seconds after `fishing.lootshare_received` counts as lootshared.
+This requires `fishing.lootshare` to be enabled. It fires even without a matched mob,
+except in dungeons and Kuudra (`dungeon`, `kuudra`, `kuudras_hollow`). Shared drops
+and missing readings leave both personal Magic Find statistics unchanged.
+
+Each `drop.rare` trigger includes the current drop in its totals. Use these fields in
+rules and in the three templates. Missing numbers are omitted.
+
+| Fields | Meaning |
+| --- | --- |
+| `kind`, `rarity`, `line` | Full label including DROP!, lower snake case rarity, original plain line |
+| `item`, `count`, `item_id` | Clean name, quantity (default 1), resolved ID when known |
+| `magic_find`, `bonus` | Magic Find and separate numeric bonus such as Farming Fortune |
+| `price`, `value` | Known unit price and quantity times price at drop time |
+| `total`, `ls_total`, `session` | Item quantities on this profile, lootshared subset, this session |
+| `lootshare`, `first` | Shared drop and first sighting flags |
+| `since_seconds`, `drops_since` | Time and other drop lines since this item, absent on first sighting |
+| `best_magic_find`, `average_magic_find` | Personal readings for this item |
+| `count_text`, `mf_text`, `ls_text`, `value_text`, `gap_text` | Templates only. Optional ×count, +% MF, LS and coins with spacing, then first sighting or elapsed time and intervening drops |
+
+Try `{item} #{total} · {value:short}`. Formats are `short`, `comma`, `int`, `time`
+(seconds), `percent`, `upper` and `lower`. In the three templates, absent fields
+become empty, unknown names stay literal and blank settings use defaults. Output is
+one plain line up to 256 characters.
+
+Values for widgets and rules include `drop.session_count`, `drop.session_value`,
+`drop.total_count`, `drop.last_item` and `drop.last_value`. Counts here measure drop
+lines. An unpriced drop clears the last value.
+
+### Share by hand
+
+With `share` on (default), type `!drop` alone in chat. The first Enter fills a local
+`/pc` draft. Review it, then press Enter yourself to send. Only filling fires
+`drop.share_filled` with `item`. Repeated text gets a warning. A stale drop or a draft
+over 256 characters including the command gets no replacement. Sharing is SAFE under
+[our rules](research/hypixel-rules.md) because drops, timers and rules never send chat.
+
+Change `share_token` (default `!drop`), `share_minutes` (1–60, default 5) and
+`share_text` (default `RARE DROP! {item}{count_text}{mf_text} #{total}`). Switching
+profiles or restarting clears the share offer.
+
+### Not verified yet
+
+Use `/sbu record` for RARE, VERY RARE, CRAZY RARE, PET and, if available, INSANE
+and PRAY TO RNGESUS. Include a kill with Magic Find and someone else's kill without it,
+a counted drop (`(2x …)`), pest Farming Fortune, a Diana dig and a shared drop.
+Check LOOT SHARE order and delay, whether 26.4 prefixes a private-use icon and
+whether one drop can print twice. Run **Rare drop history** in the Hub playtest.
+
+### Not in this run
+
+Plain chat lacks pet rarity colours. There is no pricing by enchantment or pet,
+per-mob kill count or chance (slayer and Diana have separate trackers), dungeon RNG
+Meter or chest tracking. Slayer meters use `chat.combat.slayer_rng`. UNCOMMON DROP!
+and FLOOR DROP! shards, totem effects, a history browser, a `/sbu drops` command
+(no feature command API) and automatic messages are excluded.
+
 ## Sounds (#551, `everyday.sounds`)
 
 Put short Ogg Vorbis or WAV clips in `.minecraft/config/skyblockultimate/sounds/`.

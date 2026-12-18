@@ -1,0 +1,153 @@
+package io.github.maltenn.skyblockultimate.features.everyday;
+
+import static io.github.maltenn.skyblockultimate.features.everyday.ChatAlerts.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.text.TextInputs;
+import io.github.maltenn.skyblockultimate.api.ui.Tone;
+import io.github.maltenn.skyblockultimate.api.value.Values;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+
+class RareDropsTest {
+    @TempDir Path folder;
+    private Instant now = Instant.EPOCH;
+    private ReplayHarness game;
+    private Settings settings;
+    private Values values;
+    private final List<Map<String, Object>> drops = new ArrayList<>();
+    private static final String CORE = "CRAZY RARE DROP! Judgement Core";
+
+    @BeforeEach
+    void start() {
+        game = ReplayHarness.withServices(folder, () -> now,
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().settings();
+        values = game.session().values();
+        game.accept(new Facts.Location("mini1", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listen(Id.of("drop.rare"), drops::add);
+        profile("Apple", 1);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), game.errors().toString());
+    }
+
+    private void chat(String text) {
+        game.accept(new Facts.Chat(GameText.of(text), false));
+    }
+
+    private void profile(String name, int id) {
+        chat("You are playing on profile: " + name);
+        chat("Profile ID: 00000000-0000-0000-0000-00000000000" + id);
+    }
+
+    @Test
+    void rulesAndTitleIncludeCurrentDrop() {
+        chat(CORE);
+        now = now.plusSeconds(60);
+        chat(CORE);
+        assertEquals(2, drops.size());
+        assertEquals(2L, drops.getLast().get("total"));
+        assertEquals(60L, drops.getLast().get("since_seconds"));
+        assertEquals(0L, drops.getLast().get("drops_since"));
+        settings.set(TITLE_TEXT, "{item} #{total}");
+        chat(CORE);
+        assertTrue(game.alerts().contains("title Judgement Core #3"));
+        chat("VERY RARE DROP! (2x Foul Flesh)");
+        assertEquals("Foul Flesh", drops.getLast().get("item"));
+        assertEquals(2L, drops.getLast().get("count"));
+        assertEquals(2L, drops.getLast().get("session"));
+    }
+
+    @Test
+    void gatesOnlyAffectAnnouncements() {
+        chat("PET DROP! Rat");
+        assertEquals(List.of("title Rat", "sound BELL"), game.alerts());
+        settings.set(PETS, false);
+        chat("PET DROP! Rat");
+        settings.set(ALWAYS, "Sorrow, judgement core");
+        settings.set(NEVER, "JUDGEMENT CORE");
+        settings.set(LINE, true);
+        chat(CORE);
+        assertEquals(3, drops.size());
+        assertEquals(2, game.alerts().size());
+        chat("RARE DROP! Sorrow");
+        assertTrue(game.alerts().contains("title Sorrow"));
+        assertEquals("chat [SBU] Sorrow · #1 · first on this profile", game.alerts().getLast());
+        assertTrue(game.hovers().getLast().contains("Lifetime 1"));
+    }
+
+    @Test
+    void lootshareWindow() {
+        settings.set(LINE, true);
+        game.services().triggers().fire(Id.of("fishing.lootshare_received"), Map.of());
+        now = now.plusSeconds(1);
+        chat(CORE);
+        assertEquals(true, drops.getLast().get("lootshare"));
+        assertTrue(game.alerts().getLast().contains(" LS"));
+        now = now.plusSeconds(4);
+        chat(CORE);
+        assertEquals(false, drops.getLast().get("lootshare"));
+        assertEquals(1L, drops.getLast().get("ls_total"));
+    }
+
+    @Test
+    void pricesSessionResetAndProfileHistory() {
+        game.prices().name("COAL", "Coal").npc("COAL", 10);
+        chat("RARE DROP! (2x Coal)");
+        assertEquals(20.0, values.get(LAST_VALUE).orElseThrow());
+        assertEquals(20.0, values.get(VALUE).orElseThrow());
+        game.services().trackers().tracker(Id.of("everyday_drops")).resetSession();
+        game.ticks(20);
+        assertEquals(0L, values.get(SESSION).orElseThrow());
+        assertEquals(1L, values.get(TOTAL).orElseThrow());
+        profile("Pear", 2);
+        assertTrue(values.get(LAST).isEmpty());
+        assertTrue(values.get(LAST_VALUE).isEmpty());
+        assertEquals(0L, values.get(TOTAL).orElseThrow());
+        chat(CORE);
+        profile("Apple", 1);
+        assertEquals("Coal", values.get(LAST).orElseThrow());
+        chat("RARE DROP! Coal");
+        assertEquals(3L, drops.getLast().get("total"));
+        assertEquals(1L, drops.getLast().get("session"));
+        chat(CORE);
+        assertTrue(values.get(LAST_VALUE).isEmpty());
+    }
+
+    private Optional<TextInputs.Hint> hint(String text) {
+        return game.services().textInputs().hint(new TextInputs.Input(TextInputs.Kind.CHAT, text, List.of(), -1));
+    }
+
+    @Test
+    void shareRequiresAPlayerFill() {
+        List<Object> filled = new ArrayList<>();
+        game.services().triggers().listen(Id.of("drop.share_filled"), fields -> filled.add(fields.get("item")));
+        var empty = hint("!drop").orElseThrow();
+        assertEquals(Tone.WARNING, empty.tone());
+        assertTrue(empty.replacement().isEmpty());
+        chat(CORE);
+        var offer = hint(" !DROP ").orElseThrow();
+        assertEquals(Tone.SUCCESS, offer.tone());
+        assertEquals("/pc RARE DROP! Judgement Core #1", offer.replacement().orElseThrow());
+        assertTrue(filled.isEmpty());
+        hint(offer.replacement().orElseThrow());
+        assertEquals(List.of("Judgement Core"), filled);
+        var again = hint("!drop").orElseThrow();
+        assertEquals(Tone.WARNING, again.tone());
+        assertEquals(offer.replacement(), again.replacement());
+        settings.set(SHARE, false);
+        assertTrue(hint("!drop").isEmpty());
+    }
+}

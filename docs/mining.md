@@ -766,7 +766,71 @@ powder and the observed spent token count. Core stays invested.
 Record locked and unlocked ranks, the same perk with and without Blue Cheese,
 Mole, Mining Master, Core currency changes and the Reset item to verify these assumptions.
 
+## Fetchur (#582, `mining.fetchur`)
+
+Before talking to Fetchur, look for `20× Yellow Stained Glass? · 3/20` in the
+Dwarven Mines panel. The question mark means a forecast. The row turns green
+when you carry enough and disappears after his thanks or his come-back line.
+The daily state follows your profile across islands and restarts. A new day
+starts at midnight US Eastern, including daylight saving changes.
+
+1. **Asked** means Fetchur gave a riddle today. It overrides the forecast and
+   teaches this profile the item for that day of the month. An unknown clue
+   clears the guess and reports that the data needs an update.
+2. **Learned** uses a previous answer on the same calendar day number. Learning
+   the 1st leaves the 13th alone even though they share a seed.
+3. **Predicted** repeats a 12-item order starting on the 1st of each month.
+   The [table](../features/mining/src/main/resources/data/mining/fetchur.csv)
+   covers all 13 riddles. The older SkyblockAddons order is unverified. We
+   substituted Emerald for the retired Nether Quartz Ore in slot 11. Ender
+   Pearl can be asked and learned but has no known slot.
+
+The row and daily entry reminder wait for the first inventory snapshot. Counts
+include the hotbar and main inventory, matching accepted ids or exact clean
+names. Coffee accepts Cheap, Decent or Black, and doors include wood and iron.
+The separate chat answer after a riddle can read
+`Fetchur: 20× Yellow Stained Glass · you have 3 · 17 more ≈ 1,234 coins`.
+For each accepted id we use Bazaar instant buy, falling back to lowest BIN.
+The cheapest available unit price times the shortfall gives the estimate.
+No quote means `no price` and an absent cost. Coffee has no NPC buy estimate.
+
+All switches default on under `mining.fetchur`. Use `.enabled` for the feature,
+`.hud` for the row, `.chat` for the riddle answer and `.remind` for the first
+entry each day while unfinished. Turn off `.predict` to withhold both forecasts
+and all values until today's riddle. Fetchur's own chat stays intact.
+
+Rules use the `mining.fetchur_` prefix. Values are `item`, `key`, `amount`,
+`have`, `missing`, `cost`, `source`, `done`, `riddle`, `reset_seconds`, `reward`
+and `show`. The countdown updates every second. The reward is descriptive
+text only (Mithril Powder and 10 base Bits).
+
+With the same prefix, `request(item, amount, source)` fires on a new day and
+each solved riddle. `ready(item)` fires once when stocked and unfinished,
+`done(item)` once on completion and `reset(item)` at rollover. `unknown(riddle)`
+reports a new clue and `mismatch(predicted, asked, day)` flags the first
+disagreement each day.
+
+### Not verified yet
+
+Use `/sbu record` at Fetchur. Capture the exact `its`/`theyre` riddle, his
+response when short, hand-in, reward lines (Mithril Powder amount and Bits)
+and already-completed reply. Check vanilla ids and names for `STAINED_GLASS:4`,
+`WOOL:14`, doors and `FIREWORK`, and whether he accepts items from sacks.
+Record several dates to check the order and locate Ender Pearl.
+
+### Not done yet
+
+No craft-helper or Bazaar-buy link, sack or external storage count, NPC buy
+prices, chat hiding or rewriting, or waypoint. A craft link needs a craft
+helper first. The inventory snapshot has no per-item sack totals. Puzzler
+is separate. This feature is display only.
+
 ## Against the other mods
+
+- Fetchur forecasts before the conversation, learns corrections and shows the
+  shortfall and cost. Skyblocker replaces the clue with one of 12 answers.
+  SkyOcean answers 13 with amounts and a craft link after the riddle.
+  SkyHanni and SBO have no Fetchur helper.
 
 - **Ahead:** time left per commission from your pace (nobody shows it); Forge timers that survive
   islands and restarts with one alert per process; ability cooldown learned from your own cycle
