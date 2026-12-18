@@ -36,6 +36,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Target](combat-fishing.md#mob-health-bars-347-combathealth) | Mob health meter, DPS and time left | `combat.health` with `labels`, `style`, `full`, `range`, `max`, `target_range`, `own_boss`, `others`, `low_percent`, `color_high`, `color_mid`, `color_low` |
 | [Fire](combat-fishing.md#fire-pillars-and-pits-363-combatblaze_fire) | Demonlord pillar countdown, hits left and pit warnings | `combat.blaze_fire` with `title`, `sound`, `urgent`, `warn_at`, `pace_hits`, `others`, `link_range`, `marker`, `marker_color`, `urgent_color`, `pits`, `pit_percents`, `pit_lead`, `pit_blocks` |
 | [Bloodfiend](combat-fishing.md#riftstalker-bloodfiend-597-combatvampire) | Twinclaws, Mania, Steak and head effects on the Slayer card | `combat.vampire` with `enabled`, `twinclaws_title`, `mania_title`, `ring_check`, `ring_alert`, `steak_title`, `steak_soon_hp`, `mania_ride_seconds`, `effect_alert`, `effect_guess`, `ichor_textures`, `spring_textures`, `outline`, `outline_color`, `steak_color`, `effect_color` |
+| [Atoned Horror explosion](combat-fishing.md#atoned-horror-explosion-combatrevenant) | Charge countdown, blast ring and back-off warning | `combat.revenant` with `enabled`, `title`, `sound`, `back_off`, `label`, `ring`, `radius`, `boom_tenths`, `learn`, `color_danger`, `color_safe` |
 | [Damage](combat-fishing.md#damage-numbers-355-combatdamage) | Nearby splash DPS, crit share, biggest and profile best | `combat.damage` with `compact`, `digits`, `min`, `crit_style`, `merge`, `dps_range`, `big_hit` |
 | [Ragnarock](combat-fishing.md#ragnarock-491-combatragnarock) | Channel meter, Strength gain, buff and cooldown countdowns, session casts and cancels | `combat.ragnarock` with `show`, `cast_alert`, `cancel_alert`, `end_alert`, `title`, `sound`, `channel_seconds`, `buff_seconds`, `cooldown_seconds`, `fallback_percent` |
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
@@ -865,6 +866,8 @@ with commas. Leave both lists empty to allow guesses.
 | `left_ring` | No fields. Fires when the floor changes from safe to unsafe during Mania |
 | `steak` | `health`, `max` (−1 if unknown) |
 | `effect` | First appearance in a group, with nearest `kind` (`spring`, `ichor` or `effect`), total `count` and `guessed` |
+
+Under `slayer.revenant_`, read `state`, `booms`, `boom_seconds`, `boom_length`, `boom_learned`, `boom_distance`, `boom_inside`, `boom_last` and `boom_gap`. Triggers are `boom` (`seconds`, `distance`, `inside`, `index`) and `boom_end` (`lasted`, `measured`, `inside`).
 
 ## For developers
 

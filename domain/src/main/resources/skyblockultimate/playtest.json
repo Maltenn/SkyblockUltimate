@@ -1148,6 +1148,24 @@
           "optional": true
         },
         {
+          "id": "revenant",
+          "title": "Atoned Horror explosion",
+          "where": "Hub Crypts, tier V Revenant quest",
+          "todo": [
+            "Start a tier V Revenant quest and /sbu record start",
+            "Let the boss charge twice, stand back each time"
+          ],
+          "judge": [
+            "Boom! title shows as the boss freezes",
+            "Countdown hits 0 with the lightning",
+            "Ring matches where the blast kills",
+            "Note slayer.revenant_boom_last and _boom_gap"
+          ],
+          "features": ["slayer-revenant"],
+          "enable": ["combat.revenant", "combat.slayer"],
+          "optional": true
+        },
+        {
           "id": "special_mobs",
           "title": "Runic and corrupted mobs",
           "where": "Any combat island with Corrupt Soil or a Totem of Corruption",

@@ -206,6 +206,7 @@ Every built-in key (the test `GameStateDocTest` checks this table lists all of t
 | `mob.combat.vampire_twinclaws` | observed | `TWINCLAWS 1.2s`, `TWINCLAWS` · SkyHanni VampireSlayerFeatures.kt (twinclaws-name), Skyblocker TwinClawsIndicator.java · matched · Retained and tested |
 | `mob.combat.vampire_mania` | observed | `MANIA` · Skyblocker ManiaIndicator.java · matched · Retained and tested |
 | `mob.combat.vampire_steak` | observed | `Bloodfiend III 312/1,800❤ ҉`, `☠ Bloodfiend V 580/3,000❤ ҉` · SkyHanni VampireSlayerFeatures.kt (steak-health), Skyblocker StakeIndicator.java · matched · Retained and tested |
+| `mob.combat.atoned_boom` | observed | `Boom!` · SkyHanni DamageIndicatorManager.kt · matched · Retained and tested |
 | `mob.combat.fire_pillar` | observed | `7s 8 hits`, `3s 2 hits`, `1s 1 hit` (seconds and hits left) · SkyHanni FirePillarDisplay.kt · fixed · Read fractional seconds |
 | `mob.combat.kuudra_drop_open` | unverified | `Place a supply chest here!` · no reference · Record `kuudra` |
 | `mob.combat.kuudra_drop_done` | unverified | `Supply received!`, `✔` · no reference · Record `kuudra` |

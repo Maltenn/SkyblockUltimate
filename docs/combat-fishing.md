@@ -1292,6 +1292,37 @@ floor blocks, both head hashes and false positives from nearby heads.
 head hashes remain open. MobReader still needs to flag skull-less Bloodfiends as bosses
 for the shared highlight and timer.
 
+#### Atoned Horror explosion (`combat.revenant`)
+
+On your own tier V Revenant quest, the first `Boom!` tag starts a countdown on the Slayer
+card and above the boss. A title and sound warn you. The ring turns red at or inside the
+horizontal radius. Step outside it. If you are still inside with two seconds or less left,
+you get one “Back off” line and ping. The ring and label respect walls.
+
+**Settings** under `combat.revenant` default to on for `title`, `sound`, `back_off`, `label`,
+`ring` and `learn`. The [wiki snapshot](game/combat-slayers.md) suggests 5 seconds
+(`boom_tenths` 50, range 10–100) and 7 blocks (`radius`, range 3–15). Ring and label use
+`color_danger` (FFFF5555) inside and `color_safe` (FF7DCFFF) outside.
+
+**Timing.** SkyHanni’s DamageIndicatorManager.kt confirms the tag. We follow the same
+boss ID even if the health line disappears. Two consecutive reads without the tag confirm
+the end at the first absence. Reads can lag by 0.2 seconds. Only complete observations
+lasting 1–10 seconds count. After two, the median of up to five replaces the estimate
+and its `~` on this profile (tracker `revenant`, label `boom`). At zero the display stays
+on “now” until the tag disappears.
+
+**Values and triggers** use `slayer.revenant_`. See [customization](customization.md).
+`boom_last` includes short flashes. `boom_gap` measures seconds from first sight to the
+first charge, then between charge starts. Neither predicts the next blast.
+
+**Not verified yet.** Record two charges in the Hub Crypts. Check whether the tag starts
+at the freeze or the blast, its duration, repeats, height and whether it replaces health.
+Check the owner line, body visibility, actual radius and whether bedrock appears in block
+reads early enough to warn.
+
+**Not done yet.** Advance predictions, TNT circles (no TNT entity read), a TNT-safe spot,
+tier III/IV Enrage, other players’ bosses and party messages.
+
 #### Slayer level (#306)
 
 **Slayer level** (`combat.slayer_level`) tracks Zombie, Spider, Wolf, Enderman, Blaze and
