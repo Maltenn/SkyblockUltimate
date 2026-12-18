@@ -6,7 +6,10 @@ import io.github.maltenn.skyblockultimate.api.text.ChatFilter;
 import io.github.maltenn.skyblockultimate.core.ClientThread;
 import io.github.maltenn.skyblockultimate.core.ErrorSink;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Objects;
 
 /**
@@ -24,6 +27,8 @@ public final class ChatFilterRegistry implements ChatFilter {
     private final ClientThread thread;
     private final ErrorSink errors;
     private final List<Entry> filters = new ArrayList<>();
+    private final Set<Id> reported = new HashSet<>();
+    private long decorated;
     private long hidden;
     private long replaced;
 
@@ -49,10 +54,24 @@ public final class ChatFilterRegistry implements ChatFilter {
         if (filters.isEmpty() || line.length() > MAX_LINE) {
             return Decision.KEEP;
         }
+        List<Insert> merged = null;
         for (Entry entry : List.copyOf(filters)) {
             try {
                 Decision decision = hover == null ? entry.filter().decide(line) : entry.filter().decide(line, hover);
-                if (decision != null && !decision.keeps()) {
+                if (decision == null || decision.keeps()) continue;
+                if (decision.decorates()) {
+                    for (Insert insert : decision.inserts()) {
+                        if (insert.at() < 0 || insert.at() > line.length()
+                                || insert.spans().stream().mapToLong(span -> span.text().length()).sum() > 32) {
+                            if (reported.add(entry.owner())) {
+                                errors.report(entry.owner(), "chat filter", new IllegalArgumentException("Invalid insert"));
+                            }
+                            continue;
+                        }
+                        if (merged == null) merged = new ArrayList<>();
+                        merged.add(insert);
+                    }
+                } else {
                     if (decision.hide()) {
                         hidden++;
                     } else {
@@ -64,7 +83,10 @@ public final class ChatFilterRegistry implements ChatFilter {
                 errors.report(entry.owner(), "chat filter", e);
             }
         }
-        return Decision.KEEP;
+        if (merged == null) return Decision.KEEP;
+        merged.sort(Comparator.comparingInt(Insert::at));
+        decorated++;
+        return Decision.insert(merged);
     }
 
     public boolean isEmpty() {
@@ -73,6 +95,6 @@ public final class ChatFilterRegistry implements ChatFilter {
 
     /** Lines hidden and replaced since start, for {@code /sbu status}. */
     public String status() {
-        return "Chat filter: " + filters.size() + " filters, " + hidden + " lines hidden, " + replaced + " replaced";
+        return "Chat filter: " + filters.size() + " filters, " + hidden + " lines hidden, " + replaced + " replaced, " + decorated + " decorated";
     }
 }

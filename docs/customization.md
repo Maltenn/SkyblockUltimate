@@ -586,6 +586,7 @@ dungeon messages, achievements, blank lines and separators, and public chat ads.
 The optional HUD shows the total and last category. Rules can read `chat_filter.hidden_<id>`.
 `/sbu status` counts all filters, including other features using `ChatFilter`.
 `ChatFilter.Decision.styled` adds coloured spans, bold text and optional hover text, with the joined plain text as the fallback if styling is unavailable.
+`ChatFilter.Decision.insert` adds spans at plain text offsets while preserving original styles and interactions, leaving the line unchanged if the platform cannot split it safely.
 
 Each switch has a Route choice. Keep `hide` for silence, pick `action_bar` for the HUD line
 or `toast` for a card. For example, enable Lobby joins and set Route lobby joins to Toast.
@@ -598,7 +599,12 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | --- | --- | --- |
 | [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
 | [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label` |
+| [Profile icons](everyday.md#profile-icons-609-everydayprofile_icons) | Tab profile icons beside chat names | `everyday.profile_icons` · `enabled`, `ironman`, `bingo`, `stranded`, `public`, `party`, `guild` (includes Officer), `coop`, `private`, `hover`, `remember_minutes` |
 | [Compact chat](everyday.md#compact-chat-594-everydaychat_compact) | Short potion and bestiary lines, shortened coin amounts, originals on hover | `everyday.chat_compact` · `enabled`, `potions`, `potion_by`, `bestiary`, `coins` (off), `coins_min`, `hover` |
+
+Profile icons publish lobby counts `chat.profile_icons_ironman`, `chat.profile_icons_bingo`,
+`chat.profile_icons_stranded` and session insert count `chat.profile_icons_decorated`.
+The first sighting per name fires `chat.profile_mode_seen` with `name` and `mode`.
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `chat_compact.bestiary` (`line`, `from`, `to`, `closed_by`),

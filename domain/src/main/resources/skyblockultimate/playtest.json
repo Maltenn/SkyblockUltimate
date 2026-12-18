@@ -701,6 +701,16 @@
           "features": ["item-anvil"],
           "enable": ["items.anvil"],
           "optional": true
+        },
+        {
+          "id": "profile_icons",
+          "title": "Profile icons in chat",
+          "where": "Hub (busy lobby)",
+          "todo": ["Find an Ironman or Bingo player in the tab list", "Wait for them to talk in all chat", "Hover the icon", "If possible, check a Stranded player and guild or party chat"],
+          "judge": ["The icon sits right after the name", "Rank colours, hover and click on the name still work", "No double icon where Hypixel already shows one", "Note how Stranded players look in the tab list"],
+          "features": ["chat-profile-icons"],
+          "enable": ["everyday.profile_icons"],
+          "optional": true
         }
       ]
     },
