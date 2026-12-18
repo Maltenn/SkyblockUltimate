@@ -2107,3 +2107,17 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | --- | --- | --- |
 | `menu.george.title` | observed | SkyHanni GeorgeHelper.kt · `Offer Pets` |
 | `menu.george.offer` | unverified (no reference) | The offer amount in George's menu |
+
+## Superpairs (#559)
+
+| Key | Confidence | Source or purpose |
+| --- | --- | --- |
+| `menu.experiment.superpairs` | observed | SkyHanni ExperimentationTableApi.kt, Skyblocker SuperpairsSolver.java · `Superpairs (Metaphysical)` |
+| `menu.experiment.over` | observed | SkyHanni ExperimentationTableApi.kt · `Experiment Over` |
+| `menu.experiment.card_hidden` | observed | SkyHanni ExperimentationSuperpairApi.kt, Skyblocker SuperpairsSolver.java · `Click any button!` |
+| `menu.experiment.second_click` | observed | Skyblocker SuperpairsSolver.java · `Click a second button!` |
+| `menu.experiment.instant_find` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Next button is instantly rewarded!` |
+| `menu.experiment.clicks` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Remaining Clicks: 22` |
+| `menu.experiment.powerup` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Superpairs Powerup` |
+| `menu.experiment.book_enchant` | observed | SkyHanni ExperimentationTableApi.kt · `Smite VII` |
+| `menu.experiment.pet` | observed | SkyHanni ExperimentationTableApi.kt · `[Lvl 1] Guardian` |

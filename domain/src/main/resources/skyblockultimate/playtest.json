@@ -526,6 +526,30 @@
             "items.minion_storage"
           ],
           "optional": true
+        },
+        {
+          "id": "superpairs",
+          "title": "Superpairs memory",
+          "where": "Private Island",
+          "todo": [
+            "Play both add-ons, then start Superpairs at any tier",
+            "Turn two mismatched cards, then a twin of an earlier card",
+            "Hover a hidden card you have seen",
+            "Use a powerup if one turns up, then finish the round"
+          ],
+          "judge": [
+            "Remembered cards carry the same letter as their twin",
+            "The partner of the card you turned is marked",
+            "Clicks left and counts match the menu",
+            "Nothing is learned from the end reveal"
+          ],
+          "features": [
+            "item-experiment-pairs"
+          ],
+          "enable": [
+            "items.superpairs"
+          ],
+          "optional": true
         }
       ]
     },
