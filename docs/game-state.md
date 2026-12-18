@@ -2081,3 +2081,9 @@ The tables use plain text after formatting removal. Observed means a reference r
 | `chat.combat.dragon_eye_mine` | observed | SkyHanni DragonFeatures.kt, SBO PartyEventHints.kt | `☬ You placed a Summoning Eye! (2/8)` |
 | `chat.combat.dragon_eye_recovered` | observed | SkyHanni DragonFeatures.kt | `You recovered a Summoning Eye!` |
 | `chat.combat.dragon_eye_other` | unverified | no reference | Check other players' placements, names and rank tags |
+## Treasure fishing (#557)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.fishing.treasure` | observed | SkyHanni FishingProfitTracker.kt, RareDropMessages.kt, AttributeShardsData.kt, ChatFilter.kt · `GREAT CATCH! You caught 133,431 Coins!` · grade from GOOD/GREAT/OUTSTANDING. OUTSTANDING appears in the pattern only. |
+| `chat.fishing.dye_drop` | observed | Skyblocker DyeSpecialEffects.java · `WOW! [MVP+] Finch found a Treasure Dye #12!` · General dye format. Playtest the Treasure Dye name and whether other players' lines reach you. |

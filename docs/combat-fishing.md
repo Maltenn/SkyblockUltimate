@@ -3003,3 +3003,70 @@ minutes between casts. Confirm all four chat lines, compare measured waits again
 8 and 12 minutes, and check the recast limit, the one-minute despawn and whether each
 hook resets it. Check the 30 seconds per Gold Bait level and repeat on a Stranded island.
 Whether the server keeps the clock across a server change is unknown, so we reset by default.
+
+## Treasure fishing (#557, `fishing.treasure`)
+
+The Treasure card appears while fishing in water or lava on any island. It shows Good,
+Great and Outstanding counts, the share of reels that yielded treasure (after 20 reels),
+value and session coins per active hour, current and best streak, three dry counts and
+Treasure Dye count with reels since the last dye. The dry counts run left to right
+from any treasure to Great or better to Outstanding. All four dry counts and the best
+record persist per profile. Switch the card between session and profile totals.
+`/sbu tracker reset fishing_treasure` clears the session, including the current streak.
+
+A bobber disappearing after it was out counts as one reel. The next three seconds,
+up to the next reel, belong to that reel even if you recast. The first graded line
+extends the streak and resets the relevant dry counts. A miss ends the streak once
+that window closes. Unmatched lines still count toward grades and value, without
+changing streaks or the share of reels.
+
+A Treasure Dye announcement or a positive `DYE_TREASURE` inventory gain within
+ten seconds of a treasure line counts once, whichever arrives first. The API has no
+own-player name, so this is a timing estimate. Another player's announcement inside
+that window could count. Outside it, only a session diagnostic (`others`) counts
+ignored Treasure Dye announcements. It has no HUD or rule value.
+
+**Do not add treasure value to fishing profit.** This is a grade view of the same
+catch lines. Only `fishing.profit` gives the overall profit. The separate
+`fishing_treasure` tracker never writes to `fishing_profit`. Coins use face value,
+and items use the fishing profit price for their name times quantity. Dye uses the
+lowest BIN, falling back to the one-day average. Missing prices add zero and increment
+`unpriced`. Prices stay fixed at catch time.
+
+### Settings
+
+Under `fishing.treasure.`, `hud` and the `value` row default on. `show` defaults to
+`session` and also accepts `profile`. `alert_outstanding` and `alert_dye` default on
+for a title and sound. `streak_alert` (0–50, default 3) alerts at the chosen length.
+`dry_alert` (0–100000, default 0) fires a rule once per spell and highlights Dry
+at the threshold. Zero disables either threshold. For example, set `dry_alert` to
+300 and use the dry trigger for a reminder after 300 reels without treasure.
+
+### Values and triggers
+
+All keys below start with `fishing.treasure_`. Session values are `session`, `good`,
+`great`, `outstanding`, `per_hour`, `value`, `share` (percent after 20 reels),
+`streak` and `last` (for example `GREAT · 133,431 Coins`). Profile values are
+`total`, `best_streak`, `dry`, `dry_great`, `dry_outstanding`, `dyes` and `dry_dye`.
+
+| Trigger | Fields |
+| --- | --- |
+| `catch` | grade, item, count, value, streak, dry_before |
+| `dye` | treasures, reels, value, source (chat or item) |
+| `streak` | streak, best |
+| `dry` | reels, grade (any) |
+
+### Not verified yet
+
+Use `/sbu record` for several catches, ideally including Great, Outstanding and a
+Treasure Dye. Capture colours and icons for each grade and reward (coins, item, pet,
+shard), exact OUTSTANDING wording, delay after the reel and whether two lines can
+come from one reel. Check whether your dye line uses your name or “You”, includes
+a serial, reaches other players, and coincides with `ItemGained DYE_TREASURE`.
+Check whether other players' dye announcements reach you too.
+
+### Not in this run
+
+Double hook streaks, sharks per festival and Moby-Ducks belong to fish-records.
+There is no proven Treasure Dye chance for an expected reel count. This feature
+doesn't read Treasure Chance from stats, share streaks with a party or post to chat.

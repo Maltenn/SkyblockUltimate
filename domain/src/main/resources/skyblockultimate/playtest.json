@@ -812,6 +812,22 @@
           "optional": true
         },
         {
+          "id": "treasure",
+          "title": "Treasure catches",
+          "todo": [
+            "Keep fishing until a GOOD, GREAT or OUTSTANDING CATCH! line",
+            "Note the reward and whether the line shows the treasure icon"
+          ],
+          "judge": [
+            "Treasure card counts it under the right grade",
+            "Dry count resets, streak moves",
+            "Fishing profit adds it once"
+          ],
+          "features": ["fish-treasure"],
+          "enable": ["fishing.treasure", "fishing.tracker"],
+          "optional": true
+        },
+        {
           "id": "festival",
           "title": "Festival, cap and lootshare",
           "todo": [
