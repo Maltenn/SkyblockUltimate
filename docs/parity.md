@@ -25,7 +25,6 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
-| 1 | chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | #609 | 2026-12-17 22:51 |
 | 2 | item-evolving | Evolving item and stacking enchant progress | #615 | 2026-12-17 23:13 |
 | 3 | fish-junk-books | Highlight junk enchanted books from fishing | #616 | 2026-12-17 23:14 |
 | 4 | mine-dailies | King, Don Expresso and Fallen Star reminders | #617 | 2026-12-17 23:14 |
@@ -40,7 +39,9 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | 13 | ah-history-link | Open external auction history |  |  |
 | 14 | farm-direction | Live yaw and pitch display |  |  |
 | 15 | forage-floor-drop | Floor Drop highlights |  |  |
-| 16 | hunt-phantom | Mute repetitive phantom sounds |  |  |
+| 16 | hunt-phantom | Mute repetitive phantom sounds | #621 | 2026-12-17 23:28 |
+| 17 | item-power-stones | Power Stone guide and favorites |  |  |
+| 18 | item-reforge | Reforge recommendations and requirements |  |  |
 
 ## Milestones
 
@@ -66,6 +67,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
+- 2026-12-17 23:40: landed chat-profile-icons #609 in batch PR #622 (local gate: whole build with platform 4677 JUnit tests, 0 failed or skipped, client game test 386/386, node 16/16, quest validation; GitHub CI green). Manager merged the worker files onto current main by three-way merge (its worktree was two batches old), resolved the playtest.json conflict by hand and put its better-than row in the usual column order. Game text spot-checked: chat and tab formats against SkyHanni PlayerChatManager.kt and AdvancedPlayerList.kt example strings; Stranded suffix UNVERIFIED with a playtest step. Started hunt-phantom #621 (foraging, small experimental Sounds.quiet api on the existing sound mixin) from a study agent; 6 of 6 running. Promoted item-power-stones and item-reforge (hud rows skipped: they touch the overhaul). Workers still cannot write the git index. No usage limits. 228 merged, next milestone 235.
 - 2026-12-17 23:20: landed forage-queen-ant #611, item-anvil #610 and fish-rod-parts #612 in batch PR #614 (local gate: whole build with platform 4662 JUnit tests, 0 failed or skipped, node 16/16, quest validation; GitHub CI green; manager merged the npc_shop and anvil playtest steps by hand). Game text spot-checked: Queen Ant lines against the brief's Skysoft QueenAntWarning.kt check, XP levels against SkyHanni XPInInventories.kt REGEX-TEST, rod parts against Feesh RodPartUtils.kt. Started item-evolving #615 (items), fish-junk-books #616 (fishing; a wrong manager correction asking for a Tone instead of a packed slot tint stopped its first run, reverted and relaunched), mine-dailies #617 (mining), farm-pest-profit #618 (garden; manager kept invented loot-line variants out of catalogue examples) and combat-ghost #619 (combat) from five study agents; chat-profile-icons #609 finished at 23:05, harvest next run (needs the client game test). Promoted farm-direction, forage-floor-drop and hunt-phantom (med, S). Workers still cannot write the git index (manager committed). No usage limits. 227 merged; milestone 225 passed.
 - 2026-12-17 22:55: landed chat-history #604, price-npc-shops #603, mine-puzzler #607 and farm-desk-pests #606 in batch PR #613 (local gate: whole build with platform 4613 JUnit tests, client game test 386/386, node 16/16, quest validation; GitHub CI green). Workers still cannot write the git index (manager committed). Manager isolated PlotCostsTest from the new default-on desk pest overlay (setting off in setup; the combined case is tested in DeskPestsTest). Started forage-queen-ant #611, chat-profile-icons #609 (experimental ChatFilter.Insert), item-anvil #610, fish-rod-parts #612 with briefs from four study agents; 4 of 6 running (other queued rows are in items). Promoted chat-todos, item-compactor, item-experiment-chrono, ah-history-link. No usage limits. 224 merged, next milestone 225.
 - 2026-12-17 22:45: landed slayer-vampire #597, hunt-trap #598, fish-thunder-bottle #600 and mine-scrap #601 in batch PR #605 (local gate: whole build with platform 4538 JUnit tests, client game test 334/334, node 16/16, quest validation; CI green; no merge conflicts). Manager fixed ItemsTest to exclude the new ItemGuard.Action.MENU from the item-lock loop (it belongs to the Huntrap guard). Spot-checked game text: Bloodfiend Steak/Twinclaws/Mania against SkyHanni VampireSlayerFeatures.kt and Skyblocker vampire indicators, Huntrap toolkit title and Status: EMPTY against SkyHanni HuntrapMisclickPrevention.kt; bottle charge lore UNVERIFIED with a playtest step. Started farm-pest-bait #602, price-npc-shops #603, chat-history #604 (6 of 6 running). Promoted price-ironman and fish-rod-parts to keep 10 queued. Then landed farm-pest-bait #602 in batch PR #608 (4551 JUnit tests, node 16/16, CI green) and started farm-desk-pests #606 and mine-puzzler #607 (4 of 6 running at the end: price-npc-shops, chat-history, farm-desk-pests, mine-puzzler); promoted chat-profile-icons. No usage limits. 220 merged, next milestone 225.
@@ -190,7 +192,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-autocomplete | SkyBlock command autocomplete | SB | missing | high | M | done | #325, PR #335 (batch, local gate). Needs recording. |
 | chat-confirm | Highlight confirmation prompts | SB | missing | med | S | done | PR #435 (#422). |
 | chat-todos | Personal SkyBlock task list | SH | missing | med | M | next | Promoted 2026-12-17 22:55 to keep 10 queued. Persistent checklists with reusable task templates. |
-| chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | SO/SS | missing | med | S | codex | #609, started 2026-12-17 22:51 (adds experimental ChatFilter.Insert; platform hook + client game test). Promoted 2026-12-17 22:35 to keep 10 queued. From tab or name data the client already has; local display only. |
+| chat-profile-icons | Ironman, Bingo and Stranded icons beside player names | SO/SS | missing | med | S | done | #609, PR #622 (adds experimental ChatFilter.Insert; needs recording: Stranded tab look, Bingo colours). Promoted 2026-12-17 22:35 to keep 10 queued. From tab or name data the client already has; local display only. |
 | chat-bridge | Guild Discord-bridge message formatting | SO | missing | med | S | done | #553, PR #555. Default style keeps the Guild > prefix so chat tabs still sort it. |
 | chat-sack-watch | Alert when chosen sack items are gained | SO | partial | med | S | done | PR #543 (#538). Chosen-item alerts, milestones, stored-total thresholds, stall warning. |
 | chat-prefix-icons | Compact icon prefixes for Party, Guild, Friend, Co-op and NPC | SO | missing | low | S | todo | Keep the original text for copying. |
@@ -215,8 +217,8 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | item-slot-lock | Lock inventory and hotbar slots | SB | missing | high | M | done | #436, PR #454. Needs recording. |
 | item-enchant | Colored and compact enchantment lore | SH/SB | missing | high | M | done | #345, PR #356; needs recording. Distinguish ultimate, maximum and underleveled enchants. |
 | item-anvil | Anvil combining assistant | SH/SB | missing | med | M | done | PR #614. #610, started 2026-12-17 22:52. Promoted 2026-12-17 20:30 to keep 10 queued. Show compatible books and resulting enchantment levels. Beyond this: docs/mods/SkyOcean.md. |
-| item-reforge | Reforge recommendations and requirements | SH | partial | med | M | todo | Upgrade audit detects missing reforges without comparing alternatives. |
-| item-power-stones | Power Stone guide and favorites | SH/SB | missing | med | M | todo | Compare unlocked powers and stat distributions. |
+| item-reforge | Reforge recommendations and requirements | SH | partial | med | M | next | Promoted 2026-12-17 23:40 to keep 10 queued. Upgrade audit detects missing reforges without comparing alternatives. |
+| item-power-stones | Power Stone guide and favorites | SH/SB | missing | med | M | next | Promoted 2026-12-17 23:40 to keep 10 queued. Compare unlocked powers and stat distributions. |
 | item-tuning | Accessory tuning point overview | SH/SB | missing | med | M | done | #587, merged in batch PR #599 (2026-12-17). Two Thaumaturgy lore lines UNVERIFIED, needs recording. Promoted 2026-12-17 20:30 to keep 10 queued. Show assigned and unspent tuning points. |
 | item-accessories | Missing accessory and upgrade helper | SB | missing | high | L | todo | Prioritize affordable Magical Power improvements. Beyond this: docs/mods/SkyOcean.md. |
 | item-pet-xp | Pet XP and level progress tooltip | SH | missing | high | S | done | PR #239 (#227). Shared api PetLeveling; next level, to max, overflow, active-pet XP/h and ETA. Needs in-game check. |
@@ -484,7 +486,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | hunt-box | Hunting box contents and value | SH/SB | missing | high | M | done | #406, merged in batch PR #419 (2026-12-17). Manager fixed local pattern compile and slot-mark refresh. Needs recording. |
 | hunt-trap | Huntrap misclick protection | SH | missing | med | S | done | #598, PR #605 (2026-12-17 22:45; needs recording). #598, started 2026-12-17 22:10. Brief G:\sbu-manager\briefs\hunt-trap.md (adds ItemGuard.Action.MENU, cases in ItemProtection and SlotLock, platform hook and a client game test). Warn before unintended interactions. |
 | hunt-safari | Safari creature and Hideyho helper | SH/SB | missing | med | M | todo | Track event targets and visible creature indicators. |
-| hunt-phantom | Mute repetitive phantom sounds | SH/SB | missing | med | S | next | Promoted 2026-12-17 23:15 to keep 10 queued. Context-specific sound filtering. |
+| hunt-phantom | Mute repetitive phantom sounds | SH/SB | missing | med | S | codex | #621, started 2026-12-17 23:28 (features/foraging; adds experimental Sounds.quiet + platform hook, needs client game test). Promoted 2026-12-17 23:15 to keep 10 queued. Context-specific sound filtering. |
 | hunt-coupon | Agatha coupon profit comparison | SH | missing | low | S | todo | Compare available rewards using market prices. |
 | forage-shulker | Recolour Galatea shulkers for visibility | SO | missing | low | S | todo | Colour change on visible mobs only. |
 | forage-axe | Throwing Axe predicted and thrown log highlights | SS | missing | med | M | todo | Visible logs only; red for overlap with a recent throw. |
