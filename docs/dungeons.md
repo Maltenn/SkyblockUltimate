@@ -1730,3 +1730,63 @@ name. A mismatch prevents a time.
 
 Party messages, teammate times, locations, missing terminals, practice, device timing,
 in-menu timing and changes to solvers or dungeon splits.
+
+## Kuudra splits (`dungeons.kuudra_splits`)
+
+The timer lives in dungeons to share its split records, HUD calculations and server clock.
+It works in both `kuudra` and `kuudras_hollow`. It only displays information locally.
+
+Elle's supplies-in-lava line starts a fresh clock. The sidebar has ten seconds to supply
+the tier. A phase cue before the tier is known cancels the attempt. Joining late gives no
+estimate. The sidebar's Time Elapsed is shown separately and never adjusts the timer.
+
+| Tier | Phases in order |
+| --- | --- |
+| T1 Basic and T2 Hot | Supplies, Build, Kill |
+| T3 Burning and T4 Fiery | Supplies, Build, Stun, Kill |
+| T5 Infernal | Supplies, Build, Stun, Damage, Lair |
+
+Supplies ends at Elle's collection message. If combat detects the final delivery first,
+we remember its time and wait up to three seconds for Elle. The Ballista ready line
+ends that wait immediately and finishes Build. Stun ends at the first distraction line.
+Damage ends at Elle's lair question. Only `KUUDRA DOWN!` ends Kill or Lair. POW is ignored.
+
+A missed boundary leaves gaps on both sides. Observed cues can advance past missing
+phases. Unverified cues only count in their own phase. Only completed runs save real-time
+segment and cumulative bests per tier and profile, plus the last ten sets of marks.
+A first time establishes the baseline. Leaving, changing profile, server or tier, a fresh
+connection, a new start or 30 minutes without completion discards an unfinished attempt.
+
+Pace adds completed time, the greater of live time and the current phase best, and
+all later phase bests. It needs all those bests. Expand for completed phases, tick time
+when both endpoints have readings, pace versus run best, sum of bests, lag and Hypixel time.
+The result names the biggest loss or counts improved phases against previous records.
+
+Under `dungeons.kuudra_splits.`, `enabled`, `hud`, `ticks` and `summary` default on.
+`lines` adds local phase messages and `best_sound` plays a chime for a new run best.
+Both default off. Summary takes priority on the last phase. `result_seconds` defaults
+to 20 (0–120, zero hides immediately).
+
+Live values under `kuudra.` are `split` (lowercase phase), `split_seconds`, `split_delta`,
+`run_seconds`, `run_pace`, `run_lag`, `run_best` and `sum_of_best`. Unknown values are absent.
+`last_run_seconds` survives the result until leaving or a session or profile reset.
+
+- `kuudra.split` fires once per recorded phase end with numeric `tier`, display `name`,
+  `seconds`, `ticks` (tick time in seconds), `total`, `best`, `delta` and `new_best`.
+  Missing starts give −1 seconds and missing tick time gives −1. Here `new_best` means
+  faster than your best so far. Only completed runs confirm and count phase bests.
+- `kuudra.run_done` gives `tier`, `seconds`, `lag` (−1 if unavailable), `best`, `delta`,
+  `new_best` and `phase_bests`. Both events use previous bests in seconds and signed
+  differences. Missing comparisons give zero delta. First times give false for `new_best`.
+
+### Not verified yet
+
+Record each tier. Confirm the supplies and stun lines, a single start on each tier,
+a standalone `KUUDRA DOWN!`, the order of POW, lair and completion, whether T1 or T2
+ever needs a stun, when Time Elapsed starts and what a wipe prints.
+
+### Not in this run
+
+Fuel, eaten, individual supplies and Fresh Tools splits, party messages, a history
+screen, rewards, runs per hour (`kuudra-records`, `kuudra-profit`), body health splits,
+a SupplyRun fix or changes to DungeonSplits, SplitHud or SplitRecords.

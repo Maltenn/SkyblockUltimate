@@ -1,19 +1,24 @@
 package io.github.maltenn.skyblockultimate.features.items;
 
 import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.text.TextPattern;
 import java.util.*;
 
 final class ChronoGoal {
     private final Map<SuperpairsTier, Integer> goals = new EnumMap<>(SuperpairsTier.class);
 
     ChronoGoal(Menu menu) {
+        this(menu, ChronomatronPatterns.CHAIN);
+    }
+
+    ChronoGoal(Menu menu, TextPattern line) {
         for (var item : menu.items()) {
             var tiers = EnumSet.noneOf(SuperpairsTier.class);
             collect(item.name(), tiers);
             int last = 0;
-            for (String line : item.lore()) {
-                collect(line, tiers);
-                var match = ChronomatronPatterns.CHAIN.compiled().matcher(line);
+            for (String text : item.lore()) {
+                collect(text, tiers);
+                var match = line.compiled().matcher(text);
                 if (match.find()) last = ChronoFrame.number(match.group("chain")).orElse(last);
             }
             if (last > 0 && tiers.size() == 1) goals.put(tiers.iterator().next(), last);

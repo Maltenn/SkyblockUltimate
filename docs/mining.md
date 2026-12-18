@@ -1200,3 +1200,60 @@ Shipped spots need a recording and a core loader change. Paths and a map
 mineshafts, Crystal Hollows (`mine-hollows-spots`), sharing learned spots with
 `mining.commission_route`, regrowth timers, hotkeys, commands, individual
 deletion and imports from other mods are outside this feature.
+
+## Crystal Hollows zone borders (`mining.area_walls`)
+
+In the Crystal Hollows, approach a border to see a small grid in the colour of the
+zone across it. Stone hides the grid and its label. The Zone border card gives
+the name, distance and direction even in a narrow tunnel. Commission targets
+take priority over the Magma Fields heat warning colour. Hold HUD details to
+see the current zone, remaining borders in distance order and Nucleus sides learned.
+
+The provisional map covers x/z 202–824 and y 31–189 (`StructureLocations.inside`
+and [mining notes](game/mining.md)). The midpoint and `commission_places.csv`
+give x and z 513. Above the Magma Fields (initially y < 64), the quadrants are
+Jungle NW, Mithril Deposits NE, Goblin Holdout SW and Precursor Remnants SE,
+following `CompassSolver.ZONES` and the commission table.
+
+Every four ticks we sample feet and sidebar. A position counts only after two
+more seconds with the same zone. A changed name or server, missing position or
+jump over eight blocks discards pending evidence. Special rooms use geometry
+alone. Three contradictory samples a second apart can shift a seam, starting
+with the least extreme reading. Errors over eight blocks are ignored. Close
+bounds give their midpoint and crossed bounds reset the seam.
+
+We know only the Nucleus centre. Walk across each side and pause on both sides.
+The map pairs the furthest inside point with a quadrant observation within four
+blocks, at least two blocks clear of a corner along the other axis. Each side
+appears independently. All four are needed for geometry alone to identify the
+interior. Learned coordinates carry across lobbies because only rooms move.
+
+The feature defaults on. Under `mining.area_walls.`, `lines` controls the grid,
+`labels` its names, `floor` the Magma boundary, `nucleus` guidance inside the
+Nucleus and `hud` the card. Range (`range`) defaults to 16 blocks, adjustable
+from 4 to 48 with a 12-block floor display cap. Turn off `learn` to freeze
+the map. Share the `learned` text, paste a friend's or clear it to reset.
+
+Rules can read `mining.hollows_zone`, `mining.hollows_next`,
+`mining.hollows_next_distance` (whole blocks down), `mining.hollows_next_side`
+and `mining.hollows_wanted` (comma-separated commission zones).
+`mining.hollows_zone_entered` supplies `zone` and `from` one block inside
+(empty origin on arrival). `mining.hollows_border_near` supplies `zone`,
+`side` and `blocks`, rearming after two extra blocks or a zone change.
+Both work with lines off.
+
+### Not verified yet
+
+Record all three seams to the block, their straightness, quadrant assignments
+and the zone at y 64.0. Check each Nucleus side and whether the box holds at
+all heights. Capture the six full sidebar names, names in tunnels beside special
+rooms and sidebar lag at high ping to check the two-second delay. Check grid
+readability at four-block spacing in narrow tunnels. Keep the session's
+`learned` text as the source for confirmed coordinates.
+
+### Not in this run
+
+No shipped Nucleus dimensions, filled planes, through-wall rendering, special
+room borders, Hollows map (Skyblocker has one), Heat meter or alert, Dwarven
+Mines or Glacite borders. Reconcile the one-block disagreement between
+`CompassSolver` and `commission_places.csv` separately after recording.

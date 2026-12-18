@@ -1,0 +1,141 @@
+package io.github.maltenn.skyblockultimate.features.garden;
+
+import io.github.maltenn.skyblockultimate.api.item.SlotDecoration;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.skyblock.SkyblockValues;
+import io.github.maltenn.skyblockultimate.api.time.SkyblockCalendar;
+import io.github.maltenn.skyblockultimate.api.ui.*;
+import io.github.maltenn.skyblockultimate.api.value.ValueReader;
+import java.time.Duration;
+import java.util.*;
+
+import static io.github.maltenn.skyblockultimate.features.garden.ComposterPayback.*;
+import static io.github.maltenn.skyblockultimate.features.garden.ComposterUpgrade.*;
+
+record ComposterUpgradeCards(ComposterPayback plan, Optional<Long> balance) {
+    record Tips(List<TooltipLine> normal, List<TooltipLine> shift) {}
+
+    private static String time(long seconds) {
+        return SkyblockCalendar.countdown(Duration.ofSeconds(seconds));
+    }
+
+    private static String coins(double amount) {
+        return (amount < 0 ? "-" : "") + GardenHud.compact(Math.round(Math.abs(amount)));
+    }
+
+    private static String step(Result r) {
+        int level = r.entry().level();
+        return r.upgrade().title + " " + level + (r.entry().maxed() ? "" : "→" + (level + 1));
+    }
+
+    private static String cost(Result r) {
+        return coins(r.total().orElseThrow()) + (r.withoutBrass() ? " without Brass" : "");
+    }
+
+    private String status(Result r) {
+        return switch (r.verdict()) {
+            case PAYS -> time(r.seconds());
+            case MAXED -> "Max";
+            case NO_COST -> "Cost not shown";
+            case UNPRICED -> "Unpriced";
+            case LOSS -> "At a loss";
+            case NO_QUOTE -> plan.complete() ? "Missing price" : "Some tiers unread";
+            case NO_GAIN -> r.tankAfter() > r.tankBefore()
+                    ? "+" + time(r.tankAfter() - r.tankBefore()) + " tank" : "No gain";
+        };
+    }
+
+    private Tone tone(Result r) {
+        return switch (r.verdict()) {
+            case LOSS -> Tone.DANGER;
+            case UNPRICED -> Tone.WARNING;
+            case MAXED, NO_COST, NO_QUOTE -> Tone.INFO;
+            default -> best(r) ? Tone.ACCENT : Tone.NEUTRAL;
+        };
+    }
+
+    private boolean best(Result r) { return r.pays() && plan.ranked().getFirst() == r; }
+
+    Element panel() {
+        var rows = new ArrayList<Element>();
+        for (var r : plan.ranked()) {
+            String value = status(r);
+            if (r.total().isPresent() && r.verdict() != Verdict.LOSS) {
+                value = cost(r) + (plan.complete() ? " · " + value : "");
+            }
+            rows.add(Ui.row(step(r), value, tone(r)));
+        }
+        rows.add(Ui.hint(!plan.complete() ? "Some tiers unread" : plan.hours() == 0
+                ? "Always refilled" : "Refill every " + plan.hours() + "h"));
+        var header = plan.best().map(r -> Ui.header("Upgrades", Ui.chip(time(r.seconds()), Tone.SUCCESS)))
+                .orElseGet(() -> Ui.header("Upgrades"));
+        return Ui.card(header, rows);
+    }
+
+    private static String brass(Optional<Long> balance, long needed) {
+        return balance.map(n -> String.format(Locale.US, "%,d / ", n)).orElse("")
+                + String.format(Locale.US, "%,d", needed);
+    }
+
+    Element hover(Result r) {
+        var rows = new ArrayList<Element>();
+        for (var ingredient : r.ingredients()) {
+            var p = ingredient.part();
+            var price = ingredient.price();
+            rows.add(Ui.row(p.name() + " x" + p.amount(), price.isPresent()
+                    ? coins(price.getAsDouble()) : "Unpriced", price.isPresent() ? Tone.NEUTRAL : Tone.WARNING));
+        }
+        if (r.brass() > 0) {
+            String extra = r.brassCoins().isPresent() ? " · " + coins(r.brassCoins().getAsDouble()) : "";
+            rows.add(Ui.row("Brass", brass(balance, r.brass()) + extra,
+                    balance.orElse(r.brass()) < r.brass() ? Tone.WARNING : Tone.NEUTRAL));
+        }
+        rows.add(Ui.row("Total", r.total().isPresent() ? cost(r) : status(r), tone(r)));
+        if (!r.entry().maxed()) {
+            if (Double.isFinite(r.gain())) {
+                rows.add(Ui.row("Profit/h", coins(r.before()) + " → " + coins(r.after())));
+            }
+            if (r.total().isPresent()) rows.add(Ui.row("Payback", status(r), tone(r)));
+            if (plan.complete() && r.tankBefore() != r.tankAfter()) {
+                rows.add(Ui.row("Full tank", time(r.tankBefore()) + " → " + time(r.tankAfter())));
+            }
+            var quote = plan.quote();
+            if (plan.complete() && !quote.matter().isEmpty() && !quote.fuel().isEmpty()) {
+                rows.add(Ui.hint(quote.matter().getFirst().name() + " · " + quote.fuel().getFirst().name()));
+            }
+        }
+        return Ui.card(Ui.header(step(r)), rows);
+    }
+
+    Tips tips(Result r) {
+        String line = "Payback " + status(r);
+        if (r.total().isPresent()) line += " · " + coins(r.total().getAsDouble()) + " coins"
+                + (r.withoutBrass() ? " without Brass" : "");
+        String extra = Double.isFinite(r.gain()) ? " · " + ComposterQuote.signed(r.gain()) + "/h" : "";
+        return new Tips(List.of(new TooltipLine(line, TooltipLine.GOLD)),
+                List.of(new TooltipLine(line + extra, TooltipLine.GOLD)));
+    }
+
+    static String shortTime(long seconds) {
+        if (seconds < 3600) return "<1h";
+        if (seconds < 48 * 3600) return seconds / 3600 + "h";
+        return seconds > 99 * 86400 ? "99+" : seconds / 86400 + "d";
+    }
+
+    Optional<SlotDecoration> mark(Result r, boolean text, boolean tint) {
+        var label = text && r.pays() ? Optional.of(shortTime(r.seconds())) : Optional.<String>empty();
+        var color = !tint ? OptionalInt.empty() : best(r) ? OptionalInt.of(0x8056DF94)
+                : r.entry().ready() ? OptionalInt.of(0x80FFAC42) : OptionalInt.empty();
+        return label.isEmpty() && color.isEmpty() ? Optional.empty()
+                : Optional.of(new SlotDecoration(label, 0xFFFFFF, color));
+    }
+
+    static Element hud(ValueReader values) {
+        var name = values.get(NEXT);
+        if (name.isEmpty()) return Element.EMPTY;
+        return Ui.card(Ui.row("Next", name.get() + " " + values.get(LEVEL).orElse(0L)),
+                Ui.row("Payback", time(values.get(PAYBACK).orElse(0L)), Tone.SUCCESS),
+                Ui.row("Cost", coins(values.get(COST).orElse(0d))),
+                Ui.row("Brass", brass(values.get(SkyblockValues.BRASS), values.get(BRASS).orElse(0L))));
+    }
+}

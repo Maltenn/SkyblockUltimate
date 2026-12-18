@@ -19,6 +19,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
 | [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
+| [Composter upgrades](garden.md#composter-upgrades-gardencomposter_upgrade) | Next tier by payback, optional HUD and purchase trigger | `garden.composter_upgrade` with `enabled`, `refill_hours`, `count_brass`, `panel`, `hover`, `tooltip`, `slot_text`, `tint` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
@@ -67,6 +68,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Chat history](everyday.md#chat-history-604-chathistory) | Scrollback and local restore | `chat.history.enabled`, `chat.history.limit`, `chat.history.save` |
 | [Chat channel](everyday.md#chat-channel) | Outgoing destination, DM time and warnings | `everyday.chat_channel.enabled`, `everyday.chat_channel.show` |
 | [Connection](everyday.md#connection-346) | TPS, ping and likely cause of stalls on Hypixel | `everyday.connection.hud`, `.stall_ms`, `.lag_tps` |
+| [Recent servers](everyday.md#recent-servers-everydayserver_history) | Time here and recent public servers. Expand for stay lengths. Hidden by default | `everyday.server_history.show_id`, `.card_rows` |
 | [Quiver](everyday.md#quiver) | Selected arrow count, fill meter and minutes left while shooting | `everyday.quiver.enabled`, `everyday.quiver.show` |
 | [Active pet](everyday.md) | Level, rarity, XP meter, XP/h and ETA. Hold Left Alt for the held item | `everyday.pet.enabled` |
 | [Mayor and election](everyday.md#mayor-and-election) | Perks, vote leaders, special elections and Jerry's rotation | `everyday.mayor.enabled` |
@@ -79,6 +81,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
 | [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to learned tunnel veins, collector gems first | `mining.tunnel_gems.hud` |
+| [Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) | Nearest Crystal Hollows zone, distance and direction, highlighted for open commissions | `mining.area_walls.hud` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
 | [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
@@ -124,6 +127,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
+| [Ultrasequencer](prices.md#ultrasequencer-itemsultrasequencer) | Number positions, next two slots and bonus goal | `items.ultrasequencer.enabled`, `.numbers`, `.mark_next`, `.look_ahead`, `.follow`, `.panel`, `.goal_line` |
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
@@ -154,6 +158,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
 | [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
+| [Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) | Phase and run times against your bests per tier, pace, server ticks and lag | `dungeons.kuudra_splits` with `enabled`, `hud`, `lines`, `summary`, `ticks`, `best_sound`, `result_seconds` |
 | [Terminal times](dungeons.md#terminal-times-dungeonsterm_times) | F7/M7 personal times, median and section bests | `dungeons.term_times.enabled`, `.hud`, `.line`, `.sections`, `.ticks`, `.best_sound` |
 | [Totem of Corruption](combat-fishing.md#totem-of-corruption-fishingtotem-424) | Remaining time and meter, owner, distance, range, catches and nearby count | `fishing.totem` with `.hud`, `.own_only`, `.range`, `.ring`, `.label`, `.ring_color`, `.warn_seconds`, `.warn_sound` and `.range_warning` |
 | [Maddox](combat-fishing.md#slayer-rewards-and-maddox-430-combatslayer_rewards) | Unclaimed Slayer levels by line, seconds without a quest and phone cooldown | `combat.slayer_rewards` with `.hud`, `.menu_marks`, `.color`, `.claim_reminder`, `.quest_reminder`, `.on_kill`, `.on_fail`, `.delay_seconds` and `.sound` |
@@ -487,6 +492,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 
 [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
 
+[Zone borders](mining.md#crystal-hollows-zone-borders-miningarea_walls) publishes `mining.hollows_zone`, `mining.hollows_next`, `mining.hollows_next_distance`, `mining.hollows_next_side` and `mining.hollows_wanted`. Listen for `mining.hollows_zone_entered` and `mining.hollows_border_near`.
+
 [Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
 
 [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) publishes `mining.king_today`, `mining.king_met_today`, `mining.king_left_seconds`, `mining.king_next_missing`, `mining.king_next_missing_seconds`, `mining.kings_met`, `mining.king_talisman`, `mining.king_show`, `mining.cult_active`, `mining.cult_seconds`, `mining.cult_meetings`, `mining.cult_show`, `mining.gourmand_left`, `mining.gourmand_yours`, `mining.gourmand_carried`, `mining.gourmand_show`. Listen for `mining.king_met`, `mining.king_new_day`, `mining.king_talisman`, `mining.cult_soon`, `mining.cult_started`, `mining.cult_attended` and `mining.don_full`. Fire `mining.kings_reset` to clear this profile's visits and talisman flag.
@@ -519,6 +526,10 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 `dungeon.teammate_low` (`player`, `class`, `health`, `percent`), `dungeon.teammate_died`
 (`player`, `class`, `deaths`, `seconds`, `self`) and `dungeon.teammate_revived`
 (`player`, `class`, `by`, `dead_seconds`, `self`).
+
+[Kuudra splits](dungeons.md#kuudra-splits-dungeonskuudra_splits) publishes `kuudra.split`, `kuudra.split_seconds`, `kuudra.split_delta`,
+`kuudra.run_seconds`, `kuudra.run_pace`, `kuudra.run_lag`, `kuudra.run_best`, `kuudra.sum_of_best` and
+`kuudra.last_run_seconds`, and fires `kuudra.split` and `kuudra.run_done`.
 
 [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) supplies `dungeon.tick_phase`,
 `dungeon.tick_next`, `dungeon.tick_count`, `dungeon.tick_cycles`, `dungeon.tick_lag`,
@@ -810,6 +821,7 @@ Chat coordinates supply `world.chat_marker_added` (`sender`, `channel`, `x`, `y`
 Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`, optional `x`, `y`, `z`, and `learned`) and `world.enigma_all_found` (`total`).
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
+Private Island teleport pads supply `world.pad_warped` (`from`, `to`) and `world.pad_unset` (no fields).
 Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
 
 Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).

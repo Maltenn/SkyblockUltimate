@@ -893,3 +893,53 @@ The fortune calculation comes from [game notes](game/farming-garden.md) pending 
 
 No extra slot overlay, calls to Phillip, warps, shop profit per pest
 (`farm-shops`), Hooverius vinyl, pest-count fortune penalty or kill counting.
+
+## Composter upgrades (garden.composter_upgrade)
+
+Open **Composter Upgrades** to compare all five next tiers. Payback is the time it takes
+the extra hourly profit to cover the tier's cost. The fastest gets a green mark. Amber
+marks other buttons that say they are ready. Hover for ingredient prices, Brass balance,
+profit and full-tank time. Hold Shift for the hourly change in the tooltip.
+
+The calculation uses the cheapest matter and fuel, the price choices from Composter cost
+(even when that feature is off) and lowest BIN for ingredients without a Bazaar price.
+Taxes are excluded as in Composter cost. A missing ingredient price blocks the total.
+All five levels must be known before ranking. A gain below 0.5 coins/h or a composter
+that still loses money earns no payback estimate. The plan follows prices after closing
+the menu and saves tiers and costs per identified profile. The optional **Composter
+upgrade** HUD card shows the winner and payback, with cost and Brass in details.
+
+### Settings
+
+Under `garden.composter_upgrade` the feature and all display switches start on.
+The HUD card starts hidden.
+
+- `refill_hours` ranges from 0 to 168 whole hours. Zero assumes the composter always
+  has supplies. With a daily refill (24), only whole cycles that fit in a full tank
+  count each day. Speed can mean running dry sooner while a larger tank can earn more.
+- `count_brass` includes what the Brass could earn through the best SkyMart exchange.
+  With no rate the estimate says “without Brass”. Turn it off to count only item costs.
+- `panel`, `hover`, `tooltip`, `slot_text` and `tint` control the two menu cards,
+  tooltip line, short payback labels and slot colours independently.
+
+### Values and triggers
+
+The six `garden.composter_upgrade_` values exist only for a winner. They give its
+`next` name, target `level`, total `cost` in coins, `brass` needed, `gain` in coins/h
+and `payback` in seconds. `garden.composter_upgraded` fires for a one-tier rise within
+the same open menu and profile when the previous cost was visible. It carries `name`,
+`level`, `cost`, `brass` and `priced`. Missing item prices give zero cost and false.
+
+### Not verified yet
+
+The December 14 recording confirms only the title. Use `/sbu record` with all five
+buttons visible. Check Copper or Brass, amount formats, affordable and unaffordable
+buttons, missing requirements, tier 25 and a Garden-level lock. Capture the menu
+immediately after a purchase. If it reopens, the trigger needs revision. Compare each
+tier's effects with tab balances and check both cards fit beside the menu and tooltip.
+
+### Not in this run
+
+No cost ladder or total to the final tier, sack or inventory counts, purchases, Bazaar
+searches, alerts, ingredient edits to vanilla lore, taxes, changes to Composter cost or
+its panel, changes to `garden.hud`, or Crop and Greenhouse upgrade menus.

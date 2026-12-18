@@ -583,6 +583,28 @@
           "optional": true
         },
         {
+          "id": "teleport_pads",
+          "title": "Teleport pads",
+          "where": "Private Island",
+          "todo": [
+            "Look at a linked pad and a pad without a destination",
+            "Open a pad's destination menu and note its title",
+            "Warp once, then step on the pad without a destination"
+          ],
+          "judge": [
+            "Linked pads read → and the name in its own colour",
+            "The other pad reads Not set",
+            "Menu labels match the pad names"
+          ],
+          "features": [
+            "nav-telepad"
+          ],
+          "enable": [
+            "world.teleport_pads"
+          ],
+          "optional": true
+        },
+        {
           "id": "superpairs",
           "title": "Superpairs memory",
           "where": "Private Island",
@@ -650,6 +672,27 @@
           ],
           "features": ["item-experiment-chrono"],
           "enable": ["items.chronomatron"],
+          "optional": true
+        },
+        {
+          "id": "ultrasequencer",
+          "title": "Ultrasequencer",
+          "where": "Private Island, Experimentation Table",
+          "todo": [
+            "Open the Stakes menu, then start Ultrasequencer",
+            "Play at least six rounds, clicking at normal speed",
+            "Watch what a pane shows after you click it",
+            "Make one wrong click at the end"
+          ],
+          "judge": [
+            "Each number sits where the game showed it",
+            "The green slot is always the next number",
+            "No number of the last round is left over",
+            "Every click goes through, also the wrong one",
+            "Goal matches the Stakes menu"
+          ],
+          "features": ["item-experiment-ultra"],
+          "enable": ["items.ultrasequencer"],
           "optional": true
         },
         {
@@ -779,6 +822,22 @@
           "judge": ["The icon sits right after the name", "Rank colours, hover and click on the name still work", "No double icon where Hypixel already shows one", "Note how Stranded players look in the tab list"],
           "features": ["chat-profile-icons"],
           "enable": ["everyday.profile_icons"],
+          "optional": true
+        },
+        {
+          "id": "server_history",
+          "title": "Servers you were on before",
+          "where": "Hub, then any public island",
+          "todo": ["Note the server id in the sidebar",
+                   "Warp to another island, wait 20 s, then /hub",
+                   "Use the Hub Selector to switch hubs and come back",
+                   "Restart the game and join the same hub again"],
+          "judge": ["Back on the same id: one line with the right time",
+                    "A new id gives no line",
+                    "No line on Private Island or Garden",
+                    "Looks restarted shows only after a server restart"],
+          "features": ["qol-server-history"],
+          "enable": ["everyday.server_history"],
           "optional": true
         },
         {
@@ -1765,6 +1824,31 @@
           "optional": true
         },
         {
+          "id": "area-walls",
+          "title": "Zone borders",
+          "where": "Crystal Hollows",
+          "todo": [
+            "Cross from one zone to another, wait 3 s each side",
+            "Go down into the Magma Fields and back up",
+            "Walk in and out of the Nucleus on all four sides",
+            "Stand on a border with F3 open in an open cave"
+          ],
+          "judge": [
+            "Sidebar name changes where the lines are",
+            "Lines never show through stone",
+            "Lines do not flicker on block faces",
+            "Card names the zone ahead with the right arrow",
+            "Nucleus lines appear after crossing each side"
+          ],
+          "features": [
+            "mine-area-walls"
+          ],
+          "enable": [
+            "mining.area_walls"
+          ],
+          "optional": true
+        },
+        {
           "id": "nucleus-profit",
           "title": "Nucleus run profit",
           "where": "Crystal Hollows, Crystal Nucleus",
@@ -2370,18 +2454,26 @@
           "title": "Composter",
           "todo": [
             "Go to the Composter",
-            "Right-click it"
+            "Right-click it",
+            "Open Composter Upgrades and hover all five",
+            "Buy one tier if you can afford it"
           ],
           "judge": [
             "Fuel, matter, time = the menu",
+            "Tier, Brass and items in the card = the lore",
+            "One upgrade is marked as the fastest payback",
+            "Both Composter cards fit beside the menu",
+            "Text of a max tier or locked upgrade (unknown)",
             "Cheapest input is suggested"
           ],
           "features": [
             "farm-composter",
+            "farm-composter-upgrade",
             "farm-composter-cost"
           ],
           "enable": [
             "garden.composter",
+            "garden.composter_upgrade",
             "garden.composter_cost"
           ]
         },
@@ -2774,7 +2866,9 @@
             "Play a Kuudra run",
             "Pick up supplies and deliver a chest",
             "Record pile progress and completion",
-            "Look at the Dropship during its attack"
+            "Look at the Dropship during its attack",
+            "Finish the run and stay 20 s after KUUDRA DOWN",
+            "Note Elle's lines for supplies done and the stun"
           ],
           "judge": [
             "Supply spots are marked",
@@ -2782,19 +2876,24 @@
             "Poison warning fires if low",
             "Pickup and delivery counts match",
             "Check build percent and helper count",
-            "Check Dropship name and warning"
+            "Check Dropship name and warning",
+            "Each split ends when the phase ends in the video",
+            "Note the order of Elle's POW and lair lines",
+            "Run time is close to Hypixel's own time"
           ],
           "features": [
             "kuudra-supplies",
             "kuudra-health",
-            "kuudra-poison"
+            "kuudra-poison",
+            "kuudra-splits"
           ],
           "enable": [
             "combat.kuudra_supplies",
             "combat.kuudra_health",
             "combat.kuudra_poison",
             "combat.kuudra_build",
-            "combat.kuudra_danger"
+            "combat.kuudra_danger",
+            "dungeons.kuudra_splits"
           ],
           "optional": true
         }
