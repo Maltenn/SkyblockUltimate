@@ -625,6 +625,27 @@
           "optional": true
         },
         {
+          "id": "chronomatron",
+          "title": "Chronomatron",
+          "where": "Private Island, Experimentation Table",
+          "todo": [
+            "Open the Stakes menu, then start Chronomatron",
+            "Watch and repeat at least six rounds",
+            "Watch if a button lights up when you click it",
+            "Make one wrong click at the end"
+          ],
+          "judge": [
+            "The list matches the colours shown",
+            "The green tint is always the next colour",
+            "Twice the same colour shows x2",
+            "Every click goes through, also the wrong one",
+            "Round and goal match the menu"
+          ],
+          "features": ["item-experiment-chrono"],
+          "enable": ["items.chronomatron"],
+          "optional": true
+        },
+        {
           "id": "supercraft",
           "title": "Supercraft max",
           "where": "Anywhere, /viewrecipe",
@@ -1204,6 +1225,31 @@
           "optional": true
         },
         {
+          "id": "bestiary",
+          "title": "Bestiary progress",
+          "where": "Any mob area, then the Bestiary menu",
+          "todo": [
+            "Add Bestiary in /widget and kill one mob type for 3 min",
+            "Open /bestiary, two areas, one mob and Fishing",
+            "Hide and show Overall Progress in the menu"
+          ],
+          "judge": [
+            "Card kills and tier match the tab line",
+            "Note every Bestiary tab line and which mobs it lists",
+            "Panel kills left match the menu",
+            "Milestone matches the menu item",
+            "Note reward lines and any claim text",
+            "Ghost shows one card in The Mist, not two"
+          ],
+          "features": [
+            "combat-bestiary"
+          ],
+          "enable": [
+            "combat.bestiary"
+          ],
+          "optional": true
+        },
+        {
           "id": "summons",
           "title": "Summons",
           "where": "Any combat area, Necromancer Sword",
@@ -1764,21 +1810,28 @@
             "Go into the Glacite Tunnels",
             "Stay until Cold climbs",
             "Check Pity in Tab and any Pity menu lore",
-            "Enter a mineshaft if one opens"
+            "Enter a mineshaft if one opens",
+            "Mine two veins of each gem you meet, then walk away",
+            "Take a gem collector commission if one is offered"
           ],
           "judge": [
             "Cold card = sidebar, warns early",
-            "Pity and corpse loot right"
+            "Pity and corpse loot right",
+            "Gem name matches the glass and the item you get",
+            "Vein marks sit on the veins and stop at walls",
+            "After a server switch the same veins are still there"
           ],
           "features": [
             "mine-cold",
             "mine-pity",
-            "mine-corpse-profit"
+            "mine-corpse-profit",
+            "mine-tunnel-gems"
           ],
           "enable": [
             "mining.cold",
             "mining.mineshaft",
-            "mining.corpse_profit"
+            "mining.corpse_profit",
+            "mining.tunnel_gems"
           ],
           "optional": true
         },
@@ -2220,18 +2273,26 @@
           "todo": [
             "Walk to a visitor in the barn",
             "Right-click to see the offer",
-            "Check missing item markers"
+            "Check missing item markers",
+            "Accept one offer, refuse another, wait 20 seconds",
+            "Give only part of the items once if an offer allows it",
+            "Open the Visitor's Logbook and turn every page"
           ],
           "judge": [
-            "Offer shows cost and profit"
+            "Offer shows cost and profit",
+            "Visitor log counts one accepted and one refused",
+            "Logbook panel says when pages are missing",
+            "Any chat line after refusing (text unknown)"
           ],
           "features": [
             "farm-visitor-value",
-            "farm-visitor-alert"
+            "farm-visitor-alert",
+            "farm-visitor-log"
           ],
           "enable": [
             "garden.visitors",
-            "garden.visitor_value"
+            "garden.visitor_value",
+            "garden.visitor_log"
           ]
         },
         {
@@ -2466,12 +2527,16 @@
             "Record Spirit Leap head colours and teleport chat",
             "Capture a revive, Bat, Mimic and final secrets count",
             "Capture a Watcher loss and wrong Livid dialogue on F5",
-            "Record Phoenix or mask name, cooldown and save chat"
+            "Record Phoenix or mask name, cooldown and save chat",
+            "Find a blessing, compare the card with the Tab footer",
+            "F4+: give the Wizard his crystal ball, record his line"
           ],
           "judge": [
             "Score card = end screen score",
             "Secrets, crypts, deaths right",
-            "Splits and door/key help right"
+            "Splits and door/key help right",
+            "Blessing levels match Tab and add up on a second find",
+            "Check chat.dungeon.blessing_granted (Wizard)"
           ],
           "features": [
             "dungeon-score",
@@ -2485,7 +2550,8 @@
             "dungeon-teammates",
             "dungeon-starred",
             "dungeon-keys",
-            "dungeon-leap"
+            "dungeon-leap",
+            "dungeon-blessings"
           ],
           "enable": [
             "dungeons.score",
@@ -2497,7 +2563,8 @@
             "dungeons.starred",
             "dungeons.door_keys",
             "dungeons.leap",
-            "dungeons.blood"
+            "dungeons.blood",
+            "dungeons.blessings"
           ]
         },
         {
@@ -2791,16 +2858,21 @@
             "Check spade names and Griffin pet text in tab",
             "Use the Ancestral Spade",
             "Follow the burrow markers",
+            "Kill two rare mobs of one type, watch the timer",
             "Share a rare mob with !inq in party"
           ],
           "judge": [
             "Markers lead to burrows",
             "Warns with the wrong pet",
+            "Timer starts at the first hit and stops at death",
+            "King Minos hit phases do not reset the timer",
+            "Cocooned rare: note the exact CAUGHT line",
             "Shared rare mobs show a label"
           ],
           "features": [
             "diana-markers",
             "diana-griffin",
+            "diana-kill-time",
             "diana-share"
           ],
           "enable": [
@@ -2808,6 +2880,7 @@
             "world.diana_info",
             "world.diana_mobs",
             "world.diana_rare",
+            "world.diana_times",
             "world.diana_share",
             "world.chat_coords",
             "everyday.griffin_check"

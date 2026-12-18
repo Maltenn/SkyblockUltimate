@@ -723,6 +723,45 @@ MAX and widget update frequency. Capture all four drops with and without Magic F
 gains with and without Scavenger against the cap, match the bag line to its purse jump, check
 single and rapid Combat XP gains, and record a comma-separated Kill Combo expiry.
 
+### Bestiary (#654, `combat.bestiary`)
+
+Add Bestiary in `/widget` for a card showing the latest family gaining kills, its tier,
+kills left to the next tier and max, pace and estimated time to tier. Only server counts
+give credit. Two tab readings at most 60 seconds apart establish a gain. Pace needs three
+kills and 30 seconds, uses up to five minutes per family and resets after a 90-second gap.
+Focus expires after a minute. Max shows for ten seconds. Ghosts takes precedence in The Mist.
+
+Open `/bestiary` and visit areas to compare them across the profile. The panel ranks known
+families, accents this page and totals its known progress. It shows the milestone, distance
+to the next ten-tier XP bonus and the first suggestion's current Magic Find when available.
+[Reward notes](game/skills-collections-progression.md#bestiary) cover XP and the disputed
+Health amount, which we omit.
+
+[Text sources](game-state.md#bestiary-654) cover SkyHanni's menus and Ghost widget plus SBO's
+cap and Magic Find. Search and other parent titles need supporting lore. Area counts and
+level variants stay separate. Subtract the fraction under next tier, using exact kills for
+a matching rounded count. Overall supplies the max threshold. Hidden progress leaves it
+unknown unless previously learned. Tab updates preserve higher readings and retain kills
+at MAX. Exact menu readings can correct them. A tilde marks estimates and readings over
+seven days old in the panel.
+
+Under `combat.bestiary.`, `hud`, `panel` and `hide_locked` default on. Choose `rows` (1–10,
+default 5) and `sort` (`next` by default, `max`, `share` or `time`). Optional local lines
+are `near` (0 off, up to 1,000 kills left) and `tier_line` (off). No chat reminders.
+
+Under `bestiary.`, focus publishes `family`, `tier`, `kills`, `to_next`, `to_max`, `percent`,
+`per_hour` and `minutes_to_next` when known. Profile values are `milestone`, `closest`,
+`closest_left`, `known_families` and `complete_families`. Rules receive `tier_up` (family,
+from, to, kills, complete) and `near` (family, left, target tier) once per tier after a baseline.
+
+**Not verified yet.** Use `/sbu record` across areas for tab order, multiword names, digits,
+apostrophes, cumulative counts, lag and jumps. Compare spelling with menus. Capture area,
+in-progress, complete, locked and tier-zero families with Overall Progress shown and hidden,
+variant slot 4, Fishing titles, Search Results, milestone claims, Magic Find and Strength.
+
+**Not in this run.** Picker clicks and highlights, variant mapping, estimates without the
+widget, area routes, future stat rewards and unclaimed milestone reminders.
+
 ### Summons (#632, `combat.summons`)
 
 The card appears while your summons are nearby. It sorts by remaining health percentage,
@@ -3246,6 +3285,46 @@ Separate work covers loot-share damage and status (`diana-lootshare`), fight tim
 Warnings include other players' mobs until `RareBook` exposes ownership. This feature
 excludes other players' casts, outlines, glow, beams and lines to mobs. A domain change
 to `MobReader` for trailing icons awaits the manager's review after recording.
+
+## Diana fight timers (#653)
+
+`world.diana_times` is on by default in the Hub while the ritual is active or unknown.
+Inquisitors, Sphinxes, Manticores, King Minos and Diana Rare's extra names each get a clock
+by entity id. Ready lasts until the first health loss. The local result includes time alive
+when it exceeds fight time by at least three seconds. Each end of the measurement has about
+0.2 s of sampling uncertainty. A death event or zero health ends the clock once.
+
+A started fight that leaves view stays suspended for 15 seconds, or two minutes for King
+Minos so hit phases count. The same id keeps its owner and start. A replacement tag without
+a body must uniquely match a suspended tag within eight blocks by kind and non-increasing
+health. Disappearance alone gives no kill. Fights expire after 30 minutes.
+
+A catch marks the nearest matching own or uncertain fight. Death still counts normally.
+A disappearance instead gives a cocooned time at the catch and no kill. The first new id
+of that kind within ten blocks and 20 seconds inherits ownership and starts fresh. The
+result lists the hatch delay separately.
+
+Only confirmed own kills measured from an undamaged baseline enter averages and bests.
+Partial (`~`), one-hit (upper bound), uncertain (`yours?`) and mixed extra-name kills
+count only. Both profile and election histories update together. Under `world.diana_times`,
+`scope` selects profile (default) or term for comparison, `hud` controls the live card,
+`line` controls local results and `record_alert` celebrates improvements from the third
+timed kill onward. Optional `others` counts nearby kills separately. Hit credit is unknown.
+
+Rules can read `diana.time_kind`, `diana.time_tenths`, `diana.time_state` (ready, fight,
+suspended), optional `diana.time_best_tenths`, `diana.time_last_kind` and
+`diana.time_last_tenths` (absent for one hit). `diana.time_started` carries kind and owner.
+`diana.time_ended` adds tenths, alive_tenths, full, one_hit, cocoon, outcome (killed or
+cocooned), record, best_tenths, average_tenths and kills. Missing numbers use -1.
+
+**Not verified yet.** Use `/sbu record` through a ritual to check initial full health and
+maximum, King Minos's tag and body id during hits, death events and delay for each kind,
+and the Sphinx tag before and after its question. Capture the exact CAUGHT line with a
+tier word, whether death fires on capture, hatch delay and whether the hatch gets a new id.
+
+**Not in this run.** Sending times, filling chat (Diana sharing), damage or lootshare,
+DPS, time left, common mobs, history screens or charts, phase splits and reading other
+mods' kill messages.
 
 ## Diana sharing (#542)
 

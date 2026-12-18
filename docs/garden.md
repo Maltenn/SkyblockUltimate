@@ -786,3 +786,60 @@ death and the tool's `ultimate_crop_fever` enchantment id. The tracker needs no 
 Record both Feast titles including Grand Feast, the four current icons and their lore,
 All Crops names, both lore lines and durations over a day. Verify saved labels and
 counters after a game restart. Feast requirements, progress and rewards remain UNVERIFIED.
+
+## Visitor log (garden.visitor_log)
+
+Enabled by default in the Garden. Each server confirmation counts one acceptance, even
+without seeing the offer. We save each visitor’s outcomes and last date per profile,
+plus the 20 most recent visits. The log records rarity, Brass (Copper), both XP amounts,
+Bits, powders, Pelts and known special rewards from the offer. An unread offer still
+counts as accepted and unpriced. The feature sends no alerts and takes no actions.
+
+When a name disappears from a present Visitors widget, we wait three seconds for chat
+or a return. Without either, an offer open in the preceding 15 seconds suggests a refusal.
+Otherwise we record “left”. A missing widget alone does nothing. Leaving the Garden or
+switching profiles discards pending visits.
+
+Profit here estimates the value earned on confirmed offers. We use the largest quantity
+seen per requested item, the visitor value price setting and prices at acceptance.
+An incomplete quote contributes no cost, income or profit. A ~ marks the affected scope.
+`garden.visitors_total_profit` remains the visitor value estimate for offers seen this
+session, including offers the player never accepted.
+
+The logbook sums entries with both counters across pages opened this visit to the Garden.
+Reopening a page updates it. The panel hides the rate until all pages are read.
+“Not accepted” subtracts accepted and currently waiting visitors from visits, floored
+at zero. It includes departures. The panel names up to three visitors with no accepts.
+
+### Settings
+
+Under `garden.visitor_log.`, `panel`, `hover` (local history) and `mark_never` (tint)
+start on. Enable **Visitor log** in the HUD editor to see session and lifetime accepts,
+profit and details. `scope` selects `session` (default) or `total` for profit and Brass.
+
+### Values and triggers
+
+- `garden.visitors_accepted`, `garden.visitors_refused`, `garden.visitors_left` and
+  `garden.visitors_profit` are session values. Append `_total` for profile totals.
+- `garden.visitors_unpriced` and `garden.visitors_brass` cover the session.
+  `garden.visitor_last` is the last settled name.
+- `garden.logbook_visited`, `garden.logbook_accepted` and `garden.logbook_never`
+  appear only with complete page coverage.
+- `garden.visitor_accepted` carries name, rarity, profit, brass and priced. Missing
+  prices give zero profit and priced false. `garden.visitor_gone` carries name and
+  outcome (`refused` or `left`).
+
+### Not verified yet
+
+Use `/sbu record` for an accepted, a refused, a partly paid and a charmed offer.
+Capture confirmation and rewards, any refusal chat, seconds until the name leaves tab,
+head lore before and after, and remaining request lore after partial payment. Check
+both timing assumptions. Record every logbook page, including never-met visitors and
+page buttons. Check whether guests see the same widget on another player’s Garden.
+If so, guest visits must be excluded.
+
+### Not in this run
+
+Shopping lists, sack counts and crafting hints belong to other rows. No refusal warning
+or block, ItemGuard listener, chat changes, forecasts, reset command (features cannot
+register commands) or SkyHanni statistics import.

@@ -18,6 +18,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Reforge advice](prices.md#reforge-advice-631-itemsreforge) | Ranked tooltip, menu prices, targets, roll count and overwrite warning | `items.reforge.enabled` with tooltip, panel, highlight, focus, target, rows, stones_at_blacksmith, warn_stone_overwrite |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Visitor markers](garden.md#visitor-markers-635-gardenvisitor_world) | Visitor status and rare reward warnings | `garden.visitor_world` with `enabled`, `labels`, `outline`, `hide_click`, `rewards`, `use_value`, `alert`, `refuse_tint`, `panel`, `first_offer` |
+| [Visitor log](garden.md#visitor-log-gardenvisitor_log) | Confirmed profit, visitor history and logbook totals | `garden.visitor_log` with `enabled`, `panel`, `hover`, `mark_never`, `scope` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
 | [Pest profit](garden.md#pest-profit-618-gardenpest_profit) | Priced loot, kills and net return | `garden.pest_profit` with `enabled`, `chat`, `alert_value`, `coins`, `coins_cap`, `bits_value`, `sprays`. Shares `garden.farming.price_source` |
@@ -39,6 +40,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Special mobs](combat-fishing.md#runic-and-corrupted-mobs-583-combatspecial_mobs) | Runic and corrupted mobs near, nearest, session kills and runes | `combat.special_mobs` (hidden by default) with `box`, `label`, `alert_runic`, `alert_corrupted`, `range`, `runic_color`, `corrupted_color`, `both_color` |
 | [Mob types](combat-fishing.md#mob-type-names-588-combatmob_types) | Types of your target and the damage enchant for them | `combat.mob_types` (hidden by default) with `tags`, `names`, `keep_icon`, `colors`, `dungeons`, `values`, `range` |
 | [Ghosts](combat-fishing.md#ghosts-619-combatghosts) | Ghost kills, drops, coins, profit and XP per hour in The Mist | `combat.ghosts` with `kill_source`, `coins`, `coins_cap`, `sack_loot`, `alert_value`, `bag_alert` |
+| [Bestiary](combat-fishing.md#bestiary-654-combatbestiary) | Family tier, remaining kills, pace and ETA | `combat.bestiary` with `hud`, `panel`, `rows`, `sort`, `hide_locked`, `near`, `tier_line` |
 | [Summons](combat-fishing.md#summons-632-combatsummons) | Health, warnings, death notices and soul labels | `combat.summons` with `hud`, `outline`, `warn_percent`, `valuable_health`, `valuable_names`, `warn_title`, `warn_sound`, `death_alert`, `range`, `soul_labels`, `soul_textures`, `soul_guess`, `compact_chat`, `short_tags` |
 | [Cocoons](combat-fishing.md#cocoons-combatcocoon) | Local warnings, mob names and measured hatch timers | `combat.cocoon` with `hud`, `labels`, `own_title`, `own_sound`, `slayer_title`, `slayer_sound`, `warn_names`, `others`, `guess`, `cocoon_textures`, `default_hatch` |
 | [Fire Freeze](combat-fishing.md#fire-freeze-516-combatfire_freeze) | Circle count, impact, freeze and cooldown timers, miss feedback and Professor cue | `combat.fire_freeze` with `show`, `ring`, `labels`, `hub_labels`, `delay_seconds`, `freeze_seconds`, `radius`, `height`, `cooldown_seconds`, `confirm_ms`, `again_seconds`, `again_alert`, `immune`, `professor`, `professor_seconds`, `professor_alert`, `title`, `sound` |
@@ -74,6 +76,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) | King visits, Star Cult meetings and Don Expresso deliveries | `mining.dailies.enabled` with `.hud`, `.king_remind`, `.cult_remind_seconds`, `.cult_anywhere`, `.cult_hud_minutes`, `.don`, `.sound` |
 | [Goblin Raid and Golden Goblin](mining.md#goblin-raid-and-golden-goblin-634-mininggoblins) | Raid panel and alerts, Superprotectrons and personal goblin tracking | `mining.goblins.enabled`, `.alerts`, `.summary`, `.goal_kills`, `.ending_seconds`, `.superprotectron`, `.superprotectron_color`, `.own_goblin`, `.goblin_color`, `.diamond_color`, `.line`, `.despawn_seconds`, `.hud` |
 | [Commission route](mining.md#commission-route-362) | numbered route to open commissions, hand-in stop | `mining.commission_route.enabled` (and its settings) |
+| [Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) | Distance and direction to learned tunnel veins, collector gems first | `mining.tunnel_gems.hud` |
 | [Heart of the Forest](foraging.md#heart-of-the-forest-341) | Perk levels, upgrade costs and affordability | `foraging.hotf.enabled` |
 | [Sweep](foraging.md#sweep-349) | Expected logs, next log, style cues and swing statistics | `foraging.sweep.enabled` |
 | [Moonglade Beacon](foraging.md#moonglade-beacon-361) | Dial steps, cooldown and ready cue | `foraging.beacon.enabled` |
@@ -117,6 +120,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` with `.hud`, `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
 | [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
+| [Chronomatron](prices.md#chronomatron-itemschronomatron) | Colour sequence, progress and bonus goal | `items.chronomatron.enabled`, `.panel`, `.mark_next`, `.look_ahead`, `.follow`, `.goal_line` |
 | [Experiment profit and dry streaks](prices.md#experiment-profit-and-dry-streaks-566-itemsexperiment_profit) | Preview rewards, track claims, costs and rare wins | `items.experiment_profit.enabled`, `.panel`, `.hover`, `.claim_summary`, `.addon_summary`, `.rare_alert`, `.price`, `.count_bottles_bought`, `.count_bottles_used`, `.count_serum`, `.bits_as_coins`, `.alert_value` |
 | [Supercraft max](prices.md#supercraft-max-574-itemssupercraft_max) | Maximum crafts, limiting ingredient and cost of missing materials for one more craft | `items.supercraft_max.enabled`, `.tooltip`, `.panel`, `.shift_details`, `.sacks`, `.cost` |
 | [Anvil helper](prices.md#anvil-helper-610-itemsanvil) | Inventory tints, outcome card, cost and value in the Anvil | `items.anvil.enabled`, `.tint`, `.tooltip`, `.panel`, `.value` |
@@ -129,6 +133,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Extra stats](everyday.md#extra-stats-637-everydayextra_stats) | Speed, air seconds, Vitality and estimated absorption beside the hotbar | `everyday.extra_stats` with `.speed`, `.speed_always`, `.oxygen`, `.vitality`, `.absorption`, `.speed_cap`, `.air_alert`, `.air_alert_seconds`, `.air_sound`, `.vitality_alert_percent` |
 | [Diana rare mobs](combat-fishing.md#diana-rare-mobs-417) | Nearest rare creature, ownership, health, distance, outcome and session totals | `world.diana_rare` with `.hud`, `.others`, `.range`, `.outline`, `.labels`, `.alert_own`, `.alert_other` and `.alert_end` |
 | [Diana creature counts](combat-fishing.md#diana-creature-counts-429) | Creatures by species, shares, session rate and eligible rare streaks | `world.diana_mobs` with `.hud`, `.hud_always`, `.scope`, `.rows`, `.percent`, `.since_time`, `.warn_factor` and `.gate_by_griffin` |
+| [Rare mob timer](combat-fishing.md#diana-fight-timers-653) | Fight time against best, average and kill count | `world.diana_times` with `.hud`, `.line`, `.record_alert`, `.others`, `.scope` |
 | [Diana mob info](combat-fishing.md#diana-mob-info-440) | Nearest rare or common fight, health or hit progress, phase and warnings | `world.diana_info` with `.hud`, `.labels`, `.range`, `.phases`, `.shuriken`, `.low_percent`, `.low_health` and `.freeze` |
 | [Diana sharing](combat-fishing.md#diana-sharing-542) | Your rare mob to share, received shares with sender, distance and time left | `world.diana_share` with `.hud`, `.share`, `.token`, `.receive`, `.title`, `.seconds` |
 | [Sharing coordinates](combat-fishing.md#sharing-coordinates-556) | Send your block or a saved waypoint to chat yourself; keep shares you receive | `world.coord_share.enabled`, `.here_token`, `.waypoint_token`, `.area_note`, `.card`, `.rows`, `.keep`, `.refused_line` |
@@ -136,6 +141,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Confirmation prompts](everyday.md#confirmation-prompts-422) | Question or caller, choices and seconds left. Click to dismiss. | `everyday.chat_confirm` with `.hud`, `.title`, `.sound`, `.window_seconds`, `.remind_seconds`, `.yes_no`, `.options`, `.calls`, `.requeue` and `.ignore` |
 | [Ice Fill](dungeons.md#ice-fill-dungeonsice_fill-issue) | Board, cells left, route status and unread obstacles | `dungeons.ice_fill.enabled`, `.hud`, `.route`, `.ahead`, `.full_route`, `.turn_marks`, `.color_route`, `.color_next` |
 | [Simon Says](dungeons.md#simon-says-dungeonssimon_says-446) | Stage, sequence, next press, repair and uncertainty | `dungeons.simon_says.enabled`, `.hud`, `.marks`, `.ahead`, `.numbers`, `.fill`, `.alert_wrong`, `.sound`, `.color_next`, `.color_later` |
+| [Blessings](dungeons.md#blessings-dungeonsblessings) | Team levels, recent gains and finder | `dungeons.blessings.enabled`, `.hud`, `.finder`, `.flash_seconds`, `.show_life`, `.show_stone`, `.show_wisdom`, `.alert_time` |
 | [Puzzles](dungeons.md#puzzle-status-dungeonspuzzle_status) | Puzzle states and who solved them | `dungeons.puzzle_status.enabled`, `.hud`, `.who`, `.hide_done`, `.before_run` |
 | [Arrow Align](dungeons.md#arrow-align-dungeonsarrow_align-545) | Clicks per frame, clicks left | `dungeons.arrow_align.enabled`, `.hud`, `.marks`, `.show_done`, `.learn`, `.color_next`, `.color_unsure` |
 | [Boulder](dungeons.md#boulder-dungeonsboulder-512) | Next press, presses left, open path | `dungeons.boulder.enabled`, `.hud`, `.marks`, `.ahead`, `.path`, `.color_next`, `.color_later` |
@@ -413,6 +419,8 @@ even when local alerts are off.
 `kills_since_sorrow`, optional `value` and `mf`), `ghosts.sorrow` (`kills_since_previous`),
 `ghosts.bag_of_cash` (no fields) and `ghosts.kill_combo_ended` (`combo`, `best`).
 
+[Bestiary](combat-fishing.md#bestiary-654-combatbestiary) publishes focus, pace, closest tier, family totals and milestone under `bestiary.*` and fires `bestiary.tier_up` and `bestiary.near`.
+
 [Summons](combat-fishing.md#summons-632-combatsummons) publishes `summons.count`,
 `summons.lowest_percent`, `summons.lowest` (for example “Tank Zombie 18%”),
 `summons.total_health`, `summons.souls`, `summons.deaths` this session and `summons.mana`
@@ -471,6 +479,8 @@ A trigger can report `unknown` before a kind is available. A later tag can revea
 
 [Fetchur](mining.md#fetchur-582-miningfetchur) publishes `mining.fetchur_item`, `mining.fetchur_key`, `mining.fetchur_amount`, `mining.fetchur_have`, `mining.fetchur_missing`, `mining.fetchur_cost`, `mining.fetchur_source`, `mining.fetchur_done`, `mining.fetchur_riddle`, `mining.fetchur_reset_seconds`, `mining.fetchur_reward` and `mining.fetchur_show`. Triggers are `mining.fetchur_request`, `mining.fetchur_ready`, `mining.fetchur_done`, `mining.fetchur_reset`, `mining.fetchur_unknown` and `mining.fetchur_mismatch`.
 
+[Gem veins](mining.md#glacite-gem-veins-miningtunnel_gems) publishes `mining.tunnel_gems_known`, `mining.tunnel_gems_next`, `mining.tunnel_gems_next_distance`, `mining.tunnel_gems_wanted` and `mining.tunnel_gems_missing`. Listen for `mining.tunnel_gem_learned` and `mining.tunnel_gem_arrived`.
+
 [Puzzler](mining.md#puzzler-607-miningpuzzler) publishes `mining.puzzler_x`, `mining.puzzler_y`, `mining.puzzler_z`, `mining.puzzler_offset`, `mining.puzzler_arrows`, `mining.puzzler_distance` and `mining.puzzler_active`. Listen for `mining.puzzler_clue`, `mining.puzzler_mined` and `mining.puzzler_expired`. Fire `mining.puzzler_reset` to clear the marker.
 
 [Dwarven dailies](mining.md#dwarven-dailies-617-miningdailies) publishes `mining.king_today`, `mining.king_met_today`, `mining.king_left_seconds`, `mining.king_next_missing`, `mining.king_next_missing_seconds`, `mining.kings_met`, `mining.king_talisman`, `mining.king_show`, `mining.cult_active`, `mining.cult_seconds`, `mining.cult_meetings`, `mining.cult_show`, `mining.gourmand_left`, `mining.gourmand_yours`, `mining.gourmand_carried`, `mining.gourmand_show`. Listen for `mining.king_met`, `mining.king_new_day`, `mining.king_talisman`, `mining.cult_soon`, `mining.cult_started`, `mining.cult_attended` and `mining.don_full`. Fire `mining.kings_reset` to clear this profile's visits and talisman flag.
@@ -508,6 +518,8 @@ for B and C. Rules can use `timers.started`, `timers.paused`, `timers.finished`,
 `dungeon.tick_next`, `dungeon.tick_count`, `dungeon.tick_cycles`, `dungeon.tick_lag`,
 `dungeon.tick_lag_run` and `dungeon.tick_source`. Rules can use `dungeon.tick_phase_start`,
 `dungeon.tick_countdown_done`, `dungeon.tick_cycle` and `dungeon.tick_phase_end`.
+
+[Blessings](dungeons.md#blessings-dungeonsblessings) supplies `dungeon.blessing_power`, `dungeon.blessing_time`, `dungeon.blessing_life`, `dungeon.blessing_stone`, `dungeon.blessing_wisdom`, `dungeon.blessings` and `dungeon.blessings_estimate`. Rules can use `dungeon.blessing_gained` (`type`, `level`, `total`, `player`, `source`).
 
 [Honeyhives](foraging.md#honeyhives-589) publishes these values under `foraging.`
 for widgets and rules — `honeyhives_known`, `honeyhives_ready`, `honeyhives_unknown`,
@@ -799,6 +811,7 @@ Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, 
 Diana rare mobs supplies `diana.rare_dug` (`kind`), `diana.rare_seen` (`kind`, `owner`, `distance`, optional `health`), `diana.rare_owner` (`kind`, `owner`) and `diana.rare_ended` (`kind`, `owner`, `outcome`, `seconds`).
 Diana creature counts supplies `diana.creature_dug` for each dig and `diana.rare_streak` for each rare, with the same `kind` as `diana.rare_dug`.
 Diana sharing supplies `diana.share_ready` (`kind`, `own`, `approximate`), `diana.share_filled` (`kind`, `channel`), `diana.share_sent` (`kind`, `channel`), `diana.share_received` (`kind`, `sender`, `channel`, `distance`) and `diana.share_cleared` (`kind`, `sender`, `reason`).
+Diana fight timers supply `diana.time_started` (kind and owner) and `diana.time_ended` (also fight and alive tenths, quality flags, cocoon, outcome, record, best, average and kills).
 Diana mob info supplies `diana.phase_started` (`kind`, `name`, `phase`, `hits`, `number`), `diana.phase_ended` (`kind`, `phase`, `seconds`), `diana.low_health` (`kind`, `health`, `max`, `percent`), `diana.no_shuriken` (`kind`, `distance`) and `diana.freeze_ending` (`kind`, `seconds_left`).
 
 Auction triggers work even with individual notices muted. They are `auction.outbid`

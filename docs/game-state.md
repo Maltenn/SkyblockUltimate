@@ -1739,6 +1739,7 @@ The particle mapping is unverified. We watch `minecraft:enchant` for clusters,
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `mob.diana.rare` | observed | SkyHanni DianaApi.kt — Cleaned mob name with up to two tier words, then `kind` matching Minos Inquisitor, Sphinx, Manticore or King Minos. |
+| `chat.diana.cocoon_caught` | observed | SkyHanni CocoonAPI.kt and SBO DianaMobDetect.kt — `CAUGHT! You cocooned an Enderman!` gives `name`. Rare tiers and missing articles await capture. |
 | `chat.diana.creature_dug` | observed | SkyHanni GriffinBurrowHelper.kt — Short exclamation and digger-only line such as `Oh no! You dug out a Minos Inquisitor!` with creature `name`. |
 | `pet.diana.griffin` | observed | SkyHanni DianaApi.kt, SkyHanni CurrentPetApi.kt — Griffin in the pet display name. |
 ## Slayer fight timer (#416)
@@ -1945,6 +1946,18 @@ locally against the parsed mob name.
 | Pattern | Confidence | Expected text or form |
 | --- | --- | --- |
 | `chat.dungeon.p3_progress` | observed | SkyHanni DungeonBossApi.kt — Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
+
+## Dungeon blessings
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.blessing` | observed | SkyHanni DungeonApi.kt and Skyblocker DungeonBuffWidget.java — `Blessing of Power V`, `Blessing of Time V` |
+| `tab.dungeon.blessing_none` | observed | SkyHanni DungeonApi.kt — `No Buffs active. Find them by exploring the Dungeon!` |
+| `tab.dungeon.blessing_header` | observed | SkyHanni TabListReader.kt and Skyblocker DungeonBuffWidget.java — `Dungeon Buffs` |
+| `chat.dungeon.blessing_found` | observed | SkyHanni DungeonChatFilter.kt — `DUNGEON BUFF! Player1 found a Blessing of Power V!`, `DUNGEON BUFF! You found a Blessing of Life II!`, `DUNGEON BUFF! A Blessing of Stone I was found!` |
+| `chat.dungeon.blessing_picked` | observed | SkyHanni DungeonChatFilter.kt — `A Blessing of Power V was picked up!` |
+| `chat.dungeon.blessing_obtained` | observed | SkyHanni DungeonChatFilter.kt — `[MVP+] Player1 has obtained Blessing of Wisdom II!` |
+| `chat.dungeon.blessing_granted` | unverified | no reference (wiki snapshot) — `[NPC] Wizard: Granted your team a Blessing of Wisdom I` |
 
 ## Lights On terminal (#463)
 
@@ -2583,3 +2596,47 @@ The larva head texture is unverified. It is learned or configured outside the te
 
 Our singular forms `Vermin Bin: 1 Spider` and `You have 1 Grubber Stack`, the accepted 0–5 range
 and our mapping of `mosquito` to Fly in vacuum data still need live verification.
+
+## Chronomatron
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `menu.experiment.chrono_watch` | OBSERVED | Skyblocker ChronomatronSolver.java and SkyHanni ExperimentsAddonsHelper.kt · `Remember the pattern!` |
+| `menu.experiment.chrono_timer` | OBSERVED | SkyHanni ExperimentsAddonsHelper.kt and Skyblocker ChronomatronSolver.java (prefix) · `Timer: 3s`, `Timer: 10s` |
+| `menu.experiment.chrono_round` | OBSERVED | SkyHanni ExperimentsAddonsHelper.kt · `Round: 1`, `Round: 2` |
+| `menu.experiment.stakes_menu` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (suffix only) · our example `Chronomatron ➜ Stakes` |
+| `menu.experiment.chain_goal` | OBSERVED | SkyHanni SuperpairsClicksAlert.kt (Chain form) · `Chain of 9:` with our example number |
+## Visitor log
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.garden.visitor_accepted` | OBSERVED | SkyHanni GardenVisitorDropStatistics.kt and GardenVisitorCompactChat.kt · `OFFER ACCEPTED with Duke (UNCOMMON)` |
+| `garden.visitor.bonus_amount` | OBSERVED | SkyHanni GardenVisitorDropStatistics.kt and GardenVisitorCompactChat.kt · `+18.2k Farming XP`, `+2 Pelts` |
+| `menu.garden.logbook` | OBSERVED | SkyHanni LogBookStats.kt and Skyblocker VisitorLookup.java · `(10/11) Visitor's Logbook` |
+| `menu.garden.logbook_visited` | OBSERVED | SkyHanni LogBookStats.kt · `Times Visited: 22` |
+| `menu.garden.logbook_accepted` | OBSERVED | SkyHanni LogBookStats.kt · `Offers Accepted: 21` |
+
+The thousands example `1,204` is ours for both counters. Refusal chat, tab lag,
+partial request changes and never-met entries remain UNVERIFIED (no reference).
+## Bestiary (#654)
+
+Feature-local patterns use stripped text. Only Ghost has reference tab examples. Other tab
+families and tierless live readings are unverified (no reference recording).
+
+| Key | Confidence | Source | Meaning |
+| --- | --- | --- | --- |
+| `menu.combat.bestiary_title` | OBSERVED | SkyHanni BestiaryApi.kt | Root or paged parent and category |
+| `menu.combat.bestiary_search` | OBSERVED | SkyHanni BestiaryApi.kt | Search Results needs lore evidence |
+| `menu.combat.bestiary_family` | OBSERVED | SkyHanni BestiaryApi.kt | Name and optional tier |
+| `menu.combat.bestiary_variant` | OBSERVED | SkyHanni BestiaryApi.kt | Skip level-prefixed variants |
+| `menu.combat.bestiary_next` | OBSERVED | SkyHanni BestiaryApi.kt | Next tier and progress |
+| `menu.combat.bestiary_overall` | OBSERVED | SkyHanni BestiaryApi.kt | Overall progress and MAX marker |
+| `menu.combat.bestiary_fraction` | OBSERVED | SkyHanni BestiaryApi.kt | Current and required amounts after a heading |
+| `menu.combat.bestiary_kills` | OBSERVED | SkyHanni BestiaryApi.kt | Family kill count |
+| `menu.combat.bestiary_locked` | OBSERVED | SkyHanni BestiaryApi.kt | Locked family |
+| `menu.combat.bestiary_families` | OBSERVED | SkyHanni BestiaryApi.kt | Families found or completed |
+| `menu.combat.bestiary_hidden` | OBSERVED | SkyHanni BestiaryData.kt | Hidden overall progress |
+| `menu.combat.bestiary_milestone` | OBSERVED | SkyHanni BestiaryAchievement.kt | Milestone number |
+| `menu.combat.bestiary_cap` | OBSERVED | SBO BestiaryReader.kt | Tier cap |
+| `menu.combat.bestiary_magic_find` | OBSERVED | SBO BestiaryReader.kt | Current Magic Find |
+| `tab.combat.bestiary_family` | OBSERVED | SkyHanni GhostTracker.kt | Ghost tier and counts or MAX |
