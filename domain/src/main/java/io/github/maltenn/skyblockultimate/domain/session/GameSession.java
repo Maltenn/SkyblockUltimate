@@ -1,6 +1,10 @@
 package io.github.maltenn.skyblockultimate.domain.session;
 
 import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyInfo;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyChanged;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyMember;
+import io.github.maltenn.skyblockultimate.api.skyblock.PartyRole;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
@@ -86,6 +90,7 @@ public final class GameSession {
     private final PublishedValues contextValues;
 
     private boolean fresh = true;
+    private PartyInfo party;
     private boolean onHypixel;
     private Facts.Location location;
     private GameContext context = GameContext.NOWHERE;
@@ -97,6 +102,17 @@ public final class GameSession {
     private Facts.MenuOpened menu;
     private Facts.MenuContents menuContents;
     private long factsSeen;
+
+    private long partyTime() {
+        InstantSource clock;
+        try {
+            clock = kernel.services().get(InstantSource.class);
+        } catch (IllegalStateException missingClock) {
+            // Reader-only recording replays have no StandardServices or session clock.
+            return 0;
+        }
+        return clock.millis();
+    }
 
     public GameSession(Kernel kernel, ChatDispatcher chat) {
         this.kernel = Objects.requireNonNull(kernel);
@@ -166,6 +182,11 @@ public final class GameSession {
             }
 
             @Override
+            public Optional<PartyInfo> party() {
+                return Optional.ofNullable(party);
+            }
+
+            @Override
             public Sidebar sidebar() {
                 return sidebar.sidebar();
             }
@@ -189,6 +210,7 @@ public final class GameSession {
         switch (fact) {
             case Facts.Connection connection -> {
                 fresh = true;
+                party = null;
                 onHypixel = false;
                 location = null;
                 // Entering SkyBlock replays the latest tab. Never replay a previous connection's pet.
@@ -198,6 +220,14 @@ public final class GameSession {
                 guard(MENU, "menu", menus::close);
                 updateContext();
                 profile.disconnect();
+            }
+            case Facts.PartyInfo info -> {
+                if (onHypixel) {
+                    party = new PartyInfo(info.inParty(), info.members().stream()
+                            .map(m -> new PartyMember(m.uuid(), PartyRole.valueOf(m.role()), m.self())).toList(),
+                            partyTime());
+                    kernel.events().post(new PartyChanged(party));
+                }
             }
             case Facts.HypixelHello hello -> {
                 onHypixel = true;

@@ -1489,3 +1489,29 @@ Both rows in `data/everyday/distance_enchants.csv` remain unverified.
 
 Swarm enemies, Mana Steal and similar effects, a stat-by-stat breakdown, party-only
 counts, reading rates from lore and changes to the items module's `Equipment` are out of scope.
+
+## Party roster (#565, `everyday.party`)
+
+The card appears on SkyBlock when someone else is in your party. It puts the leader first and labels moderators. The official Mod API answer supplies membership and roles, including after login. We also accept replies requested by other mods. Chat updates apply immediately between answers. We read `/party list` only when you type it and never send commands.
+
+Activation without a snapshot, roster changes and a Party tab count mismatch lasting over three seconds can request an update. Requests share a five-second cooldown and a rolling limit of six per minute. Without the Mod API the roster is only as good as the lines seen this session. A name can remain `Member` until the player shares your lobby. Known names survive lobby changes.
+
+A check shows a visible member inside your radius, turning amber in the last three blocks. It stays checked until they move more than one block beyond the radius. A cross means outside. Distances are straight-line blocks rounded down. `here` means listed without a visible position and `away` means absent from the lobby list. The radius estimates proximity to you and cannot confirm a drop.
+
+### Settings
+
+Under `everyday.party`, `enabled` and `lootshare` start on. Turning off lootshare keeps names and roles and stops position reads. `radius` accepts 5–64 blocks and defaults to 30, the same default as `fishing.lootshare` with a separate setting. `show_self` and `in_dungeons` start off. Dungeon values still publish while `dungeons.teammates` covers the HUD. `max_rows` defaults to 8 (1–20), with a count for overflow. The standard HUD shows two compact rows or up to four while holding the details key. The editor shows the full card. `range_alert` defaults off and adds one local chat line per exit, at most once per member every 15 seconds.
+
+### Values and rules
+
+Under `party.`, read `in_party`, `size` including you, `leader` when known, `you_lead`, `role` (leader, moderator or member), `members` excluding you and `source` (mod_api or chat). Range values are `in_range`, `out_of_range`, `away` including unseen members, `farthest` in blocks and `all_in_range`.
+
+Rules can listen for `party.joined` (player), `party.left` (player and reason), `party.ended` (reason), `party.leader_changed` (leader and previous), `party.member_out_of_range` (player and distance) and `party.all_in_range` (size, only on the transition to true).
+
+### Not verified yet
+
+Use `/sbu record` with three players across login, a join, a leave, a transfer, promotion and demotion, a server switch and a disband. Check `party_info` timing after login and each line, roles and self flags. Check lobby names and their retention after switching, visible distances and marks against a measured 30 blocks, exact moderator wording (`chat.party.role_changed`), Kuudra Party Finder joins and manually requested `/party list` output. With other party mods installed, check for `RATE_LIMITED` replies.
+
+### Not in this run
+
+This excludes lootshare against a particular mob (fishing and Diana), inferring who lootshared from SBO party messages, member stats or profile lookups, party finder tools, party commands, kick or transfer clicks, party chat sharing and world outlines.

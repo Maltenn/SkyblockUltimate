@@ -408,6 +408,16 @@
           ]
         },
         {
+          "id": "party",
+          "title": "Party roster",
+          "where": "Hub, with one or two friends",
+          "todo": ["Join or make a party before and after logging in", "Walk away from a party member, then back", "Promote a member to moderator, then to leader", "Have one member switch servers, then leave the party"],
+          "judge": ["The card lists everyone with the right leader", "Distance and mark change near 30 blocks", "Roles update after promote and demote", "Away and leave show without /party list"],
+          "features": ["hud-party"],
+          "enable": ["everyday.party"],
+          "optional": true
+        },
+        {
           "id": "warp_lore",
           "title": "Fast Travel lore",
           "todo": [

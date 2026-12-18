@@ -20,6 +20,8 @@ All through `api`, never by reading Minecraft or raw text:
   something listens), `MenuChanged` (opened, contents arrived, closed), `ProfileChanged`, plus the
   existing `PurseChanged` and `AreaChanged`.
 
+After `hypixel_hello`, the `party_info` fact records party membership, UUIDs, roles and the local player flag. A connection change clears the snapshot. Scrub UUIDs before sharing recordings.
+
 Game chat facts (`chat`) now carry `hover`, passed through to `ChatReceived`. This is an ordered
 list of plain ShowText strings with legacy codes and adjacent repeats removed, capped at eight
 entries of 4,000 characters each. Old recordings, signed player chat, action bars and failed reads
@@ -2162,3 +2164,19 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | Key | Confidence | Source and example |
 | --- | --- | --- |
 | `sidebar.combat.broodmother` | observed | SkyHanni SpidersDenApi.kt · `Broodmother: Soon` |
+## Party (#565)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.party.you_joined` | observed | SkyHanni PartyApi.kt (you.joined), SBO PartyFinderManager.kt · `You have joined [MVP+] Throwpo's party!` |
+| `chat.party.member_joined` | observed | SkyHanni PartyApi.kt (others.joined), SBO PartyFinderManager.kt · `[MVP+] Throwpo joined the party.` |
+| `chat.party.partying_with` | observed | SkyHanni PartyApi.kt (others.inparty) · `You'll be partying with: [VIP] FungalBeatle550` |
+| `chat.party.finder_joined` | observed | SkyHanni PartyApi.kt (dungeonfinder.join, kuudrafinder.join) · `Party Finder > GhostsTM joined the dungeon group! (Archer Level 9)` |
+| `chat.party.member_left` | observed | SkyHanni PartyApi.kt (others.left, others.kicked, others.disconnect), SBO PartyFinderManager.kt · `246sweets has left the party.` |
+| `chat.party.member_offline` | observed | SkyHanni PartyApi.kt (others.offline), SBO PartyFinderManager.kt · `Kicked [MVP+] Throwpo because they were offline.` |
+| `chat.party.transferred` | observed | SkyHanni PartyApi.kt (others.transfer.leave, others.transfer.voluntary), SBO PartyFinderManager.kt · `The party was transferred to [MVP+] CalMWolfs because [MVP+] Throwpo left` |
+| `chat.party.leader_promoted` | observed | SBO PartyFinderManager.kt (leaderChangeRegexes) · `[MVP+] Alex has promoted [VIP] Bob to Party Leader` |
+| `chat.party.role_changed` | unverified (no reference) | no reference · `[MVP+] Alex has promoted Bob to Party Moderator` |
+| `chat.party.list_header` | observed | SkyHanni PartyApi.kt (members.start) · `Party Members (2)` |
+| `chat.party.list_row` | observed | SkyHanni PartyApi.kt (members.list.withkind) · `Party Members: [MVP+] Throwpo ●` |
+| `chat.party.name_in_list` | observed | SkyHanni PartyApi.kt (cleanPlayerName over others.inparty and members.list) · `[VIP] FungalBeatle550` |

@@ -22,6 +22,11 @@ public interface SkyblockState {
     /** Record unexpected game text in the bounded, deduplicated debug report. */
     default void reportUnparsed(String source, String text) {}
 
+    /** Latest official party answer on this connection, if received. */
+    default Optional<PartyInfo> party() {
+        return Optional.empty();
+    }
+
     Sidebar sidebar();
 
     TabList tabList();
