@@ -1761,6 +1761,22 @@ Stat points and the unassigned count reuse `menu.slot_label.tuning_stat` and `me
 | `menu.tuning.load_button` | observed | SkyHanni StatsTuning.kt: `Load` |
 | `menu.tuning.button` | observed | SkyHanni StatsTuning.kt, Skyblocker StatsTuningAdder.java: `Stats Tuning` |
 
+## Power Stones (#626)
+
+The guide reuses `menu.slot_label.guide` and `menu.slot_label.stone_learned`.
+The selected power comes from `accessory.power`.
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `menu.power_stones.stone_header` | observed | SkyHanni PowerStoneGuideFeatures.kt — `Power stone:` |
+| `menu.power_stones.stats_header` | unverified | No reference — `Stats:`. Playtest `power_stones`. |
+| `menu.power_stones.unique_header` | unverified | No reference — `Unique Power Bonus:`. Playtest `power_stones`. |
+| `menu.power_stones.stat_line` | unverified | No reference — `+19.4❁ Strength`, `+19.4 ❁ Strength`, `+3.35 ❤ Health`, `+4.35% ☣ Crit Chance`, `+16 Strength`, `+1,234.5% Crit Damage`. Playtest `power_stones`. |
+| `menu.power_stones.tier` | unverified | No reference — `Starter Power`, `Intermediate Power`, `Master Power`. Playtest `power_stones`. |
+| `menu.power_stones.select_hint` | unverified | No reference — `Click to select power!`. Playtest `power_stones`. |
+| `menu.power_stones.read_mp` | unverified | No reference — `You have: 0 Magical Power`, `You have: 1,263 Magical Power`, `You have: 419 Accessory Power`. Playtest `power_stones`. |
+| `menu.power_stones.combat_required` | unverified | No reference — `Combat level required: XXV`, `Combat level required: 15`. Playtest `power_stones`. |
+
 ## Ice Fill (#423)
 
 | Pattern | Confidence | Expected text or form |

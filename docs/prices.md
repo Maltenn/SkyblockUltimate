@@ -872,6 +872,55 @@ Loadouts' `Your tuning:` block, an optimiser based on player goals and API profi
 tuning are outside this feature. It uses a HUD card in place of scoreboard lines. It is
 display only and will never click or spend points. Magical Power and Slot Text are unchanged.
 
+## Power Stones (#626, `items.power_stones`)
+
+At Maxwell, hover a power to see gains in green and losses in red against your selected power.
+Hold Shift for totals. A star marks stats with a unique bonus. The comparison sits beside the
+menu and leaves the tooltip alone. Without a known baseline the card shows totals.
+
+The Powers card shows your top three stats, the best learned power for your focus and its lead,
+plus favourites and their focus values. Auto uses your largest scaled stat before unique bonuses.
+Visit each page to fill in the book for this profile. The mod reads selection from
+`everyday.magical_power` and uses the guide and selectable powers to identify learned powers.
+
+When Magical Power changes, the mod multiplies scaled stats by the new multiplier divided by
+the recorded one. It keeps unique bonuses fixed and marks estimates with `~`. Reopen Maxwell
+for fresh numbers if MP was zero or unknown when the page was read.
+
+In the Power Stones Guide, hover a missing power for the stone, price for nine, Combat
+requirement if shown and focus comparison if known. The panel counts learned and missing
+powers across visited pages. It shows the cheapest priced power and a total only when all
+missing stones have prices. Each quote uses Bazaar instant buy first, then lowest BIN.
+An unknown item or quote shows “no price”. Slot Text still owns the learned marks.
+
+### Settings
+
+Under `items.power_stones`, the feature, `panel`, `hover`, `highlight_favorites` and
+`guide_prices` start on. The last switch hides prices on the cards. Set `focus` to `auto`
+(default), `health`, `defense`, `strength`, `crit_damage`, `crit_chance`, `attack_speed`,
+`intelligence` or `speed`. Enter comma-separated power names in `favorites` (empty by
+default, any case). No click is intercepted. The optional HUD card starts hidden.
+
+### Values and triggers
+
+Under `power_stones.`, `learned`, `total` and `missing` count guide entries. `missing_cost`
+requires complete prices. `cheapest_missing` names the cheapest priced missing power.
+`focus` gives the resolved stat key, `best` the leading learned power, `best_lead` its gain
+over the selected power and `favorites` the comma list. `power_stones.learned_new` fires
+with `name` only when a previously missing power becomes learned.
+
+### Not verified yet
+
+Record the Hub step `power_stones`. Check `stats_header`, `unique_header`, `stat_line`
+(including icons, spacing and percentages), `tier`, `select_hint`, `read_mp` and
+`combat_required`. Confirm whether normal stats exclude unique bonuses. Check whether
+a tiered power without stats, selection or a select hint is locked, including Combat gates.
+Confirm guide item names, stone count prefixes and pages.
+
+### Not done yet
+
+Click-to-Bazaar search for missing stones and powers in Loadouts.
+
 ## NPC shop resale (#603, `items.npc_shop`)
 
 The Resale card ranks trades by profit for one click. The number on a priced slot takes

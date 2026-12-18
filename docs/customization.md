@@ -13,6 +13,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | Widget | Shows | Settings |
 | --- | --- | --- |
 | [Tuning](prices.md#tuning-overview-587-itemstuning) | Stat bonus per tuned stat and unspent points | `items.tuning` (hidden by default) with `panel`, `hover`, `highlight_template`, `button_text` |
+| [Power Stones](prices.md#power-stones-626-itemspower_stones) | Compare powers against the selected one, favourites, missing stone costs | `items.power_stones.enabled` with panel, hover, highlight_favorites, guide_prices, focus, favorites |
 | [Blocks/s](garden.md#blocks-per-second-352-gardenbps) | Current and sustained crop breaks, peak, missed hits, drops per block and profile best | `garden.bps` with `enabled`, `window`, `run_gap`, `best_seconds`, `low_alert`, `low_title` |
 | [Trap bait](garden.md#trap-bait-602-gardenpest_bait) | Bait to pest panel, target tint and tooltip in trap menus | `garden.pest_bait` with `enabled`, `panel`, `slot_tint`, `tooltip`, `prices`. Shares `garden.sprays.aim` |
 | [Pests in Configure Plots](garden.md#pests-in-configure-plots-606-gardendesk_pests) | Pest counts, tab discrepancies and the next plot | `garden.desk_pests` with `enabled`, `tint`, `count`, `panel`, `tab_check` |
@@ -277,6 +278,12 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `items.tuning_unspent`, `items.tuning_unspent_exact`, `items.tuning_bonus`, `items.tuning_top_stat`,
 `items.tuning_templates`, `items.tuning_selected_template` and `items.tuning_stale`. Rules can use
 `items.tuning_changed` and `items.tuning_template_selected`.
+
+[Power Stones](prices.md#power-stones-626-itemspower_stones) publishes `power_stones.learned`,
+`power_stones.total`, `power_stones.missing`, `power_stones.missing_cost`,
+`power_stones.cheapest_missing`, `power_stones.focus`, `power_stones.best`,
+`power_stones.best_lead` and `power_stones.favorites`. Rules can use
+`power_stones.learned_new` with `name` when a missing power becomes learned.
 
 [Auction comparison](prices.md#auction-comparison-413-itemsah_compare) publishes
 `items.ah_compare_cheap`, `items.ah_compare_over`, `items.ah_compare_best`,

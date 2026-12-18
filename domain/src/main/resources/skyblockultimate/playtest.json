@@ -683,6 +683,16 @@
           "optional": true
         },
         {
+          "id": "power_stones",
+          "title": "Power comparison and stones",
+          "where": "The Hub, Maxwell; then the Power Stones Guide",
+          "todo": ["Talk to Maxwell and look at the Powers card", "Hover three powers, then hold Shift", "Add a power to the favorites setting", "Open the Power Stones Guide, hover a missing one"],
+          "judge": ["Hover shows gains and losses vs the selected power", "Learned and locked powers are told apart", "Favorites are highlighted, tooltip stays readable", "Guide card shows learned count and stone cost", "Note the exact Stats and Unique Power Bonus lines"],
+          "features": ["item-power-stones"],
+          "enable": ["items.power_stones", "everyday.magical_power"],
+          "optional": true
+        },
+        {
           "id": "npc_shop",
           "title": "NPC shop resale",
           "where": "Any NPC shop, including Fear Mongerer, Junker Joel or Terry",
