@@ -2495,12 +2495,16 @@
             "Record Spirit Leap head colours and teleport chat",
             "Capture a revive, Bat, Mimic and final secrets count",
             "Capture a Watcher loss and wrong Livid dialogue on F5",
-            "Record Phoenix or mask name, cooldown and save chat"
+            "Record Phoenix or mask name, cooldown and save chat",
+            "Find a blessing, compare the card with the Tab footer",
+            "F4+: give the Wizard his crystal ball, record his line"
           ],
           "judge": [
             "Score card = end screen score",
             "Secrets, crypts, deaths right",
-            "Splits and door/key help right"
+            "Splits and door/key help right",
+            "Blessing levels match Tab and add up on a second find",
+            "Check chat.dungeon.blessing_granted (Wizard)"
           ],
           "features": [
             "dungeon-score",
@@ -2514,7 +2518,8 @@
             "dungeon-teammates",
             "dungeon-starred",
             "dungeon-keys",
-            "dungeon-leap"
+            "dungeon-leap",
+            "dungeon-blessings"
           ],
           "enable": [
             "dungeons.score",
@@ -2526,7 +2531,8 @@
             "dungeons.starred",
             "dungeons.door_keys",
             "dungeons.leap",
-            "dungeons.blood"
+            "dungeons.blood",
+            "dungeons.blessings"
           ]
         },
         {

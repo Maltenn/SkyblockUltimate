@@ -1642,3 +1642,46 @@ The panel never sends party chat or other automatic messages. Per-room timers an
 names need the map reader. Solver help, sounds and titles stay with their own features.
 There are no Architect's First Draft shortcuts, map changes, score changes or changes to
 the existing DungeonRun puzzle row.
+
+## Blessings (`dungeons.blessings`)
+
+The team card puts Power and Time first, then Life, Stone and Wisdom. Other names follow
+alphabetically. Levels use plain numbers. Empty rows disappear, and the card stays hidden
+until a blessing is active. Hold the details key for the last finder when chat names one.
+
+Chat adds a pickup immediately. In `Power ~29 +5`, the team has an estimated 29 levels
+including the latest five. Every ten ticks the feature checks the Tab footer. A rise
+replaces the estimate with the displayed total. Once a section has been seen, an
+unconfirmed pickup expires after five seconds. With no section yet, estimates persist.
+A missing section preserves totals. An explicit empty section clears confirmed levels.
+
+A Tab rise can arrive first. Chat within two seconds can supply the name without a second
+gain. Different messages for the same type and level within 1.5 seconds count once.
+Repeated messages of the same kind count separately. The first section sets a silent
+baseline. Boss entry keeps the buffs. A new floor, elapsed time going backwards, a
+profile or server change, leaving the dungeon or switching the feature off clears state.
+
+Rules read `dungeon.blessing_power`, `dungeon.blessing_time`, `dungeon.blessing_life`,
+`dungeon.blessing_stone` and `dungeon.blessing_wisdom`. Missing types become zero once Tab
+shows the section. `dungeon.blessings` lists totals and `dungeon.blessings_estimate` flags
+unconfirmed levels. `dungeon.blessing_gained` carries `type`, `level` gained, `total`,
+`player` (empty if unknown) and `source` (`chat` or `tab`).
+
+Under `dungeons.blessings`, `hud`, `finder`, `show_life`, `show_stone` and `show_wisdom`
+default on and change only the card. `flash_seconds` defaults to 5 (0–15, zero hides
+the gain). Turn on `alert_time` for a local line when the team gains Time.
+
+### Not verified yet
+
+Record a full F7 run from the first blessing through the boss. Check the footer heading,
+order and extra text, whether levels stack, every pickup message, duplicate messages
+and text after the exclamation mark. Capture the Quiz reward and Time in Tab, and the
+Wizard's exact line. Check footer lag, whether the section remains in the boss room
+and whether Tab settings can hide it. The shared parser needs a recognized Tab column
+heading before it exposes the footer.
+
+### Not in this run
+
+Stat amounts and percentages need more evidence. The snapshot covers only Life and
+Power, and Paul's Benediction changes the amounts. No chat or item hiding, drop markers,
+party messages, run or floor history, score card changes or per-type colours.

@@ -1946,6 +1946,18 @@ locally against the parsed mob name.
 | --- | --- | --- |
 | `chat.dungeon.p3_progress` | observed | SkyHanni DungeonBossApi.kt — Player name, activated a terminal, activated a lever or completed a device, then a count as in `Bob completed a device! (1/7)` |
 
+## Dungeon blessings
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.blessing` | observed | SkyHanni DungeonApi.kt and Skyblocker DungeonBuffWidget.java — `Blessing of Power V`, `Blessing of Time V` |
+| `tab.dungeon.blessing_none` | observed | SkyHanni DungeonApi.kt — `No Buffs active. Find them by exploring the Dungeon!` |
+| `tab.dungeon.blessing_header` | observed | SkyHanni TabListReader.kt and Skyblocker DungeonBuffWidget.java — `Dungeon Buffs` |
+| `chat.dungeon.blessing_found` | observed | SkyHanni DungeonChatFilter.kt — `DUNGEON BUFF! Player1 found a Blessing of Power V!`, `DUNGEON BUFF! You found a Blessing of Life II!`, `DUNGEON BUFF! A Blessing of Stone I was found!` |
+| `chat.dungeon.blessing_picked` | observed | SkyHanni DungeonChatFilter.kt — `A Blessing of Power V was picked up!` |
+| `chat.dungeon.blessing_obtained` | observed | SkyHanni DungeonChatFilter.kt — `[MVP+] Player1 has obtained Blessing of Wisdom II!` |
+| `chat.dungeon.blessing_granted` | unverified | no reference (wiki snapshot) — `[NPC] Wizard: Granted your team a Blessing of Wisdom I` |
+
 ## Lights On terminal (#463)
 
 | Pattern | Confidence | Expected text or form |
