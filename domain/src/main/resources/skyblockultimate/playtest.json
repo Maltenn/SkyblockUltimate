@@ -1023,6 +1023,21 @@
           "optional": true
         },
         {
+          "id": "arachne",
+          "title": "Arachne",
+          "where": "Spider's Den, Arachne's Sanctuary",
+          "todo": ["Kill Keepers in Arachne's Burrow", "Place a Calling (4/4) or a Crystal, or join one",
+            "Fight Arachne to the end, read the recap"],
+          "judge": ["Keeper outlines and count; note the Keeper tag", "Altar timer hits zero as she arrives",
+            "Crystal timer settles to 21 s or 37 s", "Arrival line matches chat.combat.arachne_start",
+            "Note awakening line order vs arrival", "Brood title at 50% and 20%; brood count right",
+            "Note Arachne and Brood tags: level and health", "Fight time matches; recap shows damage",
+            "Venom lines count; note any other venom text", "Over 10 min only: bored line text"],
+          "features": ["combat-arachne"],
+          "enable": ["combat.arachne", "combat.area_bosses"],
+          "optional": true
+        },
+        {
           "id": "voidgloom",
           "title": "Voidgloom boss",
           "where": "The End",

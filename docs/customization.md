@@ -145,6 +145,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
 | [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Broodmother](combat-fishing.md#broodmother-567-combatbroodmother) | Broodmother measured spawn window, lobby memory and history | `combat.broodmother.enabled`, `.arrival`, `.slain_line`, `.nest_quiet`, `.learn`, `.forget_minutes`, `.mob` |
+| [Arachne](combat-fishing.md#arachne-639-combatarachne) | Altar timer, fight, Keepers and venom | `combat.arachne.enabled`, `.hud`, `.altar_label`, `.particle_refine`, `.dust_threshold`, `.learn`, `.recap`, `.phase_alert`, `.venom_alert`, `.compact_venom`, `.keepers`, `.outline_arachne`, `.outline_brood`, `.outline_keepers`, `.arachne_color`, `.brood_color`, `.keeper_color`, `.range`, `.tracer`, `.through_walls` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) | Treasure by grade, streaks, dry spells, Treasure Dye and value | `fishing.treasure.hud`, `.show`, `.alert_outstanding`, `.alert_dye`, `.streak_alert`, `.dry_alert`, `.value` |
@@ -419,6 +420,19 @@ and `fishing.barn_cleared`.
 `fishing.golden_eligible`, `fishing.golden_problem`, `fishing.golden_caught`, `fishing.golden_last_wait`
 and `fishing.golden_average_wait`. Rules can use `fishing.golden_window`, `fishing.golden_spawned`,
 `fishing.golden_weak`, `fishing.golden_ended` and `fishing.golden_lost`.
+
+[Arachne (#639)](combat-fishing.md#arachne-639-combatarachne)
+
+Under `arachne.`, widgets can read `state` (summoning, alive, brood, down or bored, absent at idle),
+`kind` (calling or crystal when known), `runic`, `countdown_seconds` (upper bound),
+`countdown_min_seconds`, `hp`, `max_hp`, `percent`, `brood_left`, `fight_seconds`, `despawn_seconds`,
+`last_seconds`, `best_seconds`, `damage`, `position`, `venom`, `keepers_near`, `keeper_distance`
+(rounded blocks) and `keeper_kills` (session).
+
+Rules receive `arachne.summoning` (`kind`, `seconds`, `exact`), `arachne.started` (`kind`, `runic`),
+`arachne.brood` (`threshold`), `arachne.returned`, `arachne.down` (`kind`, `seconds`, `best`, `new_best`,
+`start_known`), `arachne.bored` (`kind`), `arachne.venom` (`source`, `damage`) and `arachne.keeper_killed`.
+A trigger can report `unknown` before a kind is available. A later tag can reveal Runic after the start trigger.
 
 [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) publishes
 `fishing.treasure_session`, `fishing.treasure_good`, `fishing.treasure_great`,

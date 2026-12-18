@@ -251,6 +251,7 @@ and party sharing of build progress.
 The **Bosses** card follows your island. Timers are estimates. Server, island and profile changes
 clear the readings. Enable the relevant tab widgets for stage and eye updates.
 When enabled, `combat.broodmother` refines the Broodmother row and owns its soon alert.
+See [Arachne](#arachne-639-combatarachne) for the altar countdown, fight phases and Keeper tracking.
 
 - In the Spider's Den, Broodmother shows the estimated earliest and latest spawn times left
   in the current stage. The window starts when you first see that stage, so joining midway can
@@ -460,6 +461,76 @@ spawn or death messages.
 No reference reads spawn or death chat, so neither is parsed. This is display only.
 There is no click to warp, loot tracking (Luxurious Spool or Tarantula pet), boss or cave
 spider highlighting, party or chat sharing, custom sound or repeat count.
+
+### Arachne (#639, `combat.arachne`)
+
+Enabled by default in the Spider's Den. The Bosses card keeps its Arachne row and owns the
+summon, spawn and kill alerts. This read-only helper adds an encounter card and a label at
+(-283, 51, -179) in Arachne's Sanctuary or within 64 blocks of the altar.
+
+The final Calling starts at ~19 seconds. A Crystal shows 0:21–0:37 until the first eligible
+dust burst. Starting three seconds after placement, count dust within 30 blocks for 60 ms
+from the first particle. Up to 20 means short, more means long. The watch stops after
+refinement or cancellation. With no dust, the measured delay goes to the nearer default
+(short through 29 seconds). For each of Calling, short Crystal and long Crystal, the profile
+keeps eight placement-to-arrival samples between 5 and 90 seconds. Two samples enable the
+median and remove the approximate marker. An awakening alone shows an unknown-kind window
+of 19–37 seconds and teaches nothing. Timers expire ten seconds past the upper bound.
+Server, island and profile changes discard the encounter silently.
+
+The arrival speech or first other boss line starts the clock. Awakening never starts a fight.
+A first sighting alone shows a lower bound (≥) and cannot set a record. Placement identifies
+the kind, then arrival speech, then the tag. Levels 500 and 143 or at least 100k maximum HP
+indicate Crystal. Calling includes levels 300 and 87. Runic means 80k or 400k maximum HP
+within 1% for the respective kind.
+
+The card shows health, next split, elapsed time and a ten-minute despawn clock. Crossing
+50% or 20% from above warns once per threshold. A rise in visible Brood or Brood without
+the boss replaces health with the count. Losing the last Brood before she reappears gives
+a return title. Venom hits count during the fight. The optional compact line keeps the
+original on hover and all readers still receive it.
+
+At ARACHNE DOWN the card shows the time for 30 seconds. Known times and bests are stored
+per profile and kind, with separate Runic records. The local recap includes damage and
+position if they arrive within 15 seconds, otherwise it prints just the timing result.
+A bored message shows Despawned and saves nothing. In the Burrow or near Keepers the card
+also works alone, showing their count, nearest distance and any credited session kills.
+
+#### Settings
+
+All keys use `combat.arachne.`. The defaults enable `hud`, `altar_label`, `particle_refine`,
+`learn`, `recap`, `phase_alert`, `keepers`, `outline_arachne`, `outline_brood` and `outline_keepers`.
+Set `dust_threshold` from 1 to 200 (20) and `range` from 8 to 96 blocks (48). Nearest targets
+come first, capped at 30 shapes. ARGB defaults are `arachne_color` FFFF5555, `brood_color`
+FFFFAA00 and `keeper_color` FF5555FF. The boss-only `tracer`, `venom_alert` and `compact_venom`
+start off. **Only enabling `through_walls` shows mobs, tracer or altar label behind walls.**
+
+#### Values and triggers
+
+Under `arachne.`, widgets can read `state` (summoning, alive, brood, down or bored, absent at idle),
+`kind` (calling or crystal when known), `runic`, `countdown_seconds` (upper bound),
+`countdown_min_seconds`, `hp`, `max_hp`, `percent`, `brood_left`, `fight_seconds`, `despawn_seconds`,
+`last_seconds`, `best_seconds`, `damage`, `position`, `venom`, `keepers_near`, `keeper_distance`
+(rounded blocks) and `keeper_kills` (session).
+
+Rules receive `arachne.summoning` (`kind`, `seconds`, `exact`), `arachne.started` (`kind`, `runic`),
+`arachne.brood` (`threshold`), `arachne.returned`, `arachne.down` (`kind`, `seconds`, `best`, `new_best`,
+`start_known`), `arachne.bored` (`kind`), `arachne.venom` (`source`, `damage`) and `arachne.keeper_killed`.
+A trigger can report `unknown` before a kind is available. A later tag can reveal Runic after the start trigger.
+
+#### Not verified yet
+
+Record placement delays, awakening order, both Crystal bursts, current levels, Runic health,
+Keeper and Brood tag formats, split thresholds and counts, damage and damager lines, all
+three venom sources and the wiki-only bored wording. ParticleSeen lacks speed, so the dust
+threshold needs calibration. Live MobDied currently supplies false for recent hits. Keeper
+kills and their trigger require positive attribution and will stay inactive until it does.
+
+#### Not done yet
+
+Brood name-tag hiding, chat hiding outside the Sanctuary, Keeper fragment counting, loot
+tracking, party sharing and aligning BossClock's separate 20/40 second estimates with the
+learned countdown remain follow-ups.
 
 ### Crimson miniboss timers (#381, `combat.crimson_minibosses`)
 

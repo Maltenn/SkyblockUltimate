@@ -2336,6 +2336,19 @@ The feature reuses the verified `pets` menu type and pet item data for type, tie
 | Key | Confidence | Source and example |
 | --- | --- | --- |
 | `sidebar.combat.broodmother` | observed | SkyHanni SpidersDenApi.kt · `Broodmother: Soon` |
+
+## Arachne (#639)
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `mob.combat.arachne_family` | observed | SkyHanni MobHighlight.kt and ArachneMinisNametagHider.kt · `Arachne`, `Arachne's Keeper`, `Arachne's Brood` |
+| `chat.combat.arachne_start` | observed | SkyHanni ArachneKillTimer.kt · `[BOSS] Arachne: A befitting welcome!`, `[BOSS] Arachne: With your sacrifice.` |
+| `chat.combat.arachne_awakening` | observed | SkyHanni ArachneChatMessageHider.kt · `[BOSS] Arachne: The Era of Spiders begins now.`, `[BOSS] Arachne: Ahhhh...A Calling...` |
+| `chat.combat.arachne_venom` | observed | SkyHanni ArachneChatMessageHider.kt · `Arachne's Keeper used Venom Shot on you hitting you for 87.7 damage and infecting you with venom.`, `Arachne used Venom Shot on you hitting you for 58 damage and infecting you with venom.`, `Arachne's Brood used Venom Shot on you hitting you for 19.8 damage and infecting you with venom.` |
+| `chat.combat.arachne_bored` | unverified | no reference, wiki snapshot in docs/game/combat-slayers.md · `Arachne is bored with your feeble attempt!` |
+
+Reuses `chat.combat.arachne_calling`, `chat.combat.arachne_crystal`, `chat.combat.arachne_spawned`, `chat.combat.arachne_down`, `mob.name` and `chat.combat.end_your_damage` (added SkyHanni ArachneKillTimer.kt example `                 Your Damage: 1,155,000 (Position #1)`).
+
 ## Party (#565)
 
 | Key | Confidence | Source · example |

@@ -6,11 +6,12 @@ import java.util.List;
 final class EndFightPatterns {
     private EndFightPatterns() {}
 
-    /** Source: SkyHanni DragonFeatures.kt (chat.end.position); OBSERVED */
+    /** Source: SkyHanni DragonFeatures.kt (chat.end.position) and ArachneKillTimer.kt; OBSERVED */
     static final TextPattern YOUR_DAMAGE = TextPattern.anchored("chat.combat.end_your_damage", "Your Damage",
             "\\s*Your Damage: (?<damage>[\\d,]+(?:\\.\\d+)?) (?:\\(NEW RECORD!\\) )?\\(Position #(?<position>\\d{1,3})\\)\\s*",
             "                   Your Damage: 88,966 (Position #5)",
             "                 Your Damage: 3,198,068 (Position #1)",
+            "                 Your Damage: 1,155,000 (Position #1)",
             "Your Damage: 3,198,068 (NEW RECORD!) (Position #1)");
 
     /** Source: SkyHanni DragonFeatures.kt (chat.end.place); OBSERVED */

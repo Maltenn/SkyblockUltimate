@@ -42,6 +42,25 @@ class CombatPatternsTest {
         assertFalse(SummonPatterns.DESPAWNED.compiled().matcher("You despawned your Rabbit!").matches());
     }
 
+    @Test
+    void arachneCatalogueEvidence() {
+        var catalog = new PatternCatalog();
+        catalog.observed("SkyHanni MobHighlight.kt and ArachneMinisNametagHider.kt", ArachnePatterns.FAMILY);
+        catalog.observed("SkyHanni ArachneKillTimer.kt", ArachnePatterns.START);
+        catalog.observed("SkyHanni ArachneChatMessageHider.kt", ArachnePatterns.AWAKENING, ArachnePatterns.VENOM);
+        catalog.unverified(ArachnePatterns.BORED);
+        assertEquals(ArachnePatterns.ALL.size(), catalog.entries().size());
+        for (var entry : catalog.entries()) {
+            assertEquals(entry.declared() == ArachnePatterns.BORED ? Confidence.UNVERIFIED : Confidence.OBSERVED,
+                    entry.confidence());
+        }
+        for (String name : new String[]{"Broodmother", "Tarantula Broodfather", "Conjoined Brood", "Arachne Keeper"}) {
+            assertFalse(ArachnePatterns.FAMILY.compiled().matcher(name).matches());
+        }
+        assertFalse(ArachnePatterns.START.compiled().matcher("[BOSS] Arachne: Welcome!").matches());
+        assertFalse(ArachnePatterns.VENOM.compiled().matcher("Arachne used Venom Shot on you hitting you for damage").matches());
+    }
+
     @TestFactory
     Stream<DynamicTest> combatText() {
         return Stream.of(
@@ -70,6 +89,8 @@ class CombatPatternsTest {
                 DragonPatterns.RECOVERED,
                 DragonPatterns.OTHER,
                 AreaBosses.CALLING,
+                ArachnePatterns.FAMILY, ArachnePatterns.START, ArachnePatterns.AWAKENING,
+                ArachnePatterns.VENOM, ArachnePatterns.BORED,
                 AreaBosses.CRYSTAL,
                 AreaBosses.BOSS,
                 AreaBosses.DEAD,
