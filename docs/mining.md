@@ -971,7 +971,7 @@ Puzzler and Fetchur are unchanged.
 In the Dwarven Mines the start message, `mining.event`, the sidebar event or
 `Kill goblins!`, and the Mining Event tab widget can each identify a raid.
 Joining halfway works. The end message, another tab event, “Not announced”
-or ten seconds without a fresh raid signal ends it. Leaving is silent.
+or thirty seconds without a fresh raid signal ends it. Leaving is silent.
 
 - **Raid** shows the sidebar zone. “Go there” appears only when your known
   area differs. Time left comes from the tab widget, including a separate

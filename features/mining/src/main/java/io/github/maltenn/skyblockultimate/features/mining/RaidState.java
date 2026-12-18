@@ -10,6 +10,8 @@ final class RaidState {
     enum Edge { STARTED, GOAL, ENDING, ENDED }
 
     private static final long GRACE = 10_000;
+    // The sidebar clock alone changes about every 8.3 s, so a shorter wait could end a quiet raid.
+    private static final long QUIET = 30_000;
     private final EnumSet<Edge> sent = EnumSet.noneOf(Edge.class);
     private boolean active;
     private boolean fromChat;
@@ -136,7 +138,7 @@ final class RaidState {
     }
 
     EnumSet<Edge> tick(long time) {
-        if (active && time - lastSignal >= GRACE) return chatEnded(time);
+        if (active && time - lastSignal >= QUIET) return chatEnded(time);
         return edges(time);
     }
 

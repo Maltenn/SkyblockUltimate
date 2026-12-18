@@ -51,9 +51,9 @@ class RaidStateTest {
     void hintAndQuietEnd() {
         raid.sidebar(List.of("Kill goblins!"), 0);
         raid.sidebar(List.of(), 500);
-        raid.tick(9999);
+        raid.tick(29999);
         assertTrue(raid.active());
-        assertTrue(raid.tick(10000).contains(ENDED));
+        assertTrue(raid.tick(30000).contains(ENDED));
         assertFalse(raid.active());
     }
 
