@@ -55,7 +55,8 @@ parity.md and pick rows by hand: set the row to `lucas` first so the manager ski
      `manager/run-<yyyyMMdd-HHmm>` from origin/main and add each good feature as one squashed
      commit `Parity: <feature> (#<n>)` (`git merge --squash codex/<id>` then commit; resolve doc
      conflicts by hand). On that branch run the **local gate** first:
-     `.\gradlew.bat build --no-daemon` (whole project, platform included) and
+     `.\gradlew.bat clean build --no-daemon --no-build-cache` (whole project, platform included; the
+     cache once hid a test that no longer compiled, #662) and
      `node --test "tools/launcher/test/*.test.mjs" "tools/quests/test/*.test.mjs"` plus
      `node tools/quests/validate.mjs docs/progression/quests.example.json`. Push, open one PR with
      the repo template: attribution lines, one `Closes #<n>` line per feature, "Better than theirs"
