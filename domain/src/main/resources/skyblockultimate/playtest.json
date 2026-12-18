@@ -1151,6 +1151,25 @@
           "optional": true
         },
         {
+          "id": "nucleus-profit",
+          "title": "Nucleus run profit",
+          "where": "Crystal Hollows, Crystal Nucleus",
+          "todo": [
+            "Hand the Sapphire parts or the Apparatus to Professor Robot",
+            "Place all five crystals",
+            "Open the loot bundle at the Nucleus Vault",
+            "Hover the run line"
+          ],
+          "judge": [
+            "Every loot line is listed with a price or ?",
+            "Costs match what you handed in",
+            "Run time matches the run"
+          ],
+          "features": ["mine-nucleus-profit"],
+          "enable": ["mining.nucleus_profit", "mining.nucleus"],
+          "optional": true
+        },
+        {
           "id": "mine-breakpoints",
           "title": "Mining breakpoints",
           "where": "Crystal Hollows",

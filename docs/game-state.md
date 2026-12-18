@@ -2190,3 +2190,10 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `lore.fishing.armor_stat` | observed | Feesh NonFishingArmorAlert.kt · `Sea Creature Chance: +4.5%`, `Fishing Speed: +30`, `Treasure Chance: +1%`, `Trophy Chance: +5%`. Trophy Fish Chance and Double Hook Chance come from docs/game. Numbers are ours. |
 | `item.fishing.carnival_rod` | observed | Feesh ItemUtils.kt · `Carnival Rod` (optional Fishing is ours) |
 | `lore.fishing.broken_rod` | observed | Feesh ItemUtils.kt · `This rod is broken` |
+## Crystal Nucleus profit (#571)
+
+| Key | Confidence | Source and examples |
+| --- | --- | --- |
+| `chat.mining.nucleus_loot` | observed | SkyHanni CrystalNucleusApi.kt (loot.start) · `  CRYSTAL NUCLEUS LOOT BUNDLE` |
+| `chat.mining.nucleus_reward` | observed | SkyHanni CrystalNucleusApi.kt with ItemUtils.kt readItemAmount · `    10x Glacite Jewel`, `    Enchanted Book (Lapidary I)` |
+| `chat.mining.professor_part` | observed | SkyHanni CrystalNucleusChatFilter.kt (precursor.submitted) · `[NPC] Professor Robot: Thanks for bringing me the FTX 3070! Bring me 2 more components to fix the giant!` |

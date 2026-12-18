@@ -32,6 +32,7 @@ and any Pity menu title in `glacite`. The tab fraction itself is observed.
 | `mining.hud` | Dwarven Mines, Crystal Hollows, mineshafts | One card under the sidebar, cold meter when cold is above zero, then an event about to start (`Goblin Raid Soon`, amber), then each commission (`Goblin Slayer 64%`, `Done` in green); on the HUD the first two lines. With the details key (Left Alt) and in the editor: the pickaxe ability (`Ready` in green or seconds left), commissions done this session and per hour, each powder with `+46k/h`, the running event (on the sidebar too). Fades 10 s after the last commission, event or cold activity |
 | `mining.metal` | Crystal Hollows | Metal Detector 3D search, next move, error radius, temporary waypoint and learned spots |
 | `mining.nucleus` | Crystal Hollows | Crystal progress, nearest missing crystal with distance, temporary structure and Nucleus waypoints |
+| `mining.nucleus_profit` | Crystal Hollows | [Nucleus profit](#crystal-nucleus-profit-571), run costs, time and profile history |
 | `mining.compass` | Crystal Hollows | Wishing Compass trail solver, distance, fit error and a temporary waypoint |
 | `mining.commissions` | same | Reads the `Commissions` tab widget. Pace per commission from its first reading (shown after 20 s of progress); alert `Goblin Slayer done` the moment one turns DONE. Tracker `commissions` (per profile) |
 | `mining.commission_target` | Dwarven Mines, Crystal Hollows, mineshafts | Outlines matching mobs with progress labels and names the next mob or block on the Mining card |
@@ -99,7 +100,78 @@ its lines and status words, header and name spacing and separation, placement, k
 and bundle wording, and the party prefix. Check each sidebar name (especially Khazad-dûm),
 where the area switches between entrance and centre, and the Nucleus at (513, 106, 524).
 The documented 621 × 157 × 621 map is consistent with the assumed bounds X/Z 202–823 and
-Y 31–188. The endpoints need confirmation. Profit, a map and shared lists are separate work.
+Y 31–188. The endpoints need confirmation. Profit is `mining.nucleus_profit` (#571); a map and shared lists are separate work.
+
+## Crystal Nucleus profit (#571)
+
+Opening the Crystal Loot Bundle gives one local line such as **Nucleus run +1.2M · 9:42**.
+Hover for stacks, cheaper items grouped together, charges, powder, HotM XP, time, net and
+profile average. Set the hover minimum to zero to inspect every stack. A missing price shows
+as `?`. A missing cost also makes the run net read `?`. Numeric totals use known prices only.
+
+The **Nucleus** card shows session net, active coins per hour, runs, average, costs, last run,
+the three highest-value drops, profile best and profile average. **Bundle waiting** appears
+more than five seconds after completion and clears when the loot banner arrives. Time runs
+from the first crystal found, placement or Keeper confirmation to that banner, including any
+wait to collect. Runs without a start or over two hours have no time. The per-run hourly rate
+uses that duration. The card uses the tracker's active time, which excludes gaps over three
+minutes and needs 20 active seconds before it shows a nonzero rate.
+
+Bundle rewards are the indented lines in the Crystal Nucleus loot block. There are no other
+bundles to unpack here. A name ending in `Bundle` is priced as its own item. Fine gems can
+also appear in [Gemstone profit](#gemstone-profit-348). The trackers are separate, so adding
+their profits can count gems twice.
+
+Prices freeze when the block closes at the separator, next banner or three-second timeout.
+Items use the higher of NPC and market value. For a book without an enchantment in chat,
+the next matching inventory gain supplies the price key and freezes that book's value.
+The summary waits up to 15 seconds. Leaving the island or switching profiles ends the wait.
+Unresolved books stay visible at `?`. History keeps per-item quantities and the number of
+runs containing each drop. Powder counts by kind and can contribute coins. HotM XP counts
+separately without a coin value.
+
+**Costs.** By default each run pays for one Jungle Key and one basic Goblin Egg. Sapphire
+auto charges all six robot parts if Professor Robot named any part this run. With just the
+completion or “Wait a minute” dialogue it infers one Precursor Apparatus. With no dialogue
+it assumes six parts. Override this if a hand-in was missed. Buy prices estimate replacement
+cost and sell prices estimate foregone proceeds. Changes affect future quotes only.
+
+**Settings** under `mining.nucleus_profit.`
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `enabled`, `chat` | on | Feature switch and local summary |
+| `hover_min` | 20,000 | Group cheaper stacks, 0–1,000,000 |
+| `cost_price` | buy | `buy` or `sell` |
+| `jungle_key`, `goblin_egg` | on | Charge each assumed hand-in |
+| `sapphire` | auto | `auto`, `parts`, `apparatus` or `none` |
+| `powder_coins` | 0 | 0–1,000 coins per powder |
+| `valuable`, `valuable_alert` | 1,000,000, on | Stacks above this value trigger a rule. Optional title and sound. Range 0–1,000,000,000 |
+| `only_nucleus` | off | Limit the card to the Crystal Nucleus area |
+
+**Values.** The session net is `mining.nucleus_profit`. Append the suffixes below to that id.
+
+| Scope | Suffixes |
+| --- | --- |
+| Session | `_per_hour`, `_runs`, `_per_run` after a run, `_cost` (positive), `_powder`, `_top`, `_unpriced`, `_waiting` |
+| Last run | `_last` (display), `_last_coins`, and when timed `_run_seconds`, `_run_per_hour` |
+| Profile | `_total`, `_runs_total`, `_average`, `_best`, `_average_seconds` over timed runs |
+
+**Triggers.** `mining.nucleus_profit_run` carries `profit`, `loot`, `cost`, `items` (units),
+`seconds` (zero if untimed), `partial` and session `runs`. `mining.nucleus_profit_valuable`
+carries `item`, `count` and `value`. Fire `mining.nucleus_profit_reset` to reset the session
+and keep profile history.
+
+**Not verified yet.** Use `/sbu record` for a full parts run and ideally an apparatus run.
+Check completion lines, banner spacing, REWARDS, indentation, x2 versus 2x, gem glyphs,
+typed and unnamed books, powder, HotM XP and separator. Capture Professor Robot at each
+hand-in to settle the “wait” and “lost count” inference. Capture King Yolkar's egg and the
+Jungle Temple key use, confirm the sidebar says Crystal Nucleus and list every reward or
+cost with `?` to check `idForName` coverage.
+
+**Not done yet.** No Bal pet or shard tracking, key or egg detection from inventory or chat,
+per-item price source selection or hiding, RNG meter expected value, party or chat sharing,
+or changes to the separate crystal progress feature.
 
 ## Commission targets
 
