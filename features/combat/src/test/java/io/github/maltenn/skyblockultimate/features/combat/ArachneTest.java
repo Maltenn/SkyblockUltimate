@@ -192,6 +192,18 @@ class ArachneTest {
     }
 
     @Test
+    void forgottenFightExpiresWithoutDespawnLine() {
+        chat(START);
+        now += 659_000;
+        read();
+        assertEquals("alive", values.get(STATE).orElseThrow());
+        now += 2_000;
+        read();
+        assertTrue(values.get(STATE).isEmpty());
+        assertTrue(values.get(LAST_SECONDS).isEmpty());
+    }
+
+    @Test
     void arrivalAfterTagConfirmsClockOnce() {
         chat(CRYSTAL);
         now = 20750;

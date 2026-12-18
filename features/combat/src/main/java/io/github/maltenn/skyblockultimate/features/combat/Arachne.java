@@ -368,6 +368,8 @@ public final class Arachne implements Feature {
             stopWatching();
         }
         if (fight.state == SUMMONING && range == null) fight = new ArachneFight();
+        // The despawn line is unverified: without it, drop a fight well past the ten-minute limit.
+        if (fight.running() && fight.seconds(now) >= 660) fight = new ArachneFight();
         if (fight.state == DOWN || fight.state == BORED) {
             if (now - fight.ended >= 15000) recap();
             if (now - fight.ended >= 30000) {
