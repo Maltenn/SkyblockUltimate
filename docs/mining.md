@@ -1105,3 +1105,56 @@ dust check, solver, Muncher, sack withdrawal, tooltip changes or powder stack ov
   Skyblocker), Sky Mall, a full Crystal Hollows map and shared locations,
   Glacite corpse finder, fossil excavator solver, powder chest tracker, event times
   from a shared source (SkyHanni's mining event API).
+
+## Glacite gem veins (`mining.tunnel_gems`)
+
+Gem veins starts empty. We have no recorded coordinates to ship. In Glacite
+Tunnels and Great Glacite Lake, aim at three different glass blocks or panes
+of one gem, or mine one. Only the reachable crosshair target and your own
+breaks count. The feature never scans behind stone, draws paths or sends input.
+It groups observations within five blocks on each axis and merges neighbouring
+groups up to 24 blocks per side. Unconfirmed groups stay out of the saved list.
+
+The two-line card puts open gem collectors from Tab first. Use details for up
+to six gems and the total known. Each row gives distance and, when facing is
+available, direction to the best vein for that gem. An unknown commission
+gem says “not seen yet”. After five breaks and walking over eight blocks away,
+that vein ranks last within its priority group. “Mined” gives elapsed time
+since the last break. Changing servers clears that history. A waypoint within
+eight blocks suppresses the duplicate mark while keeping the row.
+
+Settings under `mining.tunnel_gems.` apply immediately.
+
+- `markers`, `labels`, `hud` and `learn` start on. Turning learning off keeps
+  the list. **Through walls is off by default** for both outlines and labels.
+  Enable `through_walls` to see remembered marks through stone.
+- `show` defaults to `all`. Choose `commission` to mark only wanted gems.
+  `max` defaults to 6 marks (1–20), `range` to 96 blocks (16–256).
+  The card can still guide you to distant veins. `recent_seconds` defaults
+  to 60 (0–600, zero disables the penalty).
+- At 150 veins the hint says “List full”. To replace the list, clear or paste
+  `learned`. Share that text with a friend to pass on recorded spots. It
+  stores gem, inclusive bounds, anchor and count. Revisited blocks inside
+  restored bounds count as already seen.
+
+Values under `mining.tunnel_gems_` are `known`, `next`, `next_distance` in
+whole blocks, `wanted` and `missing` (comma-separated gem names). They clear
+outside the area. Local triggers are `mining.tunnel_gem_learned` (gem, x, y,
+z, known) and `mining.tunnel_gem_arrived` (gem, wanted) within six blocks of
+the first pick, rearmed beyond twelve.
+
+### Not verified yet
+
+Record a walk through every tunnel. Check each glass colour against drops,
+positions on two servers, the five-block gap and 24-block limit, decorative
+glass false positives, side tunnel sidebar names, crosshair reach versus drill
+reach and how long mined veins stay empty. Keep that session’s `learned` text
+as the source for future data repository rows.
+
+### Not in this run
+
+Shipped spots need a recording and a core loader change. Paths and a map
+(`mine-glacite-map`), Glacite, Umber, Tungsten, Mithril and Titanium spots,
+mineshafts, Crystal Hollows (`mine-hollows-spots`), sharing learned spots with
+`mining.commission_route`, regrowth timers, hotkeys, commands, individual
+deletion and imports from other mods are outside this feature.

@@ -1785,21 +1785,28 @@
             "Go into the Glacite Tunnels",
             "Stay until Cold climbs",
             "Check Pity in Tab and any Pity menu lore",
-            "Enter a mineshaft if one opens"
+            "Enter a mineshaft if one opens",
+            "Mine two veins of each gem you meet, then walk away",
+            "Take a gem collector commission if one is offered"
           ],
           "judge": [
             "Cold card = sidebar, warns early",
-            "Pity and corpse loot right"
+            "Pity and corpse loot right",
+            "Gem name matches the glass and the item you get",
+            "Vein marks sit on the veins and stop at walls",
+            "After a server switch the same veins are still there"
           ],
           "features": [
             "mine-cold",
             "mine-pity",
-            "mine-corpse-profit"
+            "mine-corpse-profit",
+            "mine-tunnel-gems"
           ],
           "enable": [
             "mining.cold",
             "mining.mineshaft",
-            "mining.corpse_profit"
+            "mining.corpse_profit",
+            "mining.tunnel_gems"
           ],
           "optional": true
         },
