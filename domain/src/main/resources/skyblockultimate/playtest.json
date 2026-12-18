@@ -1480,6 +1480,25 @@
           "features": ["mine-scatha"],
           "enable": ["mining.scatha", "mining.events", "mining.hud"],
           "optional": true
+        },
+        {
+          "id": "scrap",
+          "title": "Suspicious Scrap",
+          "where": "Glacite Mineshaft",
+          "todo": [
+            "Enter a Glacite Mineshaft",
+            "Mine ores, metal and gems until a Suspicious Scrap drops",
+            "Keep mining a little, then leave the shaft"
+          ],
+          "judge": [
+            "Panel Scrap row counts up from entry",
+            "Our chat line after EXCAVATOR! gives the seconds since entry",
+            "Mayhem shows if the scrap buff line appeared on entry",
+            "After leaving, Last shaft row in the Dwarven Mines"
+          ],
+          "features": ["mine-scrap"],
+          "enable": ["mining.scrap", "mining.hud"],
+          "optional": true
         }
       ]
     },

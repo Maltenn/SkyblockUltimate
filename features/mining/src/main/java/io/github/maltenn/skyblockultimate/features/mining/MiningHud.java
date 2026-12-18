@@ -42,10 +42,24 @@ public final class MiningHud implements Feature {
                 .content(MiningHud::content)
                 .activity(Commissions.LIST, Commissions.SESSION, MiningEvents.SOON, MiningEvents.EVENT, Cold.LEVEL,
                         Mineshafts.PITY, Mineshafts.PORTAL, Mineshafts.CAVE_IN,
+                        ScrapTracker.IN_SHAFT, ScrapTracker.THIS_SHAFT, ScrapTracker.FIRST_SECONDS,
+                        ScrapTracker.MAYHEM, ScrapTracker.SCRAPS_SESSION, ScrapTracker.SCRAPS_TOTAL,
+                        ScrapTracker.PER_HOUR, ScrapTracker.PER_HOUR_TOTAL, ScrapTracker.BEST_FIRST,
+                        ScrapTracker.AVG_FIRST, ScrapTracker.BUFFED_AVG_FIRST, ScrapTracker.PLAIN_AVG_FIRST,
+                        ScrapTracker.SHAFT_SHARE, ScrapTracker.LAST_SHAFT, ScrapTracker.SCRAP_SHOW,
+                        ScrapTracker.SPLIT_MAYHEM,
                         WishingCompass.STATE, MetalDetector.STATE, CommissionTarget.TARGET, CrystalNucleus.FOUND,
                         TreasureChests.OPEN, Fetchur.SHOW, Fetchur.ITEM, Fetchur.HAVE,
                         Scatha.WORM_COOLDOWN, Scatha.WORM_LAST, Scatha.WORMS_SINCE_SCATHA,
                         Scatha.SCATHAS_SINCE_PET, Scatha.SCATHAS_SESSION, Scatha.WORMS_SESSION)
+                .preview(ScrapTracker.SCRAP_SHOW, true)
+                .preview(ScrapTracker.IN_SHAFT, 95L)
+                .preview(ScrapTracker.THIS_SHAFT, 1L)
+                .preview(ScrapTracker.FIRST_SECONDS, 43L)
+                .preview(ScrapTracker.PER_HOUR, 3.4)
+                .preview(ScrapTracker.BEST_FIRST, 31L)
+                .preview(ScrapTracker.AVG_FIRST, 58L)
+                .preview(ScrapTracker.MAYHEM, false)
                 .preview(Scatha.WORM_COOLDOWN, 12L)
                 .preview(Scatha.WORM_LAST, "scatha")
                 .preview(Scatha.WORMS_SINCE_SCATHA, 3L)
@@ -89,6 +103,36 @@ public final class MiningHud implements Feature {
                 .preview(PickaxeAbility.ABILITY, "Mining Speed Boost")
                 .preview(PickaxeAbility.LEFT, 0L);
         context.own(context.service(Hud.class).add(widget.build()));
+    }
+
+    private static void scrapRows(ValueReader values, List<Element> rows) {
+        var elapsed = values.get(ScrapTracker.IN_SHAFT);
+        if (elapsed.isPresent()) {
+            long count = values.get(ScrapTracker.THIS_SHAFT).orElse(0L);
+            long seconds = elapsed.get();
+            var avg = values.get(ScrapTracker.AVG_FIRST);
+            Tone tone = count > 0 ? Tone.SUCCESS : seconds > avg.orElse(Long.MAX_VALUE) ? Tone.WARNING : Tone.NEUTRAL;
+            String text = (count > 0 ? count : "none") + " · "
+                    + MiningTab.duration(values.get(ScrapTracker.FIRST_SECONDS).orElse(seconds));
+            rows.add(Ui.row("Scrap", text + (values.get(ScrapTracker.MAYHEM).orElse(false) ? " · Mayhem" : ""), tone));
+            values.get(ScrapTracker.BEST_FIRST).ifPresent(best -> rows.add(Ui.row("Best",
+                    MiningTab.duration(best) + avg.map(s -> " · avg " + MiningTab.duration(s)).orElse(""))));
+        } else {
+            values.get(ScrapTracker.LAST_SHAFT).ifPresent(last -> rows.add(Ui.row("Last shaft", last)));
+        }
+        if (!values.get(HudWidget.EXPANDED).orElse(false)) return;
+        var rate = values.get(ScrapTracker.PER_HOUR);
+        var total = values.get(ScrapTracker.PER_HOUR_TOTAL);
+        if (rate.isPresent() || total.isPresent()) {
+            rows.add(Ui.row("Scrap/h", rate.map(r -> String.format(java.util.Locale.US, "%.1f", r)).orElse("—")
+                    + total.map(r -> String.format(java.util.Locale.US, " · %.1f total", r)).orElse("")));
+        }
+        values.get(ScrapTracker.SHAFT_SHARE).ifPresent(p -> rows.add(Ui.row("Shafts with scrap", Math.round(p) + "%")));
+        if (values.get(ScrapTracker.SPLIT_MAYHEM).orElse(true)) {
+            values.get(ScrapTracker.BUFFED_AVG_FIRST).ifPresent(buffed -> rows.add(Ui.row("Mayhem avg",
+                    buffed + "s" + values.get(ScrapTracker.PLAIN_AVG_FIRST)
+                            .map(s -> " · " + s + "s plain").orElse(""))));
+        }
     }
 
     static Element content(ValueReader values) {
@@ -174,6 +218,7 @@ public final class MiningHud implements Feature {
             rows.add(Ui.row("Entrance", seconds == 0 ? "Closed" : seconds + "s", tone));
             values.get(Mineshafts.ELAPSED).ifPresent(s -> rows.add(Ui.row("In shaft", MiningTab.duration(s))));
         });
+        if (values.get(ScrapTracker.SCRAP_SHOW).orElse(false)) scrapRows(values, rows);
         if (values.get(Mineshafts.SHOW).orElse(true)) {
             String state = values.get(Mineshafts.STATE).orElse("live");
             if (state.equals("no_widget")) {
