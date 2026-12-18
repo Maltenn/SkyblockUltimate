@@ -26,25 +26,23 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 | # | ID | Feature | Issue | Started |
 |---|---|---|---|---|
 | 1 | item-tuning | Accessory tuning point overview | #587 | 2026-12-17 21:30 |
-| 2 | forage-honey | Honeyhive indicators and reminders | #589 | 2026-12-17 21:30 |
-| 3 | combat-mob-icons | Spell out mob type icons in name tags | #588 | 2026-12-17 21:31 |
-| 4 | mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | #593 | brief 21:40 |
-| 5 | chat-compact | Compact potion, bestiary and currency messages | #594 | brief 21:40 |
-| 6 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
-| 7 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
-| 8 | chat-history | Longer chat history kept across restarts |  |  |
-| 9 | item-anvil | Anvil combining assistant |  |  |
-| 10 | item-evolving | Evolving item and stacking enchant progress |  |  |
-| 11 | bz-limit | Daily Bazaar purchase limit tracker |  |  |
-| 12 | mine-scrap | Suspicious Scrap rate and time to scrap |  |  |
-| 13 | fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge |  |  |
-| 14 | fish-junk-books | Highlight junk enchanted books from fishing |  |  |
-| 15 | item-modified-mark | Mark tooltip lines and items the mod changed |  |  |
-| 16 | forage-queen-ant | Queen Ant spawn title and direction |  |  |
+| 2 | mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | #593 | 2026-12-17 21:41 |
+| 3 | chat-compact | Compact potion, bestiary and currency messages | #594 | 2026-12-17 21:42 |
+| 4 | mine-fossil | Fossil Excavator probability solver | #418 | held: needs fossil shapes |
+| 5 | price-npc-shops | NPC shop resale profit (Fear Mongerer, Junker Joel, Terry) |  |  |
+| 6 | chat-history | Longer chat history kept across restarts |  |  |
+| 7 | item-anvil | Anvil combining assistant |  |  |
+| 8 | item-evolving | Evolving item and stacking enchant progress |  |  |
+| 9 | bz-limit | Daily Bazaar purchase limit tracker |  |  |
+| 10 | mine-scrap | Suspicious Scrap rate and time to scrap |  |  |
+| 11 | fish-thunder-bottle | Thunder/Storm/Hurricane Bottle charge |  |  |
+| 12 | fish-junk-books | Highlight junk enchanted books from fishing |  |  |
+| 13 | item-modified-mark | Mark tooltip lines and items the mod changed |  |  |
+| 14 | forage-queen-ant | Queen Ant spawn title and direction |  |  |
 
 ## Milestones
 
-- 2026-12-17 21:45: 209 parity features merged since the manager started (milestone 205 passed); since 200: fishing consumables, Supercraft max, compact catch messages, quick navigation tabs, pet leveling profit, runic and corrupted mobs, fishing personal bests (with festival sharks), the Fetchur daily item and personalized rare drops. All still need a live recording to verify their text patterns.
+- 2026-12-17 21:45: 211 parity features merged since the manager started (milestone 205 passed); since 200: fishing consumables, Supercraft max, compact catch messages, quick navigation tabs, pet leveling profit, runic and corrupted mobs, fishing personal bests (with festival sharks), the Fetchur daily item, personalized rare drops, mob type names and honeyhive timers. All still need a live recording to verify their text patterns.
 - 2026-12-17 20:35: 195 merged features passed (198 after batch PR #572: Broodmother, experiment profit, party roster, ready-to-fish check).
 - 2026-12-17 19:12: 185 parity features merged since the manager started (milestone 185); since 177: the client game test fix, `/sbu diagnostics`, waypoint import and export, dungeon salvage marks, non-adjacent chat repeats, the Arrow Align solver, the Dance Room helper, Discord-bridge formatting and the Teleport Maze tracker. All still need a live recording to verify their text patterns.
 - 2026-12-17 18:30: 177 parity features merged since the manager started (milestone 175 passed); since 166: the Boulder solver, ordered routes, minion storage estimates, the full inventory warning, Fire Freeze, the Golden Fish timer, sack watch alerts, Creeper Beams, the Ice Path solver, dungeon item quality and Diana sharing; all ten pattern audits landed in between. All still need a live recording to verify their text patterns.
@@ -64,7 +62,7 @@ Taken from the top by each manager run; refilled with the best `todo` rows when 
 
 ## Log
 
-- 2026-12-17 21:45: landed price-pet-leveling #580 and combat-special #583 in batch PR #590 (local gate: whole build with platform 4294 JUnit tests, node 16/16, quest validation; CI green; manager merged two playtest.json steps by hand and deleted a stray result.md.java the worker left in the items sources), fish-records #581 in PR #591 (4315 tests, CI green; also closes the fish-sharks row), mine-fetchur #582 and chat-drop-custom #576 in PR #592 (4345 tests, client game test 326/326 for the !drop chat draft, node 16/16, CI green). Spot-checked game text: pet level-up against SkyHanni PetXpEstimateApi.kt, rune drops against SkyHanni ChatFilter.kt, festival end against SkyHanni SharkFishCounter.kt, Fetchur riddles against Skyblocker Fetchur.java. Started item-tuning #587 (items; builds on everyday.magical_power values), forage-honey #589 (foraging; timer-based, no block-state read for full hives), combat-mob-icons #588 (combat; display rewrite through NameTagText, skips corrupted tags because spans have no obfuscated flag) with briefs from three study agents; mine-scatha #593 and chat-compact #594 briefs being studied. Promoted fish-thunder-bottle, fish-junk-books, item-modified-mark, forage-queen-ant (med, S). Workers still cannot write the git index (manager committed). No usage limits. 209 merged; milestone 205 passed.
+- 2026-12-17 21:45: landed price-pet-leveling #580 and combat-special #583 in batch PR #590 (local gate: whole build with platform 4294 JUnit tests, node 16/16, quest validation; CI green; manager merged two playtest.json steps by hand and deleted a stray result.md.java the worker left in the items sources), fish-records #581 in PR #591 (4315 tests, CI green; also closes the fish-sharks row), mine-fetchur #582 and chat-drop-custom #576 in PR #592 (4345 tests, client game test 326/326 for the !drop chat draft, node 16/16, CI green). Spot-checked game text: pet level-up against SkyHanni PetXpEstimateApi.kt, rune drops against SkyHanni ChatFilter.kt, festival end against SkyHanni SharkFishCounter.kt, Fetchur riddles against Skyblocker Fetchur.java. Started item-tuning #587 (items; builds on everyday.magical_power values), forage-honey #589 (foraging; timer-based, no block-state read for full hives), combat-mob-icons #588 (combat; display rewrite through NameTagText, skips corrupted tags because spans have no obfuscated flag) with briefs from three study agents; Then mine-scatha #593 (mining) and chat-compact #594 (everyday) started from two more study agents, and combat-mob-icons #588 and forage-honey #589 finished and landed in batch PR #595 (4385 JUnit tests, node 16/16, CI green; honeyhive lines checked against SkyHanni HoneyhiveReminder.kt). 3 of 6 running at the end (item-tuning, mine-scatha, chat-compact). Promoted fish-thunder-bottle, fish-junk-books, item-modified-mark, forage-queen-ant (med, S). Workers still cannot write the git index (manager committed). No usage limits. 211 merged; milestone 205 passed (push not delivered, Remote Control inactive).
 - 2026-12-17 21:20: landed item-supercraft-max #574 and fish-compact-catch #578 in batch PR #584 (local gate: whole build with platform 4245 JUnit tests, node 16/16, quest validation; GitHub CI green; Supercraft patterns compared with SkyHanni SuperCraftingInventory.kt and Skyblocker SupercraftReminder.java), then qol-quicknav #577 in batch PR #586 (gate 4259 JUnit tests, client game test 326/326, node 16/16, CI green; manager removed a duplicated import and merged the playtest.json steps by hand). Started price-pet-leveling #580 (items), mine-fetchur #582 (mining), combat-special #583 (combat), fish-records #581 (fishing) with briefs from four study agents, and chat-drop-custom #576 (everyday, brief from the last run); 5 of 6 running. Opened #585 (level-split pet prices in the data repo, needed for pet leveling profit). Promoted mine-scatha, mine-scrap, combat-mob-icons (med, S). Workers still cannot write the git index (manager committed). No usage limits. 204 merged; next milestone 205.
 - 2026-12-17 21:05: landed fish-consumables #573 in batch PR #579 (local gate: whole build with platform 4211 JUnit tests, node 16/16, quest validation; GitHub CI green). item-supercraft-max #574 stopped on catalogue registration (it used the session catalogue for feature-local keys); the manager switched it to TextPattern::compiled like SuperpairsPatterns and relaunched it to finish tests and docs. Started fish-compact-catch #578 (small experimental styled ChatFilter decision) and qol-quicknav #577 (experimental api.item.MenuButtons plus a platform host, one command per click; needs the client game test in its batch). chat-drop-custom #576 brief ready, held while everyday is busy. Feesh, Odin, Coleweight, SkyOcean and Skysoft sources are no longer in sources/ (their docs/mods notes still work). Promoted item-evolving, chat-compact and bz-limit to keep 10 queued.
 - 2026-12-17 20:35: landed combat-broodmother #567, item-experiment-profit #566, hud-party #565 and fish-ready-check #568 in batch PR #572 (local gate: whole build with platform 4145 JUnit tests, node 16/16, quest validation; GitHub CI green; no merge conflicts). Spot-checked game text: Broodmother sidebar against SkyHanni SpidersDenApi.kt and TabWidget.kt, party joins against SkyHanni PartyApi.kt. Started mine-nucleus-profit #571 (mining), slayer-wrong #570 (combat, launched after the merge so it starts from the Broodmother change), fish-consumables #573 (fishing) and item-supercraft-max #574 (items) with briefs from four study agents; 4 of 6 running. Promoted item-tuning, item-anvil, chat-drop-custom (med, M). Removed two empty leftover worktree folders (fish-health, mine-nucleus). Workers still cannot write the git index (manager committed). No usage limits. Both mine-nucleus-profit and slayer-wrong finished within the run and landed in a second batch PR #575 (gate 4190 JUnit tests, node 16/16, quest validation, CI green); 2 of 6 now running (fish-consumables #573, item-supercraft-max #574). 200 merged; milestone 195 reached.
@@ -174,7 +172,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | chat-format | Customize rank, emblem and name formatting | SH | missing | med | M | todo | Reorder or hide individual player-message components. |
 | chat-copy | Copy messages with right-click | SH | missing | high | S | done | PR #290. Right-click copy with Shift/Ctrl/Alt variants (platform/chat, optional mixin); needs live check. |
 | chat-channel | Show current chat channel | SH | missing | high | S | done | PR #266 (#259); needs recording. Reduce accidental messages in the wrong channel. |
-| chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | codex | #594, brief 2026-12-17 21:40. Promoted 2026-12-17 21:00 to keep 10 queued. Replacement rules exist without dedicated formatting presets. |
+| chat-compact | Compact potion, bestiary and currency messages | SH | partial | med | M | codex | #594, started 2026-12-17 21:42. Promoted 2026-12-17 21:00 to keep 10 queued. Replacement rules exist without dedicated formatting presets. |
 | chat-sacks | Compact sack changes and show value | SH/SB/SBO | missing | high | M | done | PR #268 (#260); needs recording. Aggregate additions and removals with market prices. |
 | chat-xp | Show SkyBlock XP gains in chat | SH/SB | missing | med | S | done | PR #426. #415. Worker started 2026-12-17 13:10. |
 | chat-bits | Report Bits gained | SH | missing | low | S | todo | Existing balance reader could supply changes. |
@@ -351,7 +349,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | combat-carry | Carry completion tracker | SH | missing | low | M | todo | Track completed runs or bosses per participant. |
 | combat-sacrifice | Draconic sacrifice reward history | SH | missing | low | M | todo | Summarize sacrificed items and rewards. |
 | combat-ragnarock | Ragnarock cast and cancel alerts with Strength gained | Odin | missing | med | S | done | #491, PR #495. Done 2026-12-17. Needs recording. `combat.ragnarock`. Local title and sound only; no party announce. Promoted 2026-12-17 15:40 to keep 10 queued. |
-| combat-mob-icons | Spell out mob type icons in name tags | SO | missing | med | S | codex | #588, started 2026-12-17 21:31. Promoted 2026-12-17 21:20 to keep 10 queued. Readable type names with custom colours. |
+| combat-mob-icons | Spell out mob type icons in name tags | SO | missing | med | S | done | PR #595 (#588). Promoted 2026-12-17 21:20 to keep 10 queued. Readable type names with custom colours. |
 | combat-saved-anim | Totem animation when an item saves you | SO | missing | low | S | todo | Bonzo Mask, Spirit Mask, Phoenix, Remnant of the Eye; pairs with dungeon-invincibility. |
 | combat-shuriken | Shuriken applied status on mobs | SS | missing | low | S | todo | Visible mobs only. |
 | combat-healing-pool | Wisp healing pool marker | SS | missing | low | S | todo | From visible particles; line plus label. |
@@ -446,7 +444,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | mine-hollows-spots | Crystal Hollows known spots and natural veins | CW | missing | low | M | todo | Toggleable packs from our own data; through-wall off by default. |
 | mine-creepers | Gunpowder Mines Sneaky Creeper spawn markers | CW | missing | low | S | todo | Static spawn points from our data repo. |
 | mine-weight | Mining weight score and ranking | CW | missing | med | L | todo | Only from client-seen powder, HotM and collection menus (no API key); leaderboard later through our backend. |
-| mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | SO | missing | med | S | codex | #593, brief 2026-12-17 21:40. Promoted 2026-12-17 21:20 to keep 10 queued. Crystal Hollows worm type, cooldown timer, rarity-coloured pet drop title. |
+| mine-scatha | Worm and Scatha alerts, spawn cooldown and pet drop titles | SO | missing | med | S | codex | #593, started 2026-12-17 21:41. Promoted 2026-12-17 21:20 to keep 10 queued. Crystal Hollows worm type, cooldown timer, rarity-coloured pet drop title. |
 | mine-area-walls | Crystal Hollows zone borders | SO | missing | med | M | todo | Borders of the five zones and the Nucleus. |
 | mine-carpets | Recolour Dwarven Mines carpets | SO | missing | low | S | todo | Easier to see while mining. |
 | mine-pass-renew | Auto-renew Crystal Hollows Pass | CW | missing | low | S | skip | Sends a command on a chat trigger (macro). A reminder title with a one-key command is allowed instead. |
@@ -468,7 +466,7 @@ One line per manager run: date and time (Marc's time), what landed, what started
 | forage-terracotta | Terracotta puzzle guidance | SB | missing | med | M | todo | Requires puzzle recordings and solution logic. |
 | forage-temple | Desert Temple puzzle guidance | SB | missing | med | M | todo | Dedicated Torrhus Canyon puzzle support. |
 | forage-plants | Lushlilac, Sea Lumies and Veilshroom identification | SB | missing | med | M | todo | Identify visible collectible plants and creatures. |
-| forage-honey | Honeyhive indicators and reminders | SH/SB | missing | med | M | codex | #589, started 2026-12-17 21:30; timer-based (no block-state read for full hives). Track harvest opportunities and relevant locations. Beyond this: docs/mods/Skysoft.md. |
+| forage-honey | Honeyhive indicators and reminders | SH/SB | missing | med | M | done | PR #595 (#589). Track harvest opportunities and relevant locations. Beyond this: docs/mods/Skysoft.md. |
 | hunt-lasso | Lasso progress HUD | SH/SB | missing | high | M | done | #374, PR #387; needs recording. Show current capture progress and target. |
 | hunt-critters | Birries, Invisibug and Hideonleaf assistance | SH/SB | missing | high | M | done | #395, merged in batch PR #409 (2026-12-17). Needs recording. |
 | hunt-capsule | Critter capsule helper | SB | missing | med | M | todo | Show capsule requirements and current progress. Beyond this: docs/mods/Skysoft.md. |
