@@ -13,9 +13,13 @@ final class ShareToken {
     private final Pattern word;
 
     ShareToken(String setting) {
+        this(setting, "!inq");
+    }
+
+    ShareToken(String setting, String fallback) {
         token = setting.length() >= 2 && setting.length() <= 8 && setting.chars().noneMatch(
                 c -> c == '§' || Character.isWhitespace(c) || Character.isSpaceChar(c) || Character.isISOControl(c))
-                ? setting : "!inq";
+                ? setting : fallback;
         word = Pattern.compile("(?iU)(?<!\\w)" + Pattern.quote(token) + "(?!\\w)");
     }
 

@@ -12,6 +12,7 @@ class WorldPatternExamplesTest {
     @TestFactory
     Stream<DynamicTest> examplesByKey() {
         return Stream.of(
+                CoordSharePatterns.ALL.stream(),
                 io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns.ALL.stream(),
                 BurrowPatterns.ALL.stream(), ChatCoordPatterns.ALL.stream(), CruxPatterns.ALL.stream(),
                 EnigmaPatterns.ALL.stream(), InfoPatterns.ALL.stream(), MotesPatterns.ALL.stream(),

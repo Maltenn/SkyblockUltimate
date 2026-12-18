@@ -2087,3 +2087,10 @@ The tables use plain text after formatting removal. Observed means a reference r
 | --- | --- | --- |
 | `chat.fishing.treasure` | observed | SkyHanni FishingProfitTracker.kt, RareDropMessages.kt, AttributeShardsData.kt, ChatFilter.kt · `GREAT CATCH! You caught 133,431 Coins!` · grade from GOOD/GREAT/OUTSTANDING. OUTSTANDING appears in the pattern only. |
 | `chat.fishing.dye_drop` | observed | Skyblocker DyeSpecialEffects.java · `WOW! [MVP+] Finch found a Treasure Dye #12!` · General dye format. Playtest the Treasure Dye name and whether other players' lines reach you. |
+## Coordinate sharing (#556)
+
+| Key | Confidence | Source and example |
+| --- | --- | --- |
+| `chat.world.share_refused` | observed | SBO ChatMessageQueue.kt · `You cannot say the same message twice!` |
+
+The echo reuses `chat.world.channel_message` and `chat.world.public_message`.

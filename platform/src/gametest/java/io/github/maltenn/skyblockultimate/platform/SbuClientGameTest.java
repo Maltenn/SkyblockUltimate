@@ -350,6 +350,27 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         }
     }
 
+    private void coordinateShare(ClientGameTestContext context) {
+        var history = context.computeOnClient(client -> List.copyOf(client.gui.hud.getChat().getRecentChat()));
+        context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("!here local test", false));
+        context.waitTicks(3);
+        String expected = context.computeOnClient(client -> {
+            var block = client.player.blockPosition();
+            return "x: " + block.getX() + ", y: " + block.getY() + ", z: " + block.getZ() + " | local test";
+        });
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(3);
+        check("first Enter fills the open chat without submitting", context.computeOnClient(client ->
+                history.equals(List.copyOf(client.gui.hud.getChat().getRecentChat()))
+                        && client.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen chat
+                        && chat.getFocused() instanceof net.minecraft.client.gui.components.EditBox field
+                        && expected.equals(field.getValue())));
+        context.getInput().pressKey(InputConstants.KEY_RETURN);
+        context.waitTicks(3);
+        check("second Enter submits the reviewed line in singleplayer", context.computeOnClient(client ->
+                client.gui.screen() == null && expected.equals(client.gui.hud.getChat().getRecentChat().peekLast())));
+    }
+
     /**
      * The real default HUD (design-language.md, Density first; 9.11; round 4: only what is
      * happening). The game is told it is on the Garden, so the real features switch on and add
@@ -390,6 +411,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         check("idle on the Garden the HUD is empty (" + idle.keySet() + ")", idle.isEmpty());
         check("the clock waits when no reminded event is near", !context.computeOnClient(client -> hud.onScreen(CLOCK)));
         context.takeScreenshot("sbu-gametest-hud-idle-empty");
+        coordinateShare(context);
 
         // Farming: the Garden card is happening (crops broken), the skill card has just gained XP.
         context.computeOnClient(client -> {
@@ -463,6 +485,7 @@ public final class SbuClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("sbu-gametest-hud-idle");
         context.waitTicks(10);
         context.takeScreenshot("sbu-gametest-design");
+        keepSharedPoint(context, mod);
         // Back to the cards the later steps (themes, the editor) show.
         context.computeOnClient(client -> {
             hud.preview(java.util.Set.of(CLOCK, SKILL, GARDEN));
@@ -470,6 +493,46 @@ public final class SbuClientGameTest implements FabricClientGameTest {
             settings.reset(io.github.maltenn.skyblockultimate.features.everyday.MayorPanel.SOON_MINUTES);
             return null;
         });
+    }
+
+    private void keepSharedPoint(ClientGameTestContext context, SkyblockUltimateClient mod) {
+        Id id = Id.of("world.coord_share");
+        var before = context.computeOnClient(client -> mod.services().waypoints().savedOn("garden"));
+        context.runOnClient(client -> mod.services().triggers().fire(Id.of("world.chat_marker_added"),
+                Map.of("sender", "Alice", "channel", "party", "x", 40, "y", 64, "z", 0,
+                        "note", "vein", "merged", false, "distance", 40.0)));
+        context.setScreen(() -> new net.minecraft.client.gui.screens.ChatScreen("", false));
+        try {
+            context.waitTicks(10);
+            double[] at = context.computeOnClient(client -> {
+                Rect rect = mod.hud().runtime().drawnRects().get(id);
+                if (rect == null) return null;
+                var window = client.getWindow();
+                var space = io.github.maltenn.skyblockultimate.core.hud.HudSpace.of(window.getGuiScaledWidth(),
+                        window.getGuiScaledHeight(), window.getGuiScale(), mod.hud().layout());
+                return new double[] {space.toGui(rect.x() + rect.width() / 2) * window.getGuiScale(),
+                        space.toGui(rect.y() + rect.height() / 2) * window.getGuiScale()};
+            });
+            check("the Shared card appears in chat", at != null);
+            if (at == null) return;
+            context.getInput().setCursorPos(at[0], at[1]);
+            context.waitTicks(5);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(3);
+            check("clicking Shared saves the newest waypoint", context.computeOnClient(client ->
+                    mod.services().waypoints().savedOn("garden").stream().anyMatch(w -> !before.contains(w)
+                            && w.name().equals("Alice vein") && w.x() == 40 && w.y() == 64 && w.z() == 0)));
+        } finally {
+            context.setScreen(() -> null);
+            context.runOnClient(client -> {
+                var store = mod.services().waypoints();
+                for (Waypoint w : store.savedOn("garden"))
+                    if (!before.contains(w) && w.x() == 40 && w.y() == 64 && w.z() == 0) store.remove("garden", w.name());
+                mod.services().triggers().fire(Id.of("world.chat_marker_reached"),
+                        Map.of("sender", "Alice", "x", 40, "y", 64, "z", 0));
+            });
+        }
+        context.waitTicks(45);
     }
 
     /**

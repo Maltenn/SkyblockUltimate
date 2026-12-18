@@ -2756,6 +2756,75 @@ Paste a real export from each current Skyblocker, Skytils and Coleweight version
 Check names, coordinates, colours, order and islands where available, then keep
 each as a fixture with the coordinates changed. Check exports back in those mods too.
 
+## Sharing coordinates (#556)
+
+Type `/pc !here` to share your block with your party. The hint shows the block, note and
+channel. Press **Enter once** to fill the chat box locally. Check or edit the line, then press
+**Enter again** to send it yourself. For example, standing at (12.8, 70.1, -29.5) in the Village
+gives `/pc x: 12, y: 70, z: -30 | Village`. Each axis rounds down, including negatives.
+Y is the block at your feet. Text before the token stays in place. Text after `!here` supplies
+the note, otherwise the sidebar area is used if enabled and known. An empty note omits the separator.
+
+Use `!wp gem 3` for a saved waypoint on this island. The whole tail is the name. An exact
+match wins, then a unique prefix, ignoring case. With `!wp` alone you get the nearest saved
+point. The hint shows its name and distance, and the full name becomes the note.
+
+Use the current channel or prefix the line with `/pc`, `/p chat`, `/party chat`, `/gc`, `/oc`,
+`/cc`, `/msg Bob`, `/w Bob`, `/r` or `/ac`. The last one warns that all chat is public.
+An identical fill within 60 seconds warns of a possible refusal. For 15 seconds after filling,
+a channel or public echo at the same block counts as confirmation, even if the note changed.
+Another player sharing that block can also match. Outgoing private lines have no echo reader.
+If Hypixel refuses a repeat during that window, a local line suggests adding a note.
+
+SkyHanni reads the labelled coordinates and description, Skyblocker reads the note as an area
+(only non-negative Y), and SBO reads the trailing note. An exact rare-mob name can become a
+rare-mob share in SBO. These are format checks against the readers, pending a party test.
+
+**Shared** shows the latest share per sender, newest first, with note, metres, compass direction
+and seconds remaining. It uses ChatCoords' accepted markers, so channel switches, ignored players,
+merging and saved-point proximity checks apply. Active Diana sharing handles rare-mob notes.
+Open chat and click the card to keep the newest unkept entry on this island. The saved point
+uses the channel colour and the sender plus note, shortened to 32 characters with a number if
+needed. A saved point on that block stays unchanged. The temporary marker may overlap until
+it expires or you reach it. The card clears on island change.
+
+### Settings
+
+Under `world.coord_share`, `enabled`, `area_note`, `card`, `keep` and `refused_line` default to on.
+`rows` defaults to 3 (1–5). `here_token` defaults to `!here` and `waypoint_token` to `!wp`.
+If they coincide, the waypoint token becomes `!wp`, or `!wpt` if needed. For conflicts with
+`world.diana_share.token` or `combat.vanquisher.token`, the first provider offering a hint wins.
+Incoming lifetime follows `world.chat_coords.seconds`.
+
+### Values and triggers
+
+`world.coord_share_incoming` counts live entries. `world.coord_share_newest` gives a summary
+like `Alice · 42 m NE`. `world.coord_share_newest_distance` gives whole metres when position
+is known. Values clear off-island or when disabled.
+
+| Trigger | Fields |
+| --- | --- |
+| `world.coord_share_filled` | kind (here or waypoint), channel, name (empty for here) |
+| `world.coord_share_sent` | kind, channel |
+| `world.coord_share_refused` | kind |
+| `world.coord_share_kept` | sender, name |
+
+### Not verified yet
+
+Run `/sbu record` in a Hub party. Fill and send `/pc !here` and `/pc !wp <name>`. Capture
+the party prefix and rank on the echo, then repeat a share and check the exact refusal and
+its timing relative to any echo. Check guild and all-chat echoes with `/gc` and `/ac`.
+Ask SkyHanni, Skyblocker and SBO users whether the marker appears at feet or ground level.
+Click a received share and check `/sbu waypoint list`.
+
+### Not in this run
+
+One-press sending and a key to open prefilled chat are follow-ups requiring a platform
+open-chat API or `{coords}` support in `/sbu key` (KeyBook). A `/sbu waypoint share` command
+needs platform work. Keeping leaves the temporary marker alone. Ground snapping would need
+block reads. Use [waypoint export](#waypoint-import-and-export-537) for whole routes.
+There is no automatic sending, resending or retry tag.
+
 ## Not done yet
 
 - #373 (unverified) · Use `/sbu record` for a full Kuudra run on any tier from arrival

@@ -421,19 +421,26 @@
             "Type /sbu waypoint add test",
             "Walk 20 blocks away",
             "Type /pc x: 1 y: 70 z: 1",
+            "Type /pc !here, Enter once, check, Enter again",
+            "Type /pc !wp test the same way",
+            "Send the same share twice",
             "Check party notes with colours, spaces and | separators"
           ],
           "judge": [
             "The test waypoint shows a beam",
-            "Party chat coords become a marker"
+            "Party chat coords become a marker",
+            "The filled line shows your block",
+            "A repeat is refused and explained"
           ],
           "features": [
             "nav-waypoints",
-            "nav-chat"
+            "nav-chat",
+            "nav-share"
           ],
           "enable": [
             "world.waypoints",
-            "world.chat_coords"
+            "world.chat_coords",
+            "world.coord_share"
           ]
         },
         {
