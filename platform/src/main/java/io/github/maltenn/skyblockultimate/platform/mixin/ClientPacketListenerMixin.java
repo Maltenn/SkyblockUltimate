@@ -53,10 +53,12 @@ abstract class ClientPacketListenerMixin implements CaptureHooks.Applied {
     @Inject(method = "setTitleText", at = @At("TAIL"))
     private void sbu$title(ClientboundSetTitleTextPacket packet, CallbackInfo ci) {
         VanillaHudRects.titlePacket(packet.text());
+        CaptureHooks.title(packet.text(), false);
     }
 
     @Inject(method = "setSubtitleText", at = @At("TAIL"))
     private void sbu$subtitle(ClientboundSetSubtitleTextPacket packet, CallbackInfo ci) {
         VanillaHudRects.subtitlePacket(packet.text());
+        CaptureHooks.title(packet.text(), true);
     }
 }

@@ -849,6 +849,60 @@ history API. The proposed follow-up is **Chat: counted merge for non-adjacent re
 [Skysoft](mods/Skysoft.md) documents counted repeats and blank removal. Its source
 was unavailable, so its timing and matching rules are unknown.
 
+## Guild bridge (#553, `everyday.chat_bridge`)
+
+Name your guild's Discord bot to see who wrote each message. For example,
+`Guild > [VIP] GuildBot [Bot]: Alex: hello` becomes `Guild > Discord [Alex]: hello`.
+The default `guild` style keeps the Guild or Officer prefix and puts the author in
+the guild rank brackets. Both stay in the Guild tab and avoid folding. A closing
+`]` in the displayed name becomes `)`.
+
+The `short` style shows `Discord > Alex: hello` under System. This follows the look
+described in [SkyOcean](mods/SkyOcean.md). Its source was unavailable, so its
+separator and matching rules are unknown. Both styles use plain white text. The
+chat filter loses the original colours, hover details and click actions on replacement.
+
+Only a configured sender in Guild or an enabled Officer channel qualifies. The filter
+removes one leading `Discord > ` or `[Discord] ` using your label, then splits at the
+first `: `, ` » ` or ` > `. The author must have 1–32 characters without `:`, `»` or
+`>`, followed by a nonblank message. A lone URL, a status like `Bridge online`,
+ordinary chat without a separator and all other senders pass through unchanged.
+A player using a configured bot account can still trigger the split. Nothing is hidden.
+
+### Settings
+
+Under `everyday.chat_bridge.`, changes take effect on the next line.
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `enabled` | on | Runs in SkyBlock. Turning it off clears the values. |
+| `bots` | empty | Idle until set. Separate account names with commas or spaces. Case is ignored. |
+| `officer` | on | Also handle Officer chat. |
+| `style` | `guild` | Choose `guild` for the Guild tab or `short` for System. |
+| `label` | `Discord` | After trimming, use 1–16 ASCII letters, digits or underscores. Invalid labels fall back to Discord. |
+
+### Values and rules
+
+`chat.bridge_last_name` holds the author, `chat.bridge_last_message` previews up to
+120 characters and `chat.bridge_count` counts relayed lines this session.
+Each replacement fires `chat.bridge_message` with `name`, full `message`, `bot` and
+`channel` (`guild` or `officer`). A rule can alert when someone mentions you on
+Discord. Existing chat readers and rules still receive the original line.
+
+### Not verified yet
+
+The guild format is observed. No reference reads the bot-specific body. Use
+`/sbu record` in a guild with a bridge to capture rank, guild rank, emblem,
+separators, labels, replies, attachments, edits, status lines and how long names
+arrive, including spaces, dots and emoji.
+
+### Not done yet
+
+No automatic bot detection, cross-guild parsing (`[OtherGuild] name: ...`), reply
+handling beyond the plain split (`Alex replying to Sam: ...`), emoji shortcode
+conversion or coloured output. Styled replacements need support from the chat
+overhaul. The feature sends nothing to chat or Discord.
+
 ## Connection (#346)
 
 On Hypixel, including lobbies and Limbo, **Connection** appears under the boss bar during

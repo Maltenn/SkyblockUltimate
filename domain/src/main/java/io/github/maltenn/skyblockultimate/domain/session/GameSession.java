@@ -4,6 +4,8 @@ import io.github.maltenn.skyblockultimate.api.Id;
 import io.github.maltenn.skyblockultimate.api.item.EssencePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.CorpsePatterns;
 import io.github.maltenn.skyblockultimate.api.skyblock.MetalPatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.DancePatterns;
+import io.github.maltenn.skyblockultimate.api.skyblock.TitleShown;
 import io.github.maltenn.skyblockultimate.api.skyblock.NucleusPatterns;
 import io.github.maltenn.skyblockultimate.api.feature.GameContext;
 import io.github.maltenn.skyblockultimate.api.feature.GameContextChanged;
@@ -42,6 +44,7 @@ import io.github.maltenn.skyblockultimate.domain.text.UnparsedReport;
 import io.github.maltenn.skyblockultimate.domain.world.BiteMarker;
 import io.github.maltenn.skyblockultimate.domain.world.MobReader;
 import io.github.maltenn.skyblockultimate.domain.world.MobState;
+import java.time.InstantSource;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -110,6 +113,8 @@ public final class GameSession {
         MobReader.register(patterns);
         BiteMarker.register(patterns);
         ChatPatterns.register(patterns);
+        patterns.observed("Skyblocker Area.java", DancePatterns.AREA);
+        patterns.unverified(DancePatterns.STEP, DancePatterns.START, DancePatterns.CHEER);
         io.github.maltenn.skyblockultimate.domain.command.CompletionLearner.register(patterns);
         patterns.observed("SBO Pickuplog.kt, Skyblocker SackMessagePrice.java, SkyHanni SackApi.kt", SackPatterns.SUMMARY);
         patterns.observed("SkyHanni SackApi.kt", SackPatterns.ROW, SackPatterns.MORE);
@@ -217,6 +222,12 @@ public final class GameSession {
                 }
                 location = newLocation;
                 updateContext();
+            }
+            case Facts.Title title -> {
+                if (onHypixel && !title.text().plain().isBlank() && kernel.events().hasSubscribers(TitleShown.class)) {
+                    long now = kernel.services().get(InstantSource.class).millis();
+                    kernel.events().post(new TitleShown(title.text().plain(), title.subtitle(), now));
+                }
             }
             case Facts.Chat line -> {
                 if (line.actionBar()) {

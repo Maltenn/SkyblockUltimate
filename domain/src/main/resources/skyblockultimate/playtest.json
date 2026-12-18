@@ -377,26 +377,30 @@
             "Do not send it: watch the answer",
             "Clear, type /warp and a space, press Tab",
             "Right-click a message",
-            "Run /warp nowhere, /ping, then /warp nowhere"
+            "Run /warp nowhere, /ping, then /warp nowhere",
+            "If your guild has a Discord bot, set its name"
           ],
           "judge": [
             "Answer 625,000 shows while typing",
             "Tab suggests /warp names",
             "Right-click copies the message",
-            "The repeat is hidden; readers still fire"
+            "The repeat is hidden; readers still fire",
+            "Bot lines read Guild > Discord [name]"
           ],
           "features": [
             "qol-calculator",
             "chat-autocomplete",
             "chat-copy",
             "chat-channel",
-            "chat-repeat"
+            "chat-repeat",
+            "chat-bridge"
           ],
           "enable": [
             "everyday.calculator",
             "everyday.chat_channel",
             "everyday.chat_filter",
-            "everyday.chat_repeat"
+            "everyday.chat_repeat",
+            "everyday.chat_bridge"
           ]
         },
         {
@@ -1314,6 +1318,8 @@
             "Tab: Blaze, Boulder, Creeper, Ice Fill, Ice Path and Quiz",
             "In a Creeper Beams room, link one beam",
             "In an Ice Path room, push the silverfish once",
+            "Tab: check the Teleport Maze line",
+            "In a Teleport Maze, use three different pads",
             "Check Three Weirdos and Tic Tac Toe in tab",
             "Capture a Gold Mine question and options if offered",
             "Record truth, lie and Also clues and Blaze or Weirdos fails",
@@ -1321,7 +1327,8 @@
             "Do any puzzle room you meet"
           ],
           "judge": [
-            "The solver's answer was correct"
+            "The solver's answer was correct",
+            "The marked pad led to the end"
           ],
           "features": [
             "dungeon-three-weirdos",
@@ -1329,6 +1336,7 @@
             "dungeon-trivia",
             "dungeon-creeper",
             "dungeon-silverfish",
+            "dungeon-teleport",
             "dungeon-tictactoe"
           ],
           "enable": [
@@ -1336,6 +1344,7 @@
             "dungeons.blaze",
             "dungeons.quiz",
             "dungeons.tictactoe",
+            "dungeons.teleport_maze",
             "dungeons.ice_fill"
           ],
           "optional": true
@@ -1489,6 +1498,23 @@
             "world.rift_guide",
             "world.enigma_souls"
           ]
+        },
+        {
+          "id": "dance",
+          "title": "Dance Room",
+          "where": "Mirrorverse, Rift",
+          "optional": true,
+          "todo": [
+            "Enter the Mirrorverse Dance Room",
+            "Record one full attempt and one failed attempt",
+            "Check the step prompt and countdown on the card"
+          ],
+          "judge": [
+            "Card shows the same prompt as the title",
+            "Second attempt shows the next steps"
+          ],
+          "features": ["rift-dance"],
+          "enable": ["world.rift_dance"]
         }
       ]
     },

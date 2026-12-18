@@ -1,18 +1,38 @@
 package io.github.maltenn.skyblockultimate.platform.capture;
 
 import io.github.maltenn.skyblockultimate.core.health.HookWatch;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.network.chat.Component;
 
 /**
  * The bridge from mixins into our code. Mixins cannot receive objects, so this is the one place
- * in the mod with static mutable state; it holds only "something changed" flags that the capture
+ * in the mod with static mutable state; it forwards transient titles and holds flags that the capture
  * code reads and clears once per client tick, all on the client thread.
  *
  * <p>The packet handlers the mixins hook first hand themselves over to the client thread, so the
  * hooks (injected at the end of those handlers) always run there.
  */
 public final class CaptureHooks {
+    static Consumer<Facts.Title> titleSink;
+    private static final HookWatch TITLES = new HookWatch("Dance Room titles");
+    private static boolean titleFailed;
+
+    /** Titles are transient and cannot be recovered by polling. */
+    public static void title(Component text, boolean subtitle) {
+        if (titleSink == null || titleFailed) return;
+        try {
+            titleSink.accept(new Facts.Title(GameTexts.of(text), subtitle));
+            TITLES.fired();
+        } catch (RuntimeException | LinkageError failure) {
+            titleFailed = true;
+            TITLES.applied(false);
+            System.getLogger(CaptureHooks.class.getName()).log(System.Logger.Level.WARNING,
+                    "Dance Room unavailable until disconnect", failure);
+        }
+    }
+
     static boolean scoreboardChanged;
     static boolean tabListChanged;
     static boolean menuChanged;
@@ -60,18 +80,23 @@ public final class CaptureHooks {
     /** Records at startup whether the packet mixin was installed at all. */
     public static void installed(boolean applied) {
         SIDEBAR.applied(applied);
+        TITLES.applied(applied);
+        if (!applied) System.getLogger(CaptureHooks.class.getName()).log(System.Logger.Level.WARNING,
+                "Dance Room unavailable (title hook missing)");
         TAB_LIST.applied(applied);
         MENU.applied(applied);
     }
 
     /** The hooks and their health, for the status command and the self-test. */
     public static List<HookWatch> watches() {
-        return java.util.stream.Stream.concat(java.util.stream.Stream.of(SIDEBAR, TAB_LIST, MENU),
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of(SIDEBAR, TAB_LIST, MENU, TITLES),
                 NetworkHooks.watches().stream()).toList();
     }
 
     /** Forgets everything, on disconnect. */
     static void reset() {
+        titleFailed = false;
+        TITLES.applied(SIDEBAR.status() != HookWatch.Status.MISSING);
         scoreboardChanged = true;
         tabListChanged = true;
         menuChanged = false;

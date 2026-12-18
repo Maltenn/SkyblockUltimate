@@ -63,6 +63,7 @@ public final class GameCapture {
 
     public GameCapture(FactQueue queue) {
         this.queue = Objects.requireNonNull(queue);
+        CaptureHooks.titleSink = queue::offer;
     }
 
     /** Registers the Fabric API listeners. Called once at startup. */

@@ -72,6 +72,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Crux](combat-fishing.md#crux-talisman-and-volts-447) | Per-profile tiers, local kills left and estimated progress | `world.rift_crux` with `.hud`, `.hud_rows`, `.estimate`, `.alert` and `.sound` |
 | [Volt](combat-fishing.md#crux-talisman-and-volts-447) | Nearest mood, distance, strike timer and count | `world.rift_volt` with `.hud`, `.names`, `.radius`, `.charge_seconds`, `.textures`, `.strike_sounds`, `.learn`, `.guess`, `.title`, `.sound`, `.ring`, `.outline` and `.countdown` |
 | [Blood Effigies](combat-fishing.md#blood-effigies-483) | Six last-seen states and respawn countdowns | `world.rift_effigies` with `.hud`, `.markers`, `.alert`, `.sound`, `.soon_seconds`, `.respawn_minutes`, `.beam`, `.hide_broken`, `.color_standing`, `.color_broken`, `.color_due`, `.color_unknown` and `.forget` |
+| [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail` |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
@@ -95,6 +96,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Boulder](dungeons.md#boulder-dungeonsboulder-512) | Next press, presses left, open path | `dungeons.boulder.enabled`, `.hud`, `.marks`, `.ahead`, `.path`, `.color_next`, `.color_later` |
 | [Creeper Beams](dungeons.md#creeper-beams-dungeonscreeper-539) | Beam pairs, next beam, beams done | `dungeons.creeper.enabled`, `.hud`, `.marks`, `.show_done`, `.color_next`, `.color_later` |
 | [Ice Path](dungeons.md#ice-path-dungeonssilverfish-540) | Next push, where to hit, pushes left | `dungeons.silverfish.enabled`, `.hud`, `.marks`, `.full_path`, `.hit_marks`, `.color_next`, `.color_later` |
+| [Teleport Maze](dungeons.md#teleport-maze-dungeonsteleport_maze-550) | Correct pad, used pads, pads left | `dungeons.teleport_maze.enabled`, `.hud`, `.marks`, `.show_used`, `.look_hint`, `.show_centre`, `.color_good`, `.color_used` |
 | [Livid](dungeons.md#livid-dungeonslivid-473) | Ceiling colour, distance, match state, wrong kills and Master changes | `dungeons.livid.enabled`, `.hud`, `.outline`, `.label`, `.mark_tag`, `.hide_wrong_tags`, `.alert`, `.sound`, `.hold_seconds`, `.color` |
 | [Invincibility](dungeons.md#invincibility-dungeonsinvincibility-488) | Save window, mask and Phoenix cooldowns, inferred worn mask and swap hint | `dungeons.invincibility.enabled`, `.hud`, `.title`, `.sound`, `.ready_alert`, `.swap_hint`, `.item_bar`, `.item_text`, `.tooltip`, `.bonzo_cooldown`, `.spirit_cooldown`, `.phoenix_cooldown`, `.bonzo_invincible`, `.spirit_invincible`, `.phoenix_invincible`, `.mage_reduction`, `.learn`, `.phoenix` |
 | [Tick timers](dungeons.md#tick-timers-dungeonstick_timers-issue) | F7 and M7 Storm pads, Goldor ticks, start countdowns and phase and run lag | `dungeons.tick_timers.enabled`, `.hud`, `.storm`, `.goldor`, `.necron`, `.unit`, `.start_alert`, `.title`, `.sound`, `.cycle_sound`, `.goldor_warn_sound`, `.warn_ticks`, `.storm_cycle_ticks`, `.goldor_start_ticks`, `.goldor_cycle_ticks`, `.necron_start_ticks` |
@@ -454,6 +456,7 @@ Rules can read `chat_filter.routed` and `chat_filter.last_route` or listen for
 | Feature | Effect | Settings |
 | --- | --- | --- |
 | [Chat repeats](everyday.md#chat-repeats-547-everydaychat_repeat) | Hides repeats that come back between other lines, blank lines optional | `everyday.chat_repeat` · `enabled` (off), `window`, `adjacent`, `blank_lines`, `keep_hover`, `min_length`, `burst` |
+| [Guild bridge](everyday.md#guild-bridge-553-everydaychat_bridge) | Discord bridge lines shown with the real author | `everyday.chat_bridge` · `enabled`, `bots`, `officer`, `style`, `label` |
 
 Triggers so far: `event.starting_soon` and `event.started` (`event`, `name`, `seconds`),
 `skill.xp_gained` (`skill`, `gained`), `drop.rare` (`kind`, `item`, `magic_find`),

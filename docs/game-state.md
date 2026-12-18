@@ -1425,6 +1425,15 @@ requires registration in the domain catalogue.
 | `world.rift.effigy_standing` | observed | SkyHanni RiftBloodEffigies.kt — `Break it!` marks the nearby effigy as standing. |
 | `sidebar.rift.effigies` | observed | SkyHanni RiftBloodEffigies.kt — `Effigies: ⧯⧯⧯⧯⧯⧯` gives `glyphs`. Only presence is used because the sidebar loses colour. |
 
+## Dance Room (#548)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `sidebar.rift.mirrorverse` | observed | Skyblocker Area.java · `Mirrorverse` |
+| `title.rift.dance_step` | unverified | no reference · `Move!`, `Don't jump!`, `Sneak + Jump!` or actions joined by comma, ampersand or “and” |
+| `title.rift.dance_start` | unverified | no reference · `It's happening!` |
+| `title.rift.dance_cheer` | unverified | no reference · `Keep it up!` |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
@@ -1679,6 +1688,12 @@ domain catalogue and are not remotely correctable yet.
 | --- | --- | --- |
 | `tab.dungeon.silverfish_puzzle` | unverified (no reference) | `Ice Path` in the dungeon puzzle list |
 
+## Teleport Maze (#550)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `tab.dungeon.teleport_puzzle` | unverified (no reference) | `Teleport Maze` in the dungeon puzzle list (trailing space noted by Skyblocker's tab widget) |
+
 ## Totem of Corruption (#424)
 
 | Pattern | Confidence | Expected text or form |
@@ -1832,6 +1847,13 @@ These keys are local to `items.ah_search`. Result titles reuse `menu.ah_compare.
 | `chat.fishing.golden_hooked` | observed | The Golden Fish escapes your hook but looks weakened. · SkyHanni GoldenFishTimer.kt |
 | `chat.fishing.golden_weak` | observed | The Golden Fish is weak! · SkyHanni GoldenFishTimer.kt |
 | `chat.fishing.golden_gone` | observed | The Golden Fish swims back beneath the lava... (one to three dots) · SkyHanni GoldenFishTimer.kt |
+
+## Guild bridge (#553)
+
+| Key | Confidence | Example |
+| --- | --- | --- |
+| `chat.bridge.guild_line` | observed | SkyHanni PlayerChatManager.kt · `Guild > [MVP+] lrg89 [Iron]: h` |
+| `chat.bridge.body` | unverified (no reference) | `Alex: hello`, `Alex » hello`, `Alex > hello` |
 
 ## Additional dungeon patterns
 

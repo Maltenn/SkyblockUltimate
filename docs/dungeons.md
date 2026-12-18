@@ -1205,6 +1205,77 @@ Room recognition and the map (`dungeon-map`), hit chat lines (need
 reference-backed patterns), party sharing, sounds, titles, hit, aim or
 movement assistance beyond drawing, and other puzzles are outside #540.
 
+## Teleport Maze (`dungeons.teleport_maze`, #550)
+
+While Teleport Maze is open in the dungeon tab, the card counts unused
+outer pads. Used pads have a thin outline. A faint outline with `?` marks
+a possible answer. Look for a filled pad marked `go` or `go ?`. The card
+gives its distance and compass direction. All marks respect walls.
+
+The solver reads placed End Portal Frames within 32 blocks horizontally
+and four vertically. It ignores pads over 20 blocks from the centroid and
+waits for at least six pads. The two nearest the remaining centroid form
+the centre. The first centre pad you stand on or leave is the start.
+The other is the presumed end. No room recognition or fixed coordinates
+are needed.
+
+A jump must cover more than four blocks in one client tick. Both feet
+positions must be on a pad or within 1.5 blocks of one. This filters out
+ordinary Aspect of the End moves, leaps and deaths away from pads. A
+different teleport between pads could still count. Missing position
+samples break the sequence. Each jump records both pads as used and
+remembers the destination. Reverse links are assumed until tested.
+
+The solver checks three sources in order.
+
+1. **Seen** means you jumped to the presumed end. The origin wins over
+   predictions. Tracking stops on this jump or a solved tab entry.
+2. **By facing** uses only the arrival yaw. A pad must be at least two
+   blocks ahead and within 0.9 blocks of that line. The solver keeps
+   unused outer pads common to the hints. One match from two or more
+   agreeing hints counts as exact. A single hint or a best guess after
+   disagreement gets a `?`. Ties stay visible as possible pads.
+3. **By elimination** picks the last unused outer pad when there is no
+   facing answer.
+
+### Values and rules
+
+Under `dungeon.teleport_`, `state` is `waiting`, `reading`, `exploring`,
+`candidates`, `found` or `done`. Use `jumps`, `pads_left`, `candidates`,
+`exact`, `source` (`jump`, `look`, `last_pad`) and `distance` in whole
+blocks. Source and distance are absent when unavailable. Completion
+clears guidance and leaves the done state until reset.
+
+The triggers are `dungeon.teleport_jump` (`new_pad`, `left`),
+`dungeon.teleport_found` (`source`, `exact` when the answer appears or
+changes) and `dungeon.teleport_done` (`seconds` since the first jump,
+`jumps`). A run restart, end cue, failed puzzle, leaving or disabling
+clears the tracker.
+
+### Settings
+
+Under `dungeons.teleport_maze.`, `enabled`, `hud`, `marks`, `show_used`
+and `look_hint` default on. Turn on `show_centre` for `start` and
+`end ?`. Set `color_good` and `color_used` to RRGGBB or AARRGGBB.
+Empty fields use 9ECE6A and F7768E respectively.
+
+### Not verified yet
+
+Start `/sbu record` at the door and use at least five pads. Check the
+tab name, trailing space and states, block id and height, centre choice
+and pad counts from the door and a far cell. Check every jump registers,
+whether the arrival yaw points to the final pad or the next pad in that
+cell, whether destinations pair and whether teammates affect the puzzle.
+Note the solved tab mark, chest or chat at the end.
+
+### Not in this run
+
+Room recognition and the map (`dungeon-map`), teammate teleports, party
+sharing, tracers, sounds, titles, Water Board and other puzzles are out
+of scope. There is no packet hook. If ticks miss jumps, an experimental
+`PlayerPosition` event could follow. The solver never aims, moves, clicks
+or sends anything.
+
 ## Simon Says (`dungeons.simon_says`, #446)
 
 Enabled by default, SAFE and display only. Goldor's greeting arms the reader on F7 or M7

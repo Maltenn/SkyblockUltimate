@@ -2100,6 +2100,57 @@ A future API could add styled spans alongside plain lines, like item `LoreSpan`.
 leaves out colour reading, routes, Vampire Slayer mechanics (Twinclaws, Mania and Steak Stake),
 healing melons (`rift-melon`), the +2 Rift Damage buff timer and party sharing.
 
+## Dance Room (#548)
+
+The Dance Room card shows the current instruction, a shrinking beat meter and upcoming
+steps. It is on by default and rated SAFE. It sends nothing and never changes input.
+
+On the Rift, the sidebar area must match Mirrorverse. The card briefly announces readiness,
+then waits for a start or step title. No coordinates are required. The experimental
+`TitleShown` event carries plain server text, a subtitle flag and the session time in milliseconds.
+
+Each prompt advances one step. Combined actions stay together. The card learns up to 200
+steps per profile directly from titles and subtitles, with no list to download. The total
+is the length seen so far. An unexpected instruction replaces the remaining predictions.
+An unexpected repeat of the first step counts as a failure and starts the next attempt
+at step one. An expected repeat stays in the same attempt.
+
+The meter starts at one second. After three gaps it uses the median of the last eight
+gaps between prompts, excluding the pause between attempts. Bass within a beat and the
+cheer title briefly highlight the chip. A burp during an attempt signals failure. Sounds
+never advance the step and there are no pitch filters. After more than three silent beats
+the card stops. Two consecutive attempts ending quietly at the same full length suggest
+a finish. This is an estimate, since the server's finish signal is still unknown.
+
+### Values and rules
+
+All values clear outside the Mirrorverse. Under `world.dance_`, `state` is `waiting`,
+`learning`, `dancing`, `failed` or `done`. Use `step` (one-based), `now`, `next`,
+`total` (when known), `beat_ms`, `best` (profile) and `attempts` (visit).
+Rules can listen for `world.dance_start(attempt)`, `world.dance_fail(step, attempt)`,
+`world.dance_done(seconds, attempts)` and `world.dance_learned(steps)`.
+
+### Settings
+
+Under `world.rift_dance`, `enabled`, `hud`, `countdown`, `sounds` and `learn` default
+to on. Set `ahead` to 0–8 (default 3). Turn on `alert_fail` for a brief “Back to start”
+alert. Turning off the HUD keeps rule values active. Turning off learning hides predictions
+and stops saving. The `learned` text holds pipe-separated labels by profile.
+
+### Not verified yet
+
+Use `/sbu record` in the Dance Room for one full and one failed attempt. Check the sidebar
+area inside the room, title versus subtitle, wording and separators for combined prompts,
+start and cheer titles, beat length and acceleration. Identify the sounds on success,
+failure and finish, and any chat line or title that ends the room. Compare the sequence
+across attempts and players.
+
+### Not in this run
+
+Hiding vanilla titles or other players needs separate platform hooks. This feature does
+not check the player's movement, sneaking, jumps or punches, draw a floor marker, ship
+a sequence in the data repository or solve other Mirrorverse rooms.
+
 ## World text checks (2026-12-17)
 
 The [pattern tables](game-state.md) identify the reference for each plain-text match.
