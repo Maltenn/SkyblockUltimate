@@ -61,4 +61,36 @@ class EffectPatternsTest {
         assertTrue(EffectPatterns.GOD.compiled().matcher("Glug! God Potion grants you powers for 28h 48m!").matches());
         assertTrue(EffectPatterns.CLEARED.compiled().matcher("You cleared all of your active effects!").matches());
     }
+
+    @Test
+    void fishingConsumables() {
+        String line = "You consumed a Moby-Duck: Collector's Edition and gained +30☯ Fishing Wisdom for 60m!";
+        var consumed = EffectPatterns.MOBY_DUCK_CONSUMED.compiled();
+        var match = consumed.matcher(line);
+        assertTrue(match.matches());
+        assertEquals("30", match.group("amount"));
+        assertEquals("60m", match.group("time"));
+        assertEquals(3600, EffectPatterns.seconds(match.group("time")));
+        assertTrue(consumed.matcher(line.replace("a Moby", "an Moby").replace("+30☯", "30")).matches());
+        assertFalse(consumed.matcher(line.replace(": Collector's Edition", "")).matches());
+        assertFalse(consumed.matcher(line.replace("Moby-Duck: Collector's Edition", "Fish")).matches());
+        for (String seconds : List.of("60", "10", "5")) {
+            var warning = EffectPatterns.MOBY_DUCK_EXPIRING.compiled().matcher("Moby-Duck expires in " + seconds + "s");
+            assertTrue(warning.matches());
+            assertEquals(seconds, warning.group("seconds"));
+        }
+        String end = "Moby-Duck has expired!";
+        String salt = "SALT: Your Lushlilac has expired!";
+        assertTrue(EffectPatterns.MOBY_DUCK_EXPIRED.compiled().matcher(end).matches());
+        assertFalse(EffectPatterns.EXPIRED.compiled().matcher(end).matches());
+        assertFalse(EffectPatterns.EXPIRED.compiled().matcher(salt).matches());
+        var expired = EffectPatterns.SALT_EXPIRED.compiled();
+        assertFalse(expired.matcher("Your Pest Repellent effect has expired!").matches());
+        var named = expired.matcher(salt);
+        assertTrue(named.matches());
+        assertEquals("Lushlilac", named.group("name"));
+        assertEquals(Map.of("Exalted Lushlilac Bonbon", 10920L, "Oceandy", 2700L, "Brine Tonic", 3540L),
+                EffectPatterns.readTab(List.of("Exalted Lushlilac Bonbon: 3h 2m", "Oceandy: 45m",
+                        "Brine Tonic: 59m")).times());
+    }
 }

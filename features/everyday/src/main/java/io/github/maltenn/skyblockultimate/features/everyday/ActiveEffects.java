@@ -115,11 +115,27 @@ public final class ActiveEffects implements Feature {
         values.get(SkyblockValues.PROFILE_ID).ifPresent(this::identify);
         context.on(TabWidgetChanged.class, event -> {
             if (event.name().equals("Active Effects")) event.widget().ifPresent(this::widget);
+            if (event.name().equals("Salts")) event.widget().ifPresent(this::salts);
         });
         context.on(MenuChanged.class, event -> event.menu().ifPresent(this::menu));
         sky.tabList().widget("Active Effects").ifPresent(this::widget);
+        sky.tabList().widget("Salts").ifPresent(this::salts);
         sky.menu().ifPresent(this::menu);
         ChatPatterns chat = context.service(ChatPatterns.class);
+        context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_CONSUMED,
+                m -> drink(EffectBook.MOBY_DUCK, m.group("time"))));
+        context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_EXPIRING, m -> {
+            if (quiet()) return;
+            book.sync(EffectBook.MOBY_DUCK, Long.parseLong(m.group("seconds")), clock.millis());
+            known = true;
+            refresh();
+        }));
+        context.own(chat.on(owner, EffectPatterns.MOBY_DUCK_EXPIRED, m -> {
+            if (quiet()) return;
+            book.remove(EffectBook.MOBY_DUCK);
+            refresh();
+        }));
+        context.own(chat.on(owner, EffectPatterns.SALT_EXPIRED, m -> saltExpired(m.group("name"))));
         context.own(chat.on(owner, EffectPatterns.GOD, m -> drink(EffectBook.GOD, m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.GAINED, m -> drink(EffectPatterns.name(m.group("name")), m.group("time"))));
         context.own(chat.on(owner, EffectPatterns.EXPIRED, m -> {
@@ -182,6 +198,30 @@ public final class ActiveEffects implements Feature {
         refresh();
     }
 
+    private void salts(TabWidget widget) {
+        if (quiet()) return;
+        var times = EffectPatterns.readTab(widget.lines()).times();
+        book.salts(times, clock.millis());
+        known |= !times.isEmpty();
+        refresh();
+    }
+
+    private void saltExpired(String name) {
+        if (quiet()) return;
+        String raw = EffectPatterns.name(name);
+        String tracked = book.match(raw);
+        boolean fallback = tracked == null || !book.warned(tracked);
+        if (tracked != null) book.remove(tracked);
+        else triggers.fire(Id.of("effects.ended"), Map.of("name", raw, "group", "other"));
+        if (fallback && settings.get(WARN_OTHER)) {
+            String message = (tracked == null ? raw : tracked) + " expired";
+            if (settings.get(TITLE)) alerts.title(message, 2);
+            if (settings.get(SOUND)) alerts.sound(Alerts.Sound.WARNING);
+            if (settings.get(CHAT)) alerts.chat(message);
+        }
+        refresh();
+    }
+
     private void widget(TabWidget widget) {
         if (quiet()) return;
         var lines = new ArrayList<>(widget.lines());
@@ -233,7 +273,7 @@ public final class ActiveEffects implements Feature {
             case "other" -> settings.get(SHOW_OTHER);
             default -> true;
         }).toList();
-        long soon = shown.isEmpty() ? 0 : shown.getFirst().seconds();
+        long soon = shown.isEmpty() ? 0 : Math.max(1, shown.getFirst().seconds());
         count.set(others);
         god.set(left);
         nextName.set(shown.isEmpty() ? "" : shown.getFirst().name());
@@ -285,7 +325,7 @@ public final class ActiveEffects implements Feature {
             if (off) elements.add(Ui.symbolRow("potion", "God off", Tone.DANGER));
             else if (god > 0) elements.add(Ui.symbolRow("potion", shortTime(god),
                     god < 86400 ? Tone.WARNING : Tone.NEUTRAL));
-            for (var row : rows) elements.add(Ui.row(row.name(), shortTime(row.seconds()),
+            for (var row : rows) elements.add(Ui.row(row.name(), row.seconds() == 0 ? "soon" : shortTime(row.seconds()),
                     row.seconds() <= threshold ? Tone.WARNING : Tone.NEUTRAL));
             if (incomplete) elements.add(Ui.hint("Open /effects"));
             return elements.isEmpty() ? Element.EMPTY : Ui.card(Element.EMPTY, elements);

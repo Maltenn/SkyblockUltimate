@@ -3452,3 +3452,50 @@ There is no hook, line or sinker advice or built-in ready chip on the Fishing ca
 The values support a custom widget. Bait suitability stays in `fishing.bait`.
 The chat API has no clickable sack shortcut. The hint names the command and sends
 nothing to chat or party.
+
+## Moby-Duck and Salts (#573, `fishing.moby_duck`)
+
+A Moby-Duck evolves after 300 hours held. The inventory and hotbar show the percentage
+from the item's `seconds_held` field. It changes when the server updates the stack.
+Below 10% you get one decimal place. Larger numbers round down to whole percentages
+until the label turns green and reads `MAX`. Slot locks take priority. The percentage
+takes precedence over the evolving bonus in player slots. Menu slots keep the bonus
+when available and otherwise show the percentage. A bar shows progress wherever the
+item is drawn. Hover for the time still needed or “Ready to evolve”.
+
+The best carried duck supplies `fishing.moby_duck_percent` and
+`fishing.moby_duck_seconds_left`. Both clear when none remain. `fishing.moby_ducks`
+counts carried stacks. If the best duck was within ten minutes of evolution and the next
+inventory snapshot has fewer ducks and more Collector's Editions, the mod fires
+`fishing.moby_duck_evolved` with the previous `held` seconds and gives one title and sound.
+A profile change clears the comparison. Under `fishing.moby_duck`, `enabled`, `slot`,
+`bar`, `tooltip` and `evolved_alert` all default on. Muting the alert leaves the rule active.
+
+Enable the hidden [Active effects card](everyday.md#active-effects-283) in the HUD editor
+for the Collector's Edition buff and every timed salt in the Salts widget. Both use
+`everyday.effects` settings `show_other`, `warn_other`, `warn_seconds`, `title`, `sound`,
+`chat` and `max_rows`. Rules can read `effects.next_name` and `effects.next_seconds_left`
+and listen for `effects.expiring` and `effects.ended` in group `other`.
+
+### Not verified yet
+
+Use `/sbu record` for the optional **Moby-Duck and Salts** fishing step.
+
+- Record the Salts header, each salt and timer, and whether the empty widget remains.
+  Capture eating a salt and its expiry. Compare chat and widget names, particularly
+  Lushlilac and Lushlilac Bonbon. Check time remaining after logging out and back in.
+- Timestamp Collector's Edition consumption, every “Moby-Duck expires in” line and
+  “Moby-Duck has expired!” to measure the overrun past 60 minutes. Check the buff's
+  name in Active Effects and `/effects` and whether it affects the footer count.
+- Capture `seconds_held` before and after an hour held, both item IDs at evolution
+  and any accompanying chat.
+
+### Not done yet
+
+Salt timers use saved deadlines and may read low or disappear after time offline
+until the widget corrects them. Salt consumption text lacks a reference reader and
+does not identify the salt. Thunder, Storm and Hurricane Bottle charge belongs to
+`fish-thunder-bottle`. Bottle of Jyrre, Dark Cacao Truffle, Discrite, Rosewater Flask,
+Not Very Moldy Bread and Training Weights need separate field and duration checks.
+Moby-Duck personal bests belong to `fish-records`. Early consumption protection stays
+with `items.protect_use`. This feature leaves `items.slot_text` unchanged.

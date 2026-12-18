@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class EffectBookTest {
@@ -63,5 +64,41 @@ class EffectBookTest {
         assertEquals(1, restored.active(150000).size());
         restored.set("God Potion", 600, "chat", 160000);
         assertEquals(200, restored.active(160000).getFirst().seconds());
+    }
+
+    @Test
+    void correctionsAndRestoredGrace() {
+        String duck = EffectBook.MOBY_DUCK;
+        book.sync(duck, 60, 0);
+        assertFalse(book.warned(duck));
+        assertEquals(1, book.tick(0).size());
+        book.sync(duck, 5, 1000);
+        assertTrue(book.warned(duck));
+        assertTrue(book.tick(6000).isEmpty());
+        book.load(book.save(), 305999);
+        assertEquals(0, book.active(305999).getFirst().seconds());
+        assertTrue(book.tick(306000).getFirst().ended());
+        assertTrue(book.active(306000).isEmpty());
+    }
+
+    @Test
+    void saltNamesAndSourceSurviveRestore() {
+        String bonbon = "Lushlilac Bonbon";
+        book.salts(Map.of(bonbon, 900L), 0);
+        assertEquals(bonbon, book.match("Lushlilac"));
+        assertTrue(book.match("Lush") == null);
+        assertTrue(book.match("Prime Lushlilac") == null);
+        book.salts(Map.of(bonbon, 900L, "Lushlilac", 300L, "Prime Lushlilac Bonbon", 800L), 0);
+        assertEquals("Lushlilac", book.match("Lushlilac"));
+        assertEquals("Prime Lushlilac Bonbon", book.match("Prime Lushlilac"));
+        book.set("A", 900, "chat", 0);
+        book.set("B", 900, "menu", 0);
+        book.set("C", 900, "tab", 0);
+        book.load(book.save(), 0);
+        book.salts(Map.of("Lushlilac", 250L, "Prime Lushlilac Bonbon", 800L), 0);
+        assertEquals(5, book.active(0).size());
+        assertEquals(250, book.active(0).getFirst().seconds());
+        assertEquals(java.util.List.of(new EffectBook.Change(new EffectBook.Effect(bonbon, 0, "other"), true, false)),
+                book.tick(0));
     }
 }

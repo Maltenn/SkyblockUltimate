@@ -1054,6 +1054,31 @@
             "fishing.trophy_collection"
           ],
           "optional": true
+        },
+        {
+          "id": "consumables",
+          "title": "Moby-Duck and Salts",
+          "where": "Anywhere, with a Moby-Duck, a Collector's Edition or a Salt",
+          "todo": [
+            "Carry a Moby-Duck and hover it",
+            "Turn on the Salts tab widget and eat a Salt",
+            "Eat a Moby-Duck: Collector's Edition",
+            "Stay until a Salt or the Moby-Duck buff ends"
+          ],
+          "judge": [
+            "Slot % and bar match the tooltip",
+            "Salt and Moby-Duck rows show in Active effects",
+            "One warning before each ends",
+            "Row goes away when it ends"
+          ],
+          "features": [
+            "fish-consumables"
+          ],
+          "enable": [
+            "fishing.moby_duck",
+            "everyday.effects"
+          ],
+          "optional": true
         }
       ]
     },

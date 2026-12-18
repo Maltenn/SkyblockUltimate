@@ -9,6 +9,9 @@ import java.util.Set;
 
 /** Absolute deadlines except for suspended mixins, whose time is a remaining duration. */
 final class EffectBook {
+    static final String MOBY_DUCK = "Moby-Duck";
+    // Feesh observed server lag beyond the estimate. Wait for the game's expiry announcement.
+    static final long GRACE_MS = 300_000;
     static final String GOD = "God Potion";
     private static final Set<String> BUNDLE = Set.of("Speed", "Strength", "Haste", "Jump Boost",
             "Regeneration", "Night Vision", "Fire Resistance", "Water Breathing", "Resistance",
@@ -55,6 +58,30 @@ final class EffectBook {
         boolean warned = old != null && old.warned && !source.equals("chat");
         timers.put(name, new Timer(paused ? seconds * 1000 : deadline, source, now, warned, paused));
         if (name.equals(GOD)) suspend(now);
+    }
+
+    void sync(String name, long seconds, long now) {
+        boolean warned = warned(name);
+        set(name, seconds, "chat", now);
+        if (warned) timers.computeIfPresent(name, (key, t) ->
+                new Timer(t.deadline, t.source, t.observed, true, t.paused));
+    }
+
+    boolean warned(String name) {
+        Timer timer = timers.get(name);
+        return timer != null && timer.warned;
+    }
+
+    String match(String chatName) {
+        if (timers.containsKey(chatName)) return chatName;
+        return timers.keySet().stream().filter(n -> n.startsWith(chatName + " ")).findFirst().orElse(null);
+    }
+
+    void salts(Map<String, Long> times, long now) {
+        times.forEach((name, seconds) -> set(name, seconds, "salts", now));
+        for (String name : List.copyOf(timers.keySet())) {
+            if (timers.get(name).source.equals("salts") && !times.containsKey(name)) remove(name);
+        }
     }
 
     void add(String name, long seconds, long now) {
@@ -106,8 +133,9 @@ final class EffectBook {
         for (Effect e : active(now)) {
             Timer t = timers.get(e.name);
             if (god != null && god.deadline <= now && e.group.equals("mixin") && t.deadline > god.deadline) continue;
-            if (e.seconds == 0) remove(e.name);
-            else if (!t.warned && e.seconds <= threshold) {
+            if (e.seconds == 0) {
+                if (!MOBY_DUCK.equals(e.name) || now >= t.deadline + GRACE_MS) remove(e.name);
+            } else if (!t.warned && e.seconds <= threshold) {
                 changes.add(new Change(e, false, false));
                 timers.put(e.name, new Timer(t.deadline, t.source, t.observed, true, false));
             }
