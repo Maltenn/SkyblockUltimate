@@ -32,6 +32,7 @@ import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.Items;
 
 /**
@@ -217,6 +218,18 @@ public final class EntityCapture {
             if (!types.contains(type)) return;
             String variant = living instanceof Shulker shulker
                     ? shulker.getVariant().map(dye -> dye.getSerializedName()).orElse(null) : null;
+            if (living instanceof Player) {
+                variant = "npc";
+                try {
+                    var uuid = living.getUUID();
+                    var connection = Minecraft.getInstance().getConnection();
+                    if (uuid.version() == 4 && connection != null && connection.getPlayerInfo(uuid) != null) {
+                        variant = "real";
+                    }
+                } catch (RuntimeException | LinkageError ignored) {
+                    // A failed player-list lookup cannot establish a real player.
+                }
+            }
             seen.add(new Facts.SeenEntity(living.getId(), Facts.SeenEntity.BODY, type,
                     living.getX(), living.getY(), living.getZ(), living.getBbWidth(), living.getBbHeight(),
                     variant, (long) living.tickCount, (double) living.getHealth(), (double) living.getMaxHealth()));
@@ -317,6 +330,21 @@ public final class EntityCapture {
                 if (!types.isEmpty() && mobs.bodiesAvailable()) captureBody(living, types, seen);
                 if (mobs.ridingAvailable()) captureRide(living, seen);
             } else if (!(entity instanceof LivingEntity)) {
+                if (entity instanceof FishingHook hook && types.contains("minecraft:fishing_bobber")
+                        && mobs.bodiesAvailable()) {
+                    try {
+                        if (hook.isAlive()) {
+                            seen.add(new Facts.SeenEntity(hook.getId(), Facts.SeenEntity.BODY,
+                                    "minecraft:fishing_bobber", hook.getX(), hook.getY(), hook.getZ(),
+                                    hook.getBbWidth(), hook.getBbHeight(), hook.getPlayerOwner() == player ? "own" : null,
+                                    (long) hook.tickCount));
+                        }
+                    } catch (RuntimeException | LinkageError failure) {
+                        mobs.bodiesAvailable(false);
+                        System.getLogger(EntityCapture.class.getName()).log(System.Logger.Level.WARNING,
+                                "Fishing bobber bodies unavailable this session", failure);
+                    }
+                }
                 if (readMaps) captureMap(level, entity, pictures, pending);
                 if (!frameItems.isEmpty() && mobs.framedItemsAvailable()) captureFrame(entity, frameItems, seen);
             }

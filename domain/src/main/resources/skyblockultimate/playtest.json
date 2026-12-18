@@ -526,6 +526,30 @@
             "items.minion_storage"
           ],
           "optional": true
+        },
+        {
+          "id": "superpairs",
+          "title": "Superpairs memory",
+          "where": "Private Island",
+          "todo": [
+            "Play both add-ons, then start Superpairs at any tier",
+            "Turn two mismatched cards, then a twin of an earlier card",
+            "Hover a hidden card you have seen",
+            "Use a powerup if one turns up, then finish the round"
+          ],
+          "judge": [
+            "Remembered cards carry the same letter as their twin",
+            "The partner of the card you turned is marked",
+            "Clicks left and counts match the menu",
+            "Nothing is learned from the end reveal"
+          ],
+          "features": [
+            "item-experiment-pairs"
+          ],
+          "enable": [
+            "items.superpairs"
+          ],
+          "optional": true
         }
       ]
     },
@@ -667,6 +691,26 @@
           ],
           "features": ["combat-superior"],
           "enable": ["combat.superior_dragon", "combat.area_bosses"],
+          "optional": true
+        },
+        {
+          "id": "protector",
+          "title": "End Stone Protector",
+          "where": "The End, Zealot area",
+          "todo": [
+            "Read the Protector line in the tab list",
+            "Kill Zealots until a tremor, or wait for one",
+            "Walk to the spot the Bosses card names",
+            "If it rises, fight it and stay for the summary"
+          ],
+          "judge": [
+            "Stage matches the tab list",
+            "A head is at the named spot",
+            "Your Zealots count goes up",
+            "Summary place and damage match chat"
+          ],
+          "features": ["combat-protector"],
+          "enable": ["combat.end_protector", "combat.area_bosses", "combat.zealots"],
           "optional": true
         },
         {
@@ -816,6 +860,30 @@
             "fishing.clutter",
             "performance.fishing"
           ]
+        },
+        {
+          "id": "legion",
+          "title": "Legion and Bobbin' Time",
+          "where": "Hub village, then a busy fishing spot",
+          "todo": [
+            "Wear Legion or Bobbin' Time armor if you have it",
+            "Stand near NPCs and players in the Hub village",
+            "Fish next to other players",
+            "Hover a Bobbin' Time piece and read the enchant line"
+          ],
+          "judge": [
+            "NPCs are not counted as players",
+            "Player count drops when you walk away",
+            "Bobber count matches the rods in the water",
+            "Bobbin' Time percent matches the enchant text"
+          ],
+          "features": [
+            "hud-legion"
+          ],
+          "enable": [
+            "everyday.distance_enchants"
+          ],
+          "optional": true
         },
         {
           "id": "rare",
@@ -1579,6 +1647,26 @@
           ],
           "features": ["rift-dance"],
           "enable": ["world.rift_dance"]
+        },
+        {
+          "id": "mirror",
+          "title": "Mirrorverse parkour",
+          "where": "Mirrorverse, Rift",
+          "optional": true,
+          "todo": [
+            "Set Mirrorverse record to lava_maze, finish, then set off",
+            "Do the same for the Upside Down Parkour and the Tubulator",
+            "Fall into the lava once in each room",
+            "Run each room again with the markers"
+          ],
+          "judge": [
+            "Markers sit on the platforms you stood on",
+            "A fall restarts the markers at stop 1",
+            "Card counts falls and time",
+            "Nothing shows through walls"
+          ],
+          "features": ["rift-mirror"],
+          "enable": ["world.mirror_routes"]
         }
       ]
     },

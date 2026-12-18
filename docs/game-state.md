@@ -1434,6 +1434,13 @@ requires registration in the domain catalogue.
 | `title.rift.dance_start` | unverified | no reference · `It's happening!` |
 | `title.rift.dance_cheer` | unverified | no reference · `Keep it up!` |
 
+## Mirrorverse parkour (#561)
+
+| Pattern | Confidence | Expected text or form |
+| --- | --- | --- |
+| `chat.rift.lava_maze_fail` | observed | SkyHanni RiftLavaMazeParkour.kt · `EEK! THE LAVA OOFED YOU!` |
+| `chat.rift.upside_down_fail` | observed | SkyHanni RiftUpsideDownParkour.kt, Fandom · `OH NO! THE LAVA OOFED YOU BACK TO THE START!` |
+
 ## Island Beacon (#408)
 
 The feature matches these keys locally. Live data overrides would require domain catalogue registration.
@@ -2100,3 +2107,31 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | --- | --- | --- |
 | `menu.george.title` | observed | SkyHanni GeorgeHelper.kt · `Offer Pets` |
 | `menu.george.offer` | unverified (no reference) | The offer amount in George's menu |
+
+## Superpairs (#559)
+
+| Key | Confidence | Source or purpose |
+| --- | --- | --- |
+| `menu.experiment.superpairs` | observed | SkyHanni ExperimentationTableApi.kt, Skyblocker SuperpairsSolver.java · `Superpairs (Metaphysical)` |
+| `menu.experiment.over` | observed | SkyHanni ExperimentationTableApi.kt · `Experiment Over` |
+| `menu.experiment.card_hidden` | observed | SkyHanni ExperimentationSuperpairApi.kt, Skyblocker SuperpairsSolver.java · `Click any button!` |
+| `menu.experiment.second_click` | observed | Skyblocker SuperpairsSolver.java · `Click a second button!` |
+| `menu.experiment.instant_find` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Next button is instantly rewarded!` |
+| `menu.experiment.clicks` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Remaining Clicks: 22` |
+| `menu.experiment.powerup` | observed | SkyHanni ExperimentationSuperpairApi.kt · `Superpairs Powerup` |
+| `menu.experiment.book_enchant` | observed | SkyHanni ExperimentationTableApi.kt · `Smite VII` |
+| `menu.experiment.pet` | observed | SkyHanni ExperimentationTableApi.kt · `[Lvl 1] Guardian` |
+## End Stone Protector (#562)
+
+| Key | Confidence | Source · example |
+| --- | --- | --- |
+| `chat.combat.protector_tremor` | observed | Skyblocker TheEnd.java · `You feel a tremor from beneath the earth!` |
+| `chat.combat.protector_rising` | observed | Skyblocker TheEnd.java · `The ground begins to shake as an End Stone Protector rises from below!` |
+| `chat.combat.protector_risen` | observed | Skyblocker TheEnd.java · `BEWARE - An Endstone Protector has risen!` |
+| `chat.combat.protector_down` | observed | SkyHanni DragonFeatures.kt (protector chat.end.boss) · `ENDSTONE PROTECTOR DOWN!` |
+| `chat.combat.protector_zealots` | observed | SkyHanni DragonFeatures.kt (chat.end.zealot) · `Zealots Contributed: 27/100` |
+| `tab.combat.protector_phase` | unverified (wiki words, no reference reads them) | wiki phase words (docs/game/combat-slayers.md) · SkyHanni TabWidget.kt reads the widget as any text · `Protector: Resting` |
+| `chat.combat.end_your_damage` | observed | SkyHanni DragonFeatures.kt (chat.end.position) · `Your Damage: 88,966 (Position #5)` |
+| `chat.combat.end_damager` | observed | SkyHanni DragonFeatures.kt (chat.end.place) · `1st Damager - [VIP] Jarre07 - 9,659,033` |
+| `sidebar.combat.end_boss_hp` | observed | SkyHanni ScoreboardPattern.kt (bosshp) · `Protector HP: 4,600,000 ❤` |
+| `sidebar.combat.end_damage` | observed | SkyHanni ScoreboardPattern.kt (bossdamage) · `Your Damage: 0` |

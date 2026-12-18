@@ -73,6 +73,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Volt](combat-fishing.md#crux-talisman-and-volts-447) | Nearest mood, distance, strike timer and count | `world.rift_volt` with `.hud`, `.names`, `.radius`, `.charge_seconds`, `.textures`, `.strike_sounds`, `.learn`, `.guess`, `.title`, `.sound`, `.ring`, `.outline` and `.countdown` |
 | [Blood Effigies](combat-fishing.md#blood-effigies-483) | Six last-seen states and respawn countdowns | `world.rift_effigies` with `.hud`, `.markers`, `.alert`, `.sound`, `.soon_seconds`, `.respawn_minutes`, `.beam`, `.hide_broken`, `.color_standing`, `.color_broken`, `.color_due`, `.color_unknown` and `.forget` |
 | [Dance Room](combat-fishing.md#dance-room-548) | Current prompt, beat countdown, next steps | `world.rift_dance.enabled`, `.hud`, `.ahead`, `.countdown`, `.sounds`, `.learn`, `.alert_fail` |
+| [Mirrorverse parkour](combat-fishing.md#mirrorverse-parkour-561) | Next platforms, falls, time, learned routes | `world.mirror_routes.enabled`, `.hud`, `.ahead`, `.line`, `.radius`, `.learn`, `.bundled`, `.record`, `.color_target`, `.color_ahead` |
 | [Motes](combat-fishing.md#rift-motes-474) | Balance, visit earnings and rate, spending, sources, inventory and sell bonus | `world.rift_motes` with `.tooltip`, `.stack_total`, `.menu_panel`, `.menu_rows`, `.hud`, `.summary`, `.learn_bonus` and `.bonus_percent` |
 | [Beacon](everyday.md#island-beacon-408) | Island power remaining, boosted stat and empty status | `everyday.beacon` with `hud`, `show_stat`, `warn_hours`, `low_alert`, `empty_alert`, `empty_remind`, `title`, `sound`, `chat` |
 | [Weather](everyday.md#weather-478) | Island weather, time left and next forecast with source. Click to cycle islands | `everyday.weather` with `hud`, `types`, `start_alert`, `start_minutes`, `alert_learned`, `started_alert`, `end_alert`, `end_minutes`, `ended_alert`, `title`, `sound`, `chat`, `warp_hint`, `warp_minutes` |
@@ -82,6 +83,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Orders](prices.md#bazaar-order-watch-403-itemsbazaar_watch) | Claimable and beaten Bazaar orders, fill progress, locked coins and offer value per profile | `items.bazaar_watch` with `.hud`, `.rows`, `.stale_hours` and `.expire_warn_hours` |
 | [Fill](prices.md#bazaar-order-fill-estimate-498-itemsbazaar_fill) | Bazaar fill ranges, price and reading ages and time left per order | `items.bazaar_fill` with `.hud`, `.rows`, `.fresh_seconds`, `.rate_low_percent`, `.rate_high_percent` and `.depth_max_hours` |
 | [George](prices.md#george-pet-sale-552-itemsgeorge) | George's pet price against the Auction House | `items.george.enabled`, `.tooltip`, `.panel`, `.rows`, `.min_gain_percent`, `.show_unknown`, `.extras`, `.levelled` |
+| [Superpairs memory](prices.md#superpairs-memory-559-itemssuperpairs) | Remembered cards and pair letters in Superpairs | `items.superpairs.enabled`, `.marks`, `.letters`, `.match_hint`, `.dim_collected`, `.panel`, `.hover`, `.advice` |
 | [Diana burrows](combat-fishing.md#diana-burrows-405) | Next burrow, distance and counts by kind | `world.diana_burrows` with `.hud`, `.max_markers`, `.line`, `.beams`, `.beam_distance`, `.alert` and `.sound` |
 | [SkyBlock XP](everyday.md#skyblock-xp-415) | Level progress, session XP, top two sources, XP/hour, time to level and next unlock | `everyday.skyblock_xp` with `.hud`, `.next_unlock`, `.chat`, `.group_seconds`, `.min_xp`, `.hover`, `.level_title` and `.sound` |
 | [SkyBlock Level](everyday.md#skyblock-level-bar-492) | Level and progress beside vanilla XP, with XP remaining, next unlock and saved status in details | `everyday.skyblock_level_bar` with `.hud`, `.saved`, `.menu`, `.next_unlock` and `.hide_rift_dungeons` |
@@ -107,6 +109,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Blood](dungeons.md#blood-room-dungeonsblood-438) | Watcher phase, summons, move delay, lag, kill countdown, mobs left and typical clear time | `dungeons.blood` with `.hud`, `.marks`, `.announce`, `.alert_kill`, `.sound`, `.lead_ms`, `.radius`, `.color_stop`, `.learn` and `.reset_floor` |
 | [Vanquisher](combat-fishing.md#vanquisher-439-combatvanquisher) | Owner, health, range, recent share, estimated kills and session spawns | `combat.vanquisher.hud`, `.kills_since` |
 | [Superior Dragon](combat-fishing.md#superior-dragon-558-combatsuperior_dragon) | Superior Dragon alert and dragon history | `combat.superior_dragon.enabled`, `.title`, `.sound`, `.chat`, `.title_seconds`, `.late_join`, `.every_kind` |
+| [End Stone Protector](combat-fishing.md#end-stone-protector-562-combatend_protector) | End Stone Protector stage, location and contribution | `combat.end_protector.enabled`, `.rise_alert`, `.waypoint`, `.result`, `.location` |
 | [Lootshare range](combat-fishing.md#lootshare-range-465-fishinglootshare) | Target distance, blocks to spare or over, health percent, nearby count, session shares, misses and farthest share beyond range | `fishing.lootshare.hud`, `.radius`, `.min_rarity`, `.helper`, `.ring`, `.rings`, `.edge_label` and `/sbu tracker reset fishing_lootshare` |
 | [Fishing areas](combat-fishing.md#fishing-areas-475-fishingareas) | Area rares, averages, drop rates, catches/h and coins/h | `fishing.areas.hud`, `.show`, `.hotspot_minutes`, `.drops`, `.coins`, `.warn_factor`, `.dry_alert` and `/sbu tracker reset fishing_area_<key>` for the session only |
 | [Treasure fishing](combat-fishing.md#treasure-fishing-557-fishingtreasure) | Treasure by grade, streaks, dry spells, Treasure Dye and value | `fishing.treasure.hud`, `.show`, `.alert_outstanding`, `.alert_dye`, `.streak_alert`, `.dry_alert`, `.value` |
@@ -116,6 +119,7 @@ Everything here prints only to your own screen; nothing is sent to the server.
 | [Ordered route](combat-fishing.md#ordered-routes-worldordered_route-513) | Next stop, distance, lap, best time, pace and skipped stops | `world.ordered_route` with `.hud`, `.route`, `.start`, `.jump`, `.reverse`, `.loop` and `.radius` |
 | [Breakpoints](mining.md#tick-breakpoints-miningbreakpoints-467) | Target ticks, seconds, speed gap, bonuses and BP warning | `mining.breakpoints` with `.hud`, `.tool_only`, `.speed_override`, `.professional`, `.lapidary`, `.strong_arm`, `.ping_ticks` and `.alert_breakpoint` |
 | [Inventory space](everyday.md#full-inventory-515) | Free storage slots while low, with a stronger warning at zero | `everyday.full_inventory` with `.threshold`, `.rearm`, `.settle_ticks`, `.cooldown`, `.full_alert`, `.title`, `.sound`, `.hud` and `.skip_islands` |
+| [Legion and Bobbin' Time](everyday.md#legion-and-bobbin-time-560-everydaydistance_enchants) | Nearby players and bobbers, worn bonuses and cap meters | `everyday.distance_enchants` with `.always`, `.legion`, `.bobbin`, `.own_bobber`, `.meter`, `.cap_alert` |
 
 Built-in chat alerts: rare drops (`everyday.chat_alerts.drops`: off, rare, very_rare (default),
 crazy_rare) and "server will restart soon" (`everyday.chat_alerts.restart`).
@@ -209,6 +213,8 @@ and `accessory.tuning_stale`. Rules can use `accessory.magical_power_changed`, `
 `items.ah_compare_best_percent` (positive discount), `items.ah_compare_view` and
 `items.ah_compare_view_percent` (signed). They clear on close. Rules can use
 `items.ah_deal` for steals and `items.ah_overpriced` for BIN warnings at view and confirmation.
+
+Superpairs rules can use `items.superpairs_started`, `items.superpairs_match_ready`, `items.superpairs_powerup` and `items.superpairs_finished`.
 
 [Auction search](prices.md#auction-search-472-itemsah_search) publishes
 `items.ah_search_last` (last remembered query) and `items.ah_search_count` (session total).
@@ -337,6 +343,7 @@ The `calculator.applied` trigger supplies `where` (`chat` or `sign`), `expressio
 Vanquisher rules receive `vanquisher.spawned` (`owner`, `distance`, `approximate`, `kills_since`), `vanquisher.killed` (`owner`, `seconds_alive`), `vanquisher.gone` (`owner`, `seconds_seen`), `vanquisher.share_filled` (`owner`, `channel`) and `vanquisher.share_received` (`sender`, `channel`, `distance`), all without coordinates.
 
 Dragon rules receive `dragon.spawned` (`kind`, `my_eyes`, `eyes_total`, `late`), `dragon.superior` (`my_eyes`, `since_last`, `late`), `dragon.eye_placed` (`player`, `eyes`, `mine`) and `dragon.down` (`kind`, `seconds_alive`).
+Protector rules receive `protector.stage` (`stage`, `location`, `source`), `protector.rising` (`location`, `x`, `z`, `distance` when known), `protector.spawned` (`location`) and `protector.down` (`place`, `damage`, `zealots`, `weight`, `seconds_alive`).
 
 - **When**: `chat "text"` (contains, any case), `matches "regex"` (named and numbered groups
   become `{name}`, `{1}`), or `trigger <name>`. In chat rules `{message}` is the whole line.
@@ -510,6 +517,8 @@ Enigma Souls supply `world.enigma_soul_found` (`name`, `zone`, `found`, `total`,
 Rift Guide supplies `world.rift_guide_objective_done` (`category`, `name`, `zone`, `done`, `total`) and `world.rift_guide_complete` (`total`).
 Warp suggestions supply `world.warp_suggested` (`warp`, `target`, `saving`, `distance`) and `world.warp_learned` (`warp`, `island`, `x`, `y`, `z`, `replaced`).
 Ordered routes supply `world.ordered_route_reached` (`route`, `stop`, `stops`, `lap`, `skipped`, `how`), `world.ordered_route_lap` (`route`, `lap`, `seconds`, `best`) and `world.ordered_route_finished` (`route`, `seconds`).
+
+Mirrorverse parkour supplies `world.mirror_start` (room, source), `world.mirror_fall` (room, stop, falls), `world.mirror_done` (room, seconds, falls, best) and `world.mirror_learned` (room, stops, how).
 Crux and Volt supply `world.crux_tier_up` (`kind`, `tier`, `left_next`), `world.crux_tier_likely` (`kind`, `tier`), `world.crux_maxed` (`kinds`), `world.volt_charging` (`distance`, `seconds`, `guessed`), `world.volt_state` (`from`, `to`, `distance`), `world.volt_strike` (`distance`, `inside`) and `world.volt_learned` (`texture`, `votes`).
 Rift Motes supplies `world.motes_visit_end` (`earned`, `spent`, `per_hour`, `minutes`, `orbs`, `sold`) and `world.motes_bonus_learned` (`percent`). Fire `world.motes_reset_learned` in the Rift to clear this profile’s learned prices and bonus.
 Diana burrows supplies `diana.burrow_found` (`kind`, `x`, `y`, `z`, `distance`, optional `from`) and `diana.burrow_cleared` (`kind`, `x`, `y`, `z`, `reason`).
@@ -531,6 +540,7 @@ Sack triggers (#260) work in all chat modes and below the chat threshold.
   Slayer tokens (#118), mining and Diana profit trackers can reuse these events without parsing chat.
 
 Inventory triggers are `inventory.low` (`empty`, `threshold`), `inventory.full` (`empty` = 0) and `inventory.cleared` (`empty`).
+Legion fires `legion.cap_reached`, `legion.cap_lost` and `legion.changed` (`players`, `bonus`). Bobbin' Time fires `bobbin.cap_reached` (`bobbers`, `bonus`).
 
 Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`; trackers in
 `config/skyblockultimate/trackers/<profile id>.json`.
@@ -539,6 +549,8 @@ Widgets and rules are saved in `.minecraft/config/skyblockultimate/custom.json`;
 
 Use `SoundChoice.parse` for a sound spec and `Alerts.play` for local playback through the shared routes.
 
+
+- Experimental `SkyblockValues` keys `skyblock.armor_helmet`, `skyblock.armor_chestplate`, `skyblock.armor_leggings` and `skyblock.armor_boots` expose worn `SkyblockItem` values and are absent for empty or vanilla slots.
 - **Services** (`core/StandardServices`, built by the platform and by
   `ReplayHarness.withServices`): `InstantSource` (real time; tests pass a fixed clock),
   `Triggers`, `Alerts`, `Trackers`, besides `Values`, `Settings`, `Hud`, `ChatPatterns` and

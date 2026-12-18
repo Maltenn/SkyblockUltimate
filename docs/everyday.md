@@ -1441,3 +1441,51 @@ readability of `/sbu sound list` and `/sbu sound play`.
 MP3 needs another decoder. A picker or browser awaits the settings overhaul. Game sound muting
 and replacement belong to fish-mute and performance. No repeats, positional sounds, pack sharing,
 bundled audio or audio downloads.
+
+## Legion and Bobbin' Time (#560, `everyday.distance_enchants`)
+
+The Nearby card shows each worn enchant's count, cap and estimated bonus. Legion also
+shows how many players you still need. A full set of Legion V gives +16.80% at 12 players
+and +28.00% at 20. Bobbin' Time estimates the bonus to fishing stats and Magic Find.
+
+By default each row watches entities only while you wear that enchant. Both use a 30-block
+radius in three dimensions. Legion excludes you, invisible players and NPCs. It requires
+a version 4 UUID and a player-list entry. Bobbin' Time counts live hooks including yours
+by default. A body enters at 30 blocks or closer and stays counted through 31 blocks to
+avoid flicker. Island and profile changes clear this memory. If capture fails, the card
+says Unavailable and clears the readings.
+
+### Settings
+
+Under `everyday.distance_enchants`, `enabled`, `legion`, `bobbin`, `own_bobber` and
+`meter` start on. Turn off a row to release its watch. Turn on `always` to keep enabled
+counts without armor, with no percentage shown. Turn on `cap_alert` for a two-second
+Legion line at 20 players. It re-arms at 17 or fewer. Both options start off.
+
+### Values and rules
+
+- `legion.players` caps at 20 and `bobbin.bobbers` at 10. `legion.players_seen` and
+  `bobbin.bobbers_seen` retain the totals. `legion.needed` gives players left to cap.
+- Both prefixes provide `.levels` summed across worn pieces, `.bonus` in percent and
+  `.bonus_max` at cap. Removing the enchant clears its values unless `always` keeps
+  the counts with zero levels and bonus.
+- `legion.cap_reached`, `legion.cap_lost` and `legion.changed` carry `players` and
+  `bonus`. The last reports capped count changes at most once a second. Use it with
+  `players < 10` for a low-crowd rule. `bobbin.cap_reached` carries `bobbers` and `bonus`.
+
+### Not verified yet
+
+Run the optional fishing step `legion` with `/sbu record` in the Hub village and at a busy
+fishing spot wearing the armor. Check NPCs map to `npc` and players to `real`, including
+Watchdog bots and special Rift or Dungeon players. Check whether the server counts
+potion-invisible players, which the client skips. Compare hooks with rods in the water,
+test your own hook and verify all four armor values after a wardrobe swap.
+
+Check Bobbin' Time's rate and cap against the enchant lore. The [snapshot](game/items-gear.md)
+does not specify the level for 0.6%. We assume level V, or 0.12% per level per hook.
+Both rows in `data/everyday/distance_enchants.csv` remain unverified.
+
+### Not in this run
+
+Swarm enemies, Mana Steal and similar effects, a stat-by-stat breakdown, party-only
+counts, reading rates from lore and changes to the items module's `Equipment` are out of scope.

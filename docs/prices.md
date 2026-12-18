@@ -1735,3 +1735,58 @@ crystals and pets.
 Outside #514 are data-repo XP seeds, per-minion drop and mob loot tables, attached chest
 contents, Inferno profit, daily hopper or shipping coins, in-world markers and an island-wide
 income overview, which would need readings from every minion.
+
+## Superpairs memory (#559, `items.superpairs`)
+
+During a round, equal letters mark the same reward. Green marks known pairs, amber marks single
+cards and blue marks powerups. Brighter green points to the hidden partner of the card just
+turned. With letters off, an exclamation mark identifies that partner. Hover a remembered card
+to see its icon, name, age in menu updates and partner position, counting rows and columns
+from the top left of the menu.
+
+The side card shows clicks left, known pairs, single cards, unseen slots, collected pairs and
+powerups. It lists up to six pairs with icons and warns when clicks run short. During Instant
+Find, turn an unseen card to spend the free match on a reward you could otherwise miss.
+
+The helper reads menu snapshots only. It learns slots from hidden names alongside the expected
+tier grid, so even an unfamiliar tier or material can work. Item type, name and nonblank lore
+identify a reward, ignoring click prompts. This separates book levels and pets with different
+stats. The newest unmatched face-up card identifies the current turn. Matching face-up cards
+count as collected, including remembered cards that disappear. After the first zero-click
+snapshot, only previously identified cards can count toward collection. The final reveal adds
+no new memories. Closing or reaching rewards after seeing a card records games, total pairs
+and best pairs by tier on the current profile.
+
+### Settings
+
+Under `items.superpairs.`, `enabled`, `marks` (tints), `letters`, `match_hint` (partner mark),
+`panel`, `hover` and `advice` default on. Turn on `dim_collected` to darken completed pairs.
+
+### Values and triggers
+
+The prefix is `items.superpairs_`. While open, rules can read `tier`, `clicks_left` when shown,
+`known_pairs`, `seen_once`, `unseen`, `collected`, `match_ready`, and the tier's `games` and
+`best`. These clear when the round closes.
+
+| Trigger suffix | Fields | When |
+| --- | --- | --- |
+| `started` | `tier`, `cards` | First contents |
+| `match_ready` | `label`, `letter` | Once per open card with a remembered partner |
+| `powerup` | `label` | Once per powerup slot |
+| `finished` | `tier`, `collected`, `seen`, `clicks_unused` | Once per recorded game |
+
+### Not verified yet
+
+Use `/sbu record` through a round, ideally one 5×4 and one 7×4. Check each tier title,
+the cycle of `?`, `Click any button!`, `Click a second button!` and the Instant Find prompt,
+extra face-up lore, whether collected cards stay up or disappear, the Remaining Clicks item
+and slot, whether mismatches flip back in one update or two, powerup names and lore, the final
+reveal and `Experiment Over` or `Superpairs Rewards` titles. Compare Guardian cards of two rarities.
+
+### Not done yet
+
+Rewards, profit, XP per pair, ULTRA-RARE book alerts and dry streaks belong to
+`item-experiment-profit`. Chronomatron and Ultrasequencer belong to `item-experiment-chrono`
+and `item-experiment-ultra`. Drawing the remembered item inside a hidden slot needs an
+`@Experimental` slot item-substitution hook in `api.item`. This helper never sends anything,
+clicks, blocks or redirects clicks.

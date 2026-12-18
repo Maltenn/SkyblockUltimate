@@ -303,11 +303,14 @@ public final class AreaBosses implements Feature {
             case "alive" -> Ui.row("Arachne", "Alive", Tone.DANGER);
             default -> Ui.row("Arachne", "Down", Tone.NEUTRAL);
         }));
-        if (show.protector) values.get(PROTECTOR_STAGE).ifPresent(stage -> rows.add(switch (stage) {
-            case "alive" -> Ui.row("Protector", "Alive", Tone.DANGER);
-            case "imminent" -> Ui.row("Protector", "Imminent", Tone.WARNING);
-            default -> Ui.row("Protector", "Stage " + stage + "/5", Tone.NEUTRAL);
-        }));
+        if (show.protector) values.get(PROTECTOR_STAGE).ifPresent(stage -> {
+            String location = values.get(EndProtector.LOCATION).map(label -> " · " + label).orElse("");
+            rows.add(switch (stage) {
+                case "alive" -> Ui.row("Protector", "Alive" + location, Tone.DANGER);
+                case "imminent" -> Ui.row("Protector", "Imminent" + location, Tone.WARNING);
+                default -> Ui.row("Protector", "Stage " + stage + "/5" + location, Tone.NEUTRAL);
+            });
+        });
         long eyes = values.get(EYES).orElse(0L);
         if (show.dragon && (eyes > 0 || ("combat_3".equals(values.get(SkyblockValues.ISLAND).orElse(""))
                 && "Dragon's Nest".equals(values.get(SkyblockValues.AREA).orElse(""))))) {
