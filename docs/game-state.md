@@ -2128,6 +2128,14 @@ The echo reuses `chat.world.channel_message` and `chat.world.public_message`.
 | `menu.george.title` | observed | SkyHanni GeorgeHelper.kt · `Offer Pets` |
 | `menu.george.offer` | unverified (no reference) | The offer amount in George's menu |
 
+## Pet leveling (#580)
+
+| Key | Confidence | Source or purpose |
+| --- | --- | --- |
+| `chat.items.pet_level_up` | observed | SkyHanni PetXpEstimateApi.kt, Feesh PetLevelUpPublisher.kt · `Your Squid leveled up to level 19!` |
+
+The feature reuses the verified `pets` menu type and pet item data for type, tier and XP.
+
 ## Superpairs (#559)
 
 | Key | Confidence | Source or purpose |

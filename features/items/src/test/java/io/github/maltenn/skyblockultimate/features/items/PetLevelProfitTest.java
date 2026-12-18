@@ -1,0 +1,215 @@
+package io.github.maltenn.skyblockultimate.features.items;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import io.github.maltenn.skyblockultimate.api.Id;
+import io.github.maltenn.skyblockultimate.api.item.InventorySnapshot;
+import io.github.maltenn.skyblockultimate.api.item.MenuContents;
+import io.github.maltenn.skyblockultimate.api.item.PetLeveling;
+import io.github.maltenn.skyblockultimate.api.item.Rarity;
+import io.github.maltenn.skyblockultimate.api.item.SkyblockItem;
+import io.github.maltenn.skyblockultimate.api.item.TooltipLine;
+import io.github.maltenn.skyblockultimate.api.module.ModuleDescriptor;
+import io.github.maltenn.skyblockultimate.api.price.PricesUpdated;
+import io.github.maltenn.skyblockultimate.api.setting.Settings;
+import io.github.maltenn.skyblockultimate.api.skyblock.Menu;
+import io.github.maltenn.skyblockultimate.api.value.ValueKey;
+import io.github.maltenn.skyblockultimate.core.ui.ElementLayout;
+import io.github.maltenn.skyblockultimate.core.ui.FixedWidthMeasurer;
+import io.github.maltenn.skyblockultimate.core.ui.TextCanvas;
+import io.github.maltenn.skyblockultimate.core.ui.Themes;
+import io.github.maltenn.skyblockultimate.domain.fact.Facts;
+import io.github.maltenn.skyblockultimate.domain.fact.GameText;
+import io.github.maltenn.skyblockultimate.domain.item.ItemReader;
+import io.github.maltenn.skyblockultimate.testkit.ReplayHarness;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.InstantSource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class PetLevelProfitTest {
+    private ReplayHarness game;
+    private Settings settings;
+    private final List<Map<String, Object>> triggers = new ArrayList<>();
+    private final SkyblockItem whale = pet("BLUE_WHALE", 0);
+
+    private static SkyblockItem pet(String type, int exp) {
+        String json = """
+                {"id":"PET","petInfo":{"type":"%s","tier":"LEGENDARY","exp":%d}}
+                """.formatted(type, exp);
+        return ItemReader.read(ItemReader.parseJson(json), "Unrelated", List.of(), 1).orElseThrow();
+    }
+
+    @BeforeEach
+    void start(@TempDir Path folder) {
+        game = ReplayHarness.withServices(folder, InstantSource.fixed(Instant.EPOCH),
+                new GeneratedModule().modules().toArray(ModuleDescriptor[]::new));
+        settings = game.kernel().services().get(Settings.class);
+        game.prices().lowestBin("BLUE_WHALE;4", 1e6).lowestBin("BLUE_WHALE;4+100", 46e6)
+                .averageBin("BLUE_WHALE;4+100", 45e6, 0);
+        game.accept(new Facts.HypixelHello("PRODUCTION"));
+        game.accept(new Facts.Location("mini1A", "SKYBLOCK", null, "hub", null));
+        game.services().triggers().listen(Id.of("items.pet_maxed"), triggers::add);
+    }
+
+    @AfterEach
+    void healthy() {
+        assertTrue(game.errors().isEmpty(), () -> game.errors().toString());
+    }
+
+    private List<String> lines(SkyblockItem item, boolean shift) {
+        return game.services().tooltips().lines(item, shift).stream().map(TooltipLine::text)
+                .filter(s -> s.contains("coins/XP") || s.contains(" XP to ") || s.startsWith("Buy ")
+                        || s.startsWith("Sells for ") || s.startsWith("No level ")).toList();
+    }
+
+    @Test
+    void progressAndMatchingRate() {
+        assertEquals(List.of("Level 1 → 100: +42.7M · 1.68 coins/XP", "25.4M XP to 100"), lines(whale, false));
+        assertTrue(lines(pet("BLUE_WHALE", 12676615), false).contains("12.7M XP to 100"));
+        var values = game.session().values();
+        var name = values.publish(ValueKey.of("pet.name", String.class));
+        name.set("Blue Whale");
+        values.publish(ValueKey.of("pet.rarity", String.class)).set("LEGENDARY");
+        values.publish(ValueKey.of("pet.level", Long.class)).set(1L);
+        values.publish(ValueKey.of("pet.xp_per_hour", Long.class)).set(3600000L);
+        assertTrue(lines(whale, false).contains("25.4M XP to 100 · 7h 02m"));
+        name.set("Bee");
+        assertTrue(lines(whale, false).contains("25.4M XP to 100"));
+    }
+
+    @Test
+    void maxAndBreakdown() {
+        var max = pet("BLUE_WHALE", 25353230);
+        assertTrue(lines(max, false).contains("Sells for ~43.7M net at 100"));
+        assertTrue(lines(max, true).contains("Buy 1.0M · Sell 45.0M (lowest 46.0M, 1d 45.0M) · fees 1.4M"));
+        settings.set(PetLevelProfit.TOOLTIP, false);
+        assertTrue(lines(max, true).isEmpty());
+    }
+
+    @Test
+    void missingAndDragon() {
+        var bee = pet("BEE", 0);
+        assertTrue(lines(bee, false).isEmpty());
+        assertTrue(lines(bee, true).contains("No level 100 price yet"));
+        assertTrue(lines(ItemReader.read(ItemReader.parseJson("{\"id\":\"STONE\"}"), "Stone",
+                List.of(), 1).orElseThrow(), true).isEmpty());
+        game.prices().lowestBin("GOLDEN_DRAGON;4", 500e6).lowestBin("GOLDEN_DRAGON;4+100", 600e6)
+                .lowestBin("GOLDEN_DRAGON;4+200", 900e6);
+        var dragon = pet("GOLDEN_DRAGON", new PetLeveling("GOLDEN_DRAGON", Rarity.LEGENDARY).totalFor(150));
+        var normal = lines(dragon, false);
+        assertTrue(normal.getFirst().startsWith("Level 1 → 100: ~+"));
+        assertTrue(normal.getLast().endsWith("XP to 200"));
+        assertTrue(lines(dragon, true).stream().anyMatch(s -> s.startsWith("Level 100 → 200:")));
+    }
+
+    private String panel(String type, SkyblockItem... items) {
+        var menu = new Menu(type, "Pets", Optional.empty(), 54, List.of());
+        var panels = game.services().menuPanels();
+        for (int i = 0; i < 20; i++) panels.tick();
+        panels.update(new MenuContents(Optional.of(menu), List.of(items)), Themes.MODERN,
+                new ElementLayout(new FixedWidthMeasurer()));
+        var canvas = new TextCanvas(240, 200);
+        panels.drawList().replay(canvas);
+        return canvas.toString();
+    }
+
+    @Test
+    void ranksPageAndPicksSeparately() {
+        assertTrue(panel("pets", pet("BEE", 0)).contains("Picks"));
+        game.prices().lowestBin("REINDEER;4", 1e6).lowestBin("REINDEER;4+100", 30e6)
+                .lowestBin("BEE;4", 1e6).lowestBin("BEE;4+100", 2e6);
+        settings.set(PetLevelProfit.ROWS, 2L);
+        String text = panel("pets", pet("BEE", 0), pet("REINDEER", 0), whale);
+        assertTrue(text.contains("Pet leveling"), text);
+        assertFalse(text.contains("Bee L"));
+        assertFalse(text.contains("Flying Fish"));
+        var sections = text.split("Picks");
+        assertEquals(2, sections.length, text);
+        assertTrue(sections[0].contains("Blue Whale L") && sections[0].indexOf("Blue Whale") < sections[0].indexOf("Reindeer"));
+        assertTrue(sections[1].contains("Reindeer L") && sections[1].indexOf("Reindeer") < sections[1].indexOf("Blue Whale"));
+        assertFalse(panel("unknown", whale).contains("Pet leveling"));
+        settings.set(PetLevelProfit.PICKS, false);
+        assertFalse(panel("pets", whale).contains("Picks"));
+        settings.set(PetLevelProfit.PANEL, false);
+        assertFalse(panel("pets", whale).contains("Pet leveling"));
+    }
+
+    private void chat(String line) {
+        game.accept(new Facts.Chat(GameText.of(line), false));
+    }
+
+    @Test
+    void onlyKnownPetsAtCapOnce() {
+        game.kernel().events().post(new InventorySnapshot(Map.of(0, whale, 1, pet("GOLDEN_DRAGON", 0))));
+        chat("Your Blue Whale leveled up to level 99!");
+        chat("Your Farming Skill leveled up to level 50!");
+        chat("Your Mystery leveled up to level 100!");
+        chat("Your Golden Dragon leveled up to level 100!");
+        assertTrue(triggers.isEmpty());
+        chat("Your Blue Whale leveled up to level 100!");
+        chat("Your Blue Whale leveled up to level 100!");
+        assertEquals(List.of(Map.of("pet", "Blue Whale", "tier", "LEGENDARY", "type", "BLUE_WHALE",
+                "level", 100, "net", 43650000L, "gain", 42650000L)), triggers);
+        assertEquals(List.of("chat [SBU] Blue Whale maxed: sells for ~43.7M net, +42.7M over level 1"), game.alerts());
+        settings.set(PetLevelProfit.MAXED_TITLE, true);
+        chat("Your Golden Dragon leveled up to level 200!");
+        assertTrue(game.alerts().contains("title Golden Dragon maxed"));
+    }
+
+    @Test
+    void menuObservationsStayOnTheirProfile() {
+        chat("You are playing on profile: Pear");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000003");
+        settings.set(PetLevelProfit.PANEL, false);
+        panel("pets", whale);
+        chat("Your Blue Whale leveled up to level 100!");
+        assertEquals(1, triggers.size());
+        chat("You are playing on profile: Apple");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000004");
+        chat("Your Blue Whale leveled up to level 100!");
+        assertEquals(1, triggers.size());
+    }
+
+    @Test
+    void activeWithoutTierStillFires() {
+        game.session().values().publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
+        chat("Your Blue Whale ✦ leveled up to level 100!");
+        var data = triggers.getFirst();
+        assertEquals("", data.get("tier"));
+        assertEquals(0L, data.get("net"));
+        assertEquals(0L, data.get("gain"));
+        assertTrue(game.alerts().isEmpty());
+    }
+
+    @Test
+    void activeAndMarketValues() {
+        var values = game.session().values();
+        values.publish(ValueKey.of("pet.name", String.class)).set("Blue Whale");
+        values.publish(ValueKey.of("pet.rarity", String.class)).set("LEGENDARY");
+        values.publish(ValueKey.of("pet.level", Long.class)).set(1L);
+        assertTrue(values.get(PetLevelProfit.ACTIVE_XP_LEFT).isEmpty());
+        values.publish(ValueKey.of("pet.xp_percent", Double.class)).set(50.0);
+        assertEquals(42650000L, values.get(PetLevelProfit.ACTIVE_GAIN).orElseThrow());
+        assertEquals(42650000.0 / 25353230, values.get(PetLevelProfit.ACTIVE_PER_XP).orElseThrow());
+        assertEquals(25353230L - new PetLeveling("BLUE_WHALE", Rarity.LEGENDARY).cost(1) / 2,
+                values.get(PetLevelProfit.ACTIVE_XP_LEFT).orElseThrow());
+        assertEquals("Blue Whale L", values.get(PetLevelProfit.BEST).orElseThrow());
+        assertEquals(values.get(PetLevelProfit.ACTIVE_PER_XP), values.get(PetLevelProfit.BEST_PER_XP));
+        game.prices().lowestBin("BLUE_WHALE;4", 2e6);
+        game.kernel().events().post(new PricesUpdated(PricesUpdated.Source.LOWEST_BIN));
+        assertEquals(41650000L, values.get(PetLevelProfit.ACTIVE_GAIN).orElseThrow());
+        chat("You are playing on profile: Pear");
+        chat("Profile ID: 00000000-0000-0000-0000-000000000003");
+        assertTrue(values.get(PetLevelProfit.ACTIVE_GAIN).isEmpty());
+        assertTrue(values.get(PetLevelProfit.ACTIVE_PER_XP).isEmpty());
+        assertTrue(values.get(PetLevelProfit.ACTIVE_XP_LEFT).isEmpty());
+    }
+}
