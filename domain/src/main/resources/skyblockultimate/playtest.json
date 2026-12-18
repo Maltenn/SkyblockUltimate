@@ -1134,6 +1134,28 @@
             "combat.ghosts"
           ],
           "optional": true
+        },
+        {
+          "id": "summons",
+          "title": "Summons",
+          "where": "Any combat area, Necromancer Sword",
+          "todo": [
+            "Kill mobs with a Necromancer Sword, watch souls",
+            "Spawn summons, let one take damage",
+            "Let one die, then despawn the rest"
+          ],
+          "judge": [
+            "Spawn line matches chat.combat.summon_spawned",
+            "Check your tag: Name's Mob 1.2M❤ or with /max",
+            "Card health matches the tags",
+            "Low-health title once, before death",
+            "Death names the summon; despawn shows no death",
+            "Soul label names the mob that died",
+            "Note the soul head texture from /sbu record"
+          ],
+          "features": ["combat-summons"],
+          "enable": ["combat.summons"],
+          "optional": true
         }
       ]
     },
