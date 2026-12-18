@@ -59,7 +59,26 @@ final class EffectPatterns {
     private static final TextPattern HEADER = TextPattern.of("effects.footer_header", "Active Effects:?(?: \\(\\d+\\))?", "Active Effects:",
             "Active Effects",
             "Active Effects: (2)");
-    static final List<TextPattern> ALL = List.of(GOD, GAINED, CLEARED, EXPIRED, REMAINING, PARTIAL, TAB, COUNT, HEADER);
+    // Also tolerate a different article or stripped + and Wisdom symbols.
+    /** Source: Feesh ConsumablesPublishers.kt; OBSERVED */
+    static final TextPattern MOBY_DUCK_CONSUMED = TextPattern.anchored("effects.moby_duck_consumed", "Moby-Duck: Collector's Edition",
+            "You consumed an? Moby-Duck: Collector's Edition and gained \\+?(?<amount>\\d{1,3})☯? Fishing Wisdom for " + TIME + "!",
+            "You consumed a Moby-Duck: Collector's Edition and gained +30☯ Fishing Wisdom for 60m!");
+    /** Source: Feesh ConsumablesTimer.kt; OBSERVED */
+    static final TextPattern MOBY_DUCK_EXPIRING = TextPattern.anchored("effects.moby_duck_expiring", "Moby-Duck expires in",
+            "Moby-Duck expires in (?<seconds>\\d{1,4})s",
+            "Moby-Duck expires in 60s", "Moby-Duck expires in 10s", "Moby-Duck expires in 5s");
+    /** Source: Feesh ConsumablesTimer.kt; OBSERVED */
+    static final TextPattern MOBY_DUCK_EXPIRED = TextPattern.anchored("effects.moby_duck_expired", "Moby-Duck has expired",
+            "Moby-Duck has expired!",
+            "Moby-Duck has expired!");
+    /** Source: Feesh SaltExpiredAlert.kt; OBSERVED */
+    static final TextPattern SALT_EXPIRED = TextPattern.anchored("effects.salt_expired", "SALT: Your",
+            "SALT: Your (?<name>.+?) has expired!",
+            "SALT: Your Lushlilac has expired!");
+    static final List<TextPattern> ALL = List.of(GOD, GAINED, CLEARED, EXPIRED,
+            MOBY_DUCK_CONSUMED, MOBY_DUCK_EXPIRING, MOBY_DUCK_EXPIRED, SALT_EXPIRED,
+            REMAINING, PARTIAL, TAB, COUNT, HEADER);
     /** Source: SkyHanni EffectApi.kt; OBSERVED */
     private static final TextPattern UNIT = TextPattern.of("effects.unit", "(\\d+)([dhms])", "12h");
     /** Source: SkyHanni EffectApi.kt; OBSERVED */

@@ -600,6 +600,13 @@ instead of guessing a duration. Tab estimates yield to menu or chat for 60 secon
 cannot cut a menu timer by more than a minute below an hour or an hour above it.
 Absolute deadlines and warning history are saved in the profile tracker.
 
+Consuming Moby-Duck: Collector's Edition starts a 60-minute timer. The game's “expires in”
+lines correct it and “has expired” ends it. Because it can run long, the card shows `soon`
+for up to five minutes past the estimate and `effects.next_seconds_left` reads 1 while waiting.
+The `Salts` tab widget supplies the full list of active salts. Salt expiry chat ends the exact
+name or a longer name starting with those words (Lushlilac matches Lushlilac Bonbon).
+If no warning fired, expiry gives a fallback title. Both use the same `other` timer switches.
+
 | Value | Meaning |
 | --- | --- |
 | `effects.count` | Active non-God timers, including hidden running mixins |
@@ -625,6 +632,10 @@ Settings under `everyday.effects`:
 
 ### Not verified yet
 
+- Record the Salts widget, salt expiry names and offline time. Saved deadlines keep running
+  offline until the widget corrects them.
+- Time the Moby-Duck consumption, countdown and expiry lines. Check whether the buff
+  appears in Active Effects, the footer count or `/effects` and under what name.
 - Record the `/effects` title, filters, page controls and remaining-time lore.
 - Capture Active Effects widget and footer wording, non-God count and rounding at different durations.
 - Capture God Potion, drink, buff, clear and expiry chat, including tiers and the TAB hint.

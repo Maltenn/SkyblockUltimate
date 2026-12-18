@@ -1007,6 +1007,10 @@ See the [source table](#everyday-pattern-sources) and [Active effects](everyday.
 | `effects.god_potion` | observed · `GULP! God Potion grants you powers for 28h 48m!` · SkyHanni EffectApi.kt |
 | `effects.gained` | observed · `You drank an Agility Potion for 3m!` or `BUFF! You have gained Agility IV!` with optional TAB hint · SkyHanni CompactSplashPotionMessage.kt |
 | `effects.cleared`, `effects.expired` | `You cleared all of your active effects!` or `Your Pest Repellent effect has expired!` |
+| `effects.moby_duck_consumed` | observed · `You consumed a Moby-Duck: Collector's Edition and gained +30☯ Fishing Wisdom for 60m!` · Feesh ConsumablesPublishers.kt |
+| `effects.moby_duck_expiring` | observed · `Moby-Duck expires in 60s` · Feesh ConsumablesTimer.kt |
+| `effects.moby_duck_expired` | observed · `Moby-Duck has expired!` · Feesh ConsumablesTimer.kt |
+| `effects.salt_expired` | observed · `SALT: Your Lushlilac has expired!` · Feesh SaltExpiredAlert.kt |
 
 ## Foraging trees (#303)
 
@@ -2016,6 +2020,10 @@ auction chat, sack and action bar entries appear in the domain tables above.
 | `chat.everyday.server_restart` | unverified | no reference |
 | `effects.cleared` | unverified | no reference |
 | `effects.expired` | unverified | no reference |
+| `effects.moby_duck_consumed` | observed | Feesh ConsumablesPublishers.kt |
+| `effects.moby_duck_expiring` | observed | Feesh ConsumablesTimer.kt |
+| `effects.moby_duck_expired` | observed | Feesh ConsumablesTimer.kt |
+| `effects.salt_expired` | observed | Feesh SaltExpiredAlert.kt |
 | `effects.remaining` | observed | SkyHanni EffectApi.kt |
 | `effects.partial` | observed | SkyHanni EffectApi.kt |
 | `effects.footer_count` | observed | SkyHanni EffectApi.kt |

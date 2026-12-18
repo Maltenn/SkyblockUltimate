@@ -163,4 +163,85 @@ class ActiveEffectsTest {
         advance(1);
         assertTrue(game.alerts().isEmpty());
     }
+
+    private static final String CONSUMED =
+            "You consumed a Moby-Duck: Collector's Edition and gained +30☯ Fishing Wisdom for 60m!";
+
+    @Test
+    void duckCountdownCorrectsWithoutRepeating() {
+        chat(CONSUMED);
+        assertEquals("Moby-Duck", values.get(ActiveEffects.NEXT_NAME).orElseThrow());
+        assertEquals(3600L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        advance(3540);
+        assertEquals(List.of("effects.expiring"), events);
+        chat("Moby-Duck expires in 60s");
+        chat("Moby-Duck expires in 10s");
+        assertEquals(10L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        chat("Moby-Duck has expired!");
+        assertEquals(List.of("effects.expiring", "effects.ended"), events);
+        assertEquals(List.of("title Moby-Duck 1m", "sound WARNING"), game.alerts());
+        assertEquals("", values.get(ActiveEffects.NEXT_NAME).orElseThrow());
+    }
+
+    @Test
+    void duckWaitsForServer() {
+        chat(CONSUMED);
+        advance(3600);
+        assertEquals("expiring", values.get(ActiveEffects.STATE).orElseThrow());
+        assertEquals(1L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        assertTrue(ActiveEffects.content(values).toString().contains("soon"));
+        assertTrue(events.isEmpty());
+        advance(300);
+        assertEquals(List.of("effects.ended"), events);
+    }
+
+    @Test
+    void duckCountdownWithoutDrink() {
+        chat("Moby-Duck expires in 10s");
+        assertEquals(10L, values.get(ActiveEffects.NEXT_SECONDS).orElseThrow());
+        assertEquals(List.of("effects.expiring"), events);
+        assertEquals(List.of("title Moby-Duck 10s", "sound WARNING"), game.alerts());
+    }
+
+    private void salts(String... rows) {
+        var lines = new ArrayList<>(List.of(GameText.of("Info"), GameText.of("Salts:")));
+        for (String row : rows) lines.add(GameText.of(" " + row));
+        game.accept(new Facts.TabList(GameText.EMPTY, GameText.EMPTY, lines));
+    }
+
+    @Test
+    void saltListAndFallback() {
+        var ends = new ArrayList<Object>();
+        game.services().triggers().listenAll((id, fields) -> {
+            if (id.value().equals("effects.ended")) ends.add(fields.get("name"));
+        });
+        salts("Lushlilac Bonbon: 12h", "Oceandy: 45m");
+        String rows = ActiveEffects.content(values).toString();
+        assertTrue(rows.contains("Oceandy") && rows.contains("Lushlilac Bonbon"), rows);
+        salts("Oceandy: 44m");
+        assertEquals(List.of("Lushlilac Bonbon"), ends);
+        advance(43 * 60);
+        chat("SALT: Your Oceandy has expired!");
+        assertEquals(List.of("title Oceandy 1m", "sound WARNING"), game.alerts());
+        chat("SALT: Your Candycomb has expired!");
+        game.kernel().settings().set(ActiveEffects.WARN_OTHER, false);
+        chat("SALT: Your Brine Tonic has expired!");
+        assertEquals(List.of("Lushlilac Bonbon", "Oceandy", "Candycomb", "Brine Tonic"), ends);
+        assertEquals(List.of("title Oceandy 1m", "sound WARNING", "title Candycomb expired", "sound WARNING"),
+                game.alerts());
+    }
+
+    @Test
+    void quietInRift() {
+        island("rift");
+        chat(CONSUMED);
+        chat("Moby-Duck expires in 10s");
+        chat("Moby-Duck has expired!");
+        salts("Oceandy: 45m");
+        chat("SALT: Your Candycomb has expired!");
+        island("hub");
+        assertTrue(values.get(ActiveEffects.NEXT_NAME).isEmpty());
+        assertTrue(events.isEmpty());
+        assertTrue(game.alerts().isEmpty());
+    }
 }
